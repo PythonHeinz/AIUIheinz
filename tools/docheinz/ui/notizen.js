@@ -106,9 +106,9 @@ function download(name, text) {
     a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000);
 }
 
+export function setNotesOpen(on) { S.open = !!on; renderNotes(); }
 export function initNotes(env) {
     S.env = env;
-    $('b-notes').addEventListener('click', () => { S.open = !S.open; renderNotes(); if (S.open) $('notes').scrollIntoView({ block: 'nearest' }); });
     const box = $('notes');
     box.addEventListener('input', (e) => { if (e.target.id === 'nt-q') { S.q = e.target.value; renderNotes(true); } });
     box.addEventListener('click', async (e) => {
@@ -117,7 +117,7 @@ export function initNotes(env) {
         if ('ntc' in d) { S.color = d.ntc; renderNotes(); }
         else if ('ntt' in d) { S.tag = d.ntt; renderNotes(); }
         else if ('ntb' in d) { S.by = d.ntb; renderNotes(); }
-        else if (d.nt === 'close') { S.open = false; renderNotes(); }
+        else if (d.nt === 'close') document.dispatchEvent(new CustomEvent('dh-view', { detail: 'lib' }));
         else if (d.nt === 'notes') { S.notesOnly = !S.notesOnly; renderNotes(); }
         else if (d.nt === 'copy') { try { await navigator.clipboard.writeText(markdown()); S.env.say(S.env.t('nt_copied'), 'ok'); } catch { S.env.say(S.env.t('nt_copyFail'), 'warn'); } }
         else if (d.nt === 'save') download('docheinz-notizen.md', markdown());

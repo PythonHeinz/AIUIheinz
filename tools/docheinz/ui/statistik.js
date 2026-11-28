@@ -57,8 +57,8 @@ export function renderStat() {
     box.appendChild(el('p', 'help', t('st_help')));
 }
 
+export function setStatOpen(on) { S.open = !!on; renderStat(); }
 export function initStat(env) {
     S.env = env;
-    $('b-stat').addEventListener('click', () => { S.open = !S.open; renderStat(); });
-    $('stat').addEventListener('click', (e) => { if (e.target.closest('[data-st=close]')) { S.open = false; renderStat(); } });
+    $('stat').addEventListener('click', (e) => { if (e.target.closest('[data-st=close]')) document.dispatchEvent(new CustomEvent('dh-view', { detail: 'lib' })); });
 }

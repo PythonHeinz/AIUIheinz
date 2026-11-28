@@ -1,5 +1,5 @@
 /* tools/docheinz/ui/woerterbuch.js – Wörterbücher: Verwaltung in der Bibliothek (Import, Liste, Löschen) und Nachschlagen für den Leser.
- *   initDict({ db(), t, say(text, art) })   verdrahtet Knopf #b-dict und Feld #dict der Bibliothek
+ *   initDict({ db(), t, say(text, art) })   verdrahtet das Feld #dict (Reiter „Wörterbücher“; setDictOpen(on) zeigt oder verbirgt es)
  *   lookup(auswahl, sprache) -> Promise<{ none, groups: [{ word, items: [{ name, o, d }] }], tried }>   (none: kein Wörterbuch eingelesen)
  * Alles bleibt auf dem Gerät (IndexedDB, Stores dict und dictmeta). */
 import { $, HeinzWissen } from './base.js';
@@ -139,12 +139,12 @@ async function render() {
     }
 }
 
+export function setDictOpen(on) { D.open = !!on; render(); }
 export function initDict(env) {
     D.env = env;
-    $('b-dict').addEventListener('click', () => { D.open = !D.open; render(); });
     $('dict').addEventListener('click', async (e) => {
         const b = e.target.closest('[data-dc]'); if (!b) return;
-        if (b.dataset.dc === 'close') { D.open = false; render(); }
+        if (b.dataset.dc === 'close') document.dispatchEvent(new CustomEvent('dh-view', { detail: 'lib' }));
         else if (b.dataset.dc === 'ren') {
             const row = b.parentElement, inp = Object.assign(document.createElement('input'), { type: 'text', className: 'inp', value: b.dataset.name, maxLength: 60 });
             const ok = Object.assign(document.createElement('button'), { type: 'button', className: 'pill acc', textContent: 'OK' }); ok.dataset.dc = 'rok'; ok.dataset.id = b.dataset.id;

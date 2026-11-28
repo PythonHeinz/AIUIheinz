@@ -493,3 +493,11 @@ Zusatz zu Y33 (Umstellung der Wikipedia):
 2. Kerbe mehrmals antippen, auch am äußersten Rand: sie soll jedes Mal öffnen (vorher oft keine Reaktion). Meldung, ob es jetzt zuverlässig ist.
 3. In der Leiste: Wissensschalter, Konfigurationen, Leistung, Verbindung & Datenschutz, App, jeweils mit Zustandszeile. Antippen öffnet das Blatt auf der richtigen Seite, der Pfeil schließt es (Verbindung → Engine: Pfeil eine Ebene hoch).
 4. Zahnrad oben rechts: öffnet direkt „Modell & Person“ mit Engine, Modell, Ton, Prompt, Laufzeit.
+
+### Y24: Neue Oberfläche von docHeinz (nur simuliert getestet)
+1. Oben unter der Kopfzeile fünf Reiter gleichmäßig verteilt: Bibliothek, Notizen, Wörterbücher, Statistik, Einstellungen. Antippen zeigt die jeweilige Fläche; „Bibliothek“ bringt die Liste zurück. Passt „Einstellungen“ noch in den Reiter, ohne abgeschnitten zu sein?
+2. Drei Balken rechts in der Kopfzeile: Menü kommt von rechts (Hub, Heinz Chat, Heinz Dashboard, WikiHeinz, Darstellung Auto/Hell/Dunkel, Speicher). Tipp daneben schließt es.
+3. Runder „+“-Knopf unten rechts in der Bibliothek: Leiste von links mit Bücher und Dateien, Fotos von Seiten, Kamera. Jeder Punkt öffnet die Auswahl bzw. die Kamera wie bisher. Der „+“ liegt nicht über dem letzten Eintrag der Liste.
+4. Kerbe / Zurück-Geste am linken Rand: stört die Leiste nicht?
+5. Beim Lesen (Leser offen) ist weder „+“ noch Reiterleiste zu sehen.
+

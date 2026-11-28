@@ -267,11 +267,12 @@ class DocHeinzUiTests(DocHeinzBase):
         return p.locator("#list .dh-book").count()
 
     def test_loads_without_errors_or_outside_requests_in_both_languages(self):
-        for lang, add, empty in (("en", "Add books", "Your library is empty"), ("de", "Bücher hinzufügen", "Deine Bibliothek ist leer")):
+        for lang, add, empty in (("en", "Books and files", "Your library is empty"), ("de", "Bücher und Dateien", "Deine Bibliothek ist leer")):
             p = self.open(lang=lang)
             self.assertEqual(p.errors, [])
             self.assertEqual(p.external, [])
-            self.assertEqual(p.locator("#b-add span").inner_text().strip(), add)
+            p.click("#b-plus"); p.wait_for_selector(".sl-leiste.open")
+            self.assertEqual(p.locator(".sl-punkt[data-id=files] .sl-tx b").inner_text().strip(), add)
             self.assertIn(empty, p.locator("#empty").inner_text())
             self.assertEqual(p.evaluate("() => document.documentElement.scrollWidth <= innerWidth"), True)
 
@@ -666,6 +667,7 @@ class DocHeinzUiTests(DocHeinzBase):
         # mit „Online erlauben“ aber Wikipedia aus (Standard): keine Anfrage
         p.evaluate("() => localStorage.setItem('heinz_online', 'true')")
         p.reload(); p.wait_for_selector("html[data-dh=ready]")
+        p.click("#b-lib")
         p.locator("#list .dh-book").first.click(); p.wait_for_selector("#reader:not([hidden])")
         self.select_text(p, "Wilde"); p.click("#r-sel [data-sel=dict]")
         p.wait_for_function("() => /Wörterbuch/.test(document.getElementById('rs-body').innerText)")
@@ -674,6 +676,7 @@ class DocHeinzUiTests(DocHeinzBase):
         p.evaluate("() => document.getElementById('r-close').click()")
         p.wait_for_selector("#reader", state="hidden")
         p.click("#b-set"); p.check("#sw-wiki")
+        p.click("#b-lib")
         p.locator("#list .dh-book").first.click(); p.wait_for_selector("#reader:not([hidden])")
         self.select_text(p, "Wilde"); p.click("#r-sel [data-sel=dict]")
         p.wait_for_function("() => /irischer Schriftsteller/.test(document.getElementById('rs-body').innerText)")
@@ -779,6 +782,7 @@ class DocHeinzUiTests(DocHeinzBase):
         p.wait_for_selector("#reader", state="hidden")
         p.click("#b-set"); p.check("#sw-full")                                                      # Einstellung auf der Startseite
         self.assertEqual(p.evaluate("() => localStorage.getItem('heinz_docheinz_full')"), "1")
+        p.click("#b-lib")
         p.locator("#list .dh-book").first.click()
         p.wait_for_selector("#reader:not([hidden])")
         self.assertGreaterEqual(p.evaluate("() => window.__fs"), 1)
@@ -798,8 +802,8 @@ class DocHeinzUiTests(DocHeinzBase):
         p.add_init_script("if(!localStorage.getItem('heinz_settings'))localStorage.setItem('heinz_settings', JSON.stringify({lang:'de', theme:'dk'}));")
         p.goto(self.srv.base + URL)
         p.wait_for_selector("html[data-dh=ready]")
-        p.wait_for_selector("#b-cam:not([hidden])")
-        p.click("#b-cam")
+        p.click("#b-plus"); p.wait_for_selector(".sl-punkt[data-id=cam]")
+        p.click(".sl-punkt[data-id=cam] button")
         p.wait_for_selector("#cam:not([hidden])")
         self.assertTrue(p.locator("#cam-g").is_visible())                       # Rahmen als Hilfe
         self.assertTrue(p.locator("#cam-l").is_hidden())                        # ohne Sensorwert kein Ring
@@ -1495,6 +1499,7 @@ class DocHeinzUiTests(DocHeinzBase):
         self.assertEqual(p.locator("#sel-ai option").count(), 2)       # Standard + Konfiguration, keine Modellflut
         self.choose(p, "#sel-ai", "c9")
         self.assertIn("qwen:7b", p.inner_text("#ai-cur"))
+        p.click("#b-lib")
         p.locator("#list .dh-book").first.click()
         p.wait_for_selector("#reader:not([hidden])")
         self.tap(p, "top"); p.click("#r-set-b")
@@ -1523,6 +1528,7 @@ class DocHeinzUiTests(DocHeinzBase):
         p.click("#b-set")
         self.choose(p, "#sel-ai", "c1")
         self.assertIn("Leser", p.inner_text("#ai-cur"))
+        p.click("#b-lib")
         p.locator("#list .dh-book").first.click()
         p.wait_for_selector("#reader:not([hidden])")
         self.select_text(p, "kurzer")
@@ -1852,6 +1858,45 @@ class DocHeinzUiTests(DocHeinzBase):
         self.assertEqual(d["herkunft"]["buch"], d["titel"]); self.assertIn("Teil 1", d["herkunft"]["kapitel"])
         p.click("#notes [data-nt=sendall]")
         p.wait_for_function("async () => { const { HeinzPostfach } = await import('/lib/shared/postfach.js'); return HeinzPostfach.offen('wikiheinz').length === 2; }")
+        self.assertEqual(p.errors, [])
+
+    def test_tabs_menu_on_the_right_and_import_bar_from_the_left(self):
+        p = self.open(lang="de")
+        self.add(p, ("a.txt", "text/plain", b"Hallo Welt."))
+        p.wait_for_selector("#list .dh-open")
+        self.assertEqual(p.locator("#tabs .dh-ntab").count(), 5)
+        self.assertEqual(p.locator("#tabs .dh-ntab").all_inner_texts(), ["Bibliothek", "Notizen", "Wörterbücher", "Statistik", "Einstellungen"])
+        self.assertTrue(p.locator("#b-plus").is_visible())
+        for tab, panel in (("b-set", "setp"), ("b-dict", "dict"), ("b-stat", "stat"), ("b-notes", "notes")):
+            p.click("#" + tab)
+            self.assertTrue(p.locator("#" + panel).is_visible(), panel)
+            self.assertTrue(p.locator("#sec-shelf").is_hidden())
+            self.assertTrue(p.locator("#b-plus").is_hidden())
+            self.assertEqual(p.locator("#tabs .dh-ntab.on").count(), 1)
+        p.click("#b-lib")
+        self.assertTrue(p.locator("#sec-shelf").is_visible())
+        self.assertEqual([p.locator("#" + x).is_hidden() for x in ("setp", "dict", "stat", "notes")], [True] * 4)
+        # Import-Leiste von links über „+“
+        p.click("#b-plus"); p.wait_for_selector(".sl-leiste.open")
+        p.wait_for_timeout(350)
+        self.assertEqual(p.evaluate("() => document.querySelector('.sl-leiste').getBoundingClientRect().left < 40"), True)
+        self.assertEqual(p.locator(".sl-kragen").is_visible(), False)
+        with p.expect_file_chooser() as fc:
+            p.click(".sl-punkt[data-id=files] button")
+        self.assertTrue(fc.value.is_multiple())
+        self.assertFalse(p.locator(".sl-leiste.open").count())
+        # Menü rechts über die drei Balken, Sprache bleibt bedienbar, Darstellung umschaltbar
+        p.click("#b-menu"); p.wait_for_selector("#menu.open"); p.wait_for_timeout(350)
+        self.assertEqual(p.evaluate("() => { const r = document.getElementById('menu').getBoundingClientRect(); return Math.round(r.right) === innerWidth && r.left > innerWidth * 0.2; }"), True)
+        self.assertIn("Hub", p.locator("#menu").inner_text())
+        p.click("#mn-theme [data-th=lt]")
+        self.assertEqual(p.evaluate("() => document.documentElement.getAttribute('data-theme')"), "lt")
+        p.click("#menu-scrim", position={"x": 10, "y": 300})
+        self.assertFalse(p.locator("#menu.open").count())
+        p.click("#lang-btn")
+        p.wait_for_selector("#b-menu")
+        self.assertEqual(p.locator("#b-menu").count(), 1)
+        self.assertEqual(p.locator("#b-lib span").inner_text(), "Library")
         self.assertEqual(p.errors, [])
 
     def test_small_viewport_and_both_themes_have_no_overflow(self):

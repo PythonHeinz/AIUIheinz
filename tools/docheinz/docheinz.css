@@ -365,3 +365,38 @@ body.dh-drop .dh-shelf { outline: 2px dashed var(--acc, var(--pri)); outline-off
 .dh-ntc.c0::before { background: #e0b01c; } .dh-ntc.c1::before { background: #4aaa6e; } .dh-ntc.c2::before { background: #5a96e6; } .dh-ntc.c3::before { background: #dc6ea0; }
 .dh-tgf { display: flex; flex-direction: column; gap: 6px; margin: 8px 0; }
 .dh-mq .dh-tags { margin-top: 4px; }
+
+/* ---------- Neugestaltung: Reiterleiste, bildschirmfüllende Bibliothek, Menü rechts, „+“ ---------- */
+.dh-nav { position: sticky; top: 58px; z-index: 9; display: flex; background: var(--surf); border-bottom: 1px solid var(--line); }
+.dh-ntab { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 52px; padding: 6px 2px 4px; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--sub); font: inherit; font-size: .68rem; cursor: pointer; }
+.dh-ntab span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dh-ntab.on { color: var(--txt); border-bottom-color: var(--acc, var(--pri)); font-weight: 600; }
+.dh-ntab.on .i { color: var(--acc, var(--pri)); }
+.dh-shelf[hidden] { display: none; }
+.dh { min-height: calc(100dvh - 58px - 52px); padding-bottom: 96px; }
+.dh-libhead { display: flex; align-items: baseline; justify-content: space-between; margin: 4px 2px 8px; }
+.dh-libhead b { font-size: .75rem; letter-spacing: .14em; text-transform: uppercase; color: var(--sub); }
+.dh-list { min-height: 58dvh; }
+.dh-fab { position: fixed; right: 18px; bottom: max(20px, env(safe-area-inset-bottom)); z-index: 30; width: 60px; height: 60px; border-radius: 50%; border: 0; display: flex; align-items: center; justify-content: center; background: var(--acc, var(--pri)); color: var(--onacc, #fff); box-shadow: 0 6px 20px rgba(0,0,0,.35); cursor: pointer; }
+.dh-fab .i { width: 28px; height: 28px; }
+.dh-fab[hidden] { display: none; }
+/* die Leiste der gemeinsamen Seitenleiste wird nur über „+“ geöffnet: kein Kragen am Rand, kein Seitenrand */
+.sl-kragen { display: none; }
+body.sl-an { padding-left: 0; }
+#app-header .slot.right { display: flex; align-items: center; gap: 6px; }
+#b-menu { width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; border: 0; background: transparent; color: var(--txt); border-radius: 50%; cursor: pointer; }
+.dh-scrim { position: fixed; inset: 0; z-index: 44; display: none; background: rgba(0,0,0,.35); }
+.dh-scrim.open { display: block; }
+.dh-menu { position: fixed; top: 0; right: 0; bottom: 0; z-index: 45; width: min(78vw, 420px); display: flex; flex-direction: column; background: var(--surf); border: 1px solid var(--ol); border-right: 0; border-radius: 26px 0 0 26px; transform: translateX(105%); visibility: hidden; transition: transform .2s ease, visibility 0s .2s; }
+.dh-menu.open { transform: none; visibility: visible; transition: transform .2s ease; }
+.dh-mh { display: flex; align-items: center; justify-content: space-between; padding: max(8px, env(safe-area-inset-top)) 8px 4px 22px; min-height: 56px; }
+.dh-mh b { font-size: 1.1rem; font-weight: 600; }
+.dh-mb { overflow-y: auto; overscroll-behavior: contain; padding: 0 14px max(24px, env(safe-area-inset-bottom)); }
+.dh-mb .caps { margin: 18px 4px 6px; }
+.dh-mb a.row { text-decoration: none; color: inherit; }
+.dh-seg { display: flex; gap: 6px; }
+.dh-seg button { flex: 1; min-height: 44px; border-radius: 999px; border: 1px solid var(--ol); background: var(--card); color: var(--txt); font: inherit; cursor: pointer; }
+.dh-seg button.on { background: var(--acc, var(--pri)); border-color: var(--acc, var(--pri)); color: var(--onacc, #fff); }
+.dh-setp, .dh-dict, .dh-stat, .dh-notes { min-height: 60dvh; }
+.dh-setp[hidden], .dh-dict[hidden], .dh-stat[hidden], .dh-notes[hidden] { display: none; }
+.dh-fth { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
