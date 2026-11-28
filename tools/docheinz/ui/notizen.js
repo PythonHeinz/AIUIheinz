@@ -25,9 +25,9 @@ export function renderNotes(keepFocus) {
     const head = el('div', 'dh-fth'); head.append(el('b', '', t('nt_title')), btn('pill', t('ft_close'), { nt: 'close' })); box.appendChild(head);
     if (!all.length) { box.appendChild(el('p', 'help', t('nt_none'))); return; }
     const q = el('input', 'inp'); q.id = 'nt-q'; q.type = 'search'; q.autocomplete = 'off'; q.spellcheck = false; q.placeholder = t('nt_search'); q.value = S.q; box.appendChild(q);
-    const cols = el('div', 'dh-chips');
+    const cols = el('div', 'dh-chips dh-ntcrow');
     cols.appendChild(btn('pill' + (!S.color ? ' acc' : ''), t('tg_all'), { ntc: '' }));
-    COLORS.forEach((k, i) => { const b = btn('pill dh-ntc c' + i + (S.color === k ? ' acc' : ''), t('mk_' + k), { ntc: k }); b.setAttribute('aria-pressed', S.color === k ? 'true' : 'false'); cols.appendChild(b); });
+    COLORS.forEach((k, i) => { const b = btn('dh-ntc c' + i + (S.color === k ? ' on' : ''), '', { ntc: k }); b.setAttribute('aria-label', t('mk_' + k)); b.title = t('mk_' + k); b.setAttribute('aria-pressed', S.color === k ? 'true' : 'false'); cols.appendChild(b); });
     cols.appendChild(btn('pill' + (S.notesOnly ? ' acc' : ''), t('mk_onlyN'), { nt: 'notes' }));
     box.appendChild(cols);
     if (tags.length) {

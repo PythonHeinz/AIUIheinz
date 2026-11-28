@@ -361,8 +361,11 @@ body.dh-drop .dh-shelf { outline: 2px dashed var(--acc, var(--pri)); outline-off
 .dh-ni .dh-mq .n { display: block; margin-top: 6px; white-space: pre-wrap; opacity: .85; }
 .dh-nside { display: flex; flex-direction: column; justify-content: center; }
 .dh-nedit { flex: 1 0 100%; display: flex; flex-direction: column; gap: 8px; padding: 6px 0 10px; }
-.dh-ntc::before { content: ''; display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
-.dh-ntc.c0::before { background: #e0b01c; } .dh-ntc.c1::before { background: #4aaa6e; } .dh-ntc.c2::before { background: #5a96e6; } .dh-ntc.c3::before { background: #dc6ea0; }
+.dh-ntcrow { flex-wrap: nowrap; align-items: center; }
+.dh-ntcrow .pill { flex: 0 0 auto; white-space: nowrap; min-width: 0; padding-left: 12px; padding-right: 12px; }
+.dh-ntc { flex: 0 0 auto; width: 34px; height: 34px; padding: 0; border-radius: 50%; border: 2px solid transparent; cursor: pointer; }
+.dh-ntc.c0 { background: #e0b01c; } .dh-ntc.c1 { background: #4aaa6e; } .dh-ntc.c2 { background: #5a96e6; } .dh-ntc.c3 { background: #dc6ea0; }
+.dh-ntc.on { border-color: var(--txt); box-shadow: 0 0 0 2px var(--surf) inset; }
 .dh-tgf { display: flex; flex-direction: column; gap: 6px; margin: 8px 0; }
 .dh-mq .dh-tags { margin-top: 4px; }
 
