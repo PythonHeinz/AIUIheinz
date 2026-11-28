@@ -17,7 +17,6 @@
     <button type="button" class="dh-ntab" id="b-notes" data-view="notes"><svg class="i"><use href="../../lib/icons.svg#i-pencil"/></svg><span data-i="nt_btn"></span></button>
     <button type="button" class="dh-ntab" id="b-dict" data-view="dict"><svg class="i"><use href="../../lib/icons.svg#i-language"/></svg><span data-i="d_btn"></span></button>
     <button type="button" class="dh-ntab" id="b-stat" data-view="stat"><svg class="i"><use href="../../lib/icons.svg#i-gauge"/></svg><span data-i="st_btn"></span></button>
-    <button type="button" class="dh-ntab" id="b-set" data-view="set"><svg class="i"><use href="../../lib/icons.svg#i-sliders"/></svg><span data-i="tab_set"></span></button>
 </nav>
 <main class="page dh" id="lib">
     <div class="notice" id="msg" role="status" hidden></div>
@@ -34,22 +33,12 @@
         <div id="list" class="panel dh-list" aria-live="polite"></div>
         <p class="dh-empty" id="empty" hidden></p>
     </section>
-    <div class="panel dh-setp" id="setp" hidden>
-        <div class="dh-fth"><b data-i="a_title"></b><button type="button" class="pill" id="setp-close" data-i="ft_close"></button></div>
-        <label class="fld"><span data-i="r_aiSel"></span><select class="sel" id="sel-ai"></select></label>
-        <p class="help" id="ai-cur"></p>
-        <label class="row"><span class="tx"><b data-i="r_askFirst"></b><small data-i="r_askFirstS"></small></span><span class="sw"><input type="checkbox" id="sw-askfirst"><i></i></span></label>
-        <p class="help" data-i="r_aiHint"></p>
-        <p class="help"><a href="../../dashboard.html" data-i="r_aiDash"></a></p>
-        <label class="row"><span class="tx"><b data-i="w_row"></b><small data-i="w_rowS"></small></span><span class="sw"><input type="checkbox" id="sw-wiki"><i></i></span></label>
-        <p class="help" id="wiki-hint" hidden></p>
-        <label class="row"><span class="tx"><b data-i="r_full"></b><small data-i="r_fullS"></small></span><span class="sw"><input type="checkbox" id="sw-full"><i></i></span></label>
-    </div>
     <div class="panel dh-dict" id="dict" hidden></div>
     <div class="panel dh-stat" id="stat" hidden></div>
     <div class="panel dh-notes" id="notes" hidden></div>
 </main>
-<button type="button" class="dh-fab" id="b-plus" data-i-label="add" aria-haspopup="true"><svg class="i"><use href="../../lib/icons.svg#i-plus"/></svg></button>
+<div class="dh-pop" id="add-pop" role="menu" hidden></div>
+<button type="button" class="dh-fab" id="b-plus" data-i-label="add" aria-haspopup="true" aria-expanded="false"><svg class="i"><use href="../../lib/icons.svg#i-plus"/></svg></button>
 <input type="file" id="file" class="sr-only" multiple accept=".epub,.md,.markdown,.txt,.html,.htm,.xhtml,.pdf,application/pdf,image/*,.jpg,.jpeg,.png,.webp,application/epub+zip,text/plain,text/markdown,text/html">
 <input type="file" id="file-img" class="sr-only" multiple accept="image/*">
 <input type="file" id="file-cam" class="sr-only" accept="image/*" capture="environment">
@@ -58,11 +47,15 @@
 <section class="dh-menu" id="menu" aria-label="Menu" aria-hidden="true">
     <div class="dh-mh"><b data-i="mn_title"></b><button type="button" class="ibtn" id="menu-x" data-i-label="ft_close"><svg class="i"><use href="../../lib/icons.svg#i-x"/></svg></button></div>
     <div class="dh-mb">
-        <div class="caps" data-i="mn_tools"></div>
-        <a class="row" href="/"><span class="tile"><svg class="i"><use href="../../lib/icons.svg#i-heinz"/></svg></span><span class="tx"><b data-i="mn_hub"></b><small data-i="mn_hubS"></small></span></a>
-        <a class="row" href="../../chat.html"><span class="tile"><svg class="i"><use href="../../lib/icons.svg#i-chats"/></svg></span><span class="tx"><b data-i="mn_chat"></b><small data-i="mn_chatS"></small></span></a>
-        <a class="row" href="../../dashboard.html"><span class="tile"><svg class="i"><use href="../../lib/icons.svg#i-sliders"/></svg></span><span class="tx"><b data-i="mn_dash"></b><small data-i="mn_dashS"></small></span></a>
-        <a class="row" href="../wikiheinz/index.html"><span class="tile"><svg class="i"><use href="../../lib/icons.svg#i-globe"/></svg></span><span class="tx"><b data-i="mn_wiki"></b><small data-i="mn_wikiS"></small></span></a>
+        <div class="caps" data-i="a_title"></div>
+    <label class="fld"><span data-i="r_aiSel"></span><select class="sel" id="sel-ai"></select></label>
+            <p class="help" id="ai-cur"></p>
+            <label class="row"><span class="tx"><b data-i="r_askFirst"></b><small data-i="r_askFirstS"></small></span><span class="sw"><input type="checkbox" id="sw-askfirst"><i></i></span></label>
+            <p class="help" data-i="r_aiHint"></p>
+            <p class="help"><a href="../../dashboard.html" data-i="r_aiDash"></a></p>
+            <label class="row"><span class="tx"><b data-i="w_row"></b><small data-i="w_rowS"></small></span><span class="sw"><input type="checkbox" id="sw-wiki"><i></i></span></label>
+            <p class="help" id="wiki-hint" hidden></p>
+            <label class="row"><span class="tx"><b data-i="r_full"></b><small data-i="r_fullS"></small></span><span class="sw"><input type="checkbox" id="sw-full"><i></i></span></label>
         <div class="caps" data-i="mn_look"></div>
         <div class="dh-seg" id="mn-theme" role="group"><button type="button" data-th="auto" data-i="t_auto"></button><button type="button" data-th="lt" data-i="t_lt"></button><button type="button" data-th="dk" data-i="t_dk"></button></div>
         <div class="caps" data-i="mn_store"></div>

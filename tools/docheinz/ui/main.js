@@ -22,7 +22,6 @@ import { bookChapters } from './volltext.js';
 import { cloudState, cloudModels, transcribe } from './cloud.js';
 import { COLORS } from '../mod/markierung.js';
 import { initDict, setDictOpen } from './woerterbuch.js';
-import { baueSeitenleiste } from '../../../lib/shared/seitenleiste.js';
 import { buildAiChips } from './auswahl.js';
 import { wikiOn, setWikiOn, wikiAllowed } from './wikipedia.js';
 import { openReader, close as closeReader, applyTheme, applySize, applyBtns, relabel, THEMES } from './leser.js';
@@ -545,25 +544,25 @@ async function fullSearch() {
 }
 
 // ---------- Aufbau der Oberfläche: Reiter, Menü rechts, Import-Leiste links ----------
-const VIEWS = ['lib', 'notes', 'dict', 'stat', 'set'];
+const VIEWS = ['lib', 'notes', 'dict', 'stat'];
 function setView(v) {
     if (!VIEWS.includes(v)) v = 'lib';
     state.view = v;
     $('sec-shelf').hidden = v !== 'lib';
     $('b-plus').hidden = v !== 'lib';
-    if (v !== 'lib') addBar.schliesse();
-    $('setp').hidden = v !== 'set';
-    setNotesOpen(v === 'notes'); setDictOpen(v === 'dict'); setStatOpen(v === 'set' ? false : v === 'stat');
-    if (v === 'set') { $('sw-full').checked = state.full; buildAiChips(t); syncWiki(); }
+    if (v !== 'lib') popOpen(false);
+    setNotesOpen(v === 'notes'); setDictOpen(v === 'dict'); setStatOpen(v === 'stat');
     document.querySelectorAll('#tabs .dh-ntab').forEach(b => { const on = b.dataset.view === v; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
     window.scrollTo(0, 0);
 }
 const syncWiki = () => { const ok = wikiAllowed(); $('sw-wiki').checked = ok && wikiOn(); $('sw-wiki').disabled = !ok; $('wiki-hint').hidden = ok; $('wiki-hint').textContent = ok ? '' : t('w_needOnline'); };
-let addBar = { schliesse() {}, oeffne() {} };
+function popOpen(on) {
+    const pop = $('add-pop'); pop.hidden = !on; $('b-plus').setAttribute('aria-expanded', on ? 'true' : 'false');
+}
 function menuOpen(on) {
     $('menu').classList.toggle('open', on); $('menu-scrim').classList.toggle('open', on); $('menu').setAttribute('aria-hidden', on ? 'false' : 'true');
     const b = $('b-menu'); if (b) b.setAttribute('aria-expanded', on ? 'true' : 'false');
-    if (on) { addBar.schliesse(); document.querySelectorAll('#mn-theme button').forEach(x => x.classList.toggle('on', x.dataset.th === Heinz.theme)); }
+    if (on) { popOpen(false); $('sw-full').checked = state.full; buildAiChips(t); syncWiki(); document.querySelectorAll('#mn-theme button').forEach(x => x.classList.toggle('on', x.dataset.th === Heinz.theme)); }
 }
 function addHamburger() {          // drei Balken rechts in der gemeinsamen Kopfzeile (die Kopfzeile selbst bleibt unverändert; sie wird bei Sprachwechsel neu gezeichnet)
     const slot = document.querySelector('#app-header .slot.right');
@@ -576,17 +575,23 @@ function addHamburger() {          // drei Balken rechts in der gemeinsamen Kopf
 function initChrome() {
     document.querySelectorAll('#tabs .dh-ntab').forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
     document.addEventListener('dh-view', (e) => setView(e.detail));
-    addBar = baueSeitenleiste({ label: t('pl_label') });
-    const pick = (id) => () => { addBar.schliesse(); $(id).click(); };
-    const pk = {};
-    pk.files = addBar.punkt({ id: 'files', icon: 'i-doc', titel: t('pl_files'), unter: t('pl_filesS'), klick: pick('file') });
-    pk.photos = addBar.punkt({ id: 'photos', icon: 'i-layers', titel: t('pl_photos'), unter: t('pl_photosS'), klick: pick('file-img') });
-    if (cameraSupported()) pk.cam = addBar.punkt({ id: 'cam', icon: 'i-expand', titel: t('pl_cam'), unter: t('pl_camS'), klick: () => { addBar.schliesse(); openCamera({ t, onDone: (pg) => addFiles([], pg), onCancel: () => {}, onError: () => msg(t('k_denied'), 'warn') }); } });
-    const relabelBar = () => { [['files', 'pl_files', 'pl_filesS'], ['photos', 'pl_photos', 'pl_photosS'], ['cam', 'pl_cam', 'pl_camS']].forEach(([k, a, b]) => pk[k] && pk[k].setze(t(a), t(b))); };
-    $('b-plus').addEventListener('click', () => { menuOpen(false); addBar.oeffne(!addBar.offen()); });
+    const pop = $('add-pop'), pk = {};
+    const item = (id, icon, key, hint, go) => {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'dh-popi'; b.dataset.id = id; b.setAttribute('role', 'menuitem');
+        b.innerHTML = '<span class="dh-poptile"><svg class="i"><use href="../../lib/icons.svg#' + icon + '"/></svg></span><span class="dh-poptx"><b></b><small></small></span>';
+        b.addEventListener('click', () => { popOpen(false); go(); });
+        pop.appendChild(b); pk[id] = { b, key, hint };
+    };
+    item('files', 'i-doc', 'pl_files', 'pl_filesS', () => $('file').click());
+    item('photos', 'i-layers', 'pl_photos', 'pl_photosS', () => $('file-img').click());
+    if (cameraSupported()) item('cam', 'i-expand', 'pl_cam', 'pl_camS', () => openCamera({ t, onDone: (pg) => addFiles([], pg), onCancel: () => {}, onError: () => msg(t('k_denied'), 'warn') }));
+    const relabelBar = () => Object.values(pk).forEach(x => { x.b.querySelector('b').textContent = t(x.key); x.b.querySelector('small').textContent = t(x.hint); });
+    relabelBar();
+    $('b-plus').addEventListener('click', (e) => { e.stopPropagation(); menuOpen(false); popOpen($('add-pop').hidden); });
+    document.addEventListener('click', (e) => { if (!$('add-pop').hidden && !e.target.closest('#add-pop')) popOpen(false); });
     $('menu-x').addEventListener('click', () => menuOpen(false));
     $('menu-scrim').addEventListener('click', () => menuOpen(false));
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('menu').classList.contains('open')) menuOpen(false); });
+    document.addEventListener('keydown', (e) => { if (e.key !== 'Escape') return; if ($('menu').classList.contains('open')) menuOpen(false); else popOpen(false); });
     $('mn-theme').addEventListener('click', (e) => { const b = e.target.closest('button[data-th]'); if (!b) return; Heinz.setTheme(b.dataset.th); menuOpen(true); });
     addHamburger(); Heinz.onLang(() => { addHamburger(); relabelBar(); });
     setView('lib');
@@ -691,7 +696,6 @@ async function start() {
     initNotes({ t, say: msg, books: () => state.books, open: (id, jump) => openBook(id, jump), refresh: () => render(), save: async (id, marks) => { try { await state.db.update(id, { marks }); } catch { msg(t('e_open'), 'err'); } } });
     $('tagbar').addEventListener('click', (e) => { const c = e.target.closest('button[data-tag]'); if (!c) return; state.tag = c.dataset.tag; render(); });
     $('sw-wiki').addEventListener('change', (e) => setWikiOn(e.target.checked));
-    $('setp-close').addEventListener('click', () => setView('lib'));
     $('sw-full').addEventListener('change', (e) => { state.full = e.target.checked; HeinzStore.set(K('full'), state.full ? 1 : 0); });
     $('ft').addEventListener('click', (e) => {
         const b = e.target.closest('[data-ft]');
