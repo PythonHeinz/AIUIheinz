@@ -5,6 +5,7 @@ Projekt „Heinz UI“: Weboberfläche für lokale Modelle (Ollama in Termux, Pi
 ## Aktive Arbeit
 Jeder Strang trägt vor der ersten Änderung eine Zeile ein (Datum, Strangname, Vorhaben, berührte Dateien), pusht sofort und löscht die Zeile nach dem Push. Zeilen älter als 24 Stunden gelten als verwaist; vor dem Entfernen den Entwickler fragen.
 Aktuell:
+- 28.11.2026, AIUIheinz-docHeinz: Neugestaltung der Oberfläche (Bibliothek als Hauptfläche, Reiterleiste, Menü rechts, Import über „+“ als Leiste von links). Berührt nur `tools/docheinz/` (`index.html`, `docheinz.css`, `ui/main.js`, `ui/i18n.js`, Panels `ui/woerterbuch.js`, `ui/statistik.js`, `ui/notizen.js`), nutzt `lib/shared/seitenleiste.js` nur lesend; dazu Tests und Doku.
 
 Stand: 26.11.2026, Commit siehe `git log -1`. Version 1.0 (`VERSION.txt`). Alles Folgende lief nur in simulierten Tests (Playwright, simuliertes Ollama), wenn nicht ausdrücklich „am Handy bestätigt“ steht.
 
