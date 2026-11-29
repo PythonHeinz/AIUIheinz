@@ -384,7 +384,8 @@ class WissenChatTests(unittest.TestCase):
             page.wait_for_selector("#menu-sheet.open")
             self.assertFalse(page.evaluate("document.querySelector('.sl-leiste').classList.contains('open')"), "the bar closes when the menu opens")
             # Seitenrand: der Inhalt beginnt rechts neben der Kerbe, und die Tippfläche der Kerbe ist groß genug
-            self.assertGreaterEqual(page.evaluate("document.querySelector('.app').getBoundingClientRect().left"), box["x"] + box["width"] - 6, "the content does not run under the collar")
+            self.assertGreaterEqual(page.evaluate("document.querySelector('.cwrap').getBoundingClientRect().left"), box["x"] + box["width"] - 6, "the content does not run under the collar")
+            self.assertLessEqual(page.evaluate("document.querySelector('.top').getBoundingClientRect().left"), 16, "the header row stays where it was")
             self.assertGreaterEqual(page.evaluate("(() => { const r = document.querySelector('.sl-kragen').getBoundingClientRect(); return r.height; })()"), 60)
             page.goto(self.server.base + "/chat.html")
             page.wait_for_function("document.documentElement.dataset.heinzChat === 'ready'")
