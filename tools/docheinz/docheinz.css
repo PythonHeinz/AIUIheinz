@@ -191,6 +191,8 @@ body.dh-drop .dh-shelf { outline: 2px dashed var(--acc, var(--pri)); outline-off
 /* Platz für das Suchfeld, das Chrome bei Markierungen unten einblendet (Einstellung „Platz lassen“, Standard an) */
 .dh-reader[data-gap='1'] .dh-sheet { bottom: calc(100px + env(safe-area-inset-bottom)); padding-bottom: 12px; border-radius: 16px; border: 1px solid var(--rline); left: 8px; right: 8px; max-height: 52%; }
 .dh-reader[data-gap='1'] .dh-ana { padding-bottom: calc(100px + env(safe-area-inset-bottom)); }
+.dh-reader.kb .dh-ana { bottom: var(--kb, 0px); padding-bottom: 8px; }   /* Tastatur offen: Unterkante über die Tastatur, kein Platz für Chromes Suchfeld nötig */
+.dh-reader.kb .dh-sheet, .dh-reader.kb[data-gap='1'] .dh-sheet { bottom: var(--kb, 0px); }
 .dh-ai { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
 .dh-ai button { text-align: left; min-height: 40px; padding: 6px 12px; border-radius: 12px; border: 1px solid var(--rline); background: transparent; color: var(--rt); font: inherit; font-size: .88rem; cursor: pointer; }
 .dh-ai button.on { border-color: var(--rlink); color: var(--rlink); font-weight: 600; }
@@ -406,3 +408,8 @@ body.dh-drop .dh-shelf { outline: 2px dashed var(--acc, var(--pri)); outline-off
 .dh-dict, .dh-stat, .dh-notes { min-height: 60dvh; }
 .dh-dict[hidden], .dh-stat[hidden], .dh-notes[hidden] { display: none; }
 .dh-fth { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+/* Ansicht der Notizen: Auswahl Schlagwort mit Anzahl und Schalter Buch / Schlagwort direkt über der Liste (wie im Dashboard) */
+.dh-viewrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 2px 0 0; }
+.dh-tagsel { flex: 1 1 auto; min-width: 0; max-width: 52%; }
+.dh-swl { display: flex; align-items: center; gap: 8px; font-size: .85rem; color: var(--sub); cursor: pointer; }
+.dh-swl .on { color: var(--txt); font-weight: 600; }

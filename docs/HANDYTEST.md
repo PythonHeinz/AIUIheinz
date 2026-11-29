@@ -416,3 +416,9 @@ Messwerte (Tempo je Eintrag, Trefferquote an einem Testsatz) bitte an den Strang
 2. Drei Balken rechts in der Kopfzeile: Menü von rechts mit App-Einstellungen (KI-Konfiguration, Frage vorab, Wikipedia online, Immer Vollbild), Darstellung Auto/Hell/Dunkel und Speicher. Tipp daneben schließt es. Keine Hub-Einträge.
 3. Runder „+“-Knopf unten rechts in der Bibliothek: Fenster direkt darüber mit Bücher und Dateien, Fotos von Seiten, Kamera. Tipp daneben schließt es. Jeder Punkt öffnet die Auswahl bzw. die Kamera wie bisher.
 4. Beim Lesen (Leser offen) ist weder „+“ noch Reiterleiste zu sehen.
+
+### Y25: Notizen-Ansicht und Tastatur beim Erklären (nur simuliert getestet)
+1. Notizen: direkt über der Liste ein Auswahlfeld „Alle · N“ (Schlagwörter mit Anzahl) und der Schalter Buch / Schlagwort. Auswahl und Schalter ändern die Liste sofort.
+2. Im Buch Text markieren, „Erklären“, dann in die Frage-Zeile tippen: die Eingabezeile steht über der Tastatur und bleibt sichtbar, auch beim Schreiben mehrerer Zeilen. Dasselbe im Notizfenster (Notiz schreiben): Feld und „Speichern“ sind über der Tastatur.
+3. Tastatur schließen: das Fenster rutscht wieder nach unten.
+

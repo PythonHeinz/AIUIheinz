@@ -30,19 +30,18 @@ export function renderNotes(keepFocus) {
     COLORS.forEach((k, i) => { const b = btn('dh-ntc c' + i + (S.color === k ? ' on' : ''), '', { ntc: k }); b.setAttribute('aria-label', t('mk_' + k)); b.title = t('mk_' + k); b.setAttribute('aria-pressed', S.color === k ? 'true' : 'false'); cols.appendChild(b); });
     cols.appendChild(btn('pill' + (S.notesOnly ? ' acc' : ''), t('mk_onlyN'), { nt: 'notes' }));
     box.appendChild(cols);
-    if (tags.length) {
-        const tb = el('div', 'dh-chips');
-        tb.appendChild(btn('pill' + (!S.tag ? ' acc' : ''), t('tg_all'), { ntt: '' }));
-        tags.forEach(x => { const on = S.tag && x.tag.toLowerCase() === S.tag.toLowerCase(); const b = btn('pill' + (on ? ' acc' : ''), '#' + x.tag + ' ' + x.count, { ntt: x.tag }); b.setAttribute('aria-pressed', on ? 'true' : 'false'); tb.appendChild(b); });
-        box.appendChild(tb);
-    }
-    const by = el('div', 'dh-chips');
-    by.appendChild(el('small', 'help', t('nt_by')));
-    [['book', 'nt_byBook'], ['tag', 'nt_byTag'], ['color', 'nt_byColor']].forEach(([k, key]) => by.appendChild(btn('pill' + (S.by === k ? ' acc' : ''), t(key), { ntb: k })));
-    box.appendChild(by);
+    const view = el('div', 'dh-viewrow');
+    const sel = el('select', 'sel dh-tagsel'); sel.id = 'nt-tag'; sel.setAttribute('aria-label', t('tg_btn'));
+    const o0 = el('option', '', t('tg_all') + ' · ' + all.length); o0.value = ''; sel.appendChild(o0);
+    tags.forEach(x => { const o = el('option', '', '#' + x.tag + ' · ' + x.count); o.value = x.tag; sel.appendChild(o); });
+    sel.value = S.tag; view.appendChild(sel);
+    const sw = el('label', 'dh-swl'); sw.append(el('span', S.by === 'book' ? 'on' : '', t('nt_byBook')));
+    const tg = el('span', 'sw'); const cb = document.createElement('input'); cb.type = 'checkbox'; cb.id = 'nt-by'; cb.checked = S.by === 'tag'; cb.setAttribute('aria-label', t('nt_by'));
+    tg.append(cb, document.createElement('i')); sw.append(tg, el('span', S.by === 'tag' ? 'on' : '', t('nt_byTag'))); view.appendChild(sw);
     box.appendChild(el('p', 'help', t('nt_count', { n: c.marks, b: c.books, m: c.notes })));
     const ex = el('div', 'dh-xb'); ex.append(btn('pill', t('m_copyMd'), { nt: 'copy' }), btn('pill acc', t('m_export'), { nt: 'save' })); box.appendChild(ex);
     box.appendChild(btn('pill', t('nt_sendAll', { n: items.length }), { nt: 'sendall' }));
+    box.appendChild(view);
     for (const g of groupItems(items, S.by)) {
         const title = S.by === 'book' ? g.title : S.by === 'tag' ? (g.key === '' ? t('nt_untagged') : '#' + g.title) : g.key === 'pn' ? t('mk_pn') : t('mk_' + g.key);
         box.appendChild(el('div', 'dh-group', title + ' · ' + g.items.length));
@@ -111,12 +110,11 @@ export function initNotes(env) {
     S.env = env;
     const box = $('notes');
     box.addEventListener('input', (e) => { if (e.target.id === 'nt-q') { S.q = e.target.value; renderNotes(true); } });
+    box.addEventListener('change', (e) => { if (e.target.id === 'nt-tag') { S.tag = e.target.value; renderNotes(); } else if (e.target.id === 'nt-by') { S.by = e.target.checked ? 'tag' : 'book'; renderNotes(); } });
     box.addEventListener('click', async (e) => {
         const b = e.target.closest('button'); if (!b) return;
         const d = b.dataset;
         if ('ntc' in d) { S.color = d.ntc; renderNotes(); }
-        else if ('ntt' in d) { S.tag = d.ntt; renderNotes(); }
-        else if ('ntb' in d) { S.by = d.ntb; renderNotes(); }
         else if (d.nt === 'close') document.dispatchEvent(new CustomEvent('dh-view', { detail: 'lib' }));
         else if (d.nt === 'notes') { S.notesOnly = !S.notesOnly; renderNotes(); }
         else if (d.nt === 'copy') { try { await navigator.clipboard.writeText(markdown()); S.env.say(S.env.t('nt_copied'), 'ok'); } catch { S.env.say(S.env.t('nt_copyFail'), 'warn'); } }

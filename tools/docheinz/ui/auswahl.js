@@ -597,7 +597,22 @@ function openAna() {
     A.anaOpen = true;
     history.pushState({ dha: 1 }, ''); A.anaPushed = true;
     $('ra-q').focus({ preventScroll: true });
+    fitKeyboard();
 }
+// Bildschirmtastatur: Chrome verkleinert nur den sichtbaren Ausschnitt, nicht die feste Seite. Fenster und Notizblatt rücken deshalb mit ihrer Unterkante über die Tastatur (--kb), damit die Eingabezeile sichtbar bleibt.
+function fitKeyboard() {
+    const r = $('reader'), vv = window.visualViewport;
+    if (!r) return;
+    const kb = vv ? Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop)) : 0, on = kb > 80;
+    r.style.setProperty('--kb', (on ? kb : 0) + 'px'); r.classList.toggle('kb', on);
+    if (on) {
+        const f = document.activeElement;
+        if (!$('r-ana').hidden) { const b = $('ra-body'); if (b) b.scrollTop = b.scrollHeight; }
+        if (f && f.scrollIntoView && /^(TEXTAREA|INPUT)$/.test(f.tagName)) f.scrollIntoView({ block: 'nearest' });
+    }
+}
+if (window.visualViewport) { window.visualViewport.addEventListener('resize', fitKeyboard); window.visualViewport.addEventListener('scroll', fitKeyboard); }
+document.addEventListener('focusin', () => setTimeout(fitKeyboard, 250));
 export function closeAna(fromPop) {
     A.anaRun++;
     if (A.anaAc) { A.anaAc.abort(); A.anaAc = null; }

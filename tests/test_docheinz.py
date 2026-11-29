@@ -1820,13 +1820,13 @@ class DocHeinzUiTests(DocHeinzBase):
         self.assertTrue(p.locator("#notes").is_visible())
         self.assertIn("2 Einträge aus 2 Büchern", p.locator("#notes").inner_text())
         self.assertEqual(p.locator("#notes .dh-ni").count(), 2)
-        p.click("#notes [data-ntt=Mut]")
+        p.select_option("#nt-tag", "Mut")
         self.assertEqual(p.locator("#notes .dh-ni").count(), 2)
         p.click("#notes [data-ntc=b]")
         self.assertEqual(p.locator("#notes .dh-ni").count(), 1)
         self.assertIn("Angst frisst", p.locator("#notes .dh-ni").inner_text())
         p.click("#notes [data-ntc='']")
-        p.click("#notes [data-ntb=tag]")
+        p.check("#nt-by")
         self.assertEqual(p.locator("#notes .dh-group").count(), 2)
         p.fill("#nt-q", "erste")
         self.assertEqual(p.locator("#notes .dh-ni").count(), 2)          # unter jedem seiner zwei Schlagwörter einmal
@@ -1904,6 +1904,21 @@ class DocHeinzUiTests(DocHeinzBase):
         p.wait_for_selector("#b-menu")
         self.assertEqual(p.locator("#b-menu").count(), 1)
         self.assertEqual(p.locator("#b-lib span").inner_text(), "Library")
+        self.assertEqual(p.errors, [])
+
+    def test_note_sheet_moves_above_the_on_screen_keyboard(self):
+        p = self.open(lang="de")
+        self.start_book(p, "a.md", "text/markdown", "# Alpha\n\nMut ist wichtig im Leben. Weiter geht es mit Text.".encode())
+        self.mark(p, "Mut ist wichtig")
+        p.click("#r-mk [data-mk=note]")
+        p.wait_for_selector("#rs-note-t")
+        # Tastatur simulieren: der sichtbare Ausschnitt ist 320 px kürzer als die Seite
+        p.evaluate("""() => { const vv = window.visualViewport; Object.defineProperty(vv, 'height', { get: () => innerHeight - 320, configurable: true }); vv.dispatchEvent(new Event('resize')); }""")
+        p.wait_for_function("() => document.getElementById('reader').classList.contains('kb')")
+        self.assertTrue(p.evaluate("() => document.getElementById('r-sheet').getBoundingClientRect().bottom <= innerHeight - 320 + 1"))
+        self.assertTrue(p.evaluate("() => { const r = document.getElementById('rs-note-t').getBoundingClientRect(); return r.bottom <= innerHeight - 320 + 1 && r.top >= 0; }"))
+        p.evaluate("""() => { const vv = window.visualViewport; Object.defineProperty(vv, 'height', { get: () => innerHeight, configurable: true }); vv.dispatchEvent(new Event('resize')); }""")
+        p.wait_for_function("() => !document.getElementById('reader').classList.contains('kb')")
         self.assertEqual(p.errors, [])
 
     def test_small_viewport_and_both_themes_have_no_overflow(self):
