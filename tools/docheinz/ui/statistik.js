@@ -32,7 +32,7 @@ export function renderStat() {
     if (!S.open) return;
     const t = S.env.t, books = S.env.books(), log = S.env.log(), o = overview(books, log);
     const head = el('div', 'dh-fth'); head.append(el('b', '', t('st_title')));
-    const x = el('button', 'pill', t('ft_close')); x.type = 'button'; x.dataset.st = 'close'; head.appendChild(x); box.appendChild(head);
+    const x = el('button', 'ibtn dh-x'); x.type = 'button'; x.dataset.st = 'close'; x.title = t('ft_close'); x.setAttribute('aria-label', t('ft_close')); x.innerHTML = '<svg class="i"><use href="../../lib/icons.svg#i-x"/></svg>'; head.appendChild(x); box.appendChild(head);
     const kp = el('div', 'dh-kpis');
     [['st_today', o.today], ['st_week', o.week], ['st_total', o.total]].forEach(([k, v]) => { const c = el('div', 'dh-kpi'); c.append(el('b', '', dur(t, v) || '0'), el('small', '', t(k))); kp.appendChild(c); });
     box.appendChild(kp);

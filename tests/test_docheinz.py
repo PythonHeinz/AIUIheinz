@@ -1825,7 +1825,12 @@ class DocHeinzUiTests(DocHeinzBase):
         p.click("#notes [data-ntc=b]")
         self.assertEqual(p.locator("#notes .dh-ni").count(), 1)
         self.assertIn("Angst frisst", p.locator("#notes .dh-ni").inner_text())
+        self.assertIn("· 1", p.locator("#nt-tag option").first.inner_text())      # Zähler folgt dem Farbfilter
         p.click("#notes [data-ntc='']")
+        self.assertIn("· 2", p.locator("#nt-tag option").first.inner_text())
+        ys = p.evaluate("() => [...document.querySelectorAll('#notes .dh-xb3 button')].map(b => Math.round(b.getBoundingClientRect().top))")
+        self.assertEqual(len(ys), 3); self.assertEqual(len(set(ys)), 1)           # drei Pillen in einer Zeile
+        self.assertTrue(p.locator("#notes [data-nt=close] svg").count() == 1)
         p.check("#nt-by")
         self.assertEqual(p.locator("#notes .dh-group").count(), 2)
         p.fill("#nt-q", "erste")

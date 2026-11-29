@@ -422,3 +422,9 @@ Messwerte (Tempo je Eintrag, Trefferquote an einem Testsatz) bitte an den Strang
 2. Im Buch Text markieren, „Erklären“, dann in die Frage-Zeile tippen: die Eingabezeile steht über der Tastatur und bleibt sichtbar, auch beim Schreiben mehrerer Zeilen. Dasselbe im Notizfenster (Notiz schreiben): Feld und „Speichern“ sind über der Tastatur.
 3. Tastatur schließen: das Fenster rutscht wieder nach unten.
 
+
+### Y26: Notizen-Feinschliff (nur simuliert getestet)
+1. Notizen, Wörterbücher, Statistik: oben rechts ein X; Tipp führt zurück zur Bibliothek.
+2. Notizen: eine Farbe antippen, das Auswahlfeld zeigt „Alle · N“ mit der Zahl der gefilterten Einträge, auch die Schlagwort-Zahlen passen sich an.
+3. Kopieren, Exportieren, An WikiHeinz stehen nebeneinander in einer Zeile; Text lesbar, nichts abgeschnitten.
+4. Notizzeilen sind rund ein Drittel flacher: farbiger Balken links, Zitat einzeilig, darunter kleine Zeile; Symbole #, Teilen, Löschen waagerecht und gut treffbar. Tipp auf die Zeile öffnet das Buch an der Stelle; Schlagwort-Editor klappt weiter auf.

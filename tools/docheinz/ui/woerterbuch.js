@@ -114,7 +114,7 @@ async function render() {
     const t = D.env.t, db = D.env.db();
     const head = document.createElement('div'); head.className = 'dh-fth';
     const h = document.createElement('b'); h.textContent = t('d_title0');
-    const x = Object.assign(document.createElement('button'), { type: 'button', className: 'pill', textContent: t('ft_close') }); x.dataset.dc = 'close';
+    const x = Object.assign(document.createElement('button'), { type: 'button', className: 'ibtn dh-x', title: t('ft_close') }); x.dataset.dc = 'close'; x.setAttribute('aria-label', t('ft_close')); x.innerHTML = '<svg class="i"><use href="../../lib/icons.svg#i-x"/></svg>';
     head.append(h, x); box.appendChild(head);
     // Nur der neueste Aufruf zeichnet (D.seq): mehrere gleichzeitige Aufrufe (Fortschritt beim Import) verdoppelten sonst die Liste
     const list = db ? await db.dictList() : [];

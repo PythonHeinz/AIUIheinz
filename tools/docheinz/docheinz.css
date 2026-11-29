@@ -358,6 +358,18 @@ body.dh-drop .dh-shelf { outline: 2px dashed var(--acc, var(--pri)); outline-off
 .dh-notes[hidden] { display: none; }
 .dh-notes { display: flex; flex-direction: column; gap: 8px; }
 .dh-ni { position: relative; display: flex; flex-wrap: wrap; align-items: stretch; border-top: 1px solid var(--line); }
+.dh-xb3 { justify-content: space-between; flex-wrap: nowrap; gap: 6px; margin: 8px 0; }
+.dh-xb3 .pill { flex: 1 1 0; min-width: 0; padding-left: 6px; padding-right: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: .82rem; text-align: center; }
+.dh-x { flex: none; }
+.dh-ni { border-left: 4px solid transparent; padding-left: 8px; flex-wrap: wrap; align-items: center; }
+.dh-ni.c0 { border-left-color: #e0b01c; } .dh-ni.c1 { border-left-color: #4aaa6e; } .dh-ni.c2 { border-left-color: #5a96e6; } .dh-ni.c3 { border-left-color: #dc6ea0; } .dh-ni.cp { border-left-color: var(--rsub); }
+.dh-ni .dh-mq.dh-cmp { padding: 6px 4px; }
+.dh-ni .dh-mq.dh-cmp .q { -webkit-line-clamp: 1; }
+.dh-ni .dh-mq.dh-cmp .q::before { display: none; }
+.dh-ni .dh-mq.dh-cmp small, .dh-ni .dh-mq.dh-cmp .n { margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dh-ni .dh-mq.dh-cmp small.dh-tags { display: inline; margin-right: 6px; }
+.dh-ni .dh-nside { flex-direction: row; }
+.dh-ni .dh-nside .ibtn { width: 34px; height: 34px; min-width: 34px; min-height: 34px; padding: 0; }
 .dh-ni .dh-mq { flex: 1; min-width: 0; display: block; text-align: left; background: none; border: 0; color: inherit; font: inherit; padding: 10px 4px; cursor: pointer; }
 .dh-ni .dh-mq small { display: block; margin-top: 4px; opacity: .7; }
 .dh-ni .dh-mq .n { display: block; margin-top: 6px; white-space: pre-wrap; opacity: .85; }

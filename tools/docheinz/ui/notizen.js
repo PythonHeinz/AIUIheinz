@@ -9,6 +9,7 @@ import { parseTags } from '../mod/bibliothek.js';
 const S = { env: null, open: false, q: '', color: '', tag: '', notesOnly: false, by: 'book', edit: '' };
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const btn = (cls, text, data) => { const b = el('button', cls, text); b.type = 'button'; Object.assign(b.dataset, data || {}); return b; };
+const xBtn = (label, data) => { const b = btn('ibtn dh-x', '', data); b.setAttribute('aria-label', label); b.title = label; b.innerHTML = '<svg class="i"><use href="../../lib/icons.svg#i-x"/></svg>'; return b; };
 const labels = () => { const t = S.env.t; return { title: t('nt_mdTitle'), color: COLORS.map(c => t('mk_' + c)), note: t('m_noteL'), ai: t('mk_ai'), pageNote: t('mk_pn'), untagged: t('nt_untagged'), count: t('nt_mdCount') }; };
 const current = () => filterItems(collect(S.env.books()), { q: S.q, color: S.color, tag: S.tag, notesOnly: S.notesOnly });
 export const markdown = () => toMarkdownAll(current(), S.by, labels());
@@ -17,12 +18,13 @@ export function renderNotes(keepFocus) {
     const box = $('notes'); if (!box || !S.env) return;
     box.hidden = !S.open;
     if (!S.open) { box.textContent = ''; return; }
-    const t = S.env.t, all = collect(S.env.books()), tags = markTags(all);
+    const t = S.env.t, all = collect(S.env.books()), allTags = markTags(all);
+    const base = filterItems(all, { q: S.q, color: S.color, notesOnly: S.notesOnly }), tags = markTags(base);
     if (S.tag && !tags.some(x => x.tag.toLowerCase() === S.tag.toLowerCase())) S.tag = '';
     const items = filterItems(all, { q: S.q, color: S.color, tag: S.tag, notesOnly: S.notesOnly }), c = countBy(items);
     const hadFocus = keepFocus && document.activeElement && document.activeElement.id === 'nt-q', pos = hadFocus ? document.activeElement.selectionStart : 0;
     box.textContent = '';
-    const head = el('div', 'dh-fth'); head.append(el('b', '', t('nt_title')), btn('pill', t('ft_close'), { nt: 'close' })); box.appendChild(head);
+    const head = el('div', 'dh-fth'); head.append(el('b', '', t('nt_title')), xBtn(t('ft_close'), { nt: 'close' })); box.appendChild(head);
     if (!all.length) { box.appendChild(el('p', 'help', t('nt_none'))); return; }
     const q = el('input', 'inp'); q.id = 'nt-q'; q.type = 'search'; q.autocomplete = 'off'; q.spellcheck = false; q.placeholder = t('nt_search'); q.value = S.q; box.appendChild(q);
     const cols = el('div', 'dh-chips dh-ntcrow');
@@ -32,25 +34,28 @@ export function renderNotes(keepFocus) {
     box.appendChild(cols);
     const view = el('div', 'dh-viewrow');
     const sel = el('select', 'sel dh-tagsel'); sel.id = 'nt-tag'; sel.setAttribute('aria-label', t('tg_btn'));
-    const o0 = el('option', '', t('tg_all') + ' · ' + all.length); o0.value = ''; sel.appendChild(o0);
+    const o0 = el('option', '', t('tg_all') + ' · ' + base.length); o0.value = ''; sel.appendChild(o0);
     tags.forEach(x => { const o = el('option', '', '#' + x.tag + ' · ' + x.count); o.value = x.tag; sel.appendChild(o); });
     sel.value = S.tag; view.appendChild(sel);
     const sw = el('label', 'dh-swl'); sw.append(el('span', S.by === 'book' ? 'on' : '', t('nt_byBook')));
     const tg = el('span', 'sw'); const cb = document.createElement('input'); cb.type = 'checkbox'; cb.id = 'nt-by'; cb.checked = S.by === 'tag'; cb.setAttribute('aria-label', t('nt_by'));
     tg.append(cb, document.createElement('i')); sw.append(tg, el('span', S.by === 'tag' ? 'on' : '', t('nt_byTag'))); view.appendChild(sw);
     box.appendChild(el('p', 'help', t('nt_count', { n: c.marks, b: c.books, m: c.notes })));
-    const ex = el('div', 'dh-xb'); ex.append(btn('pill', t('m_copyMd'), { nt: 'copy' }), btn('pill acc', t('m_export'), { nt: 'save' })); box.appendChild(ex);
-    box.appendChild(btn('pill', t('nt_sendAll', { n: items.length }), { nt: 'sendall' }));
+    const ex = el('div', 'dh-xb dh-xb3');
+    const pc = btn('pill', t('nt_cpS'), { nt: 'copy' }), ps = btn('pill acc', t('nt_exS'), { nt: 'save' }), pw = btn('pill', t('nt_sendS'), { nt: 'sendall' });
+    pc.title = pc.ariaLabel = t('m_copyMd'); ps.title = ps.ariaLabel = t('m_export'); pw.title = pw.ariaLabel = t('nt_sendAll', { n: items.length });
+    ex.append(pc, ps, pw); box.appendChild(ex);
     box.appendChild(view);
     for (const g of groupItems(items, S.by)) {
         const title = S.by === 'book' ? g.title : S.by === 'tag' ? (g.key === '' ? t('nt_untagged') : '#' + g.title) : g.key === 'pn' ? t('mk_pn') : t('mk_' + g.key);
         box.appendChild(el('div', 'dh-group', title + ' · ' + g.items.length));
         g.items.forEach(({ book, mark: m }) => {
-            const row = el('div', 'dh-ni'), id = book.id + '|' + m.id;
+            const row = el('div', 'dh-ni ' + (m.pn ? 'cp' : 'c' + m.color)), id = book.id + '|' + m.id;
             const b = btn('dh-mq ' + (m.pn ? 'cp' : 'c' + m.color), '', { nt: 'go', b: book.id, m: m.id });
             b.append(el('span', 'q', m.pn ? (m.text ? m.text + ' …' : '') : m.text), el('small', '', (S.by === 'book' ? '' : book.title + ' · ') + (m.pn ? t('mk_pn') + ' · ' : '') + t('r_part', { n: m.ch + 1 })));
             if (m.note) b.appendChild(el('span', 'n', (m.ai ? t('mk_ai') + ': ' : '') + m.note));
             if ((m.tags || []).length) b.appendChild(el('small', 'dh-tags', m.tags.map(x => '#' + x).join(' ')));
+            b.classList.add('dh-cmp');
             row.appendChild(b);
             const side = el('div', 'dh-nside'); side.append(btn('ibtn dh-tgbtn', '#', { nt: 'tg', id }), btn('ibtn', '', { nt: 'send', id }), btn('ibtn', '', { nt: 'del', id }));
             const sb = side.children[1]; sb.setAttribute('aria-label', t('nt_send')); sb.title = t('nt_send'); sb.innerHTML = '<svg class="i"><use href="../../lib/icons.svg#i-share"/></svg>';
@@ -60,7 +65,7 @@ export function renderNotes(keepFocus) {
             if (S.edit === id) {
                 const ed = el('div', 'dh-nedit'), inp = el('input', 'inp'); inp.id = 'nt-tg'; inp.type = 'text'; inp.autocomplete = 'off'; inp.spellcheck = false; inp.placeholder = t('tg_phM'); inp.value = (m.tags || []).join(', ');
                 inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') saveTags(book.id, m.id, inp.value); });
-                const used = tags.filter(x => !(m.tags || []).some(c => c.toLowerCase() === x.tag.toLowerCase())).slice(0, 10), chips = el('div', 'dh-chips');
+                const used = allTags.filter(x => !(m.tags || []).some(c => c.toLowerCase() === x.tag.toLowerCase())).slice(0, 10), chips = el('div', 'dh-chips');
                 used.forEach(x => chips.appendChild(btn('pill', '#' + x.tag, { nt: 'tgadd', tag: x.tag })));
                 const bt = el('div', 'dh-xb'); bt.append(btn('pill', t('delNo'), { nt: 'tgno' }), btn('pill acc', t('tg_ok'), { nt: 'tgok', b: book.id, m: m.id }));
                 ed.append(inp, chips, bt); row.appendChild(ed);
