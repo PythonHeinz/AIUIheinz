@@ -1819,6 +1819,15 @@ class DocHeinzUiTests(DocHeinzBase):
         p.click("#b-notes")
         self.assertTrue(p.locator("#notes").is_visible())
         self.assertIn("2 Einträge aus 2 Büchern", p.locator("#notes").inner_text())
+        g = p.evaluate("""() => { const r = (q) => document.querySelector(q).getBoundingClientRect(), n = r('#notes'), q = r('#nt-q'), v = r('#notes .dh-viewrow'),
+            bt = [...document.querySelectorAll('#notes .dh-ract button')].map(b => ({ r: b.getBoundingClientRect(), br: getComputedStyle(b).borderRadius, t: b.textContent.trim(), svg: !!b.querySelector('svg') }));
+            return { top: q.top - n.top, bt, viewBottom: v.bottom, viewRight: v.right }; }""")
+        self.assertLess(g["top"], 70)                                         # kein verschwendeter Platz über der Eingabezeile
+        self.assertEqual(len(g["bt"]), 3)
+        for x in g["bt"]:
+            self.assertTrue(x["svg"] and x["t"] == "" and x["br"] in ("50%", "20px")); self.assertAlmostEqual(x["r"]["width"], x["r"]["height"], delta=1)
+            self.assertGreaterEqual(x["r"]["top"], g["viewBottom"] - 1)       # direkt unter der Zeile mit Schlagwort
+        self.assertAlmostEqual(g["bt"][2]["r"]["right"], g["viewRight"], delta=2)   # rechtsbündig
         self.assertEqual(p.locator("#notes .dh-ni").count(), 2)
         p.select_option("#nt-tag", "Mut")
         self.assertEqual(p.locator("#notes .dh-ni").count(), 2)
@@ -1828,8 +1837,6 @@ class DocHeinzUiTests(DocHeinzBase):
         self.assertIn("· 1", p.locator("#nt-tag option").first.inner_text())      # Zähler folgt dem Farbfilter
         p.click("#notes [data-ntc='']")
         self.assertIn("· 2", p.locator("#nt-tag option").first.inner_text())
-        ys = p.evaluate("() => [...document.querySelectorAll('#notes .dh-xb3 button')].map(b => Math.round(b.getBoundingClientRect().top))")
-        self.assertEqual(len(ys), 3); self.assertEqual(len(set(ys)), 1)           # drei Pillen in einer Zeile
         self.assertTrue(p.locator("#notes [data-nt=close] svg").count() == 1)
         p.check("#nt-by")
         self.assertEqual(p.locator("#notes .dh-group").count(), 2)

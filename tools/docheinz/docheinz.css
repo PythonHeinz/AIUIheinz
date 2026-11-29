@@ -428,3 +428,15 @@ body.dh-drop .dh-shelf { outline: 2px dashed var(--acc, var(--pri)); outline-off
 
 .dh-dictrow > span:first-child { flex: 1; }
 .dh-dacts { display: flex; flex: none; margin-left: auto; gap: 2px; }
+/* Notizen: kompakter Kopf, Aktionen als runde Symbol-Buttons rechts unter Schlagwort */
+.dh-notes { padding-top: 8px; gap: 6px; }
+.dh-notes .dh-fth { min-height: 32px; }
+.dh-notes .dh-fth .ibtn { width: 36px; height: 36px; margin: -2px -6px -2px 0; }
+.dh-notes .inp { margin-top: 0; }
+.dh-nactrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.dh-nactrow .help { margin: 0; flex: 1 1 auto; min-width: 0; }
+.dh-ract { display: flex; flex: none; gap: 8px; }
+.dh-rbtn { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--ol); background: var(--card); color: var(--txt); display: inline-flex; align-items: center; justify-content: center; padding: 0; cursor: pointer; }
+.dh-rbtn.acc { background: var(--acc, var(--pri)); border-color: var(--acc, var(--pri)); color: var(--onacc, #fff); }
+.dh-rbtn:active { opacity: .8; }
+

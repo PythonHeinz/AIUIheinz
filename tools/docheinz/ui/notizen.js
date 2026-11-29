@@ -40,12 +40,13 @@ export function renderNotes(keepFocus) {
     const sw = el('label', 'dh-swl'); sw.append(el('span', S.by === 'book' ? 'on' : '', t('nt_byBook')));
     const tg = el('span', 'sw'); const cb = document.createElement('input'); cb.type = 'checkbox'; cb.id = 'nt-by'; cb.checked = S.by === 'tag'; cb.setAttribute('aria-label', t('nt_by'));
     tg.append(cb, document.createElement('i')); sw.append(tg, el('span', S.by === 'tag' ? 'on' : '', t('nt_byTag'))); view.appendChild(sw);
-    box.appendChild(el('p', 'help', t('nt_count', { n: c.marks, b: c.books, m: c.notes })));
-    const ex = el('div', 'dh-xb dh-xb3');
-    const pc = btn('pill', t('nt_cpS'), { nt: 'copy' }), ps = btn('pill acc', t('nt_exS'), { nt: 'save' }), pw = btn('pill', t('nt_sendS'), { nt: 'sendall' });
+    const ex = el('div', 'dh-nactrow'), ico = (n) => '<svg class="i"><use href="../../lib/icons.svg#' + n + '"/></svg>';
+    const pc = btn('dh-rbtn', '', { nt: 'copy' }), ps = btn('dh-rbtn acc', '', { nt: 'save' }), pw = btn('dh-rbtn', '', { nt: 'sendall' });
+    pc.innerHTML = ico('i-copy'); ps.innerHTML = ico('i-download'); pw.innerHTML = ico('i-help-send');
     pc.title = pc.ariaLabel = t('m_copyMd'); ps.title = ps.ariaLabel = t('m_export'); pw.title = pw.ariaLabel = t('nt_sendAll', { n: items.length });
-    ex.append(pc, ps, pw); box.appendChild(ex);
-    box.appendChild(view);
+    const cnt = el('p', 'help', t('nt_count', { n: c.marks, b: c.books, m: c.notes })), rb = el('div', 'dh-ract'); rb.append(pc, ps, pw);
+    ex.append(cnt, rb);
+    box.appendChild(view); box.appendChild(ex);
     for (const g of groupItems(items, S.by)) {
         const title = S.by === 'book' ? g.title : S.by === 'tag' ? (g.key === '' ? t('nt_untagged') : '#' + g.title) : g.key === 'pn' ? t('mk_pn') : t('mk_' + g.key);
         box.appendChild(el('div', 'dh-group', title + ' · ' + g.items.length));
