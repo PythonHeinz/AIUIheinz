@@ -34,9 +34,9 @@ export function renderNotes(keepFocus) {
     box.appendChild(cols);
     const view = el('div', 'dh-viewrow');
     const sel = el('select', 'sel dh-tagsel'); sel.id = 'nt-tag'; sel.setAttribute('aria-label', t('tg_btn'));
-    const o0 = el('option', '', t('tg_all') + ' · ' + base.length); o0.value = ''; sel.appendChild(o0);
+    const o0 = el('option', '', t('nt_allTags') + ' · ' + base.length); o0.value = ''; sel.appendChild(o0);
     tags.forEach(x => { const o = el('option', '', '#' + x.tag + ' · ' + x.count); o.value = x.tag; sel.appendChild(o); });
-    sel.value = S.tag; view.appendChild(sel);
+    sel.value = S.tag; if (tags.length || S.tag) view.appendChild(sel);
     const sw = el('label', 'dh-swl'); sw.append(el('span', S.by === 'book' ? 'on' : '', t('nt_byBook')));
     const tg = el('span', 'sw'); const cb = document.createElement('input'); cb.type = 'checkbox'; cb.id = 'nt-by'; cb.checked = S.by === 'tag'; cb.setAttribute('aria-label', t('nt_by'));
     tg.append(cb, document.createElement('i')); sw.append(tg, el('span', S.by === 'tag' ? 'on' : '', t('nt_byTag'))); view.appendChild(sw);

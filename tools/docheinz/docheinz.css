@@ -425,3 +425,6 @@ body.dh-drop .dh-shelf { outline: 2px dashed var(--acc, var(--pri)); outline-off
 .dh-tagsel { flex: 1 1 auto; min-width: 0; max-width: 52%; }
 .dh-swl { display: flex; align-items: center; gap: 8px; font-size: .85rem; color: var(--sub); cursor: pointer; }
 .dh-swl .on { color: var(--txt); font-weight: 600; }
+
+.dh-dictrow > span:first-child { flex: 1; }
+.dh-dacts { display: flex; flex: none; margin-left: auto; gap: 2px; }

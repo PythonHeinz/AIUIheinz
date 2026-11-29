@@ -124,9 +124,11 @@ async function render() {
     list.forEach(m => {
         const r = document.createElement('div'); r.className = 'dh-dictrow';
         const s = document.createElement('span'); s.textContent = m.name + ' · ' + t('d_count', { n: m.count });
-        const b = Object.assign(document.createElement('button'), { type: 'button', className: 'pill', textContent: t('d_del') }); b.dataset.dc = 'del'; b.dataset.id = m.id;
-        const rn = Object.assign(document.createElement('button'), { type: 'button', className: 'pill', textContent: t('d_ren') }); rn.dataset.dc = 'ren'; rn.dataset.id = m.id; rn.dataset.name = m.name;
-        r.append(s, rn, b); box.appendChild(r);
+        const ico = (d, label, id) => { const x = document.createElement('button'); x.type = 'button'; x.className = 'ibtn'; x.dataset.dc = d; x.dataset.id = id; x.title = label; x.setAttribute('aria-label', label); x.innerHTML = '<svg class="i"><use href="../../lib/icons.svg#i-' + (d === 'del' ? 'trash' : 'pencil') + '"/></svg>'; return x; };
+        const b = ico('del', t('d_del'), m.id), rn = ico('ren', t('d_ren'), m.id); rn.dataset.name = m.name;
+        const acts = document.createElement('span'); acts.className = 'dh-dacts'; acts.append(rn, b);
+        r.append(s, acts); box.appendChild(r);
+        
         if (istWikiKopie(m) && wikiDa) { const h = document.createElement('p'); h.className = 'help'; h.textContent = t('d_wikiMoved'); box.appendChild(h); }
     });
     if (D.busy) { const p = document.createElement('p'); p.className = 'help'; p.textContent = D.busy; box.appendChild(p); }
@@ -146,11 +148,11 @@ export function initDict(env) {
         const b = e.target.closest('[data-dc]'); if (!b) return;
         if (b.dataset.dc === 'close') document.dispatchEvent(new CustomEvent('dh-view', { detail: 'lib' }));
         else if (b.dataset.dc === 'ren') {
-            const row = b.parentElement, inp = Object.assign(document.createElement('input'), { type: 'text', className: 'inp', value: b.dataset.name, maxLength: 60 });
+            const row = b.closest('.dh-dictrow'), inp = Object.assign(document.createElement('input'), { type: 'text', className: 'inp', value: b.dataset.name, maxLength: 60 });
             const ok = Object.assign(document.createElement('button'), { type: 'button', className: 'pill acc', textContent: 'OK' }); ok.dataset.dc = 'rok'; ok.dataset.id = b.dataset.id;
             row.textContent = ''; row.append(inp, ok); inp.focus(); inp.select();
         }
-        else if (b.dataset.dc === 'rok') { const v = b.parentElement.querySelector('input').value.trim(); if (v) await D.env.db().dictRename(b.dataset.id, v); render(); }
+        else if (b.dataset.dc === 'rok') { const v = b.closest('.dh-dictrow').querySelector('input').value.trim(); if (v) await D.env.db().dictRename(b.dataset.id, v); render(); }
         else if (b.dataset.dc === 'del') {
             if (D.busy) return;
             const t = D.env.t; let last = 0;
