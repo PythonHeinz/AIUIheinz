@@ -333,6 +333,7 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border: 0; bord
 .msg-img { display: block; max-width: 100%; max-height: 220px; border-radius: 12px; margin: 0 0 6px; }
 .attach-btn { flex: none; }
 
-.attach-menu { position: fixed; z-index: 90; display: flex; flex-direction: column; min-width: 200px; padding: 6px; border-radius: 16px; background: var(--card); border: 1px solid var(--ol); box-shadow: 0 6px 24px rgba(0,0,0,.45); }
-.attach-menu button { min-height: 44px; padding: 0 14px; border: 0; border-radius: 10px; background: none; color: var(--txt); font: inherit; text-align: left; cursor: pointer; }
+.attach-menu { position: fixed; z-index: 90; display: flex; flex-direction: column; gap: 2px; width: max-content; max-width: calc(100vw - 16px); padding: 6px; border-radius: 18px; background: var(--card); border: 1px solid var(--ol); box-shadow: 0 8px 28px rgba(0,0,0,.5); }
+.attach-menu button { display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 0 16px 0 12px; border: 0; border-radius: 12px; background: none; color: var(--txt); font: inherit; font-size: .95rem; white-space: nowrap; text-align: left; cursor: pointer; }
 .attach-menu button:active { background: var(--ol); }
+.attach-menu .ic { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; color: var(--sub); }
