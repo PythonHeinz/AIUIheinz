@@ -239,6 +239,8 @@ class ErzeugenTest(unittest.TestCase):
         self.assertNotIn("/openai", url)
         self.assertEqual(key, "AIza-x")
         self.assertEqual(body["generationConfig"]["imageConfig"], {"aspectRatio": "1:1"})
+        page.evaluate("HeinzProviders.generate('custom', { model: 'models/gemini-3.1-flash-image', prompt: 'a cube', aspect: '16:9', size: '2K' })")
+        self.assertEqual(sent[-1][2]["generationConfig"]["imageConfig"], {"aspectRatio": "16:9", "imageSize": "2K"}, "resolution goes to Google as imageSize")
 
     def test_image_plus_instruction_edits_with_google_and_is_refused_by_other_engines(self):
         photo = os.path.join(__import__("tempfile").mkdtemp(), "foto.jpg"); make_jpeg_with_exif(photo, (400, 300))
@@ -289,6 +291,7 @@ class ErzeugenTest(unittest.TestCase):
         page.evaluate("HeinzProviders.setOnlineAllowed(true)")   # no key for OpenRouter
         self.open_panel(page)
         page.select_option("#gen-engine", "openrouter")
+        self.assertEqual(page.locator("#gen-size").count(), 0, "resolution is offered for Google engines only")
         self.assertTrue(page.evaluate("document.querySelector('.gen-panel').classList.contains('gen-grau')"), "grey: key missing")
         self.assertEqual(page.evaluate("getComputedStyle(document.querySelector('.gen-eng')).pointerEvents"), "auto", "the engine field is not blocked")
         page.click(".gen-key")

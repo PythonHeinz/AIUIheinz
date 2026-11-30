@@ -1185,3 +1185,4 @@ Register heißt „Markierungen & Notizen“. „+ Notiz zu dieser Seite“ legt
 - Nur simuliert getestet (Node, Playwright-Screenshot der Vorschau); nichts am Gerät. Voller Lauf grün, `test_docheinz` flackerte einmal im Parallellauf, einzeln grün (86 Tests).
 - Offen: Freigabe der Vorschau durch den Designer, dann Schritt 2 (Glocke im Dashboard), 3 (Heinz Chat), 4 (Werkzeuge nach Rückmeldung), 5 (Handytest in `docs/HANDYTEST.md`).
 
+- 30.11.2026 (AIUIheinz-Bild): Auflösung im Bildfenster (Automatisch, 512, 1K, 2K, 4K) nur für Google-Engines (`istGoogle`), geht als `imageConfig.imageSize` an die native Schnittstelle (`P.generate(..., { size })`); Platz „Bild erzeugen“ der Konfiguration trägt `size` mit, Kostenschätzung wählt `bildPreise[Stufe]` (sonst 1K). Nicht jedes Modell beachtet den Parameter (Forenberichte: gemini-3.1-flash-image-preview ignoriert ihn, gemini-3-pro-image-preview beachtet ihn). Nur simuliert getestet.
