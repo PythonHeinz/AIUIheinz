@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="auto">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="dark light">
+<title>Heinz UI – Bell and message history (preview)</title>
+<link rel="stylesheet" href="../../lib/core.css">
+<script src="../../lib/core.js"></script>
+<style>
+/* VORSCHAU, kein Baustein: Entwurf der Glocke („Pille“) und des Verlaufsblatts für den Strang AIUIheinz-Meldungen (docs/agent/BRIEFING_Designer_Meldungen.md).
+   Nur diese Seite darf sich frei gestalten (docs/DESIGN.md 7). Nach der Freigabe des Designers wandern die Klassen .bell und .mv-* nach lib/core.css und in den Katalog. */
+body{margin:0;background:var(--bg);color:var(--txt);font-family:var(--font)}
+main{max-width:860px;margin:0 auto;padding:14px 14px 40px;display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start}
+.ctl{flex:1 1 260px;min-width:240px}.ctl h1{font-size:1.1rem;font-weight:500;margin:0 0 6px}
+.ctl p{color:var(--sub);font-size:.82rem;line-height:1.45;margin:6px 0}
+.ctl .box{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.ctl .pill{min-height:34px;padding:0 12px;font-size:.78rem}
+/* Telefonrahmen: Pixel 9 Pro, 426 × 803 */
+.phone{position:relative;width:426px;height:803px;overflow:hidden;background:var(--bg);border:1px solid var(--edge);border-radius:22px;flex:none}
+.hd{background:var(--surf);border-bottom:1px solid var(--line);padding:8px 10px 6px;display:grid;grid-template-columns:52px 1fr auto;grid-template-rows:52px auto;column-gap:10px;row-gap:4px}
+.hd .lcd{align-self:center;height:44px;border-radius:10px;background:#0a0b0d;color:#f6c744;font:600 .8rem var(--mono);display:flex;align-items:center;padding:0 12px;letter-spacing:.06em}
+.hd .rt{display:flex;gap:8px;align-items:center}
+.hd .rt .round{width:40px;height:40px}
+/* zweite Zeile: unter dem Logo die Pille, daneben die Statuszeile */
+.hd .bellcell{grid-column:1;display:flex;justify-content:center;align-items:center}
+.hd .statline{grid-column:2 / 4;display:flex;align-items:center;gap:8px;font-size:.78rem;color:var(--sub);min-height:30px}
+.hd .statline i{width:9px;height:9px;border-radius:50%;background:var(--blue);flex:none}
+.hd .statline .eq{margin-left:auto;display:flex;gap:2px;align-items:flex-end;height:14px}.hd .statline .eq b{width:3px;background:var(--blue);border-radius:1px}
+.chatarea{padding:14px;color:var(--sub);font-size:.86rem;line-height:1.5}
+.chatarea .gain{margin-top:10px;padding:8px 10px;border:1px dashed var(--edge);border-radius:12px;font-size:.78rem}
+/* Die Glocke: Pille, 52 × 28 (Breite = Logo), Symbol plus Zähler */
+.bell{--b:var(--muted);position:relative;display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:52px;height:28px;padding:0 8px;border-radius:99px;border:1px solid var(--ol);background:var(--card);color:var(--b);font:600 .74rem var(--font);cursor:pointer}
+.bell svg{width:16px;height:16px;flex:none}
+.bell .n{font-variant-numeric:tabular-nums;min-width:1ch;text-align:center}
+.bell.leer .n{display:none}
+.bell.info{--b:var(--blue);border-color:color-mix(in srgb,var(--b) 50%,transparent);background:color-mix(in srgb,var(--b) 14%,var(--card))}
+.bell.warn{--b:var(--orange);border-color:color-mix(in srgb,var(--b) 55%,transparent);background:color-mix(in srgb,var(--b) 18%,var(--card));color:var(--b)}
+.bell.fehler{--b:var(--red);border-color:color-mix(in srgb,var(--b) 55%,transparent);background:color-mix(in srgb,var(--b) 18%,var(--card))}
+.bell.warn,.bell.fehler,.bell.info{color:var(--b)}
+.bell.blinkt{animation:bellblink 1.1s ease-in-out infinite}
+.bell.blinkt svg{animation:bellring 1.1s ease-in-out infinite;transform-origin:50% 10%}
+@keyframes bellblink{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--b) 0%,transparent)}50%{box-shadow:0 0 0 4px color-mix(in srgb,var(--b) 35%,transparent)}}
+@keyframes bellring{0%,100%{transform:rotate(0)}20%{transform:rotate(14deg)}40%{transform:rotate(-12deg)}60%{transform:rotate(6deg)}}
+/* prefers-reduced-motion (oder Schalter links): kein Blinken, stattdessen ein ruhiger Punkt am Zähler */
+.calm .bell.blinkt,.calm .bell.blinkt svg{animation:none}
+.calm .bell.blinkt::after{content:"";position:absolute;top:-3px;right:-3px;width:9px;height:9px;border-radius:50%;background:var(--b);border:2px solid var(--surf)}
+@media (prefers-reduced-motion:reduce){.bell.blinkt,.bell.blinkt svg{animation:none}.bell.blinkt::after{content:"";position:absolute;top:-3px;right:-3px;width:9px;height:9px;border-radius:50%;background:var(--b);border:2px solid var(--surf)}}
+/* Verlaufsblatt (Bottom-Sheet wie .sheet, 26 px Rundung oben) */
+.mv-scrim{position:absolute;inset:0;background:rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .2s}
+.mv-sheet{position:absolute;left:0;right:0;bottom:0;max-height:78%;background:var(--surf);border-radius:26px 26px 0 0;padding:10px 14px 16px;transform:translateY(105%);transition:transform .22s;display:flex;flex-direction:column;box-shadow:0 -1px 0 var(--line)}
+.open .mv-scrim{opacity:1;pointer-events:auto}.open .mv-sheet{transform:none}
+.mv-grip{width:38px;height:4px;border-radius:2px;background:var(--edge);margin:0 auto 10px}
+.mv-head{display:flex;align-items:center;gap:8px;margin-bottom:6px}.mv-head .caps{flex:1}
+.mv-list{overflow:auto;display:flex;flex-direction:column;gap:6px}
+.mv-row{--n:var(--blue);display:grid;grid-template-columns:9px 1fr auto;gap:4px 10px;align-items:start;padding:10px 12px;border-radius:14px;background:color-mix(in srgb,var(--n) 10%,var(--surf));border:1px solid color-mix(in srgb,var(--n) 40%,transparent);font-size:.86rem;line-height:1.4}
+.mv-row.warn{--n:var(--orange)}.mv-row.fehler{--n:var(--red)}
+.mv-row::before{content:"";width:9px;height:9px;margin-top:5px;border-radius:50%;background:var(--n)}
+.mv-row time{font:.72rem var(--mono);color:var(--muted);margin-top:2px}
+.mv-row .acts{grid-column:2 / 4;display:flex;gap:6px}.mv-row .acts .pill{min-height:30px;padding:0 12px;font-size:.78rem}
+.mv-empty{color:var(--muted);font-size:.85rem;padding:14px 4px;text-align:center}
+.mv-foot{display:flex;justify-content:center;margin-top:10px}
+.notes{font-size:.8rem;color:var(--sub);line-height:1.5}.notes li{margin:3px 0}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></symbol></svg>
+<main>
+<div class="ctl">
+ <h1 data-t="h">Bell and message history</h1>
+ <p data-t="intro"></p>
+ <div class="caps" data-t="send">Send a message</div>
+ <div class="box" id="btns"></div>
+ <div class="caps" data-t="view">View</div>
+ <div class="box">
+  <button class="pill" data-th="lt">Light</button><button class="pill" data-th="dk">Dark</button><button class="pill" id="lang"><span data-l="en">EN</span><span data-l="de">DE</span></button>
+  <button class="pill" id="calm" data-t="calm">Reduced motion</button><button class="pill" id="clear" data-t="clear">Empty</button>
+ </div>
+ <ul class="notes" id="notes"></ul>
+</div>
+<div class="phone" id="phone">
+ <div class="hd">
+  <a class="ring-btn metal s-blue" title="Hub"><span class="rt"><svg viewBox="0 0 34 22" width="34" height="22"></svg></span></a>
+  <div class="lcd">LITERT-LM GEMMA4-E2B</div>
+  <div class="rt"><span class="lang-btn" style="pointer-events:none"><span data-l="en">EN</span><span data-l="de">DE</span></span><span class="round"><svg class="i"><use href="../../lib/icons.svg#i-menu"/></svg></span></div>
+  <div class="bellcell"><button class="bell leer" id="bell" type="button" aria-label="Messages"><svg><use href="#i-bell"/></svg><span class="n">0</span></button></div>
+  <div class="statline"><i></i><span data-t="stat">Engine reachable</span><span class="eq"><b style="height:5px"></b><b style="height:11px"></b><b style="height:8px"></b><b style="height:13px"></b></span></div>
+ </div>
+ <div class="chatarea"><span data-t="chat">The chat starts here, directly under the header. No bands are left above it.</span><div class="gain" data-t="gain">Gain: 0 px of bands. Today up to 3 bands of about 52 px each can sit here.</div></div>
+ <div class="mv-scrim" id="scrim"></div>
+ <div class="mv-sheet" id="sheet" role="dialog" aria-label="Messages">
+  <div class="mv-grip"></div>
+  <div class="mv-head"><span class="caps" data-t="title">Messages</span><button class="pill" id="close" style="min-height:32px;padding:0 12px" data-t="close">Close</button></div>
+  <div class="mv-list" id="list"></div>
+  <div class="mv-foot"><button class="pill" id="more" data-t="more">More</button></div>
+ </div>
+</div>
+</main>
+<script type="module">
+import { neueMeldungen, textVon } from '../../lib/shared/meldungen.js';
+const tabelle = await (await fetch('../../lib/data/meldungen.json')).json();
+const $ = (s) => document.querySelector(s);
+const T = { en: {
+ h: 'Bell and message history', intro: 'Preview for the designer. The behaviour is the real message centre (lib/shared/meldungen.js); only the look is a draft. Tap the bell to open the history.', send: 'Send a message', view: 'View', calm: 'Reduced motion', clear: 'Empty', stat: 'Engine reachable', chat: 'The chat starts here, directly under the header. No bands are left above it.', gain: 'Gain: the 3 permanent bands above the chat (about 52 px each) are gone.', title: 'Messages', close: 'Close', more: 'More', less: 'Less', empty: 'No messages.', confirm: 'Acknowledge', discard: 'Discard', n1: 'Configuration loaded', n2: 'Draft restored', n3: 'Storage not available', n4: 'Model cannot read images', n5: 'Error in the chat', n6: 'Info in a tool' },
+ de: { h: 'Glocke und Meldungsverlauf', intro: 'Vorschau für den Designer. Das Verhalten ist die echte Meldungszentrale (lib/shared/meldungen.js), nur das Aussehen ist ein Entwurf. Tipp auf die Glocke öffnet den Verlauf.', send: 'Meldung senden', view: 'Ansicht', calm: 'Bewegung reduzieren', clear: 'Leeren', stat: 'Engine reachable', chat: 'Der Chat beginnt hier, direkt unter der Kopfzeile. Oben bleiben keine Bänder stehen.', gain: 'Gewinn: Die bis zu 3 dauerhaften Bänder über dem Chat (je etwa 52 px) entfallen.', title: 'Meldungen', close: 'Schließen', more: 'Mehr', less: 'Weniger', empty: 'Keine Meldungen.', confirm: 'Bestätigen', discard: 'Verwerfen', n1: 'Konfiguration geladen', n2: 'Entwurf wiederhergestellt', n3: 'Speicher nicht verfügbar', n4: 'Modell kann keine Bilder lesen', n5: 'Fehler im Chat', n6: 'Info aus einem Werkzeug' } };
+const lang = () => (document.documentElement.lang === 'de' ? 'de' : 'en'), tr = (k) => T[lang()][k] || k;
+const z = neueMeldungen({ tabelle });
+const SENDE = [
+ ['n1', () => z.melde({ id: 'cfg-auto', text: { en: 'Heinz loaded with gemma4-e2b. Context 4096, threads 2.', de: 'Heinz mit gemma4-e2b geladen. Kontext 4096, Threads 2.' } })],
+ ['n2', () => z.melde({ id: 'draft-note', text: { en: 'Draft restored: your input and settings are back.', de: 'Entwurf wiederhergestellt: Eingabe und Einstellungen sind zurück.' }, knopf: 'discard' })],
+ ['n3', () => z.melde({ id: 'store-note', text: { en: 'Browser storage (IndexedDB) is not available. Export a backup.', de: 'Browserspeicher (IndexedDB) nicht verfügbar. Sicherung exportieren.' } })],
+ ['n4', () => z.melde({ id: 'bild-note', text: { en: 'This model cannot read images.', de: 'Dieses Modell kann keine Bilder lesen.' } })],
+ ['n5', () => z.melde({ id: 'chat-note', instanz: String(Math.random()), art: 'fehler', text: { en: 'Error: the engine stopped answering.', de: 'Fehler: Die Engine antwortet nicht mehr.' } })],
+ ['n6', () => z.melde({ id: 'chat-note', instanz: String(Math.random()), art: 'info', text: { en: 'Image read by gemma4-e2b.', de: 'Bild gelesen von gemma4-e2b.' } })],
+];
+let alle = false;
+const zeit = (ms) => new Date(ms).toLocaleTimeString(lang() === 'de' ? 'de-DE' : 'en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+function zeichne() {
+ const s = z.zustand(), b = $('#bell');
+ b.className = 'bell ' + (s.farbe || '') + (s.zaehler ? '' : ' leer') + (s.blinkt ? ' blinkt' : '');
+ b.querySelector('.n').textContent = s.zaehler; b.setAttribute('aria-label', tr('title') + ' ' + s.zaehler);
+ const v = z.verlauf({ alle }), l = $('#list'); l.replaceChildren();
+ if (!v.length) { const e = document.createElement('div'); e.className = 'mv-empty'; e.textContent = tr('empty'); l.append(e); }
+ for (const m of v) {
+  const r = document.createElement('div'); r.className = 'mv-row ' + m.art;
+  const t = document.createElement('div'); t.textContent = textVon(m, lang());
+  const ti = document.createElement('time'); ti.textContent = zeit(m.zeit);
+  r.append(t, ti);
+  const acts = document.createElement('div'); acts.className = 'acts';
+  if (m.knopf) { const k = document.createElement('button'); k.className = 'pill'; k.textContent = tr(m.knopf); k.onclick = () => z.erledige(m.id, m.instanz); acts.append(k); }
+  if (m.art === 'warn' && m.bleibt === 'bisErledigt' && !m.bestaetigt) { const k = document.createElement('button'); k.className = 'pill'; k.textContent = tr('confirm'); k.onclick = () => z.bestaetige(m.id, m.instanz); acts.append(k); }
+  if (acts.children.length) r.append(acts);
+  l.append(r);
+ }
+ const mehr = $('#more'); mehr.hidden = !(s.mehr || alle); mehr.textContent = tr(alle ? 'less' : 'more');
+}
+function texte() {
+ document.querySelectorAll('[data-t]').forEach((e) => { const k = e.dataset.t; if (T[lang()][k]) e.textContent = T[lang()][k]; });
+ $('#btns').replaceChildren(...SENDE.map(([k, f]) => { const p = document.createElement('button'); p.className = 'pill'; p.textContent = tr(k); p.onclick = f; return p; }));
+ zeichne();
+}
+z.beiAenderung(zeichne);
+const offen = (an) => { $('#phone').classList.toggle('open', an); if (an) z.oeffnen(); else z.schliessen(); };
+$('#bell').onclick = () => offen(!$('#phone').classList.contains('open'));
+$('#close').onclick = $('#scrim').onclick = () => offen(false);
+$('#more').onclick = () => { alle = !alle; zeichne(); };
+$('#clear').onclick = () => { for (const id of Object.keys(tabelle.meldungen)) z.erledige(id); };
+$('#calm').onclick = () => document.body.classList.toggle('calm');
+document.querySelectorAll('[data-th]').forEach((b) => (b.onclick = () => Heinz.setTheme(b.dataset.th)));
+Heinz.onLang(texte);
+$('#notes').innerHTML = ['Pille 52 × 28 px unter dem Logo, horizontal mittig zum Logo, vertikal mittig zur Statuszeile.', 'Info blinkt blau einige Sekunden und beruhigt sich; Warnung orange und Fehler rot blinken bis gelesen bzw. erledigt; Speicher (orange) bis behoben oder bestätigt.', 'Zähler zeigt ungelesene Meldungen plus offene Speicherwarnung; ohne Meldung grau und ohne Zahl.', 'Verlauf: letzte drei, „Mehr“ bis zehn mit Uhrzeit. Öffnen = gelesen; gelesene Infos verschwinden beim Schließen.'].map((x) => '<li>' + x + '</li>').join('');
+Heinz.ringLogo(document.querySelector('.ring-btn svg'));
+texte();
+</script>
+</body>
+</html>

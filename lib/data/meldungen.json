@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "quelle": "Tabelle „Heinz UI: Anzeigen und Meldungen“ (22 Zeilen, Stand 30.11.2026). Spalte „Dein Wunsch“ war überall leer, es gilt „Vorschlag Root“; trägt der Entwickler dort etwas ein, ändert sich nur diese Datei.",
+  "standard": {
+    "infoSek": 300,
+    "infoBlinkSek": 4,
+    "verlaufKurz": 3,
+    "verlaufMax": 10
+  },
+  "ziele": {
+    "glocke": "Meldung geht in die Glocke (Zähler, Verlauf), kein Band.",
+    "band": "bleibt als Band, bis die Frage beantwortet oder das Problem behoben ist.",
+    "dauerhaft": "dauerhafte Anzeige, keine Meldung.",
+    "menue": "nur auf der Menüseite, keine Meldung."
+  },
+  "meldungen": {
+    "statusring":      { "nr": 1,  "ziel": "dauerhaft", "wo": ["dashboard", "chat"] },
+    "engine-lcd":      { "nr": 2,  "ziel": "dauerhaft", "wo": ["dashboard", "chat"] },
+    "statuszeile":     { "nr": 3,  "ziel": "dauerhaft", "wo": ["dashboard"] },
+    "frequenzanzeige": { "nr": 4,  "ziel": "dauerhaft", "wo": ["dashboard"] },
+    "leistungs-chips": { "nr": 5,  "ziel": "dauerhaft", "wo": ["dashboard"] },
+    "cfg-auto":        { "nr": 6,  "ziel": "glocke", "art": "info", "wo": ["dashboard"], "alt": "Band #cfg-auto" },
+    "draft-note":      { "nr": 7,  "ziel": "glocke", "art": "info", "bleibt": "bisErledigt", "knopf": "draftDiscard", "wo": ["dashboard", "chat"], "alt": "Band #draft-note, bleibt bis Antwort" },
+    "store-note":      { "nr": 8,  "ziel": "glocke", "art": "warn", "bleibt": "bisErledigt", "blinkt": true, "wo": ["dashboard", "chat"], "alt": "Band #store-note; blinkt orange, bis behoben oder ausdrücklich bestätigt" },
+    "bild-note":       { "nr": 9,  "ziel": "glocke", "art": "warn", "wo": ["dashboard"], "alt": "Band #bild-note" },
+    "bild-ask":        { "nr": 10, "ziel": "band", "wo": ["dashboard", "chat"], "alt": "Frage mit Knopf, bis zur Antwort" },
+    "online-ask":      { "nr": 11, "ziel": "band", "wo": ["chat"], "alt": "Frage Ja/Nein, bis zur Antwort" },
+    "eng-note":        { "nr": 12, "ziel": "band", "art": "fehler", "wo": ["chat"], "alt": "Fehler, solange der Statusring rot ist" },
+    "chat-note":       { "nr": 13, "ziel": "glocke", "art": "variabel", "wo": ["chat"], "alt": "Heinz-Chat-#note (Info, Warnung, Fehler); Fehler blinken rot bis erledigt" },
+    "kostenzeile":     { "nr": 14, "ziel": "dauerhaft", "wo": ["dashboard", "chat"], "alt": "klein, nur bei Cloud" },
+    "bildmodus-panel": { "nr": 15, "ziel": "dauerhaft", "wo": ["dashboard", "chat"], "alt": "Bedienung, kein Hinweis" },
+    "person-led":      { "nr": 16, "ziel": "dauerhaft", "wo": ["dashboard"], "alt": "LED am Personenknopf, Design offen" },
+    "tool-msg":        { "nr": 17, "ziel": "glocke", "art": "variabel", "wo": ["werkzeuge"], "alt": "#msg der Werkzeuge; Umbau erst nach Rückmeldung vom Handy (Schritt 4)" },
+    "tool-warn":       { "nr": 18, "ziel": "band", "art": "warn", "wo": ["filter", "wikiheinz"], "alt": "Online-Hinweis und Wiki-Warnung: Zustand, bleibt" },
+    "hub-kein-modell": { "nr": 19, "ziel": "band", "art": "warn", "wo": ["hub"], "alt": "Zustand, bleibt" },
+    "update-lcd":      { "nr": 20, "ziel": "dauerhaft", "wo": ["hub", "dashboard"] },
+    "menue-status":    { "nr": 21, "ziel": "menue", "wo": ["dashboard"] },
+    "setup-entwurf":   { "nr": 22, "ziel": "band", "art": "warn", "wo": ["setup"], "alt": "bleibt, bis Setup neu gemacht ist" }
+  }
+}

@@ -134,3 +134,8 @@ Wer ein lokales Modell anspricht (jede Seite, jedes neue Tool), liest zuerst `do
 - Bild erzeugen: Der Bildmodus hängt am Menü des Anhang-Knopfs (`lib/shared/erzeugen.js`); erzeugte Nachrichten tragen `ki: true`, ihr Auftrag `gen: true` und werden vor dem Senden an das Chatmodell aus dem Verlauf gefiltert (Chat `starte`, Dashboard `kontextVerlauf`). Neue Stellen, die den Verlauf an ein Modell geben, müssen das ebenfalls tun.
 - Texte mit der Kennzeichnung („KI-erzeugt“) kommen aus `kiText` und `kiMarkdown` (`lib/shared/erzeugen.js`); jede neue Exportstelle für Unterhaltungen muss `kiMarkdown` für Nachrichten mit `ki` benutzen, sonst fehlt das Bild samt Kennzeichnung im Export.
 
+## Meldungszentrale (seit 30.11.2026, Strang AIUIheinz-Meldungen)
+- `lib/shared/meldungen.js` verwaltet Meldungen nur im Arbeitsspeicher der Seite (kein Browserspeicher, nie im Export, nach dem Neuladen leer: Entscheidung des Entwicklers). Welche Meldung wohin gehört, steht nur in `lib/data/meldungen.json` (`test_meldungen.py` prüft, dass keine id im Code steht); die Texte bleiben in den `*.i18n.json` der Seiten und gehen als `{en, de}` an `melde`.
+- Ziele: `glocke` (Verlauf, Zähler), `band` (Frage oder Fehler, bleibt als Band, nichts wird gespeichert), `dauerhaft`, `menue`. Info läuft nach 300 s ab und fällt nach dem Lesen weg; Warnung bleibt, bis gelesen (mit `bleibt: 'bisErledigt'` bis erledigt oder bestätigt); Fehler bleiben bis `erledige`. Mehrere Meldungen derselben id (Heinz-Chat-Fehler) bekommen eine `instanz`.
+- Zeitabläufe laufen über einen einzigen Timer, der nur während Hörern (`beiAenderung`) aktiv ist; Tests injizieren `jetzt` und `timer`. Eine Seite, die die Glocke zeichnet, ruft `zustand()` bei jeder Änderung und blendet ohne Hörer nichts selbst aus.
+
