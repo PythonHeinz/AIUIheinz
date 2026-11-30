@@ -291,9 +291,9 @@ class ErzeugenTest(unittest.TestCase):
         r = page.evaluate("""import('/lib/shared/kosten.js').then(async k => {
             await HeinzCaps.load();
             const d = HeinzCaps.data();
-            const a = k.preisFuer(d, 'google', 'models/nano-banana-pro-preview', null), b = k.preisFuer(d, 'google', 'models/gemini-3-pro-image-preview', null);
-            return { a: k.schaetzeErzeugen(a, { anzahl: 1, groesse: '1K' }).usd, a4: k.schaetzeErzeugen(a, { anzahl: 1, groesse: '4K' }).usd, b: k.schaetzeErzeugen(b, { anzahl: 2, groesse: '2K' }).usd }; })""")
-        self.assertEqual(r, {"a": 0.134, "a4": 0.24, "b": 0.268})
+            const a = k.preisFuer(d, 'google', 'models/nano-banana-pro-preview', null), b = k.preisFuer(d, 'google', 'models/gemini-3-pro-image-preview', null), c = k.preisFuer(d, 'custom', 'models/gemini-nano-banana-2.1', null);
+            return { a: k.schaetzeErzeugen(a, { anzahl: 1, groesse: '1K' }).usd, a4: k.schaetzeErzeugen(a, { anzahl: 1, groesse: '4K' }).usd, b: k.schaetzeErzeugen(b, { anzahl: 2, groesse: '2K' }).usd, c: k.schaetzeErzeugen(c, { anzahl: 1, groesse: '1K' }).usd }; })""")
+        self.assertEqual(r, {"a": 0.134, "a4": 0.24, "b": 0.268, "c": 0.0336})
 
     def test_engine_choice_stays_usable_in_the_grey_dashboard_panel_so_one_can_leave_an_engine_without_key(self):
         page = self.new_page()
