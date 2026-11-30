@@ -131,4 +131,6 @@ Wer ein lokales Modell anspricht (jede Seite, jedes neue Tool), liest zuerst `do
 - `lib/shared/*.js` darf weder `window.Heinz*` noch `document.getElementById` lesen (`test_rules.py`): Sprache und Preisdaten als Parameter aus `base.js` der Seite durchreichen.
 - Tests des Dashboards müssen auf `HeinzDashboard.ready === true` warten, bevor sie Engines wählen. Seitenmenü-Texte mit `text_content` lesen, wenn die Seite verborgen sein kann.
 - Preise nur aus Anbieterangaben (`mediaPrices`); die Kostenschätzung ist eine Obergrenze, nie ein Versprechen.
+- Bild erzeugen: Der Bildmodus hängt am Menü des Anhang-Knopfs (`lib/shared/erzeugen.js`); erzeugte Nachrichten tragen `ki: true`, ihr Auftrag `gen: true` und werden vor dem Senden an das Chatmodell aus dem Verlauf gefiltert (Chat `starte`, Dashboard `kontextVerlauf`). Neue Stellen, die den Verlauf an ein Modell geben, müssen das ebenfalls tun.
+- Texte mit der Kennzeichnung („KI-erzeugt“) kommen aus `kiText` und `kiMarkdown` (`lib/shared/erzeugen.js`); jede neue Exportstelle für Unterhaltungen muss `kiMarkdown` für Nachrichten mit `ki` benutzen, sonst fehlt das Bild samt Kennzeichnung im Export.
 

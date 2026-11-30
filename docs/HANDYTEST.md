@@ -453,3 +453,15 @@ Vorbereitung: `git pull`, `bash start.sh`; für LiteRT-LM `litert-lm serve --cor
 - [ ] Foto mit Ortsdaten: gesendetes Bild ist verkleinert und ohne Ortsdaten
 - [ ] Unterhaltung neu laden: Bild erscheint wieder; Dashboard-Menü zeigt Medienspeicher-Größe, „Unbenutzte Bilder löschen“ wirkt, Sicherung enthält die Bilder
 
+## Z2 Bild erzeugen (Strang AIUIheinz-Bild, Schritt 3; bisher nur simuliert)
+
+Voraussetzung: „Online erlauben“ an, Schlüssel für OpenRouter (Kosten je Bild kommen dort mit der Antwort) oder Google, kleine Beträge. Heinz Chat und Dashboard prüfen.
+
+- [ ] Anhang-Knopf, Menüpunkt „Bild erzeugen“: Panel erscheint über der Eingabe, × schließt es; bei „Online erlauben“ aus ist es grau mit Grund
+- [ ] Engine OpenRouter: Modellliste zeigt nur Bildmodelle (keine Chatmodelle); Engine Google: nur Bildmodelle (Nano Banana); frei einstellbare Engine mit eigenem Bildserver: Modellname eintippen
+- [ ] Text eingeben, Senden: Bild erscheint in der Unterhaltung mit „KI-erzeugt · Modell“; Seitenverhältnis und Anzahl wirken
+- [ ] Kostenzeile: Schätzung vorher, danach tatsächliche Kosten (OpenRouter) oder „geschätzt“ (Google); Summe der Sitzung
+- [ ] Unterhaltung neu laden: Bild und Kennzeichnung sind noch da; Export einer Unterhaltung enthält die Zeile „KI-erzeugtes Bild“
+- [ ] Bildmodus aus, normale Frage an das Chatmodell: das Modell bekommt weder Auftrag noch Bild
+- [ ] Sonde: Geht der Browseraufruf an Google (`generateContent` mit Bildmodell) und OpenRouter (`/images`)? Fehlermeldung notieren, wenn nicht (CORS)
+

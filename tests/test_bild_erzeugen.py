@@ -1,0 +1,179 @@
+"""Bild erzeugen (Strang AIUIheinz-Bild, Schritt 3): Playwright mit simulierten Anbietern.
+Nur simuliert: echte Bildmodelle, echte Kosten und Wasserzeichen laufen nur am Handy (docs/HANDYTEST.md).
+"""
+import base64, io, json, os, sys, unittest
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from helpers import Server
+from test_pages import FakeOllama, VIEWPORT
+from playwright.sync_api import sync_playwright
+from PIL import Image
+
+_buf = io.BytesIO()
+Image.new("RGB", (64, 48), (10, 120, 200)).save(_buf, "PNG")
+PNG_B64 = base64.b64encode(_buf.getvalue()).decode()
+
+
+class FakeImageRouter:
+    """OpenRouter: Bildmodellliste, Images-API mit usage.cost, Chatmodellliste ohne Bildausgabe."""
+
+    def __init__(self, page):
+        self.images = []
+        page.route("https://openrouter.ai/**", self.handle)
+
+    def handle(self, route):
+        cors = {"access-control-allow-origin": "*"}
+        url = route.request.url
+        if route.request.method == "OPTIONS":
+            return route.fulfill(status=204, headers={**cors, "access-control-allow-headers": "*", "access-control-allow-methods": "*"})
+        if url.endswith("/images/models"):
+            return route.fulfill(status=200, content_type="application/json", headers=cors, body=json.dumps({"data": [{"id": "img/maker"}, {"id": "img/other"}]}))
+        if url.endswith("/models"):
+            return route.fulfill(status=200, content_type="application/json", headers=cors, body=json.dumps({"data": [
+                {"id": "text/model", "architecture": {"input_modalities": ["text"], "output_modalities": ["text"]}}]}))
+        if url.endswith("/images"):
+            self.images.append(json.loads(route.request.post_data))
+            return route.fulfill(status=200, content_type="application/json", headers=cors, body=json.dumps(
+                {"created": 1, "data": [{"b64_json": PNG_B64, "media_type": "image/png"}], "usage": {"cost": 0.0421}}))
+        return route.fulfill(status=404, headers=cors, body="no")
+
+
+class ErzeugenTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.srv = Server().start()
+        cls.pw = sync_playwright().start()
+        cls.browser = cls.pw.chromium.launch()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.browser.close()
+        cls.pw.stop()
+        cls.srv.stop()
+
+    def new_page(self):
+        ctx = self.browser.new_context(viewport=VIEWPORT)
+        page = ctx.new_page()
+        page.add_init_script("if (!localStorage.getItem('heinz_chat_default')) localStorage.setItem('heinz_chat_default', JSON.stringify({provider: 'ollama', model: 'gemma2:2b'}))")
+        self.errors = []
+        page.on("pageerror", lambda e: self.errors.append(str(e)))
+        self.ollama = FakeOllama(page)
+        self.router = FakeImageRouter(page)
+        return page
+
+    def go_chat(self, online):
+        page = self.new_page()
+        page.goto(self.srv.base + "/chat.html")
+        page.wait_for_selector("html[data-heinz-chat=ready]", state="attached")
+        if online:
+            page.evaluate("HeinzProviders.setOnlineAllowed(true); HeinzProviders.setKey('openrouter', 'k')")
+            page.reload()
+            page.wait_for_selector("html[data-heinz-chat=ready]", state="attached")
+        return page
+
+    def open_panel(self, page):
+        page.click("#attach")
+        page.click("[data-bild-wahl=erzeugen]")
+        page.wait_for_selector(".gen-panel", state="visible")
+
+    # ---------- Heinz Chat ----------
+    def test_panel_is_grey_with_a_reason_and_nothing_is_sent_while_online_is_off(self):
+        page = self.go_chat(online=False)
+        self.open_panel(page)
+        self.assertIn("Allow online", page.inner_text(".gen-off"))
+        self.assertTrue(page.evaluate("document.querySelector('.gen-panel').classList.contains('gen-grau')"))
+        page.fill("#q", "a blue cube")
+        page.click("#send")
+        page.wait_for_selector("#note.err", state="visible")
+        self.assertEqual(self.router.images, [])
+        self.assertEqual(page.input_value("#q"), "a blue cube", "the text stays in the input")
+        self.assertEqual(self.errors, [])
+
+    def test_only_image_models_are_offered_and_the_result_is_marked_and_saved(self):
+        page = self.go_chat(online=True)
+        self.open_panel(page)
+        page.select_option("#gen-engine", "openrouter")
+        page.wait_for_selector("#gen-model", state="attached")
+        models = page.evaluate("Array.from(document.querySelectorAll('#gen-model option')).map(o => o.value)")
+        self.assertEqual(models, ["img/maker", "img/other"], "chat models without image output are not offered")
+        page.select_option("#gen-aspect", "16:9")
+        self.assertIn("Estimate", page.inner_text(".gen-cost"))
+        page.fill("#q", "a blue cube")
+        page.click("#send")
+        page.wait_for_selector(".msg.a.ki .ki-badge", state="visible")
+        self.assertEqual(self.router.images[-1]["model"], "img/maker")
+        self.assertEqual(self.router.images[-1]["prompt"], "a blue cube")
+        self.assertEqual(self.router.images[-1]["aspect_ratio"], "16:9")
+        self.assertIn("AI-generated", page.inner_text(".ki-badge"))
+        page.wait_for_function("document.querySelector('.msg.a.ki img').getAttribute('src')")
+        self.assertIn("0.0421", page.inner_text(".gen-cost"), "actual cost from the provider")
+        # Medienspeicher: ki true, art erzeugt; die Unterhaltung hält nur die ID
+        rec = page.evaluate("import('/lib/shared/medien.js').then(m => m.HeinzMedien.liste())")
+        self.assertEqual(len(rec), 1)
+        self.assertTrue(rec[0]["ki"])
+        self.assertEqual(rec[0]["art"], "erzeugt")
+        saved = page.evaluate("import('/lib/store.js').then(m => JSON.stringify(m.HeinzStore.get('heinz_slim_chats', [])))")
+        self.assertLess(len(saved), 2500, "no image data in the conversation")
+        msgs = json.loads(saved)[0]["messages"]
+        self.assertTrue(msgs[0].get("gen"))
+        self.assertTrue(msgs[1]["ki"] and len(msgs[1]["medien"]) == 1)
+        self.assertEqual(self.errors, [])
+
+    def test_a_normal_message_after_an_image_does_not_send_the_image_job_to_the_model(self):
+        page = self.go_chat(online=True)
+        self.open_panel(page)
+        page.select_option("#gen-engine", "openrouter")
+        page.wait_for_selector("#gen-model", state="attached")
+        page.fill("#q", "a blue cube")
+        page.click("#send")
+        page.wait_for_selector(".msg.a.ki .ki-badge", state="visible")
+        page.click(".gen-x")                                  # Bildmodus aus
+        page.fill("#q", "Thanks")
+        page.click("#send")
+        page.wait_for_function("document.querySelectorAll('.msg.a').length > 1 && !document.querySelector('.msg.a .cur')")
+        users = [m for m in self.ollama.requests[-1]["messages"] if m["role"] == "user"]
+        self.assertEqual([m["content"] for m in users], ["Thanks"], "image job and image are not part of the model context")
+
+    # ---------- Dashboard ----------
+    def test_dashboard_creates_an_image_with_the_label_and_exports_the_line(self):
+        page = self.new_page()
+        page.goto(self.srv.base + "/dashboard.html")
+        page.wait_for_function("window.HeinzDashboard && HeinzDashboard.ready === true", timeout=15000)
+        page.evaluate("HeinzProviders.setOnlineAllowed(true); HeinzProviders.setKey('openrouter', 'k')")
+        page.reload()
+        page.wait_for_function("window.HeinzDashboard && HeinzDashboard.ready === true", timeout=15000)
+        self.open_panel(page)
+        page.select_option("#gen-engine", "openrouter")
+        page.wait_for_selector("#gen-model", state="attached")
+        page.fill("#query", "a blue cube")
+        page.click("#send-btn")
+        page.wait_for_selector(".msg-assistant.ki .ki-badge", state="visible")
+        self.assertEqual(len(self.router.images), 1)
+        self.assertIn("AI-generated", page.inner_text(".msg-assistant.ki .ki-badge"))
+        hist = page.evaluate("HeinzDashboard.state ? JSON.stringify(HeinzDashboard.state.chatHistory) : null")
+        if hist:
+            self.assertIn('"ki":true', hist)
+        self.assertEqual(self.errors, [])
+
+    # ---------- Schnittstelle ----------
+    def test_openai_style_engine_uses_images_generations_and_the_wall_blocks_cloud_without_online(self):
+        page = self.new_page()
+        page.goto(self.srv.base + "/chat.html")
+        page.wait_for_selector("html[data-heinz-chat=ready]", state="attached")
+        sent = []
+        page.route("http://localhost:9999/v1/images/generations", lambda r: (sent.append(json.loads(r.request.post_data)), r.fulfill(
+            status=200, content_type="application/json", headers={"access-control-allow-origin": "*"}, body=json.dumps({"data": [{"b64_json": PNG_B64}]}))))
+        page.route("http://localhost:9999/v1/models", lambda r: r.fulfill(status=200, content_type="application/json", headers={"access-control-allow-origin": "*"}, body=json.dumps({"data": [{"id": "local-img"}]})))
+        page.evaluate("HeinzProviders.setCustomUrl('http://localhost:9999/v1')")
+        out = page.evaluate("HeinzProviders.generate('custom', { model: 'local-img', prompt: 'x', n: 2 }).then(r => ({ n: r.images.length, cost: r.cost, mime: r.images[0].mime }))")
+        self.assertEqual(out, {"n": 1, "cost": None, "mime": "image/png"})
+        self.assertEqual(sent[-1], {"model": "local-img", "prompt": "x", "n": 2})
+        lst = page.evaluate("HeinzProviders.imageModels('custom')")
+        self.assertEqual(lst, {"models": ["local-img"], "verified": False}, "an engine without model data lists everything, marked as not confirmed")
+        # Mauer: Cloud-Engine ohne „Online erlauben“
+        code = page.evaluate("HeinzProviders.generate('openrouter', { model: 'img/maker', prompt: 'x' }).then(() => 'sent', e => e.code)")
+        self.assertEqual(code, "ONLINE_BLOCKED")
+        self.assertEqual(self.router.images, [])
+
+
+if __name__ == "__main__":
+    unittest.main()

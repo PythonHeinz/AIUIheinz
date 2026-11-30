@@ -337,3 +337,16 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border: 0; bord
 .attach-menu button { display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 0 16px 0 12px; border: 0; border-radius: 12px; background: none; color: var(--txt); font: inherit; font-size: .95rem; white-space: nowrap; text-align: left; cursor: pointer; }
 .attach-menu button:active { background: var(--ol); }
 .attach-menu .ic { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; color: var(--sub); }
+
+/* Bild erzeugen (lib/shared/erzeugen.js): Panel über der Eingabe, Kennzeichnung am erzeugten Bild */
+.gen-panel { margin: 0 0 8px; padding: 12px; border-radius: 16px; background: var(--card); border: 1px solid var(--ol); display: flex; flex-direction: column; gap: 8px; }
+.gen-panel[hidden] { display: none; }
+.gen-panel label { display: flex; flex-direction: column; gap: 4px; font-size: .78rem; color: var(--sub); }
+.gen-panel select, .gen-panel input[type=text] { min-height: 40px; border-radius: 10px; border: 1px solid var(--ol); background: var(--bg); color: var(--txt); font: inherit; font-size: .9rem; padding: 0 10px; width: 100%; box-sizing: border-box; }
+.gen-h { display: flex; align-items: center; justify-content: space-between; }
+.gen-x { position: static; }
+.gen-row { display: flex; gap: 8px; } .gen-row label { flex: 1; }
+.gen-panel .hint { margin: 0; font-size: .78rem; color: var(--sub); } .gen-off { color: var(--muted); }
+.gen-cost { margin: 0; padding: 0; }
+.ki-badge { display: inline-block; margin: 2px 0 6px; padding: 2px 10px; border-radius: 99px; border: 1px solid var(--ol); font-size: .72rem; color: var(--sub); }
+.gen-grau label, .gen-grau .gen-cost { opacity: .5; pointer-events: none; }
