@@ -410,7 +410,7 @@ body.dh-drop .dh-shelf { outline: 2px dashed var(--acc, var(--pri)); outline-off
 .dh-scrim.open { display: block; }
 .dh-menu { position: fixed; top: 0; right: 0; bottom: 0; z-index: 45; width: min(88vw, 440px); display: flex; flex-direction: column; background: var(--surf); border: 1px solid var(--ol); border-right: 0; border-radius: 26px 0 0 26px; transform: translateX(105%); visibility: hidden; transition: transform .2s ease, visibility 0s .2s; }
 .dh-menu.open { transform: none; visibility: visible; transition: transform .2s ease; }
-.dh-mh { display: flex; align-items: center; justify-content: space-between; padding: max(8px, env(safe-area-inset-top)) 8px 4px 22px; min-height: 56px; }
+.dh-mh { display: flex; align-items: center; gap: 6px; justify-content: space-between; padding: max(8px, env(safe-area-inset-top)) 8px 4px 22px; min-height: 56px; }
 .dh-mh b { font-size: 1.1rem; font-weight: 600; }
 .dh-mb { overflow-y: auto; overscroll-behavior: contain; padding: 0 14px max(24px, env(safe-area-inset-bottom)); }
 .dh-mb .caps { margin: 18px 4px 6px; }
@@ -455,3 +455,15 @@ body.dh-drop .dh-shelf { outline: 2px dashed var(--acc, var(--pri)); outline-off
 .dh-tmrow.ask { flex-wrap: wrap; }
 .dh-tmrow.ask .tx { flex: 1 0 100%; }
 #mn-tags { margin: 6px 0 12px; }
+
+.dh-mh b { flex: 1; min-width: 0; }
+.dh-mcells { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.dh-mcell { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 8px 12px 8px 8px; border: 1px solid var(--ol); border-radius: 22px; background: var(--card); color: var(--txt); text-align: left; font: inherit; cursor: pointer; }
+.dh-mcell .tx { flex: 1; min-width: 0; }
+.dh-mcell .tx b { display: block; font-weight: 600; }
+.dh-mcell .tx small { display: block; opacity: .7; margin-top: 2px; }
+.dh-mtile { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; flex: none; border-radius: 50%; background: var(--surf); border: 1px solid var(--ol); }
+.dh-mcell > .i { opacity: .6; }
+.dh-mcells[hidden], .dh-mpage[hidden] { display: none; }
+.dh-mpage { margin-top: 8px; }
+.dh-mh .ibtn[hidden], #menu-back[hidden] { display: none; }

@@ -522,3 +522,8 @@ Heinz Chat und Werkzeuge folgen in Schritt 3 und 4; dort stehen die Bänder noch
 2. Bei einem Buch (#) und bei einer Notiz (#) erscheinen die angelegten Schlagwörter als Vorschläge; dasselbe Schlagwort lässt sich für Buch und Notiz verwenden. Die Pille „Alle …“ öffnet die Verwaltung.
 3. In der Verwaltung: Stift = umbenennen (wirkt in allen Büchern und Notizen), Name eines vorhandenen Schlagworts = zusammenlegen (erst Rückfrage, dann nochmal OK), Papierkorb = überall entfernen (mit Rückfrage).
 4. Die Zahlen „x Bücher · y Notizen“ stimmen, die Grenzen (8 je Buch, 6 je Notiz, 24 Zeichen) stehen im Hilfetext.
+
+### Y28: Menü mit vier Kacheln (nur simuliert getestet)
+1. Drei Balken oben rechts: vier Kacheln (KI & Wissen, Lesen & Darstellung, Schlagwörter, Speicher), jede mit einer Zeile darunter; kein Zurückpfeil auf der Startseite.
+2. Kachel antippen: Unterseite mit Zurückpfeil links und dem Titel; Pfeil führt zur Startseite zurück. Schlagwörter öffnet direkt die Verwaltung.
+3. Design umschalten, Konfiguration wählen, Vollbild: alles wirkt wie vorher.

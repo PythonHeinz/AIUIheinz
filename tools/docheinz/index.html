@@ -46,23 +46,30 @@
 <input type="file" id="file-pg" class="sr-only" multiple accept="image/*">
 <div class="dh-scrim" id="menu-scrim"></div>
 <section class="dh-menu" id="menu" aria-label="Menu" aria-hidden="true">
-    <div class="dh-mh"><b data-i="mn_title"></b><button type="button" class="ibtn" id="menu-x" data-i-label="ft_close"><svg class="i"><use href="../../lib/icons.svg#i-x"/></svg></button></div>
+    <div class="dh-mh"><button type="button" class="ibtn" id="menu-back" data-i-label="mn_back" hidden><svg class="i"><use href="../../lib/icons.svg#i-arrow-l"/></svg></button><b id="menu-t" data-i="mn_title"></b><button type="button" class="ibtn" id="menu-x" data-i-label="ft_close"><svg class="i"><use href="../../lib/icons.svg#i-x"/></svg></button></div>
     <div class="dh-mb">
-        <div class="caps" data-i="a_title"></div>
-    <label class="fld"><span data-i="r_aiSel"></span><select class="sel" id="sel-ai"></select></label>
+      <div class="dh-mcells" id="mn-home">
+        <button type="button" class="dh-mcell" data-page="ai"><span class="dh-mtile"><svg class="i"><use href="../../lib/icons.svg#i-sparkle"/></svg></span><span class="tx"><b data-i="mc_ai"></b><small data-i="mc_aiS"></small></span><svg class="i"><use href="../../lib/icons.svg#i-chev-r"/></svg></button>
+        <button type="button" class="dh-mcell" data-page="look"><span class="dh-mtile"><svg class="i"><use href="../../lib/icons.svg#i-contrast"/></svg></span><span class="tx"><b data-i="mc_look"></b><small data-i="mc_lookS"></small></span><svg class="i"><use href="../../lib/icons.svg#i-chev-r"/></svg></button>
+        <button type="button" class="dh-mcell" data-page="tags"><span class="dh-mtile"><svg class="i"><use href="../../lib/icons.svg#i-layers"/></svg></span><span class="tx"><b data-i="mc_tags"></b><small id="mc-tags-s"></small></span><svg class="i"><use href="../../lib/icons.svg#i-chev-r"/></svg></button>
+        <button type="button" class="dh-mcell" data-page="store"><span class="dh-mtile"><svg class="i"><use href="../../lib/icons.svg#i-save"/></svg></span><span class="tx"><b data-i="mn_store"></b><small data-i="mc_storeS"></small></span><svg class="i"><use href="../../lib/icons.svg#i-chev-r"/></svg></button>
+      </div>
+      <div class="dh-mpage" data-page="ai" hidden>
+        <label class="fld"><span data-i="r_aiSel"></span><select class="sel" id="sel-ai"></select></label>
             <p class="help" id="ai-cur"></p>
             <label class="row"><span class="tx"><b data-i="r_askFirst"></b><small data-i="r_askFirstS"></small></span><span class="sw"><input type="checkbox" id="sw-askfirst"><i></i></span></label>
             <p class="help" data-i="r_aiHint"></p>
             <p class="help"><a href="../../dashboard.html" data-i="r_aiDash"></a></p>
             <label class="row"><span class="tx"><b data-i="w_row"></b><small data-i="w_rowS"></small></span><span class="sw"><input type="checkbox" id="sw-wiki"><i></i></span></label>
             <p class="help" id="wiki-hint" hidden></p>
-            <label class="row"><span class="tx"><b data-i="r_full"></b><small data-i="r_fullS"></small></span><span class="sw"><input type="checkbox" id="sw-full"><i></i></span></label>
-        <div class="caps" data-i="mn_look"></div>
+      </div>
+      <div class="dh-mpage" data-page="look" hidden>
         <div class="dh-seg" id="mn-theme" role="group"><button type="button" data-th="auto" data-i="t_auto"></button><button type="button" data-th="lt" data-i="t_lt"></button><button type="button" data-th="dk" data-i="t_dk"></button></div>
-        <div class="caps" data-i="tm_title"></div>
-        <button type="button" class="pill" id="mn-tags" data-i="tm_menu"></button>
-        <div class="caps" data-i="mn_store"></div>
+        <label class="row"><span class="tx"><b data-i="r_full"></b><small data-i="r_fullS"></small></span><span class="sw"><input type="checkbox" id="sw-full"><i></i></span></label>
+      </div>
+      <div class="dh-mpage" data-page="store" hidden>
         <div class="help dh-store" id="store"></div>
+      </div>
     </div>
 </section>
 

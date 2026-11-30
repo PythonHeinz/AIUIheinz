@@ -661,7 +661,7 @@ class DocHeinzUiTests(DocHeinzBase):
             route.fulfill(status=200, content_type="application/json", headers={"access-control-allow-origin": "*"}, body=json.dumps(body))
         p.route("https://de.wikipedia.org/**", wiki)
         # ohne „Online erlauben“: Schalter gesperrt, Hinweis, keine Anfrage
-        self.open_menu(p)
+        self.open_menu(p, "ai")
         self.assertTrue(p.locator("#sw-wiki").is_disabled())
         self.assertIn("Online erlauben", p.inner_text("#wiki-hint"))
         # mit „Online erlauben“ aber Wikipedia aus (Standard): keine Anfrage
@@ -675,7 +675,7 @@ class DocHeinzUiTests(DocHeinzBase):
         # Schalter an: Kurztext erscheint, nur das Wort ging nach außen
         p.evaluate("() => document.getElementById('r-close').click()")
         p.wait_for_selector("#reader", state="hidden")
-        self.open_menu(p); p.check("#sw-wiki")
+        self.open_menu(p, "ai"); p.check("#sw-wiki")
         self.close_menu(p)
         p.locator("#list .dh-book").first.click(); p.wait_for_selector("#reader:not([hidden])")
         self.select_text(p, "Wilde"); p.click("#r-sel [data-sel=dict]")
@@ -780,7 +780,7 @@ class DocHeinzUiTests(DocHeinzBase):
         self.assertEqual(p.evaluate("() => window.__fs"), 0)                                        # Standard: kein Vollbild
         p.evaluate("() => document.getElementById('r-close').click()")
         p.wait_for_selector("#reader", state="hidden")
-        self.open_menu(p); p.check("#sw-full")                                                      # Einstellung auf der Startseite
+        self.open_menu(p, "look"); p.check("#sw-full")                                                      # Einstellung auf der Startseite
         self.assertEqual(p.evaluate("() => localStorage.getItem('heinz_docheinz_full')"), "1")
         self.close_menu(p)
         p.locator("#list .dh-book").first.click()
@@ -1495,7 +1495,7 @@ class DocHeinzUiTests(DocHeinzBase):
         self.assertTrue(p.locator("#r-set [data-go=ai]").count() == 0)  # Modellwahl ist Sache der Startseite, nicht des Lesemenüs
         p.evaluate("() => document.getElementById('r-close').click()")
         p.wait_for_selector("#reader", state="hidden")
-        self.open_menu(p)
+        self.open_menu(p, "ai")
         self.assertEqual(p.locator("#sel-ai option").count(), 2)       # Standard + Konfiguration, keine Modellflut
         self.choose(p, "#sel-ai", "c9")
         self.assertIn("qwen:7b", p.inner_text("#ai-cur"))
@@ -1525,7 +1525,7 @@ class DocHeinzUiTests(DocHeinzBase):
         self.start_book(p, "a.md", "text/markdown", b"# Titel\n\nEin kurzer Text.")
         p.evaluate("() => document.getElementById('r-close').click()")
         p.wait_for_selector("#reader", state="hidden")
-        self.open_menu(p)
+        self.open_menu(p, "ai")
         self.choose(p, "#sel-ai", "c1")
         self.assertIn("Leser", p.inner_text("#ai-cur"))
         self.close_menu(p)
@@ -1775,8 +1775,9 @@ class DocHeinzUiTests(DocHeinzBase):
         self.assertTrue(p.locator("#stat").is_hidden())
         self.assertEqual(p.errors, [])
 
-    def open_menu(self, p):
+    def open_menu(self, p, page=""):
         p.click("#b-menu"); p.wait_for_selector("#menu.open"); p.wait_for_timeout(350)
+        if page: p.click("#mn-home [data-page=%s]" % page)
 
     def close_menu(self, p):
         if p.locator("#menu.open").count():
@@ -1861,7 +1862,7 @@ class DocHeinzUiTests(DocHeinzBase):
         p = self.open(lang="de")
         self.add(p, ("a.md", "text/markdown", "# Alpha\n\nMut ist wichtig im Leben. Weiter geht es.".encode()))
         p.wait_for_function("() => document.querySelectorAll('#list .dh-book').length === 1")
-        self.open_menu(p); p.click("#mn-tags"); p.wait_for_selector("#tagman:not([hidden])")
+        self.open_menu(p); p.click("#mn-home [data-page=tags]"); p.wait_for_selector("#tagman:not([hidden])")
         p.fill("#tm-new", "Jugendstil, Krimi"); p.click("#tagman [data-tm=add]")
         self.assertEqual(p.locator("#tagman .dh-tmrow").count(), 2)
         self.assertIn("noch nicht vergeben", p.locator("#tagman .dh-tmrow").first.inner_text())
@@ -1870,7 +1871,7 @@ class DocHeinzUiTests(DocHeinzBase):
         self.assertTrue(p.locator("#list [data-act=tgadd]:has-text('Jugendstil')").count() == 1)
         p.click("#list [data-act=tgadd]:has-text('Jugendstil')"); p.click("#list [data-act=tgok]")
         p.wait_for_timeout(300)
-        p.click("#b-notes"); p.click("#b-menu"); p.wait_for_selector("#menu.open"); p.wait_for_timeout(350); p.click("#mn-tags")
+        p.click("#b-notes"); p.click("#b-menu"); p.wait_for_selector("#menu.open"); p.wait_for_timeout(350); p.click("#mn-home [data-page=tags]")
         row = p.locator("#tagman .dh-tmrow:has-text('Jugendstil')")
         self.assertIn("1 Bücher", row.inner_text())
         row.locator("[data-tm=ren]").click(); p.fill("#tm-ren", "Art Nouveau"); p.click("#tagman [data-tm=rok]")
@@ -1936,10 +1937,14 @@ class DocHeinzUiTests(DocHeinzBase):
         p.click("#b-menu"); p.wait_for_selector("#menu.open"); p.wait_for_timeout(350)
         self.assertEqual(p.evaluate("() => { const r = document.getElementById('menu').getBoundingClientRect(); return Math.round(r.right) === innerWidth && r.left > innerWidth * 0.05; }"), True)
         txt = p.locator("#menu").inner_text()
-        self.assertIn("Immer Vollbild", txt); self.assertIn("darstellung", txt.lower())
+        self.assertEqual(p.locator("#mn-home .dh-mcell").count(), 4)                                  # vier Kacheln statt einer langen Liste
+        self.assertIn("Lesen & Darstellung", txt); self.assertIn("Schlagwörter", txt); self.assertTrue(p.locator("#sw-full").is_hidden())
         self.assertNotIn("WikiHeinz", txt); self.assertEqual(p.locator("#menu a[href='/']").count(), 0)
+        p.click("#mn-home [data-page=look]"); self.assertIn("Immer Vollbild", p.locator("#menu").inner_text())
+        self.assertFalse(p.locator("#menu-back").is_hidden())
         p.click("#mn-theme [data-th=lt]")
         self.assertEqual(p.evaluate("() => document.documentElement.getAttribute('data-theme')"), "lt")
+        p.click("#menu-back"); self.assertFalse(p.locator("#mn-home").is_hidden()); self.assertTrue(p.locator("#menu-back").is_hidden())
         p.click("#menu-scrim", position={"x": 10, "y": 300})
         self.assertFalse(p.locator("#menu.open").count())
         p.click("#lang-btn")
