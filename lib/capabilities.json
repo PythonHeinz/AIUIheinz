@@ -21,6 +21,7 @@
       "drittquelle": "third-party source, vendor wording not seen",
       "code": "taken from our own code (lib/providers.js, dashboard.html), simulated tests only",
       "vermutet": "inferred",
+      "gemessen": "measured on the device by the developer (Pixel 9 Pro), not from a vendor statement",
       "unbekannt": "not found"
     },
     "resolve": "1. engineFor(provider, baseUrl): the first endpointRules entry whose hostContains is part of baseUrl wins, otherwise engines[provider.id], otherwise engines.openai. 2. modelRule: the first models entry whose match (case-insensitive regex on the model id without a leading 'models/') fits and whose engine equals the resolved engine or the engine named in engines[engine].modelRulesFrom. 3. The cell of a parameter is engines[engine].params[key] merged with models[i].params[key] (model overrides)."
@@ -520,6 +521,17 @@
       "de": "mediaRule(Engine, Modell-ID): die erste Regel, deren match passt (Groß-/Kleinschreibung egal, ID ohne führendes „models/“). Vor der Denkregel anwenden: Die Modellliste enthält auch TTS-, Bild- und Einbettungsmodelle, auf die die Denkregeln nach Namen passen würden."
     },
     "rules": [
+      {
+        "id": "litert-gemma-vision",
+        "engine": "litert",
+        "match": "^gemma-?[34]",
+        "in": ["text", "image"],
+        "out": ["text"],
+        "call": "chat",
+        "chatList": true,
+        "status": "gemessen",
+        "basis": "Heinz Chat with LiteRT-LM and gemma4-e2b read the text of an attached screenshot correctly (developer, 2026-11-30)"
+      },
       {
         "id": "google-tts",
         "engine": "google",

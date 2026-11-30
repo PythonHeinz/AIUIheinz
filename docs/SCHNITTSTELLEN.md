@@ -116,7 +116,7 @@ Aufstellung nach Doku (Gallery-Repo, App-Store-Beschreibung, Drittberichte). „
 | Funktion in der Gallery | Was dahintersteckt | Über `serve` erreichbar? |
 |---|---|---|
 | **Thinking Mode** (AI Chat) | Gemma 4 mit Denken | Konfiguration `thinking`, `thinking_budget` belegt; ob die Denkausgabe in der HTTP-Antwort ankommt, **unbekannt** |
-| **Ask Image** | Bildeingabe (Gemma 4 E2B/E4B sind multimodal) | **unbekannt** (CLI kann Bilder: `litert-lm run … --attachment bild.jpg --vision-backend gpu`) |
+| **Ask Image** | Bildeingabe (Gemma 4 E2B/E4B sind multimodal) | **bestätigt am Handy 30.11.2026** (Heinz Chat, `gemma4-e2b` über `litert-lm serve` liest den Text eines Screenshots; CLI kann Bilder: `litert-lm run … --attachment bild.jpg --vision-backend gpu`) |
 | **Audio Scribe** | Spracheingabe, Transkription und Übersetzung; laut Drittquelle Clips bis etwa 30 s | **unbekannt** (CLI kennt Audio-Anhänge, `--audio-backend`) |
 | **Mobile Actions** | Feinabstimmung von FunctionGemma 270M für Gerätebefehle, App-intern | nein als Fertigfunktion. Funktionsaufruf als Technik ist in der CLI über `--preset datei.py` (Python-Werkzeuge, Systemanweisung) belegt, über `serve` **unbekannt** |
 | **Agent Skills** | App-seitige Bausteine (Wikipedia, Karten, Erinnerungen, Kalender, MCP experimentell), Skills per URL ladbar, Community auf GitHub | nein: Funktion der App, kein Teil der Engine. Als Vorlage nützlich, nicht erreichbar |

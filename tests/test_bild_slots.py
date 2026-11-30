@@ -13,14 +13,14 @@ class SlotOllama(FakeOllama):
     """Ollama with two models: `txt-model` cannot read images, `vis-model` can. A request with images and stream:false is the reading request."""
 
     def __init__(self, page):
-        super().__init__(page, tags=("txt-model", "vis-model"))
+        super().__init__(page, tags=("txt-model", "vis-model", "vis-two"))
         self.reads = []
 
     def handle(self, route):
         url = route.request.url
         if url.endswith("/api/show"):
             m = json.loads(route.request.post_data).get("model")
-            caps = ["completion", "vision"] if m == "vis-model" else ["completion"]
+            caps = ["completion", "vision"] if str(m).startswith("vis") else ["completion"]
             return route.fulfill(status=200, content_type="application/json", body=json.dumps({"capabilities": caps}))
         if url.endswith("/api/chat"):
             body = json.loads(route.request.post_data)
@@ -137,15 +137,54 @@ class SlotTest(unittest.TestCase):
         self.assertIn("ollama|vis-model", opts)
         self.assertNotIn("ollama|txt-model", opts, "only models that read images are offered")
         page.evaluate("(() => { const s = document.getElementById('slot-lesen'); s.value = 'ollama|vis-model'; s.dispatchEvent(new Event('change')); })()")   # the page of the list is hidden
-        page.evaluate("localStorage.setItem('heinz_gen', JSON.stringify({ provider: 'openrouter', model: 'img/maker', aspect: '1:1', n: 1 }))")
+        page.evaluate("localStorage.setItem('heinz_gen', JSON.stringify({ provider: 'openrouter', model: 'img/maker', aspect: '1:1', n: 1 })); HeinzProviders.setOnlineAllowed(true)")
         page.reload()
         page.wait_for_function("window.HeinzDashboard && HeinzDashboard.ready === true", timeout=15000)
         self.assertIn("img/maker", page.text_content("#slot-erz"))
+        page.evaluate("HeinzProviders.setOnlineAllowed(false)"); page.reload()
+        page.wait_for_function("window.HeinzDashboard && HeinzDashboard.ready === true", timeout=15000)
+        self.assertIn("needs online", page.text_content("#slot-erz"), "offline: no image creation, the value stays stored but inactive")
+        page.evaluate("HeinzProviders.setOnlineAllowed(true)"); page.reload()
+        page.wait_for_function("window.HeinzDashboard && HeinzDashboard.ready === true", timeout=15000)
         page.evaluate("document.getElementById('cfg-name').value = 'Mit Bild'")
         page.evaluate("document.querySelector('[data-click=saveConfig]').click()")
         c = page.evaluate("HeinzProviders.configs().filter(c => c.name === 'Mit Bild')[0]")
         self.assertEqual(c["bildLesen"], {"provider": "ollama", "model": "vis-model"})
         self.assertEqual(c["bildErzeugen"]["model"], "img/maker")
+
+    def test_a_set_slot_is_always_used_even_when_the_chat_model_reads_images_unless_it_is_the_chat_model_itself(self):
+        page = self.new_page()
+        page.goto(self.srv.base + "/chat.html")
+        page.wait_for_selector("html[data-heinz-chat=ready]", state="attached")
+        page.evaluate("""() => { const c = HeinzProviders.saveConfig({ name: 'Lokal lesen', provider: 'ollama', model: 'vis-two', person: 'heinz', prompt: '', bildLesen: { provider: 'ollama', model: 'vis-model' } }); HeinzProviders.setChatConfig(c.id); }""")
+        page.reload(); page.wait_for_selector("html[data-heinz-chat=ready]", state="attached")
+        page.set_input_files("input[data-bild-input]", self.photo)
+        page.wait_for_selector("#thumbs img", state="visible")
+        page.fill("#q", "What is on it?"); page.click("#send")
+        page.wait_for_function("document.querySelectorAll('.msg.a').length >= 1 && !document.querySelector('.msg.a .cur')", timeout=20000)
+        self.assertEqual(len(self.ollama.reads), 1, "the chat model reads images, yet the set slot reads them (the photo stays with the slot model)")
+        self.assertEqual(self.ollama.reads[0]["model"], "vis-model")
+        self.assertTrue(all("images" not in m for m in self.ollama.requests[-1]["messages"]))
+        # slot = chat model itself: no extra call, the model reads the image directly
+        page2 = self.new_page()
+        page2.goto(self.srv.base + "/chat.html")
+        page2.wait_for_selector("html[data-heinz-chat=ready]", state="attached")
+        page2.evaluate("""() => { const c = HeinzProviders.saveConfig({ name: 'Selbst', provider: 'ollama', model: 'vis-model', person: 'heinz', prompt: '', bildLesen: { provider: 'ollama', model: 'vis-model' } }); HeinzProviders.setChatConfig(c.id); }""")
+        page2.reload(); page2.wait_for_selector("html[data-heinz-chat=ready]", state="attached")
+        page2.set_input_files("input[data-bild-input]", self.photo)
+        page2.wait_for_selector("#thumbs img", state="visible")
+        page2.fill("#q", "What is on it?"); page2.click("#send")
+        page2.wait_for_function("document.querySelectorAll('.msg.a').length >= 1 && !document.querySelector('.msg.a .cur')", timeout=20000)
+        self.assertEqual(self.ollama.reads, [], "the slot is the chat model itself: no second call")
+        self.assertTrue(any(m.get("images") for m in self.ollama.requests[-1]["messages"]))
+
+    def test_litert_gemma_counts_as_reading_images_from_the_measured_rule(self):
+        page = self.new_page()
+        page.goto(self.srv.base + "/chat.html")
+        page.wait_for_selector("html[data-heinz-chat=ready]", state="attached")
+        r = page.evaluate("""async () => { await HeinzCaps.load(); const P = HeinzProviders;
+            return [P.mediaCan('litert', 'gemma4-e2b', 'image_in'), P.mediaCan('litert', 'qwen2.5-3b', 'image_in'), await P.vision('litert', 'gemma4-e2b')]; }""")
+        self.assertEqual(r, ["yes", "unknown", "yes"])
 
     def test_the_reading_list_is_refreshed_when_the_engine_becomes_reachable_after_the_start(self):
         page = self.new_page()
