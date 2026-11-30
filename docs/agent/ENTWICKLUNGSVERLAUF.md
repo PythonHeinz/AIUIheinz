@@ -1127,3 +1127,4 @@ Register heißt „Markierungen & Notizen“. „+ Notiz zu dieser Seite“ legt
 - **Tests:** neu `tests/test_bild.py` (11 Tests), in `run_all.sh`; voller Lauf grün. `test_docheinz` flackerte einmal unter Last (einzeln grün). Alles nur simuliert, nichts am Gerät.
 - **Offen:** Filter der Modellliste bei angehängtem Bild (bisher nur Ablehnung beim Senden); Handytest Z (Schritt 2); Schritt 3 (Bild erzeugen), Schritt 4 (Funktionsplätze) erst nach Rückmeldung vom Handy.
 
+- **Korrektur nach Handytest (30.11.2026):** Eingabezeile blieb nach dem Senden zweizeilig, weil der Platzhalter im schmaleren Feld (Bildknopf) umbricht und `scrollHeight` mitzählt. Leeres Feld ist jetzt immer eine Zeile (`autosize` in Dashboard und Heinz Chat). Nur simuliert geprüft.
