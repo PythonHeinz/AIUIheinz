@@ -11,7 +11,7 @@ Dieser Strang **schreibt Dokumente**, er baut keine App. Nur neue Dateien in `do
 4. Pfadschreibweise überall gleich: `Bereich › Ansicht › Element` (zum Beispiel `Hub › Einrichten › Konfigurationen`). Keine internen Dateinamen im Fließtext (die stehen in Teil D, Technik).
 5. Nummerierte Schritte; jeder Schritt hat **eine Handlung und das erwartete Ergebnis** („Du siehst …“).
 6. Zielgruppe: Neuling ohne Programmierkenntnisse, aber mit Android-Handy. Fachwörter beim ersten Auftreten erklären, Glossar (D9) verlinken.
-7. Sprache: **zuerst nur Deutsch** (Empfehlung Tertius und Root; Entscheidung des Entwicklers steht aus, siehe „Zu klären“). Kopfdaten tragen schon `titel_en`, damit Englisch später ohne Umbau folgt.
+7. Sprache: **zuerst nur Deutsch** (Beschluss des Entwicklers, siehe unten). Kopfdaten tragen schon `titel_en`, damit Englisch später ohne Umbau folgt.
 
 ## Phase 1 (jetzt)
 1. **`docs/benutzer/` anlegen** mit `README.md` (Zweck, Themenarten, Schreibregeln, Statusbedeutung, Verweis auf diesen Auftrag) und `_vorlage.md` (leeres Kapitel mit Kopfdaten und Aufgabengerüst).
@@ -30,17 +30,21 @@ Der Entwickler führt die Einrichtung an einem **leeren oder zweiten Gerät** du
 App-Teil von B (B7 bis B9) **zusammen mit dem Setup-Assistenten in der App**, danach Teil C (Anwendungsfälle C1 bis C25). Wichtig: **Teil B und der Assistent sind ein Auftrag „Erstinbetriebnahme“**, damit es nicht zwei auseinanderlaufende Anleitungen gibt (Handbuch und `tools/setup`). Diesen Auftrag schreibt der Root nach der Probe; er klärt auch, was aus dem Platzhalter `tools/setup` wird (Fundament-Strang nötig). Vor dem Schreiben von C jedes Kapitel **gegen den Ist-Stand am Gerät prüfen** (das Menü des Dashboards wurde am 27.11. umgebaut).
 
 ## Phase 3 (nur mit Freigabe des Entwicklers)
-Hilfe in der App (Baustein aus `lib/wissen/`, Quellen aus `docs/benutzer/`) und Buch als EPUB oder PDF (Werkzeug convert2 oder Export aus docHeinz, kein neuer Code zuerst). Berührt das Fundament: vorher fragen, eigener Auftrag.
+Hilfe in der App unter `Hub › Einrichten` (Baustein aus `lib/wissen/`, Quellen aus `docs/benutzer/`) und Buch als EPUB oder PDF (Werkzeug convert2 oder Export aus docHeinz, kein neuer Code zuerst). Berührt das Fundament: vorher fragen, eigener Auftrag.
 
 ## Befunde, die dieser Auftrag klärt
 - **`tools/setup` ist ein Platzhalter** („Entwurf, nicht auf frischem Handy ausprobiert“), stand in `STAND.md` aber als „läuft“. **Korrigiert im selben Zug** (Root, 30.11.2026: Zeile Setup in der Modultabelle). Der Strang Handbuch fasst die Seite nicht an.
 - **Teil B und Assistent = ein Auftrag** (siehe Phase 2).
 
+## Beschlüsse des Entwicklers (30.11.2026, 17:32)
+1. **Sprache:** zuerst nur Deutsch; Kopfdaten tragen `titel_en`, Englisch folgt später ohne Umbau.
+2. **Ort:** `docs/benutzer/` im Repo. Nichts Persönliches hinein (keine Pfade mit Benutzernamen, keine Schlüssel, keine Namen Dritter); vor dem Push prüfen.
+3. **Hilfe in der App (Phase 3, nicht akut):** Sie sitzt im Hub unter **Einrichten**.
+4. **Portierung einzelner Werkzeuge (nicht akut):** Wird ein Werkzeug als eigene App portiert, werden die passenden Kapitel aus dem modularen Handbuch in ein dann zu erstellendes **Einstellungen-Menü der App** übernommen; dort führt **Info und Hilfe** zum Handbuch. Folge für die Schreibweise jetzt: Kapitel sind **in sich abgeschlossen** (keine Sätze, die nur im Zusammenhang des ganzen Handbuchs verständlich sind), Verweise nur über ids und `voraussetzungen`, Werkzeug-Kapitel (C14 bis C21, D4) je Werkzeug getrennt und mit Tag `werkzeug:<id>`, damit sich je Werkzeug ein Auszug zusammenstellen lässt. Kein Bau dafür in Phase 1.
+
 ## Zu klären (Entwickler fragen, nicht raten)
-1. **Sprache:** zuerst nur Deutsch? (Empfehlung: ja, Kopfdaten zweisprachig vorbereitet.)
-2. **Ort:** `docs/benutzer/` im Repo (öffentlich, sofern das Repo öffentlich ist) oder zunächst privat? Empfehlung des Roots: im Repo, weil GitHub die einzige maßgebliche Ablage ist und der Test dort läuft; nichts Persönliches darf hinein (keine Pfade mit Benutzernamen, keine Schlüssel, keine Namen Dritter).
-3. **Wo sitzt die Hilfe in der App?** (Link „Hilfe“ in der Kopfzeile, Kachel im Hub, Eintrag im Menü?) Erst in Phase 3; Gestaltung klärt der Designer.
-4. **Wer prüft die Texte am Gerät?** (Entwickler; Vorschlag: die fremde Person der Probe führt B und C1 mit dem Handbuch aus, jede Stelle, an der sie stockt, wird überarbeitet.)
+1. **Wer prüft die Texte am Gerät?** Vorschlag: die fremde Person der Probe führt B und C1 mit dem Handbuch aus; jede Stelle, an der sie stockt, wird überarbeitet.
+2. Gestaltung des Eintrags unter `Hub › Einrichten` und des späteren Einstellungen-Menüs: Sache des Designers, erst in Phase 3.
 
 ## Grenzen
 Keine Änderung an App, Server, Hub, Setup, Dashboard, Heinz Chat. Keine Behauptung „am Handy getestet“ ohne Bestätigung. Keine Pfade mit Benutzernamen. Am Ende: `git pull --rebase`, `ENTWICKLUNGSVERLAUF.md` und `STAND.md` ergänzen (Zeile unter „Aktive Arbeit“ entfernen), `bash tests/run_all.sh` grün, pushen; dem Entwickler sagen, was er am Handy prüfen soll.
