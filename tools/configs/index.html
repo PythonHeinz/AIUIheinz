@@ -27,6 +27,9 @@
     .cfg .nm { width: 100%; height: 36px; margin: 0; font-weight: 600; }
     .cfg small.meta { display: block; color: var(--sub); font-size: .76rem; line-height: 1.45; overflow-wrap: anywhere; margin-top: 3px; }
     .cfg small.meta .i { width: 14px; height: 14px; vertical-align: -2px; margin-right: 3px; }
+    .cfg small.slots { display: flex; flex-wrap: wrap; gap: 2px 12px; margin-top: 3px; font-size: .74rem; color: var(--sub); }
+    .cfg .slot { display: inline-flex; align-items: center; gap: 4px; overflow-wrap: anywhere; } .cfg .slot .i { width: 14px; height: 14px; }
+    .cfg .slot.none { color: var(--muted); }
     .cfg small.lk { display: block; color: var(--muted); font-size: .72rem; margin-top: 2px; }
     .cfg .row2 { grid-column: 2; display: flex; align-items: center; gap: 0; margin-top: 4px; min-height: 40px; }
     .cfg .row2 .lbl { flex: 1; font-size: .72rem; font-weight: 600; letter-spacing: .04em; color: var(--pri); }
@@ -58,13 +61,13 @@ import { HeinzProviders as PV } from '/lib/providers.js';
               chat: 'Heinz Chat', chatOn: 'In the Heinz Chat', chatOff: 'Use in Heinz Chat', exp: 'Export', del: 'Delete', del2: 'Really delete?',
               tone: 'tone', noTone: 'model’s own tone', wis: 'knowledge', wisAll: 'all sources', wisApp: 'terms: app', wisMod: 'terms: model', noPrompt: 'no prompt', ctx: 'context window', thr: 'threads', person: 'person',
               imported: 'Imported “{n}”.', badFile: 'This file is not a configuration of this app.', assigned: '“{n}” is now used by the Heinz Chat.', unassigned: 'The Heinz Chat uses its default configuration again.',
-              cloud: 'Online engine: only used when “Allow online” is on.', param: 'Configure now', mf: 'Modelfile', mfHint: 'Modelfile (Ollama): ollama create <name> -f <file>', hStd: 'Default', hMine: 'My configurations', ttl: 'Configurations', help: 'Help', rename: 'Tap to rename', paramT: 'Configure now', exp2: 'Export', mfT: 'Modelfile', delT: 'Delete', pick: 'Use in the Heinz Chat', dflt: 'Default configuration', lock: 'built in, cannot be deleted', dfltInfo: 'The Heinz Chat uses it as long as no configuration is assigned. To change it: configure it, save under a new name and assign that one.' },
+              cloud: 'Online engine: only used when “Allow online” is on.', param: 'Configure now', mf: 'Modelfile', mfHint: 'Modelfile (Ollama): ollama create <name> -f <file>', slotR: 'Read image', slotM: 'Make image', slotNone: 'not set', hStd: 'Default', hMine: 'My configurations', ttl: 'Configurations', help: 'Help', rename: 'Tap to rename', paramT: 'Configure now', exp2: 'Export', mfT: 'Modelfile', delT: 'Delete', pick: 'Use in the Heinz Chat', dflt: 'Default configuration', lock: 'built in, cannot be deleted', dfltInfo: 'The Heinz Chat uses it as long as no configuration is assigned. To change it: configure it, save under a new name and assign that one.' },
         de: { sub: 'konfigurationen', intro: 'Eine Konfiguration ist ein benannter Satz für ein Modell: Engine, Person, Prompt, Ton und ein Abbild der Laufzeit. Gespeichert wird im Heinz Dashboard (Menü, Konfiguration). Hier weist du eine dem Heinz Chat zu, benennst um, exportierst oder löschst.',
               imp: 'Import', none: 'Noch keine Konfiguration gespeichert. Öffne das Heinz Dashboard, richte ein Modell ein und speichere es unter einem Namen.',
               chat: 'Heinz Chat', chatOn: 'Im Heinz Chat', chatOff: 'Im Heinz Chat verwenden', exp: 'Exportieren', del: 'Löschen', del2: 'Wirklich löschen?',
               tone: 'Ton', noTone: 'Ton des Modells', wis: 'Wissen', wisAll: 'alle Quellen', wisApp: 'Begriffe: App', wisMod: 'Begriffe: Modell', noPrompt: 'kein Prompt', ctx: 'Kontextfenster', thr: 'Threads', person: 'Person',
               imported: '„{n}“ importiert.', badFile: 'Diese Datei ist keine Konfiguration dieser App.', assigned: '„{n}“ gilt jetzt im Heinz Chat.', unassigned: 'Der Heinz Chat nutzt wieder seine Standardkonfiguration.',
-              cloud: 'Online-Engine: wird nur genutzt, wenn „Online erlauben“ an ist.', param: 'Jetzt parametrieren', mf: 'Modelfile', mfHint: 'Modelfile (Ollama): ollama create <Name> -f <Datei>', hStd: 'Standard', hMine: 'Meine Konfigurationen', ttl: 'Konfigurationen', help: 'Hilfe', rename: 'Zum Umbenennen tippen', paramT: 'Jetzt parametrieren', exp2: 'Exportieren', mfT: 'Modelfile', delT: 'Löschen', pick: 'Im Heinz Chat verwenden', dflt: 'Standardkonfiguration', lock: 'eingebaut, nicht löschbar', dfltInfo: 'Der Heinz Chat nutzt sie, solange keine Konfiguration zugewiesen ist. Ändern: parametrieren, unter neuem Namen speichern und diese zuweisen.' }
+              cloud: 'Online-Engine: wird nur genutzt, wenn „Online erlauben“ an ist.', param: 'Jetzt parametrieren', mf: 'Modelfile', mfHint: 'Modelfile (Ollama): ollama create <Name> -f <Datei>', slotR: 'Bild lesen', slotM: 'Bild erzeugen', slotNone: 'nicht gesetzt', hStd: 'Standard', hMine: 'Meine Konfigurationen', ttl: 'Konfigurationen', help: 'Hilfe', rename: 'Zum Umbenennen tippen', paramT: 'Jetzt parametrieren', exp2: 'Exportieren', mfT: 'Modelfile', delT: 'Löschen', pick: 'Im Heinz Chat verwenden', dflt: 'Standardkonfiguration', lock: 'eingebaut, nicht löschbar', dfltInfo: 'Der Heinz Chat nutzt sie, solange keine Konfiguration zugewiesen ist. Ändern: parametrieren, unter neuem Namen speichern und diese zuweisen.' }
     };
     function t(k, v) { return Heinz.t(D, k, v); }
     var armed = null;
@@ -81,7 +84,14 @@ import { HeinzProviders as PV } from '/lib/providers.js';
     }
     function ic(n, cls) { return '<svg class="i' + (cls ? ' ' + cls : '') + '"><use href="/lib/icons.svg#i-' + n + '"/></svg>'; }
     function ib(act, icon, label, cls) { return '<button class="ibtn' + (cls ? ' ' + cls : '') + '" type="button" data-act="' + act + '" title="' + Heinz.esc(label) + '" aria-label="' + Heinz.esc(label) + '">' + ic(icon) + '</button>'; }
-    function mfBtn(c) { var p = PV.get(c.provider); return p && p.format === 'ollama' && c.model ? ib('modelfile', 'doc', t('mfT') + ' – ' + t('mfHint')) : ''; }
+    function mfBtn(c) { var p = PV.get(c.provider); return p && p.format === 'ollama' && c.model ? ib('modelfile', 'terminal', t('mfT') + ' – ' + t('mfHint')) : ''; }
+    function slots(c) {
+        function one(icon, lab, sl) {
+            var p = sl && PV.get(sl.provider), txt = sl ? (sl.model + (p ? ' · ' + p.name : '')) : t('slotNone');
+            return '<span class="slot' + (sl ? '' : ' none') + '" data-slot="' + (icon === 'image' ? 'lesen' : 'erzeugen') + '">' + ic(icon) + Heinz.esc(lab) + ': ' + Heinz.esc(txt) + '</span>';
+        }
+        return '<small class="slots">' + one('image', t('slotR'), c.bildLesen) + one('sparkle', t('slotM'), c.bildErzeugen) + '</small>';
+    }
     function download(text, name, type) {
         var blob = new Blob([text], { type: type }), url = URL.createObjectURL(blob), l = document.createElement('a');
         l.href = url; l.download = name; document.body.appendChild(l); l.click(); l.remove();
@@ -98,8 +108,8 @@ import { HeinzProviders as PV } from '/lib/providers.js';
         var d = PV.defaultChatConfig(), dOn = !act;
         var html = '<div class="caps cfg-h">' + Heinz.esc(t('hStd')) + '</div>' +
             '<div class="cfg dflt' + (dOn ? ' on' : '') + '" data-id="' + PV.DEFAULT_CONFIG_ID + '" id="cfg-default">' + sel(dOn) +
-            '<div><b class="nm-t" style="cursor:default">' + Heinz.esc(t('dflt')) + ic('lock') + '</b><small class="meta">' + meta(d) + '</small><small class="lk">' + Heinz.esc(t('lock')) + '</small></div>' +
-            '<div class="row2"><span class="lbl">' + (dOn ? Heinz.esc(t('chatOn')) : '') + '</span>' + ib('param', 'sliders', t('paramT')) + mfBtn(d) + '</div></div>';
+            '<div><b class="nm-t" style="cursor:default">' + Heinz.esc(t('dflt')) + ic('lock') + '</b><small class="meta">' + meta(d) + '</small>' + slots(d) + '<small class="lk">' + Heinz.esc(t('lock')) + '</small></div>' +
+            '<div class="row2"><span class="lbl">' + (dOn ? Heinz.esc(t('chatOn')) : '') + '</span>' + ib('param', 'sliders', t('paramT')) + ib('export', 'download', t('exp2')) + mfBtn(d) + '</div></div>';
         var ordered = list.filter(function (c) { return c.id === act; }).concat(list.filter(function (c) { return c.id !== act; }));   // the one used by the Heinz Chat first
         html += '<div class="caps cfg-h">' + Heinz.esc(t('hMine')) + (list.length ? ' · ' + list.length : '') + '</div>';
         if (!list.length) html += '<p class="help" id="none">' + Heinz.esc(t('none')) + '</p>';
@@ -108,7 +118,7 @@ import { HeinzProviders as PV } from '/lib/providers.js';
             var head = edit ? '<input class="inp nm" value="' + Heinz.esc(c.name) + '" data-act="rename" maxlength="80">'
                 : '<button class="nm-t" type="button" data-act="edit" title="' + Heinz.esc(t('rename')) + '">' + Heinz.esc(c.name) + '</button>';
             return '<div class="cfg' + (on ? ' on' : '') + '" data-id="' + c.id + '">' + sel(on) +
-                '<div>' + head + '<small class="meta">' + meta(c) + '</small></div>' +
+                '<div>' + head + '<small class="meta">' + meta(c) + '</small>' + slots(c) + '</div>' +
                 '<div class="row2"><span class="lbl">' + (on ? Heinz.esc(t('chatOn')) : '') + '</span>' +
                 ib('param', 'sliders', t('paramT')) + ib('export', 'download', t('exp2')) + mfBtn(c) +
                 (armed === c.id ? '<button class="pill danger" type="button" data-act="del">' + Heinz.esc(t('del2')) + '</button>' : ib('del', 'trash', t('delT'), 'del')) + '</div></div>';
@@ -124,6 +134,7 @@ import { HeinzProviders as PV } from '/lib/providers.js';
         if (id === PV.DEFAULT_CONFIG_ID) {
             if (a === 'chat') { PV.setChatConfig(null); msg(t('unassigned')); render(); }
             else if (a === 'modelfile') download(PV.exportModelfile(PV.defaultChatConfig()), 'heinz-default.Modelfile', 'text/plain');
+            else if (a === 'export') download(JSON.stringify(PV.exportConfig(PV.defaultChatConfig()), null, 2), 'heinz-default.heinz-config.json', 'application/json');
             return;
         }
         if (!c) return;

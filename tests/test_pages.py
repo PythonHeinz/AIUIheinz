@@ -1232,6 +1232,19 @@ class PageTest(unittest.TestCase):
         page.click("#help-btn"); self.assertTrue(page.is_visible("#intro"))
         self.assertEqual(self.errors, [])
 
+    def test_configuration_page_shows_the_image_slots_and_export_for_the_default(self):
+        page = self.new_page()
+        page.goto(self.srv.base + "/tools/configs/index.html")
+        page.wait_for_selector("#cfg-default")
+        page.evaluate("HeinzProviders.saveConfig({name: 'Mit Bild', provider: 'ollama', model: 'qwen2.5:3b', person: 'heinz', prompt: '', tone: null, stop: [], bildLesen: {provider: 'litert', model: 'gemma4-e2b'}})")
+        page.reload(); page.wait_for_selector(".cfg:not(#cfg-default)")
+        self.assertIn("gemma4-e2b", page.inner_text(".cfg:not(#cfg-default) [data-slot=lesen]"))
+        self.assertIn("not set", page.inner_text(".cfg:not(#cfg-default) [data-slot=erzeugen]"))
+        self.assertIn("not set", page.inner_text("#cfg-default [data-slot=lesen]"))
+        with page.expect_download() as d:
+            page.click("#cfg-default [data-act=export]")
+        self.assertTrue(d.value.suggested_filename.endswith(".heinz-config.json"))
+
     def test_configuration_page_marks_the_assignment_and_opens_the_dashboard_with_the_configuration(self):
         page = self.new_page()
         page.goto(self.srv.base + "/dashboard.html")
