@@ -37,6 +37,7 @@ Hilfe in der App unter `Hub › Einrichten` (Baustein aus `lib/wissen/`, Quellen
 - **Teil B und Assistent = ein Auftrag** (siehe Phase 2).
 
 ## Beschlüsse des Entwicklers (30.11.2026, 17:32)
+0. **Fokus der ersten Fassung (19:32):** Hub, Heinz Chat und Heinz Dashboard. Werkzeug-Kapitel (C14 bis C21) und Teil C jenseits von C1 bis C13 haben Vorrang nachrangig. Handytest-Stand: Bild, Zustand, Dashboard-Menü, Wissen-Schalter, Konfigurationen, Heller Modus und docHeinz sind bestätigt; Filter ist zurückgestellt (kein Kapitel C14 vorerst). Das Dashboard-Menü kann sich weiter ändern: Kapitel dazu vor dem Schreiben gegen den Ist-Stand prüfen.
 1. **Sprache:** zuerst nur Deutsch; Kopfdaten tragen `titel_en`, Englisch folgt später ohne Umbau.
 2. **Ort:** `docs/benutzer/` im Repo. Nichts Persönliches hinein (keine Pfade mit Benutzernamen, keine Schlüssel, keine Namen Dritter); vor dem Push prüfen.
 3. **Hilfe in der App (Phase 3, nicht akut):** Sie sitzt im Hub unter **Einrichten**.

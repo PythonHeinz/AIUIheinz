@@ -264,7 +264,7 @@ Vorher: `git pull`, `bash start.sh`, Hub, Reiter Werkzeuge, Kachel docHeinz. Tes
 2. Explain tippen: Fragefeld erscheint; leer senden = Antwort wie bisher; mit Frage = Antwort auf die Frage. Schalter „Vorab eine Frage stellen" aus = sofort Antwort.
 3. Einstellungen: Formatierung / KI-Funktionen, Untermenüs öffnen per Tipp, Zurück-Pfeil geht eine Ebene zurück, Buch bleibt sichtbar (Live-Vorschau).
 
-## Z. Filter (20.11.2026) – nur simuliert getestet, Handytest steht aus
+## Z. Filter (20.11.2026) – nur simuliert getestet, Handytest steht aus – zurückgestellt 30.11.2026 (Entwickler: Filter wird derzeit nicht weiterverfolgt)
 Vorbereitung: `git pull`, `bash start.sh`, Ollama mit `qwen2.5:3b` und `gemma2:2b`; optional `litert-lm serve --cors-origin http://localhost:3000`.
 1. Hub, Werkzeuge, Filter öffnen. „Beispiel“ tippen: 12 Einträge; Regel „Stimmung“; Auswerten. Tempo je Eintrag notieren (Sekunden), Ergebnis mit eigenem Urteil vergleichen.
 2. Datei laden (CSV mit Kopfzeile aus dem Dateimanager): Spaltenwahl, Kontrollspalte wählen, Auswerten; Trefferquote und Verwechslungstabelle ansehen.
@@ -277,7 +277,7 @@ Vorbereitung: `git pull`, `bash start.sh`, Ollama mit `qwen2.5:3b` und `gemma2:2
 Messwerte (Tempo je Eintrag, Trefferquote an einem Testsatz) bitte an den Strang melden; sie kommen in `docs/OLLAMA_UND_MODELLE.md`.
 
 
-## Y6 docHeinz Phase 3: Markierungen, Notizen, Export (nur simuliert getestet, 20.11.2026)
+## Y6 docHeinz Phase 3: Markierungen, Notizen, Export (nur simuliert getestet, 20.11.2026) – am Handy bestätigt 30.11.2026 (Entwickler)
 1. Text lang drücken, ziehen: Leiste mit Lupe, Erklären, Zusammenfassen, Markieren, Kopieren in einer Zeile.
 2. „Markieren“: Stelle bekommt die zuletzt benutzte Farbe, darüber erscheint die Leiste (4 Farben, Stift, Mülleimer). Farbe wechseln, Notiz schreiben und speichern.
 3. Auf markierten Text tippen: Leiste öffnet sich wieder; anderswo tippen schließt sie. Markierung bleibt nach Schriftgröße ändern, Kapitelwechsel, App neu laden.
@@ -286,7 +286,7 @@ Messwerte (Tempo je Eintrag, Trefferquote an einem Testsatz) bitte an den Strang
 6. Erklären oder Zusammenfassen: „Als Notiz speichern“ im Blatt und im Fenster „Analyse“; Notiz erscheint mit „KI:“ in der Liste und im Export.
 7. (Nachtrag Y6) Inhaltsfeld → „Markierungen & Notizen“ → „+ Notiz zu dieser Seite“: Notiz schreiben, speichern; in der Liste Tipp springt zur Seite zurück. „Nur mit Notiz“ filtert; Export enthält die Seitennotiz.
 
-## Y7 docHeinz: Export je Buch (nur simuliert getestet, 20.11.2026)
+## Y7 docHeinz: Export je Buch (nur simuliert getestet, 20.11.2026) – am Handy bestätigt 30.11.2026 (Entwickler)
 1. Bibliothek: Symbol „Exportieren“ rechts neben dem Papierkorb, Formular in der Zeile (Format, ggf. Schalter für Notizen).
 2. EPUB exportieren, in Google Play Books, Kobo-App oder einem anderen Reader öffnen: Titel, Kapitel, Bilder, Inhaltsverzeichnis.
 3. Word (.docx): in Google Drive hochladen, mit Google Docs öffnen (Überschriften, Listen, Tabellen, Bilder).
@@ -310,46 +310,46 @@ Messwerte (Tempo je Eintrag, Trefferquote an einem Testsatz) bitte an den Strang
 3. Zwischendurch ■ drücken: es hält nach der Seite an, später mit OCR weitermachen. Seite neu laden und weitermachen geht ebenfalls.
 4. Fertig: Buch öffnen, Text prüfen (Umlaute, Zahlen, Spalten). Originalansicht zeigt das Bild der Seite.
 
-## Y10 docHeinz: Fotos von Buchseiten (nur simuliert getestet, 20.11.2026)
+## Y10 docHeinz: Fotos von Buchseiten (nur simuliert getestet, 20.11.2026) – am Handy bestätigt 30.11.2026 (Entwickler)
 1. „Bücher hinzufügen“, im Dateiwähler Bilder (oder „Kamera“) wählen, mehrere Seiten auf einmal; Reihenfolge = Dateiname. Es entsteht ein Buch „Fotos …“, das Formular der Texterkennung öffnet sich.
 2. Sprache wählen, Start. Zeit je Seite notieren. Danach lesen: Umlaute, Zahlen, Zeilenumbrüche, Silbentrennung?
 3. Gutes Foto: Seite gerade, gleichmäßig hell, Schrift füllt das Bild. Wie schlecht wird es bei schiefem Foto oder Schatten? (Perspektivkorrektur gibt es noch nicht.)
 4. Am Foto-Buch „+ Seite“: „Foto aufnehmen“ (Kamera, eine Seite je Aufnahme) und „Aus der Galerie“. Neue Seiten erscheinen hinten, danach OCR (nur die neuen Seiten).
 
-### Y10 Nachtrag: mehrere Seiten nacheinander fotografieren (nur simuliert getestet)
+### Y10 Nachtrag: mehrere Seiten nacheinander fotografieren (nur simuliert getestet) – am Handy bestätigt 30.11.2026 (Entwickler)
 1. Bibliothek, „Kamera“ antippen, Kamerazugriff erlauben.
 2. Mehrere Seiten nacheinander mit dem Auslöser aufnehmen; Zähler und Miniaturen prüfen, „Letztes löschen“ testen.
 3. „Fertig“: ein Buch „Fotos …“ mit allen Seiten in Aufnahmereihenfolge, OCR-Formular öffnet sich.
 4. Mehrere Fotos aus der Galerie wählen: Reihenfolge = Aufnahmezeit.
 
-### Y10 Nachtrag 2: gedrehte Fotos und Doppelseiten (nur simuliert getestet)
+### Y10 Nachtrag 2: gedrehte Fotos und Doppelseiten (nur simuliert getestet) – am Handy bestätigt 30.11.2026 (Entwickler)
 1. Eine Doppelseite quer und eine Einzelseite fotografieren (Telefon beliebig gehalten), OCR starten.
 2. Erwartung: Text aufrecht erkannt, linke Seite vor rechter, kein Zeilenmix. Dauer je Seite notieren.
 
-### Y10 Nachtrag 3: Cloud-Erkennung mit Gemini (nur simuliert getestet)
+### Y10 Nachtrag 3: Cloud-Erkennung mit Gemini (nur simuliert getestet) – am Handy bestätigt 30.11.2026 (Entwickler)
 1. Im Dashboard „Online erlauben“ einschalten und den Google-Schlüssel eintragen.
 2. Foto-Buch öffnen, OCR-Formular: Knopf „Mit Cloud-Modell erkennen (Google Gemini)“ muss da sein; ohne Haken/Schlüssel nur Hinweis.
 3. Antippen: Bestätigung mit Seitenzahl und Modellauswahl, dann „Senden und lesen“. Text, Reihenfolge (links vor rechts) und Dauer je Seite mit der lokalen OCR vergleichen.
 4. Haken wieder aus: kein Cloud-Knopf, keine Anfrage nach außen.
 
-## U Heller Modus: Slider, Logo, LCD (24.11.2026; nur simuliert getestet)
+## U Heller Modus: Slider, Logo, LCD (24.11.2026; nur simuliert getestet) – am Handy bestätigt 30.11.2026 (Entwickler)
 - [ ] Hell: Heinz Chat, Logo mittig im Ring (vorher zu hoch), ebenso dunkel.
 - [ ] Hell: Logo ohne schwarze Platte, dunkle Schrift „HEINZ UI“, Ring bleibt in Statusfarbe.
 - [ ] Hell, Wilson: Einstellungen, Slider-Track hell wie bei Heinz, gefüllter Teil in Akzentfarbe, Daumen greifbar; Wert ändern und Person wechseln, Füllung folgt.
 - [ ] Hell: Modell-Anzeige und Gleichzeitig-Pille hellgrau mit dunkler Schrift, gut lesbar; Wechsel auf dunkel und zurück zeichnet beide neu.
 - [ ] Dunkel: alles unverändert.
 - [ ] Hell: Personen-LED, Änderung (weiß mit Bernsteinhof) und behalten (ruhiges Bernstein) sind direkt zu unterscheiden, wie im dunklen Modus.
-### Y11: Vollbild im Leser (nur simuliert getestet)
+### Y11: Vollbild im Leser (nur simuliert getestet) – am Handy bestätigt 30.11.2026 (Entwickler)
 1. Ein Buch öffnen: Statusleiste und Navigationsleiste sollen verschwinden, nur der Text bleibt.
 2. Vom Rand wischen oder die App wechseln, zurückkehren, einmal tippen: Vollbild kommt zurück.
 3. Buch schließen: die Bibliothek bleibt im Vollbild, der Hinweis „Zum Beenden von oben ziehen“ kommt nicht noch einmal. Hub über den Pfeil erreichen: Leisten sind wieder da. Notieren, ob die Gestenleiste unten ganz weg ist.
 
-### Y12: Kamera-Hilfen (nur simuliert getestet)
+### Y12: Kamera-Hilfen (nur simuliert getestet) – am Handy bestätigt 30.11.2026 (Entwickler)
 1. Kamera öffnen: gestrichelter Rahmen und ein Ring in der Bildmitte sind zu sehen.
 2. Handy parallel über die Seite halten: der Punkt im Ring wird grün (unter etwa 4° Neigung). Schräg halten: Punkt wandert, Ring bleibt weiß.
 3. Rückmeldung: Stört der Rahmen, ist die Neigungsrichtung richtig herum, erscheint der Ring überhaupt (Sensor)?
 
-### Y13: Kapitel-KI (nur simuliert getestet)
+### Y13: Kapitel-KI (nur simuliert getestet) – am Handy bestätigt 30.11.2026 (Entwickler)
 1. Buch öffnen, oben tippen, Einstellungen: die Zeilen „Kapitel zusammenfassen“, „Kapitel erklären“, „Frage zum Kapitel“ sind da.
 2. „Kapitel zusammenfassen“ mit lokalem Modell: Antwort kommt, Hinweis „gekürzt“ bei langen Kapiteln. Danach mit Gemini (Online erlauben): längerer Auszug, Antwort zum ganzen Kapitel.
 3. „Frage zum Kapitel“: eigene Frage eintippen, Antwort, im Fenster Analyse nachfragen.
@@ -359,77 +359,77 @@ Messwerte (Tempo je Eintrag, Trefferquote an einem Testsatz) bitte an den Strang
 2. Zeit der ersten Suche bei deiner Bibliothek notieren (alle Bücher werden einmal gelesen), danach dieselbe Suche noch einmal: muss deutlich schneller sein.
 3. Treffer antippen: Buch öffnet an der Stelle, Fundstelle hervorgehoben. Im Speicherhinweis unten prüfen, wie viel Platz dazukommt.
 
-### Y15: Vorlesen (nur simuliert getestet)
+### Y15: Vorlesen (nur simuliert getestet) – am Handy bestätigt 30.11.2026 (Entwickler)
 1. Buch öffnen, Tipp oben, Einstellungen, „Vorlesen“ (fehlt die Zeile, bietet der Browser keine Sprachausgabe). Es liest ab der Seite; der gelesene Satz ist markiert, die Seite blättert mit.
 2. Steuerleiste unten: Satz zurück/vor, Pause/Weiter, Stopp, Tempo. Bei Pause erscheint die Stimmenwahl (Offline-Stimmen sind gekennzeichnet; Offline wird bevorzugt).
 3. Kapitelende: Es geht im nächsten Kapitel weiter. Von Hand blättern liest auf der neuen Seite weiter; Stopp oder Buch schließen beendet es. Bei Pause Stimme wählen, dann Weiter.
 3a. Steuerung, „Immer Vollbild“: aus (Standard) = Statusleiste sichtbar; an = Vollbild.
 4. Zu beobachten: Bei gesperrtem Bildschirm oder Wechsel in eine andere App stoppt Chrome die Sprachausgabe. Qualität und Offline-Stimmen hängen vom Gerät ab (Android: Spracheinstellungen, Stimmen herunterladen; am Pixel 24.11.2026 bestätigt: geänderte Stimme gilt im Leser). Pause startet den Satz neu.
 
-### Y16: Wörterbuch offline (nur simuliert getestet)
+### Y16: Wörterbuch offline (nur simuliert getestet) – am Handy bestätigt 30.11.2026 (Entwickler)
 1. Eine kleine Wörterbuch-Datei aufs Handy legen (Textdatei, je Zeile „Wort, Tabulator, Erklärung“; oder ein Wiktionary-Auszug von kaikki.org als .jsonl). Bibliothek, „Wörterbücher“, „Wörterbuch-Datei hinzufügen“. Zeit und Fortschritt („n Einträge gelesen“) bei einer großen Datei notieren; im Speicherhinweis prüfen, wie viel Platz dazukommt.
 1a. Empfohlen: `de-extract.jsonl.gz` (deutsche Wiktionary-Ausgabe, 296 MB) von kaikki.org unverändert importieren (nicht entpacken). Zeit, Eintragszahl und Speicherzuwachs notieren; fehlen bei vielen Wörtern die Erklärungen, 5 Zeilen der Datei an den Strang schicken.
 2. Im Buch ein Wort markieren, „Wörterbuch“ in der Markierungsleiste. Gebeugte Formen (Häuser, wanderte, studies) sollen über die Grundform gefunden werden. Mehrere Wörter markieren: erst die ganze Gruppe, sonst jedes Wort.
 3. Flugmodus: dasselbe muss gehen. In der Bibliothek ein Wörterbuch löschen: Einträge sind danach weg.
 4. Zu beobachten: Dateien über etwa 100 MB können das Einlesen verlangsamen; die Grundform-Suche ist eine einfache Regel (keine Sprachanalyse) und findet unregelmäßige Formen (ging, went) nicht.
 
-### Y17: Aufgeräumtes Menü (nur simuliert getestet)
+### Y17: Aufgeräumtes Menü (nur simuliert getestet) – am Handy bestätigt 30.11.2026 (Entwickler)
 1. Bibliothek: Knopf „Einstellungen“. Dort KI-Modell wählen, „Vor jeder KI-Anfrage fragen“ und „Immer Vollbild“ umschalten; gilt für alle Bücher.
 2. Im Buch: Menü oben rechts zeigt nur Formatierung, Kapitel-KI und Vorlesen. Knopf mit Pfeilen oben schaltet Vollbild, Knopf mit Dokument-Symbol zeigt bei Foto- und PDF-Büchern die Originalseite.
 
-### Y18: Wikipedia-Kurztext online (nur simuliert getestet)
+### Y18: Wikipedia-Kurztext online (nur simuliert getestet) – am Handy bestätigt 30.11.2026 (Entwickler)
 1. Dashboard: „Online erlauben“ einschalten. Bibliothek, „Einstellungen“: „In Wikipedia nachschlagen (online)“ einschalten (ohne „Online erlauben“ ist der Schalter gesperrt).
 2. Im Buch einen Namen oder Begriff markieren, „Wörterbuch“: unter den Wörterbuch-Einträgen erscheint der Wikipedia-Kurztext mit Link. Gleiche Suche im Flugmodus: kommt aus dem Zwischenspeicher („auf dem Gerät gemerkt“).
 3. Zu beobachten: Die Suche nimmt den ersten Treffer der Wikipedia-Suche; bei ganz gewöhnlichen Wörtern kann das ein unpassender Artikel sein (Titel steht darüber).
 
-### Y19: Großes englisches Wörterbuch (PC-Skript)
+### Y19: Großes englisches Wörterbuch (PC-Skript) – am Handy bestätigt 30.11.2026 (Entwickler)
 1. Am PC: `python tools/docheinz/skripte/filter_wiktionary.py <große kaikki-Datei> englisch.jsonl.gz` (Datei danach aufs Handy kopieren).
 2. docHeinz, Bibliothek, Wörterbuch: `englisch.jsonl.gz` importieren und ggf. umbenennen („Wörterbuch Englisch“).
 3. Englische Wörter im Buch markieren: Eintrag mit englischer Bedeutung plus Zeile „DE: …“. Seltene Wörter sollten jetzt gefunden werden. Bitte Dateigröße, Zeilenzahl und Importdauer notieren.
 
-### Y20: Wikipedia offline (PC-Skript, nur mit Mini-ZIM simuliert getestet)
+### Y20: Wikipedia offline (PC-Skript, nur mit Mini-ZIM simuliert getestet) – am Handy bestätigt 30.11.2026 (Entwickler)
 1. Am PC `pip install libzim`; in Termux `pip install zstandard` (der eigene Leser wird dann automatisch genommen, bei Fehler vorher `pkg install clang`). ZIM „wikipedia_de_all_mini“ (oder „en“) von Kiwix laden, dann `python tools/docheinz/skripte/zim_zu_woerterbuch.py wikipedia_de_all_mini_<Datum>.zim wikipedia-de.jsonl.gz --lang de`. Zum Probieren zuerst mit `--limit 100000`.
 2. Datei aufs Handy, in docHeinz unter Bibliothek, Wörterbuch importieren (Name: „Wikipedia (offline, CC BY-SA)“).
 3. Begriff markieren, „Wörterbuch“: Einleitung des Artikels; Synonyme (Weiterleitungen) zeigen den Artikel des Haupteintrags. Bitte Dateigröße, Zeilenzahl, Laufzeit und Importdauer notieren.
 
-### Y21: Weiterlesen und Lesestatistik (nur simuliert getestet)
+### Y21: Weiterlesen und Lesestatistik (nur simuliert getestet) – am Handy bestätigt 30.11.2026 (Entwickler)
 1. Ein Buch öffnen, ein paar Seiten lesen, schließen: ganz oben erscheint die Karte „Weiterlesen“ mit Titelbild und Prozent. Antippen öffnet das Buch an der letzten Stelle.
 2. Mindestens 5 Minuten lesen und dabei mehrmals blättern: auf der Karte erscheint „noch ca. … min“.
 3. „Statistik“ antippen: heute, letzte 7 Tage, gesamt, Balken je Tag, meistgelesene Bücher. Bildschirm ausschalten oder 2 Minuten nichts tun: die Zeit läuft nicht weiter. Beim Vorlesen läuft sie weiter.
 4. Das beendete Buch (100 %) taucht nicht mehr als „Weiterlesen“ auf.
 
-### Y22: Schlagwörter, Sammlungen und Autorenansicht (nur simuliert getestet)
+### Y22: Schlagwörter, Sammlungen und Autorenansicht (nur simuliert getestet) – am Handy bestätigt 30.11.2026 (Entwickler)
 1. Am Buch „#“ antippen, Schlagwörter durch Komma eingeben, speichern: sie stehen unter dem Titel.
 2. Über der Liste erscheint die Leiste mit den Schlagwörtern und Anzahl; antippen zeigt nur diese Bücher, „Alle“ hebt es auf. Die Suche findet Schlagwörter ebenfalls.
 3. Sortierung „Autor“: Gruppenköpfe je Autor, Bücher ohne Autor ganz unten unter „Unbekannter Autor“.
 4. App neu laden: Schlagwörter und Lesezeit bleiben erhalten.
 
-### Y23: Notizen und Markierungen über alle Bücher (nur simuliert getestet)
+### Y23: Notizen und Markierungen über alle Bücher (nur simuliert getestet) – am Handy bestätigt 30.11.2026 (Entwickler)
 1. Im Buch Text markieren, Notiz tippen: unter dem Notizfeld das Feld für Schlagwörter (Komma getrennt); bereits benutzte erscheinen als Vorschlag. Auch bei „Notiz zu dieser Seite“.
 2. In der Markierungsliste des Buchs stehen die Schlagwörter unter dem Eintrag.
 3. In der Bibliothek „Notizen“ antippen: alle Einträge aller Bücher. Filter: Farbe, Schlagwort, „Nur mit Notiz“, Suche. Gruppieren nach Buch, Schlagwort oder Farbe.
 4. Eintrag antippen springt im Buch an die Stelle; „#“ ändert die Schlagwörter, Mülleimer löscht.
 5. „Als Markdown kopieren“ / „exportieren“ gibt nur die gefilterte Auswahl aus, z. B. ein Schlagwort aus mehreren Büchern.
 
-### Y24: Neue Oberfläche von docHeinz (nur simuliert getestet)
+### Y24: Neue Oberfläche von docHeinz (nur simuliert getestet) – am Handy bestätigt 30.11.2026 (Entwickler)
 1. Unter der Kopfzeile vier Reiter gleichmäßig verteilt: Bibliothek, Notizen, Wörterbücher, Statistik. „Bibliothek“ bringt die Liste zurück.
 2. Drei Balken rechts in der Kopfzeile: Menü von rechts mit App-Einstellungen (KI-Konfiguration, Frage vorab, Wikipedia online, Immer Vollbild), Darstellung Auto/Hell/Dunkel und Speicher. Tipp daneben schließt es. Keine Hub-Einträge.
 3. Runder „+“-Knopf unten rechts in der Bibliothek: Fenster direkt darüber mit Bücher und Dateien, Fotos von Seiten, Kamera. Tipp daneben schließt es. Jeder Punkt öffnet die Auswahl bzw. die Kamera wie bisher.
 4. Beim Lesen (Leser offen) ist weder „+“ noch Reiterleiste zu sehen.
 
-### Y25: Notizen-Ansicht und Tastatur beim Erklären (nur simuliert getestet)
+### Y25: Notizen-Ansicht und Tastatur beim Erklären (nur simuliert getestet) – am Handy bestätigt 30.11.2026 (Entwickler)
 1. Notizen: direkt über der Liste ein Auswahlfeld „Alle · N“ (Schlagwörter mit Anzahl) und der Schalter Buch / Schlagwort. Auswahl und Schalter ändern die Liste sofort.
 2. Im Buch Text markieren, „Erklären“, dann in die Frage-Zeile tippen: die Eingabezeile steht über der Tastatur und bleibt sichtbar, auch beim Schreiben mehrerer Zeilen. Dasselbe im Notizfenster (Notiz schreiben): Feld und „Speichern“ sind über der Tastatur.
 3. Tastatur schließen: das Fenster rutscht wieder nach unten.
 
 
-### Y26: Notizen-Feinschliff (nur simuliert getestet)
+### Y26: Notizen-Feinschliff (nur simuliert getestet) – am Handy bestätigt 30.11.2026 (Entwickler)
 1. Notizen, Wörterbücher, Statistik: oben rechts ein X; Tipp führt zurück zur Bibliothek.
 2. Notizen: eine Farbe antippen, das Auswahlfeld zeigt „Alle · N“ mit der Zahl der gefilterten Einträge, auch die Schlagwort-Zahlen passen sich an.
 3. Kopieren, Exportieren, An WikiHeinz stehen nebeneinander in einer Zeile; Text lesbar, nichts abgeschnitten.
 4. Notizzeilen sind rund ein Drittel flacher: farbiger Balken links, Zitat einzeilig, darunter kleine Zeile; Symbole #, Teilen, Löschen waagerecht und gut treffbar. Tipp auf die Zeile öffnet das Buch an der Stelle; Schlagwort-Editor klappt weiter auf.
 
-### Y35: Entwurf überlebt App-Wechsel und Seitenwechsel (Strang AIUIheinz-Fix-Zustand, 30.11.2026; nur simuliert getestet: Neuladen und simuliertes „im Hintergrund“, nicht das Entladen durch Android)
+### Y35: Entwurf überlebt App-Wechsel und Seitenwechsel (Strang AIUIheinz-Fix-Zustand, 30.11.2026; nur simuliert getestet: Neuladen und simuliertes „im Hintergrund“, nicht das Entladen durch Android) – am Handy bestätigt 30.11.2026 (Entwickler)
 Vorher: `git pull`, Server neu starten (oder im Dashboard ☰ „Nach Updates suchen“). Am besten in der installierten App prüfen.
 1. **Audit und Quelltext:** Dashboard, Person Audit, Quelltext in das Kontextfeld einfügen, einen Prompt tippen. Zu einer anderen App wechseln, dort Text kopieren, zurückkehren: Person Audit, Quelltext und Prompt sind da; oben steht „Entwurf wiederhergestellt“ mit „Verwerfen“; **kein** Band „… geladen …“ und die Person ist nicht auf Heinz zurückgesprungen.
 2. **Neuer Quelltext:** den kopierten Text ins Kontextfeld einfügen (ersetzen oder anhängen): funktioniert, der Prompt bleibt.
@@ -441,7 +441,7 @@ Vorher: `git pull`, Server neu starten (oder im Dashboard ☰ „Nach Updates su
 8. **Kalter Start unverändert:** App am nächsten Tag öffnen (Entwurf älter als 12 Stunden) oder ohne Eingabe neu starten: Start mit Heinz wie bisher, kein Hinweis.
 9. **Modellwechsel danach:** ein anderes Modell mit zugeordneter Konfiguration wählen: seine Konfiguration lädt weiterhin mit Band.
 
-## Z Bild anhängen und auswerten (Strang AIUIheinz-Bild, Schritt 2; bisher nur simuliert)
+## Z Bild anhängen und auswerten (Strang AIUIheinz-Bild, Schritt 2; bisher nur simuliert) – am Handy bestätigt 30.11.2026 (Entwickler)
 
 Vorbereitung: `git pull`, `bash start.sh`; für LiteRT-LM `litert-lm serve --cors-origin http://localhost:3000`.
 
@@ -453,7 +453,7 @@ Vorbereitung: `git pull`, `bash start.sh`; für LiteRT-LM `litert-lm serve --cor
 - [ ] Foto mit Ortsdaten: gesendetes Bild ist verkleinert und ohne Ortsdaten
 - [ ] Unterhaltung neu laden: Bild erscheint wieder; Dashboard-Menü zeigt Medienspeicher-Größe, „Unbenutzte Bilder löschen“ wirkt, Sicherung enthält die Bilder
 
-## Z2 Bild erzeugen (Strang AIUIheinz-Bild, Schritt 3; bisher nur simuliert)
+## Z2 Bild erzeugen (Strang AIUIheinz-Bild, Schritt 3; bisher nur simuliert) – am Handy bestätigt 30.11.2026 (Entwickler)
 
 Voraussetzung: „Online erlauben“ an, Schlüssel für OpenRouter (Kosten je Bild kommen dort mit der Antwort) oder Google, kleine Beträge. Heinz Chat und Dashboard prüfen.
 
@@ -472,7 +472,7 @@ Voraussetzung: „Online erlauben“ an, Schlüssel für OpenRouter (Kosten je B
 - Z5: Heinz offline mit LiteRT-Gemma: Foto anhängen, kein Hinweis „nicht bestätigt“, Antwort liest das Bild. Konfiguration mit Cloud-Chat und Platz „Bild lesen“ = LiteRT-Gemma: das Foto wird lokal gelesen (Zeile „Bild gelesen von …“), das Cloud-Modell bekommt nur Text. Online aus: Zeile „Image creation“ im Konfigurationsblatt grau, Funken-Knopf grau.
 - Z6 (Versuch): Heinz Chat mit Online-Konfiguration und gesetztem „Bild lesen“-Platz (lokal), Bild anhängen: Symbol Chip/Wolke neben der Vorschau; Chip = Gerät liest, Wolke = Online-Chatmodell liest. Bei lokalem Chat erscheint es nicht.
 
-## V Seite Konfigurationen (30.11.2026; nur simuliert getestet)
+## V Seite Konfigurationen (30.11.2026; nur simuliert getestet) – am Handy bestätigt 30.11.2026 (Entwickler)
 - [ ] Reihenfolge: Standard oben (flach, gestrichelt, Schloss), danach die im Heinz Chat benutzte Konfiguration in der Akzentfarbe, dann die übrigen.
 - [ ] Auswahlkreis: Tippen setzt oder löst die Zuweisung (Standard wird aktiv, wenn keine eigene gesetzt ist).
 - [ ] Namen antippen: Eingabefeld erscheint, Enter speichert, woanders tippen schließt ohne Änderung.
