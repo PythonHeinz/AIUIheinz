@@ -498,3 +498,13 @@ Diese Schritte stehen im Handbuch (`docs/benutzer/`) als „zu prüfen“. Erst 
 - Z11: Auf ein erzeugtes Bild in einer Nachricht tippen: Vollbild; Symbol Herunterladen legt die Datei in Downloads, Symbol Teilen öffnet das Teilen-Menü von Android; × oder Tipp daneben schließt. Foto mit gelesenem Text: Tipp zeigt weiter den Text.
 - Z12: Heinz Chat, Bildmodus an (Google-Bildmodell, z. B. Custom mit generativelanguage-Adresse), Foto mit Büroklammer anhängen, Auftrag „mach es schwarzweiß“ senden: Hinweis „verlässt das Gerät“ bestätigen; es kommt ein verändertes Bild. Mit OpenRouter als Bildengine erscheint die Meldung, dass Bearbeiten dort nicht geht.
 - Z13: Bildfenster mit Google-Bildmodell: Feld „Auflösung“ neben Seitenverhältnis und Anzahl; 2K oder 4K wählen, Bild erzeugen und die Pixelgröße der Datei prüfen (Vollbild, Herunterladen, Eigenschaften). Bei OpenRouter fehlt das Feld.
+
+## M Glocke und Meldungsverlauf im Dashboard (Strang AIUIheinz-Meldungen, Schritt 2, 01.12.2026; nur simuliert getestet)
+Heinz Chat und Werkzeuge folgen in Schritt 3 und 4; dort stehen die Bänder noch. `git pull`, `bash start.sh`, App hart neu laden.
+- [ ] M1: Dashboard öffnen: Unter dem Logo sitzt die graue Glocke ohne Zahl, links der Statuszeile, mittig zum Logo. Über dem Chat steht kein Band mehr (Hell und Dunkel, EN und DE; Chat und Eingabezeile haben die Höhe der früheren Bänder gewonnen).
+- [ ] M2: Modell wechseln oder aus dem Hub „Jetzt parametrieren“ öffnen: Die Glocke blinkt blau und zeigt 1; nach einigen Sekunden beruhigt sie sich (Zähler bleibt). Antippen öffnet das Blatt („Heinz loaded …“ mit Uhrzeit), die Zahl verschwindet; Schließen entfernt die gelesene Meldung.
+- [ ] M3: App im Hintergrund lassen (oder Seite neu laden), mit angefangener Eingabe zurückkehren: „Entwurf wiederhergestellt“ steht in der Glocke mit Knopf „Verwerfen“ (setzt wie zuvor zurück). Die Meldung bleibt, bis du sie verwirfst.
+- [ ] M4: Modell ohne Bildeingabe wählen, Bild anhängen und senden: Warnung „kann keine Bilder lesen“ in der Glocke (orange, blinkt), kein Band über dem Chat.
+- [ ] M5: Speicher nicht verfügbar (am Gerät schwer auszulösen, nur mit simuliertem Zustand prüfbar): orange blinkende Glocke, auch nach dem Lesen; erst „Bestätigen“ im Blatt beruhigt sie. Geprüft ist hier nur das Blinken, nicht das Auslösen.
+- [ ] M6: „Mehr“ im Blatt zeigt bis zu zehn Meldungen mit Uhrzeit. Bewegung reduzieren (Android: Animationen entfernen) → statt Blinken ein ruhiger Punkt an der Glocke.
+- [ ] M7: Flugmodus an/aus, Hell/Dunkel: Glocke und Blatt bleiben lesbar; Position der Statuszeile und des Punkts links wie vorher.

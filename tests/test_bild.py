@@ -3,7 +3,7 @@ Nur simuliert: echte Modelle, echte Anbieter und echte Kosten laufen nur am Hand
 """
 import base64, io, json, os, struct, sys, tempfile, unittest
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from helpers import Server
+from helpers import Server, glocke_leer, glocke_text, glocke_wait
 from test_pages import FakeOllama, VIEWPORT
 from playwright.sync_api import sync_playwright
 from PIL import Image
@@ -271,8 +271,8 @@ class BildTest(unittest.TestCase):
         page.on("dialog", lambda d: (dialogs.append(d.message), d.accept()))
         page.fill("#query", "What is this?")
         page.click("#send-btn")
-        page.wait_for_selector("#bild-note", state="visible")
-        self.assertIn("cannot read images", page.inner_text("#bild-note"))
+        glocke_wait(page, "bild-note")
+        self.assertIn("cannot read images", glocke_text(page, "bild-note"))
         self.assertEqual(dialogs, [], "own notice line, no browser dialog")
         self.assertEqual(self.router.requests, [])
 

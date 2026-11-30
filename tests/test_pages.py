@@ -6,7 +6,7 @@ Real models only run on the phone; here Ollama is answered by page.route().
 """
 import glob, json, os, sys, unittest
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from helpers import Server, ROOT
+from helpers import Server, ROOT, glocke_leer, glocke_text, glocke_wait
 import re
 from playwright.sync_api import sync_playwright
 
@@ -1278,15 +1278,15 @@ class PageTest(unittest.TestCase):
         # "Configure now" opens the dashboard with exactly that configuration, the parameter then disappears from the address
         page.click(".cfg:not(#cfg-default) [data-act=param]")
         page.wait_for_function("typeof HeinzDashboard !== 'undefined' && HeinzDashboard.settings.mode === 'wilson'", timeout=15000)
-        page.wait_for_selector("#cfg-auto:not([hidden])")
-        self.assertIn("Alpha", page.inner_text("#cfg-auto"))
+        glocke_wait(page, "cfg-auto")
+        self.assertIn("Alpha", glocke_text(page, "cfg-auto"))
         self.assertEqual(page.input_value("#param-temp"), "0.25")
         self.assertNotIn("config=", page.evaluate("location.search"))
         # the default configuration opens the same way (its prompt, tone and runtime), also without any saved configuration
         page.goto(self.srv.base + "/tools/configs/index.html")
         page.click("#cfg-default [data-act=param]")
-        page.wait_for_selector("#cfg-auto:not([hidden])")
-        self.assertIn("Default configuration", page.inner_text("#cfg-auto"))
+        glocke_wait(page, "cfg-auto")
+        self.assertIn("Default configuration", glocke_text(page, "cfg-auto"))
         self.assertEqual(page.input_value("#param-temp"), "0.6")
         self.assertEqual(page.input_value("#param-ctx"), "4096")
         self.assertEqual(page.input_value("#param-threads"), "2")
@@ -2957,6 +2957,7 @@ class PageTest(unittest.TestCase):
         self.assertIn("Einrichten", page.inner_text("#areas"))
         self.assertEqual(json.loads(page.evaluate("localStorage.getItem('heinz_settings')"))["lang"], "de")
         page.goto(self.srv.base + "/tools/filter/index.html")
+        page.wait_for_function("document.getElementById('sec-in') && document.getElementById('sec-in').textContent.trim().length > 0")   # the page builds itself after load (flaky under load without this)
         self.assertIn("EINGABE", page.inner_text("#sec-in").upper(), "the language set in the hub carries over to Filter")
         self.assertIn("Einfügen", page.inner_text("#sec-in"))
 
@@ -3649,9 +3650,9 @@ class PageTest(unittest.TestCase):
         # restart: the app starts on Heinz, the assigned configuration loads with the model (person, prompt, tone, runtime) and says so
         page.goto(self.srv.base + "/dashboard.html")
         page.wait_for_function("HeinzDashboard.settings.mode === 'wilson'", timeout=15000)
-        page.wait_for_selector("#cfg-auto:not([hidden])")
-        self.assertIn("loaded with gemma2:2b", page.inner_text("#cfg-auto"))
-        self.assertIn("Context 4096", page.inner_text("#cfg-auto"), "context and threads set in the dashboard are announced")
+        glocke_wait(page, "cfg-auto")
+        self.assertIn("loaded with gemma2:2b", glocke_text(page, "cfg-auto"))
+        self.assertIn("Context 4096", glocke_text(page, "cfg-auto"), "context and threads set in the dashboard are announced")
         self.assertEqual(page.input_value("#param-ctx"), "4096")
         self.assertEqual(page.evaluate("HeinzDashboard.settings.params.temp"), 0.15)
         self.assertEqual(page.evaluate("HeinzDashboard.settings.ownPrompt"), "Assigned prompt")
@@ -3664,7 +3665,7 @@ class PageTest(unittest.TestCase):
         page.wait_for_function("document.querySelectorAll('#model-select option').length == 3")
         page.wait_for_timeout(500)
         self.assertEqual(page.evaluate("HeinzDashboard.settings.mode"), "heinz")
-        self.assertTrue(page.is_hidden("#cfg-auto"))
+        self.assertTrue(glocke_leer(page, "cfg-auto"))
 
     def test_model_assignment_follows_the_model_and_the_runtime_goes_back_for_a_model_without_one(self):
         page = self.new_page()
@@ -3944,8 +3945,8 @@ class PageTest(unittest.TestCase):
         self.assertEqual(page.input_value("#context"), "SOURCE TEXT to audit")
         page.wait_for_timeout(1500)   # the model list is there: the assigned configuration would have loaded by now
         self.assertEqual(page.evaluate("HeinzDashboard.settings.mode"), "audit")
-        self.assertTrue(page.is_hidden("#cfg-auto"), "no band 'loaded …': the draft is restored, not the configuration")
-        self.assertTrue(page.is_visible("#draft-note"))
+        self.assertTrue(glocke_leer(page, "cfg-auto"), "no band 'loaded …': the draft is restored, not the configuration")
+        self.assertTrue(not glocke_leer(page, "draft-note"))
         self.assertEqual(page.evaluate("HeinzDashboard.settings.params.temp"), 0.35, "the user's tone stays")
         self.assertEqual(page.input_value("#param-ctx"), "6144", "context window and threads are not touched by the draft")
         self.assertEqual(page.input_value("#param-threads"), threads)
@@ -3955,8 +3956,8 @@ class PageTest(unittest.TestCase):
         cid = self.draft_assign_config(page, "qwen2.5:3b", "wilson", 2048)
         self.set_model(page, "qwen2.5:3b")
         page.wait_for_function("HeinzDashboard.settings.mode === 'wilson'")
-        self.assertTrue(page.is_visible("#cfg-auto"))
-        self.assertIn("loaded with qwen2.5:3b", page.inner_text("#cfg-auto"))
+        self.assertTrue(not glocke_leer(page, "cfg-auto"))
+        self.assertIn("loaded with qwen2.5:3b", glocke_text(page, "cfg-auto"))
 
     def test_without_a_draft_the_assigned_configuration_loads_at_the_start_as_before(self):
         page = self.new_page()
@@ -3967,9 +3968,9 @@ class PageTest(unittest.TestCase):
         self.assertIsNone(self.draft_flush(page))
         page.reload()
         page.wait_for_function("HeinzDashboard.settings.mode === 'creative'", timeout=15000)
-        page.wait_for_selector("#cfg-auto:not([hidden])")
-        self.assertIn("loaded with gemma2:2b", page.inner_text("#cfg-auto"))
-        self.assertTrue(page.is_hidden("#draft-note"))
+        glocke_wait(page, "cfg-auto")
+        self.assertIn("loaded with gemma2:2b", glocke_text(page, "cfg-auto"))
+        self.assertTrue(glocke_leer(page, "draft-note"))
 
     def test_draft_older_than_twelve_hours_is_dropped_and_the_start_stays_on_heinz(self):
         page = self.new_page()
@@ -3980,7 +3981,7 @@ class PageTest(unittest.TestCase):
         self.assertEqual(page.evaluate("HeinzDashboard.settings.mode"), "heinz")
         self.assertEqual(page.input_value("#query"), "")
         self.assertEqual(page.input_value("#context"), "")
-        self.assertTrue(page.is_hidden("#draft-note"))
+        self.assertTrue(glocke_leer(page, "draft-note"))
         self.assertIsNone(page.evaluate(self.DRAFT_READ, "heinz_entwurf_dashboard"), "an expired draft is deleted")
         # a fresh one (11 hours) still counts
         page.evaluate("HeinzStore.set('heinz_entwurf_dashboard', {v: 1, ts: Date.now() - 11 * 3600 * 1000, person: 'audit', eingabe: 'fresh', kontext: 'src', ton: null, ownOn: false, ownPrompt: ''})")
@@ -4003,9 +4004,10 @@ class PageTest(unittest.TestCase):
         page.fill("#context", "SOURCE"); page.fill("#query", "Q")
         self.assertIsNotNone(self.draft_flush(page))
         page.reload()
-        self.assertTrue(page.is_visible("#draft-note"))
+        self.assertTrue(not glocke_leer(page, "draft-note"))
         with page.expect_navigation():
-            page.click("#draft-note .pill")
+            page.click("#bell")
+            page.click(".mv-row[data-id='draft-note'] .pill")
         page.wait_for_function("window.HeinzDashboard && HeinzDashboard.ready === true", timeout=15000)
         page.wait_for_function("HeinzDashboard.settings.mode === 'creative'", timeout=15000)   # cold start: the assigned configuration loads
         self.assertEqual(page.input_value("#query"), "")

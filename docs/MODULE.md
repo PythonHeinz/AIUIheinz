@@ -73,7 +73,7 @@ Seit Phase 2 (13.11.2026) gibt es **keine Kreise** mehr: Die Dateien liegen in E
 <!-- graph:begin -->
 Von einem Skript erzeugt (`python3 tests/modulegraph.py --write`), nicht von Hand ändern. Ebene 0 importiert keine Datei des Ordners; jede Datei liegt eine Ebene über ihrer höchsten Abhängigkeit, Importe gehen nur nach unten.
 
-**Dashboard** (`lib/dashboard/`, 34 Dateien)
+**Dashboard** (`lib/dashboard/`, 35 Dateien)
 
 | Ebene | Datei | importiert |
 |---|---|---|
@@ -84,33 +84,34 @@ Von einem Skript erzeugt (`python3 tests/modulegraph.py --write`), nicht von Han
 | 0 | `state.js` | – |
 | 1 | `i18n.js` | `hooks`, `state` |
 | 1 | `sliders.js` | `base` |
-| 2 | `persist.js` | `base`, `hooks`, `i18n`, `state` |
+| 2 | `meldungen.js` | `base`, `i18n`, `state` |
 | 2 | `pixelbar.js` | `base`, `i18n`, `state` |
 | 2 | `update.js` | `base`, `i18n`, `state` |
-| 3 | `menu.js` | `base`, `hooks`, `i18n`, `persist`, `state`, `update` |
-| 3 | `params.js` | `base`, `hooks`, `persist`, `sliders`, `state` |
-| 4 | `caps.js` | `base`, `hooks`, `i18n`, `menu`, `params`, `persist`, `pixelbar`, `state` |
-| 4 | `wissen.js` | `base`, `i18n`, `menu`, `state` |
-| 5 | `build.js` | `base`, `caps`, `params`, `state` |
-| 5 | `protocol.js` | `base`, `caps`, `clipboard`, `sliders`, `state` |
-| 5 | `status.js` | `base`, `caps`, `i18n`, `pixelbar`, `state` |
-| 6 | `settings.js` | `base`, `build`, `clipboard`, `hooks`, `i18n`, `params`, `persist`, `state` |
-| 7 | `config.js` | `base`, `caps`, `hooks`, `i18n`, `params`, `persist`, `settings`, `state`, `status` |
-| 8 | `engine.js` | `base`, `caps`, `config`, `hooks`, `i18n`, `menu`, `params`, `persist`, `settings`, `state`, `status` |
-| 8 | `speedtest.js` | `base`, `clipboard`, `config`, `i18n`, `persist`, `settings`, `state` |
-| 9 | `bild.js` | `base`, `caps`, `engine`, `i18n`, `menu`, `persist`, `state` |
-| 9 | `quick.js` | `base`, `caps`, `engine`, `menu`, `state` |
-| 9 | `speech.js` | `caps`, `engine`, `i18n`, `state` |
-| 10 | `configs.js` | `base`, `bild`, `build`, `hooks`, `i18n`, `params`, `persist`, `settings`, `sliders`, `state` |
-| 10 | `messages.js` | `base`, `caps`, `clipboard`, `i18n`, `menu`, `pixelbar`, `speech`, `state` |
-| 11 | `conversations.js` | `base`, `caps`, `clipboard`, `config`, `hooks`, `i18n`, `menu`, `messages`, `params`, `persist`, `state` |
-| 12 | `preload.js` | `base`, `build`, `caps`, `config`, `conversations`, `engine`, `hooks`, `i18n`, `menu`, `params`, `persist`, `settings`, `speech`, `state`, `status` |
-| 13 | `entwurf.js` | `base`, `caps`, `hooks`, `messages`, `params`, `persist`, `preload`, `sliders`, `state` |
-| 13 | `send.js` | `base`, `build`, `caps`, `i18n`, `messages`, `persist`, `pixelbar`, `preload`, `protocol`, `state`, `status`, `wissen` |
-| 14 | `series.js` | `base`, `caps`, `clipboard`, `i18n`, `preload`, `protocol`, `send`, `state` |
-| 15 | `actions.js` | `base`, `caps`, `config`, `configs`, `conversations`, `engine`, `entwurf`, `menu`, `messages`, `params`, `persist`, `preload`, `protocol`, `quick`, `send`, `series`, `settings`, `speech`, `speedtest`, `state`, `update` |
-| 15 | `init.js` | `base`, `bild`, `caps`, `config`, `configs`, `conversations`, `engine`, `entwurf`, `hooks`, `i18n`, `menu`, `messages`, `params`, `persist`, `preload`, `quick`, `send`, `series`, `settings`, `sliders`, `speedtest`, `state`, `status`, `update`, `wissen` |
-| 16 | `main.js` | `actions`, `base`, `build`, `caps`, `config`, `conversations`, `engine`, `i18n`, `init`, `menu`, `messages`, `params`, `persist`, `pixelbar`, `preload`, `protocol`, `quick`, `send`, `series`, `settings`, `speech`, `state`, `status` |
+| 3 | `persist.js` | `base`, `hooks`, `i18n`, `meldungen`, `state` |
+| 4 | `menu.js` | `base`, `hooks`, `i18n`, `persist`, `state`, `update` |
+| 4 | `params.js` | `base`, `hooks`, `persist`, `sliders`, `state` |
+| 5 | `caps.js` | `base`, `hooks`, `i18n`, `menu`, `params`, `persist`, `pixelbar`, `state` |
+| 5 | `wissen.js` | `base`, `i18n`, `menu`, `state` |
+| 6 | `build.js` | `base`, `caps`, `params`, `state` |
+| 6 | `protocol.js` | `base`, `caps`, `clipboard`, `sliders`, `state` |
+| 6 | `status.js` | `base`, `caps`, `i18n`, `pixelbar`, `state` |
+| 7 | `settings.js` | `base`, `build`, `clipboard`, `hooks`, `i18n`, `params`, `persist`, `state` |
+| 8 | `config.js` | `base`, `caps`, `hooks`, `i18n`, `params`, `persist`, `settings`, `state`, `status` |
+| 9 | `engine.js` | `base`, `caps`, `config`, `hooks`, `i18n`, `menu`, `params`, `persist`, `settings`, `state`, `status` |
+| 9 | `speedtest.js` | `base`, `clipboard`, `config`, `i18n`, `persist`, `settings`, `state` |
+| 10 | `bild.js` | `base`, `caps`, `engine`, `i18n`, `menu`, `persist`, `state` |
+| 10 | `quick.js` | `base`, `caps`, `engine`, `menu`, `state` |
+| 10 | `speech.js` | `caps`, `engine`, `i18n`, `state` |
+| 11 | `configs.js` | `base`, `bild`, `build`, `hooks`, `i18n`, `meldungen`, `params`, `persist`, `settings`, `sliders`, `state` |
+| 11 | `messages.js` | `base`, `caps`, `clipboard`, `i18n`, `menu`, `pixelbar`, `speech`, `state` |
+| 12 | `conversations.js` | `base`, `caps`, `clipboard`, `config`, `hooks`, `i18n`, `menu`, `messages`, `params`, `persist`, `state` |
+| 13 | `preload.js` | `base`, `build`, `caps`, `config`, `conversations`, `engine`, `hooks`, `i18n`, `menu`, `params`, `persist`, `settings`, `speech`, `state`, `status` |
+| 14 | `entwurf.js` | `base`, `caps`, `hooks`, `meldungen`, `messages`, `params`, `persist`, `preload`, `sliders`, `state` |
+| 14 | `send.js` | `base`, `build`, `caps`, `i18n`, `meldungen`, `messages`, `persist`, `pixelbar`, `preload`, `protocol`, `state`, `status`, `wissen` |
+| 15 | `series.js` | `base`, `caps`, `clipboard`, `i18n`, `preload`, `protocol`, `send`, `state` |
+| 16 | `actions.js` | `base`, `caps`, `config`, `configs`, `conversations`, `engine`, `menu`, `messages`, `params`, `persist`, `preload`, `protocol`, `quick`, `send`, `series`, `settings`, `speech`, `speedtest`, `state`, `update` |
+| 16 | `init.js` | `base`, `bild`, `caps`, `config`, `configs`, `conversations`, `engine`, `entwurf`, `hooks`, `i18n`, `meldungen`, `menu`, `messages`, `params`, `persist`, `preload`, `quick`, `send`, `series`, `settings`, `sliders`, `speedtest`, `state`, `status`, `update`, `wissen` |
+| 17 | `main.js` | `actions`, `base`, `build`, `caps`, `config`, `conversations`, `engine`, `i18n`, `init`, `menu`, `messages`, `params`, `persist`, `pixelbar`, `preload`, `protocol`, `quick`, `send`, `series`, `settings`, `speech`, `state`, `status` |
 
 **Heinz Chat** (`lib/chat/`, 12 Dateien)
 

@@ -418,7 +418,13 @@
   "qNoteChanged": "Tone changed from the preset of {m}. Reset (or a tap on {m} in the bar) brings the preset back; your values are gone then.",
   "psNotePerson": "Prompt of {m} including the answer language. Edit it freely: the Prompt light comes on.",
   "psNoteNative": "Native: no prompt is sent, the model uses its own persona. Writing a prompt here turns the Prompt light on.",
-  "psNoteChanged": "Your prompt, sent exactly as written (plus the short-answer hint in fast mode). Empty means no prompt. Reset (or a tap on {m} in the bar) brings the preset back; your text is gone then."
+  "psNoteChanged": "Your prompt, sent exactly as written (plus the short-answer hint in fast mode). Empty means no prompt. Reset (or a tap on {m} in the bar) brings the preset back; your text is gone then.",
+  "mvTitle": "Messages",
+  "mvClose": "Close",
+  "mvMore": "More",
+  "mvLess": "Less",
+  "mvEmpty": "No messages.",
+  "mvConfirm": "Acknowledge"
  },
  "de": {
   "serverStatus": "Server-Status",
@@ -839,6 +845,12 @@
   "qNoteChanged": "Ton gegenüber der Vorgabe von {m} geändert. Reset (oder Tipp auf {m} in der Leiste) holt die Vorgabe zurück; deine Werte sind dann weg.",
   "psNotePerson": "Prompt von {m} samt Antwortsprache. Frei bearbeitbar: dann leuchtet die LED am Reiter „Prompt“.",
   "psNoteNative": "Nativ: Es wird kein Prompt gesendet, das Modell nutzt seine eigene Persona. Ein Prompt hier lässt die LED „Prompt“ leuchten.",
-  "psNoteChanged": "Dein Prompt, genau so gesendet (im Schnellmodus plus Kurzantwort-Hinweis). Leer heißt: kein Prompt. Reset (oder Tipp auf {m} in der Leiste) holt die Vorgabe zurück; dein Text ist dann weg."
+  "psNoteChanged": "Dein Prompt, genau so gesendet (im Schnellmodus plus Kurzantwort-Hinweis). Leer heißt: kein Prompt. Reset (oder Tipp auf {m} in der Leiste) holt die Vorgabe zurück; dein Text ist dann weg.",
+  "mvTitle": "Meldungen",
+  "mvClose": "Schließen",
+  "mvMore": "Mehr",
+  "mvLess": "Weniger",
+  "mvEmpty": "Keine Meldungen.",
+  "mvConfirm": "Bestätigen"
  }
 }

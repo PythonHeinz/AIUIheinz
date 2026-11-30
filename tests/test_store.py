@@ -7,7 +7,7 @@ open (docs/HANDYTEST.md).
 """
 import json, os, sys, unittest
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from helpers import Server
+from helpers import Server, glocke_leer, glocke_text, glocke_wait
 from playwright.sync_api import sync_playwright
 
 VIEWPORT = {"width": 426, "height": 803}  # Pixel 9 Pro
@@ -139,8 +139,8 @@ class StoreTest(unittest.TestCase):
         self.assertIn("migrate", [p["code"] for p in info["problems"]])
         self.assertIsNone(self.ls(page, "heinz_idb_migration"), "not marked as moved")
         self.assertEqual(page.evaluate(IDB_DUMP)["conversations"], {}, "no half copy stays behind")
-        self.assertTrue(page.is_visible("#store-note"))
-        self.assertIn("old data stays in use", page.inner_text("#store-note"))
+        glocke_wait(page, "store-note")
+        self.assertIn("old data stays in use", glocke_text(page, "store-note"))
         # writes go to localStorage and are not lost
         page.evaluate("HeinzStore.set('heinz_chats', [])")
         self.assertEqual(self.ls(page, "heinz_chats"), "[]")
@@ -153,8 +153,10 @@ class StoreTest(unittest.TestCase):
         info = page.evaluate("HeinzStore.info()")
         self.assertEqual(info["backend"], "localstorage")
         self.assertEqual([p["code"] for p in info["problems"]], ["fallback"])
-        self.assertTrue(page.is_visible("#store-note"))
-        self.assertIn("not available", page.inner_text("#store-note"))
+        glocke_wait(page, "store-note")
+        self.assertIn("not available", glocke_text(page, "store-note"))
+        self.assertIn("blinkt", page.get_attribute("#bell", "class"), "orange and blinking until fixed or acknowledged")
+        self.assertIn("warn", page.get_attribute("#bell", "class"))
         page.evaluate("c => HeinzStore.set('heinz_chats', c)", CHATS)
         self.assertEqual(json.loads(self.ls(page, "heinz_chats")), CHATS)
         self.reload_dash(page)
@@ -162,9 +164,9 @@ class StoreTest(unittest.TestCase):
         page.click("button.burger-btn")
         page.evaluate("HeinzDashboard.showPage('update')")
         page.wait_for_function("document.getElementById('store-status').textContent.indexOf('fallback') > -1")
-        # language switch re-renders the note
+        # language switch re-renders the message in the bell
         page.evaluate("HeinzDashboard.toggleLang()")
-        page.wait_for_function("document.getElementById('store-note').textContent.indexOf('nicht verfügbar') > -1")
+        page.wait_for_function("document.getElementById('mv-list').textContent.indexOf('nicht verfügbar') > -1")
         page.goto(self.srv.base + "/chat.html")
         page.wait_for_selector("html[data-heinz-chat=ready]", state="attached")
         self.assertTrue(page.is_visible("#store-note"))
@@ -179,8 +181,8 @@ class StoreTest(unittest.TestCase):
         page.evaluate("HeinzStore.set('heinz_chats', [])")
         self.assertEqual(page.evaluate("HeinzStore.get('heinz_chats', null)"), CHATS, "old value is back")
         self.assertIn("quota", [p["code"] for p in page.evaluate("HeinzStore.info().problems")])
-        self.assertTrue(page.is_visible("#store-note"))
-        self.assertIn("Storage is full", page.inner_text("#store-note"))
+        glocke_wait(page, "store-note")
+        self.assertIn("Storage is full", glocke_text(page, "store-note"))
 
     # ---- backup ----
     def test_backup_export_has_the_moved_keys_but_no_keys_and_no_marker_and_old_backups_import(self):

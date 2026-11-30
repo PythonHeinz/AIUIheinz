@@ -40,3 +40,20 @@ class Server:
         if self.proc:
             self.proc.terminate()
             self.proc.wait(timeout=5)
+
+
+# ---- Glocke (Meldungsverlauf) des Dashboards: seit 01.12.2026 statt der Hinweisbänder (#cfg-auto, #draft-note, #bild-note, #store-note) ----
+def glocke_zeile(page, mid):
+    return page.locator("#mv-list .mv-row[data-id='%s']" % mid)
+
+
+def glocke_wait(page, mid, timeout=15000):
+    page.wait_for_selector("#mv-list .mv-row[data-id='%s']" % mid, state="attached", timeout=timeout)
+
+
+def glocke_text(page, mid):
+    return glocke_zeile(page, mid).first.text_content() or ""
+
+
+def glocke_leer(page, mid):
+    return glocke_zeile(page, mid).count() == 0
