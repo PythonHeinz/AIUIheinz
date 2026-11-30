@@ -15,7 +15,6 @@ export function renderTags() {
     box.hidden = !S.open; box.textContent = '';
     if (!S.open) return;
     const t = S.env.t, stats = tagStats(S.env.books(), S.env.registry());
-    const head = el('div', 'dh-fth'); head.append(el('b', '', t('tm_title')), icon('ibtn dh-x', 'i-x', t('ft_close'), { tm: 'close' })); box.appendChild(head);
     box.appendChild(el('p', 'help', t('tm_help', { a: MAX_TAGS, b: MAX_MARK_TAGS, c: MAX_TAG_LEN })));
     const add = el('div', 'dh-tmadd'), inp = el('input', 'inp'); inp.id = 'tm-new'; inp.type = 'text'; inp.autocomplete = 'off'; inp.spellcheck = false; inp.placeholder = t('tm_new'); inp.maxLength = 80;
     add.append(inp, icon('ibtn', 'i-plus', t('tm_add'), { tm: 'add' })); box.appendChild(add);
@@ -62,8 +61,7 @@ export function initTags(env) {
     box.addEventListener('click', async (e) => {
         const b = e.target.closest('button[data-tm]'); if (!b) return;
         const d = b.dataset;
-        if (d.tm === 'close') document.dispatchEvent(new CustomEvent('dh-view', { detail: 'lib' }));
-        else if (d.tm === 'add') addNew();
+        if (d.tm === 'add') addNew();
         else if (d.tm === 'ren') { S.edit = d.tag; S.del = ''; renderTags(); const i = $('tm-ren'); if (i) { i.focus(); i.select(); } }
         else if (d.tm === 'rno') { S.edit = ''; renderTags(); }
         else if (d.tm === 'rok') {

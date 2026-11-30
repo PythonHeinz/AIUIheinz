@@ -546,14 +546,14 @@ async function fullSearch() {
 }
 
 // ---------- Aufbau der Oberfläche: Reiter, Menü rechts, Import-Leiste links ----------
-const VIEWS = ['lib', 'notes', 'dict', 'stat', 'tags'];
+const VIEWS = ['lib', 'notes', 'dict', 'stat'];
 function setView(v) {
     if (!VIEWS.includes(v)) v = 'lib';
     state.view = v;
     $('sec-shelf').hidden = v !== 'lib';
     $('b-plus').hidden = v !== 'lib';
     if (v !== 'lib') popOpen(false);
-    setNotesOpen(v === 'notes'); setDictOpen(v === 'dict'); setStatOpen(v === 'stat'); setTagsOpen(v === 'tags');
+    setNotesOpen(v === 'notes'); setDictOpen(v === 'dict'); setStatOpen(v === 'stat');
     document.querySelectorAll('#tabs .dh-ntab').forEach(b => { const on = b.dataset.view === v; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
     window.scrollTo(0, 0);
 }
@@ -561,15 +561,16 @@ const syncWiki = () => { const ok = wikiAllowed(); $('sw-wiki').checked = ok && 
 function popOpen(on) {
     const pop = $('add-pop'); pop.hidden = !on; $('b-plus').setAttribute('aria-expanded', on ? 'true' : 'false');
 }
-const MENU_PAGES = { ai: 'mc_ai', look: 'mc_look', store: 'mn_store' };
+const MENU_PAGES = { ai: 'mc_ai', look: 'mc_look', tags: 'mc_tags', store: 'mn_store' };
 function menuPage(pg) {                                   // '' = Startseite mit den Kacheln, sonst eine Unterseite
     if (!MENU_PAGES[pg]) pg = '';
     document.querySelectorAll('#menu .dh-mpage').forEach(e => { e.hidden = e.dataset.page !== pg; });
     $('mn-home').hidden = !!pg; $('menu-back').hidden = !pg;
-    $('menu-t').textContent = t(pg ? MENU_PAGES[pg] : 'mn_title'); $('menu').dataset.page = pg;
+    $('menu-t').textContent = t(pg ? MENU_PAGES[pg] : 'mn_title'); $('menu').dataset.page = pg; setTagsOpen(pg === 'tags');
     const body = document.querySelector('#menu .dh-mb'); if (body) body.scrollTop = 0;
 }
 function menuOpen(on, pg) {
+    if (!on) setTagsOpen(false);
     $('menu').classList.toggle('open', on); $('menu-scrim').classList.toggle('open', on); $('menu').setAttribute('aria-hidden', on ? 'false' : 'true');
     const b = $('b-menu'); if (b) b.setAttribute('aria-expanded', on ? 'true' : 'false');
     if (on) {
@@ -589,6 +590,7 @@ function addHamburger() {          // drei Balken rechts in der gemeinsamen Kopf
 function initChrome() {
     document.querySelectorAll('#tabs .dh-ntab').forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
     document.addEventListener('dh-view', (e) => setView(e.detail));
+    document.addEventListener('dh-menu', (e) => menuOpen(true, e.detail));
     const pop = $('add-pop'), pk = {};
     const item = (id, icon, key, hint, go) => {
         const b = document.createElement('button'); b.type = 'button'; b.className = 'dh-popi'; b.dataset.id = id; b.setAttribute('role', 'menuitem');
@@ -604,7 +606,7 @@ function initChrome() {
     $('b-plus').addEventListener('click', (e) => { e.stopPropagation(); menuOpen(false); popOpen($('add-pop').hidden); });
     document.addEventListener('click', (e) => { if (!$('add-pop').hidden && !e.target.closest('#add-pop')) popOpen(false); });
     $('menu-x').addEventListener('click', () => menuOpen(false));
-    $('mn-home').addEventListener('click', (e) => { const c = e.target.closest('.dh-mcell'); if (!c) return; if (c.dataset.page === 'tags') { menuOpen(false); setView('tags'); } else menuPage(c.dataset.page); });
+    $('mn-home').addEventListener('click', (e) => { const c = e.target.closest('.dh-mcell'); if (!c) return; menuPage(c.dataset.page); });
     $('menu-back').addEventListener('click', () => menuPage(''));
     $('menu-scrim').addEventListener('click', () => menuOpen(false));
     document.addEventListener('keydown', (e) => { if (e.key !== 'Escape') return; if ($('menu').classList.contains('open')) { if ($('menu').dataset.page) menuPage(''); else menuOpen(false); } else popOpen(false); });
@@ -735,7 +737,7 @@ async function start() {
         else if (btn.dataset.act === 'tg') { state.tagEdit = id; state.confirm = ''; state.exp = ''; state.ocrAsk = ''; state.photoAsk = ''; render(); const i = document.getElementById('tg-in'); if (i) i.focus(); }
         else if (btn.dataset.act === 'tgno') { state.tagEdit = ''; render(); }
         else if (btn.dataset.act === 'tgok') saveTags(id, document.getElementById('tg-in').value);
-        else if (btn.dataset.act === 'tgman') setView('tags');
+        else if (btn.dataset.act === 'tgman') menuOpen(true, 'tags');
         else if (btn.dataset.act === 'tgadd') { const i = document.getElementById('tg-in'); i.value = parseTags(i.value + ',' + btn.dataset.tag).join(', '); i.focus(); }
         else if (btn.dataset.act === 'exp') { state.exp = id; state.confirm = ''; render(); }
         else if (btn.dataset.act === 'xno') { state.exp = ''; render(); }

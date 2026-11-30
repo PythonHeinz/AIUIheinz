@@ -121,7 +121,7 @@ export function initNotes(env) {
         const d = b.dataset;
         if ('ntc' in d) { S.color = d.ntc; renderNotes(); }
         else if (d.nt === 'close') document.dispatchEvent(new CustomEvent('dh-view', { detail: 'lib' }));
-        else if (d.nt === 'tgman') document.dispatchEvent(new CustomEvent('dh-view', { detail: 'tags' }));
+        else if (d.nt === 'tgman') document.dispatchEvent(new CustomEvent('dh-menu', { detail: 'tags' }));
         else if (d.nt === 'notes') { S.notesOnly = !S.notesOnly; renderNotes(); }
         else if (d.nt === 'copy') { try { await navigator.clipboard.writeText(markdown()); S.env.say(S.env.t('nt_copied'), 'ok'); } catch { S.env.say(S.env.t('nt_copyFail'), 'warn'); } }
         else if (d.nt === 'save') download('docheinz-notizen.md', markdown());
