@@ -73,7 +73,14 @@ class ErzeugenTest(unittest.TestCase):
     def open_panel(self, page):
         page.click("#attach")
         page.click("[data-bild-wahl=erzeugen]")
+        if not page.locator(".gen-panel").is_visible():
+            page.click("[data-gen=summary]")   # die Einstellungen öffnen als Overlay
         page.wait_for_selector(".gen-panel", state="visible")
+
+    def close_panel(self, page):
+        if page.locator(".gen-panel").is_visible():
+            page.click(".gen-x")   # das × schließt nur das Overlay, der Bildmodus bleibt
+            page.wait_for_selector(".gen-panel", state="hidden")
 
     # ---------- Heinz Chat ----------
     def test_chat_panel_is_grey_without_an_assignment_from_the_dashboard(self):
@@ -81,6 +88,7 @@ class ErzeugenTest(unittest.TestCase):
         self.open_panel(page)
         self.assertIn("dashboard", page.inner_text(".gen-off"))
         self.assertEqual(page.locator("#gen-engine").count(), 0, "the chat does not choose the engine")
+        self.close_panel(page)
         page.fill("#q", "a blue cube")
         page.click("#send")
         page.wait_for_selector("#note.err", state="visible")
@@ -92,6 +100,7 @@ class ErzeugenTest(unittest.TestCase):
         self.open_panel(page)
         self.assertIn("Allow online", page.inner_text(".gen-off"))
         self.assertTrue(page.evaluate("document.querySelector('.gen-panel').classList.contains('gen-grau')"))
+        self.close_panel(page)
         page.fill("#q", "a blue cube")
         page.click("#send")
         page.wait_for_selector("#note.err", state="visible")
@@ -107,6 +116,7 @@ class ErzeugenTest(unittest.TestCase):
         self.assertEqual(page.locator("#gen-engine, #gen-model").count(), 0, "engine and model are fixed in the chat")
         page.select_option("#gen-aspect", "16:9")
         self.assertIn("Estimate", page.inner_text(".gen-cost"))
+        self.close_panel(page)
         page.fill("#q", "a blue cube")
         page.click("#send")
         page.wait_for_selector(".msg.a.ki .ki-badge", state="visible")
@@ -115,7 +125,7 @@ class ErzeugenTest(unittest.TestCase):
         self.assertEqual(self.router.images[-1]["aspect_ratio"], "16:9")
         self.assertIn("AI-generated", page.inner_text(".ki-badge"))
         page.wait_for_function("document.querySelector('.msg.a.ki img').getAttribute('src')")
-        self.assertIn("0.0421", page.inner_text(".gen-cost"), "actual cost from the provider")
+        self.assertIn("0.0421", page.inner_text(".gen-sum"), "actual cost from the provider, visible in the bar")
         # Medienspeicher: ki true, art erzeugt; die Unterhaltung hält nur die ID
         rec = page.evaluate("import('/lib/shared/medien.js').then(m => m.HeinzMedien.liste())")
         self.assertEqual(len(rec), 1)
@@ -132,10 +142,11 @@ class ErzeugenTest(unittest.TestCase):
         page = self.go_chat(online=True)
         page.evaluate("localStorage.setItem('heinz_gen', JSON.stringify({ provider: 'openrouter', model: 'img/maker' }))")
         self.open_panel(page)
+        self.close_panel(page)
         page.fill("#q", "a blue cube")
         page.click("#send")
         page.wait_for_selector(".msg.a.ki .ki-badge", state="visible")
-        page.click(".gen-x")                                  # Bildmodus aus
+        page.click("[data-modus=chat]")                       # Bildmodus aus
         page.fill("#q", "Thanks")
         page.click("#send")
         page.wait_for_function("document.querySelectorAll('.msg.a').length > 1 && !document.querySelector('.msg.a .cur')")
@@ -158,6 +169,7 @@ class ErzeugenTest(unittest.TestCase):
         page.select_option("#gen-model", "img/other")
         saved = json.loads(page.evaluate("localStorage.getItem('heinz_gen')"))
         self.assertEqual((saved["provider"], saved["model"]), ("openrouter", "img/other"), "the dashboard choice is the assignment for the chat")
+        self.close_panel(page)
         page.fill("#query", "a blue cube")
         page.click("#send-btn")
         page.wait_for_selector(".msg-assistant.ki .ki-badge", state="visible")
@@ -216,6 +228,26 @@ class ErzeugenTest(unittest.TestCase):
         page.fill("#gen-preis", "")
         page.dispatch_event("#gen-preis", "change")
         self.assertNotIn("entered by you", page.inner_text(".gen-cost"))
+
+    def test_the_mode_switch_shows_chat_or_image_and_the_x_closes_only_the_settings(self):
+        page = self.new_page()
+        page.goto(self.srv.base + "/dashboard.html")
+        page.wait_for_function("window.HeinzDashboard && HeinzDashboard.ready === true", timeout=15000)
+        self.assertEqual(page.locator("[data-gen=mode].on").inner_text(), "Chat")
+        self.assertEqual(page.locator(".gen-sum").count(), 0, "no image summary in chat mode")
+        ph = page.get_attribute("#query", "placeholder")
+        page.click("[data-modus=bild]")
+        self.assertEqual(page.locator("[data-gen=mode].on").inner_text(), "Image")
+        self.assertIn("Describe image", page.get_attribute("#query", "placeholder"))
+        self.assertIn("i-sparkle", page.get_attribute("#send-btn use", "href"))
+        self.assertTrue(page.evaluate("document.querySelector('#query').parentNode.classList.contains('gen-modus')"))
+        self.assertTrue(page.evaluate("HeinzDashboard.state.erzeugen.an()") if page.evaluate("!!(window.HeinzDashboard && HeinzDashboard.state)") else True)
+        self.close_panel(page)
+        self.assertEqual(page.locator("[data-gen=mode].on").inner_text(), "Image", "the x does not end the image mode")
+        page.click("[data-modus=chat]")
+        self.assertEqual(page.get_attribute("#query", "placeholder"), ph)
+        self.assertIn("i-send", page.get_attribute("#send-btn use", "href"))
+        self.assertEqual(page.locator(".gen-sum").count(), 0)
 
     # ---------- Schnittstelle ----------
     def test_openai_style_engine_uses_images_generations_and_the_wall_blocks_cloud_without_online(self):

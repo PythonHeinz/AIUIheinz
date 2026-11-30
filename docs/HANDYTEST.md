@@ -466,3 +466,4 @@ Voraussetzung: „Online erlauben“ an, Schlüssel für OpenRouter (Kosten je B
 - [ ] Bildmodus aus, normale Frage an das Chatmodell: das Modell bekommt weder Auftrag noch Bild
 - [ ] Sonde: Geht der Browseraufruf an Google (`generateContent` mit Bildmodell) und OpenRouter (`/images`)? Fehlermeldung notieren, wenn nicht (CORS)
 - Z2 (Ergänzung): Im Dashboard-Panel „Bild erzeugen“ einen Preis je Bild eintragen (z. B. 0,05); die Schätzung zeigt „von dir eingetragen“, nach dem Erzeugen erscheint die Zeile mit diesem Betrag, falls der Anbieter keinen nennt.
+- Z3: Schalter „Chat | Bild“ prüfen: Bild wählen (Platzhalter, Funken-Symbol, Rahmen), Zeile antippen öffnet die Einstellungen, × schließt nur diese; zurück auf „Chat“ sendet wieder normal.
