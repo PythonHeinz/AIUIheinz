@@ -58,20 +58,21 @@ Vorhandenes in `lib/shared/bild.js`, `medien.js`, `erzeugen.js`, `kosten.js`, `H
 - **Overlays:** Vektorformen (Linie, Rechteck, Kreis, Pfeil, Freihand) und Text über dem Bild (SVG-Ebene über dem Canvas, beim Export eingebrannt oder als SVG), Positionen auch aus KI-Boxen („Markiere alle Autos“); Code zeichnet, das Modell liefert nur Koordinaten und Beschriftung.
 - **RAW und erweiterte Farbe:** nach Messung der Dekoder aus Phase 1.
 
-## Heikle Workflows: Entscheidung des Entwicklers nötig, nichts bauen vor Beschluss
-**„Klone den Kopf von Person A auf Person B“ (Gesichtstausch)** betrifft echte Personen. Hinweise des Roots:
-- Vorlage von Anbieter-Modellen: Viele Cloud-Modelle lehnen Gesichtstausch realer Personen ab oder verbieten ihn in den Nutzungsbedingungen; die App kann das **nicht erzwingen** und darf Sperren **nicht umgehen**.
-- Rechtlich (Recht am eigenen Bild, Datenschutz, Täuschungsgefahr) ist das ein anderer Fall als Freistellen oder Beschreiben. Konzept 20.7 verlangt für Personenbezug einen ausdrücklichen Beschluss.
-- Vorschlag: Das Rezept „Gesicht/Kopf austauschen“ **nicht vorinstallieren**. Wenn der Entwickler es für eigene Fotos und mit Einwilligung der abgebildeten Personen will, dann nur als vom Nutzer selbst angelegtes Rezept, mit Hinweis vor dem Lauf („nur mit Einwilligung der Abgebildeten“), Kennzeichnung „KI-erzeugt“ im Ergebnis und ohne Sperrumgehung (lehnt das Modell ab, meldet die App es). Bis zum Beschluss entfällt das Rezept.
-Dasselbe gilt für alles, was Personen **erkennt oder benennt**.
+## Kernidee der Rezepte (Klarstellung des Entwicklers, 30.11.2026)
+Eine **Bildbeschreibung der KI wird zum Prompt für die KI**, und dieser Prompt kann Anweisungen zu Objekten, Formen oder Bereichen enthalten. Damit sind Ketten möglich wie: Bild lokal lesen → Beschreibung → Anweisungstext bilden („ersetze das Auto links durch …“, „entferne die Person am Rand“, „stelle alle Autos frei“) → Cloud-Modell bearbeitet → Format, Größe, Metadaten, Export. Das ist ein allgemeiner Mechanismus (Beschreibung → Prompt → Bearbeitung); **keine einzelne Funktion ist der Zweck**, jede Kette ist ein Rezept (Phase 4), das der Nutzer selbst baut oder aus der Vorlage übernimmt. Gesichtstausch wurde nur als **ein Beispiel** genannt und ist **kein eigener Auftrag und keine Sonderregel**.
+
+## Regeln für Rezepte mit Personen (allgemein, ohne Sonderfall)
+- Es gelten die allgemeinen Regeln: Cloud nur mit „Online erlauben“, Hinweis „Das Bild verlässt das Gerät“, Kennzeichnung „KI-erzeugt“ bei jedem erzeugten oder bearbeiteten Bild, Anbieter-Metadaten bleiben.
+- Lehnt ein Anbieter-Modell eine Bearbeitung ab, **meldet die App die Ablehnung** und umgeht sie nicht.
+- **Erkennen und Benennen von Personen** (Gesichtserkennung, Namen) bleibt ohne ausdrücklichen Beschluss ausgeschlossen (Konzept 20.7); Beschreiben („zwei Erwachsene“) und Bearbeiten nach Anweisung sind erlaubt.
+- Kein Rezept wird wegen seines Themas vorinstalliert oder gesperrt; die Vorlagen unter Phase 4 sind neutrale Beispiele.
 
 ## Zu klären (Entwickler fragen, nicht raten)
 1. Reihenfolge: Phase 1 und 2 vor 3 (empfohlen; 3 wartet ohnehin auf `P.edit`).
 2. Formate: Reicht JPEG, PNG, WebP, GIF, SVG und HEIC (eine lokale Bibliothek) für den Anfang? RAW, TIFF, Farbmanagement später nach Messung?
 3. Speicher: Bilder des Chats in der Galerie des Studios sichtbar (Verweis) oder getrennt?
-4. Gesichtstausch (siehe oben): nein, nur mit Beschluss, oder gar nicht?
-5. Freistellen und Objekterkennung: Cloud zuerst (einfacher, kostet) oder lokales Modell prüfen (Größe, Dauer am Pixel)?
-6. Gestaltung (Reiter, Galerie, Bearbeitungsfenster): Designer-Strang einbinden, bevor die Oberfläche steht.
+4. Freistellen und Objekterkennung: Cloud zuerst (einfacher, kostet) oder lokales Modell prüfen (Größe, Dauer am Pixel)?
+5. Gestaltung (Reiter, Galerie, Bearbeitungsfenster): Designer-Strang einbinden, bevor die Oberfläche steht.
 
 ## Grenzen und Abnahme
 Kein Eingriff in Fundament ohne Rückfrage; keine neuen Bibliotheken ohne Rückfrage; keine Anfrage nach außen ohne „Online erlauben“; keine Personenerkennung. Tests: Playwright mit simulierten Anbietern, Testbilder im Repo, Metadaten-Ausgaben, Stapel mit Abbruch und Fortsetzen, Kostenvorschau, Rezeptlauf (alle Schritte simuliert), `bash tests/run_all.sh` grün. Handytest-Blöcke in `docs/HANDYTEST.md` je Phase (echte Fotos vom Pixel, echte Kosten mit eigenem Schlüssel). Am Ende je Phase `STAND.md`, `ENTWICKLUNGSVERLAUF.md`, bei Fallstricken `TECHNIK.md`, `docs/MODULE.md`, Handbuch-Kapitel (`docs/benutzer/`, Teil C, Werkzeug-Tag `werkzeug:studio`) erst nach Bestätigung am Handy.
