@@ -58,10 +58,8 @@ export function renderNotes(keepFocus) {
             if ((m.tags || []).length) b.appendChild(el('small', 'dh-tags', m.tags.map(x => '#' + x).join(' ')));
             b.classList.add('dh-cmp');
             row.appendChild(b);
-            const side = el('div', 'dh-nside'); side.append(btn('ibtn dh-tgbtn', '#', { nt: 'tg', id }), btn('ibtn', '', { nt: 'send', id }), btn('ibtn', '', { nt: 'del', id }));
-            const sb = side.children[1]; sb.setAttribute('aria-label', t('nt_send')); sb.title = t('nt_send'); sb.innerHTML = '<svg class="i"><use href="../../lib/icons.svg#i-share"/></svg>';
-            side.lastChild.setAttribute('aria-label', t('mk_del')); side.lastChild.innerHTML = '<svg class="i"><use href="../../lib/icons.svg#i-trash"/></svg>';
-            side.firstChild.setAttribute('aria-label', t('tg_btn'));
+            const side = el('div', 'dh-nside'), mk = (cls, d, icon, label) => { const x = btn(cls, icon ? '' : '#', Object.assign({ nt: d, id }, {})); x.setAttribute('aria-label', label); x.title = label; if (icon) x.innerHTML = '<svg class="i"><use href="../../lib/icons.svg#' + icon + '"/></svg>'; return x; };
+            side.append(mk('ibtn dh-tgbtn', 'tg', '', t('tg_btn')), mk('ibtn', 'cp1', 'i-copy', t('m_copyMd')), mk('ibtn', 'sv1', 'i-download', t('m_export')), mk('ibtn', 'send', 'i-help-send', t('nt_send')), mk('ibtn', 'del', 'i-trash', t('mk_del')));
             row.appendChild(side);
             if (S.edit === id) {
                 const ed = el('div', 'dh-nedit'), inp = el('input', 'inp'); inp.id = 'nt-tg'; inp.type = 'text'; inp.autocomplete = 'off'; inp.spellcheck = false; inp.placeholder = t('tg_phM'); inp.value = (m.tags || []).join(', ');
@@ -69,7 +67,7 @@ export function renderNotes(keepFocus) {
                 const used = allTags.filter(x => !(m.tags || []).some(c => c.toLowerCase() === x.tag.toLowerCase())).slice(0, 10), chips = el('div', 'dh-chips');
                 used.forEach(x => chips.appendChild(btn('pill', '#' + x.tag, { nt: 'tgadd', tag: x.tag })));
                 const bt = el('div', 'dh-xb'); bt.append(btn('pill', t('delNo'), { nt: 'tgno' }), btn('pill acc', t('tg_ok'), { nt: 'tgok', b: book.id, m: m.id }));
-                ed.append(inp, chips, bt); row.appendChild(ed);
+                ed.append(chips, inp, bt); row.appendChild(ed);
             }
             box.appendChild(row);
         });
@@ -128,7 +126,13 @@ export function initNotes(env) {
         else if (d.nt === 'go') { const bk = S.env.books().find(x => x.id === d.b), m = bk && bk.marks.find(x => x.id === d.m); if (m) S.env.open(d.b, m.pn ? { ch: m.ch, frac: m.frac || 0 } : { ch: m.ch, start: m.start, len: m.len }); }
         else if (d.nt === 'send') { const [bid, mid] = d.id.split('|'), it = collect(S.env.books()).find(x => x.book.id === bid && x.mark.id === mid); if (it) await sende([it]); }
         else if (d.nt === 'sendall') await sende(current());
-        else if (d.nt === 'tg') { S.edit = S.edit === d.id ? '' : d.id; renderNotes(); const i = $('nt-tg'); if (i) i.focus(); }
+        else if (d.nt === 'tg') { S.edit = S.edit === d.id ? '' : d.id; renderNotes(); const i = $('nt-tg'); if (i) { i.focus(); const ed = i.parentElement; [0, 350].forEach(ms => setTimeout(() => { try { ed.scrollIntoView({ block: 'start' }); } catch { /* ok */ } }, ms)); } }
+        else if (d.nt === 'cp1' || d.nt === 'sv1') {
+            const [bid, mid] = d.id.split('|'), it = collect(S.env.books()).find(x => x.book.id === bid && x.mark.id === mid); if (!it) return;
+            const md = toMarkdownAll([it], S.by, labels());
+            if (d.nt === 'sv1') download('docheinz-notiz.md', md);
+            else { try { await navigator.clipboard.writeText(md); S.env.say(S.env.t('nt_copied'), 'ok'); } catch { S.env.say(S.env.t('nt_copyFail'), 'warn'); } }
+        }
         else if (d.nt === 'tgno') { S.edit = ''; renderNotes(); }
         else if (d.nt === 'tgok') saveTags(d.b, d.m, $('nt-tg').value);
         else if (d.nt === 'tgadd') { const i = $('nt-tg'); i.value = parseTags(i.value + ',' + d.tag).join(', '); i.focus(); }

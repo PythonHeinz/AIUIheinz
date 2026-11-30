@@ -1845,6 +1845,8 @@ class DocHeinzUiTests(DocHeinzBase):
         p.fill("#nt-q", "")
         md = p.evaluate("() => { window.__md = ''; navigator.clipboard.writeText = (t) => { window.__md = t; return Promise.resolve(); }; document.querySelector('[data-nt=copy]').click(); return new Promise(r => setTimeout(() => r(window.__md), 200)); }")
         self.assertIn("# Markierungen und Notizen", md); self.assertIn("## #Mut", md); self.assertIn("Erste Notiz", md); self.assertIn("Beta", md)
+        one = p.evaluate("() => { window.__md = ''; navigator.clipboard.writeText = (t) => { window.__md = t; return Promise.resolve(); }; document.querySelector('#notes [data-nt=cp1]').click(); return new Promise(r => setTimeout(() => r(window.__md), 200)); }")
+        self.assertIn("# Markierungen und Notizen", one); self.assertLess(len(one), len(md))      # nur diese eine Notiz
         p.click("#notes [data-nt=tg]")
         p.fill("#nt-tg", "Neu")
         p.click("[data-nt=tgok]")

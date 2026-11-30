@@ -369,7 +369,8 @@ body.dh-drop .dh-shelf { outline: 2px dashed var(--acc, var(--pri)); outline-off
 .dh-ni .dh-mq.dh-cmp small, .dh-ni .dh-mq.dh-cmp .n { margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dh-ni .dh-mq.dh-cmp small.dh-tags { display: inline; margin-right: 6px; }
 .dh-ni .dh-nside { flex-direction: row; }
-.dh-ni .dh-nside .ibtn { width: 34px; height: 34px; min-width: 34px; min-height: 34px; padding: 0; }
+.dh-ni .dh-nside .ibtn { width: 30px; height: 30px; min-width: 30px; min-height: 30px; padding: 0; }
+.dh-ni .dh-nside .ibtn .i { width: 18px; height: 18px; }
 .dh-ni .dh-mq { flex: 1; min-width: 0; display: block; text-align: left; background: none; border: 0; color: inherit; font: inherit; padding: 10px 4px; cursor: pointer; }
 .dh-ni .dh-mq small { display: block; margin-top: 4px; opacity: .7; }
 .dh-ni .dh-mq .n { display: block; margin-top: 6px; white-space: pre-wrap; opacity: .85; }
