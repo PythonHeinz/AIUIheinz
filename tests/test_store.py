@@ -169,7 +169,7 @@ class StoreTest(unittest.TestCase):
         page.wait_for_function("document.getElementById('mv-list').textContent.indexOf('nicht verfügbar') > -1")
         page.goto(self.srv.base + "/chat.html")
         page.wait_for_selector("html[data-heinz-chat=ready]", state="attached")
-        self.assertTrue(page.is_visible("#store-note"))
+        glocke_wait(page, "store-note")
         self.assertEqual(self.errors, [])
 
     # ---- quota ----

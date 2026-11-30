@@ -3,7 +3,7 @@ Nur simuliert: echte Modelle laufen nur am Handy (docs/HANDYTEST.md).
 """
 import json, os, sys, tempfile, unittest
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from helpers import Server
+from helpers import Server, glocke_text, glocke_wait
 from test_pages import FakeOllama, FakeOpenAI, VIEWPORT
 from test_bild import make_jpeg_with_exif
 from playwright.sync_api import sync_playwright
@@ -96,7 +96,7 @@ class SlotTest(unittest.TestCase):
         self.assertTrue(all("images" not in m for m in chat["messages"]), "the chat model gets text, never the image")
         self.assertIn("What is on it?", users[-1]["content"])
         self.assertIn("A red rectangle with the text HELLO.", users[-1]["content"])
-        self.assertIn("vis-model", page.inner_text("#note"), "the notice names who read the image")
+        glocke_wait(page, "chat-note"); self.assertIn("vis-model", glocke_text(page, "chat-note"), "the notice names who read the image")
         self.assertEqual(self.errors, [])
         # next question: the description stays in the context, the image is not sent again
         page.fill("#q", "And the colour?")
@@ -113,8 +113,8 @@ class SlotTest(unittest.TestCase):
         page.set_input_files("input[data-bild-input]", self.photo)
         page.wait_for_selector("#thumbs img", state="visible")
         page.fill("#q", "What is this?"); page.click("#send")
-        page.wait_for_selector("#note:not([hidden])")
-        self.assertIn("cannot read images", page.inner_text("#note"))
+        glocke_wait(page, "chat-note")
+        self.assertIn("cannot read images", glocke_text(page, "chat-note"))
         self.assertEqual(self.ollama.reads, [])
         page2 = self.new_page()
         page2.goto(self.srv.base + "/chat.html")

@@ -54,21 +54,20 @@ body { margin: 0; background: var(--bg); color: var(--txt); font-family: var(--f
 .hint { color: var(--sub); font-size: .82rem; line-height: 1.45; margin: 8px 0; }
 .swr { display: flex; align-items: center; gap: 12px; padding: 8px 0; } .swr .tx { flex: 1; font-size: .95rem; }
 .row .ibtn { margin-left: auto; }
+#mv-more[hidden] { display: none; }
 </style>
 </head>
 <body>
 <div class="app" id="app">
     <div class="top">
         <a class="ring-btn metal s-red" href="/" id="ring" aria-label="Hub"><span class="rt"><svg id="ring-logo" aria-hidden="true" viewBox="0 0 34 22" width="34" height="22"></svg></span></a>
+        <button id="bell" class="bell leer" type="button" aria-label="Messages"><svg class="i"><use href="/lib/icons.svg#i-bell"/></svg><span class="n">0</span></button>
         <button class="mod" id="mod" type="button"><span id="mod-t">…</span><svg class="i sm"><use href="/lib/icons.svg#i-chev-d"/></svg></button>
         <button class="ibtn" id="new" type="button" aria-label="New chat"><svg class="i"><use href="/lib/icons.svg#i-plus"/></svg></button>
         <button class="ibtn" id="hist" type="button" aria-label="Chats"><svg class="i"><use href="/lib/icons.svg#i-chats"/></svg></button>
     </div>
-    <div id="note" hidden></div>
     <div id="eng-note" class="notice err" role="status" hidden style="margin: 0 0 8px"></div>
     <div id="online-ask" class="notice" role="alert" hidden style="margin: 0 0 8px"><span id="ask-t"></span><div class="q-btns" style="gap:8px;margin-top:8px"><button class="pill" type="button" id="ask-yes"></button><button class="pill" type="button" id="ask-no"></button></div></div>
-    <div id="store-note" class="notice warn" role="status" hidden style="margin: 0 0 8px"></div>
-    <div id="draft-note" class="notice" role="status" hidden style="margin: 0 0 8px"><span id="draft-t"></span><div class="q-btns" style="gap:8px;margin-top:8px"><button class="pill" type="button" id="draft-no"></button></div></div>
     <div id="log"></div>
     <div id="bild-ask" class="notice" role="alert" hidden style="margin: 0 0 8px"></div>
     <div id="thumbs" class="thumbs" hidden></div>
@@ -102,6 +101,7 @@ body { margin: 0; background: var(--bg); color: var(--txt); font-family: var(--f
         </div>
     </div>
 </section>
+<section class="bsheet" id="sh-meldungen" aria-label="Messages"><div class="grab"></div><div class="bs-h"><h3 id="mv-h"></h3><button class="pill" id="mv-close" type="button" data-click="sheetClose"></button></div><div class="bs-b"><div class="mv-list" id="mv-list"></div><div class="mv-foot"><button class="pill" id="mv-more" type="button"></button></div></div></section>
 <section class="bsheet" id="sh-hist" aria-label="Chats">
     <div class="grab"></div>
     <div class="bs-h"><h3 id="sh-h"></h3><button class="ibtn" type="button" data-click="sheetClose" aria-label="Close"><svg class="i"><use href="/lib/icons.svg#i-x"/></svg></button></div>

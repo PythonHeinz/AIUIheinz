@@ -508,3 +508,11 @@ Heinz Chat und Werkzeuge folgen in Schritt 3 und 4; dort stehen die Bänder noch
 - [ ] M5: Speicher nicht verfügbar (am Gerät schwer auszulösen, nur mit simuliertem Zustand prüfbar): orange blinkende Glocke, auch nach dem Lesen; erst „Bestätigen“ im Blatt beruhigt sie. Geprüft ist hier nur das Blinken, nicht das Auslösen.
 - [ ] M6: „Mehr“ im Blatt zeigt bis zu zehn Meldungen mit Uhrzeit. Bewegung reduzieren (Android: Animationen entfernen) → statt Blinken ein ruhiger Punkt an der Glocke.
 - [ ] M7: Flugmodus an/aus, Hell/Dunkel: Glocke und Blatt bleiben lesbar; Position der Statuszeile und des Punkts links wie vorher.
+
+## N Glocke im Heinz Chat (Strang AIUIheinz-Meldungen, Schritt 3, 01.12.2026; nur simuliert getestet)
+`git pull`, `bash start.sh`, Heinz Chat öffnen.
+- [ ] N1: Die Glocke steht in der Kopfzeile zwischen Statusring und Modellname (grau, ohne Zahl). Über dem Chat steht kein Band mehr außer: Engine nicht erreichbar (rot) und die Fragen (Online erlauben, Bild verlässt das Gerät).
+- [ ] N2: Ohne gewähltes Modell senden → Warnung „Wähle zuerst ein Modell“ in der Glocke (orange); beim Senden mit gestoppter Engine: roter Fehler in der Glocke, Text bleibt im Eingabefeld. Zwei verschiedene Fehler nacheinander stehen als zwei Einträge im Verlauf; der nächste Sendeversuch räumt sie weg.
+- [ ] N3: Angefangene Nachricht, App verlassen, zurück: „Entwurf wiederhergestellt“ in der Glocke mit „Verwerfen“; nach dem Senden verschwindet der Eintrag.
+- [ ] N4: Bild an ein Modell ohne Bildeingabe: Hinweis in der Glocke; liest ein Bildmodell das Bild, nennt der Hinweis es.
+- [ ] N5: Hell/Dunkel, EN/DE: Blatt „Meldungen“ öffnet und schließt, Texte wechseln die Sprache.

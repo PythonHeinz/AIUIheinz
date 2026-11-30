@@ -113,7 +113,7 @@ Von einem Skript erzeugt (`python3 tests/modulegraph.py --write`), nicht von Han
 | 16 | `init.js` | `base`, `bild`, `caps`, `config`, `configs`, `conversations`, `engine`, `entwurf`, `hooks`, `i18n`, `meldungen`, `menu`, `messages`, `params`, `persist`, `preload`, `quick`, `send`, `series`, `settings`, `sliders`, `speedtest`, `state`, `status`, `update`, `wissen` |
 | 17 | `main.js` | `actions`, `base`, `build`, `caps`, `config`, `conversations`, `engine`, `i18n`, `init`, `menu`, `messages`, `params`, `persist`, `pixelbar`, `preload`, `protocol`, `quick`, `send`, `series`, `settings`, `speech`, `state`, `status` |
 
-**Heinz Chat** (`lib/chat/`, 12 Dateien)
+**Heinz Chat** (`lib/chat/`, 13 Dateien)
 
 | Ebene | Datei | importiert |
 |---|---|---|
@@ -121,14 +121,15 @@ Von einem Skript erzeugt (`python3 tests/modulegraph.py --write`), nicht von Han
 | 0 | `state.js` | – |
 | 1 | `actions.js` | `base` |
 | 1 | `i18n.js` | `base` |
+| 2 | `meldungen.js` | `base`, `i18n` |
 | 2 | `status.js` | `base`, `i18n`, `state` |
 | 2 | `wissen.js` | `base`, `i18n`, `state` |
-| 3 | `view.js` | `base`, `i18n`, `state`, `status` |
+| 3 | `view.js` | `base`, `i18n`, `meldungen`, `state`, `status` |
 | 4 | `conversations.js` | `base`, `i18n`, `state`, `view` |
 | 5 | `model.js` | `base`, `conversations`, `i18n`, `state`, `view` |
 | 6 | `send.js` | `base`, `conversations`, `i18n`, `model`, `state`, `status`, `view` |
-| 7 | `entwurf.js` | `base`, `i18n`, `send`, `state` |
-| 8 | `main.js` | `actions`, `base`, `conversations`, `entwurf`, `i18n`, `model`, `send`, `state`, `status`, `view`, `wissen` |
+| 7 | `entwurf.js` | `base`, `meldungen`, `send`, `state` |
+| 8 | `main.js` | `actions`, `base`, `conversations`, `entwurf`, `i18n`, `meldungen`, `model`, `send`, `state`, `status`, `view`, `wissen` |
 
 <!-- graph:end -->
 

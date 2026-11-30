@@ -130,3 +130,60 @@ class DashboardBellTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+MELDE_C = "(a) => import('/lib/chat/meldungen.js').then((m) => m.melde(a[0], a[1]))"
+ERLEDIGE_C = "(id) => import('/lib/chat/meldungen.js').then((m) => m.erledige(id))"
+
+
+class ChatBellTests(unittest.TestCase):
+    """Heinz Chat (Schritt 3, 01.12.2026): gleiche Glocke; Fragen und „Engine nicht erreichbar“ bleiben Band. Nur simuliert."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.srv = Server().start()
+        cls.pw = sync_playwright().start()
+        cls.browser = cls.pw.chromium.launch()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.browser.close(); cls.pw.stop(); cls.srv.stop()
+
+    def page(self):
+        ctx = self.browser.new_context(viewport={"width": 426, "height": 803})
+        self.addCleanup(ctx.close)
+        pg = ctx.new_page()
+        pg.route("**/localhost:11434/**", lambda r: r.abort()); pg.route("**/127.0.0.1:9379/**", lambda r: r.abort())
+        pg.goto(self.srv.base + "/chat.html")
+        pg.wait_for_selector("html[data-heinz-chat=ready]", state="attached")
+        pg.wait_for_selector("#bell")
+        return pg
+
+    def test_the_chat_has_a_bell_next_to_the_ring_and_no_note_bands(self):
+        pg = self.page()
+        for gone in ("#note", "#store-note", "#draft-note"):
+            self.assertEqual(pg.locator(gone).count(), 0, gone)
+        ring, bell, mod = (pg.locator(s).bounding_box() for s in ("#ring", "#bell", "#mod"))
+        self.assertGreater(bell["x"], ring["x"] + ring["width"] - 1)
+        self.assertLess(bell["x"] + bell["width"], mod["x"] + 1)
+        self.assertIn("leer", pg.get_attribute("#bell", "class").split())
+
+    def test_several_errors_stay_separate_until_the_next_send_clears_them(self):
+        pg = self.page()
+        pg.evaluate(MELDE_C, ["chat-note", {"text": "First error", "art": "fehler", "instanz": "First error"}])
+        pg.evaluate(MELDE_C, ["chat-note", {"text": "Second error", "art": "fehler", "instanz": "Second error"}])
+        self.assertEqual(pg.locator("#mv-list .mv-row.fehler[data-id='chat-note']").count(), 2)
+        self.assertIn("fehler", pg.get_attribute("#bell", "class").split())
+        pg.evaluate(ERLEDIGE_C, "chat-note")
+        self.assertEqual(pg.locator("#mv-list .mv-row").count(), 0)
+
+    def test_the_sheet_opens_and_closes_and_follows_the_language(self):
+        pg = self.page()
+        pg.evaluate(MELDE_C, ["store-note", {"key": "st_write"}])
+        pg.click("#bell")
+        pg.wait_for_selector("#sh-meldungen.open")
+        self.assertIn("could not be saved", pg.inner_text("#mv-list"))
+        pg.click("#mv-close")
+        pg.wait_for_selector("#sh-meldungen:not(.open)")
+        pg.evaluate("Heinz.setLang ? Heinz.setLang('de') : Heinz.toggleLang()")
+        pg.wait_for_function("document.getElementById('mv-list').textContent.indexOf('konnte nicht') > -1")
