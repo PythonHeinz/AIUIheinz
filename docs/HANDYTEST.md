@@ -458,6 +458,7 @@ Vorbereitung: `git pull`, `bash start.sh`; für LiteRT-LM `litert-lm serve --cor
 Voraussetzung: „Online erlauben“ an, Schlüssel für OpenRouter (Kosten je Bild kommen dort mit der Antwort) oder Google, kleine Beträge. Heinz Chat und Dashboard prüfen.
 
 - [ ] Anhang-Knopf, Menüpunkt „Bild erzeugen“: Panel erscheint über der Eingabe, × schließt es; bei „Online erlauben“ aus ist es grau mit Grund
+- [ ] Dashboard: Engine und Modell für Bilder frei wählbar (auch eine frei einstellbare Engine, die auf Google zeigt); die Wahl gilt zugleich für den Heinz Chat, dort nur Anzeige, ohne Zuordnung ist das Panel grau
 - [ ] Engine OpenRouter: Modellliste zeigt nur Bildmodelle (keine Chatmodelle); Engine Google: nur Bildmodelle (Nano Banana); frei einstellbare Engine mit eigenem Bildserver: Modellname eintippen
 - [ ] Text eingeben, Senden: Bild erscheint in der Unterhaltung mit „KI-erzeugt · Modell“; Seitenverhältnis und Anzahl wirken
 - [ ] Kostenzeile: Schätzung vorher, danach tatsächliche Kosten (OpenRouter) oder „geschätzt“ (Google); Summe der Sitzung

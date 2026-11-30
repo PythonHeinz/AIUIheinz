@@ -76,8 +76,19 @@ class ErzeugenTest(unittest.TestCase):
         page.wait_for_selector(".gen-panel", state="visible")
 
     # ---------- Heinz Chat ----------
+    def test_chat_panel_is_grey_without_an_assignment_from_the_dashboard(self):
+        page = self.go_chat(online=True)
+        self.open_panel(page)
+        self.assertIn("dashboard", page.inner_text(".gen-off"))
+        self.assertEqual(page.locator("#gen-engine").count(), 0, "the chat does not choose the engine")
+        page.fill("#q", "a blue cube")
+        page.click("#send")
+        page.wait_for_selector("#note.err", state="visible")
+        self.assertEqual(self.router.images, [])
+
     def test_panel_is_grey_with_a_reason_and_nothing_is_sent_while_online_is_off(self):
         page = self.go_chat(online=False)
+        page.evaluate("localStorage.setItem('heinz_gen', JSON.stringify({ provider: 'openrouter', model: 'img/maker' }))")
         self.open_panel(page)
         self.assertIn("Allow online", page.inner_text(".gen-off"))
         self.assertTrue(page.evaluate("document.querySelector('.gen-panel').classList.contains('gen-grau')"))
@@ -88,13 +99,12 @@ class ErzeugenTest(unittest.TestCase):
         self.assertEqual(page.input_value("#q"), "a blue cube", "the text stays in the input")
         self.assertEqual(self.errors, [])
 
-    def test_only_image_models_are_offered_and_the_result_is_marked_and_saved(self):
+    def test_the_chat_uses_the_engine_assigned_in_the_dashboard_and_the_result_is_marked_and_saved(self):
         page = self.go_chat(online=True)
+        page.evaluate("localStorage.setItem('heinz_gen', JSON.stringify({ provider: 'openrouter', model: 'img/maker' }))")
         self.open_panel(page)
-        page.select_option("#gen-engine", "openrouter")
-        page.wait_for_selector("#gen-model", state="attached")
-        models = page.evaluate("Array.from(document.querySelectorAll('#gen-model option')).map(o => o.value)")
-        self.assertEqual(models, ["img/maker", "img/other"], "chat models without image output are not offered")
+        self.assertIn("img/maker", page.inner_text(".gen-fix"))
+        self.assertEqual(page.locator("#gen-engine, #gen-model").count(), 0, "engine and model are fixed in the chat")
         page.select_option("#gen-aspect", "16:9")
         self.assertIn("Estimate", page.inner_text(".gen-cost"))
         page.fill("#q", "a blue cube")
@@ -120,9 +130,8 @@ class ErzeugenTest(unittest.TestCase):
 
     def test_a_normal_message_after_an_image_does_not_send_the_image_job_to_the_model(self):
         page = self.go_chat(online=True)
+        page.evaluate("localStorage.setItem('heinz_gen', JSON.stringify({ provider: 'openrouter', model: 'img/maker' }))")
         self.open_panel(page)
-        page.select_option("#gen-engine", "openrouter")
-        page.wait_for_selector("#gen-model", state="attached")
         page.fill("#q", "a blue cube")
         page.click("#send")
         page.wait_for_selector(".msg.a.ki .ki-badge", state="visible")
@@ -144,6 +153,11 @@ class ErzeugenTest(unittest.TestCase):
         self.open_panel(page)
         page.select_option("#gen-engine", "openrouter")
         page.wait_for_selector("#gen-model", state="attached")
+        models = page.evaluate("Array.from(document.querySelectorAll('#gen-model option')).map(o => o.value)")
+        self.assertEqual(models, ["img/maker", "img/other"], "chat models without image output are not offered")
+        page.select_option("#gen-model", "img/other")
+        saved = json.loads(page.evaluate("localStorage.getItem('heinz_gen')"))
+        self.assertEqual((saved["provider"], saved["model"]), ("openrouter", "img/other"), "the dashboard choice is the assignment for the chat")
         page.fill("#query", "a blue cube")
         page.click("#send-btn")
         page.wait_for_selector(".msg-assistant.ki .ki-badge", state="visible")
@@ -153,6 +167,36 @@ class ErzeugenTest(unittest.TestCase):
         if hist:
             self.assertIn('"ki":true', hist)
         self.assertEqual(self.errors, [])
+
+    def test_custom_engine_pointing_at_google_uses_the_native_route_and_lists_only_image_models(self):
+        page = self.new_page()
+        page.goto(self.srv.base + "/chat.html")
+        page.wait_for_selector("html[data-heinz-chat=ready]", state="attached")
+        cors = {"access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "*"}
+        sent = []
+
+        def google(route):
+            if route.request.method == "OPTIONS":
+                return route.fulfill(status=204, headers=cors)
+            if route.request.url.endswith("/openai/models"):
+                return route.fulfill(status=200, content_type="application/json", headers=cors, body=json.dumps(
+                    {"data": [{"id": "models/gemini-3.1-flash-image"}, {"id": "models/gemini-3.8-flash"}]}))
+            if ":generateContent" in route.request.url:
+                sent.append((route.request.url, route.request.headers.get("x-goog-api-key"), json.loads(route.request.post_data)))
+                return route.fulfill(status=200, content_type="application/json", headers=cors, body=json.dumps(
+                    {"candidates": [{"content": {"parts": [{"inlineData": {"mimeType": "image/png", "data": PNG_B64}}]}}]}))
+            return route.fulfill(status=404, headers=cors, body="no")
+        page.route("https://generativelanguage.googleapis.com/**", google)
+        page.evaluate("HeinzProviders.setOnlineAllowed(true); HeinzProviders.setCustomUrl('https://generativelanguage.googleapis.com/v1beta/openai'); HeinzProviders.setKey('custom', 'AIza-x')")
+        lst = page.evaluate("HeinzProviders.imageModels('custom')")
+        self.assertEqual(lst, {"models": ["models/gemini-3.1-flash-image"], "verified": True}, "the text model is not offered")
+        out = page.evaluate("HeinzProviders.generate('custom', { model: 'models/gemini-3.1-flash-image', prompt: 'a cube', aspect: '1:1' }).then(r => r.images.length)")
+        self.assertEqual(out, 1)
+        url, key, body = sent[-1]
+        self.assertIn("/v1beta/models/gemini-3.1-flash-image:generateContent", url)
+        self.assertNotIn("/openai", url)
+        self.assertEqual(key, "AIza-x")
+        self.assertEqual(body["generationConfig"]["imageConfig"], {"aspectRatio": "1:1"})
 
     # ---------- Schnittstelle ----------
     def test_openai_style_engine_uses_images_generations_and_the_wall_blocks_cloud_without_online(self):
