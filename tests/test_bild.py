@@ -250,11 +250,13 @@ class BildTest(unittest.TestCase):
         page = self.online_dashboard("text/model")
         page.set_input_files("input[data-bild-input]", self.photo)
         page.wait_for_selector("#thumbs img", state="visible")
-        page.once("dialog", lambda d: (setattr(self, "dialog", d.message), d.accept()))
+        dialogs = []
+        page.on("dialog", lambda d: (dialogs.append(d.message), d.accept()))
         page.fill("#query", "What is this?")
         page.click("#send-btn")
-        page.wait_for_timeout(500)
-        self.assertIn("cannot read images", self.dialog)
+        page.wait_for_selector("#bild-note", state="visible")
+        self.assertIn("cannot read images", page.inner_text("#bild-note"))
+        self.assertEqual(dialogs, [], "own notice line, no browser dialog")
         self.assertEqual(self.router.requests, [])
 
     def test_wall_blocks_an_image_call_while_online_is_off(self):
