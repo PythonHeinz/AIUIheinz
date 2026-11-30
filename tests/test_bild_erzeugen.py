@@ -5,6 +5,7 @@ import base64, io, json, os, sys, unittest
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from helpers import Server
 from test_pages import FakeOllama, VIEWPORT
+from test_bild import make_jpeg_with_exif
 from playwright.sync_api import sync_playwright
 from PIL import Image
 
@@ -238,6 +239,48 @@ class ErzeugenTest(unittest.TestCase):
         self.assertNotIn("/openai", url)
         self.assertEqual(key, "AIza-x")
         self.assertEqual(body["generationConfig"]["imageConfig"], {"aspectRatio": "1:1"})
+
+    def test_image_plus_instruction_edits_with_google_and_is_refused_by_other_engines(self):
+        photo = os.path.join(__import__("tempfile").mkdtemp(), "foto.jpg"); make_jpeg_with_exif(photo, (400, 300))
+        page = self.go_chat(online=True)
+        cors = {"access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "*"}
+        sent = []
+
+        def google(route):
+            if route.request.method == "OPTIONS":
+                return route.fulfill(status=204, headers=cors)
+            if route.request.url.endswith("/openai/models"):
+                return route.fulfill(status=200, content_type="application/json", headers=cors, body=json.dumps({"data": [{"id": "models/gemini-3.1-flash-image"}]}))
+            if ":generateContent" in route.request.url:
+                sent.append(json.loads(route.request.post_data))
+                return route.fulfill(status=200, content_type="application/json", headers=cors, body=json.dumps(
+                    {"candidates": [{"content": {"parts": [{"inlineData": {"mimeType": "image/png", "data": PNG_B64}}]}}]}))
+            return route.fulfill(status=404, headers=cors, body="no")
+        page.route("https://generativelanguage.googleapis.com/**", google)
+        page.evaluate("""() => { const P = HeinzProviders; P.setOnlineAllowed(true); P.setCustomUrl('https://generativelanguage.googleapis.com/v1beta/openai'); P.setKey('custom', 'AIza-x');
+            localStorage.setItem('heinz_gen', JSON.stringify({ provider: 'custom', model: 'models/gemini-3.1-flash-image' })); }""")
+        page.reload(); page.wait_for_selector("html[data-heinz-chat=ready]", state="attached")
+        page.click(".gen-knopf")                                   # Bildmodus an
+        page.set_input_files("input[data-bild-input]", photo)
+        page.wait_for_selector("#thumbs img", state="visible")
+        page.fill("#q", "make it black and white")
+        page.click("#send")
+        page.click("[data-bild-ja]")                              # das Foto verlässt das Gerät: Hinweis bestätigen
+        page.wait_for_selector(".msg.a.ki .msg-img[src]", state="visible", timeout=20000)
+        parts = sent[-1]["contents"][0]["parts"]
+        self.assertTrue(parts[0].get("inlineData", {}).get("data"), "the photo goes along as input")
+        self.assertEqual(parts[-1], {"text": "make it black and white"})
+        self.assertEqual(page.locator(".msg.u .msg-img").count(), 1, "the original shows in the job message")
+        self.assertFalse(page.is_visible("#thumbs img"), "the attachment strip is empty again")
+        # normal message after it: the chat model never gets an image
+        page.click(".gen-knopf")
+        page.fill("#q", "Thanks"); page.click("#send")
+        page.wait_for_function("document.querySelectorAll('.msg.a').length > 1 && !document.querySelector('.msg.a .cur')", timeout=20000)
+        self.assertTrue(all("images" not in m for m in self.ollama.requests[-1]["messages"]), "no image for the chat model")
+        # engines other than Google refuse editing
+        err = page.evaluate("HeinzProviders.generate('openrouter', { model: 'img/maker', prompt: 'x', images: [{ mime: 'image/png', data: 'AA==' }] }).then(() => 'ok', e => e.code)")
+        self.assertEqual(err, "EDIT_UNSUPPORTED")
+        self.assertEqual(self.errors, [])
 
     def test_engine_choice_stays_usable_in_the_grey_dashboard_panel_so_one_can_leave_an_engine_without_key(self):
         page = self.new_page()
