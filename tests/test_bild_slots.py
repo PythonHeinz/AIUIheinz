@@ -200,6 +200,32 @@ class SlotTest(unittest.TestCase):
         page.evaluate("document.getElementById('model-select').dispatchEvent(new Event('change'))")   # the quick area is drawn again, like when the sheet opens
         page.wait_for_function("Array.from(document.querySelectorAll('#slot-lesen option')).some(o => o.value === 'litert|gemma4-e2b')", timeout=15000)
 
+    def test_per_image_switch_device_or_cloud_only_with_online_chat_and_local_slot(self):
+        # Versuch: Symbol an der Vorschau; Gerät = Platz liest (Standard), Wolke = Chatmodell liest selbst. Test mit Entfernen des Versuchs wieder löschen.
+        page = self.new_page()
+        page.route("**/openrouter.ai/**", lambda r: r.fulfill(status=200, content_type="application/json", body=json.dumps({"data": []})))
+        page.goto(self.srv.base + "/chat.html")
+        page.wait_for_selector("html[data-heinz-chat=ready]", state="attached")
+        page.evaluate("""() => { const P = HeinzProviders; P.setOnlineAllowed(true); P.setKey('openrouter', 'k');
+            const c = P.saveConfig({ name: 'Online', provider: 'openrouter', model: 'x/chat', bildLesen: { provider: 'ollama', model: 'vis-model' } }); P.setChatConfig(c.id); }""")
+        page.reload(); page.wait_for_selector("html[data-heinz-chat=ready]", state="attached")
+        page.set_input_files("input[data-bild-input]", self.photo)
+        page.wait_for_selector("#thumbs img", state="visible")
+        self.assertEqual(page.locator("#thumbs [data-wo]").count(), 1, "online chat + local slot: the switch shows")
+        self.assertEqual(page.get_attribute("#thumbs [data-wo]", "aria-pressed"), "false", "default: device")
+        page.click("#thumbs [data-wo]")
+        self.assertEqual(page.get_attribute("#thumbs [data-wo]", "aria-pressed"), "true", "cloud chosen")
+        page.click("#thumbs [data-weg]")
+        page.set_input_files("input[data-bild-input]", self.photo)
+        page.wait_for_selector("#thumbs img", state="visible")
+        self.assertEqual(page.get_attribute("#thumbs [data-wo]", "aria-pressed"), "false", "a new attachment starts on device again")
+        # local chat: no switch
+        self.chat_with(page, bildLesen={"provider": "ollama", "model": "vis-model"})
+        page.set_input_files("input[data-bild-input]", self.photo)
+        page.wait_for_selector("#thumbs img", state="visible")
+        self.assertEqual(page.locator("#thumbs [data-wo]").count(), 0, "local chat: nothing to choose")
+        self.assertEqual(self.errors, [])
+
     def test_chat_uses_the_image_slot_of_its_configuration_for_creating_images(self):
         page = self.new_page()
         self.chat_with(page, bildErzeugen={"provider": "openrouter", "model": "img/maker", "aspect": "16:9", "n": 2})
