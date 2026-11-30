@@ -5,6 +5,7 @@ Projekt „Heinz UI“: Weboberfläche für lokale Modelle (Ollama in Termux, Pi
 ## Aktive Arbeit
 Jeder Strang trägt vor der ersten Änderung eine Zeile ein (Datum, Strangname, Vorhaben, berührte Dateien), pusht sofort und löscht die Zeile nach dem Push. Zeilen älter als 24 Stunden gelten als verwaist; vor dem Entfernen den Entwickler fragen.
 Aktuell:
+- 30.11.2026 AIUIheinz-Meldungen: Schritt 1 (Zuordnungsdaten `lib/data/meldungen.json`, Meldungszentrale `lib/shared/meldungen.js`, Tests, `docs/MODULE.md`) und Design-Vorschau/Briefing für den Designer (`tools/design/`, `docs/agent/BRIEFING_Designer_Meldungen.md`); Fundament (`lib/core.css`/`core.js`, Dashboard, Heinz Chat) erst nach Freigabe der Vorschau.
 - 30.11.2026 AIUIheinz-Modelle: eigenständige Prüfseite `tools/cors-probe.html` (Erreichbarkeit der Anbieter vom Handy aus), danach Eintrag CORS in `lib/capabilities.json` und `docs/SCHNITTSTELLEN.md`; berührt nur diese Dateien.
 
 **Handytest-Bestätigungen 30.11.2026 (Entwickler, 19:32):** Bild (Z bis Z4), Fix-Zustand (Y35, App-Wechsel), Menü des Dashboards im jetzigen Zustand freigegeben (Y29 bis Y34; kann sich weiter ändern), Schalter „Wissen“ in Heinz Chat und Dashboard (Y26/Y27), Heller Modus (vom Designer überarbeitet), Seite Konfigurationen (V), docHeinz (alles Vorhandene bestätigt; Überarbeitungen kommen laufend). **Filter wird derzeit nicht weiterverfolgt.** Details je Test in `docs/HANDYTEST.md`.
