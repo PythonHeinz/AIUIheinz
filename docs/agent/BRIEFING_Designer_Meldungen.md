@@ -1,5 +1,16 @@
 # Briefing für den Designer: Glocke und Meldungsverlauf (Strang AIUIheinz-Meldungen)
 
+**Startsatz für den Designer-Strang:** „AIUIheinz-Design: nach `docs/agent/BRIEFING_Designer_Meldungen.md`, Abschnitt Deine Aufgabe.“
+
+## Deine Aufgabe (der Reihe nach)
+1. **Ansehen.** Repo `PythonHeinz/AIUIheinz` klonen oder `git pull`, `bash start.sh`, dann `http://localhost:3000/tools/design/meldungen-vorschau.html` am Handy oder im Browser öffnen. Links Knöpfe drücken (alle sechs), die Glocke antippen, Hell/Dunkel, EN/DE und „Bewegung reduzieren“ umschalten.
+2. **Entscheiden.** Die sechs Fragen unten beantworten, jede mit ja/nein oder einem Maß. Wo Root's Vorschlag passt, genügt „so lassen“.
+3. **Bauen.** Die Optik in `lib/core.css` bauen (Klassen `.bell` mit `.info .warn .fehler .leer .blinkt`, Zeile und Blatt des Verlaufs). Dazu das Symbol `i-bell` in `lib/icons.svg` und ein Eintrag im Katalog `tools/design/index.html` (EN und DE). Vorher Zeile unter „Aktive Arbeit“ in `docs/agent/STAND.md` eintragen und pushen. Die Vorschau bleibt als Beispiel und nutzt danach die Klassen aus `core.css`.
+4. **Nicht bauen.** Die Funktion (Glocke in Kopfzeile von Dashboard und Heinz Chat, Anbindung der Meldungen) macht Root im Strang AIUIheinz-Meldungen. Nicht anfassen: `lib/shared/meldungen.js`, `lib/data/meldungen.json`, Dashboard, Heinz Chat.
+5. **Zurückmelden.** Im Strang kurz sagen, was geändert ist, und mit `bash tests/run_all.sh design` prüfen. Danach sagt der Entwickler im Strang AIUIheinz-Meldungen „Design fertig“; dort beginnt Schritt 2.
+
+Wenn dir etwas fehlt: Entwickler fragen, nicht raten.
+
 Stand 30.11.2026. Auftrag und Beschlüsse: `docs/agent/AUFTRAG_Meldungen.md`. Die Tabelle der 22 Anzeigen steht als Daten in `lib/data/meldungen.json`. Designregeln: `docs/DESIGN.md`, Bausteine `lib/core.css`, Katalog `tools/design/index.html`.
 
 ## Worum es geht
@@ -34,7 +45,7 @@ Die Pille zeigt immer die höchste Schwere (Fehler vor Warnung vor Info). Zähle
 5. **Hell und Dunkel**, EN und DE (Texte unterschiedlich lang), Pixel 9 Pro 426 × 803 px.
 6. **Konflikt zur LED am Personenknopf** („Prompt oder Ton geändert“, Design offen): Blinkt die Glocke orange, darf es nicht wie diese LED aussehen.
 
-## Lieferung
+## Lieferung (Zusammenfassung von Schritt 3)
 - Klassen `.bell` (Pille, Zustände `.info .warn .fehler .leer .blinkt`) und die Zeilen/das Blatt des Verlaufs in `lib/core.css`, Symbol `i-bell` in `lib/icons.svg`, Eintrag im Katalog `tools/design/index.html` (EN und DE; Test `test_design_catalog_*` verlangt das).
-- Root baut die Funktion danach in Dashboard (Schritt 2) und Heinz Chat (Schritt 3) ein. **Bis zur Freigabe der Vorschau wird nichts an `lib/core.css`, `lib/core.js`, Dashboard oder Heinz Chat geändert.**
+- Root baut die Funktion danach in Dashboard (Schritt 2) und Heinz Chat (Schritt 3) ein. `lib/core.css` und `lib/icons.svg` ändert nur der Designer-Strang; Dashboard und Heinz Chat bleiben bei Root.
 - Messen nach dem Einbau: Höhe, die der Chat von den Bändern zurückgewinnt (426 × 803 px, Hell und Dunkel, EN und DE).
