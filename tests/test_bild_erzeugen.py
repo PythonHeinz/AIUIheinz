@@ -198,6 +198,25 @@ class ErzeugenTest(unittest.TestCase):
         self.assertEqual(key, "AIza-x")
         self.assertEqual(body["generationConfig"]["imageConfig"], {"aspectRatio": "1:1"})
 
+    def test_a_price_per_image_entered_in_the_dashboard_is_used_for_estimate_and_after_cost_without_provider_amount(self):
+        page = self.new_page()
+        page.goto(self.srv.base + "/dashboard.html")
+        page.wait_for_function("window.HeinzDashboard && HeinzDashboard.ready === true", timeout=15000)
+        page.evaluate("HeinzProviders.setOnlineAllowed(true); HeinzProviders.setKey('openrouter', 'k')")
+        page.reload()
+        page.wait_for_function("window.HeinzDashboard && HeinzDashboard.ready === true", timeout=15000)
+        self.open_panel(page)
+        page.select_option("#gen-engine", "openrouter")
+        page.wait_for_selector("#gen-model", state="attached")
+        page.fill("#gen-preis", "0,05")
+        page.dispatch_event("#gen-preis", "change")
+        page.select_option("#gen-n", "2")
+        self.assertIn("0.100", page.inner_text(".gen-cost"), "two images at 0.05")
+        self.assertIn("entered by you", page.inner_text(".gen-cost"))
+        page.fill("#gen-preis", "")
+        page.dispatch_event("#gen-preis", "change")
+        self.assertNotIn("entered by you", page.inner_text(".gen-cost"))
+
     # ---------- Schnittstelle ----------
     def test_openai_style_engine_uses_images_generations_and_the_wall_blocks_cloud_without_online(self):
         page = self.new_page()

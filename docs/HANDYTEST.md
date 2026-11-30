@@ -465,4 +465,4 @@ Voraussetzung: „Online erlauben“ an, Schlüssel für OpenRouter (Kosten je B
 - [ ] Unterhaltung neu laden: Bild und Kennzeichnung sind noch da; Export einer Unterhaltung enthält die Zeile „KI-erzeugtes Bild“
 - [ ] Bildmodus aus, normale Frage an das Chatmodell: das Modell bekommt weder Auftrag noch Bild
 - [ ] Sonde: Geht der Browseraufruf an Google (`generateContent` mit Bildmodell) und OpenRouter (`/images`)? Fehlermeldung notieren, wenn nicht (CORS)
-
+- Z2 (Ergänzung): Im Dashboard-Panel „Bild erzeugen“ einen Preis je Bild eintragen (z. B. 0,05); die Schätzung zeigt „von dir eingetragen“, nach dem Erzeugen erscheint die Zeile mit diesem Betrag, falls der Anbieter keinen nennt.
