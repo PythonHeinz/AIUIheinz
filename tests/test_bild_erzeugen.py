@@ -71,10 +71,12 @@ class ErzeugenTest(unittest.TestCase):
         return page
 
     def open_panel(self, page):
-        page.click("#attach")
-        page.click("[data-bild-wahl=erzeugen]")
+        """Funken-Knopf antippen; öffnet das Overlay nicht von selbst (Heinz Chat, verfügbar), dann langer Druck."""
+        page.click(".gen-knopf")
         if not page.locator(".gen-panel").is_visible():
-            page.click("[data-gen=summary]")   # die Einstellungen öffnen als Overlay
+            box = page.locator(".gen-knopf").bounding_box()
+            page.mouse.move(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
+            page.mouse.down(); page.wait_for_timeout(700); page.mouse.up()
         page.wait_for_selector(".gen-panel", state="visible")
 
     def close_panel(self, page):
@@ -88,10 +90,8 @@ class ErzeugenTest(unittest.TestCase):
         self.open_panel(page)
         self.assertIn("dashboard", page.inner_text(".gen-off"))
         self.assertEqual(page.locator("#gen-engine").count(), 0, "the chat does not choose the engine")
+        self.assertFalse(page.evaluate("document.querySelector('.gen-knopf').classList.contains('on')"), "unavailable: image mode does not switch on")
         self.close_panel(page)
-        page.fill("#q", "a blue cube")
-        page.click("#send")
-        page.wait_for_selector("#note.err", state="visible")
         self.assertEqual(self.router.images, [])
 
     def test_panel_is_grey_with_a_reason_and_nothing_is_sent_while_online_is_off(self):
@@ -100,12 +100,10 @@ class ErzeugenTest(unittest.TestCase):
         self.open_panel(page)
         self.assertIn("Allow online", page.inner_text(".gen-off"))
         self.assertTrue(page.evaluate("document.querySelector('.gen-panel').classList.contains('gen-grau')"))
+        self.assertFalse(page.evaluate("document.querySelector('.gen-knopf').classList.contains('on')"), "unavailable: image mode does not switch on")
         self.close_panel(page)
-        page.fill("#q", "a blue cube")
-        page.click("#send")
-        page.wait_for_selector("#note.err", state="visible")
+        self.assertTrue(page.evaluate("document.querySelector('.gen-knopf').classList.contains('gen-aus')"), "the button is grey")
         self.assertEqual(self.router.images, [])
-        self.assertEqual(page.input_value("#q"), "a blue cube", "the text stays in the input")
         self.assertEqual(self.errors, [])
 
     def test_the_chat_uses_the_engine_assigned_in_the_dashboard_and_the_result_is_marked_and_saved(self):
@@ -125,7 +123,7 @@ class ErzeugenTest(unittest.TestCase):
         self.assertEqual(self.router.images[-1]["aspect_ratio"], "16:9")
         self.assertIn("AI-generated", page.inner_text(".ki-badge"))
         page.wait_for_function("document.querySelector('.msg.a.ki img').getAttribute('src')")
-        self.assertIn("0.0421", page.inner_text(".gen-sum"), "actual cost from the provider, visible in the bar")
+        self.assertIn("0.0421", page.inner_text(".ki-badge"), "actual cost from the provider, under the image")
         # Medienspeicher: ki true, art erzeugt; die Unterhaltung hält nur die ID
         rec = page.evaluate("import('/lib/shared/medien.js').then(m => m.HeinzMedien.liste())")
         self.assertEqual(len(rec), 1)
@@ -146,7 +144,7 @@ class ErzeugenTest(unittest.TestCase):
         page.fill("#q", "a blue cube")
         page.click("#send")
         page.wait_for_selector(".msg.a.ki .ki-badge", state="visible")
-        page.click("[data-modus=chat]")                       # Bildmodus aus
+        page.click(".gen-knopf")                              # Bildmodus aus
         page.fill("#q", "Thanks")
         page.click("#send")
         page.wait_for_function("document.querySelectorAll('.msg.a').length > 1 && !document.querySelector('.msg.a .cur')")
@@ -229,25 +227,27 @@ class ErzeugenTest(unittest.TestCase):
         page.dispatch_event("#gen-preis", "change")
         self.assertNotIn("entered by you", page.inner_text(".gen-cost"))
 
-    def test_the_mode_switch_shows_chat_or_image_and_the_x_closes_only_the_settings(self):
+    def test_the_sparkle_button_switches_the_mode_and_the_look_shows_it_without_extra_text(self):
         page = self.new_page()
         page.goto(self.srv.base + "/dashboard.html")
         page.wait_for_function("window.HeinzDashboard && HeinzDashboard.ready === true", timeout=15000)
-        self.assertEqual(page.locator("[data-gen=mode].on").inner_text(), "Chat")
-        self.assertEqual(page.locator(".gen-sum").count(), 0, "no image summary in chat mode")
         ph = page.get_attribute("#query", "placeholder")
-        page.click("[data-modus=bild]")
-        self.assertEqual(page.locator("[data-gen=mode].on").inner_text(), "Image")
-        self.assertIn("Describe image", page.get_attribute("#query", "placeholder"))
-        self.assertIn("i-sparkle", page.get_attribute("#send-btn use", "href"))
+        self.assertEqual(page.locator(".gen-bar, .gen-sum, .gen-seg").count(), 0, "no extra row around the input")
+        page.click(".gen-knopf")
+        self.assertTrue(page.evaluate("document.querySelector('.gen-knopf').classList.contains('on')"))
+        self.assertEqual(page.get_attribute("#query", "placeholder"), "Image …")
+        self.assertTrue(page.evaluate("document.querySelector('#send-btn').classList.contains('gen-an')"))
         self.assertTrue(page.evaluate("document.querySelector('#query').parentNode.classList.contains('gen-modus')"))
-        self.assertTrue(page.evaluate("HeinzDashboard.state.erzeugen.an()") if page.evaluate("!!(window.HeinzDashboard && HeinzDashboard.state)") else True)
+        self.assertTrue(page.evaluate("document.body.classList.contains('gen-bild')"))
+        op = page.evaluate("getComputedStyle(document.querySelector('#context-wrapper')).opacity")
+        self.assertLess(float(op), 0.5, "controls that do not apply to images are dimmed")
         self.close_panel(page)
-        self.assertEqual(page.locator("[data-gen=mode].on").inner_text(), "Image", "the x does not end the image mode")
-        page.click("[data-modus=chat]")
+        self.assertTrue(page.evaluate("document.querySelector('.gen-knopf').classList.contains('on')"), "the x does not end the image mode")
+        page.click(".gen-knopf")
+        self.assertFalse(page.evaluate("document.querySelector('.gen-knopf').classList.contains('on')"))
         self.assertEqual(page.get_attribute("#query", "placeholder"), ph)
-        self.assertIn("i-send", page.get_attribute("#send-btn use", "href"))
-        self.assertEqual(page.locator(".gen-sum").count(), 0)
+        self.assertFalse(page.evaluate("document.querySelector('#send-btn').classList.contains('gen-an')"))
+        self.assertFalse(page.evaluate("document.body.classList.contains('gen-bild')"))
 
     # ---------- Schnittstelle ----------
     def test_openai_style_engine_uses_images_generations_and_the_wall_blocks_cloud_without_online(self):

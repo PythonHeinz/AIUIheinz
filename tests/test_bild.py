@@ -124,7 +124,7 @@ class BildTest(unittest.TestCase):
         page.goto(self.srv.base + "/chat.html")
         page.wait_for_selector("html[data-heinz-chat=ready]", state="attached")
         page.click("#attach")
-        self.assertEqual(page.locator(".attach-menu button").count(), 3, "camera, gallery, create image")
+        self.assertEqual(page.locator(".attach-menu button").count(), 2, "camera and gallery; creating images has its own sparkle button")
         box = page.evaluate("(() => { const r = document.querySelector('.attach-menu').getBoundingClientRect(); return [r.left, r.right, innerWidth]; })()")
         self.assertGreaterEqual(box[0], 0, "menu is not cut off at the left")
         self.assertLessEqual(box[1], box[2], "menu is not cut off at the right")

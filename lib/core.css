@@ -351,19 +351,13 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border: 0; bord
 .ki-badge { display: inline-block; margin: 2px 0 6px; padding: 2px 10px; border-radius: 99px; border: 1px solid var(--ol); font-size: .72rem; color: var(--sub); }
 .gen-grau label, .gen-grau .gen-cost { opacity: .5; pointer-events: none; }
 .gen-fix { margin: 0; font-size: .95rem; color: var(--txt); }
-/* Bildmodus: Schalter „Chat | Bild“ über der Eingabe, Einstellungen als Overlay (Auftrag Bild) */
-.gen-bar { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; min-width: 0; }
-.gen-seg { display: inline-flex; flex: none; border: 1px solid var(--ol); border-radius: 999px; background: var(--card); padding: 2px; }
-.gen-seg button { min-height: 32px; padding: 0 14px; border: 0; border-radius: 999px; background: none; color: var(--sub); font: inherit; font-size: .84rem; cursor: pointer; }
-.gen-seg button.on { background: var(--acc); color: var(--onacc); font-weight: 600; }
-.gen-sum { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 10px; border: 1px solid var(--ol); border-radius: 12px; background: var(--card); color: var(--txt); font: inherit; font-size: .78rem; cursor: pointer; }
-.gen-sum span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
-.gen-sum .ic { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; color: var(--sub); }
-.gen-sum-off { color: var(--muted); }
-.gen-modus { outline: 2px solid var(--acc); outline-offset: -1px; border-radius: inherit; }
+/* Bildmodus (Auftrag Bild): zeigt sich nur über Farbe, Form und Symbol; Einstellungen als Overlay */
+:root { --gen: #b794f6; --ongen: #1c0f33; }
+.gen-knopf.on { background: var(--gen); border-color: var(--gen); color: var(--ongen); }
+.gen-knopf.gen-aus { opacity: .45; }
+.gen-modus { outline: 2px solid var(--gen); outline-offset: -1px; border-radius: inherit; }
+.gen-an.round.acc { background: var(--gen); border-color: var(--gen); color: var(--ongen); }
+.gen-bild #think-row, .gen-bild #context-wrapper, .gen-bild .metrics, .gen-bild .sl-punkt[data-id=wissen] { opacity: .3; pointer-events: none; }
 .gen-back { position: fixed; inset: 0; z-index: 79; background: rgba(0,0,0,.5); }
 .gen-back[hidden] { display: none; }
 .gen-panel { position: fixed; z-index: 80; left: 8px; right: 8px; bottom: 8px; margin: 0; max-height: 80vh; overflow-y: auto; box-shadow: 0 8px 28px rgba(0,0,0,.6); }
-.gen-sum span { display: flex; flex-direction: column; align-items: flex-start; }
-.gen-sum span small { max-width: 100%; overflow: hidden; text-overflow: ellipsis; color: var(--sub); font-size: .72rem; }
-.gen-sum span em { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-style: normal; }
