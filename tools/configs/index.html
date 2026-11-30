@@ -8,26 +8,45 @@
 <title>AIUIheinz · Configurations</title>
 <link rel="stylesheet" href="/lib/core.css">
 <style>
-    .cfg { padding: 12px 0; border-bottom: 1px solid var(--ol); }
-    .cfg .nm { width: 100%; height: 40px; margin: 0 0 4px; font-weight: 600; }
-    .cfg small.meta { display: block; color: var(--sub); font-size: .78rem; overflow-wrap: anywhere; margin-bottom: 8px; }
-    .cfg .btns { display: flex; flex-wrap: wrap; gap: 8px; }
-    .cfg.on { border-left: 3px solid var(--acc, #4caf50); padding-left: 10px; }
-    .cfg .btns a.pill { text-decoration: none; }
-    .cfg .btns .pill.on { background: var(--acc, #4caf50); color: #fff; }
-    .cfg .tag { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 10px; font-size: .68rem; background: var(--card); color: var(--sub); vertical-align: middle; }
+    /* Page "Configurations": built-in default on a flat plate, own configurations as cards, the one used by the Heinz Chat in the accent colour (--acc). */
+    .cfg-top { display: flex; align-items: center; gap: 8px; margin: 0 2px 10px; }
+    .cfg-top .caps { flex: 1; }
+    .cfg-top .pill { min-height: 34px; padding: 0 12px; font-size: .8rem; color: var(--pri); }
+    .cfg-top .ibtn { width: 34px; height: 34px; }
+    .cfg-top .ibtn[aria-expanded=true] { color: var(--pri); }
+    #intro { margin: 0 2px 12px; } #intro[hidden] { display: none; }
+    .cfg-h { margin: 16px 4px 8px; }
+    .cfg { display: grid; grid-template-columns: 36px 1fr; column-gap: 10px; align-items: start; padding: 10px 12px; margin: 0 0 8px; border-radius: 14px; background: var(--card); border: 1px solid var(--ol); }
+    .cfg.dflt { background: var(--surf); border: 1px dashed var(--edge); }
+    .cfg.on { border-color: var(--acc); background: color-mix(in srgb, var(--acc) 12%, var(--surf)); }
+    .cfg .sel { width: 36px; height: 36px; border-radius: 50%; border: 1.5px solid var(--muted); background: none; color: var(--onacc); display: grid; place-items: center; padding: 0; cursor: pointer; }
+    .cfg.on .sel { background: var(--acc); border-color: var(--acc); }
+    .cfg .sel .i { width: 20px; height: 20px; }
+    .cfg .nm-t { display: block; max-width: 100%; margin: 0; padding: 7px 0 0; border: 0; background: none; font: inherit; font-weight: 600; font-size: .95rem; line-height: 1.2; color: var(--txt); text-align: left; overflow-wrap: anywhere; cursor: text; }
+    .cfg .nm-t .i { color: var(--muted); margin-left: 6px; vertical-align: -4px; width: 16px; height: 16px; }
+    .cfg .nm { width: 100%; height: 36px; margin: 0; font-weight: 600; }
+    .cfg small.meta { display: block; color: var(--sub); font-size: .76rem; line-height: 1.45; overflow-wrap: anywhere; margin-top: 3px; }
+    .cfg small.meta .i { width: 14px; height: 14px; vertical-align: -2px; margin-right: 3px; }
+    .cfg small.lk { display: block; color: var(--muted); font-size: .72rem; margin-top: 2px; }
+    .cfg .row2 { grid-column: 2; display: flex; align-items: center; gap: 0; margin-top: 4px; min-height: 40px; }
+    .cfg .row2 .lbl { flex: 1; font-size: .72rem; font-weight: 600; letter-spacing: .04em; color: var(--pri); }
+    .cfg .row2 .ibtn { width: 40px; height: 40px; }
+    .cfg .row2 .ibtn.del { color: var(--red); }
+    .cfg .row2 .pill.danger { min-height: 34px; padding: 0 12px; font-size: .8rem; }
     #msg { margin: 8px 0; min-height: 1.2em; }
 </style>
 </head>
 <body>
 <div id="app-header"></div>
 <main class="page">
-    <div class="panel">
-        <p id="intro" class="help"></p>
-        <div class="q-btns" style="gap:8px"><button class="pill" type="button" id="imp-btn"></button><input type="file" id="imp-file" accept=".json,application/json" hidden></div>
-        <small class="help" id="msg"></small>
+    <div class="cfg-top">
+        <span class="caps" id="ttl"></span>
+        <button class="ibtn" type="button" id="help-btn" aria-expanded="false"><svg class="i"><use href="/lib/icons.svg#i-help"/></svg></button>
+        <button class="pill" type="button" id="imp-btn"></button><input type="file" id="imp-file" accept=".json,application/json" hidden>
     </div>
-    <div class="panel" id="list"></div>
+    <p id="intro" class="help" hidden></p>
+    <small class="help" id="msg"></small>
+    <div id="list"></div>
 </main>
 <script src="/lib/core.js"></script>
 <script type="module">
@@ -35,17 +54,17 @@ import { HeinzProviders as PV } from '/lib/providers.js';
 (function () {
     var D = {
         en: { sub: 'configurations', intro: 'A configuration is a named set for one model: engine, person, prompt, tone and a snapshot of the runtime. Save them in the Heinz Dashboard (menu, Configuration). Here you assign one to the Heinz Chat, rename, export or delete them.',
-              imp: 'Import from file', none: 'No configuration saved yet. Open the Heinz Dashboard, set up a model and save it under a name.',
+              imp: 'Import', none: 'No configuration saved yet. Open the Heinz Dashboard, set up a model and save it under a name.',
               chat: 'Heinz Chat', chatOn: 'In the Heinz Chat', chatOff: 'Use in Heinz Chat', exp: 'Export', del: 'Delete', del2: 'Really delete?',
               tone: 'tone', noTone: 'model’s own tone', wis: 'knowledge', wisAll: 'all sources', wisApp: 'terms: app', wisMod: 'terms: model', noPrompt: 'no prompt', ctx: 'context window', thr: 'threads', person: 'person',
               imported: 'Imported “{n}”.', badFile: 'This file is not a configuration of this app.', assigned: '“{n}” is now used by the Heinz Chat.', unassigned: 'The Heinz Chat uses its default configuration again.',
-              cloud: 'Online engine: only used when “Allow online” is on.', param: 'Configure now', mf: 'Modelfile', mfHint: 'Modelfile (Ollama): ollama create <name> -f <file>', dflt: 'Default configuration', lock: 'built in, cannot be deleted', dfltInfo: 'The Heinz Chat uses it as long as no configuration is assigned. To change it: configure it, save under a new name and assign that one.' },
+              cloud: 'Online engine: only used when “Allow online” is on.', param: 'Configure now', mf: 'Modelfile', mfHint: 'Modelfile (Ollama): ollama create <name> -f <file>', hStd: 'Default', hMine: 'My configurations', ttl: 'Configurations', help: 'Help', rename: 'Tap to rename', paramT: 'Configure now', exp2: 'Export', mfT: 'Modelfile', delT: 'Delete', pick: 'Use in the Heinz Chat', dflt: 'Default configuration', lock: 'built in, cannot be deleted', dfltInfo: 'The Heinz Chat uses it as long as no configuration is assigned. To change it: configure it, save under a new name and assign that one.' },
         de: { sub: 'konfigurationen', intro: 'Eine Konfiguration ist ein benannter Satz für ein Modell: Engine, Person, Prompt, Ton und ein Abbild der Laufzeit. Gespeichert wird im Heinz Dashboard (Menü, Konfiguration). Hier weist du eine dem Heinz Chat zu, benennst um, exportierst oder löschst.',
-              imp: 'Aus Datei importieren', none: 'Noch keine Konfiguration gespeichert. Öffne das Heinz Dashboard, richte ein Modell ein und speichere es unter einem Namen.',
+              imp: 'Import', none: 'Noch keine Konfiguration gespeichert. Öffne das Heinz Dashboard, richte ein Modell ein und speichere es unter einem Namen.',
               chat: 'Heinz Chat', chatOn: 'Im Heinz Chat', chatOff: 'Im Heinz Chat verwenden', exp: 'Exportieren', del: 'Löschen', del2: 'Wirklich löschen?',
               tone: 'Ton', noTone: 'Ton des Modells', wis: 'Wissen', wisAll: 'alle Quellen', wisApp: 'Begriffe: App', wisMod: 'Begriffe: Modell', noPrompt: 'kein Prompt', ctx: 'Kontextfenster', thr: 'Threads', person: 'Person',
               imported: '„{n}“ importiert.', badFile: 'Diese Datei ist keine Konfiguration dieser App.', assigned: '„{n}“ gilt jetzt im Heinz Chat.', unassigned: 'Der Heinz Chat nutzt wieder seine Standardkonfiguration.',
-              cloud: 'Online-Engine: wird nur genutzt, wenn „Online erlauben“ an ist.', param: 'Jetzt parametrieren', mf: 'Modelfile', mfHint: 'Modelfile (Ollama): ollama create <Name> -f <Datei>', dflt: 'Standardkonfiguration', lock: 'eingebaut, nicht löschbar', dfltInfo: 'Der Heinz Chat nutzt sie, solange keine Konfiguration zugewiesen ist. Ändern: parametrieren, unter neuem Namen speichern und diese zuweisen.' }
+              cloud: 'Online-Engine: wird nur genutzt, wenn „Online erlauben“ an ist.', param: 'Jetzt parametrieren', mf: 'Modelfile', mfHint: 'Modelfile (Ollama): ollama create <Name> -f <Datei>', hStd: 'Standard', hMine: 'Meine Konfigurationen', ttl: 'Konfigurationen', help: 'Hilfe', rename: 'Zum Umbenennen tippen', paramT: 'Jetzt parametrieren', exp2: 'Exportieren', mfT: 'Modelfile', delT: 'Löschen', pick: 'Im Heinz Chat verwenden', dflt: 'Standardkonfiguration', lock: 'eingebaut, nicht löschbar', dfltInfo: 'Der Heinz Chat nutzt sie, solange keine Konfiguration zugewiesen ist. Ändern: parametrieren, unter neuem Namen speichern und diese zuweisen.' }
     };
     function t(k, v) { return Heinz.t(D, k, v); }
     var armed = null;
@@ -57,39 +76,51 @@ import { HeinzProviders as PV } from '/lib/providers.js';
         if (c.runtime && c.runtime.ctx) a.push(t('ctx') + ' ' + c.runtime.ctx);
         if (c.runtime && typeof c.runtime.threads === 'number') a.push(t('thr') + ' ' + c.runtime.threads);
         if (c.wissen && c.wissen.an) a.push(t('wis') + ': ' + (c.wissen.quellen && c.wissen.quellen.length ? c.wissen.quellen.join(', ') : t('wisAll')) + ', ' + t(c.wissen.begriffe === 'modell' ? 'wisMod' : 'wisApp'));
-        var p = PV.get(c.provider);
-        return a.map(Heinz.esc).join(' · ') + (p && !p.local ? '<br>' + Heinz.esc(t('cloud')) : '');
+        var p = PV.get(c.provider), cl = p && !p.local;
+        return (cl ? '<span title="' + Heinz.esc(t('cloud')) + '">' + ic('cloud') + '</span>' : '') + a.map(Heinz.esc).join(' · ');
     }
-    function mfBtn(c) { var p = PV.get(c.provider); return p && p.format === 'ollama' && c.model ? '<button class="pill" type="button" data-act="modelfile" title="' + Heinz.esc(t('mfHint')) + '">' + Heinz.esc(t('mf')) + '</button>' : ''; }
+    function ic(n, cls) { return '<svg class="i' + (cls ? ' ' + cls : '') + '"><use href="/lib/icons.svg#i-' + n + '"/></svg>'; }
+    function ib(act, icon, label, cls) { return '<button class="ibtn' + (cls ? ' ' + cls : '') + '" type="button" data-act="' + act + '" title="' + Heinz.esc(label) + '" aria-label="' + Heinz.esc(label) + '">' + ic(icon) + '</button>'; }
+    function mfBtn(c) { var p = PV.get(c.provider); return p && p.format === 'ollama' && c.model ? ib('modelfile', 'doc', t('mfT') + ' – ' + t('mfHint')) : ''; }
     function download(text, name, type) {
         var blob = new Blob([text], { type: type }), url = URL.createObjectURL(blob), l = document.createElement('a');
         l.href = url; l.download = name; document.body.appendChild(l); l.click(); l.remove();
         setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
     }
+    var editing = null;
+    function sel(on) { return '<button class="sel" type="button" data-act="chat" aria-pressed="' + (on ? 'true' : 'false') + '" title="' + Heinz.esc(t('pick')) + '" aria-label="' + Heinz.esc(t('pick')) + '">' + (on ? ic('check') : '') + '</button>'; }
     function render() {
-        document.getElementById('intro').textContent = t('intro');
-        document.getElementById('imp-btn').textContent = t('imp');
+        document.getElementById('ttl').textContent = t('ttl');
+        document.getElementById('intro').textContent = t('intro') + ' ' + t('dfltInfo');
+        document.getElementById('imp-btn').innerHTML = ic('download', 'sm').replace('class="i sm"', 'class="i sm" style="transform:rotate(180deg)"') + Heinz.esc(t('imp'));
+        document.getElementById('help-btn').title = t('help'); document.getElementById('help-btn').setAttribute('aria-label', t('help'));
         var list = PV.configs(), act = PV.chatConfigId(), el = document.getElementById('list');
         var d = PV.defaultChatConfig(), dOn = !act;
-        var html = '<div class="cfg' + (dOn ? ' on' : '') + '" data-id="' + PV.DEFAULT_CONFIG_ID + '" id="cfg-default"><b>' + Heinz.esc(t('dflt')) + '</b> <span class="tag">' + Heinz.esc(t('lock')) + '</span>' +
-            '<small class="meta">' + meta(d) + (dOn ? ' <span class="tag">' + Heinz.esc(t('chat')) + '</span>' : '') + '<br>' + Heinz.esc(t('dfltInfo')) + '</small>' +
-            '<div class="btns"><button class="pill' + (dOn ? ' on' : '') + '" type="button" data-act="chat">' + Heinz.esc(dOn ? t('chatOn') : t('chatOff')) + '</button>' +
-            '<a class="pill" data-act="param" href="/dashboard.html?config=' + PV.DEFAULT_CONFIG_ID + '">' + Heinz.esc(t('param')) + '</a>' + mfBtn(d) + '</div></div>';
+        var html = '<div class="caps cfg-h">' + Heinz.esc(t('hStd')) + '</div>' +
+            '<div class="cfg dflt' + (dOn ? ' on' : '') + '" data-id="' + PV.DEFAULT_CONFIG_ID + '" id="cfg-default">' + sel(dOn) +
+            '<div><b class="nm-t" style="cursor:default">' + Heinz.esc(t('dflt')) + ic('lock') + '</b><small class="meta">' + meta(d) + '</small><small class="lk">' + Heinz.esc(t('lock')) + '</small></div>' +
+            '<div class="row2"><span class="lbl">' + (dOn ? Heinz.esc(t('chatOn')) : '') + '</span>' + ib('param', 'sliders', t('paramT')) + mfBtn(d) + '</div></div>';
+        var ordered = list.filter(function (c) { return c.id === act; }).concat(list.filter(function (c) { return c.id !== act; }));   // the one used by the Heinz Chat first
+        html += '<div class="caps cfg-h">' + Heinz.esc(t('hMine')) + (list.length ? ' · ' + list.length : '') + '</div>';
         if (!list.length) html += '<p class="help" id="none">' + Heinz.esc(t('none')) + '</p>';
-        el.innerHTML = html + list.map(function (c) {
-            var on = c.id === act;
-            return '<div class="cfg' + (on ? ' on' : '') + '" data-id="' + c.id + '"><input class="inp nm" value="' + Heinz.esc(c.name) + '" data-act="rename" maxlength="80">' +
-                '<small class="meta">' + meta(c) + (on ? ' <span class="tag">' + Heinz.esc(t('chat')) + '</span>' : '') + '</small>' +
-                '<div class="btns"><button class="pill' + (on ? ' on' : '') + '" type="button" data-act="chat">' + Heinz.esc(on ? t('chatOn') : t('chatOff')) + '</button>' +
-                '<a class="pill" data-act="param" href="/dashboard.html?config=' + encodeURIComponent(c.id) + '">' + Heinz.esc(t('param')) + '</a>' +
-                '<button class="pill" type="button" data-act="export">' + Heinz.esc(t('exp')) + '</button>' + mfBtn(c) +
-                '<button class="pill" type="button" data-act="del">' + Heinz.esc(armed === c.id ? t('del2') : t('del')) + '</button></div></div>';
+        el.innerHTML = html + ordered.map(function (c) {
+            var on = c.id === act, edit = editing === c.id;
+            var head = edit ? '<input class="inp nm" value="' + Heinz.esc(c.name) + '" data-act="rename" maxlength="80">'
+                : '<button class="nm-t" type="button" data-act="edit" title="' + Heinz.esc(t('rename')) + '">' + Heinz.esc(c.name) + '</button>';
+            return '<div class="cfg' + (on ? ' on' : '') + '" data-id="' + c.id + '">' + sel(on) +
+                '<div>' + head + '<small class="meta">' + meta(c) + '</small></div>' +
+                '<div class="row2"><span class="lbl">' + (on ? Heinz.esc(t('chatOn')) : '') + '</span>' +
+                ib('param', 'sliders', t('paramT')) + ib('export', 'download', t('exp2')) + mfBtn(c) +
+                (armed === c.id ? '<button class="pill danger" type="button" data-act="del">' + Heinz.esc(t('del2')) + '</button>' : ib('del', 'trash', t('delT'), 'del')) + '</div></div>';
         }).join('');
+        var inp = el.querySelector('input.nm'); if (inp) { inp.focus(); inp.select(); }
     }
     function msg(s) { document.getElementById('msg').textContent = s || ''; }
     document.getElementById('list').addEventListener('click', function (e) {
         var b = e.target.closest('button[data-act]'); if (!b) return;
         var id = b.closest('.cfg').getAttribute('data-id'), c = PV.configById(id), a = b.getAttribute('data-act');
+        if (a === 'param') { location.href = '/dashboard.html?config=' + encodeURIComponent(id); return; }
+        if (a === 'edit') { editing = id; render(); return; }
         if (id === PV.DEFAULT_CONFIG_ID) {
             if (a === 'chat') { PV.setChatConfig(null); msg(t('unassigned')); render(); }
             else if (a === 'modelfile') download(PV.exportModelfile(PV.defaultChatConfig()), 'heinz-default.Modelfile', 'text/plain');
@@ -115,8 +146,11 @@ import { HeinzProviders as PV } from '/lib/providers.js';
         var i = e.target.closest('input[data-act=rename]'); if (!i) return;
         var id = i.closest('.cfg').getAttribute('data-id');
         if (!PV.renameConfig(id, i.value)) { var c = PV.configById(id); if (c) i.value = c.name; }
-        render();
+        editing = null; render();
     });
+    document.getElementById('list').addEventListener('focusout', function (e) { if (e.target.matches && e.target.matches('input[data-act=rename]') && editing) setTimeout(function () { if (editing && !document.activeElement.matches('input[data-act=rename]')) { editing = null; render(); } }, 0); });
+    document.getElementById('list').addEventListener('keydown', function (e) { if (e.key === 'Escape' && editing) { editing = null; render(); } else if (e.key === 'Enter' && e.target.matches && e.target.matches('input[data-act=rename]')) e.target.blur(); });
+    document.getElementById('help-btn').addEventListener('click', function () { var h = document.getElementById('intro'); h.hidden = !h.hidden; this.setAttribute('aria-expanded', h.hidden ? 'false' : 'true'); });
     document.getElementById('imp-btn').addEventListener('click', function () { document.getElementById('imp-file').click(); });
     document.getElementById('imp-file').addEventListener('change', function (e) {
         var f = e.target.files[0]; if (!f) return;

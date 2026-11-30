@@ -471,3 +471,11 @@ Voraussetzung: „Online erlauben“ an, Schlüssel für OpenRouter (Kosten je B
 - Z4: Dashboard, Konfigurationsblatt: „Bild lesen“ wählen (z. B. LiteRT-LM mit Gemma oder ein Ollama-Modell mit Bild), „Bild erzeugen“ im Funken-Panel einstellen (Nano Banana), Konfiguration speichern, dem Heinz Chat zuordnen. Heinz Chat mit einem Chatmodell ohne Bildfähigkeit (z. B. Qwen): Foto anhängen und fragen. Erwartet: Hinweiszeile „Bild gelesen von …“, Antwort des Chatmodells aus der Beschreibung; zweite Frage zum selben Bild ohne neues Lesen. Ohne den Platz bleibt die Ablehnung. Funken-Knopf im Heinz Chat nimmt Engine, Modell, Format und Anzahl aus der Konfiguration.
 - Z5: Heinz offline mit LiteRT-Gemma: Foto anhängen, kein Hinweis „nicht bestätigt“, Antwort liest das Bild. Konfiguration mit Cloud-Chat und Platz „Bild lesen“ = LiteRT-Gemma: das Foto wird lokal gelesen (Zeile „Bild gelesen von …“), das Cloud-Modell bekommt nur Text. Online aus: Zeile „Image creation“ im Konfigurationsblatt grau, Funken-Knopf grau.
 - Z6 (Versuch): Heinz Chat mit Online-Konfiguration und gesetztem „Bild lesen“-Platz (lokal), Bild anhängen: Symbol Chip/Wolke neben der Vorschau; Chip = Gerät liest, Wolke = Online-Chatmodell liest. Bei lokalem Chat erscheint es nicht.
+
+## V Seite Konfigurationen (30.11.2026; nur simuliert getestet)
+- [ ] Reihenfolge: Standard oben (flach, gestrichelt, Schloss), danach die im Heinz Chat benutzte Konfiguration in der Akzentfarbe, dann die übrigen.
+- [ ] Auswahlkreis: Tippen setzt oder löst die Zuweisung (Standard wird aktiv, wenn keine eigene gesetzt ist).
+- [ ] Namen antippen: Eingabefeld erscheint, Enter speichert, woanders tippen schließt ohne Änderung.
+- [ ] Symbolknöpfe: Parametrieren öffnet das Dashboard mit der Konfiguration, Export lädt die Datei, Modelfile nur bei Ollama, Löschen fragt zweimal.
+- [ ] Fragezeichen klappt die Einleitung auf; Import funktioniert; hell und dunkel sehen stimmig aus.
+

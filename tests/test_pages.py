@@ -1181,6 +1181,8 @@ class PageTest(unittest.TestCase):
         self.assertIsNotNone(page.evaluate("HeinzProviders.chatConfigId()"))
         self.assertIn("In the Heinz Chat", page.inner_text("#list"))
         # rename
+        self.assertEqual(page.locator("input.nm").count(), 0, "the name is plain text until it is tapped")
+        page.click(".cfg:not(#cfg-default) >> nth=0 >> [data-act=edit]")
         page.fill(".cfg:not(#cfg-default) >> nth=0 >> input.nm", "Gamma"); page.dispatch_event(".cfg:not(#cfg-default) >> nth=0 >> input.nm", "change")
         self.assertIn("Gamma", [c["name"] for c in page.evaluate("HeinzProviders.configs()")])
         # export contains the model; import creates a new entry (never overwrites)
@@ -1199,6 +1201,36 @@ class PageTest(unittest.TestCase):
         page.click(row + " [data-act=del]")
         self.assertEqual(page.locator(".cfg").count(), 3)
         self.assertIsNone(page.evaluate("HeinzProviders.chatConfigId()"))
+
+    def test_configuration_page_order_and_rename_on_tap(self):
+        """30.11.: default first, then the configuration used by the Heinz Chat, then the rest; the name becomes a field only when tapped."""
+        page = self.new_page()
+        page.goto(self.srv.base + "/dashboard.html")
+        page.wait_for_function("document.querySelectorAll('#model-select option').length == 3")
+        self._save_config(page, "Alpha")
+        self._save_config(page, "Beta")
+        page.evaluate("HeinzProviders.setChatConfig(HeinzProviders.configs()[1].id)")
+        page.goto(self.srv.base + "/tools/configs/index.html")
+        page.wait_for_selector(".cfg")
+        names = page.eval_on_selector_all(".cfg", "els => els.map(e => e.querySelector('.nm-t').textContent.trim())")
+        self.assertEqual(names[1], "Beta", "the assigned one follows the default")
+        self.assertIn("Default", names[0])
+        self.assertEqual(page.locator("#cfg-default.on").count(), 0)
+        self.assertEqual(page.locator(".cfg.on").count(), 1)
+        self.assertEqual(page.locator(".cfg [data-act=chat][aria-pressed=true]").count(), 1)
+        # tap the name: field with the name, Escape cancels, Enter saves
+        page.click(".cfg:not(#cfg-default) >> nth=1 >> [data-act=edit]")
+        self.assertEqual(page.locator("input.nm").count(), 1)
+        page.keyboard.press("Escape")
+        self.assertEqual(page.locator("input.nm").count(), 0)
+        page.click(".cfg:not(#cfg-default) >> nth=1 >> [data-act=edit]")
+        page.keyboard.press("Control+A"); page.keyboard.type("Alpha 2"); page.keyboard.press("Enter")
+        page.wait_for_function("HeinzProviders.configs().some(c => c.name === 'Alpha 2')")
+        self.assertEqual(page.locator("input.nm").count(), 0)
+        # the help text stays closed until the question mark is tapped
+        self.assertFalse(page.is_visible("#intro"))
+        page.click("#help-btn"); self.assertTrue(page.is_visible("#intro"))
+        self.assertEqual(self.errors, [])
 
     def test_configuration_page_marks_the_assignment_and_opens_the_dashboard_with_the_configuration(self):
         page = self.new_page()
