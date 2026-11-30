@@ -42,7 +42,6 @@ function msg(lines, kind) {
     clearTimeout(msg.t);
     msg.t = setTimeout(() => { el.hidden = true; }, kind === 'ok' ? 9000 : 60000);
     el.onclick = () => { el.hidden = true; };
-    el.scrollIntoView({ block: 'nearest' });
 }
 
 function applyI18n() {

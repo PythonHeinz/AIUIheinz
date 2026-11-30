@@ -39,7 +39,7 @@ body.dh-drop .dh-shelf { outline: 2px dashed var(--acc, var(--pri)); outline-off
 .dh-book.ask .pill { flex: 1; }
 .dh-empty { color: var(--sub); text-align: center; padding: 28px 10px; margin: 0; font-size: .92rem; }
 .dh-empty[hidden] { display: none; }
-.dh-msg { white-space: pre-line; margin-top: 12px; }
+.dh-msg { white-space: pre-line; position: fixed; left: 12px; right: 12px; bottom: 84px; z-index: 60; margin: 0; max-width: 656px; margin-inline: auto; box-shadow: 0 6px 20px rgba(0,0,0,.35); cursor: pointer; }
 .dh-store { text-align: center; margin-top: 18px; }
 .dh-warn { color: var(--orange); }
 
