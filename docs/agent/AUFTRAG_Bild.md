@@ -29,6 +29,9 @@ Angelegt 30.11.2026 im Root-Strang, Entscheidungen des Entwicklers vom selben Ta
 - Kostenschätzung vorher, Kosten nachher, Summe der Sitzung sichtbar. Ohne Schlüssel oder ohne „Online erlauben“: Platz grau mit Grund (Konzept 20.2).
 - Bilder bearbeiten (Bild plus Anweisung) nur, wenn der Anbieter es über dieselbe Schnittstelle erlaubt; sonst später.
 
+### Schritt 3b: Bild bearbeiten (`P.edit`, Fundament, für das Bildstudio)
+Bild plus Anweisung als Funktion in `lib/providers.js` (`P.edit`) für Google (`generateContent` mit Bild und Text, Bildausgabe), OpenRouter und OpenAI-kompatible Engines (`images/edits`, wo vorhanden; Schnittstelle gegen die Anbieterseite prüfen), mit denselben Regeln wie `P.generate` (Mauer, Kosten vorher und nachher, Kennzeichnung `ki: true`, `art: 'bearbeitet'`, Herkunft, Verweis auf das Original; `mediaCan(…, 'image_edit')` oder gleichwertig). Im Dashboard und Heinz Chat genügt zunächst: Bildmodus mit angehängtem Bild bearbeitet statt neu zu erzeugen. Das Bildstudio (`AUFTRAG_Studio.md`, Phase 3) baut darauf.
+
 ### Schritt 4: Funktionsplätze (Konzept 20.1, 20.2)
 Zuordnung je Funktion mit Wunschliste und Ersatzregel, Auflösung bei jedem Start gegen die aktuelle Modellliste, Meldung bei Ersatz („Bildmodell ersetzt: A durch B“). Erst wenn Schritt 2 und 3 am Handy bestätigt sind.
 
