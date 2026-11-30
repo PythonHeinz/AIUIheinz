@@ -51,7 +51,7 @@ export function renderNotes(keepFocus) {
         const title = S.by === 'book' ? g.title : S.by === 'tag' ? (g.key === '' ? t('nt_untagged') : '#' + g.title) : g.key === 'pn' ? t('mk_pn') : t('mk_' + g.key);
         box.appendChild(el('div', 'dh-group', title + ' · ' + g.items.length));
         g.items.forEach(({ book, mark: m }) => {
-            const row = el('div', 'dh-ni ' + (m.pn ? 'cp' : 'c' + m.color)), id = book.id + '|' + m.id;
+            const id = book.id + '|' + m.id, row = el('div', 'dh-ni ' + (m.pn ? 'cp' : 'c' + m.color) + (S.edit === id ? ' ed' : ''));
             const b = btn('dh-mq ' + (m.pn ? 'cp' : 'c' + m.color), '', { nt: 'go', b: book.id, m: m.id });
             b.append(el('span', 'q', m.pn ? (m.text ? m.text + ' …' : '') : m.text), el('small', '', (S.by === 'book' ? '' : book.title + ' · ') + (m.pn ? t('mk_pn') + ' · ' : '') + t('r_part', { n: m.ch + 1 })));
             if (m.note) b.appendChild(el('span', 'n', (m.ai ? t('mk_ai') + ': ' : '') + m.note));
@@ -126,7 +126,7 @@ export function initNotes(env) {
         else if (d.nt === 'go') { const bk = S.env.books().find(x => x.id === d.b), m = bk && bk.marks.find(x => x.id === d.m); if (m) S.env.open(d.b, m.pn ? { ch: m.ch, frac: m.frac || 0 } : { ch: m.ch, start: m.start, len: m.len }); }
         else if (d.nt === 'send') { const [bid, mid] = d.id.split('|'), it = collect(S.env.books()).find(x => x.book.id === bid && x.mark.id === mid); if (it) await sende([it]); }
         else if (d.nt === 'sendall') await sende(current());
-        else if (d.nt === 'tg') { S.edit = S.edit === d.id ? '' : d.id; renderNotes(); const i = $('nt-tg'); if (i) { i.focus(); const ed = i.parentElement; [0, 350].forEach(ms => setTimeout(() => { try { ed.scrollIntoView({ block: 'start' }); } catch { /* ok */ } }, ms)); } }
+        else if (d.nt === 'tg') { S.edit = S.edit === d.id ? '' : d.id; renderNotes(); const i = $('nt-tg'); if (i) { i.focus(); const row = i.closest('.dh-ni'); [0, 400].forEach(ms => setTimeout(() => { try { row.scrollIntoView({ block: 'start' }); } catch { /* ok */ } }, ms)); } }
         else if (d.nt === 'cp1' || d.nt === 'sv1') {
             const [bid, mid] = d.id.split('|'), it = collect(S.env.books()).find(x => x.book.id === bid && x.mark.id === mid); if (!it) return;
             const md = toMarkdownAll([it], S.by, labels());

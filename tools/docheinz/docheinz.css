@@ -441,3 +441,6 @@ body.dh-drop .dh-shelf { outline: 2px dashed var(--acc, var(--pri)); outline-off
 .dh-rbtn.acc { background: var(--acc, var(--pri)); border-color: var(--acc, var(--pri)); color: var(--onacc, #fff); }
 .dh-rbtn:active { opacity: .8; }
 
+
+.dh-ni { scroll-margin-top: 184px; }
+.dh-ni.ed { background: color-mix(in srgb, var(--acc, #5a96e6) 14%, transparent); border-radius: 0 12px 12px 0; outline: 1px solid color-mix(in srgb, var(--acc, #5a96e6) 45%, transparent); outline-offset: -1px; }
