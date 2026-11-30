@@ -1481,7 +1481,9 @@
         "kind": "vision_read",
         "unit": "million tokens",
         "usd": { "in": 0.3, "inAudio": 1.0, "out": 2.5 },
-        "status": "belegt"
+        "status": "belegt",
+        "reroute": { "from": "2026-12-01", "to": "gemini-3.5-flash-lite", "billedAs": "gemini-3.5-flash-lite" },
+        "note": "Deprecated, no longer selectable in AI Studio; from 2026-12-01 requests are routed to gemini-3.5-flash-lite and billed at its rates"
       },
       {
         "id": "gemini-2.5-flash-lite",
@@ -1498,7 +1500,27 @@
       {"id": "gemini-3.8-flash", "engine": "google", "kind": "vision_read", "unit": "million tokens", "usd": {"in": 1.5, "out": 7.5}, "status": "belegt", "promo": {"until": "2026-12-31", "usd": {"in": 0.75, "out": 3.75}}, "note": "Standard tier, paid; usd = price from the end of the promotion (never underestimates); see promo for the cheaper price until the date given"},
       {"id": "gemini-3.6-flash", "engine": "google", "kind": "vision_read", "unit": "million tokens", "usd": {"in": 1.5, "out": 7.5}, "status": "belegt", "promo": {"until": "2026-12-31", "usd": {"in": 0.75, "out": 3.75}}, "note": "Standard tier, paid; usd = price from the end of the promotion (never underestimates); see promo for the cheaper price until the date given"},
       {"id": "gemini-3.5-flash-lite", "engine": "google", "kind": "vision_read", "unit": "million tokens", "usd": {"in": 0.3, "out": 2.5}, "status": "belegt", "note": "Standard tier, paid; same price for text, image, video and audio input"},
-      {"id": "gemini-3.1-pro-preview", "engine": "google", "kind": "vision_read", "unit": "million tokens", "usd": {"in": 2.0, "out": 12.0}, "status": "belegt", "note": "Standard tier, paid; prompts up to 200k tokens; above 200k: in 4.00, out 18.00 (all tokens)"}
+      {"id": "gemini-3.1-pro-preview", "engine": "google", "kind": "vision_read", "unit": "million tokens", "usd": {"in": 2.0, "out": 12.0}, "status": "belegt", "note": "Standard tier, paid; prompts up to 200k tokens; above 200k: in 4.00, out 18.00 (all tokens)"},
+      {"id": "gemini-2.5-pro", "engine": "google", "kind": "vision_read", "unit": "million tokens", "usd": {"in": 1.25, "out": 10.0}, "status": "belegt", "reroute": {"from": "2026-12-01", "to": "gemini-3.8-flash", "billedAs": "gemini-3.8-flash"}, "note": "Prompts up to 200k tokens; above 200k: in 2.50, out 15.00. Deprecated, no longer selectable in AI Studio"},
+      {"id": "gemini-nano-banana-2.1", "engine": "google", "kind": "image_out", "unit": "image", "usd": {"1K": 0.0336, "2K": 0.0504, "4K": 0.113}, "status": "belegt", "perMillionImageTokens": 30, "note": "Image output 30 USD per million tokens (1K 1120, 2K 1680, 4K 3780 tokens); input 1.50, text output 7.50 per million; batch half"},
+      {"id": "gemini-3.1-flash-lite-image", "engine": "google", "kind": "image_out", "unit": "image", "usd": {"1K": 0.0336}, "status": "belegt", "perMillionImageTokens": 30, "note": "Image output 30 USD per million tokens (1K 1120 tokens); input 0.25, text output 1.50 per million"},
+      {"id": "gemini-3.8-flash-tts", "engine": "google", "kind": "tts", "unit": "million tokens", "usd": {"in": 1.0, "outAudio": 18.0}, "status": "belegt", "promo": {"until": "2026-12-31", "usd": {"in": 0.5, "outAudio": 9.0}}, "note": "Price from 2027-01-01 (never underestimates); 25 audio tokens per second of audio (vendor page)"},
+      {"id": "gemini-3.8-flash-lite-tts", "engine": "google", "kind": "tts", "unit": "million tokens", "usd": {"in": 1.0, "outAudio": 12.0}, "status": "belegt", "promo": {"until": "2026-12-31", "usd": {"in": 0.5, "outAudio": 6.0}}, "note": "Price from 2027-01-01 (never underestimates); 25 audio tokens per second of audio (vendor page)"},
+      {"id": "gemini-3.1-flash-tts-preview", "engine": "google", "kind": "tts", "unit": "million tokens", "usd": {"in": 1.0, "outAudio": 20.0}, "status": "belegt", "note": "25 audio tokens per second of audio (vendor page)"},
+      {"id": "gemini-2.5-flash-preview-tts", "engine": "google", "kind": "tts", "unit": "million tokens", "usd": {"in": 0.5, "outAudio": 10.0}, "status": "belegt", "note": "25 audio tokens per second of audio (vendor page)"},
+      {"id": "gemini-2.5-pro-preview-tts", "engine": "google", "kind": "tts", "unit": "million tokens", "usd": {"in": 1.0, "outAudio": 20.0}, "status": "belegt", "note": "25 audio tokens per second of audio (vendor page); not on the free tier"},
+      {"id": "gemini-omni-1.2-flash", "engine": "google", "kind": "video_out", "unit": "million tokens", "usd": {"in": 1.5, "out": 9.0, "outVideo": 12.0}, "status": "belegt", "note": "Video output billed in tokens: 5,792 per second at 720p (about 0.07 USD per second), 360p 1,931, 1080p 8,688, 4K 17,376 tokens per second; up to 15 s"},
+      {"id": "gemini-omni-1.1-flash", "engine": "google", "kind": "video_out", "unit": "million tokens", "usd": {"in": 1.5, "out": 9.0, "outVideo": 17.5}, "status": "belegt", "reroute": {"from": "2026-12-03", "to": "gemini-omni-1.2-flash", "billedAs": "gemini-omni-1.2-flash"}, "note": "About 0.10 USD per second at 720p"},
+      {"id": "genie-4", "engine": "google", "kind": "video_out", "unit": "million tokens", "usd": {"in": 1.5, "out": 9.0, "outVideo": 17.5}, "status": "belegt", "note": "Real-time world model on the Interactions API, 24 fps with audio, about 0.10 USD per second; always end the session or billing continues"},
+      {"id": "lyria-3.5", "engine": "google", "kind": "music", "unit": "song", "usd": {"perSong": 0.08}, "status": "belegt", "note": "Per request: full song"},
+      {"id": "lyria-3-clip-preview", "engine": "google", "kind": "music", "unit": "song", "usd": {"perSong": 0.04}, "status": "belegt", "note": "Per request: 30 s clip"},
+      {"id": "lyria-3-pro-preview", "engine": "google", "kind": "music", "unit": "song", "usd": {"perSong": 0.08}, "status": "belegt", "note": "Per request: full song"},
+      {"id": "gemini-3.5-transcribe", "engine": "google", "kind": "transcribe", "unit": "million tokens", "usd": {"inAudio": 2.0, "out": 12.0}, "status": "belegt", "note": "About 0.005 USD per audio minute blended; 25 audio tokens per second of audio (vendor page)"},
+      {"id": "gemini-3.5-transcribe-live", "engine": "google", "kind": "transcribe", "unit": "million tokens", "usd": {"inAudio": 3.5, "out": 21.0}, "status": "belegt", "note": "About 0.009 USD per audio minute blended; 25 audio tokens per second of audio (vendor page)"},
+      {"id": "gemini-3.8-live", "engine": "google", "kind": "live", "unit": "million tokens", "usd": {"in": 0.75, "inAudio": 3.0, "inVideo": 1.0, "out": 4.5, "outAudio": 12.0}, "status": "belegt", "note": "Also applies to gemini-3.8-live-extended-thinking; audio about 0.005 per minute in, 0.018 per minute out"},
+      {"id": "gemini-3.1-flash-live-preview", "engine": "google", "kind": "live", "unit": "million tokens", "usd": {"in": 0.75, "inAudio": 3.0, "inVideo": 1.0, "out": 4.5, "outAudio": 12.0}, "status": "belegt", "note": "Same rates as gemini-3.8-live"},
+      {"id": "gemini-3.5-live-translate-preview", "engine": "google", "kind": "live", "unit": "million tokens", "usd": {"inAudio": 3.5, "outAudio": 21.0}, "status": "belegt", "note": "About 0.0368 USD per minute (input and output audio); 25 audio tokens per second of audio (vendor page)"},
+      {"id": "gemini-2.5-flash-native-audio-preview-12-2025", "engine": "google", "kind": "live", "unit": "million tokens", "usd": {"in": 0.5, "inAudio": 3.0, "out": 2.0, "outAudio": 12.0}, "status": "belegt", "note": "Live API native audio; audio and video input 3.00"}
     ],
     "imageTokens": {
       "note": "How many tokens one photo costs as input is not stated for the current models (the old figure 258 per 768 px tile is a third-party value). The estimate for vision.read therefore uses the size of the resized image only as an upper bound and is marked 'estimate'; after the call usageMetadata gives the real tokens.",

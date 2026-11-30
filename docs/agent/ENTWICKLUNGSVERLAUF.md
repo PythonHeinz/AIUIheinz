@@ -1203,3 +1203,10 @@ Register heißt „Markierungen & Notizen“. „+ Notiz zu dieser Seite“ legt
 - Nicht übernommen: Bild Nano Banana 2.1 (1K 0,0336, 2K 0,0504, 4K 0,113 USD; braucht Medienregel), Video (Omni, Genie), Live, Transcribe, TTS, weil der eingefügte Text vor dem Bildabschnitt abbricht bzw. `mediaPrices` bisher nur `image_out` und `vision_read` kennt. `lib/shared/kosten.js` liest `promo` noch nicht (Bild-Strang).
 - Die eingefügte Cloud-Preisliste (Agent Platform) wurde nicht verwendet, da AI-Studio-Schlüssel gelten. Tests `test_capabilities`, `test_bild` grün.
 
+### 2026-11-30 AIUIheinz-Modelle: Preise der Gemini-API vollständig vorbelegt
+- Zweiter Text der Seite ai.google.dev/gemini-api/docs/pricing (Entwickler, 30.11.2026, vollständig). `mediaPrices.items` jetzt 36 Einträge, alle `belegt`: zusätzlich `gemini-2.5-pro`, Bild (`gemini-nano-banana-2.1` und `gemini-3.1-flash-lite-image`, je 1K 0,0336 USD; 2.1 auch 2K 0,0504, 4K 0,113), Sprachausgabe (`tts`), Video (`video_out`: Omni 1.2/1.1, Genie 4), Musik (`music`: Lyria), Transkription (`transcribe`), Live (`live`).
+- Neue Arten in `kind` (Test `test_capabilities` angepasst): `tts`, `video_out`, `music`, `transcribe`, `live`. `lib/shared/kosten.js` ignoriert sie (nur `vision_read` und `image_out` werden gerechnet); der längste Präfix gewinnt, deshalb schlägt `gemini-3.1-flash-lite-image` nicht mehr auf den Preis von `gemini-3.1-flash-lite` durch.
+- Neues Feld `reroute` (von, nach, abgerechnet als): `gemini-2.5-pro` und `gemini-2.5-flash` ab 2026-12-01 auf `gemini-3.8-flash` bzw. `gemini-3.5-flash-lite`, `gemini-omni-1.1-flash` ab 2026-12-03 auf `gemini-omni-1.2-flash`. Nichts liest das Feld bisher (Hinweis für Bild-/Chat-Strang: stille Umleitung, Anzeige „Antwort kommt von anderem Modell“).
+- Weiter: `gemini-2.5-flash-image` wird am 2027-03-15 abgeschaltet (Ersatz `gemini-3.1-flash-lite-image`), steht schon als Hinweis im Eintrag. Nicht übernommen: Embeddings, Decision, Robotics, Gemma (kein Bezahlpreis), Werkzeug- und Agentenpreise (Suche 14 USD je 1000 Anfragen nach 5000 frei je Monat, Obergrenze 1500 je Tag).
+- Nur Daten, am Gerät nichts getestet. `test_capabilities`, `test_bild` grün.
+

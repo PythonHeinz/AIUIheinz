@@ -325,7 +325,7 @@ class MediaPricesTest(unittest.TestCase):
         self.assertEqual(len(ids), len(set(ids)))
         for i in self.P["items"]:
             self.assertIn(i["status"], STATUS, i["id"])
-            self.assertIn(i["kind"], ("image_out", "vision_read"), i["id"])
+            self.assertIn(i["kind"], ("image_out", "vision_read", "tts", "video_out", "music", "transcribe", "live"), i["id"])
             self.assertIsInstance(i["usd"], dict, i["id"])
             for v in i["usd"].values():
                 self.assertGreaterEqual(v, 0, i["id"])
