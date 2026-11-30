@@ -1197,3 +1197,9 @@ Register heißt „Markierungen & Notizen“. „+ Notiz zu dieser Seite“ legt
 - Messung am Handy (Chrome, `localhost:3000`, 22:32): OpenRouter 200, Google 403, Mistral 401, Groq 401 = erreichbar, kein CORS-Block; Ollama Cloud (`ollama.com/api/tags`) blockiert (TypeError). Eingetragen in `docs/SCHNITTSTELLEN.md` (Abschnitt 17).
 - Nicht geprüft: `POST` und Streaming, Ollama Cloud mit Schlüssel. `cors: 'unchecked'` in `lib/providers.js` bleibt (Fundament, Abstimmung nötig). Regeltests und `test_docheinz` grün (`test_docheinz` flackerte einmal im Parallellauf).
 
+### 2026-11-30 AIUIheinz-Modelle: Textpreise der Gemini-API vorbelegt
+- `lib/capabilities.json` `mediaPrices.items`: neu acht Textmodelle (`gemini-4-carbon`, `-argon`, `-neon`, `-hydrogen`, `gemini-3.8-flash`, `gemini-3.6-flash`, `gemini-3.5-flash-lite`, `gemini-3.1-pro-preview`), Status `belegt` (eingefügter Text der Seite ai.google.dev/gemini-api/docs/pricing, Entwickler, 30.11.2026, Paid Standard je 1 Mio. Token).
+- Regel: `usd` ist der Preis **nach** dem Einführungszeitraum (schätzt nie zu niedrig), der günstigere Preis steht in `promo` mit Datum (`until`): Carbon und Argon bis 30.11.2026 (2/10 statt 4/20), 3.8 und 3.6 Flash bis 31.12.2026 (0,75/3,75 statt 1,5/7,5). Pro 3.1: Preis bis 200k Token, darüber 4/18 im Feld `note`.
+- Nicht übernommen: Bild Nano Banana 2.1 (1K 0,0336, 2K 0,0504, 4K 0,113 USD; braucht Medienregel), Video (Omni, Genie), Live, Transcribe, TTS, weil der eingefügte Text vor dem Bildabschnitt abbricht bzw. `mediaPrices` bisher nur `image_out` und `vision_read` kennt. `lib/shared/kosten.js` liest `promo` noch nicht (Bild-Strang).
+- Die eingefügte Cloud-Preisliste (Agent Platform) wurde nicht verwendet, da AI-Studio-Schlüssel gelten. Tests `test_capabilities`, `test_bild` grün.
+

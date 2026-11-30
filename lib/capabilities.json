@@ -1490,7 +1490,15 @@
         "unit": "million tokens",
         "usd": { "in": 0.1, "inAudio": 0.3, "out": 0.4 },
         "status": "belegt"
-      }
+      },
+      {"id": "gemini-4-carbon", "engine": "google", "kind": "vision_read", "unit": "million tokens", "usd": {"in": 4.0, "out": 20.0}, "status": "belegt", "promo": {"until": "2026-11-30", "usd": {"in": 2.0, "out": 10.0}}, "note": "Standard tier, paid; usd = price from the end of the promotion (never underestimates); see promo for the cheaper price until the date given; not on the free tier"},
+      {"id": "gemini-4-argon", "engine": "google", "kind": "vision_read", "unit": "million tokens", "usd": {"in": 4.0, "out": 20.0}, "status": "belegt", "promo": {"until": "2026-11-30", "usd": {"in": 2.0, "out": 10.0}}, "note": "Standard tier, paid; usd = price from the end of the promotion (never underestimates); see promo for the cheaper price until the date given; not on the free tier"},
+      {"id": "gemini-4-neon", "engine": "google", "kind": "vision_read", "unit": "million tokens", "usd": {"in": 3.0, "out": 15.0}, "status": "belegt", "note": "Standard tier, paid; not on the free tier"},
+      {"id": "gemini-4-hydrogen", "engine": "google", "kind": "vision_read", "unit": "million tokens", "usd": {"in": 1.5, "out": 7.5}, "status": "belegt", "note": "Standard tier, paid; free tier exists (content used to improve products)"},
+      {"id": "gemini-3.8-flash", "engine": "google", "kind": "vision_read", "unit": "million tokens", "usd": {"in": 1.5, "out": 7.5}, "status": "belegt", "promo": {"until": "2026-12-31", "usd": {"in": 0.75, "out": 3.75}}, "note": "Standard tier, paid; usd = price from the end of the promotion (never underestimates); see promo for the cheaper price until the date given"},
+      {"id": "gemini-3.6-flash", "engine": "google", "kind": "vision_read", "unit": "million tokens", "usd": {"in": 1.5, "out": 7.5}, "status": "belegt", "promo": {"until": "2026-12-31", "usd": {"in": 0.75, "out": 3.75}}, "note": "Standard tier, paid; usd = price from the end of the promotion (never underestimates); see promo for the cheaper price until the date given"},
+      {"id": "gemini-3.5-flash-lite", "engine": "google", "kind": "vision_read", "unit": "million tokens", "usd": {"in": 0.3, "out": 2.5}, "status": "belegt", "note": "Standard tier, paid; same price for text, image, video and audio input"},
+      {"id": "gemini-3.1-pro-preview", "engine": "google", "kind": "vision_read", "unit": "million tokens", "usd": {"in": 2.0, "out": 12.0}, "status": "belegt", "note": "Standard tier, paid; prompts up to 200k tokens; above 200k: in 4.00, out 18.00 (all tokens)"}
     ],
     "imageTokens": {
       "note": "How many tokens one photo costs as input is not stated for the current models (the old figure 258 per 768 px tile is a third-party value). The estimate for vision.read therefore uses the size of the resized image only as an upper bound and is marked 'estimate'; after the call usageMetadata gives the real tokens.",
