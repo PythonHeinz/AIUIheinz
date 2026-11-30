@@ -495,3 +495,4 @@ Diese Schritte stehen im Handbuch (`docs/benutzer/`) als „zu prüfen“. Erst 
 - Z8: Dashboard, Bildfenster, Engine OpenRouter ohne Schlüssel: Hinweis „Schlüssel fehlt. Antippen zum Eintragen.“ führt zur Engine-Seite.
 - Z9: Bild erzeugen, Bildmodus aus, Chatmodell fragen „Was hast du gerade erzeugt?“: es nennt den Auftrag und weiß, dass es das Bild nicht sieht. Im Heinz Chat: Funken-Knopf lang drücken öffnet Format und Anzahl.
 - Z10: Dashboard, Modellliste (Chip oben): Symbol rechts in jeder Zeile (blau = liest Bilder, durchgestrichen = nicht, gestrichelt = unbekannt); bei Ollama füllt es sich nach ein paar Sekunden. LiteRT-Gemma sollte blau sein.
+- Z11: Auf ein erzeugtes Bild in einer Nachricht tippen: Vollbild; Symbol Herunterladen legt die Datei in Downloads, Symbol Teilen öffnet das Teilen-Menü von Android; × oder Tipp daneben schließt. Foto mit gelesenem Text: Tipp zeigt weiter den Text.

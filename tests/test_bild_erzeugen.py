@@ -163,6 +163,25 @@ class ErzeugenTest(unittest.TestCase):
         self.assertEqual(page.evaluate("JSON.parse(localStorage.getItem('heinz_gen')).aspect"), "1:1", "the dashboard value stays")
         self.assertEqual(self.errors, [])
 
+    def test_tapping_a_generated_image_opens_it_fullscreen_with_save_and_share_and_closes_again(self):
+        page = self.go_chat(online=True)
+        page.evaluate("localStorage.setItem('heinz_gen', JSON.stringify({ provider: 'openrouter', model: 'img/maker' }))")
+        self.open_panel(page)
+        self.close_panel(page)
+        page.fill("#q", "a blue cube")
+        page.click("#send")
+        page.wait_for_selector(".msg.a.ki .msg-img[src]", state="visible")
+        self.assertTrue(page.locator(".vb").count() == 0 or not page.is_visible(".vb"))
+        page.click(".msg.a.ki .msg-img")
+        page.wait_for_selector(".vb", state="visible")
+        self.assertTrue(page.evaluate("document.querySelector('.vb-bild').src.startsWith('blob:')"))
+        with page.expect_download() as d:
+            page.click(".vb [data-vb=speichern]")
+        self.assertTrue(d.value.suggested_filename.startswith("heinz-bild-"))
+        page.click(".vb-x")
+        self.assertFalse(page.is_visible(".vb"))
+        self.assertEqual(self.errors, [])
+
     # ---------- Dashboard ----------
     def test_dashboard_creates_an_image_with_the_label_and_exports_the_line(self):
         page = self.new_page()
