@@ -499,7 +499,7 @@ Diese Schritte stehen im Handbuch (`docs/benutzer/`) als „zu prüfen“. Erst 
 - Z12: Heinz Chat, Bildmodus an (Google-Bildmodell, z. B. Custom mit generativelanguage-Adresse), Foto mit Büroklammer anhängen, Auftrag „mach es schwarzweiß“ senden: Hinweis „verlässt das Gerät“ bestätigen; es kommt ein verändertes Bild. Mit OpenRouter als Bildengine erscheint die Meldung, dass Bearbeiten dort nicht geht.
 - Z13: Bildfenster mit Google-Bildmodell: Feld „Auflösung“ neben Seitenverhältnis und Anzahl; 2K oder 4K wählen, Bild erzeugen und die Pixelgröße der Datei prüfen (Vollbild, Herunterladen, Eigenschaften). Bei OpenRouter fehlt das Feld.
 
-## M Glocke und Meldungsverlauf im Dashboard (Strang AIUIheinz-Meldungen, Schritt 2, 01.12.2026; nur simuliert getestet)
+## M Glocke und Meldungsverlauf im Dashboard (Strang AIUIheinz-Meldungen, Schritt 2, 01.12.2026; am Handy bestätigt 30.11.2026, 23:35: Meldungen erscheinen wie geplant; Speicher-Auslösung M5 nur simuliert)
 Heinz Chat und Werkzeuge folgen in Schritt 3 und 4; dort stehen die Bänder noch. `git pull`, `bash start.sh`, App hart neu laden.
 - [ ] M1: Dashboard öffnen: Unter dem Logo sitzt die graue Glocke ohne Zahl, links der Statuszeile, mittig zum Logo. Über dem Chat steht kein Band mehr (Hell und Dunkel, EN und DE; Chat und Eingabezeile haben die Höhe der früheren Bänder gewonnen).
 - [ ] M2: Modell wechseln oder aus dem Hub „Jetzt parametrieren“ öffnen: Die Glocke blinkt blau und zeigt 1; nach einigen Sekunden beruhigt sie sich (Zähler bleibt). Antippen öffnet das Blatt („Heinz loaded …“ mit Uhrzeit), die Zahl verschwindet; Schließen entfernt die gelesene Meldung.
@@ -509,7 +509,7 @@ Heinz Chat und Werkzeuge folgen in Schritt 3 und 4; dort stehen die Bänder noch
 - [ ] M6: „Mehr“ im Blatt zeigt bis zu zehn Meldungen mit Uhrzeit. Bewegung reduzieren (Android: Animationen entfernen) → statt Blinken ein ruhiger Punkt an der Glocke.
 - [ ] M7: Flugmodus an/aus, Hell/Dunkel: Glocke und Blatt bleiben lesbar; Position der Statuszeile und des Punkts links wie vorher.
 
-## N Glocke im Heinz Chat (Strang AIUIheinz-Meldungen, Schritt 3, 01.12.2026; nur simuliert getestet)
+## N Glocke im Heinz Chat (Strang AIUIheinz-Meldungen, Schritt 3, 01.12.2026; am Handy bestätigt 30.11.2026, 23:35: Meldungen erscheinen wie geplant)
 `git pull`, `bash start.sh`, Heinz Chat öffnen.
 - [ ] N1: Die Glocke steht in der Kopfzeile zwischen Statusring und Modellname (grau, ohne Zahl). Über dem Chat steht kein Band mehr außer: Engine nicht erreichbar (rot) und die Fragen (Online erlauben, Bild verlässt das Gerät).
 - [ ] N2: Ohne gewähltes Modell senden → Warnung „Wähle zuerst ein Modell“ in der Glocke (orange); beim Senden mit gestoppter Engine: roter Fehler in der Glocke, Text bleibt im Eingabefeld. Zwei verschiedene Fehler nacheinander stehen als zwei Einträge im Verlauf; der nächste Sendeversuch räumt sie weg.
