@@ -1,0 +1,52 @@
+---
+id: INDEX
+typ: referenz
+titel_de: Aufgabenindex
+titel_en: Task index
+stand: 2026-11-30 (Version 1.0)
+status: beta
+pfad: außerhalb der App
+voraussetzungen: []
+tags: [index, einstieg]
+---
+
+# Aufgabenindex: Ich möchte …
+
+Einstieg für das Handbuch. Kapitel, die noch nicht geschrieben sind, stehen als „folgt“.
+
+## Verstehen
+
+| Ich möchte … | Kapitel |
+|---|---|
+| wissen, was Heinz UI ist und was ich dafür brauche | A1 |
+| verstehen, wie Handy, Termux, Engine und Seiten zusammenhängen | A2 |
+| wissen, was auf dem Handy bleibt und was „Online erlauben“ bewirkt | A3 |
+| ein Wort nachschlagen (Engine, Person, Konfiguration …) | A4 |
+| einen schnellen Rundgang durch Hub, Heinz Chat und Dashboard | A5 |
+| verstehen, wer was steuert: Heinz Chat oder Dashboard | A6 |
+| wissen, was ein kleines Modell kann und was nicht | A7 |
+
+## Einrichten und betreiben
+
+| Ich möchte … | Kapitel |
+|---|---|
+| prüfen, ob mein Handy geeignet ist | B1 |
+| Termux installieren | B2 |
+| Termux dauerhaft laufen lassen | B3 |
+| Heinz UI holen und starten | B4 |
+| Ollama und ein erstes Modell installieren | B5 |
+| optional LiteRT-LM als zweite Engine nutzen | B6 |
+| Heinz UI im Alltag starten und beenden | B10 |
+| aktualisieren und die Version prüfen | B11 |
+| ein Problem finden und lösen | B12 |
+| als App auf den Startbildschirm legen, Einrichtungsassistent, erster Test | B7 bis B9 (folgt, Phase 2) |
+
+## Benutzen (folgt, Phase 2)
+
+| Ich möchte … | Kapitel |
+|---|---|
+| mein erstes Gespräch im Heinz Chat führen | C1 (folgt) |
+| Unterhaltungen verwalten | C2 (folgt) |
+| eine Konfiguration anlegen, zuweisen, bearbeiten, exportieren | C3 bis C6 (folgt) |
+| im Dashboard ein Modell einstellen | C7 (folgt) |
+| Engine oder Modell wechseln | C8 (folgt) |

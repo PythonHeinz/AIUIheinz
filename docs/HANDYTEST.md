@@ -479,3 +479,16 @@ Voraussetzung: „Online erlauben“ an, Schlüssel für OpenRouter (Kosten je B
 - [ ] Symbolknöpfe: Parametrieren öffnet das Dashboard mit der Konfiguration, Export lädt die Datei, Modelfile nur bei Ollama, Löschen fragt zweimal.
 - [ ] Fragezeichen klappt die Einleitung auf; Import funktioniert; hell und dunkel sehen stimmig aus.- [ ] Karten zeigen „Bild lesen“ und „Bild erzeugen“ (gesetzt oder „nicht gesetzt“); Modelfile = Terminal-Symbol, Export = Pfeil-nach-unten, auch beim Standard.
 - Z7: Heinz Chat, Bild mit Bild-lesen-Platz gesendet: das Bild in der Nachricht antippen zeigt den gelesenen Text, nochmal tippen verbirgt ihn.
+
+## H Handbuch, Teil B und Teil A am Gerät prüfen (Strang AIUIheinz-Handbuch, 30.11.2026; noch nichts am Gerät geprüft)
+
+Diese Schritte stehen im Handbuch (`docs/benutzer/`) als „zu prüfen“. Erst wenn der Entwickler oder die frische Probe sie bestätigt, wird das Kapitel `stabil`.
+
+- [ ] B2: Termux installieren und `pkg install -y git python`: Quelle der App, genaue Meldungen, Dauer notieren.
+- [ ] B3: Akku-Optimierung für Termux ausschalten: Pfad in den Android-Einstellungen notieren; Termux bleibt im Hintergrund am Leben (Benachrichtigung?).
+- [ ] B4: `git clone https://github.com/PythonHeinz/AIUIheinz.git ~/AIUIheinz`, `bash start.sh`, `http://localhost:3000` öffnet den Hub; Alias `heinz` einrichten.
+- [ ] B5: `pkg install -y ollama`, `ollama pull qwen2.5:3b`: Meldungen, Größe, Dauer notieren.
+- [ ] B6: LiteRT-LM installieren und mit `litert-lm serve --cors-origin http://localhost:3000` starten; erscheint die Engine im Dashboard?
+- [ ] B10 und B11: Neustart des Handys, danach Start; Update im Hub und `git pull`.
+- [ ] A5: Beschriftungen des Rundgangs gegen die App abgleichen (Statusring-Farben, Hub-Reiter, Menünamen im Dashboard).
+
