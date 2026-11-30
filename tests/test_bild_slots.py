@@ -4,7 +4,7 @@ Nur simuliert: echte Modelle laufen nur am Handy (docs/HANDYTEST.md).
 import json, os, sys, tempfile, unittest
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from helpers import Server
-from test_pages import FakeOllama, VIEWPORT
+from test_pages import FakeOllama, FakeOpenAI, VIEWPORT
 from test_bild import make_jpeg_with_exif
 from playwright.sync_api import sync_playwright
 
@@ -146,6 +146,20 @@ class SlotTest(unittest.TestCase):
         c = page.evaluate("HeinzProviders.configs().filter(c => c.name === 'Mit Bild')[0]")
         self.assertEqual(c["bildLesen"], {"provider": "ollama", "model": "vis-model"})
         self.assertEqual(c["bildErzeugen"]["model"], "img/maker")
+
+    def test_the_reading_list_is_refreshed_when_the_engine_becomes_reachable_after_the_start(self):
+        page = self.new_page()
+        page.route("**/127.0.0.1:9379/**", lambda route: route.abort())   # LiteRT-LM not reachable at the start
+        page.goto(self.srv.base + "/dashboard.html")
+        page.wait_for_function("window.HeinzDashboard && HeinzDashboard.ready === true", timeout=15000)
+        page.wait_for_function("document.querySelectorAll('#slot-lesen option').length >= 2", timeout=15000)   # Ollama: vis-model
+        opts = page.evaluate("Array.from(document.querySelectorAll('#slot-lesen option')).map(o => o.value)")
+        self.assertNotIn("litert|gemma4-e2b", opts)
+        page.unroute("**/127.0.0.1:9379/**")
+        FakeOpenAI(page, "**/127.0.0.1:9379/**", models=("gemma4-e2b",))
+        page.wait_for_timeout(3200)
+        page.evaluate("document.getElementById('model-select').dispatchEvent(new Event('change'))")   # the quick area is drawn again, like when the sheet opens
+        page.wait_for_function("Array.from(document.querySelectorAll('#slot-lesen option')).some(o => o.value === 'litert|gemma4-e2b')", timeout=15000)
 
     def test_chat_uses_the_image_slot_of_its_configuration_for_creating_images(self):
         page = self.new_page()
