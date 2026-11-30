@@ -1192,3 +1192,8 @@ Register heißt „Markierungen & Notizen“. „+ Notiz zu dieser Seite“ legt
 - Gebaut: `.bell` mit `.info .warn .fehler .leer .blinkt`, `.mv-list .mv-row .mv-empty` am Ende von `lib/core.css`; Katalog-Einträge `bell` und `mvrow` (EN/DE); Vorschau `tools/design/meldungen-vorschau.html` nutzt jetzt die Klassen aus `core.css` und das `.bsheet`. Test `test_catalog_bell_is_a_52_by_30_pill_with_a_44_px_tap_target_and_holds_99_plus`. Nur simuliert getestet.
 - Hinweis für Root: Die Zentrale liefert die Art `fehler`; die Klassen `.bell` und `.mv-row` heißen genauso (`.fehler`), nicht `.err` wie bei `.notice`.
 
+### 2026-11-30 AIUIheinz-Modelle: CORS-Messung der neuen Anbieter am Handy
+- Neu `tools/models/cors-probe.html` und `cors-probe.js` (Modul, ohne Schlüssel, Knopf Start, `GET` der Modellliste je Anbieter, 8 s Zeitgrenze). Anlass: `javascript:` in der Adresszeile von Chrome wurde beim Einfügen zur Suche.
+- Messung am Handy (Chrome, `localhost:3000`, 22:32): OpenRouter 200, Google 403, Mistral 401, Groq 401 = erreichbar, kein CORS-Block; Ollama Cloud (`ollama.com/api/tags`) blockiert (TypeError). Eingetragen in `docs/SCHNITTSTELLEN.md` (Abschnitt 17).
+- Nicht geprüft: `POST` und Streaming, Ollama Cloud mit Schlüssel. `cors: 'unchecked'` in `lib/providers.js` bleibt (Fundament, Abstimmung nötig). Regeltests und `test_docheinz` grün (`test_docheinz` flackerte einmal im Parallellauf).
+
