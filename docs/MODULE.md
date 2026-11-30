@@ -81,7 +81,6 @@ Von einem Skript erzeugt (`python3 tests/modulegraph.py --write`), nicht von Han
 | 0 | `failsafe.js` | – |
 | 0 | `hooks.js` | – |
 | 0 | `state.js` | – |
-| 1 | `bild.js` | `base`, `state` |
 | 1 | `i18n.js` | `hooks`, `state` |
 | 1 | `sliders.js` | `base` |
 | 2 | `persist.js` | `base`, `hooks`, `i18n`, `state` |
@@ -91,6 +90,7 @@ Von einem Skript erzeugt (`python3 tests/modulegraph.py --write`), nicht von Han
 | 3 | `params.js` | `base`, `hooks`, `persist`, `sliders`, `state` |
 | 4 | `caps.js` | `base`, `hooks`, `i18n`, `menu`, `params`, `persist`, `pixelbar`, `state` |
 | 4 | `wissen.js` | `base`, `i18n`, `menu`, `state` |
+| 5 | `bild.js` | `base`, `caps`, `state` |
 | 5 | `build.js` | `base`, `caps`, `params`, `state` |
 | 5 | `protocol.js` | `base`, `caps`, `clipboard`, `sliders`, `state` |
 | 5 | `status.js` | `base`, `caps`, `i18n`, `pixelbar`, `state` |

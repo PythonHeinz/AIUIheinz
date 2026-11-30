@@ -201,6 +201,23 @@ class BildTest(unittest.TestCase):
         page.wait_for_function("document.getElementById('model-select').value === %s" % json.dumps(model))
         return page
 
+    def test_model_list_hides_cloud_models_that_cannot_read_images_while_an_image_is_attached(self):
+        page = self.online_dashboard("vis/model")
+        rows = "Array.from(document.querySelectorAll('#model-list [data-model]')).map(b => b.getAttribute('data-model'))"
+        self.assertEqual(page.evaluate("HeinzProviders.mediaCan('openrouter', 'text/model', 'image_in')"), "no")
+        self.assertEqual(page.evaluate("HeinzProviders.mediaCan('openrouter', 'vis/model', 'image_in')"), "yes")
+        self.assertEqual(page.evaluate("HeinzProviders.mediaCan('openrouter', 'text/model', 'image_out')"), "no")
+        self.assertIn("text/model", page.evaluate(rows))
+        page.set_input_files("input[data-bild-input]", self.photo)
+        page.wait_for_selector("#thumbs img", state="visible")
+        shown = page.evaluate(rows)
+        self.assertNotIn("text/model", shown, "a model without image input is not offered")
+        self.assertIn("vis/model", shown)
+        self.assertIn("hidden", page.text_content("#model-list .hint"))
+        page.click("#thumbs .thumb-x")
+        page.wait_for_function("document.querySelectorAll('#thumbs .thumb').length === 0")
+        self.assertIn("text/model", page.evaluate(rows), "without an image the full list is back")
+
     def test_online_image_needs_the_hint_once_shows_estimate_then_real_cost(self):
         page = self.online_dashboard("vis/model")
         page.set_input_files("input[data-bild-input]", self.photo)
