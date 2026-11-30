@@ -80,3 +80,8 @@ Eigenes Werkzeug für das lokale Nachschlagewerk aus der Wikipedia (Kiwix-ZIM �
 Stand 25.11.2026: Variante A (gekürzte `wikipedia-de.jsonl.gz`, IndexedDB) und „Mein Wiki“ gebaut. Variante B (ganze Artikel aus der ZIM über `server.py`) gebaut 26.11.2026, nur simuliert getestet. Vorgemerkt: Postfach „Markierung an WikiHeinz senden“ aus docHeinz (gemeinsamer Schlüssel in `HeinzStore`, Fundament, vorher fragen), weitere Wikis (VW-T4, MediaWiki-Export) erst nach Stufe 2 und nur auf Wunsch. Mindmap gehört nicht zu WikiHeinz.
 
 Wissensbaustein und Postfach (Entwurf 26.11.2026): `docs/agent/WISSEN_ENTWURF.md`, Fundament, noch nicht gebaut.
+
+## Ideen vom 30.11.2026 (Entwickler im Root-Strang, nicht begonnen)
+- **Seiten-Log (später):** Ein Log dessen, was die Seite erlebt hat (Fehler, Abstürze, wichtige Ereignisse), um Abstürze nachzuvollziehen. Heute genügt der **Screenshot** des Meldungsverlaufs (Glocke, bis zu zehn Einträge mit Uhrzeit, `AUFTRAG_Meldungen.md`). Mögliche Wege, falls gewünscht: (a) Server-Log von `server.py` in Termux nachlesen (sieht aber nur Anfragen, nicht Fehler im Browser); (b) die Seite schickt Fehler und Ereignisse an einen kleinen Endpunkt in `server.py`, der sie in eine Datei unter `data/` schreibt (nur auf dem Gerät, nie in die Cloud). (b) berührt `server.py` (Fundament): eigener Auftrag und nur auf Zuruf. Der Meldungsverlauf bleibt nach dem Neuladen nicht erhalten (Beschluss 30.11.2026).
+- **Verlauf kopieren (später, nur falls nötig):** Knopf im Meldungsverlauf, der die Einträge in die Zwischenablage legt. Nicht in `AUFTRAG_Meldungen.md`.
+- **Bildstudio-Rezepte (Gesichtstausch):** nur nach ausdrücklichem Beschluss, siehe `AUFTRAG_Studio.md`.
