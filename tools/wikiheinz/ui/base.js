@@ -3,6 +3,7 @@ import { HeinzStore } from '../../../lib/store.js';
 import { HeinzMarkdown } from '../../../lib/shared/markdown.js';
 import { HeinzProviders } from '../../../lib/providers.js';
 import { HeinzPostfach } from '../../../lib/shared/postfach.js';
+import { entwurfLesen, entwurfWaechter } from '../../../lib/shared/entwurf.js';
 export const Heinz = window.Heinz;
-export { HeinzStore, HeinzMarkdown, HeinzProviders, HeinzPostfach };
+export { HeinzStore, HeinzMarkdown, HeinzProviders, HeinzPostfach, entwurfLesen, entwurfWaechter };
 export const $ = (id) => document.getElementById(id);

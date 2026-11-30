@@ -39,6 +39,9 @@ function editor(titel, text, istNeu) {
     $('e-titel').value = titel || ''; $('e-text').value = text || ''; $('b-del').hidden = istNeu;
     $('e-info').textContent = ''; window.scrollTo(0, 0);
 }
+// Entwurf (ui/entwurf.js): Stand des offenen Editors lesen und wieder setzen
+export function editorStand() { return $('v-edit').hidden ? null : { alt: bearbeitet, titel: $('e-titel').value, text: $('e-text').value }; }
+export function editorSetzen(d) { emit('tab', 'wiki'); editor(d.alt || '', '', !d.alt); $('e-titel').value = d.titel; $('e-text').value = d.text; }
 function schliesse() { $('v-edit').hidden = true; $('v-liste').hidden = false; bearbeitet = null; liste(); }
 
 async function start({ titel }) {

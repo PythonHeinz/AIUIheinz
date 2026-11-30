@@ -1,5 +1,5 @@
 /* tools/docheinz/ui/main.js – Einstieg von docHeinz: Bibliothek (Hinzufügen, Liste, Suche, Sortierung, Löschen) und Start der Leseansicht. Formatarbeit machen die Module in ../mod/. */
-import { Heinz, HeinzStore, $ } from './base.js';
+import { Heinz, HeinzStore, $, entwurfLesen, entwurfWaechter } from './base.js';
 import { D } from './i18n.js';
 import { openDb, storage, persist } from '../mod/db.js';
 import { formatOf, openSource, describe, BuchFehler } from '../mod/buch.js';
@@ -744,6 +744,10 @@ async function start() {
     catch { msg(t('e_idb'), 'err'); $('b-plus').disabled = true; $('file').disabled = true; }
     document.documentElement.setAttribute('data-dh', 'ready');
     if (state.db) backfillCovers();
+    // Entwurf (lib/shared/entwurf.js): das Suchfeld der Bibliothek überlebt App-Wechsel; Leseposition und Bücher liegen schon im Speicher
+    const dq = entwurfLesen('docheinz');
+    if (dq && dq.v === 1 && typeof dq.q === 'string' && dq.q) { $('q').value = dq.q; $('q').dispatchEvent(new Event('input')); msg(t('draft'), 'ok'); }
+    entwurfWaechter({ seite: 'docheinz', sammle: () => ($('q').value.trim() ? { v: 1, q: $('q').value } : null) });
 }
 
 start();

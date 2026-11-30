@@ -471,6 +471,36 @@ class WikiUiTests(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stderr)
         z = zipfile.ZipFile(out); self.assertIsNone(z.testzip()); self.assertEqual(z.read("Äpfel.md").decode(), "Größe")
 
+    def test_draft_brings_back_the_question_the_filter_and_the_open_entry_after_a_reload(self):
+        ctx, page = self.open()
+        hide = "Object.defineProperty(document, 'visibilityState', {value: 'hidden', configurable: true}); document.dispatchEvent(new Event('visibilitychange'))"
+        read = "async (k) => { await HeinzStore.reload(k); return HeinzStore.get(k, null); }"
+        page.click("#tabs [data-tab=fragen]")
+        page.fill("#f-frage", "Who was Socrates?")
+        d = (page.evaluate(hide), page.evaluate(read, "heinz_entwurf_wikiheinz"))[1]
+        self.assertEqual(d["frage"], "Who was Socrates?")
+        page.reload(); page.wait_for_function("window.__wikiReady === true")
+        self.assertEqual(page.input_value("#f-frage"), "Who was Socrates?")
+        self.assertFalse(page.is_hidden("#p-fragen"), "the tab comes back too")
+        self.assertTrue(page.is_visible("#msg"))
+        # an open entry in My wiki (new): title and text come back, the editor is open
+        page.evaluate("document.getElementById('f-frage').value = ''")
+        page.click("#tabs [data-tab=wiki]"); page.click("#b-neu")
+        page.fill("#e-titel", "Draft title"); page.fill("#e-text", "Draft body")
+        page.evaluate(hide)
+        page.reload(); page.wait_for_function("window.__wikiReady === true")
+        self.assertTrue(page.is_visible("#v-edit"))
+        self.assertEqual((page.input_value("#e-titel"), page.input_value("#e-text")), ("Draft title", "Draft body"))
+        # saving the entry empties the draft
+        page.click("#b-save"); page.wait_for_selector("#v-liste:not([hidden])")
+        page.evaluate(hide)
+        self.assertIsNone(page.evaluate(read, "heinz_entwurf_wikiheinz"))
+        # older than twelve hours: dropped
+        page.evaluate("HeinzStore.set('heinz_entwurf_wikiheinz', {v: 1, ts: Date.now() - 13 * 3600 * 1000, tab: 'fragen', frage: 'old', filter: '', ed: null})")
+        page.reload(); page.wait_for_function("window.__wikiReady === true")
+        self.assertEqual(page.input_value("#f-frage"), "")
+        ctx.close()
+
 
 class ZimRohTests(unittest.TestCase):
     def test_roh_script_finds_articles_follows_redirects_and_reports_infobox(self):

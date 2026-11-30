@@ -1,7 +1,7 @@
 /* tools/wikiheinz/ui/i18n.js – Texte der Oberfläche, EN und DE (Format wie Heinz.t: D[lang][key]). */
 export const D = {
     en: {
-        sub: 'wikiheinz', title: 'WikiHeinz',
+        sub: 'wikiheinz', title: 'WikiHeinz', draft: 'Draft restored: your input is back.',
         tabBrowse: 'Browse', tabAsk: 'Ask', tabWiki: 'My wiki', tabSources: 'Sources',
         search: 'Search', searchPh: 'Search a title …', back: 'Back', edit: 'Edit',
         none: 'No sources yet. Import a Wikipedia file under “Sources” or write your first page under “My wiki”.',
@@ -39,7 +39,7 @@ export const D = {
         storeMem: 'Storage is not available; everything stays only while this page is open.', usage: 'Storage used by this site: {u} of {q}.', persisted: 'Protected from automatic clean-up.', notPersisted: 'Not protected: the browser may clear the data when space is short.'
     },
     de: {
-        sub: 'wikiheinz', title: 'WikiHeinz',
+        sub: 'wikiheinz', title: 'WikiHeinz', draft: 'Entwurf wiederhergestellt: deine Eingabe ist zurück.',
         tabBrowse: 'Stöbern', tabAsk: 'Fragen', tabWiki: 'Mein Wiki', tabSources: 'Quellen',
         search: 'Suche', searchPh: 'Titel suchen …', back: 'Zurück', edit: 'Bearbeiten',
         none: 'Noch keine Quellen. Importiere unter „Quellen“ eine Wikipedia-Datei oder schreibe unter „Mein Wiki“ deine erste Seite.',

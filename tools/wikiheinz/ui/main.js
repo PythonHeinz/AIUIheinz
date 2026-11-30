@@ -7,6 +7,7 @@ import { initStoebern } from './stoebern.js';
 import { initWiki } from './wiki.js';
 import { initQuellen } from './quellen.js';
 import { initFragen } from './fragen.js';
+import { initEntwurf } from './entwurf.js';
 
 function applyI18n() {
     document.documentElement.lang = Heinz.lang;
@@ -30,6 +31,7 @@ function tab(name) {
     document.getElementById('tabs').addEventListener('click', (ev) => { const b = ev.target.closest('button[data-tab]'); if (b) tab(b.dataset.tab); });
     await ladeQuellen();
     initStoebern(); initFragen(); initWiki(); initQuellen();
+    initEntwurf();   // Frage, Filter, offener Eintrag und Reiter überleben App-Wechsel (lib/shared/entwurf.js)
     if (S.sp.info().art === 'memory') msg(t('storeMem'), 'warn');
     Heinz.onLang(() => { applyI18n(); emit('lang'); });
     window.__wikiReady = true;

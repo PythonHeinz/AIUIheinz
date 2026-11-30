@@ -1104,3 +1104,9 @@ Register heißt „Markierungen & Notizen“. „+ Notiz zu dieser Seite“ legt
 - **Nicht gebaut:** Wechsel ohne Neuladen (Werkzeuge in einer Schale über der laufenden Seite): wäre ein Umbau der Seitenstruktur, Entscheidung des Entwicklers (Auftrag, Abschnitt „Ausdrücklich nicht“).
 - **Offen:** Handytest `docs/HANDYTEST.md` Y35 (insbesondere das echte Entladen durch Android; im Container nur Neuladen und simuliertes „hidden“ geprüft).
 
+## 30.11.2026 – Fix Zustand, Teil 2: Entwurf in den Werkzeugen (Freigabe des Entwicklers 10:00; kleine Ergänzung, kein Umbau)
+- **Filter und Convert2: nichts geändert.** Beide sichern ihre Eingabe schon selbst (Filter: Text, Ergebnisse und Auswahl in IndexedDB `heinz_filter` über `persist`, Regel in `heinz_filter_settings`; Convert2: Eingabe bei jedem Tippen unter `K('draft')`).
+- **WikiHeinz:** neu `tools/wikiheinz/ui/entwurf.js` (`initEntwurf`, Aufruf in `main.js` nach `initQuellen`): Reiter, Frage (`#f-frage`), Filter in „Mein Wiki“ (`#wq`) und der offene Eintrag (Titel, Text, ob neu oder bearbeitet) kommen zurück; Schlüssel `heinz_entwurf_wikiheinz`. `wiki.js` exportiert dafür `editorStand` und `editorSetzen`. Speichern des Eintrags oder leere Felder löschen den Entwurf.
+- **docHeinz:** Suchfeld der Bibliothek (`#q`), Schlüssel `heinz_entwurf_docheinz`, am Ende von `start()` in `ui/main.js`. Bücher, Leseposition und Notizen lagen schon im Speicher; die Frage im Leser (`#ra-q`) wird bewusst nicht gesichert (der Leser öffnet nach dem Neuladen ohnehin neu).
+- Texte `draft` in EN und DE in beiden `ui/i18n.js`. Tests: `test_draft_brings_back_the_question_the_filter_and_the_open_entry_after_a_reload` (WikiHeinz) und `test_draft_brings_back_the_library_search_after_a_reload` (docHeinz), je mit Verfall nach 12 Stunden. Nur simuliert getestet; Handytest Y35 Punkt 5 um die Werkzeuge ergänzt.
+

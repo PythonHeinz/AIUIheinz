@@ -1945,6 +1945,24 @@ class DocHeinzUiTests(DocHeinzBase):
             self.tap(p, "top")
             self.assertTrue(p.evaluate("() => { const r = document.getElementById('r-ovfoot').getBoundingClientRect(); return r.bottom <= innerHeight + 1 && r.height > 20; }"))
 
+    def test_draft_brings_back_the_library_search_after_a_reload(self):
+        page = self.open()
+        self.add(page, ("alpha.md", "text/markdown", b"# Alpha\n\nText."), ("beta.md", "text/markdown", b"# Beta\n\nText."), ("gamma.md", "text/markdown", b"# Gamma\n\nText."))
+        page.wait_for_function("() => document.querySelectorAll('#list .dh-book').length === 3")
+        page.fill("#q", "kafka")
+        page.evaluate("Object.defineProperty(document, 'visibilityState', {value: 'hidden', configurable: true}); document.dispatchEvent(new Event('visibilitychange'))")
+        d = page.evaluate("async (k) => { await HeinzStore.reload(k); return HeinzStore.get(k, null); }", "heinz_entwurf_docheinz")
+        self.assertEqual(d["q"], "kafka")
+        page.reload(); page.wait_for_selector("html[data-dh=ready]")
+        page.wait_for_function("() => document.querySelectorAll('#list .dh-book, #empty:not([hidden])').length > 0")
+        self.assertEqual(page.input_value("#q"), "kafka")
+        # emptying the field deletes the draft; older than twelve hours is dropped
+        page.fill("#q", ""); page.evaluate("Object.defineProperty(document, 'visibilityState', {value: 'hidden', configurable: true}); document.dispatchEvent(new Event('visibilitychange'))")
+        self.assertIsNone(page.evaluate("async (k) => { await HeinzStore.reload(k); return HeinzStore.get(k, null); }", "heinz_entwurf_docheinz"))
+        page.evaluate("HeinzStore.set('heinz_entwurf_docheinz', {v: 1, ts: Date.now() - 13 * 3600 * 1000, q: 'old'})")
+        page.reload(); page.wait_for_selector("html[data-dh=ready]")
+        self.assertEqual(page.input_value("#q"), "")
+
 
 if __name__ == "__main__":
     unittest.main()
