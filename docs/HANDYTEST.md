@@ -528,3 +528,11 @@ Heinz Chat und Werkzeuge folgen in Schritt 3 und 4; dort stehen die Bänder noch
 2. Kachel antippen: Unterseite mit Zurückpfeil links und dem Titel; Pfeil führt zur Startseite zurück. Schlagwörter öffnet ebenfalls eine Unterseite mit Zurückpfeil.
 3. Design umschalten, Konfiguration wählen, Vollbild: alles wirkt wie vorher.
 - Z14: Preis aus der Liste: im Bildfenster mit nano-banana-pro-preview das eigene Feld „Preis je Bild (USD)“ leeren; die Schätzung zeigt 0,134 $ (1K/2K) bzw. 0,24 $ (4K) als Preisliste. Ein eigener Eintrag überschreibt die Liste.
+
+### Y29: Standard im Menü, Buch-Einstellungen im Leser (nur simuliert getestet)
+1. Drei Balken, „Lesen & Darstellung“: acht Unterseiten (Schrift und Thema, Abstände, Ränder und Spalten, Text und Umbruch, Farben, Bedienung, Profile, App-Design und Vollbild) und „Zurück auf Werkseinstellung“ (zweimal tippen).
+2. „Farben“: neun Farbpaare zum Antippen (u. a. Schwarz auf Weiß, Sepia, Kerzenschein, Grünes Terminal); eigene Farben erst hinter „Eigene Farben …“.
+3. Standard ändern (z. B. Zeilenabstand, Farbpaar), dann ein Buch öffnen: der Standard gilt.
+4. Im Buch Schrift, Farben, Abstände ändern: nur dieses Buch ändert sich; andere Bücher und das Menü behalten den Standard. Die Auswahl „Alle Bücher / Dieses Buch“ gibt es nicht mehr, oben steht ein Hinweis.
+5. Helligkeit im Buch ändern: gilt für alle Bücher (im Menü unter Farben steht derselbe Wert).
+6. Umblättertasten und Seitenlücke stehen nur noch im Menü unter „Bedienung“.

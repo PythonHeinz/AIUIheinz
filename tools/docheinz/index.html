@@ -63,6 +63,30 @@
             <p class="help" id="wiki-hint" hidden></p>
       </div>
       <div class="dh-mpage" data-page="look" hidden>
+        <p class="help" data-i="l_stdHelp"></p>
+        <div class="dh-mcells">
+        <button type="button" class="dh-mcell" data-page="lfont"><span class="dh-mtile"><svg class="i"><use href="../../lib/icons.svg#i-doc"/></svg></span><span class="tx"><b data-i="m_font"></b><small data-i="m_fontS"></small></span><svg class="i"><use href="../../lib/icons.svg#i-chev-r"/></svg></button>
+        <button type="button" class="dh-mcell" data-page="lspace"><span class="dh-mtile"><svg class="i"><use href="../../lib/icons.svg#i-layers"/></svg></span><span class="tx"><b data-i="m_space"></b><small data-i="m_spaceS"></small></span><svg class="i"><use href="../../lib/icons.svg#i-chev-r"/></svg></button>
+        <button type="button" class="dh-mcell" data-page="llayout"><span class="dh-mtile"><svg class="i"><use href="../../lib/icons.svg#i-expand"/></svg></span><span class="tx"><b data-i="m_layout"></b><small data-i="m_layoutS"></small></span><svg class="i"><use href="../../lib/icons.svg#i-chev-r"/></svg></button>
+        <button type="button" class="dh-mcell" data-page="ltext"><span class="dh-mtile"><svg class="i"><use href="../../lib/icons.svg#i-pencil"/></svg></span><span class="tx"><b data-i="m_text"></b><small data-i="m_textS"></small></span><svg class="i"><use href="../../lib/icons.svg#i-chev-r"/></svg></button>
+        <button type="button" class="dh-mcell" data-page="lcolor"><span class="dh-mtile"><svg class="i"><use href="../../lib/icons.svg#i-contrast"/></svg></span><span class="tx"><b data-i="m_color"></b><small data-i="m_colorS"></small></span><svg class="i"><use href="../../lib/icons.svg#i-chev-r"/></svg></button>
+        <button type="button" class="dh-mcell" data-page="lctl"><span class="dh-mtile"><svg class="i"><use href="../../lib/icons.svg#i-gauge"/></svg></span><span class="tx"><b data-i="m_ctl"></b><small data-i="m_ctlS"></small></span><svg class="i"><use href="../../lib/icons.svg#i-chev-r"/></svg></button>
+        <button type="button" class="dh-mcell" data-page="lprof"><span class="dh-mtile"><svg class="i"><use href="../../lib/icons.svg#i-save"/></svg></span><span class="tx"><b data-i="m_prof"></b><small data-i="m_profS"></small></span><svg class="i"><use href="../../lib/icons.svg#i-chev-r"/></svg></button>
+        <button type="button" class="dh-mcell" data-page="lapp"><span class="dh-mtile"><svg class="i"><use href="../../lib/icons.svg#i-cpu"/></svg></span><span class="tx"><b data-i="mc_app"></b><small data-i="mc_appS"></small></span><svg class="i"><use href="../../lib/icons.svg#i-chev-r"/></svg></button>
+        <button type="button" class="dh-mcell" id="mn-lreset"><span class="dh-mtile"><svg class="i"><use href="../../lib/icons.svg#i-refresh"/></svg></span><span class="tx"><b data-i="l_resetStd"></b><small data-i="l_resetStdS"></small></span></button>
+      </div>
+      </div>
+      <div class="dh-mpage" data-page="lfont" hidden><div data-lk="font"></div></div>
+      <div class="dh-mpage" data-page="lspace" hidden><div data-lk="space"></div></div>
+      <div class="dh-mpage" data-page="llayout" hidden><div data-lk="margin"></div><div data-lk="cols"></div></div>
+      <div class="dh-mpage" data-page="ltext" hidden><div data-lk="text"></div></div>
+      <div class="dh-mpage" data-page="lcolor" hidden><div data-lk="color"></div><p class="help" data-i="l_briHelp"></p></div>
+      <div class="dh-mpage" data-page="lctl" hidden>
+        <label class="row"><span class="tx"><b data-i="r_btns"></b><small data-i="r_btnsS"></small></span><span class="sw"><input type="checkbox" id="m-btns"><i></i></span></label>
+        <label class="row"><span class="tx"><b data-i="r_gap"></b></span><span class="sw"><input type="checkbox" id="m-gap"><i></i></span></label>
+      </div>
+      <div class="dh-mpage" data-page="lprof" hidden><div data-lk="prof"></div></div>
+      <div class="dh-mpage" data-page="lapp" hidden>
         <div class="dh-seg" id="mn-theme" role="group"><button type="button" data-th="auto" data-i="t_auto"></button><button type="button" data-th="lt" data-i="t_lt"></button><button type="button" data-th="dk" data-i="t_dk"></button></div>
         <label class="row"><span class="tx"><b data-i="r_full"></b><small data-i="r_fullS"></small></span><span class="sw"><input type="checkbox" id="sw-full"><i></i></span></label>
       </div>
@@ -132,13 +156,12 @@
             <p class="help" data-i="r_tips"></p>
         </section>
         <section class="dh-sp" data-p="fmt" hidden>
-            <label class="fld"><span data-i="l_scope"></span><select class="sel" id="sel-scope"><option value="0" data-i="l_all"></option><option value="1" data-i="l_book"></option></select></label>
+            <p class="help" data-i="l_bookOnly"></p>
             <button type="button" class="row" data-go="font"><span class="tile"><svg class="i"><use href="../../lib/icons.svg#i-doc"/></svg></span><span class="tx"><b data-i="m_font"></b><small data-i="m_fontS"></small></span><span class="go"><svg class="i"><use href="../../lib/icons.svg#i-chev-r"/></svg></span></button>
             <button type="button" class="row" data-go="space"><span class="tile"><svg class="i"><use href="../../lib/icons.svg#i-layers"/></svg></span><span class="tx"><b data-i="m_space"></b><small data-i="m_spaceS"></small></span><span class="go"><svg class="i"><use href="../../lib/icons.svg#i-chev-r"/></svg></span></button>
             <button type="button" class="row" data-go="layout"><span class="tile"><svg class="i"><use href="../../lib/icons.svg#i-expand"/></svg></span><span class="tx"><b data-i="m_layout"></b><small data-i="m_layoutS"></small></span><span class="go"><svg class="i"><use href="../../lib/icons.svg#i-chev-r"/></svg></span></button>
             <button type="button" class="row" data-go="text"><span class="tile"><svg class="i"><use href="../../lib/icons.svg#i-pencil"/></svg></span><span class="tx"><b data-i="m_text"></b><small data-i="m_textS"></small></span><span class="go"><svg class="i"><use href="../../lib/icons.svg#i-chev-r"/></svg></span></button>
             <button type="button" class="row" data-go="color"><span class="tile"><svg class="i"><use href="../../lib/icons.svg#i-contrast"/></svg></span><span class="tx"><b data-i="m_color"></b><small data-i="m_colorS"></small></span><span class="go"><svg class="i"><use href="../../lib/icons.svg#i-chev-r"/></svg></span></button>
-            <button type="button" class="row" data-go="ctl"><span class="tile"><svg class="i"><use href="../../lib/icons.svg#i-gauge"/></svg></span><span class="tx"><b data-i="m_ctl"></b><small data-i="m_ctlS"></small></span><span class="go"><svg class="i"><use href="../../lib/icons.svg#i-chev-r"/></svg></span></button>
             <button type="button" class="row" data-go="prof"><span class="tile"><svg class="i"><use href="../../lib/icons.svg#i-save"/></svg></span><span class="tx"><b data-i="m_prof"></b><small data-i="m_profS"></small></span><span class="go"><svg class="i"><use href="../../lib/icons.svg#i-chev-r"/></svg></span></button>
             <button type="button" class="row" id="look-reset"><span class="tile"><svg class="i"><use href="../../lib/icons.svg#i-refresh"/></svg></span><span class="tx"><b data-i="l_reset"></b><small data-i="l_resetS"></small></span></button>
         </section>
@@ -147,15 +170,11 @@
             <label class="fld"><span data-i="r_font"></span><select class="sel" id="sel-font"></select></label>
             <label class="fld"><span data-i="r_theme"></span><select class="sel" id="sel-theme"><option value="auto" data-i="t_auto"></option><option value="lt" data-i="t_lt"></option><option value="sepia" data-i="t_sepia"></option><option value="dk" data-i="t_dk"></option><option value="black" data-i="t_black"></option><option value="custom" data-i="t_custom"></option></select></label>
         </section>
-        <section class="dh-sp" data-p="space" hidden><div id="lk-space"></div></section>
-        <section class="dh-sp" data-p="layout" hidden><div id="lk-margin"></div><div id="lk-cols"></div></section>
-        <section class="dh-sp" data-p="text" hidden><div id="lk-text"></div></section>
-        <section class="dh-sp" data-p="color" hidden><div id="lk-color"></div></section>
-        <section class="dh-sp" data-p="ctl" hidden>
-            <label class="row"><span class="tx"><b data-i="r_btns"></b><small data-i="r_btnsS"></small></span><span class="sw"><input type="checkbox" id="sw-btns"><i></i></span></label>
-            <label class="row"><span class="tx"><b data-i="r_gap"></b></span><span class="sw"><input type="checkbox" id="sw-gap"><i></i></span></label>
-        </section>
-        <section class="dh-sp" data-p="prof" hidden><div id="lk-prof"></div></section>
+        <section class="dh-sp" data-p="space" hidden><div id="lk-space" data-lk="space"></div></section>
+        <section class="dh-sp" data-p="layout" hidden><div id="lk-margin" data-lk="margin"></div><div id="lk-cols" data-lk="cols"></div></section>
+        <section class="dh-sp" data-p="text" hidden><div id="lk-text" data-lk="text"></div></section>
+        <section class="dh-sp" data-p="color" hidden><div id="lk-color" data-lk="color"></div><p class="help" data-i="l_briHelp"></p></section>
+        <section class="dh-sp" data-p="prof" hidden><div id="lk-prof" data-lk="prof"></div></section>
     </div>
     <nav class="dh-toc" id="r-toc" hidden>
         <div class="dh-tabs" id="r-tabs"><button type="button" data-tab="toc" class="on" data-i="r_tabToc"></button><button type="button" data-tab="marks" data-i="r_tabMarks"></button></div>

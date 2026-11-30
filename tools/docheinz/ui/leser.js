@@ -168,7 +168,7 @@ function panel(which) {                 // 'set' | 'toc': eines auf, das andere 
     $('reader').dataset.set = !$('r-set').hidden ? '1' : '0';
     return !a.hidden;
 }
-const PAGES = { main: null, fmt: 'main', ai: 'main', font: 'fmt', space: 'fmt', layout: 'fmt', text: 'fmt', color: 'fmt', ctl: 'fmt', prof: 'fmt' };
+const PAGES = { main: null, fmt: 'main', ai: 'main', font: 'fmt', space: 'fmt', layout: 'fmt', text: 'fmt', color: 'fmt', prof: 'fmt' };
 function setPage(name) {                // Untermenüs im selben Blatt; name null = eine Ebene zurück
     const box = $('r-set'), cur = box.dataset.pg || 'main', to = name === null ? PAGES[cur] : name;
     if (!to || !(to in PAGES)) return;
@@ -215,7 +215,7 @@ function buildFonts() {
 export function applyTheme(theme) { S.theme = THEMES.includes(theme) ? theme : 'auto'; $('reader').setAttribute('data-rt', S.theme); $('sel-theme').value = S.theme; }
 // ---------- Aussehen: global, pro Buch überschreibbar ----------
 const CTX = { themes: THEMES, isFont };
-const eff = () => full(S.g, S.bookOn ? S.b : null);
+const eff = () => { const b = Object.assign({}, S.b); delete b.bri; return full(S.g, b); };     // Im Leser gilt alles für dieses Buch; nur die Helligkeit ist geräteweit
 function applyTypo(e) {
     const r = $('reader'), st = r.style;
     st.setProperty('--lh', e.lh); st.setProperty('--ps', e.ps + 'em'); st.setProperty('--ind', e.ind + 'em'); st.setProperty('--mx', e.mx + 'px'); st.setProperty('--my', e.my + 'px');
@@ -230,11 +230,11 @@ function applyLook() {
     applyTheme(e.theme); applySize(e.size); applyFont(e.font); applyTypo(e);
     syncLook();
 }
-function saveLook() { if (S.cb.onLook) S.cb.onLook({ global: S.g, book: S.bookOn && S.b && Object.keys(S.b).length ? S.b : null }); }
+function saveLook() { if (S.cb.onLook) S.cb.onLook({ global: S.g, book: S.b && Object.keys(S.b).length ? S.b : null }); }
 function setLook(k, v) {
     const o = clean({ [k]: v }, CTX);
     if (!(k in o)) return;
-    const put = (key, val) => { if (S.bookOn) S.b = Object.assign(S.b || {}, { [key]: val }); else S.g[key] = val; };
+    const put = (key, val) => { if (key === 'bri') S.g[key] = val; else S.b = Object.assign(S.b || {}, { [key]: val }); };
     put(k, o[k]);
     if (k === 'fgc' || k === 'bgc') put('theme', 'custom');
     applyLook(); saveLook();
@@ -243,18 +243,17 @@ const lookApi = () => ({
     t: S.t,
     get: (k) => eff()[k],
     set: setLook,
-    scope: () => S.bookOn,
-    setScope: (book) => { S.bookOn = !!book; S.b = book ? (S.b || {}) : null; applyLook(); saveLook(); },
-    reset: () => { if (S.bookOn) S.b = {}; else S.g = { ...DEFAULTS }; applyLook(); saveLook(); },
+    lang: () => S.lang(),
+    reset: () => { S.b = null; applyLook(); saveLook(); },
     profiles: () => S.prof,
     saveProfile: (name) => { const look = clean(eff(), CTX); const same = S.prof.find(p => p.name === name); if (same) same.look = look; else S.prof.push({ id: 'p' + Date.now().toString(36), name, look }); S.cb.onProfiles && S.cb.onProfiles(S.prof); },
-    applyProfile: (id) => { const p = S.prof.find(x => x.id === id); if (!p) return; if (S.bookOn) S.b = { ...p.look }; else S.g = { ...S.g, ...p.look }; applyLook(); saveLook(); },
+    applyProfile: (id) => { const p = S.prof.find(x => x.id === id); if (!p) return; S.b = { ...p.look }; applyLook(); saveLook(); },
     deleteProfile: (id) => { S.prof = S.prof.filter(p => p.id !== id); S.cb.onProfiles && S.cb.onProfiles(S.prof); },
 });
 
-export function applyGap(on) { S.gap = !!on; $('reader').dataset.gap = S.gap ? '1' : '0'; $('sw-gap').checked = S.gap; }
+export function applyGap(on) { S.gap = !!on; $('reader').dataset.gap = S.gap ? '1' : '0'; }
 export function applySize(px) { S.size = Math.max(10, Math.min(60, Math.round(px) || 19)); body().style.fontSize = S.size + 'px'; $('r-size').value = S.size; $('r-sizev').textContent = S.size; if (S.open) scheduleLayout(); }
-export function applyBtns(on) { S.btns = !!on; $('r-prev').hidden = $('r-next').hidden = !S.btns; $('sw-btns').checked = S.btns; }
+export function applyBtns(on) { S.btns = !!on; $('r-prev').hidden = $('r-next').hidden = !S.btns; }
 export async function applyFont(id) {
     S.font = isFont(id) ? id : DEFAULT_FONT;
     $('reader').setAttribute('data-font', S.font);
@@ -304,17 +303,14 @@ function wire() {
         openOriginal(S.src, r.from + Math.round(f * (r.to - r.from)), { onClose: (pg) => { const ch = S.src.pdf.chapterOf(pg), q = S.src.pdf.range(ch); show(ch, '', q.to > q.from ? (pg - q.from) / (q.to - q.from + 1) : 0); showUi(false); } });
     });
     $('r-set-b').addEventListener('click', () => { if (panel('set')) setPage('main'); });
-    $('sw-gap').addEventListener('change', (e) => { applyGap(e.target.checked); S.cb.onSettings({ gap: S.gap }); });
     $('r-prev').addEventListener('click', () => go(-1));
     $('r-next').addEventListener('click', () => go(1));
     $('r-size').addEventListener('input', (e) => setLook('size', +e.target.value));
     $('sel-theme').addEventListener('change', (e) => setLook('theme', e.target.value));
-    $('sel-scope').addEventListener('change', (e) => lookApi().setScope(e.target.value === '1'));
     $('look-reset').addEventListener('click', () => lookApi().reset());
     const setFull = (on) => { S.full = on; $('sw-full').checked = on; S.cb.onSettings({ full: on }); fullscreen(on); fsIcon(); };
     $('r-fs').addEventListener('click', () => setFull(!S.full));
     document.addEventListener('fullscreenchange', fsIcon);
-    $('sw-btns').addEventListener('change', (e) => { applyBtns(e.target.checked); S.cb.onSettings({ btns: S.btns }); });
     $('sel-font').addEventListener('change', (e) => setLook('font', e.target.value));
     $('r-set').addEventListener('click', (e) => {
         const tt = e.target.closest('#tts-row');
@@ -365,7 +361,6 @@ export async function openReader(rec, src, ctx) {
     S.rec = rec; S.src = src; S.t = ctx.t; S.lang = ctx.lang || S.lang; S.cb = ctx;
     S.g = { ...DEFAULTS, ...clean({ size: ctx.size, theme: ctx.theme, font: ctx.font, ...(ctx.look || {}) }, CTX) };
     S.b = ctx.bookLook && Object.keys(clean(ctx.bookLook, CTX)).length ? clean(ctx.bookLook, CTX) : null;
-    S.bookOn = !!S.b;
     S.prof = Array.isArray(ctx.profiles) ? ctx.profiles.slice() : [];
     applyBtns(ctx.btns); applyGap(ctx.gap === true);
     buildFonts();

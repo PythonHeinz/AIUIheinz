@@ -11,6 +11,8 @@ import { collect, markTags } from '../mod/sammlung.js';
 import { initNotes, setNotesOpen, renderNotes } from './notizen.js';
 import { initTags, setTagsOpen } from './schlagwort.js';
 import { suggestions, tagStats } from '../mod/schlagwort.js';
+import { buildLookUi } from './satz.js';
+import { clean as cleanLook, full as fullLook, DEFAULTS as LOOK_DEFAULTS } from '../mod/satz.js';
 import { findCover } from '../mod/cover.js';
 import { inkMap, textAxis, gutterAt, rotated, cropped, skewAngle, leveled, binarized, mainColumns, dewarped } from './seite.js';
 import { scaleCover, photoToPage, enhanceForOcr } from './bild.js';
@@ -561,7 +563,25 @@ const syncWiki = () => { const ok = wikiAllowed(); $('sw-wiki').checked = ok && 
 function popOpen(on) {
     const pop = $('add-pop'); pop.hidden = !on; $('b-plus').setAttribute('aria-expanded', on ? 'true' : 'false');
 }
-const MENU_PAGES = { ai: 'mc_ai', look: 'mc_look', tags: 'mc_tags', store: 'mn_store' };
+// ---------- Standard-Aussehen für alle Bücher (Menü); im Leser gilt jede Änderung nur für das offene Buch ----------
+const LOOK_CTX = { themes: THEMES, isFont };
+const gLook = () => fullLook({ size: state.size, theme: state.theme, font: state.font, ...state.look }, null);
+function putLook(key, val) {
+    if (['size', 'theme', 'font'].includes(key)) { state[key] = val; HeinzStore.set(K(key), val); }
+    else { state.look[key] = val; HeinzStore.set(K('look'), state.look); }
+}
+const menuLookApi = () => ({
+    t, lang: () => Heinz.lang,
+    get: (k) => gLook()[k],
+    set: (k, v) => { const o = cleanLook({ [k]: v }, LOOK_CTX); if (!(k in o)) return; putLook(k, o[k]); if (k === 'fgc' || k === 'bgc') putLook('theme', 'custom'); },
+    reset: () => { Object.entries(LOOK_DEFAULTS).forEach(([k, v]) => putLook(k, v)); state.look = {}; HeinzStore.set(K('look'), state.look); },
+    profiles: () => state.profiles,
+    saveProfile: (name) => { const look = cleanLook(gLook(), LOOK_CTX), same = state.profiles.find(p => p.name === name); if (same) same.look = look; else state.profiles.push({ id: 'p' + Date.now().toString(36), name, look }); HeinzStore.set(K('profiles'), state.profiles); },
+    applyProfile: (id) => { const p = state.profiles.find(x => x.id === id); if (p) Object.entries(cleanLook(p.look, LOOK_CTX)).forEach(([k, v]) => putLook(k, v)); },
+    deleteProfile: (id) => { state.profiles = state.profiles.filter(p => p.id !== id); HeinzStore.set(K('profiles'), state.profiles); },
+});
+const MENU_PAGES = { ai: 'mc_ai', look: 'mc_look', tags: 'mc_tags', store: 'mn_store', lfont: 'm_font', lspace: 'm_space', llayout: 'm_layout', ltext: 'm_text', lcolor: 'm_color', lctl: 'm_ctl', lprof: 'm_prof', lapp: 'mc_app' };
+const MENU_UP = { lfont: 'look', lspace: 'look', llayout: 'look', ltext: 'look', lcolor: 'look', lctl: 'look', lprof: 'look', lapp: 'look' };
 function menuPage(pg) {                                   // '' = Startseite mit den Kacheln, sonst eine Unterseite
     if (!MENU_PAGES[pg]) pg = '';
     document.querySelectorAll('#menu .dh-mpage').forEach(e => { e.hidden = e.dataset.page !== pg; });
@@ -574,7 +594,7 @@ function menuOpen(on, pg) {
     $('menu').classList.toggle('open', on); $('menu-scrim').classList.toggle('open', on); $('menu').setAttribute('aria-hidden', on ? 'false' : 'true');
     const b = $('b-menu'); if (b) b.setAttribute('aria-expanded', on ? 'true' : 'false');
     if (on) {
-        popOpen(false); $('sw-full').checked = state.full; buildAiChips(t); syncWiki(); document.querySelectorAll('#mn-theme button').forEach(x => x.classList.toggle('on', x.dataset.th === Heinz.theme));
+        popOpen(false); $('sw-full').checked = state.full; $('m-btns').checked = state.btns; $('m-gap').checked = state.gap; buildLookUi(menuLookApi(), $('menu')); buildAiChips(t); syncWiki(); document.querySelectorAll('#mn-theme button').forEach(x => x.classList.toggle('on', x.dataset.th === Heinz.theme));
         $('mc-tags-s').textContent = t('mc_tagsN', { n: tagStats(state.books, state.registry).length });
         menuPage(pg === undefined ? ($('menu').dataset.page || '') : pg);
     }
@@ -606,11 +626,14 @@ function initChrome() {
     $('b-plus').addEventListener('click', (e) => { e.stopPropagation(); menuOpen(false); popOpen($('add-pop').hidden); });
     document.addEventListener('click', (e) => { if (!$('add-pop').hidden && !e.target.closest('#add-pop')) popOpen(false); });
     $('menu-x').addEventListener('click', () => menuOpen(false));
-    $('mn-home').addEventListener('click', (e) => { const c = e.target.closest('.dh-mcell'); if (!c) return; menuPage(c.dataset.page); });
-    $('menu-back').addEventListener('click', () => menuPage(''));
+    $('menu').addEventListener('click', (e) => { const c = e.target.closest('.dh-mcell[data-page]'); if (c) menuPage(c.dataset.page); });
+    $('mn-lreset').addEventListener('click', () => { if (!state.lreset) { state.lreset = true; msg(t('l_resetStdAsk'), 'warn'); setTimeout(() => { state.lreset = false; }, 8000); return; } state.lreset = false; menuLookApi().reset(); buildLookUi(menuLookApi(), $('menu')); msg(t('l_resetStdDone'), 'ok'); });
+    $('m-btns').addEventListener('change', (e) => { state.btns = e.target.checked; HeinzStore.set(K('btns'), state.btns ? 1 : 0); });
+    $('m-gap').addEventListener('change', (e) => { state.gap = e.target.checked; HeinzStore.set(K('gap'), state.gap ? 1 : 0); });
+    $('menu-back').addEventListener('click', () => menuPage(MENU_UP[$('menu').dataset.page] || ''));
     $('menu-scrim').addEventListener('click', () => menuOpen(false));
-    document.addEventListener('keydown', (e) => { if (e.key !== 'Escape') return; if ($('menu').classList.contains('open')) { if ($('menu').dataset.page) menuPage(''); else menuOpen(false); } else popOpen(false); });
-    $('mn-theme').addEventListener('click', (e) => { const b = e.target.closest('button[data-th]'); if (!b) return; Heinz.setTheme(b.dataset.th); menuOpen(true, 'look'); });
+    document.addEventListener('keydown', (e) => { if (e.key !== 'Escape') return; if ($('menu').classList.contains('open')) { if ($('menu').dataset.page) menuPage(MENU_UP[$('menu').dataset.page] || ''); else menuOpen(false); } else popOpen(false); });
+    $('mn-theme').addEventListener('click', (e) => { const b = e.target.closest('button[data-th]'); if (!b) return; Heinz.setTheme(b.dataset.th); menuOpen(true, 'lapp'); });
     addHamburger(); Heinz.onLang(() => { addHamburger(); relabelBar(); });
     setView('lib');
 }

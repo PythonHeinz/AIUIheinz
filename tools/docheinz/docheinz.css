@@ -467,3 +467,13 @@ body.dh-drop .dh-shelf { outline: 2px dashed var(--acc, var(--pri)); outline-off
 .dh-mcells[hidden], .dh-mpage[hidden] { display: none; }
 .dh-mpage { margin-top: 8px; }
 .dh-mh .ibtn[hidden], #menu-back[hidden] { display: none; }
+
+/* Farbpaare und eigene Farben */
+.dh-pres { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 6px 0 10px; }
+.dh-pre { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 4px; border: 1px solid var(--ol); border-radius: 14px; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.dh-pre .s { display: flex; align-items: center; justify-content: center; width: 100%; height: 38px; border-radius: 10px; font: 600 1.05rem Georgia, serif; border: 1px solid rgba(128,128,128,.35); }
+.dh-pre small { font-size: .72rem; opacity: .85; text-align: center; line-height: 1.15; }
+.dh-pre.on { border-color: var(--acc); box-shadow: 0 0 0 2px var(--acc); }
+.dh-advb { margin: 6px 0; }
+.dh-adv[hidden] { display: none; }
+.dh-mpage .fld { display: flex; flex-direction: column; gap: 6px; margin: 12px 0; }

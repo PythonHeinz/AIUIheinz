@@ -780,7 +780,7 @@ class DocHeinzUiTests(DocHeinzBase):
         self.assertEqual(p.evaluate("() => window.__fs"), 0)                                        # Standard: kein Vollbild
         p.evaluate("() => document.getElementById('r-close').click()")
         p.wait_for_selector("#reader", state="hidden")
-        self.open_menu(p, "look"); p.check("#sw-full")                                                      # Einstellung auf der Startseite
+        self.open_menu(p, "lapp"); p.check("#sw-full")                                                      # Einstellung auf der Startseite
         self.assertEqual(p.evaluate("() => localStorage.getItem('heinz_docheinz_full')"), "1")
         self.close_menu(p)
         p.locator("#list .dh-book").first.click()
@@ -1467,10 +1467,9 @@ class DocHeinzUiTests(DocHeinzBase):
 
     def test_optional_turn_buttons(self):
         p = self.open()
+        self.open_menu(p, "look"); p.click("#menu .dh-mcell[data-page=lctl]")                  # Bedienung ist eine globale Einstellung im Menü
+        self.switch(p, "#m-btns", True); self.close_menu(p)
         self.start_book(p, "lang.md", "text/markdown", LONG_MD.encode())
-        self.tap(p, "top"); p.click("#r-set-b")
-        self.go(p, "fmt", "ctl")
-        self.switch(p, "#sw-btns", True)
         self.assertTrue(p.locator("#r-next").is_visible())
         p.click("#r-next")
         self.assertEqual(self.pg(p)[0], 2)
@@ -1500,15 +1499,13 @@ class DocHeinzUiTests(DocHeinzBase):
         self.choose(p, "#sel-ai", "c9")
         self.assertIn("qwen:7b", p.inner_text("#ai-cur"))
         self.close_menu(p)
+        self.open_menu(p, "look"); p.click("#menu .dh-mcell[data-page=lctl]")
+        self.switch(p, "#m-gap", True); self.close_menu(p)
         p.locator("#list .dh-book").first.click()
         p.wait_for_selector("#reader:not([hidden])")
-        self.tap(p, "top"); p.click("#r-set-b")
-        self.go(p, "fmt", "ctl")
-        self.assertEqual(p.get_attribute("#reader", "data-gap"), "0")
-        self.switch(p, "#sw-gap", True)
         self.assertEqual(p.get_attribute("#reader", "data-gap"), "1")
-        self.switch(p, "#sw-gap", False)
-        self.assertEqual(p.get_attribute("#reader", "data-gap"), "0")
+        self.tap(p, "top"); p.click("#r-set-b")
+        self.assertEqual(p.locator("#r-set #sw-gap, #r-set #sw-btns, #r-set #sel-scope").count(), 0)     # keine globalen Schalter mehr im Leser
         p.keyboard.press("Escape")
         self.select_text(p, "kurzer")
         p.wait_for_selector("#r-sel:not([hidden])")
@@ -1641,7 +1638,6 @@ class DocHeinzUiTests(DocHeinzBase):
         p = self.open()
         self.start_book(p, "a.md", "text/markdown", b"# Buch A\n\n" + b"Absatz mit Text.\n\n" * 40)
         self.open_set(p)
-        self.choose(p, "#sel-scope", "1")
         self.look(p, "lh", 2.6)
         self.assertEqual(p.evaluate("() => document.querySelector('#r-set label[data-k=lh] input').value"), "2.6")
         p.click("#r-close"); p.click("#r-close")                       # Feld zu, dann Reader zu
@@ -1662,11 +1658,44 @@ class DocHeinzUiTests(DocHeinzBase):
         p.click("#look-reset")
         self.assertEqual(p.evaluate("() => document.querySelector('#r-set label[data-k=lh] input').value"), "1.65")
 
+    def test_default_look_in_the_menu_reader_changes_stay_in_the_book_brightness_is_global(self):
+        p = self.open(lang="de")
+        self.open_menu(p, "look"); p.click("#menu .dh-mcell[data-page=lspace]")
+        p.evaluate("() => { const e = document.querySelector('#menu label[data-k=lh] input'); e.value = '2.2'; e.dispatchEvent(new Event('input', { bubbles: true })); }")
+        p.click("#menu-back"); p.click("#menu .dh-mcell[data-page=lcolor]")
+        p.click("#menu .dh-pre:has-text('Kerzenschein')")
+        self.close_menu(p)
+        self.start_book(p, "a.md", "text/markdown", b"# Buch A\n\n" + b"Absatz mit Text.\n\n" * 40)
+        self.open_set(p)
+        self.assertEqual(p.evaluate("() => document.querySelector('#r-set label[data-k=lh] input').value"), "2.2")   # Standard aus dem Menü
+        self.look(p, "lh", 1.3)                                                                                          # gilt nur für dieses Buch
+        self.go(p, "fmt", "color"); self.look(p, "bri", 70)                                                              # Helligkeit: geräteweit
+        for _ in range(6):
+            if p.locator("#reader[hidden]").count(): break
+            p.click("#r-close"); p.wait_for_timeout(250)
+        p.wait_for_selector("#reader", state="hidden")
+        self.open_menu(p, "look"); p.click("#menu .dh-mcell[data-page=lspace]")
+        self.assertEqual(p.evaluate("() => document.querySelector('#menu label[data-k=lh] input').value"), "2.2")        # Standard blieb unberührt
+        p.click("#menu-back"); p.click("#menu .dh-mcell[data-page=lcolor]")
+        self.assertEqual(p.evaluate("() => document.querySelector('#menu label[data-k=bri] input').value"), "70")
+        self.assertTrue(p.locator("#menu .dh-pre.on:has-text('Kerzenschein')").count() == 1)
+        p.click("#menu-back"); p.click("#mn-lreset"); p.click("#mn-lreset")                                              # zweimal tippen: zurücksetzen
+        p.click("#menu .dh-mcell[data-page=lspace]")
+        self.assertEqual(p.evaluate("() => document.querySelector('#menu label[data-k=lh] input').value"), "1.65")
+        self.assertEqual(p.errors, [])
+
     def test_custom_colors_brightness_and_profiles(self):
         p = self.open()
         self.start_book(p, "a.md", "text/markdown", b"# Titel\n\nEin kurzer Text.")
         self.open_set(p)
         self.go(p, "fmt", "color")
+        self.assertEqual(p.locator("#r-set .dh-pre").count(), 9)                                  # fertige Farbpaare sichtbar
+        self.assertTrue(p.locator("#r-set label[data-k=bgc]").is_hidden())                        # eigene Farben erst hinter „Eigene Farben …“
+        p.click("#r-set .dh-pre:has-text('Sepia')")
+        self.assertEqual(p.evaluate("() => getComputedStyle(document.getElementById('reader')).backgroundColor"), "rgb(244, 236, 216)")
+        p.click("#r-set .dh-pre:has-text('Green terminal')")
+        self.assertEqual(p.evaluate("() => getComputedStyle(document.getElementById('reader')).backgroundColor"), "rgb(0, 0, 0)")
+        p.click("#r-set .dh-advb")
         self.assertEqual(p.locator("#r-set label[data-k=bgc] .dh-swb[data-c]").count(), 9)
         p.click("#r-set label[data-k=bgc] .dh-swb[data-c='#f4ecd8']")
         self.assertEqual(p.evaluate("() => getComputedStyle(document.getElementById('reader')).backgroundColor"), "rgb(244, 236, 216)")
@@ -1777,7 +1806,8 @@ class DocHeinzUiTests(DocHeinzBase):
 
     def open_menu(self, p, page=""):
         p.click("#b-menu"); p.wait_for_selector("#menu.open"); p.wait_for_timeout(350)
-        if page: p.click("#mn-home [data-page=%s]" % page)
+        if page in ("lfont", "lspace", "llayout", "ltext", "lcolor", "lctl", "lprof", "lapp"): p.click("#mn-home [data-page=look]"); p.click("#menu .dh-mcell[data-page=%s]" % page)
+        elif page: p.click("#mn-home [data-page=%s]" % page)
 
     def close_menu(self, p):
         if p.locator("#menu.open").count():
@@ -1941,11 +1971,11 @@ class DocHeinzUiTests(DocHeinzBase):
         self.assertEqual(p.locator("#mn-home .dh-mcell").count(), 4)                                  # vier Kacheln statt einer langen Liste
         self.assertNotRegex(txt, r"\b(mc|mn|tm)_\w+"); self.assertIn("Lesen & Darstellung", txt); self.assertIn("Schlagwörter", txt); self.assertTrue(p.locator("#sw-full").is_hidden())
         self.assertNotIn("WikiHeinz", txt); self.assertEqual(p.locator("#menu a[href='/']").count(), 0)
-        p.click("#mn-home [data-page=look]"); self.assertIn("Immer Vollbild", p.locator("#menu").inner_text())
+        p.click("#mn-home [data-page=look]"); p.click("#menu .dh-mcell[data-page=lapp]"); self.assertIn("Immer Vollbild", p.locator("#menu").inner_text())
         self.assertFalse(p.locator("#menu-back").is_hidden())
         p.click("#mn-theme [data-th=lt]")
         self.assertEqual(p.evaluate("() => document.documentElement.getAttribute('data-theme')"), "lt")
-        p.click("#menu-back"); self.assertFalse(p.locator("#mn-home").is_hidden()); self.assertTrue(p.locator("#menu-back").is_hidden())
+        p.click("#menu-back"); p.click("#menu-back"); self.assertFalse(p.locator("#mn-home").is_hidden()); self.assertTrue(p.locator("#menu-back").is_hidden())
         p.click("#menu-scrim", position={"x": 10, "y": 300})
         self.assertFalse(p.locator("#menu.open").count())
         p.click("#lang-btn")
