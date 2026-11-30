@@ -368,3 +368,5 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border: 0; bord
 .slots label { display: flex; flex-direction: column; gap: 4px; font-size: .78rem; color: var(--sub); }
 .slots select { width: 100%; }
 .cfg-do-save { margin: 8px 0 0; width: 100%; }
+.msg-img[data-bt] { cursor: pointer; }
+.bild-text { margin: 0 0 8px; padding: 8px 10px; border-left: 2px solid var(--edge); color: var(--sub); font-size: .85em; line-height: 1.4; white-space: pre-wrap; }

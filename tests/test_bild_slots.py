@@ -226,6 +226,21 @@ class SlotTest(unittest.TestCase):
         self.assertEqual(page.locator("#thumbs [data-wo]").count(), 0, "local chat: nothing to choose")
         self.assertEqual(self.errors, [])
 
+    def test_tapping_a_read_image_shows_and_hides_the_text_the_chat_model_got(self):
+        page = self.new_page()
+        self.chat_with(page, bildLesen={"provider": "ollama", "model": "vis-model"})
+        page.set_input_files("input[data-bild-input]", self.photo)
+        page.wait_for_selector("#thumbs img", state="visible")
+        page.fill("#q", "What is on it?")
+        page.click("#send")
+        page.wait_for_function("document.querySelectorAll('.msg.a').length >= 1 && !document.querySelector('.msg.a .cur')", timeout=20000)
+        self.assertEqual(page.locator(".bild-text").count(), 0, "hidden by default, no extra control")
+        page.click(".msg.u .msg-img")
+        self.assertIn("red rectangle", page.inner_text(".bild-text"))
+        page.click(".msg.u .msg-img")
+        self.assertEqual(page.locator(".bild-text").count(), 0)
+        self.assertEqual(self.errors, [])
+
     def test_chat_uses_the_image_slot_of_its_configuration_for_creating_images(self):
         page = self.new_page()
         self.chat_with(page, bildErzeugen={"provider": "openrouter", "model": "img/maker", "aspect": "16:9", "n": 2})

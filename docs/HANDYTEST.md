@@ -478,3 +478,4 @@ Voraussetzung: „Online erlauben“ an, Schlüssel für OpenRouter (Kosten je B
 - [ ] Namen antippen: Eingabefeld erscheint, Enter speichert, woanders tippen schließt ohne Änderung.
 - [ ] Symbolknöpfe: Parametrieren öffnet das Dashboard mit der Konfiguration, Export lädt die Datei, Modelfile nur bei Ollama, Löschen fragt zweimal.
 - [ ] Fragezeichen klappt die Einleitung auf; Import funktioniert; hell und dunkel sehen stimmig aus.- [ ] Karten zeigen „Bild lesen“ und „Bild erzeugen“ (gesetzt oder „nicht gesetzt“); Modelfile = Terminal-Symbol, Export = Pfeil-nach-unten, auch beim Standard.
+- Z7: Heinz Chat, Bild mit Bild-lesen-Platz gesendet: das Bild in der Nachricht antippen zeigt den gelesenen Text, nochmal tippen verbirgt ihn.
