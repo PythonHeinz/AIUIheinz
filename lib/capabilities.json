@@ -1438,6 +1438,7 @@
       },
       {
         "id": "gemini-3-pro-image",
+        "names": ["nano-banana-pro-preview"],
         "engine": "google",
         "kind": "image_out",
         "unit": "image",

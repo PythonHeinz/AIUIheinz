@@ -284,6 +284,17 @@ class ErzeugenTest(unittest.TestCase):
         self.assertEqual(err, "EDIT_UNSUPPORTED")
         self.assertEqual(self.errors, [])
 
+    def test_price_list_knows_nano_banana_pro_by_its_second_name_and_the_size(self):
+        page = self.new_page()
+        page.goto(self.srv.base + "/dashboard.html")
+        page.wait_for_function("window.HeinzDashboard && HeinzDashboard.ready === true", timeout=15000)
+        r = page.evaluate("""import('/lib/shared/kosten.js').then(async k => {
+            await HeinzCaps.load();
+            const d = HeinzCaps.data();
+            const a = k.preisFuer(d, 'google', 'models/nano-banana-pro-preview', null), b = k.preisFuer(d, 'google', 'models/gemini-3-pro-image-preview', null);
+            return { a: k.schaetzeErzeugen(a, { anzahl: 1, groesse: '1K' }).usd, a4: k.schaetzeErzeugen(a, { anzahl: 1, groesse: '4K' }).usd, b: k.schaetzeErzeugen(b, { anzahl: 2, groesse: '2K' }).usd }; })""")
+        self.assertEqual(r, {"a": 0.134, "a4": 0.24, "b": 0.268})
+
     def test_engine_choice_stays_usable_in_the_grey_dashboard_panel_so_one_can_leave_an_engine_without_key(self):
         page = self.new_page()
         page.goto(self.srv.base + "/dashboard.html")

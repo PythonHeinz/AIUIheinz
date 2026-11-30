@@ -527,3 +527,4 @@ Heinz Chat und Werkzeuge folgen in Schritt 3 und 4; dort stehen die Bänder noch
 1. Drei Balken oben rechts: vier Kacheln (KI & Wissen, Lesen & Darstellung, Schlagwörter, Speicher), jede mit einer Zeile darunter; kein Zurückpfeil auf der Startseite.
 2. Kachel antippen: Unterseite mit Zurückpfeil links und dem Titel; Pfeil führt zur Startseite zurück. Schlagwörter öffnet direkt die Verwaltung.
 3. Design umschalten, Konfiguration wählen, Vollbild: alles wirkt wie vorher.
+- Z14: Preis aus der Liste: im Bildfenster mit nano-banana-pro-preview das eigene Feld „Preis je Bild (USD)“ leeren; die Schätzung zeigt 0,134 $ (1K/2K) bzw. 0,24 $ (4K) als Preisliste. Ein eigener Eintrag überschreibt die Liste.
