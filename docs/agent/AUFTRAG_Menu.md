@@ -34,3 +34,6 @@ Anlass: Immer mehr Seiten (Heinz Chat, Setup, Menü, später Scan und Studio) br
 ## Regeln
 - Fundament (`lib/`, `server.py`, gemeinsame localStorage-Schlüssel, Engine-Aufrufe) nur nach Rückfrage; `dashboard.html` berührt auch der Strang AIUIheinz-Chat, Zeile unter „Aktive Arbeit“ eintragen.
 - Nichts als am Gerät getestet melden, was nur simuliert lief.
+
+## Befund 30.11.2026 (Entwickler, Handy; zu klären im Strang AIUIheinz-Menu)
+Im Dashboard blitzt beim **Zurück aus der Modellauswahl** (rechtes Menü, Engines und Modelle) kurz die **alte Mini-Struktur** auf, bevor die neue Ansicht steht. Vermutung: Unterseite wird beim Schließen früher entfernt oder gerendert als die Hauptansicht, oder die Übergangs-Klasse fehlt. Nur diesen Fehler beheben (Zustand der Ansichten vor dem Umschalten setzen, nicht danach), mit Test und Handyprüfung; keine Strukturänderung. Betroffen laut Verlauf: Menü Schritt 4 (Modellliste mit Suche, Zuletzt benutzt, Favoriten) und Seitenleiste (Commit 4e13c3d).
