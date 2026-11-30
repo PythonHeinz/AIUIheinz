@@ -90,13 +90,13 @@ Von einem Skript erzeugt (`python3 tests/modulegraph.py --write`), nicht von Han
 | 3 | `params.js` | `base`, `hooks`, `persist`, `sliders`, `state` |
 | 4 | `caps.js` | `base`, `hooks`, `i18n`, `menu`, `params`, `persist`, `pixelbar`, `state` |
 | 4 | `wissen.js` | `base`, `i18n`, `menu`, `state` |
-| 5 | `bild.js` | `base`, `caps`, `state` |
+| 5 | `bild.js` | `base`, `caps`, `i18n`, `persist`, `state` |
 | 5 | `build.js` | `base`, `caps`, `params`, `state` |
 | 5 | `protocol.js` | `base`, `caps`, `clipboard`, `sliders`, `state` |
 | 5 | `status.js` | `base`, `caps`, `i18n`, `pixelbar`, `state` |
 | 6 | `settings.js` | `base`, `build`, `clipboard`, `hooks`, `i18n`, `params`, `persist`, `state` |
 | 7 | `config.js` | `base`, `caps`, `hooks`, `i18n`, `params`, `persist`, `settings`, `state`, `status` |
-| 7 | `configs.js` | `base`, `build`, `hooks`, `i18n`, `params`, `persist`, `settings`, `sliders`, `state` |
+| 7 | `configs.js` | `base`, `bild`, `build`, `hooks`, `i18n`, `params`, `persist`, `settings`, `sliders`, `state` |
 | 8 | `engine.js` | `base`, `caps`, `config`, `hooks`, `i18n`, `menu`, `params`, `persist`, `settings`, `state`, `status` |
 | 8 | `speedtest.js` | `base`, `clipboard`, `config`, `i18n`, `persist`, `settings`, `state` |
 | 9 | `quick.js` | `base`, `caps`, `engine`, `menu`, `state` |

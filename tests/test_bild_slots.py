@@ -1,0 +1,163 @@
+"""Plätze „Bild lesen“ und „Bild erzeugen“ in der Konfiguration (Strang AIUIheinz-Bild, Schritt 4 vorgezogen): Playwright mit simulierten Engines.
+Nur simuliert: echte Modelle laufen nur am Handy (docs/HANDYTEST.md).
+"""
+import json, os, sys, tempfile, unittest
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from helpers import Server
+from test_pages import FakeOllama, VIEWPORT
+from test_bild import make_jpeg_with_exif
+from playwright.sync_api import sync_playwright
+
+
+class SlotOllama(FakeOllama):
+    """Ollama with two models: `txt-model` cannot read images, `vis-model` can. A request with images and stream:false is the reading request."""
+
+    def __init__(self, page):
+        super().__init__(page, tags=("txt-model", "vis-model"))
+        self.reads = []
+
+    def handle(self, route):
+        url = route.request.url
+        if url.endswith("/api/show"):
+            m = json.loads(route.request.post_data).get("model")
+            caps = ["completion", "vision"] if m == "vis-model" else ["completion"]
+            return route.fulfill(status=200, content_type="application/json", body=json.dumps({"capabilities": caps}))
+        if url.endswith("/api/chat"):
+            body = json.loads(route.request.post_data)
+            if any(m.get("images") for m in body.get("messages", [])) and body.get("stream") is False:
+                self.reads.append(body)
+                return route.fulfill(status=200, content_type="application/json", body=json.dumps({
+                    "message": {"role": "assistant", "content": "A red rectangle with the text HELLO."}, "done": True}))
+        return super().handle(route)
+
+
+class SlotTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.srv = Server().start()
+        cls.pw = sync_playwright().start()
+        cls.browser = cls.pw.chromium.launch()
+        cls.photo = os.path.join(tempfile.mkdtemp(), "foto.jpg")
+        make_jpeg_with_exif(cls.photo, (600, 400))
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.browser.close(); cls.pw.stop(); cls.srv.stop()
+
+    def new_page(self):
+        ctx = self.browser.new_context(viewport=VIEWPORT)
+        page = ctx.new_page()
+        self.errors = []
+        page.on("pageerror", lambda e: self.errors.append(str(e)))
+        self.ollama = SlotOllama(page)
+        return page
+
+    def chat_with(self, page, **slots):
+        page.goto(self.srv.base + "/chat.html")
+        page.wait_for_selector("html[data-heinz-chat=ready]", state="attached")
+        page.evaluate("""(s) => { const c = HeinzProviders.saveConfig(Object.assign({ name: 'Bild', provider: 'ollama', model: 'txt-model', person: 'heinz', prompt: '' }, s));
+            HeinzProviders.setChatConfig(c.id); }""", slots)
+        page.reload()
+        page.wait_for_selector("html[data-heinz-chat=ready]", state="attached")
+
+    def test_configuration_keeps_and_exports_the_two_slots_and_older_files_stay_valid(self):
+        page = self.new_page()
+        page.goto(self.srv.base + "/chat.html")
+        page.wait_for_selector("html[data-heinz-chat=ready]", state="attached")
+        r = page.evaluate("""() => {
+            const P = HeinzProviders;
+            const a = P.saveConfig({ name: 'mit', provider: 'ollama', model: 'm', bildLesen: { provider: 'ollama', model: 'vis-model' }, bildErzeugen: { provider: 'openrouter', model: 'img/maker', aspect: '16:9', n: 2 } });
+            const b = P.saveConfig({ name: 'ohne', provider: 'ollama', model: 'm2' });
+            const bad = P.saveConfig({ name: 'kaputt', provider: 'ollama', model: 'm3', bildLesen: { provider: 'ollama' }, bildErzeugen: 'x' });
+            const ex = P.exportConfig(a), back = P.importConfig(JSON.parse(JSON.stringify(ex)));
+            return { a: a, b: b, bad: bad, ex: ex, back: back };
+        }""")
+        self.assertEqual(r["a"]["bildLesen"], {"provider": "ollama", "model": "vis-model"})
+        self.assertEqual(r["a"]["bildErzeugen"], {"provider": "openrouter", "model": "img/maker", "aspect": "16:9", "n": 2})
+        self.assertNotIn("bildLesen", r["b"], "older configurations have no slots")
+        self.assertNotIn("bildLesen", r["bad"]); self.assertNotIn("bildErzeugen", r["bad"])
+        self.assertEqual(r["ex"]["bildLesen"]["model"], "vis-model")
+        self.assertEqual(r["back"]["bildErzeugen"]["n"], 2)
+
+    def test_chat_model_cannot_read_images_so_the_slot_model_reads_and_the_chat_model_answers_from_text(self):
+        page = self.new_page()
+        self.chat_with(page, bildLesen={"provider": "ollama", "model": "vis-model"})
+        page.set_input_files("input[data-bild-input]", self.photo)
+        page.wait_for_selector("#thumbs img", state="visible")
+        page.fill("#q", "What is on it?")
+        page.click("#send")
+        page.wait_for_function("document.querySelectorAll('.msg.a').length >= 1 && !document.querySelector('.msg.a .cur') && document.querySelector('.msg.a') && document.querySelector('.msg.a').innerText.length > 2", timeout=20000)
+        self.assertEqual(len(self.ollama.reads), 1, "the slot model got the image once")
+        self.assertEqual(self.ollama.reads[0]["model"], "vis-model")
+        self.assertTrue(self.ollama.reads[0]["messages"][-1]["images"])
+        chat = self.ollama.requests[-1]
+        self.assertEqual(chat["model"], "txt-model")
+        users = [m for m in chat["messages"] if m["role"] == "user"]
+        self.assertTrue(all("images" not in m for m in chat["messages"]), "the chat model gets text, never the image")
+        self.assertIn("What is on it?", users[-1]["content"])
+        self.assertIn("A red rectangle with the text HELLO.", users[-1]["content"])
+        self.assertIn("vis-model", page.inner_text("#note"), "the notice names who read the image")
+        self.assertEqual(self.errors, [])
+        # next question: the description stays in the context, the image is not sent again
+        page.fill("#q", "And the colour?")
+        page.click("#send")
+        page.wait_for_function("document.querySelectorAll('.msg.a').length >= 2 && !document.querySelector('.msg.a .cur')", timeout=20000)
+        again = self.ollama.requests[-1]
+        self.assertTrue(all("images" not in m for m in again["messages"]))
+        self.assertIn("A red rectangle", json.dumps(again["messages"]))
+        self.assertEqual(len(self.ollama.reads), 1, "the image is read only once")
+
+    def test_without_a_slot_the_chat_still_refuses_and_a_chat_model_that_reads_images_reads_them_itself(self):
+        page = self.new_page()
+        self.chat_with(page)
+        page.set_input_files("input[data-bild-input]", self.photo)
+        page.wait_for_selector("#thumbs img", state="visible")
+        page.fill("#q", "What is this?"); page.click("#send")
+        page.wait_for_selector("#note:not([hidden])")
+        self.assertIn("cannot read images", page.inner_text("#note"))
+        self.assertEqual(self.ollama.reads, [])
+        page2 = self.new_page()
+        page2.goto(self.srv.base + "/chat.html")
+        page2.wait_for_selector("html[data-heinz-chat=ready]", state="attached")
+        page2.evaluate("""() => { const c = HeinzProviders.saveConfig({ name: 'Sieht', provider: 'ollama', model: 'vis-model', person: 'heinz', prompt: '', bildLesen: { provider: 'ollama', model: 'txt-model' } }); HeinzProviders.setChatConfig(c.id); }""")
+        page2.reload(); page2.wait_for_selector("html[data-heinz-chat=ready]", state="attached")
+        page2.set_input_files("input[data-bild-input]", self.photo)
+        page2.wait_for_selector("#thumbs img", state="visible")
+        page2.fill("#q", "What is this?"); page2.click("#send")
+        page2.wait_for_function("document.querySelectorAll('.msg.a').length >= 1 && !document.querySelector('.msg.a .cur')", timeout=20000)
+        self.assertEqual(self.ollama.reads, [], "the chat model reads itself: no slot call")
+        self.assertTrue(any(m.get("images") for m in self.ollama.requests[-1]["messages"]))
+
+    def test_dashboard_saves_the_slots_into_the_configuration_and_loads_them_again(self):
+        page = self.new_page()
+        page.goto(self.srv.base + "/dashboard.html")
+        page.wait_for_function("window.HeinzDashboard && HeinzDashboard.ready === true", timeout=15000)
+        page.wait_for_function("document.querySelectorAll('#slot-lesen option').length >= 2", timeout=15000)
+        opts = page.evaluate("Array.from(document.querySelectorAll('#slot-lesen option')).map(o => o.value)")
+        self.assertIn("ollama|vis-model", opts)
+        self.assertNotIn("ollama|txt-model", opts, "only models that read images are offered")
+        page.evaluate("(() => { const s = document.getElementById('slot-lesen'); s.value = 'ollama|vis-model'; s.dispatchEvent(new Event('change')); })()")   # the page of the list is hidden
+        page.evaluate("localStorage.setItem('heinz_gen', JSON.stringify({ provider: 'openrouter', model: 'img/maker', aspect: '1:1', n: 1 }))")
+        page.reload()
+        page.wait_for_function("window.HeinzDashboard && HeinzDashboard.ready === true", timeout=15000)
+        self.assertIn("img/maker", page.text_content("#slot-erz"))
+        page.evaluate("document.getElementById('cfg-name').value = 'Mit Bild'")
+        page.evaluate("document.querySelector('[data-click=saveConfig]').click()")
+        c = page.evaluate("HeinzProviders.configs().filter(c => c.name === 'Mit Bild')[0]")
+        self.assertEqual(c["bildLesen"], {"provider": "ollama", "model": "vis-model"})
+        self.assertEqual(c["bildErzeugen"]["model"], "img/maker")
+
+    def test_chat_uses_the_image_slot_of_its_configuration_for_creating_images(self):
+        page = self.new_page()
+        self.chat_with(page, bildErzeugen={"provider": "openrouter", "model": "img/maker", "aspect": "16:9", "n": 2})
+        st = page.evaluate("HeinzProviders.chatSlot('bildErzeugen')")
+        self.assertEqual(st["model"], "img/maker")
+        page.evaluate("HeinzProviders.setOnlineAllowed(true); HeinzProviders.setKey('openrouter', 'k')")
+        page.reload(); page.wait_for_selector("html[data-heinz-chat=ready]", state="attached")
+        page.click(".gen-knopf")
+        self.assertTrue(page.evaluate("document.querySelector('.gen-knopf').classList.contains('on')"), "slot assigned and online allowed: the mode switches on")
+        self.assertEqual(self.errors, [])
+
+
+if __name__ == "__main__":
+    unittest.main()

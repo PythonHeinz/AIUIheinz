@@ -361,3 +361,6 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border: 0; bord
 .gen-back { position: fixed; inset: 0; z-index: 79; background: rgba(0,0,0,.5); }
 .gen-back[hidden] { display: none; }
 .gen-panel { position: fixed; z-index: 80; left: 8px; right: 8px; bottom: 8px; margin: 0; max-height: 80vh; overflow-y: auto; box-shadow: 0 8px 28px rgba(0,0,0,.6); }
+.slots { display: flex; flex-direction: column; gap: 6px; margin: 8px 0; }
+.slots label { display: flex; flex-direction: column; gap: 4px; font-size: .78rem; color: var(--sub); }
+.slots select { width: 100%; }

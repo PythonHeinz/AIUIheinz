@@ -451,6 +451,10 @@
             <div class="pg" data-pg="cfgs">
                 <div class="quick">
                     <div class="q-btns" style="gap:8px"><input class="inp" id="cfg-name" type="text" maxlength="80" data-i18n-ph="cfgNamePh" placeholder="Name" style="flex:1;min-width:0;margin:0"><button class="pill acc" type="button" id="cfg-save" data-click="saveConfig"><span data-i18n="cfgSaveNow">Save current state</span></button></div>
+                    <div class="slots" id="cfg-slots">
+                        <label><span data-i18n="slotRead">Image reading (if the chat model cannot)</span><select class="inp" id="slot-lesen"></select></label>
+                        <small class="help" id="slot-erz"></small>
+                    </div>
                     <small class="help" id="cfg-empty" data-i18n="cfgEmpty">No configuration saved yet.</small>
                     <div id="cfg-list" class="cfg-list"></div>
                     <small class="help" data-i18n="cfgHelpShort">Load sets engine, model, person, prompt, tone and runtime. In the Heinz Chat the configuration runs on its own, independent of what is loaded here.</small>
