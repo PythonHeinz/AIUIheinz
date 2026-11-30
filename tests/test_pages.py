@@ -1107,6 +1107,20 @@ class PageTest(unittest.TestCase):
         self.assertEqual(self.ollama.requests[-1]["messages"][0], {"role": "system", "content": "You are a calm test agent."})
         self.assertEqual(self.ollama.requests[-1]["options"]["temperature"], 0.3)
 
+    def test_loaded_configuration_has_a_visible_save_button_that_overwrites_it_without_a_new_entry(self):
+        page = self.new_page()
+        page.goto(self.srv.base + "/dashboard.html")
+        page.wait_for_function("document.querySelectorAll('#model-select option').length == 3")
+        page.click(".burger-btn"); page.evaluate("HeinzDashboard.showPage('cfgs')")
+        page.fill("#cfg-name", "Eins"); page.click("#cfg-save")
+        old = page.evaluate("HeinzProviders.configs()[0]")
+        self.assertEqual(page.locator(".cfg-do-save").count(), 1, "the configuration of the current state has the button")
+        page.evaluate("var e=document.getElementById('param-temp'); e.value=0.7; e.dispatchEvent(new Event('input', {bubbles: true}))")
+        page.click(".cfg-do-save")
+        cfg = page.evaluate("HeinzProviders.configs()")
+        self.assertEqual(len(cfg), 1, "overwritten, not added")
+        self.assertEqual((cfg[0]["id"], cfg[0]["name"], cfg[0]["tone"]["temperature"]), (old["id"], "Eins", 0.7))
+
     def test_loading_a_configuration_of_another_engine_switches_the_dashboard_to_that_engine(self):
         page = self.new_page()
         lit = FakeOpenAI(page, "**/127.0.0.1:9379/**", models=("gemma4-e2b", "other"))

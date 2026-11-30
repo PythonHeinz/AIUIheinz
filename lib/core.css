@@ -367,3 +367,4 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border: 0; bord
 .slots { display: flex; flex-direction: column; gap: 6px; margin: 8px 0; }
 .slots label { display: flex; flex-direction: column; gap: 4px; font-size: .78rem; color: var(--sub); }
 .slots select { width: 100%; }
+.cfg-do-save { margin: 8px 0 0; width: 100%; }
