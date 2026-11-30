@@ -1128,3 +1128,4 @@ Register heißt „Markierungen & Notizen“. „+ Notiz zu dieser Seite“ legt
 - **Offen:** Filter der Modellliste bei angehängtem Bild (bisher nur Ablehnung beim Senden); Handytest Z (Schritt 2); Schritt 3 (Bild erzeugen), Schritt 4 (Funktionsplätze) erst nach Rückmeldung vom Handy.
 
 - **Korrektur nach Handytest (30.11.2026):** Eingabezeile blieb nach dem Senden zweizeilig, weil der Platzhalter im schmaleren Feld (Bildknopf) umbricht und `scrollHeight` mitzählt. Leeres Feld ist jetzt immer eine Zeile (`autosize` in Dashboard und Heinz Chat). Nur simuliert geprüft.
+- **Korrektur nach Handytest (30.11.2026):** Die Android-Fotoauswahl bot keine Kamera. Der Bildknopf öffnet jetzt ein kleines Menü „Foto aufnehmen“ (Feld mit `capture=environment`) und „Aus Galerie wählen“. Test `test_attach_button_offers_camera_and_gallery...`. Nur simuliert; ob die Kamera am Gerät startet, ist Handytest Z.

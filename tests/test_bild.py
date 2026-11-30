@@ -118,6 +118,19 @@ class BildTest(unittest.TestCase):
         self.assertEqual(self.errors, [])
         self.assertEqual(self.external, [])
 
+    def test_attach_button_offers_camera_and_gallery_and_the_camera_field_takes_a_photo(self):
+        page = self.new_page()
+        self.ollama = VisionOllama(page)
+        page.goto(self.srv.base + "/chat.html")
+        page.wait_for_selector("html[data-heinz-chat=ready]", state="attached")
+        page.click("#attach")
+        self.assertEqual(page.locator(".attach-menu button").count(), 2)
+        self.assertEqual(page.get_attribute("input[data-bild-kamera]", "capture"), "environment")
+        page.click("body", position={"x": 5, "y": 5})
+        self.assertEqual(page.locator(".attach-menu").count(), 0, "a tap outside closes the menu")
+        page.set_input_files("input[data-bild-kamera]", self.photo)
+        page.wait_for_selector("#thumbs img", state="visible")
+
     def test_chat_keeps_only_media_ids_in_the_conversation(self):
         page = self.new_page()
         self.ollama = VisionOllama(page)

@@ -445,7 +445,7 @@ Vorher: `git pull`, Server neu starten (oder im Dashboard ☰ „Nach Updates su
 
 Vorbereitung: `git pull`, `bash start.sh`; für LiteRT-LM `litert-lm serve --cors-origin http://localhost:3000`.
 
-- [ ] Heinz Chat und Dashboard: Büroklammer wählt ein Foto aus Galerie oder Kamera, Vorschau erscheint, Entfernen-Knopf löscht es
+- [ ] Heinz Chat und Dashboard: Bildknopf öffnet ein Menü „Foto aufnehmen“ / „Aus Galerie wählen“; beide liefern ein Foto, Vorschau erscheint, Entfernen-Knopf löscht es
 - [ ] Ollama mit bildfähigem Modell: Frage zum Foto wird beantwortet; mit Textmodell kommt der Hinweis „kann keine Bilder lesen“
 - [ ] LiteRT-LM mit bildfähigem Modell (z. B. Gemma): gleiche Probe
 - [ ] Online-Engine (Haken „Online erlauben“ an): Hinweis „Das Bild verlässt das Gerät“ einmal, „nicht mehr fragen“ wirkt; mit Haken aus wird nichts gesendet
