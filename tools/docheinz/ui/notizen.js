@@ -64,10 +64,11 @@ export function renderNotes(keepFocus) {
             if (S.edit === id) {
                 const ed = el('div', 'dh-nedit'), inp = el('input', 'inp'); inp.id = 'nt-tg'; inp.type = 'text'; inp.autocomplete = 'off'; inp.spellcheck = false; inp.placeholder = t('tg_phM'); inp.value = (m.tags || []).join(', ');
                 inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') saveTags(book.id, m.id, inp.value); });
-                const used = allTags.filter(x => !(m.tags || []).some(c => c.toLowerCase() === x.tag.toLowerCase())).slice(0, 10), chips = el('div', 'dh-chips');
-                used.forEach(x => chips.appendChild(btn('pill', '#' + x.tag, { nt: 'tgadd', tag: x.tag })));
+                const used = (S.env.suggest ? S.env.suggest() : allTags.map(x => x.tag)).filter(x => !(m.tags || []).some(c => c.toLowerCase() === x.toLowerCase())).slice(0, 10), chips = el('div', 'dh-chips');
+                used.forEach(x => chips.appendChild(btn('pill', '#' + x, { nt: 'tgadd', tag: x })));
+                chips.appendChild(btn('pill', t('tm_all'), { nt: 'tgman' }));
                 const bt = el('div', 'dh-xb'); bt.append(btn('pill', t('delNo'), { nt: 'tgno' }), btn('pill acc', t('tg_ok'), { nt: 'tgok', b: book.id, m: m.id }));
-                ed.append(chips, inp, bt); row.appendChild(ed);
+                ed.append(chips, inp, el('small', 'help', t('tm_limitN')), bt); row.appendChild(ed);
             }
             box.appendChild(row);
         });
@@ -120,6 +121,7 @@ export function initNotes(env) {
         const d = b.dataset;
         if ('ntc' in d) { S.color = d.ntc; renderNotes(); }
         else if (d.nt === 'close') document.dispatchEvent(new CustomEvent('dh-view', { detail: 'lib' }));
+        else if (d.nt === 'tgman') document.dispatchEvent(new CustomEvent('dh-view', { detail: 'tags' }));
         else if (d.nt === 'notes') { S.notesOnly = !S.notesOnly; renderNotes(); }
         else if (d.nt === 'copy') { try { await navigator.clipboard.writeText(markdown()); S.env.say(S.env.t('nt_copied'), 'ok'); } catch { S.env.say(S.env.t('nt_copyFail'), 'warn'); } }
         else if (d.nt === 'save') download('docheinz-notizen.md', markdown());

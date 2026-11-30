@@ -1857,6 +1857,34 @@ class DocHeinzUiTests(DocHeinzBase):
         p.wait_for_function("() => document.getElementById('reader').dataset.pages > 0")
         self.assertEqual(p.errors, [])
 
+    def test_tags_are_shared_created_in_advance_renamed_merged_and_removed(self):
+        p = self.open(lang="de")
+        self.add(p, ("a.md", "text/markdown", "# Alpha\n\nMut ist wichtig im Leben. Weiter geht es.".encode()))
+        p.wait_for_function("() => document.querySelectorAll('#list .dh-book').length === 1")
+        self.open_menu(p); p.click("#mn-tags"); p.wait_for_selector("#tagman:not([hidden])")
+        p.fill("#tm-new", "Jugendstil, Krimi"); p.click("#tagman [data-tm=add]")
+        self.assertEqual(p.locator("#tagman .dh-tmrow").count(), 2)
+        self.assertIn("noch nicht vergeben", p.locator("#tagman .dh-tmrow").first.inner_text())
+        p.click("#tagman [data-tm=close]")
+        p.click("#list .dh-book .dh-tgbtn")                                      # Buch-Editor: angelegte Schlagwörter sind Vorschläge
+        self.assertTrue(p.locator("#list [data-act=tgadd]:has-text('Jugendstil')").count() == 1)
+        p.click("#list [data-act=tgadd]:has-text('Jugendstil')"); p.click("#list [data-act=tgok]")
+        p.wait_for_timeout(300)
+        p.click("#b-notes"); p.click("#b-menu"); p.wait_for_selector("#menu.open"); p.wait_for_timeout(350); p.click("#mn-tags")
+        row = p.locator("#tagman .dh-tmrow:has-text('Jugendstil')")
+        self.assertIn("1 Bücher", row.inner_text())
+        row.locator("[data-tm=ren]").click(); p.fill("#tm-ren", "Art Nouveau"); p.click("#tagman [data-tm=rok]")
+        p.wait_for_timeout(300)
+        self.assertTrue(p.locator("#tagman .dh-tmrow:has-text('Art Nouveau')").count() == 1)
+        p.locator("#tagman .dh-tmrow:has-text('Krimi') [data-tm=ren]").click(); p.fill("#tm-ren", "art nouveau")
+        p.click("#tagman [data-tm=rok]"); p.click("#tagman [data-tm=rok]")       # erst Rückfrage, dann Zusammenlegen
+        p.wait_for_timeout(300)
+        self.assertEqual(p.locator("#tagman .dh-tmrow").count(), 1)
+        p.click("#tagman [data-tm=del]")
+        self.assertIn("nicht rückgängig", p.locator("#tagman .dh-tmrow").inner_text())
+        p.click("#tagman [data-tm=dok]"); p.wait_for_timeout(300)
+        self.assertEqual(p.locator("#tagman .dh-tmrow").count(), 0)
+
     def test_notes_can_be_sent_to_wikiheinz_through_the_mailbox(self):
         p = self.open(lang="de")
         self.start_book(p, "a.md", "text/markdown", "# Alpha\n\nMut ist wichtig im Leben. Weiter geht es mit Text.".encode())

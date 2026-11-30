@@ -516,3 +516,9 @@ Heinz Chat und Werkzeuge folgen in Schritt 3 und 4; dort stehen die Bänder noch
 - [ ] N3: Angefangene Nachricht, App verlassen, zurück: „Entwurf wiederhergestellt“ in der Glocke mit „Verwerfen“; nach dem Senden verschwindet der Eintrag.
 - [ ] N4: Bild an ein Modell ohne Bildeingabe: Hinweis in der Glocke; liest ein Bildmodell das Bild, nennt der Hinweis es.
 - [ ] N5: Hell/Dunkel, EN/DE: Blatt „Meldungen“ öffnet und schließt, Texte wechseln die Sprache.
+
+### Y27: Schlagwörter verwalten (nur simuliert getestet)
+1. Rechtes Menü (drei Balken), „Schlagwörter verwalten“. Dort neue Schlagwörter vorab anlegen (mehrere mit Komma); sie zeigen „noch nicht vergeben“.
+2. Bei einem Buch (#) und bei einer Notiz (#) erscheinen die angelegten Schlagwörter als Vorschläge; dasselbe Schlagwort lässt sich für Buch und Notiz verwenden. Die Pille „Alle …“ öffnet die Verwaltung.
+3. In der Verwaltung: Stift = umbenennen (wirkt in allen Büchern und Notizen), Name eines vorhandenen Schlagworts = zusammenlegen (erst Rückfrage, dann nochmal OK), Papierkorb = überall entfernen (mit Rückfrage).
+4. Die Zahlen „x Bücher · y Notizen“ stimmen, die Grenzen (8 je Buch, 6 je Notiz, 24 Zeichen) stehen im Hilfetext.

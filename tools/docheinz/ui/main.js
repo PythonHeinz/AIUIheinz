@@ -9,6 +9,8 @@ import { initStat, setStatOpen, resume as renderResume, renderStat } from './sta
 import { isReading } from './vorlesen.js';
 import { collect, markTags } from '../mod/sammlung.js';
 import { initNotes, setNotesOpen, renderNotes } from './notizen.js';
+import { initTags, setTagsOpen } from './schlagwort.js';
+import { suggestions } from '../mod/schlagwort.js';
 import { findCover } from '../mod/cover.js';
 import { inkMap, textAxis, gutterAt, rotated, cropped, skewAngle, leveled, binarized, mainColumns, dewarped } from './seite.js';
 import { scaleCover, photoToPage, enhanceForOcr } from './bild.js';
@@ -138,11 +140,12 @@ function tagRow(b, row) {
     inp.placeholder = t('tg_ph'); inp.value = (b.tags || []).join(', ');
     inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') saveTags(b.id, inp.value); });
     row.append(h, inp);
-    const used = allTags(state.books).filter(x => !hasTag(b, x.tag)).slice(0, 12);
+    const used = suggestions(state.books, state.registry).filter(x => !hasTag(b, x)).slice(0, 12).map(x => ({ tag: x }));
     if (used.length) {
         const lab = document.createElement('small'); lab.className = 'help'; lab.textContent = t('tg_sugg');
         const box = document.createElement('div'); box.className = 'dh-chips';
         used.forEach(x => { const c = document.createElement('button'); c.type = 'button'; c.className = 'pill'; c.dataset.act = 'tgadd'; c.dataset.tag = x.tag; c.textContent = '#' + x.tag; box.appendChild(c); });
+        const more = document.createElement('button'); more.type = 'button'; more.className = 'pill'; more.dataset.act = 'tgman'; more.textContent = t('tm_all'); box.appendChild(more);
         row.append(lab, box);
     }
     const hp = document.createElement('small'); hp.className = 'help'; hp.textContent = t('tg_help'); row.appendChild(hp);
@@ -543,14 +546,14 @@ async function fullSearch() {
 }
 
 // ---------- Aufbau der Oberfläche: Reiter, Menü rechts, Import-Leiste links ----------
-const VIEWS = ['lib', 'notes', 'dict', 'stat'];
+const VIEWS = ['lib', 'notes', 'dict', 'stat', 'tags'];
 function setView(v) {
     if (!VIEWS.includes(v)) v = 'lib';
     state.view = v;
     $('sec-shelf').hidden = v !== 'lib';
     $('b-plus').hidden = v !== 'lib';
     if (v !== 'lib') popOpen(false);
-    setNotesOpen(v === 'notes'); setDictOpen(v === 'dict'); setStatOpen(v === 'stat');
+    setNotesOpen(v === 'notes'); setDictOpen(v === 'dict'); setStatOpen(v === 'stat'); setTagsOpen(v === 'tags');
     document.querySelectorAll('#tabs .dh-ntab').forEach(b => { const on = b.dataset.view === v; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
     window.scrollTo(0, 0);
 }
@@ -589,6 +592,7 @@ function initChrome() {
     $('b-plus').addEventListener('click', (e) => { e.stopPropagation(); menuOpen(false); popOpen($('add-pop').hidden); });
     document.addEventListener('click', (e) => { if (!$('add-pop').hidden && !e.target.closest('#add-pop')) popOpen(false); });
     $('menu-x').addEventListener('click', () => menuOpen(false));
+    $('mn-tags').addEventListener('click', () => { menuOpen(false); setView('tags'); });
     $('menu-scrim').addEventListener('click', () => menuOpen(false));
     document.addEventListener('keydown', (e) => { if (e.key !== 'Escape') return; if ($('menu').classList.contains('open')) menuOpen(false); else popOpen(false); });
     $('mn-theme').addEventListener('click', (e) => { const b = e.target.closest('button[data-th]'); if (!b) return; Heinz.setTheme(b.dataset.th); menuOpen(true); });
@@ -644,7 +648,7 @@ async function openBook(id, jumpTo = null) {
             },
             onProfiles: (list) => { state.profiles = list; HeinzStore.set(K('profiles'), list); },
             marks: rec.marks || [],
-            usedTags: () => markTags(collect(state.books)).map(x => x.tag),
+            usedTags: () => suggestions(state.books, state.registry),
             onMarks: async (list) => { rec.marks = list; try { await state.db.update(id, { marks: list }); } catch { /* Markierungen bleiben im Speicher, bis der Reader schließt */ } },
             onProgress: async ({ ch, frac, pct }) => { Object.assign(rec, { ch, frac, done: pct >= 99 || rec.done && pct >= 95 }); try { await state.db.update(id, { ch, frac, done: rec.done }); } catch { /* Fortschritt ist nicht kritisch */ } },
             onSettings: (p) => { if (p.size) { state.size = p.size; HeinzStore.set(K('size'), p.size); } if (p.theme) { state.theme = p.theme; HeinzStore.set(K('theme'), p.theme); } if (p.font) { state.font = p.font; HeinzStore.set(K('font'), p.font); } if ('gap' in p) { state.gap = p.gap; HeinzStore.set(K('gap'), p.gap ? 1 : 0); } if ('full' in p) { state.full = p.full; HeinzStore.set(K('full'), p.full ? 1 : 0); } if ('btns' in p) { state.btns = p.btns; HeinzStore.set(K('btns'), p.btns ? 1 : 0); } },
@@ -690,9 +694,12 @@ async function start() {
     $('q').addEventListener('input', (e) => { state.q = e.target.value; if (state.ft) closeFt(); render(); });
     $('ft-go').addEventListener('click', fullSearch);
     state.log = HeinzStore.get(K('stats'), {}) || {};
+    state.registry = (() => { const r = HeinzStore.get(K('tags'), []); return Array.isArray(r) ? r.filter(x => typeof x === 'string') : []; })();
     initDict({ db: () => state.db, t, say: msg });
     initStat({ t, lang: () => Heinz.lang, books: () => state.books, log: () => state.log, open: (id) => openBook(id), cover: (b) => { if (!(b.cover instanceof Blob)) return ''; const u = URL.createObjectURL(b.cover); coverUrls.push(u); return u; } });
-    initNotes({ t, say: msg, books: () => state.books, open: (id, jump) => openBook(id, jump), refresh: () => render(), save: async (id, marks) => { try { await state.db.update(id, { marks }); } catch { msg(t('e_open'), 'err'); } } });
+    initTags({ t, say: msg, books: () => state.books, registry: () => state.registry, setRegistry: (l) => { state.registry = l; HeinzStore.set(K('tags'), l); },
+        save: async (id, patch) => { const rec = state.books.find(b => b.id === id); if (rec) Object.assign(rec, patch); try { await state.db.update(id, patch); } catch { msg(t('e_open'), 'err'); } }, refresh: () => render() });
+    initNotes({ t, say: msg, suggest: () => suggestions(state.books, state.registry), books: () => state.books, open: (id, jump) => openBook(id, jump), refresh: () => render(), save: async (id, marks) => { try { await state.db.update(id, { marks }); } catch { msg(t('e_open'), 'err'); } } });
     $('tagbar').addEventListener('click', (e) => { const c = e.target.closest('button[data-tag]'); if (!c) return; state.tag = c.dataset.tag; render(); });
     $('sw-wiki').addEventListener('change', (e) => setWikiOn(e.target.checked));
     $('sw-full').addEventListener('change', (e) => { state.full = e.target.checked; HeinzStore.set(K('full'), state.full ? 1 : 0); });
@@ -715,6 +722,7 @@ async function start() {
         else if (btn.dataset.act === 'tg') { state.tagEdit = id; state.confirm = ''; state.exp = ''; state.ocrAsk = ''; state.photoAsk = ''; render(); const i = document.getElementById('tg-in'); if (i) i.focus(); }
         else if (btn.dataset.act === 'tgno') { state.tagEdit = ''; render(); }
         else if (btn.dataset.act === 'tgok') saveTags(id, document.getElementById('tg-in').value);
+        else if (btn.dataset.act === 'tgman') setView('tags');
         else if (btn.dataset.act === 'tgadd') { const i = document.getElementById('tg-in'); i.value = parseTags(i.value + ',' + btn.dataset.tag).join(', '); i.focus(); }
         else if (btn.dataset.act === 'exp') { state.exp = id; state.confirm = ''; render(); }
         else if (btn.dataset.act === 'xno') { state.exp = ''; render(); }

@@ -333,7 +333,7 @@ body.dh-drop .dh-shelf { outline: 2px dashed var(--acc, var(--pri)); outline-off
 .dh-resumebtn b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dh-rslab { color: var(--acc, inherit); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; font-size: 11px; }
 .dh-rsgo { font-size: 26px; opacity: .6; }
-.dh-stat .dh-fth { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.dh-tagman .dh-fth, .dh-stat .dh-fth { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
 .dh-kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
 .dh-kpi { display: flex; flex-direction: column; gap: 2px; padding: 8px; border: 1px solid var(--line); border-radius: 10px; }
 .dh-kpi b { font-size: 16px; }
@@ -355,7 +355,7 @@ body.dh-drop .dh-shelf { outline: 2px dashed var(--acc, var(--pri)); outline-off
 .dh-tagbar[hidden], .dh-stat[hidden], .dh-resume[hidden] { display: none; }
 
 /* ---------- Notizen-Übersicht ---------- */
-.dh-notes[hidden] { display: none; }
+.dh-notes[hidden], .dh-tagman[hidden] { display: none; }
 .dh-notes { display: flex; flex-direction: column; gap: 8px; }
 .dh-ni { position: relative; display: flex; flex-wrap: wrap; align-items: stretch; border-top: 1px solid var(--line); }
 .dh-xb3 { justify-content: space-between; flex-wrap: nowrap; gap: 6px; margin: 8px 0; }
@@ -444,3 +444,14 @@ body.dh-drop .dh-shelf { outline: 2px dashed var(--acc, var(--pri)); outline-off
 
 .dh-ni { scroll-margin-top: 184px; }
 .dh-ni.ed { background: color-mix(in srgb, var(--acc, #5a96e6) 14%, transparent); border-radius: 0 12px 12px 0; outline: 1px solid color-mix(in srgb, var(--acc, #5a96e6) 45%, transparent); outline-offset: -1px; }
+
+.dh-tmadd { display: flex; gap: 6px; align-items: center; margin: 8px 0; }
+.dh-tmadd .inp { flex: 1; min-width: 0; }
+.dh-tmrow { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-top: 1px solid var(--line); }
+.dh-tmrow .tx { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.dh-tmrow .tx b { display: block; }
+.dh-tmrow .tx small { display: block; opacity: .7; }
+.dh-tmrow .inp { flex: 1; min-width: 0; }
+.dh-tmrow.ask { flex-wrap: wrap; }
+.dh-tmrow.ask .tx { flex: 1 0 100%; }
+#mn-tags { margin: 6px 0 12px; }
