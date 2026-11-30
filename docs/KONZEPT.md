@@ -282,6 +282,11 @@ Videoerzeugung und -auswertung. Der Entwickler will sie offen lassen für den Fa
 ### 20.10 Offen
 Namen der Plätze und der Hub-Einträge; Wunschliste je Platz in der Oberfläche (wie einfach?); ob der Medienspeicher in den Browser oder in `data/` gehört; Browser-Spracherkennung offline oder Cloud (20.5); Pflicht und Form der Kennzeichnung; Heimserver-Details (20.4); Kosten je Bild und je Audiominute in der Anzeige.
 
+### 20.11 Stand Schritt 1 (30.11.2026, Strang AIUIheinz-Bild; Entscheidungen des Entwicklers)
+- **Anbieter:** Google (Gemini-Bildmodelle; Imagen nach Googles Bildseite abgeschaltet), OpenRouter (eigene Images-API) und die frei einstellbare OpenAI-kompatible Engine (`custom`, `images/generations`, `image_url`) zuerst; je Anbieter ein Adapter hinter derselben Funktion. Daten und Quellen: `lib/capabilities.json` Version 3, `docs/SCHNITTSTELLEN.md` Abschnitt 19.
+- **Kostenanzeige:** eine Zeile unter der Eingabe (Dashboard und Heinz Chat gleich): Schätzung vor dem Aufruf, tatsächliche Kosten danach, Summe der Sitzung. **Keine Obergrenze, die einen Aufruf blockiert**, nur Anzeige. Fehlt der Preis: „Preis unbekannt“.
+- **Personen auf Fotos:** keine Erkennung, kein Zusatzdialog; der Hinweis vor dem Senden („Das Bild verlässt das Gerät“) nennt Personen als Beispiel.
+
 ## 21 Testreihen: automatisierte Parameterläufe (11.11.2026, Idee und Beschlüsse des Entwicklers)
 Anlass: Der Entwickler kopiert Testläufe bisher von Hand zwischen App und Strang und liest die Testaufgabe mühsam über dem Eingabefeld. Eine Testautomation soll Läufe unter vielen Parametereinstellungen selbst durchlaufen und die Streaming-Daten einsammeln.
 

@@ -1,6 +1,6 @@
 {
-  "version": 2,
-  "stand": "2026-11-11",
+  "version": 3,
+  "stand": "2026-11-30",
   "note": {
     "en": "Capabilities of engines and models as data. Written by the Models strand from vendor documentation; not verified on the device. Entries marked unknown stay adjustable and are flagged so they can be tried (probe).",
     "de": "Fähigkeiten von Engines und Modellen als Daten. Vom Strang Modelle aus Anbieterdokus zusammengetragen, nicht auf dem Gerät geprüft. Einträge mit „unknown“ bleiben regelbar und werden als ungeklärt markiert, damit man sie ausprobieren kann (Sonde)."
@@ -383,7 +383,49 @@
           "de": "Imagen-Bildmodell (predict)"
         },
         "google": "POST models/<id>:predict with instances and parameters",
-        "status": "belegt"
+        "status": "belegt",
+        "note": {
+          "en": "Google's image page of 2026-11-30 says Imagen models are shut down and names Nano Banana models instead. Do not build a slot on Imagen.",
+          "de": "Googles Bildseite vom 30.11.2026 nennt die Imagen-Modelle abgeschaltet und verweist auf die Nano-Banana-Modelle. Keinen Platz auf Imagen bauen."
+        }
+      },
+      "google_interactions": {
+        "label": {
+          "en": "Google Interactions API (image output)",
+          "de": "Googles Interactions-API (Bildausgabe)"
+        },
+        "google": "POST /v1beta/interactions with input and response_format [{type: image, aspect_ratio, image_size}]",
+        "status": "belegt",
+        "note": {
+          "en": "The image guide of 2026-11-30 shows only this route in its examples. generateContent stays listed in the API reference (not marked legacy). Which route we build on is decided by the probe.",
+          "de": "Die Bildanleitung vom 30.11.2026 zeigt in den Beispielen nur diesen Weg. generateContent steht weiter in der API-Referenz (nicht als veraltet markiert). Welcher Weg gebaut wird, entscheidet die Sonde."
+        }
+      },
+      "openrouter_images": {
+        "label": {
+          "en": "OpenRouter Images API",
+          "de": "OpenRouter Images-API"
+        },
+        "google": null,
+        "openrouter": "POST /api/v1/images with model, prompt, optional n, aspect_ratio, resolution, quality, output_format, response_format, input_references",
+        "status": "belegt",
+        "note": {
+          "en": "Models served only by the Images API fail on chat completions. Which route a model that outputs text and image needs: not stated in the docs, decide per model from the image models list.",
+          "de": "Modelle, die nur über die Images-API laufen, scheitern an den Chat-Completions. Welchen Weg ein Modell mit Text- und Bildausgabe braucht, sagt die Doku nicht: je Modell aus der Bildmodellliste entscheiden."
+        }
+      },
+      "openai_images": {
+        "label": {
+          "en": "OpenAI-style image generation",
+          "de": "Bilderzeugung im OpenAI-Stil"
+        },
+        "google": null,
+        "openai": "POST <base>/images/generations with model, prompt, n, size; response data[] with b64_json (always for GPT image models) or url",
+        "status": "belegt",
+        "note": {
+          "en": "Reference: OpenAI. Local image servers that copy the route (LocalAI and others) are unread: try each one.",
+          "de": "Vorlage: OpenAI. Lokale Bildserver, die den Weg nachbauen (LocalAI und andere), sind ungelesen: je Server ausprobieren."
+        }
       },
       "tts": {
         "label": {
@@ -570,8 +612,9 @@
         ],
         "call": "imagen_predict",
         "chatList": false,
+        "excluded": true,
         "status": "belegt",
-        "basis": "method predict exists in the API reference; names imagen-4.0-generate-001, imagen-4.0-ultra-generate-001 (deprecations page)"
+        "basis": "method predict exists in the API reference; names imagen-4.0-generate-001, imagen-4.0-ultra-generate-001 (deprecations page). Image guide of 2026-11-30: 'Imagen models are shut down', so excluded from slots"
       },
       {
         "id": "google-veo",
@@ -814,7 +857,10 @@
           ],
           "calls": [
             "generate_media",
-            "imagen_predict"
+            "imagen_predict",
+            "google_interactions",
+            "openrouter_images",
+            "openai_images"
           ]
         },
         "mustLabel": true,
@@ -1301,6 +1347,150 @@
       }
     }
   },
+  "mediaOther": {
+    "note": {
+      "en": "Image routes of engines other than Google (research 2026-11-30, vendor pages read via the fetch tool; not tried on the device). Shapes only; prices come from mediaPrices or, for OpenRouter, from the provider at run time.",
+      "de": "Bildwege der Engines außer Google (Recherche 30.11.2026, Anbieterseiten mit dem Abruf-Werkzeug gelesen; am Gerät nicht erprobt). Nur Formen; Preise stehen in mediaPrices oder kommen bei OpenRouter zur Laufzeit vom Anbieter."
+    },
+    "openrouter": {
+      "image_in": {
+        "chatField": "image_url content part in chat messages (OpenAI form)",
+        "chatStatus": "vermutet",
+        "imagesApiField": "input_references: [{type: image_url, image_url: {url: https URL or base64 data URL}}]",
+        "limits": "formats, sizes and number of references: not stated, varies by provider",
+        "detect": "architecture.input_modalities contains image (GET /api/v1/models, GET /api/v1/images/models)",
+        "status": "belegt (Images API field, detection); vermutet (chat part)"
+      },
+      "image_out": {
+        "call": "openrouter_images",
+        "endpoint": "POST /api/v1/images",
+        "models": "GET /api/v1/images/models; GET /api/v1/models?output_modalities=image (default list returns text models only; all with output_modalities=all)",
+        "request": "model, prompt required; optional resolution, aspect_ratio, n, quality, output_format, response_format ('b64_json' default or 'url': signed URL, expires after 24 hours)",
+        "response": "data[] with b64_json or url and media_type; usage with cost in USD when available; expires_at with URLs",
+        "billing": "completed generations billed in full, failed or cancelled not (502); a url response is billed once stored",
+        "errors": "402 openrouter_in_flight_budget (transient, wait Retry-After), 402 openrouter_credits, 403 openrouter_key_limit",
+        "status": "belegt"
+      },
+      "price": {
+        "source": "provider",
+        "where": "per-endpoint records (pricing[] with billable output_image, input_image, input_reference; unit image, megapixel or token; cost_usd; variant such as 2k, 4k) and the model list pricing fields (prompt, completion, image, request; USD per token or image). Sentinel -1 means the price depends on the routed provider, 0 means free.",
+        "rule": "take the numbers from the response of the provider; never keep an own table; show 'price unknown' for -1 or missing fields",
+        "status": "belegt"
+      }
+    },
+    "openai": {
+      "image_in": {
+        "chatField": "image_url content part in chat messages (OpenAI form)",
+        "status": "vermutet"
+      },
+      "image_out": {
+        "call": "openai_images",
+        "endpoint": "POST <base>/images/generations (edits: POST <base>/images/edits)",
+        "response": "data[] with b64_json (returned by default for GPT image models) or url (not for GPT image models); revised_prompt is not returned for GPT image models; token usage only in streaming completion events (input_tokens, output_tokens, total_tokens)",
+        "requestFields": "model, prompt, n, size: from prior knowledge, not read (the request section of the page was cut off)",
+        "usesFor": "the free 'custom' engine: own image servers, later the home server",
+        "status": "belegt (response); vermutet (request fields)"
+      },
+      "price": {
+        "source": "unknown",
+        "rule": "no price table kept for this route; a custom engine shows 'price unknown' unless the user enters a price per image for that engine",
+        "status": "unbekannt"
+      }
+    }
+  },
+  "mediaPrices": {
+    "asOf": "2026-11-30",
+    "note": {
+      "en": "Prices only from vendor statements. The Google pricing page carries no date; asOf is the day it was read. Always show 'about' and the date; where an item or a field is missing, the app shows 'price unknown' and never guesses. The code computes, the model never does.",
+      "de": "Preise nur aus Anbieterangaben. Die Preisseite von Google trägt kein Datum; asOf ist der Tag des Lesens. Immer „etwa“ und das Datum zeigen; fehlt ein Eintrag oder Feld, zeigt die App „Preis unbekannt“ und rät nie. Der Code rechnet, nie das Modell."
+    },
+    "currency": "USD",
+    "source": "https://ai.google.dev/gemini-api/docs/pricing",
+    "tier": "paid, standard",
+    "freeTierPrivacy": "On the pricing page every listed free tier is marked 'used to improve our products: yes'; relevant for photos (KONZEPT 19.5, 20.7).",
+    "items": [
+      {
+        "id": "gemini-3.1-flash-image",
+        "engine": "google",
+        "kind": "image_out",
+        "unit": "image",
+        "usd": { "0.5K": 0.045, "1K": 0.067, "2K": 0.101, "4K": 0.151 },
+        "perMillionImageTokens": 60,
+        "status": "belegt"
+      },
+      {
+        "id": "gemini-3-pro-image",
+        "engine": "google",
+        "kind": "image_out",
+        "unit": "image",
+        "usd": { "1K": 0.134, "2K": 0.134, "4K": 0.24 },
+        "perMillionImageTokens": 120,
+        "status": "belegt",
+        "note": "per-token figure is inferred by the page reader from the batch row: less certain"
+      },
+      {
+        "id": "gemini-2.5-flash-image",
+        "engine": "google",
+        "kind": "image_out",
+        "unit": "image",
+        "usd": { "1K": 0.039 },
+        "perMillionImageTokens": 30,
+        "status": "belegt",
+        "note": "up to 1024x1024; model nears shutdown (lifecycle)"
+      },
+      {
+        "id": "gemini-3.5-flash",
+        "engine": "google",
+        "kind": "vision_read",
+        "unit": "million tokens",
+        "usd": { "in": 1.5, "out": 9.0 },
+        "status": "belegt",
+        "note": "no split of image and audio input listed"
+      },
+      {
+        "id": "gemini-3-flash-preview",
+        "engine": "google",
+        "kind": "vision_read",
+        "unit": "million tokens",
+        "usd": { "in": 0.5, "inAudio": 1.0, "out": 3.0 },
+        "status": "belegt"
+      },
+      {
+        "id": "gemini-3.1-flash-lite",
+        "engine": "google",
+        "kind": "vision_read",
+        "unit": "million tokens",
+        "usd": { "in": 0.25, "inAudio": 0.5, "out": 1.5 },
+        "status": "belegt"
+      },
+      {
+        "id": "gemini-2.5-flash",
+        "engine": "google",
+        "kind": "vision_read",
+        "unit": "million tokens",
+        "usd": { "in": 0.3, "inAudio": 1.0, "out": 2.5 },
+        "status": "belegt"
+      },
+      {
+        "id": "gemini-2.5-flash-lite",
+        "engine": "google",
+        "kind": "vision_read",
+        "unit": "million tokens",
+        "usd": { "in": 0.1, "inAudio": 0.3, "out": 0.4 },
+        "status": "belegt"
+      }
+    ],
+    "imageTokens": {
+      "note": "How many tokens one photo costs as input is not stated for the current models (the old figure 258 per 768 px tile is a third-party value). The estimate for vision.read therefore uses the size of the resized image only as an upper bound and is marked 'estimate'; after the call usageMetadata gives the real tokens.",
+      "status": "unbekannt"
+    },
+    "unknownRule": "A model without an item here (and every non-Google engine except OpenRouter) shows 'price unknown'. OpenRouter prices come from the provider (mediaOther.openrouter.price).",
+    "estimateRule": {
+      "image_out": "price of the item for the chosen size times the number of images (n)",
+      "vision_read": "input tokens (upper bound) times the input price plus an assumed output length times the output price; always labelled 'estimate'",
+      "after": "real cost from the response where the vendor reports tokens or cost (Google usageMetadata, OpenRouter usage.cost); otherwise 'actual cost not reported'"
+    }
+  },
   "sources": {
     "S1": "https://ai.google.dev/gemini-api/docs/openai",
     "S2": "https://ai.google.dev/api/models",
@@ -1310,6 +1500,12 @@
     "S6": "https://ai.google.dev/edge/litert-lm/cli/configuration",
     "S7": "https://ai.google.dev/edge/litert-lm/cli/openai_server",
     "S8": "output of `litert-lm serve --help` on the developer's phone, 2026-11-10",
-    "S9": "lib/providers.js, dashboard.html (own code)"
+    "S9": "lib/providers.js, dashboard.html (own code)",
+    "S10": "https://ai.google.dev/gemini-api/docs/image-generation (read 2026-11-30)",
+    "S11": "https://ai.google.dev/gemini-api/docs/pricing (read 2026-11-30, page undated)",
+    "S12": "https://openrouter.ai/docs/features/multimodal/image-generation (read 2026-11-30)",
+    "S13": "https://openrouter.ai/docs/features/multimodal/images (read 2026-11-30)",
+    "S14": "https://openrouter.ai/docs/api-reference/list-available-models (read 2026-11-30)",
+    "S15": "https://developers.openai.com/api/reference/resources/images (read 2026-11-30, request section cut off)"
   }
 }

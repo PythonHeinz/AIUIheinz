@@ -314,6 +314,64 @@ class MediaGoogleTest(unittest.TestCase):
         self.assertAlmostEqual(usd_per_minute, 0.03, places=3)
 
 
+class MediaPricesTest(unittest.TestCase):
+    """Version 3 (30.11.2026, strand Bild): prices only from vendor statements, 'price unknown' instead of guessing."""
+    P = CAP["mediaPrices"]
+
+    def test_header_and_items(self):
+        self.assertRegex(self.P["asOf"], r"^\d{4}-\d{2}-\d{2}$")
+        self.assertTrue(self.P["source"].startswith("https://"))
+        ids = [i["id"] for i in self.P["items"]]
+        self.assertEqual(len(ids), len(set(ids)))
+        for i in self.P["items"]:
+            self.assertIn(i["status"], STATUS, i["id"])
+            self.assertIn(i["kind"], ("image_out", "vision_read"), i["id"])
+            self.assertIsInstance(i["usd"], dict, i["id"])
+            for v in i["usd"].values():
+                self.assertGreaterEqual(v, 0, i["id"])
+            if i["kind"] == "vision_read":
+                self.assertIn("in", i["usd"])
+                self.assertIn("out", i["usd"])
+
+    def test_image_prices_are_sorted_by_size(self):
+        for i in self.P["items"]:
+            if i["kind"] == "image_out":
+                vals = [i["usd"][k] for k in ("0.5K", "1K", "2K", "4K") if k in i["usd"]]
+                self.assertEqual(vals, sorted(vals), i["id"])
+
+    def test_priced_image_models_have_a_media_rule_that_makes_images(self):
+        for i in self.P["items"]:
+            if i["kind"] == "image_out":
+                r = media_rule(i["engine"], i["id"])
+                self.assertIsNotNone(r, i["id"])
+                self.assertIn("image", r["out"], i["id"])
+
+    def test_unknown_price_rule_is_stated(self):
+        self.assertIn("price unknown", self.P["unknownRule"])
+        self.assertEqual(self.P["imageTokens"]["status"], "unbekannt")
+        self.assertEqual(CAP["mediaOther"]["openai"]["price"]["status"], "unbekannt")
+
+    def test_openrouter_price_comes_from_the_provider(self):
+        price = CAP["mediaOther"]["openrouter"]["price"]
+        self.assertEqual(price["source"], "provider")
+        self.assertIn("-1", price["where"])
+
+    def test_new_calls_are_known_and_used_by_image_make(self):
+        calls = CAP["media"]["calls"]
+        need = CAP["media"]["functions"]["image.make"]["needs"]["calls"]
+        for c in ("openrouter_images", "openai_images", "google_interactions"):
+            self.assertIn(c, calls)
+            self.assertIn(c, need)
+        self.assertEqual(CAP["mediaOther"]["openrouter"]["image_out"]["call"], "openrouter_images")
+        self.assertEqual(CAP["mediaOther"]["openai"]["image_out"]["call"], "openai_images")
+
+    def test_imagen_is_excluded_from_slots(self):
+        self.assertTrue(media_rule("google", "imagen-4.0-generate-001").get("excluded"))
+        out = resolve_slot({"function": "image.make", "ranking": [{"engine": "google", "family": "^imagen-", "pick": "newest"}]},
+                           {"google": ["imagen-4.0-generate-001"]})
+        self.assertEqual(out[0], "unavailable")
+
+
 class ProvidersTest(unittest.TestCase):
     """Engines researched on 11.11.2026 (SCHNITTSTELLEN 17): shape of the entries and resolution of the hosts."""
     OWN = ("openrouter", "groq", "mistral", "ollama-cloud", "llamacpp")
