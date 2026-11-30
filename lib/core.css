@@ -371,3 +371,9 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border: 0; bord
 .msg-img[data-bt] { cursor: pointer; }
 .bild-text { margin: 0 0 8px; padding: 8px 10px; border-left: 2px solid var(--edge); color: var(--sub); font-size: .85em; line-height: 1.4; white-space: pre-wrap; }
 .gen-key { cursor: pointer; text-decoration: underline; }
+.vis { display: inline-flex; flex: none; margin-left: 8px; color: var(--sub); opacity: .5; }
+.vis .ic { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.vis-yes { color: var(--pri, var(--accent, currentColor)); opacity: 1; }
+.vis-unknown .ic { stroke-dasharray: 2.5 2.5; }
+.vis-no { opacity: .35; position: relative; }
+.vis-no::after { content: ''; position: absolute; left: 1px; right: 1px; top: 50%; border-top: 1.7px solid currentColor; transform: rotate(-40deg); }

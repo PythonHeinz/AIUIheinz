@@ -241,6 +241,18 @@ class SlotTest(unittest.TestCase):
         self.assertEqual(page.locator(".bild-text").count(), 0)
         self.assertEqual(self.errors, [])
 
+    def test_model_list_shows_a_marker_for_reading_images_yes_no_unknown(self):
+        page = self.new_page()
+        page.goto(self.srv.base + "/dashboard.html")
+        page.wait_for_function("window.HeinzDashboard && HeinzDashboard.ready === true", timeout=15000)
+        page.click("#model-chip")
+        page.wait_for_selector("#model-list .mrow")
+        page.wait_for_function("document.querySelectorAll('#model-list .vis-yes').length >= 1 && document.querySelectorAll('#model-list .vis-no').length >= 1", timeout=15000)
+        row = lambda n: page.locator('#model-list .mwrap', has=page.locator('[data-model="%s"]' % n))
+        self.assertEqual(row("vis-model").locator(".vis-yes").count(), 1, "reads images")
+        self.assertEqual(row("txt-model").locator(".vis-no").count(), 1, "does not read images")
+        self.assertEqual(self.errors, [])
+
     def test_chat_uses_the_image_slot_of_its_configuration_for_creating_images(self):
         page = self.new_page()
         self.chat_with(page, bildErzeugen={"provider": "openrouter", "model": "img/maker", "aspect": "16:9", "n": 2})
