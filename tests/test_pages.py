@@ -3061,6 +3061,18 @@ class PageTest(unittest.TestCase):
             self.assertEqual(self.external, [])
         self.assertIn("Katalog", page.inner_text("h1"))
 
+    def test_catalog_bell_is_a_52_by_30_pill_with_a_44_px_tap_target_and_holds_99_plus(self):
+        page = self.catalog()
+        r = page.evaluate("""(() => { var b = document.querySelectorAll('#b-bell .bell'), o = [];
+            b.forEach(e => { var q = e.getBoundingClientRect(); o.push([Math.round(q.width), Math.round(q.height), getComputedStyle(e, '::before').top]); });
+            return o; })()""")
+        self.assertEqual(len(r), 4)
+        for w, h, top in r:
+            self.assertEqual(h, 30); self.assertGreaterEqual(w, 52); self.assertLessEqual(w, 64)
+            self.assertEqual(top, "-7px", "tap target reaches 44 px")
+        self.assertTrue(page.evaluate("document.querySelector('#b-bell .bell.blinkt').getAnimations().length > 0 || window.matchMedia('(prefers-reduced-motion: reduce)').matches"))
+        self.assertTrue(page.evaluate("!!document.querySelector('#b-bell .bell use[href$=\"#i-bell\"]')"))
+
     def test_catalog_copy_button_hands_over_markup_without_catalog_internals(self):
         page = self.catalog()
         page.evaluate("window.__c = null; Heinz.copy = function (t) { window.__c = t; return Promise.resolve(); }")

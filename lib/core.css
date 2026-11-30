@@ -385,3 +385,35 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border: 0; bord
 .vb .round { background: rgba(40,40,44,.85); color: #fff; border: 1px solid rgba(255,255,255,.2); }
 .vb .ic { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .msg-img[data-medium]:not([data-bt]) { cursor: zoom-in; }
+
+/* ---------- Bell and message history (docs/agent/BRIEFING_Designer_Meldungen.md) ----------
+   .bell = pill under the status-ring logo: bell symbol + counter of unread messages. Colour = highest severity: .info blue, .warn orange, .fehler red,
+   .leer grey (no counter). .blinkt = something needs a look: the 4 px halo pulses (same colour, no blur) and the bell swings once per beat.
+   Reduced motion: no blinking, a calm dot at the top right instead. The tap target is 44 px high although the pill itself is 30 px.
+   Not a LED: the person LED is a flat slit under the person button; the bell is a pill with symbol and number. */
+.bell { --b: var(--muted); position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-width: 52px; height: 30px; padding: 0 8px; border-radius: 99px; border: 1px solid var(--ol); background: var(--card); color: var(--b); font: 600 .74rem var(--font); line-height: 1; cursor: pointer; flex: none; }
+.bell::before { content: ""; position: absolute; inset: -7px -4px; }
+.bell .i { width: 16px; height: 16px; }
+.bell .n { font-variant-numeric: tabular-nums; min-width: 1ch; text-align: center; }
+.bell.leer .n { display: none; }
+.bell.info { --b: var(--blue); border-color: color-mix(in srgb, var(--b) 50%, transparent); background: color-mix(in srgb, var(--b) 14%, var(--card)); }
+.bell.warn { --b: var(--orange); border-color: color-mix(in srgb, var(--b) 55%, transparent); background: color-mix(in srgb, var(--b) 18%, var(--card)); }
+.bell.fehler { --b: var(--red); border-color: color-mix(in srgb, var(--b) 55%, transparent); background: color-mix(in srgb, var(--b) 18%, var(--card)); }
+.bell.blinkt { animation: bell-pulse 1.6s ease-in-out infinite; }
+.bell.blinkt .i { animation: bell-ring 1.6s ease-in-out infinite; transform-origin: 50% 12%; }
+@keyframes bell-pulse { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--b) 0%, transparent); } 50% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--b) 35%, transparent); } }
+@keyframes bell-ring { 0%, 36%, 100% { transform: rotate(0); } 8% { transform: rotate(14deg); } 16% { transform: rotate(-12deg); } 26% { transform: rotate(6deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .bell.blinkt, .bell.blinkt .i { animation: none; }
+  .bell.blinkt::after { content: ""; position: absolute; top: -3px; right: -3px; width: 9px; height: 9px; border-radius: 50%; background: var(--b); border: 2px solid var(--surf); }
+}
+/* History rows (in a .bsheet): dot, text, time; buttons below. Colours as the bell. */
+.mv-list { display: flex; flex-direction: column; gap: 6px; }
+.mv-row { --n: var(--blue); display: grid; grid-template-columns: 9px 1fr auto; gap: 4px 10px; align-items: start; padding: 10px 12px; border-radius: 14px; background: color-mix(in srgb, var(--n) 10%, var(--surf)); border: 1px solid color-mix(in srgb, var(--n) 40%, transparent); color: var(--txt); font-size: .86rem; line-height: 1.4; }
+.mv-row.warn { --n: var(--orange); } .mv-row.fehler { --n: var(--red); }
+.mv-row::before { content: ""; width: 9px; height: 9px; margin-top: 5px; border-radius: 50%; background: var(--n); }
+.mv-row time { margin-top: 2px; font: .72rem var(--mono); color: var(--muted); }
+.mv-row .acts { grid-column: 2 / 4; display: flex; flex-wrap: wrap; gap: 6px; }
+.mv-row .acts .pill { min-height: 30px; padding: 0 12px; font-size: .78rem; }
+.mv-empty { padding: 14px 4px; text-align: center; color: var(--muted); font-size: .85rem; }
+
