@@ -1210,3 +1210,8 @@ Register heißt „Markierungen & Notizen“. „+ Notiz zu dieser Seite“ legt
 - Weiter: `gemini-2.5-flash-image` wird am 2027-03-15 abgeschaltet (Ersatz `gemini-3.1-flash-lite-image`), steht schon als Hinweis im Eintrag. Nicht übernommen: Embeddings, Decision, Robotics, Gemma (kein Bezahlpreis), Werkzeug- und Agentenpreise (Suche 14 USD je 1000 Anfragen nach 5000 frei je Monat, Obergrenze 1500 je Tag).
 - Nur Daten, am Gerät nichts getestet. `test_capabilities`, `test_bild` grün.
 
+### 2026-11-30 AIUIheinz-Modelle: Denkregeln der neuen Anbieter als Entwurf
+- `lib/capabilities.json` `models`: sechs Regeln mit `thinkingDraft` (gelesen wird noch nichts, bis der Engine-Code das Feld sendet): `groq-gpt-oss` (Stufen low/medium/high, nicht abschaltbar, `reasoning_effort`), `groq-qwen3` (none/default), `mistral-magistral` (Stufen aus Fremd-Wrapper, drittquelle), `openrouter-reasoning` (eine Regel für alle Modelle, `reasoning.effort`; Modelle ohne Denken ignorieren das Feld), `ollama-cloud-gpt-oss`, `ollama-cloud-think-toggle` (Namensvermutung).
+- Offen (Sonde): ob OpenRouter im Feld `supported_parameters` der Modellliste anzeigt, welche Modelle denken; ob Mistral die Denkspur getrennt liefert; ob `think` bei Ollama Cloud wie lokal wirkt.
+- Test `test_think_drafts_of_other_engines` neu. `test_capabilities`, `test_bild_slots`, `test_rules` grün; nur Daten, nichts am Gerät.
+

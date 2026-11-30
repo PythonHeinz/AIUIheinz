@@ -427,6 +427,30 @@ class ProvidersTest(unittest.TestCase):
         self.assertFalse(lv["canDisable"])
         self.assertEqual(lv["effortMap"][lv["fast"]], "low")
 
+    def test_think_drafts_of_other_engines(self):
+        drafts = [m for m in CAP["models"] if m["engine"] in ("groq", "mistral", "openrouter", "ollama-cloud")]
+        self.assertEqual({m["engine"] for m in drafts}, {"groq", "mistral", "openrouter", "ollama-cloud"})
+        for m in drafts:
+            self.assertNotIn("thinking", m, m["id"])   # drafts until the engine code sends the field
+            t = m["thinkingDraft"]
+            self.assertIn(t["kind"], ("level", "toggle"), m["id"])
+            self.assertIn(m["status"], STATUS)
+            re.compile(m["match"])
+            if m["engine"] in ("groq", "mistral"):
+                self.assertEqual(t["via"], "reasoning_effort", m["id"])
+        def rule(eng, mid):
+            for m in drafts:
+                if m["engine"] == eng and re.search(m["match"], mid, re.I):
+                    return m["id"]
+        self.assertEqual(rule("groq", "openai/gpt-oss-120b"), "groq-gpt-oss")
+        self.assertEqual(rule("groq", "qwen/qwen3-32b"), "groq-qwen3")
+        self.assertIsNone(rule("groq", "llama-3.3-70b-versatile"))
+        self.assertEqual(rule("mistral", "magistral-medium-latest"), "mistral-magistral")
+        self.assertIsNone(rule("mistral", "mistral-small-latest"))
+        self.assertEqual(rule("openrouter", "anthropic/claude-sonnet"), "openrouter-reasoning")
+        self.assertEqual(rule("ollama-cloud", "gpt-oss:120b"), "ollama-cloud-gpt-oss")
+        self.assertFalse([m for m in drafts if m["id"] == "groq-gpt-oss"][0]["thinkingDraft"]["canDisable"])
+
     def test_no_cloud_engine_has_thread_setting(self):
         for eid in ("openrouter", "groq", "mistral", "ollama-cloud"):
             self.assertEqual(CAP["engines"][eid]["params"]["num_thread"]["state"], "off", eid)
