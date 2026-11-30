@@ -54,7 +54,7 @@ export function overview(list, log, now = Date.now()) {
     const books = (list || []).map(rec => { const pct = percent(rec, rec.ch, rec.frac); return { rec, secs: +rec.secs || 0, pct, left: remaining(rec, pct) }; });
     return {
         today: (log && log[dayKey(now)]) || 0, week: sumDays(log, 7, now),
-        total: books.reduce((a, b) => a + b.secs, 0),
+        total: Math.max(books.reduce((a, b) => a + b.secs, 0), sumDays(log, 7, now)),   // Gesamt nie kleiner als die letzten 7 Tage (z. B. nach gelöschtem Buch)
         done: books.filter(b => b.rec.done || b.pct >= 99).length, started: books.filter(b => b.rec.lastRead && !(b.rec.done || b.pct >= 99)).length,
         books: books.filter(b => b.secs > 0).sort((a, b) => b.secs - a.secs),
     };

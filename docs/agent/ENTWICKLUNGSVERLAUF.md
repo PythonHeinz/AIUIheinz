@@ -1234,3 +1234,4 @@ Register heißt „Markierungen & Notizen“. „+ Notiz zu dieser Seite“ legt
 - Tests: `ChatBellTests` (3) in `test_meldungen.py`; Chat-Teile von `test_pages`, `test_bild`, `test_bild_slots`, `test_store` lesen die Glocke. Voller Lauf: alles grün bis auf bekannte Flacker (`test_docheinz`); gefundener Rest war `.mv-more[hidden]` ohne Regel in `chat.html` (ergänzt).
 - Nur simuliert getestet; Handytest N in `docs/HANDYTEST.md`.
 - Offen: Schritt 4 (Werkzeuge convert2, docHeinz, WikiHeinz, Setup) nach Rückmeldung vom Handy; Hub bleibt Band.
+- docHeinz Statistik (Entwickler 30.11.2026, Handy-Screenshot): „Gesamt“ zeigte 10 min bei „Letzte 7 Tage“ 11 min (Buchzeiten und Tagesprotokoll laufen getrennt, z. B. nach einem gelöschten Buch). Gesamt ist jetzt mindestens so groß wie die letzten 7 Tage. Die Karte „Weiterlesen“ steht in der Bibliothek, nicht in der Statistik. Nur simuliert getestet.
