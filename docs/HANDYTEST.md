@@ -428,3 +428,16 @@ Messwerte (Tempo je Eintrag, Trefferquote an einem Testsatz) bitte an den Strang
 2. Notizen: eine Farbe antippen, das Auswahlfeld zeigt „Alle · N“ mit der Zahl der gefilterten Einträge, auch die Schlagwort-Zahlen passen sich an.
 3. Kopieren, Exportieren, An WikiHeinz stehen nebeneinander in einer Zeile; Text lesbar, nichts abgeschnitten.
 4. Notizzeilen sind rund ein Drittel flacher: farbiger Balken links, Zitat einzeilig, darunter kleine Zeile; Symbole #, Teilen, Löschen waagerecht und gut treffbar. Tipp auf die Zeile öffnet das Buch an der Stelle; Schlagwort-Editor klappt weiter auf.
+
+### Y35: Entwurf überlebt App-Wechsel und Seitenwechsel (Strang AIUIheinz-Fix-Zustand, 30.11.2026; nur simuliert getestet: Neuladen und simuliertes „im Hintergrund“, nicht das Entladen durch Android)
+Vorher: `git pull`, Server neu starten (oder im Dashboard ☰ „Nach Updates suchen“). Am besten in der installierten App prüfen.
+1. **Audit und Quelltext:** Dashboard, Person Audit, Quelltext in das Kontextfeld einfügen, einen Prompt tippen. Zu einer anderen App wechseln, dort Text kopieren, zurückkehren: Person Audit, Quelltext und Prompt sind da; oben steht „Entwurf wiederhergestellt“ mit „Verwerfen“; **kein** Band „… geladen …“ und die Person ist nicht auf Heinz zurückgesprungen.
+2. **Neuer Quelltext:** den kopierten Text ins Kontextfeld einfügen (ersetzen oder anhängen): funktioniert, der Prompt bleibt.
+3. **Länger weg:** dieselbe Probe nach mehreren Minuten und nach Beenden der App durch Android (andere schwere App öffnen oder in der Aufgabenübersicht wegwischen und neu öffnen). Nach dem Wegwischen von Hand ist der Entwurf da, wenn die App vorher im Hintergrund war (Sichern beim Verlassen).
+4. **Ton und eigener Prompt:** vor dem Wechsel einen Regler (Temperatur) bewegen und im Prompt-Fenster einen eigenen Prompt schreiben: nach der Rückkehr stehen beide so da (nicht die Werte der dem Modell zugeordneten Konfiguration). Kontextfenster und Threads sind unverändert.
+5. **Hub → Werkzeug → zurück:** im Dashboard Eingabe tippen, über den Ring in den Hub, ein Werkzeug öffnen, zurück ins Dashboard: Eingabe, Quelltext und Person sind da. Dasselbe im Heinz Chat (angefangene Nachricht und Stelle in der Unterhaltung).
+6. **Senden leert:** Eingabe abschicken, App wechseln, zurück: die abgeschickte Eingabe kommt nicht wieder; ohne Quelltext verschwindet der Hinweis. (Mit Quelltext bleibt die offene Unterhaltung samt Person erhalten.)
+7. **Verwerfen:** „Verwerfen“ antippen: die Seite lädt neu wie bei einem kalten Start (Heinz, leere Felder, die zugeordnete Konfiguration lädt mit Band).
+8. **Kalter Start unverändert:** App am nächsten Tag öffnen (Entwurf älter als 12 Stunden) oder ohne Eingabe neu starten: Start mit Heinz wie bisher, kein Hinweis.
+9. **Modellwechsel danach:** ein anderes Modell mit zugeordneter Konfiguration wählen: seine Konfiguration lädt weiterhin mit Band.
+

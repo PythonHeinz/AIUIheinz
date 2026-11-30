@@ -3834,6 +3834,186 @@ class PageTest(unittest.TestCase):
         self.assertEqual(page.request.get(self.srv.base + "/sw.js").status, 200)
 
 
+    # ---------- Entwurf (Strang AIUIheinz-Fix-Zustand, 30.11.2026): Eingabe, Quelltext, Person überleben Neuladen (Android entlädt die Seite) ----------
+    DRAFT_HIDE = "Object.defineProperty(document, 'visibilityState', {value: 'hidden', configurable: true}); document.dispatchEvent(new Event('visibilitychange'))"
+    DRAFT_READ = "async (k) => { await HeinzStore.reload(k); return HeinzStore.get(k, null); }"
+
+    def draft_flush(self, page, key="heinz_entwurf_dashboard"):
+        """the page goes to the background (visibilitychange hidden); returns the stored draft once it is in IndexedDB"""
+        page.evaluate(self.DRAFT_HIDE)
+        d = page.evaluate(self.DRAFT_READ, key)
+        page.evaluate("Object.defineProperty(document, 'visibilityState', {value: 'visible', configurable: true})")
+        return d
+
+    def draft_assign_config(self, page, model="gemma2:2b", person="creative", ctx=4096):
+        """a configuration assigned to the model: a cold start loads it (person, prompt, tone, runtime) and shows the band 'loaded'"""
+        return page.evaluate("""([m, p, c]) => { const cfg = HeinzProviders.saveConfig({name: 'Cold ' + p, provider: 'ollama', model: m, person: p, prompt: 'Config prompt', tone: {temperature: 0.2, top_p: 0.5, top_k: 10}, stop: [], runtime: {ctx: c, threads: 3}});
+            HeinzProviders.setModelConfig('ollama', m, cfg.id); return cfg.id; }""", [model, person, ctx])
+
+    def test_draft_brings_back_person_text_prompt_and_tone_after_a_reload_and_the_assigned_configuration_does_not_overwrite_them(self):
+        page = self.new_page()
+        page.goto(self.srv.base + "/dashboard.html")
+        page.wait_for_function("document.querySelectorAll('#model-select option').length == 3")
+        self.draft_assign_config(page)
+        # the user works: Audit, source text, prompt text, own tone; context window set by hand
+        page.click("#mode-bar [data-mode=audit]")
+        page.fill("#context", "SOURCE TEXT to audit")
+        page.fill("#query", "Check the safety notes")
+        page.evaluate("var e=document.getElementById('param-temp'); e.value=0.35; e.dispatchEvent(new Event('input', {bubbles: true})); var c=document.getElementById('param-ctx'); c.value=6144; c.dispatchEvent(new Event('input', {bubbles: true}))")
+        threads = page.input_value("#param-threads")
+        chats_before = page.evaluate("JSON.stringify([HeinzStore.get('heinz_chats', []), HeinzStore.get('heinz_current', null)])")
+        d = self.draft_flush(page)
+        self.assertEqual((d["person"], d["eingabe"], d["kontext"]), ("audit", "Check the safety notes", "SOURCE TEXT to audit"))
+        self.assertNotIn("ctx", json.dumps(d), "the runtime (context window, threads) is never part of the draft")
+        # the app is unloaded in the background and comes back: reload
+        page.reload()
+        self.assertEqual(page.evaluate("HeinzDashboard.settings.mode"), "audit", "the person is not reset to Heinz and not replaced by the assigned configuration")
+        self.assertEqual(page.input_value("#query"), "Check the safety notes")
+        self.assertEqual(page.input_value("#context"), "SOURCE TEXT to audit")
+        page.wait_for_timeout(1500)   # the model list is there: the assigned configuration would have loaded by now
+        self.assertEqual(page.evaluate("HeinzDashboard.settings.mode"), "audit")
+        self.assertTrue(page.is_hidden("#cfg-auto"), "no band 'loaded …': the draft is restored, not the configuration")
+        self.assertTrue(page.is_visible("#draft-note"))
+        self.assertEqual(page.evaluate("HeinzDashboard.settings.params.temp"), 0.35, "the user's tone stays")
+        self.assertEqual(page.input_value("#param-ctx"), "6144", "context window and threads are not touched by the draft")
+        self.assertEqual(page.input_value("#param-threads"), threads)
+        self.assertEqual(page.evaluate("JSON.stringify([HeinzStore.get('heinz_chats', []), HeinzStore.get('heinz_current', null)])"), chats_before, "the draft changes no conversation")
+        self.assertEqual(self.errors, [])
+        # a model change afterwards still loads the configuration of the new model
+        cid = self.draft_assign_config(page, "qwen2.5:3b", "wilson", 2048)
+        self.set_model(page, "qwen2.5:3b")
+        page.wait_for_function("HeinzDashboard.settings.mode === 'wilson'")
+        self.assertTrue(page.is_visible("#cfg-auto"))
+        self.assertIn("loaded with qwen2.5:3b", page.inner_text("#cfg-auto"))
+
+    def test_without_a_draft_the_assigned_configuration_loads_at_the_start_as_before(self):
+        page = self.new_page()
+        page.goto(self.srv.base + "/dashboard.html")
+        page.wait_for_function("document.querySelectorAll('#model-select option').length == 3")
+        self.draft_assign_config(page)
+        page.click("#mode-bar [data-mode=audit]")   # a person alone is no draft: nothing unsent
+        self.assertIsNone(self.draft_flush(page))
+        page.reload()
+        page.wait_for_function("HeinzDashboard.settings.mode === 'creative'", timeout=15000)
+        page.wait_for_selector("#cfg-auto:not([hidden])")
+        self.assertIn("loaded with gemma2:2b", page.inner_text("#cfg-auto"))
+        self.assertTrue(page.is_hidden("#draft-note"))
+
+    def test_draft_older_than_twelve_hours_is_dropped_and_the_start_stays_on_heinz(self):
+        page = self.new_page()
+        page.goto(self.srv.base + "/dashboard.html")
+        page.wait_for_function("document.querySelectorAll('#model-select option').length == 3")
+        page.evaluate("HeinzStore.set('heinz_entwurf_dashboard', {v: 1, ts: Date.now() - 13 * 3600 * 1000, person: 'audit', eingabe: 'old', kontext: 'old source', ton: null, ownOn: false, ownPrompt: ''})")
+        page.reload()
+        self.assertEqual(page.evaluate("HeinzDashboard.settings.mode"), "heinz")
+        self.assertEqual(page.input_value("#query"), "")
+        self.assertEqual(page.input_value("#context"), "")
+        self.assertTrue(page.is_hidden("#draft-note"))
+        self.assertIsNone(page.evaluate(self.DRAFT_READ, "heinz_entwurf_dashboard"), "an expired draft is deleted")
+        # a fresh one (11 hours) still counts
+        page.evaluate("HeinzStore.set('heinz_entwurf_dashboard', {v: 1, ts: Date.now() - 11 * 3600 * 1000, person: 'audit', eingabe: 'fresh', kontext: 'src', ton: null, ownOn: false, ownPrompt: ''})")
+        page.reload()
+        self.assertEqual(page.input_value("#query"), "fresh")
+        self.assertEqual(page.evaluate("HeinzDashboard.settings.mode"), "audit")
+
+    def test_sending_empties_the_draft_and_discard_goes_back_to_a_cold_start(self):
+        page = self.new_page()
+        page.goto(self.srv.base + "/dashboard.html")
+        page.wait_for_function("document.querySelectorAll('#model-select option').length == 3")
+        page.fill("#query", "Half a question")
+        self.assertEqual(self.draft_flush(page)["eingabe"], "Half a question")
+        page.click("#send-btn")
+        page.wait_for_function("document.querySelectorAll('.msg-assistant').length > 0 && !document.querySelector('#send-btn').classList.contains('stopping')")
+        self.assertIsNone(self.draft_flush(page), "sending deletes the draft (no source text left)")
+        # discard: the draft is gone and the page starts cold
+        self.draft_assign_config(page)
+        page.click("#mode-bar [data-mode=audit]")
+        page.fill("#context", "SOURCE"); page.fill("#query", "Q")
+        self.assertIsNotNone(self.draft_flush(page))
+        page.reload()
+        self.assertTrue(page.is_visible("#draft-note"))
+        with page.expect_navigation():
+            page.click("#draft-note .pill")
+        page.wait_for_function("window.HeinzDashboard && HeinzDashboard.ready === true", timeout=15000)
+        page.wait_for_function("HeinzDashboard.settings.mode === 'creative'", timeout=15000)   # cold start: the assigned configuration loads
+        self.assertEqual(page.input_value("#query"), "")
+        self.assertIsNone(page.evaluate(self.DRAFT_READ, "heinz_entwurf_dashboard"))
+
+    def test_an_open_conversation_of_the_draft_person_stays_open_with_its_scroll_position(self):
+        page = self.new_page(chunks=("Line\n\n" * 60,))
+        page.goto(self.srv.base + "/dashboard.html")
+        page.wait_for_function("document.querySelectorAll('#model-select option').length == 3")
+        page.click("#mode-bar [data-mode=audit]")
+        page.fill("#context", "SOURCE TEXT")
+        self.send(page, "First question")
+        page.evaluate("document.getElementById('chat-container').scrollTop = 0")
+        page.fill("#query", "Next question")
+        d = self.draft_flush(page)
+        self.assertEqual(d["scroll"]["unten"], False)
+        page.reload()
+        self.assertEqual(page.evaluate("HeinzDashboard.settings.mode"), "audit")
+        self.assertEqual(page.evaluate("HeinzDashboard.chatHistory.length"), 2, "the conversation did not move to the list")
+        self.assertEqual(page.input_value("#context"), "SOURCE TEXT")
+        self.assertEqual(page.input_value("#query"), "Next question")
+        self.assertEqual(page.evaluate("document.getElementById('chat-container').scrollTop"), 0)
+
+    def test_drafts_stay_on_the_device_and_out_of_every_backup(self):
+        page = self.new_page()
+        page.goto(self.srv.base + "/dashboard.html")
+        page.wait_for_function("document.querySelectorAll('#model-select option').length == 3")
+        page.fill("#query", "private text")
+        self.assertIsNotNone(self.draft_flush(page))
+        for with_keys in ("false", "true"):
+            keys = page.evaluate("async () => Object.keys(await HeinzStore.exportAll(%s))" % with_keys)
+            self.assertEqual([k for k in keys if k.startswith("heinz_entwurf")], [])
+        page.evaluate("HeinzStore.importAll({heinz_entwurf_dashboard: JSON.stringify({v: 1, ts: Date.now(), eingabe: 'from a backup'})})")
+        page.wait_for_timeout(200)
+        page.reload()
+        self.assertEqual(page.input_value("#query"), "private text", "a backup does not bring drafts in")
+
+    def test_the_draft_is_written_after_a_pause_and_not_with_every_key(self):
+        page = self.new_page()
+        page.goto(self.srv.base + "/dashboard.html")
+        page.wait_for_function("document.querySelectorAll('#model-select option').length == 3")
+        page.evaluate("() => { window.__writes = 0; const o = HeinzStore.set; HeinzStore.set = function (k, v) { if (k === 'heinz_entwurf_dashboard') window.__writes++; return o.apply(this, arguments); }; }")
+        page.click("#query")
+        page.keyboard.type("typing fast", delay=20)
+        self.assertEqual(page.evaluate("window.__writes"), 0, "nothing is written while typing")
+        page.wait_for_timeout(900)
+        self.assertEqual(page.evaluate("window.__writes"), 1, "one write after the pause")
+
+    def test_heinz_chat_brings_back_the_unsent_message_and_sending_clears_it(self):
+        page = self.new_page()
+        page.goto(self.srv.base + "/chat.html")
+        page.wait_for_selector("html[data-heinz-chat=ready]", state="attached")
+        page.wait_for_function("document.getElementById('mod-t').textContent.indexOf('gemma2:2b') >= 0")
+        page.fill("#q", "Half written message")
+        d = self.draft_flush(page, "heinz_entwurf_chat")
+        self.assertEqual(d["eingabe"], "Half written message")
+        page.reload()
+        page.wait_for_selector("html[data-heinz-chat=ready]", state="attached")
+        self.assertEqual(page.input_value("#q"), "Half written message")
+        self.assertTrue(page.is_visible("#draft-note"))
+        page.click("#send")
+        page.wait_for_selector("#log .msg.a")
+        self.assertIsNone(self.draft_flush(page, "heinz_entwurf_chat"), "sending deletes the draft")
+        # discard
+        page.fill("#q", "Another one")
+        self.draft_flush(page, "heinz_entwurf_chat")
+        page.reload()
+        page.wait_for_selector("html[data-heinz-chat=ready]", state="attached")
+        page.click("#draft-no")
+        self.assertEqual(page.input_value("#q"), "")
+        self.assertTrue(page.is_hidden("#draft-note"))
+        self.assertIsNone(page.evaluate(self.DRAFT_READ, "heinz_entwurf_chat"))
+        # older than twelve hours: dropped
+        page.evaluate("HeinzStore.set('heinz_entwurf_chat', {v: 1, ts: Date.now() - 13 * 3600 * 1000, eingabe: 'old', chatId: 0, scroll: {top: 0, unten: true}})")
+        page.reload()
+        page.wait_for_selector("html[data-heinz-chat=ready]", state="attached")
+        self.assertEqual(page.input_value("#q"), "")
+        self.assertEqual(self.errors, [])
+
+
 def load_tests(loader, tests, pattern):
     """HEINZ_SHARD=<i>/<n>: run only every n-th test (counted by name), so run_all.sh can run the page tests in parallel processes.
     Each process starts its own server on its own port; the tests do not share state."""
