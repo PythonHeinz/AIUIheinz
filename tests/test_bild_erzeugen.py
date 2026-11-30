@@ -316,6 +316,31 @@ class ErzeugenTest(unittest.TestCase):
         self.assertEqual(page.input_value("#gen-engine"), other)
         self.assertEqual(self.errors, [])
 
+    def test_price_field_placeholder_and_estimate_show_the_list_price_for_a_google_model_on_a_custom_engine(self):
+        page = self.new_page()
+        page.goto(self.srv.base + "/dashboard.html")
+        page.wait_for_function("window.HeinzDashboard && HeinzDashboard.ready === true", timeout=15000)
+        cors = {"access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "*"}
+
+        def google(route):
+            if route.request.method == "OPTIONS":
+                return route.fulfill(status=204, headers=cors)
+            return route.fulfill(status=200, content_type="application/json", headers=cors, body=json.dumps(
+                {"data": [{"id": "models/gemini-3.1-flash-image"}], "models": [{"name": "models/gemini-3.1-flash-image", "supportedGenerationMethods": ["generateContent"]}]}))
+        page.route("https://generativelanguage.googleapis.com/**", google)
+        page.evaluate("HeinzProviders.setOnlineAllowed(true); HeinzProviders.setCustomUrl('https://generativelanguage.googleapis.com/v1beta/openai'); HeinzProviders.setKey('custom', 'AIza-x')")
+        page.reload()
+        page.wait_for_function("window.HeinzDashboard && HeinzDashboard.ready === true", timeout=15000)
+        self.open_panel(page)
+        page.select_option("#gen-engine", "custom")
+        page.wait_for_selector("#gen-model, #gen-model-free", state="attached")
+        if page.locator("#gen-model-free").count():
+            page.fill("#gen-model-free", "models/gemini-3.1-flash-image")
+            page.dispatch_event("#gen-model-free", "change")
+        self.assertEqual(page.get_attribute("#gen-preis", "placeholder"), "0.067")
+        self.assertIn("0.0670", page.inner_text(".gen-cost"))
+        self.assertIn("price list", page.inner_text(".gen-cost"))
+
     def test_a_price_per_image_entered_in_the_dashboard_is_used_for_estimate_and_after_cost_without_provider_amount(self):
         page = self.new_page()
         page.goto(self.srv.base + "/dashboard.html")
