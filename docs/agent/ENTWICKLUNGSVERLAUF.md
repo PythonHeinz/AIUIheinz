@@ -1170,3 +1170,4 @@ Register heißt „Markierungen & Notizen“. „+ Notiz zu dieser Seite“ legt
 - `docs/HANDYTEST.md`: Handytest-Bestätigungen vom 30.11. (19:32) eingetragen, neuer Block H (Schritte aus Teil B nur am Gerät prüfbar). `AUFTRAG_Handbuch.md`: Fokus ergänzt.
 - Offen: Protokoll der frischen Probe liefern, dann Teil B aus dem Protokoll schreiben; Beschriftungen in A5 (Statusring-Farben, Menünamen) am Gerät abgleichen. Nur Dokumente und Test; App, `lib/`, Server, Hub, Setup unverändert.
 
+- 30.11.2026 (AIUIheinz-Bild): Dashboard-Bildfenster: Bei „API-Schlüssel fehlt“ ist der Hinweis antippbar (`.gen-key`): schaltet die Dashboard-Engine auf diese Engine und öffnet ☰ → Engine, wo das Schlüsselfeld steht (Option `zumSchluessel` in baueErzeugen). Nur im Dashboard; Heinz Chat unverändert. Nur simuliert getestet. Hinweis: Erzeugte Bilder und ihr Auftrag (`ki`/`gen`) bleiben absichtlich außerhalb des Kontexts des Chatmodells.

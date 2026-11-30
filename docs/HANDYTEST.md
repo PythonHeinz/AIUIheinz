@@ -492,3 +492,4 @@ Diese Schritte stehen im Handbuch (`docs/benutzer/`) als „zu prüfen“. Erst 
 - [ ] B10 und B11: Neustart des Handys, danach Start; Update im Hub und `git pull`.
 - [ ] A5: Beschriftungen des Rundgangs gegen die App abgleichen (Statusring-Farben, Hub-Reiter, Menünamen im Dashboard).
 
+- Z8: Dashboard, Bildfenster, Engine OpenRouter ohne Schlüssel: Hinweis „Schlüssel fehlt. Antippen zum Eintragen.“ führt zur Engine-Seite.
