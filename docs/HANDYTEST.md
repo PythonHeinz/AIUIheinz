@@ -493,3 +493,4 @@ Diese Schritte stehen im Handbuch (`docs/benutzer/`) als „zu prüfen“. Erst 
 - [ ] A5: Beschriftungen des Rundgangs gegen die App abgleichen (Statusring-Farben, Hub-Reiter, Menünamen im Dashboard).
 
 - Z8: Dashboard, Bildfenster, Engine OpenRouter ohne Schlüssel: Hinweis „Schlüssel fehlt. Antippen zum Eintragen.“ führt zur Engine-Seite.
+- Z9: Bild erzeugen, Bildmodus aus, Chatmodell fragen „Was hast du gerade erzeugt?“: es nennt den Auftrag und weiß, dass es das Bild nicht sieht. Im Heinz Chat: Funken-Knopf lang drücken öffnet Format und Anzahl.

@@ -136,7 +136,7 @@ class ErzeugenTest(unittest.TestCase):
         self.assertTrue(msgs[1]["ki"] and len(msgs[1]["medien"]) == 1)
         self.assertEqual(self.errors, [])
 
-    def test_a_normal_message_after_an_image_does_not_send_the_image_job_to_the_model(self):
+    def test_a_normal_message_after_an_image_sends_the_job_and_a_text_note_but_never_the_image(self):
         page = self.go_chat(online=True)
         page.evaluate("localStorage.setItem('heinz_gen', JSON.stringify({ provider: 'openrouter', model: 'img/maker' }))")
         self.open_panel(page)
@@ -148,8 +148,20 @@ class ErzeugenTest(unittest.TestCase):
         page.fill("#q", "Thanks")
         page.click("#send")
         page.wait_for_function("document.querySelectorAll('.msg.a').length > 1 && !document.querySelector('.msg.a .cur')")
-        users = [m for m in self.ollama.requests[-1]["messages"] if m["role"] == "user"]
-        self.assertEqual([m["content"] for m in users], ["Thanks"], "image job and image are not part of the model context")
+        msgs = self.ollama.requests[-1]["messages"]
+        users = [m["content"] for m in msgs if m["role"] == "user"]
+        self.assertEqual(users, ["a blue cube", "Thanks"], "the model knows what was asked for")
+        self.assertTrue(any(m["role"] == "assistant" and "Image generated" in m["content"] for m in msgs), "a text note stands for the image")
+        self.assertTrue(all("images" not in m for m in msgs), "the image itself never goes to the chat model")
+
+    def test_chat_overlay_has_aspect_and_count_and_a_change_stays_in_the_chat(self):
+        page = self.go_chat(online=True)
+        page.evaluate("localStorage.setItem('heinz_gen', JSON.stringify({ provider: 'openrouter', model: 'img/maker', aspect: '1:1', n: 1 }))")
+        self.open_panel(page)
+        self.assertTrue(page.is_visible("#gen-aspect") and page.is_visible("#gen-n"), "format and count can be set in the Heinz Chat")
+        page.select_option("#gen-aspect", "16:9")
+        self.assertEqual(page.evaluate("JSON.parse(localStorage.getItem('heinz_gen')).aspect"), "1:1", "the dashboard value stays")
+        self.assertEqual(self.errors, [])
 
     # ---------- Dashboard ----------
     def test_dashboard_creates_an_image_with_the_label_and_exports_the_line(self):
