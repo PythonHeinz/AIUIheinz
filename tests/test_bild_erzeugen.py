@@ -208,6 +208,21 @@ class ErzeugenTest(unittest.TestCase):
         self.assertEqual(key, "AIza-x")
         self.assertEqual(body["generationConfig"]["imageConfig"], {"aspectRatio": "1:1"})
 
+    def test_engine_choice_stays_usable_in_the_grey_dashboard_panel_so_one_can_leave_an_engine_without_key(self):
+        page = self.new_page()
+        page.goto(self.srv.base + "/dashboard.html")
+        page.wait_for_function("window.HeinzDashboard && HeinzDashboard.ready === true", timeout=15000)
+        page.evaluate("HeinzProviders.setOnlineAllowed(true)")   # no key for OpenRouter
+        self.open_panel(page)
+        page.select_option("#gen-engine", "openrouter")
+        self.assertTrue(page.evaluate("document.querySelector('.gen-panel').classList.contains('gen-grau')"), "grey: key missing")
+        self.assertEqual(page.evaluate("getComputedStyle(document.querySelector('.gen-eng')).pointerEvents"), "auto", "the engine field is not blocked")
+        page.evaluate("HeinzProviders.setKey('openrouter', 'k')")
+        other = page.evaluate("[...document.querySelectorAll('#gen-engine option')].map(o => o.value).filter(v => v !== 'openrouter')[0]")
+        page.select_option("#gen-engine", other)
+        self.assertEqual(page.input_value("#gen-engine"), other)
+        self.assertEqual(self.errors, [])
+
     def test_a_price_per_image_entered_in_the_dashboard_is_used_for_estimate_and_after_cost_without_provider_amount(self):
         page = self.new_page()
         page.goto(self.srv.base + "/dashboard.html")
