@@ -355,10 +355,14 @@
             <small id="think-note"></small>
         </div>
 
+        <div id="bild-ask" class="notice" role="alert" hidden style="margin: 0 0 8px"></div>
+        <div id="thumbs" class="thumbs" hidden></div>
+        <div id="costline" class="costline" role="status" hidden></div>
         <div class="prompt" id="prompt-wrap">
             <textarea id="query" rows="1" data-i18n-ph="queryPh" placeholder="What should Heinz do?"></textarea>
             <button class="ibtn xp" type="button" data-click="toggleFull" data-arg="prompt-wrap" data-i18n-title="expandTitle" title="Full screen editor"><svg class="i sm"><use href="lib/icons.svg#i-expand"/></svg></button>
             <span class="pbtns">
+                <button class="round attach-btn" id="attach" type="button" aria-label="Attach image"><svg class="i"><use href="lib/icons.svg#i-image"/></svg></button>
                 <button class="round voice-btn" type="button" data-click="startListening" data-i18n-title="micTitle" title="Speech input"><svg class="i"><use href="lib/icons.svg#i-mic"/></svg></button>
                 <button class="round acc" id="send-btn" type="button" data-click="askGemma" data-i18n-title="send" title="Send"><svg class="i"><use href="lib/icons.svg#i-send"/></svg></button>
             </span>
@@ -597,6 +601,8 @@
                 <div id="upd-status" class="help" style="min-height:16px"></div>
                 <div class="caps grp" style="margin-top:22px"><span data-i18n="bkTitle">Backup</span></div>
                 <label class="chkrow"><input type="checkbox" id="bk-keys"><span data-i18n="bkKeys">Include API keys (keep the file safe)</span></label>
+                <label class="chkrow"><input type="checkbox" id="bk-media"><span id="bk-media-t">Include images</span></label>
+                <div class="st-btns"><button class="pill" type="button" data-click="cleanMedia"><svg class="i sm"><use href="lib/icons.svg#i-trash"/></svg><span data-i18n="mediaClean">Remove unused images</span></button></div>
                 <div class="st-btns"><button class="pill" type="button" data-click="exportBackup"><svg class="i sm"><use href="lib/icons.svg#i-download"/></svg><span data-i18n="bkExport">Export backup</span></button><button class="pill" type="button" data-click="pickBackupFile"><svg class="i sm"><use href="lib/icons.svg#i-save"/></svg><span data-i18n="bkImport">Import backup</span></button></div>
                 <input type="file" id="bk-file" accept="application/json,.json" hidden data-change="importBackup">
                 <div id="bk-status" class="help" style="min-height:16px"></div>

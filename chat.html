@@ -70,7 +70,11 @@ body { margin: 0; background: var(--bg); color: var(--txt); font-family: var(--f
     <div id="store-note" class="notice warn" role="status" hidden style="margin: 0 0 8px"></div>
     <div id="draft-note" class="notice" role="status" hidden style="margin: 0 0 8px"><span id="draft-t"></span><div class="q-btns" style="gap:8px;margin-top:8px"><button class="pill" type="button" id="draft-no"></button></div></div>
     <div id="log"></div>
+    <div id="bild-ask" class="notice" role="alert" hidden style="margin: 0 0 8px"></div>
+    <div id="thumbs" class="thumbs" hidden></div>
+    <div id="costline" class="costline" role="status" hidden></div>
     <div class="comp">
+        <button class="round attach-btn" id="attach" type="button" aria-label="Attach image"><svg class="i"><use href="/lib/icons.svg#i-image"/></svg></button>
         <textarea id="q" rows="1" autocomplete="off"></textarea>
         <button class="round acc" id="send" type="button" aria-label="Send"><svg class="i"><use href="/lib/icons.svg#i-send"/></svg></button>
     </div>

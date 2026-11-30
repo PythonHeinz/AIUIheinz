@@ -1942,11 +1942,12 @@ class PageTest(unittest.TestCase):
         parts = g.requests[-1][2]["contents"][0]["parts"]
         self.assertEqual(parts[0], {"text": "read"})
         self.assertEqual(parts[1], {"inlineData": {"mimeType": "image/jpeg", "data": "QUJD"}})
-        # other engines never receive images
+        # Ollama gets images as base64 in message.images (Auftrag Bild Schritt 2), no data URL
         sent = []
         page.route("http://localhost:11434/api/chat", lambda r: (sent.append(r.request.post_data), r.fulfill(status=200, content_type="application/x-ndjson", headers={"access-control-allow-origin": "*"}, body='{"message":{"content":"ok"},"done":true}\n')))
         page.evaluate("""async () => { await HeinzProviders.chat('ollama', { model: 'm', messages: [{ role: 'user', content: 'x', images: [{ mime: 'image/jpeg', data: 'QUJD' }] }] }); }""")
-        self.assertTrue(sent and "images" not in sent[-1] and "QUJD" not in sent[-1])
+        body = json.loads(sent[-1])
+        self.assertEqual(body["messages"][-1]["images"], ["QUJD"])
 
     def test_native_google_sends_generation_config_with_top_k_and_key_only_in_header(self):
         page, g = self.gemini_page()

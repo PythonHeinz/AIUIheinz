@@ -72,7 +72,7 @@ Seit Phase 2 (13.11.2026) gibt es **keine Kreise** mehr: Die Dateien liegen in E
 <!-- graph:begin -->
 Von einem Skript erzeugt (`python3 tests/modulegraph.py --write`), nicht von Hand ändern. Ebene 0 importiert keine Datei des Ordners; jede Datei liegt eine Ebene über ihrer höchsten Abhängigkeit, Importe gehen nur nach unten.
 
-**Dashboard** (`lib/dashboard/`, 33 Dateien)
+**Dashboard** (`lib/dashboard/`, 34 Dateien)
 
 | Ebene | Datei | importiert |
 |---|---|---|
@@ -81,6 +81,7 @@ Von einem Skript erzeugt (`python3 tests/modulegraph.py --write`), nicht von Han
 | 0 | `failsafe.js` | – |
 | 0 | `hooks.js` | – |
 | 0 | `state.js` | – |
+| 1 | `bild.js` | `base`, `state` |
 | 1 | `i18n.js` | `hooks`, `state` |
 | 1 | `sliders.js` | `base` |
 | 2 | `persist.js` | `base`, `hooks`, `i18n`, `state` |
@@ -107,7 +108,7 @@ Von einem Skript erzeugt (`python3 tests/modulegraph.py --write`), nicht von Han
 | 13 | `send.js` | `base`, `build`, `caps`, `i18n`, `messages`, `persist`, `pixelbar`, `preload`, `protocol`, `state`, `status`, `wissen` |
 | 14 | `series.js` | `base`, `caps`, `clipboard`, `i18n`, `preload`, `protocol`, `send`, `state` |
 | 15 | `actions.js` | `base`, `caps`, `config`, `configs`, `conversations`, `engine`, `entwurf`, `menu`, `messages`, `params`, `persist`, `preload`, `protocol`, `quick`, `send`, `series`, `settings`, `speech`, `speedtest`, `state`, `update` |
-| 15 | `init.js` | `base`, `caps`, `config`, `configs`, `conversations`, `engine`, `entwurf`, `hooks`, `i18n`, `menu`, `messages`, `params`, `persist`, `preload`, `quick`, `send`, `series`, `settings`, `sliders`, `speedtest`, `state`, `status`, `update`, `wissen` |
+| 15 | `init.js` | `base`, `bild`, `caps`, `config`, `configs`, `conversations`, `engine`, `entwurf`, `hooks`, `i18n`, `menu`, `messages`, `params`, `persist`, `preload`, `quick`, `send`, `series`, `settings`, `sliders`, `speedtest`, `state`, `status`, `update`, `wissen` |
 | 16 | `main.js` | `actions`, `base`, `build`, `caps`, `config`, `conversations`, `engine`, `i18n`, `init`, `menu`, `messages`, `params`, `persist`, `pixelbar`, `preload`, `protocol`, `quick`, `send`, `series`, `settings`, `speech`, `state`, `status` |
 
 **Heinz Chat** (`lib/chat/`, 12 Dateien)

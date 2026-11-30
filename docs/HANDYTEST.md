@@ -441,3 +441,15 @@ Vorher: `git pull`, Server neu starten (oder im Dashboard ☰ „Nach Updates su
 8. **Kalter Start unverändert:** App am nächsten Tag öffnen (Entwurf älter als 12 Stunden) oder ohne Eingabe neu starten: Start mit Heinz wie bisher, kein Hinweis.
 9. **Modellwechsel danach:** ein anderes Modell mit zugeordneter Konfiguration wählen: seine Konfiguration lädt weiterhin mit Band.
 
+## Z Bild anhängen und auswerten (Strang AIUIheinz-Bild, Schritt 2; bisher nur simuliert)
+
+Vorbereitung: `git pull`, `bash start.sh`; für LiteRT-LM `litert-lm serve --cors-origin http://localhost:3000`.
+
+- [ ] Heinz Chat und Dashboard: Büroklammer wählt ein Foto aus Galerie oder Kamera, Vorschau erscheint, Entfernen-Knopf löscht es
+- [ ] Ollama mit bildfähigem Modell: Frage zum Foto wird beantwortet; mit Textmodell kommt der Hinweis „kann keine Bilder lesen“
+- [ ] LiteRT-LM mit bildfähigem Modell (z. B. Gemma): gleiche Probe
+- [ ] Online-Engine (Haken „Online erlauben“ an): Hinweis „Das Bild verlässt das Gerät“ einmal, „nicht mehr fragen“ wirkt; mit Haken aus wird nichts gesendet
+- [ ] Kostenzeile: vor dem Senden Schätzung, danach tatsächliche Kosten (OpenRouter, Google), lokale Engine „ohne Kosten“, sonst „Preis unbekannt“
+- [ ] Foto mit Ortsdaten: gesendetes Bild ist verkleinert und ohne Ortsdaten
+- [ ] Unterhaltung neu laden: Bild erscheint wieder; Dashboard-Menü zeigt Medienspeicher-Größe, „Unbenutzte Bilder löschen“ wirkt, Sicherung enthält die Bilder
+

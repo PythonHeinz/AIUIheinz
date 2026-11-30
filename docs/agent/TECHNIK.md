@@ -126,3 +126,9 @@ Wer ein lokales Modell anspricht (jede Seite, jedes neue Tool), liest zuerst `do
 - **Konfigurationen (13.11.2026):** gemeinsame Schlüssel `heinz_configs` (Liste) und `heinz_chat_config` (Id der dem Heinz Chat zugewiesenen) in `lib/providers.js`, nur dort lesen/schreiben (landen über `lib/store.js` im localStorage). Zuweisung im Dashboard (Knopf „Im Heinz Chat verwenden“) und auf `tools/configs`. Die zugewiesene Konfiguration überstimmt für ihr Modell die Chat-Einstellungen; ihre Laufzeit schreibt der Chat nie.
 - **Takt vor dem Start:** Module der Seite dürfen auf Modulebene Timer starten (`status.js`), aber ihr Code darf nicht auf Daten aus `applyDashboardData` (Modi, Texte) zugreifen, ohne zu prüfen, dass sie geladen sind. Auf dem Handy dauert der Start mitunter über 3 s.
 
+## Bilder (seit 30.11.2026)
+- Bilddaten liegen nur im Medienspeicher (IndexedDB `heinz`, Store `media`, `lib/shared/medien.js`), nie in `HeinzStore` (nur JSON-Strings) und nie in Unterhaltungen (dort nur `medien: [id]`).
+- `lib/shared/*.js` darf weder `window.Heinz*` noch `document.getElementById` lesen (`test_rules.py`): Sprache und Preisdaten als Parameter aus `base.js` der Seite durchreichen.
+- Tests des Dashboards müssen auf `HeinzDashboard.ready === true` warten, bevor sie Engines wählen. Seitenmenü-Texte mit `text_content` lesen, wenn die Seite verborgen sein kann.
+- Preise nur aus Anbieterangaben (`mediaPrices`); die Kostenschätzung ist eine Obergrenze, nie ein Versprechen.
+
