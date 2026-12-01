@@ -1,1 +1,2 @@
-let LANG='de',LOC='de-DE';
+import {NS} from './ns.js';
+NS.LANG='de',NS.LOC='de-DE';

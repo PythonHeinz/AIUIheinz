@@ -6,7 +6,7 @@ await p.goto(`${BASE}/index.html`);await p.waitForTimeout(1500);
 const out=await p.evaluate(async()=>{const W=(t=450)=>new Promise(x=>setTimeout(x,t));const r={};
 // Rezept löschen + Rückgängig
 const n0=S.rez.length;const id=S.rez[0].id;tab('rez');await W();rzOpen(id);await W();
-r.hasLink=!!document.querySelector('#main [onclick^="rzDelAsk"]');
+r.hasLink=!!document.querySelector('#main [data-click^="rzDelAsk"]');
 rzDelAsk(id);await W();r.ask=document.body.innerText.includes('Rezept löschen?');
 shEl().querySelector('.btns .btn').click();await W();
 r.deleted=[n0,S.rez.length,R.name];r.undo=!!UNDO;

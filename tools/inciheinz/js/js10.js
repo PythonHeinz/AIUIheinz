@@ -1,3 +1,5 @@
+import {NS} from './ns.js';
+NS.inflRaw=inflRaw;NS.unzipFiles=unzipFiles;NS.xmlText=xmlText;NS.colIx=colIx;NS.xlsxRows=xlsxRows;NS.hsh=hsh;NS.stampAll=stampAll;NS.codeLabel=codeLabel;NS.camDone=camDone;NS.tierHist=tierHist;
 /* ---------- XLSX lesen (v1.0.1) ---------- */
 async function inflRaw(u8){const ds=new DecompressionStream('deflate-raw');const w=ds.writable.getWriter();w.write(u8);w.close();return new Uint8Array(await new Response(ds.readable).arrayBuffer())}
 async function unzipFiles(buf){const u=new Uint8Array(buf),dv=new DataView(buf);let e=u.length-22;while(e>=0&&dv.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw 0;const n=dv.getUint16(e+10,true);let p=dv.getUint32(e+16,true);const out={};
@@ -12,9 +14,12 @@ const ix=ref?colIx(ref):r.length;while(r.length<ix)r.push('');r[ix]=v;return mm}
 return rows.filter(r=>r.some(c=>String(c).trim()!==''))}
 /* ---------- Aufnahme-/Änderungsdatum ---------- */
 function hsh(s){let h=5381;for(let k=0;k<s.length;k++)h=((h<<5)+h+s.charCodeAt(k))|0;return String(h)}
-function stampAll(){const t=today();(S.items||[]).forEach(i=>{const c=Object.assign({},i,{chg:'',h:'',foto:i.foto?i.foto.length:0});const h=hsh(JSON.stringify(c));if(i.h!==h){if(i.h)i.chg=t;i.h=h}})}
+function stampAll(){const t=NS.today();(NS.S.items||[]).forEach(i=>{const c=Object.assign({},i,{chg:'',h:'',foto:i.foto?i.foto.length:0});const h=hsh(JSON.stringify(c));if(i.h!==h){if(i.h)i.chg=t;i.h=h}})}
 
-function codeLabel(s){const own=ownId(s);if(own)return own.name;const code=s.replace(/\s+/g,'');const h=S.items.find(i=>i.ean&&(i.ean===code||i.ean===s));return h?h.name:s}
-function camDone(cs){if(cs.length===1){handleCode(cs[0]);return}openSheet(`<h2>${cs.length} Codes erkannt</h2><div class="s" style="margin-bottom:6px">Wähle, welcher Code gelten soll.</div>`+cs.map(c=>`<div class="hit" onclick="closeSheet();handleCode(${attr(c)})"><b>${esc(codeLabel(c))}</b><div class="s" style="font-family:ui-monospace,Menlo,Consolas,monospace">${esc(c)}</div></div>`).join('')+`<div class="btns"><button class="btn sec" onclick="closeSheet();camStart()">Nochmal scannen</button></div>`)}
-function tierHist(i,o){const a=i.bezug.filter(y=>y.lief===o.lief&&(y.nr||'')===(o.nr||'')&&Math.round(y.menge*1000)===Math.round(o.menge*1000)).sort((x,y)=>x.datum<y.datum?-1:x.datum>y.datum?1:0).reverse();if(a.length<2)return '';return `<div class="cap" style="margin:14px 0 2px">Bisherige Preise</div>`+a.map(y=>`<div class="kv"><span>${dde(y.datum)}</span><span>${eur(y.preis)}</span></div>`).join('')}
-
+function codeLabel(s){const own=NS.ownId(s);if(own)return own.name;const code=s.replace(/\s+/g,'');const h=NS.S.items.find(i=>i.ean&&(i.ean===code||i.ean===s));return h?h.name:s}
+function camDone(cs){if(cs.length===1){NS.handleCode(cs[0]);return}NS.openSheet(`<h2>${cs.length} Codes erkannt</h2><div class="s" style="margin-bottom:6px">Wähle, welcher Code gelten soll.</div>`+cs.map(c=>`<div class="hit" data-click="closeSheet_handleCode" data-click-a0="${NS.attr(c)}"><b>${NS.esc(codeLabel(c))}</b><div class="s" style="font-family:ui-monospace,Menlo,Consolas,monospace">${NS.esc(c)}</div></div>`).join('')+`<div class="btns"><button class="btn sec" data-click="closeSheet_camStart">Nochmal scannen</button></div>`)}
+function tierHist(i,o){const a=i.bezug.filter(y=>y.lief===o.lief&&(y.nr||'')===(o.nr||'')&&Math.round(y.menge*1000)===Math.round(o.menge*1000)).sort((x,y)=>x.datum<y.datum?-1:x.datum>y.datum?1:0).reverse();if(a.length<2)return '';return `<div class="cap" style="margin:14px 0 2px">Bisherige Preise</div>`+a.map(y=>`<div class="kv"><span>${NS.dde(y.datum)}</span><span>${NS.eur(y.preis)}</span></div>`).join('')}
+Object.assign(NS.ACTIONS,{
+  "closeSheet_handleCode":function(event,a){NS.closeSheet();NS.handleCode(NS.V(a[0]))},
+  "closeSheet_camStart":function(event,a){NS.closeSheet();NS.camStart()}
+});

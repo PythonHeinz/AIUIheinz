@@ -1,0 +1,70 @@
+/* Einstieg der App: hier steht die Reihenfolge, in der die Module ausgewertet werden (sie ist die frühere Reihenfolge der Skripte). */
+import {NS} from './ns.js';
+import './katalog-daten.js';
+import './kern-a.js';
+import './aktionen.js';
+import './sprache.js';
+import './kern-b.js';
+import './symbole.js';
+import './kern-c.js';
+import './qr.js';
+import './kern-q.js';
+import './js7.js';
+import './js8.js';
+import './js9.js';
+import './js10.js';
+import './js11.js';
+import './js12.js';
+import './js13.js';
+import './js14.js';
+import './js15.js';
+import './js16.js';
+import './js17.js';
+import './js18.js';
+import './js19.js';
+import './testdaten.js';
+import './js20.js';
+import './js21.js';
+import './js22.js';
+import './js23.js';
+import './js24.js';
+import './js25.js';
+import './js26.js';
+import './js27.js';
+import './js28.js';
+import './js29.js';
+import './js30.js';
+import './js31.js';
+import './js32.js';
+import './testdaten_ki.js';
+import './js33.js';
+import './js34.js';
+import './js35.js';
+import './js36.js';
+import './js37.js';
+import './js38.js';
+import './js39.js';
+import './js40.js';
+import './js41.js';
+import './js42.js';
+import './js43.js';
+import './js44.js';
+import './js45.js';
+import './testdaten_kaeser.js';
+import './js46.js';
+import './js47.js';
+import './js48.js';
+import './js49.js';
+import './js50.js';
+import './js51.js';
+import './js52.js';
+import './js53.js';
+import './js54.js';
+import './js55.js';
+import './js56.js';
+import './kern-d.js';
+
+/* Zugriff für Tests und Konsole: jeder Name des Namensraums NS ist auch als window.<Name> les- und schreibbar */
+for(const k of Object.keys(NS)){try{Object.defineProperty(window,k,{get:()=>NS[k],set:v=>{NS[k]=v},configurable:true})}catch(e){}}
+/* Service Worker (früher ein eingebettetes Skript am Ende der Seite) */
+if('serviceWorker' in navigator&&location.protocol.startsWith('http')){window.addEventListener('load',()=>{try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}})}

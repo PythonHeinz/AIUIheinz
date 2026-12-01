@@ -1,0 +1,17 @@
+{
+ "inlineHandler": 0,
+ "fehlendeSchluessel": [],
+ "festeSchluessel": 448,
+ "tabelle": 506,
+ "tabelleLaufzeit": 508,
+ "argumente": "data-click=\"k\" data-click-a0=\"a&quot;b\" data-click-a1=\"3\"|data-input=\"k\"|\"\"",
+ "V": "3,x,true,undefined",
+ "zeilen": true,
+ "blattGewechselt": true,
+ "log": [
+  "in:abc:7",
+  "innen"
+ ],
+ "stopp": "in:abc:7,innen",
+ "seitenfehler": []
+}

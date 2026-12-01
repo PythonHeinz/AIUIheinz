@@ -1,2 +1,2 @@
-{"o":{"status":"In Ordnung. Dein Bestand ist doppelt gespeichert.","stOk":"ok","neu":{"notiz":"Schatten-Test","items":197,"rez":27},"alt":{"notiz":"Schatten-Test","items":197},"zwei":{"notiz":"drei","st":"ok"},"file":"aus"},"seitenfehler":[]}
+{"o":{"status":"In Ordnung. Dein Bestand ist doppelt gespeichert.","stOk":"ok","neu":{"notiz":"Schatten-Test","items":197,"rez":27},"alt":{"notiz":"Schatten-Test","items":197},"zwei":{"notiz":"drei","st":"ok"},"file":"App startet nicht"},"seitenfehler":[]}
 OK

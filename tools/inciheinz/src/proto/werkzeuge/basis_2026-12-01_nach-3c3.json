@@ -1,0 +1,2243 @@
+{
+ "dateien": [
+  "js7.js",
+  "js8.js",
+  "js9.js",
+  "js10.js",
+  "js11.js",
+  "js12.js",
+  "js13.js",
+  "js14.js",
+  "js15.js",
+  "js16.js",
+  "js17.js",
+  "js18.js",
+  "js19.js",
+  "testdaten.js",
+  "js20.js",
+  "js21.js",
+  "js22.js",
+  "js23.js",
+  "js24.js",
+  "js25.js",
+  "js26.js",
+  "js27.js",
+  "js28.js",
+  "js29.js",
+  "js30.js",
+  "js31.js",
+  "js32.js",
+  "testdaten_ki.js",
+  "js33.js",
+  "js34.js",
+  "js35.js",
+  "js36.js",
+  "js37.js",
+  "js38.js",
+  "js39.js",
+  "js40.js",
+  "js41.js",
+  "js42.js",
+  "js43.js",
+  "js44.js",
+  "js45.js",
+  "testdaten_kaeser.js",
+  "js46.js",
+  "js47.js",
+  "js48.js",
+  "js49.js",
+  "js50.js",
+  "js51.js",
+  "js52.js",
+  "js53.js",
+  "js54.js",
+  "js55.js",
+  "js56.js"
+ ],
+ "handler": {
+  "anzahl_namen": 274,
+  "namen": [
+   "$",
+   "addOrt",
+   "addSelected",
+   "ausKi",
+   "back",
+   "bewDel",
+   "bewNS",
+   "bewSave",
+   "bewSheet",
+   "camStop",
+   "cancelEdit",
+   "catApply",
+   "ccMv",
+   "ccSave",
+   "ccTog",
+   "chatNew",
+   "chatOpenRez",
+   "chatRule",
+   "chatRuleSave",
+   "chatSend",
+   "chatShop",
+   "ckAll",
+   "ckAllDo",
+   "ckEigen",
+   "ckLinkDo",
+   "ckLinkSheet",
+   "ckOpenSheet",
+   "closeDlg",
+   "closePick",
+   "closeSheet",
+   "colMv",
+   "cp",
+   "cropOk",
+   "delLief",
+   "delOrt",
+   "delShop",
+   "delVessel",
+   "demoAsk",
+   "demoKiLoad",
+   "demoKiRm",
+   "demoLoad",
+   "demoRm",
+   "demoRmAsk",
+   "doBackup",
+   "doBought",
+   "doDel",
+   "doImport",
+   "doPick",
+   "dosAct",
+   "dosGo",
+   "draftDrop",
+   "draftRestore",
+   "freshAsk",
+   "freshGo",
+   "go",
+   "handleCode",
+   "if",
+   "impGo",
+   "impTpl",
+   "inciConfirm",
+   "inciConfirmDo",
+   "invAll",
+   "invCommit",
+   "invEdit",
+   "invEditGo",
+   "invFile",
+   "invHead",
+   "invHeadGo",
+   "invOcr",
+   "invPick",
+   "invPrev",
+   "invStep",
+   "kiAsk",
+   "kiCheckBtn",
+   "kiPathGo",
+   "kiRemove",
+   "kiSendGo",
+   "krDel",
+   "krNew",
+   "labelFor",
+   "lagerReset",
+   "lbAll",
+   "lbCnt",
+   "lbNew",
+   "lbPickOne",
+   "lbPrint",
+   "lbSearch",
+   "lbSizeTog",
+   "lgLegend",
+   "liefBack",
+   "mutSet",
+   "ocrInstall",
+   "ocrPick",
+   "packPick",
+   "pickArtOrt",
+   "pickCatFilter",
+   "pickGap",
+   "pickHit",
+   "pickLang",
+   "pickOrt",
+   "pickSort",
+   "prodApply",
+   "prodKiFoto",
+   "prodKiStep",
+   "prodRead",
+   "rchIn",
+   "restoreAll",
+   "restoreMerge",
+   "rmChk",
+   "rmDone",
+   "rmFinish",
+   "rmFoc",
+   "rmIst",
+   "rmKey",
+   "rmStep",
+   "rmTot",
+   "rumMix",
+   "rumTake",
+   "rzAblAdd",
+   "rzAblDel",
+   "rzAblauf",
+   "rzAddMod",
+   "rzAddPhase",
+   "rzAltAdd",
+   "rzAltAsk",
+   "rzAltDel",
+   "rzAltDo",
+   "rzAltEdit",
+   "rzAltOpen",
+   "rzAltPick",
+   "rzAltPickList",
+   "rzAsTog",
+   "rzAssign",
+   "rzAssignDo",
+   "rzChgDel",
+   "rzChgNote",
+   "rzChgOf",
+   "rzConfirmAll",
+   "rzConfirmMod",
+   "rzConfirmPh",
+   "rzConfirmZ",
+   "rzDelAsk",
+   "rzDens",
+   "rzDensSave",
+   "rzDiffSheet",
+   "rzDoSave",
+   "rzEdAdoptAsk",
+   "rzEdAdoptGo",
+   "rzEdPhoto",
+   "rzEdit",
+   "rzF",
+   "rzFork",
+   "rzImportFile",
+   "rzImportOpen",
+   "rzImportRun",
+   "rzKiFoto",
+   "rzKiRun",
+   "rzMark",
+   "rzMarkMenu",
+   "rzMischStart",
+   "rzMod",
+   "rzModDel",
+   "rzModMove",
+   "rzModTog",
+   "rzMoveOne",
+   "rzMoveSheet",
+   "rzNew",
+   "rzNewMod",
+   "rzNewPhase",
+   "rzNewRaw",
+   "rzNewRawGo",
+   "rzOcr",
+   "rzOpen",
+   "rzPh",
+   "rzPhDel",
+   "rzPhMenu",
+   "rzPhMove",
+   "rzPhType",
+   "rzPhotoGo",
+   "rzPhotoMenu",
+   "rzPickList",
+   "rzPickZ",
+   "rzPrint",
+   "rzPubGo",
+   "rzSave",
+   "rzScaleDo",
+   "rzScaleSheet",
+   "rzSetZ",
+   "rzShareGo",
+   "rzStar",
+   "rzStatDet",
+   "rzToShop",
+   "rzTot",
+   "rzUnit",
+   "rzWorld",
+   "rzZDel",
+   "rzZMenu",
+   "rzZMove",
+   "rzZU",
+   "rzZg",
+   "rzxAll",
+   "rzxTog",
+   "saveArt",
+   "saveBezug",
+   "saveCols",
+   "saveColsX",
+   "saveLief",
+   "saveMenge",
+   "saveNeu",
+   "saveShop",
+   "saveVessEdit",
+   "saveVessel",
+   "seiAdd",
+   "seiBase",
+   "seiPick",
+   "seiSug",
+   "seiSugTake",
+   "seiTake",
+   "setImp",
+   "setLief",
+   "setSort",
+   "sheetAddShop",
+   "sheetAus",
+   "sheetBack",
+   "sheetBackup",
+   "sheetBezug",
+   "sheetBought",
+   "sheetChat",
+   "sheetCols",
+   "sheetDel",
+   "sheetExpShop",
+   "sheetFind",
+   "sheetFotoMenu",
+   "sheetKI",
+   "sheetLief",
+   "sheetMehr",
+   "sheetMenge",
+   "sheetNeu",
+   "sheetPaste",
+   "sheetProduct",
+   "sheetRzImport",
+   "sheetRzShare",
+   "sheetRzTr",
+   "sheetShop",
+   "sheetStat",
+   "sheetSug",
+   "sheetVessel",
+   "shopGo",
+   "tab",
+   "tagGo",
+   "tbsAsk",
+   "tbsLoad",
+   "tbsRm",
+   "tbsRmAsk",
+   "tgAdd",
+   "tgTog",
+   "toast",
+   "toggleCat",
+   "trAdoptAsk",
+   "trAdoptGo",
+   "trAllGo",
+   "trKiFill",
+   "trSave",
+   "upd55Go",
+   "used",
+   "watchAdd",
+   "watchDel",
+   "xIn",
+   "xOwn",
+   "xsGo",
+   "xsSet",
+   "xtCopy",
+   "xtCopyStr",
+   "xtShare"
+  ],
+  "ohne_definition_im_quelltext": [
+   "rzChgNote",
+   "setImp"
+  ]
+ },
+ "ketten": {
+  "anzahl_namen": 1,
+  "eintraege": [
+   {
+    "deklariert": [],
+    "name": "closeSheet",
+    "umhuellt": [
+     "js41.js"
+    ],
+    "vorlage": true
+   }
+  ],
+  "laengste": [
+   [
+    "closeSheet",
+    1
+   ]
+  ],
+  "mehrfach_deklariert": 0,
+  "summe_umhuellungen": 1,
+  "umhuellt": 1
+ },
+ "tests": {
+  "namen": {
+   "accSet": 2,
+   "back": 2,
+   "catApply": 2,
+   "chkUpd": 1,
+   "clearTimeout": 1,
+   "closeDlg": 1,
+   "closeSheet": 1,
+   "demoLoad": 1,
+   "dosAct": 1,
+   "dosGo": 1,
+   "dosPage": 1,
+   "fettOf": 1,
+   "fmt": 2,
+   "getI": 5,
+   "go": 18,
+   "lbSel": 3,
+   "lgLegend": 1,
+   "loadCatX": 1,
+   "rchOpen": 20,
+   "rumMix": 1,
+   "rumTake": 2,
+   "rzAbl": 3,
+   "rzAll": 3,
+   "rzCardHtml": 1,
+   "rzDoSave": 1,
+   "rzEdit": 1,
+   "rzGet": 1,
+   "rzSave": 1,
+   "rzShareGo": 1,
+   "rzStep": 1,
+   "rzTextOf": 1,
+   "save": 1,
+   "saveArt": 6,
+   "seiBase": 1,
+   "seiSug": 1,
+   "seiSugTake": 1,
+   "setLang": 2,
+   "sheetAppSet": 1,
+   "sheetBack": 6,
+   "sheetCatUpd": 2,
+   "sheetMehr": 6,
+   "sheetRzTr": 1,
+   "tab": 10,
+   "xOwn": 2
+  },
+  "namen_anzahl": 44,
+  "testdateien_mit_evaluate": 88
+ },
+ "zustand": {
+  "anzahl_globale": 137,
+  "beispiele": [
+   "c",
+   "i",
+   "m",
+   "t",
+   "p",
+   "n",
+   "h",
+   "l",
+   "v",
+   "g",
+   "it",
+   "out",
+   "R",
+   "txt",
+   "pr",
+   "stack",
+   "RE",
+   "body",
+   "first",
+   "hit"
+  ],
+  "eintraege": [
+   {
+    "beschrieben_in": [
+     "js22.js",
+     "js7.js",
+     "js9.js"
+    ],
+    "dateien_schreibend": 3,
+    "deklariert_in": [
+     "js7.js"
+    ],
+    "name": "BZPRE"
+   },
+   {
+    "beschrieben_in": [
+     "js7.js"
+    ],
+    "dateien_schreibend": 1,
+    "deklariert_in": [
+     "js7.js"
+    ],
+    "name": "BZST"
+   },
+   {
+    "beschrieben_in": [
+     "js7.js"
+    ],
+    "dateien_schreibend": 1,
+    "deklariert_in": [
+     "js7.js"
+    ],
+    "name": "CAM"
+   },
+   {
+    "beschrieben_in": [
+     "js14.js"
+    ],
+    "dateien_schreibend": 1,
+    "deklariert_in": [
+     "js14.js"
+    ],
+    "name": "CCL"
+   },
+   {
+    "beschrieben_in": [
+     "js31.js"
+    ],
+    "dateien_schreibend": 1,
+    "deklariert_in": [
+     "js31.js"
+    ],
+    "name": "CCO"
+   },
+   {
+    "beschrieben_in": [
+     "js31.js"
+    ],
+    "dateien_schreibend": 1,
+    "deklariert_in": [
+     "js31.js"
+    ],
+    "name": "CCOPEN"
+   },
+   {
+    "beschrieben_in": [
+     "js39.js"
+    ],
+    "dateien_schreibend": 1,
+    "deklariert_in": [
+     "js39.js"
+    ],
+    "name": "CH"
+   },
+   {
+    "beschrieben_in": [
+     "tpl7_quelle.html"
+    ],
+    "dateien_schreibend": 1,
+    "deklariert_in": [
+     "tpl7_quelle.html"
+    ],
+    "name": "CK"
+   },
+   {
+    "beschrieben_in": [
+     "js7.js"
+    ],
+    "dateien_schreibend": 1,
+    "deklariert_in": [
+     "js7.js"
+    ],
+    "name": "CU"
+   },
+   {
+    "beschrieben_in": [
+     "js44.js"
+    ],
+    "dateien_schreibend": 1,
+    "deklariert_in": [
+     "js44.js"
+    ],
+    "name": "DOCL"
+   },
+   {
+    "beschrieben_in": [
+     "js23.js"
+    ],
+    "dateien_schreibend": 1,
+    "deklariert_in": [
+     "js23.js"
+    ],
+    "name": "DRG"
+   },
+   {
+    "beschrieben_in": [
+     "js23.js"
+    ],
+    "dateien_schreibend": 1,
+    "deklariert_in": [
+     "js23.js"
+    ],
+    "name": "DR_LAST"
+   },
+   {
+    "beschrieben_in": [
+     "js23.js"
+    ],
+    "dateien_schreibend": 1,
+    "deklariert_in": [
+     "js23.js"
+    ],
+    "name": "DR_PEND"
+   },
+   {
+    "beschrieben_in": [
+     "js56.js",
+     "tpl7_quelle.html"
+    ],
+    "dateien_schreibend": 2,
+    "deklariert_in": [
+     "tpl7_quelle.html"
+    ],
+    "name": "E"
+   },
+   {
+    "beschrieben_in": [
+     "tpl7_quelle.html"
+    ],
+    "dateien_schreibend": 1,
+    "deklariert_in": [
+     "tpl7_quelle.html"
+    ],
+    "name": "ED"
+   },
+   {
+    "beschrieben_in": [
+     "js7.js"
+    ],
+    "dateien_schreibend": 1,
+    "deklariert_in": [
+     "js7.js"
+    ],
+    "name": "FI"
+   },
+   {
+    "beschrieben_in": [
+     "js23.js"
+    ],
+    "dateien_schreibend": 1,
+    "deklariert_in": [
+     "js23.js"
+    ],
+    "name": "HBUSY"
+   },
+   {
+    "beschrieben_in": [
+     "js23.js"
+    ],
+    "dateien_schreibend": 1,
+    "deklariert_in": [
+     "js23.js"
+    ],
+    "name": "HD"
+   },
+   {
+    "beschrieben_in": [
+     "js23.js"
+    ],
+    "dateien_schreibend": 1,
+    "deklariert_in": [
+     "js23.js"
+    ],
+    "name": "HIGN"
+   },
+   {
+    "beschrieben_in": [
+     "js23.js"
+    ],
+    "dateien_schreibend": 1,
+    "deklariert_in": [
+     "js23.js"
+    ],
+    "name": "HMAX"
+   },
+   {
+    "beschrieben_in": [
+     "js23.js"
+    ],
+    "dateien_schreibend": 1,
+    "deklariert_in": [
+     "js23.js"
+    ],
+    "name": "HT"
+   },
+   {
+    "beschrieben_in": [
+     "js7.js"
+    ],
+    "dateien_schreibend": 1,
+    "deklariert_in": [
+     "js7.js"
+    ],
+    "name": "IMP"
+   },
+   {
+    "beschrieben_in": [
+     "js37.js"
+    ],
+    "dateien_schreibend": 1,
+    "deklariert_in": [
+     "js37.js"
+    ],
+    "name": "INV"
+   },
+   {
+    "beschrieben_in": [
+     "js38.js"
+    ],
+    "dateien_schreibend": 1,
+    "deklariert_in": [
+     "js38.js"
+    ],
+    "name": "KI_AUS_BUSY"
+   },
+   {
+    "beschrieben_in": [
+     "js33.js",
+     "js34.js",
+     "js37.js"
+    ],
+    "dateien_schreibend": 3,
+    "deklariert_in": [
+     "js33.js"
+    ],
+    "name": "KI_BUSY"
+   },
+   {
+    "beschrieben_in": [
+     "js34.js"
+    ],
+    "dateien_schreibend": 1,
+    "deklariert_in": [
+     "js34.js"
+    ],
+    "name": "KI_GA"
+   },
+   {
+    "beschrieben_in": [
+     "js34.js"
+    ],
+    "dateien_schreibend": 1,
+    "deklariert_in": [
+     "js34.js"
+    ],
+    "name": "KI_GQ"
+   },
+   {
+    "beschrieben_in": [
+     "js34.js"
+    ],
+    "dateien_schreibend": 1,
+    "deklariert_in": [
+     "js34.js"
+    ],
+    "name": "KI_MAP"
+   },
+   {
+    "beschrieben_in": [
+     "js33.js"
+    ],
+    "dateien_schreibend": 1,
+    "deklariert_in": [
+     "js33.js"
+    ],
+    "name": "KI_MSG"
+   },
+   {
+    "beschrieben_in": [
+     "js41.js"
+    ],
+    "dateien_schreibend": 1,
+    "deklariert_in": [
+     "js41.js"
+    ],
+    "name": "KI_PROD_BUSY"
+   },
+   {
+    "beschrieben_in": [
+     "js36.js",
+     "js43.js"
+    ],
+    "dateien_schreibend": 2,
+    "deklariert_in": [
+     "js36.js"
+    ],
+    "name": "KI_RZ_BUSY"
+   },
+   {
+    "beschrieben_in": [
+     "js37.js"
+    ],
+    "dateien_schreibend": 1,
+    "deklariert_in": [
+     "js37.js"
+    ],
+    "name": "KI_SEND"
+   },
+   {
+    "beschrieben_in": [
+     "js40.js"
+    ],
+    "dateien_schreibend": 1,
+    "deklariert_in": [
+     "js40.js"
+    ],
+    "name": "KI_WIDX"
+   },
+   {
+    "beschrieben_in": [
+     "js44.js",
+     "tpl7_quelle.html"
+    ],
+    "dateien_schreibend": 2,
+    "deklariert_in": [
+     "tpl7_quelle.html"
+    ],
+    "name": "LANG"
+   },
+   {
+    "beschrieben_in": [
+     "js7.js"
+    ],
+    "dateien_schreibend": 1,
+    "deklariert_in": [
+     "js7.js"
+    ],
+    "name": "LB"
+   },
+   {
+    "beschrieben_in": [
+     "js7.js"
+    ],
+    "dateien_schreibend": 1,
+    "deklariert_in": [
+     "js7.js"
+    ],
+    "name": "LE"
+   },
+   {
+    "beschrieben_in": [
+     "js23.js",
+     "js7.js",
+     "js9.js",
+     "tpl7_quelle.html"
+    ],
+    "dateien_schreibend": 4,
+    "deklariert_in": [
+     "js7.js"
+    ],
+    "name": "LIEFCB"
+   },
+   {
+    "beschrieben_in": [
+     "js44.js",
+     "tpl7_quelle.html"
+    ],
+    "dateien_schreibend": 2,
+    "deklariert_in": [
+     "tpl7_quelle.html"
+    ],
+    "name": "LOC"
+   },
+   {
+    "beschrieben_in": [
+     "tpl7_quelle.html"
+    ],
+    "dateien_schreibend": 1,
+    "deklariert_in": [
+     "tpl7_quelle.html"
+    ],
+    "name": "NEU"
+   },
+   {
+    "beschrieben_in": [
+     "tpl7_quelle.html"
+    ],
+    "dateien_schreibend": 1,
+    "deklariert_in": [
+     "tpl7_quelle.html"
+    ],
+    "name": "OBS"
+   },
+   {
+    "beschrieben_in": [
+     "js23.js",
+     "js37.js"
+    ],
+    "dateien_schreibend": 2,
+    "deklariert_in": [
+     "js23.js"
+    ],
+    "name": "OCRCB"
+   },
+   {
+    "beschrieben_in": [
+     "js13.js"
+    ],
+    "dateien_schreibend": 1,
+    "deklariert_in": [
+     "js13.js"
+    ],
+    "name": "OCRF"
+   },
+   {
+    "beschrieben_in": [
+     "js13.js"
+    ],
+    "dateien_schreibend": 1,
+    "deklariert_in": [
+     "js13.js"
+    ],
+    "name": "OCRX"
+   },
+   {
+    "beschrieben_in": [
+     "js24.js"
+    ],
+    "dateien_schreibend": 1,
+    "deklariert_in": [
+     "js24.js"
+    ],
+    "name": "PDFCTX"
+   },
+   {
+    "beschrieben_in": [
+     "js29.js",
+     "js7.js"
+    ],
+    "dateien_schreibend": 2,
+    "deklariert_in": [
+     "js7.js"
+    ],
+    "name": "PH"
+   },
+   {
+    "beschrieben_in": [
+     "tpl7_quelle.html"
+    ],
+    "dateien_schreibend": 1,
+    "deklariert_in": [
+     "tpl7_quelle.html"
+    ],
+    "name": "PK"
+   },
+   {
+    "beschrieben_in": [
+     "js13.js",
+     "js9.js"
+    ],
+    "dateien_schreibend": 2,
+    "deklariert_in": [
+     "js9.js"
+    ],
+    "name": "PP"
+   },
+   {
+    "beschrieben_in": [
+     "tpl7_quelle.html"
+    ],
+    "dateien_schreibend": 1,
+    "deklariert_in": [
+     "tpl7_quelle.html"
+    ],
+    "name": "Q"
+   },
+   {
+    "beschrieben_in": [
+     "js18.js",
+     "js19.js",
+     "js23.js",
+     "js27.js",
+     "js28.js",
+     "js39.js",
+     "js48.js",
+     "js7.js",
+     "js9.js",
+     "tpl7_quelle.html"
+    ],
+    "dateien_schreibend": 10,
+    "deklariert_in": [
+     "tpl7_quelle.html"
+    ],
+    "name": "R"
+   },
+   {
+    "beschrieben_in": [
+     "js18.js",
+     "js19.js",
+     "js27.js",
+     "js48.js"
+    ],
+    "dateien_schreibend": 4,
+    "deklariert_in": [
+     "js18.js"
+    ],
+    "name": "RC"
+   },
+   {
+    "beschrieben_in": [
+     "js27.js"
+    ],
+    "dateien_schreibend": 1,
+    "deklariert_in": [
+     "js27.js"
+    ],
+    "name": "RCH"
+   },
+   {
+    "beschrieben_in": [
+     "js18.js",
+     "js19.js",
+     "js23.js",
+     "js27.js",
+     "js28.js",
+     "js39.js"
+    ],
+    "dateien_schreibend": 6,
+    "deklariert_in": [
+     "js18.js"
+    ],
+    "name": "RE"
+   },
+   {
+    "beschrieben_in": [
+     "js18.js",
+     "js19.js",
+     "js23.js"
+    ],
+    "dateien_schreibend": 3,
+    "deklariert_in": [
+     "js18.js"
+    ],
+    "name": "RM"
+   },
+   {
+    "beschrieben_in": [
+     "js53.js"
+    ],
+    "dateien_schreibend": 1,
+    "deklariert_in": [
+     "js53.js"
+    ],
+    "name": "RZALTBK"
+   },
+   {
+    "beschrieben_in": [
+     "js19.js"
+    ],
+    "dateien_schreibend": 1,
+    "deklariert_in": [
+     "js19.js"
+    ],
+    "name": "RZAS"
+   },
+   {
+    "beschrieben_in": [
+     "js53.js"
+    ],
+    "dateien_schreibend": 1,
+    "deklariert_in": [
+     "js53.js"
+    ],
+    "name": "RZAV"
+   },
+   {
+    "beschrieben_in": [
+     "js19.js",
+     "js20.js"
+    ],
+    "dateien_schreibend": 2,
+    "deklariert_in": [
+     "js20.js"
+    ],
+    "name": "RZDN"
+   },
+   {
+    "beschrieben_in": [
+     "js18.js"
+    ],
+    "dateien_schreibend": 1,
+    "deklariert_in": [
+     "js18.js"
+    ],
+    "name": "RZF"
+   },
+   {
+    "beschrieben_in": [
+     "js23.js",
+     "js36.js"
+    ],
+    "dateien_schreibend": 2,
+    "deklariert_in": [
+     "js23.js"
+    ],
+    "name": "RZIM"
+   },
+   {
+    "beschrieben_in": [
+     "js19.js"
+    ],
+    "dateien_schreibend": 1,
+    "deklariert_in": [
+     "js19.js"
+    ],
+    "name": "RZINS"
+   },
+   {
+    "beschrieben_in": [
+     "js46.js"
+    ],
+    "dateien_schreibend": 1,
+    "deklariert_in": [
+     "js46.js"
+    ],
+    "name": "RZKIMODE"
+   },
+   {
+    "beschrieben_in": [
+     "js23.js"
+    ],
+    "dateien_schreibend": 1,
+    "deklariert_in": [
+     "js23.js"
+    ],
+    "name": "RZMODE"
+   },
+   {
+    "beschrieben_in": [
+     "js47.js"
+    ],
+    "dateien_schreibend": 1,
+    "deklariert_in": [
+     "js47.js"
+    ],
+    "name": "RZNR"
+   },
+   {
+    "beschrieben_in": [
+     "js23.js"
+    ],
+    "dateien_schreibend": 1,
+    "deklariert_in": [
+     "js23.js"
+    ],
+    "name": "RZPHCB"
+   },
+   {
+    "beschrieben_in": [
+     "js19.js"
+    ],
+    "dateien_schreibend": 1,
+    "deklariert_in": [
+     "js19.js"
+    ],
+    "name": "RZPK"
+   },
+   {
+    "beschrieben_in": [
+     "js18.js"
+    ],
+    "dateien_schreibend": 1,
+    "deklariert_in": [
+     "js18.js"
+    ],
+    "name": "RZQ"
+   },
+   {
+    "beschrieben_in": [
+     "js24.js"
+    ],
+    "dateien_schreibend": 1,
+    "deklariert_in": [
+     "js24.js"
+    ],
+    "name": "RZS"
+   },
+   {
+    "beschrieben_in": [
+     "js19.js"
+    ],
+    "dateien_schreibend": 1,
+    "deklariert_in": [
+     "js19.js"
+    ],
+    "name": "RZSU"
+   },
+   {
+    "beschrieben_in": [
+     "js18.js"
+    ],
+    "dateien_schreibend": 1,
+    "deklariert_in": [
+     "js18.js"
+    ],
+    "name": "RZW"
+   },
+   {
+    "beschrieben_in": [
+     "js19.js",
+     "js23.js"
+    ],
+    "dateien_schreibend": 2,
+    "deklariert_in": [
+     "js23.js"
+    ],
+    "name": "RZX"
+   },
+   {
+    "beschrieben_in": [
+     "js18.js"
+    ],
+    "dateien_schreibend": 1,
+    "deklariert_in": [
+     "js18.js"
+    ],
+    "name": "RZ_CB"
+   },
+   {
+    "beschrieben_in": [
+     "js15.js",
+     "js7.js",
+     "tpl7_quelle.html"
+    ],
+    "dateien_schreibend": 3,
+    "deklariert_in": [
+     "tpl7_quelle.html"
+    ],
+    "name": "S"
+   },
+   {
+    "beschrieben_in": [
+     "js23.js",
+     "js30.js"
+    ],
+    "dateien_schreibend": 2,
+    "deklariert_in": [
+     "js23.js"
+    ],
+    "name": "SETCTX"
+   },
+   {
+    "beschrieben_in": [
+     "js22.js",
+     "js24.js"
+    ],
+    "dateien_schreibend": 2,
+    "deklariert_in": [
+     "js22.js"
+    ],
+    "name": "SHARE22"
+   },
+   {
+    "beschrieben_in": [
+     "js25.js"
+    ],
+    "dateien_schreibend": 1,
+    "deklariert_in": [
+     "js25.js"
+    ],
+    "name": "SNAV"
+   },
+   {
+    "beschrieben_in": [
+     "js25.js"
+    ],
+    "dateien_schreibend": 1,
+    "deklariert_in": [
+     "js25.js"
+    ],
+    "name": "SNAVCLICK"
+   },
+   {
+    "beschrieben_in": [
+     "js25.js"
+    ],
+    "dateien_schreibend": 1,
+    "deklariert_in": [
+     "js25.js"
+    ],
+    "name": "SNAVH"
+   },
+   {
+    "beschrieben_in": [
+     "js25.js"
+    ],
+    "dateien_schreibend": 1,
+    "deklariert_in": [
+     "js25.js"
+    ],
+    "name": "SNAVPEND"
+   },
+   {
+    "beschrieben_in": [
+     "js25.js"
+    ],
+    "dateien_schreibend": 1,
+    "deklariert_in": [
+     "js25.js"
+    ],
+    "name": "SNAVRAW"
+   },
+   {
+    "beschrieben_in": [
+     "js25.js"
+    ],
+    "dateien_schreibend": 1,
+    "deklariert_in": [
+     "js25.js"
+    ],
+    "name": "SNAVT"
+   },
+   {
+    "beschrieben_in": [
+     "js56.js"
+    ],
+    "dateien_schreibend": 1,
+    "deklariert_in": [
+     "js56.js"
+    ],
+    "name": "SP56"
+   },
+   {
+    "beschrieben_in": [
+     "js15.js",
+     "js16.js",
+     "tpl7_quelle.html"
+    ],
+    "dateien_schreibend": 3,
+    "deklariert_in": [
+     "js16.js"
+    ],
+    "name": "TOASTED"
+   },
+   {
+    "beschrieben_in": [
+     "js43.js"
+    ],
+    "dateien_schreibend": 1,
+    "deklariert_in": [
+     "js43.js"
+    ],
+    "name": "TRA"
+   },
+   {
+    "beschrieben_in": [
+     "js43.js",
+     "js46.js"
+    ],
+    "dateien_schreibend": 2,
+    "deklariert_in": [
+     "js43.js"
+    ],
+    "name": "TRS"
+   },
+   {
+    "beschrieben_in": [
+     "js15.js"
+    ],
+    "dateien_schreibend": 1,
+    "deklariert_in": [
+     "js15.js"
+    ],
+    "name": "UNDO"
+   },
+   {
+    "beschrieben_in": [
+     "js55.js"
+    ],
+    "dateien_schreibend": 1,
+    "deklariert_in": [
+     "js55.js"
+    ],
+    "name": "UPD55"
+   },
+   {
+    "beschrieben_in": [
+     "tpl7_quelle.html"
+    ],
+    "dateien_schreibend": 1,
+    "deklariert_in": [
+     "tpl7_quelle.html"
+    ],
+    "name": "VS"
+   },
+   {
+    "beschrieben_in": [
+     "js16.js",
+     "js8.js"
+    ],
+    "dateien_schreibend": 2,
+    "deklariert_in": [
+     "js8.js"
+    ],
+    "name": "XF"
+   },
+   {
+    "beschrieben_in": [
+     "js8.js"
+    ],
+    "dateien_schreibend": 1,
+    "deklariert_in": [
+     "js8.js"
+    ],
+    "name": "XG"
+   },
+   {
+    "beschrieben_in": [
+     "js8.js"
+    ],
+    "dateien_schreibend": 1,
+    "deklariert_in": [
+     "js8.js"
+    ],
+    "name": "XS"
+   },
+   {
+    "beschrieben_in": [
+     "js27.js",
+     "js28.js",
+     "tpl7_quelle.html"
+    ],
+    "dateien_schreibend": 3,
+    "deklariert_in": [
+     "tpl7_quelle.html"
+    ],
+    "name": "acc"
+   },
+   {
+    "beschrieben_in": [
+     "js24.js"
+    ],
+    "dateien_schreibend": 1,
+    "deklariert_in": [
+     "js24.js"
+    ],
+    "name": "blob"
+   },
+   {
+    "beschrieben_in": [
+     "js19.js",
+     "js28.js",
+     "js29.js",
+     "js32.js",
+     "tpl7_quelle.html"
+    ],
+    "dateien_schreibend": 5,
+    "deklariert_in": [
+     "tpl7_quelle.html"
+    ],
+    "name": "body"
+   },
+   {
+    "beschrieben_in": [],
+    "dateien_schreibend": 0,
+    "deklariert_in": [
+     "js39.js"
+    ],
+    "name": "busy"
+   },
+   {
+    "beschrieben_in": [
+     "js10.js",
+     "js11.js",
+     "js12.js",
+     "js13.js",
+     "js14.js",
+     "js15.js",
+     "js16.js",
+     "js18.js",
+     "js19.js",
+     "js20.js",
+     "js21.js",
+     "js22.js",
+     "js23.js",
+     "js24.js",
+     "js25.js",
+     "js27.js",
+     "js28.js",
+     "js29.js",
+     "js31.js",
+     "js32.js",
+     "js33.js",
+     "js35.js",
+     "js36.js",
+     "js37.js",
+     "js39.js",
+     "js40.js",
+     "js42.js",
+     "js43.js",
+     "js44.js",
+     "js46.js",
+     "js47.js",
+     "js48.js",
+     "js49.js",
+     "js50.js",
+     "js53.js",
+     "js7.js",
+     "js8.js",
+     "js9.js",
+     "tpl7_quelle.html"
+    ],
+    "dateien_schreibend": 39,
+    "deklariert_in": [
+     "tpl7_quelle.html"
+    ],
+    "name": "c"
+   },
+   {
+    "beschrieben_in": [],
+    "dateien_schreibend": 0,
+    "deklariert_in": [
+     "js39.js"
+    ],
+    "name": "cards"
+   },
+   {
+    "beschrieben_in": [
+     "js41.js"
+    ],
+    "dateien_schreibend": 1,
+    "deklariert_in": [
+     "js41.js"
+    ],
+    "name": "closed"
+   },
+   {
+    "beschrieben_in": [
+     "js14.js",
+     "tpl7_quelle.html"
+    ],
+    "dateien_schreibend": 2,
+    "deklariert_in": [
+     "js8.js"
+    ],
+    "name": "cols"
+   },
+   {
+    "beschrieben_in": [
+     "js19.js",
+     "js23.js"
+    ],
+    "dateien_schreibend": 2,
+    "deklariert_in": [
+     "js23.js"
+    ],
+    "name": "css"
+   },
+   {
+    "beschrieben_in": [
+     "js19.js"
+    ],
+    "dateien_schreibend": 1,
+    "deklariert_in": [
+     "js19.js"
+    ],
+    "name": "diff"
+   },
+   {
+    "beschrieben_in": [
+     "tpl7_quelle.html"
+    ],
+    "dateien_schreibend": 1,
+    "deklariert_in": [
+     "js29.js"
+    ],
+    "name": "eur"
+   },
+   {
+    "beschrieben_in": [
+     "js23.js",
+     "js24.js",
+     "js40.js",
+     "js50.js",
+     "js7.js"
+    ],
+    "dateien_schreibend": 5,
+    "deklariert_in": [
+     "js24.js"
+    ],
+    "name": "first"
+   },
+   {
+    "beschrieben_in": [
+     "js23.js"
+    ],
+    "dateien_schreibend": 1,
+    "deklariert_in": [
+     "js23.js"
+    ],
+    "name": "front"
+   },
+   {
+    "beschrieben_in": [
+     "js11.js",
+     "js12.js",
+     "js13.js",
+     "js16.js",
+     "js18.js",
+     "js19.js",
+     "js23.js",
+     "js26.js",
+     "js27.js",
+     "js28.js",
+     "js29.js",
+     "js37.js",
+     "js39.js",
+     "js43.js",
+     "js53.js",
+     "js7.js",
+     "tpl7_quelle.html"
+    ],
+    "dateien_schreibend": 17,
+    "deklariert_in": [
+     "js18.js"
+    ],
+    "name": "g"
+   },
+   {
+    "beschrieben_in": [
+     "js10.js",
+     "js11.js",
+     "js12.js",
+     "js13.js",
+     "js15.js",
+     "js16.js",
+     "js17.js",
+     "js18.js",
+     "js19.js",
+     "js23.js",
+     "js24.js",
+     "js25.js",
+     "js26.js",
+     "js27.js",
+     "js28.js",
+     "js29.js",
+     "js30.js",
+     "js33.js",
+     "js36.js",
+     "js39.js",
+     "js41.js",
+     "js42.js",
+     "js45.js",
+     "js46.js",
+     "js47.js",
+     "js49.js",
+     "js53.js",
+     "js7.js",
+     "js8.js",
+     "tpl7_quelle.html"
+    ],
+    "dateien_schreibend": 30,
+    "deklariert_in": [
+     "js27.js",
+     "js29.js",
+     "js41.js"
+    ],
+    "name": "h"
+   },
+   {
+    "beschrieben_in": [],
+    "dateien_schreibend": 0,
+    "deklariert_in": [
+     "js39.js"
+    ],
+    "name": "hist"
+   },
+   {
+    "beschrieben_in": [
+     "js31.js",
+     "js39.js",
+     "js40.js",
+     "js7.js",
+     "tpl7_quelle.html"
+    ],
+    "dateien_schreibend": 5,
+    "deklariert_in": [
+     "tpl7_quelle.html"
+    ],
+    "name": "hit"
+   },
+   {
+    "beschrieben_in": [
+     "js10.js",
+     "js11.js",
+     "js12.js",
+     "js13.js",
+     "js14.js",
+     "js15.js",
+     "js16.js",
+     "js17.js",
+     "js18.js",
+     "js19.js",
+     "js20.js",
+     "js21.js",
+     "js22.js",
+     "js23.js",
+     "js24.js",
+     "js26.js",
+     "js27.js",
+     "js28.js",
+     "js29.js",
+     "js30.js",
+     "js31.js",
+     "js33.js",
+     "js35.js",
+     "js36.js",
+     "js37.js",
+     "js39.js",
+     "js41.js",
+     "js42.js",
+     "js47.js",
+     "js48.js",
+     "js49.js",
+     "js50.js",
+     "js51.js",
+     "js53.js",
+     "js54.js",
+     "js7.js",
+     "js8.js",
+     "js9.js",
+     "tpl7_quelle.html"
+    ],
+    "dateien_schreibend": 39,
+    "deklariert_in": [
+     "js24.js"
+    ],
+    "name": "i"
+   },
+   {
+    "beschrieben_in": [
+     "js12.js",
+     "js15.js",
+     "js18.js",
+     "js20.js",
+     "js26.js",
+     "js28.js",
+     "js33.js",
+     "js37.js",
+     "js39.js",
+     "js41.js",
+     "js42.js",
+     "js47.js",
+     "js51.js",
+     "js7.js",
+     "js9.js",
+     "tpl7_quelle.html"
+    ],
+    "dateien_schreibend": 16,
+    "deklariert_in": [
+     "js37.js",
+     "js47.js",
+     "js7.js",
+     "js9.js",
+     "tpl7_quelle.html"
+    ],
+    "name": "it"
+   },
+   {
+    "beschrieben_in": [],
+    "dateien_schreibend": 0,
+    "deklariert_in": [
+     "js29.js"
+    ],
+    "name": "je"
+   },
+   {
+    "beschrieben_in": [
+     "js42.js",
+     "js7.js"
+    ],
+    "dateien_schreibend": 2,
+    "deklariert_in": [
+     "js8.js"
+    ],
+    "name": "kat"
+   },
+   {
+    "beschrieben_in": [
+     "js11.js",
+     "js12.js",
+     "js13.js",
+     "js14.js",
+     "js18.js",
+     "js19.js",
+     "js22.js",
+     "js23.js",
+     "js24.js",
+     "js27.js",
+     "js28.js",
+     "js29.js",
+     "js30.js",
+     "js31.js",
+     "js34.js",
+     "js35.js",
+     "js37.js",
+     "js39.js",
+     "js40.js",
+     "js42.js",
+     "js43.js",
+     "js44.js",
+     "js46.js",
+     "js47.js",
+     "js49.js",
+     "js50.js",
+     "js54.js",
+     "js7.js",
+     "js8.js",
+     "tpl7_quelle.html"
+    ],
+    "dateien_schreibend": 30,
+    "deklariert_in": [
+     "tpl7_quelle.html"
+    ],
+    "name": "l"
+   },
+   {
+    "beschrieben_in": [
+     "js12.js",
+     "js37.js",
+     "js9.js"
+    ],
+    "dateien_schreibend": 3,
+    "deklariert_in": [
+     "tpl7_quelle.html"
+    ],
+    "name": "lief"
+   },
+   {
+    "beschrieben_in": [
+     "js11.js",
+     "js12.js",
+     "js13.js",
+     "js14.js",
+     "js15.js",
+     "js16.js",
+     "js18.js",
+     "js19.js",
+     "js20.js",
+     "js22.js",
+     "js23.js",
+     "js24.js",
+     "js25.js",
+     "js26.js",
+     "js27.js",
+     "js28.js",
+     "js29.js",
+     "js31.js",
+     "js32.js",
+     "js33.js",
+     "js36.js",
+     "js37.js",
+     "js39.js",
+     "js43.js",
+     "js44.js",
+     "js45.js",
+     "js46.js",
+     "js47.js",
+     "js48.js",
+     "js49.js",
+     "js50.js",
+     "js51.js",
+     "js52.js",
+     "js55.js",
+     "js56.js",
+     "js7.js",
+     "js8.js",
+     "js9.js",
+     "tpl7_quelle.html"
+    ],
+    "dateien_schreibend": 39,
+    "deklariert_in": [
+     "js44.js",
+     "js9.js"
+    ],
+    "name": "m"
+   },
+   {
+    "beschrieben_in": [
+     "js23.js"
+    ],
+    "dateien_schreibend": 1,
+    "deklariert_in": [
+     "js23.js"
+    ],
+    "name": "mode"
+   },
+   {
+    "beschrieben_in": [
+     "js10.js",
+     "js12.js",
+     "js16.js",
+     "js18.js",
+     "js19.js",
+     "js20.js",
+     "js22.js",
+     "js23.js",
+     "js24.js",
+     "js25.js",
+     "js26.js",
+     "js27.js",
+     "js28.js",
+     "js29.js",
+     "js30.js",
+     "js31.js",
+     "js32.js",
+     "js33.js",
+     "js35.js",
+     "js37.js",
+     "js39.js",
+     "js43.js",
+     "js47.js",
+     "js49.js",
+     "js50.js",
+     "js52.js",
+     "js53.js",
+     "js54.js",
+     "js7.js",
+     "js8.js",
+     "js9.js",
+     "tpl7_quelle.html"
+    ],
+    "dateien_schreibend": 32,
+    "deklariert_in": [
+     "js33.js"
+    ],
+    "name": "n"
+   },
+   {
+    "beschrieben_in": [
+     "js33.js",
+     "tpl7_quelle.html"
+    ],
+    "dateien_schreibend": 2,
+    "deklariert_in": [
+     "js33.js"
+    ],
+    "name": "nb"
+   },
+   {
+    "beschrieben_in": [
+     "js19.js",
+     "js7.js"
+    ],
+    "dateien_schreibend": 2,
+    "deklariert_in": [
+     "js7.js"
+    ],
+    "name": "note"
+   },
+   {
+    "beschrieben_in": [
+     "js20.js",
+     "js23.js",
+     "tpl7_quelle.html"
+    ],
+    "dateien_schreibend": 3,
+    "deklariert_in": [
+     "js20.js",
+     "tpl7_quelle.html"
+    ],
+    "name": "nr"
+   },
+   {
+    "beschrieben_in": [
+     "js26.js"
+    ],
+    "dateien_schreibend": 1,
+    "deklariert_in": [
+     "js27.js"
+    ],
+    "name": "ord"
+   },
+   {
+    "beschrieben_in": [
+     "js10.js",
+     "js11.js",
+     "js23.js",
+     "js24.js",
+     "js31.js",
+     "js34.js",
+     "js35.js",
+     "js37.js",
+     "js38.js",
+     "js39.js",
+     "js40.js",
+     "js43.js",
+     "js53.js",
+     "tpl7_quelle.html"
+    ],
+    "dateien_schreibend": 14,
+    "deklariert_in": [
+     "js34.js",
+     "js37.js",
+     "tpl7_quelle.html"
+    ],
+    "name": "out"
+   },
+   {
+    "beschrieben_in": [
+     "js10.js",
+     "js11.js",
+     "js12.js",
+     "js13.js",
+     "js16.js",
+     "js18.js",
+     "js19.js",
+     "js20.js",
+     "js23.js",
+     "js24.js",
+     "js26.js",
+     "js27.js",
+     "js28.js",
+     "js29.js",
+     "js31.js",
+     "js33.js",
+     "js35.js",
+     "js36.js",
+     "js37.js",
+     "js39.js",
+     "js41.js",
+     "js42.js",
+     "js43.js",
+     "js44.js",
+     "js46.js",
+     "js47.js",
+     "js48.js",
+     "js49.js",
+     "js52.js",
+     "js56.js",
+     "js7.js",
+     "js9.js",
+     "tpl7_quelle.html"
+    ],
+    "dateien_schreibend": 33,
+    "deklariert_in": [
+     "js7.js"
+    ],
+    "name": "p"
+   },
+   {
+    "beschrieben_in": [
+     "js8.js"
+    ],
+    "dateien_schreibend": 1,
+    "deklariert_in": [
+     "js8.js"
+    ],
+    "name": "pmax"
+   },
+   {
+    "beschrieben_in": [
+     "js8.js"
+    ],
+    "dateien_schreibend": 1,
+    "deklariert_in": [
+     "js8.js"
+    ],
+    "name": "pmin"
+   },
+   {
+    "beschrieben_in": [
+     "js19.js",
+     "js28.js"
+    ],
+    "dateien_schreibend": 2,
+    "deklariert_in": [
+     "js28.js"
+    ],
+    "name": "pool"
+   },
+   {
+    "beschrieben_in": [
+     "js12.js",
+     "js28.js",
+     "js35.js",
+     "js37.js",
+     "js38.js",
+     "js7.js",
+     "js9.js",
+     "tpl7_quelle.html"
+    ],
+    "dateien_schreibend": 8,
+    "deklariert_in": [
+     "js37.js"
+    ],
+    "name": "pr"
+   },
+   {
+    "beschrieben_in": [
+     "js32.js"
+    ],
+    "dateien_schreibend": 1,
+    "deklariert_in": [
+     "js32.js"
+    ],
+    "name": "rzBN"
+   },
+   {
+    "beschrieben_in": [
+     "js32.js"
+    ],
+    "dateien_schreibend": 1,
+    "deklariert_in": [
+     "js32.js"
+    ],
+    "name": "rzBewOpen"
+   },
+   {
+    "beschrieben_in": [
+     "js19.js"
+    ],
+    "dateien_schreibend": 1,
+    "deklariert_in": [
+     "js19.js"
+    ],
+    "name": "rzNT"
+   },
+   {
+    "beschrieben_in": [
+     "js43.js",
+     "tpl7_quelle.html"
+    ],
+    "dateien_schreibend": 2,
+    "deklariert_in": [
+     "js7.js"
+    ],
+    "name": "sel"
+   },
+   {
+    "beschrieben_in": [],
+    "dateien_schreibend": 0,
+    "deklariert_in": [
+     "tpl7_quelle.html"
+    ],
+    "name": "shop"
+   },
+   {
+    "beschrieben_in": [
+     "js15.js",
+     "js19.js",
+     "js23.js",
+     "js31.js",
+     "js48.js",
+     "js7.js",
+     "js9.js",
+     "tpl7_quelle.html"
+    ],
+    "dateien_schreibend": 8,
+    "deklariert_in": [
+     "tpl7_quelle.html"
+    ],
+    "name": "stack"
+   },
+   {
+    "beschrieben_in": [],
+    "dateien_schreibend": 0,
+    "deklariert_in": [
+     "js39.js"
+    ],
+    "name": "summary"
+   },
+   {
+    "beschrieben_in": [
+     "js10.js",
+     "js11.js",
+     "js13.js",
+     "js14.js",
+     "js17.js",
+     "js18.js",
+     "js19.js",
+     "js22.js",
+     "js23.js",
+     "js24.js",
+     "js25.js",
+     "js27.js",
+     "js28.js",
+     "js29.js",
+     "js31.js",
+     "js33.js",
+     "js34.js",
+     "js35.js",
+     "js36.js",
+     "js37.js",
+     "js38.js",
+     "js39.js",
+     "js40.js",
+     "js43.js",
+     "js44.js",
+     "js47.js",
+     "js49.js",
+     "js51.js",
+     "js53.js",
+     "js54.js",
+     "js55.js",
+     "js7.js",
+     "js8.js",
+     "js9.js",
+     "tpl7_quelle.html"
+    ],
+    "dateien_schreibend": 35,
+    "deklariert_in": [
+     "js13.js"
+    ],
+    "name": "t"
+   },
+   {
+    "beschrieben_in": [
+     "js15.js",
+     "js23.js",
+     "js26.js",
+     "js37.js",
+     "js47.js",
+     "js49.js",
+     "js7.js",
+     "js8.js",
+     "tpl7_quelle.html"
+    ],
+    "dateien_schreibend": 9,
+    "deklariert_in": [
+     "js8.js"
+    ],
+    "name": "txt"
+   },
+   {
+    "beschrieben_in": [
+     "js10.js",
+     "js11.js",
+     "js14.js",
+     "js16.js",
+     "js17.js",
+     "js18.js",
+     "js19.js",
+     "js20.js",
+     "js21.js",
+     "js22.js",
+     "js23.js",
+     "js24.js",
+     "js26.js",
+     "js27.js",
+     "js28.js",
+     "js29.js",
+     "js31.js",
+     "js32.js",
+     "js33.js",
+     "js34.js",
+     "js35.js",
+     "js37.js",
+     "js41.js",
+     "js43.js",
+     "js44.js",
+     "js49.js",
+     "js55.js",
+     "js7.js",
+     "js8.js",
+     "tpl7_quelle.html"
+    ],
+    "dateien_schreibend": 30,
+    "deklariert_in": [
+     "js27.js",
+     "js28.js"
+    ],
+    "name": "v"
+   },
+   {
+    "beschrieben_in": [
+     "js31.js",
+     "js7.js"
+    ],
+    "dateien_schreibend": 2,
+    "deklariert_in": [
+     "js31.js"
+    ],
+    "name": "want"
+   }
+  ],
+  "von_mehreren_dateien_beschrieben": 52
+ }
+}
