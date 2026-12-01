@@ -1527,3 +1527,10 @@ Auf Hinweis des Entwicklers (Bedienung leicht geändert; Fokus Engine, Modelle, 
 - Neue Quelle „Synth“ im Pad-Editor, Reiter 1: Die Klänge landen als normale Klänge der Bibliothek (`art: 'synth'`) auf freien Tasten der aktuellen Bank, reicht die Bank nicht, weicht es auf die nächste mit genug freien Tasten aus (Bankwechsel, Ereignis `hp-bank-gewechselt`). Nichts wird überschrieben.
 - Test (27 grün): Pegel, Namen, Grundfrequenz der Sub-Töne (C2 65 Hz, G2 98 Hz), Kick tief, Hat hoch, Ablage auf Tasten mit Bankwechsel, „Beat füllen“ erkennt das Kit. Wie die Klänge klingen, ist nur am Gerät zu beurteilen (HP1.27).
 - Idee später: Kaossilator (Fläche steuert Tonhöhe und Effekt), Synth-Parameter (Punch, Decay) als Regler.
+
+## 01.12.2026 – Portierung Schritt 4: Paket ohne Quelle, `legacy` entfernt (Strang AIUIheinz-Portierung)
+- Der Strang INCIheinz hat Schritt 1 bis 3 geliefert (Branch `umzug/inciheinz-quelle`): Aktionstabelle statt Inline-Handler, ES-Module mit einem Einstieg `js/main.js`, Rückweg zum Hub, Quelle und Build in `tools/inciheinz/src/`, Regression t83 bis t146, Legacy-Ausnahme in `tests/test_rules.py` entfernt. Auf `main` gebracht (Rebase auf den aktuellen Stand).
+- `tools/portierung/paket.py`: neue Option `ausschluss` in `paket.json` (Liste relativer Pfade, Ordner oder Dateien); `tools/inciheinz/paket.json` schließt `src` aus. Paket jetzt 84 Dateien (13 MB), byte-gleich zu `tools/inciheinz/` ohne `src/`. Der `sw.js` kommt aus dem Build der App (Dateiliste plus Stempel), `paket.py` erzeugt ihn nicht.
+- `tools/inciheinz/tool.json`: `legacy` entfernt (die App ist keine Alt-Seite mehr, das Abzeichen im Hub entfällt).
+- Tests in `tests/test_portierung.py`: Paket ohne `src/`, `legacy` nicht mehr gesetzt, Dateiliste des Dienstes nur mit Dateien aus dem Paket.
+- Nachweis: `test_portierung`, `test_rules`, `test_inciheinz` (t83 bis t146), `test_pages` (209), `test_server`, `test_store` grün. Auf dem Handy noch nicht geprüft; Module laden nur über http/https, nicht über `file://`.

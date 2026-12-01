@@ -175,19 +175,24 @@ SKIP_FLACH = {"tool.json", "paket.json"}
 
 
 def build_flach(tool_id, cfg, out_base, root):
-    """Flache Form: Inhalt von tools/<id>/ ohne tool.json und paket.json, byte-gleich, in der Wurzel des Pakets."""
+    """Flache Form: Inhalt von tools/<id>/ ohne tool.json, paket.json und die unter "ausschluss" genannten Ordner/Dateien
+    (Quelle, Werkzeuge, Doku), byte-gleich, in der Wurzel des Pakets."""
     for k in ("id", "entry", "name", "db"):
         if k not in cfg:
             raise PaketError("paket.json: Feld fehlt: " + k)
     if cfg["id"] != tool_id:
         raise PaketError("paket.json: id passt nicht zum Werkzeug")
     base = os.path.join(root, "tools", tool_id)
+    weg = cfg.get("ausschluss", [])
+    if not isinstance(weg, list) or not all(isinstance(x, str) and x and not x.startswith("/") and ".." not in x for x in weg):
+        raise PaketError("paket.json: ausschluss muss eine Liste relativer Pfade sein")
     files = []
     for r, _, fs in os.walk(base):
         for f in fs:
             rel = os.path.relpath(os.path.join(r, f), base).replace(os.sep, "/")
-            if rel not in SKIP_FLACH:
-                files.append(rel)
+            if rel in SKIP_FLACH or any(rel == x.rstrip("/") or rel.startswith(x.rstrip("/") + "/") for x in weg):
+                continue
+            files.append(rel)
     files.sort()
     if cfg["entry"] not in files:
         raise PaketError("Einstieg fehlt: " + cfg["entry"])

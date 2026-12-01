@@ -5,7 +5,7 @@ Lauf:  python3 tests/test_portierung.py
 """
 import sys
 sys.dont_write_bytecode = True
-import filecmp, hashlib, json, os, shutil, subprocess, sys, tempfile, time, unittest, urllib.request, zipfile
+import filecmp, hashlib, json, os, re, shutil, subprocess, sys, tempfile, time, unittest, urllib.request, zipfile
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tools", "portierung"))
 import paket as P
@@ -194,14 +194,23 @@ class PaketFlachTests(unittest.TestCase):
         shutil.rmtree(cls.tmp, ignore_errors=True)
 
     def test_every_file_is_byte_equal_and_nothing_else_is_in_the_package(self):
-        want = [f for f in files_of(self.src) if f not in ("tool.json", "paket.json")]
+        want = [f for f in files_of(self.src) if f not in ("tool.json", "paket.json") and f != "src" and not f.startswith("src/")]
         self.assertEqual(files_of(self.dir), want)
+        self.assertTrue(any(f.startswith("src/") for f in files_of(self.src)), "die Quelle liegt in tools/inciheinz/src/")
         for f in want:
             self.assertTrue(filecmp.cmp(os.path.join(self.src, f), os.path.join(self.dir, f), shallow=False), f)
         for nope in ("tool.json", "paket.json"):
             self.assertFalse(os.path.exists(os.path.join(self.dir, nope)))
         for need in ("index.html", "sw.js", "manifest.webmanifest", "katalog.json", "ocr/worker.min.js", "wissen/app-landkarte.md", "icon-192.png"):
             self.assertIn(need, want)
+
+    def test_the_service_worker_lists_only_files_that_are_in_the_package(self):
+        with open(os.path.join(self.dir, "sw.js"), encoding="utf-8") as fh:
+            sw = fh.read()
+        liste = json.loads(re.search(r"const SHELL=(\[.*?\]);", sw).group(1))
+        fehlt = [f for f in liste if f not in ("./",) and not os.path.isfile(os.path.join(self.dir, f))]
+        self.assertEqual(fehlt, [])
+        self.assertFalse([f for f in liste if f.startswith("src/")])
 
     def test_a_second_run_is_byte_equal(self):
         again = P.build("inciheinz", os.path.join(self.tmp, "b"))["target"]
@@ -212,10 +221,10 @@ class PaketFlachTests(unittest.TestCase):
             m = json.load(fh)
         self.assertEqual((m["start_url"], m["scope"]), ("./", "./"))
 
-    def test_the_tool_json_marks_the_page_as_legacy(self):
+    def test_the_tool_json_does_not_mark_the_page_as_legacy_any_more(self):
         with open(os.path.join(self.src, "tool.json"), encoding="utf-8") as fh:
             d = json.load(fh)
-        self.assertTrue(d["legacy"])
+        self.assertFalse(d.get("legacy"))
         self.assertEqual(d["area"], "tools")
 
     def test_rules_of_the_flat_form(self):

@@ -13,7 +13,6 @@
   "color": "green",
   "status": "beta",
   "order": 60,
-  "legacy": true,
   "area": "tools",
   "symbol": "i-doc"
 }
