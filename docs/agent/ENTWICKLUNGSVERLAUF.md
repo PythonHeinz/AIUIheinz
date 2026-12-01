@@ -1346,5 +1346,5 @@ Auf Wunsch des Entwicklers (beide Werkzeuge fertig) neun Aufgabenkapitel, je Wer
 - AVprompt 01.12.2026, 05:02: Künstlerliste (D16) und Filmtitel gestrichen (Entscheidung des Entwicklers). Neu Abschnitt I in `docs/AVPROMPT_QUELLEN.md`: Ablauf der geführten Eingabe (Schritte 0 bis 7), Sprache über Tastatur-Diktat, Beispiel mitgeben als eingefügter Text (offline) oder Bild/Video (nur Cloud mit Haken). Nur Entwurf, nichts gebaut.
 - AVprompt 01.12.2026, 05:06: Entwickler bestätigt den Ablauf (Abschnitt I). Phase 1 noch nicht freigegeben.
 
-## 01.12.2026 – Dashboard hell: Name über dem Schalter, Symbol gefräst darunter (Strang AIUIheinz-Design, `dashboard.html`)
-- Wunsch des Entwicklers (05:04): Hell steht der Name über dem Kippschalter, darunter das vergrößerte Symbol (25 px) wie ins Panel gefräst (dunkler als die Platte, helle Unterkante) und die LED ganz unten; gewählt leuchtet das Symbol in der Personenfarbe. Nur über `order` und CSS, die DOM-Reihenfolge bleibt (Taste dunkel unverändert). Tasche hell 98 px.
+## 01.12.2026 – Dashboard hell: Name über dem Schalter, Symbol gefräst darunter (zurückgenommen, Strang AIUIheinz-Design)
+- Entwickler (05:13): „war einen Schritt vorher besser“. Die Umstellung (Name oben, Symbol groß gefräst unter dem Schalter, Tasche 98 px) ist zurückgenommen; es gilt wieder Symbol über dem Schalter, Name darunter, LED ganz unten. Der Entwurf lässt sich über den Commit b49b4eb wiederholen.

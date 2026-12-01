@@ -185,24 +185,6 @@
         .mode-pill:active:not(:disabled) .mi, .mode-pill.active .mi { background: var(--cap-down); transform: translateY(calc(var(--mark-w) / 2)); box-shadow: inset 0 calc(-1 * var(--mark-w)) 0 var(--mc), var(--cap-in); color: var(--mc); }
         .mode-pill:active:not(.active):not(:disabled) .mi { box-shadow: var(--cap-in); color: var(--txt); }
         .mode-pill.home::before { display: none; }
-        /* Hell: Name über dem Schalter, darunter das Symbol groß und ins Panel gefräst (dunkler als die Platte, helle Unterkante); gewählt leuchtet es in der Personenfarbe */
-        :root[data-theme="lt"] .mode-pill .mn { order: 0; margin: 0 0 1px; }
-        :root[data-theme="lt"] .mode-pill .tg { order: 1; }
-        :root[data-theme="lt"] .mode-pill .led-trough { order: 3; margin-top: 2px; }
-        :root[data-theme="lt"] .mode-pill .mi { order: 2; height: 28px; color: #8f8a7c; filter: drop-shadow(0 1px 0 rgba(255,255,255,.95)) drop-shadow(0 -1px 0 rgba(0,0,0,.18)); }
-        :root[data-theme="lt"] .mode-pill .mi .i { width: 25px; height: 25px; stroke-width: 2.2; }
-        :root[data-theme="lt"] .mode-pill.active .mi { color: var(--mc); filter: drop-shadow(0 0 3px var(--mc)) drop-shadow(0 0 7px color-mix(in srgb, var(--mc) 70%, transparent)) drop-shadow(0 1px 0 rgba(255,255,255,.9)); transform: none; }
-        :root[data-theme="lt"] .mode-pill { --pill-h: 98px; }
-        @media (prefers-color-scheme: light) {
-        /* Hell: Name über dem Schalter, darunter das Symbol groß und ins Panel gefräst (dunkler als die Platte, helle Unterkante); gewählt leuchtet es in der Personenfarbe */
-        :root[data-theme="auto"] .mode-pill .mn { order: 0; margin: 0 0 1px; }
-        :root[data-theme="auto"] .mode-pill .tg { order: 1; }
-        :root[data-theme="auto"] .mode-pill .led-trough { order: 3; margin-top: 2px; }
-        :root[data-theme="auto"] .mode-pill .mi { order: 2; height: 28px; color: #8f8a7c; filter: drop-shadow(0 1px 0 rgba(255,255,255,.95)) drop-shadow(0 -1px 0 rgba(0,0,0,.18)); }
-        :root[data-theme="auto"] .mode-pill .mi .i { width: 25px; height: 25px; stroke-width: 2.2; }
-        :root[data-theme="auto"] .mode-pill.active .mi { color: var(--mc); filter: drop-shadow(0 0 3px var(--mc)) drop-shadow(0 0 7px color-mix(in srgb, var(--mc) 70%, transparent)) drop-shadow(0 1px 0 rgba(255,255,255,.9)); transform: none; }
-        :root[data-theme="auto"] .mode-pill { --pill-h: 98px; }
-        }
         .mode-pill.home .mi { outline: var(--home-w) solid color-mix(in srgb, var(--txt) 22%, transparent); outline-offset: -1px; }
         .mode-pill .mn { margin-top: 1px; font-size: .74rem; }
         .mode-pill .tg { display: var(--tg-show); width: 100%; height: 46px; flex: none; overflow: visible; }
