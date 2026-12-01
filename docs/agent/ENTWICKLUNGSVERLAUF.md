@@ -1352,3 +1352,6 @@ Auf Wunsch des Entwicklers (beide Werkzeuge fertig) neun Aufgabenkapitel, je Wer
 - Neu: `tools/avprompt/data/katalog.json` (23 Gruppen, 201 Einträge, je EN und DE mit Baustein und Erklärung, Verlässlichkeit, Quellen), `quellen.json` (54 Quellen aus dem Bericht), `profile.json` (7 Ausgabeprofile: gemini-bild, veo, omni, openai-bild, flux, midjourney, runway; keine Modell-IDs), `tools/avprompt/pruefen.py`, `tests/test_avprompt.py` (22 Tests, in `run_all.sh`).
 - Gerüst nach Abschnitt H4: Säulen als Gruppen, freie Eingaben (Subjekt, Handlung, Ort, Text im Bild, Beibehalten, Ausschluss) als Gruppen vom Typ `freitext`. Wirkungen unter `modelle` bleiben leer bis Phase 4. Keine Künstlerlisten, keine Filmtitel.
 - Kein Eingriff in lib/, server.py, sw.js oder Hub. Nichts am Gerät geprüft, reine Daten und Tests.
+
+## 01.12.2026 – Personenfarben: Native hell/dunkel, Code Limone (Strang AIUIheinz-Design, `lib/data/modes.json`)
+- Native: Weiß (#f2f2f5) im Dunkelmodus, Graphit (#2b2f36) im Hellmodus; Code: Limone (dunkel #b4d630, hell #8fb01a, Schrift darauf #1a2000), damit Code sich vom Heinz-Blau und den Signalfarben oben abhebt. Die Theme-Auflösung läuft über CSS `light-dark()` im Farbwert (setzt `color-scheme` der Seite voraus, vorhanden); kein JS-Umbau. Pink, Türkis, Gold, Violett unverändert.

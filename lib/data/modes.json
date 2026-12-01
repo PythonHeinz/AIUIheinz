@@ -21,8 +21,8 @@
   "native": {
    "stop": [],
    "ctx": "optional",
-   "color": "#8c919b",
-   "on": "#fff"
+   "color": "light-dark(#2b2f36, #f2f2f5)",
+   "on": "light-dark(#fff, #17181b)"
   },
   "heinz": {
    "persona": "heinz",
@@ -58,8 +58,8 @@
    "alt": [],
    "stop": [],
    "ctx": "optional",
-   "color": "#6b8ba4",
-   "on": "#fff"
+   "color": "light-dark(#8fb01a, #b4d630)",
+   "on": "#1a2000"
   },
   "creative": {
    "temp": 0.75,
