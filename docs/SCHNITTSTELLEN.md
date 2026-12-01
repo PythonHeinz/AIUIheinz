@@ -606,3 +606,5 @@ Unterschiede zu Ollama: Ollama setzt das Schema in der Dekodierung durch; die Op
 **Am Gerät gemessen (01.12.2026, 13:56, Pixel 9 Pro, Ollama, `qwen2.5:3b`, Seite `tools/models/json-probe.html`):** (1) JSON-Modus mit Schema über `format`: gültiges JSON mit allen drei Feldern, `parseJson` las es; Dauer 60,9 s mit Zeitgrenze 60 s (die Antwort kam im Grenzbereich, kein Fehler; Ladezeit des Modells war vermutlich dabei). (2) Zeitgrenze 5 s: Fehler nach 5003 ms mit `kind=zeit`, `code=TIMEOUT`. Offen am Gerät: falscher Schlüssel (`key`), Flugmodus (`netz`), Online-Engines (Google, OpenRouter) mit Schema.
 
 Gemessen am Gerät (01.12.2026, 13:59): Groq mit falschem Schlüssel, Aufruf `chat` mit Schema: `kind=key`, `code=HTTP`, HTTP 401 nach 112 ms (Groq-Antwort „Invalid API Key“); der Aufruf von außen aus dem Browser ist also nicht durch CORS blockiert (POST).
+
+Gemessen am Gerät (01.12.2026, 14:01): Flugmodus, Groq: `kind=netz` (Angabe des Entwicklers); „Online erlauben“ aus, Groq: `kind=aus`, `code=ONLINE_BLOCKED` nach 3 ms, keine Anfrage nach außen.
