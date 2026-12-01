@@ -27,8 +27,9 @@ Für Geräusche, kurze Musikschnipsel, Rhythmen oder einen Klangteppich, den du 
 
 ## Schritte
 
-1. Öffne `Hub › Werkzeuge › heinzPAD`. Oben stehen die Bänke A bis D und daneben der Schalter „Spielen / Bearbeiten“. Darunter liegen 16 Tasten, unten steht immer „Alles stoppen“. Der Modus ist farbig markiert: Spielen blau, Bearbeiten orange mit gestricheltem Rahmen um das Feld.
-2. Tippe eine leere Taste (oder im Modus „Bearbeiten“ irgendeine). Der Editor öffnet sich als eigenes Fenster; „Anhören“ und „Fertig“ stehen oben.
+1. Öffne `Hub › Werkzeuge › heinzPAD`. Oben steht das Master Deck: Set (tippen öffnet das Menü), SNAP, Menü ☰, darunter BPM mit − und + (gedrückt halten wiederholt; Zehntel möglich), TAP und Metro. Darunter die Reiter „Pads | Sequencer“, die Bänke A bis D und 16 Tasten. Die Seite scrollt nicht. Unten stehen „Alles stoppen“ und der Schalter „Spielen / Bearbeiten“.
+2. Tippe eine leere Taste (mit „+“) oder im Modus „Bearbeiten“ irgendeine. Unter dem Master Deck öffnet sich der Editor mit drei Reitern: „Quelle & KI“ (Name, Farbe, Datei, Aufnahme, KI, Ablage), „Wellenform“ (Zuschnitt durch Ziehen, Anhören, Stille abschneiden, Auto-Slice, Länge, Wiedergabeart) und „Mix & Pitch“ (Lautstärke, Tonhöhe, Ein- und Ausblenden). „Taste leeren“ und „Fertig“ stehen unten. Unter den Tasten zeigt die Kontextleiste die zuletzt angetippte Taste mit Lautstärke, STUMM und EDIT PAD.
+3. **Auto-Slice:** schneidet den Zuschnitt in 4, 8 oder 16 gleiche Teile; Teil 1 bleibt auf der Taste, die übrigen belegen die nächsten leeren Tasten der Bank.
 3. **Klang holen:** Unter „Neuen Klang holen“ wählst du „Datei“ (bis 180 Sekunden), „Aufnehmen“ (Mikrofon erlauben, „Stopp“, höchstens 30 Sekunden) oder „KI (online)“ (Modell wählen, Klang beschreiben, „Erzeugen“). Unter „Ablage“ findest du alle auf diesem Gerät gespeicherten Klänge und kannst sie einer Taste zuweisen, auch einen, den du von einer Taste entfernt hast. „Klang entfernen“ fragt beim ersten Tippen nur nach. Aufnahmen und KI-Klänge werden von Stille am Anfang und Ende befreit; die Originaldatei bleibt unverändert.
 4. **Zuschneiden:** Ziehe die beiden Marken in der Wellenform. „Stille abschneiden“ setzt sie auf den hörbaren Teil. „Anhören“ spielt den Ausschnitt und wird zu „Stopp“.
 5. **Länge (Viervierteltakt):** Wähle 1/16, 1/8, 1/4, 1/2, 1 Takt, 2 oder 4 Takte oder „Frei“. Die Taste spielt dann genau so lange, bezogen auf das BPM des Sets; Längeres wird mit kurzem Ausblenden abgeschnitten. Ist ein Klang genau 1, 2 oder 4 Takte lang, tippe darunter die passende Zahl: das BPM des Sets wird daraus berechnet.
@@ -70,9 +71,9 @@ Unten neben „Alles stoppen“ startet der Knopf „Takt“ einen Klick im BPM 
 
 Normalerweise macht eine tiefere Tonhöhe den Klang auch länger. Unter „Mehr“ beim Regler Tonhöhe schaltet „Länge beim Umstimmen behalten“ die Zeitdehnung ein: Der Klang wird einmal umgerechnet, danach ändert sich nur die Tonhöhe, die Dauer bleibt. Bei großen Sprüngen (mehr als ±7 Halbtöne) können leichte Klangartefakte hörbar werden.
 
-## Muster: einen Beat bauen
+## Sequencer: einen Beat bauen
 
-Oben auf „Muster“ tippen. Mit „Spur hinzufügen“ bekommt jede Taste mit Klang eine eigene Zeile mit 16 Schritten (ein Takt, jeder Schritt ein Sechzehntel). Schritt antippen schaltet den Schlag an oder aus; „M“ stellt die Spur stumm, „×“ entfernt sie, der Name hört die Taste an. „Muster spielen“ startet beim nächsten Takt im BPM des Sets, Änderungen wirken sofort. Mit „2 Takte“ verdoppelt sich das Muster auf 32 Schritte. Die Länge jeder Taste (z. B. ein Viertel) gilt auch im Muster, kurze Klänge ergeben so einen straffen Beat.
+Oben auf „Sequencer“ tippen. Jede Taste mit Klang aus der gewählten Bank (A bis D) erscheint automatisch als Zeile mit 16 Schritten (ein Takt, jeder Schritt ein Sechzehntel); der Spurname hört die Taste an. Schritt antippen schaltet den Schlag an oder aus. „1 Takt | 2 Takte“ stellt 16 oder 32 Schritte ein, bei 2 Takten wechseln „Takt 1 | Takt 2“ die Seite. Der Papierkorb löscht auf zweites Tippen alle Schritte, die Klänge bleiben. „Beat füllen“ legt ohne Cloud einen Beat für Kick, Snare, Hi-Hat und Percussion (nach Namen oder Farbe Drums); erneut tippen ergibt eine Variation. „Pattern Start / Stop“ unten startet beim nächsten Takt im BPM des Sets, Änderungen wirken sofort. Die Länge jeder Taste (z. B. ein Viertel) gilt auch im Sequencer.
 
 ## Vorlagen für KI-Klänge
 

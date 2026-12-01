@@ -11,129 +11,141 @@
 <link rel="stylesheet" href="heinzpad.css">
 <script src="/lib/core.js"></script>
 </head>
-<body>
+<body class="hp-body">
 <div id="app-header"></div>
-<main class="page hp">
+<main class="hp" id="hp">
     <small id="msg" role="status" hidden></small>
 
-    <details class="panel hp-set" id="setleiste">
-        <summary><span class="caps" data-i="set"></span> <b id="set-titel"></b></summary>
-        <select id="set-wahl" class="sel" aria-label="Set"></select>
-        <div class="hp-row"><button type="button" class="pill" id="set-neu" data-i="neu"></button><button type="button" class="pill" id="set-dup" data-i="dup"></button><button type="button" class="pill" id="set-del" data-i="del"></button></div>
-        <label class="caps" for="set-name" data-i="name"></label>
-        <input type="text" id="set-name" class="inp" maxlength="32" autocomplete="off">
-        <div class="hp-row hp-bpm">
-            <label class="caps" for="set-bpm">BPM</label><input type="number" id="set-bpm" class="inp" min="40" max="240" step="1" inputmode="numeric">
-            <label class="chkrow"><input type="checkbox" id="set-quant"> <span data-i="quant"></span></label>
+    <!-- Master Deck: bleibt oben stehen, auch wenn der Editor offen ist -->
+    <section class="hp-deck" id="deck">
+        <div class="hp-deckzeile">
+            <button type="button" class="pill hp-setpill" id="set-pill" aria-haspopup="dialog"><span class="caps" data-i="set"></span> <b id="set-titel"></b> <span aria-hidden="true">▾</span></button>
+            <button type="button" class="pill hp-snap" id="snap" aria-pressed="false" data-i="snap"></button>
+            <button type="button" class="pill hp-menue" id="menue-btn" data-ia="menue" aria-haspopup="dialog">☰</button>
         </div>
-        <label class="caps" for="set-raster" data-i="raster"></label>
-        <select id="set-raster" class="sel"></select>
-        <label class="chkrow"><input type="checkbox" id="set-klick" checked> <span data-i="klick"></span></label>
-        <small class="help" data-i="quantHelp"></small>
-        <div class="hp-row"><button type="button" class="pill" id="set-exp" data-i="export"></button><button type="button" class="pill" id="set-imp" data-i="import"></button></div>
-        <input type="file" id="set-imp-datei" accept=".json,application/json" hidden>
-        <label class="caps" for="lat-ms" data-i="latTitel"></label>
-        <div class="hp-row"><input type="number" id="lat-ms" class="inp" min="0" max="500" step="1" inputmode="numeric" aria-label="Recording offset ms"><span class="hp-ms">ms</span><button type="button" class="pill" id="lat-messen" data-i="latMessen"></button></div>
-        <small class="help" id="lat-status" data-i="latHilfe"></small>
-        <small class="help" id="set-info"></small>
-        <small class="help" id="kosten-summe"></small>
-    </details>
-
-    <div class="hp-transport" id="transport">
-        <button type="button" class="pill hp-bpmb" id="bpm-minus" data-ia="bpmMinus">−</button>
-        <label class="hp-bpmwert"><input type="number" id="bpm-wert" min="40" max="240" step="1" inputmode="numeric" aria-label="BPM"><span>BPM</span></label>
-        <button type="button" class="pill hp-bpmb" id="bpm-plus" data-ia="bpmPlus">+</button>
-        <button type="button" class="pill hp-tap" id="tap" data-i="tap"></button>
-        <button type="button" class="pill hp-takt" id="takt" aria-pressed="false"><span class="hp-tl" data-i="takt"></span><span class="hp-dots"><i></i><i></i><i></i><i></i></span></button>
-    </div>
-    <div class="seg2 hp-ansicht" id="ansicht" role="tablist"><button type="button" data-a="pads" data-i="ansichtPads"></button><button type="button" data-a="seq" data-i="ansichtSeq"></button></div>
-    <div class="hp-top"><div class="seg2 hp-bank" id="banken" role="tablist" aria-label="Bank"></div></div>
-    <div class="hp-grid" id="grid"></div>
-    <div class="hp-kontext" id="kontext" hidden>
-        <b id="k-name"></b>
-        <label class="hp-kvol"><span data-i="kLaut"></span><input type="range" id="k-vol" min="0" max="100" step="1"></label>
-        <button type="button" class="pill" id="k-mute" aria-pressed="false" data-i="kStumm"></button>
-    </div>
-    <section id="muster" hidden>
-        <div class="hp-row mu-kopfzeile">
-            <button type="button" class="pill mu-play" id="mu-play"></button>
-            <select id="mu-laenge" class="sel" aria-label="Pattern length"><option value="16" data-i="mu16"></option><option value="32" data-i="mu32"></option></select>
+        <div class="hp-transport" id="transport">
+            <button type="button" class="pill hp-bpmb" id="bpm-minus" data-ia="bpmMinus">−</button>
+            <label class="hp-bpmwert"><input type="number" id="bpm-wert" min="40" max="240" step="0.1" inputmode="decimal" aria-label="BPM"><span>BPM</span></label>
+            <button type="button" class="pill hp-bpmb" id="bpm-plus" data-ia="bpmPlus">+</button>
+            <button type="button" class="pill hp-tap" id="tap" data-i="tap"></button>
+            <button type="button" class="pill hp-takt" id="takt" aria-pressed="false" data-ia="metroAria"><span class="hp-tl" data-i="takt"></span><span class="hp-dots"><i></i><i></i><i></i><i></i></span></button>
+            <span class="hp-padbadge" id="pad-badge" hidden></span>
         </div>
-        <div class="hp-row">
-            <select id="mu-pad" class="sel" aria-label="Pad"></select>
-            <button type="button" class="pill" id="mu-add" data-i="muAdd"></button>
-        </div>
-        <p class="help" id="mu-leer" data-i="muLeer"></p>
-        <div id="mu-spuren"></div>
-        <button type="button" class="pill" id="mu-aus" data-i="muAus"></button>
     </section>
-    <p class="help" id="modus-hinweis"></p>
-    <p class="help" id="leer-hinweis" data-i="leerHinweis" hidden></p>
 
-    <section class="hp-editor" id="editor" hidden role="dialog" aria-modal="true" aria-labelledby="ed-titel">
-        <div class="hp-edkopf"><b id="ed-titel"></b><button type="button" class="pill" id="ed-hoeren"></button><button type="button" class="pill acc" id="ed-zu" data-i="fertig"></button></div>
-        <div class="hp-edkoerper">
-        <div class="hp-namezeile"><input type="text" id="ed-name" class="inp" maxlength="24" autocomplete="off" data-ph="padName" aria-label="Pad name"><div class="hp-farben" id="ed-farben"></div></div>
-
-        <div class="caps" data-i="klang"></div>
-        <p class="help" id="ed-klang"></p>
-        <details class="hp-quelle" id="ed-quelle">
-            <summary data-i="neuerKlang"></summary>
-            <div class="seg2" id="ed-q"><button type="button" data-q="datei" data-i="q_datei"></button><button type="button" data-q="mik" data-i="q_mik"></button><button type="button" data-q="ki" data-i="q_ki"></button><button type="button" data-q="lib" data-i="q_lib"></button></div>
-            <div class="hp-qp" data-p="datei"><div class="hp-row"><button type="button" class="pill" id="ed-datei-btn" data-i="datei"></button></div></div>
-            <div class="hp-qp" data-p="mik"><div class="hp-row"><button type="button" class="pill" id="ed-mik" data-i="aufnehmen"></button></div><small class="help" id="ed-rec"></small></div>
-            <div class="hp-qp" data-p="ki" id="ed-cloud">
-                <label class="caps" for="cl-modell" data-i="modell"></label>
-                <select id="cl-modell" class="sel"></select>
-                <label class="caps" for="cl-vorlage" data-i="vorlage"></label>
-                <div class="hp-row"><select id="cl-vorlage" class="sel"></select><select id="cl-tonart" class="sel hp-tonart" aria-label="Key"></select></div>
-                <label class="caps" for="cl-text" data-i="beschr"></label>
-                <textarea id="cl-text" class="inp hp-ta" rows="3" maxlength="600" data-ph="beschrPh"></textarea>
-                <label class="chkrow"><input type="checkbox" id="cl-ohne" checked> <span data-i="ohneGesang"></span></label>
-                <p class="help" id="cl-preis"></p>
-                <p class="help" id="cl-status"></p>
-                <div class="hp-row"><button type="button" class="pill acc" id="cl-go"></button><button type="button" class="pill" id="cl-stop" hidden data-i="abbrechen"></button></div>
+    <!-- Hauptansicht -->
+    <section class="hp-haupt" id="haupt">
+        <div class="seg2 hp-ansicht" id="ansicht" role="tablist"><button type="button" data-a="pads" data-i="ansichtPads"></button><button type="button" data-a="seq" data-i="ansichtSeq"></button></div>
+        <div class="hp-top"><div class="seg2 hp-bank" id="banken" role="tablist" aria-label="Bank"></div></div>
+        <div class="hp-grid" id="grid"></div>
+        <section id="muster" hidden>
+            <div class="hp-row mu-kopfzeile">
+                <div class="seg2 mu-laenge" id="mu-laenge"><button type="button" data-s="16" data-i="mu16"></button><button type="button" data-s="32" data-i="mu32"></button></div>
+                <button type="button" class="pill danger mu-clear" id="mu-aus" data-ia="muAus">🗑</button>
             </div>
-            <div class="hp-qp" data-p="lib"><small class="help" data-i="libHinweis"></small><div class="hp-lib" id="ed-lib"></div></div>
-            <input type="file" id="ed-datei" accept="audio/*" hidden>
-        </details>
-
-        <div class="caps hp-gap" data-i="zuschnitt"></div>
-        <div class="hp-fest">
-            <canvas id="ed-wave" class="hp-wave" width="600" height="96" aria-label="Waveform"></canvas>
-            <small class="help" id="ed-zeit"></small>
-            <div class="hp-row"><button type="button" class="pill acc" id="wave-play"></button><button type="button" class="pill" id="ed-stille" data-i="stille"></button></div>
+            <div class="seg2 mu-bar" id="mu-bar" hidden><button type="button" data-b="0" data-i="muBar1"></button><button type="button" data-b="1" data-i="muBar2"></button></div>
+            <div class="mu-matrix">
+                <div class="mu-nummern" id="mu-nummern"></div>
+                <div id="mu-spuren"></div>
+                <p class="help" id="mu-leer" data-i="muLeer"></p>
+            </div>
+            <div class="hp-row mu-aktionen"><button type="button" class="pill" id="mu-mehr" data-i="muMehr"></button><button type="button" class="pill hp-ki-go" id="mu-fuellen" data-i="muFuellen"></button></div>
+            <small class="help mu-status" id="mu-status"></small>
+        </section>
+        <div class="hp-kontext" id="kontext">
+            <b id="k-name"></b>
+            <label class="hp-kvol"><span id="k-voltext"></span><input type="range" id="k-vol" min="0" max="100" step="1"></label>
+            <button type="button" class="pill" id="k-mute" aria-pressed="false" data-i="kStumm"></button>
+            <button type="button" class="pill hp-kedit" id="k-edit" data-i="kEdit"></button>
         </div>
-        <div class="slidercard"><div class="sc-top"><b data-i="start"></b><output id="o-start"></output></div><input type="range" id="ed-start" min="0" max="1" step="0.01" value="0"></div>
-        <div class="slidercard"><div class="sc-top"><b data-i="ende"></b><output id="o-ende"></output></div><input type="range" id="ed-ende" min="0" max="1" step="0.01" value="1"></div>
-        <div class="hp-row"><button type="button" class="pill danger" id="ed-weg" data-i="entfernen"></button></div>
+    </section>
 
-        <div class="caps hp-gap" data-i="laengeTitel"></div>
-        <div class="seg2 hp-modi" id="ed-laenge"></div>
-        <small class="help" id="ed-laenge-h"></small>
-        <div class="hp-row hp-bpmaus"><span class="help" data-i="bpmAus"></span><button type="button" class="pill" data-takte="1">1</button><button type="button" class="pill" data-takte="2">2</button><button type="button" class="pill" data-takte="4">4</button></div>
-        <small class="help hp-bpmstand" id="ed-bpm-stand"></small>
-
-        <div class="caps hp-gap" data-i="wieder"></div>
-        <div class="seg2 hp-modi" id="ed-modus"></div>
-        <small class="help" id="ed-modus-h"></small>
-
-        <details class="hp-mehr">
-            <summary data-i="mehr"></summary>
-            <div class="slidercard"><div class="sc-top"><b data-i="vol"></b><output id="o-vol"></output></div><input type="range" id="ed-vol" min="0" max="100" step="1" value="80"></div>
-            <div class="slidercard"><div class="sc-top"><b data-i="ton"></b><output id="o-ton"></output></div><input type="range" id="ed-ton" min="-24" max="24" step="1" value="0"><label class="chkrow"><input type="checkbox" id="ed-tempo"> <span data-i="tempoHalten"></span></label><small class="help" data-i="tempoHilfe"></small></div>
-            <div class="slidercard"><div class="sc-top"><b data-i="fadeIn"></b><output id="o-fin"></output></div><input type="range" id="ed-fin" min="0" max="2000" step="10" value="0"></div>
-            <div class="slidercard"><div class="sc-top"><b data-i="fadeOut"></b><output id="o-fout"></output></div><input type="range" id="ed-fout" min="0" max="2000" step="10" value="0"></div>
-            <div class="hp-row"><button type="button" class="pill danger" id="ed-leeren" data-i="padLeeren"></button></div>
-        </details>
+    <!-- Pad-Editor: Schublade unter dem Master Deck, drei Reiter, ohne Scrollen -->
+    <section class="hp-drawer" id="editor" hidden role="dialog" aria-modal="true" aria-labelledby="ed-titel">
+        <div class="hp-dkopf"><b id="ed-titel"></b></div>
+        <div class="seg2 hp-dtabs" id="ed-tabs" role="tablist"><button type="button" data-t="1" data-i="tab1"></button><button type="button" data-t="2" data-i="tab2"></button><button type="button" data-t="3" data-i="tab3"></button></div>
+        <div class="hp-dkoerper">
+            <!-- Reiter 1: Quelle und KI -->
+            <div class="hp-tab" data-t="1">
+                <div class="hp-namezeile"><input type="text" id="ed-name" class="inp" maxlength="12" autocomplete="off" data-ph="padName" aria-label="Pad name"><div class="hp-farben" id="ed-farben"></div></div>
+                <div class="seg2 hp-quellen" id="ed-q"><button type="button" data-q="mik" data-i="q_mik"></button><button type="button" data-q="datei" data-i="q_datei"></button><button type="button" data-q="ki" data-i="q_ki"></button><button type="button" data-q="lib" data-i="q_lib"></button></div>
+                <p class="help hp-klangzeile" id="ed-klang"></p>
+                <div class="hp-qp" data-p="datei"><div class="hp-row"><button type="button" class="pill acc" id="ed-datei-btn" data-i="datei"></button></div><small class="help" data-i="dateiHilfe"></small></div>
+                <div class="hp-qp" data-p="mik"><div class="hp-row"><button type="button" class="pill" id="ed-mik" data-i="aufnehmen"></button></div><small class="help" id="ed-rec" data-i="mikHilfe"></small></div>
+                <div class="hp-qp" data-p="ki" id="ed-cloud">
+                    <div class="seg2 hp-kimodus" id="ki-modus"><button type="button" data-k="neu" class="on" data-i="kiNeu"></button><button type="button" data-k="transform" disabled data-i="kiTransform"></button></div>
+                    <div class="hp-chips" id="ki-chips" role="listbox"></div>
+                    <div class="hp-row hp-kizeile"><select id="cl-modell" class="sel" aria-label="Model"></select><select id="cl-tonart" class="sel hp-tonart" aria-label="Key"></select></div>
+                    <textarea id="cl-text" class="inp hp-ta" rows="2" maxlength="600" data-ph="beschrPh"></textarea>
+                    <div class="hp-row hp-kizeile"><label class="chkrow"><input type="checkbox" id="cl-ohne" checked> <span data-i="ohneGesang"></span></label><small class="help" id="cl-preis"></small></div>
+                    <p class="help hp-status" id="cl-status"></p>
+                    <div class="hp-row"><button type="button" class="pill hp-ki-go" id="cl-go"></button><button type="button" class="pill" id="cl-stop" hidden data-i="abbrechen"></button></div>
+                    <select id="cl-vorlage" hidden></select>
+                </div>
+                <div class="hp-qp" data-p="lib"><small class="help" data-i="libHinweis"></small><div class="hp-lib" id="ed-lib"></div></div>
+                <input type="file" id="ed-datei" accept="audio/*,.wav,.mp3,.ogg,.m4a" hidden>
+            </div>
+            <!-- Reiter 2: Wellenform, Zuschnitt, Raster -->
+            <div class="hp-tab" data-t="2">
+                <p class="help hp-quelle" id="ed-quellinfo"></p>
+                <canvas id="ed-wave" class="hp-wave" width="720" height="260" aria-label="Waveform"></canvas>
+                <div class="hp-zeiten"><output id="o-start"></output><small class="help" id="ed-zeit"></small><output id="o-ende"></output></div>
+                <div class="hp-row hp-aktionen"><button type="button" class="pill hp-blau" id="wave-play"></button><button type="button" class="pill" id="ed-stille" data-i="stille"></button><select id="ed-slice-n" class="sel" aria-label="Slices"><option value="4">4</option><option value="8" selected>8</option><option value="16">16</option></select><button type="button" class="pill hp-slice" id="ed-slice"></button></div>
+                <div class="caps" data-i="laengeTitel"></div>
+                <div class="seg2 hp-modi hp-raster" id="ed-laenge"></div>
+                <div class="caps" data-i="wieder"></div>
+                <div class="seg2 hp-modi" id="ed-modus"></div>
+                <small class="help" id="ed-modus-h"></small>
+                <div class="hp-row hp-bpmaus"><span class="help" data-i="bpmAus"></span><button type="button" class="pill" data-takte="1">1</button><button type="button" class="pill" data-takte="2">2</button><button type="button" class="pill" data-takte="4">4</button></div>
+                <small class="help hp-bpmstand" id="ed-bpm-stand"></small>
+                <small class="help" id="ed-laenge-h"></small>
+            </div>
+            <!-- Reiter 3: Pegel, Tonhöhe, Hüllkurve -->
+            <div class="hp-tab" data-t="3">
+                <div class="slidercard"><div class="sc-top"><b data-i="vol"></b><output id="o-vol"></output></div><input type="range" id="ed-vol" min="0" max="100" step="1" value="80"></div>
+                <div class="slidercard"><div class="sc-top"><b data-i="ton"></b><output id="o-ton"></output></div><input type="range" id="ed-ton" min="-12" max="12" step="1" value="0"><label class="chkrow"><input type="checkbox" id="ed-tempo"> <span data-i="tempoHalten"></span></label><small class="help" data-i="tempoHilfe"></small></div>
+                <div class="slidercard"><div class="sc-top"><b data-i="fadeIn"></b><output id="o-fin"></output></div><input type="range" id="ed-fin" min="0" max="500" step="5" value="0"></div>
+                <div class="slidercard"><div class="sc-top"><b data-i="fadeOut"></b><output id="o-fout"></output></div><input type="range" id="ed-fout" min="0" max="2000" step="10" value="0"></div>
+            </div>
         </div>
+        <div class="hp-dfuss"><button type="button" class="pill danger" id="ed-leeren" data-i="padLeeren"></button><button type="button" class="pill hp-blau hp-fertig" id="ed-zu" data-i="fertig"></button></div>
     </section>
 </main>
 
-<footer class="hp-bar">
+<footer class="hp-bar" id="fuss">
+    <button type="button" class="pill hp-blau hp-muplay" id="mu-play" hidden></button>
     <button type="button" class="pill danger hp-stop" id="stop"><span data-i="stopAlles"></span></button>
     <div class="seg2" id="modus"><button type="button" data-m="spielen" data-i="spielen"></button><button type="button" data-m="bearbeiten" data-i="bearbeiten"></button></div>
 </footer>
+
+<!-- Menü: Set-Einstellungen, Latenz, Export und Import -->
+<section class="hp-menue-blatt" id="menue" hidden role="dialog" aria-modal="true" aria-label="Set">
+    <div class="hp-dkopf"><b data-i="menueTitel"></b><button type="button" class="pill hp-blau" id="menue-zu" data-i="fertig"></button></div>
+    <div class="hp-menuekoerper">
+        <details class="panel hp-set" id="setleiste" open>
+            <summary hidden></summary>
+            <select id="set-wahl" class="sel" aria-label="Set"></select>
+            <div class="hp-row"><button type="button" class="pill" id="set-neu" data-i="neu"></button><button type="button" class="pill" id="set-dup" data-i="dup"></button><button type="button" class="pill" id="set-del" data-i="del"></button></div>
+            <label class="caps" for="set-name" data-i="name"></label>
+            <input type="text" id="set-name" class="inp" maxlength="32" autocomplete="off">
+            <div class="hp-row hp-bpm">
+                <label class="caps" for="set-bpm">BPM</label><input type="number" id="set-bpm" class="inp" min="40" max="240" step="0.1" inputmode="decimal">
+                <label class="chkrow"><input type="checkbox" id="set-quant"> <span data-i="quant"></span></label>
+            </div>
+            <label class="caps" for="set-raster" data-i="raster"></label>
+            <select id="set-raster" class="sel"></select>
+            <label class="chkrow"><input type="checkbox" id="set-klick" checked> <span data-i="klick"></span></label>
+            <small class="help" data-i="quantHelp"></small>
+            <div class="hp-row"><button type="button" class="pill" id="set-exp" data-i="export"></button><button type="button" class="pill" id="set-imp" data-i="import"></button></div>
+            <input type="file" id="set-imp-datei" accept=".json,application/json" hidden>
+            <label class="caps" for="lat-ms" data-i="latTitel"></label>
+            <div class="hp-row"><input type="number" id="lat-ms" class="inp" min="0" max="500" step="1" inputmode="numeric" aria-label="Recording offset ms"><span class="hp-ms">ms</span><button type="button" class="pill" id="lat-messen" data-i="latMessen"></button></div>
+            <small class="help" id="lat-status" data-i="latHilfe"></small>
+            <small class="help" id="set-info"></small>
+            <small class="help" id="kosten-summe"></small>
+        </details>
+    </div>
+</section>
 <script type="module" src="ui/main.js"></script>
 </body>
 </html>

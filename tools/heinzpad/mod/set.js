@@ -30,7 +30,7 @@ export function padBereinigen(p) {
 }
 
 /** Muster (Step-Sequencer): `schritte` 16 (ein Takt, Sechzehntel) oder 32 (zwei Takte); bis zu 8 Spuren, je eine Taste (`pad`) mit 32 Schritt-Schaltern (`an`) und Stummschaltung. */
-export const MUSTER = { spuren: 8, schritteListe: [16, 32] };
+export const MUSTER = { spuren: 16, schritteListe: [16, 32] };
 export const neuesMuster = () => ({ schritte: 16, spuren: [] });
 export function musterBereinigen(m) {
     m = m && typeof m === 'object' ? m : {};
@@ -55,7 +55,7 @@ export function setBereinigen(s) {
         const i = parseInt(k, 10);
         if (String(i) === k && i >= 0 && i < GRENZEN.pads) pads[k] = padBereinigen(s.pads[k]);
     });
-    return { id: String(s.id || neuesSet().id), name: String(s.name || 'Set').slice(0, 32), bpm: Math.round(zahl(s.bpm, GRENZEN.bpmMin, GRENZEN.bpmMax, 120)), quant: s.quant === true, raster: RASTER.includes(s.raster) ? s.raster : 1, klick: s.klick !== false, muster: musterBereinigen(s.muster), pads };
+    return { id: String(s.id || neuesSet().id), name: String(s.name || 'Set').slice(0, 32), bpm: Math.round(zahl(s.bpm, GRENZEN.bpmMin, GRENZEN.bpmMax, 120) * 10) / 10, quant: s.quant === true, raster: RASTER.includes(s.raster) ? s.raster : 1, klick: s.klick !== false, muster: musterBereinigen(s.muster), pads };
 }
 
 export const padHolen = (set, i) => padBereinigen(set.pads[String(i)] || neuesPad());
@@ -122,4 +122,37 @@ export function importPruefen(obj) {
     const da = new Set(klaenge.map((k) => k.id));
     Object.keys(set.pads).forEach((k) => { if (set.pads[k].klang && !da.has(set.pads[k].klang)) set.pads[k].klang = null; });
     return { ok: true, set, klaenge, fehler: null };
+}
+
+/** Auto-Slice: `n` gleich lange Abschnitte zwischen Start und Ende (Sekunden). Gibt [{start, ende}] zurück, [] bei ungültiger Eingabe. */
+export function sliceGrenzen(start, ende, n) {
+    if (!(ende > start) || !Number.isInteger(n) || n < 2 || n > 16) return [];
+    const d = (ende - start) / n, aus = [];
+    for (let i = 0; i < n; i++) aus.push({ start: Math.round((start + i * d) * 1e4) / 1e4, ende: Math.round((start + (i + 1) * d) * 1e4) / 1e4 });
+    return aus;
+}
+
+/** Beat-Vorschlag ohne Cloud: ordnet Pads nach Name/Kategorie einer Rolle zu (Kick, Snare/Clap, Hi-Hat, Perkussion, Bass/Loop) und legt passende Schritte.
+ * `pads`: [{nr, name, farbe}]; `schritte` 16|32; `variante` (0,1,2 …) ändert Füllschläge und Hi-Hat-Auslassungen reproduzierbar. Gibt {nr: bool[32]} zurück ({} ohne Schlagzeug). */
+export function beatFuellen(pads, schritte, variante) {
+    const rolle = (p) => { const n = String(p.name || '').toLowerCase(); return /kick|bd|bass ?drum|fu(ß|ss)trommel/.test(n) ? 'kick' : /snare|clap|rim|schnarr/.test(n) ? 'snare' : /hat|hh|hihat/.test(n) ? 'hat' : p.farbe === 0 ? 'perc' : null; };
+    const zufall = (i) => { const x = Math.sin((i + 1) * 12.9898 + (variante | 0) * 78.233) * 43758.5453; return x - Math.floor(x); };
+    const aus = {}; let perc = 0, hatDa = false;
+    const rollen = pads.map((p) => ({ nr: p.nr, r: rolle(p) })).filter((x) => x.r);
+    if (!rollen.length) return aus;
+    hatDa = rollen.some((x) => x.r === 'hat');
+    rollen.forEach((x) => {
+        const an = new Array(32).fill(false); let k = 0;
+        for (let i = 0; i < schritte; i++) {
+            const b = i % 16, takt2 = i >= 16;
+            if (x.r === 'kick') an[i] = b === 0 || b === 8 || (b === 4 && variante % 2 === 1) || (b === 10 && zufall(i) > (takt2 ? .3 : .55)) || (b === 14 && takt2 && zufall(i) > .6);
+            else if (x.r === 'snare') an[i] = b === 4 || b === 12 || (takt2 && b === 15 && zufall(i) > .6);
+            else if (x.r === 'hat') an[i] = b % 2 === 0 && !(b === 14 && zufall(i) > .7);
+            else { k = perc; an[i] = (b === (3 + 5 * k) % 16 || b === (11 + 3 * k) % 16) && zufall(i + k) > .25; }
+        }
+        if (x.r === 'perc') perc++;
+        aus[x.nr] = an;
+    });
+    if (!hatDa) { const p = pads.find((q) => rolle(q) === 'perc'); if (p && aus[p.nr]) for (let i = 0; i < schritte; i += 2) aus[p.nr][i] = true; }
+    return aus;
 }

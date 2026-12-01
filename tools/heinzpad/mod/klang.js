@@ -116,6 +116,12 @@ export const gepuffert = (id) => cache.get(id) || null;   // synchron, für das 
 export const merke = (id, buf) => { cache.set(id, buf); };
 
 export const laeuft = (nr) => stimmen.has(nr);
+/** Fortschritt 0..1 der laufenden Stimme (Schleife: Position im Durchlauf); null, wenn nichts läuft oder noch wartet. */
+export function fortschritt(nr) {
+    const s = stimmen.get(nr); if (!s || !ctx || !(s.uhr > 0)) return null;
+    const d = ctx.currentTime - s.wann; if (d < 0) return null;
+    return s.schleife ? (d % s.uhr) / s.uhr : Math.min(1, d / s.uhr);
+}
 export const anzahl = () => stimmen.size;
 
 function beende(nr, mitFade, bei) {
@@ -161,7 +167,7 @@ function abspielen(nr, pad, buf, opt) {
     if (schleife) { q.loop = true; q.loopStart = p.start; q.loopEnd = p.ende; }
     g.gain.setValueAtTime(p.fadeIn > 0 ? 0 : pad.vol, wann);
     if (p.fadeIn > 0) g.gain.linearRampToValueAtTime(pad.vol, wann + p.fadeIn);
-    const st = { quelle: q, gain: g, fadeOut: p.fadeOut || 0.02, art: pad.modus };
+    const st = { quelle: q, gain: g, fadeOut: p.fadeOut || 0.02, art: pad.modus, wann, uhr: p.uhr, schleife };
     if (schleife) q.start(wann, p.start); else {
         q.start(wann, p.start); q.stop(wann + p.uhr + 0.002);   // Ende auf der Uhr statt über den Dauer-Parameter (dessen Zeitbezug bei geänderter Tonhöhe uneinheitlich gelesen wird)
         if (p.fadeOut > 0) { g.gain.setValueAtTime(pad.vol, Math.max(wann + p.fadeIn, wann + p.uhr - p.fadeOut)); g.gain.linearRampToValueAtTime(0, wann + p.uhr); }

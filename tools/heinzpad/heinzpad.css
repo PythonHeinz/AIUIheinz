@@ -1,127 +1,133 @@
-/* tools/heinzpad/heinzpad.css – nur heinzPAD (Präfix hp-). Gemeinsame Bausteine kommen aus lib/core.css. */
-.hp { padding-bottom: 110px; }
-.hp-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; align-items: center; }
-.hp-row .inp { width: 90px; margin: 0; }
-.hp-bpm .caps { margin: 0; }
-.hp-gap { margin-top: 14px; }
-.hp-set summary { cursor: pointer; display: flex; gap: 10px; align-items: baseline; min-height: 32px; }
-.hp-set summary b { color: var(--txt); font-weight: 600; }
-.hp-bank { margin: 4px 0 10px; }
-.hp-bank button.on, .hp-modi button.on, #modus button.on, #ansicht button.on { background: var(--acc); color: var(--onacc); }
-.hp-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; touch-action: manipulation; }
-.hp-pad { --c: var(--blue); position: relative; aspect-ratio: 1; min-height: 64px; border-radius: 14px; border: 2px solid color-mix(in srgb, var(--c) 70%, transparent); background: color-mix(in srgb, var(--c) 22%, var(--card)); color: var(--txt);
-    display: flex; align-items: flex-end; justify-content: center; padding: 6px 4px; font: 600 .72rem var(--font); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; cursor: pointer; overflow: hidden; }
-.hp-pad span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.hp-pad i { position: absolute; top: 4px; left: 7px; font: 500 .62rem var(--mono); font-style: normal; color: var(--sub); }
-.hp-pad.leer { background: var(--card); border-style: dashed; border-color: var(--edge); color: var(--muted); font-weight: 400; }
-.hp-pad.an { background: var(--c); color: #fff; box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 35%, transparent); }
-.hp-pad.sel { outline: 2px solid var(--txt); outline-offset: 2px; }
-.hp-pad .hp-ki { position: absolute; top: 4px; right: 6px; font: 700 .55rem var(--font); font-style: normal; padding: 1px 5px; border-radius: 99px; background: var(--bg); color: var(--sub); border: 1px solid var(--ol); }
-/* Farben tragen Bedeutung: Drums orange, Bass/Loops grün, Stimme/Mikro gelb, KI violett; Blau = Bedienung, Rot = Stopp/Aufnahme */
-:root { --k0: #F97316; --k1: #10B981; --k2: #F59E0B; --k3: #A855F7; }
+/* tools/heinzpad/heinzpad.css – nur heinzPAD (Präfix hp-). Gemeinsame Bausteine kommen aus lib/core.css.
+ * Aufbau: Kopfzeile (gemeinsam) · Master Deck · Hauptansicht ODER Pad-Editor (Schublade) · untere Leiste. Kein Scrollen der Seite; die Höhe wird aufgeteilt. */
+:root { --k0: #F97316; --k1: #10B981; --k2: #F59E0B; --k3: #A855F7; --hp-kopf: 58px; --hp-fuss: 68px; }
 :root[data-theme="lt"] { --k0: #EA580C; --k1: #059669; --k2: #D97706; --k3: #9333EA; }
 @media (prefers-color-scheme: light) { :root[data-theme="auto"] { --k0: #EA580C; --k1: #059669; --k2: #D97706; --k3: #9333EA; } }
 .hp-c0 { --c: var(--k0); } .hp-c1 { --c: var(--k1); } .hp-c2 { --c: var(--k2); } .hp-c3 { --c: var(--k3); }
-.hp-farben { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0; }
-.hp-f { width: 36px; height: 36px; border-radius: 50%; border: 3px solid transparent; background: var(--c); cursor: pointer; padding: 0; }
-.hp-f.on { border-color: var(--txt); }
-.hp-edkopf { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-.hp-ta { height: auto; min-height: 76px; padding: 10px 12px; resize: vertical; }
-.hp-wave { width: 100%; height: 72px; background: var(--bg); border-radius: 12px; margin-bottom: 10px; display: block; }
-.hp-cloud { margin: 10px 0; } .hp-cloud summary { cursor: pointer; color: var(--txt); font-weight: 500; min-height: 36px; display: flex; align-items: center; }
-.hp-modi { flex-wrap: wrap; } .hp-modi button { flex: 1 1 22%; }
-.hp-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; display: flex; gap: 10px; align-items: center; padding: 10px 14px max(10px, env(safe-area-inset-bottom)); background: var(--surf); border-top: 1px solid var(--line); }
-.hp-stop { flex: 1; min-height: 52px; font-weight: 700; font-size: 1rem; }
-.hp-bar .seg2 { margin: 0; flex: 1.2; } .hp-bar .seg2 button { flex: 1; min-height: 44px; }
-#msg { position: fixed; left: 12px; right: 12px; bottom: 82px; z-index: 70; padding: 10px 14px; border-radius: 12px; background: var(--card); border: 1px solid var(--ol); color: var(--txt); font-size: .84rem; line-height: 1.4; box-shadow: 0 6px 20px rgba(0,0,0,.35); }
-#msg[hidden] { display: none; } #msg.warn { border-color: var(--red); }
-/* Editor: eigenes Fenster über dem Feld, eigener Bildlauf; die untere Leiste mit „Alles stoppen“ bleibt frei */
-.hp-editor { position: fixed; left: 0; right: 0; top: 0; bottom: 72px; z-index: 40; background: var(--bg); display: flex; flex-direction: column; }
-.hp-editor[hidden] { display: none; }
-.hp-edkopf { display: flex; gap: 8px; align-items: center; padding: 10px 14px; border-bottom: 1px solid var(--line); background: var(--surf); }
-.hp-edkopf b { flex: 1; font-size: 1rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.hp-edkoerper { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 12px 16px 28px; }
-body.hp-ed-offen { overflow: hidden; }
-.hp-pad .hp-m { position: absolute; bottom: 4px; right: 6px; font: 600 .7rem var(--font); font-style: normal; color: var(--sub); }
-.hp-pad.an .hp-m { color: #fff; }
-body[data-modus="bearbeiten"] .hp-grid { outline: 2px dashed var(--acc); outline-offset: 4px; border-radius: 12px; }
-body[data-modus="bearbeiten"] .hp-pad:not(.leer)::after { content: "\270E"; position: absolute; top: 3px; right: 6px; font-size: .8rem; color: var(--sub); }
-#modus-hinweis { min-height: 2.8em; }
-
-.hp-anleitung { margin: 0 0 6px; }
-.hp-cloud { border: 1px solid var(--ol); border-radius: 14px; padding: 4px 12px 10px; background: var(--card); }
-.hp-cloud summary { list-style: none; } .hp-cloud summary::after { content: "\25BE"; margin-left: auto; color: var(--sub); } .hp-cloud[open] summary::after { content: "\25B4"; }
-.hp-farben .hp-f { min-width: 36px; }
-
-.hp-top { display: flex; gap: 8px; align-items: center; margin: 0 0 10px; }
-.hp-top .seg2 { margin: 0; } .hp-top .hp-bank { flex: 1; } .hp-top #modus { flex: 1.3; }
-.hp-top #modus button { flex: 1; min-height: 40px; }
-body[data-modus="bearbeiten"] #modus button.on { background: var(--orange); color: #fff; }
-.hp-bar { justify-content: center; }
-.hp-namezeile { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; }
-.hp-namezeile .inp { flex: 1 1 150px; margin: 0; }
-.hp-farben { gap: 6px; margin: 0; } .hp-f { width: 26px; height: 26px; min-width: 26px; border-width: 2px; }
-.hp-quelle, .hp-mehr { border: 1px solid var(--ol); border-radius: 14px; padding: 4px 12px 10px; background: var(--card); margin: 6px 0; }
-.hp-quelle summary, .hp-mehr summary { cursor: pointer; font-weight: 500; color: var(--txt); min-height: 38px; display: flex; align-items: center; list-style: none; }
-.hp-quelle summary::after, .hp-mehr summary::after { content: "\25BE"; margin-left: auto; color: var(--sub); } .hp-quelle[open] summary::after, .hp-mehr[open] summary::after { content: "\25B4"; }
-.hp-qp { display: none; } .hp-qp.on { display: block; }
-.hp-bpmaus { gap: 6px; } .hp-bpmaus .help { flex: 1 1 100%; margin: 0; }
-.hp-bpmaus .pill { min-width: 52px; padding: 0 12px; }
-.hp-wave { touch-action: none; cursor: ew-resize; }
-.hp-modi button { flex: 1 1 22%; }
-
-/* Wellenform bleibt beim Scrollen oben stehen, damit man Start und Ende beim Verstellen sieht */
-.hp-fest { position: sticky; top: -12px; z-index: 5; background: var(--bg); padding: 12px 0 2px; margin: 0 0 8px; border-bottom: 1px solid var(--line); }
-.hp-fest .hp-wave { height: 64px; margin-bottom: 6px; } .hp-fest .hp-row { margin: 6px 0; } .hp-fest .help { display: block; margin: 0; line-height: 1.3; }
-
-.hp-lib { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; max-height: 260px; overflow-y: auto; }
-.hp-libitem { justify-content: flex-start; text-align: left; min-height: 44px; height: auto; padding: 8px 14px; white-space: normal; }
-
-.hp-bar { gap: 8px; } .hp-bar .hp-stop { flex: 1 1 auto; }
-.hp-takt { flex: 0 0 auto; flex-direction: column; gap: 4px; min-height: 52px; padding: 0 16px; font-weight: 600; }
-.hp-tl { font-size: .72rem; line-height: 1; }
-.hp-dots { display: flex; gap: 6px; } .hp-dots i { width: 10px; height: 10px; border-radius: 50%; background: var(--edge); }
-.hp-takt.lauf { border-color: var(--green); } .hp-takt.lauf .hp-dots i.on { background: var(--green); box-shadow: 0 0 6px var(--green); } .hp-takt.lauf .hp-dots i.on:first-child { background: var(--orange); box-shadow: 0 0 6px var(--orange); }
-
-/* Muster (Step-Sequencer) */
-#muster[hidden], #grid[hidden], #banken[hidden] { display: none; }
-.mu-kopfzeile .mu-play { flex: 1; min-height: 48px; font-weight: 600; } .mu-play.lauf { border-color: var(--green); }
-#mu-pad { flex: 1; min-width: 0; } #mu-add { flex: 0 0 auto; }
-.mu-spur { border: 1px solid var(--edge); border-radius: 12px; padding: 8px; margin: 8px 0; background: var(--panel, transparent); border-left: 6px solid var(--c, var(--acc)); }
-.mu-spur.stumm { opacity: .5; }
-.mu-kopf { display: flex; gap: 6px; margin-bottom: 6px; } .mu-name { flex: 1; min-width: 0; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.mu-m, .mu-x { flex: 0 0 44px; padding: 0; } .mu-m.on { background: var(--orange); color: #fff; }
-.mu-schritte { display: grid; grid-template-columns: repeat(16, 1fr); gap: 2px; margin-top: 4px; }
-.mu-s { min-height: 40px; padding: 0; border: 1px solid var(--edge); border-radius: 4px; background: transparent; color: inherit; }
-.mu-s.g { border-left: 3px solid var(--sub); } .mu-s.on { background: var(--c, var(--acc)); border-color: var(--c, var(--acc)); } .mu-s.cur { outline: 2px solid var(--green); outline-offset: -2px; }
-#mu-leer[hidden], #leer-hinweis[hidden] { display: none; }
-body[data-ansicht="seq"] #leer-hinweis { display: none; }
-
-/* Transportleiste, Reiter, Kontextleiste */
 [hidden] { display: none !important; }
-.hp-transport { position: sticky; top: 0; z-index: 20; display: flex; gap: 6px; align-items: center; padding: 8px 0; background: var(--bg); }
-.hp-bpmb { flex: 0 0 44px; min-height: 44px; padding: 0; font-size: 1.2rem; }
-.hp-bpmwert { flex: 1; display: flex; align-items: baseline; justify-content: center; gap: 4px; min-width: 0; }
-.hp-bpmwert input { width: 3.4ch; background: transparent; border: 0; color: var(--txt); font: 700 1.5rem var(--font); text-align: right; padding: 0; -moz-appearance: textfield; } .hp-bpmwert input::-webkit-outer-spin-button, .hp-bpmwert input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
-.hp-bpmwert span { font-size: .7rem; color: var(--sub); }
-.hp-tap { flex: 0 0 auto; min-height: 44px; font-weight: 700; }
-.hp-transport .hp-takt { min-height: 44px; padding: 0 10px; }
-.hp-ansicht { margin: 4px 0 10px; } .hp-ansicht button { flex: 1; min-height: 44px; }
-.hp-top { margin: 0 0 10px; }
-.hp-kontext { display: flex; gap: 10px; align-items: center; padding: 8px 10px; margin: 10px 0; border: 1px solid var(--edge); border-radius: 12px; }
-.hp-kontext b { flex: 0 1 38%; font-size: .85rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.hp-kvol { flex: 1; display: flex; flex-direction: column; font-size: .65rem; color: var(--sub); } .hp-kvol input { width: 100%; }
-#k-mute { flex: 0 0 auto; min-height: 44px; } #k-mute.on { background: var(--red); color: #fff; }
-.hp-pad.stumm { opacity: .45; }
-.hp-pad.leer { background: transparent; }
-.hp-bar { z-index: 50; }
+body.hp-body { overflow: hidden; }
+.hp { display: flex; flex-direction: column; height: calc(100dvh - var(--hp-kopf) - var(--hp-fuss)); padding: 0 12px; box-sizing: border-box; min-height: 0; }
+body.hp-ed-offen .hp { height: calc(100dvh - var(--hp-kopf)); }
+body.hp-ed-offen .hp-bar { display: none; }
+.hp-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0; align-items: center; }
+.hp-row .inp { width: 90px; margin: 0; }
+.caps { font-size: .68rem; letter-spacing: .06em; text-transform: uppercase; color: var(--sub); }
 
-/* Scrollen: im Spielen nehmen die Tasten die Berührung selbst (kein Scrollen, kein Verzögern), im Bearbeiten scrollt die Seite auch über den Tasten */
+/* Master Deck */
+.hp-deck { flex: 0 0 auto; padding: 6px 0 4px; }
+.hp-deckzeile { display: flex; gap: 6px; align-items: center; }
+.hp-setpill { flex: 1; min-width: 0; min-height: 40px; justify-content: flex-start; gap: 6px; overflow: hidden; }
+.hp-setpill b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; flex: 1; text-align: left; }
+.hp-snap { flex: 0 0 auto; min-height: 40px; font-weight: 700; } .hp-snap.on { background: var(--acc); color: var(--onacc); }
+.hp-menue { flex: 0 0 44px; min-height: 40px; padding: 0; font-size: 1.2rem; }
+.hp-transport { display: flex; gap: 6px; align-items: center; padding: 6px 0 2px; }
+.hp-bpmb { flex: 0 0 44px; min-height: 44px; padding: 0; font-size: 1.2rem; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.hp-bpmwert { flex: 1; display: flex; align-items: baseline; justify-content: center; gap: 4px; min-width: 0; }
+.hp-bpmwert input { width: 5ch; background: transparent; border: 0; color: var(--txt); font: 700 1.5rem var(--font); text-align: right; padding: 0; -moz-appearance: textfield; }
+.hp-bpmwert input::-webkit-outer-spin-button, .hp-bpmwert input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.hp-bpmwert span { font-size: .7rem; color: var(--sub); }
+.hp-tap { flex: 0 0 auto; min-height: 44px; font-weight: 700; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.hp-takt { flex: 0 0 auto; flex-direction: column; gap: 4px; min-height: 44px; padding: 0 10px; font-weight: 600; }
+.hp-tl { font-size: .68rem; line-height: 1; }
+.hp-dots { display: flex; gap: 5px; } .hp-dots i { width: 9px; height: 9px; border-radius: 50%; background: var(--edge); }
+.hp-takt.lauf { border-color: var(--green); } .hp-takt.lauf .hp-dots i.on { background: var(--green); box-shadow: 0 0 6px var(--green); }
+.hp-takt.lauf .hp-dots i.on:first-child { background: var(--orange); box-shadow: 0 0 6px var(--orange); }
+.hp-padbadge { flex: 0 0 auto; min-width: 34px; text-align: center; font: 700 .8rem var(--mono); padding: 4px 8px; border-radius: 99px; background: var(--c, var(--acc)); color: #fff; }
+.hp-padbadge:empty { display: none; }
+
+/* Hauptansicht */
+.hp-haupt { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 6px; }
+.hp-ansicht { margin: 0; flex: 0 0 auto; } .hp-ansicht button { flex: 1; min-height: 38px; }
+.hp-top { flex: 0 0 auto; margin: 0; }
+.hp-bank { margin: 0; } .hp-bank button { flex: 1; min-height: 38px; }
+.seg2 button.on { background: var(--acc); color: var(--onacc); }
+.hp-grid { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.hp-pad { position: relative; min-height: 0; min-width: 0; border-radius: 14px; border: 2px solid color-mix(in srgb, var(--c, var(--blue)) 70%, transparent); background: color-mix(in srgb, var(--c, var(--blue)) 22%, var(--card)); color: var(--txt);
+    display: flex; align-items: center; justify-content: center; padding: 4px; font: 700 .68rem var(--font); letter-spacing: .03em; text-transform: uppercase; text-align: center; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; cursor: pointer; overflow: hidden; }
+.hp-pad span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hp-pad i { position: absolute; top: 3px; left: 6px; font: 500 .6rem var(--mono); font-style: normal; color: var(--sub); text-transform: none; }
+.hp-pad .hp-m { position: absolute; bottom: 5px; right: 6px; font: 600 .68rem var(--font); font-style: normal; color: var(--sub); }
+.hp-pad .hp-ki { position: absolute; top: 3px; right: 5px; font: 700 .52rem var(--font); font-style: normal; padding: 1px 5px; border-radius: 99px; background: var(--bg); color: var(--sub); border: 1px solid var(--ol); }
+.hp-pad .hp-fort { position: absolute; left: 0; bottom: 0; height: 4px; width: 0; background: var(--c); opacity: .9; }
+.hp-pad.leer { background: transparent; border-style: dashed; border-color: var(--edge); color: var(--muted); font-weight: 400; font-size: 1.6rem; }
+.hp-pad.an { background: var(--c); color: #fff; box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 35%, transparent); } .hp-pad.an .hp-m, .hp-pad.an i { color: #fff; } .hp-pad.an .hp-fort { background: #fff; }
+.hp-pad.sel { outline: 2px solid var(--txt); outline-offset: 2px; }
+.hp-pad.stumm { opacity: .45; }
 .hp-grid .hp-pad { touch-action: pan-y; }
 body[data-modus="spielen"] .hp-grid .hp-pad:not(.leer) { touch-action: none; }
+body[data-modus="bearbeiten"] .hp-grid { outline: 2px dashed var(--acc); outline-offset: 3px; border-radius: 12px; }
+body[data-modus="bearbeiten"] .hp-pad:not(.leer)::after { content: "\270E"; position: absolute; bottom: 4px; left: 6px; font-size: .75rem; color: var(--sub); }
+.hp-kontext { flex: 0 0 auto; display: flex; gap: 8px; align-items: center; padding: 6px 10px; border: 1px solid var(--edge); border-radius: 12px; min-height: 52px; box-sizing: border-box; }
+.hp-kontext b { flex: 0 1 30%; font-size: .78rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-transform: uppercase; }
+.hp-kvol { flex: 1; display: flex; flex-direction: column; font-size: .62rem; color: var(--sub); min-width: 0; } .hp-kvol input { width: 100%; }
+#k-mute, #k-edit { flex: 0 0 auto; min-height: 40px; padding: 0 12px; font-weight: 700; } #k-mute.on { background: var(--red); color: #fff; } #k-edit { background: var(--c, var(--acc)); color: #fff; border-color: transparent; }
+.hp-kontext.leer { opacity: .5; }
 
+/* Untere Leiste */
+.hp-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; height: var(--hp-fuss); box-sizing: border-box; display: flex; gap: 8px; align-items: center; padding: 8px 12px max(8px, env(safe-area-inset-bottom)); background: var(--surf); border-top: 1px solid var(--line); }
+.hp-stop { flex: 1; min-height: 48px; font-weight: 700; font-size: 1rem; }
+.hp-bar .seg2 { margin: 0; flex: 1.2; } .hp-bar .seg2 button { flex: 1; min-height: 44px; }
+#modus button.on { background: var(--acc); color: var(--onacc); } body[data-modus="bearbeiten"] #modus button.on { background: var(--orange); color: #fff; }
+#msg { position: fixed; left: 12px; right: 12px; bottom: 78px; z-index: 90; padding: 10px 14px; border-radius: 12px; background: var(--card); border: 1px solid var(--ol); color: var(--txt); font-size: .84rem; line-height: 1.4; box-shadow: 0 6px 20px rgba(0,0,0,.35); }
+#msg.warn { border-color: var(--red); }
+
+/* Pad-Editor: Schublade statt Overlay, drei Reiter, Fußzeile mit Leeren und Fertig */
+.hp-drawer { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 6px; }
+.hp-dkopf { display: flex; gap: 8px; align-items: center; justify-content: space-between; } .hp-dkopf b { font-size: .95rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hp-dtabs button { flex: 1; min-height: 40px; }
+.hp-dkoerper { flex: 1; min-height: 0; overflow: hidden; position: relative; }
+.hp-tab { display: none; height: 100%; overflow-y: auto; overscroll-behavior: contain; padding-bottom: 6px; } .hp-tab.on { display: block; }
+.hp-dfuss { flex: 0 0 auto; display: flex; gap: 8px; padding: 6px 0 max(8px, env(safe-area-inset-bottom)); } .hp-dfuss .pill { min-height: 48px; } .hp-fertig { flex: 1; font-weight: 700; }
+.hp-blau { background: var(--acc); color: var(--onacc); border-color: transparent; }
+.hp-namezeile { display: flex; gap: 10px; align-items: center; margin-bottom: 8px; } .hp-namezeile .inp { flex: 1 1 120px; margin: 0; }
+.hp-farben { display: flex; gap: 6px; margin: 0; } .hp-f { width: 28px; height: 28px; min-width: 28px; border-radius: 50%; border: 3px solid transparent; background: var(--c); cursor: pointer; padding: 0; } .hp-f.on { border-color: var(--txt); }
+.hp-quellen button { flex: 1; min-height: 40px; }
+.hp-qp { display: none; margin-top: 8px; } .hp-qp.on { display: block; }
+.hp-ta { height: auto; min-height: 64px; padding: 8px 10px; resize: none; width: 100%; box-sizing: border-box; }
+.hp-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; max-height: 112px; overflow-y: auto; }
+.hp-chip { min-height: 36px; padding: 0 12px; border-radius: 99px; border: 1px solid color-mix(in srgb, var(--c) 70%, transparent); background: color-mix(in srgb, var(--c) 18%, var(--card)); color: var(--txt); font: 600 .74rem var(--font); cursor: pointer; } .hp-chip.on { background: var(--c); color: #fff; }
+.hp-kizeile { gap: 6px; flex-wrap: nowrap; } .hp-kizeile .sel { flex: 1; min-width: 0; } .hp-kizeile .hp-tonart { flex: 0 0 38%; }
+.hp-ki-go { flex: 1; min-height: 44px; font-weight: 700; background: var(--k3); color: #fff; border-color: transparent; }
+.hp-lib { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.hp-libitem { justify-content: flex-start; text-align: left; min-height: 44px; height: auto; padding: 8px 14px; white-space: normal; }
+.hp-wave { width: 100%; height: 96px; background: var(--bg); border: 1px solid var(--edge); border-radius: 12px; display: block; touch-action: none; cursor: ew-resize; }
+.hp-zeiten { display: flex; justify-content: space-between; align-items: baseline; font: 600 .74rem var(--mono); margin: 4px 0; } .hp-zeiten .help { margin: 0; text-align: center; flex: 1; }
+.hp-aktionen .pill { flex: 1; min-height: 40px; }
+.hp-modi { flex-wrap: wrap; } .hp-modi button { flex: 1 1 22%; min-height: 40px; } .hp-modi button.on { background: var(--acc); color: var(--onacc); }
+.hp-bpmaus { gap: 6px; } .hp-bpmaus .help { flex: 1 1 100%; margin: 0; } .hp-bpmaus .pill { min-width: 52px; padding: 0 12px; } .hp-bpmaus button.on { background: var(--acc); color: var(--onacc); }
+.hp-bpmstand { display: block; margin-top: 4px; font-weight: 600; }
+.slidercard { border: 1px solid var(--edge); border-radius: 12px; padding: 10px 12px; margin: 8px 0; background: var(--card); }
+.slidercard .sc-top { display: flex; justify-content: space-between; margin-bottom: 4px; } .slidercard input[type=range] { width: 100%; }
+
+/* Menü (Set-Einstellungen) */
+.hp-menue-blatt { position: fixed; left: 0; right: 0; top: var(--hp-kopf); bottom: 0; z-index: 80; background: var(--bg); display: flex; flex-direction: column; padding: 8px 14px; }
+.hp-menuekoerper { flex: 1; overflow-y: auto; overscroll-behavior: contain; }
+.hp-set { border: 0; padding: 0; background: transparent; }
 #lat-ms { width: 6ch; flex: 0 0 auto; } .hp-ms { color: var(--sub); align-self: center; } #lat-messen { flex: 1; }
+.hp-set .sel { width: 100%; }
 
-.hp-bpmb, .hp-tap { touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+/* Sequencer */
+#muster { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 6px; }
+.mu-kopfzeile { margin: 0; flex-wrap: nowrap; } .mu-laenge { flex: 1; margin: 0; } .mu-laenge button, .mu-bar button { flex: 1; min-height: 40px; } .mu-bar { margin: 0; } .mu-clear { flex: 0 0 48px; min-height: 40px; padding: 0; }
+.mu-matrix { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 6px; border: 1px solid var(--edge); border-radius: 12px; background: var(--card); }
+.mu-nummern, .mu-schritte { display: grid; grid-template-columns: repeat(16, 1fr); gap: 2px; margin-left: 72px; }
+.mu-nummern { font: 600 .56rem var(--mono); color: var(--sub); text-align: center; margin-bottom: 4px; } .mu-nummern i { font-style: normal; } .mu-nummern i.cur { color: var(--txt); } .mu-nummern i.cur::before { content: "\25BC"; display: block; line-height: .8; font-size: .6rem; }
+.mu-spur { position: relative; margin: 6px 0; } .mu-spur .mu-name { position: absolute; left: 0; top: 0; bottom: 0; width: 66px; min-width: 66px; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 0; padding: 2px; border-radius: 10px; border: 2px solid var(--c); background: color-mix(in srgb, var(--c) 14%, var(--card)); color: var(--txt); box-shadow: 0 0 8px color-mix(in srgb, var(--c) 40%, transparent); cursor: pointer; overflow: hidden; }
+.mu-name small { font-size: .55rem; color: var(--c); line-height: 1.1; } .mu-name b { font-size: .68rem; text-transform: uppercase; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.2; }
+.mu-schritte { height: 48px; margin-left: 72px; }
+.mu-s { min-width: 0; padding: 0; border: 0; border-radius: 6px; background: #1E232D; color: inherit; touch-action: manipulation; } .mu-s.gap { margin-right: 4px; } .mu-nummern i.g { }
+.mu-s.on { background: var(--c); } .mu-s.cur { box-shadow: inset 0 0 0 2px var(--txt); }
+.mu-aktionen { margin: 0; flex-wrap: nowrap; } .mu-aktionen .pill { min-height: 44px; } #mu-mehr { flex: 1; font-size: .74rem; } #mu-fuellen { flex: 1; }
+.mu-status { flex: 0 0 auto; text-align: center; }
+.hp-muplay.lauf { background: var(--red); }
+body[data-ansicht="seq"] #mu-play { display: inline-flex; } .hp-bar #mu-play { flex: 1.4; min-height: 48px; font-weight: 700; }
+#mu-leer[hidden] { display: none; }
+.hp-set summary { display: none; }
 
-.hp-bpmaus button.on { background: var(--acc); color: var(--onacc); } .hp-bpmstand { display: block; margin-top: 4px; font-weight: 600; }
+#ed-slice-n { flex: 0 0 64px; width: 64px; min-width: 0; } .hp-aktionen { flex-wrap: nowrap; } #ed-slice { flex: 1; }
+.hp-zeiten { flex-wrap: wrap; } .hp-zeiten .help { order: 3; flex: 1 1 100%; font: 400 .66rem var(--font); }
+#ed-modus-h, #ed-laenge-h { display: none; }
+.hp-tab .caps { margin: 8px 0 4px; }
+.hp-kvol { flex: 1 1 0; min-width: 70px; overflow: hidden; } .hp-kontext b { flex: 0 1 24%; }
+#muster .hp-ki-go { font-size: .8rem; }
+.hp-bar #mu-play, .hp-bar .hp-stop { font-size: .78rem; line-height: 1.15; padding: 0 8px; } .hp-bar #modus button { font-size: .8rem; padding: 0 8px; }

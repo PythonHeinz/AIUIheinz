@@ -23,20 +23,20 @@ function raster() {
         b.type = 'button'; b.className = 'hp-pad hp-c' + p.farbe + (p.klang ? '' : ' leer') + (S.sel === nr || (S.kontext === nr && S.modus === 'spielen') ? ' sel' : '') + (p.stumm ? ' stumm' : '') + (K.laeuft(nr) ? ' an' : '');
         b.dataset.nr = nr; b.setAttribute('aria-label', t('padNr', { n: nr + 1 }) + (p.name ? ': ' + p.name : ''));
         const n = document.createElement('i'); n.textContent = String(i + 1);
-        const l = document.createElement('span'); l.textContent = p.name || (p.klang ? '' : t('leerPad'));
+        const l = document.createElement('span'); l.textContent = p.klang ? (p.name || '') : '+';
         const ic = document.createElement('em'); ic.className = 'hp-m'; ic.textContent = p.klang ? MODIKON[p.modus] : ''; ic.title = p.klang ? t('m_' + p.modus) : '';
         b.append(n, l, ic);
+        if (p.klang) { const f = document.createElement('u'); f.className = 'hp-fort'; f.setAttribute('aria-hidden', 'true'); b.appendChild(f); }
         const meta = p.klang && S.klaenge.get(p.klang);
         if (meta && meta.ki) { const k = document.createElement('em'); k.className = 'hp-ki'; k.textContent = 'KI'; b.appendChild(k); }
         g.appendChild(b);
     }
-    $('leer-hinweis').hidden = Object.values(S.set.pads).some((p) => p.klang);
 }
 function banken() {
     const h = $('banken'); h.textContent = '';
     for (let b = 0; b < 4; b++) {
         const x = document.createElement('button'); x.type = 'button'; x.textContent = 'ABCD'[b]; x.setAttribute('aria-label', t('bank', { b: 'ABCD'[b] }));
-        x.className = S.bank === b ? 'on' : ''; x.addEventListener('click', () => { S.bank = b; Editor.schliessen(); sichern(); raster(); banken(); });
+        x.className = S.bank === b ? 'on' : ''; x.addEventListener('click', () => { S.bank = b; Editor.schliessen(); sichern(); raster(); banken(); if (S.ansicht === 'seq') Muster.zeichnen(); kontext(); });
         h.appendChild(x);
     }
 }
@@ -45,21 +45,23 @@ function modus() {
     document.querySelectorAll('#ansicht button').forEach((b) => b.classList.toggle('on', b.dataset.a === S.ansicht));
     const seq = S.ansicht === 'seq';
     document.body.dataset.modus = S.modus; document.body.dataset.ansicht = S.ansicht;
-    $('modus-hinweis').textContent = t(seq ? 'hinMuster' : S.modus === 'spielen' ? 'hinSpielen' : 'hinBearbeiten');
-    $('muster').hidden = !seq; $('grid').hidden = $('banken').hidden = seq; $('modus').hidden = seq;
+    $('muster').hidden = !seq; $('grid').hidden = seq; $('mu-play').hidden = !seq;
     if (seq) Muster.zeichnen();
     kontext();
 }
-/** Kontextleiste (Spielen): Lautstärke und Stumm der mit langem Druck gewählten Taste. */
+/** Kontextleiste (Pads-Ansicht, immer sichtbar): zuletzt angetippte Taste; Lautstärke, Stumm und EDIT PAD. */
 function kontext() {
-    const nr = S.kontext, p = Number.isInteger(nr) ? pad(nr) : null, an = !!(p && p.klang && S.modus === 'spielen' && S.ansicht === 'pads');
-    $('kontext').hidden = !an; if (!an) return;
-    $('k-name').textContent = t('kName', { n: nr + 1 }) + (p.name ? ' \u00B7 ' + p.name : '');
+    const nr = S.kontext, p = Number.isInteger(nr) ? pad(nr) : null, an = !!(p && p.klang), box = $('kontext');
+    box.hidden = S.ansicht !== 'pads'; box.classList.toggle('leer', !an);
+    box.className = box.className.replace(/\bhp-c\d\b/g, '').trim() + (an ? ' hp-c' + p.farbe : '');
+    $('k-name').textContent = an ? t('kName', { n: nr + 1 }) + (p.name ? ' \u00B7 ' + p.name : '') : t('kLeer');
+    $('k-voltext').textContent = t('kLaut'); ['k-vol', 'k-mute', 'k-edit'].forEach((id) => { $(id).disabled = !an; });
+    if (!an) return;
     if (document.activeElement !== $('k-vol')) $('k-vol').value = String(Math.round(p.vol * 100));
     $('k-mute').classList.toggle('on', p.stumm); $('k-mute').setAttribute('aria-pressed', p.stumm ? 'true' : 'false');
 }
 function bpmSetzen(v) {
-    S.set.bpm = Math.min(GRENZEN.bpmMax, Math.max(GRENZEN.bpmMin, Math.round(isFinite(v) ? v : 120))); setLeiste(); sichern();
+    S.set.bpm = Math.min(GRENZEN.bpmMax, Math.max(GRENZEN.bpmMin, Math.round((isFinite(v) ? v : 120) * 10) / 10)); setLeiste(); sichern();
 }
 const taps = [];
 function tapTempo() {
@@ -74,6 +76,7 @@ function setLeiste() {
     S.sets.forEach((s) => { const o = document.createElement('option'); o.value = s.id; o.textContent = s.name; if (s.id === S.set.id) o.selected = true; w.appendChild(o); });
     if (document.activeElement !== $('set-name')) $('set-name').value = S.set.name;
     $('set-bpm').value = String(S.set.bpm); if (document.activeElement !== $('bpm-wert')) $('bpm-wert').value = String(S.set.bpm); $('set-quant').checked = S.set.quant;
+    $('snap').classList.toggle('on', S.set.quant); $('snap').setAttribute('aria-pressed', S.set.quant ? 'true' : 'false');
     const i = speicherInfo();
     $('set-info').textContent = t('info', { p: i.pads, k: i.klaenge, mb: i.mb }) + (i.mb > GRENZEN.speicherWarnMB ? ' · ' + t('warnRAM', { mb: i.mb }) : '');
     $('kosten-summe').textContent = i.kosten > 0 ? t('kosten', { usd: usd(i.kosten) }) : '';
@@ -96,7 +99,7 @@ async function neuesSetAnlegen(teil) {
 }
 
 function padEreignisse() {
-    const g = $('grid'), halten = new Map(); let lang = null;
+    const g = $('grid'), halten = new Map();
     g.addEventListener('contextmenu', (e) => e.preventDefault());
     g.addEventListener('pointerdown', (e) => {   // nur gefüllte Tasten im Spielen lösen sofort aus; Bearbeiten und leere Tasten öffnen erst beim Loslassen (click), damit Scrollen nichts öffnet
         const b = e.target.closest('.hp-pad'); if (!b) return;
@@ -104,7 +107,7 @@ function padEreignisse() {
         K.starten();   // Kontext bei der ersten Berührung erzeugen/wecken, ohne zu warten
         if (S.modus === 'bearbeiten' || !p.klang) return;
         e.preventDefault();
-        clearTimeout(lang); lang = setTimeout(() => { S.kontext = nr; raster(); kontext(); }, 500);   // langer Druck: Taste in der Kontextleiste wählen
+        if (S.kontext !== nr) { S.kontext = nr; raster(); kontext(); }   // zuletzt angetippte Taste steht in der Kontextleiste
         const buf = K.gepuffert(p.klang);
         if (buf) { K.druecken(nr, p, buf); if (p.modus === 'halten') halten.set(e.pointerId, nr); }
         else laden(p.klang).then((bb) => { if (bb) K.druecken(nr, p, bb); });
@@ -112,9 +115,9 @@ function padEreignisse() {
     g.addEventListener('click', (e) => {
         const b = e.target.closest('.hp-pad'); if (!b) return;
         const nr = +b.dataset.nr;
-        if (S.modus === 'bearbeiten' || !pad(nr).klang) { Editor.oeffnen(nr); raster(); }
+        if (S.modus === 'bearbeiten' || !pad(nr).klang) { Editor.oeffnen(nr); raster(); kontext(); }
     });
-    const los = (e) => { clearTimeout(lang); if (halten.has(e.pointerId)) { K.loslassen(halten.get(e.pointerId)); halten.delete(e.pointerId); } };
+    const los = (e) => { if (halten.has(e.pointerId)) { K.loslassen(halten.get(e.pointerId)); halten.delete(e.pointerId); } };
     g.addEventListener('pointerup', los); g.addEventListener('pointercancel', los); g.addEventListener('pointerleave', los);
 }
 
@@ -163,7 +166,7 @@ function leiste() {
         await SP.aufraeumen(new Set(S.sets.flatMap((s) => Object.values(s.pads).map((p) => p.klang).filter(Boolean)))); await klaengeLaden(); setLeiste();
     });
     $('set-name').addEventListener('input', () => { S.set.name = $('set-name').value.slice(0, 32) || 'Set'; const e = S.sets.find((s) => s.id === S.set.id); if (e) e.name = S.set.name; $('set-titel').textContent = S.set.name; const o = Array.from($('set-wahl').options).find((x) => x.value === S.set.id); if (o) o.textContent = S.set.name; sichern(); });
-    $('set-bpm').addEventListener('change', () => { const v = parseInt($('set-bpm').value, 10); S.set.bpm = Math.min(GRENZEN.bpmMax, Math.max(GRENZEN.bpmMin, isFinite(v) ? v : 120)); setLeiste(); sichern(); });
+    $('set-bpm').addEventListener('change', () => { bpmSetzen(parseFloat($('set-bpm').value)); });
     $('set-quant').addEventListener('change', () => { S.set.quant = $('set-quant').checked; setLeiste(); sichern(); });
     RASTER.forEach((r) => { const o = document.createElement('option'); o.value = String(r); $('set-raster').appendChild(o); });
     const rasterTexte = () => Array.from($('set-raster').options).forEach((o) => { o.textContent = t('r_' + o.value.replace('.', '')); });
@@ -196,7 +199,7 @@ function leiste() {
     $('set-imp').addEventListener('click', () => $('set-imp-datei').click());
     $('set-imp-datei').addEventListener('change', () => { const f = $('set-imp-datei').files[0]; $('set-imp-datei').value = ''; importieren(f); });
     $('stop').addEventListener('click', () => { K.stoppAlles(); K.taktStopp(); if (S.ansicht === 'seq') Muster.zeichnen(); });
-    document.querySelectorAll('#modus button').forEach((b) => b.addEventListener('click', () => { S.modus = b.dataset.m; if (S.modus !== 'bearbeiten') Editor.schliessen(); modus(); }));
+    document.querySelectorAll('#modus button').forEach((b) => b.addEventListener('click', () => { S.modus = b.dataset.m; if (S.modus !== 'bearbeiten') Editor.schliessen(); modus(); raster(); }));
     document.querySelectorAll('#ansicht button').forEach((b) => b.addEventListener('click', () => { S.ansicht = b.dataset.a; Editor.schliessen(); modus(); }));
     // Gedrückt halten wiederholt (nach 0,4 s, dann schneller); ein einzelnes Antippen ändert um 1. Tastatur (click ohne Zeiger) geht weiter.
     const wiederholen = (id, richtung) => {
@@ -210,14 +213,18 @@ function leiste() {
         $(id).addEventListener('click', (e) => { if (e.detail === 0) bpmSetzen(S.set.bpm + richtung); });
     };
     wiederholen('bpm-minus', -1); wiederholen('bpm-plus', 1);
-    $('bpm-wert').addEventListener('change', () => bpmSetzen(parseInt($('bpm-wert').value, 10)));
+    $('bpm-wert').addEventListener('change', () => bpmSetzen(parseFloat($('bpm-wert').value)));
     $('tap').addEventListener('pointerdown', (e) => { e.preventDefault(); tapTempo(); });
     $('k-vol').addEventListener('input', () => { if (Number.isInteger(S.kontext)) padSetzen(S.kontext, { vol: parseFloat($('k-vol').value) / 100 }); });
+    $('snap').addEventListener('click', () => { S.set.quant = !S.set.quant; setLeiste(); sichern(); });
+    const menue = (auf) => { $('menue').hidden = !auf; };
+    $('menue-btn').addEventListener('click', () => menue(true)); $('set-pill').addEventListener('click', () => menue(true)); $('menue-zu').addEventListener('click', () => menue(false));
+    $('k-edit').addEventListener('click', () => { if (Number.isInteger(S.kontext) && pad(S.kontext).klang) { Editor.oeffnen(S.kontext); raster(); } });
     $('k-mute').addEventListener('click', () => { if (Number.isInteger(S.kontext)) padSetzen(S.kontext, { stumm: !pad(S.kontext).stumm }); });
 }
 
 (async function init() {
-    Heinz.header({ sub: { en: D.en.sub, de: D.de.sub }, back: '/' });
+    Heinz.header({ sub: { en: D.en.sub, de: D.de.sub } });
     await HeinzStore.open();
     applyI18n();
     const m = await SP.open();
@@ -231,6 +238,10 @@ function leiste() {
     K.beiZustand((nr, an) => { const el = $('grid').querySelector('[data-nr="' + nr + '"]'); if (el) el.classList.toggle('an', an); });
     beiAenderung(() => { raster(); setLeiste(); kontext(); });
     banken(); modus(); raster(); setLeiste();
+    (function fortschrittSchleife() {
+        document.querySelectorAll('#grid .hp-pad.an').forEach((el) => { const f = el.querySelector('.hp-fort'), v = K.fortschritt(+el.dataset.nr); if (f) f.style.width = v === null ? '0' : (v * 100).toFixed(1) + '%'; });
+        requestAnimationFrame(fortschrittSchleife);
+    })();
     Heinz.onLang(() => { applyI18n(); banken(); modus(); raster(); setLeiste(); });
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') sofort(); });
     window.addEventListener('pagehide', sofort);

@@ -1,8 +1,8 @@
 /* tools/heinzpad/ui/editor.js – Editor einer Taste. Reihenfolge nach dem Arbeitsablauf (Vorbilder: Koala Sampler, Ableton Live, MPC, Roland SP):
  * Klang holen (Datei, Aufnahme, KI) → zuschneiden (Marken in der Wellenform ziehen, Stille automatisch abschneiden) → Länge in Schlägen (4/4) → Wiedergabeart → „Mehr“. */
 import { $, Heinz } from './base.js';
-import { S, t, msg, pad, padSetzen, sichern, emit, beiAenderung, K, SP, GRENZEN, laden, usd } from './state.js';
-import { MODI, FARBEN, LAENGEN, bpmAus, stilleGrenzen } from '../mod/set.js';
+import { S, t, msg, pad, padLeer, padSetzen, sichern, emit, beiAenderung, K, SP, GRENZEN, laden, usd } from './state.js';
+import { MODI, FARBEN, LAENGEN, bpmAus, stilleGrenzen, sliceGrenzen } from '../mod/set.js';
 import { VORLAGEN, KAT, TONARTEN, vorlageText, bpmEinfuegen } from '../mod/vorlagen.js';
 import * as AUF from '../mod/aufnahme.js';
 import * as ER from '../mod/erzeugen.js';
@@ -13,17 +13,21 @@ const laengenName = (b) => b === null ? t('l_frei') : b < 4 ? '1/' + Math.round(
 
 export const offen = () => nr !== null;
 function hoerLabel() {
-    const an = K.laeuft(-1), txt = t(an ? 'stoppen' : 'hoeren');
-    $('ed-hoeren').textContent = '▶ ' + txt; if (an) $('ed-hoeren').textContent = '■ ' + txt;
-    $('wave-play').textContent = (an ? '■ ' : '▶ ') + txt;
-    $('ed-hoeren').classList.toggle('danger', an); $('wave-play').classList.toggle('danger', an);
+    const an = K.laeuft(-1);
+    $('wave-play').textContent = (an ? '\u25A0 ' : '\u25B6 ') + t(an ? 'stoppen' : 'hoeren'); $('wave-play').classList.toggle('danger', an);
 }
 async function hoerUmschalten() { if (K.laeuft(-1)) { K.stoppPad(-1); return; } await K.starten(); const p = pad(nr), b = await laden(p.klang); K.vorhoeren(b, p); }
-export function oeffnen(n) {
-    nr = n; S.sel = n; $('editor').hidden = false; document.body.classList.add('hp-ed-offen'); $('editor').querySelector('.hp-edkoerper').scrollTop = 0;
-    $('ed-quelle').open = !pad(n).klang; letzte = ''; zeichnen(); emit('sel');
+export function reiter(n) {
+    document.querySelectorAll('#ed-tabs button').forEach((b) => { const an = +b.dataset.t === n; b.classList.toggle('on', an); b.setAttribute('aria-selected', an ? 'true' : 'false'); });
+    document.querySelectorAll('.hp-tab').forEach((x) => x.classList.toggle('on', +x.dataset.t === n));
+    if (n === 2) waveZeichnen();
 }
-export function schliessen() { if (rec) rec.stoppen(); K.stoppPad(-1); nr = null; S.sel = null; $('editor').hidden = true; document.body.classList.remove('hp-ed-offen'); emit('sel'); }
+export function oeffnen(n, tab) {
+    nr = n; S.sel = n; $('editor').hidden = false; $('haupt').hidden = true; document.body.classList.add('hp-ed-offen');
+    letzte = ''; reiter(tab || (pad(n).klang ? 2 : 1)); if (!pad(n).klang) quelleWahl('datei');
+    zeichnen(); emit('sel');
+}
+export function schliessen() { if (rec) rec.stoppen(); K.stoppPad(-1); const war = nr !== null; nr = null; S.sel = null; $('editor').hidden = true; $('haupt').hidden = false; document.body.classList.remove('hp-ed-offen'); badge(null); if (war) emit('sel'); }
 
 function quelleWahl(q) {
     document.querySelectorAll('#ed-q button').forEach((b) => b.classList.toggle('on', b.dataset.q === q));
@@ -45,7 +49,7 @@ async function libFuellen() {
         b.addEventListener('click', async () => {
             const buf = await laden(r.id); if (!buf) { msg(t('dateiFehler'), 'warn'); return; }
             padSetzen(nr, Object.assign(katAus(r, nr), { klang: r.id, name: pad(nr).name || (r.name || '').slice(0, 24) }, r.art === 'import' ? { start: 0, ende: null } : autoZuschnitt(buf)));
-            $('ed-quelle').open = false; zeichnen();
+            reiter(2); zeichnen();
         });
         box.appendChild(b);
     });
@@ -65,10 +69,17 @@ function waveZeichnen() {
     const p = pad(nr), dur = wavePuf.duration, x0 = p.start / dur * w, x1 = (p.ende === null ? dur : p.ende) / dur * w;
     g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(0, 0, x0, h); g.fillRect(x1, 0, w - x1, h);
     g.fillStyle = css.getPropertyValue('--acc') || '#8ab4f8'; g.fillRect(x0, 0, 4, h); g.fillRect(x1 - 4, 0, 4, h);
+    const fx = (ms) => Math.min(x1 - x0, ms / 1000 / dur * w);   // Fades als Dreiecke auf der Auswahl
+    g.fillStyle = 'rgba(255,255,255,.22)';
+    if (p.fadeIn > 0) { const f = fx(p.fadeIn); g.beginPath(); g.moveTo(x0, h); g.lineTo(x0 + f, 0); g.lineTo(x0, 0); g.closePath(); g.fill(); }
+    if (p.fadeOut > 0) { const f = fx(p.fadeOut); g.beginPath(); g.moveTo(x1, h); g.lineTo(x1 - f, 0); g.lineTo(x1, 0); g.closePath(); g.fill(); }
 }
 
 /** Kategorie (Farbe) beim ersten Klang einer Taste: KI violett, Aufnahme gelb; sonst bleibt die Wahl des Nutzers. */
 function katAus(meta, n) { return pad(n).klang ? {} : (meta.ki ? { farbe: Number.isInteger(meta.kat) ? meta.kat : 3 } : meta.art === 'aufnahme' ? { farbe: 2 } : {}); }
+
+/** Pad-Nummer und Kategoriefarbe im Master Deck (sichtbar, solange der Editor offen ist). */
+export function badge(n) { const b = $('pad-badge'); if (n === null || n === undefined) { b.hidden = true; return; } b.hidden = false; b.textContent = String(n + 1); b.className = 'hp-padbadge hp-c' + pad(n).farbe; }
 
 function werte() {
     const p = pad(nr), dur = wavePuf ? wavePuf.duration : 0, e = p.ende === null ? dur : p.ende, rate = p.tempo ? 1 : Math.pow(2, p.ton / 12);
@@ -87,7 +98,8 @@ function werte() {
 export async function zeichnen() {
     if (nr === null) return;
     const p = pad(nr), meta = p.klang ? S.klaenge.get(p.klang) || null : null;
-    $('ed-titel').textContent = t('padNr', { n: nr + 1 }) + (p.name ? ' · ' + p.name : '');
+    $('ed-titel').textContent = t('padNr', { n: nr + 1 }) + (p.name ? ' \u00B7 ' + p.name : ''); badge(nr);
+    $('ed-quellinfo').textContent = $('ed-klang').textContent;
     if (document.activeElement !== $('ed-name')) $('ed-name').value = p.name;
     document.querySelectorAll('#ed-farben button').forEach((b) => b.classList.toggle('on', +b.dataset.f === p.farbe));
     document.querySelectorAll('#ed-modus button').forEach((b) => b.classList.toggle('on', b.dataset.m === p.modus));
@@ -96,14 +108,14 @@ export async function zeichnen() {
     $('ed-laenge-h').textContent = p.laenge ? t('laengeHilfe', { bpm: S.set.bpm, sek: (p.laenge * 60 / S.set.bpm).toFixed(2) }) : t('laengeFrei');
     wavePuf = p.klang ? K.gepuffert(p.klang) : null;
     const dur = wavePuf ? wavePuf.duration : 0;
-    ['ed-start', 'ed-ende'].forEach((id) => { $(id).max = String(dur || 1); $(id).disabled = !wavePuf; });
     const setze = (id, v) => { if (document.activeElement !== $(id)) $(id).value = String(v); };
-    setze('ed-start', p.start); setze('ed-ende', p.ende === null ? dur : p.ende); setze('ed-vol', Math.round(p.vol * 100)); setze('ed-ton', p.ton); $('ed-tempo').checked = p.tempo; setze('ed-fin', p.fadeIn); setze('ed-fout', p.fadeOut);
-    ['ed-hoeren', 'wave-play', 'ed-stille'].forEach((id) => { $(id).disabled = !wavePuf; });
+    setze('ed-vol', Math.round(p.vol * 100)); setze('ed-ton', p.ton); $('ed-tempo').checked = p.tempo; setze('ed-fin', p.fadeIn); setze('ed-fout', p.fadeOut);
+    ['wave-play', 'ed-stille', 'ed-slice'].forEach((id) => { $(id).disabled = !wavePuf; });
     document.querySelectorAll('.hp-bpmaus .pill').forEach((b) => { b.disabled = !wavePuf; });
-    $('ed-weg').disabled = !p.klang; hoerLabel();
+    hoerLabel(); $('ed-slice-n').disabled = !wavePuf;
     $('ed-klang').textContent = !meta ? t('keinKlang')
         : (meta.ki ? t('klangKI', { modell: meta.modell }) : meta.art === 'aufnahme' ? t('klangAufnahme') : t('klangDatei', { name: meta.name || '' })) + ' · ' + t('sek', { s: (meta.dauer || 0).toFixed(1) });
+    $('ed-quellinfo').textContent = $('ed-klang').textContent; $('ed-slice').textContent = t('slice', { n: $('ed-slice-n').value });
     werte(); waveZeichnen();
 }
 
@@ -119,7 +131,7 @@ async function klangSpeichern(blob, meta) {
     K.merke(id, buf);
     S.klaenge.set(id, Object.assign({ id, dauer: buf.duration, rate: buf.sampleRate, kanaele: buf.numberOfChannels, kosten: null }, meta));
     padSetzen(nr, Object.assign(katAus(meta, nr), { klang: id, name: pad(nr).name || (meta.name || '').slice(0, 24) }, meta.art === 'import' ? { start: 0, ende: null } : autoZuschnitt(buf)));
-    $('ed-quelle').open = false;
+    reiter(2);
     if (buf.duration > GRENZEN.padSekunden) msg(t('dateiLang', { s: Math.round(buf.duration) }), 'warn'); else msg(t('gespeichert'), '');
     zeichnen();
     return id;
@@ -169,11 +181,21 @@ function vorlagenFuellen() {
         v.appendChild(g);
     });
     v.value = alt; if (v.value !== alt) v.value = '';
+    chipsFuellen();
     const ton = $('cl-tonart'), tAlt = ton.value; ton.textContent = '';
     TONARTEN.forEach((n) => ['dur', 'moll'].forEach((a) => { const o = document.createElement('option'); o.value = n + ' ' + (a === 'dur' ? 'major' : 'minor'); o.textContent = n + ' ' + t(a); ton.appendChild(o); }));
     ton.value = tAlt || 'C major'; if (!ton.value) ton.selectedIndex = 0;
 }
+function chipsFuellen() {
+    const box = $('ki-chips'); if (!box) return; box.textContent = ''; const de = Heinz.lang === 'de';
+    VORLAGEN.filter((x) => x.modus === 'generate').forEach((x) => {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'hp-chip hp-c' + KAT[x.kat] + ($('cl-vorlage').value === x.id ? ' on' : ''); b.dataset.id = x.id; b.setAttribute('role', 'option'); b.textContent = de ? x.de : x.en;
+        b.addEventListener('click', () => { $('cl-vorlage').value = $('cl-vorlage').value === x.id ? '' : x.id; vorlageWahl(); });
+        box.appendChild(b);
+    });
+}
 function vorlageWahl() {
+    chipsFuellen();
     vorlage = VORLAGEN.find((x) => x.id === $('cl-vorlage').value) || null;
     if (!vorlage) return;
     $('cl-text').value = vorlageText(vorlage, S.set.bpm, tonart()); $('cl-ohne').checked = vorlage.ohneGesang;
@@ -193,7 +215,7 @@ async function erzeugen() {
         K.merke(id, buf);
         S.klaenge.set(id, { id, name: (vorlage ? (Heinz.lang === 'de' ? vorlage.de : vorlage.en) : text).slice(0, 40), art: 'erzeugt', ki: true, modell: m, prompt: r.prompt, kosten: r.usd, dauer: buf.duration, rate: buf.sampleRate, kanaele: buf.numberOfChannels });
         nr = n; padSetzen(n, Object.assign(katAus({ ki: true, kat: vorlage ? KAT[vorlage.kat] : null }, n), { klang: id, name: pad(n).name || (vorlage ? (Heinz.lang === 'de' ? vorlage.de : vorlage.en) : text).slice(0, 24) }, autoZuschnitt(buf)));
-        letzte = t('erzeugtOk', { modell: m }); $('ed-quelle').open = false; zeichnen();
+        letzte = t('erzeugtOk', { modell: m }); reiter(2); zeichnen();
     } catch (e) {
         letzte = '';
         if (e && (e.name === 'AbortError')) letzte = '';
@@ -201,6 +223,19 @@ async function erzeugen() {
         else { const c = e && e.code; letzte = ['ONLINE_BLOCKED', 'NO_KEY', 'NO_AUDIO', 'SOUND_UNSUPPORTED', 'BAD_REQUEST'].includes(c) ? t('fehler_' + c) : t('fehler_x', { m: (e && e.message) || '?' }); }
     }
     abbruch = null; $('cl-stop').hidden = true; cloudStatus();
+}
+
+/** Auto-Slice: teilt den Ausschnitt in N gleiche Teile; Teil 1 bleibt auf diesem Pad, die übrigen belegen die nächsten leeren Pads dieser Bank. */
+function slicen() {
+    if (!wavePuf) return;
+    const n = parseInt($('ed-slice-n').value, 10), p = pad(nr), ende = p.ende === null ? wavePuf.duration : p.ende, teile = sliceGrenzen(p.start, ende, n);
+    const bankEnde = (Math.floor(nr / GRENZEN.bank) + 1) * GRENZEN.bank, frei = [];
+    for (let i = nr + 1; i < bankEnde && frei.length < n - 1; i++) if (padLeer(i)) frei.push(i);
+    if (frei.length < n - 1) { msg(t('sliceZuWenig', { n: n - 1, f: frei.length }), 'warn'); return; }
+    const basis = (p.name || t('klangAufnahme')).slice(0, 20);
+    padSetzen(nr, { start: teile[0].start, ende: teile[0].ende, modus: 'einmal', name: basis + ' 1' });
+    frei.forEach((i, k) => padSetzen(i, { klang: p.klang, farbe: p.farbe, modus: 'einmal', start: teile[k + 1].start, ende: teile[k + 1].ende, name: basis + ' ' + (k + 2) }));
+    msg(t('sliceOk', { n }), '');
 }
 
 function ziehenInit() {
@@ -246,12 +281,10 @@ export function init() {
     $('ed-datei-btn').addEventListener('click', () => $('ed-datei').click());
     $('ed-datei').addEventListener('change', () => { const f = $('ed-datei').files[0]; $('ed-datei').value = ''; dateiWahl(f); });
     $('ed-mik').addEventListener('click', mikro);
-    let wegZeit = 0;
-    $('ed-weg').addEventListener('click', () => {   // zweimal tippen: ein Fehltipp löscht nichts (der Klang bliebe sonst nur noch in der Ablage)
-        if (Date.now() - wegZeit > 4000) { wegZeit = Date.now(); $('ed-weg').textContent = t('entfernenFrage'); setTimeout(() => { $('ed-weg').textContent = t('entfernen'); }, 4000); return; }
-        wegZeit = 0; $('ed-weg').textContent = t('entfernen'); padSetzen(nr, { klang: null, start: 0, ende: null }); $('ed-quelle').open = true; msg(t('entferntInfo'), ''); zeichnen();
-    });
-    $('ed-leeren').addEventListener('click', () => { delete S.set.pads[String(nr)]; sichern(); emit('pad'); $('ed-quelle').open = true; zeichnen(); });
+    $('ed-leeren').addEventListener('click', () => { K.stoppPad(-1); delete S.set.pads[String(nr)]; sichern(); emit('pad'); reiter(1); quelleWahl('datei'); zeichnen(); msg(t('entferntInfo'), ''); });
+    document.querySelectorAll('#ed-tabs button').forEach((b) => b.addEventListener('click', () => reiter(+b.dataset.t)));
+    $('ed-slice-n').addEventListener('change', () => { $('ed-slice').textContent = t('slice', { n: $('ed-slice-n').value }); });
+    $('ed-slice').addEventListener('click', slicen);
     $('ed-stille').addEventListener('click', () => {
         if (!wavePuf) return;
         const g = stilleGrenzen(wavePuf.getChannelData(0), wavePuf.sampleRate, 0.03, 0.01);
@@ -265,16 +298,13 @@ export function init() {
         S.set.bpm = Math.round(bpm); sichern(); emit('pad'); msg(t('bpmGesetzt', { bpm: S.set.bpm }), '');
     }));
     const reg = (id, fn) => $(id).addEventListener('input', () => { fn(parseFloat($(id).value)); });
-    const dur = () => (wavePuf ? wavePuf.duration : 0);
-    reg('ed-start', (v) => { const e = pad(nr).ende === null ? dur() : pad(nr).ende; padSetzen(nr, { start: Math.min(v, Math.max(0, e - 0.02)) }); });
-    reg('ed-ende', (v) => { const s = pad(nr).start, e = Math.max(v, s + 0.02); padSetzen(nr, { ende: e >= dur() - 0.005 ? null : e }); });
     reg('ed-vol', (v) => padSetzen(nr, { vol: v / 100 }));
     reg('ed-ton', (v) => padSetzen(nr, { ton: v }));
     $('ed-tempo').addEventListener('change', () => padSetzen(nr, { tempo: $('ed-tempo').checked }));
     reg('ed-fin', (v) => padSetzen(nr, { fadeIn: v }));
     reg('ed-fout', (v) => padSetzen(nr, { fadeOut: v }));
     ziehenInit();
-    $('ed-hoeren').addEventListener('click', hoerUmschalten); $('wave-play').addEventListener('click', hoerUmschalten);
+    $('wave-play').addEventListener('click', hoerUmschalten);
     K.beiZustand((n) => { if (n === -1 && nr !== null) hoerLabel(); });
     beiAenderung((was) => { if (nr !== null && (was === 'pad' || was === 'set')) zeichnen(); });
     $('cl-modell').addEventListener('change', cloudStatus);
