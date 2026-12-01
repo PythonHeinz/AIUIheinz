@@ -42,6 +42,10 @@ const V = await import(new URL('../tools/heinzpad/mod/vorlagen.js', import.meta.
 ok(V.VORLAGEN.length === 14 && V.VORLAGEN.every((v) => v.id && v.prompt && v.en && v.de), 'Vorlagen vollständig');
 ok(V.vorlageText(V.VORLAGEN[5], 93.4, 'A minor').includes('in A minor') && V.vorlageText(V.VORLAGEN[5], 93.4, 'A minor').includes('93 BPM') && !V.vorlageText(V.VORLAGEN[5], 90).includes('{'), 'Platzhalter ersetzt');
 ok(V.bpmEinfuegen('funky drum loop', 100) === 'funky drum loop, 100 BPM' && V.bpmEinfuegen('drum loop 90 BPM', 100) === 'drum loop 90 BPM' && V.bpmEinfuegen('a single kick', 100) === 'a single kick', 'BPM einfügen');
+const LA = await import(new URL('../tools/heinzpad/mod/latenz.js', import.meta.url));
+{ const rate = 48000, n = rate * 4, dig = new Float32Array(n), mic = new Float32Array(n), v = Math.round(0.087 * rate), kl = [0, 1, 2, 3].map((i) => Math.round((0.6 + i * 0.6) * rate));
+  kl.forEach((k) => { for (let j = 0; j < 400; j++) { const x = Math.sin(2 * Math.PI * 2000 * j / rate) * 0.9; dig[k + j] = x; mic[k + j + v] += x * 0.3; } });
+  const r = LA.auswerten(mic, dig, rate, kl, 500); ok(r && r.ms === 87 && r.n === 4, 'Latenz 87 ms ' + JSON.stringify(r)); ok(LA.auswerten(new Float32Array(n), dig, rate, kl, 500) === null, 'Latenz ohne Mikro-Signal'); }
 const sd = new Float32Array(1000); for (let i = 300; i < 600; i++) sd[i] = Math.sin(i) * 0.5;
 const sg = S.stilleGrenzen(sd, 1000, 0.03, 0); ok(sg && sg.start >= 0.29 && sg.start <= 0.31 && sg.ende >= 0.59 && sg.ende <= 0.61, 'stilleGrenzen ' + JSON.stringify(sg));
 ok(S.stilleGrenzen(new Float32Array(100), 1000) === null, 'ganz still');
@@ -356,6 +360,50 @@ for (const fk of [0.5, 2]) {
             self.assertIn("Online is off", page.inner_text("#cl-status"))
             self.assertIn("0.04", page.inner_text("#cl-preis"))
             self.assertEqual(self.extern, [])
+        finally:
+            ctx.close()
+
+    def test_latenz_feld_und_ohne_mikrofon(self):
+        ctx, page = self.seite()
+        try:
+            page.evaluate("document.getElementById('setleiste').open = true")
+            page.fill("#lat-ms", "85"); page.dispatch_event("#lat-ms", "change")
+            page.reload(); page.wait_for_function("window.__heinzpadGeladen === true", timeout=8000)
+            self.assertEqual(page.input_value("#lat-ms"), "85")
+            page.evaluate("document.getElementById('setleiste').open = true")
+            page.evaluate("() => { navigator.mediaDevices.getUserMedia = () => Promise.reject(new Error('x')); }")
+            page.click("#lat-messen")
+            page.wait_for_function("document.getElementById('lat-status').textContent.includes('microphone')", timeout=6000)
+            self.assertEqual(self.fehler, [])
+        finally:
+            ctx.close()
+
+    def test_bpm_gedrueckt_halten_wiederholt(self):
+        ctx, page = self.seite()
+        try:
+            page.dispatch_event("#bpm-plus", "pointerdown")
+            self.assertEqual(page.input_value("#bpm-wert"), "121")
+            page.wait_for_timeout(1300)
+            page.dispatch_event("#bpm-plus", "pointerup")
+            gehalten = int(page.input_value("#bpm-wert")); self.assertGreater(gehalten, 125, gehalten)
+            page.wait_for_timeout(400); self.assertEqual(int(page.input_value("#bpm-wert")), gehalten)   # nach dem Loslassen Ruhe
+            page.dispatch_event("#bpm-minus", "pointerdown"); page.dispatch_event("#bpm-minus", "pointerup")
+            self.assertEqual(int(page.input_value("#bpm-wert")), gehalten - 1)
+            self.assertEqual(self.fehler, [])
+        finally:
+            ctx.close()
+
+    def test_scrollen_loest_nichts_aus(self):   # Befund Handytest 16:13: Scrollversuch über den Tasten öffnete den Editor
+        ctx, page = self.seite()
+        try:
+            page.dispatch_event(".hp-pad >> nth=0", "pointerdown")   # Berühren allein (ohne Loslassen) öffnet nichts
+            self.assertTrue(page.is_hidden("#editor"))
+            page.dispatch_event(".hp-pad >> nth=0", "pointercancel")   # Browser übernimmt das Scrollen
+            self.assertTrue(page.is_hidden("#editor"))
+            self.assertEqual(page.eval_on_selector(".hp-pad", "e => getComputedStyle(e).touchAction"), "pan-y")   # leere Taste: Seite scrollt darüber
+            page.click(".hp-pad >> nth=0")   # echtes Antippen öffnet
+            self.assertTrue(page.is_visible("#editor"))
+            self.assertEqual(self.fehler, [])
         finally:
             ctx.close()
 

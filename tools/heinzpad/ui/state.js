@@ -5,7 +5,9 @@ import * as SP from '../mod/speicher.js';
 import * as K from '../mod/klang.js';
 import { padHolen, neuesPad, padBereinigen, puffergroesseMB, GRENZEN } from '../mod/set.js';
 
-export const KEY = { zustand: 'heinz_heinzpad_zustand' };
+export const KEY = { zustand: 'heinz_heinzpad_zustand', latenz: 'heinz_heinzpad_latenz' };
+/** Aufnahme-Versatz in ms (gemessen oder getippt); die Aufnahme wird um diesen Wert nach vorn geschoben. */
+export const latenzMs = () => { const v = HeinzStore.get(KEY.latenz, 0); return Number.isFinite(v) ? Math.min(500, Math.max(0, Math.round(v))) : 0; };
 export const t = (k, v) => Heinz.t(D, k, v);
 export const S = { set: null, sets: [], bank: 0, modus: 'spielen', ansicht: 'pads', kontext: null, sel: null, klaenge: new Map() };   // klaenge: id -> Metadaten (ohne Blob)
 

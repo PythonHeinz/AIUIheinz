@@ -115,3 +115,11 @@ body[data-ansicht="seq"] #leer-hinweis { display: none; }
 .hp-pad.stumm { opacity: .45; }
 .hp-pad.leer { background: transparent; }
 .hp-bar { z-index: 50; }
+
+/* Scrollen: im Spielen nehmen die Tasten die Berührung selbst (kein Scrollen, kein Verzögern), im Bearbeiten scrollt die Seite auch über den Tasten */
+.hp-grid .hp-pad { touch-action: pan-y; }
+body[data-modus="spielen"] .hp-grid .hp-pad:not(.leer) { touch-action: none; }
+
+#lat-ms { width: 6ch; flex: 0 0 auto; } .hp-ms { color: var(--sub); align-self: center; } #lat-messen { flex: 1; }
+
+.hp-bpmb, .hp-tap { touch-action: manipulation; user-select: none; -webkit-user-select: none; }

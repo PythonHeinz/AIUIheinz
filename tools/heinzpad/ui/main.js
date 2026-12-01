@@ -1,9 +1,10 @@
 /* tools/heinzpad/ui/main.js – heinzPAD: Tastenfeld (4 Bänke × 16), Sets, Stopp für alles, Spiel-/Bearbeitungsmodus. */
 import { Heinz, HeinzStore, $ } from './base.js';
 import { D } from './i18n.js';
-import { S, KEY, t, msg, beiAenderung, emit, sichern, sofort, pad, padSetzen, padNr, padLeer, K, SP, GRENZEN, setVorladen, speicherInfo, usd, laden } from './state.js';
+import { S, KEY, t, msg, beiAenderung, emit, sichern, sofort, pad, padSetzen, padNr, padLeer, K, SP, GRENZEN, setVorladen, speicherInfo, usd, laden, latenzMs } from './state.js';
 import { neuesSet, setBereinigen, exportBauen, importPruefen, RASTER } from '../mod/set.js';
 import * as Muster from './muster.js';
+import * as LAT from '../mod/latenz.js';
 import * as Editor from './editor.js';
 
 function applyI18n() {
@@ -97,16 +98,21 @@ async function neuesSetAnlegen(teil) {
 function padEreignisse() {
     const g = $('grid'), halten = new Map(); let lang = null;
     g.addEventListener('contextmenu', (e) => e.preventDefault());
-    g.addEventListener('pointerdown', (e) => {
+    g.addEventListener('pointerdown', (e) => {   // nur gefüllte Tasten im Spielen lösen sofort aus; Bearbeiten und leere Tasten öffnen erst beim Loslassen (click), damit Scrollen nichts öffnet
         const b = e.target.closest('.hp-pad'); if (!b) return;
-        e.preventDefault();
         const nr = +b.dataset.nr, p = pad(nr);
         K.starten();   // Kontext bei der ersten Berührung erzeugen/wecken, ohne zu warten
-        if (S.modus === 'bearbeiten' || !p.klang) { Editor.oeffnen(nr); raster(); return; }
+        if (S.modus === 'bearbeiten' || !p.klang) return;
+        e.preventDefault();
         clearTimeout(lang); lang = setTimeout(() => { S.kontext = nr; raster(); kontext(); }, 500);   // langer Druck: Taste in der Kontextleiste wählen
         const buf = K.gepuffert(p.klang);
         if (buf) { K.druecken(nr, p, buf); if (p.modus === 'halten') halten.set(e.pointerId, nr); }
         else laden(p.klang).then((bb) => { if (bb) K.druecken(nr, p, bb); });
+    });
+    g.addEventListener('click', (e) => {
+        const b = e.target.closest('.hp-pad'); if (!b) return;
+        const nr = +b.dataset.nr;
+        if (S.modus === 'bearbeiten' || !pad(nr).klang) { Editor.oeffnen(nr); raster(); }
     });
     const los = (e) => { clearTimeout(lang); if (halten.has(e.pointerId)) { K.loslassen(halten.get(e.pointerId)); halten.delete(e.pointerId); } };
     g.addEventListener('pointerup', los); g.addEventListener('pointercancel', los); g.addEventListener('pointerleave', los);
@@ -175,13 +181,35 @@ function leiste() {
         $('takt').classList.toggle('lauf', lauf); $('takt').setAttribute('aria-pressed', lauf ? 'true' : 'false');
         document.querySelectorAll('#takt .hp-dots i').forEach((d, i) => d.classList.toggle('on', lauf && i === b));
     });
+    $('lat-ms').value = String(latenzMs());
+    $('lat-ms').addEventListener('change', () => { const v = Math.min(500, Math.max(0, parseInt($('lat-ms').value, 10) || 0)); $('lat-ms').value = String(v); HeinzStore.set(KEY.latenz, v); });
+    $('lat-messen').addEventListener('click', async () => {
+        $('lat-messen').disabled = true; $('lat-status').textContent = t('latLaeuft');
+        try {
+            await K.starten(); K.stoppAlles();
+            const r = await LAT.messen(K.kontext());
+            HeinzStore.set(KEY.latenz, r.ms); $('lat-ms').value = String(r.ms); $('lat-status').textContent = t('latErgebnis', { ms: r.ms, s: r.streuung });
+        } catch (e) { $('lat-status').textContent = t(e && e.message === 'MIC' ? 'latMic' : 'latLeise'); }
+        $('lat-messen').disabled = false;
+    });
     $('set-exp').addEventListener('click', exportieren);
     $('set-imp').addEventListener('click', () => $('set-imp-datei').click());
     $('set-imp-datei').addEventListener('change', () => { const f = $('set-imp-datei').files[0]; $('set-imp-datei').value = ''; importieren(f); });
     $('stop').addEventListener('click', () => { K.stoppAlles(); K.taktStopp(); if (S.ansicht === 'seq') Muster.zeichnen(); });
     document.querySelectorAll('#modus button').forEach((b) => b.addEventListener('click', () => { S.modus = b.dataset.m; if (S.modus !== 'bearbeiten') Editor.schliessen(); modus(); }));
     document.querySelectorAll('#ansicht button').forEach((b) => b.addEventListener('click', () => { S.ansicht = b.dataset.a; Editor.schliessen(); modus(); }));
-    $('bpm-minus').addEventListener('click', () => bpmSetzen(S.set.bpm - 1)); $('bpm-plus').addEventListener('click', () => bpmSetzen(S.set.bpm + 1));
+    // Gedrückt halten wiederholt (nach 0,4 s, dann schneller); ein einzelnes Antippen ändert um 1. Tastatur (click ohne Zeiger) geht weiter.
+    const wiederholen = (id, richtung) => {
+        let warte = null, takt = null;
+        const stopp = () => { clearTimeout(warte); clearInterval(takt); warte = takt = null; };
+        $(id).addEventListener('pointerdown', (e) => {
+            e.preventDefault(); stopp(); bpmSetzen(S.set.bpm + richtung);
+            warte = setTimeout(() => { let n = 0; takt = setInterval(() => { n++; bpmSetzen(S.set.bpm + richtung * (n > 15 ? 5 : 1)); }, 80); }, 400);
+        });
+        ['pointerup', 'pointercancel', 'pointerleave'].forEach((ev) => $(id).addEventListener(ev, stopp));
+        $(id).addEventListener('click', (e) => { if (e.detail === 0) bpmSetzen(S.set.bpm + richtung); });
+    };
+    wiederholen('bpm-minus', -1); wiederholen('bpm-plus', 1);
     $('bpm-wert').addEventListener('change', () => bpmSetzen(parseInt($('bpm-wert').value, 10)));
     $('tap').addEventListener('pointerdown', (e) => { e.preventDefault(); tapTempo(); });
     $('k-vol').addEventListener('input', () => { if (Number.isInteger(S.kontext)) padSetzen(S.kontext, { vol: parseFloat($('k-vol').value) / 100 }); });

@@ -148,3 +148,6 @@ Wer ein lokales Modell anspricht (jede Seite, jedes neue Tool), liest zuerst `do
 - Enden nicht über den Dauer-Parameter von `start()`, sondern mit `stop(wann + dauerAufDerUhr)`: der Zeitbezug bei geänderter Tonhöhe ist uneinheitlich.
 - Ein entprellter Speicherstand geht beim Setwechsel verloren: vor jedem Wechsel `sofort()` aufrufen und beim Ausblenden der Seite (`visibilitychange`, `pagehide`).
 
+### heinzPAD: Berührung und Scrollen
+
+Auf Tasten nie auf `pointerdown` öffnen oder umschalten, was nicht sofort klingen muss: Ein Scrollversuch beginnt mit demselben Ereignis. Öffnen und Bearbeiten laufen über `click` (das bei Scrollen entfällt), nur der Klang selbst startet auf `pointerdown` und nur, wenn die Taste `touch-action: none` hat. Muss ein Knopf bei gedrückt Halten wiederholen, `pointerdown` mit Zeitgeber, `pointerup/-cancel/-leave` zum Stoppen und `click` nur für die Tastatur (`detail === 0`).

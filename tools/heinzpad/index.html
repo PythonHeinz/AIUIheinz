@@ -32,6 +32,9 @@
         <small class="help" data-i="quantHelp"></small>
         <div class="hp-row"><button type="button" class="pill" id="set-exp" data-i="export"></button><button type="button" class="pill" id="set-imp" data-i="import"></button></div>
         <input type="file" id="set-imp-datei" accept=".json,application/json" hidden>
+        <label class="caps" for="lat-ms" data-i="latTitel"></label>
+        <div class="hp-row"><input type="number" id="lat-ms" class="inp" min="0" max="500" step="1" inputmode="numeric" aria-label="Recording offset ms"><span class="hp-ms">ms</span><button type="button" class="pill" id="lat-messen" data-i="latMessen"></button></div>
+        <small class="help" id="lat-status" data-i="latHilfe"></small>
         <small class="help" id="set-info"></small>
         <small class="help" id="kosten-summe"></small>
     </details>
