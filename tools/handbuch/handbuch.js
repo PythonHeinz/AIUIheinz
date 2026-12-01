@@ -53,6 +53,7 @@ function renderCheck() {
 
 async function openChapter(id) {
     const c = state.chapters.find((x) => x.id === id); if (!c) return;
+    if (history.state && history.state.hb) history.replaceState({ hb: 1, id: id }, ''); else history.pushState({ hb: 1, id: id }, '');
     state.cur = c; show('read'); $('doc').textContent = t('loading');
     $('meta').textContent = c.id + ' · ' + t(c.status) + ' · ' + c.stand;
     renderCheck();
@@ -89,7 +90,15 @@ function checklist() {
 function wire() {
     $('list').addEventListener('click', function (e) { const b = e.target.closest('.hb-row'); if (b) openChapter(b.dataset.id); });
     $('doc').addEventListener('click', function (e) { const a = e.target.closest('.hb-ref'); if (a) { e.preventDefault(); openChapter(a.dataset.ref); } });
-    $('back-btn').addEventListener('click', function () { show('list'); renderList(); });
+    // Zurück aus einem Kapitel führt zur Kapitelliste, nicht aus dem Handbuch: Knopf, Pfeil der Kopfzeile und Zurück-Taste des Geräts
+    const toList = function () { show('list'); renderList(); };
+    const inRead = function () { return !$('read-view').hidden; };
+    $('back-btn').addEventListener('click', function () { if (history.state && history.state.hb) history.back(); else toList(); });
+    window.addEventListener('popstate', function () { if (inRead()) toList(); });
+    $('app-header').addEventListener('click', function (e) {
+        const a = e.target.closest('a.ib'); if (!a || !inRead()) return;
+        e.preventDefault(); if (history.state && history.state.hb) history.back(); else toList();
+    });
     $('done-btn').addEventListener('click', function () { saveMark(state.cur.id, { ok: !mark(state.cur.id).ok }); renderCheck(); });
     $('note').addEventListener('input', function () { saveMark(state.cur.id, { note: $('note').value }); });
     $('copy-btn').addEventListener('click', function () {

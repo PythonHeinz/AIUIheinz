@@ -25,6 +25,26 @@ class HandbuchUiTests(unittest.TestCase):
         page.on("pageerror", lambda e: self.errors.append(str(e)))
         return ctx, page
 
+    def test_back_returns_to_list_not_hub(self):
+        ctx, page = self.page()
+        page.goto(self.server.base + "/tools/handbuch/index.html")
+        page.wait_for_selector("html[data-hb=ready]")
+        for how in ("header", "device", "button"):
+            page.click(".hb-row[data-id=A4]")
+            page.wait_for_selector("#doc h1")
+            if how == "header":
+                page.click("#app-header a.ib")
+            elif how == "device":
+                page.go_back()
+            else:
+                page.click("#back-btn")
+            page.wait_for_selector("#list-view:not([hidden])")
+            self.assertIn("/tools/handbuch/", page.url, how)
+            self.assertTrue(page.locator("#read-view").is_hidden(), how)
+        page.click("#app-header a.ib")          # in the list the arrow leaves for the Hub
+        page.wait_for_url("**/")
+        ctx.close()
+
     def test_list_read_check_note_and_checklist(self):
         ctx, page = self.page()
         page.goto(self.server.base + "/tools/handbuch/index.html")

@@ -1362,3 +1362,6 @@ Auf Wunsch des Entwicklers (beide Werkzeuge fertig) neun Aufgabenkapitel, je Wer
 - Hub: nur die id in `AREAS`, tool.json Status `beta`. Tests: 15 Node, 12 Playwright, run_all ergänzt. Handbuch C35, MODULE.md, HANDYTEST.md Abschnitt AV.
 - Nur simuliert getestet; nichts am Gerät. Voller Lauf: `test_models_page_lists_ollama_models` rot, auch ohne diese Änderung (Strang Modelle).
 - Offen: Senden an Bildfenster/Studio (neue Postfach-Art in `lib/shared/postfach.js`, Fundament, erst fragen), eigenes Beispiel hochladen, Phase 3 und 4.
+
+## 01.12.2026, Strang AIUIheinz-Handbuch, Fix: Zurück im Leser
+Befund des Entwicklers: Zurück aus einem Kapitel verließ das Handbuch (Pfeil der Kopfzeile führt fest zum Hub). Behoben nur in `tools/handbuch/handbuch.js`: Kapitel bekommen einen Verlaufseintrag, der Pfeil der Kopfzeile, der Knopf „Zurück“ und die Zurück-Taste des Geräts führen im Kapitel zur Liste; in der Liste führt der Pfeil zum Hub. Test `test_back_returns_to_list_not_hub`. Nur simuliert getestet (Handytest H0: Zurück-Taste und Pfeil im Kapitel).
