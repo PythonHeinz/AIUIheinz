@@ -1318,3 +1318,4 @@ Auf Wunsch des Entwicklers (beide Werkzeuge fertig) neun Aufgabenkapitel, je Wer
 - Gewählter Kippschalter im Hellmodus: farbiger Sechskantring (3,6 px, `.tg .ring`) um die Mutter, Name in der abgedunkelten Personenfarbe; Chat-Leiste mit stärkerer Tönung und Rand (`--bar-bg`, `--bar-bd`, dunkel unverändert).
 - LED im Hellmodus satt orange statt weißglühend, größerer Hof (`lib/core.css`).
 - Glocke `transform: scale(.9)`, mittig unter der ersten Taste. Kennzahlen und Eingabe waren schon gleich breit (je 8 bis 418 px); nichts geändert.
+- Bild Handytest 01.12.2026, 04:04 (Entwickler): Z14 (Preis aus der Liste, 0,134 $ im Chat), Z15 (Ersatzmodell im Bildfenster) und Z17 (Menüseite „Bilder“) bestätigt. Offen: Z16 (Ersatz in den Plätzen der Konfiguration und im Heinz Chat).
