@@ -96,3 +96,7 @@ Neu: `tools/reheinz/` (außer den vom Root angelegten `tool.json` und Platzhalte
 
 ## Noch offen
 Nichts. (Anmerkung 9 und die Exportzeile von Stufe 4 gelten mit Beschluss 4.)
+
+## Stand (01.12.2026, Strang AIUIheinz-ReHeinz)
+- **Stufe 0:** Entscheidungen im Code: Zeitgeber im Web Worker, Rückfall Hauptthread (`mod/takt.js`, Takt 25 ms, Vorlauf 100 ms); Datenstruktur eines Musters in `mod/muster.js` (`{ v, bpm, kit, spuren: { kick, snare, hatc, hato, clap, rim: { an[16], vol, stumm, solo } } }`, klein genug für `.reheinz.json`). Prüfstand `tools/reheinz/pruefstand.html` für Takt und Kodierer; **Messwerte vom Handy stehen aus** (Handytest RH0 in `docs/HANDYTEST.md`). Das Exportformat (Opus oder AAC) wird erst danach festgelegt.
+- **Stufe 1:** gebaut und nur simuliert getestet (Takt, Drums in zwei Kits, 16-Step-Matrix, Tempo 60,0 bis 180,0 mit Ziehen, Feineinstellung, Doppeltipp, TAP, Metronom-Lampen, Mute/Solo/Pegel je Spur, Arbeitsstand in localStorage). Handytest RH1 offen.

@@ -608,3 +608,24 @@ Nach `git pull` und `bash start.sh`: Hub › Werkzeuge › heinzPAD.
 - HP1.30: Aufnahme mit Kopfhörern mit Kabel und Metro aus: Ist im Loop kein Ticken mehr zu hören? Sequencer: M am Spurkopf stummschalten und Pegelregler darunter (Ton hörbar leiser, beim Wechsel Pads/Sequencer erhalten)?
 - HP1.31: Patterns/Song: Im Sequencer Pattern P01 wählen, Beat füllen, „Kopieren“ (P02), dort „Variation“. Oben „Song“: P01, P02, P01, P02 anhängen, „Song abspielen“: Wechseln die Patterns auf dem Taktanfang ohne Lücke? Wandert die gelbe Markierung durch die Kette? Endet der Song von selbst? Blöcke verschieben, ersetzen, entfernen. Passt die vierte Ansicht („Song“) in die Leiste?
 - HP1.32: Song › Spuren 2–8: Spur 2 mit ● scharf schalten, „Spur aufnehmen“, Einzählen abwarten, ein paar Takte spielen (Kopfhörer), Stopp. Wellenform da? Beim Abspielen liegt die Aufnahme taktgenau zum Beat (Latenz 202 ms automatisch)? M, S, 🔒 und Pegelregler je Spur; Spur per Doppeltipp löschen. Zweite Spur dazu aufnehmen, während die erste mitläuft. Lange Aufnahme (einige Minuten): bleibt die App flüssig, gibt Stopp den Speicher frei?
+
+
+## RH ReHeinz, Stufe 0 und 1 (Strang AIUIheinz-ReHeinz, 01.12.2026, nur simuliert getestet; nichts am Gerät)
+Nach `git pull` und `bash start.sh`: Hub › Werkzeuge › ReHeinz (Kapitel C37). Der Prüfstand liegt unter `http://localhost:3000/tools/reheinz/pruefstand.html`.
+**Stufe 0 (Prüfstand, zuerst):**
+- RH0.1: Prüfstand öffnen, „Takt messen“ (4 Läufe zu je 5 s, Handy nicht anfassen), „Bericht kopieren“ und im ReHeinz-Chat einfügen. Gefragt: Ist der Worker ruhig gleichmäßiger als der Hauptthread (Median, p95, max)? Gibt es Abstände über 50 ms?
+- RH0.2: Dasselbe einmal, während du im zweiten Lauf mit dem Finger über die Seite wischst oder kurz die App wechselst; Bericht einfügen.
+- RH0.3: „Kodierer testen“ (dauert etwa 25 s): welche Formate meldet das Gerät als `ja`, wie groß werden Opus und AAC gegenüber der WAV-Größe in der Zeile „Quelle“, ist „dekodiert“ nahe 8 s? Bericht einfügen. Aus den Werten entscheidet der Strang das Exportformat für Stufe 4.
+**Stufe 1 (Takt, Drums, 16-Step):**
+- [ ] RH1.1: Seite öffnet aus dem Hub, das runde Logo führt zurück; Hauptansicht im Hochformat ohne Scrollen, alle sechs Spuren und der Fuß sichtbar. Hell/Dunkel des Systems ändert die Seite nicht (feste dunkle Optik).
+- [ ] RH1.2: Vor der ersten Berührung kein Ton, der Hinweis „PLAY oder einen Spurnamen antippen“ steht da. Spurname antippen: Klang kommt, Hinweis verschwindet.
+- [ ] RH1.3: Jeder Spurname klingt anders; Kit 808-Stil und 909-Stil klingen hörbar verschieden (Kick, Snare, Hats). Offene Hat klingt länger; ein geschlossener Hat-Schritt direkt danach schneidet sie ab.
+- [ ] RH1.4: Beat setzen (Kick 1, 5, 9, 13; Snare 5, 13; Hat jeden zweiten): PLAY. Läuft der Takt gleichmäßig bei 60, 120 und 180 BPM je zwei Minuten, ohne Stolpern? Läuft der grüne Rahmen zum Ton (nicht davor oder dahinter)?
+- [ ] RH1.5: Tempo: auf der Anzeige nach oben und unten ziehen (grob und, ganz langsam, fein in Zehnteln), Doppeltipp setzt 120. Die Seite scrollt dabei nicht. TAP viermal im Takt: plausibles Tempo. `−` und `+` um 0,1.
+- [ ] RH1.6: Lautstärkeregler je Spur mit einem Finger nach oben und unten ziehen (Seite scrollt nicht), Doppeltipp setzt Standard; `M` und `S` wirken sofort, ohne Knacken, auch beim Spielen.
+- [ ] RH1.7: Schritte während des Spielens setzen und löschen: kein Knacken, keine Taktverschiebung. Treffbarkeit der Schritte mit dem Daumen (sie sind etwa 23 × 34 px).
+- [ ] RH1.8: App wechseln, Bildschirm sperren, zurückkehren: die Wiedergabe ist gestoppt, der Hinweis steht da, PLAY startet wieder, danach keine Aussetzer.
+- [ ] RH1.9: Seite neu laden und App ganz schließen: Schritte, Tempo, Kit und Pegel sind wieder da. LEEREN braucht zwei Tipps.
+- [ ] RH1.10: EN und DE umschalten: alle Beschriftungen vorhanden. Querformat drehen bricht nichts (die Seite darf dort scrollen).
+**Ergebnis:** steht aus.
+

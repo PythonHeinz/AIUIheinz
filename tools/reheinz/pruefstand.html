@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en" translate="no">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0D0F12">
+<meta name="google" content="notranslate">
+<link rel="manifest" href="/manifest.webmanifest">
+<title>AIUIheinz · ReHeinz Prüfstand</title>
+<link rel="stylesheet" href="/lib/core.css">
+<link rel="stylesheet" href="reheinz.css">
+<script src="/lib/core.js"></script>
+</head>
+<body class="rh-body rh-ps">
+<div id="app-header"></div>
+<main class="rh rh-psmain">
+    <section class="rh-deck">
+        <p class="rh-pstext" id="ps-hilfe"></p>
+        <div class="rh-zeile"><button type="button" class="rh-taste" id="ps-takt"></button><button type="button" class="rh-taste" id="ps-kodek"></button><button type="button" class="rh-taste" id="ps-kopie"></button></div>
+    </section>
+    <pre class="rh-psbericht" id="ps-bericht" aria-live="polite"></pre>
+</main>
+<script type="module" src="pruefstand.js"></script>
+</body>
+</html>

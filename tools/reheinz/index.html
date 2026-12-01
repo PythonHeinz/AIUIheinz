@@ -1,29 +1,39 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" translate="no">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="theme-color" content="#121212">
+<meta name="theme-color" content="#0D0F12">
+<meta name="google" content="notranslate">
 <link rel="manifest" href="/manifest.webmanifest">
 <title>AIUIheinz · ReHeinz</title>
 <link rel="stylesheet" href="/lib/core.css">
-</head>
-<body>
-<div id="app-header"></div>
-<main class="page">
-    <div class="panel"><h3 id="h"></h3><div id="p"></div></div>
-</main>
+<link rel="stylesheet" href="reheinz.css">
 <script src="/lib/core.js"></script>
-<script type="module">
-(function () {
-    var D = {
-        en: { sub: 'groovebox', h: 'ReHeinz (placeholder)', p: 'Planned: acid bass synthesizers, drum machine and a 16-step sequencer, all synthesized offline in the browser.' },
-        de: { sub: 'groovebox', h: 'ReHeinz (Platzhalter)', p: 'Geplant: Acid-Bass-Synthesizer, Drumcomputer und 16-Step-Sequencer, alles offline im Browser synthetisiert.' }
-    };
-    function render() { ['h', 'p'].forEach(function (k) { document.getElementById(k).textContent = Heinz.t(D, k); }); }
-    Heinz.header({ sub: { en: D.en.sub, de: D.de.sub }, back: '/' });
-    Heinz.onLang(render); render();
-})();
-</script>
+</head>
+<body class="rh-body">
+<div id="app-header"></div>
+<main class="rh" id="rh">
+    <section class="rh-deck" aria-label="Transport">
+        <div class="rh-zeile">
+            <button type="button" class="rh-taste rh-play" id="play" aria-pressed="false"><span class="rh-sym" id="play-sym" aria-hidden="true">▶</span><span id="play-txt" data-i="play"></span></button>
+            <div class="rh-bpm" id="bpm" data-ia="bpmAria"><b id="bpm-wert">120.0</b><small data-i="bpm"></small></div>
+            <button type="button" class="rh-taste rh-klein" id="bpm-minus" data-ia="slower">−</button>
+            <button type="button" class="rh-taste rh-klein" id="bpm-plus" data-ia="faster">+</button>
+            <button type="button" class="rh-taste rh-tap" id="tap" data-i="tap"></button>
+        </div>
+        <div class="rh-zeile">
+            <div class="rh-leds" id="leds" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+            <div class="rh-kit" id="kit" role="group" data-ia="kit"><button type="button" class="rh-taste" data-k="808" data-i="k808"></button><button type="button" class="rh-taste" data-k="909" data-i="k909"></button></div>
+            <button type="button" class="rh-taste rh-leeren" id="leeren" data-i="clear"></button>
+        </div>
+    </section>
+
+    <section class="rh-seq" id="seq" aria-label="Sequencer">
+        <div class="rh-nummern" id="nummern" aria-hidden="true"></div>
+    </section>
+    <footer class="rh-fuss"><small class="rh-hinweis" id="hinweis" role="status" aria-live="polite"></small><small class="rh-info" id="info"></small></footer>
+</main>
+<script type="module" src="main.js"></script>
 </body>
 </html>

@@ -156,3 +156,12 @@ Auf Tasten nie auf `pointerdown` öffnen oder umschalten, was nicht sofort kling
 - `body.hp-body` scrollt nicht; `.hp` hat `height: calc(100dvh - var(--hp-kopf) - var(--hp-fuss))` (Kopfzeile 58 px, untere Leiste 68 px, bei offenem Editor entfällt die Leiste). Das Feld teilt die Restzeit in vier `1fr`-Zeilen; neue Zeilen in Deck oder Hauptansicht gehen von dieser Höhe ab, sonst scrollt die Seite (Test `test_slice_und_reiter_ohne_scrollen`). Ändert sich die Kopfzeile des Fundaments, `--hp-kopf` anpassen.
 - Kategoriefarben nie als `--c` am Grundelement vorbelegen (`.hp-pad { --c: … }` überschrieb `.hp-c0`): Rückfall nur über `var(--c, var(--blue))`.
 - Pad-Namen erscheinen per CSS großgeschrieben; Tests vergleichen mit `.upper()`.
+
+## ReHeinz (seit 01.12.2026, Strang AIUIheinz-ReHeinz)
+- **Zeitgeber:** Der Takt läuft in einem Web Worker (`mod/tick-worker.js`), der Tick wird aber im Hauptthread verarbeitet. Der Worker schützt deshalb vor dem Drosseln versteckter Seiten, nicht vor einer blockierten Oberfläche; dagegen hilft nur der Vorlauf (100 ms). Alles Hörbare plant der Scheduler mit `AudioContext.currentTime`, nie mit dem Takt des Zeitgebers. Die Anzeige liest die Audiozeit im `requestAnimationFrame` und schaltet Klassen nur beim Schrittwechsel.
+- **Stopp:** Vorgeplante Stimmen (bis 100 ms voraus) stoppen nur, wenn ihre Spurbusse ausgeblendet werden: `klang.stoppAlles()` tauscht Lauf-Gain und Busse. Stimmen am alten Bus hören auf, neue gehen an den neuen. Bei `visibilitychange` und `pagehide` stoppt ReHeinz und startet nicht von allein.
+- **Attributname `data-i`** ist in den Werkzeugen die Textkennung der Übersetzung (`data-i="play"`). Ein Schritt-Knopf mit `data-i="3"` bekam dadurch den Text „3“; für Indizes `data-n` nehmen. Ein Test prüft, dass Schritte keinen Text tragen.
+- **CSS-Spezifität:** Zustandsregeln (`[aria-pressed="true"]`) müssen mindestens so spezifisch sein wie die Regeln für Viergruppen (`:nth-child`), sonst sind gesetzte Schritte in den vorderen Gruppen dunkel. Ein Test liest die berechnete Farbe.
+- **Regler:** `ui/regler.js` summiert Bruchteile eines Schritts in `roh`; wer in `setze` auf den gerundeten Wert zurückschreibt, kann mit langsamem Ziehen nie von der Stelle kommen.
+- **Höhe:** Die Schrittknöpfe schrumpfen mit der Höhe (`clamp` in `reheinz.css`, 34 px bei 800 px Höhe); unter 690 px Höhe darf die Seite scrollen. Die Hauptansicht ist auf 426 × 803 ohne Scrollen geprüft.
+

@@ -5,14 +5,18 @@
     "de": "ReHeinz"
   },
   "desc": {
-    "en": "Acid bass and drum groovebox, synthesized offline. Planned.",
-    "de": "Acid-Bass und Drum-Groovebox, offline synthetisiert. Geplant."
+    "en": "Drum groovebox with a 16-step sequencer, synthesized offline. Acid bass follows.",
+    "de": "Drum-Groovebox mit 16-Step-Sequencer, offline synthetisiert. Acid-Bass folgt."
   },
   "icon": "🎛",
   "entry": "tools/reheinz/index.html",
   "color": "red",
-  "status": "placeholder",
+  "status": "beta",
   "order": 28,
   "area": "tools",
-  "symbol": "i-sliders"
+  "symbol": "i-sliders",
+  "deps": [
+    "lib/core.js",
+    "lib/core.css"
+  ]
 }
