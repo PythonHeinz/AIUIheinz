@@ -1,8 +1,10 @@
-# Prompt-Assistent für Bild und Video: Recherchebericht und Katalogentwurf
+# AVprompt (Prompt-Werkzeug für Bild und Video): Recherchebericht und Katalogentwurf
 
 Strang AIUIheinz-AVprompt, Phase 0 (Recherche, kein Bau am Werkzeug). Abgerufen am 01.12.2026. Auftrag: `docs/agent/AUFTRAG_AVprompt.md`. **Nichts davon ist gebaut oder am Gerät geprüft.** Alle Befunde sind in eigenen Worten festgehalten; wörtliche Zitate kommen nicht vor, Begriffslisten sind Fakten.
 
-**Umfang:** Nach dem Vorschlag in Frage 5 des Auftrags zuerst die Google-Modelle (Gemini-Bild, Veo, Gemini Omni Flash). Dazu eine erste Runde zu Flux, OpenAI-Bild, Midjourney und Runway, weil sie dieselben Fragen anders beantworten und das Schema prägen. **Nicht ausgewertet:** Kling, Stability, Mode, Epochen und Kunststile als eigene Begriffslisten (siehe Abschnitt F).
+**Beschlüsse des Entwicklers (01.12.2026, 04:48, stehen im Auftrag) und wie der Bericht sie umsetzt:** (1) Name AVprompt. (2) Prompts standardmäßig Englisch. (3) Filmtitel und Marken sind als Look-Referenz erlaubt, daneben steht die beschreibende Fassung (D8). (4) Keine Namen realer Personen, **Ausnahme verstorbene Künstler**: Hauptbegriff ist die Strömung, der Künstlername steht als „zum Beispiel“; Vorschlagsliste in D16. (5) Der Katalog bietet die **richtigen Fachbegriffe** an (Barock, Impressionismus, Chiaroscuro, Dutch angle, Rembrandt-Licht), mit kurzer Erklärung; Umgangsnamen („Film Noir“, „Kodak Cinema“) bleiben zusätzliche Einträge (D8, D9). (6) Zuerst die Google-Modelle des Entwicklers (Gemini-Bild/Nano Banana, Veo 3.1, Gemini Omni Flash); Lyria nur falls später Klänge dazukommen (**nicht untersucht**).
+
+**Umfang:** Google zuerst (B1 bis B4). Dazu eine erste Runde zu Flux, OpenAI-Bild, Midjourney und Runway, weil sie dieselben Fragen anders beantworten und das Schema prägen. Kunststile, Epochen und Mode: zweite Runde in D9, D11, D16 (Quellen Q29 bis Q37, nur Suchauszüge). **Nicht ausgewertet:** Kling, Stability, Lyria.
 
 ## A Quellen
 Art: **off** = offizielle Anbieterquelle, **fach** = Fachlexikon, Lehrseite oder Fachpresse, **dritt** = Gemeinschaft, API-Händler, Blog (nur zur Gegenprüfung). „Gelesen“ sagt, wie viel ich von der Seite hatte.
@@ -37,6 +39,16 @@ Art: **off** = offizielle Anbieterquelle, **fach** = Fachlexikon, Lehrseite oder
 | Q26 | Morphic, Gemini Omni Flash 1.1 und 1.2 Guide, `morphic.com/resources/how-to/gemini-omni-flash-1-1-guide` | dritt | Auszug |
 | Q27 | Picsart, Gemini Omni Prompts, `picsart.com/blog/?p=263286` | dritt | Auszug |
 | Q28 | Veed, Veo 3 prompts, `veed.io/learn/veo-3-prompts` | dritt | Auszug |
+| Q29 | Art in Context, Art Periods (Zeittafel), `artincontext.org/art-periods/` | fach | Auszug |
+| Q30 | StudioBinder, Art History Timeline, `studiobinder.com/blog/art-history-timeline` | fach | Auszug |
+| Q31 | The Collector, Top 30 Western Art Movements, `thecollector.com/top-30-art-movements/` | fach | Auszug |
+| Q32 | The Metropolitan Museum of Art, Post-Impressionism (Essay), `metmuseum.org/essays/post-impressionism` | off (Museum) | Auszug |
+| Q33 | Medium (Thinksheet), Essential Guide to Artistic Styles in Western Art History, `medium.com/thinksheet/essential-guide-to-artistic-styles-in-western-art-history-37be74bdd867` | dritt | Auszug |
+| Q34 | GeeksforGeeks, Most Famous Art Movements and Styles, `geeksforgeeks.org/?p=1153552` | dritt | Auszug |
+| Q35 | Fashion-Era.com, Fashion Eras, `fashion-era.com/fashion-eras` | fach | Auszug |
+| Q36 | Kinnu, 20th Century: Fashion Through the Decades, `kinnu.xyz/?p=8705` | dritt | Auszug |
+| Q37 | Who What Wear, Fashion Trends Decade by Decade, `whowhatwear.com/uk/fashion-by-the-decade` | dritt | Auszug |
+| Q38 | Suchauszüge zu Kunstrichtungen mit Jahreszahlen (Impressionismus, Expressionismus, Künstlernamen). **Genaue Adresse in der Sitzung nicht festgehalten; vor Phase 1 durch eine benannte Quelle ersetzen.** | dritt | Auszug |
 
 ## B Befunde je Modell
 **„Belegt“ heißt hier: die Quelle sagt es.** Ob ein Baustein bei einem bestimmten Modell wirkt, ist damit nicht bewiesen; das prüft erst Phase 4.
@@ -207,16 +219,61 @@ Tageszeit: Sonnenaufgang (sunrise), Morgen, Mittag, Nachmittag, goldene Stunde (
 | farbe.velvia | Fujifilm Velvia look, saturated | Velvia (satt) | B | ü | ja | Q23 |
 | farbe.eterna | Fujifilm Eterna look, low contrast | Eterna (flach, filmisch) | B,V | ü | ja | Q23 |
 | farbe.hochkey | bright, airy, high-key color | Hell und luftig | B,V | ü | nein | Q22 |
-**„Wie in Film X“** (Frage 3) ist nicht im Entwurf. Die Quellen kennen Looks über Filmmaterial, Verfahren und Kinoästhetik, nicht über Filmtitel. Eigene Looks des Benutzers nehmen solche Bezüge auf (Feld `eigen`).
+**Filmtitel und Marken (Beschluss 3):** Jeder Look ist ein Eintrag mit beschreibender Fassung (Spalte EN, so wirkt er bei jedem Modell) und optional **`referenzen`** (Liste aus `name` und `art`: `film` oder `marke`). Der Prompt-Baustein nennt die Beschreibung immer und die Referenz nur, wenn der Benutzer sie wählt („in the look of …, <Beschreibung>“), weil Modelle Titel unterschiedlich umsetzen. Die Quellen belegen Looks über Verfahren und Filmmaterial, kaum über Titel. Titel mit schwachem Beleg aus den bisherigen Auszügen: Teal-Orange: Iron Man 2, Hot Tub Time Machine (Wikipedia-Auszug „Color grading“); Film Noir und Vorläufer: Laura, Das Cabinet des Dr. Caligari (NoFilmSchool-Auszug). **Phase 1 stellt die Titelliste erst aus einer Quelle je Titel zusammen; nichts wird aus dem Gedächtnis eingetragen.** Umgangsnamen („Kodak Cinema“, „Film Noir“) bleiben eigene Einträge neben den Fachbegriffen (Beschluss 5).
 
-### D9 stil und medium
-Fotografie: Foto, Filmstandbild (cinematic still), Dokumentarfoto, Studiofoto, Straßenfotografie (Q18 Beispiel), Produktfoto (Q05). Malerei und Zeichnung: Ölgemälde (b: Q11, Q04 „Foto zu Ölgemälde“), Aquarell (b: Q11), Bleistiftskizze (b: Q11), Impasto (b: Q11), Tuschezeichnung (u). Richtungen: Art Nouveau, Bauhaus (b: Q11). Digital: Konzeptzeichnung, Matte Painting, 3D-Render, flaches Design, Vektor, Pixel Art (b: Q13), Papierschnitt (b: Q13), Infografik (b: Q13). Illustration: Comic, Anime, Graphic Novel, verspielt (b: Q11). Video: Animation, Realfilm, Stop-Motion (ü), Dokumentarstil (ü). **Keine Namen lebender Künstler** (Frage 4). Weitere Kunstrichtungen und Epochen: Recherche steht aus (F1).
+### D9 stil und medium (Fachbegriff als Hauptname, kurze Erklärung dabei; Beschluss 5)
+**Fotografie und Film:** Foto, Filmstandbild (cinematic still, Q18 Beispiel), Dokumentarfoto, Studiofoto, Straßenfotografie (Q18), Produktfoto (Q05). **Technik und Medium:** Ölgemälde (b: Q11, Q04), Aquarell, Bleistiftskizze, Impasto (Farbe dick aufgetragen) (b: Q11), Pixel Art, Papierschnitt, Infografik (b: Q13), Tuschezeichnung (u). **Digital und Illustration:** Konzeptzeichnung, Matte Painting, 3D-Render, flaches Design, Vektor, Comic, Anime, Graphic Novel (b: Q11). **Video:** Animation, Realfilm (b: Q01), Stop-Motion, Dokumentarstil (ü).
+
+**Kunstrichtungen** (Hauptbegriff in den Katalog; Zeiträume nach Quellen gerundet, **die Quellen weichen um 10 bis 30 Jahre voneinander ab**, daher „ca.“; Q29, Q30, Q33, Q38):
+
+| id | EN | DE | ca. | Merkmal in einem Satz (Quelle) | V |
+|---|---|---|---|---|---|
+| kunst.renaissance | Renaissance | Renaissance | 1400–1600 | Wiederbelebung der Antike, Harmonie (Q34) | ü |
+| kunst.barock | Baroque | Barock | 1600–1750 | Dramatik, Hell-Dunkel, Pracht, Religion; „Caravaggio, Rubens, Velázquez, Rembrandt“ (Q30, Q33) | ü |
+| kunst.rokoko | Rococo | Rokoko | 1720–1780 | zart, Pastellfarben, spielerisch-dekorativ, höfisch (Q31) | ü |
+| kunst.klassizismus | Neoclassicism | Klassizismus | 1750–1830 | Rückkehr zu Ordnung und Strenge, antike Themen (Q31, Q33) | ü |
+| kunst.romantik | Romanticism | Romantik | 1790–1850 | Gefühl, Natur, atmosphärische Landschaft (Q31, Q33) | ü |
+| kunst.realismus | Realism | Realismus | 1840–1870 | unbeschönigte Wirklichkeit, Alltag und Arbeit (Q31) | ü |
+| kunst.impressionismus | Impressionism | Impressionismus | 1865–1890 | flüchtiges Licht, sichtbare Pinselstriche (Q38) | ü |
+| kunst.postimpressionismus | Post-Impressionism | Post-Impressionismus | 1885–1910 | kräftige, ausdrucksstarke Farbe (Van Gogh, Gauguin), Struktur und Punkte (Cézanne, Seurat) (Q32) | b (Museum) |
+| kunst.symbolismus | Symbolism | Symbolismus | 1886–1900 | Gegenbewegung zum Naturalismus (Q29) | ü |
+| kunst.jugendstil | Art Nouveau | Jugendstil | 1890–1910 | florale, natürliche Formen, Linie (Q29, Q11) | b |
+| kunst.expressionismus | Expressionism | Expressionismus | 1905–1930 | verzerrte Form, Gefühl vor Wirklichkeit (Q33, Q38) | ü |
+| kunst.kubismus | Cubism | Kubismus | 1907–1914 | Geometrie, mehrere Ansichten zugleich (Q33) | ü |
+| kunst.futurismus | Futurism | Futurismus | 1909–1918 | Bewegung, Technik (Q29) | ü |
+| kunst.dada | Dadaism | Dadaismus | 1912–1923 | (Q29) | ü |
+| kunst.surrealismus | Surrealism | Surrealismus | 1924–1945 | Traum, unmögliche Kombinationen (Q29) | ü |
+| kunst.artdeco | Art Deco | Art déco | 1920–1939 | geometrisch, lange Linien, kräftige Farben (Q36) | b (Drittquelle) |
+| kunst.bauhaus | Bauhaus | Bauhaus | 1919–1933 | Schönheit mit Nutzen verbunden, Schule 1919 gegründet (Q30) | b |
+| kunst.abstraktexpr | Abstract Expressionism | Abstrakter Expressionismus | 1945–1960 | spontane, gestische Pinselführung (Q34) | ü |
+| kunst.popart | Pop Art | Pop-Art | 1956–1969 | Wiederholung, Massenproduktion (Q34) | ü |
+| kunst.fotorealismus | Photorealism | Fotorealismus | ab 1968 | (Q29) | ü |
+| kunst.minimalismus | Minimalism | Minimalismus | 1960–1975 | (Q29) | ü |
+„Merkmal“ ist meine Kurzfassung aus den Auszügen, **Phase 1 prüft jeden Satz gegen die volle Seite**, bevor er als `erklaerung` in den Katalog geht. Nicht belegt, dass Bildmodelle alle Richtungen gleich gut umsetzen: ungeprüft (Phase 4).
+
+Zusätzlich als Umgangseinträge (nicht als Fachbegriff): „wie ein Ölgemälde“, „wie ein Aquarell“, „wie ein Comic“.
+**Keine lebenden Künstler und keine Namen realer Personen** (Beschluss 4). Verstorbene Künstler als Zusatz: D16.
 
 ### D10 stimmung (neu, nur Begriffe)
 freudig, melancholisch, spannend, ruhig, episch, romantisch, Horror, Retro/Vintage, Science-Fiction (alle b: Q01). Gemini: Stimmung zusammen mit Licht nennen (Q05).
 
-### D11 mode, epoche
-Beides **ungeprüft, Recherche steht aus**. Grobe Epochenstufen sind aus Q01 („historische oder fantastische Epoche“ als Ortsangabe) und Q11 (Vintage-Liste) nur dem Prinzip nach belegt. Vorschlag: Epoche als Zeitraum (Antike, Mittelalter, Renaissance, Barock, 19. Jahrhundert, 1920er, 1950er, 1980er, Gegenwart, Zukunft), Mode als Zeitraum plus Kleidungsart, Quelle erst klären (F1).
+### D11 epoche und mode
+**Epoche** ist Zeitraum, Mode zusätzlich Kleidungsart. Beides folgt dem Schema „Fachbegriff plus Zeitraum“ (Beschluss 5). Kunstzeiträume stehen in D9. **Modezeiträume** (Q35 Fashion-Era, Q36 Kinnu, Q37 Who What Wear; Auszüge, V ü):
+
+| id | EN | DE | ca. | Merkmal (Quelle) |
+|---|---|---|---|---|
+| mode.georgian | Georgian / Regency fashion | Georgianisch, Regency | 1714–1830 (Regency 1811–1820) | antik inspiriert, Empire-Linie (Q35) |
+| mode.viktorianisch_frueh | Early Victorian (crinoline era) | Frühviktorianisch (Krinoline) | 1837–1856 | weite Röcke, Korsett, hochgeschlossen (Q35, Historyoasis-Auszug) |
+| mode.viktorianisch_mitte | Mid-Victorian (first bustle era) | Mittelviktorianisch (Tournüre) | 1860–1882 | Tournüre (Q35) |
+| mode.edwardian | Edwardian fashion | Edwardianisch | 1901–1914 | S-Kurve durch Korsett, romantisch, dezent (Q36, Auszüge) |
+| mode.20er | 1920s flapper style | 1920er (Flapper) | 1920–1929 | gerade, kniekurze Kleider, Fransen und Perlen, Glockenhut (Q36, Q37) |
+| mode.30er | 1930s fashion | 1930er | 1930–1939 | schmal, lang, wieder feminin (Q36) |
+| mode.40er | 1940s utility fashion | 1940er (Rationierung) | 1940–1945 | sparsam wegen Rationierung (Q35) |
+| mode.newlook | Dior New Look, 1950s | 1950er (Dior „New Look“) | 1947–1959 | schmale Taille, betonte Büste, weiter Tüllrock, Petticoat (Q36, Q37) |
+| mode.60er | 1960s mini dress | 1960er (Minikleid) | 1960–1969 | (Q35) |
+| mode.70er | 1970s disco | 1970er (Disco) | 1970–1979 | (Q35) |
+| mode.80er | 1980s New Romantics, power dressing | 1980er | 1980–1989 | (Q35) |
+**Allgemeine Epochen** (Antike, Mittelalter, Neuzeit, Gegenwart, Zukunft): Q01 nennt „historische oder fantastische Epoche“ nur als Ortsangabe; eigene Quelle für Begriffe steht aus, daher nur als Zeitrahmen ohne Kleidungsvorschlag, V ü. Männermode ist in den Auszügen nur am Rand belegt (Dreiteiler, Frack, Zylinder); Phase 1 ergänzt aus den vollen Seiten.
 
 ### D12 format
 Bild: 1:1, 3:2, 2:3, 3:4, 4:3, 4:5, 5:4, 9:16, 16:9, 21:9 (Q06; dort für Gemini 3.1 Flash Lite Image genannt, für die übrigen Modelle nicht geprüft). OpenAI-Voreinstellungen 1024×1024, 1536×1024, 1024×1536 (Q13). Midjourney `--ar` ganzzahlig (Q15). Video: 16:9, 9:16 (Q02, Q03). **Ort der Angabe je Profil:** im Prompt (Gemini), als Parameter (OpenAI, Omni, Veo), als Zusatz am Ende (Midjourney). Auflösung (Gemini 1K bis 4K, Omni bis 1080p) ist API-Einstellung, nicht Prompt-Text.
@@ -230,19 +287,43 @@ Umgebungsgeräusche, Effekte, Musik (Stil, Takt), Dialog (mit Doppelpunkt, Stimm
 ### D15 ausschluss (neu)
 Eine Eingabe „soll nicht vorkommen“; Umsetzung je Profil (C2).
 
+### D16 Verstorbene Künstler (Vorschlagsliste zu Beschluss 4)
+**Auslegung des Root, hier übernommen:** „alt“ = verstorben und Tod mehr als 70 Jahre her (also gestorben 1955 oder früher). Die Strömung ist der Hauptbegriff im Prompt, der Name ein Zusatz („zum Beispiel“). Der Katalog führt nur Namen, die in der Liste unten stehen; die Liste ist vom Entwickler zu bestätigen.
+
+| Künstler | Strömung (id) | Lebensdaten | Beleg |
+|---|---|---|---|
+| Vincent van Gogh | Post-Impressionismus | 1853–1890 | Q32 |
+| Paul Cézanne | Post-Impressionismus | 1839–1906 | Q32 |
+| Paul Gauguin | Post-Impressionismus | 1848–1903 | Q32 |
+| Georges Seurat | Post-Impressionismus (Pointillismus) | 1859–1891 | Q32 |
+| Caravaggio | Barock | 1571–1610 | Q33 |
+| Peter Paul Rubens | Barock | 1577–1640 | Q33 |
+| Diego Velázquez | Barock | 1599–1660 | Q33 |
+| François Boucher | Rokoko | 1703–1770 | Q33 |
+| Jean-Honoré Fragonard | Rokoko | 1732–1806 | Q33 |
+| Rembrandt | Barock | 1606–1669 | Allgemeinwissen; Q30 nennt ihn nur als Barockkünstler |
+| Claude Monet | Impressionismus | 1840–1926 | Allgemeinwissen; Q38 nennt ihn als Impressionisten |
+| Pierre-Auguste Renoir, Edgar Degas, Camille Pissarro | Impressionismus | 1841–1919, 1834–1917, 1830–1903 | Allgemeinwissen; Q38 nennt sie |
+| Paul Klee | Bauhaus | 1879–1940 | Allgemeinwissen; Q30 nennt ein Werk |
+| Edvard Munch | Expressionismus | 1863–1944 | Allgemeinwissen; Q32 nennt ihn als beeinflusst |
+**Nicht aufnehmen (Tod nach 1955 oder lebend):** Pablo Picasso, Salvador Dalí, René Magritte, Mark Rothko, Roy Lichtenstein, Andy Warhol und alle Lebenden (Q34 nennt zum Beispiel Damien Hirst, Ai Weiwei, Yayoi Kusama als Gegenwartskunst). **Grenzfall:** Jackson Pollock (gestorben 1956, Frist läuft erst 2027 ab) bleibt draußen. Lebensdaten ohne Quellenspalte sind aus meinem Allgemeinwissen und **vor der Aufnahme je Eintrag zu belegen**. Ob Bildmodelle den Zusatz „im Stil von …“ umsetzen, prüft Phase 4; Anbieter können Künstlernamen in Prompts auch einschränken (nicht geprüft).
+
 ## E Schema: begründete Änderungen am Entwurf des Auftrags
 1. **`untergruppe`** (Pflicht bei `kamera`: `groesse`, `perspektive`, `linse`, `schaerfe`; `bewegung` bleibt eigene Gruppe, nur Video). Grund: 40 Einträge in einer Liste sind auf dem Handy nicht führbar.
 2. **Neue Gruppen:** `stimmung` (Q01 führt sie getrennt von Licht und Stil), `ausschluss`, `tempo`, `dauer` (unter `format`).
 3. **`verlaesslichkeit` meint den Begriff, nicht die Wirkung.** Wirkung steht nur in `modelle` (`wirkt`, `kaum`, `ungeprueft`) und ist bis Phase 4 überall `ungeprueft`. Ein offizieller Begriff mit dem Zusatz „Wirkung schwankt“ (Q01 zu Dutch-Winkel und Vertigo) bekommt `hinweis` {en, de}.
-4. **`marke`** (Wahrheitswert) für Marken- und Filmstoffnamen (Frage 3), damit die Oberfläche sie kennzeichnen und ausblenden kann.
+4. ~~`marke`~~ ersetzt durch `referenzen` (Punkt 7).
 5. **Modellprofile als eigene Datei** `tools/avprompt/data/profile.json` (Erweiterung des Auftrags): je Profil `id`, `art` (bild/video), `reihenfolge` (Liste der Gruppen), `ausschluss` (`keiner`, `positiv`, `liste`, `ende`, `parameter`), `formatort` (`prompt`, `parameter`, `ende`), `satzform` (Absatz, Abschnitte, Stichworte), `hinweise` {en, de}, `quellen`, `geprueft` (Datum). Erste Profile: gemini-bild, openai-bild, flux, midjourney, veo, omni, runway. **Keine Modell-IDs festschreiben** (B1, B3).
 6. **`quellen`-Datei** `tools/avprompt/data/quellen.json` mit den IDs aus Abschnitt A (Titel, Adresse, Art, Abrufdatum), damit das Prüfskript Quellenverweise prüfen kann.
+7. **`referenzen`** [{`name`, `art`: `film`|`marke`}] je Look-Eintrag (Beschluss 3); ersetzt das Feld `marke` aus Punkt 4. Der Baustein `fragment` bleibt die beschreibende Fassung.
+8. **`kuenstler`** [{`name`, `leben`}] je Kunstrichtung (Beschluss 4): Zusatznamen, nur aus D16, Hauptbegriff bleibt die Strömung.
+9. **Fachbegriff als `name`, Umgangsname als eigener Eintrag mit `siehe` auf den Fachbegriff** (Beschluss 5); `erklaerung` ist Pflicht und ersetzt den Fachbegriff nie.
 
 ## F Unsicher oder braucht Test
 **Recherche noch offen (Lücke, keine Unsicherheit der Quelle):**
-1. Mode, Epochen, Kunstrichtungen: eigene Begriffslisten (Wikipedia-Übersichten, Kunstlexika). Der Abruf dieser Seiten wurde in dieser Sitzung nicht freigegeben und ist nicht gelaufen.
-2. Offizielle Omni-Seite (Q09) im Volltext; Kling, Stability, Midjourney-Grundlagen; Veo-Seite des Gemini API.
-3. Ob Imagen auf Vertex noch läuft (B2).
+1. Offizielle Omni-Seite (Q09) im Volltext; Kling, Stability, Midjourney-Grundlagen, Lyria; Veo-Seite des Gemini API. **Der Abruf dieser Seiten wurde in der Sitzung nicht freigegeben und ist nicht gelaufen.** Die Zeitreihen zu Kunst und Mode (D9, D11) stammen nur aus Suchauszügen, nicht aus vollen Seiten.
+2. Ob Imagen auf Vertex noch läuft (B2).
+3. Männermode, allgemeine Epochenbegriffe, Titel für Film-Looks (D8, D11).
 
 **Befund unsicher oder widersprüchlich:**
 4. Dutch-Winkel, Vertigo, Fisheye, Rack Focus bei Veo: Google nennt sie, schränkt die Unterstützung aber ein (Q01).
@@ -250,12 +331,15 @@ Eine Eingabe „soll nicht vorkommen“; Umsetzung je Profil (C2).
 6. Prompt-Länge Veo: offiziell keine Grenze (Q01), „100 bis 200 Wörter“ nur dritt (Q28).
 7. Omni: Standard Mehrfachschnitt und die drei Formeln für eine Einstellung stammen von Dritten (Q25, Q27) und einem Auszug von DeepMind (Q10); Dauergrenzen (15, 30, 40 s) widersprüchlich (Q26).
 8. Markenlooks (Portra, Kodachrome, CineStill, Velvia): Q11 belegt nur Portra und 35-mm-Film für Flux; die übrigen stammen aus einer Drittquelle (Q23). Wirkung bei Gemini und OpenAI offen.
-9. Ob Modelle Filmtitel („wie in Film X“) und Kameraleute als Look-Hinweis umsetzen: Q11 listet einen lebenden Kameramann als Stilreferenz, die Quellen sagen sonst nichts zu Filmtiteln. Nur per Testreihe (Phase 4) zu klären.
+9. Ob Modelle Filmtitel, Kameraleute und Künstlernamen als Look- oder Stilhinweis umsetzen: die Quellen sagen dazu nichts. Nur per Testreihe (Phase 4) zu klären.
 10. OpenAI-Seite: dieselbe Adresse trägt je nach Abruf die Namen GPT Image 2.5 und 2.6; die Modelle wechseln schnell. Profil „openai-bild“ ohne Versionsnummer führen.
+11. Zeiträume der Kunstrichtungen: die Quellen weichen um 10 bis 30 Jahre ab (zum Beispiel Impressionismus 1870–1900 in Q29, 1860–1890 in Q33). Im Katalog „ca.“, die Zeitangabe ist Erklärung, kein Prompt-Baustein.
 
-## G Offene Fragen an den Entwickler (aus dem Auftrag, mit Empfehlung nach der Recherche)
-1. **Name:** Empfehlung „Prompt-Assistent“ (id `avprompt`). „Szenenbauer“ klingt nach Szenenbild; „Promptwerkstatt“ nach Bearbeitung eigener Texte.
-2. **Prompt-Sprache:** Standard Englisch, Umschalter Deutsch. Die Anbieter-Leitfäden sind englisch und alle belegten Begriffe englisch; ob Gemini deutsche Prompts gleich gut umsetzt, ist ungeprüft (Phase 4).
-3. **Filmtitel und Marken:** Marken über Film und Filmstoff (Portra, Kodachrome) ja, mit Kennzeichnung und Hinweis; Filmtitel nicht im Katalog, aber als eigener Look des Benutzers möglich (Abschnitt D8).
-4. **Lebende Künstler und reale Personen:** nicht aufnehmen (wie vorgeschlagen). Q11 führt einen Kameramann als Beispiel; der Katalog übernimmt das nicht.
-5. **Umfang:** Google zuerst ist erledigt. Für Phase 1 vorgeschlagen: Profile gemini-bild, veo, omni, openai-bild, flux, runway, midjourney (alles in B belegt); Kling und Stability erst nach Bedarf.
+## G Stand der Fragen aus dem Auftrag
+Beschlossen vom Entwickler am 01.12.2026, 04:48 (Auftrag, Abschnitt „Beschlüsse“): 1 Name AVprompt, 2 Englisch als Standard, 3 Filmtitel und Marken erlaubt (mit Beschreibung daneben), 4 keine realen Personen außer verstorbenen Künstlern, 5 Fachbegriffe plus Erklärung, 6 Google zuerst. Der Bericht setzt sie in D8, D9, D11, D16 und E um.
+
+**Noch offen, Entscheidung des Entwicklers:**
+1. **Auslegung „alt“** (Tod 1955 oder früher) und die Namensliste in D16 bestätigen oder ändern.
+2. **Titelliste für Film-Looks:** erst in Phase 1 aus je einer Quelle; sag, wenn du bestimmte Titel willst.
+3. **Umfang von Phase 1:** Profile gemini-bild, veo, omni zuerst (Beschluss 6), openai-bild, flux, runway, midjourney als Zugabe, weil sie belegt sind; Kling, Stability, Lyria nur auf Zuruf.
+4. **Freigabe für Phase 1** (Katalog als Daten, Prüfskript, Tests) nach diesem Bericht.
