@@ -5,6 +5,7 @@ Projekt „Heinz UI“: Weboberfläche für lokale Modelle (Ollama in Termux, Pi
 ## Aktive Arbeit
 Jeder Strang trägt vor der ersten Änderung eine Zeile ein (Datum, Strangname, Vorhaben, berührte Dateien), pusht sofort und löscht die Zeile nach dem Push. Zeilen älter als 24 Stunden gelten als verwaist; vor dem Entfernen den Entwickler fragen.
 Aktuell:
+- 01.12.2026, AIUIheinz-Soundboard (Werkzeug heinzPAD, id `heinzpad`): Phase 0 (Inventur, Web-Audio-Prüfstand, Lyria-Testplan, Modellliste); berührt nur `tools/heinzpad/` (Prüfstand, noch ohne `tool.json`), `docs/HEINZPAD_PHASE0.md`, `tests/`, Steuerdateien. Kein Fundament. Läuft parallel.
 
 
 
