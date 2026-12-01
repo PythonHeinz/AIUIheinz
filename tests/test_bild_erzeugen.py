@@ -333,7 +333,7 @@ class ErzeugenTest(unittest.TestCase):
         page.goto(self.srv.base + "/dashboard.html")
         page.wait_for_function("window.HeinzDashboard && HeinzDashboard.ready === true", timeout=15000)
         self.assertFalse(page.is_visible("#prompt-wrap .gen-knopf"), "the sparkle button is out of the input row")
-        self.assertEqual(page.evaluate("document.querySelector('#attach').nextElementSibling.id"), "query", "the plus sits left of the text field")
+        self.assertTrue(page.evaluate("!!(document.querySelector('#attach').compareDocumentPosition(document.getElementById('query')) & Node.DOCUMENT_POSITION_FOLLOWING)"), "the plus sits left of the text field")
         page.click("#attach")
         self.assertEqual(page.locator(".attach-menu button").count(), 4, "camera, gallery, create image, image settings")
         self.assertIn("Create image", page.inner_text(".attach-menu"))

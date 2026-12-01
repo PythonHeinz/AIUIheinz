@@ -1732,7 +1732,7 @@ class PageTest(unittest.TestCase):
     def test_thinking_switch_sends_reasoning_effort_never_with_thinking_level(self):
         page, g = self.google_page("gemini-3-flash")
         self.assertFalse(page.is_hidden("#think-row"))
-        self.assertIn("model default", page.inner_text("#think-note").lower())
+        self.assertIn("model default", page.text_content("#think-note").lower())
         self.send(page, "default")
         b0 = g.requests[-1][1]
         self.assertNotIn("reasoning_effort", b0, "default = send nothing")
@@ -2067,7 +2067,7 @@ class PageTest(unittest.TestCase):
         # honest labels for the native route
         page.click("#think-pill")
         page.click("#think-deep")
-        self.assertEqual(page.inner_text("#think-note"), "sends thinkingLevel high")
+        self.assertEqual(page.text_content("#think-note"), "sends thinkingLevel high")
         self.assertIn("-> thinkingLevel high", page.evaluate("HeinzDashboard.capsStates()"))
         self.assertNotIn("reasoning_effort", page.evaluate("HeinzDashboard.capsStates()"))
         # counter test: the local engine keeps the old limit
@@ -3144,6 +3144,26 @@ class PageTest(unittest.TestCase):
         b = page.evaluate(pos)
         self.assertEqual(a["bell"], b["bell"], "the bell stays where it is while the status text is open")
         self.assertEqual(a["eq"], b["eq"], "the equaliser stays where it is while the status text is open")
+        self.assertEqual(self.errors, [])
+
+    def test_panel_metrics_and_prompt_share_one_width_and_the_thinking_pill_sits_in_the_prompt(self):
+        page = self.new_page()
+        page.goto(self.srv.base + "/dashboard.html")
+        page.wait_for_selector(".mode-pill")
+        box = "s => { const r = document.querySelector(s).getBoundingClientRect(); return [Math.round(r.left * 10) / 10, Math.round(r.right * 10) / 10]; }"
+        house, bar, met, prm = (page.evaluate(box, s) for s in (".house", ".bar", ".metrics", "#prompt-wrap"))
+        self.assertEqual(house, bar, "chat bar as wide as the panel")
+        self.assertEqual(house, met, "the figure pills run over the whole panel width, same distance left and right")
+        self.assertEqual(house, prm, "the input row has no indent of the chat text")
+        self.assertLessEqual(house[0], 10, "the panel reaches further out")
+        self.assertEqual(page.evaluate("getComputedStyle(document.querySelector('.house')).borderTopLeftRadius"), "36px")
+        # thinking: no own strip and no word, the pill is part of the input row
+        page.evaluate("HeinzDashboard.renderThink = HeinzDashboard.renderThink; document.getElementById('think-row').hidden = false; document.getElementById('prompt-wrap').classList.add('tk')")
+        self.assertTrue(page.evaluate("document.getElementById('prompt-wrap').contains(document.getElementById('think-pill'))"))
+        self.assertEqual(page.locator("#think-row .caps").count(), 0, "no word 'Thinking' next to the pill")
+        pill = page.evaluate("(() => { const r = document.getElementById('think-pill').getBoundingClientRect(), p = document.getElementById('query').getBoundingClientRect(); return [r.top, p.bottom]; })()")
+        self.assertGreater(pill[0], pill[1] - 1, "the pill sits in the button row under the text field")
+        self.assertEqual(page.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--screw').includes('#000')"), True, "dark: the screws are black holes")
         self.assertEqual(self.errors, [])
 
     def test_moved_blocks_work_in_the_test_bench_and_do_not_leak_into_other_pages(self):

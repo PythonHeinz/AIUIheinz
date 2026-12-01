@@ -47,7 +47,7 @@ button { font-family: inherit; color: inherit; }
 .sl-kragen { position: fixed; left: 0; top: 46%; z-index: 40; width: 28px; height: 64px; margin-top: -32px; padding: 0 0 0 8px; box-sizing: border-box; border: 1px solid var(--ol); border-left: 0; border-radius: 0 30px 30px 0; background: var(--card); color: var(--sub); display: flex; align-items: center; justify-content: center; cursor: pointer; opacity: .85; }
 .sl-kragen::after { content: ''; position: absolute; left: 0; top: -8px; bottom: -8px; width: 46px; }   /* größere Tippfläche; das Symbol liegt außerhalb der Randzone der Zurück-Geste */
 /* Seitenrand: nur der Textbereich rückt ein; Kopfzeilen bleiben an ihrer Stelle (Dashboard: .cwrap .. .ctx, Heinz Chat: #log, .comp) */
-body.sl-an .app > :is(.cwrap, .metrics, .think, .prompt, .ctx, #log, .comp) { margin-left: 24px; }
+body.sl-an .app > :is(.cwrap, #log, .comp) { margin-left: 24px; }   /* Eingabe, Kennzahlen und Quelltext laufen über die ganze Breite wie das Panel */
 .sl-kragen.on { background: var(--acc); border-color: var(--acc); color: var(--onacc); opacity: 1; }
 .sl-kragen.open { visibility: hidden; }
 .sl-scrim { position: fixed; inset: 0; z-index: 41; display: none; background: rgba(0,0,0,.3); }
@@ -248,7 +248,7 @@ select.sel, .inp { width: 100%; height: 46px; border-radius: 14px; background: v
 .saved-item.pin::before { content: ""; position: absolute; left: 0; top: 7px; bottom: 7px; width: 6px; border-radius: 0; background: radial-gradient(circle at 3px 50%, var(--mc, var(--txt)) 2.4px, transparent 2.9px) 0 0 / 6px 12px repeat-y; }
 .saved-item .sr { position: relative; display: flex; align-items: center; gap: 2px; padding-left: 12px; }
 /* zarter Kreis hinter dem Text am rechten Rand: Durchmesser halbe Zeilenhöhe, Abstand zum Rand ein Viertel der Zeilenhöhe; leicht plastisch */
-.saved-item .sr::before { content: ""; position: absolute; z-index: 0; right: calc(-1 * var(--groove-out, 14px)); top: 25%; bottom: 25%; width: calc(56px + var(--groove-out, 14px)); border-radius: 999px 0 0 999px; pointer-events: none; /* finger groove: half circle on the left, rectangle to the right cell edge, darker than the cell */ background: linear-gradient(180deg, color-mix(in srgb, #000 26%, transparent), color-mix(in srgb, #000 14%, transparent)); box-shadow: inset 0 2px 3px color-mix(in srgb, #000 30%, transparent), inset 0 -1px 0 color-mix(in srgb, #fff 14%, transparent); }
+.saved-item .sr::before { content: ""; position: absolute; z-index: 0; right: calc(-1 * var(--groove-out, 14px)); top: 25%; bottom: 25%; width: calc(56px + var(--groove-out, 14px)); border-radius: 999px 0 0 999px; pointer-events: none; /* finger groove: half circle on the left, rectangle to the right cell edge, darker than the cell */ background: linear-gradient(180deg, color-mix(in srgb, var(--txt) 4%, transparent), color-mix(in srgb, var(--txt) 11%, transparent)); box-shadow: inset 0 2px 3px color-mix(in srgb, #000 var(--finger-sh, 45%), transparent), inset 0 -1px 0 color-mix(in srgb, var(--txt) 16%, transparent); }   /* Mulde: dunkel heller als der Grund, hell zarter als der Grund */
 .saved-item.nomore .sr::before { display: none; }
 .saved-item .txt { position: relative; z-index: 1; flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .saved-item .load { display: block; width: 100%; text-align: left; background: none; border: 0; color: var(--txt); padding: 11px 0; font: inherit; font-size: .95rem; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -418,3 +418,6 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border: 0; bord
 .mv-empty { padding: 14px 4px; text-align: center; color: var(--muted); font-size: .85rem; }
 
 .gen-panel.gen-inline { position: static; box-shadow: none; max-height: none; overflow: visible; z-index: auto; margin: 0; } .gen-inline .gen-x, .gen-inline .gen-h { display: none; }   /* Menüseite „Bilder“: fest eingebaut */
+
+:root[data-theme="lt"] { --finger-sh: 16%; }
+@media (prefers-color-scheme: light) { :root[data-theme="auto"] { --finger-sh: 16%; } }
