@@ -322,6 +322,26 @@
    "pfad": "Heinz Dashboard › Menü › Modell & Person"
   },
   {
+   "id": "C18",
+   "file": "C18-docheinz-buecher-lesen.md",
+   "typ": "aufgabe",
+   "titel_de": "docHeinz: Bücher hinzufügen und lesen",
+   "titel_en": "docHeinz: add and read books",
+   "status": "beta",
+   "stand": "2026-12-01 (Version 1.0)",
+   "pfad": "Hub › Werkzeuge › docHeinz"
+  },
+  {
+   "id": "C19",
+   "file": "C19-wikiheinz-wikipedia-einrichten.md",
+   "typ": "aufgabe",
+   "titel_de": "WikiHeinz: Wikipedia einrichten und stöbern",
+   "titel_en": "WikiHeinz: set up Wikipedia and browse",
+   "status": "beta",
+   "stand": "2026-12-01 (Version 1.0)",
+   "pfad": "Hub › Werkzeuge › WikiHeinz › Quellen"
+  },
+  {
    "id": "C21",
    "file": "C21-bilder-anhaengen.md",
    "typ": "aufgabe",
@@ -360,6 +380,76 @@
    "status": "beta",
    "stand": "2026-12-01 (Version 1.0)",
    "pfad": "Heinz Chat › Eingabefeld › Wissen"
+  },
+  {
+   "id": "C28",
+   "file": "C28-docheinz-markieren-notizen.md",
+   "typ": "aufgabe",
+   "titel_de": "docHeinz: Markieren, Notizen und Schlagwörter",
+   "titel_en": "docHeinz: mark text, notes and keywords",
+   "status": "beta",
+   "stand": "2026-12-01 (Version 1.0)",
+   "pfad": "Hub › Werkzeuge › docHeinz › Notizen"
+  },
+  {
+   "id": "C29",
+   "file": "C29-docheinz-nachschlagen.md",
+   "typ": "aufgabe",
+   "titel_de": "docHeinz: Wörter nachschlagen (Wörterbuch, WikiHeinz, Wikipedia)",
+   "titel_en": "docHeinz: look up words",
+   "status": "beta",
+   "stand": "2026-12-01 (Version 1.0)",
+   "pfad": "Hub › Werkzeuge › docHeinz › Wörterbücher"
+  },
+  {
+   "id": "C30",
+   "file": "C30-docheinz-ki-im-buch.md",
+   "typ": "aufgabe",
+   "titel_de": "docHeinz: Erklären, Zusammenfassen und Fragen mit dem Modell",
+   "titel_en": "docHeinz: explain, summarize and ask the model",
+   "status": "beta",
+   "stand": "2026-12-01 (Version 1.0)",
+   "pfad": "Hub › Werkzeuge › docHeinz › Menü › KI & Wissen"
+  },
+  {
+   "id": "C31",
+   "file": "C31-docheinz-seiten-fotografieren.md",
+   "typ": "aufgabe",
+   "titel_de": "docHeinz: Buchseiten fotografieren und Text erkennen (OCR)",
+   "titel_en": "docHeinz: photograph pages and recognize text",
+   "status": "beta",
+   "stand": "2026-12-01 (Version 1.0)",
+   "pfad": "Hub › Werkzeuge › docHeinz"
+  },
+  {
+   "id": "C32",
+   "file": "C32-docheinz-buch-exportieren.md",
+   "typ": "aufgabe",
+   "titel_de": "docHeinz: Ein Buch exportieren (EPUB, Word, Markdown, PDF)",
+   "titel_en": "docHeinz: export a book",
+   "status": "beta",
+   "stand": "2026-12-01 (Version 1.0)",
+   "pfad": "Hub › Werkzeuge › docHeinz"
+  },
+  {
+   "id": "C33",
+   "file": "C33-wikiheinz-fragen-mit-quellen.md",
+   "typ": "aufgabe",
+   "titel_de": "WikiHeinz: Fragen stellen und Antworten mit Quellen",
+   "titel_en": "WikiHeinz: ask questions and get answers with sources",
+   "status": "beta",
+   "stand": "2026-12-01 (Version 1.0)",
+   "pfad": "Hub › Werkzeuge › WikiHeinz › Fragen"
+  },
+  {
+   "id": "C34",
+   "file": "C34-wikiheinz-mein-wiki.md",
+   "typ": "aufgabe",
+   "titel_de": "WikiHeinz: Das eigene Wiki „Mein Wiki“ führen",
+   "titel_en": "WikiHeinz: keep your own wiki",
+   "status": "beta",
+   "stand": "2026-12-01 (Version 1.0)",
+   "pfad": "Hub › Werkzeuge › WikiHeinz › Mein Wiki"
   }
  ]
 }

@@ -61,4 +61,20 @@ Einstieg für das Handbuch. Kapitel, die noch nicht geschrieben sind, stehen als
 | Bilder erzeugen | C26 |
 | Wissen aus dem Gerät nutzen (Schalter „Wissen“) | C27 |
 | sichern, umziehen, zwischen App und Browsertab wechseln | C22 |
-| weitere Anwendungsfälle (C12, C14 bis C20, C23 bis C25) | folgen |
+
+## Werkzeuge
+
+| Ich möchte … | Kapitel |
+|---|---|
+| in docHeinz Bücher hinzufügen und lesen | C18 |
+| im Buch markieren, Notizen und Schlagwörter vergeben | C28 |
+| ein Wort nachschlagen (Wörterbuch, WikiHeinz, Wikipedia) | C29 |
+| ein Buch erklären oder zusammenfassen lassen | C30 |
+| Buchseiten fotografieren und Text erkennen (OCR) | C31 |
+| ein Buch exportieren (EPUB, Word, Markdown, PDF) | C32 |
+| in WikiHeinz eine Wikipedia einrichten und stöbern | C19 |
+| in WikiHeinz Fragen mit Quellen stellen | C33 |
+| mein eigenes Wiki führen, Merkzettel aufnehmen | C34 |
+
+(Weitere Werkzeuge: Filter ist zurückgestellt, convert2, Sheet, Scan folgen.)
+| weitere Anwendungsfälle (C12, C14 bis C17, C20, C23 bis C25) | folgen |
