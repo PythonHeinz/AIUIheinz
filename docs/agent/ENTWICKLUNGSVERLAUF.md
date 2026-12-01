@@ -1343,3 +1343,4 @@ Auf Wunsch des Entwicklers (beide Werkzeuge fertig) neun Aufgabenkapitel, je Wer
 
 ## 01.12.2026 – Dashboard: Schachtkante der LED hell wieder fast schwarz (Strang AIUIheinz-Design, `lib/core.css`)
 - Handyfoto 05:00: Außenrand des Schachts nicht bernsteinfarben, sondern fast schwarze Kante (1 px, #0a0a0c), danach Bernstein-Schein nach innen. Nur Hellmodus.
+- AVprompt 01.12.2026, 05:02: Künstlerliste (D16) und Filmtitel gestrichen (Entscheidung des Entwicklers). Neu Abschnitt I in `docs/AVPROMPT_QUELLEN.md`: Ablauf der geführten Eingabe (Schritte 0 bis 7), Sprache über Tastatur-Diktat, Beispiel mitgeben als eingefügter Text (offline) oder Bild/Video (nur Cloud mit Haken). Nur Entwurf, nichts gebaut.

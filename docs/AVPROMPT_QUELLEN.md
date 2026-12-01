@@ -235,7 +235,7 @@ Tageszeit: Sonnenaufgang (sunrise), Morgen, Mittag, Nachmittag, goldene Stunde (
 | farbe.velvia | Fujifilm Velvia look, saturated | Velvia (satt) | B | ü | ja | Q23 |
 | farbe.eterna | Fujifilm Eterna look, low contrast | Eterna (flach, filmisch) | B,V | ü | ja | Q23 |
 | farbe.hochkey | bright, airy, high-key color | Hell und luftig | B,V | ü | nein | Q22 |
-**Filmtitel und Marken (Beschluss 3):** Jeder Look ist ein Eintrag mit beschreibender Fassung (Spalte EN, so wirkt er bei jedem Modell) und optional **`referenzen`** (Liste aus `name` und `art`: `film` oder `marke`). Der Prompt-Baustein nennt die Beschreibung immer und die Referenz nur, wenn der Benutzer sie wählt („in the look of …, <Beschreibung>“), weil Modelle Titel unterschiedlich umsetzen. Die Quellen belegen Looks über Verfahren und Filmmaterial, kaum über Titel. Titel mit schwachem Beleg aus den bisherigen Auszügen: Teal-Orange: Iron Man 2, Hot Tub Time Machine (Wikipedia-Auszug „Color grading“); Film Noir und Vorläufer: Laura, Das Cabinet des Dr. Caligari (NoFilmSchool-Auszug). **Phase 1 stellt die Titelliste erst aus einer Quelle je Titel zusammen; nichts wird aus dem Gedächtnis eingetragen.** Umgangsnamen („Kodak Cinema“, „Film Noir“) bleiben eigene Einträge neben den Fachbegriffen (Beschluss 5).
+**Filmtitel und Marken:** gestrichen (Entscheidung 01.12.2026, 05:02). Looks bleiben beschreibende Fachbegriffe (zum Beispiel Teal-Orange, Pastell, entsättigt, Film-Körnung). Umgangsnamen ohne Titelbezug bleiben als eigene Einträge neben dem Fachbegriff.
 
 ### D9 stil und medium (Fachbegriff als Hauptname, kurze Erklärung dabei; Beschluss 5)
 **Fotografie und Film:** Foto, Filmstandbild (cinematic still, Q18 Beispiel), Dokumentarfoto, Studiofoto, Straßenfotografie (Q18), Produktfoto (Q05). **Technik und Medium:** Ölgemälde (b: Q11, Q04), Aquarell, Bleistiftskizze, Impasto (Farbe dick aufgetragen) (b: Q11), Pixel Art, Papierschnitt, Infografik (b: Q13), Tuschezeichnung (u). **Digital und Illustration:** Konzeptzeichnung, Matte Painting, 3D-Render, flaches Design, Vektor, Comic, Anime, Graphic Novel (b: Q11). **Video:** Animation, Realfilm (b: Q01), Stop-Motion, Dokumentarstil (ü).
@@ -303,26 +303,8 @@ Umgebungsgeräusche, Effekte, Musik (Stil, Takt), Dialog (mit Doppelpunkt, Stimm
 ### D15 ausschluss (neu)
 Eine Eingabe „soll nicht vorkommen“; Umsetzung je Profil (C2).
 
-### D16 Verstorbene Künstler (Vorschlagsliste zu Beschluss 4)
-**Auslegung des Root, hier übernommen:** „alt“ = verstorben und Tod mehr als 70 Jahre her (also gestorben 1955 oder früher). Die Strömung ist der Hauptbegriff im Prompt, der Name ein Zusatz („zum Beispiel“). Der Katalog führt nur Namen, die in der Liste unten stehen; die Liste ist vom Entwickler zu bestätigen.
-
-| Künstler | Strömung (id) | Lebensdaten | Beleg |
-|---|---|---|---|
-| Vincent van Gogh | Post-Impressionismus | 1853–1890 | Q32 |
-| Paul Cézanne | Post-Impressionismus | 1839–1906 | Q32 |
-| Paul Gauguin | Post-Impressionismus | 1848–1903 | Q32 |
-| Georges Seurat | Post-Impressionismus (Pointillismus) | 1859–1891 | Q32 |
-| Caravaggio | Barock | 1571–1610 | Q33 |
-| Peter Paul Rubens | Barock | 1577–1640 | Q33 |
-| Diego Velázquez | Barock | 1599–1660 | Q33 |
-| François Boucher | Rokoko | 1703–1770 | Q33 |
-| Jean-Honoré Fragonard | Rokoko | 1732–1806 | Q33 |
-| Rembrandt | Barock | 1606–1669 | Allgemeinwissen; Q30 nennt ihn nur als Barockkünstler |
-| Claude Monet | Impressionismus | 1840–1926 | Allgemeinwissen; Q38 nennt ihn als Impressionisten |
-| Pierre-Auguste Renoir, Edgar Degas, Camille Pissarro | Impressionismus | 1841–1919, 1834–1917, 1830–1903 | Allgemeinwissen; Q38 nennt sie |
-| Paul Klee | Bauhaus | 1879–1940 | Allgemeinwissen; Q30 nennt ein Werk |
-| Edvard Munch | Expressionismus | 1863–1944 | Allgemeinwissen; Q32 nennt ihn als beeinflusst |
-**Nicht aufnehmen (Tod nach 1955 oder lebend):** Pablo Picasso, Salvador Dalí, René Magritte, Mark Rothko, Roy Lichtenstein, Andy Warhol und alle Lebenden (Q34 nennt zum Beispiel Damien Hirst, Ai Weiwei, Yayoi Kusama als Gegenwartskunst). **Grenzfall:** Jackson Pollock (gestorben 1956, Frist läuft erst 2027 ab) bleibt draußen. Lebensdaten ohne Quellenspalte sind aus meinem Allgemeinwissen und **vor der Aufnahme je Eintrag zu belegen**. Ob Bildmodelle den Zusatz „im Stil von …“ umsetzen, prüft Phase 4; Anbieter können Künstlernamen in Prompts auch einschränken (nicht geprüft).
+### D16 Künstlernamen und Filmtitel: gestrichen
+Entscheidung des Entwicklers 01.12.2026, 05:02: keine Künstlerliste, keine Filmtitel. Der Katalog führt nur Fachbegriffe (Strömung, Licht, Kamera, Grading) mit Erklärung und Umgangsnamen ohne Personen- oder Titelbezug. Die frühere Vorschlagsliste ist entfernt (Git-Verlauf: Commit 55978c6).
 
 ## E Schema: begründete Änderungen am Entwurf des Auftrags
 1. **`untergruppe`** (Pflicht bei `kamera`: `groesse`, `perspektive`, `linse`, `schaerfe`; `bewegung` bleibt eigene Gruppe, nur Video). Grund: 40 Einträge in einer Liste sind auf dem Handy nicht führbar.
@@ -331,8 +313,8 @@ Eine Eingabe „soll nicht vorkommen“; Umsetzung je Profil (C2).
 4. ~~`marke`~~ ersetzt durch `referenzen` (Punkt 7).
 5. **Modellprofile als eigene Datei** `tools/avprompt/data/profile.json` (Erweiterung des Auftrags): je Profil `id`, `art` (bild/video), `reihenfolge` (Liste der Gruppen), `ausschluss` (`keiner`, `positiv`, `liste`, `ende`, `parameter`), `formatort` (`prompt`, `parameter`, `ende`), `satzform` (Absatz, Abschnitte, Stichworte), `hinweise` {en, de}, `quellen`, `geprueft` (Datum). Erste Profile: gemini-bild, openai-bild, flux, midjourney, veo, omni, runway. **Keine Modell-IDs festschreiben** (B1, B3).
 6. **`quellen`-Datei** `tools/avprompt/data/quellen.json` mit den IDs aus Abschnitt A (Titel, Adresse, Art, Abrufdatum), damit das Prüfskript Quellenverweise prüfen kann.
-7. **`referenzen`** [{`name`, `art`: `film`|`marke`}] je Look-Eintrag (Beschluss 3); ersetzt das Feld `marke` aus Punkt 4. Der Baustein `fragment` bleibt die beschreibende Fassung.
-8. **`kuenstler`** [{`name`, `leben`}] je Kunstrichtung (Beschluss 4): Zusatznamen, nur aus D16, Hauptbegriff bleibt die Strömung.
+7. ~~`referenzen`~~ gestrichen (keine Filmtitel, Entscheidung 01.12.2026, 05:02).
+8. ~~`kuenstler`~~ gestrichen (keine Künstlerliste).
 9. **Fachbegriff als `name`, Umgangsname als eigener Eintrag mit `siehe` auf den Fachbegriff** (Beschluss 5); `erklaerung` ist Pflicht und ersetzt den Fachbegriff nie.
 
 ## F Unsicher oder braucht Test
@@ -354,64 +336,35 @@ Eine Eingabe „soll nicht vorkommen“; Umsetzung je Profil (C2).
 ## G Stand der Fragen aus dem Auftrag
 Beschlossen vom Entwickler am 01.12.2026, 04:48 (Auftrag, Abschnitt „Beschlüsse“): 1 Name AVprompt, 2 Englisch als Standard, 3 Filmtitel und Marken erlaubt (mit Beschreibung daneben), 4 keine realen Personen außer verstorbenen Künstlern, 5 Fachbegriffe plus Erklärung, 6 Google zuerst. Der Bericht setzt sie in D8, D9, D11, D16 und E um.
 
-**Noch offen, Entscheidung des Entwicklers:**
-1. **Auslegung „alt“** (Tod 1955 oder früher) und die Namensliste in D16 bestätigen oder ändern.
-2. **Titelliste für Film-Looks:** erst in Phase 1 aus je einer Quelle; sag, wenn du bestimmte Titel willst.
-3. **Umfang von Phase 1:** Profile gemini-bild, veo, omni zuerst (Beschluss 6), openai-bild, flux, runway, midjourney als Zugabe, weil sie belegt sind; Kling, Stability, Lyria nur auf Zuruf.
-4. **Freigabe für Phase 1** (Katalog als Daten, Prüfskript, Tests) nach diesem Bericht.
+**Entschieden am 01.12.2026, 05:02:** Künstlerliste und Filmtitel entfallen. Katalog bleibt fachlich (Begriffe, keine Personen, keine Titel). Gerüst aus H4 und Ablauf aus I liegen zur Prüfung vor.
 
-## H Phase 0b: Was professionelle Prompts tatsächlich enthalten (von den Prompts her gerechnet)
-Anlass: Die Kategorien in D1 bis D15 folgen dem Auftrag, nicht der Praxis. Hier das Gegenstück: Bestandteile aus den Formeln von Anbietern und Praxisleitfäden, Google zuerst. Grundlage: 18 Formeln aus Q41 bis Q56 (Auszüge, nicht die vollen Seiten).
+**Noch offen:** (1) Gerüst H4 und Ablauf I bestätigen. (2) Umfang Phase 1 (Google-Profile zuerst). (3) Freigabe Phase 1.
 
-### H1 Die Formeln im Vergleich (Reihenfolge wie in der Quelle)
-| Quelle | Bestandteile |
-|---|---|
-| Veo 3.1, Google offiziell (Q41) | Kameraführung, Subjekt, Handlung, Kontext, Stil und Atmosphäre |
-| Veo 3.1, 7 Schichten (Q46) | Kamera und Linse, Subjekt, Handlung und Physik, Umgebung, Licht, Stil und Textur, Ton |
-| Veo, 7 Elemente (Q47) | Subjekt, Handlung, Kontext, Kamera, Stil, Ton, Einschränkungen |
-| Veo, 6 Zutaten (Q45) | Subjekt und Handlung, visueller Stil, Kamera, Licht und Atmosphäre, Ort, technische Angaben |
-| Veo, 5 Elemente (Q48) | Einstellungsart, Subjekt und Handlung, Szene, Stil und Licht, Ton |
-| Nano Banana, Vorlage (Q55 u. a.) | Einstellungsart, Subjekt, Handlung, Umgebung, Licht, Stimmung, Kamera und Linse, Texturen, Seitenverhältnis |
-| Nano Banana Pro, Google-Tipp (Q42) | Kamera- und Lichtdetails (Winkel, Schärfentiefe, Lichtrichtung, Farbgrading), Bearbeitungsanweisung, Format |
-| Nano Banana, 9 Teile (Q54) | Subjekt, Szene, Handlung, Komposition und Kamera, Stil, Licht und Farbe, Materialdetails, Ausgabeangaben, Ausschlüsse |
-| Nano Banana Pro, 7 Teile (Q56) | Person, Szene und Komposition, Kamera und Linse, Licht, Materialeigenschaften, u. a. |
-| Allgemein Video, Luma (Q49) | Kamerabewegung, Subjekt, Handlung, Umgebung, Licht, Stimmung |
-| Allgemein Video, Adobe (Q50) | Stil, Einstellung, Figur, Handlung, Ort, Ästhetik |
-| Allgemein Video, invideo, 9 Elemente (Q46) | Kamera, Linse und Seitenverhältnis, Lichtquelle, Palette, Komposition, Atmosphäre, Stimmung, Film- oder Kameramann-Bezug, Ausschluss |
+## I Ablauf: geführte Eingabe bis zum Prompt (Entwurf, nichts gebaut)
+Grundsatz: Das Modell übersetzt oder sortiert nur, der Code baut den Prompt aus dem Katalog nach dem Profil des Zielmodells (Gerüst H4). Ohne Haken „Online erlauben“ geht nichts nach außen. Der Benutzer kann jeden Schritt überspringen, jedes Feld von Hand ändern, und die Vorschau ist immer sichtbar.
 
-### H2 Auszählung der Bestandteile (nur über diese 18 Formeln, Näherung, Auszüge)
-- **In fast allen:** Subjekt/Figur, Handlung, Kamera/Einstellung, Umgebung/Ort, Stil bzw. Stimmung. **Licht** steht in den meisten als eigener Punkt, in Googles Veo-Formel steckt es in „Stil und Atmosphäre“.
-- **Bei Video mit Ton:** Ton (Dialog, Geräusche, Musik) als eigener Punkt; bei Google-Veo ausdrücklich ein Vorzug des Modells.
-- **Häufig, aber nicht überall:** Linse bzw. Technikangaben (Brennweite, Blende), Farbpalette/Grading, Format, Ausschlüsse oder Einschränkungen.
-- **Nur bei einzelnen:** Materialdetails (Texturen, Oberflächen), Bearbeitungsanweisung, Referenzbilder, Text im Bild, Beibehalten („what must stay unchanged“), Film- oder Kameramann-Bezug (invideo).
-- **Reihenfolge:** Kamera zuerst (Google Veo offiziell, Luma, invideo) oder Subjekt zuerst (Nano-Banana-Vorlage, eine Entwickler-Anleitung); das ist **modellabhängig**, also Sache des Profils, nicht des Katalogs.
-- **Warnung gegen Stimmungswörter allein** („cinematic“, „realistic“, „4K“): Figma, LinkedIn-Beitrag und Luma sagen übereinstimmend, erst die konkreten Aufnahmeangaben tragen, Stimmung kommt danach (Q49, Q52).
-- **Länge:** nur dritt belegt („100 bis 200 Wörter“, Q28, Q45). Google selbst nennt keine Grenze.
+### I1 Die Schritte
+0. **Ziel:** Bild oder Video; Zielmodell (Profil, Google zuerst); Sprache des Prompts (Standard Englisch). Bestimmt, welche Schritte erscheinen (Bewegung, Ton, Dauer nur Video).
+1. **Idee frei erzählen:** ein Feld, 1 bis 3 Sätze, per Tastatur oder Sprache. Dazu optional: **Beispiel mitgeben** (siehe I3).
+2. **Sortieren:** Ein lokales Modell (oder ohne Modell: einfache Regeln) legt die Idee in die Säulen Subjekt, Handlung, Ort. Das Ergebnis erscheint als Felder, die der Benutzer korrigiert. Ohne Modell bleibt das Feld leer, und der Benutzer füllt die drei Felder selbst über Rückfragen.
+3. **Rückfragen nur für Lücken:** je eine Frage zu leeren Pflichtsäulen (Wer/Was? Was geschieht? Wo?), mit Antwort per Text oder Sprache und ein paar Vorschlagsknöpfen. „Weiß nicht“ ist erlaubt.
+4. **Look-Karten**, je eine pro Säule, in dieser Reihenfolge: Kamera (Einstellung, Perspektive, Linse), Licht (mit Tageszeit/Wetter), Farbe, Stil. Video zusätzlich: Bewegung, Ton, Dauer. Jede Karte zeigt 4 bis 6 Begriffe mit Kurzerklärung (Fachbegriff plus eine Zeile), „eigener Text“, „überspringen“ und „Vorschlag aus meiner Idee“.
+5. **Format und Ausschluss:** Seitenverhältnis, bei Video Dauer; „soll nicht vorkommen“ als Freitext.
+6. **Vorschau und Prüfung:** Der Prompt wird live aus den Feldern nach Profil gebaut (Reihenfolge, Fließtext oder Liste, Parameter am Ende) und ist bearbeitbar. Eine Prüfliste zeigt Hinweise: Widerspruch (statische Kamera plus Fahrt), Modellgrenze (zum Beispiel Veo-Clip nur wenige Sekunden), fehlende Pflichtsäule, zu lang.
+7. **Ausgabe:** Kopieren, als Vorlage speichern (eigene IndexedDB `heinz_avprompt`), Export. Das Senden an ein Modell ist nicht Teil von AVprompt.
 
-### H3 Abgleich mit den Kategorien des Auftrags
-| Kategorie des Auftrags | Befund |
-|---|---|
-| szene | In der Praxis zwei Teile: **Subjekt/Figur** (Aussehen, Kleidung, Ausdruck) und **Handlung**. Beides fehlt als eigene Gruppe, ist aber der Kern jedes Prompts. |
-| kamera (Einstellung, Perspektive, Linse) | Bestätigt, in allen Formeln. |
-| bewegung | Bestätigt, nur Video. |
-| licht | Bestätigt. |
-| tageszeit, wetter | Gehört zu **Umgebung/Atmosphäre**, nicht in eine eigene Säule. |
-| farbwirkung | Bestätigt als Palette/Grading (invideo, Google-Tipp Q42). |
-| stil, medium | Bestätigt. |
-| mode, epoche | **Keine eigene Säule in den Formeln.** Sie erscheinen als Beschreibung von Subjekt und Ort. Für den Katalog sinnvoll als Unterpunkt von Subjekt (Kleidung) und Ort (Zeit). |
-| format | Bestätigt, bei Google im Prompt selbst (B1). |
-| ton | Bestätigt, nur Video. |
-| ausschluss | Bestätigt (invideo, Q47, Q54), je Modell andere Form. |
-| fehlt | **Subjekt/Figur, Handlung, Materialdetails, Beibehalten, Text im Bild, Referenzbild, Bearbeitungsanweisung** |
+### I2 Eingabe per Sprache
+- **Tastatur-Diktat des Handys** (Mikrofon-Taste der Bildschirmtastatur) funktioniert in jedem Textfeld ohne eigenen Code und ist der sichere Weg für Phase 2. Ob es offline läuft, hängt vom Gerät ab: **ungeprüft, am Pixel zu testen**.
+- **Eigene Spracherkennung** im Browser (Web Speech API) ist nicht belegt als offline nutzbar, kann Audio an einen Dienst senden und fiele dann unter „Online erlauben“. **Nicht untersucht.** Eine lokale Erkennung als eigenes Modul wäre Sache eines eigenen Strangs.
+- Folge: Jedes Eingabefeld ist ein normales Textfeld. Sprache braucht dann keine eigene Logik im Werkzeug.
 
-### H4 Folgen für den Katalog (Vorschlag, für Phase 1 nach Freigabe)
-1. **Säulen als Gerüst:** Subjekt, Handlung, Ort/Umgebung, Kamera, Licht, Farbe, Stil, Ton (nur Video), Format, Ausschluss. Mode und Epoche wandern unter Subjekt bzw. Ort, Tageszeit und Wetter unter Ort und Licht. Bewegung bleibt Teil von Kamera.
-2. Neu als Eingabefelder (frei oder aus kurzer Liste): **Subjekt (Wer/Was, Aussehen, Kleidung, Ausdruck)** und **Handlung (ein Verb, eine Aktion)**. Das ist der Teil, den Modelle nicht aus Katalogbegriffen erraten.
-3. Neu als Option: **Beibehalten** (bei Bearbeitung/Folgebildern), **Text im Bild**, **Referenzbild** (nur Hinweis auf Modellfähigkeit, kein Upload in AVprompt).
-4. Pro **Modellprofil** nur die Reihenfolge der Säulen und die Form (Fließtext, Liste, Parameter am Ende); die Säulen selbst bleiben für alle gleich.
-5. Die Begriffslisten aus D1 bis D15 bleiben gültig, ordnen sich aber unter diese Säulen.
+### I3 Eigenes Beispiel mitgeben
+Zwei Wege, beide optional:
+- **A. Beispiel-Prompt als Text einfügen** (offline möglich): Das Modell zerlegt den Text in die Säulen und füllt die Felder vor. Der Benutzer ändert, was er anders will. Das ist die Umkehrung des Ablaufs („Prompt analysieren“) und lernt ihn zugleich an Beispielen. Ob ein kleines lokales Modell das zuverlässig kann, ist **ungeprüft** (Test mit den Modellen aus `docs/OLLAMA_UND_MODELLE.md`).
+- **B. Bild oder Video hochladen** (nur Cloud, nur mit Haken „Online erlauben“): Ein Cloud-Modell mit Bildverständnis beschreibt Kamera, Licht, Farbe, Stil und Stimmung des Beispiels in den Säulen; das füllt die Look-Karten vor („so ungefähr wie dieses Bild“). Vor dem Senden zeigt AVprompt genau, was geht (nur diese eine Datei plus die Aufgabe), nie Katalog, Vorlagen oder andere Eingaben. Ohne Haken ist die Schaltfläche gesperrt und erklärt warum. Welches Cloud-Modell Videos zuverlässig liest, ist **nicht untersucht**; Bilder gehen mit den Google-Modellen laut B1 grundsätzlich (Referenzeingaben). Ob ein lokales Modell mit Bildverständnis auf dem Handy reicht, ist **ungeprüft**.
+Beide Wege liefern nur Vorschläge für die Felder, nie den fertigen Prompt.
 
-### H5 Grenzen dieser Runde
-- Alle 18 Formeln aus Auszügen. Die Google-Cloud-Seiten (Q41, Q44) und die DeepMind-Seite (Q43) sind nur im Kopf gelesen; **Phase 0b, zweiter Teil: volle Seiten nachlesen**, sobald der Abruf freigegeben ist.
-- Eine Auszählung ist keine Wirkungsmessung. Welche Säule das Ergebnis am stärksten verbessert, zeigt nur ein Test (Phase 4).
-- Nicht ausgewertet: Midjourney-, Flux-, OpenAI- und Runway-Formeln in dieser Runde (stehen aus B5 bis B8); Kling, Stability, Lyria.
+### I4 Was das für Phase 1 und 2 bedeutet
+- Phase 1 (Katalog als Daten) muss die Säulen aus H4 abbilden und je Begriff eine Kurzerklärung liefern; die Look-Karten aus Schritt 4 lesen genau diese Daten.
+- Phase 2 (Oberfläche) baut die Schritte 0 bis 7 mit Tippfeldern; Sprache über das Tastatur-Diktat. Wege I3 A und B sind spätere Ausbaustufen, B erst nach Phase 3.
+- Zu klären vor Phase 2: ob der Ablauf als Assistent (Schritt für Schritt) oder als eine Seite mit aufklappbaren Karten und fester Vorschau gebaut wird; auf einem Bildschirm von 426 × 803 px spricht die Vorschau als fester Streifen unten für die zweite Form. Das ist eine Gestaltungsfrage für Phase 2.
