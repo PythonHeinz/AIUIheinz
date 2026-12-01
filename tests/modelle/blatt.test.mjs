@@ -93,3 +93,11 @@ test('unbekanntes Modell: leeres Blatt, keine Ausnahme', () => {
 test('Modellregel mit Kennung models/ davor trifft dieselbe Regel', () => {
     assert.equal(modellRegel(daten, 'gemini-compat', 'models/gemini-2.5-pro').id, modellRegel(daten, 'gemini-compat', 'gemini-2.5-pro').id);
 });
+
+test('JSON-Modus je Engine', () => {
+    const d = daten;
+    const g = blatt(d, { provider: 'google', baseUrl: 'https://generativelanguage.googleapis.com/v1beta', format: 'gemini', model: 'gemini-3.5-flash-lite' });
+    assert.equal(g.json.mode, 'schema');
+    assert.equal(g.json.status, 'gemessen');
+    assert.equal(blatt(d, { provider: 'groq', baseUrl: 'https://api.groq.com/openai/v1', format: 'openai', model: 'x' }).json.status, 'vermutet');
+});

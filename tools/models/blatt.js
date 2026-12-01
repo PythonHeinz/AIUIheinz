@@ -75,6 +75,7 @@ export function blatt(daten, o) {
         regel: regel ? { id: regel.id, status: regel.status || null } : null,
         medien: medien ? { in: medien.in || null, out: medien.out || null, call: medien.call || null, status: medien.status || null, excluded: !!medien.excluded, basis: medien.basis || null } : null,
         params, denken, denkenEntwurf, preis,
+        json: eng && eng.json ? { mode: eng.json.mode || null, status: eng.json.status || null, note: eng.json.note || '' } : null,
         umleitung: (preis && preis.reroute) || null,
         abkuendigung: abkuendigung(daten, o),
     };

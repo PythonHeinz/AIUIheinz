@@ -9,7 +9,7 @@ const D = {
           off: 'The engine is not reachable.', none: 'No models found.', needKey: 'No key saved for this engine, or “Allow online” is off. Nothing was requested.',
           catalog: 'Catalog from the data (no network): models with a known price. With “Allow online” and a key the live list of the engine is shown instead.',
           loading: 'Loading …', fail: 'The list could not be read: {m}',
-          sCap: 'Takes and gives', sSet: 'Settings', sThink: 'Thinking', sPrice: 'Price', sLife: 'Life cycle', sRule: 'Data source',
+          sCap: 'Takes and gives', sSet: 'Settings', sThink: 'Thinking', rJson: 'JSON mode', jSchema: 'with schema', jObject: 'object only (schema in the prompt)', jNone: 'not available', jUnknown: 'not known', sPrice: 'Price', sLife: 'Life cycle', sRule: 'Data source',
           in: 'in', out: 'out', call: 'call', unknown: 'not known', excluded: 'excluded from slots (shut down)',
           st_on: 'works', st_off: 'ignored', st_error: 'error', st_unknown: 'unchecked', st_fixed: 'fixed', st_config: 'server setting',
           imgOut: 'makes images', audioOut: 'speaks', videoOut: 'makes video', imgIn: 'reads images', audioIn: 'hears', think: 'thinks', reroute: 'rerouted', retire: 'retiring', excludedTag: 'shut down',
@@ -23,7 +23,7 @@ const D = {
           off: 'Die Engine ist nicht erreichbar.', none: 'Keine Modelle gefunden.', needKey: 'Für diese Engine fehlt der Schlüssel, oder „Online erlauben“ ist aus. Es wurde nichts angefragt.',
           catalog: 'Katalog aus den Daten (ohne Netz): Modelle mit bekanntem Preis. Mit „Online erlauben“ und Schlüssel erscheint stattdessen die Live-Liste der Engine.',
           loading: 'Lade …', fail: 'Die Liste ließ sich nicht lesen: {m}',
-          sCap: 'Nimmt und gibt', sSet: 'Regler', sThink: 'Denken', sPrice: 'Preis', sLife: 'Lebenslauf', sRule: 'Datenquelle',
+          sCap: 'Nimmt und gibt', sSet: 'Regler', sThink: 'Denken', rJson: 'JSON-Modus', jSchema: 'mit Schema', jObject: 'nur Objekt (Schema im Prompt)', jNone: 'nicht verfügbar', jUnknown: 'nicht bekannt', sPrice: 'Preis', sLife: 'Lebenslauf', sRule: 'Datenquelle',
           in: 'ein', out: 'aus', call: 'Aufruf', unknown: 'nicht bekannt', excluded: 'aus den Plätzen genommen (abgeschaltet)',
           st_on: 'wirkt', st_off: 'ignoriert', st_error: 'Fehler', st_unknown: 'ungeprüft', st_fixed: 'fest', st_config: 'Servereinstellung',
           imgOut: 'erzeugt Bilder', audioOut: 'spricht', videoOut: 'erzeugt Video', imgIn: 'liest Bilder', audioIn: 'hört', think: 'denkt', reroute: 'umgeleitet', retire: 'läuft aus', excludedTag: 'abgeschaltet',
@@ -57,6 +57,12 @@ function denkenText(b) {
     const art = d.kind === 'level' ? t('levels') + ' ' + (d.levels || []).join('/') : d.kind === 'budget' ? t('budget') : t('toggle');
     return esc(art + (d.canDisable === true ? ' · ' + t('canOff') : d.canDisable === false ? ' · ' + t('cannotOff') : '')) + (b.denkenEntwurf ? '<br><span class="m-src">' + esc(t('thinkDraft')) + '</span>' : '');
 }
+function jsonText(b) {
+    const j = b.json;
+    if (!j) return esc(t('jUnknown'));
+    const m = j.mode === 'schema' ? t('jSchema') : j.mode === 'object' ? t('jObject') : j.mode === 'none' ? t('jNone') : t('jUnknown');
+    return '<b>' + esc(m) + '</b> <span class="m-src">' + esc(stat(j.status)) + '</span>';
+}
 function preisHtml(b) {
     const p = b.preis;
     if (!p) return esc(t('noPrice'));
@@ -82,7 +88,7 @@ function abschnitte(b) {
     const out = [
         { id: 'cap', title: t('sCap'), rows: cap },
         { id: 'set', title: t('sSet'), rows: set },
-        { id: 'think', title: t('sThink'), rows: [{ k: 'th', label: t('rThink'), html: denkenText(b) }] },
+        { id: 'think', title: t('sThink'), rows: [{ k: 'th', label: t('rThink'), html: denkenText(b) }, { k: 'js', label: t('rJson'), html: jsonText(b) }] },
         { id: 'price', title: t('sPrice'), rows: [{ k: 'pr', label: t('rPrice'), html: preisHtml(b) }] },
     ];
     if (life.length) out.push({ id: 'life', title: t('sLife'), rows: life });
