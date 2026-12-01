@@ -1365,3 +1365,8 @@ Auf Wunsch des Entwicklers (beide Werkzeuge fertig) neun Aufgabenkapitel, je Wer
 
 ## 01.12.2026, Strang AIUIheinz-Handbuch, Fix: Zurück im Leser
 Befund des Entwicklers: Zurück aus einem Kapitel verließ das Handbuch (Pfeil der Kopfzeile führt fest zum Hub). Behoben nur in `tools/handbuch/handbuch.js`: Kapitel bekommen einen Verlaufseintrag, der Pfeil der Kopfzeile, der Knopf „Zurück“ und die Zurück-Taste des Geräts führen im Kapitel zur Liste; in der Liste führt der Pfeil zum Hub. Test `test_back_returns_to_list_not_hub`. Nur simuliert getestet (Handytest H0: Zurück-Taste und Pfeil im Kapitel).
+
+### 2026-12-01 AIUIheinz-Design: Design-Katalog und Manifest aktualisiert
+- tools/design/index.html: neuer Abschnitt Personenfarben (live aus lib/data/modes.json, mit Regel: Signalfarben nur für Status), LED-Baustein mit drei Zuständen (aus, gehalten, aktiv, hell/dunkel), Denken-Baustein als nur-Katalog markiert, Liste „nur Dashboard“ um Bedienpult, Eingabe mit Denken-Pille/Plus-Menü, Glocke, Griffmulde erweitert (EN und DE).
+- docs/DESIGN.md: Personenfarben neu (Native, Code Limone), neuer Abschnitt 4b Bedienpult. tools/design/modus.html: Code-Farbe angepasst.
+- Katalog- und Design-Tests grün; nur simuliert, nicht auf dem Gerät geprüft.
