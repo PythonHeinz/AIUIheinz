@@ -125,6 +125,13 @@ function beende(nr, mitFade, bei) {
     const t = ctx.currentTime, f = mitFade === false ? 0.01 : Math.max(0.015, s.fadeOut);
     try { s.gain.gain.cancelScheduledValues(t); s.gain.gain.setValueAtTime(s.gain.gain.value, t); s.gain.gain.linearRampToValueAtTime(0, t + f); s.quelle.stop(t + f + 0.005); } catch (e) { /* schon beendet */ }
 }
+/** Erneutes Tippen auf eine Schleifen- oder Ein/Aus-Taste: sofort als „aus“ melden und die Stimme zügig ausblenden (höchstens 0,3 s, auch bei langem Fade-out), unabhängig davon, ob sie schon begonnen hat. */
+function ausschalten(nr) {
+    const s = stimmen.get(nr); if (!s) return;
+    stimmen.delete(nr); meld(nr, false); if (!stimmen.size && !tr) anker = null;
+    const t = ctx.currentTime, f = Math.min(0.3, Math.max(0.015, s.fadeOut));
+    try { s.gain.gain.cancelScheduledValues(t); s.gain.gain.setValueAtTime(s.gain.gain.value, t); s.gain.gain.linearRampToValueAtTime(0, t + f); s.quelle.stop(t + f + 0.005); } catch (e) { /* schon beendet */ }
+}
 export const stoppPad = (nr) => beende(nr, true);
 export function stoppAlles() { Array.from(stimmen.keys()).forEach((nr) => beende(nr, false)); }
 
@@ -166,7 +173,7 @@ function abspielen(nr, pad, buf, opt) {
 export function druecken(nr, pad, buf, opt) {
     if (!ctx || !buf || pad.stumm) return;
     if (pad.modus === 'ein-aus' || pad.modus === 'schleife') {
-        if (stimmen.has(nr)) { beende(nr, true); return; }   // erneut gedrückt: aus (mit Fade-out)
+        if (stimmen.has(nr)) { ausschalten(nr); return; }   // erneut gedrückt: aus (mit kurzem Fade-out)
     }
     abspielen(nr, pad, buf, Object.assign({ einrasten: true }, opt));
 }

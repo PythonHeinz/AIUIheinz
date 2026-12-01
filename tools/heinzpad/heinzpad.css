@@ -123,3 +123,5 @@ body[data-modus="spielen"] .hp-grid .hp-pad:not(.leer) { touch-action: none; }
 #lat-ms { width: 6ch; flex: 0 0 auto; } .hp-ms { color: var(--sub); align-self: center; } #lat-messen { flex: 1; }
 
 .hp-bpmb, .hp-tap { touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+
+.hp-bpmaus button.on { background: var(--acc); color: var(--onacc); } .hp-bpmstand { display: block; margin-top: 4px; font-weight: 600; }

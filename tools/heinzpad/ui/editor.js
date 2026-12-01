@@ -78,6 +78,9 @@ function werte() {
     $('o-ton').textContent = t('halb', { n: (p.ton > 0 ? '+' : '') + p.ton });
     $('o-fin').textContent = t('ms', { ms: p.fadeIn }); $('o-fout').textContent = t('ms', { ms: p.fadeOut });
     const sek = Math.max(0, e - p.start) / rate, schlaege = sek * S.set.bpm / 60;
+    const takteIst = schlaege / 4;
+    document.querySelectorAll('.hp-bpmaus [data-takte]').forEach((b) => b.classList.toggle('on', !!wavePuf && Math.abs(takteIst - +b.dataset.takte) < 0.02 * +b.dataset.takte));   // zeigt, welche Länge das Set-Tempo gerade trifft
+    $('ed-bpm-stand').textContent = wavePuf ? t('bpmStand', { bpm: S.set.bpm, takte: (Math.round(takteIst * 100) / 100).toString() }) : '';
     $('ed-zeit').textContent = wavePuf ? t('zeitInfo', { a: p.start.toFixed(2), b: e.toFixed(2), s: sek.toFixed(2), n: (Math.round(schlaege * 100) / 100), bpm: S.set.bpm }) : '';
 }
 

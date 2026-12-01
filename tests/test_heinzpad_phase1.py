@@ -174,6 +174,8 @@ class Oberflaeche(unittest.TestCase):
             page.wait_for_function("document.getElementById('msg').textContent.includes('outside')", timeout=4000)
             page.click("#ed-stille")
             self.assertIn("beats", page.inner_text("#ed-zeit"))
+            self.assertIn("120 BPM", page.inner_text("#ed-bpm-stand")); self.assertIn("bars long", page.inner_text("#ed-bpm-stand"))   # Befund Handytest 16:25: der Stand muss sichtbar bleiben
+            self.assertEqual(page.eval_on_selector_all(".hp-bpmaus button.on", "e => e.length"), 0)
             self.assertEqual(self.fehler, [])
         finally:
             ctx.close()
@@ -377,6 +379,24 @@ for (const fk of [0.5, 2]) {
             self.assertEqual(self.fehler, [])
         finally:
             ctx.close()
+
+    def test_schleife_zweites_tippen_stoppt(self):   # Befund Handytest 16:26
+        for teil, quant in (({}, False), ({"fadeOut": 5000}, False), ({"laenge": 4}, True)):
+            ctx, page = self.seite()
+            try:
+                page.click(".hp-pad >> nth=0")
+                page.evaluate("""async () => { const f = %s; const dt = new DataTransfer(); dt.items.add(f); const i = document.getElementById('ed-datei'); i.files = dt.files; i.dispatchEvent(new Event('change')); }""" % self.WAV)
+                page.wait_for_function("document.getElementById('ed-klang').textContent.includes('ping')", timeout=8000)
+                page.click("#ed-modus [data-m='schleife']"); page.click("#ed-zu"); page.click("#modus [data-m='spielen']")
+                page.evaluate("async (a) => { const s = await import('/tools/heinzpad/ui/state.js'); s.padSetzen(0, a.teil); s.S.set.quant = a.q; s.sichern(); }", {"teil": teil, "q": quant})
+                page.wait_for_timeout(300)
+                page.dispatch_event(".hp-pad >> nth=0", "pointerdown"); page.dispatch_event(".hp-pad >> nth=0", "pointerup")
+                page.wait_for_function("document.querySelector('.hp-pad').classList.contains('an')", timeout=4000)
+                page.dispatch_event(".hp-pad >> nth=0", "pointerdown"); page.dispatch_event(".hp-pad >> nth=0", "pointerup")
+                page.wait_for_function("!document.querySelector('.hp-pad').classList.contains('an')", timeout=1500)
+                self.assertEqual(self.fehler, [])
+            finally:
+                ctx.close()
 
     def test_bpm_gedrueckt_halten_wiederholt(self):
         ctx, page = self.seite()
