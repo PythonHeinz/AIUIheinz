@@ -64,7 +64,7 @@ body[data-modus="bearbeiten"] .hp-pad:not(.leer)::after { content: "\270E"; posi
 .hp-kontext.leer { opacity: .5; }
 
 /* Untere Leiste */
-.hp-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; height: var(--hp-fuss); box-sizing: border-box; display: flex; gap: 8px; align-items: center; padding: 8px 12px max(8px, env(safe-area-inset-bottom)); background: var(--surf); border-top: 1px solid var(--line); }
+.hp-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; min-height: 68px; box-sizing: border-box; display: flex; gap: 8px; align-items: center; padding: 8px 12px max(8px, env(safe-area-inset-bottom)); background: var(--surf); border-top: 1px solid var(--line); }
 .hp-stop { flex: 1; min-height: 48px; font-weight: 700; font-size: 1rem; }
 .hp-bar .seg2 { margin: 0; flex: 1.2; } .hp-bar .seg2 button { flex: 1; min-height: 44px; }
 #modus button.on { background: var(--acc); color: var(--onacc); } body[data-modus="bearbeiten"] #modus button.on { background: var(--orange); color: #fff; }

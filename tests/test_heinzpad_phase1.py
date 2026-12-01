@@ -392,6 +392,18 @@ for (const fk of [0.5, 2]) {
         finally:
             ctx.close()
 
+    def test_sequencer_unten_nicht_verdeckt(self):
+        ctx, page = self.seite()
+        try:
+            page.click("#ansicht [data-a='seq']"); page.wait_for_timeout(150)
+            page.evaluate("() => { document.getElementById('fuss').style.paddingBottom = '40px'; }")
+            page.wait_for_timeout(200)
+            r = page.evaluate("() => { const f = document.getElementById('fuss').getBoundingClientRect().top; return ['mu-beat','mu-var','mu-hum','mu-fuellen'].map((i) => document.getElementById(i).getBoundingClientRect().bottom <= f + 1); }")
+            self.assertEqual(r, [True, True, True, True])
+            self.assertEqual(self.fehler, [])
+        finally:
+            ctx.close()
+
     def test_ki_steuerung_sequencer(self):
         ctx, page = self.seite()
         try:

@@ -1534,3 +1534,8 @@ Auf Hinweis des Entwicklers (Bedienung leicht geändert; Fokus Engine, Modelle, 
 - `tools/inciheinz/tool.json`: `legacy` entfernt (die App ist keine Alt-Seite mehr, das Abzeichen im Hub entfällt).
 - Tests in `tests/test_portierung.py`: Paket ohne `src/`, `legacy` nicht mehr gesetzt, Dateiliste des Dienstes nur mit Dateien aus dem Paket.
 - Nachweis: `test_portierung`, `test_rules`, `test_inciheinz` (t83 bis t146), `test_pages` (209), `test_server`, `test_store` grün. Auf dem Handy noch nicht geprüft; Module laden nur über http/https, nicht über `file://`.
+
+### 2026-12-01 – heinzPAD: Fußleiste verdeckte unterste Tasten (Strang AIUIheinz-Soundboard)
+- Fehler vom Handy: Variation/Humanize/„Lücken füllen“ lagen hinter der festen Fußleiste. Ursache: feste Annahme `--hp-fuss: 68px`; real ist die Leiste höher (zweizeilige Taste, Gestenleiste).
+- Behoben: `main.js` misst Kopfzeile und Fußleiste (ResizeObserver) und setzt `--hp-kopf`/`--hp-fuss`; `.hp-bar` hat `min-height` statt fester Höhe. Test `test_sequencer_unten_nicht_verdeckt`. Auf dem Gerät noch nicht geprüft.
+

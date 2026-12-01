@@ -247,8 +247,23 @@ function zurueckEbenen() {
     document.addEventListener('hp-looper-zeigen', () => setTimeout(nachlauf, 0));
 }
 
+/* Echte Höhen von Kopfzeile und Fußleiste messen (Gestenleiste, zweizeilige Tasten): sonst verdeckt die feste Leiste die unterste Zeile. */
+function hoehenMessen() {
+    const r = document.documentElement.style, k = $('app-header'), f = $('fuss');
+    const hk = k ? Math.ceil(k.getBoundingClientRect().height) : 0;
+    const hf = f && f.offsetParent !== null ? Math.ceil(f.getBoundingClientRect().height) : 0;
+    if (hk > 20) r.setProperty('--hp-kopf', hk + 'px');
+    if (hf > 20) r.setProperty('--hp-fuss', hf + 'px');
+}
+function hoehenBeobachten() {
+    hoehenMessen();
+    if (window.ResizeObserver) { const ro = new ResizeObserver(hoehenMessen); [$('app-header'), $('fuss')].forEach((e) => e && ro.observe(e)); }
+    window.addEventListener('resize', hoehenMessen);
+}
+
 (async function init() {
     Heinz.header({ sub: { en: D.en.sub, de: D.de.sub }, back: '/' });
+    hoehenBeobachten();
     await HeinzStore.open();
     applyI18n();
     const m = await SP.open();
