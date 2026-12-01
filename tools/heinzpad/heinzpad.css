@@ -43,3 +43,8 @@ body.hp-ed-offen { overflow: hidden; }
 body[data-modus="bearbeiten"] .hp-grid { outline: 2px dashed var(--acc); outline-offset: 4px; border-radius: 12px; }
 body[data-modus="bearbeiten"] .hp-pad:not(.leer)::after { content: "\270E"; position: absolute; top: 3px; right: 6px; font-size: .8rem; color: var(--sub); }
 #modus-hinweis { min-height: 2.8em; }
+
+.hp-anleitung { margin: 0 0 6px; }
+.hp-cloud { border: 1px solid var(--ol); border-radius: 14px; padding: 4px 12px 10px; background: var(--card); }
+.hp-cloud summary { list-style: none; } .hp-cloud summary::after { content: "\25BE"; margin-left: auto; color: var(--sub); } .hp-cloud[open] summary::after { content: "\25B4"; }
+.hp-farben .hp-f { min-width: 36px; }

@@ -103,6 +103,15 @@ class Oberflaeche(unittest.TestCase):
             page.evaluate("""async () => { const f = %s; const dt = new DataTransfer(); dt.items.add(f); const i = document.getElementById('ed-datei'); i.files = dt.files; i.dispatchEvent(new Event('change')); }""" % self.WAV)
             page.wait_for_function("document.getElementById('ed-klang').textContent.includes('ping')", timeout=8000)
             self.assertIn("Imported file", page.inner_text("#ed-klang"))
+            page.click("#ed-farben [data-f='3']")   # Befund Handytest 14:58: Auswahl und Wiedergabeart zeigten ihre Änderung nicht
+            self.assertIn("on", page.get_attribute("#ed-farben [data-f='3']", "class").split())
+            page.click("#ed-modus [data-m='halten']")
+            self.assertIn("on", page.get_attribute("#ed-modus [data-m='halten']", "class").split())
+            self.assertNotIn("on", page.get_attribute("#ed-modus [data-m='einmal']", "class").split())
+            page.click("#wave-play")   # Anhören und Stoppen im Zuschnitt-Fenster
+            page.wait_for_function("document.getElementById('wave-play').textContent.includes('Stop')", timeout=4000)
+            page.click("#wave-play")
+            page.wait_for_function("document.getElementById('wave-play').textContent.includes('Listen')", timeout=4000)
             page.click("#ed-modus [data-m='schleife']")
             page.fill("#ed-vol", "50"); page.dispatch_event("#ed-vol", "input")
             page.click("#ed-zu")

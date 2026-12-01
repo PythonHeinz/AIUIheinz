@@ -1,6 +1,6 @@
 /* tools/heinzpad/ui/editor.js – Editor einer Taste: Name, Farbe, Klangquelle (Datei, Mikrofon, KI), Wiedergabemodus, Zuschnitt, Fade, Tonhöhe. */
 import { $, Heinz } from './base.js';
-import { S, t, msg, pad, padSetzen, sichern, emit, K, SP, GRENZEN, laden, usd } from './state.js';
+import { S, t, msg, pad, padSetzen, sichern, emit, beiAenderung, K, SP, GRENZEN, laden, usd } from './state.js';
 import { MODI, FARBEN } from '../mod/set.js';
 import * as AUF from '../mod/aufnahme.js';
 import * as ER from '../mod/erzeugen.js';
@@ -9,8 +9,10 @@ let nr = null, rec = null, abbruch = null, wavePuf = null, letzte = '';
 const lang = () => Heinz.lang === 'de' ? 'de' : 'en';
 
 export const offen = () => nr !== null;
+function hoerLabel() { const an = K.laeuft(-1), txt = t(an ? 'stoppen' : 'hoeren'); $('ed-hoeren').textContent = txt; $('wave-play').textContent = (an ? '\u25A0 ' : '\u25B6 ') + txt; $('ed-hoeren').classList.toggle('danger', an); $('wave-play').classList.toggle('danger', an); }
+async function hoerUmschalten() { if (K.laeuft(-1)) { K.stoppPad(-1); return; } await K.starten(); const p = pad(nr), b = await laden(p.klang); K.vorhoeren(b, p); }
 export function oeffnen(n) { nr = n; S.sel = n; $('editor').hidden = false; document.body.classList.add('hp-ed-offen'); $('editor').querySelector('.hp-edkoerper').scrollTop = 0; zeichnen(); emit('sel'); }
-export function schliessen() { if (rec) rec.stoppen(); nr = null; S.sel = null; $('editor').hidden = true; document.body.classList.remove('hp-ed-offen'); emit('sel'); }
+export function schliessen() { if (rec) rec.stoppen(); K.stoppPad(-1); nr = null; S.sel = null; $('editor').hidden = true; document.body.classList.remove('hp-ed-offen'); emit('sel'); }
 
 async function klangMeta() { const p = pad(nr); return p.klang ? S.klaenge.get(p.klang) || null : null; }
 
@@ -51,9 +53,9 @@ export async function zeichnen() {
     wavePuf = p.klang ? K.gepuffert(p.klang) : null;
     const dur = wavePuf ? wavePuf.duration : 0;
     ['ed-start', 'ed-ende'].forEach((id) => { $(id).max = String(dur || 1); $(id).disabled = !wavePuf; });
-    $('ed-start').value = String(p.start); $('ed-ende').value = String(p.ende === null ? dur : p.ende);
-    $('ed-vol').value = String(Math.round(p.vol * 100)); $('ed-ton').value = String(p.ton); $('ed-fin').value = String(p.fadeIn); $('ed-fout').value = String(p.fadeOut);
-    $('ed-hoeren').disabled = !wavePuf; $('ed-weg').disabled = !p.klang;
+    const setze = (id, v) => { if (document.activeElement !== $(id)) $(id).value = String(v); };
+    setze('ed-start', p.start); setze('ed-ende', p.ende === null ? dur : p.ende); setze('ed-vol', Math.round(p.vol * 100)); setze('ed-ton', p.ton); setze('ed-fin', p.fadeIn); setze('ed-fout', p.fadeOut);
+    $('ed-hoeren').disabled = !wavePuf; $('wave-play').disabled = !wavePuf; $('ed-weg').disabled = !p.klang; hoerLabel();
     $('ed-klang').textContent = !meta ? t('keinKlang')
         : t('klangInfo', { name: meta.name || '', dauer: (meta.dauer || 0).toFixed(1) }) + ' · ' + (meta.ki ? t('klangKI', { modell: meta.modell }) : meta.art === 'aufnahme' ? t('klangAufnahme') : t('klangDatei'));
     werte(); waveZeichnen(); cloudStatus();
@@ -150,7 +152,9 @@ export function init() {
     reg('ed-ton', (v) => { padSetzen(nr, { ton: v }); werte(); });
     reg('ed-fin', (v) => { padSetzen(nr, { fadeIn: v }); werte(); });
     reg('ed-fout', (v) => { padSetzen(nr, { fadeOut: v }); werte(); });
-    $('ed-hoeren').addEventListener('click', async () => { await K.starten(); const p = pad(nr), b = await laden(p.klang); K.vorhoeren(b, p); });
+    $('ed-hoeren').addEventListener('click', hoerUmschalten); $('wave-play').addEventListener('click', hoerUmschalten);
+    K.beiZustand((n) => { if (n === -1 && nr !== null) hoerLabel(); });
+    beiAenderung((was) => { if (nr !== null && was === 'pad') zeichnen(); });
     $('cl-modell').addEventListener('change', cloudStatus);
     $('cl-go').addEventListener('click', erzeugen);
     $('cl-stop').addEventListener('click', () => { if (abbruch) abbruch.abort(); });
