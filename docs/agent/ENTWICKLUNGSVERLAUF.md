@@ -1624,3 +1624,12 @@ Auf Hinweis des Entwicklers (Bedienung leicht geändert; Fokus Engine, Modelle, 
 - Tests: 37 grün (neu: Rendern mit Hochpass/Länge/Begrenzung/Spektrum, Workbench im Song). Nur simuliert, nichts am Gerät geprüft.
 - Offen: BASS/MELODY-Klaviermodus, Etappe 3 (ZIP), Stufe B (3/4).
 
+### 2026-12-01 – heinzPAD: Melodie-Spuren im Sequencer (Produktions-Workflow Stufe 3)
+- Modell (`mod/set.js`): Spur kann `melodie: true` mit `ton[64]` (Halbtöne −24..+24 je Sechzehntel, 0 = Originalton des Pads) tragen; `musterBereinigen` behält beides, Drum-Spuren bleiben unverändert.
+- Wiedergabe (`mod/klang.js`, `musterSchritt`): Tonhöhe je Schritt über die Abspielrate (`pd.ton` = Pad-Ton + Schrittton, `tempo` aus, damit nichts im Takt neu gedehnt wird); gilt auch im Song.
+- Oberfläche (`ui/muster.js`): Knopf ♪ je Spur schaltet Drum-Raster ↔ Melodie; Klaviertasten C–B und Oktave −/+ (−12..+23) erscheinen, sobald eine Spur ♪ ist. Schritt antippen: aus → an mit gewähltem Ton (Hörprobe); an mit anderem Ton → Ton ändern; derselbe Ton → aus. Notenname steht im Schritt (⁺/⁻ = Oktave). „Takt 1 → 2–4 kopieren“ kopiert die Töne mit.
+- Fallstrick: `muster()` bereinigt bei jedem Aufruf neu und liefert ein neues Objekt; Spuren nie vor `aendern(...)` merken, sondern darin neu holen (in TECHNIK.md ergänzen, falls dort noch nicht).
+- Tests: 38 grün (neu: Melodie-Spur). Nur simuliert, nichts am Gerät geprüft.
+- Nicht gebaut: drei Anschlagstärken im Drum-Raster, gemeinsame Kompaktansicht aller Spuren (Wunsch aus dem Berater-Text).
+- Offen: Etappe 3 (ZIP, Mixdown, Bereinigen), Stufe B (3/4).
+

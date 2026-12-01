@@ -489,6 +489,28 @@ for (const fk of [0.5, 2]) {
         finally:
             ctx.close()
 
+    def test_melodie_spur(self):
+        ctx, page = self.seite()
+        try:
+            r = page.evaluate("""async () => { const M = await import('/tools/heinzpad/mod/set.js'); const m = M.musterBereinigen({ schritte: 16, spuren: [{ pad: 0, melodie: true, ton: [0, 7, 99, -50, 'x'], an: [true, true] }, { pad: 1, an: [true] }] });
+                return { a: m.spuren[0].melodie, t: m.spuren[0].ton.slice(0, 5), l: m.spuren[0].ton.length, b: m.spuren[1].melodie === undefined && m.spuren[1].ton === undefined }; }""")
+            self.assertEqual((r["a"], r["t"], r["l"], r["b"]), (True, [0, 7, 24, -24, 0], 64, True))
+            page.click(".hp-pad >> nth=0"); page.fill("#ed-name", "Kick")
+            page.evaluate("""async () => { const f = %s; const dt = new DataTransfer(); dt.items.add(f); const i = document.getElementById('ed-datei'); i.files = dt.files; i.dispatchEvent(new Event('change')); }""" % self.WAV)
+            page.wait_for_function("document.getElementById('ed-klang').textContent.includes('ping')", timeout=8000); page.click("#ed-zu")
+            page.click("#ansicht [data-a='seq']"); page.wait_for_selector("#mu-spuren .mu-spur")
+            self.assertTrue(page.is_hidden("#mu-klavier")); page.click("#mu-spuren .mu-mel >> nth=0"); self.assertTrue(page.is_visible("#mu-klavier"))
+            self.assertEqual(page.eval_on_selector_all("#mu-tasten .mu-key", "e => e.length"), 12)
+            page.click("#mu-tasten [data-k='7']"); page.click("#mu-spuren .mu-spur >> nth=0 >> .mu-s >> nth=2"); self.assertEqual(page.inner_text("#mu-spuren .mu-spur >> nth=0 >> .mu-s >> nth=2"), "G")
+            page.click("#mu-okt-plus"); page.click("#mu-tasten [data-k='0']"); page.click("#mu-spuren .mu-spur >> nth=0 >> .mu-s >> nth=2")   # anderer Ton auf aktivem Schritt: Ton ändern
+            self.assertEqual(page.inner_text("#mu-spuren .mu-spur >> nth=0 >> .mu-s >> nth=2"), "C\u207A")
+            page.click("#mu-spuren .mu-spur >> nth=0 >> .mu-s >> nth=2"); self.assertEqual(page.get_attribute("#mu-spuren .mu-spur >> nth=0 >> .mu-s >> nth=2", "aria-pressed"), "false")   # derselbe Ton: aus
+            page.click("#mu-spuren .mu-spur >> nth=0 >> .mu-s >> nth=5")
+            r = page.evaluate("""async () => { const S = await import('/tools/heinzpad/ui/state.js'), sp = S.S.set.muster.spuren[0]; return [sp.melodie, sp.an[2], sp.an[5], sp.ton[5]]; }""")
+            self.assertEqual(r, [True, False, True, 12]); self.assertEqual(self.fehler, [])
+        finally:
+            ctx.close()
+
     def test_raster_modell(self):
         ctx, page = self.seite()
         try:

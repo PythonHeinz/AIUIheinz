@@ -127,7 +127,9 @@ export function musterBereinigen(m) {
         const nr = Math.round(Number(sp.pad));
         if (!(nr >= 0 && nr < GRENZEN.pads)) return null;
         const an = []; for (let i = 0; i < 64; i++) an.push(!!(sp.an && sp.an[i]));
-        const vol = Number(sp.vol); return { pad: nr, stumm: sp.stumm === true, lock: sp.lock === true, vol: Number.isFinite(vol) ? Math.min(1, Math.max(0, vol)) : 1, an };
+        const vol = Number(sp.vol), r = { pad: nr, stumm: sp.stumm === true, lock: sp.lock === true, vol: Number.isFinite(vol) ? Math.min(1, Math.max(0, vol)) : 1, an };
+        if (sp.melodie === true) { r.melodie = true; r.ton = []; for (let i = 0; i < 64; i++) r.ton.push(Math.round(zahl(sp.ton && sp.ton[i], -GRENZEN.tonMax, GRENZEN.tonMax, 0))); }   // Melodie-Spur: Halbtonschritt je Sechzehntel (0 = Originalton des Pads)
+        return r;
     }).filter(Boolean).slice(0, MUSTER.spuren);
     return { schritte: MUSTER.schritteListe.includes(m.schritte) ? m.schritte : 16, humanize: m.humanize === true, spuren };
 }

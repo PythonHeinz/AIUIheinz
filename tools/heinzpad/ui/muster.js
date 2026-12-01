@@ -43,6 +43,16 @@ function spielMuster() {
 }
 function aendern(fn) { fn(muster()); sichern(); }
 function bankPads() { const aus = []; for (let i = 0; i < GRENZEN.bank; i++) { const nr = padNr(i); if (pad(nr).klang) aus.push(nr); } return aus; }
+const NOTEN = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+let tonWahl = 0;   // gewählter Halbton (-12..+23): Taste + 12 · Oktave
+const notenName = (n) => NOTEN[((n % 12) + 12) % 12] + (n >= 12 ? '\u207A' : n < 0 ? '\u207B' : '');
+function klavierZeichnen() {
+    const k = $('mu-klavier'); const hat = muster().spuren.some((s) => s.melodie); k.hidden = !hat; if (!hat) return;
+    const tasten = $('mu-tasten'); tasten.textContent = '';
+    NOTEN.forEach((nm, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'mu-key' + (nm.includes('#') ? ' schwarz' : '') + (((tonWahl % 12) + 12) % 12 === i ? ' on' : ''); b.dataset.k = String(i); b.textContent = nm; b.setAttribute('aria-pressed', ((tonWahl % 12) + 12) % 12 === i ? 'true' : 'false');
+        b.addEventListener('click', () => { tonWahl = i + 12 * Math.floor(tonWahl / 12); klavierZeichnen(); }); tasten.appendChild(b); });
+    $('mu-okt').textContent = t('muOkt', { n: Math.floor(tonWahl / 12) });
+}
 function spur(nr, anlegen) {
     const m = muster(); let sp = m.spuren.find((s) => s.pad === nr);
     if (!sp && anlegen) { sp = { pad: nr, stumm: false, vol: 1, an: new Array(64).fill(false) }; m.spuren.push(sp); }
@@ -85,7 +95,7 @@ export function zeichnen() {
     $('mu-mehr').hidden = pads.length <= SICHTBAR; $('mu-mehr').textContent = t(alle ? 'muWeniger' : 'muMehr', { n: pads.length });
     $('mu-leer').hidden = !!pads.length; nums.hidden = !pads.length;
     $('mu-beat').disabled = !pads.length; $('mu-var').disabled = $('mu-fuellen').disabled = !pads.length;
-    patternListe(); playLabel(); statusText(-1); ghostLeiste();
+    patternListe(); playLabel(); statusText(-1); ghostLeiste(); klavierZeichnen();
     zeigen.forEach((nr, z) => {
         const p = pad(nr), sp = spur(nr, false), meta = p.klang && S.klaenge.get(p.klang);
         const zeile = document.createElement('div'); zeile.className = 'mu-spur hp-c' + p.farbe;
@@ -103,7 +113,9 @@ export function zeichnen() {
         const vo = document.createElement('input'); vo.type = 'range'; vo.min = '0'; vo.max = '100'; vo.step = '1'; vo.className = 'mu-pegel'; vo.value = String(Math.round(((sp && typeof sp.vol === 'number') ? sp.vol : 1) * 100)); vo.setAttribute('aria-label', t('muPegel')); vo.title = t('muPegel');
         vo.addEventListener('input', () => { const s2 = spur(nr, true); s2.vol = +vo.value / 100; });
         vo.addEventListener('change', () => { aendern(() => { spur(nr, true).vol = +vo.value / 100; }); });
-        const kn = document.createElement('div'); kn.className = 'mu-knoepfe'; kn.append(lk, mu);
+        const me = document.createElement('button'); me.type = 'button'; me.className = 'mu-mel'; me.textContent = '\u266A'; me.setAttribute('aria-pressed', sp && sp.melodie ? 'true' : 'false'); me.setAttribute('aria-label', t('muMel')); me.title = t('muMel');
+        me.addEventListener('click', () => { aendern(() => { const s2 = spur(nr, true); s2.melodie = !s2.melodie; if (s2.melodie && !s2.ton) s2.ton = new Array(64).fill(0); }); zeichnen(); });
+        const kn = document.createElement('div'); kn.className = 'mu-knoepfe'; kn.append(lk, mu, me);
         nk.append(kn, vo); zeile.classList.toggle('gesperrt', gesperrt); zeile.classList.toggle('stumm', stumm0); zeile.appendChild(nk);
         const gh = ghost && ghost.spuren[nr];
         const r = document.createElement('div'); r.className = 'mu-schritte'; r.style.gridTemplateColumns = 'repeat(' + anzahl + ', 1fr)';
@@ -111,7 +123,15 @@ export function zeichnen() {
             const idx = von + i, an = !!(sp && sp.an[idx]), b = document.createElement('button'); b.type = 'button';
             b.className = 'mu-s' + (an ? ' on' : '') + (gh && gh[idx] && !an ? ' geist' : '') + (gh && an && !gh[idx] ? ' weg' : '') + (i % 4 === 3 && i < anzahl - 1 ? (i % 16 === 15 ? ' gap2' : ' gap') : ''); b.dataset.i = idx; b.dataset.nr = nr;
             b.setAttribute('aria-label', t('muSchritt', { n: idx + 1 })); b.setAttribute('aria-pressed', an ? 'true' : 'false');
+            if (sp && sp.melodie && an) b.textContent = notenName(sp.ton[idx] || 0);
             b.addEventListener('click', () => {
+                const s0 = spur(nr, false);
+                if (s0 && s0.melodie) {   // Melodie-Spur: Schritt aus → an mit gewähltem Ton; an mit anderem Ton → Ton ändern; derselbe Ton → aus
+                    const gleich = s0.an[idx] && (s0.ton[idx] || 0) === tonWahl; aendern(() => { const s2 = spur(nr, true); s2.an[idx] = !gleich; s2.ton[idx] = tonWahl; });   // muster() bereinigt bei jedem Aufruf neu: Spur erst hier holen
+                    b.classList.toggle('on', !gleich); b.setAttribute('aria-pressed', gleich ? 'false' : 'true'); b.textContent = gleich ? '' : notenName(tonWahl);
+                    if (!gleich) { const q = pad(nr); (async () => { await K.starten(); const bf = q.klang && (K.gepuffert(q.klang) || await laden(q.klang)); if (bf) K.druecken(nr, Object.assign({}, q, { modus: 'einmal', tempo: false, ton: Math.max(-24, Math.min(24, (q.ton || 0) + tonWahl)) }), bf, { einrasten: false }); })(); }
+                    return;
+                }
                 aendern(() => { const s2 = spur(nr, true); s2.an[idx] = !s2.an[idx]; if (gh) gh[idx] = s2.an[idx]; b.classList.remove('geist', 'weg'); b.classList.toggle('on', s2.an[idx]); b.setAttribute('aria-pressed', s2.an[idx] ? 'true' : 'false'); });
             });
             r.appendChild(b);
@@ -163,6 +183,8 @@ async function lueckenBauen() {
 }
 
 export function init() {
+    $('mu-okt-minus').addEventListener('click', () => { tonWahl = Math.max(-12, tonWahl - 12); klavierZeichnen(); });
+    $('mu-okt-plus').addEventListener('click', () => { tonWahl = Math.min(12, tonWahl + 12); klavierZeichnen(); });
     $('mu-pat').addEventListener('change', () => { patternWaehlen(+$('mu-pat').value); zeichnen(); });
     $('mu-dup').addEventListener('click', () => { patternDuplizieren(); zeichnen(); });
     K.setzeMuster(() => (S.set ? spielMuster() : null), (nr) => { const p = pad(nr), b = p.klang ? K.gepuffert(p.klang) : null; return b ? { pad: p, buf: b } : null; });
@@ -174,7 +196,7 @@ export function init() {
     document.querySelectorAll('#mu-bar button').forEach((b) => b.addEventListener('click', () => { seite = +b.dataset.b; zeichnen(); }));
     $('mu-mehr').addEventListener('click', () => { alle = !alle; zeichnen(); });
     $('mu-kopie').addEventListener('click', () => {   // Takt 1 auf die übrigen Takte kopieren (alle Spuren)
-        aendern((mm) => { mm.spuren.forEach((sp) => { for (let k = 1; k < mm.schritte / 16; k++) for (let i = 0; i < 16; i++) sp.an[k * 16 + i] = !!sp.an[i]; }); ghost = null; }); zeichnen(); msg(t('muKopiert', { n: muster().schritte / 16 }), '');
+        aendern((mm) => { mm.spuren.forEach((sp) => { for (let k = 1; k < mm.schritte / 16; k++) for (let i = 0; i < 16; i++) { sp.an[k * 16 + i] = !!sp.an[i]; if (sp.melodie && sp.ton) sp.ton[k * 16 + i] = sp.ton[i] || 0; } }); ghost = null; }); zeichnen(); msg(t('muKopiert', { n: muster().schritte / 16 }), '');
     });
     $('mu-insong').addEventListener('click', () => document.dispatchEvent(new CustomEvent('hp-pattern-in-song', { detail: { p: S.set.aktiv } })));
     window.matchMedia('(orientation: landscape)').addEventListener('change', () => { if (!$('muster').hidden) zeichnen(); });

@@ -389,3 +389,11 @@ body[data-ansicht="song"] #modus { display: none; } body[data-ansicht="song"] .h
 .so-werk-r input { min-height: 34px; width: 100%; }
 @media (orientation: landscape) { .so-werk-regler { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 16px; } }
 
+/* Melodie-Spur im Sequencer */
+.mu-klavier { display: flex; flex-direction: column; gap: 4px; margin: 6px 0; } .mu-klavier .hp-row { margin: 0; gap: 8px; align-items: center; }
+.mu-tasten { display: grid; grid-template-columns: repeat(12, 1fr); gap: 2px; }
+.mu-key { min-height: 40px; padding: 0; font-size: .62rem; border: 1px solid var(--hp-seg-kante); border-radius: 4px; background: #f4f6fa; color: #111; touch-action: manipulation; }
+.mu-key.schwarz { background: #20242c; color: #eee; } .mu-key.on { outline: 2px solid var(--hp-blau, #2563eb); background: color-mix(in srgb, var(--hp-blau, #2563eb) 35%, #fff); color: #000; }
+.mu-mel { flex: 0 0 22px; border: 1px solid var(--hp-seg-kante); border-radius: 4px; background: var(--hp-seg); font-size: .7rem; padding: 0; cursor: pointer; } .mu-mel[aria-pressed="true"] { border-color: var(--c); background: color-mix(in srgb, var(--c) 25%, var(--hp-seg)); }
+.mu-s { font-size: .55rem; line-height: 1; overflow: hidden; color: #fff; }
+

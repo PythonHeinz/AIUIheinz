@@ -165,4 +165,4 @@ Auf Tasten nie auf `pointerdown` öffnen oder umschalten, was nicht sofort kling
 - **CSS-Spezifität:** Zustandsregeln (`[aria-pressed="true"]`) müssen mindestens so spezifisch sein wie die Regeln für Viergruppen (`:nth-child`), sonst sind gesetzte Schritte in den vorderen Gruppen dunkel. Ein Test liest die berechnete Farbe.
 - **Regler:** `ui/regler.js` summiert Bruchteile eines Schritts in `roh`; wer in `setze` auf den gerundeten Wert zurückschreibt, kann mit langsamem Ziehen nie von der Stelle kommen.
 - **Höhe:** Die Schrittknöpfe schrumpfen mit der Höhe (`clamp` in `reheinz.css`, 34 px bei 800 px Höhe); unter 690 px Höhe darf die Seite scrollen. Die Hauptansicht ist auf 426 × 803 ohne Scrollen geprüft.
-
+- heinzPAD `ui/muster.js`: `muster()` bereinigt bei jedem Aufruf neu und liefert ein neues Objekt. Spuren nie vor `aendern(...)` merken, sondern innerhalb neu holen (`spur(nr, true)`), sonst gehen Änderungen verloren.
