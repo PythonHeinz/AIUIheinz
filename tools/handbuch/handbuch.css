@@ -1,0 +1,20 @@
+/* Handbuch tool: list of chapters grouped by part, reading view with the rendered Markdown, check mark and note per chapter. Colours only through the core variables. */
+.hb-top { display: flex; align-items: center; gap: 8px; margin: 0 2px 10px; }
+.hb-top .caps { flex: 1; }
+.hb-top .pill { min-height: 34px; padding: 0 12px; font-size: .8rem; color: var(--pri); }
+.hb-meta { flex: 1; text-align: right; font-size: .75rem; color: var(--sub); }
+.hb-h { margin: 16px 4px 8px; }
+.hb-row { display: grid; grid-template-columns: 44px 1fr auto; align-items: center; column-gap: 10px; width: 100%; margin: 0 0 6px; padding: 10px 12px; text-align: left; border-radius: 14px; border: 1px solid var(--edge); background: var(--card); color: var(--txt); font: inherit; cursor: pointer; }
+.hb-row.ok { border-color: var(--acc); }
+.hb-id { font-weight: 700; font-size: .85rem; color: var(--pri); }
+.hb-t { font-size: .92rem; line-height: 1.25; overflow-wrap: anywhere; }
+.hb-st { font-size: .68rem; color: var(--sub); border: 1px solid var(--edge); border-radius: 999px; padding: 2px 8px; white-space: nowrap; }
+.hb-st .i { width: 12px; height: 12px; vertical-align: -2px; }
+.hb-doc { margin: 4px 2px 16px; line-height: 1.55; overflow-wrap: anywhere; }
+.hb-doc h1 { font-size: 1.25rem; } .hb-doc h2 { font-size: 1.05rem; margin-top: 1.2em; }
+.hb-doc pre { overflow-x: auto; }
+.hb-doc .md-table { display: block; overflow-x: auto; }
+.hb-check { display: grid; gap: 8px; margin: 8px 2px 24px; }
+.hb-check textarea { width: 100%; box-sizing: border-box; }
+.hb-check .pill.on { background: var(--acc); color: var(--onacc); border-color: var(--acc); }
+#list-view[hidden], #read-view[hidden] { display: none; }

@@ -1,0 +1,325 @@
+{
+ "format": 1,
+ "chapters": [
+  {
+   "id": "INDEX",
+   "file": "INDEX.md",
+   "typ": "referenz",
+   "titel_de": "Aufgabenindex",
+   "titel_en": "Task index",
+   "status": "beta",
+   "stand": "2026-11-30 (Version 1.0)",
+   "pfad": "außerhalb der App"
+  },
+  {
+   "id": "A1",
+   "file": "A1-was-ist-heinz-ui.md",
+   "typ": "konzept",
+   "titel_de": "Was ist Heinz UI, für wen, was braucht man",
+   "titel_en": "What Heinz UI is, who it is for, what you need",
+   "status": "beta",
+   "stand": "2026-11-30 (Version 1.0)",
+   "pfad": "außerhalb der App"
+  },
+  {
+   "id": "A2",
+   "file": "A2-so-haengt-alles-zusammen.md",
+   "typ": "konzept",
+   "titel_de": "So hängt alles zusammen",
+   "titel_en": "How everything fits together",
+   "status": "beta",
+   "stand": "2026-11-30 (Version 1.0)",
+   "pfad": "außerhalb der App"
+  },
+  {
+   "id": "A3",
+   "file": "A3-offline-und-datenschutz.md",
+   "typ": "konzept",
+   "titel_de": "Offline und Datenschutz",
+   "titel_en": "Offline and privacy",
+   "status": "beta",
+   "stand": "2026-11-30 (Version 1.0)",
+   "pfad": "Hub › Einrichten"
+  },
+  {
+   "id": "A4",
+   "file": "A4-die-begriffe.md",
+   "typ": "referenz",
+   "titel_de": "Die Begriffe",
+   "titel_en": "The terms",
+   "status": "beta",
+   "stand": "2026-11-30 (Version 1.0)",
+   "pfad": "Heinz Dashboard › Chatmenü"
+  },
+  {
+   "id": "A5",
+   "file": "A5-rundgang-in-5-minuten.md",
+   "typ": "konzept",
+   "titel_de": "Rundgang in 5 Minuten",
+   "titel_en": "Five-minute tour",
+   "status": "beta",
+   "stand": "2026-11-30 (Version 1.0)",
+   "pfad": "Hub › Chat"
+  },
+  {
+   "id": "A6",
+   "file": "A6-chat-und-dashboard-wer-steuert-was.md",
+   "typ": "konzept",
+   "titel_de": "Heinz Chat und Dashboard: wer steuert was",
+   "titel_en": "Heinz Chat and Dashboard: who controls what",
+   "status": "beta",
+   "stand": "2026-11-30 (Version 1.0)",
+   "pfad": "Hub › Einrichten › Konfigurationen"
+  },
+  {
+   "id": "A7",
+   "file": "A7-was-ein-kleines-modell-kann.md",
+   "typ": "konzept",
+   "titel_de": "Was ein kleines Modell kann und nicht kann",
+   "titel_en": "What a small model can and cannot do",
+   "status": "beta",
+   "stand": "2026-11-30 (Version 1.0)",
+   "pfad": "außerhalb der App"
+  },
+  {
+   "id": "B1",
+   "file": "B1-voraussetzungen-pruefen.md",
+   "typ": "aufgabe",
+   "titel_de": "Voraussetzungen prüfen",
+   "titel_en": "Check the requirements",
+   "status": "in-arbeit",
+   "stand": "2026-11-30 (Version 1.0)",
+   "pfad": "außerhalb der App"
+  },
+  {
+   "id": "B2",
+   "file": "B2-termux-installieren.md",
+   "typ": "aufgabe",
+   "titel_de": "Termux erklären und installieren",
+   "titel_en": "Explain and install Termux",
+   "status": "in-arbeit",
+   "stand": "2026-11-30 (Version 1.0)",
+   "pfad": "außerhalb der App"
+  },
+  {
+   "id": "B3",
+   "file": "B3-termux-dauerbetrieb.md",
+   "typ": "aufgabe",
+   "titel_de": "Termux für den Dauerbetrieb",
+   "titel_en": "Keep Termux running",
+   "status": "in-arbeit",
+   "stand": "2026-11-30 (Version 1.0)",
+   "pfad": "außerhalb der App"
+  },
+  {
+   "id": "B4",
+   "file": "B4-heinz-ui-holen-und-starten.md",
+   "typ": "aufgabe",
+   "titel_de": "Heinz UI holen und starten",
+   "titel_en": "Get Heinz UI and start it",
+   "status": "in-arbeit",
+   "stand": "2026-11-30 (Version 1.0)",
+   "pfad": "außerhalb der App"
+  },
+  {
+   "id": "B5",
+   "file": "B5-ollama-und-erstes-modell.md",
+   "typ": "aufgabe",
+   "titel_de": "Ollama installieren, erstes Modell",
+   "titel_en": "Install Ollama and the first model",
+   "status": "in-arbeit",
+   "stand": "2026-11-30 (Version 1.0)",
+   "pfad": "außerhalb der App"
+  },
+  {
+   "id": "B6",
+   "file": "B6-litert-lm-optional.md",
+   "typ": "aufgabe",
+   "titel_de": "Optional: LiteRT-LM mit CORS starten",
+   "titel_en": "Optional: start LiteRT-LM with CORS",
+   "status": "in-arbeit",
+   "stand": "2026-11-30 (Version 1.0)",
+   "pfad": "außerhalb der App"
+  },
+  {
+   "id": "B7",
+   "file": "B7-startbildschirm.md",
+   "typ": "aufgabe",
+   "titel_de": "Als App auf den Startbildschirm",
+   "titel_en": "Add to the home screen",
+   "status": "in-arbeit",
+   "stand": "2026-11-30 (Version 1.0)",
+   "pfad": "außerhalb der App"
+  },
+  {
+   "id": "B8",
+   "file": "B8-einrichtungsassistent.md",
+   "typ": "aufgabe",
+   "titel_de": "Einrichtungsassistent",
+   "titel_en": "Setup assistant",
+   "status": "in-arbeit",
+   "stand": "2026-11-30 (Version 1.0)",
+   "pfad": "außerhalb der App"
+  },
+  {
+   "id": "B9",
+   "file": "B9-erster-test.md",
+   "typ": "aufgabe",
+   "titel_de": "Erster Test, Prüfliste „Alles grün?“",
+   "titel_en": "First test, checklist",
+   "status": "in-arbeit",
+   "stand": "2026-11-30 (Version 1.0)",
+   "pfad": "außerhalb der App"
+  },
+  {
+   "id": "B10",
+   "file": "B10-alltag.md",
+   "typ": "aufgabe",
+   "titel_de": "Alltag: starten, beenden, nach Neustart, Ports",
+   "titel_en": "Everyday use: start, stop, after reboot, ports",
+   "status": "in-arbeit",
+   "stand": "2026-11-30 (Version 1.0)",
+   "pfad": "außerhalb der App"
+  },
+  {
+   "id": "B11",
+   "file": "B11-aktualisieren.md",
+   "typ": "aufgabe",
+   "titel_de": "Aktualisieren, Version prüfen",
+   "titel_en": "Update and check the version",
+   "status": "in-arbeit",
+   "stand": "2026-11-30 (Version 1.0)",
+   "pfad": "außerhalb der App"
+  },
+  {
+   "id": "B12",
+   "file": "B12-fehlersuche.md",
+   "typ": "aufgabe",
+   "titel_de": "Fehlersuche nach Symptom",
+   "titel_en": "Troubleshooting by symptom",
+   "status": "in-arbeit",
+   "stand": "2026-11-30 (Version 1.0)",
+   "pfad": "außerhalb der App"
+  },
+  {
+   "id": "C1",
+   "file": "C1-erstes-gespraech.md",
+   "typ": "aufgabe",
+   "titel_de": "Erstes Gespräch im Heinz Chat",
+   "titel_en": "First conversation in Heinz Chat",
+   "status": "beta",
+   "stand": "2026-12-01 (Version 1.0)",
+   "pfad": "Hub › Chat › Heinz Chat"
+  },
+  {
+   "id": "C2",
+   "file": "C2-unterhaltungen-verwalten.md",
+   "typ": "aufgabe",
+   "titel_de": "Unterhaltungen verwalten",
+   "titel_en": "Manage conversations",
+   "status": "beta",
+   "stand": "2026-12-01 (Version 1.0)",
+   "pfad": "Hub › Chat › Heinz Chat"
+  },
+  {
+   "id": "C3",
+   "file": "C3-konfiguration-anlegen.md",
+   "typ": "aufgabe",
+   "titel_de": "Konfiguration anlegen",
+   "titel_en": "Create a configuration",
+   "status": "beta",
+   "stand": "2026-12-01 (Version 1.0)",
+   "pfad": "Heinz Dashboard › Konfigurationen"
+  },
+  {
+   "id": "C4",
+   "file": "C4-konfiguration-zuweisen.md",
+   "typ": "aufgabe",
+   "titel_de": "Konfiguration dem Heinz Chat zuweisen",
+   "titel_en": "Assign a configuration to Heinz Chat",
+   "status": "beta",
+   "stand": "2026-12-01 (Version 1.0)",
+   "pfad": "Hub › Einrichten › Konfigurationen"
+  },
+  {
+   "id": "C5",
+   "file": "C5-konfiguration-bearbeiten.md",
+   "typ": "aufgabe",
+   "titel_de": "Konfiguration bearbeiten, umbenennen, löschen",
+   "titel_en": "Edit, rename and delete a configuration",
+   "status": "beta",
+   "stand": "2026-12-01 (Version 1.0)",
+   "pfad": "Hub › Einrichten › Konfigurationen"
+  },
+  {
+   "id": "C6",
+   "file": "C6-konfiguration-export-import.md",
+   "typ": "aufgabe",
+   "titel_de": "Konfiguration exportieren, importieren, als Modelfile",
+   "titel_en": "Export, import and Modelfile",
+   "status": "beta",
+   "stand": "2026-12-01 (Version 1.0)",
+   "pfad": "Hub › Einrichten › Konfigurationen"
+  },
+  {
+   "id": "C7",
+   "file": "C7-modell-im-dashboard-einstellen.md",
+   "typ": "aufgabe",
+   "titel_de": "Im Dashboard ein Modell einstellen",
+   "titel_en": "Tune a model in the dashboard",
+   "status": "beta",
+   "stand": "2026-12-01 (Version 1.0)",
+   "pfad": "Heinz Dashboard › Menü › Modell & Person"
+  },
+  {
+   "id": "C8",
+   "file": "C8-engine-oder-modell-wechseln.md",
+   "typ": "aufgabe",
+   "titel_de": "Engine oder Modell wechseln",
+   "titel_en": "Switch engine or model",
+   "status": "beta",
+   "stand": "2026-12-01 (Version 1.0)",
+   "pfad": "Heinz Dashboard › Menü › Modell & Person"
+  },
+  {
+   "id": "C9",
+   "file": "C9-online-modelle.md",
+   "typ": "aufgabe",
+   "titel_de": "Online-Modelle nutzen (optional)",
+   "titel_en": "Use online models (optional)",
+   "status": "beta",
+   "stand": "2026-12-01 (Version 1.0)",
+   "pfad": "Heinz Dashboard › Verbindung & Datenschutz"
+  },
+  {
+   "id": "C10",
+   "file": "C10-tempo-messen.md",
+   "typ": "aufgabe",
+   "titel_de": "Tempo messen (Tempo-Test)",
+   "titel_en": "Measure speed",
+   "status": "beta",
+   "stand": "2026-12-01 (Version 1.0)",
+   "pfad": "Heinz Dashboard › Leistung › Tempo-Test"
+  },
+  {
+   "id": "C11",
+   "file": "C11-testreihen.md",
+   "typ": "aufgabe",
+   "titel_de": "Testreihen",
+   "titel_en": "Test series",
+   "status": "beta",
+   "stand": "2026-12-01 (Version 1.0)",
+   "pfad": "Heinz Dashboard › Leistung › Testreihe"
+  },
+  {
+   "id": "C13",
+   "file": "C13-das-richtige-modell-finden.md",
+   "typ": "aufgabe",
+   "titel_de": "Das richtige Modell finden",
+   "titel_en": "Find the right model",
+   "status": "beta",
+   "stand": "2026-12-01 (Version 1.0)",
+   "pfad": "Heinz Dashboard › Menü › Modell & Person"
+  }
+ ]
+}

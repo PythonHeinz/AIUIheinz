@@ -5,7 +5,10 @@ task chapters (parts B and C) contain every section of the template, paths use t
 import glob
 import os
 import re
+import sys
 import unittest
+
+sys.dont_write_bytecode = True   # the manifest script is imported by a test; no __pycache__ in the tree (test_rules)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DIR = os.path.join(ROOT, "docs", "benutzer")
@@ -114,6 +117,18 @@ class ManualTest(unittest.TestCase):
         bad = re.compile(r"/home/[a-z]+|C:\\Users\\|AIza[0-9A-Za-z_-]{20,}|sk-[A-Za-z0-9]{20,}")
         for f in glob.glob(os.path.join(DIR, "*.md")):
             self.assertIsNone(bad.search(read(f)), os.path.basename(f))
+
+    def test_manifest_is_up_to_date_and_tool_is_valid(self):
+        import importlib.util, json
+        spec = importlib.util.spec_from_file_location("mk", os.path.join(ROOT, "tools", "handbuch", "make_manifest.py"))
+        mk = importlib.util.module_from_spec(spec); spec.loader.exec_module(mk)
+        self.assertEqual(json.loads(read(os.path.join(DIR, "manifest.json"))), mk.build(),
+                         "docs/benutzer/manifest.json is out of date: run python3 tools/handbuch/make_manifest.py")
+        tool = json.loads(read(os.path.join(ROOT, "tools", "handbuch", "tool.json")))
+        self.assertEqual(tool["id"], "handbuch")
+        for k in ("name", "desc"):
+            self.assertTrue(tool[k]["en"] and tool[k]["de"])
+        self.assertIn("'handbuch'", read(os.path.join(ROOT, "index.html")))
 
     def test_chat_is_never_alone(self):
         # 'Chat' stands alone only in names: Heinz Chat, Hub tab 'Chat', 'Chatmenü', 'Chat und', 'Chat:'. Flag the old phrasing "im Chat".

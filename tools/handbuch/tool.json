@@ -1,0 +1,18 @@
+{
+  "id": "handbuch",
+  "name": {
+    "en": "Manual",
+    "de": "Handbuch"
+  },
+  "desc": {
+    "en": "Read the user manual in the app. Mark chapters as checked on the device and note where text and app differ.",
+    "de": "Das Benutzerhandbuch in der App lesen. Kapitel als am Gerät geprüft markieren und Abweichungen zwischen Text und App notieren."
+  },
+  "icon": "•",
+  "entry": "tools/handbuch/index.html",
+  "color": "green",
+  "status": "beta",
+  "order": 40,
+  "area": "hub2",
+  "symbol": "i-help"
+}

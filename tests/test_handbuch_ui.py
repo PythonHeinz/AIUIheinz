@@ -1,0 +1,70 @@
+"""Handbuch in der App (tools/handbuch/): list, reading view, check mark and note, checklist, Hub entry."""
+import json, os, sys, unittest
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from helpers import Server
+from playwright.sync_api import sync_playwright
+
+
+class HandbuchUiTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.server = Server().start()
+        cls.pw = sync_playwright().start()
+        cls.browser = cls.pw.chromium.launch()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.browser.close()
+        cls.pw.stop()
+        cls.server.stop()
+
+    def page(self, w=426, h=803):
+        ctx = self.browser.new_context(viewport={"width": w, "height": h}, permissions=["clipboard-read", "clipboard-write"])
+        page = ctx.new_page()
+        self.errors = []
+        page.on("pageerror", lambda e: self.errors.append(str(e)))
+        return ctx, page
+
+    def test_list_read_check_note_and_checklist(self):
+        ctx, page = self.page()
+        page.goto(self.server.base + "/tools/handbuch/index.html")
+        page.wait_for_selector("html[data-hb=ready]")
+        self.assertGreaterEqual(page.locator(".hb-row").count(), 20)
+        page.click(".hb-row[data-id=A4]")
+        page.wait_for_selector("#doc h1")
+        self.assertIn("Begriffe", page.inner_text("#doc h1"))
+        self.assertGreaterEqual(page.locator("#doc table").count(), 1)
+        self.assertNotIn("voraussetzungen:", page.inner_text("#doc"))   # head data is stripped
+        page.click("#done-btn")
+        page.fill("#note", "Weg stimmt nicht")
+        page.click("#back-btn")
+        self.assertIn("ok", page.get_attribute(".hb-row[data-id=A4]", "class"))
+        page.click("#copy-btn")
+        txt = page.evaluate("navigator.clipboard.readText()")
+        self.assertIn("A4", txt)
+        self.assertIn("Weg stimmt nicht", txt)
+        page.reload()
+        page.wait_for_selector("html[data-hb=ready]")
+        self.assertIn("ok", page.get_attribute(".hb-row[data-id=A4]", "class"))   # survives a reload
+        self.assertEqual(self.errors, [])
+        ctx.close()
+
+    def test_small_viewport_and_language(self):
+        ctx, page = self.page(426, 400)
+        page.goto(self.server.base + "/tools/handbuch/index.html?k=C1")
+        page.wait_for_selector("#doc h1")
+        self.assertFalse(page.evaluate("document.documentElement.scrollWidth > window.innerWidth + 1"))
+        self.assertEqual(self.errors, [])
+        ctx.close()
+
+    def test_hub_shows_the_manual_under_setup(self):
+        ctx, page = self.page()
+        page.goto(self.server.base + "/")
+        page.wait_for_selector("[data-area]")
+        page.click("[data-area=setup]")
+        page.wait_for_selector("text=Manual")
+        ctx.close()
+
+
+if __name__ == "__main__":
+    unittest.main()
