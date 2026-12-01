@@ -9,7 +9,7 @@ H = {"X-Heinz": "1"}
 class ServerTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.srv = Server().start()
+        cls.srv = Server(speicher=True).start()
 
     @classmethod
     def tearDownClass(cls):
@@ -111,6 +111,80 @@ class ServerTest(unittest.TestCase):
         c.endheaders()
         self.assertEqual(c.getresponse().status, 413)
         c.close()
+
+    # ---------- Sicherung der Browserdaten: /api/speicher ----------
+    def test_speicher_roundtrip_list_delete(self):
+        sd = os.path.join(self.srv.data, "speicher")
+        self.assertEqual(self.req("GET", "/api/speicher/heinz_settings")[0], 404)
+        raw = json.dumps({"model": "gemma", "ä": 1}, ensure_ascii=False).encode("utf-8")
+        st, _ = self.req("PUT", "/api/speicher/heinz_settings", raw, H)
+        self.assertEqual(st, 200)
+        st, data = self.req("GET", "/api/speicher/heinz_settings")
+        self.assertEqual((st, data), (200, raw))
+        keys = [k["key"] for k in json.loads(self.req("GET", "/api/speicher")[1])["keys"]]
+        self.assertIn("heinz_settings", keys)
+        self.assertTrue(os.path.isfile(os.path.join(sd, "heinz_settings.json")))
+        self.assertFalse([n for n in os.listdir(sd) if n.endswith(".tmp")])
+        st, _ = self.req("DELETE", "/api/speicher/heinz_settings", None, H)
+        self.assertEqual(st, 200)
+        self.assertEqual(self.req("GET", "/api/speicher/heinz_settings")[0], 404)
+        self.assertEqual(self.req("DELETE", "/api/speicher/heinz_settings", None, H)[0], 404)
+
+    def test_speicher_write_needs_header_and_same_origin(self):
+        self.assertEqual(self.req("PUT", "/api/speicher/heinz_a", b"1", {"Content-Length": "1"})[0], 403)
+        h = dict(H, Origin="http://evil.example")
+        self.assertEqual(self.req("PUT", "/api/speicher/heinz_a", b"1", h)[0], 403)
+        self.assertEqual(self.req("DELETE", "/api/speicher/heinz_a", None, {})[0], 403)
+
+    def test_speicher_only_allowed_keys(self):
+        for key in ("..%2Fserver", "heinz_keys", "heinz_postfach", "heinz_idb_migration", "heinz_entwurf_chat", "other", "heinz", "heinz.x", "heinz_" + "a" * 90, "HEINZ_A"):
+            self.assertEqual(self.req("PUT", "/api/speicher/" + key, b"1", H)[0], 400, key)
+            self.assertEqual(self.req("GET", "/api/speicher/" + key)[0], 400, key)
+        self.assertFalse(os.path.exists(os.path.join(self.srv.data, "heinz_keys.json")))
+
+    def test_speicher_damaged_value_does_not_replace_good_file(self):
+        self.assertEqual(self.req("PUT", "/api/speicher/heinz_good", b'{"a":1}', H)[0], 200)
+        self.assertEqual(self.req("PUT", "/api/speicher/heinz_good", b'{"a":', H)[0], 400)
+        self.assertEqual(self.req("PUT", "/api/speicher/heinz_good", b"\xff\xfe", H)[0], 400)
+        self.assertEqual(self.req("GET", "/api/speicher/heinz_good")[1], b'{"a":1}')
+
+    def test_speicher_keeps_old_state_per_day_for_seven_days(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("server_mod", SERVER_PY)
+        mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
+        tmp = tempfile.mkdtemp(prefix="heinz-speicher-")
+        try:
+            mod.DATA_DIR = tmp
+            self.assertIsNone(mod.speicher_put("heinz_x", b'{"v":1}'))
+            day = time.strftime("%Y-%m-%d")
+            self.assertIsNone(mod.speicher_put("heinz_x", b'{"v":2}'))
+            snap = os.path.join(tmp, "speicher", "_alt", day, "heinz_x.json")
+            self.assertEqual(open(snap, "rb").read(), b'{"v":1}')            # the first change of the day keeps the earlier state
+            self.assertIsNone(mod.speicher_put("heinz_x", b'{"v":3}'))
+            self.assertEqual(open(snap, "rb").read(), b'{"v":1}')            # one snapshot per day, not per write
+            alt = os.path.join(tmp, "speicher", "_alt")
+            for i in range(1, 10):
+                os.makedirs(os.path.join(alt, "2020-01-%02d" % i))
+            mod._speicher_snapshot("heinz_x")
+            days = sorted(os.listdir(alt))
+            self.assertEqual(len(days), 7)
+            self.assertIn(day, days)
+            self.assertTrue(mod.speicher_delete("heinz_x"))                  # a delete keeps the file in the day folder too
+            self.assertFalse(os.path.exists(os.path.join(tmp, "speicher", "heinz_x.json")))
+            self.assertTrue(os.path.exists(snap))
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    def test_speicher_can_be_switched_off(self):
+        srv = Server(speicher=False).start()
+        try:
+            with urllib.request.urlopen(srv.base + "/api/speicher", timeout=3) as r:
+                self.assertEqual(json.loads(r.read()), {"aus": True, "keys": []})
+            c = http.client.HTTPConnection("127.0.0.1", srv.port, timeout=5)
+            c.request("PUT", "/api/speicher/heinz_a", body=b"1", headers=H); self.assertEqual(c.getresponse().status, 404); c.close()
+            self.assertFalse(os.path.exists(os.path.join(srv.data, "speicher")))
+        finally:
+            srv.stop()
 
     def test_post_not_allowed(self):
         st, _ = self.req("POST", "/api/files/a.csv", b"x", H)

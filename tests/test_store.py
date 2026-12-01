@@ -328,5 +328,128 @@ class StoreTest(unittest.TestCase):
         self.assertEqual(self.errors, [])
 
 
+class SicherungTest(unittest.TestCase):
+    """Server copy (docs/agent/AUFTRAG_Sicherung.md): what the pages keep is mirrored to data/speicher/ and comes back into an emptied browser.
+    Real server.py, real Chromium; what this does not prove is the behaviour of Chrome on the phone (docs/HANDYTEST.md)."""
+    SETTINGS = {"lang": "de"}
+    ASSIGN = {"chat": "gemma3:1b", "wiki": "qwen2.5:3b"}      # model assignments: a key written directly, like the engines
+
+    @classmethod
+    def setUpClass(cls):
+        cls.pw = sync_playwright().start()
+        cls.browser = cls.pw.chromium.launch()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.browser.close()
+        cls.pw.stop()
+
+    def setUp(self):
+        self.srv = Server(speicher=True).start()
+        self.addCleanup(self.srv.stop)
+
+    def page(self, ctx=None):
+        ctx = ctx or self.browser.new_context(viewport=VIEWPORT)
+        self.addCleanup(ctx.close)
+        page = ctx.new_page()
+        page.route("**/localhost:11434/**", lambda r: r.fulfill(status=200, content_type="application/json", body='{"models":[]}'))
+        page.route("**/127.0.0.1:9379/**", lambda r: r.abort())
+        return page
+
+    def dash(self, page):
+        page.goto(self.srv.base + "/dashboard.html")
+        page.wait_for_function("window.HeinzDashboard && HeinzDashboard.ready === true", timeout=20000)
+
+    def on_server(self, key):
+        p = os.path.join(self.srv.data, "speicher", key + ".json")
+        if not os.path.isfile(p):
+            return None
+        with open(p, encoding="utf-8") as f:
+            return f.read()
+
+    def write_all(self, page):
+        page.evaluate("""async (d) => {
+            await HeinzStore.set('heinz_settings', d.s);
+            await HeinzStore.set('heinz_chats', d.c);
+            localStorage.setItem('heinz_engines', JSON.stringify({ollama: ['x']}));      // a direct writer (lib/core.js, lib/providers.js)
+            localStorage.setItem('heinz_zuweisung', JSON.stringify(d.a));
+            localStorage.setItem('heinz_keys', JSON.stringify({gemini: 'SECRET'}));
+            await HeinzStore.sicherungJetzt();
+        }""", {"s": self.SETTINGS, "c": CHATS, "a": self.ASSIGN})
+        page.wait_for_timeout(300)
+        page.evaluate("HeinzStore.sicherungJetzt()")
+
+    def test_values_are_mirrored_but_never_keys_or_mailbox(self):
+        page = self.page(); self.dash(page)
+        self.assertEqual(page.evaluate("HeinzStore.info().sicherung"), "server")
+        self.write_all(page)
+        page.evaluate("HeinzStore.set('heinz_postfach', [{id: 'p'}])")
+        page.evaluate("HeinzStore.sicherungJetzt()"); page.wait_for_timeout(1200)
+        self.assertEqual(json.loads(self.on_server("heinz_settings")), self.SETTINGS)
+        self.assertEqual(json.loads(self.on_server("heinz_chats")), CHATS)
+        self.assertEqual(json.loads(self.on_server("heinz_engines")), {"ollama": ["x"]})
+        self.assertEqual(json.loads(self.on_server("heinz_zuweisung")), self.ASSIGN)
+        self.assertIsNone(self.on_server("heinz_keys"), "API keys never leave the browser")
+        self.assertIsNone(self.on_server("heinz_postfach"))
+
+    def test_emptied_browser_gets_everything_back(self):
+        a = self.page(); self.dash(a); self.write_all(a)
+        a.close()
+        b = self.page()       # a new context = a browser whose site data was cleared
+        errs = []; b.on("pageerror", lambda e: errs.append(str(e)))
+        self.dash(b)
+        b.wait_for_function("localStorage.getItem('heinz_sicherung') !== null", timeout=10000)
+        self.assertEqual(json.loads(b.evaluate("localStorage.getItem('heinz_zuweisung')")), self.ASSIGN)
+        self.assertEqual(json.loads(b.evaluate("localStorage.getItem('heinz_engines')")), {"ollama": ["x"]})
+        self.assertEqual(b.evaluate("HeinzStore.get('heinz_chats', [])"), CHATS)
+        self.assertEqual(b.evaluate("HeinzStore.get('heinz_settings', {}).lang"), "de")
+        self.assertIsNone(b.evaluate("localStorage.getItem('heinz_keys')"), "keys were never on the server, so they are not back")
+        self.assertEqual(errs, [])
+
+    def test_deleting_in_the_browser_deletes_on_the_server_but_keeps_the_day_copy(self):
+        page = self.page(); self.dash(page); self.write_all(page)
+        page.evaluate("HeinzStore.set('heinz_chats', [])"); page.evaluate("HeinzStore.sicherungJetzt()"); page.wait_for_timeout(500)
+        self.assertEqual(json.loads(self.on_server("heinz_chats")), [])
+        page.evaluate("HeinzStore.remove('heinz_chats')"); page.evaluate("HeinzStore.sicherungJetzt()"); page.wait_for_timeout(500)
+        self.assertIsNone(self.on_server("heinz_chats"))
+        alt = os.path.join(self.srv.data, "speicher", "_alt")
+        snaps = [os.path.join(alt, d, "heinz_chats.json") for d in os.listdir(alt)]
+        def lese(x):
+            with open(x, encoding="utf-8") as f:
+                return json.load(f)
+        self.assertTrue(any(os.path.isfile(x) and lese(x) == CHATS for x in snaps), "the state of the day before the change is kept")
+
+    def test_server_off_page_works_and_catches_up_later(self):
+        ctx = self.browser.new_context(viewport=VIEWPORT)
+        page = self.page(ctx); self.dash(page)
+        self.write_all(page)
+        page.route("**/api/speicher**", lambda r: r.abort())          # the server stops answering
+        page.evaluate("localStorage.setItem('heinz_zuweisung', JSON.stringify({chat: 'neu'}))"); page.evaluate("HeinzStore.sicherungJetzt()"); page.wait_for_timeout(500)
+        self.assertEqual(json.loads(self.on_server("heinz_zuweisung"))["chat"], "gemma3:1b", "the server still holds the old value")
+        self.assertEqual(page.evaluate("HeinzStore.info().sicherung"), "fehler")
+        self.assertTrue([p for p in page.evaluate("HeinzStore.info().problems") if p["code"] == "sicherung"])
+        page.unroute("**/api/speicher**")
+        page.reload(); page.wait_for_function("window.HeinzDashboard && HeinzDashboard.ready === true", timeout=20000)
+        page.wait_for_timeout(1500)
+        self.assertEqual(json.loads(self.on_server("heinz_zuweisung"))["chat"], "neu", "marked browser: its newer value is pushed at the next start")
+        self.assertEqual(json.loads(page.evaluate("localStorage.getItem('heinz_zuweisung')"))["chat"], "neu", "and not overwritten by the older server value")
+
+    def test_without_server_copy_nothing_is_reported_and_all_works(self):
+        page = self.page()
+        page.route("**/api/speicher**", lambda r: r.fulfill(status=404, body="{}"))
+        self.dash(page)
+        page.evaluate("HeinzStore.set('heinz_settings', {lang: 'de'})")
+        self.assertEqual(page.evaluate("HeinzStore.info().sicherung"), "aus")
+        self.assertEqual(page.evaluate("HeinzStore.info().problems"), [])
+        self.assertFalse(os.path.isdir(os.path.join(self.srv.data, "speicher")))
+
+    def test_restore_does_not_loop(self):
+        a = self.page(); self.dash(a); self.write_all(a); a.close()
+        b = self.page(); self.dash(b)
+        b.wait_for_function("localStorage.getItem('heinz_sicherung') !== null", timeout=10000)
+        b.reload(); b.wait_for_function("window.HeinzDashboard && HeinzDashboard.ready === true", timeout=20000)
+        self.assertEqual(json.loads(b.evaluate("localStorage.getItem('heinz_zuweisung')")), self.ASSIGN)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

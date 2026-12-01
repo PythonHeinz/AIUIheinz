@@ -630,3 +630,12 @@ Nach `git pull` und `bash start.sh`: Hub › Werkzeuge › ReHeinz (Kapitel C37)
 **Ergebnis:** steht aus.
 
 - HP1.33: Looper › Gesang aufnehmen, „→ Song-Spur“ tippen: Meldung nennt die Spur. KI-Begleitung erzeugen, „Keep it“: landet in der nächsten Song-Spur. Song › Ketten P01/P02 anlegen, „Play song“: Gesang und KI-Riff wiederholen sich taktgenau über die ganze Kette? 🔁/1× je Spur umschalten (1× = nur einmal am Anfang). Gesperrte Spur 🔒 wird übersprungen.
+
+## SI Sicherung der Browserdaten auf dem Server (Strang AIUIheinz-Portierung, 01.12.2026, nur simuliert getestet; nichts am Gerät)
+Vorher: `git pull`, `bash start.sh` (der Server muss neu starten, sonst fehlt `/api/speicher`). Beim ersten Start des Hubs wird der jetzige Browserstand einmal auf den Server gesichert.
+- SI1: Hub öffnen, eine Einstellung ändern (zum Beispiel Sprache) und im Heinz Chat eine Unterhaltung führen. In Termux `ls ~/AIUIheinz/data/speicher/`: liegen dort `heinz_settings.json`, `heinz_chats.json` (oder `heinz_current.json`) und gegebenenfalls `heinz_engines.json`? `heinz_keys.json` darf **nicht** dort liegen.
+- SI2: In Chrome unter Websiteeinstellungen die Daten von `localhost` löschen (nur zum Prüfen, jetzt ist alles gesichert), Hub neu öffnen. Kommen Einstellungen, Modelle/Zuweisungen und Unterhaltungen zurück (die Seite lädt dabei einmal von selbst neu)? Ausnahme: die API-Schlüssel müssen neu eingegeben werden.
+- SI3: Server mit `pkill -f server.py` beenden, im (noch geöffneten) Hub etwas ändern: erscheint nach einiger Zeit die orange Glocke „Die Kopie auf dem Server konnte nicht geschrieben werden“? Server wieder starten, Hub neu laden: liegt die Änderung danach in `data/speicher/`?
+- SI4: Eine Unterhaltung löschen. Ist `heinz_chats.json` danach aktuell, und liegt der vorherige Stand in `data/speicher/_alt/<Tag>/`?
+**Noch nicht gesichert:** eBooks und Dateien (docHeinz), Eigenes aus WikiHeinz, heinzPAD (eigene Datenbanken; Stufe 2).
+**Ergebnis:** steht aus.

@@ -328,6 +328,81 @@ def vitals_history(hours, max_points=500):
     return rows
 
 
+# ---------- Sicherung der Browserdaten (docs/agent/AUFTRAG_Sicherung.md) ----------
+# GET /api/speicher (list), GET/PUT/DELETE /api/speicher/<key>: the pages mirror their settings, models and conversations here, so a cleared browser loses nothing.
+# Files: data/speicher/<key>.json, written atomically; the first change of a day keeps the old file in data/speicher/_alt/<day>/ (last 7 days). Only keys that
+# match SPEICHER_KEY_RE and are not on the deny list; the key is the file name, never a path from the client.
+SPEICHER_KEY_RE = re.compile(r"^heinz[a-z0-9_]{1,80}$")
+SPEICHER_DENY = {"heinz_keys", "heinz_postfach", "heinz_idb_migration", "heinz_sicherung"}   # API keys, mailbox between tools, bookkeeping: never on the server
+SPEICHER_DENY_PREFIX = ("heinz_entwurf_",)       # drafts of the pages
+SPEICHER_MAX_BYTES = 64 * 1024 * 1024
+SPEICHER_DAYS = 7
+SPEICHER_AUS = False      # --no-speicher: the list says "aus", the other endpoints answer 404 (tests with a shared server; a page then works without the server copy)
+
+
+def speicher_dir():
+    return os.path.join(DATA_DIR, "speicher")
+
+
+def speicher_key_ok(key):
+    return bool(SPEICHER_KEY_RE.match(key)) and key not in SPEICHER_DENY and not key.startswith(SPEICHER_DENY_PREFIX)
+
+
+def _speicher_snapshot(key, today=None):
+    """Keeps the current file of a key once per day in _alt/<day>/ and drops days beyond the last SPEICHER_DAYS."""
+    p = os.path.join(speicher_dir(), key + ".json")
+    if not os.path.isfile(p):
+        return
+    day = today or time.strftime("%Y-%m-%d")
+    alt = os.path.join(speicher_dir(), "_alt")
+    d = os.path.join(alt, day)
+    target = os.path.join(d, key + ".json")
+    if not os.path.exists(target):
+        os.makedirs(d, exist_ok=True)
+        shutil.copy2(p, target)
+    days = sorted(n for n in os.listdir(alt) if re.match(r"^\d{4}-\d{2}-\d{2}$", n) and os.path.isdir(os.path.join(alt, n)))
+    for n in days[:-SPEICHER_DAYS]:
+        shutil.rmtree(os.path.join(alt, n), ignore_errors=True)
+
+
+def speicher_list():
+    d = speicher_dir()
+    out = []
+    if os.path.isdir(d):
+        for n in sorted(os.listdir(d)):
+            if n.endswith(".json") and speicher_key_ok(n[:-5]) and os.path.isfile(os.path.join(d, n)):
+                st = os.stat(os.path.join(d, n))
+                out.append({"key": n[:-5], "size": st.st_size, "mtime": int(st.st_mtime)})
+    return out
+
+
+def speicher_put(key, data):
+    """data: bytes of valid JSON text. Returns None or an error text."""
+    if len(data) > SPEICHER_MAX_BYTES:
+        return "too large"
+    try:
+        json.loads(data.decode("utf-8"))
+    except (UnicodeDecodeError, ValueError):
+        return "not valid JSON"        # a damaged value never replaces a good file
+    os.makedirs(speicher_dir(), exist_ok=True)
+    _speicher_snapshot(key)
+    p = os.path.join(speicher_dir(), key + ".json")
+    tmp = p + ".tmp"
+    with open(tmp, "wb") as f:
+        f.write(data)
+    os.replace(tmp, p)                 # atomic: never a half-written file
+    return None
+
+
+def speicher_delete(key):
+    p = os.path.join(speicher_dir(), key + ".json")
+    if not os.path.isfile(p):
+        return False
+    _speicher_snapshot(key)
+    os.remove(p)
+    return True
+
+
 class Handler(SimpleHTTPRequestHandler):
     server_version = "HeinzServer/" + VERSION
     extensions_map = {**SimpleHTTPRequestHandler.extensions_map, ".webmanifest": "application/manifest+json", ".js": "text/javascript"}
@@ -403,6 +478,24 @@ class Handler(SimpleHTTPRequestHandler):
             if a is None:
                 return self._json(404, {"error": "not found"})
             return self._json(200, a)
+        if path == "/api/speicher":
+            return self._json(200, {"aus": True, "keys": []} if SPEICHER_AUS else {"keys": speicher_list()})      # off: a quiet 200, so no error line appears in the browser console
+        if path.startswith("/api/speicher/") and not SPEICHER_AUS:
+            key = unquote(path[len("/api/speicher/"):])
+            if not speicher_key_ok(key):
+                return self._json(400, {"error": "invalid key"})
+            p = os.path.join(speicher_dir(), key + ".json")
+            if not os.path.isfile(p):
+                return self._json(404, {"error": "not found"})
+            with open(p, "rb") as f:
+                body = f.read()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            self.wfile.write(body)
+            return
         if path == "/api/files":
             items = []
             for n in sorted(os.listdir(DATA_DIR)):
@@ -437,6 +530,22 @@ class Handler(SimpleHTTPRequestHandler):
     # ---------- PUT / DELETE ----------
     def do_PUT(self):
         path = urlparse(self.path).path
+        if path.startswith("/api/speicher/") and not SPEICHER_AUS:
+            if not self._guard_write():
+                return
+            key = unquote(path[len("/api/speicher/"):])
+            if not speicher_key_ok(key):
+                return self._json(400, {"error": "invalid key"})
+            try:
+                length = int(self.headers.get("Content-Length", "0"))
+            except ValueError:
+                return self._json(400, {"error": "bad length"})
+            if length > SPEICHER_MAX_BYTES:
+                return self._json(413, {"error": "too large"})
+            err = speicher_put(key, self.rfile.read(length))
+            if err:
+                return self._json(400 if err != "too large" else 413, {"error": err})
+            return self._json(200, {"ok": True, "key": key, "size": length})
         if not path.startswith("/api/files/"):
             return self._json(404, {"error": "unknown endpoint"})
         if not self._guard_write():
@@ -459,6 +568,15 @@ class Handler(SimpleHTTPRequestHandler):
 
     def do_DELETE(self):
         path = urlparse(self.path).path
+        if path.startswith("/api/speicher/") and not SPEICHER_AUS:
+            if not self._guard_write():
+                return
+            key = unquote(path[len("/api/speicher/"):])
+            if not speicher_key_ok(key):
+                return self._json(400, {"error": "invalid key"})
+            if not speicher_delete(key):
+                return self._json(404, {"error": "not found"})
+            return self._json(200, {"ok": True})
         if not path.startswith("/api/files/"):
             return self._json(404, {"error": "unknown endpoint"})
         if not self._guard_write():
@@ -507,15 +625,17 @@ class Handler(SimpleHTTPRequestHandler):
 
 
 def main():
-    global DATA_DIR, WIKI_ZIM
+    global DATA_DIR, WIKI_ZIM, SPEICHER_AUS
     ap = argparse.ArgumentParser(description="Heinz UI server")
     ap.add_argument("--port", type=int, default=3000)
     ap.add_argument("--data", default=DATA_DIR, help="folder for saved tables")
     ap.add_argument("--vitals-interval", type=int, default=VITALS_INTERVAL, help="seconds between phone readings, 0 = off")
+    ap.add_argument("--no-speicher", action="store_true", help="switch off the server copy of the browser data (/api/speicher)")
     ap.add_argument("--zim", default=os.environ.get("HEINZ_ZIM", ""), help="Wikipedia ZIM file for WikiHeinz (default: first *.zim in data/wiki/)")
     args = ap.parse_args()
     DATA_DIR = os.path.abspath(args.data)
     WIKI_ZIM = os.path.abspath(args.zim) if args.zim else ""
+    SPEICHER_AUS = bool(args.no_speicher)
     if WIKI_ZIM and not os.path.isfile(WIKI_ZIM):
         print("Warning: ZIM file not found: %s (WikiHeinz works with the imported file only)" % WIKI_ZIM)
     os.makedirs(DATA_DIR, exist_ok=True)
