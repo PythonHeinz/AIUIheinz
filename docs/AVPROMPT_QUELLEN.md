@@ -338,7 +338,9 @@ Beschlossen vom Entwickler am 01.12.2026, 04:48 (Auftrag, Abschnitt „Beschlüs
 
 **Entschieden am 01.12.2026, 05:02:** Künstlerliste und Filmtitel entfallen. Katalog bleibt fachlich (Begriffe, keine Personen, keine Titel). Gerüst aus H4 und Ablauf aus I liegen zur Prüfung vor.
 
-**Noch offen:** (1) Gerüst H4 und Ablauf I bestätigen. (2) Umfang Phase 1 (Google-Profile zuerst). (3) Freigabe Phase 1.
+**Bestätigt 01.12.2026, 05:06:** Ablauf aus Abschnitt I (Schritte 0 bis 7, Sprache per Tastatur-Diktat, Beispiel als Text oder Cloud-Upload). Das Gerüst H4 wurde nicht ausdrücklich bestätigt, nur der Ablauf, der darauf aufbaut.
+
+**Noch offen:** (1) Umfang Phase 1 (Google-Profile zuerst). (2) Freigabe Phase 1.
 
 ## I Ablauf: geführte Eingabe bis zum Prompt (Entwurf, nichts gebaut)
 Grundsatz: Das Modell übersetzt oder sortiert nur, der Code baut den Prompt aus dem Katalog nach dem Profil des Zielmodells (Gerüst H4). Ohne Haken „Online erlauben“ geht nichts nach außen. Der Benutzer kann jeden Schritt überspringen, jedes Feld von Hand ändern, und die Vorschau ist immer sichtbar.
