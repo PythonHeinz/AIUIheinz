@@ -1289,3 +1289,7 @@ Auf Wunsch des Entwicklers (beide Werkzeuge fertig) neun Aufgabenkapitel, je Wer
 - Google ohne Schlüssel: Katalog aus den Daten, keine Anfrage nach außen. Andere Online-Engines ohne Schlüssel: Hinweis, nichts angefragt. Die Seite setzt weder Schlüssel noch „Online erlauben“.
 - Tests: `tests/modelle/blatt.test.mjs` (12), `tests/test_modelle.py` (7), alter Platzhaltertest in `test_pages` ersetzt. Nur simuliert getestet.
 - Offen: Stufe 2 (Ollama laden/löschen, Server), Stufe 3 (Messwerte, Notizen); `kosten.js` liest `promo`/`reroute` noch nicht.
+
+## 01.12.2026 – Dashboard: Glocke unter der ersten Taste, Statusmeldung ohne Wackeln (Strang AIUIheinz-Design, `dashboard.html`, `lib/dashboard/pixelbar.js`)
+- Wunsch des Entwicklers (Handyfoto): Die Glocke saß unter dem Logo, nicht unter der ersten Taste, und war zu groß. Jetzt ist die Zelle so breit wie eine Taste (`calc((100% - 25px) / 6)`), die Glocke sitzt mittig unter „Nativ“ und ist auf 85 % verkleinert (44 × 26 px, Tippfläche weiter über 44 px). Der Statuspunkt rechnet mit der neuen Zellbreite, damit er bündig unter dem Text des Modell-LCD bleibt.
+- Das zweizeilige Aufklappen der Statuszeile ließ Glocke und Equalizer springen (die Zeile wuchs mit). Jetzt behält die Zeile ihre Höhe, und die Meldung klappt beim Tippen als Blase (Gehäusefarbe, Rand, Schatten) über der Zeile auf; ein Tipp daneben schließt sie. Die Klasse `xl` entfällt. Test dazu: Glocke mittig unter der Taste, Glocke und Equalizer bewegen sich beim Aufklappen nicht. Nur simuliert getestet.

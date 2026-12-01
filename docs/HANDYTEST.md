@@ -553,3 +553,4 @@ Heinz Chat und Werkzeuge folgen in Schritt 3 und 4; dort stehen die Bänder noch
 5. Denken (bei Modellen, die denken): Pille mit „Standard / Schnell / Tief“; Tippen öffnet das Popup, Auswahl schließt es; die gesendete Stufe steht daneben.
 6. Mehrzeiliger Text: das Plus wandert nach unten links in die Knopfzeile, Mikrofon und Senden bleiben rechts.
 - W7: Heinz Chat hat dasselbe Plus: Kamera, Galerie, Bild erzeugen, Bildeinstellungen (öffnet dort das Fenster). Bildmodus an: Plus wird ein violettes X. Ein fehlgeschlagener Bildauftrag: über „Bildeinstellungen“ das Modell wechseln können.
+- W8: Glocke sitzt mittig unter „Nativ“ und ist kleiner; Tippen auf die Statuszeile klappt die Meldung als Blase auf, Glocke und Equalizer bleiben dabei stehen; Tipp daneben schließt.

@@ -1391,7 +1391,8 @@ class PageTest(unittest.TestCase):
         page.wait_for_function("document.getElementById('preload-status').textContent.length > 3")
         before = page.locator("#model-chip").bounding_box()
         page.click("#preload-status")
-        self.assertEqual(page.evaluate("getComputedStyle(document.getElementById('preload-status')).position"), "static")
+        self.assertEqual(page.evaluate("getComputedStyle(document.getElementById('preload-status')).position"), "relative", "the text opens as a bubble (z-index above the keys)")
+        self.assertFalse(page.evaluate("document.querySelector('.srow').classList.contains('xl')"), "the row keeps its height")
         after = page.locator("#model-chip").bounding_box()
         self.assertEqual(before, after, "the header does not move or get covered")
         self.assertTrue(page.is_visible("#query"), "the page stays usable")
@@ -3106,6 +3107,21 @@ class PageTest(unittest.TestCase):
         self.assertEqual(page.evaluate("Heinz.setting('catalogProbe', 0)"), 7)
         self.assertEqual(page.evaluate("Heinz.setting('nothingHere', 'fb')"), "fb")
         self.assertEqual(page.evaluate("JSON.parse(localStorage.getItem('heinz_settings')).catalogProbe"), 7)
+        self.assertEqual(self.errors, [])
+
+    def test_bell_sits_under_the_first_key_and_the_status_text_opens_without_moving_its_neighbours(self):
+        page = self.new_page()
+        page.goto(self.srv.base + "/dashboard.html")
+        page.wait_for_selector(".mode-pill")
+        pos = "(() => { const c = (s) => { const r = document.querySelector(s).getBoundingClientRect(); return [r.left + r.width / 2, r.top, r.height, r.width]; }; return { bell: c('#bell'), key: c('.mode-pill'), eq: c('#eq-led') }; })()"
+        a = page.evaluate(pos)
+        self.assertAlmostEqual(a["bell"][0], a["key"][0], delta=1.5, msg="the bell is centred under the first key")
+        self.assertLessEqual(a["bell"][3], 46, "the bell pill is about 85 % of its former size")
+        page.evaluate("document.getElementById('preload-status').textContent = 'Cloud engine connected (nothing is sent until you send what is in this line, and more text so that it wraps)'")
+        page.click("#preload-status")
+        b = page.evaluate(pos)
+        self.assertEqual(a["bell"], b["bell"], "the bell stays where it is while the status text is open")
+        self.assertEqual(a["eq"], b["eq"], "the equaliser stays where it is while the status text is open")
         self.assertEqual(self.errors, [])
 
     def test_moved_blocks_work_in_the_test_bench_and_do_not_leak_into_other_pages(self):

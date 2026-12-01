@@ -150,6 +150,14 @@
         .house .srow { margin: 0 0 6px; }
         .house .modes { margin-top: 0; gap: 5px; }
         .house + .bar { margin-top: 10px; }
+        /* Glocke mittig unter der ersten Taste (nicht unter dem Logo), 85 % der alten Größe; die Statuspunkt-Einrückung rechnet mit der neuen Zellbreite */
+        .house .srow .bellcell { width: calc((100% - 25px) / 6); }
+        .house .sdot { margin-left: calc(var(--ring-d) + var(--top-gap) + var(--lcd-indent) - var(--sdot-d) / 2 - 10px - (100% - 25px) / 6); }
+        .srow .bell { min-width: 44px; height: 26px; padding: 0 7px; gap: 3px; font-size: .78rem; }
+        .srow .bell .i { width: 14px; height: 14px; }
+        .srow .bell::before { inset: -9px -4px; }
+        /* Statusmeldung: Tippen klappt sie zweizeilig als Blase auf, die Zeile selbst behält ihre Höhe, Glocke und Equalizer wackeln nicht */
+        #preload-status.st-open { position: relative; z-index: 6; height: auto; min-height: 28px; line-height: 1.25; padding: 4px 8px; margin-left: -8px; background: var(--house); border: 1px solid var(--house-edge); border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,.35); display: flex; align-items: center; }
         body.kbd .house, body.kbd-ctx .house { display: none; }
         .mode-pill { height: 66px; padding: 4px 3px 0; justify-content: flex-start; gap: 2px; background: var(--well); border-radius: 12px; box-shadow: var(--well-in), 0 1px 0 var(--well-hi); }
         .mode-pill .mi { width: 100%; height: 34px; border-radius: 7px; background: var(--cap); box-shadow: inset 0 1px 0 var(--cap-hi), 0 2px 0 var(--cap-lo); color: var(--sub); transition: transform .08s ease; }

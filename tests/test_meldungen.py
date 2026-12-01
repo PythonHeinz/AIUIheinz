@@ -63,12 +63,13 @@ class DashboardBellTests(unittest.TestCase):
     def cls(self, pg):
         return pg.get_attribute("#bell", "class").split()
 
-    def test_no_message_bands_are_left_and_the_bell_sits_under_the_logo_next_to_the_status_line(self):
+    def test_no_message_bands_are_left_and_the_bell_sits_under_the_first_key_next_to_the_status_line(self):
         pg = self.page()
         for i in ("store-note", "cfg-auto", "draft-note", "bild-note"):
             self.assertEqual(pg.locator("#" + i).count(), 0, i + " is no band any more")
         ring, bell, line = pg.locator("#status-dot").bounding_box(), pg.locator("#bell").bounding_box(), pg.locator("#preload-status").bounding_box()
-        self.assertLess(abs((bell["x"] + bell["width"] / 2) - (ring["x"] + ring["width"] / 2)), 3, "horizontally centred to the logo")
+        key = pg.locator(".mode-pill").first.bounding_box()
+        self.assertLess(abs((bell["x"] + bell["width"] / 2) - (key["x"] + key["width"] / 2)), 2, "horizontally centred under the first key (changed 01.12.2026: not under the logo)")
         self.assertGreaterEqual(bell["y"], ring["y"] + ring["height"] - 6, "below the logo")
         self.assertLess(abs((bell["y"] + bell["height"] / 2) - (line["y"] + line["height"] / 2)), 8, "vertically centred to the status line")
         self.assertLess(bell["x"] + bell["width"], line["x"] + 2, "left of the status line")
