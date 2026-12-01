@@ -1,6 +1,6 @@
 /* tools/heinzpad/heinzpad.css – nur heinzPAD (Präfix hp-). Gemeinsame Bausteine kommen aus lib/core.css.
  * Aufbau: Kopfzeile (gemeinsam) · Master Deck · Hauptansicht ODER Pad-Editor (Schublade) · untere Leiste. Kein Scrollen der Seite; die Höhe wird aufgeteilt. */
-:root { --k0: #F97316; --k1: #10B981; --k2: #F59E0B; --k3: #A855F7; --hp-kopf: 58px; --hp-fuss: 68px; }
+:root { --k0: #F97316; --k1: #10B981; --k2: #F59E0B; --k3: #A855F7; --hp-kopf: 58px; --hp-fuss: 68px; --hp-msg: 38px; }
 :root[data-theme="lt"] { --k0: #EA580C; --k1: #059669; --k2: #D97706; --k3: #9333EA; }
 @media (prefers-color-scheme: light) { :root[data-theme="auto"] { --k0: #EA580C; --k1: #059669; --k2: #D97706; --k3: #9333EA; } }
 .hp-c0 { --c: var(--k0); } .hp-c1 { --c: var(--k1); } .hp-c2 { --c: var(--k2); } .hp-c3 { --c: var(--k3); }
@@ -68,7 +68,9 @@ body[data-modus="bearbeiten"] .hp-pad:not(.leer)::after { content: "\270E"; posi
 .hp-stop { flex: 1; min-height: 48px; font-weight: 700; font-size: 1rem; }
 .hp-bar .seg2 { margin: 0; flex: 1.2; } .hp-bar .seg2 button { flex: 1; min-height: 44px; }
 #modus button.on { background: var(--acc); color: var(--onacc); } body[data-modus="bearbeiten"] #modus button.on { background: var(--orange); color: #fff; }
-#msg { position: fixed; left: 12px; right: 12px; bottom: 78px; z-index: 90; padding: 10px 14px; border-radius: 12px; background: var(--card); border: 1px solid var(--ol); color: var(--txt); font-size: .84rem; line-height: 1.4; box-shadow: 0 6px 20px rgba(0,0,0,.35); }
+/* Fester Meldestreifen unter der Kopfzeile: immer gleich hoch, schwebt nie über Tasten, bleibt auch bei offenem Menü sichtbar. */
+#msg { flex: 0 0 auto; height: var(--hp-msg); box-sizing: border-box; margin: 2px 0 0; padding: 3px 10px; border-radius: 8px; border: 1px solid transparent; background: transparent; color: var(--sub); font-size: .72rem; line-height: 1.2; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; align-content: center; cursor: default; }
+#msg.an { background: var(--card); border-color: var(--ol); color: var(--txt); cursor: pointer; }
 #msg.warn { border-color: var(--red); }
 
 /* Pad-Editor: Schublade statt Overlay, drei Reiter, Fußzeile mit Leeren und Fertig */
@@ -100,7 +102,7 @@ body[data-modus="bearbeiten"] .hp-pad:not(.leer)::after { content: "\270E"; posi
 .slidercard .sc-top { display: flex; justify-content: space-between; margin-bottom: 4px; } .slidercard input[type=range] { width: 100%; }
 
 /* Menü (Set-Einstellungen) */
-.hp-menue-blatt { position: fixed; left: 0; right: 0; top: var(--hp-kopf); bottom: 0; z-index: 80; background: var(--bg); display: flex; flex-direction: column; padding: 8px 14px; }
+.hp-menue-blatt { position: fixed; left: 0; right: 0; top: calc(var(--hp-kopf) + var(--hp-msg) + 2px); bottom: 0; z-index: 80; background: var(--bg); display: flex; flex-direction: column; padding: 8px 14px; }
 .hp-menuekoerper { flex: 1; overflow-y: auto; overscroll-behavior: contain; }
 .hp-set { border: 0; padding: 0; background: transparent; }
 #lat-ms { width: 6ch; flex: 0 0 auto; } .hp-ms { color: var(--sub); align-self: center; } #lat-messen { flex: 1; }

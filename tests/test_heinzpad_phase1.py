@@ -404,6 +404,19 @@ for (const fk of [0.5, 2]) {
         finally:
             ctx.close()
 
+    def test_meldestreifen_fest(self):
+        ctx, page = self.seite()
+        try:
+            page.click("#ansicht [data-a='seq']"); page.wait_for_timeout(150)
+            h0 = page.evaluate("document.getElementById('msg').getBoundingClientRect().height")
+            page.click("#mu-aus"); page.wait_for_function("document.getElementById('msg').classList.contains('an')", timeout=4000)
+            r = page.evaluate("() => { const m = document.getElementById('msg').getBoundingClientRect(); const o = (i) => { const b = document.getElementById(i).getBoundingClientRect(); return !(b.bottom <= m.top || b.top >= m.bottom || b.right <= m.left || b.left >= m.right); }; return { h: m.height, ueber: ['mu-beat','mu-var','mu-hum','mu-fuellen','mu-mehr','mu-aus'].filter(o), pos: getComputedStyle(document.getElementById('msg')).position }; }")
+            self.assertEqual(r["ueber"], []); self.assertEqual(r["pos"], "static"); self.assertEqual(r["h"], h0)
+            page.click("#msg"); self.assertEqual(page.evaluate("document.getElementById('msg').textContent"), "")
+            self.assertEqual(self.fehler, [])
+        finally:
+            ctx.close()
+
     def test_sequencer_unten_nicht_verdeckt(self):
         ctx, page = self.seite()
         try:

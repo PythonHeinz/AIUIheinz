@@ -1543,3 +1543,6 @@ Auf Hinweis des Entwicklers (Bedienung leicht geändert; Fokus Engine, Modelle, 
 
 ### 2026-12-01 – heinzPAD: Looper-Vorlauf (Einzählen)
 - Wunsch vom Handy: Zeit zum Einsteigen vor der Aufnahme. Neu: Auswahl 0/1/2/4 Takte Vorlauf (Standard 2, in localStorage `hp-vorlauf`), Klick wird beim Einzählen erzwungen und danach zurückgesetzt, große Countdown-Anzeige (`#lo-count`) in Schlägen, dann „LOS“ mit Taktzähler. `mod/looper.js`: Parameter `vorlauf` verschiebt den Aufnahmebeginn (und den Impuls) um n Takte. Test im Looper-Test (simuliertes Mikrofon). Auf dem Gerät nicht geprüft (HP1.28).
+
+### 2026-12-01 – heinzPAD: fester Meldestreifen
+- Meldungen schwebten über den Tasten. Neu: `#msg` ist ein Streifen fester Höhe (`--hp-msg` 38 px, 2 Zeilen) direkt unter der Kopfzeile, im Fluss statt `position: fixed`; Tippen blendet aus, Hinweise 6 s, Warnungen 14 s; das Menü beginnt darunter, sodass Meldungen dort sichtbar bleiben. Test `test_meldestreifen_fest`. Auf dem Gerät nicht geprüft (HP1.29).

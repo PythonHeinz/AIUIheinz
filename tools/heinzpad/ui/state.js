@@ -16,7 +16,7 @@ export const beiAenderung = (fn) => hoerer.push(fn);
 export const emit = (was) => hoerer.forEach((f) => f(was));
 
 let msgTimer = null;
-export function msg(text, kind) { const m = $('msg'); clearTimeout(msgTimer); m.textContent = text || ''; m.className = kind || ''; m.hidden = !text; if (text) msgTimer = setTimeout(() => { m.hidden = true; }, 7000); }   // schwebender Hinweis: verschiebt nie das Feld
+export function msg(text, kind) { const m = $('msg'); clearTimeout(msgTimer); m.textContent = text || ''; m.className = text ? 'an' + (kind ? ' ' + kind : '') : ''; if (text) msgTimer = setTimeout(() => { m.textContent = ''; m.className = ''; }, kind === 'warn' ? 14000 : 6000); }   // fester Meldestreifen unter der Kopfzeile, Tippen blendet aus
 
 let timer = null;
 /** Schreibt Set und Auswahl sofort (vor Setwechsel, beim Ausblenden der Seite). */
