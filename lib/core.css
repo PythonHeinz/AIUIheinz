@@ -417,3 +417,4 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border: 0; bord
 .mv-row .acts .pill { min-height: 30px; padding: 0 12px; font-size: .78rem; }
 .mv-empty { padding: 14px 4px; text-align: center; color: var(--muted); font-size: .85rem; }
 
+.gen-panel.gen-inline { position: static; box-shadow: none; max-height: none; overflow: visible; z-index: auto; margin: 0; } .gen-inline .gen-x, .gen-inline .gen-h { display: none; }   /* Menüseite „Bilder“: fest eingebaut */

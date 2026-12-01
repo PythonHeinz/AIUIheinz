@@ -450,15 +450,24 @@
             <div class="pg" data-pg="cfgs">
                 <div class="quick">
                     <div class="q-btns" style="gap:8px"><input class="inp" id="cfg-name" type="text" maxlength="80" data-i18n-ph="cfgNamePh" placeholder="Name" style="flex:1;min-width:0;margin:0"><button class="pill acc" type="button" id="cfg-save" data-click="saveConfig"><span data-i18n="cfgSaveNow">Save current state</span></button></div>
+                    <small class="help" id="cfg-empty" data-i18n="cfgEmpty">No configuration saved yet.</small>
+                    <div id="cfg-list" class="cfg-list"></div>
+                    <small class="help" data-i18n="cfgHelpShort">Load sets engine, model, person, prompt, tone and runtime. In the Heinz Chat the configuration runs on its own, independent of what is loaded here.</small>
+                    <small class="help" id="cfg-note"></small>
+                </div>
+            </div>
+
+            <div class="pg" data-pg="bild">
+                <div class="quick">
+                    <small class="help" id="bild-info"></small>
                     <div class="slots" id="cfg-slots">
                         <label><span data-i18n="slotRead">Image reading (if the chat model cannot)</span><select class="inp" id="slot-lesen"></select></label>
                         <label id="slot-lesen-ers-l"><span data-i18n="slotBackup">Backup model (if the chosen one disappears)</span><select class="inp" id="slot-lesen-ers"></select></label>
                         <small class="help" id="slot-erz"></small>
                     </div>
-                    <small class="help" id="cfg-empty" data-i18n="cfgEmpty">No configuration saved yet.</small>
-                    <div id="cfg-list" class="cfg-list"></div>
-                    <small class="help" data-i18n="cfgHelpShort">Load sets engine, model, person, prompt, tone and runtime. In the Heinz Chat the configuration runs on its own, independent of what is loaded here.</small>
-                    <small class="help" id="cfg-note"></small>
+                    <div class="caps" style="margin:14px 0 6px" data-i18n="bildMake">Create images</div>
+                    <div id="bild-erz"></div>
+                    <small class="help" data-i18n="bildHelp">These settings belong to the loaded configuration; save it under Configurations. The sparkle button in the chat opens the same fields.</small>
                 </div>
             </div>
 

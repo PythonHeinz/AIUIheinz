@@ -313,6 +313,29 @@ class SlotTest(unittest.TestCase):
         self.assertIn("Image model replaced: gone/model by img/maker", page.inner_text("#sh-meldungen"))
         self.assertEqual(page.evaluate("HeinzProviders.chatSlot('bildErzeugen').model"), "gone/model", "the configuration itself is not changed")
 
+    def test_the_images_page_of_the_side_bar_shows_and_sets_everything_about_images_and_gives_the_window_back(self):
+        page = self.new_page()
+        page.route("**/openrouter.ai/**", lambda r: r.fulfill(status=200, content_type="application/json", body=json.dumps({"data": [{"id": "img/maker"}]})))
+        page.goto(self.srv.base + "/dashboard.html")
+        page.wait_for_function("window.HeinzDashboard && HeinzDashboard.ready === true", timeout=15000)
+        page.evaluate("HeinzProviders.setOnlineAllowed(true); HeinzProviders.setKey('openrouter', 'k')")
+        page.evaluate("localStorage.setItem('heinz_gen', JSON.stringify({ provider: 'openrouter', model: 'img/maker', aspect: '1:1', n: 1 }))")
+        page.reload(); page.wait_for_function("window.HeinzDashboard && HeinzDashboard.ready === true", timeout=15000)
+        page.evaluate("(async () => { const m = await import('/lib/dashboard/menu.js'); m.openMenu('bild'); })()")
+        page.wait_for_selector("#menu-sheet.open")
+        self.assertEqual(page.inner_text("#sh-title"), "Images")
+        self.assertTrue(page.is_visible("#bild-erz #gen-aspect"), "the image window is built into the page")
+        self.assertTrue(page.is_visible("#slot-lesen"), "reading slot is on this page")
+        self.assertFalse(page.is_visible("#cfg-slots") and page.evaluate("!!document.querySelector('[data-pg=cfgs] #cfg-slots')"), "no longer on the configurations page")
+        page.wait_for_function("document.getElementById('bild-info').textContent.indexOf('reads images') >= 0", timeout=10000)
+        page.wait_for_selector("#bild-erz #gen-model", state="attached", timeout=10000)
+        self.assertEqual(page.input_value("#gen-model"), "img/maker")
+        page.select_option("#gen-aspect", "16:9")
+        self.assertEqual(json.loads(page.evaluate("localStorage.getItem('heinz_gen')"))["aspect"], "16:9")
+        page.evaluate("(async () => { const m = await import('/lib/dashboard/menu.js'); m.showPage('person'); })()")
+        self.assertEqual(page.evaluate("document.querySelector('#bild-erz .gen-panel')"), None, "the window went back to the sparkle button")
+        self.assertEqual(self.errors, [])
+
 
 if __name__ == "__main__":
     unittest.main()

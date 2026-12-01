@@ -376,7 +376,7 @@ class WissenChatTests(unittest.TestCase):
             self.assertFalse(page.is_visible(".sl-leiste"))
             page.click(".sl-kragen"); page.wait_for_selector(".sl-leiste.open")
             names = page.evaluate("[...document.querySelectorAll('.sl-leiste .sl-punkt')].map(e => e.dataset.id)")
-            self.assertEqual(names, ["wissen", "cfgs", "perf", "conn", "app"])
+            self.assertEqual(names, ["wissen", "cfgs", "bild", "perf", "conn", "app"])
             page.wait_for_function("document.querySelector('.sl-leiste').getBoundingClientRect().left >= 0")
             lb = page.locator(".sl-leiste").bounding_box()
             self.assertGreaterEqual(lb["x"], 0); self.assertLessEqual(lb["x"] + lb["width"], 426)
