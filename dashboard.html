@@ -147,15 +147,15 @@
                 --house-tex: radial-gradient(rgba(255,255,255,.045) 1px, transparent 1.3px);
                 --groove: #08090a; --groove-hi: #2b2d32; --screw: radial-gradient(circle closest-side, #000 0 58%, #1a1b1e 66%, #43464d 74%, transparent 80%);   /* dunkel: schwarzes Bohrloch mit feinem Rand */
                 --well: #050506; --well-hi: #34363c; --well-in: inset 0 3px 6px #000; --cap: #25262b; --cap-hi: #3d3f46; --cap-lo: #000; --cap-down: #141518; --cap-in: inset 0 3px 5px rgba(0,0,0,.9);
-                --pill-h: 62px; --cap-h: 34px; --pill-pad: 4px 3px 0; --mark-w: 2px; --home-w: 1px; --tg-show: none; }
+                --bar-bg: 7%; --bar-bd: 55%; --pill-h: 62px; --cap-h: 34px; --pill-pad: 4px 3px 0; --mark-w: 2px; --home-w: 1px; --tg-show: none; }
         :root[data-theme="lt"] { --house: #ece9e1; --house-edge: #c4bfb2; --house-hi: #fff; --house-lo: #a9a395; --house-bevel: inset 0 1px 0 #fff, inset 0 0 0 3px #f6f4ee, inset 0 0 0 4px #cfcabd;
                 --house-tex: none; --groove: #b9b3a5; --groove-hi: #fff; --screw: radial-gradient(circle closest-side at 35% 30%, #f3e2a8, #8a6d1f 86%, transparent 90%);
                 --well: transparent; --well-hi: transparent; --well-in: none; --cap: transparent; --cap-hi: transparent; --cap-lo: transparent; --cap-down: transparent; --cap-in: none;
-                --pill-h: 88px; --cap-h: 18px; --pill-pad: 2px 0 0; --mark-w: 0px; --home-w: 0px; --tg-show: block; }
+                --bar-bg: 17%; --bar-bd: 95%; --pill-h: 88px; --cap-h: 18px; --pill-pad: 2px 0 0; --mark-w: 0px; --home-w: 0px; --tg-show: block; }
         @media (prefers-color-scheme: light) { :root[data-theme="auto"] { --house: #ece9e1; --house-edge: #c4bfb2; --house-hi: #fff; --house-lo: #a9a395; --house-bevel: inset 0 1px 0 #fff, inset 0 0 0 3px #f6f4ee, inset 0 0 0 4px #cfcabd;
                 --house-tex: none; --groove: #b9b3a5; --groove-hi: #fff; --screw: radial-gradient(circle closest-side at 35% 30%, #f3e2a8, #8a6d1f 86%, transparent 90%);
                 --well: transparent; --well-hi: transparent; --well-in: none; --cap: transparent; --cap-hi: transparent; --cap-lo: transparent; --cap-down: transparent; --cap-in: none;
-                --pill-h: 88px; --cap-h: 18px; --pill-pad: 2px 0 0; --mark-w: 0px; --home-w: 0px; --tg-show: block; } }
+                --bar-bg: 17%; --bar-bd: 95%; --pill-h: 88px; --cap-h: 18px; --pill-pad: 2px 0 0; --mark-w: 0px; --home-w: 0px; --tg-show: block; } }
         .house { position: relative; flex: none; margin-top: 3px; padding: 9px 10px 13px; border: 1px solid var(--house-edge); border-bottom: 3px solid var(--house-lo); border-radius: 36px 36px 6px 6px; box-shadow: var(--house-bevel);
                  background:
                    var(--screw) top 12px left 15px / 10px 10px no-repeat,
@@ -173,7 +173,7 @@
         /* Glocke mittig unter der ersten Taste (nicht unter dem Logo), 85 % der alten Größe; die Statuspunkt-Einrückung rechnet mit der neuen Zellbreite */
         .house .srow .bellcell { width: calc((100% - 25px) / 6); }
         .house .sdot { margin-left: calc(var(--ring-d) + var(--top-gap) + var(--lcd-indent) - var(--sdot-d) / 2 - 10px - (100% - 25px) / 6); }
-        .srow .bell { min-width: 44px; height: 26px; padding: 0 7px; gap: 3px; font-size: .78rem; }
+        .srow .bell { min-width: 44px; height: 26px; padding: 0 7px; gap: 3px; font-size: .78rem; transform: scale(.9); transform-origin: center; }   /* 90 % proportional, bleibt mittig unter der ersten Taste */
         .srow .bell .i { width: 14px; height: 14px; }
         .srow .bell::before { inset: -9px -4px; }
         /* Statusmeldung: Tippen klappt sie zweizeilig als Blase auf, die Zeile selbst behält ihre Höhe, Glocke und Equalizer wackeln nicht */
@@ -188,6 +188,10 @@
         .mode-pill.home .mi { outline: var(--home-w) solid color-mix(in srgb, var(--txt) 22%, transparent); outline-offset: -1px; }
         .mode-pill .mn { margin-top: 1px; font-size: .74rem; }
         .mode-pill .tg { display: var(--tg-show); width: 100%; height: 46px; flex: none; overflow: visible; }
+        .tg .ring { display: none; fill: none; stroke: var(--mc); stroke-width: 3.6; stroke-linejoin: round; }
+        .mode-pill.active .tg .ring { display: inline; }
+        :root[data-theme="lt"] .mode-pill.active .mn { color: color-mix(in srgb, var(--mc) 72%, #000); }
+        @media (prefers-color-scheme: light) { :root[data-theme="auto"] .mode-pill.active .mn { color: color-mix(in srgb, var(--mc) 72%, #000); } }
         .tg .up { display: none; } .mode-pill.active .tg .up { display: inline; } .mode-pill.active .tg .dn { display: none; }
         .tg .jewel { fill: var(--mc); }
         .mode-pill:active:not(:disabled) .tg .lv { transform: translateY(2px); }
@@ -195,7 +199,7 @@
         #tg-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
 
         /* Chat-Leiste */
-        .bar { display: flex; align-items: center; gap: 2px; height: 44px; flex: none; background: color-mix(in srgb, var(--bg) 93%, var(--acc) 7%); border: 1px solid color-mix(in srgb, var(--acc) 55%, transparent); box-shadow: 0 0 10px color-mix(in srgb, var(--acc) 20%, transparent); border-radius: 22px; padding: 0 3px; box-sizing: border-box; margin-top: 8px; }
+        .bar { display: flex; align-items: center; gap: 2px; height: 44px; flex: none; background: color-mix(in srgb, var(--bg) calc(100% - var(--bar-bg, 7%)), var(--acc) var(--bar-bg, 7%)); border: 1.5px solid color-mix(in srgb, var(--acc) var(--bar-bd, 55%), transparent); box-shadow: 0 0 10px color-mix(in srgb, var(--acc) 20%, transparent); border-radius: 22px; padding: 0 3px; box-sizing: border-box; margin-top: 8px; }
         .bar .ttlbox { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; padding: 0 8px; margin: 6px 0; border-left: 1px solid var(--line); }
         .bar .chat-edit, .bar .chat-copy { width: 34px; height: 34px; }
         .bar .new-btn { width: 36px; height: 36px; margin: 0 2px 0 8px; background: color-mix(in srgb, var(--acc) 20%, transparent); color: var(--acc); border: 1px solid color-mix(in srgb, var(--acc) 50%, transparent); box-shadow: 0 0 8px color-mix(in srgb, var(--acc) 18%, transparent); }

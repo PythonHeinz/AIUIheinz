@@ -1313,3 +1313,8 @@ Auf Wunsch des Entwicklers (beide Werkzeuge fertig) neun Aufgabenkapitel, je Wer
 - **Griffmulde der Chatliste** (`.saved-item .sr::before`): nicht mehr schwarz auf schwarz; Füllung aus `--txt` (dunkel heller, hell zarter als der Grund), Innenschatten über `--finger-sh`.
 - Tests: neuer Test Breite/Pille/Schrauben in `tests/test_pages.py`; Notiz-Tests lesen mit `text_content` (Popup zu).
 - Bild Handytest 01.12.2026, 03:57 (Entwickler, Screenshots): Z18 bestätigt. ASCII-Prozessdiagramm im Heinz Chat, danach Bildauftrag „Now generate a visualization of this process diagram“: das Bild (nano-banana-pro-preview, 0,134 $) bildet alle Texte und Verzweigungen des Diagramms ab; unter dem Bild steht „with conversation“. Der Verlauf als Kontext funktioniert. Eine Analyse des erzeugten Bildes durch das Chatmodell bleibt geraten (es sieht erzeugte Bilder nicht); mit angehängtem Bild stimmt sie. Knopf „Dieses Bild analysieren“ wartet auf den Strang Design.
+
+## 01.12.2026 – Dashboard: Hellmodus kräftiger, Glocke 90 % (Strang AIUIheinz-Design, `dashboard.html`, `lib/core.css`, `lib/dashboard/preload.js`)
+- Gewählter Kippschalter im Hellmodus: farbiger Sechskantring (3,6 px, `.tg .ring`) um die Mutter, Name in der abgedunkelten Personenfarbe; Chat-Leiste mit stärkerer Tönung und Rand (`--bar-bg`, `--bar-bd`, dunkel unverändert).
+- LED im Hellmodus satt orange statt weißglühend, größerer Hof (`lib/core.css`).
+- Glocke `transform: scale(.9)`, mittig unter der ersten Taste. Kennzahlen und Eingabe waren schon gleich breit (je 8 bis 418 px); nichts geändert.
