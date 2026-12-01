@@ -115,7 +115,7 @@
 
     "google": {
       "label": "Google AI Studio, native route (generateContent)",
-      "json": { "mode": "schema", "status": "belegt", "note": "generationConfig.responseMimeType + responseJsonSchema (documented for the native route)" },
+      "json": { "mode": "schema", "status": "gemessen", "note": "generationConfig.responseMimeType + responseJsonSchema; measured on the device 01.12.2026 (gemini-3.5-flash-lite, valid JSON, 0.8 s); time limit 5 s also works with streaming" },
       "baseUrl": "https://generativelanguage.googleapis.com/v1beta",
       "keyHeader": "x-goog-api-key",
       "modelRulesFrom": "gemini-compat",

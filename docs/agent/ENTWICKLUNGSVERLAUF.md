@@ -1399,3 +1399,4 @@ Name vom Entwickler beschlossen: **heinzPAD**, id `heinzpad`. Nur Phase 0, kein 
 - **Nur simuliert getestet:** alle Messwerte fehlen; der Container hat weder Lautsprecher noch Mikrofon. Die Recherche zu weiteren Modellen stützt sich außer bei Google und ElevenLabs auf Plattform- und Vergleichsseiten (Status „Drittquelle“ im Bericht).
 - **Offen:** HP0 am Handy, Lyria-Testplan durch den Entwickler, Kostenfunktion für Klänge (Fundament), Auftrag Klangplatz `music.make`, Obergrenzen.
 
+- Handytest 01.12.2026 14:05: Google nativ mit Schema gültiges JSON (809 ms), `capabilities.json` `google.json.status = gemessen`; Zeitgrenze greift auch beim Streaming (5006 ms). Handytest der Anbieter-Schicht damit für Ollama, Google (nativ und kompatibel) und alle Fehlerarten außer `leer`, `zu-lang`, `format` am Gerät erledigt; offen: OpenRouter, Groq, Mistral mit gültigem Schlüssel.

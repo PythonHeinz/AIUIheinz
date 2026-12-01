@@ -610,3 +610,5 @@ Gemessen am Gerät (01.12.2026, 13:59): Groq mit falschem Schlüssel, Aufruf `ch
 Gemessen am Gerät (01.12.2026, 14:01): Flugmodus, Groq: `kind=netz` (Angabe des Entwicklers); „Online erlauben“ aus, Groq: `kind=aus`, `code=ONLINE_BLOCKED` nach 3 ms, keine Anfrage nach außen.
 
 Gemessen am Gerät (01.12.2026, 14:03): Engine „Custom“ mit der Adresse der Google-Kompatibilitätsroute (Engine `gemini-compat`), Modell `gemini-3.5-flash-lite`, `response_format` mit `json_schema`: gültiges JSON mit allen drei Feldern, 1099 ms. Damit ist der OpenAI-Pfad des JSON-Modus für diese Route gemessen (Status `gemessen`). Die **native** Route (`responseJsonSchema`) ist am Gerät noch nicht gemessen.
+
+Gemessen am Gerät (01.12.2026, 14:05): Google nativ, `gemini-3.5-flash-lite`, `responseJsonSchema`: gültiges JSON mit allen drei Feldern, 809 ms (Status `gemessen`). Zeitgrenze 5 s bei `gemini-3.8-flash` (denkend, Streaming): `kind=zeit` nach 5006 ms. Offen am Gerät: OpenRouter, Groq und Mistral mit gültigem Schlüssel und Schema.

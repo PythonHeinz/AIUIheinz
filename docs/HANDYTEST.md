@@ -594,3 +594,6 @@ Der Prüfstand ist **nicht im Hub**. Nach `git pull` und `bash start.sh` die Adr
 - HP0.6 (optional, ohne Kopfhörer, ruhig): Block 2 Rundlauf.
 - HP0.7: „Bericht kopieren“ und in den Strang AIUIheinz-Soundboard einfügen.
 Ergebnis: noch offen.
+
+## Anbieter-Schicht (JSON-Modus, Zeitgrenze, Fehlerart) – 01.12.2026
+Seite `http://localhost:3000/tools/models/json-probe.html`. Am Gerät bestätigt (Entwickler, 01.12.2026): Ollama `qwen2.5:3b` mit Schema, Zeitgrenze 5 s (`zeit`), falscher Groq-Schlüssel (`key`), Flugmodus (`netz`), „Online erlauben“ aus (`aus`), Google kompatibel und nativ mit Schema. Offen: OpenRouter, Groq, Mistral mit gültigem Schlüssel; `leer`, `zu-lang` und `format` nur simuliert getestet.
