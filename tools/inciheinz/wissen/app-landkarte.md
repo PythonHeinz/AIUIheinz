@@ -16,7 +16,7 @@ Schreibweise der Pfade: `Bereich › Ansicht › Element`.
 **Untere Leiste Rezeptbuch (fünf Einträge):** Rezepte · Rechner · Neues Rezept (Mitte) · Chargen · Mehr.
 
 **Zurück:** Pfeil oben links in Unteransichten und in den Seiten der Einstellungen; Wischen nach links oder die Zurück-Geste des Geräts funktioniert in den meisten Ansichten.
-**Mehr** öffnet ein Menü von unten (je Seite unterschiedlich, Abschnitt 2.10 und 3.7). **Einstellungen** liegt im Mehr-Menü (Abschnitt 4).
+**Mehr** öffnet ein Menü von unten (je Seite unterschiedlich, Abschnitt 2.10 und 3.7). **Einstellungen** liegt im Mehr-Menü (Abschnitt 4). Läuft die App im Hub (Pfad `/tools/inciheinz/`), steht oben im Mehr-Menü zusätzlich **Heinz UI · Zurück zur Startseite** (führt zu `/`); eigenständig installiert fehlt dieser Eintrag.
 
 ---
 
