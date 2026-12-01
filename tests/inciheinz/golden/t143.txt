@@ -1,0 +1,2 @@
+{"quelle":1053,"versionQuelle":"1.5.2","rootGleichQuelle":true,"eingebettetGleichQuelle":true,"dateienFehlen":[],"stempel":true,"katalogJsInListe":true,"katalogJsonNichtImCache":true,"laufzeitCat":1053,"updText":"Dein Katalog ist aktuell.\nKatalog 1.5.2 vom 8.11.2026 · 1053","fehler":[]}
+t143 OK

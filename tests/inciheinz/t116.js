@@ -13,6 +13,6 @@ const o=invCheck({lieferant:'Dragonspice',rechnungsnr:'1220984',datum:'2024-07-2
 INV={res:o,rows:o.pos.map(pp=>{const mm=invMatch(pp);const bad=pp.q.length||!mm.it||(mm.it.kind!==pp.kind);return {p:pp,it:mm.it?mm.it.id:'',sure:mm.sure,on:!bad}})};
 invPrev();await W();const sh=document.getElementById('sheet');
 r.dis=[...sh.querySelectorAll('[id^=inv_]')].map(e=>e.disabled);r.hint=/Bestand 0 angelegt/.test(sh.innerText);
-sh.querySelector('label.chk input[onchange^=invAll]').click();await W();r.checked=[...sh.querySelectorAll('[id^=inv_]')].map(e=>e.checked);
+sh.querySelector('label.chk input[data-change^=invAll]').click();await W();r.checked=[...sh.querySelectorAll('[id^=inv_]')].map(e=>e.checked);
 invCommit();await W();r.items=S.items.length-n0;r.new=S.items.slice(n0).map(i=>i.name+'|'+i.bezug.length+'|'+(i.total||0)+'|'+i.unk);r.jo=S.items[0].bezug.length;r.err=(document.getElementById('er')||{}).innerText;
 return r});console.log(JSON.stringify(out,null,1),errs);await b.close()})();

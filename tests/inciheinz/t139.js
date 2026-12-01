@@ -20,8 +20,9 @@ o.alt=await p.evaluate(()=>new Promise(r=>{const q=indexedDB.open('inciheinz-pro
 await p.evaluate(()=>{S.items[0].notiz='zwei';save();setTimeout(()=>{S.items[0].notiz='drei';save()},300)});await p.waitForTimeout(5000);
 o.zwei=await p.evaluate(async()=>{const sp=await SP56.mod.oeffnen();const i=(await sp.alle('items'))[0];sp.close();return {notiz:i.notiz,st:SP56.st}});
 /* file:// bleibt aus */
+/* seit Umzug Schritt 1b: ES-Module laden über file:// nicht (Browser-Regel) – die App startet dort gar nicht, also läuft auch der Schattenmodus nicht */
 const p2=await (await b.newContext({serviceWorkers:'block'})).newPage();await p2.goto('file://'+DIR+'/index.html');await p2.waitForTimeout(1500);
-await p2.evaluate(()=>{save()});await p2.waitForTimeout(3000);o.file=await p2.evaluate(()=>SP56.st);
+o.file=await p2.evaluate(()=>typeof SP56==='undefined'?'App startet nicht':SP56.st);
 console.log(JSON.stringify({o,seitenfehler:errs}));
-const ok=/In Ordnung/.test(o.status)&&o.stOk==='ok'&&o.neu.notiz==='Schatten-Test'&&o.neu.items===197&&o.alt.notiz==='Schatten-Test'&&o.alt.items===197&&o.zwei.notiz==='drei'&&o.zwei.st==='ok'&&o.file==='aus'&&!errs.length;
+const ok=/In Ordnung/.test(o.status)&&o.stOk==='ok'&&o.neu.notiz==='Schatten-Test'&&o.neu.items===197&&o.alt.notiz==='Schatten-Test'&&o.alt.items===197&&o.zwei.notiz==='drei'&&o.zwei.st==='ok'&&(o.file==='aus'||o.file==='App startet nicht')&&!errs.length;
 console.log(ok?'OK':'FEHLER');await b.close();srv.close()})();

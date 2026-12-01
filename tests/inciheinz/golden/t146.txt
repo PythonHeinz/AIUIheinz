@@ -1,0 +1,25 @@
+{
+ "hub_de": {
+  "anzahl": 1,
+  "text": "Heinz UI Zurück zur Startseite",
+  "erster": true
+ },
+ "nachKlick": "/ Startseite",
+ "hub_en": {
+  "anzahl": 1,
+  "text": "Heinz UI Back to the start page",
+  "erster": true
+ },
+ "hub_es": {
+  "anzahl": 1,
+  "text": "Heinz UI Volver a la página de inicio",
+  "erster": true
+ },
+ "hub_ordner": 1,
+ "solo": {
+  "anzahl": 0,
+  "text": null,
+  "erster": null
+ },
+ "seitenfehler": []
+}
