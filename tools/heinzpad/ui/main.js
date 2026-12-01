@@ -5,6 +5,7 @@ import { S, KEY, t, msg, beiAenderung, emit, sichern, sofort, pad, padSetzen, pa
 import { neuesSet, setBereinigen, exportBauen, importPruefen, RASTER } from '../mod/set.js';
 import * as Muster from './muster.js';
 import * as Looper from './looper.js';
+import * as Song from './song.js';
 import * as LAT from '../mod/latenz.js';
 import * as Editor from './editor.js';
 
@@ -46,9 +47,10 @@ function modus() {
     document.querySelectorAll('#ansicht button').forEach((b) => b.classList.toggle('on', b.dataset.a === S.ansicht));
     const seq = S.ansicht === 'seq';
     document.body.dataset.modus = S.modus; document.body.dataset.ansicht = S.ansicht;
-    const lo = S.ansicht === 'looper';
-    $('muster').hidden = !seq; $('grid').hidden = seq || lo; $('mu-play').hidden = !seq; $('looper').hidden = !lo; document.querySelector('.hp-top').hidden = lo;
+    const lo = S.ansicht === 'looper', so = S.ansicht === 'song';
+    $('muster').hidden = !seq; $('grid').hidden = seq || lo || so; $('mu-play').hidden = !seq; $('looper').hidden = !lo; $('song').hidden = !so; document.querySelector('.hp-top').hidden = lo || so;
     if (lo) Looper.zeichnen();
+    if (so) Song.zeichnen();
     if (seq) Muster.zeichnen();
     kontext();
 }
@@ -201,7 +203,7 @@ function leiste() {
     $('set-exp').addEventListener('click', exportieren);
     $('set-imp').addEventListener('click', () => $('set-imp-datei').click());
     $('set-imp-datei').addEventListener('change', () => { const f = $('set-imp-datei').files[0]; $('set-imp-datei').value = ''; importieren(f); });
-    $('stop').addEventListener('click', () => { K.stoppAlles(); Looper.stoppAlles(); K.taktStopp(); if (S.ansicht === 'seq') Muster.zeichnen(); });
+    $('stop').addEventListener('click', () => { K.stoppAlles(); Looper.stoppAlles(); K.taktStopp(); if (S.ansicht === 'seq') Muster.zeichnen(); if (S.ansicht === 'song') Song.zeichnen(); });
     document.querySelectorAll('#modus button').forEach((b) => b.addEventListener('click', () => { S.modus = b.dataset.m; if (S.modus !== 'bearbeiten') Editor.schliessen(); modus(); raster(); }));
     document.querySelectorAll('#ansicht button').forEach((b) => b.addEventListener('click', () => { S.ansicht = b.dataset.a; Editor.schliessen(); modus(); }));
     // Gedrückt halten wiederholt (nach 0,4 s, dann schneller); ein einzelnes Antippen ändert um 1. Tastatur (click ohne Zeiger) geht weiter.
@@ -274,10 +276,10 @@ function hoehenBeobachten() {
     if (!S.sets.length) { const s = neuesSet(t('setNeuName', { n: 1 })); await SP.setLegen(s); S.sets = [s]; }
     S.set = S.sets.find((s) => s.id === z.set) || S.sets[0];
     S.bank = Number.isInteger(z.bank) && z.bank >= 0 && z.bank < 4 ? z.bank : 0;
-    Editor.init(); Muster.init(); padEreignisse(); leiste(); Looper.init(() => oeffneMenue()); zurueckEbenen();
+    Editor.init(); Muster.init(); padEreignisse(); leiste(); Looper.init(() => oeffneMenue()); Song.init(); zurueckEbenen();
     document.addEventListener('hp-looper-zeigen', () => { Editor.schliessen(); S.ansicht = 'looper'; modus(); });
     K.beiZustand((nr, an) => { const el = $('grid').querySelector('[data-nr="' + nr + '"]'); if (el) el.classList.toggle('an', an); });
-    beiAenderung(() => { raster(); setLeiste(); kontext(); if (S.ansicht === 'looper') Looper.zeichnen(); });
+    beiAenderung(() => { raster(); setLeiste(); kontext(); if (S.ansicht === 'looper') Looper.zeichnen(); if (S.ansicht === 'song') Song.zeichnen(); });
     document.addEventListener('hp-bank-gewechselt', () => { banken(); raster(); kontext(); });
     banken(); modus(); raster(); setLeiste();
     (function fortschrittSchleife() {

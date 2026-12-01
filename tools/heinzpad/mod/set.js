@@ -32,6 +32,9 @@ export function padBereinigen(p) {
 /** Muster (Step-Sequencer): `schritte` 16 (ein Takt, Sechzehntel) oder 32 (zwei Takte); bis zu 8 Spuren, je eine Taste (`pad`) mit 32 Schritt-Schaltern (`an`) und Stummschaltung. */
 export const MUSTER = { spuren: 16, schritteListe: [16, 32] };
 export const neuesMuster = () => ({ schritte: 16, spuren: [] });
+/** Patterns und Songkette (Korg-DS-10/Rebirth-Art): 16 Patterns P01..P16 pro Set, `aktiv` ist das im Sequencer bearbeitete; `muster` zeigt immer auf `patterns[aktiv]`.
+ * Die Songkette `kette` ist eine Liste von Pattern-Nummern (0..15), höchstens 128, und spielt sie nacheinander ab. */
+export const PATTERNS = 16, KETTE_MAX = 128;
 export function musterBereinigen(m) {
     m = m && typeof m === 'object' ? m : {};
     const spuren = (Array.isArray(m.spuren) ? m.spuren : []).map((sp) => {
@@ -45,7 +48,8 @@ export function musterBereinigen(m) {
 }
 
 export function neuesSet(name, id) {
-    return { id: id || ('s' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6)), name: String(name || 'Set').slice(0, 32), bpm: 120, quant: false, raster: 1, klick: true, muster: neuesMuster(), pads: {} };
+    const patterns = Array.from({ length: PATTERNS }, neuesMuster);
+    return { id: id || ('s' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6)), name: String(name || 'Set').slice(0, 32), bpm: 120, quant: false, raster: 1, klick: true, muster: patterns[0], patterns, aktiv: 0, kette: [], pads: {} };
 }
 
 export function setBereinigen(s) {
@@ -55,7 +59,11 @@ export function setBereinigen(s) {
         const i = parseInt(k, 10);
         if (String(i) === k && i >= 0 && i < GRENZEN.pads) pads[k] = padBereinigen(s.pads[k]);
     });
-    return { id: String(s.id || neuesSet().id), name: String(s.name || 'Set').slice(0, 32), bpm: Math.round(zahl(s.bpm, GRENZEN.bpmMin, GRENZEN.bpmMax, 120) * 10) / 10, quant: s.quant === true, raster: RASTER.includes(s.raster) ? s.raster : 1, klick: s.klick !== false, muster: musterBereinigen(s.muster), pads };
+    const roh = Array.isArray(s.patterns) ? s.patterns : null;   // ältere Sets haben nur `muster`: es wird zu P01
+    const patterns = Array.from({ length: PATTERNS }, (_, i) => musterBereinigen(roh ? roh[i] : (i === 0 ? s.muster : null)));
+    const aktiv = Math.min(PATTERNS - 1, Math.max(0, Math.round(zahl(s.aktiv, 0, PATTERNS - 1, 0))));
+    const kette = (Array.isArray(s.kette) ? s.kette : []).map((x) => Math.round(Number(x))).filter((x) => x >= 0 && x < PATTERNS).slice(0, KETTE_MAX);
+    return { id: String(s.id || neuesSet().id), name: String(s.name || 'Set').slice(0, 32), bpm: Math.round(zahl(s.bpm, GRENZEN.bpmMin, GRENZEN.bpmMax, 120) * 10) / 10, quant: s.quant === true, raster: RASTER.includes(s.raster) ? s.raster : 1, klick: s.klick !== false, muster: patterns[aktiv], patterns, aktiv, kette, pads };
 }
 
 export const padHolen = (set, i) => padBereinigen(set.pads[String(i)] || neuesPad());
@@ -156,3 +164,19 @@ export function beatFuellen(pads, schritte, variante) {
     if (!hatDa) { const p = pads.find((q) => rolle(q) === 'perc'); if (p && aus[p.nr]) for (let i = 0; i < schritte; i += 2) aus[p.nr][i] = true; }
     return aus;
 }
+
+/** Ist im Pattern mindestens ein Schritt gesetzt? */
+export const patternBelegt = (m) => !!(m && m.spuren && m.spuren.some((sp) => sp.an.slice(0, m.schritte).some(Boolean)));
+
+/** Songkette: Pattern am Schritt `rel` (Sechzehntel ab Songanfang). { muster, idx, pos } mit pos = Stelle in der Kette; null hinter dem Ende. */
+export function songSchritt(patterns, kette, rel) {
+    if (!Array.isArray(patterns) || !Array.isArray(kette) || !(rel >= 0)) return null;
+    for (let i = 0; i < kette.length; i++) {
+        const m = patterns[kette[i]]; if (!m) continue;
+        if (rel < m.schritte) return { muster: m, idx: rel, pos: i };
+        rel -= m.schritte;
+    }
+    return null;
+}
+/** Länge der Songkette in Sechzehnteln. */
+export const songLaenge = (patterns, kette) => (kette || []).reduce((n, k) => n + ((patterns && patterns[k]) ? patterns[k].schritte : 0), 0);

@@ -335,7 +335,7 @@ for (const fk of [0.5, 2]) {
     def test_looper_ansicht(self):
         ctx, page = self.seite()
         try:
-            self.assertEqual(page.eval_on_selector_all("#ansicht button", "e => e.length"), 3)
+            self.assertEqual(page.eval_on_selector_all("#ansicht button", "e => e.length"), 4)
             page.click("#ansicht [data-a='looper']")
             self.assertTrue(page.is_visible("#looper")); self.assertTrue(page.is_hidden("#grid")); self.assertTrue(page.is_hidden("#kontext")); self.assertTrue(page.is_visible("#rec"))
             self.assertTrue(page.evaluate("document.documentElement.scrollHeight <= window.innerHeight + 1"))
@@ -413,6 +413,54 @@ for (const fk of [0.5, 2]) {
             r = page.evaluate("() => { const m = document.getElementById('msg').getBoundingClientRect(); const o = (i) => { const b = document.getElementById(i).getBoundingClientRect(); return !(b.bottom <= m.top || b.top >= m.bottom || b.right <= m.left || b.left >= m.right); }; return { h: m.height, ueber: ['mu-beat','mu-var','mu-hum','mu-fuellen','mu-mehr','mu-aus'].filter(o), pos: getComputedStyle(document.getElementById('msg')).position }; }")
             self.assertEqual(r["ueber"], []); self.assertEqual(r["pos"], "static"); self.assertEqual(r["h"], h0)
             page.click("#msg"); self.assertEqual(page.evaluate("document.getElementById('msg').textContent"), "")
+            self.assertEqual(self.fehler, [])
+        finally:
+            ctx.close()
+
+    def test_patterns_und_songkette_modell(self):
+        ctx, page = self.seite()
+        try:
+            r = page.evaluate("""async () => {
+                const M = await import('/tools/heinzpad/mod/set.js');
+                const alt = M.setBereinigen({ muster: { schritte: 32, spuren: [{ pad: 1, an: [true, false] }] } });
+                const neu = M.setBereinigen({ patterns: [{ schritte: 16, spuren: [] }, { schritte: 32, spuren: [{ pad: 2, an: [true] }] }], aktiv: 99, kette: [0, 1, 99, 'x', -1, 1] });
+                const lang = M.setBereinigen({ kette: new Array(300).fill(2) });
+                const ps = neu.patterns;
+                return { altLen: alt.patterns.length, altP0: alt.patterns[0].schritte, altRef: alt.muster === alt.patterns[0], neuAktiv: neu.aktiv, neuKette: neu.kette, langKette: lang.kette.length,
+                    s0: M.songSchritt(ps, [0, 1, 0], 0).pos, s1: M.songSchritt(ps, [0, 1, 0], 16).pos, s1i: M.songSchritt(ps, [0, 1, 0], 20).idx, s2: M.songSchritt(ps, [0, 1, 0], 48).pos, ende: M.songSchritt(ps, [0, 1, 0], 64), laenge: M.songLaenge(ps, [0, 1, 0]),
+                    belegt: [M.patternBelegt(ps[0]), M.patternBelegt(ps[1])], neuesSet: M.neuesSet('x').patterns.length };
+            }""")
+            self.assertEqual(r, {"altLen": 16, "altP0": 32, "altRef": True, "neuAktiv": 15, "neuKette": [0, 1, 1], "langKette": 128, "s0": 0, "s1": 1, "s1i": 4, "s2": 2, "ende": None, "laenge": 64, "belegt": [False, True], "neuesSet": 16})
+            self.assertEqual(self.fehler, [])
+        finally:
+            ctx.close()
+
+    def test_song_ansicht(self):
+        ctx, page = self.seite()
+        try:
+            page.click(".hp-pad >> nth=0"); page.fill("#ed-name", "Kick")
+            page.evaluate("""async () => { const f = %s; const dt = new DataTransfer(); dt.items.add(f); const i = document.getElementById('ed-datei'); i.files = dt.files; i.dispatchEvent(new Event('change')); }""" % self.WAV)
+            page.wait_for_function("document.getElementById('ed-klang').textContent.includes('ping')", timeout=8000); page.click("#ed-zu")
+            page.click("#ansicht [data-a='seq']"); page.wait_for_selector("#mu-pat")
+            self.assertEqual(page.eval_on_selector_all("#mu-pat option", "e => e.length"), 16)
+            page.click("#mu-beat"); page.wait_for_function("document.querySelectorAll('.mu-s.on').length > 0")   # P01 belegt
+            page.click("#mu-dup"); self.assertEqual(page.input_value("#mu-pat"), "1")   # Kopie nach P02, wird aktiv
+            self.assertGreater(page.eval_on_selector_all(".mu-s.on", "e => e.length"), 0)
+            page.select_option("#mu-pat", "5"); self.assertEqual(page.eval_on_selector_all(".mu-s.on", "e => e.length"), 0)   # P06 leer
+            page.click("#ansicht [data-a='song']"); self.assertTrue(page.is_visible("#song")); self.assertTrue(page.is_hidden("#grid")); self.assertTrue(page.is_hidden("#muster"))
+            self.assertEqual(page.eval_on_selector_all("#so-bank .so-p", "e => e.length"), 16)
+            self.assertTrue(page.is_disabled("#so-play"))
+            page.click("#so-bank .so-p >> nth=0"); page.click("#so-add"); page.click("#so-bank .so-p >> nth=1"); page.click("#so-add"); page.click("#so-bank .so-p >> nth=0"); page.click("#so-add")
+            self.assertEqual(page.eval_on_selector_all("#so-kette .so-c", "e => e.map((x) => x.textContent)"), ["P01", "P02", "P01"])
+            page.click("#so-links")   # der zuletzt angehängte Block ist schon markiert
+            self.assertEqual(page.eval_on_selector_all("#so-kette .so-c", "e => e.map((x) => x.textContent)"), ["P01", "P01", "P02"])
+            page.click("#so-weg"); self.assertEqual(page.eval_on_selector_all("#so-kette .so-c", "e => e.length"), 2)
+            self.assertIn("2", page.inner_text("#so-info"))
+            page.click("#so-play"); page.wait_for_function("document.getElementById('so-play').classList.contains('lauf')", timeout=4000)
+            page.wait_for_function("document.querySelector('#so-kette .so-c.lauf') !== null", timeout=6000)
+            page.wait_for_function("!document.getElementById('so-play').classList.contains('lauf')", timeout=15000)   # Songende stoppt von selbst
+            page.click("#so-leeren"); self.assertEqual(page.eval_on_selector_all("#so-kette .so-c", "e => e.length"), 2)
+            page.click("#so-leeren"); self.assertEqual(page.eval_on_selector_all("#so-kette .so-c", "e => e.length"), 0)
             self.assertEqual(self.fehler, [])
         finally:
             ctx.close()

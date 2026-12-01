@@ -43,17 +43,27 @@ const schrittHoerer = [];
 export const beiSchritt = (fn) => { schrittHoerer.push(fn); };
 /** Muster: `holen()` liefert { schritte, spuren: [{ pad, stumm, an[] }] }, `quelle(nr)` liefert { pad, buf } oder null. */
 export function setzeMuster(holen, quelle) { musterFn = holen; quelleFn = quelle; }
+let songFn = null;
+/** Songkette: `fn(rel)` liefert { muster, idx, pos } für den Schritt rel ab Songanfang oder null hinter dem Ende (dann endet der Song). */
+export function setzeSong(fn) { songFn = fn; }
+export const songLaeuft = () => !!(tr && tr.muster && tr.song);
 function musterSchritt(s, t) {
-    const m = musterFn && musterFn(); if (!m || !m.spuren.length || s < tr.musterAb) return;
-    const idx = (s - tr.musterAb) % m.schritte, mine = tr;
-    m.spuren.forEach((sp) => {
+    if (!tr || !tr.muster || s < tr.musterAb) return;
+    let m, idx, pos = -1;
+    if (tr.song && songFn) {
+        const r = songFn(s - tr.musterAb), mine0 = tr;
+        if (!r) { setTimeout(() => { if (tr === mine0 && tr.song) musterStopp(); }, Math.max(0, (t - ctx.currentTime) * 1000)); return; }
+        m = r.muster; idx = r.idx; pos = r.pos;
+    } else { m = musterFn && musterFn(); if (!m) return; idx = (s - tr.musterAb) % m.schritte; }
+    const mine = tr;
+    if (m.spuren.length) m.spuren.forEach((sp) => {
         if (sp.stumm || !sp.an[idx]) return;
         const q = quelleFn && quelleFn(sp.pad); if (!q || !q.buf || q.pad.stumm) return;
         const h = m.humanize, pd = Object.assign({}, q.pad, { modus: 'einmal' }), sv = typeof sp.vol === 'number' ? sp.vol : 1;   // sv: Spurpegel des Sequencers
-        pd.vol = (q.pad.vol === undefined ? 1 : q.pad.vol) * sv * (h ? 0.7 + Math.random() * 0.3 : 1);   // Humanize: Anschlagstärke 70 bis 100 %
-        abspielen(sp.pad, pd, q.buf, { wann: h ? Math.max(ctx.currentTime + 0.002, t + (Math.random() - 0.5) * 0.024) : t, bus: true });   // und Zeitversatz bis ±12 ms
+        pd.vol = (q.pad.vol === undefined ? 1 : q.pad.vol) * sv * (h ? 0.7 + Math.random() * 0.3 : 1);
+        abspielen(sp.pad, pd, q.buf, { wann: h ? Math.max(ctx.currentTime + 0.002, t + (Math.random() - 0.5) * 0.024) : t, bus: true });   // Humanize: Zeitversatz bis ±12 ms
     });
-    setTimeout(() => { if (tr === mine) schrittHoerer.forEach((f) => { try { f(idx); } catch (e) { /* Hörer stört nicht */ } }); }, Math.max(0, (t - ctx.currentTime) * 1000));
+    setTimeout(() => { if (tr === mine) schrittHoerer.forEach((f) => { try { f(idx, pos); } catch (e) { /* Hörer stört nicht */ } }); }, Math.max(0, (t - ctx.currentTime) * 1000));
 }
 function tick() {
     if (!tr) return;
@@ -75,10 +85,10 @@ export function taktStart() {
 }
 export const musterLaeuft = () => !!(tr && tr.muster);
 /** Muster ab dem nächsten Taktanfang spielen; startet den Takt-Geber, falls er nicht läuft (dann stoppt `musterStopp` ihn wieder). */
-export function musterStart() {
+export function musterStart(song) {
     if (!ctx) return;
     const eigen = !tr; if (!tr) taktStart();
-    tr.eigen = eigen; tr.muster = true; tr.musterAb = Math.ceil(tr.n / 16) * 16;
+    tr.eigen = eigen; tr.muster = true; tr.song = !!song; tr.musterAb = Math.ceil(tr.n / 16) * 16;
     tr.klick = eigen ? false : tr.klick;
 }
 export function musterStopp() {

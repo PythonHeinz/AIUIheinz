@@ -295,3 +295,18 @@ body[data-ansicht="looper"] #modus { display: none; } body[data-ansicht="looper"
 .mu-pegel { grid-column: 1; grid-row: 2; width: 100%; height: 18px; margin: 0; touch-action: none; accent-color: var(--c, var(--acc)); }
 .mu-spur.stumm .mu-schritte { opacity: .35; } .mu-spur.stumm .mu-name b { text-decoration: line-through; }
 .mu-zwei .mu-pegel { display: none; }
+
+/* Song-Ansicht: Pattern-Bank und Songkette; Pattern-Zeile im Sequencer */
+#song { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 6px; overflow-y: auto; overscroll-behavior: contain; }
+#song .caps { margin: 6px 0 2px; }
+.so-bank { display: grid; grid-template-columns: repeat(8, 1fr); gap: 5px; }
+.so-p { min-height: 44px; border-radius: 6px; border: 2px solid var(--hp-seg-kante, var(--ol)); background: var(--hp-seg, var(--card)); color: var(--sub); font: 700 .68rem var(--font); padding: 0; cursor: pointer; }
+.so-p.belegt { color: var(--txt); border-color: color-mix(in srgb, var(--k0) 60%, var(--hp-seg-kante, var(--ol))); }
+.so-p.on { background: var(--acc); border-color: var(--acc); color: var(--onacc, #fff); }
+.so-kette { display: flex; flex-wrap: wrap; gap: 5px; min-height: 48px; padding: 6px; border-radius: 10px; border: 1px solid var(--hp-kante, var(--edge)); background: var(--hp-karte, var(--card)); }
+.so-c { min-width: 46px; min-height: 40px; border-radius: 6px; border: 2px solid var(--hp-seg-kante, var(--ol)); background: var(--hp-seg, var(--card)); color: var(--txt); font: 700 .74rem var(--font); padding: 0 6px; cursor: pointer; }
+.so-c.leer { opacity: .5; } .so-c.sel { border-color: var(--k2); box-shadow: 0 0 0 2px color-mix(in srgb, var(--k2) 40%, transparent); } .so-c.lauf { background: var(--k2); color: #111; border-color: var(--k2); }
+.so-akt, .so-spiel { margin: 0; flex-wrap: nowrap; gap: 6px; } .so-akt .pill, .so-spiel .pill { min-height: 44px; flex: 1; padding: 0 6px; font-size: .74rem; } .so-akt #so-add { flex: 2; } #so-links, #so-rechts { flex: 0 0 44px; }
+#so-play { flex: 2; font-weight: 800; } #so-play.lauf { background: #ef4444; border-color: #ef4444; color: #fff; }
+body[data-ansicht="song"] #modus { display: none; } body[data-ansicht="song"] .hp-bar .hp-stop { flex: 1; }
+.mu-patzeile { margin: 0; flex-wrap: nowrap; gap: 6px; } .mu-patlabel { flex: 1; display: flex; align-items: center; gap: 8px; font-size: .72rem; color: var(--sub); } .mu-patlabel .sel { flex: 1; min-height: 38px; } #mu-dup { min-height: 38px; flex: 0 0 auto; font-size: .74rem; }

@@ -1,7 +1,7 @@
 /* tools/heinzpad/ui/muster.js – Ansicht „Sequencer“ (16 Schritte je Takt). Spuren entstehen automatisch aus den Pads der aktiven Bank, die einen Klang haben; keine Auswahllisten.
  * Das Muster liegt im Set (`S.set.muster`, je Pad eine Spur, die beim ersten Antippen eines Schritts angelegt wird); Änderungen wirken sofort, auch während es spielt. */
 import { S, K, t, sichern, pad, padNr, laden, msg } from './state.js';
-import { musterBereinigen, beatFuellen, GRENZEN } from '../mod/set.js';
+import { musterBereinigen, beatFuellen, GRENZEN, PATTERNS, patternBelegt, songSchritt } from '../mod/set.js';
 import { HeinzProviders as PV } from '../../../lib/providers.js';
 import { rolleVon, luckenAuftrag, ghostPruefen, variieren, akzenteAus } from '../mod/kimuster.js';
 
@@ -11,7 +11,30 @@ let ghost = null, ac = null;   // ghost: { art: 'var'|'luecken', seed, spuren: {
 const SICHTBAR = 5;
 const padName = (nr) => pad(nr).name || t('padNr', { n: nr + 1 });
 
-function muster() { S.set.muster = musterBereinigen(S.set.muster); return S.set.muster; }
+function muster() {
+    const k = S.set;
+    if (!Array.isArray(k.patterns) || k.patterns.length !== PATTERNS) { const alt = k.muster; k.patterns = Array.from({ length: PATTERNS }, (_, i) => musterBereinigen(i === 0 ? alt : null)); k.aktiv = 0; }
+    if (!Number.isInteger(k.aktiv) || k.aktiv < 0 || k.aktiv >= PATTERNS) k.aktiv = 0;
+    if (!Array.isArray(k.kette)) k.kette = [];
+    k.patterns[k.aktiv] = musterBereinigen(k.patterns[k.aktiv]); k.muster = k.patterns[k.aktiv]; return k.muster;
+}
+export const patternName = (i) => 'P' + String(i + 1).padStart(2, '0');
+/** Pattern `i` zum Bearbeiten (Sequencer) wählen. */
+export function patternWaehlen(i) {
+    if (!(i >= 0 && i < PATTERNS)) return;
+    muster(); S.set.aktiv = i; ghost = null; muster(); sichern(); document.dispatchEvent(new Event('hp-pattern-gewechselt'));
+}
+function patternListe() {
+    const sel = $('mu-pat'); muster();
+    sel.textContent = ''; S.set.patterns.forEach((m, i) => { const o = document.createElement('option'); o.value = String(i); o.textContent = patternName(i) + (patternBelegt(m) ? ' \u25CF' : ''); sel.appendChild(o); });
+    sel.value = String(S.set.aktiv);
+}
+function patternDuplizieren() {
+    muster(); const frei = S.set.patterns.findIndex((m, i) => i !== S.set.aktiv && !patternBelegt(m));
+    if (frei < 0) { msg(t('muPatVoll'), 'warn'); return; }
+    S.set.patterns[frei] = musterBereinigen(JSON.parse(JSON.stringify(S.set.patterns[S.set.aktiv])));
+    patternWaehlen(frei); msg(t('muPatKopiert', { p: patternName(frei) }), '');
+}
 /** Was der Takt-Geber spielt: das Muster, bei offener Vorschau mit den Ghost-Schritten (sie klingen live mit). */
 function spielMuster() {
     const m = muster(); if (!ghost) return m;
@@ -61,7 +84,7 @@ export function zeichnen() {
     $('mu-mehr').hidden = pads.length <= SICHTBAR; $('mu-mehr').textContent = t(alle ? 'muWeniger' : 'muMehr', { n: pads.length });
     $('mu-leer').hidden = !!pads.length; nums.hidden = !pads.length;
     $('mu-beat').disabled = !pads.length; $('mu-var').disabled = $('mu-fuellen').disabled = !pads.length;
-    playLabel(); statusText(-1); ghostLeiste();
+    patternListe(); playLabel(); statusText(-1); ghostLeiste();
     zeigen.forEach((nr, z) => {
         const p = pad(nr), sp = spur(nr, false), meta = p.klang && S.klaenge.get(p.klang);
         const zeile = document.createElement('div'); zeile.className = 'mu-spur hp-c' + p.farbe;
@@ -139,6 +162,9 @@ async function lueckenBauen() {
 }
 
 export function init() {
+    K.setzeSong((rel) => songSchritt(S.set.patterns, S.set.kette, rel));
+    $('mu-pat').addEventListener('change', () => { patternWaehlen(+$('mu-pat').value); zeichnen(); });
+    $('mu-dup').addEventListener('click', () => { patternDuplizieren(); zeichnen(); });
     K.setzeMuster(() => (S.set ? spielMuster() : null), (nr) => { const p = pad(nr), b = p.klang ? K.gepuffert(p.klang) : null; return b ? { pad: p, buf: b } : null; });
     $('mu-play').addEventListener('click', () => {
         if (K.musterLaeuft()) { K.musterStopp(); zeichnen(); return; }
