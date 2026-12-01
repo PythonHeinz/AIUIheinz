@@ -3109,6 +3109,26 @@ class PageTest(unittest.TestCase):
         self.assertEqual(page.evaluate("JSON.parse(localStorage.getItem('heinz_settings')).catalogProbe"), 7)
         self.assertEqual(self.errors, [])
 
+    def test_person_keys_are_plastic_caps_in_dark_and_metal_toggles_in_light(self):
+        page = self.new_page()
+        page.set_viewport_size({"width": 426, "height": 803})
+        page.goto(self.srv.base + "/dashboard.html")
+        page.wait_for_selector(".mode-pill")
+        self.assertEqual(page.locator(".mode-pill svg.tg").count(), 6, "one toggle drawing per person")
+        page.evaluate("document.documentElement.dataset.theme = 'dk'")
+        self.assertEqual(page.evaluate("getComputedStyle(document.querySelector('.mode-pill .tg')).display"), "none", "dark: plastic caps, no toggle")
+        page.evaluate("document.documentElement.dataset.theme = 'lt'")
+        self.assertEqual(page.evaluate("getComputedStyle(document.querySelector('.mode-pill .tg')).display"), "block", "light: metal toggles")
+        up = page.evaluate("[...document.querySelectorAll('.mode-pill')].map(b => getComputedStyle(b.querySelector('.tg .up')).display)")
+        self.assertEqual(up.count("inline"), 1, "exactly the chosen person has its lever up")
+        boxes = page.eval_on_selector_all("#mode-bar .mode-pill", "els => els.map(e => { const r = e.getBoundingClientRect(); return [r.left, r.right, r.height]; })")
+        self.assertLessEqual(boxes[-1][1], 426)
+        self.assertEqual(page.evaluate("document.documentElement.scrollWidth"), 426, "nothing runs out of the phone width")
+        page.click("#mode-bar [data-mode=audit]")
+        self.assertTrue(page.evaluate("document.querySelector('#mode-bar [data-mode=audit]').classList.contains('active')"))
+        self.assertEqual(page.evaluate("getComputedStyle(document.querySelector('#mode-bar [data-mode=audit] .tg .up')).display"), "inline", "a tap throws the lever")
+        self.assertEqual(self.errors, [])
+
     def test_bell_sits_under_the_first_key_and_the_status_text_opens_without_moving_its_neighbours(self):
         page = self.new_page()
         page.goto(self.srv.base + "/dashboard.html")

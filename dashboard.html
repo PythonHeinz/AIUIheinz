@@ -140,15 +140,33 @@
         .mode-pill:disabled { opacity: .5; }
 
 
-        /* Gehäuse (Entwurf 01.12.2026, Entwickler): Kopfbereich bis unter die Personenleiste als Armaturenbrett; Personentasten sitzen versenkt in schwarzen Schächten.
-           Nur im Dashboard. Hell: schlichte Platzhalterwerte, die Metall-Kippschalter folgen in einem eigenen Schritt. */
-        :root { --house: #17181b; --house-edge: #2c2e33; --house-hi: #34363c; --house-lo: #0a0a0b; --well: #050506; --well-hi: #34363c; --well-in: inset 0 3px 6px #000; --cap: #25262b; --cap-hi: #3d3f46; --cap-lo: #000; --cap-down: #141518; --cap-in: inset 0 3px 5px rgba(0,0,0,.9); }
-        :root[data-theme="lt"] { --house: #e4e7ec; --house-edge: #c9ced6; --house-hi: #fff; --house-lo: #b4bbc6; --well: #b9c0ca; --well-hi: #fff; --well-in: inset 0 2px 4px rgba(0,0,0,.28); --cap: #f7f8fa; --cap-hi: #fff; --cap-lo: #98a1ae; --cap-down: #e3e6eb; --cap-in: inset 0 2px 4px rgba(0,0,0,.3); }
-        @media (prefers-color-scheme: light) { :root[data-theme="auto"] { --house: #e4e7ec; --house-edge: #c9ced6; --house-hi: #fff; --house-lo: #b4bbc6; --well: #b9c0ca; --well-hi: #fff; --well-in: inset 0 2px 4px rgba(0,0,0,.28); --cap: #f7f8fa; --cap-hi: #fff; --cap-lo: #98a1ae; --cap-down: #e3e6eb; --cap-in: inset 0 2px 4px rgba(0,0,0,.3); } }
-        .house { position: relative; flex: none; margin-top: 8px; padding: 8px 10px 9px; background: var(--house); border: 1px solid var(--house-edge); border-bottom: 3px solid var(--house-lo); border-radius: 24px 24px 6px 6px; box-shadow: inset 0 1px 0 var(--house-hi); }
+        /* Gehäuse (Entwurf 01.12.2026, Entwickler): der Kopf bis unter die Personenleiste ist ein altes Bedienpult. Dunkel: Elektro-Prüfgerät (schwarze Strukturlackplatte, versenkte
+           Kunststofftasten, Stahlschrauben). Hell: braunes Gerät mit weißer, gefräster Resopalplatte (Fasenkante, Messingschrauben) und Metall-Kippschaltern in Sechskantmuttern.
+           Alles über Tokens, damit beide Bauarten dieselbe Struktur haben. Nur im Dashboard. */
+        :root { --house: #17181b; --house-edge: #2c2e33; --house-hi: #34363c; --house-lo: #0a0a0b; --house-bevel: inset 0 1px 0 #34363c, inset 0 0 0 3px #131417, inset 0 0 0 4px #25272b;
+                --house-tex: radial-gradient(rgba(255,255,255,.045) 1px, transparent 1.3px);
+                --groove: #08090a; --groove-hi: #2b2d32; --screw-hi: #9aa0aa; --screw-lo: #2f3238; --screw-slot: #08090a;
+                --well: #050506; --well-hi: #34363c; --well-in: inset 0 3px 6px #000; --cap: #25262b; --cap-hi: #3d3f46; --cap-lo: #000; --cap-down: #141518; --cap-in: inset 0 3px 5px rgba(0,0,0,.9);
+                --pill-h: 66px; --cap-h: 34px; --pill-pad: 4px 3px 0; --mark-w: 2px; --home-w: 1px; --tg-show: none; }
+        :root[data-theme="lt"] { --house: #ece9e1; --house-edge: #c4bfb2; --house-hi: #fff; --house-lo: #a9a395; --house-bevel: inset 0 1px 0 #fff, inset 0 0 0 3px #f6f4ee, inset 0 0 0 4px #cfcabd;
+                --house-tex: none; --groove: #b9b3a5; --groove-hi: #fff; --screw-hi: #f3e2a8; --screw-lo: #8a6d1f; --screw-slot: #4a3a0e;
+                --well: transparent; --well-hi: transparent; --well-in: none; --cap: transparent; --cap-hi: transparent; --cap-lo: transparent; --cap-down: transparent; --cap-in: none;
+                --pill-h: 84px; --cap-h: 18px; --pill-pad: 2px 0 0; --mark-w: 0px; --home-w: 0px; --tg-show: block; }
+        @media (prefers-color-scheme: light) { :root[data-theme="auto"] { --house: #ece9e1; --house-edge: #c4bfb2; --house-hi: #fff; --house-lo: #a9a395; --house-bevel: inset 0 1px 0 #fff, inset 0 0 0 3px #f6f4ee, inset 0 0 0 4px #cfcabd;
+                --house-tex: none; --groove: #b9b3a5; --groove-hi: #fff; --screw-hi: #f3e2a8; --screw-lo: #8a6d1f; --screw-slot: #4a3a0e;
+                --well: transparent; --well-hi: transparent; --well-in: none; --cap: transparent; --cap-hi: transparent; --cap-lo: transparent; --cap-down: transparent; --cap-in: none;
+                --pill-h: 84px; --cap-h: 18px; --pill-pad: 2px 0 0; --mark-w: 0px; --home-w: 0px; --tg-show: block; } }
+        .house { position: relative; flex: none; margin-top: 8px; padding: 10px 10px 16px; border: 1px solid var(--house-edge); border-bottom: 3px solid var(--house-lo); border-radius: 24px 24px 6px 6px; box-shadow: var(--house-bevel);
+                 background:
+                   radial-gradient(circle closest-side at 35% 30%, var(--screw-hi), var(--screw-lo) 86%, transparent 90%) top 9px left 10px / 10px 10px no-repeat,
+                   radial-gradient(circle closest-side at 35% 30%, var(--screw-hi), var(--screw-lo) 86%, transparent 90%) top 9px right 10px / 10px 10px no-repeat,
+                   radial-gradient(circle closest-side at 35% 30%, var(--screw-hi), var(--screw-lo) 86%, transparent 90%) bottom 2px left 6px / 10px 10px no-repeat,
+                   radial-gradient(circle closest-side at 35% 30%, var(--screw-hi), var(--screw-lo) 86%, transparent 90%) bottom 2px right 6px / 10px 10px no-repeat,
+                   var(--house-tex) 0 0 / 4px 4px,
+                   var(--house); }
         .house .top { height: 60px; max-height: 60px; }
         .house .srow { margin: 0 0 6px; }
-        .house .modes { margin-top: 0; gap: 5px; }
+        .house .modes { margin-top: 0; gap: 5px; padding-top: 7px; border-top: 1px solid var(--groove); box-shadow: inset 0 1px 0 var(--groove-hi); }   /* gefräste Nut über den Tasten */
         .house + .bar { margin-top: 10px; }
         /* Glocke mittig unter der ersten Taste (nicht unter dem Logo), 85 % der alten Größe; die Statuspunkt-Einrückung rechnet mit der neuen Zellbreite */
         .house .srow .bellcell { width: calc((100% - 25px) / 6); }
@@ -159,14 +177,20 @@
         /* Statusmeldung: Tippen klappt sie zweizeilig als Blase auf, die Zeile selbst behält ihre Höhe, Glocke und Equalizer wackeln nicht */
         #preload-status.st-open { position: relative; z-index: 6; height: auto; min-height: 28px; line-height: 1.25; padding: 4px 8px; margin-left: -8px; background: var(--house); border: 1px solid var(--house-edge); border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,.35); display: flex; align-items: center; }
         body.kbd .house, body.kbd-ctx .house { display: none; }
-        .mode-pill { height: 66px; padding: 4px 3px 0; justify-content: flex-start; gap: 2px; background: var(--well); border-radius: 12px; box-shadow: var(--well-in), 0 1px 0 var(--well-hi); }
-        .mode-pill .mi { width: 100%; height: 34px; border-radius: 7px; background: var(--cap); box-shadow: inset 0 1px 0 var(--cap-hi), 0 2px 0 var(--cap-lo); color: var(--sub); transition: transform .08s ease; }
-        .mode-pill:active:not(:disabled) .mi, .mode-pill.active .mi { background: var(--cap-down); transform: translateY(1px); box-shadow: inset 0 -2px 0 var(--mc), var(--cap-in); color: var(--mc); }
-        .mode-pill.active .mi { box-shadow: inset 0 -2px 0 var(--mc), var(--cap-in); }
+        /* Personentasten: dunkel Kunststoffkappe im Schacht, hell Kippschalter (die Zeichnung `.tg` liefert lib/dashboard/preload.js, die Farbverläufe liegen einmal im `<svg id="tg-defs">`) */
+        .mode-pill { height: var(--pill-h); padding: var(--pill-pad); justify-content: flex-start; gap: 2px; background: var(--well); border-radius: 12px; box-shadow: var(--well-in), 0 1px 0 var(--well-hi); }
+        .mode-pill .mi { width: 100%; height: var(--cap-h); border-radius: 7px; background: var(--cap); box-shadow: inset 0 1px 0 var(--cap-hi), 0 2px 0 var(--cap-lo); color: var(--sub); transition: transform .08s ease; }
+        .mode-pill:active:not(:disabled) .mi, .mode-pill.active .mi { background: var(--cap-down); transform: translateY(calc(var(--mark-w) / 2)); box-shadow: inset 0 calc(-1 * var(--mark-w)) 0 var(--mc), var(--cap-in); color: var(--mc); }
         .mode-pill:active:not(.active):not(:disabled) .mi { box-shadow: var(--cap-in); color: var(--txt); }
         .mode-pill.home::before { display: none; }
-        .mode-pill.home .mi { outline: 1px solid color-mix(in srgb, var(--txt) 22%, transparent); outline-offset: -1px; }
+        .mode-pill.home .mi { outline: var(--home-w) solid color-mix(in srgb, var(--txt) 22%, transparent); outline-offset: -1px; }
         .mode-pill .mn { margin-top: 1px; font-size: .74rem; }
+        .mode-pill .tg { display: var(--tg-show); width: 100%; height: 46px; flex: none; overflow: visible; }
+        .tg .up { display: none; } .mode-pill.active .tg .up { display: inline; } .mode-pill.active .tg .dn { display: none; }
+        .tg .jewel { fill: var(--mc); }
+        .mode-pill:active:not(:disabled) .tg .lv { transform: translateY(2px); }
+        .tg .lv { transition: transform .1s ease; }
+        #tg-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
 
         /* Chat-Leiste */
         .bar { display: flex; align-items: center; gap: 2px; height: 44px; flex: none; background: color-mix(in srgb, var(--bg) 93%, var(--acc) 7%); border: 1px solid color-mix(in srgb, var(--acc) 55%, transparent); box-shadow: 0 0 10px color-mix(in srgb, var(--acc) 20%, transparent); border-radius: 22px; padding: 0 3px; box-sizing: border-box; margin-top: 8px; }
@@ -349,6 +373,11 @@
 </head>
 <body>
     <div class="bscrim" id="bscrim"></div>
+    <svg id="tg-defs" aria-hidden="true" focusable="false"><defs>
+        <linearGradient id="tg-nut" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbfbfc"/><stop offset=".5" stop-color="#c3c9d1"/><stop offset="1" stop-color="#8d95a1"/></linearGradient>
+        <linearGradient id="tg-rod" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8d95a1"/><stop offset=".4" stop-color="#f6f8fb"/><stop offset="1" stop-color="#98a0ac"/></linearGradient>
+        <radialGradient id="tg-hole" cx=".5" cy=".4" r=".6"><stop offset="0" stop-color="#34373d"/><stop offset="1" stop-color="#0c0d0f"/></radialGradient>
+    </defs></svg>
     <section class="bsheet" id="sh-meldungen" aria-label="Messages"><div class="grab"></div><div class="bs-h"><h3 data-i18n="mvTitle">Messages</h3><button class="pill" id="mv-close" type="button" data-i18n="mvClose">Close</button></div><div class="bs-b"><div class="mv-list" id="mv-list"></div><div class="mv-foot"><button class="pill" id="mv-more" type="button" data-i18n="mvMore">More</button></div></div></section>
     <div class="app">
         <div class="house" id="house">
