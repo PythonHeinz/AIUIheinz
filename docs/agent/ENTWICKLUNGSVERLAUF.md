@@ -1326,3 +1326,6 @@ Auf Wunsch des Entwicklers (beide Werkzeuge fertig) neun Aufgabenkapitel, je Wer
 
 ## 01.12.2026 – Dashboard: gehaltene LED im Hellmodus mit Mittellinie und Hof (Strang AIUIheinz-Design, `lib/core.css`)
 - Zustand „gehalten“ (Person nicht gewählt, eigener Zustand bleibt): feine helle Mittellinie (#ffd98a) auf kräftigem Bernstein und ein eigener Hof, schwächer als die aktive LED. Nur Hellmodus; dunkel unverändert.
+
+## 01.12.2026 – Dashboard: LED im Hellmodus, aktiv mit heller Mitte, gehalten reines Bernstein (Strang AIUIheinz-Design, `lib/core.css`)
+- Handyfoto 04:40: Hell leuchteten beide Zustände gleich bernsteinfarben. Jetzt aktiv: fast weiße Mitte, nach außen Bernstein (Radialverlauf, Hof unverändert); gehalten: durchgehend Bernstein, Hof schwächer. Die Mittellinie vom Vorgänger entfällt. Dunkel unverändert.
