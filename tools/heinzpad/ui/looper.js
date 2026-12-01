@@ -10,7 +10,8 @@ import * as LP from '../mod/looper.js';
 import * as ER from '../mod/erzeugen.js';
 
 const $ = (id) => document.getElementById(id);
-const L = { takte: 4, t1: { stumm: false, vol: 1, lock: false }, t2: null, lock2: false, t3: null, rec: null, tonart: null, vi: 0, erzeugt: false, phase: null };
+const VOR = (() => { try { const v = +localStorage.getItem('hp-vorlauf'); return [0, 1, 2, 4].includes(v) && localStorage.getItem('hp-vorlauf') !== null ? v : 2; } catch (e) { return 2; } })();
+const L = { vor: VOR, takte: 4, t1: { stumm: false, vol: 1, lock: false }, t2: null, lock2: false, t3: null, rec: null, tonart: null, vi: 0, erzeugt: false, phase: null };
 const BEGLEITUNG = VORLAGEN.filter((v) => v.id.startsWith('back_'));
 const lang = () => (document.documentElement.lang === 'de' ? 'de' : 'en');
 const vorlage = () => BEGLEITUNG[L.vi % BEGLEITUNG.length];
@@ -55,6 +56,7 @@ export function zeichnen() {
     $('lo-t2-play').disabled = !t2; $('lo-t2-pad').disabled = !t2 || !t2.klangId;
     $('lo-t2-play').textContent = t2 && t2.voice && t2.voice.laeuft() && !t2.stumm ? '⏸' : '▶';
     document.querySelectorAll('#lo-takte button').forEach((b) => { b.classList.toggle('on', +b.dataset.b === L.takte); b.disabled = !!L.rec; });
+    document.querySelectorAll('#lo-vor button').forEach((b) => { b.classList.toggle('on', +b.dataset.v === L.vor); b.disabled = !!L.rec; });
     const z = ER.zustand(), v = vorlage();
     $('lo-vorschlag').textContent = t('loVorschlag', { n: L.t2 ? t2.name : S.set.name, i: lang() === 'de' ? v.de : v.en });
     $('lo-ki-hinweis').textContent = !z.online ? t('hinOnline') : !z.schluessel ? t('hinKey') : t('loHinweis', { i: lang() === 'de' ? v.de : v.en, k: tonartText(tonartName()), bpm: S.set.bpm });
@@ -99,11 +101,18 @@ function aufFreieTaste(klang, name, farbeNr, takte) {
 export async function aufnahme() {
     if (L.rec) { L.rec.abbrechen(); return; }
     await K.starten(); taktSichern();
-    S.set.bpm = S.set.bpm;
+    const klickAlt = S.set.klick, zaehler = $('lo-count'), beatS = 60 / S.set.bpm;
+    const zaehlerAus = () => { zaehler.hidden = true; zaehler.classList.remove('rec'); K.setzeTakt({ bpm: S.set.bpm, quant: S.set.quant, raster: S.set.raster, klick: klickAlt }); };
     try {
-        L.rec = await LP.aufnehmen({ takte: L.takte, bpm: S.set.bpm, latenzMs: latenzMs(), bei: (p) => { if (L.phase !== p.phase) { L.phase = p.phase; statusText(); } } });
+        if (L.vor > 0) K.setzeTakt({ bpm: S.set.bpm, quant: S.set.quant, raster: S.set.raster, klick: true });   // beim Einzählen immer hörbarer Klick
+        L.rec = await LP.aufnehmen({ takte: L.takte, bpm: S.set.bpm, latenzMs: latenzMs(), vorlauf: L.vor, bei: (p) => {
+            if (L.phase !== p.phase) { L.phase = p.phase; statusText(); }
+            zaehler.hidden = false;
+            if (p.phase === 'wartet') { const n = Math.max(1, Math.ceil(p.rest / beatS - 0.02)); zaehler.classList.remove('rec'); zaehler.innerHTML = n + '<small>' + t('loZaehlt', { b: n }) + '</small>'; }
+            else { zaehler.classList.add('rec'); const b = Math.min(L.takte, Math.floor(p.pos * L.takte) + 1); zaehler.innerHTML = '\u25CF ' + t('loGo') + '<small>' + t('loAufnahmeLaeuft', { b, n: L.takte }) + '</small>'; }
+        } });
         L.phase = 'wartet'; zeichnen();
-        const r = await L.rec.fertig; L.rec = null; L.phase = null;
+        const r = await L.rec.fertig; L.rec = null; L.phase = null; zaehlerAus();
         const ctx = K.kontext(), buf = ctx.createBuffer(1, r.daten.length, r.rate); buf.copyToChannel(r.daten, 0);
         stimmeStoppen(L.t2);
         S.aufnahme = { daten: r.daten, rate: r.rate, bpm: r.bpm };   // Anschläge für die KI im Sequencer
@@ -113,7 +122,7 @@ export async function aufnahme() {
         L.t2.klangId = await klangAblegen(L.t2, { name: t('loName'), art: 'aufnahme', ki: false });
         msg(t('loOk', { t: L.tonart ? tonartText(L.tonart.name) : '?' }), '');
     } catch (e) {
-        L.rec = null; L.phase = null;
+        L.rec = null; L.phase = null; zaehlerAus();
         const c = e && e.message; if (c !== 'ABBRUCH') msg(t(['MIC', 'LEISE', 'TAKT'].includes(c) ? 'loFehler_' + c : 'aufnahmeFehler', { e: c || 'error' }), 'warn');
     }
     zeichnen();
@@ -164,6 +173,7 @@ function schleifeAnimation() {
 
 export function init(oeffneMenue) {
     $('lo-t2-rec').addEventListener('click', aufnahme);
+    $('lo-vor').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => { if (!L.rec) { L.vor = +b.dataset.v; try { localStorage.setItem('hp-vorlauf', String(L.vor)); } catch (e) { /* ohne Speicher */ } zeichnen(); } }));
     $('lo-takte').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => { if (!L.rec) { L.takte = +b.dataset.b; zeichnen(); } }));
     $('lo-t1-play').addEventListener('click', async () => {
         await K.starten();

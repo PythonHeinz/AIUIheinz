@@ -1540,3 +1540,6 @@ Auf Hinweis des Entwicklers (Bedienung leicht geändert; Fokus Engine, Modelle, 
 - Behoben: `main.js` misst Kopfzeile und Fußleiste (ResizeObserver) und setzt `--hp-kopf`/`--hp-fuss`; `.hp-bar` hat `min-height` statt fester Höhe. Test `test_sequencer_unten_nicht_verdeckt`. Auf dem Gerät noch nicht geprüft.
 
 - Auslieferung vorbereitet: Branch `release/inciheinz-2026-12-01c` in INCIheinz-app (Commit c168e45 auf ed80729, Paket Build 20261201-181430, ersetzt nur App-Dateien, `src/` bleibt als Archiv). `main` dort steht weiter auf ed80729 und wird nach Handytest des Hub-Stands und Freigabe des Entwicklers per Fast-Forward umgesetzt (Sicherung: `sicherung/main-vor-portierung-2026-12-01` und `release/inciheinz-2026-12-01b`).
+
+### 2026-12-01 – heinzPAD: Looper-Vorlauf (Einzählen)
+- Wunsch vom Handy: Zeit zum Einsteigen vor der Aufnahme. Neu: Auswahl 0/1/2/4 Takte Vorlauf (Standard 2, in localStorage `hp-vorlauf`), Klick wird beim Einzählen erzwungen und danach zurückgesetzt, große Countdown-Anzeige (`#lo-count`) in Schlägen, dann „LOS“ mit Taktzähler. `mod/looper.js`: Parameter `vorlauf` verschiebt den Aufnahmebeginn (und den Impuls) um n Takte. Test im Looper-Test (simuliertes Mikrofon). Auf dem Gerät nicht geprüft (HP1.28).

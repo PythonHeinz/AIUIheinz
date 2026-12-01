@@ -4,7 +4,7 @@
  * Dessen Position im Strom ist der Taktanfang in Abtastwerten; die Spielerin hat zum gehörten Klick gespielt, ihr Signal liegt deshalb um den gemessenen Versatz (ms) später im Strom.
  * Ausschnitt = [Impuls + Versatz, + Länge der Takte]. So bleiben Blockgrößen und Zeitstempel des Geräts ohne Einfluss.
  *   schneiden(mic, dig, rate, latenzMs, dauerS)   rein: Float32Array des Ausschnitts oder null
- *   aufnehmen({ takte, bpm, latenzMs, bei })       -> { abbrechen(), fertig: Promise<{ daten, rate, dauer, takte, bpm }> }; Fehler: 'MIC', 'LEISE', 'TAKT' (Takt-Geber läuft nicht), 'ABBRUCH'
+ *   aufnehmen({ takte, bpm, latenzMs, vorlauf, bei }) -> { abbrechen(), fertig: Promise<{ daten, rate, dauer, takte, bpm }> }; Fehler: 'MIC', 'LEISE', 'TAKT' (Takt-Geber läuft nicht), 'ABBRUCH'
  *   schleife(buf, { wann, dauer, pegel })          -> { stopp(), pegel(v), start }   Wiedergabe in Schleife über genau `dauer` Sekunden, ab Uhrzeit `wann` */
 import * as K from './klang.js';
 
@@ -17,11 +17,11 @@ export function schneiden(mic, dig, rate, latenzMs, dauerS) {
     return aus;
 }
 
-export async function aufnehmen({ takte = 4, bpm = 120, latenzMs = 0, bei } = {}) {
+export async function aufnehmen({ takte = 4, bpm = 120, latenzMs = 0, vorlauf = 0, bei } = {}) {   // vorlauf: Takte Einzählen nach dem nächsten Taktanfang, bevor die Aufnahme zählt
     const ctx = K.kontext(); if (!ctx) throw new Error('TAKT');
     let strom;
     try { strom = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }); } catch (e) { throw new Error('MIC'); }
-    const tStart = K.naechsterTaktbeginn(ctx.currentTime + 0.6);
+    const t0 = K.naechsterTaktbeginn(ctx.currentTime + 0.6), tStart = t0 === null ? null : t0 + Math.max(0, vorlauf) * 240 / bpm;
     if (tStart === null) { strom.getTracks().forEach((x) => x.stop()); throw new Error('TAKT'); }
     const dauer = takte * 240 / bpm, rate = ctx.sampleRate, ende = tStart + dauer + (latenzMs || 0) / 1000 + 0.25;
     const quelle = ctx.createMediaStreamSource(strom), merger = ctx.createChannelMerger(2), sp = ctx.createScriptProcessor(2048, 2, 1), still = ctx.createGain();

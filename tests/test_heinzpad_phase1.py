@@ -346,6 +346,18 @@ for (const fk of [0.5, 2]) {
             page.click("#lo-t1-mute"); self.assertEqual(page.get_attribute("#lo-t1-mute", "aria-pressed"), "true")
             page.click("#lo-takte [data-b='8']"); self.assertIn("on", page.get_attribute("#lo-takte [data-b='8']", "class").split())
             v0 = page.inner_text("#lo-vorschlag"); page.click("#lo-vorschlag"); self.assertNotEqual(page.inner_text("#lo-vorschlag"), v0)
+            # Vorlauf: Standard 2 Takte, wählbar, bleibt gespeichert
+            self.assertIn("on", page.get_attribute("#lo-vor [data-v='2']", "class").split())
+            page.click("#lo-vor [data-v='4']"); self.assertIn("on", page.get_attribute("#lo-vor [data-v='4']", "class").split())
+            self.assertEqual(page.evaluate("localStorage.getItem('hp-vorlauf')"), "4")
+            self.assertTrue(page.evaluate("document.documentElement.scrollHeight <= window.innerHeight + 1"))
+            # simuliertes Mikrofon: Countdown erscheint, Klick wird erzwungen, Abbrechen räumt auf
+            page.evaluate("""() => { navigator.mediaDevices.getUserMedia = async () => { const c = new AudioContext(), d = c.createMediaStreamDestination(); return d.stream; }; }""")
+            page.click("#lo-t2-rec")
+            page.wait_for_function("!document.getElementById('lo-count').hidden && /\\d/.test(document.getElementById('lo-count').textContent)", timeout=6000)
+            self.assertIn("Count-in", page.inner_text("#lo-count"))
+            page.click("#lo-t2-rec")
+            page.wait_for_function("document.getElementById('lo-count').hidden", timeout=4000)
             # Aufnahme ohne Mikrofon: klare Meldung, nichts bleibt hängen
             page.evaluate("() => { navigator.mediaDevices.getUserMedia = () => Promise.reject(new Error('x')); }")
             page.click("#lo-t2-rec")
