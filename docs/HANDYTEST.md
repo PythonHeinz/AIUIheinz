@@ -596,3 +596,4 @@ Nach `git pull` und `bash start.sh`: Hub › Werkzeuge › heinzPAD.
 - HP1.8: Ton läuft weiter, wenn die App im Hintergrund oder der Bildschirm gesperrt ist (wie HP0, jetzt mit Schleife).
 **Ergebnis:** steht aus.
 - HP1.20: Looper (REC im Deck): Track 2 aufnehmen (2/4/8 Takte) mit gespielter Gitarre bei laufendem Metronom: beginnt die Schleife exakt auf der Eins (mit eingetragener Latenz)? Wird die Tonart plausibel erkannt? Track 3 „Begleitung erzeugen“ (online erlaubt, Schlüssel): passt Tempo und Tonart, Übernehmen legt den Klang auf eine freie Taste? Hell/Dunkel: Schritte gut sichtbar, 2-Takt-Sequencer ohne Verdeckung?
+- HP1.21: Zurück-Geste: im Menü, im Editor, im Sequencer und im Looper jeweils von links wischen. Schließt sie zuerst diese Ebene und führt erst von den Tasten aus zum Hub?

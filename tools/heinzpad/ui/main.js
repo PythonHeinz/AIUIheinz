@@ -227,6 +227,26 @@ function leiste() {
     $('k-mute').addEventListener('click', () => { if (Number.isInteger(S.kontext)) padSetzen(S.kontext, { stumm: !pad(S.kontext).stumm }); });
 }
 
+/* Zurück-Geste / Zurück-Taste: schließt zuerst Menü, dann Editor, dann Sequencer/Looper; erst danach geht es zum Hub. */
+function zurueckEbenen() {
+    const offen = () => [!$('menue').hidden, !$('editor').hidden, S.ansicht !== 'pads'].filter(Boolean).length;
+    let gedrueckt = 0, still = 0;
+    const abgleich = () => { while (gedrueckt < offen()) { history.pushState({ hp: gedrueckt + 1 }, ''); gedrueckt++; } };
+    window.addEventListener('popstate', () => {
+        if (still > 0) { still--; return; }
+        if (gedrueckt <= 0) return;
+        gedrueckt--;
+        if (!$('menue').hidden) $('menue').hidden = true;
+        else if (!$('editor').hidden) Editor.schliessen();
+        else if (S.ansicht !== 'pads') { S.ansicht = 'pads'; modus(); }
+    });
+    const nachlauf = () => { abgleich(); while (gedrueckt > offen()) { gedrueckt--; still++; history.back(); } };
+    const mo = new MutationObserver(nachlauf);
+    mo.observe($('menue'), { attributes: true, attributeFilter: ['hidden'] }); mo.observe($('editor'), { attributes: true, attributeFilter: ['hidden'] });
+    document.querySelectorAll('#ansicht button').forEach((b) => b.addEventListener('click', () => setTimeout(nachlauf, 0)));
+    document.addEventListener('hp-looper-zeigen', () => setTimeout(nachlauf, 0));
+}
+
 (async function init() {
     Heinz.header({ sub: { en: D.en.sub, de: D.de.sub } });
     await HeinzStore.open();
@@ -238,7 +258,7 @@ function leiste() {
     if (!S.sets.length) { const s = neuesSet(t('setNeuName', { n: 1 })); await SP.setLegen(s); S.sets = [s]; }
     S.set = S.sets.find((s) => s.id === z.set) || S.sets[0];
     S.bank = Number.isInteger(z.bank) && z.bank >= 0 && z.bank < 4 ? z.bank : 0;
-    Editor.init(); Muster.init(); padEreignisse(); leiste(); Looper.init(() => oeffneMenue());
+    Editor.init(); Muster.init(); padEreignisse(); leiste(); Looper.init(() => oeffneMenue()); zurueckEbenen();
     document.addEventListener('hp-looper-zeigen', () => { Editor.schliessen(); S.ansicht = 'looper'; modus(); });
     K.beiZustand((nr, an) => { const el = $('grid').querySelector('[data-nr="' + nr + '"]'); if (el) el.classList.toggle('an', an); });
     beiAenderung(() => { raster(); setLeiste(); kontext(); if (S.ansicht === 'looper') Looper.zeichnen(); });

@@ -344,6 +344,21 @@ for (const fk of [0.5, 2]) {
         finally:
             ctx.close()
 
+    def test_zurueck_schliesst_ebenen(self):
+        ctx, page = self.seite()
+        try:
+            page.click("#menue-btn"); self.assertTrue(page.is_visible("#menue"))
+            page.go_back(); page.wait_for_timeout(200); self.assertTrue(page.is_hidden("#menue"))
+            page.click("#ansicht [data-a='looper']"); page.wait_for_timeout(100); self.assertTrue(page.is_visible("#looper"))
+            page.click("#menue-btn"); page.go_back(); page.wait_for_timeout(200)
+            self.assertTrue(page.is_hidden("#menue")); self.assertTrue(page.is_visible("#looper"))
+            page.go_back(); page.wait_for_timeout(200); self.assertTrue(page.is_visible("#grid"))
+            self.assertIn("heinzpad", page.url)
+            page.click("#ansicht [data-a='seq']"); page.click("#ansicht [data-a='pads']"); page.wait_for_timeout(200)
+            self.assertIn("heinzpad", page.url)
+        finally:
+            ctx.close()
+
     def test_slice_und_reiter_ohne_scrollen(self):
         ctx, page = self.seite()
         try:

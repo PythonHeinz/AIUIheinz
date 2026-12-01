@@ -1485,3 +1485,6 @@ Auf Hinweis des Entwicklers (Bedienung leicht geändert; Fokus Engine, Modelle, 
 - **Theme:** Dunkel: Schritte `#232834` mit 1 px `#323949`. Hell („Daylight Studio“): Chassis #ECEFF4, Karten weiß, leere Tasten gestrichelt, Kategorien kräftiger, aktive Pillen #2563EB. Zwei-Takt-Ansicht des Sequencers mit 30-px-Zeilen.
 - Tests: 22 grün (neu: Looper-Ansicht ohne Mikrofon, `schneiden`, `wavKodieren`, `tonartErkennen` per Node). Echte Aufnahme, Latenzversatz und Tonart-Treffer nur am Gerät prüfbar (HANDYTEST HP1.20).
 
+
+## 01.12.2026 – heinzPAD: Zurück-Geste schließt Ebenen (Strang AIUIheinz-Soundboard)
+- Handytest: Es gab keinen Weg zurück, nur die Wischgeste, und die führte direkt zum Hub. Jetzt legt jede geöffnete Ebene (Menü, Editor, Sequencer/Looper) einen Verlaufseintrag an; Zurück-Geste oder -Taste schließt zuerst die oberste Ebene (`zurueckEbenen` in `ui/main.js`), erst von der Tasten-Ansicht aus geht es zum Hub. Test `test_zurueck_schliesst_ebenen` (23 grün). Nur simuliert; am Gerät prüfen (HP1.21).
