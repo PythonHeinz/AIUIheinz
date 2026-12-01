@@ -465,6 +465,66 @@ for (const fk of [0.5, 2]) {
         finally:
             ctx.close()
 
+    def test_band_reine_funktionen(self):
+        ctx, page = self.seite()
+        try:
+            r = page.evaluate("""async () => {
+                const B = await import('/tools/heinzpad/mod/band.js'), M = await import('/tools/heinzpad/mod/set.js'), W = await import('/tools/heinzpad/mod/wav.js');
+                const bl = [Int16Array.from([0, 0, 0, 1000, 1000]), Int16Array.from([5, 6, 7, 8, 9])];
+                const z = Array.from(B.zuschneiden(bl, 2, 1, 4));   // Impuls bei 2, Versatz 1: ab Index 3, vier Werte
+                const z2 = Array.from(B.zuschneiden(bl, 2, 1, 9));  // Rest über das Ende hinaus bleibt still
+                const sp = B.spitzen(Int16Array.from([0, 0, 16384, 16384, 0, 0, 32767, 32767]), 4);
+                const wav = W.wavVonInt16(Int16Array.from([1, -1, 300]), 44100), dv = new DataView(wav.buffer);
+                const t = M.bandspurBereinigen({ klang: 'k1', vol: 5, stumm: true, dauer: 12.3456, peaks: [1, 999, -4] });
+                const leer = M.bandspurBereinigen({ klang: null, dauer: 40, peaks: [5] });
+                const ns = M.neuesSet('x'), bs = M.setBereinigen({ tape: [{ klang: 'a', dauer: 3, peaks: [1] }] });
+                const imp = M.importPruefen({ format: 'heinzpad-set', version: 1, set: { tape: [{ klang: 'weg', dauer: 2 }] }, klaenge: [] });
+                return { z, z2, sp: sp.map((x) => x > 0), spMax: sp[3] > sp[1], wavLen: wav.length, wavRate: dv.getUint32(24, true), wavBits: dv.getUint16(34, true), wavD: [dv.getInt16(44, true), dv.getInt16(46, true), dv.getInt16(48, true)],
+                    t, leer, nsTape: ns.tape.length, bsTape: [bs.tape.length, bs.tape[0].klang, bs.tape[1].klang], impLeer: imp.set.tape[0].klang };
+            }""")
+            self.assertEqual(r["z"], [1000, 1000, 5, 6]); self.assertEqual(r["z2"], [1000, 1000, 5, 6, 7, 8, 9, 0, 0])
+            self.assertEqual(r["sp"], [False, True, False, True]); self.assertTrue(r["spMax"])
+            self.assertEqual((r["wavLen"], r["wavRate"], r["wavBits"], r["wavD"]), (50, 44100, 16, [1, -1, 300]))
+            self.assertEqual(r["t"], {"klang": "k1", "stumm": True, "solo": False, "lock": False, "vol": 1, "dauer": 12.35, "peaks": [1, 100, 0]})
+            self.assertEqual(r["leer"], {"klang": None, "stumm": False, "solo": False, "lock": False, "vol": 0.8, "dauer": 0, "peaks": []})
+            self.assertEqual(r["nsTape"], 7); self.assertEqual(r["bsTape"], [7, "a", None]); self.assertIsNone(r["impLeer"])
+            self.assertEqual(self.fehler, [])
+        finally:
+            ctx.close()
+
+    def test_portastudio_aufnahme_und_wiedergabe(self):
+        ctx, page = self.seite()
+        try:
+            page.evaluate("localStorage.setItem('hp-vorlauf', '0')")
+            page.evaluate("""() => { navigator.mediaDevices.getUserMedia = async () => { const c = new AudioContext(), o = c.createOscillator(), d = c.createMediaStreamDestination(); o.frequency.value = 220; o.connect(d); o.start(); return d.stream; }; }""")
+            page.click("#ansicht [data-a='song']"); page.wait_for_selector("#so-band .so-spur")
+            self.assertEqual(page.eval_on_selector_all("#so-band .so-spur", "e => e.length"), 8)
+            self.assertTrue(page.is_disabled("#so-play"))
+            page.click("#so-band .so-r >> nth=0"); self.assertEqual(page.get_attribute("#so-band .so-r >> nth=0", "aria-pressed"), "true")
+            self.assertTrue(page.is_enabled("#so-play")); self.assertIn("Record track 2", page.inner_text("#so-play"))
+            page.click("#so-play")
+            page.wait_for_function("document.getElementById('so-info').textContent.includes('Count-in')", timeout=9000)
+            page.wait_for_function("document.getElementById('so-info').textContent.includes('Recording track 2')", timeout=9000)
+            page.wait_for_timeout(1500); page.click("#so-play")
+            page.wait_for_function("document.querySelectorAll('#so-band .so-name b')[1].textContent.includes(':')", timeout=9000)   # Dauer statt „empty“
+            self.assertIn("recorded", page.inner_text("#msg"))
+            self.assertEqual(page.get_attribute("#so-band .so-r >> nth=0", "aria-pressed"), "false")
+            d = page.evaluate("[1, 2].map((k) => document.querySelectorAll('#so-band canvas')[k].toDataURL().length)"); self.assertGreater(d[0], d[1])   # Wellenform gezeichnet (Spur 2 vs. leere Spur 3)
+            # Mute, Solo, Sperre, Pegel
+            page.click("#so-band .so-m >> nth=1"); self.assertEqual(page.get_attribute("#so-band .so-m >> nth=1", "aria-pressed"), "true")
+            page.click("#so-band .so-m >> nth=1"); page.click("#so-band .so-l >> nth=0"); self.assertEqual(page.get_attribute("#so-band .so-l >> nth=0", "aria-pressed"), "true")
+            page.click("#so-band .so-r >> nth=0"); self.assertIn("locked", page.inner_text("#msg")); self.assertEqual(page.get_attribute("#so-band .so-r >> nth=0", "aria-pressed"), "false")
+            page.click("#so-band .so-l >> nth=0")
+            # Wiedergabe ohne Aufnahme: Bandspur laeuft, Song endet von selbst
+            page.click("#so-play"); page.wait_for_function("document.getElementById('so-play').classList.contains('lauf')", timeout=6000)
+            page.wait_for_function("!document.getElementById('so-play').classList.contains('lauf')", timeout=15000)
+            # Spur leeren (zweimal tippen)
+            page.click("#so-band .so-name >> nth=1"); page.click("#so-spurweg"); self.assertEqual(page.inner_text("#so-band .so-name >> nth=1").replace("\n", " ").strip().endswith("empty"), False)
+            page.click("#so-spurweg"); page.wait_for_function("document.querySelectorAll('#so-band .so-name b')[1].textContent.trim().toLowerCase() === 'empty'", timeout=4000)
+            self.assertEqual(self.fehler, [])
+        finally:
+            ctx.close()
+
     def test_spur_stumm_und_pegel(self):
         ctx, page = self.seite()
         try:

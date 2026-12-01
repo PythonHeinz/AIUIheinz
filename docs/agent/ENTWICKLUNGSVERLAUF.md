@@ -1560,3 +1560,12 @@ Auf Hinweis des Entwicklers (Bedienung leicht geändert; Fokus Engine, Modelle, 
 - Scheduler (`mod/klang.js`): `setzeSong`, `musterStart(true)` spielt die Kette taktsynchron und stoppt am Ende von selbst; Schritthörer bekommen `(idx, pos)`.
 - Oberfläche: Pattern-Auswahl und „Kopieren“ (nächstes freies Pattern) im Sequencer; Ansicht „Song“ (`ui/song.js`): Pattern-Bank, Kette (anhängen, verschieben, ersetzen, entfernen, leeren mit Zweitipp), Abspielen mit laufendem Block. Tests `test_patterns_und_songkette_modell`, `test_song_ansicht`. Auf dem Gerät nicht geprüft (HP1.31).
 - Offen: Etappe 2 (Spuren 2–8 als lineare Aufnahme; Hinweis: 12 min mal 7 Spuren als AudioBuffer wären rund 900 MB RAM, deshalb 16-Bit-WAV in der Ablage und begrenzte Länge) und Etappe 3 (ZIP ohne Bibliothek, Mixdown per OfflineAudioContext, Bereinigen).
+
+### 2026-12-01 – heinzPAD: Etappe 2 Portastudio-Spuren 2–8 (Strang AIUIheinz-Soundboard)
+- Neu in der Ansicht „Song“: sieben lineare Tonspuren unter der Infozeile (Spur 1 = Songkette). Je Spur REC-Scharf ●, M, S, Sperre 🔒, Pegelregler, Wellenform und Abspielmarke; Spur löschen per Doppeltipp.
+- Speicher (`mod/band.js`, `mod/wav.js`): Aufnahme als 16-Bit-Mono-PCM (44,1 kHz, rund 5 MB je Minute) im Aufnahmepuffer, Ablage als WAV in IndexedDB (`SP.klangLegen`); nur belegte Spuren werden beim Songstart dekodiert und nach „Alles stoppen“ freigegeben. Höchstens 8 Minuten je Spur (`BAND.maxSekunden`).
+- Latenz: Die gespeicherte Kalibrierung (z. B. 202 ms) wird bei jeder Aufnahme automatisch abgezogen (Impuls im zweiten Kanal, Schnitt = Impuls + Latenz).
+- Ablauf: Einzählen mit Anzeige „Count-in“, dann „Recording track n: s“; alter Take wird ersetzt. Datenmodell `set.tape[7]` (`klang, stumm, solo, lock, vol, dauer, peaks`), Export/Import nehmen die Klang-IDs mit.
+- Tests: 34 grün (neu: reine Funktionen von `band.js`, Aufnahme und Wiedergabe mit simuliertem Mikrofon). Mikrofonquelle im Test liefert Stille; Wellenform nur gegen leere Spur verglichen.
+- Nur simuliert getestet: Audio, Latenzausrichtung, 8-Minuten-Grenze, RAM bei vielen langen Spuren, Layout mit 7 Zeilen bei 426 px.
+- Offen: Etappe 3 (ZIP `.heinzsong.zip`, Mixdown via OfflineAudioContext, Laden, Bereinigen mit MB-Anzeige).

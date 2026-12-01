@@ -35,6 +35,16 @@ export const neuesMuster = () => ({ schritte: 16, spuren: [] });
 /** Patterns und Songkette (Korg-DS-10/Rebirth-Art): 16 Patterns P01..P16 pro Set, `aktiv` ist das im Sequencer bearbeitete; `muster` zeigt immer auf `patterns[aktiv]`.
  * Die Songkette `kette` ist eine Liste von Pattern-Nummern (0..15), höchstens 128, und spielt sie nacheinander ab. */
 export const PATTERNS = 16, KETTE_MAX = 128;
+/** Bandspuren (Portastudio, Spuren 2..8 der Ansicht „Song“): lineare Aufnahmen ab Songanfang. `klang` verweist auf einen WAV-Klang in der Ablage; `peaks` ist die Wellenform (0..100). */
+export const BAND = { spuren: 7, maxSekunden: 480, peaks: 200 };
+export const neueBandspur = () => ({ klang: null, stumm: false, solo: false, lock: false, vol: 0.8, dauer: 0, peaks: [] });
+export function bandspurBereinigen(b) {
+    b = b && typeof b === 'object' ? b : {};
+    const klang = typeof b.klang === 'string' && b.klang ? b.klang.slice(0, 80) : null;
+    return { klang, stumm: b.stumm === true, solo: b.solo === true, lock: b.lock === true, vol: Math.round(zahl(b.vol, 0, 1, 0.8) * 100) / 100,
+        dauer: klang ? Math.round(zahl(b.dauer, 0, BAND.maxSekunden + 5, 0) * 100) / 100 : 0,
+        peaks: klang && Array.isArray(b.peaks) ? b.peaks.slice(0, BAND.peaks).map((x) => Math.round(zahl(x, 0, 100, 0))) : [] };
+}
 export function musterBereinigen(m) {
     m = m && typeof m === 'object' ? m : {};
     const spuren = (Array.isArray(m.spuren) ? m.spuren : []).map((sp) => {
@@ -49,7 +59,7 @@ export function musterBereinigen(m) {
 
 export function neuesSet(name, id) {
     const patterns = Array.from({ length: PATTERNS }, neuesMuster);
-    return { id: id || ('s' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6)), name: String(name || 'Set').slice(0, 32), bpm: 120, quant: false, raster: 1, klick: true, muster: patterns[0], patterns, aktiv: 0, kette: [], pads: {} };
+    return { id: id || ('s' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6)), name: String(name || 'Set').slice(0, 32), bpm: 120, quant: false, raster: 1, klick: true, muster: patterns[0], patterns, aktiv: 0, kette: [], tape: Array.from({ length: BAND.spuren }, neueBandspur), pads: {} };
 }
 
 export function setBereinigen(s) {
@@ -59,11 +69,12 @@ export function setBereinigen(s) {
         const i = parseInt(k, 10);
         if (String(i) === k && i >= 0 && i < GRENZEN.pads) pads[k] = padBereinigen(s.pads[k]);
     });
+    const tape = Array.from({ length: BAND.spuren }, (_, i) => bandspurBereinigen(Array.isArray(s.tape) ? s.tape[i] : null));
     const roh = Array.isArray(s.patterns) ? s.patterns : null;   // ältere Sets haben nur `muster`: es wird zu P01
     const patterns = Array.from({ length: PATTERNS }, (_, i) => musterBereinigen(roh ? roh[i] : (i === 0 ? s.muster : null)));
     const aktiv = Math.min(PATTERNS - 1, Math.max(0, Math.round(zahl(s.aktiv, 0, PATTERNS - 1, 0))));
     const kette = (Array.isArray(s.kette) ? s.kette : []).map((x) => Math.round(Number(x))).filter((x) => x >= 0 && x < PATTERNS).slice(0, KETTE_MAX);
-    return { id: String(s.id || neuesSet().id), name: String(s.name || 'Set').slice(0, 32), bpm: Math.round(zahl(s.bpm, GRENZEN.bpmMin, GRENZEN.bpmMax, 120) * 10) / 10, quant: s.quant === true, raster: RASTER.includes(s.raster) ? s.raster : 1, klick: s.klick !== false, muster: patterns[aktiv], patterns, aktiv, kette, pads };
+    return { id: String(s.id || neuesSet().id), name: String(s.name || 'Set').slice(0, 32), bpm: Math.round(zahl(s.bpm, GRENZEN.bpmMin, GRENZEN.bpmMax, 120) * 10) / 10, quant: s.quant === true, raster: RASTER.includes(s.raster) ? s.raster : 1, klick: s.klick !== false, muster: patterns[aktiv], patterns, aktiv, kette, tape, pads };
 }
 
 export const padHolen = (set, i) => padBereinigen(set.pads[String(i)] || neuesPad());
@@ -112,7 +123,7 @@ export function puffergroesseMB(klaenge) {
 
 /** Dateien eines Exports: { format: 'heinzpad-set', version: 1, set, klaenge: [{ id, name, art, ki, modell, prompt, mime, data (Base64) }] } */
 export function exportBauen(set, klaenge) {
-    const gebraucht = new Set(Object.values(set.pads).map((p) => p.klang).filter(Boolean));
+    const gebraucht = new Set(Object.values(set.pads).map((p) => p.klang).filter(Boolean)); (set.tape || []).forEach((b) => { if (b && b.klang) gebraucht.add(b.klang); });
     return { format: 'heinzpad-set', version: 1, set: setBereinigen(set), klaenge: klaenge.filter((k) => gebraucht.has(k.id)) };
 }
 
@@ -129,6 +140,7 @@ export function importPruefen(obj) {
     });
     const da = new Set(klaenge.map((k) => k.id));
     Object.keys(set.pads).forEach((k) => { if (set.pads[k].klang && !da.has(set.pads[k].klang)) set.pads[k].klang = null; });
+    set.tape = set.tape.map((b) => (b.klang && !da.has(b.klang) ? neueBandspur() : b));
     return { ok: true, set, klaenge, fehler: null };
 }
 

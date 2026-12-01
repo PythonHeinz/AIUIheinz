@@ -75,6 +75,7 @@ function tick() {
             if (tr.klick) klickAt(t, b === 0);
             setTimeout(() => { if (tr === mine) beatHoerer.forEach((f) => { try { f(b, true); } catch (e) { /* Hörer stört nicht */ } }); }, Math.max(0, (t - ctx.currentTime) * 1000));
         }
+        if (tr.klickNach !== undefined && s >= tr.musterAb) { tr.klick = tr.klickNach; tr.klickNach = undefined; }   // Klick nur im Vorlauf erzwungen
         if (tr.muster) musterSchritt(s, t);
         tr.n++;
     }
@@ -96,6 +97,17 @@ export function musterStopp() {
     if (tr.eigen) { taktStopp(); return; }
     tr.muster = false; schrittHoerer.forEach((f) => { try { f(-1); } catch (e) { /* weg */ } });
 }
+/** Song ab dem nächsten Taktanfang plus `vorlauf` Takte starten (Einzählen mit Klick); liefert { zeit, ab } (Uhrzeit des Songanfangs). Der Takt-Geber startet, falls er nicht läuft. */
+export function songStarten(vorlauf) {
+    if (!ctx) return null;
+    const eigen = !tr; if (!tr) taktStart();
+    const sd = 15 / bpm, v = Math.max(0, Math.round(vorlauf || 0));
+    let ab = Math.ceil((ctx.currentTime + 0.5 - tr.anker) / sd / 16 - 1e-9) * 16 + v * 16; ab = Math.max(ab, Math.ceil((tr.n + 8) / 16) * 16);
+    tr.eigen = eigen; tr.muster = true; tr.song = true; tr.musterAb = ab;
+    const vorher = tr.klick; if (v > 0) { tr.klickNach = eigen ? klickAn : vorher; tr.klick = true; } else if (eigen) tr.klick = false;
+    return { zeit: tr.anker + ab * sd, ab };
+}
+export const songZeit = () => (tr && tr.muster ? tr.anker + tr.musterAb * (15 / bpm) : null);
 export function taktStopp() {
     if (!tr) return;
     clearInterval(tr.timer); const war = tr.muster; tr = null; if (war) schrittHoerer.forEach((f) => { try { f(-1); } catch (e) { /* weg */ } }); if (!stimmen.size) anker = null;

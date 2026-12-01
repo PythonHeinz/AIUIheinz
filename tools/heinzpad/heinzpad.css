@@ -310,3 +310,19 @@ body[data-ansicht="looper"] #modus { display: none; } body[data-ansicht="looper"
 #so-play { flex: 2; font-weight: 800; } #so-play.lauf { background: #ef4444; border-color: #ef4444; color: #fff; }
 body[data-ansicht="song"] #modus { display: none; } body[data-ansicht="song"] .hp-bar .hp-stop { flex: 1; }
 .mu-patzeile { margin: 0; flex-wrap: nowrap; gap: 6px; } .mu-patlabel { flex: 1; display: flex; align-items: center; gap: 8px; font-size: .72rem; color: var(--sub); } .mu-patlabel .sel { flex: 1; min-height: 38px; } #mu-dup { min-height: 38px; flex: 0 0 auto; font-size: .74rem; }
+
+/* Portastudio im Song-Reiter */
+.so-band { position: relative; display: flex; flex-direction: column; gap: 4px; }
+.so-spur { display: grid; grid-template-columns: 62px 1fr 128px; gap: 4px; align-items: stretch; min-height: 52px; padding: 3px; border-radius: 10px; border: 2px solid color-mix(in srgb, var(--c, var(--k1)) 70%, transparent); background: color-mix(in srgb, var(--c, var(--k1)) 14%, var(--hp-karte, var(--card))); }
+.so-spur.stumm { opacity: .5; } .so-spur.armiert { box-shadow: 0 0 0 2px #ef4444; } .so-spur.gew { border-color: var(--txt); }
+.so-name { border: 0; background: transparent; color: var(--txt); text-align: left; padding: 0 2px; cursor: pointer; display: flex; flex-direction: column; justify-content: center; font-family: var(--font); }
+.so-name small { font-size: .55rem; color: var(--c, var(--sub)); } .so-name b { font-size: .64rem; text-transform: uppercase; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.so-wave { width: 100%; height: 100%; min-height: 44px; border-radius: 6px; background: color-mix(in srgb, #000 55%, transparent); display: block; }
+.so-ctl { display: flex; flex-direction: column; justify-content: space-between; gap: 3px; }
+.so-reihe { display: flex; gap: 3px; flex: 1; } .so-reihe button { flex: 1; min-height: 28px; border: 1px solid var(--hp-seg-kante, var(--ol)); border-radius: 5px; background: var(--hp-seg, var(--card)); color: var(--sub); font: 800 .7rem var(--font); padding: 0; cursor: pointer; }
+.so-reihe .so-r[aria-pressed="true"] { background: #ef4444; border-color: #ef4444; color: #fff; } .so-reihe .so-m[aria-pressed="true"] { background: #f59e0b; border-color: #f59e0b; color: #111; } .so-reihe .so-s[aria-pressed="true"] { background: #3b82f6; border-color: #3b82f6; color: #fff; }
+.so-reihe .so-l[aria-pressed="true"] { border-color: var(--c); background: color-mix(in srgb, var(--c) 25%, var(--hp-seg)); }
+.so-pegel { width: 100%; height: 16px; margin: 0; touch-action: none; accent-color: var(--c, var(--acc)); }
+.so-kopf { position: absolute; width: 2px; background: #ef4444; z-index: 4; pointer-events: none; box-shadow: 0 0 4px rgba(239,68,68,.8); }
+.so-spiel2 { margin: 0; flex-wrap: nowrap; gap: 8px; } .so-spiel2 .pill { min-height: 38px; flex: 0 0 auto; font-size: .72rem; } .so-spiel2 small { flex: 1; text-align: right; }
+#so-play.aufnahme { background: #ef4444; border-color: #ef4444; color: #fff; }

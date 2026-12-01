@@ -1,7 +1,7 @@
 /* tools/heinzpad/ui/muster.js – Ansicht „Sequencer“ (16 Schritte je Takt). Spuren entstehen automatisch aus den Pads der aktiven Bank, die einen Klang haben; keine Auswahllisten.
  * Das Muster liegt im Set (`S.set.muster`, je Pad eine Spur, die beim ersten Antippen eines Schritts angelegt wird); Änderungen wirken sofort, auch während es spielt. */
 import { S, K, t, sichern, pad, padNr, laden, msg } from './state.js';
-import { musterBereinigen, beatFuellen, GRENZEN, PATTERNS, patternBelegt, songSchritt } from '../mod/set.js';
+import { musterBereinigen, beatFuellen, GRENZEN, PATTERNS, patternBelegt } from '../mod/set.js';
 import { HeinzProviders as PV } from '../../../lib/providers.js';
 import { rolleVon, luckenAuftrag, ghostPruefen, variieren, akzenteAus } from '../mod/kimuster.js';
 
@@ -162,7 +162,6 @@ async function lueckenBauen() {
 }
 
 export function init() {
-    K.setzeSong((rel) => songSchritt(S.set.patterns, S.set.kette, rel));
     $('mu-pat').addEventListener('change', () => { patternWaehlen(+$('mu-pat').value); zeichnen(); });
     $('mu-dup').addEventListener('click', () => { patternDuplizieren(); zeichnen(); });
     K.setzeMuster(() => (S.set ? spielMuster() : null), (nr) => { const p = pad(nr), b = p.klang ? K.gepuffert(p.klang) : null; return b ? { pad: p, buf: b } : null; });
