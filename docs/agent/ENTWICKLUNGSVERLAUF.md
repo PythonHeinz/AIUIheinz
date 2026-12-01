@@ -1406,3 +1406,4 @@ Name vom Entwickler beschlossen: **heinzPAD**, id `heinzpad`. Nur Phase 0, kein 
 - Hub → Modelle, Kachel „Meine Notizen“ je Modell: freie Notiz und eigene Messwerte (Text mit Datum, einzeln löschbar). Im Vergleich hat jede Spalte ihre eigenen. Speicher: eigener Schlüssel `heinz_model_notes` in `localStorage` (Schlüssel `Engine|Modell`), nur auf dem Gerät, keine Anfrage nach außen; **nicht** im Backup unter Info (Seitenschlüssel, kein Fundament).
 - Tests: `tests/test_modelle.py` (Speichern, Neuladen, anderes Modell hat eigene Notizen, Löschen, keine Anfrage nach außen). Nur simuliert getestet.
 - Offen: Stufe 2 (Ollama laden und löschen, berührt `server.py`, braucht Freigabe).
+- Handytest 01.12.2026 14:16: Modellverzeichnis Stufe 3, Notiz bleibt nach Neustart erhalten (Entwickler).
