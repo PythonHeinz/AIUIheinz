@@ -583,3 +583,14 @@ Prüfen:
 - P5: App schließen und neu öffnen: Eingabe, Zielformat und Schrift sind noch da.
 - P6: Gegenprobe Datenhaltung: `http://localhost:3000/tools/convert2/index.html` (Hub) zeigt davon nichts (anderer Ursprung, eigene Datenbank `convert2-app`).
 - P7: keine Anfrage nach außen (Flugmodus genügt; der Test prüft sie ohnehin).
+
+## HP0 heinzPAD, Web-Audio-Prüfstand (Strang AIUIheinz-Soundboard, Phase 0, 01.12.2026, nur simuliert getestet; nichts am Gerät)
+Der Prüfstand ist **nicht im Hub**. Nach `git pull` und `bash start.sh` die Adresse `http://localhost:3000/tools/heinzpad/pruefstand.html` öffnen (Pixel 9 Pro, Chrome oder App). Ausführliche Beschreibung der Blöcke: `docs/HEINZPAD_PHASE0.md` Abschnitt 3.
+- HP0.1: „Audio starten“; die Info zeigt Abtastrate, `baseLatency`, `outputLatency`, Zustand `running`.
+- HP0.2: Block 1: Pad 20-mal tippen (Finger und Tempo wechseln); Werte „Event“ und „Event + Ausgabe“ notieren.
+- HP0.3: Block 3: 8, 16, 32, 64 Stimmen; nach jeder Probe im Auswahlfeld eintragen, ob es sauber klang, knackste oder aussetzte (steht dann im Bericht).
+- HP0.4: Block 4: „Ton an“, eine Minute in eine andere App, zurück; Bildschirm sperren, entsperren; einmal die App aus der Übersicht wischen und neu öffnen. Der Verlauf zeigt, was geschah (er bleibt nach dem Neuladen).
+- HP0.5: Block 5: Tonleiter klingt sauber? Block 6: „Erzeugte WAV dekodieren“ und je eine eigene MP3, WAV und OGG wählen. Block 7: Mikrofon anfragen.
+- HP0.6 (optional, ohne Kopfhörer, ruhig): Block 2 Rundlauf.
+- HP0.7: „Bericht kopieren“ und in den Strang AIUIheinz-Soundboard einfügen.
+Ergebnis: noch offen.

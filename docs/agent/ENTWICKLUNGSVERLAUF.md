@@ -1390,3 +1390,12 @@ Befund des Entwicklers: Zurück aus einem Kapitel verließ das Handbuch (Pfeil d
 - Handytest 01.12.2026 13:59: Groq mit falschem Schlüssel gibt `kind=key` (HTTP 401, 112 ms); POST an Groq aus dem Browser ist nicht durch CORS blockiert. Offen am Gerät: `netz` (Flugmodus), Online-Engines mit gültigem Schlüssel.
 - Handytest 01.12.2026 14:01: `netz` (Flugmodus) und `aus` („Online erlauben“ aus, 3 ms, ohne Anfrage) bestätigt. Gemessen am Gerät: zeit, key, netz, aus. Offen: Online-Engine mit gültigem Schlüssel und Schema (Google nativ, OpenRouter).
 - Handytest 01.12.2026 14:03: JSON-Modus über die Google-Kompatibilitätsroute (Engine „Custom“, `gemini-3.5-flash-lite`): gültiges JSON, 1,1 s; `capabilities.json` `gemini-compat.json.status = gemessen`. Offen: Google nativ, OpenRouter.
+
+
+## 01.12.2026 – heinzPAD Phase 0: Web-Audio-Prüfstand und Bericht (Strang AIUIheinz-Soundboard, `AUFTRAG_Soundboard.md`)
+Name vom Entwickler beschlossen: **heinzPAD**, id `heinzpad`. Nur Phase 0, kein Werkzeug (keine `tool.json`, keine Hub-Kachel, kein Eingriff ins Fundament).
+- **Neu:** `tools/heinzpad/pruefstand.html` und `pruefstand.js` (Probe-Seite für das Handy: Antipp-Latenz, Rundlauf Lautsprecher zu Mikrofon über AudioWorklet `loopback-worklet.js`, gleichzeitige Stimmen mit `renderCapacity`, Verlauf bei App-Wechsel in `localStorage`, Tonleiter per Abspielgeschwindigkeit, Dekodierzeit, Mikrofon-Berechtigung, Bericht zum Kopieren), `messung.js` (Statistik, Verlauf, Bericht; reine Funktionen), `docs/HEINZPAD_PHASE0.md` (Inventur wiederverwendbar/fehlt, Prüfstand, Erwartungen, Lyria-Testplan mit zehn Anfragen, Liste weiterer Klang- und Effektmodelle, Vorlage Speicher/Format/Obergrenzen, Entscheidungen).
+- **Tests:** `tests/test_heinzpad.py` (Node-Test der Rechenhelfer; Playwright bei 426 × 803: Start, Pad, Bericht, Stimmen, Dekodieren, Verlauf nach Neuladen, keine Anfrage nach außen); in `tests/run_all.sh` eingetragen. Handytest HP0 in `docs/HANDYTEST.md`.
+- **Nur simuliert getestet:** alle Messwerte fehlen; der Container hat weder Lautsprecher noch Mikrofon. Die Recherche zu weiteren Modellen stützt sich außer bei Google und ElevenLabs auf Plattform- und Vergleichsseiten (Status „Drittquelle“ im Bericht).
+- **Offen:** HP0 am Handy, Lyria-Testplan durch den Entwickler, Kostenfunktion für Klänge (Fundament), Auftrag Klangplatz `music.make`, Obergrenzen.
+
