@@ -65,3 +65,7 @@ Nur simuliert getestet, nicht am Gerät (Status `beta`). Ungeprüft am Pixel 9 P
 ## Takt-Geber und Einrastraster
 
 Unten neben „Alles stoppen“ startet der Knopf „Takt“ einen Klick im BPM des Sets; vier Punkte zeigen den Schlag (der erste, orange, ist die Eins). In den Set-Einstellungen legt das Einrastraster (1/16 bis 1 Takt) fest, wann eine angetippte Taste startet, wenn „Auf Takt einrasten“ an ist. Der Klick lässt sich dort abschalten.
+
+## Länge beim Umstimmen behalten
+
+Normalerweise macht eine tiefere Tonhöhe den Klang auch länger. Unter „Mehr“ beim Regler Tonhöhe schaltet „Länge beim Umstimmen behalten“ die Zeitdehnung ein: Der Klang wird einmal umgerechnet, danach ändert sich nur die Tonhöhe, die Dauer bleibt. Bei großen Sprüngen (mehr als ±7 Halbtöne) können leichte Klangartefakte hörbar werden.

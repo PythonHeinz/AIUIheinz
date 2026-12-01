@@ -26,9 +26,11 @@ export function sofort() {
 export function sichern() { clearTimeout(timer); timer = setTimeout(sofort, 250); }
 export const padNr = (i) => S.bank * GRENZEN.bank + i;
 export const pad = (nr) => padHolen(S.set, nr);
+let warm = null;
 export function padSetzen(nr, teil) {
     S.set.pads[String(nr)] = padBereinigen(Object.assign({}, pad(nr), teil));
     sichern(); emit('pad');
+    clearTimeout(warm); warm = setTimeout(() => { const q = pad(nr), b = q.klang && q.tempo && q.ton ? K.gepuffert(q.klang) : null; if (b) { try { K.dehnPuffer(b, q.ton); } catch (e) { /* Kontext fehlt noch */ } } }, 500);   // Dehnen vorrechnen, damit das Antippen nicht wartet
 }
 export const padLeer = (nr) => { const p = S.set.pads[String(nr)]; return !p || !p.klang; };
 export const usd = (n) => (Math.round(n * 100) / 100).toFixed(2);
@@ -42,6 +44,7 @@ export async function setVorladen() {
     const ids = Array.from(new Set(Object.values(S.set.pads).map((p) => p.klang).filter(Boolean)));
     let fehler = false;
     for (const id of ids) { try { if (!(await laden(id))) fehler = true; } catch (e) { fehler = true; } }
+    Object.values(S.set.pads).forEach((p) => { const b = p.klang && p.tempo && p.ton ? K.gepuffert(p.klang) : null; if (b) { try { K.dehnPuffer(b, p.ton); } catch (e) { /* Kontext fehlt noch: später beim Antippen */ } } });
     if (fehler) msg(t('ladenFehler'), 'warn');
 }
 export function speicherInfo() {

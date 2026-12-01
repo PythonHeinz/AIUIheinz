@@ -12,8 +12,10 @@
  *   laeuft(nr), anzahl(), stoppAlles(), stoppPad(nr)
  *   beiZustand(fn)                  fn(nr, läuft) bei Start und Ende einer Stimme
  *   setzeTakt({ bpm, quant, raster, klick })   Takt-Einrasten: neue Stimmen starten auf dem nächsten Rasterpunkt (raster in Schlägen); Raster beginnt beim Takt-Geber oder bei der ersten laufenden Stimme
+ *   dehnPuffer(buf, ton)            gedehnter Puffer für „Länge behalten“ (zwischengespeichert)
  *   taktStart(), taktStopp(), taktLaeuft(), beiSchlag(fn)   Takt-Geber mit Klick; fn(schlag 0..3, an) bei jedem Schlag, fn(-1, false) beim Stopp */
 import { plan, naechsterSchlag } from './set.js';
+import { dehnen } from './dehnen.js';
 
 let ctx = null, master = null, bpm = 120, quant = false, raster = 1, klickAn = true, anker = null, tr = null;
 const stimmen = new Map(), cache = new Map(), hoerer = [];
@@ -91,6 +93,18 @@ function beende(nr, mitFade) {
 export const stoppPad = (nr) => beende(nr, true);
 export function stoppAlles() { Array.from(stimmen.keys()).forEach((nr) => beende(nr, false)); }
 
+const dehnCache = new WeakMap();   // Puffer -> (Halbtöne -> gedehnter Puffer)
+/** Gedehnter Puffer für „Länge behalten“; wird je Puffer und Tonhöhe einmal gerechnet (Vorwärmen im Editor und beim Laden des Sets). */
+export function dehnPuffer(buf, ton) {
+    let m = dehnCache.get(buf); if (!m) { m = new Map(); dehnCache.set(buf, m); }
+    if (!m.has(ton)) {
+        const f = Math.pow(2, ton / 12), ch = []; for (let c = 0; c < buf.numberOfChannels; c++) ch.push(buf.getChannelData(c));
+        const aus = dehnen(ch, buf.sampleRate, f), nb = ctx.createBuffer(aus.length, aus[0].length, buf.sampleRate);
+        aus.forEach((d, c) => nb.copyToChannel(d, c)); m.set(ton, nb);
+    }
+    return m.get(ton);
+}
+
 function abspielen(nr, pad, buf, opt) {
     const p = plan(pad, buf.duration, bpm), t0 = ctx.currentTime, schleife = pad.modus === 'schleife';
     let wann = t0 + 0.005;
@@ -100,7 +114,7 @@ function abspielen(nr, pad, buf, opt) {
     }
     if (stimmen.has(nr)) beende(nr, false);
     const q = ctx.createBufferSource(), g = ctx.createGain();
-    q.buffer = buf; q.playbackRate.value = p.rate; q.connect(g); g.connect(master);
+    q.buffer = p.gedehnt ? dehnPuffer(buf, pad.ton) : buf; q.playbackRate.value = p.rate; q.connect(g); g.connect(master);
     if (schleife) { q.loop = true; q.loopStart = p.start; q.loopEnd = p.ende; }
     g.gain.setValueAtTime(p.fadeIn > 0 ? 0 : pad.vol, wann);
     if (p.fadeIn > 0) g.gain.linearRampToValueAtTime(pad.vol, wann + p.fadeIn);

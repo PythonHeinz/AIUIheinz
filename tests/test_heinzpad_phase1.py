@@ -30,6 +30,11 @@ ok(!S.plan({ laenge: 16 }, 2, 120).beschnitten && S.plan({ laenge: 16 }, 2, 120)
 ok(Math.abs(S.plan({ laenge: 4, ton: 12 }, 10, 120).uhr - 2) < 1e-9, 'Länge gilt auf der Uhr, auch bei geänderter Tonhöhe');
 ok(S.padBereinigen({ laenge: 3 }).laenge === null && S.padBereinigen({ laenge: 0.25 }).laenge === 0.25, 'erlaubte Längen');
 ok(S.bpmAus(2, 1) === 120 && S.bpmAus(8, 4) === 120 && S.bpmAus(0.5, 1) === null && S.bpmAus(0, 1) === null && S.bpmAus(4, 1) === 60, 'bpmAus');
+const pT = S.plan({ ton: 12, tempo: true }, 2, 120);   // Oktave hoch, Dauer bleibt 2 s; Puffer 2× gedehnt
+ok(pT.rate === 2 && Math.abs(pT.uhr - 2) < 1e-9 && Math.abs(pT.ende - 4) < 1e-9 && pT.gedehnt, 'plan tempo ' + JSON.stringify(pT));
+const pT2 = S.plan({ ton: -12, tempo: true, laenge: 4 }, 10, 120);   // 1 Takt = 2 s auf der Uhr
+ok(Math.abs(pT2.uhr - 2) < 1e-9 && Math.abs(pT2.laenge - 1) < 1e-9, 'plan tempo Länge ' + JSON.stringify(pT2));
+ok(!S.plan({ ton: 0, tempo: true }, 2, 120).gedehnt && S.padBereinigen({ tempo: 'ja' }).tempo === false, 'tempo Randfälle');
 const sd = new Float32Array(1000); for (let i = 300; i < 600; i++) sd[i] = Math.sin(i) * 0.5;
 const sg = S.stilleGrenzen(sd, 1000, 0.03, 0); ok(sg && sg.start >= 0.29 && sg.start <= 0.31 && sg.ende >= 0.59 && sg.ende <= 0.61, 'stilleGrenzen ' + JSON.stringify(sg));
 ok(S.stilleGrenzen(new Float32Array(100), 1000) === null, 'ganz still');
@@ -204,6 +209,35 @@ class Oberflaeche(unittest.TestCase):
             page.wait_for_function("document.querySelector('.hp-pad').classList.contains('an')", timeout=4000)
             page.click("#stop")
             page.wait_for_function("!document.querySelector('.hp-pad').classList.contains('an')", timeout=4000)
+            self.assertEqual(self.fehler, [])
+        finally:
+            ctx.close()
+
+    def test_dehnen_haelt_tonhoehe(self):
+        js = r"""
+import { dehnen } from '%s/tools/heinzpad/mod/dehnen.js';
+const sr = 48000, x = new Float32Array(sr); for (let i = 0; i < sr; i++) x[i] = Math.sin(2 * Math.PI * 220 * i / sr) * 0.5;
+for (const fk of [0.5, 2]) {
+  const [y] = dehnen([x], sr, fk); let z = 0; for (let i = 1000; i < y.length - 1000; i++) if (y[i - 1] < 0 && y[i] >= 0) z++;
+  const hz = z / ((y.length - 2000) / sr);
+  if (Math.abs(y.length / sr - fk) > 0.01 || Math.abs(hz - 220) > 3) { console.error('FEHLER ' + fk + ' ' + y.length + ' ' + hz); process.exit(1); }
+}
+""" % ROOT
+        r = subprocess.run([NODE, "--input-type=module", "-e", js], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+
+    def test_laenge_behalten_schalter(self):
+        ctx, page = self.seite()
+        try:
+            page.click(".hp-pad >> nth=0")
+            page.evaluate("document.querySelector('.hp-mehr').open = true")
+            page.check("#ed-tempo")
+            page.wait_for_function("document.getElementById('ed-tempo').checked", timeout=3000)
+            page.wait_for_timeout(600)
+            page.reload(); page.wait_for_function("window.__heinzpadReady === true", timeout=8000)
+            page.click(".hp-pad >> nth=0")
+            page.evaluate("document.querySelector('.hp-mehr').open = true")
+            self.assertTrue(page.is_checked("#ed-tempo"))
             self.assertEqual(self.fehler, [])
         finally:
             ctx.close()

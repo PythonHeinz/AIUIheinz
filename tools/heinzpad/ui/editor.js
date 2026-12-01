@@ -67,7 +67,7 @@ function waveZeichnen() {
 }
 
 function werte() {
-    const p = pad(nr), dur = wavePuf ? wavePuf.duration : 0, e = p.ende === null ? dur : p.ende, rate = Math.pow(2, p.ton / 12);
+    const p = pad(nr), dur = wavePuf ? wavePuf.duration : 0, e = p.ende === null ? dur : p.ende, rate = p.tempo ? 1 : Math.pow(2, p.ton / 12);
     $('o-start').textContent = t('sek', { s: p.start.toFixed(2) });
     $('o-ende').textContent = t('sek', { s: e.toFixed(2) });
     $('o-vol').textContent = Math.round(p.vol * 100) + ' %';
@@ -91,7 +91,7 @@ export async function zeichnen() {
     const dur = wavePuf ? wavePuf.duration : 0;
     ['ed-start', 'ed-ende'].forEach((id) => { $(id).max = String(dur || 1); $(id).disabled = !wavePuf; });
     const setze = (id, v) => { if (document.activeElement !== $(id)) $(id).value = String(v); };
-    setze('ed-start', p.start); setze('ed-ende', p.ende === null ? dur : p.ende); setze('ed-vol', Math.round(p.vol * 100)); setze('ed-ton', p.ton); setze('ed-fin', p.fadeIn); setze('ed-fout', p.fadeOut);
+    setze('ed-start', p.start); setze('ed-ende', p.ende === null ? dur : p.ende); setze('ed-vol', Math.round(p.vol * 100)); setze('ed-ton', p.ton); $('ed-tempo').checked = p.tempo; setze('ed-fin', p.fadeIn); setze('ed-fout', p.fadeOut);
     ['ed-hoeren', 'wave-play', 'ed-stille'].forEach((id) => { $(id).disabled = !wavePuf; });
     document.querySelectorAll('.hp-bpmaus .pill').forEach((b) => { b.disabled = !wavePuf; });
     $('ed-weg').disabled = !p.klang; hoerLabel();
@@ -228,7 +228,7 @@ export function init() {
     });
     document.querySelectorAll('.hp-bpmaus [data-takte]').forEach((b) => b.addEventListener('click', () => {
         if (!wavePuf) return;
-        const p = pad(nr), e = p.ende === null ? wavePuf.duration : p.ende, sek = (e - p.start) / Math.pow(2, p.ton / 12), bpm = bpmAus(sek, +b.dataset.takte);
+        const p = pad(nr), e = p.ende === null ? wavePuf.duration : p.ende, sek = (e - p.start) / (p.tempo ? 1 : Math.pow(2, p.ton / 12)), bpm = bpmAus(sek, +b.dataset.takte);
         if (bpm === null) { msg(t('bpmAusserhalb', { bpm: Math.round(+b.dataset.takte * 240 / sek) }), 'warn'); return; }
         S.set.bpm = Math.round(bpm); sichern(); emit('pad'); msg(t('bpmGesetzt', { bpm: S.set.bpm }), '');
     }));
@@ -238,6 +238,7 @@ export function init() {
     reg('ed-ende', (v) => { const s = pad(nr).start, e = Math.max(v, s + 0.02); padSetzen(nr, { ende: e >= dur() - 0.005 ? null : e }); });
     reg('ed-vol', (v) => padSetzen(nr, { vol: v / 100 }));
     reg('ed-ton', (v) => padSetzen(nr, { ton: v }));
+    $('ed-tempo').addEventListener('change', () => padSetzen(nr, { tempo: $('ed-tempo').checked }));
     reg('ed-fin', (v) => padSetzen(nr, { fadeIn: v }));
     reg('ed-fout', (v) => padSetzen(nr, { fadeOut: v }));
     ziehenInit();

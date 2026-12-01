@@ -14,7 +14,7 @@ export const LAENGEN = [null, 0.25, 0.5, 1, 2, 4, 8, 16];
 const zahl = (v, lo, hi, vorgabe) => { const n = typeof v === 'string' ? parseFloat(v) : v; return typeof n === 'number' && isFinite(n) ? Math.min(hi, Math.max(lo, n)) : vorgabe; };
 
 export function neuesPad(teil) {
-    const p = { name: '', farbe: 0, klang: null, modus: 'einmal', vol: 0.8, start: 0, ende: null, fadeIn: 0, fadeOut: 0, ton: 0, laenge: null };
+    const p = { name: '', farbe: 0, klang: null, modus: 'einmal', vol: 0.8, start: 0, ende: null, fadeIn: 0, fadeOut: 0, ton: 0, laenge: null, tempo: false };
     return Object.assign(p, teil || {});
 }
 
@@ -25,7 +25,7 @@ export function padBereinigen(p) {
     return {
         name: String(p.name || '').slice(0, 24), farbe: Math.round(zahl(p.farbe, 0, FARBEN - 1, 0)), klang: typeof p.klang === 'string' && p.klang ? p.klang : null,
         modus: MODI.includes(p.modus) ? p.modus : 'einmal', vol: zahl(p.vol, 0, 1, 0.8), start: ende !== null && start >= ende ? 0 : start, ende,
-        fadeIn: Math.round(zahl(p.fadeIn, 0, GRENZEN.fadeMaxMs, 0)), fadeOut: Math.round(zahl(p.fadeOut, 0, GRENZEN.fadeMaxMs, 0)), ton: Math.round(zahl(p.ton, -GRENZEN.tonMax, GRENZEN.tonMax, 0)), laenge: LAENGEN.includes(p.laenge) ? p.laenge : null,
+        fadeIn: Math.round(zahl(p.fadeIn, 0, GRENZEN.fadeMaxMs, 0)), fadeOut: Math.round(zahl(p.fadeOut, 0, GRENZEN.fadeMaxMs, 0)), ton: Math.round(zahl(p.ton, -GRENZEN.tonMax, GRENZEN.tonMax, 0)), laenge: LAENGEN.includes(p.laenge) ? p.laenge : null, tempo: p.tempo === true,
     };
 }
 
@@ -55,10 +55,11 @@ export function naechsterSchlag(jetzt, anker, bpm, schlaege) {
 export function plan(pad, dauer, bpm) {
     pad = padBereinigen(pad);
     const start = Math.min(pad.start, Math.max(0, dauer - 0.001)), ende = Math.min(pad.ende === null ? dauer : pad.ende, dauer), rate = Math.pow(2, pad.ton / 12);
+    const k = pad.tempo ? rate : 1, r = pad.tempo ? 1 : rate;   // tempo: Puffer wird um `rate` gedehnt (Positionen × k), die Uhr läuft in Originalzeit
     let seg = Math.max(0.001, ende - start), beschnitten = false;
-    if (pad.laenge) { const w = pad.laenge * 60 / zahl(bpm, GRENZEN.bpmMin, GRENZEN.bpmMax, 120) * rate; if (w < seg) { seg = w; beschnitten = true; } }   // Länge in Schlägen, auf der Uhr gemessen
-    const uhr = seg / rate;
-    return { start, ende: start + seg, laenge: seg, rate, uhr, beschnitten, fadeIn: pad.fadeIn / 1000, fadeOut: Math.min(Math.max(pad.fadeOut / 1000, beschnitten ? 0.008 : 0), uhr / 2) };
+    if (pad.laenge) { const w = pad.laenge * 60 / zahl(bpm, GRENZEN.bpmMin, GRENZEN.bpmMax, 120) * r; if (w < seg) { seg = w; beschnitten = true; } }   // Länge in Schlägen, auf der Uhr gemessen
+    const uhr = seg / r;
+    return { start: start * k, ende: (start + seg) * k, laenge: seg * k, rate, uhr, beschnitten, gedehnt: pad.tempo && pad.ton !== 0, fadeIn: pad.fadeIn / 1000, fadeOut: Math.min(Math.max(pad.fadeOut / 1000, beschnitten ? 0.008 : 0), uhr / 2) };
 }
 
 /** BPM, wenn `sekunden` Klang genau `takte` Takte (4/4) lang sein sollen; null außerhalb 40..240. */
