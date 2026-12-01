@@ -1546,3 +1546,8 @@ Auf Hinweis des Entwicklers (Bedienung leicht geändert; Fokus Engine, Modelle, 
 
 ### 2026-12-01 – heinzPAD: fester Meldestreifen
 - Meldungen schwebten über den Tasten. Neu: `#msg` ist ein Streifen fester Höhe (`--hp-msg` 38 px, 2 Zeilen) direkt unter der Kopfzeile, im Fluss statt `position: fixed`; Tippen blendet aus, Hinweise 6 s, Warnungen 14 s; das Menü beginnt darunter, sodass Meldungen dort sichtbar bleiben. Test `test_meldestreifen_fest`. Auf dem Gerät nicht geprüft (HP1.29).
+
+### 2026-12-01 – heinzPAD: Klick nicht mehr in der Aufnahme, Spur stumm und Pegel im Sequencer
+- Fehler: Der beim Einzählen erzwungene Metronomklick lief während der ganzen Aufnahme weiter und landete über Lautsprecher und Mikrofon im Loop (Ticken, das sich im Sequencer nicht abschalten ließ). Jetzt wird der Klick nur im Vorlauf erzwungen und mit dem Start der Aufnahme auf die Einstellung des Nutzers zurückgesetzt. Ist „Metro“ an, bleibt er weiter hörbar und wird aufgenommen (Kopfhörer mit Kabel nötig).
+- Neu: Sequencer-Spurkopf mit Schloss, **M** (Spur stumm, `spur.stumm`) und Pegelregler (`spur.vol`, 0 bis 100 %, in `musterBereinigen` geprüft, im Scheduler mit Pad-Pegel und Humanize multipliziert). Test `test_spur_stumm_und_pegel`.
+- Offen (vom Nutzer gewünscht): Effekte pro Spur (Hall, Gitarreneffekte), „Auf Takt dehnen“ für Samples.

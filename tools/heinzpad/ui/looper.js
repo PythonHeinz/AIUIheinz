@@ -106,7 +106,7 @@ export async function aufnahme() {
     try {
         if (L.vor > 0) K.setzeTakt({ bpm: S.set.bpm, quant: S.set.quant, raster: S.set.raster, klick: true });   // beim Einzählen immer hörbarer Klick
         L.rec = await LP.aufnehmen({ takte: L.takte, bpm: S.set.bpm, latenzMs: latenzMs(), vorlauf: L.vor, bei: (p) => {
-            if (L.phase !== p.phase) { L.phase = p.phase; statusText(); }
+            if (L.phase !== p.phase) { L.phase = p.phase; statusText(); if (p.phase === 'laeuft') K.setzeTakt({ bpm: S.set.bpm, quant: S.set.quant, raster: S.set.raster, klick: klickAlt }); }   // Klick nur zum Einzählen erzwungen, sonst landet er in der Aufnahme
             zaehler.hidden = false;
             if (p.phase === 'wartet') { const n = Math.max(1, Math.ceil(p.rest / beatS - 0.02)); zaehler.classList.remove('rec'); zaehler.innerHTML = n + '<small>' + t('loZaehlt', { b: n }) + '</small>'; }
             else { zaehler.classList.add('rec'); const b = Math.min(L.takte, Math.floor(p.pos * L.takte) + 1); zaehler.innerHTML = '\u25CF ' + t('loGo') + '<small>' + t('loAufnahmeLaeuft', { b, n: L.takte }) + '</small>'; }

@@ -284,3 +284,14 @@ body[data-ansicht="looper"] #modus { display: none; } body[data-ansicht="looper"
 .lo-count { text-align: center; font: 800 2.6rem/1.1 var(--font); color: var(--c, var(--acc)); letter-spacing: .02em; padding: 4px 0; border-radius: 12px; border: 2px solid var(--c, var(--acc)); background: color-mix(in srgb, var(--c, var(--acc)) 14%, transparent); }
 .lo-count small { display: block; font: 600 .72rem var(--font); color: var(--sub); letter-spacing: 0; }
 .lo-count.rec { color: #ef4444; border-color: #ef4444; background: color-mix(in srgb, #ef4444 14%, transparent); }
+
+/* Sequencer-Spurkopf: Sperre + Stumm als Spalte, Pegelregler unter dem Namen */
+.mu-nk { width: 104px; display: grid; grid-template-columns: 1fr 26px; grid-template-rows: 1fr auto; gap: 2px; }
+.mu-nk .mu-name { grid-column: 1; grid-row: 1; }
+.mu-knoepfe { grid-column: 2; grid-row: 1 / span 2; display: flex; flex-direction: column; gap: 2px; }
+.mu-knoepfe .mu-lock, .mu-mute { flex: 1; min-height: 0; width: 26px; }
+.mu-mute { border: 1px solid var(--hp-seg-kante); border-radius: 4px; background: var(--hp-seg); font: 800 .72rem var(--font); padding: 0; cursor: pointer; color: var(--sub); }
+.mu-mute[aria-pressed="true"] { background: #ef4444; border-color: #ef4444; color: #fff; }
+.mu-pegel { grid-column: 1; grid-row: 2; width: 100%; height: 18px; margin: 0; touch-action: none; accent-color: var(--c, var(--acc)); }
+.mu-spur.stumm .mu-schritte { opacity: .35; } .mu-spur.stumm .mu-name b { text-decoration: line-through; }
+.mu-zwei .mu-pegel { display: none; }

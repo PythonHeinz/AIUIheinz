@@ -417,6 +417,26 @@ for (const fk of [0.5, 2]) {
         finally:
             ctx.close()
 
+    def test_spur_stumm_und_pegel(self):
+        ctx, page = self.seite()
+        try:
+            page.click(".hp-pad >> nth=0"); page.fill("#ed-name", "Kick")
+            page.evaluate("""async () => { const f = %s; const dt = new DataTransfer(); dt.items.add(f); const i = document.getElementById('ed-datei'); i.files = dt.files; i.dispatchEvent(new Event('change')); }""" % self.WAV)
+            page.wait_for_function("document.getElementById('ed-klang').textContent.includes('ping')", timeout=8000); page.click("#ed-zu")
+            page.click("#ansicht [data-a='seq']"); page.wait_for_selector(".mu-mute")
+            self.assertEqual(page.get_attribute(".mu-mute", "aria-pressed"), "false")
+            page.click(".mu-mute"); self.assertEqual(page.get_attribute(".mu-mute", "aria-pressed"), "true")
+            self.assertTrue(page.evaluate("document.querySelector('.mu-spur').classList.contains('stumm')"))
+            page.evaluate("() => { const r = document.querySelector('.mu-pegel'); r.value = 35; r.dispatchEvent(new Event('input')); r.dispatchEvent(new Event('change')); }")
+            page.click("#ansicht [data-a='pads']"); page.click("#ansicht [data-a='seq']"); page.wait_for_selector(".mu-mute")
+            self.assertEqual(page.get_attribute(".mu-mute", "aria-pressed"), "true")
+            self.assertEqual(page.evaluate("document.querySelector('.mu-pegel').value"), "35")
+            r = page.evaluate("""async () => { const M = await import('/tools/heinzpad/mod/set.js'); const m = M.musterBereinigen({ schritte: 16, spuren: [{ pad: 0, vol: 0.4, an: [] }, { pad: 1, vol: 'x', an: [] }, { pad: 2, vol: 7, an: [] }] }); return m.spuren.map((x) => x.vol); }""")
+            self.assertEqual(r, [0.4, 1, 1])
+            self.assertEqual(self.fehler, [])
+        finally:
+            ctx.close()
+
     def test_sequencer_unten_nicht_verdeckt(self):
         ctx, page = self.seite()
         try:

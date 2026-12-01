@@ -23,7 +23,7 @@ function aendern(fn) { fn(muster()); sichern(); }
 function bankPads() { const aus = []; for (let i = 0; i < GRENZEN.bank; i++) { const nr = padNr(i); if (pad(nr).klang) aus.push(nr); } return aus; }
 function spur(nr, anlegen) {
     const m = muster(); let sp = m.spuren.find((s) => s.pad === nr);
-    if (!sp && anlegen) { sp = { pad: nr, stumm: false, an: new Array(32).fill(false) }; m.spuren.push(sp); }
+    if (!sp && anlegen) { sp = { pad: nr, stumm: false, vol: 1, an: new Array(32).fill(false) }; m.spuren.push(sp); }
     return sp || null;
 }
 function statusText(idx) {
@@ -74,7 +74,13 @@ export function zeichnen() {
         const lk = document.createElement('button'); lk.type = 'button'; lk.className = 'mu-lock'; const gesperrt = !!(sp && sp.lock);
         lk.textContent = gesperrt ? '\u{1F512}' : '\u{1F513}'; lk.setAttribute('aria-pressed', gesperrt ? 'true' : 'false'); lk.setAttribute('aria-label', t('muLock')); lk.title = t('muLock');
         lk.addEventListener('click', () => { let s2; aendern(() => { s2 = spur(nr, true); s2.lock = !s2.lock; }); lk.textContent = s2.lock ? '\u{1F512}' : '\u{1F513}'; lk.setAttribute('aria-pressed', s2.lock ? 'true' : 'false'); zeile.classList.toggle('gesperrt', !!s2.lock); });
-        nk.appendChild(lk); zeile.classList.toggle('gesperrt', gesperrt); zeile.appendChild(nk);
+        const stumm0 = !!(sp && sp.stumm), mu = document.createElement('button'); mu.type = 'button'; mu.className = 'mu-mute'; mu.textContent = 'M'; mu.setAttribute('aria-pressed', stumm0 ? 'true' : 'false'); mu.setAttribute('aria-label', t('muMute')); mu.title = t('muMute');
+        mu.addEventListener('click', () => { let s2; aendern(() => { s2 = spur(nr, true); s2.stumm = !s2.stumm; }); mu.setAttribute('aria-pressed', s2.stumm ? 'true' : 'false'); zeile.classList.toggle('stumm', !!s2.stumm); });
+        const vo = document.createElement('input'); vo.type = 'range'; vo.min = '0'; vo.max = '100'; vo.step = '1'; vo.className = 'mu-pegel'; vo.value = String(Math.round(((sp && typeof sp.vol === 'number') ? sp.vol : 1) * 100)); vo.setAttribute('aria-label', t('muPegel')); vo.title = t('muPegel');
+        vo.addEventListener('input', () => { const s2 = spur(nr, true); s2.vol = +vo.value / 100; });
+        vo.addEventListener('change', () => { aendern(() => { spur(nr, true).vol = +vo.value / 100; }); });
+        const kn = document.createElement('div'); kn.className = 'mu-knoepfe'; kn.append(lk, mu);
+        nk.append(kn, vo); zeile.classList.toggle('gesperrt', gesperrt); zeile.classList.toggle('stumm', stumm0); zeile.appendChild(nk);
         const gh = ghost && ghost.spuren[nr];
         const r = document.createElement('div'); r.className = 'mu-schritte';
         for (let i = 0; i < 16; i++) {

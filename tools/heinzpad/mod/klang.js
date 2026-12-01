@@ -49,8 +49,8 @@ function musterSchritt(s, t) {
     m.spuren.forEach((sp) => {
         if (sp.stumm || !sp.an[idx]) return;
         const q = quelleFn && quelleFn(sp.pad); if (!q || !q.buf || q.pad.stumm) return;
-        const h = m.humanize, pd = Object.assign({}, q.pad, { modus: 'einmal' });
-        if (h) pd.vol = (q.pad.vol === undefined ? 1 : q.pad.vol) * (0.7 + Math.random() * 0.3);   // Humanize: Anschlagstärke 70 bis 100 %
+        const h = m.humanize, pd = Object.assign({}, q.pad, { modus: 'einmal' }), sv = typeof sp.vol === 'number' ? sp.vol : 1;   // sv: Spurpegel des Sequencers
+        pd.vol = (q.pad.vol === undefined ? 1 : q.pad.vol) * sv * (h ? 0.7 + Math.random() * 0.3 : 1);   // Humanize: Anschlagstärke 70 bis 100 %
         abspielen(sp.pad, pd, q.buf, { wann: h ? Math.max(ctx.currentTime + 0.002, t + (Math.random() - 0.5) * 0.024) : t, bus: true });   // und Zeitversatz bis ±12 ms
     });
     setTimeout(() => { if (tr === mine) schrittHoerer.forEach((f) => { try { f(idx); } catch (e) { /* Hörer stört nicht */ } }); }, Math.max(0, (t - ctx.currentTime) * 1000));
