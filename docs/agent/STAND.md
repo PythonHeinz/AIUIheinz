@@ -5,6 +5,7 @@ Projekt „Heinz UI“: Weboberfläche für lokale Modelle (Ollama in Termux, Pi
 ## Aktive Arbeit
 Jeder Strang trägt vor der ersten Änderung eine Zeile ein (Datum, Strangname, Vorhaben, berührte Dateien), pusht sofort und löscht die Zeile nach dem Push. Zeilen älter als 24 Stunden gelten als verwaist; vor dem Entfernen den Entwickler fragen.
 Aktuell:
+- 01.12.2026, AIUIheinz-Portierung: Phase 2 Erstumzug INCIheinz (Freigabe Entwickler 15:18; Quelle INCIheinz-app `fundament/module`, Paketform flach, OCR im Repo); berührt `tools/inciheinz/`, `tools/portierung/paket.py`, `tests/test_rules.py` (Legacy-Ausnahme nur für diese Seite), `tests/test_portierung.py`, Dokumente.
 
 
 
