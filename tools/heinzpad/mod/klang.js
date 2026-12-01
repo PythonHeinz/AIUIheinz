@@ -56,13 +56,13 @@ function musterSchritt(s, t) {
         liste = r.liste || [{ muster: r.muster, idx: r.idx, vol: 1 }]; idx = liste.length ? liste[0].idx : 0; pos = r.pos;
     } else { const m = musterFn && musterFn(); if (!m) return; idx = (s - tr.musterAb) % m.schritte; liste = [{ muster: m, idx, vol: 1 }]; }
     const mine = tr;
-    liste.forEach(({ muster: m, idx: ix, vol }) => {
+    liste.forEach(({ muster: m, idx: ix, spur }) => {
         if (m.spuren.length) m.spuren.forEach((sp) => {
             if (sp.stumm || !sp.an[ix]) return;
             const q = quelleFn && quelleFn(sp.pad); if (!q || !q.buf || q.pad.stumm) return;
             const h = m.humanize, pd = Object.assign({}, q.pad, { modus: 'einmal' }), sv = typeof sp.vol === 'number' ? sp.vol : 1;   // sv: Spurpegel des Sequencers, vol: Pegel der Song-Spur
-            pd.vol = (q.pad.vol === undefined ? 1 : q.pad.vol) * sv * vol * (h ? 0.7 + Math.random() * 0.3 : 1);
-            abspielen(sp.pad, pd, q.buf, { wann: h ? Math.max(ctx.currentTime + 0.002, t + (Math.random() - 0.5) * 0.024) : t, bus: true });   // Humanize: Zeitversatz bis ±12 ms
+            pd.vol = (q.pad.vol === undefined ? 1 : q.pad.vol) * sv * (h ? 0.7 + Math.random() * 0.3 : 1);
+            abspielen(sp.pad, pd, q.buf, { wann: h ? Math.max(ctx.currentTime + 0.002, t + (Math.random() - 0.5) * 0.024) : t, bus: true, ziel: spur === undefined ? undefined : spurKette(spur).eingang });   // Humanize: Zeitversatz bis ±12 ms
         });
     });
     setTimeout(() => { if (tr === mine) schrittHoerer.forEach((f) => { try { f(idx, pos); } catch (e) { /* Hörer stört nicht */ } }); }, Math.max(0, (t - ctx.currentTime) * 1000));
@@ -128,6 +128,26 @@ export function naechsterTaktbeginn(minAb) {
 }
 let bus = null;
 function musterBus() { if (!bus) { bus = ctx.createGain(); bus.connect(master); } return bus; }
+/** Kanalzug je Song-Spur (Pegel → Tiefpass → Pan → Pegelmesser → Ausgang); Pattern- und Audio-Spuren laufen darüber, Stumm/Solo/Pegel/Pan/Filter wirken live. */
+const ketten = [];
+export function spurKette(i) {
+    if (ketten[i] && ketten[i].ctx === ctx) return ketten[i];
+    const eingang = ctx.createGain(), filter = ctx.createBiquadFilter(), pan = ctx.createStereoPanner(), mess = ctx.createAnalyser();
+    filter.type = 'lowpass'; filter.frequency.value = 20000; filter.Q.value = 0.7; mess.fftSize = 256;
+    eingang.connect(filter); filter.connect(pan); pan.connect(mess); mess.connect(master);
+    return (ketten[i] = { ctx, eingang, filter, pan, mess, puf: new Uint8Array(mess.fftSize) });
+}
+/** Werte eines Kanalzugs setzen: pegel 0..1 (0 = stumm), pan −1..1, filter 0..1 (1 = offen, sonst 200 Hz bis 20 kHz exponentiell). */
+export function spurKetteSetzen(i, { pegel = 1, pan = 0, filter = 1 } = {}) {
+    if (!ctx) return; const k = spurKette(i), jetzt = ctx.currentTime;
+    k.eingang.gain.setTargetAtTime(Math.max(0, Math.min(1, pegel)), jetzt, 0.01); k.pan.pan.setTargetAtTime(Math.max(-1, Math.min(1, pan)), jetzt, 0.01);
+    k.filter.frequency.setTargetAtTime(200 * Math.pow(100, Math.max(0, Math.min(1, filter))), jetzt, 0.01);
+}
+/** Pegelanzeige 0..1 (Spitze der letzten Signalstücke); 0 ohne Kanalzug. */
+export function spurPegel(i) {
+    const k = ketten[i]; if (!k || k.ctx !== ctx) return 0; k.mess.getByteTimeDomainData(k.puf); let m = 0; for (let j = 0; j < k.puf.length; j++) m = Math.max(m, Math.abs(k.puf[j] - 128));
+    return Math.min(1, m / 128);
+}
 /** Pegel des Muster-Beats (0 = stumm) für den Looper. */
 export function musterPegel(v) { if (ctx) musterBus().gain.value = Math.max(0, Math.min(1, v)); }
 
@@ -203,7 +223,7 @@ function abspielen(nr, pad, buf, opt) {
     }
     if (stimmen.has(nr)) beende(nr, false, opt && opt.wann ? opt.wann : 0);
     const q = ctx.createBufferSource(), g = ctx.createGain();
-    q.buffer = p.gedehnt ? dehnPuffer(buf, pad.ton) : buf; q.playbackRate.value = p.rate; q.connect(g); g.connect(opt && opt.bus ? musterBus() : master);
+    q.buffer = p.gedehnt ? dehnPuffer(buf, pad.ton) : buf; q.playbackRate.value = p.rate; q.connect(g); g.connect(opt && opt.ziel ? opt.ziel : opt && opt.bus ? musterBus() : master);
     if (schleife) { q.loop = true; q.loopStart = p.start; q.loopEnd = p.ende; }
     g.gain.setValueAtTime(p.fadeIn > 0 ? 0 : pad.vol, wann);
     if (p.fadeIn > 0) g.gain.linearRampToValueAtTime(pad.vol, wann + p.fadeIn);

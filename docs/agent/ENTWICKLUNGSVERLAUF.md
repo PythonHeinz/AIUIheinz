@@ -1602,3 +1602,10 @@ Auf Hinweis des Entwicklers (Bedienung leicht geändert; Fokus Engine, Modelle, 
 - Tests: 34 grün (neu: Raster-Modell mit Migration, Raster-Ansicht, Aufnahme und Brücke; die alten Song-Tests ersetzt). Nur simuliert, nichts am Gerät geprüft.
 - Offen: Stufe B (Taktart 3/4, 12-Schritt-Patterns, Metronom/Einzählen), Wischen zum Malen, Etappe 3 (ZIP `.heinzsong.zip`, Mixdown, Bereinigen).
 
+### 2026-12-01 – heinzPAD: Song-Ansicht Hochformat = Mischpult, Querformat = Arrangement-Studio
+- Wunsch (22:25): dieselbe Ansicht „Song“ passt sich per `@media (orientation)` an. Querformat: Spurnamen links, breite Takt-Matrix, Palette, „Bis Ende füllen“ (Kopfzeilen kompakt, 54 px je Spur). Hochformat: Raster und Palette ausgeblendet, acht große Kanalzüge: Name (antippbar), großer Fader mit Pegelanzeige, ●, M, S, 🔁 Loop/1×, 🔒, Pan, Filter.
+- Kanalzug je Song-Spur (`mod/klang.js`: `spurKette`, `spurKetteSetzen`, `spurPegel`): Pegel → Tiefpass (200 Hz bis 20 kHz, 1 = offen) → Pan → Pegelmesser; Pattern-Spuren (über `opt.ziel` im Scheduler) und Audio-Blöcke (`band.js`) laufen beide darüber, Stumm/Solo/Pegel/Pan/Filter wirken live. Der Pegel der Song-Spur wirkt nur noch im Kanalzug (nicht mehr als Multiplikator).
+- Spurmodell erweitert: `pan`, `filter`, `schleife` (Blockgruppe der Spur wiederholt sich bis Songende, `arrZyklus`), `sperre` (keine Blöcke ändern, keine Aufnahme).
+- Tests: 35 grün (neu: Mischpult im Hochformat, Umschalten ins Querformat; Raster-Tests laufen im Querformat). Der TAP-Test flackert unter Last weiter (allein grün).
+- Offen/Grenze: Im Querformat bleibt am Pixel nur wenig Höhe unter Master-Leiste und Tabs; das Raster erreicht man durch Scrollen. Falls zu eng: Kopfzeile im Querformat ausblenden (Handytest HP1.35).
+

@@ -417,6 +417,24 @@ for (const fk of [0.5, 2]) {
         finally:
             ctx.close()
 
+    def test_song_mischpult_hochformat(self):
+        ctx, page = self.seite()
+        try:
+            page.click("#ansicht [data-a='song']"); page.wait_for_selector("#so-spuren .so-kopf2")
+            self.assertFalse(page.is_visible("#so-matrix")); self.assertFalse(page.is_visible("#so-pal")); self.assertTrue(page.is_visible("#so-spuren .so-extra >> nth=0")); self.assertIn("sideways", page.inner_text("#song .so-drehen"))
+            self.assertEqual(page.eval_on_selector_all("#so-spuren .so-kopf2", "e => e.length"), 8)
+            page.click("#so-spuren .so-lp >> nth=0"); self.assertEqual(page.get_attribute("#so-spuren .so-lp >> nth=0", "aria-pressed"), "true")
+            page.click("#so-spuren .so-l >> nth=1"); self.assertEqual(page.get_attribute("#so-spuren .so-l >> nth=1", "aria-pressed"), "true")
+            page.click("#so-spuren .so-r >> nth=1"); self.assertIn("locked", page.inner_text("#msg")); self.assertEqual(page.get_attribute("#so-spuren .so-r >> nth=1", "aria-pressed"), "false")
+            page.fill("#so-spuren .so-pan >> nth=2", "-50"); page.fill("#so-spuren .so-filter >> nth=2", "40")
+            r = page.evaluate("""async () => { const S = await import('/tools/heinzpad/ui/state.js'), sp = S.S.set.arr.spuren; return [sp[0].schleife, sp[1].sperre, sp[2].pan, sp[2].filter]; }""")
+            self.assertEqual(r, [True, True, -0.5, 0.4])
+            page.set_viewport_size({"width": 803, "height": 426})   # Querformat: Raster sichtbar, Mischpult-Zeile weg
+            self.assertTrue(page.is_visible("#so-matrix")); self.assertTrue(page.is_visible("#so-pal")); self.assertFalse(page.is_visible("#so-spuren .so-extra >> nth=0"))
+            self.assertEqual(self.fehler, [])
+        finally:
+            ctx.close()
+
     def test_raster_modell(self):
         ctx, page = self.seite()
         try:
@@ -442,6 +460,7 @@ for (const fk of [0.5, 2]) {
 
     def test_song_raster_ansicht(self):
         ctx, page = self.seite()
+        page.set_viewport_size({"width": 803, "height": 426})   # Querformat = Arrangement-Studio
         try:
             page.click("#ansicht [data-a='song']"); page.wait_for_selector("#so-innen .so-zeile")
             self.assertEqual(page.eval_on_selector_all("#so-innen .so-zeile", "e => e.length"), 8); self.assertEqual(page.eval_on_selector_all("#so-spuren .so-kopf2", "e => e.length"), 8)
@@ -496,6 +515,7 @@ for (const fk of [0.5, 2]) {
 
     def test_aufnahme_und_bruecke_ins_raster(self):
         ctx, page = self.seite()
+        page.set_viewport_size({"width": 803, "height": 426})   # Querformat = Arrangement-Studio
         try:
             page.evaluate("localStorage.setItem('hp-vorlauf', '0')")
             page.evaluate("""() => { navigator.mediaDevices.getUserMedia = async () => { const c = new AudioContext(), o = c.createOscillator(), d = c.createMediaStreamDestination(); o.frequency.value = 220; o.connect(d); o.start(); return d.stream; }; }""")

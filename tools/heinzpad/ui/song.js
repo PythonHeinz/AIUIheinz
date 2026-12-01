@@ -2,7 +2,7 @@
  * Blöcke sind Patterns (`p`) oder Audio-Clips (`klang`) an einer Taktposition (`S.set.arr`, Clip-Bibliothek `S.set.clips`). Die Pattern-Spuren spielt der Takt-Geber (klang.js, Song-Modus, mehrere Spuren gleichzeitig),
  * die Audio-Blöcke startet band.js taktgenau. Aufnahmen: 16-Bit-Mono-WAV in der Ablage, ab der Startmarke, Versatzausgleich automatisch; beim Abspielen werden nur belegte Clips dekodiert und danach freigegeben. */
 import { S, K, SP, t, msg, sichern, latenzMs } from './state.js';
-import { PATTERNS, ARR, BAND, patternBelegt, taktSekunden, blockLaenge, arrSetzen, arrBlockBei, arrFuellen, arrLaenge, arrSchritt, neuesArr } from '../mod/set.js';
+import { PATTERNS, ARR, BAND, patternBelegt, taktSekunden, blockLaenge, arrSetzen, arrBlockBei, arrFuellen, arrLaenge, arrSchritt, arrHoerbar, neuesArr } from '../mod/set.js';
 import { wavVonInt16 } from '../mod/wav.js';
 import * as B from '../mod/band.js';
 import { patternName, patternWaehlen } from './muster.js';
@@ -60,10 +60,23 @@ function raster() {
         so.addEventListener('click', () => { sp.solo = !sp.solo; sichern(); mischen(); raster(); });
         const r1 = document.createElement('div'); r1.className = 'so-r1'; r1.append(nm, mu, so);
         const rc = mk('●', 'so-r', t('soArm')); rc.setAttribute('aria-pressed', arm === i ? 'true' : 'false');
-        rc.addEventListener('click', () => { if (rec) return; arm = arm === i ? -1 : i; raster(); knoepfe(); });
+        rc.addEventListener('click', () => { if (rec) return; if (sp.sperre) { msg(t('soGesperrt', { n: i + 1 }), 'warn'); return; } arm = arm === i ? -1 : i; raster(); knoepfe(); });
         const vo = document.createElement('input'); vo.type = 'range'; vo.min = '0'; vo.max = '100'; vo.value = String(Math.round(sp.vol * 100)); vo.className = 'so-pegel'; vo.setAttribute('aria-label', t('soPegel')); vo.title = t('soPegel');
         vo.addEventListener('input', () => { sp.vol = +vo.value / 100; mischen(); }); vo.addEventListener('change', () => sichern());
-        const r2 = document.createElement('div'); r2.className = 'so-r2'; r2.append(rc, vo); kopf.append(r1, r2); links.appendChild(kopf);
+        const fad = document.createElement('div'); fad.className = 'so-fader'; const mess = document.createElement('i'); mess.className = 'so-meter'; fad.append(mess, vo);
+        const r2 = document.createElement('div'); r2.className = 'so-r2'; r2.append(rc, fad);
+        // Mischpult (Hochformat): Schleife/1×, Sperre, Pan und Filter
+        const lp = mk(sp.schleife ? '\u{1F501} Loop' : '1\u00D7', 'so-lp', t('soSchleife')); lp.setAttribute('aria-pressed', sp.schleife ? 'true' : 'false');
+        lp.addEventListener('click', () => { sp.schleife = !sp.schleife; sichern(); raster(); });
+        const lk = mk(sp.sperre ? '\u{1F512}' : '\u{1F513}', 'so-l', t('soSperre')); lk.setAttribute('aria-pressed', sp.sperre ? 'true' : 'false');
+        lk.addEventListener('click', () => { sp.sperre = !sp.sperre; if (sp.sperre && arm === i) arm = -1; sichern(); raster(); knoepfe(); });
+        const reg = (cls, label, min, max, wert, set) => {
+            const w = document.createElement('label'); w.className = 'so-reg'; const sm = document.createElement('small'); sm.textContent = label;
+            const x = document.createElement('input'); x.type = 'range'; x.min = String(min); x.max = String(max); x.value = String(Math.round(wert * 100)); x.className = cls; x.setAttribute('aria-label', label);
+            x.addEventListener('input', () => { set(+x.value / 100); mischen(); }); x.addEventListener('change', () => sichern()); w.append(sm, x); return w;
+        };
+        const ex = document.createElement('div'); ex.className = 'so-extra'; ex.append(lp, lk, reg('so-pan', t('soPan'), -100, 100, sp.pan, (v) => { sp.pan = v; }), reg('so-filter', t('soFilter'), 0, 100, sp.filter, (v) => { sp.filter = v; }));
+        kopf.append(r1, r2, ex); links.appendChild(kopf);
         const z = document.createElement('div'); z.className = 'so-zeile ' + spurKlasse(i) + (sp.stumm || (solo && !sp.solo) ? ' stumm' : ''); z.dataset.spur = String(i);
         sp.bloecke.forEach((b) => {
             const len = bl(b), d = document.createElement('div'); d.className = 'so-blk' + (b.klang ? ' audio' : ''); d.style.left = b.ab * CB + 1 + 'px'; d.style.width = len * CB - 2 + 'px';
@@ -78,6 +91,7 @@ function raster() {
 }
 function platzieren(spur, takt) {
     if (rec || laeuft) return; const a = arr(), sp = a.spuren[spur];
+    if (sp.sperre) { msg(t('soGesperrt', { n: spur + 1 }), 'warn'); return; }
     const bi = arrBlockBei(sp, takt, bpm(), clips());
     if (bi >= 0) { sp.bloecke.splice(bi, 1); fuell = false; sichern(); zeichnen(); return; }
     if (!pin) { msg(t('soWaehle'), 'warn'); return; }
@@ -127,8 +141,9 @@ export function zeichnen() {
 }
 
 function mischen() {
-    const a = arr(); B.mischen(a);
-    document.querySelectorAll('#so-spuren .so-kopf2').forEach((k, i) => k.classList.toggle('stumm', a.spuren[i].stumm || (a.spuren.some((x) => x.solo) && !a.spuren[i].solo)));
+    const a = arr();
+    a.spuren.forEach((sp, i) => { if (K.kontext()) K.spurKetteSetzen(i, { pegel: arrHoerbar(a, sp) ? sp.vol : 0, pan: sp.pan, filter: sp.filter }); });
+    document.querySelectorAll('#so-spuren .so-kopf2').forEach((k, i) => k.classList.toggle('stumm', !arrHoerbar(a, a.spuren[i])));
 }
 
 /* ---- Abspielen und Aufnehmen ---- */
@@ -136,7 +151,8 @@ function kopfLoop(start) {
     cancelAnimationFrame(raf);
     const lauf1 = () => {
         const kopf = $('so-kopf'), p = K.position(), b = K.musterBeginn();
-        if (!laeuft) { if (kopf) kopf.hidden = true; return; }
+        if (!laeuft) { if (kopf) kopf.hidden = true; document.querySelectorAll('#so-spuren .so-meter').forEach((m) => { m.style.width = '0'; }); return; }
+        document.querySelectorAll('#so-spuren .so-meter').forEach((m, i) => { m.style.width = Math.round(K.spurPegel(i) * 100) + '%'; });
         if (kopf && !$('song').hidden && p !== null && b !== null) {
             const takte = start + Math.max(-1, (p - b) / 16);
             if (takte >= start) {
@@ -184,7 +200,7 @@ async function spielen() {
         msg(t('soLaedt'), ''); await B.laden(gebrauchteKlaenge(), SP.klangHolen); msg('', '');
         endSchritte = laenge() * 16;
         const st = K.songStarten(arm >= 0 ? vorlauf() : 0); if (!st) return;
-        B.abspielen(a, clips(), bpm(), a.start, st.zeit, arm); mischen(); laeuft = true;
+        mischen(); B.abspielen(a, clips(), bpm(), a.start, st.zeit, arm, laenge()); laeuft = true;
         if (arm >= 0) { rec = { i: arm, r: B.aufnehmen({ strom, zeit: st.zeit, latenzMs: latenzMs(), maxSek: BAND.maxSekunden }) }; strom = null; rec.r.fertig.catch(() => {}); }
         zeichnen(); kopfLoop(a.start);
         if (rec) rec.r.fertig.then(() => { if (rec) stoppen(); }, () => { if (rec) stoppen(); });   // Höchstlänge erreicht oder Fehler: Song anhalten und sichern
@@ -213,7 +229,7 @@ export function init() {
     K.setzeSong((rel) => {
         const a = arr(), abs = rel + a.start * 16;
         if (!rec && abs >= endSchritte) return null;
-        const liste = arrSchritt(a, S.set.patterns, abs); return { liste: liste.length ? liste : [{ muster: LEER, idx: 0, vol: 1 }], pos: abs };
+        const liste = arrSchritt(a, S.set.patterns, abs, bpm(), clips()).filter((x) => !(rec && x.spur === rec.i)); return { liste: liste.length ? liste : [{ muster: LEER, idx: 0, vol: 1 }], pos: abs };
     });
     K.beiSchritt(ablauf);
     $('so-fuell').addEventListener('click', () => { fuell = !fuell; knoepfe(); if (fuell) msg(t('soFuellHinweis'), ''); });

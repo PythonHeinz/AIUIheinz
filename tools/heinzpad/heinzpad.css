@@ -338,3 +338,35 @@ body[data-ansicht="song"] #modus { display: none; } body[data-ansicht="song"] .h
 .so-chip.belegt { color: var(--txt); border-color: color-mix(in srgb, var(--k0) 60%, var(--hp-seg-kante, var(--ol))); } .so-chip.so-cl { color: var(--txt); border-color: var(--k1); } .so-chip.ki { border-color: var(--k3); }
 .so-chip.on { background: var(--acc); border-color: var(--acc); color: var(--onacc, #fff); }
 .so-spiel .pill.on { background: var(--acc); color: var(--onacc, #fff); border-color: var(--acc); } #so-fuell { flex: 1.2; }
+
+/* ---- Song: Querformat = Arrangement-Studio, Hochformat = Mischpult (gleiches Datenmodell) ---- */
+.so-fader { position: relative; flex: 1; min-width: 0; display: flex; align-items: center; }
+.so-meter { position: absolute; left: 0; top: 50%; height: 6px; margin-top: -3px; width: 0; border-radius: 2px; background: color-mix(in srgb, var(--c) 55%, transparent); pointer-events: none; transition: width .05s linear; }
+.so-fader .so-pegel { position: relative; width: 100%; }
+.so-extra, .so-drehen { display: none; }
+.so-kopf2 .so-lp, .so-kopf2 .so-l { border: 1px solid var(--hp-seg-kante, var(--ol)); border-radius: 4px; background: var(--hp-seg, var(--card)); color: var(--sub); font: 800 .75rem var(--font); padding: 0; cursor: pointer; }
+.so-kopf2 .so-lp[aria-pressed="true"], .so-kopf2 .so-l[aria-pressed="true"] { border-color: var(--c); color: var(--c); background: color-mix(in srgb, var(--c) 20%, var(--hp-seg, var(--card))); }
+@media (orientation: landscape) {
+    .so-spuren { flex-basis: 240px; }
+    .so-lk, .so-lineal { height: 30px; } .so-lz { height: 30px; } .so-lz small { display: none; }
+    .so-kopf2 { height: 54px; flex-direction: row; align-items: center; gap: 4px; padding: 3px 4px; }
+    .so-r1, .so-r2 { flex: 1 1 0; min-width: 0; } .so-r2 { flex: 1.1 1 0; }
+    .so-kopf2 button.so-m, .so-kopf2 button.so-s, .so-kopf2 button.so-r { flex: 0 0 30px; min-height: 30px; }
+    .so-zeile { height: 54px; }
+}
+@media (orientation: portrait) {
+    .so-raster { display: block; border: 0; background: transparent; overflow: visible; }
+    .so-matrix, .so-lk, .so-studio, #so-fuell { display: none; }
+    .so-spuren { border: 0; display: flex; flex-direction: column; gap: 8px; }
+    .so-drehen { display: block; }
+    .so-kopf2 { height: auto; gap: 8px; padding: 8px 10px 10px; border: 1px solid var(--hp-seg-kante, var(--ol)); border-left: 5px solid var(--c); border-radius: 6px; background: var(--hp-deck, var(--card)); }
+    .so-r1, .so-r2, .so-extra { display: flex; gap: 8px; align-items: stretch; }
+    .so-kopf2 .so-name { font-size: .95rem; min-height: 44px; }
+    .so-kopf2 button.so-m, .so-kopf2 button.so-s, .so-kopf2 button.so-r { flex: 0 0 62px; min-height: 44px; font-size: .85rem; }
+    .so-kopf2 .so-pegel { height: 44px; } .so-meter { height: 10px; margin-top: -5px; }
+    .so-extra { flex-wrap: wrap; }
+    .so-kopf2 .so-lp, .so-kopf2 .so-l { flex: 1 1 0; min-height: 44px; }
+    .so-reg { flex: 1 1 100%; display: flex; align-items: center; gap: 8px; } .so-reg small { flex: 0 0 52px; font: 800 .62rem var(--font); letter-spacing: .08em; color: var(--sub); } .so-reg input { flex: 1; min-width: 0; height: 36px; accent-color: var(--c); touch-action: none; }
+    .so-spiel { position: sticky; bottom: 0; z-index: 5; background: var(--bg, var(--card)); padding: 6px 0; }
+}
+#so-fuell { border: 1px solid var(--hp-seg-kante, var(--ol)); background: var(--hp-seg, var(--card)); } #so-fuell.on { border-color: var(--acc); }

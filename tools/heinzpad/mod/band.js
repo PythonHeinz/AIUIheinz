@@ -2,6 +2,7 @@
  * Aufnahme: wie im Looper ein digitaler Impuls (Kanal 2) zur Uhrzeit des Songanfangs; Ausschnitt = [Impuls + Versatz, Impuls + Dauer + Versatz]. Die Dauer ist offen (bis Stopp oder Höchstlänge).
  * Wiedergabe: Spuren werden erst beim Start dekodiert und beim Stopp wieder freigegeben (Arbeitsspeicher). */
 import * as K from './klang.js';
+import { arrZyklus } from './set.js';
 
 /** Wellenform: `n` Maxima (0..100) aus Int16 oder Float32 (Float32: Werte −1..1). */
 export function spitzen(daten, n) {
@@ -73,36 +74,29 @@ export function aufnehmen({ strom, zeit, latenzMs = 0, maxSek = 480, bei } = {})
     };
 }
 
-let quellen = [], gains = [], puffer = new Map();
+let quellen = [], puffer = new Map();
 /** Dekodiert die genannten Klänge (Ids → AudioBuffer); `holen(id)` liefert den Datensatz { blob } der Ablage. Nur belegte Blöcke, nie die ganze Bibliothek. */
 export async function laden(ids, holen) {
     const ctx = K.kontext(); puffer = new Map();
     for (const id of new Set(ids)) { const r = await holen(id); if (!r || !r.blob) continue; puffer.set(id, await ctx.decodeAudioData(await r.blob.arrayBuffer())); }
     return puffer;
 }
-/** Startet alle Audio-Blöcke des Rasters passend zur Uhrzeit `zeit` (= Takt `startTakt`); `ohne`: Spurindex, der gerade aufgenommen wird (bleibt stumm). Blöcke, die schon laufen müssten, starten mitten im Clip. */
-export function abspielen(arr, clips, bpm, startTakt, zeit, ohne) {
+/** Startet alle Audio-Blöcke des Rasters passend zur Uhrzeit `zeit` (= Takt `startTakt`) über den Kanalzug der Spur (klang.js `spurKette`); `ohne`: Spurindex, der gerade aufgenommen wird (bleibt stumm).
+ * Blöcke, die schon laufen müssten, starten mitten im Clip; Spuren mit Schleife wiederholen ihre Blockgruppe bis Takt `ende`. */
+export function abspielen(arr, clips, bpm, startTakt, zeit, ohne, ende) {
     const ctx = K.kontext(); stopp(false); const takt = 240 / bpm;
     arr.spuren.forEach((sp, i) => {
-        if (i === ohne) return;
-        let g = null;
-        sp.bloecke.forEach((b) => {
+        if (i === ohne || !sp.bloecke.length) return;
+        const z = sp.schleife ? arrZyklus(sp, bpm, clips) : null, kopien = z && ende > z.bis ? Math.ceil((ende - z.von) / (z.bis - z.von)) : 1;
+        for (let k = 0; k < kopien; k++) sp.bloecke.forEach((b) => {
             const buf = b.klang && puffer.get(b.klang); if (!buf) return;
-            const an = zeit + (b.ab - startTakt) * takt, versatz = Math.max(0, zeit - an); if (versatz >= buf.duration) return;
-            if (!g) { g = ctx.createGain(); g.connect(K.ausgang()); gains[i] = g; }
-            const q = ctx.createBufferSource(); q.buffer = buf; q.connect(g); q.start(Math.max(zeit, an, ctx.currentTime + 0.01), versatz); quellen.push(q);
+            const ab = b.ab + (z ? k * (z.bis - z.von) : 0), an = zeit + (ab - startTakt) * takt, versatz = Math.max(0, zeit - an); if (versatz >= buf.duration) return;
+            const q = ctx.createBufferSource(); q.buffer = buf; q.connect(K.spurKette(i).eingang); q.start(Math.max(zeit, an, ctx.currentTime + 0.01), versatz); quellen.push(q);
         });
     });
-    mischen(arr);
-}
-/** Pegel, Stumm und Solo der Audio-Spuren anwenden (auch während der Wiedergabe). */
-export function mischen(arr) {
-    const solo = arr.spuren.some((sp) => sp.solo);
-    gains.forEach((g, i) => { if (!g || !arr.spuren[i]) return; const sp = arr.spuren[i]; g.gain.value = !sp.stumm && (!solo || sp.solo) ? sp.vol : 0; });
 }
 export function stopp(freigeben = true) {
     quellen.forEach((q) => { try { q.stop(); } catch (e) { /* schon beendet */ } try { q.disconnect(); } catch (e) { /* weg */ } });
-    gains.forEach((g) => { try { g.disconnect(); } catch (e) { /* weg */ } });
-    quellen = []; gains = []; if (freigeben) puffer = new Map();
+    quellen = []; if (freigeben) puffer = new Map();
 }
 export const geladen = () => puffer.size;

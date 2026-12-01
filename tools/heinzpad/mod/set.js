@@ -39,7 +39,8 @@ export const PATTERNS = 16;
 export const ARR = { spuren: 8, takte: 160, clips: 40 };
 export const BAND = { maxSekunden: 480, peaks: 200 };
 export const taktSekunden = (bpm) => 240 / bpm;
-export const neueArrSpur = (i) => ({ name: 'TRACK ' + (i + 1), stumm: false, solo: false, vol: 0.8, bloecke: [] });
+/** Spur: Pegel `vol` 0..1, `pan` −1..1, `filter` 0..1 (Tiefpass, 1 = offen), `schleife` (Blockgruppe wiederholt sich bis Songende), `sperre` (keine Änderungen, keine Aufnahme). */
+export const neueArrSpur = (i) => ({ name: 'TRACK ' + (i + 1), stumm: false, solo: false, vol: 0.8, pan: 0, filter: 1, schleife: false, sperre: false, bloecke: [] });
 export const neuesArr = () => ({ start: 0, spuren: Array.from({ length: ARR.spuren }, (_, i) => neueArrSpur(i)) });
 export function clipBereinigen(c) {
     if (!c || typeof c !== 'object' || typeof c.klang !== 'string' || !c.klang) return null;
@@ -65,7 +66,7 @@ export function arrBereinigen(a, clips) {
         const r = Array.isArray(a.spuren) && a.spuren[i] && typeof a.spuren[i] === 'object' ? a.spuren[i] : {};
         const bl = (Array.isArray(r.bloecke) ? r.bloecke : []).map((b) => blockBereinigen(b, PATTERNS)).filter((b) => b && (!b.klang || klaenge.has(b.klang))).sort((x, y) => x.ab - y.ab);
         const frei = []; let ende = 0; bl.forEach((b) => { if (b.ab >= ende) { frei.push(b); ende = b.ab + blockLaenge(b, 120, clips); } });   // keine Überlappung
-        return { name: String(r.name || '').slice(0, 12) || 'TRACK ' + (i + 1), stumm: r.stumm === true, solo: r.solo === true, vol: Math.round(zahl(r.vol, 0, 1, 0.8) * 100) / 100, bloecke: frei };
+        return { name: String(r.name || '').slice(0, 12) || 'TRACK ' + (i + 1), stumm: r.stumm === true, solo: r.solo === true, vol: Math.round(zahl(r.vol, 0, 1, 0.8) * 100) / 100, pan: Math.round(zahl(r.pan, -1, 1, 0) * 100) / 100, filter: Math.round(zahl(r.filter, 0, 1, 1) * 100) / 100, schleife: r.schleife === true, sperre: r.sperre === true, bloecke: frei };
     });
     return { start: Math.round(zahl(a.start, 0, ARR.takte - 1, 0)), spuren };
 }
@@ -88,14 +89,21 @@ export function arrFuellen(spur, block, bis, bpm, clips) {
 export function arrLaenge(arr, bpm, clips) {
     let m = 0; arr.spuren.forEach((sp) => sp.bloecke.forEach((b) => { m = Math.max(m, b.ab + blockLaenge(b, bpm, clips)); })); return m;
 }
-const hoerbar = (arr, sp) => !sp.stumm && (!arr.spuren.some((x) => x.solo) || sp.solo);
-/** Alle Pattern-Blöcke, die am Schritt `rel` (Sechzehntel ab Taktraster-Anfang) klingen: [{ muster, idx, vol }]. */
-export function arrSchritt(arr, patterns, rel) {
+export const arrHoerbar = (arr, sp) => !sp.stumm && (!arr.spuren.some((x) => x.solo) || sp.solo);
+/** Zyklus einer Spur mit Schleife: Takte [von, bis) von der ersten Blockposition bis zum Ende des letzten Blocks; null ohne Blöcke. */
+export function arrZyklus(sp, bpm, clips) {
+    if (!sp.bloecke.length) return null; const von = sp.bloecke[0].ab; let bis = von; sp.bloecke.forEach((b) => { bis = Math.max(bis, b.ab + blockLaenge(b, bpm, clips)); });
+    return { von, bis };
+}
+/** Alle Pattern-Blöcke, die am Schritt `rel` (Sechzehntel ab Rasteranfang) klingen: [{ muster, idx, vol, spur }]. Spuren mit Schleife wiederholen ihre Blockgruppe über das Ende hinaus. */
+export function arrSchritt(arr, patterns, rel, bpm, clips) {
     const aus = [], takt = Math.floor(rel / 16);
-    arr.spuren.forEach((sp) => {
-        if (!hoerbar(arr, sp)) return;
-        const b = sp.bloecke.find((o) => o.p !== undefined && takt >= o.ab && takt < o.ab + o.len), m = b && patterns[b.p];
-        if (m) aus.push({ muster: m, idx: (rel - b.ab * 16) % m.schritte, vol: sp.vol });
+    arr.spuren.forEach((sp, i) => {
+        if (!arrHoerbar(arr, sp)) return;
+        let t = takt; const z = sp.schleife ? arrZyklus(sp, bpm || 120, clips || []) : null;
+        if (z && t >= z.bis) t = z.von + ((t - z.von) % (z.bis - z.von));
+        const b = sp.bloecke.find((o) => o.p !== undefined && t >= o.ab && t < o.ab + o.len), m = b && patterns[b.p];
+        if (m) aus.push({ muster: m, idx: (rel - (takt - t) * 16 - b.ab * 16) % m.schritte, vol: sp.vol, spur: i });
     });
     return aus;
 }
