@@ -282,6 +282,44 @@ class Woerterbuch:
             return 200, {"ok": True}
         return 200, {"ok": True, "laeuft": False}
 
+    def nimm_auf(self, wid, name, eintraege, erster, letzter):
+        """Ein Stapel [w, text, original, verweis] aus dem Browser (docHeinz › „Auf den Server sichern“); erster löscht Altes, letzter schließt ab."""
+        if not isinstance(wid, str) or not ID_RE.match(wid):
+            return 400, {"error": "invalid dictionary"}
+        if not isinstance(eintraege, list) or len(eintraege) > STAPEL:
+            return 400, {"error": "invalid batch"}
+        zeilen = []
+        for e in eintraege:
+            if not (isinstance(e, list) and len(e) >= 2 and all(isinstance(x, str) for x in e[:4])):
+                return 400, {"error": "invalid entry"}
+            w, d = e[0][:300], e[1][:5000]
+            if w and d:
+                zeilen.append((wid, w, d, (e[2] if len(e) > 2 and e[2] else w)[:300], (e[3] if len(e) > 3 else "")[:300]))
+        with self._lock:
+            if self.job and self.job.laeuft:
+                return 409, {"error": "an import is running"}
+            m = self.meta(wid)
+            c = self.verbinde()
+            try:
+                if erster:
+                    c.execute("DELETE FROM eintraege WHERE d = ?", (wid,))
+                    m = {"id": wid, "name": str(name or wid)[:60], "datei": "", "count": 0, "gelesen": 0, "size": 0, "added": int(time.time() * 1000), "fertig": False, "server": True}
+                elif not m or m.get("fertig"):
+                    return 409, {"error": "no upload in progress"}
+                c.executemany("INSERT INTO eintraege (d, w, t, o, r) VALUES (?, ?, ?, ?, ?)", zeilen)
+                m["count"] = int(m["count"]) + len(zeilen)
+                if letzter:
+                    m["fertig"] = True
+                    if not m["count"]:
+                        c.execute("DELETE FROM meta WHERE id = ?", (wid,))
+                        c.commit()
+                        return 400, {"error": "empty"}
+                c.execute("INSERT OR REPLACE INTO meta (id, daten) VALUES (?, ?)", (wid, json.dumps(m, ensure_ascii=False)))
+                c.commit()
+            finally:
+                c.close()
+        return 200, {"ok": True, "count": m["count"]}
+
     def benenne(self, wid, name):
         if not ID_RE.match(str(wid)):
             return 400, {"error": "invalid dictionary"}

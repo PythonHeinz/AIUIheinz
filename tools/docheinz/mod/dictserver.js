@@ -14,6 +14,21 @@ export async function serverStatus() { const r = await call('/api/woerterbuch');
 export const serverStart = (datei, name) => post('/api/woerterbuch/import', { datei, name });
 export const serverStopp = () => post('/api/woerterbuch/stop');
 
+// Browser-Wörterbuch auf den Server kopieren (Stapel zu 4000 Einträgen); die lokale Kopie bleibt, bis der Nutzer sie löscht
+export async function serverSichern(db, meta, onProgress) {
+    const id = ('s-b-' + String(meta.id).toLowerCase().replace(/[^a-z0-9]/g, '')).slice(0, 39);
+    let nach = 0, n = 0, erster = true;
+    for (;;) {
+        const p = await db.dictLesen(meta.id, nach, 4000);
+        const ende = p.ende;
+        const r = await post('/api/woerterbuch/aufnehmen', { id, name: meta.name, erster, letzter: ende, eintraege: p.rows.map(x => [x.w, x.d, x.o || x.w, x.r || '']) });
+        if (!r.ok) { const e = new Error((r.body && r.body.error) || 'upload'); e.status = r.status; throw e; }
+        erster = false; n += p.rows.length; nach = p.last;
+        if (onProgress) onProgress(n);
+        if (ende) return { id, count: r.body.count };
+    }
+}
+
 export function withServer(db) {
     let bekannt = null;                                                         // Ids der Server-Wörterbücher beim letzten Listen (null: noch unbekannt)
     const liste = async () => { const st = await serverStatus(); bekannt = st ? st.woerterbuecher.map(m => m.id) : []; return st ? st.woerterbuecher : []; };

@@ -679,6 +679,17 @@ class Handler(SimpleHTTPRequestHandler):
             if res.get("restarting"):
                 threading.Timer(0.7, _restart_self).start()   # after the answer is sent
             return
+        if path == "/api/woerterbuch/aufnehmen" and not SPEICHER_AUS:
+            if not self._guard_write():
+                return
+            w = dictserver.woerterbuch_fuer(DATA_DIR) if dictserver else None
+            if w is None:
+                return self._json(404, {"error": "unknown endpoint"})
+            o = self._body_json(limit=24 * 1024 * 1024)
+            if o is None:
+                return
+            code, res = w.nimm_auf(o.get("id"), o.get("name"), o.get("eintraege"), bool(o.get("erster")), bool(o.get("letzter")))
+            return self._json(code, res)
         if path in ("/api/woerterbuch/import", "/api/woerterbuch/stop", "/api/woerterbuch/benenne") and not SPEICHER_AUS:
             if not self._guard_write():
                 return

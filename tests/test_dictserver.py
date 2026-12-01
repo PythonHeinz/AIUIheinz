@@ -165,6 +165,23 @@ class DirektTest(unittest.TestCase):
         self.assertEqual(self.w.loesche("s-a-jsonl")[0], 200)
         self.assertEqual((self.w.liste(), self.w.finde(["dumm"])), ([], []))
 
+    def test_upload_from_the_browser_in_batches(self):
+        a = [["haus", "Gebäude", "Haus", ""], ["dummen", "→ dumm", "dummen", "dumm"]]
+        self.assertEqual(self.w.nimm_auf("s-b-x1", "Mein Wörterbuch", a, True, False), (200, {"ok": True, "count": 2}))
+        self.assertFalse(self.w.meta("s-b-x1")["fertig"])
+        self.assertEqual(self.w.nimm_auf("s-b-x1", "egal", [["baum", "Pflanze", "Baum"]], False, True)[1]["count"], 3)
+        m = self.w.meta("s-b-x1")
+        self.assertEqual((m["fertig"], m["name"], m["count"]), (True, "Mein Wörterbuch", 3))
+        self.assertEqual(self.w.finde(["baum"])[0]["o"], "Baum")
+        self.assertEqual(self.w.finde(["dummen"])[0]["r"], "dumm")
+        self.assertEqual(self.w.nimm_auf("s-b-x1", "x", [["a", "b"]], False, True)[0], 409, "a finished upload takes no more")
+        self.assertEqual(self.w.nimm_auf("s-b-x1", "Neu", [["eins", "1"]], True, True)[1]["count"], 1, "a new start replaces the old content")
+        self.assertEqual(self.w.finde(["haus"]), [])
+        for bad in (("../x", [["a", "b"]]), ("s-b-x2", "kein array"), ("s-b-x2", [["nur"]]), ("s-b-x2", [[1, 2]])):
+            self.assertEqual(self.w.nimm_auf(bad[0], "n", bad[1], True, True)[0], 400, bad)
+        self.assertEqual(self.w.nimm_auf("s-b-x3", "n", [], True, True)[0], 400)
+        self.assertIsNone(self.w.meta("s-b-x3"))
+
     def test_error_and_empty_file(self):
         with open(os.path.join(self.w.ordner, "kaputt.jsonl.gz"), "wb") as f:
             f.write(b"das ist kein gzip")
@@ -232,8 +249,7 @@ class HttpTest(unittest.TestCase):
             page.wait_for_selector("#dict:not([hidden]) [data-dc=srv]")
             self.assertIn("de-extract.jsonl.gz", page.inner_text("#dict"))
             page.click("#dict [data-dc=srv]")
-            warte(lambda: "on the server" in page.inner_text("#dict") and page.locator("#dict [data-dc=srv]").count() == 0)
-            self.assertIn("5", page.inner_text("#dict"))
+            page.wait_for_function("(() => { const t = document.querySelector('#dict').textContent; return t.includes('5 entries') && t.includes('on the server') && !document.querySelector('#dict [data-dc=srv]'); })()", timeout=20000)
             res = page.evaluate("""async () => { const W = await import('/tools/docheinz/ui/woerterbuch.js'); const r = await W.lookup('dummen', 'de'); return r.groups.map(g => [g.word, g.items.map(i => i.d)]); }""")
             self.assertEqual(res[0][0], "dummen")
             self.assertTrue(any("nicht klug" in d for d in res[0][1]), res)
@@ -242,6 +258,24 @@ class HttpTest(unittest.TestCase):
             self.assertEqual(self.outside, [])
         finally:
             ctx.close()
+        ctx3, page3 = self.open()                                          # copy of a browser dictionary to the server
+        try:
+            r = page3.evaluate("""async () => {
+                const Db = await import('/tools/docheinz/mod/db.js'), S = await import('/tools/docheinz/mod/dictserver.js');
+                const db = await Db.openDb('docheinz_up_' + Date.now());
+                await db.dictCreate({ id: 'dtest1', name: 'Browser DE', count: 0 }); await db.dictCreate({ id: 'dtest2', name: 'Anderes', count: 0 });
+                const rows = []; for (let i = 0; i < 9000; i++) rows.push(['wort' + i, 'Erklärung ' + i, 'Wort' + i]);
+                await db.dictAdd('dtest1', rows.slice(0, 4500)); await db.dictAdd('dtest2', [['fremd', 'nicht meins', 'fremd']]); await db.dictAdd('dtest1', rows.slice(4500));
+                const out = await S.serverSichern(db, { id: 'dtest1', name: 'Browser DE' });
+                const w = S.withServer(db), list = await w.dictList(), hit = await w.dictFind(['wort8999', 'fremd']);
+                return { out, list: list.map(m => [m.id, m.count, !!m.server]), hit: hit.map(h => [h.dict, h.w]) };
+            }""")
+            self.assertEqual(r["out"], {"id": "s-b-dtest1", "count": 9000})
+            self.assertIn(["s-b-dtest1", 9000, True], r["list"])
+            self.assertEqual([h for h in r["hit"] if h[0].startswith("s-")], [["s-b-dtest1", "wort8999"]], "only the chosen dictionary was copied")
+            self.assertIn(["dtest1", "wort8999"], r["hit"], "the browser copy stays until the user deletes it")
+        finally:
+            ctx3.close()
         ctx2, page2 = self.open()                                          # a new context = cleared browser data
         try:
             res = page2.evaluate("""async () => { const W = await import('/tools/docheinz/ui/woerterbuch.js'); const r = await W.lookup('Straße', 'de'); return r.none ? null : r.groups.map(g => g.items.map(i => i.d)); }""")

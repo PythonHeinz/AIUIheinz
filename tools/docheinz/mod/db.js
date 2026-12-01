@@ -2,7 +2,7 @@
  * Stores: books (keyPath id: Metadaten, Lesestand), files (keyPath id: { id, blob } die Buchdatei) und texts (keyPath id: { id, key, chapters } Kapiteltexte für die Volltextsuche, ab Version 2). lib/store.js bleibt unberührt.
  *   openDb(name?) -> Promise<Db>; wirft Error('idb'), wenn IndexedDB fehlt oder gesperrt ist
  *   Db: put(record, blob), list(), get(id), file(id) -> Blob|null, update(id, patch) -> record|null, remove(id), clear(), close()
- *       dictList() -> [{ id, name, count }], dictCreate(meta), dictRename(id, name), dictAdd(id, [[schlüssel, text, original], …]), dictFind([schlüssel]) -> [{ dict, w, d, o }], dictRemove(id, onProgress) (Wörterbücher, ab Version 3)
+ *       dictList() -> [{ id, name, count }], dictCreate(meta), dictRename(id, name), dictAdd(id, [[schlüssel, text, original], …]), dictFind([schlüssel]) -> [{ dict, w, d, o }], dictLesen(id, nach, limit) -> { rows, last, ende }, dictRemove(id, onProgress) (Wörterbücher, ab Version 3)
  *       getText(id) -> { id, key, chapters } | null, putText(id, key, chapters)
  *   storage() -> Promise<{ usage, quota, persisted }>   (Werte null, wo der Browser sie nicht nennt)
  *   persist() -> Promise<boolean>
@@ -89,6 +89,15 @@ function make(db) {
             const ix = db.transaction('dict').objectStore('dict').index('w'), out = [];
             for (const k of keys) { const r = await wrap(ix.getAll(k, 20)); r.forEach(x => out.push(x)); }
             return out;
+        },
+        async dictLesen(id, nach, limit) {                              // Seite der Einträge eines Wörterbuchs in Einfügereihenfolge: -> { rows: [{ w, d, o, r }], last, ende }; nach = letzter Schlüssel der vorigen Seite (0 am Anfang)
+            const st = db.transaction('dict').objectStore('dict'), rows = []; let last = nach, ende = false;
+            await new Promise((ok, no) => {
+                const rq = st.openCursor(IDBKeyRange.lowerBound(nach, true));
+                rq.onsuccess = () => { const c = rq.result; if (!c) { ende = true; ok(); return; } if (rows.length >= limit) { ok(); return; } last = c.key; if (c.value.dict === id) rows.push(c.value); c.continue(); };
+                rq.onerror = () => no(rq.error);
+            });
+            return { rows, last, ende };
         },
         async dictRemove(id, onProgress) {                              // in Stücken von 20000 Einträgen: große Wörterbücher (1 Mio.+) sprengen sonst eine einzige Transaktion
             let n = 0;

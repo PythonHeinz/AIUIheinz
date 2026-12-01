@@ -3,7 +3,7 @@
  *   lookup(auswahl, sprache) -> Promise<{ none, groups: [{ word, items: [{ name, o, d }] }], tried }>   (none: kein Wörterbuch eingelesen)
  * Alles bleibt auf dem Gerät (IndexedDB, Stores dict und dictmeta). */
 import { $, HeinzWissen } from './base.js';
-import { serverStatus, serverStart, serverStopp } from '../mod/dictserver.js';
+import { serverStatus, serverStart, serverStopp, serverSichern } from '../mod/dictserver.js';
 import { detect, parseLine, parseJson, wanted, candidates, keyOf, words } from '../mod/woerterbuch.js';
 
 const D = { env: null, open: false, busy: '', seq: 0, timer: null, lief: false };
@@ -160,9 +160,10 @@ async function render() {
     list.forEach(m => {
         const r = document.createElement('div'); r.className = 'dh-dictrow';
         const s = document.createElement('span'); s.textContent = m.name + ' · ' + t('d_count', { n: m.count }) + (m.server ? ' · ' + t('d_srvServer') + (m.fertig ? '' : ' · ' + t('d_srvPart')) : '');
-        const ico = (d, label, id) => { const x = document.createElement('button'); x.type = 'button'; x.className = 'ibtn'; x.dataset.dc = d; x.dataset.id = id; x.title = label; x.setAttribute('aria-label', label); x.innerHTML = '<svg class="i"><use href="../../lib/icons.svg#i-' + (d === 'del' ? 'trash' : 'pencil') + '"/></svg>'; return x; };
+        const ico = (d, label, id) => { const x = document.createElement('button'); x.type = 'button'; x.className = 'ibtn'; x.dataset.dc = d; x.dataset.id = id; x.title = label; x.setAttribute('aria-label', label); x.innerHTML = '<svg class="i"><use href="../../lib/icons.svg#i-' + (d === 'del' ? 'trash' : d === 'up' ? 'cloud' : 'pencil') + '"/></svg>'; return x; };
         const b = ico('del', t('d_del'), m.id), rn = ico('ren', t('d_ren'), m.id); rn.dataset.name = m.name;
-        const acts = document.createElement('span'); acts.className = 'dh-dacts'; acts.append(rn, b);
+        const acts = document.createElement('span'); acts.className = 'dh-dacts'; if (srv && !m.server) acts.append(ico('up', t('d_up'), m.id));
+        acts.append(rn, b);
         r.append(s, acts); box.appendChild(r);
         
         if (istWikiKopie(m) && wikiDa) { const h = document.createElement('p'); h.className = 'help'; h.textContent = t('d_wikiMoved'); box.appendChild(h); }
@@ -194,6 +195,14 @@ export function initDict(env) {
             const r = await serverStart(b.dataset.file, niceName(b.dataset.file, D.env.t, document.documentElement.lang));
             if (!r.ok) D.env.say(r.status === 409 && !/exists/.test((r.body && r.body.error) || '') ? D.env.t('d_srvBusy') : D.env.t('d_srvFail', { why: (r.body && r.body.error) || r.status }), 'err');
             D.lief = true; render();
+        }
+        else if (b.dataset.dc === 'up') {
+            if (D.busy) return;
+            const t = D.env.t, name = b.closest('.dh-dictrow').querySelector('span').textContent.split(' · ')[0];
+            D.busy = t('d_upBusy', { n: 0, name }); render();
+            try { const r = await serverSichern(D.env.db(), { id: b.dataset.id, name }, (n) => { D.busy = t('d_upBusy', { n, name }); render(); }); D.busy = ''; D.env.say(t('d_upDone', { name, n: r.count }), 'ok'); }
+            catch (err) { D.busy = ''; D.env.say(t('d_upFail', { why: (err && err.message) || '' }), 'err'); }
+            render();
         }
         else if (b.dataset.dc === 'srvstop') { await serverStopp(); render(); }
         else if (b.dataset.dc === 'dno') render();

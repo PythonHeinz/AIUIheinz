@@ -663,3 +663,5 @@ Voraussetzung: `git pull`, `bash start.sh`. Dateien aus `~/storage/downloads` na
 
 
 - HP1.39: Song quer: „Song-Bündel sichern (.zip)“: Datei landet im Download-Ordner? Entpacken (am PC): project.json, audio/, mixdown.wav; klingt mixdown.wav wie der Song (Pegel, Pan, Filter, Melodie-Töne, Loops)? Danach auf dem Handy „Bündel laden“: neues Set mit gleichen Klängen, Clips und Blöcken, spielt identisch? „Bereinigen“ zeigt Clips und MB der Clips ohne Block; zweimal tippen entfernt sie. Wie lange dauert Sichern bei einem langen Song (Mixdown)?
+- WB5: Browser-Wörterbuch sichern: docHeinz › Wörterbücher › Wolken-Symbol neben dem Wörterbuch (z. B. Deutsch, rund 1 Mio. Einträge). Fortschrittszahl läuft hoch; danach steht eine zweite Zeile „… · auf dem Server“. Notiere die Dauer. Erst dann die Browser-Zeile (ohne „auf dem Server“) mit dem Papierkorb löschen; Nachschlagen im Buch muss weiter Treffer liefern (jetzt vom Server).
+
