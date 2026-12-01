@@ -1,0 +1,18 @@
+{
+  "id": "reheinz",
+  "name": {
+    "en": "ReHeinz",
+    "de": "ReHeinz"
+  },
+  "desc": {
+    "en": "Acid bass and drum groovebox, synthesized offline. Planned.",
+    "de": "Acid-Bass und Drum-Groovebox, offline synthetisiert. Geplant."
+  },
+  "icon": "🎛",
+  "entry": "tools/reheinz/index.html",
+  "color": "red",
+  "status": "placeholder",
+  "order": 28,
+  "area": "tools",
+  "symbol": "i-sliders"
+}
