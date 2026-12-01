@@ -147,6 +147,13 @@ class ModelsPageTests(unittest.TestCase):
         pg.wait_for_function("document.querySelector('#verw-msg').textContent.includes('aus')")
         self.assertEqual([u for u in self.out if "/api/pull" in u], [])
 
+    def test_the_browser_is_not_offered_a_translation(self):
+        pg = self.page(); pg.wait_for_selector("#sheet .m-tile")
+        self.assertEqual(pg.get_attribute("html", "translate"), "no")
+        self.assertEqual(pg.get_attribute("meta[name=google]", "content"), "notranslate")
+        self.assertEqual(pg.evaluate("document.documentElement.lang"), "en")
+        pg.close()
+
 
 if __name__ == "__main__":
     unittest.main()

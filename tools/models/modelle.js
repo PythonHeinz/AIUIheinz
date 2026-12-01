@@ -167,7 +167,7 @@ function verwalten() {
         + (a.model ? '<button type="button" id="del-go" class="m-delbtn' + (delArm ? ' sure' : '') + '">' + esc(t(delArm ? 'delSure' : 'delGo', { m: a.model })) + '</button>' : '')
         + '<div id="verw-msg" class="m-src">' + esc(verwMsg) + '</div></div>';
 }
-function zeichne() { zeichneKopf(); verwalten(); tabelle(); }
+function zeichne() { document.documentElement.lang = Heinz.lang === 'de' ? 'de' : 'en'; zeichneKopf(); verwalten(); tabelle(); }
 async function lade(k) {
     const sl = slot[k], p = PV.get(sl.eng);
     sl.liste = null; sl.hinweis = ''; sl.model = ''; zeichne();
