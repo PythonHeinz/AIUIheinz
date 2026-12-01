@@ -87,9 +87,10 @@ Aufträge und Messwerte lesen (`HEINZPAD_PHASE0.md`, `NEUES_WERKZEUG.md`, `DESIG
 ## Nicht anfassen / Berührung
 Neu: `tools/reheinz/` (außer den vom Root angelegten `tool.json` und Platzhalter-`index.html`, die ersetzt werden), `tests/test_reheinz.py`, Handbuchkapitel in `docs/benutzer/`. **Kein Eingriff in `lib/` (auch nicht `core.css`), `server.py`, `sw.js`, `index.html` und gemeinsame Schlüssel.** `HeinzProviders` wird nur gelesen. Braucht eine Stufe etwas davon, meldet der Strang es und fragt.
 
-## Offene Fragen an den Entwickler
-1. ~~heinzPAD und ReHeinz~~ **Beantwortet 01.12.2026, 21:05** (Abschnitt „Arbeitsweise und Zusammenspiel mit heinzPAD“): ReHeinz sequenziert und exportiert, heinzPAD ist das Studio mit Audiospuren.
-1b. **Exportformate:** Reicht WAV (und ein komprimiertes Format nach Messung), oder soll MP3 ausdrücklich dabei sein (dann lokale Bibliothek)?
-2. **Verzicht auf Pillen:** Gilt die eckige Hardware-Optik nur für ReHeinz, oder soll sie für alle Musikwerkzeuge (auch heinzPAD) übernommen werden?
-3. **Tonarten und Skalen:** Reicht eine Auswahl (Dur, Moll, Phrygisch, Chromatisch) oder soll die Skalenliste ausgebaut werden?
-4. **Reihenfolge:** Beginnt der Strang sofort (Stufe 0 und 1), oder erst nach dem Handytest HP1 von heinzPAD, damit die Audiomesswerte vollständig vorliegen?
+## Beschlüsse des Entwicklers (01.12.2026, 21:07)
+1. **Eigene Optik:** Die Hardware-Optik gilt **nur für ReHeinz**, nicht für die anderen Musikwerkzeuge.
+2. **Skalen:** Die Liste darf **groß** sein (Dur, Moll, Kirchentonarten, Pentatoniken, Blues, Harmonisch/Melodisch Moll, Ganzton, verminderte Skalen, Exoten wie phrygisch dominant oder harmonisch Moll phrygisch, dazu chromatisch). Als Daten (JSON mit Intervallen), erweiterbar; Auswahl mit Suche oder Gruppen, damit sie auf dem Handy bedienbar bleibt.
+3. **Start sofort**, ohne auf den Handytest HP1 von heinzPAD zu warten. ReHeinz ist **für sich eine eigene App**: Der Strang baut es so, dass es später als eigenständige App portierbar ist (`NEUES_WERKZEUG.md`, Abschnitt Portierung; Abhängigkeiten von `lib/` klein halten und in `tool.json` nennen).
+
+## Noch offen
+- **Exportformate:** Reicht WAV (und später ein komprimiertes Format nach Messung), oder soll MP3 ausdrücklich dabei sein (dann lokale Bibliothek, nur nach Rückfrage)? Bis zur Antwort baut der Strang WAV und Stems; die Entscheidung wird erst bei Stufe 4 gebraucht.
