@@ -33,7 +33,8 @@ Für einen Rhythmus zum Üben, Skizzieren oder als Grundlage für ein späteres 
 5. **Tempo:** Ziehe auf der Tempoanzeige nach oben (schneller) oder unten (langsamer). Langsames Ziehen stellt fein ein, schnelles grob. Doppeltippen setzt 120 zurück. `−` und `+` ändern um 0,1. TAP viermal im Takt stellt das Tempo nach deinem Gefühl ein. Der Bereich ist 60,0 bis 180,0.
 6. **Kit:** Wähle „808-Stil“ oder „909-Stil“. Der Klang wechselt sofort beim nächsten Schritt.
 7. **Lautstärke und Stumm:** Jede Spur hat rechts einen Regler (nach oben ziehen = lauter, Doppeltippen = Standard), `M` für Stumm und `S` für Solo. Solo gewinnt gegen Stumm.
-8. LEEREN fragt nach: ein zweites Tippen innerhalb von drei Sekunden löscht alle Schritte, die Kit-Wahl und das Tempo bleiben.
+8. Unten links neben der Taktanzeige führt „Prüfstand“ zu einer Messseite für Entwickler (Takt, Audioformate). Für den Beat brauchst du sie nicht.
+9. LEEREN fragt nach: ein zweites Tippen innerhalb von drei Sekunden löscht alle Schritte, die Kit-Wahl und das Tempo bleiben.
 
 ## Woran du erkennst, dass es geklappt hat
 

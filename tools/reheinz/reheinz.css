@@ -10,6 +10,8 @@ body.rh-body { background: var(--rh-bg); overflow: hidden; overscroll-behavior-y
 @media (max-height: 690px) { body.rh-body { overflow-y: auto; } .rh { height: auto; min-height: calc(100dvh - var(--rh-kopf)); } }
 .rh-fuss { margin-top: auto; display: flex; gap: 8px; align-items: flex-start; justify-content: space-between; min-height: 2.5em; }
 .rh-hinweis { flex: 1 1 auto; color: var(--rh-amber); font-size: .74rem; line-height: 1.25; }
+.rh-pslink { flex: 0 0 auto; align-self: flex-end; display: inline-flex; align-items: center; min-height: 32px; padding: 0 6px; color: var(--rh-dim); font-size: .66rem; letter-spacing: .06em; text-transform: uppercase; text-decoration: underline; touch-action: manipulation; }
+.rh-pslink:focus-visible { outline: 2px solid var(--rh-blau); outline-offset: 1px; }
 .rh-info { flex: 0 0 auto; color: var(--rh-dim); font-size: .66rem; line-height: 1.25; text-align: right; }
 
 .rh-taste { appearance: none; -webkit-appearance: none; border: 1px solid var(--rh-linie); border-radius: 5px; background: var(--rh-panel2); color: var(--rh-text); font: 700 .78rem var(--font, system-ui, sans-serif);

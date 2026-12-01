@@ -108,6 +108,17 @@ class Seite(unittest.TestCase):
         self.assertEqual(page.evaluate("HeinzReheinz.klang.zustand()"), "aus")
         self.assertIn("PLAY", page.locator("#hinweis").inner_text())
 
+    def test_link_zum_pruefstand(self):
+        page = self.seite("de")
+        a = page.locator("#pslink")
+        self.assertEqual(a.inner_text().lower(), "prüfstand")
+        self.assertEqual(a.get_attribute("href"), "pruefstand.html")
+        box = a.bounding_box()
+        self.assertLessEqual(box["y"] + box["height"], 803)
+        a.click()
+        page.wait_for_selector("html[data-ps=ready]")
+        self.assertTrue(page.url.endswith("/tools/reheinz/pruefstand.html"))
+
     def test_schritte_setzen_und_sichern(self):
         page = self.seite()
         st = page.locator(".rh-spur[data-s=snare] .rh-step")

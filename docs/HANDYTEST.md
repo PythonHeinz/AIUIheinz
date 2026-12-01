@@ -611,7 +611,7 @@ Nach `git pull` und `bash start.sh`: Hub › Werkzeuge › heinzPAD.
 
 
 ## RH ReHeinz, Stufe 0 und 1 (Strang AIUIheinz-ReHeinz, 01.12.2026, nur simuliert getestet; nichts am Gerät)
-Nach `git pull` und `bash start.sh`: Hub › Werkzeuge › ReHeinz (Kapitel C37). Der Prüfstand liegt unter `http://localhost:3000/tools/reheinz/pruefstand.html`.
+Nach `git pull` und `bash start.sh`: Hub › Werkzeuge › ReHeinz (Kapitel C37). Der Prüfstand öffnet sich in ReHeinz unten über den Link „Prüfstand“ (Adresse: `http://localhost:3000/tools/reheinz/pruefstand.html`).
 **Stufe 0 (Prüfstand, zuerst):**
 - RH0.1: Prüfstand öffnen, „Takt messen“ (4 Läufe zu je 5 s, Handy nicht anfassen), „Bericht kopieren“ und im ReHeinz-Chat einfügen. Gefragt: Ist der Worker ruhig gleichmäßiger als der Hauptthread (Median, p95, max)? Gibt es Abstände über 50 ms?
 - RH0.2: Dasselbe einmal, während du im zweiten Lauf mit dem Finger über die Seite wischst oder kurz die App wechselst; Bericht einfügen.

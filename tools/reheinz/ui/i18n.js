@@ -8,7 +8,7 @@ export const D = {
         noAudio: 'This browser has no Web Audio. ReHeinz cannot make sound here.',
         kick: 'KICK', snare: 'SNARE', hatc: 'HAT', hato: 'OPEN HAT', clap: 'CLAP', rim: 'RIM',
         step: 'Step {n}, {spur}', hear: 'Hear {spur}', mute: 'Mute {spur}', solo: 'Solo {spur}', vol: 'Volume {spur}',
-        steps: 'Steps', led: 'Beat {n}', clock: 'Clock: {art}', clockWorker: 'Web Worker', clockMain: 'main thread'
+        pslink: 'Test bench', steps: 'Steps', led: 'Beat {n}', clock: 'Clock: {art}', clockWorker: 'Web Worker', clockMain: 'main thread'
     },
     de: {
         sub: 'Groovebox', play: 'PLAY', stop: 'STOP', tap: 'TAP', bpm: 'BPM', slower: 'Um 0,1 langsamer', faster: 'Um 0,1 schneller',
@@ -18,6 +18,6 @@ export const D = {
         noAudio: 'Dieser Browser hat kein Web Audio. ReHeinz kann hier keinen Ton machen.',
         kick: 'KICK', snare: 'SNARE', hatc: 'HAT ZU', hato: 'HAT AUF', clap: 'CLAP', rim: 'RIM',
         step: 'Schritt {n}, {spur}', hear: '{spur} anhören', mute: '{spur} stumm', solo: '{spur} solo', vol: 'Lautstärke {spur}',
-        steps: 'Schritte', led: 'Schlag {n}', clock: 'Takt: {art}', clockWorker: 'Web Worker', clockMain: 'Hauptthread'
+        pslink: 'Prüfstand', steps: 'Schritte', led: 'Schlag {n}', clock: 'Takt: {art}', clockWorker: 'Web Worker', clockMain: 'Hauptthread'
     }
 };
