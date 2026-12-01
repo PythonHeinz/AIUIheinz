@@ -73,3 +73,7 @@ Normalerweise macht eine tiefere Tonhöhe den Klang auch länger. Unter „Mehr�
 ## Muster: einen Beat bauen
 
 Oben auf „Muster“ tippen. Mit „Spur hinzufügen“ bekommt jede Taste mit Klang eine eigene Zeile mit 16 Schritten (ein Takt, jeder Schritt ein Sechzehntel). Schritt antippen schaltet den Schlag an oder aus; „M“ stellt die Spur stumm, „×“ entfernt sie, der Name hört die Taste an. „Muster spielen“ startet beim nächsten Takt im BPM des Sets, Änderungen wirken sofort. Mit „2 Takte“ verdoppelt sich das Muster auf 32 Schritte. Die Länge jeder Taste (z. B. ein Viertel) gilt auch im Muster, kurze Klänge ergeben so einen straffen Beat.
+
+## Vorlagen für KI-Klänge
+
+Im Reiter „KI“ gibt es unter „Vorlage“ fertige Beschreibungen für Schlagzeug-Grooves und Begleitung (Walking Bass, Hammond-Orgel, Synth-Fläche, Streicher). Das Tempo kommt aus dem Set, die Tonart wählst du daneben aus. Der Text lässt sich vor dem Erzeugen noch ändern. Die Taste bekommt den Namen der Vorlage und ihre Farbe.

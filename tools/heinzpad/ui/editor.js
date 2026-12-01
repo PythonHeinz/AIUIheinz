@@ -3,6 +3,7 @@
 import { $, Heinz } from './base.js';
 import { S, t, msg, pad, padSetzen, sichern, emit, beiAenderung, K, SP, GRENZEN, laden, usd } from './state.js';
 import { MODI, FARBEN, LAENGEN, bpmAus, stilleGrenzen } from '../mod/set.js';
+import { VORLAGEN, KAT, TONARTEN, vorlageText, bpmEinfuegen } from '../mod/vorlagen.js';
 import * as AUF from '../mod/aufnahme.js';
 import * as ER from '../mod/erzeugen.js';
 
@@ -67,7 +68,7 @@ function waveZeichnen() {
 }
 
 /** Kategorie (Farbe) beim ersten Klang einer Taste: KI violett, Aufnahme gelb; sonst bleibt die Wahl des Nutzers. */
-function katAus(meta, n) { return pad(n).klang ? {} : (meta.ki ? { farbe: 3 } : meta.art === 'aufnahme' ? { farbe: 2 } : {}); }
+function katAus(meta, n) { return pad(n).klang ? {} : (meta.ki ? { farbe: Number.isInteger(meta.kat) ? meta.kat : 3 } : meta.art === 'aufnahme' ? { farbe: 2 } : {}); }
 
 function werte() {
     const p = pad(nr), dur = wavePuf ? wavePuf.duration : 0, e = p.ende === null ? dur : p.ende, rate = p.tempo ? 1 : Math.pow(2, p.ton / 12);
@@ -152,8 +153,31 @@ async function cloudStatus() {
     $('cl-go').disabled = !!abbruch || !z.online || !z.schluessel;
 }
 
+let vorlage = null;   // gewählte Vorlage (Name und Farbe der Taste)
+const tonart = () => $('cl-tonart').value;
+function vorlagenFuellen() {
+    const v = $('cl-vorlage'), de = Heinz.lang === 'de', alt = v.value; v.textContent = '';
+    const o0 = document.createElement('option'); o0.value = ''; o0.textContent = t('vorlageKeine'); v.appendChild(o0);
+    [['drums', 'generate'], ['loop', 'generate'], ['transform', null]].forEach(([k, m]) => {
+        const g = document.createElement('optgroup'); g.label = t('vl_' + (m ? k : 'transform'));
+        VORLAGEN.filter((x) => (m ? x.modus === 'generate' && x.kat === k : x.modus === 'transform')).forEach((x) => {
+            const o = document.createElement('option'); o.value = x.id; o.textContent = de ? x.de : x.en; if (!m) o.disabled = true; g.appendChild(o);
+        });
+        v.appendChild(g);
+    });
+    v.value = alt; if (v.value !== alt) v.value = '';
+    const ton = $('cl-tonart'), tAlt = ton.value; ton.textContent = '';
+    TONARTEN.forEach((n) => ['dur', 'moll'].forEach((a) => { const o = document.createElement('option'); o.value = n + ' ' + (a === 'dur' ? 'major' : 'minor'); o.textContent = n + ' ' + t(a); ton.appendChild(o); }));
+    ton.value = tAlt || 'C major'; if (!ton.value) ton.selectedIndex = 0;
+}
+function vorlageWahl() {
+    vorlage = VORLAGEN.find((x) => x.id === $('cl-vorlage').value) || null;
+    if (!vorlage) return;
+    $('cl-text').value = vorlageText(vorlage, S.set.bpm, tonart()); $('cl-ohne').checked = vorlage.ohneGesang;
+    cloudStatus();
+}
 async function erzeugen() {
-    const text = $('cl-text').value.trim();
+    const text = vorlage ? $('cl-text').value.trim() : bpmEinfuegen($('cl-text').value.trim(), S.set.bpm);
     if (!text) { letzte = t('fehler_BAD_REQUEST'); cloudStatus(); return; }
     letzte = '';
     abbruch = new AbortController(); $('cl-stop').hidden = false; $('cl-go').disabled = true; $('cl-status').textContent = t('laeuft');
@@ -162,10 +186,10 @@ async function erzeugen() {
         const r = await ER.erzeugen({ modell: m, text, ohneGesang: $('cl-ohne').checked, signal: abbruch.signal });
         const ab = await r.blob.arrayBuffer(); await K.starten(); const buf = await K.dekodieren(ab.slice(0));
         if (buf.duration > GRENZEN.loopSekunden) throw Object.assign(new Error('lang'), { lang: buf.duration });
-        const id = await SP.klangLegen(r.blob, { name: text.slice(0, 40), art: 'erzeugt', ki: true, modell: m, prompt: r.prompt, kosten: r.usd === null ? null : r.usd, dauer: buf.duration, rate: buf.sampleRate, kanaele: buf.numberOfChannels });
+        const id = await SP.klangLegen(r.blob, { name: (vorlage ? (Heinz.lang === 'de' ? vorlage.de : vorlage.en) : text).slice(0, 40), art: 'erzeugt', ki: true, modell: m, prompt: r.prompt, kosten: r.usd === null ? null : r.usd, dauer: buf.duration, rate: buf.sampleRate, kanaele: buf.numberOfChannels });
         K.merke(id, buf);
-        S.klaenge.set(id, { id, name: text.slice(0, 40), art: 'erzeugt', ki: true, modell: m, prompt: r.prompt, kosten: r.usd, dauer: buf.duration, rate: buf.sampleRate, kanaele: buf.numberOfChannels });
-        nr = n; padSetzen(n, Object.assign(katAus({ ki: true }, n), { klang: id, name: pad(n).name || text.slice(0, 24) }, autoZuschnitt(buf)));
+        S.klaenge.set(id, { id, name: (vorlage ? (Heinz.lang === 'de' ? vorlage.de : vorlage.en) : text).slice(0, 40), art: 'erzeugt', ki: true, modell: m, prompt: r.prompt, kosten: r.usd, dauer: buf.duration, rate: buf.sampleRate, kanaele: buf.numberOfChannels });
+        nr = n; padSetzen(n, Object.assign(katAus({ ki: true, kat: vorlage ? KAT[vorlage.kat] : null }, n), { klang: id, name: pad(n).name || (vorlage ? (Heinz.lang === 'de' ? vorlage.de : vorlage.en) : text).slice(0, 24) }, autoZuschnitt(buf)));
         letzte = t('erzeugtOk', { modell: m }); $('ed-quelle').open = false; zeichnen();
     } catch (e) {
         letzte = '';
@@ -209,7 +233,9 @@ export function init() {
         $('cl-text').placeholder = t('beschrPh'); if (!rec) $('ed-mik').textContent = t('aufnehmen');
         document.querySelectorAll('.hp-bpmaus [data-takte]').forEach((b) => { b.textContent = b.dataset.takte === '1' ? t('l_takt') : t('l_takte', { n: b.dataset.takte }); });
     };
-    texte(); Heinz.onLang(() => { texte(); zeichnen(); });
+    texte(); vorlagenFuellen(); Heinz.onLang(() => { texte(); vorlagenFuellen(); zeichnen(); });
+    $('cl-vorlage').addEventListener('change', vorlageWahl);
+    $('cl-tonart').addEventListener('change', () => { if (vorlage) vorlageWahl(); });
     quelleWahl('datei');
     document.querySelectorAll('#ed-q button').forEach((b) => b.addEventListener('click', () => quelleWahl(b.dataset.q)));
     $('ed-zu').addEventListener('click', schliessen);

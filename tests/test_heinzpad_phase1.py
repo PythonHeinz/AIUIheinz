@@ -38,6 +38,10 @@ ok(!S.plan({ ton: 0, tempo: true }, 2, 120).gedehnt && S.padBereinigen({ tempo: 
 const mu = S.musterBereinigen({ schritte: 7, spuren: [{ pad: 3, an: [1, 0, 1], stumm: 1 }, { pad: 99 }, { pad: 0 }, null, ...Array(12).fill({ pad: 1 })] });
 ok(mu.schritte === 16 && mu.spuren.length === 8 && mu.spuren[0].pad === 3 && mu.spuren[0].an.length === 32 && mu.spuren[0].an[0] === true && mu.spuren[0].an[1] === false && mu.spuren[0].stumm === false, 'musterBereinigen ' + JSON.stringify(mu).slice(0, 200));
 ok(S.setBereinigen({ muster: { schritte: 32, spuren: [{ pad: 2, stumm: true }] } }).muster.schritte === 32 && S.setBereinigen({}).muster.spuren.length === 0, 'Muster im Set');
+const V = await import(new URL('../tools/heinzpad/mod/vorlagen.js', import.meta.url));
+ok(V.VORLAGEN.length === 14 && V.VORLAGEN.every((v) => v.id && v.prompt && v.en && v.de), 'Vorlagen vollständig');
+ok(V.vorlageText(V.VORLAGEN[5], 93.4, 'A minor').includes('in A minor') && V.vorlageText(V.VORLAGEN[5], 93.4, 'A minor').includes('93 BPM') && !V.vorlageText(V.VORLAGEN[5], 90).includes('{'), 'Platzhalter ersetzt');
+ok(V.bpmEinfuegen('funky drum loop', 100) === 'funky drum loop, 100 BPM' && V.bpmEinfuegen('drum loop 90 BPM', 100) === 'drum loop 90 BPM' && V.bpmEinfuegen('a single kick', 100) === 'a single kick', 'BPM einfügen');
 const sd = new Float32Array(1000); for (let i = 300; i < 600; i++) sd[i] = Math.sin(i) * 0.5;
 const sg = S.stilleGrenzen(sd, 1000, 0.03, 0); ok(sg && sg.start >= 0.29 && sg.start <= 0.31 && sg.ende >= 0.59 && sg.ende <= 0.61, 'stilleGrenzen ' + JSON.stringify(sg));
 ok(S.stilleGrenzen(new Float32Array(100), 1000) === null, 'ganz still');
@@ -352,6 +356,20 @@ for (const fk of [0.5, 2]) {
             self.assertIn("Online is off", page.inner_text("#cl-status"))
             self.assertIn("0.04", page.inner_text("#cl-preis"))
             self.assertEqual(self.extern, [])
+        finally:
+            ctx.close()
+
+    def test_ki_vorlagen(self):
+        ctx, page = self.seite()
+        try:
+            page.click(".hp-pad >> nth=0"); page.click("#ed-q [data-q='ki']")
+            self.assertEqual(page.eval_on_selector_all("#cl-vorlage option", "o => o.length"), 15)
+            self.assertEqual(page.eval_on_selector_all("#cl-vorlage option:disabled", "o => o.length"), 5)
+            page.select_option("#cl-tonart", "A minor"); page.select_option("#cl-vorlage", "back_walking_bass")
+            txt = page.input_value("#cl-text"); self.assertIn("in A minor", txt); self.assertIn("120 BPM", txt); self.assertNotIn("{", txt)
+            self.assertTrue(page.is_checked("#cl-ohne"))
+            page.select_option("#cl-vorlage", "drum_rock_blues"); self.assertIn("120 BPM", page.input_value("#cl-text"))
+            self.assertEqual(self.fehler, [])
         finally:
             ctx.close()
 
