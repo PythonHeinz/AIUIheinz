@@ -5,6 +5,10 @@ Angelegt 01.12.2026 im Root-Strang nach Vorgabe des Entwicklers (Entwurf „4-St
 ## Ziel
 Eine **Groovebox**, die vollständig im Browser synthetisiert, ohne Samples und ohne Netz: Drumcomputer (zwei Kits), zwei Acid-Bass-Synthesizer, 16-Step-Sequencer, Effekte, Pattern-Bank, Song-Modus, Export. Optional erzeugt ein lokales Modell Basslinien-Vorschläge. Zur Abgrenzung: **heinzPAD** spielt aufgenommene oder erzeugte Klänge (Sampler); **ReHeinz** erzeugt alle Klänge im Code.
 
+## Arbeitsweise und Zusammenspiel mit heinzPAD (Entwickler, 01.12.2026, 21:05)
+So hat der Entwickler früher mit Hardware gearbeitet und so soll es hier gehen: **ReHeinz ist ein rein digitaler Sequencer.** Die „Instrumente“ sind nur Kurven und Parameter, deshalb braucht er fast keinen Speicher. Ein Song wird in ReHeinz gebaut (Techno-Sequenzen) und **als Audiodatei exportiert**; **heinzPAD** übernimmt ihn als **Spur** und ergänzt ihn um Gitarre, Gesang und Geräusche (Aufnahme per Mikrofon, importierte Klänge). Folge: **heinzPAD ist das Studio (Audiospuren, Aufnehmen, Mischen), ReHeinz die Klangquelle für Sequenzen.** ReHeinz bekommt keine Aufnahmefunktion und kein Mehrspur-Mischen.
+Daraus folgt für den **Export** (Stufe 4, siehe dort): Gesamtmix **und Einzelspuren (Stems: Drums, Bass A, Bass B)**, Tempo mit der Datei mitgeben (im Dateinamen, zum Beispiel `song_128bpm.wav`, und in der `.reheinz.json`), Längengrenze für das Rendern (Anmerkung 6). Übergabe an heinzPAD zunächst **über eine Datei** (Export in den Download-Ordner, Import in heinzPAD); eine Direktübergabe zwischen den Werkzeugen wäre ein Fundamentthema (Inseln importieren sich nicht, das Postfach trägt nur Text) und wird später entschieden.
+
 ## Leitplanken (Vorgabe des Entwicklers, für alle Stufen verbindlich)
 - **100 % Offline-Web-Audio-DSP:** `AudioContext`, `OscillatorNode`, `BiquadFilterNode`, `WaveShaperNode`, `DelayNode`; keine Samples, keine Cloud, keine Anfrage nach außen.
 - **Tactile Hardware Studio UI:** dunkles Gehäuse `#0D0F12`, flache Taster mit `4px` bis `6px` Radius, keine `rounded-full`-Pillen, **kein Scrollen in der Hauptansicht** im Hochformat (360 bis 412 px Breite; Prüfmaß Pixel 9 Pro 426 × 803).
@@ -19,6 +23,7 @@ Eine **Groovebox**, die vollständig im Browser synthetisiert, ohne Samples und 
 4. **Namen:** „ReBirth“, „TB-303“, „TR-808/909“ sind Marken. Im Werkzeug und im Handbuch als Stilbezeichnung zulässig („im Stil von“), aber nicht als Produktname, Logo oder Nachbau der Bedienoberfläche eines Geräts. Vorschlag für Oberfläche und Handbuch: „Acid-Bass A/B“, „Kit 808-Stil“, „Kit 909-Stil“.
 5. **KI-Vorschläge absichern:** Kleine lokale Modelle liefern oft musikalisch Unbrauchbares. Der **Code** prüft das JSON gegen das Schema, **quantisiert auf die gewählte Tonart**, begrenzt Notenzahl, Slides und Accents und weist Ungültiges ab. Zusätzlich gibt es einen **Würfel-Knopf ohne Modell** (Zufall mit Regeln nach Tonart); die KI ist die zweite Möglichkeit, nicht die einzige.
 6. **WAV-Export:** `OfflineAudioContext` hält das ganze Ergebnis im Speicher (zwei Kanäle, 44,1 kHz). Ein langer Song (bis zu 128 Blöcke) kann auf dem Handy zu groß werden. Obergrenze für die Länge festlegen und messen, bei Bedarf in Abschnitten rendern und als 16-Bit-WAV schreiben.
+9. **Exportformate:** **WAV** (16 Bit, verlustfrei) braucht keine Bibliothek und ist die Hauptform für die Weiterarbeit in heinzPAD. **MP3** kann der Browser nicht von Haus aus schreiben: entweder eine kleine lokale Bibliothek (nur nach Rückfrage, mit Lizenz und Version im Werkzeugordner) oder ein Format, das der Browser selbst kodiert (Opus oder AAC über `MediaRecorder` beziehungsweise `AudioEncoder`; Unterstützung auf dem Pixel 9 Pro im Prüfstand klären). Vorschlag: WAV zuerst, danach ein komprimiertes Format nach Messung; MP3 nur auf ausdrücklichen Wunsch.
 7. **Hub:** Die Route ist `tools/reheinz/index.html` (nicht `reheinz.html`); die Kachel steht bereits unter Hub › Werkzeuge. **Ein eigener Git-Branch entfällt:** Ein Strang ist ein Chat; gearbeitet wird auf `main` nach den Regeln in `UEBERGABE.md`.
 8. **Überschneidung mit heinzPAD:** Der Beat-Sequencer (Phase 1c im Auftrag Soundboard) und der 16-Step-Sequencer von ReHeinz sind verwandt. Werkzeuge sind Inseln und dürfen sich nicht importieren: gemeinsamer Code (Zeitgeber, Schrittplan) liegt zunächst doppelt vor. **Entscheidung des Entwicklers nötig** (Frage 1).
 
@@ -46,7 +51,7 @@ Aufträge und Messwerte lesen (`HEINZPAD_PHASE0.md`, `NEUES_WERKZEUG.md`, `DESIG
 ### Stufe 4: 32-Pattern-Bank, Song-Modus, Export
 - 32 Patterns (`A1` bis `D8`) mit allen Step-Daten von Synth A, B, Drums und PCF; `Copy PTN`, `Clear PTN`.
 - **Song-Modus:** Pattern-Kette bis 128 Blöcke, Umschalter `PATTERN` / `SONG`.
-- Autosave des Arbeitssatzes in `heinz_reheinz` (IndexedDB), Export und Import als `.reheinz.json` (klein, nur Parameter), `WAV-Mixdown` über `OfflineAudioContext` (Anmerkung 6).
+- Autosave des Arbeitssatzes in `heinz_reheinz` (IndexedDB), Export und Import als `.reheinz.json` (klein, nur Parameter), `WAV-Mixdown` über `OfflineAudioContext` (Anmerkung 6), **Einzelspuren (Stems)** als eigene Dateien, Tempo im Dateinamen; **MP3 und andere Formate** siehe Anmerkung 9.
 
 ## Handytest-Checkliste (Pixel 9 Pro, Chrome und installierte App)
 **Allgemein (jede Stufe):**
@@ -83,7 +88,8 @@ Aufträge und Messwerte lesen (`HEINZPAD_PHASE0.md`, `NEUES_WERKZEUG.md`, `DESIG
 Neu: `tools/reheinz/` (außer den vom Root angelegten `tool.json` und Platzhalter-`index.html`, die ersetzt werden), `tests/test_reheinz.py`, Handbuchkapitel in `docs/benutzer/`. **Kein Eingriff in `lib/` (auch nicht `core.css`), `server.py`, `sw.js`, `index.html` und gemeinsame Schlüssel.** `HeinzProviders` wird nur gelesen. Braucht eine Stufe etwas davon, meldet der Strang es und fragt.
 
 ## Offene Fragen an den Entwickler
-1. **heinzPAD und ReHeinz:** Soll heinzPAD den Beat-Sequencer (Phase 1c) behalten, oder reicht dafür ReHeinz, und heinzPAD bleibt beim Abspielen, Aufnehmen und der Tonleiter? Vorschlag: heinzPAD behält Phase 1c nur in einfacher Form, ReHeinz wird das ernsthafte Werkzeug für Beats.
+1. ~~heinzPAD und ReHeinz~~ **Beantwortet 01.12.2026, 21:05** (Abschnitt „Arbeitsweise und Zusammenspiel mit heinzPAD“): ReHeinz sequenziert und exportiert, heinzPAD ist das Studio mit Audiospuren.
+1b. **Exportformate:** Reicht WAV (und ein komprimiertes Format nach Messung), oder soll MP3 ausdrücklich dabei sein (dann lokale Bibliothek)?
 2. **Verzicht auf Pillen:** Gilt die eckige Hardware-Optik nur für ReHeinz, oder soll sie für alle Musikwerkzeuge (auch heinzPAD) übernommen werden?
 3. **Tonarten und Skalen:** Reicht eine Auswahl (Dur, Moll, Phrygisch, Chromatisch) oder soll die Skalenliste ausgebaut werden?
 4. **Reihenfolge:** Beginnt der Strang sofort (Stufe 0 und 1), oder erst nach dem Handytest HP1 von heinzPAD, damit die Audiomesswerte vollständig vorliegen?

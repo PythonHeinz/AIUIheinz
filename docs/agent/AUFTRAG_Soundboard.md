@@ -69,3 +69,10 @@ Neu: `tools/soundboard/`, Tests, Dokument zur Web-Audio-Prüfung. Berührt: `too
 **Entschieden 01.12.2026, 13:52 (Entwickler): Name `heinzPAD`, id `heinzpad`, Ordner `tools/heinzpad/`.** Der Strangname bleibt AIUIheinz-Soundboard. Phase 0: `docs/HEINZPAD_PHASE0.md`.
 
 **Entschieden 01.12.2026, 14:14 (Entwickler), nach HP0:** heinzPAD **spielt im Hintergrund und bei gesperrtem Bildschirm weiter** (am Pixel 9 Pro bestätigt: Kontext bleibt `running`). Darum Pflicht: gut sichtbarer **Stopp für alles** in der Oberfläche; keine Pause beim Verlassen der Seite. Eine Einstellung „Im Hintergrund pausieren“ ist nicht beschlossen (nur auf Wunsch).
+
+## Beschluss 01.12.2026, 21:05 (Entwickler): heinzPAD ist das Studio, ReHeinz die Sequenz-Quelle
+Der Entwickler arbeitet wie früher mit Hardware: Songs und Techno-Sequenzen entstehen im **rein digitalen Sequencer ReHeinz** (`AUFTRAG_ReHeinz.md`), werden als Audiodatei exportiert (WAV, später ein komprimiertes Format, mit Tempo im Dateinamen, auch als Einzelspuren) und in heinzPAD als **Spur** übernommen. heinzPAD erweitert sie um Gitarre, Gesang und Geräusche. Folgen für diesen Auftrag:
+- **Phase 1c „Spuren und Beat“ wird zum Spuren-Studio:** Audiospuren statt Schritt-Sequencer. Eine Spur nimmt importierte Dateien (auch ReHeinz-Songs und Stems), Aufnahmen und Klänge der Pads auf; Raster nach Tempo, Verschieben, Zuschneiden, Lautstärke, Stummschalten, gemeinsame Wiedergabe, Mischen zu einer Datei. Einen eigenen ernsthaften Step-Sequencer baut heinzPAD **nicht**; was bereits gebaut ist (Pattern und Songkette der Pads), bleibt.
+- **Import des Tempos:** heinzPAD liest das Tempo aus dem Dateinamen oder fragt es ab und richtet die Spur am Raster aus.
+- **Übergabe über Dateien** (Download-Ordner und Import). Eine Direktübergabe zwischen den Werkzeugen ist ein Fundamentthema (Postfach trägt nur Text) und kommt später.
+- **Aufnahme zu laufender Wiedergabe:** Latenz und Versatz von Mikrofonaufnahme gegen die laufende Spur aus dem Messwert „Rundlauf“ (`HEINZPAD_PHASE0.md`) ausgleichen; ohne Kopfhörer droht Rückkopplung, Hinweis einblenden.
