@@ -1,0 +1,20 @@
+/* Modellverzeichnis (tools/models): nur Darstellung; Farben und Maße aus lib/core.css */
+.m-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 12px; }
+.m-chips .pill { min-height: 36px; padding: 0 14px; font-size: .82rem; }
+.m-chips .pill.on { background: var(--acc); border-color: var(--acc); color: var(--onacc); }
+.m-note { font-size: 12px; color: var(--sub); line-height: 1.5; margin: 0 0 12px; }
+.mrow { background: var(--card); border: 1px solid var(--ol); border-radius: 12px; margin-bottom: 8px; }
+.mrow > summary { list-style: none; cursor: pointer; padding: 12px 14px; display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; font-size: 14px; color: var(--txt); word-break: break-all; }
+.mrow > summary::-webkit-details-marker { display: none; }
+.mrow[open] > summary { border-bottom: 1px solid var(--ol); }
+.m-tag { font-size: 10.5px; border: 1px solid var(--ol); border-radius: 8px; padding: 1px 7px; color: var(--sub); white-space: nowrap; }
+.m-body { padding: 10px 14px 14px; font-size: 13px; line-height: 1.5; color: var(--sub); }
+.m-body h4 { margin: 12px 0 4px; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--sub); font-weight: 500; }
+.m-body h4:first-child { margin-top: 0; }
+.m-par { display: grid; grid-template-columns: 6.5em 1fr; gap: 2px 10px; padding: 5px 0; border-bottom: 1px solid var(--ol); }
+.m-par:last-child { border-bottom: 0; }
+.m-par b { color: var(--txt); font-weight: 500; }
+.m-st { display: inline-block; font-size: 10.5px; border-radius: 8px; padding: 1px 7px; margin-right: 6px; border: 1px solid var(--ol); }
+.m-st.on { color: var(--grn, #6fd8a0); } .m-st.off, .m-st.error { color: var(--red); } .m-st.unknown, .m-st.config { color: var(--sub); } .m-st.fixed { color: var(--pri); }
+.m-src { font-size: 10.5px; color: var(--sub); opacity: .8; }
+.m-warn { color: var(--red); }

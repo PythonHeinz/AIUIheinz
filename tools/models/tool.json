@@ -5,13 +5,13 @@
     "de": "Modelle"
   },
   "desc": {
-    "en": "See and manage the models of your engines. Placeholder: list only.",
-    "de": "Modelle deiner Engines ansehen und verwalten. Platzhalter: nur Liste."
+    "en": "One sheet per model: what it takes and gives, which settings work, price and life cycle. Read-only for now.",
+    "de": "Ein Blatt je Modell: was es aufnimmt und liefert, welche Einstellungen wirken, Preis und Lebenszyklus. Vorerst nur lesen."
   },
   "icon": "🧠",
   "entry": "tools/models/index.html",
   "color": "green",
-  "status": "placeholder",
+  "status": "beta",
   "order": 20,
   "area": "chat",
   "symbol": "i-cpu"

@@ -2968,11 +2968,12 @@ class PageTest(unittest.TestCase):
         self.assertIn("EINGABE", page.inner_text("#sec-in").upper(), "the language set in the hub carries over to Filter")
         self.assertIn("Einfügen", page.inner_text("#sec-in"))
 
-    def test_models_placeholder_lists_ollama_models(self):
+    def test_models_page_lists_ollama_models(self):
+        # was a placeholder; the full page tests live in tests/test_modelle.py
         page = self.new_page()
+        page.route("**/localhost:11434/**", lambda route: route.fulfill(status=200, content_type="application/json", body='{"models":[{"name":"gemma2:2b"}]}'))
         page.goto(self.srv.base + "/tools/models/index.html")
-        page.wait_for_function("document.querySelector('#ollama').textContent.includes('gemma2:2b')")
-        self.assertIn("LiteRT", page.text_content("#h-litert"))
+        page.wait_for_function("document.querySelector('#list') && document.querySelector('#list').textContent.includes('gemma2:2b')")
         self.assertEqual(self.errors, [])
 
     def test_no_element_with_the_hidden_attribute_is_visible_on_any_page_with_core_css(self):

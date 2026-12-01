@@ -1283,3 +1283,9 @@ Auf Wunsch des Entwicklers (beide Werkzeuge fertig) neun Aufgabenkapitel, je Wer
 ## 01.12.2026 – Heinz Chat: Plus statt Büroklammer und Funken-Knopf (Strang AIUIheinz-Design, `chat.html`, `lib/chat/main.js`)
 - Wunsch des Entwicklers: auch im Heinz Chat das Plus. Es öffnet Kamera, Galerie, **Bild erzeugen** und **Bildeinstellungen** (öffnet das Fenster der Bildfelder, `steuerung.einstellungen()` in `lib/shared/erzeugen.js`; das lange Drücken entfällt, der Knopf ist unsichtbar). Ist der Bildmodus an, zeigt das Plus ein violettes X und beendet ihn. Gleiche Wirkung wie im Dashboard; dort öffnet „Bildeinstellungen“ die Menüseite „Bilder“.
 - Tests: Chat-Plus-Menü (neu), Bild-Menü zählt vier Einträge, Bildtests tippen den unsichtbaren Knopf per Ereignis. Nur simuliert getestet.
+## 01.12.2026 – Modellverzeichnis Stufe 1 (Strang AIUIheinz-Modelle)
+- Hub → Modelle (`tools/models`) ist kein Platzhalter mehr: Chips je Engine, Liste der Modelle, je Modell ein Blatt (nimmt/liefert, Einstellungen mit Zustand und Begründung, Denkregel, Preis samt Aktion, Umleitung und Abkündigung, Datenquelle mit Status belegt/Drittquelle/vermutet/unbekannt/gemessen).
+- `tools/models/blatt.js`: reine Auflösung (kein DOM, Netz oder Speicher) nach denselben Regeln wie `HeinzCaps`; `lib/providers.js` und `lib/shared/kosten.js` unverändert. Die Seite lädt `/lib/capabilities.json` selbst (relativer Pfad von `HeinzCaps.load()` passt nicht aus `/tools/models/`).
+- Google ohne Schlüssel: Katalog aus den Daten, keine Anfrage nach außen. Andere Online-Engines ohne Schlüssel: Hinweis, nichts angefragt. Die Seite setzt weder Schlüssel noch „Online erlauben“.
+- Tests: `tests/modelle/blatt.test.mjs` (12), `tests/test_modelle.py` (7), alter Platzhaltertest in `test_pages` ersetzt. Nur simuliert getestet.
+- Offen: Stufe 2 (Ollama laden/löschen, Server), Stufe 3 (Messwerte, Notizen); `kosten.js` liest `promo`/`reroute` noch nicht.
