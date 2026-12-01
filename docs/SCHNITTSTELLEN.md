@@ -626,3 +626,5 @@ Gemessen am Gerät (01.12.2026, 14:05): Google nativ, `gemini-3.5-flash-lite`, `
 - Seite: Hub → Modelle, Kachel „Verwalten (Ollama)“ (nur bei Engine Ollama): Eingabe und „Laden“ mit Fortschritt, „Löschen“ mit Zweitipp-Bestätigung. `server.py` ist nicht beteiligt. **Annahme, am Gerät zu prüfen:** Ollama lässt `POST /api/pull` und `DELETE /api/delete` vom Ursprung `localhost:3000` zu (wie `/api/tags` und `/api/chat`).
 
 Gemessen am Gerät (01.12.2026, 14:40): `POST /api/pull` von `localhost:3000` an Ollama funktioniert (CORS erlaubt), Fortschritt „Loading smollm2:135m: 36 %“. Löschen (`DELETE`) noch nicht am Gerät geprüft. Der scharfgestellte Löschknopf fällt nach 4 s von selbst zurück (nach einem Zufallstipp).
+
+Gemessen am Gerät (01.12.2026, 14:44): Laden von `smollm2:135m` über die Modellseite (Modell erscheint in der Liste) und Löschen (`DELETE /api/delete`, Zweitipp) funktionieren; Ollama lässt beide Aufrufe von `localhost:3000` zu. Die Annahme in Abschnitt 22 ist damit bestätigt.

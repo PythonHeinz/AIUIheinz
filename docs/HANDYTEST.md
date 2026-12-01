@@ -613,3 +613,5 @@ Seite `http://localhost:3000/tools/models/json-probe.html`. Am Gerät bestätigt
 
 ## Modellverwaltung (Hub → Modelle, Ollama) – 01.12.2026
 Prüfen: (1) „Online erlauben“ aus, ein kleines Modell laden (zum Beispiel `smollm2:135m`): Fehler `aus`, nichts wird geladen. (2) „Online erlauben“ an, nochmal laden: Fortschritt in Prozent, danach steht das Modell in der Liste. (3) Dasselbe Modell löschen: erster Tipp färbt den Knopf rot, zweiter löscht; es verschwindet aus der Liste. Falls (2) oder (3) mit `netz` scheitern, lässt Ollama POST/DELETE von `localhost:3000` nicht zu (CORS).
+
+Am Gerät bestätigt (Entwickler, 01.12.2026): Laden ohne „Online erlauben“ → `aus`; Laden mit Haken (Fortschritt, Modell in der Liste); Löschen mit Zweitipp.

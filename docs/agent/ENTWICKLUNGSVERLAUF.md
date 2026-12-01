@@ -1422,3 +1422,4 @@ HP0 am Pixel 9 Pro ausgewertet (48 kHz, Antippen bis Klang etwa 46 ms, bis 32 St
 - **Handbuch:** C36. **Nur simuliert getestet:** Klang, Latenz, Aufnahme, echte Lyria-Antwort, WAV-Wert und Preis; Handytest HP1.
 
 - Handytest 01.12.2026 14:40: Laden über die Modellseite läuft (POST /api/pull, 36 %). Der scharfgestellte Löschknopf stand ohne Absicht rot da, deshalb fällt er nach 4 s zurück. Offen am Gerät: Löschen.
+- Handytest 01.12.2026 14:44: Stufe 2 komplett bestätigt (Laden mit Fortschritt, Löschen mit Zweitipp, `aus` ohne Haken); CORS für POST /api/pull und DELETE /api/delete von localhost:3000 offen gewesen, jetzt belegt.
