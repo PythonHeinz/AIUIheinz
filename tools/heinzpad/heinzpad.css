@@ -321,6 +321,7 @@ body[data-ansicht="song"] #modus { display: none; } body[data-ansicht="song"] .h
 .so-ctl { display: flex; flex-direction: column; justify-content: space-between; gap: 3px; }
 .so-reihe { display: flex; gap: 3px; flex: 1; } .so-reihe button { flex: 1; min-height: 28px; border: 1px solid var(--hp-seg-kante, var(--ol)); border-radius: 5px; background: var(--hp-seg, var(--card)); color: var(--sub); font: 800 .7rem var(--font); padding: 0; cursor: pointer; }
 .so-reihe .so-r[aria-pressed="true"] { background: #ef4444; border-color: #ef4444; color: #fff; } .so-reihe .so-m[aria-pressed="true"] { background: #f59e0b; border-color: #f59e0b; color: #111; } .so-reihe .so-s[aria-pressed="true"] { background: #3b82f6; border-color: #3b82f6; color: #fff; }
+.so-reihe .so-lp[aria-pressed="true"] { border-color: var(--c); color: var(--c); }
 .so-reihe .so-l[aria-pressed="true"] { border-color: var(--c); background: color-mix(in srgb, var(--c) 25%, var(--hp-seg)); }
 .so-pegel { width: 100%; height: 16px; margin: 0; touch-action: none; accent-color: var(--c, var(--acc)); }
 .so-kopf { position: absolute; width: 2px; background: #ef4444; z-index: 4; pointer-events: none; box-shadow: 0 0 4px rgba(239,68,68,.8); }

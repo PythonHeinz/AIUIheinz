@@ -37,11 +37,12 @@ export const neuesMuster = () => ({ schritte: 16, spuren: [] });
 export const PATTERNS = 16, KETTE_MAX = 128;
 /** Bandspuren (Portastudio, Spuren 2..8 der Ansicht „Song“): lineare Aufnahmen ab Songanfang. `klang` verweist auf einen WAV-Klang in der Ablage; `peaks` ist die Wellenform (0..100). */
 export const BAND = { spuren: 7, maxSekunden: 480, peaks: 200 };
-export const neueBandspur = () => ({ klang: null, stumm: false, solo: false, lock: false, vol: 0.8, dauer: 0, peaks: [] });
+export const neueBandspur = () => ({ klang: null, stumm: false, solo: false, lock: false, vol: 0.8, dauer: 0, peaks: [], schleife: false, ldauer: 0 });
 export function bandspurBereinigen(b) {
     b = b && typeof b === 'object' ? b : {};
     const klang = typeof b.klang === 'string' && b.klang ? b.klang.slice(0, 80) : null;
-    return { klang, stumm: b.stumm === true, solo: b.solo === true, lock: b.lock === true, vol: Math.round(zahl(b.vol, 0, 1, 0.8) * 100) / 100,
+    const schleife = klang ? b.schleife === true : false;
+    return { klang, schleife, ldauer: schleife ? Math.round(zahl(b.ldauer, 0, BAND.maxSekunden, 0) * 1000) / 1000 : 0, stumm: b.stumm === true, solo: b.solo === true, lock: b.lock === true, vol: Math.round(zahl(b.vol, 0, 1, 0.8) * 100) / 100,
         dauer: klang ? Math.round(zahl(b.dauer, 0, BAND.maxSekunden + 5, 0) * 100) / 100 : 0,
         peaks: klang && Array.isArray(b.peaks) ? b.peaks.slice(0, BAND.peaks).map((x) => Math.round(zahl(x, 0, 100, 0))) : [] };
 }

@@ -38,8 +38,8 @@ function spurZeichnen(canvas, i, span) {
         g.globalAlpha = 1; return;
     }
     const b = tape()[i - 1]; if (!b.klang || !b.peaks.length) return;
-    const bw = Math.min(w, b.dauer / span * w), n = b.peaks.length; g.fillStyle = farbe(FARBE[i - 1]);
-    for (let x = 0; x < bw; x += 2) { const v = b.peaks[Math.min(n - 1, Math.floor(x / bw * n))] / 100; const hh = Math.max(1, v * (h - 6)); g.fillRect(x, (h - hh) / 2, 1.5, hh); }
+    const ld = b.schleife ? Math.min(b.dauer, b.ldauer || b.dauer) : 0, bw = b.schleife ? w : Math.min(w, b.dauer / span * w), n = b.peaks.length; g.fillStyle = farbe(FARBE[i - 1]);
+    for (let x = 0; x < bw; x += 2) { const pos = ld ? ((x / w * span) % ld) / b.dauer : x / bw; const v = b.peaks[Math.min(n - 1, Math.floor(pos * n))] / 100; const hh = Math.max(1, v * (h - 6)); g.fillRect(x, (h - hh) / 2, 1.5, hh); }
 }
 function lanesZeichnen() {
     const span = spanSek(); spanZuletzt = span;
@@ -71,7 +71,9 @@ function bandBauen() {
             so.addEventListener('click', () => { b.solo = !b.solo; so.setAttribute('aria-pressed', b.solo ? 'true' : 'false'); sichern(); mischen(); document.querySelectorAll('#so-band .so-s').forEach((x, k) => x.setAttribute('aria-pressed', tape()[k].solo ? 'true' : 'false')); });
             const lk = mk(b.lock ? '\u{1F512}' : '\u{1F513}', 'so-l', t('soSperre')); lk.setAttribute('aria-pressed', b.lock ? 'true' : 'false');
             lk.addEventListener('click', () => { b.lock = !b.lock; if (b.lock && arm === i - 1) arm = -1; sichern(); zeichnen(); });
-            reihe.append(rc, mu, so, lk);
+            const lp = mk(b.schleife ? '\u{1F501}' : '1\u00D7', 'so-lp', t('soSchleife')); lp.setAttribute('aria-pressed', b.schleife ? 'true' : 'false');
+            lp.addEventListener('click', () => { if (!b.klang) { msg(t('soSchleifeLeer'), 'warn'); return; } b.schleife = !b.schleife; if (b.schleife && !b.ldauer) b.ldauer = b.dauer; sichern(); zeichnen(); });
+            reihe.append(rc, mu, so, lk, lp);
             const vo = document.createElement('input'); vo.type = 'range'; vo.min = '0'; vo.max = '100'; vo.value = String(Math.round(b.vol * 100)); vo.className = 'so-pegel'; vo.setAttribute('aria-label', t('soPegel')); vo.title = t('soPegel');
             vo.addEventListener('input', () => { b.vol = +vo.value / 100; mischen(); }); vo.addEventListener('change', () => sichern());
             ctl.append(reihe, vo);
@@ -182,7 +184,7 @@ async function spielen() {
     try {
         if (arm >= 0) strom = await B.mikro();
         msg(t('soLaedt'), ''); await B.laden(tp, SP.klangHolen); msg('', '');
-        bandSteps = Math.ceil(B.laengste() / sd());
+        bandSteps = Math.ceil(B.laengste(tp) / sd()) || (kette().length ? 0 : Math.ceil(Math.max(...tp.map((b) => (b.klang ? b.ldauer || b.dauer : 0))) / sd()));
         const st = K.songStarten(arm >= 0 ? vorlauf() : 0); if (!st) return;
         B.abspielen(tp, st.zeit, arm); mischen(); laeuft = true;
         if (arm >= 0) { rec = { i: arm, r: B.aufnehmen({ strom, zeit: st.zeit, latenzMs: latenzMs(), maxSek: BAND.maxSekunden }) }; strom = null; rec.r.fertig.catch(() => {}); }
@@ -193,6 +195,16 @@ async function spielen() {
         K.musterStopp(); B.stopp(); K.musterPegel(1); laeuft = false; rec = null; msg('', '');
         const c = e && e.message; msg(t(['MIC', 'TAKT'].includes(c) ? 'soFehler_' + c : 'aufnahmeFehler', { e: c || 'error' }), 'warn'); zeichnen();
     }
+}
+/** Brücke vom Looper: legt einen Clip als Kopie in die nächste freie Bandspur (Standard: Schleife über die ganze Kette). Gibt die Spurnummer (2..8) oder 0 zurück. */
+export async function spurUebernehmen({ blob, dauer, ldauer, name, peaks, schleife = true, ki = false }) {
+    const tp = tape(), i = tp.findIndex((b) => !b.klang && !b.lock);
+    if (i < 0) { msg(t('soKeineSpur'), 'warn'); return 0; }
+    const meta = { name: name || t('soTn', { n: i + 2 }), art: ki ? 'erzeugt' : 'aufnahme', ki, dauer, rate: 44100, kanaele: 1 };
+    const id = await SP.klangLegen(blob, meta); S.klaenge.set(id, Object.assign({ id, kosten: null }, meta));
+    Object.assign(tp[i], { klang: id, dauer: Math.round(dauer * 100) / 100, schleife, ldauer: schleife ? Math.round(Math.min(dauer, ldauer || dauer) * 1000) / 1000 : 0, peaks: (peaks || []).slice(0, BAND.peaks).map((x) => Math.round(x * 100)) });
+    sichern(); if (!$('song').hidden) zeichnen();
+    return i + 2;
 }
 export function stoppAlles() { if (rec) { stoppen(); return; } B.stopp(); K.musterPegel(1); laeuft = false; cancelAnimationFrame(raf); }
 

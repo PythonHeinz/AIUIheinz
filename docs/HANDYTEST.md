@@ -629,3 +629,4 @@ Nach `git pull` und `bash start.sh`: Hub › Werkzeuge › ReHeinz (Kapitel C37)
 - [ ] RH1.10: EN und DE umschalten: alle Beschriftungen vorhanden. Querformat drehen bricht nichts (die Seite darf dort scrollen).
 **Ergebnis:** steht aus.
 
+- HP1.33: Looper › Gesang aufnehmen, „→ Song-Spur“ tippen: Meldung nennt die Spur. KI-Begleitung erzeugen, „Keep it“: landet in der nächsten Song-Spur. Song › Ketten P01/P02 anlegen, „Play song“: Gesang und KI-Riff wiederholen sich taktgenau über die ganze Kette? 🔁/1× je Spur umschalten (1× = nur einmal am Anfang). Gesperrte Spur 🔒 wird übersprungen.

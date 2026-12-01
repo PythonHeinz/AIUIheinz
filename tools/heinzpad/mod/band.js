@@ -90,6 +90,7 @@ export function abspielen(tape, zeit, ohne) {
     puffer.forEach((buf, i) => {
         if (i === ohne) return;
         const q = ctx.createBufferSource(), g = ctx.createGain(); q.buffer = buf; q.connect(g); g.connect(K.ausgang());
+        if (tape[i] && tape[i].schleife) { q.loop = true; q.loopStart = 0; q.loopEnd = tape[i].ldauer > 0 ? Math.min(buf.duration, tape[i].ldauer) : buf.duration; }   // Clip wiederholt sich bis Songende
         const t = Math.max(zeit, ctx.currentTime + 0.01); q.start(t); spuren.push(q); gains[i] = g;
     });
     mischen(tape);
@@ -105,5 +106,5 @@ export function stopp(freigeben = true) {
     spuren = []; gains = []; if (freigeben) puffer = new Map();
 }
 /** Länge der längsten geladenen Spur in Sekunden. */
-export const laengste = () => { let m = 0; puffer.forEach((b) => { if (b.duration > m) m = b.duration; }); return m; };
+export const laengste = (tape) => { let m = 0, alle = 0; puffer.forEach((b, i) => { alle = Math.max(alle, b.duration); if (!(tape && tape[i] && tape[i].schleife) && b.duration > m) m = b.duration; }); return m || (tape && tape.some((x) => x && x.schleife) ? 0 : alle); };   // Schleifen verlängern den Song nicht
 export const geladen = () => puffer.size;

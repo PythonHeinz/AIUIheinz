@@ -8,6 +8,7 @@ import { tonartErkennen } from '../mod/tonart.js';
 import { wavKodieren } from '../mod/wav.js';
 import * as LP from '../mod/looper.js';
 import * as ER from '../mod/erzeugen.js';
+import { spurUebernehmen } from './song.js';
 
 const $ = (id) => document.getElementById(id);
 const VOR = (() => { try { const v = +localStorage.getItem('hp-vorlauf'); return [0, 1, 2, 4].includes(v) && localStorage.getItem('hp-vorlauf') !== null ? v : 2; } catch (e) { return 2; } })();
@@ -53,7 +54,7 @@ export function zeichnen() {
     $('lo-t2-titel').textContent = t('loT2') + ' · ' + (t2 ? t('loEigene', { n: t2.takte }) : t('loNochNicht'));
     $('lo-t2-rec').textContent = L.rec ? '■ ' + t('loAbbrechen') : '● ' + t('loAufnehmen'); $('lo-t2-rec').classList.toggle('danger', !!L.rec);
     $('rec').classList.toggle('lauf', !!L.rec); $('rec').setAttribute('aria-pressed', L.rec ? 'true' : 'false');
-    $('lo-t2-play').disabled = !t2; $('lo-t2-pad').disabled = !t2 || !t2.klangId;
+    $('lo-t2-play').disabled = !t2; $('lo-t2-pad').disabled = !t2 || !t2.klangId; $('lo-t2-song').disabled = !t2 || !t2.klangId;
     $('lo-t2-play').textContent = t2 && t2.voice && t2.voice.laeuft() && !t2.stumm ? '⏸' : '▶';
     document.querySelectorAll('#lo-takte button').forEach((b) => { b.classList.toggle('on', +b.dataset.b === L.takte); b.disabled = !!L.rec; });
     document.querySelectorAll('#lo-vor button').forEach((b) => { b.classList.toggle('on', +b.dataset.v === L.vor); b.disabled = !!L.rec; });
@@ -148,7 +149,8 @@ async function uebernehmen() {
     const id = await SP.klangLegen(s.blob, { name: s.name, art: 'erzeugt', ki: true, modell: ER.MODELLE[0].id, prompt: s.r.prompt, kosten: s.r.usd === null ? null : s.r.usd, dauer: s.buf.duration, rate: s.buf.sampleRate, kanaele: s.buf.numberOfChannels });
     K.merke(id, s.buf); S.klaenge.set(id, { id, name: s.name, art: 'erzeugt', ki: true, modell: ER.MODELLE[0].id, prompt: s.r.prompt, kosten: s.r.usd, dauer: s.buf.duration, rate: s.buf.sampleRate, kanaele: s.buf.numberOfChannels });
     s.ghost = false; s.klangId = id; if (s.voice) s.voice.pegel(1);
-    const nr = aufFreieTaste(id, s.name, 3, s.takte); msg(nr === null ? t('loUebernommen') : t('loAufTaste', { n: nr + 1 }), '');
+    const nr = aufFreieTaste(id, s.name, 3, s.takte), sn = await spurUebernehmen({ blob: s.blob, dauer: s.buf.duration, ldauer: s.takte * 240 / S.set.bpm, name: s.name, peaks: s.peaks.map((x) => x / 100), ki: true });
+    msg(t('loKeep', { t: sn ? t('loInSpur', { n: sn }) : t('soKeineSpur'), p: nr === null ? '' : t('loAufTaste', { n: nr + 1 }) }), '');
     zeichnen();
 }
 function verwerfen() { stimmeStoppen(L.t3); L.t3 = null; zeichnen(); }
@@ -191,6 +193,11 @@ export function init(oeffneMenue) {
     });
     $('lo-t2-vol').addEventListener('input', () => { const s = L.t2; if (s) { s.vol = +$('lo-t2-vol').value / 100; if (s.voice) s.voice.pegel(pegel(s, s.vol)); } });
     $('lo-t2-pad').addEventListener('click', () => { const s = L.t2; if (!s || !s.klangId) return; const nr = aufFreieTaste(s.klangId, s.name, 2, s.takte); if (nr !== null) msg(t('loAufTaste', { n: nr + 1 }), ''); });
+    $('lo-t2-song').addEventListener('click', async () => {
+        const s = L.t2; if (!s || !s.klangId) return; const r = await SP.klangHolen(s.klangId); if (!r || !r.blob) return;
+        const sn = await spurUebernehmen({ blob: r.blob, dauer: s.buf.duration, ldauer: s.takte * 240 / S.set.bpm, name: s.name, peaks: s.peaks.map((x) => x / 100) });
+        if (sn) msg(t('loInSpur', { n: sn }), '');
+    });
     $('lo-vorschlag').addEventListener('click', () => { L.vi = (L.vi + 1) % BEGLEITUNG.length; zeichnen(); });
     $('lo-gen').addEventListener('click', generieren);
     $('lo-ok').addEventListener('click', uebernehmen); $('lo-nein').addEventListener('click', verwerfen);

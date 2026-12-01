@@ -485,9 +485,32 @@ for (const fk of [0.5, 2]) {
             self.assertEqual(r["z"], [1000, 1000, 5, 6]); self.assertEqual(r["z2"], [1000, 1000, 5, 6, 7, 8, 9, 0, 0])
             self.assertEqual(r["sp"], [False, True, False, True]); self.assertTrue(r["spMax"])
             self.assertEqual((r["wavLen"], r["wavRate"], r["wavBits"], r["wavD"]), (50, 44100, 16, [1, -1, 300]))
-            self.assertEqual(r["t"], {"klang": "k1", "stumm": True, "solo": False, "lock": False, "vol": 1, "dauer": 12.35, "peaks": [1, 100, 0]})
-            self.assertEqual(r["leer"], {"klang": None, "stumm": False, "solo": False, "lock": False, "vol": 0.8, "dauer": 0, "peaks": []})
+            self.assertEqual(r["t"], {"klang": "k1", "schleife": False, "ldauer": 0, "stumm": True, "solo": False, "lock": False, "vol": 1, "dauer": 12.35, "peaks": [1, 100, 0]})
+            self.assertEqual(r["leer"], {"klang": None, "schleife": False, "ldauer": 0, "stumm": False, "solo": False, "lock": False, "vol": 0.8, "dauer": 0, "peaks": []})
             self.assertEqual(r["nsTape"], 7); self.assertEqual(r["bsTape"], [7, "a", None]); self.assertIsNone(r["impLeer"])
+            self.assertEqual(self.fehler, [])
+        finally:
+            ctx.close()
+
+    def test_bruecke_looper_zu_song_spur(self):
+        ctx, page = self.seite()
+        try:
+            page.click("#ansicht [data-a='looper']")
+            self.assertTrue(page.is_disabled("#lo-t2-song"))
+            r = page.evaluate("""async () => {
+                const wav = """ + self.WAV + """;
+                const S = await import('/tools/heinzpad/ui/state.js'), So = await import('/tools/heinzpad/ui/song.js');
+                const blob = new Blob([wav], { type: 'audio/wav' });
+                const a = await So.spurUebernehmen({ blob, dauer: 0.5, ldauer: 0.5, name: 'x', peaks: [0.5, 0.2] });
+                const b = await So.spurUebernehmen({ blob, dauer: 0.5, ldauer: 0.5, name: 'y', peaks: [], schleife: false });
+                const tp = S.S.set.tape;
+                return { a, b, s0: tp[0].schleife, s1: tp[1].schleife, ld: tp[0].ldauer, k: tp[0].klang !== tp[1].klang && !!tp[0].klang, pk: tp[0].peaks };
+            }""")
+            self.assertEqual((r["a"], r["b"]), (2, 3)); self.assertTrue(r["s0"]); self.assertFalse(r["s1"]); self.assertEqual(r["ld"], 0.5); self.assertTrue(r["k"]); self.assertEqual(r["pk"], [50, 20])
+            page.click("#ansicht [data-a='song']"); page.wait_for_selector("#so-band .so-spur")
+            self.assertEqual(page.get_attribute("#so-band .so-lp >> nth=0", "aria-pressed"), "true")
+            page.click("#so-band .so-lp >> nth=0"); self.assertEqual(page.get_attribute("#so-band .so-lp >> nth=0", "aria-pressed"), "false")
+            page.click("#so-band .so-lp >> nth=0"); self.assertEqual(page.get_attribute("#so-band .so-lp >> nth=0", "aria-pressed"), "true")
             self.assertEqual(self.fehler, [])
         finally:
             ctx.close()
