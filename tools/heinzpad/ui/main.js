@@ -6,6 +6,7 @@ import { neuesSet, setBereinigen, exportBauen, importPruefen, RASTER } from '../
 import * as Muster from './muster.js';
 import * as Looper from './looper.js';
 import * as Song from './song.js';
+import * as Werk from './werk.js';
 import * as LAT from '../mod/latenz.js';
 import * as Editor from './editor.js';
 
@@ -276,7 +277,7 @@ function hoehenBeobachten() {
     if (!S.sets.length) { const s = neuesSet(t('setNeuName', { n: 1 })); await SP.setLegen(s); S.sets = [s]; }
     S.set = S.sets.find((s) => s.id === z.set) || S.sets[0];
     S.bank = Number.isInteger(z.bank) && z.bank >= 0 && z.bank < 4 ? z.bank : 0;
-    Editor.init(); Muster.init(); padEreignisse(); leiste(); Looper.init(() => oeffneMenue()); Song.init(); zurueckEbenen();
+    Editor.init(); Muster.init(); padEreignisse(); leiste(); Looper.init(() => oeffneMenue()); Song.init(); Werk.init(); zurueckEbenen();
     document.addEventListener('hp-looper-zeigen', () => { Editor.schliessen(); S.ansicht = 'looper'; modus(); });
     K.beiZustand((nr, an) => { const el = $('grid').querySelector('[data-nr="' + nr + '"]'); if (el) el.classList.toggle('an', an); });
     beiAenderung(() => { raster(); setLeiste(); kontext(); if (S.ansicht === 'looper') Looper.zeichnen(); if (S.ansicht === 'song') Song.zeichnen(); });

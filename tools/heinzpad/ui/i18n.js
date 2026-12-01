@@ -1,6 +1,9 @@
 /* tools/heinzpad/ui/i18n.js – Texte der Oberfläche, EN und DE (Format wie Heinz.t: D[lang][key]). */
 export const D = {
     en: {
+        soWerk: '\uD83C\uDF9B Workbench', soWerkTitel: 'WORKBENCH \u00B7 {n}', soWerkZu: 'Close workbench', soWerkBeats: 'Trim to beats', soWerkBeat: 'beats', soWerkOriginal: 'Original', soWerkHp: 'High-pass', soWerkLp: 'Low-pass', soWerkDrive: 'Drive', soWerkDelay: 'Delay', soWerkHall: 'Reverb', soWerkMod: 'Modulation',
+        soWerkZielFilter: 'Filter sweep', soWerkZielTremolo: 'Tremolo', soWerkRate: 'Modulation cycle {r} beats', soWerkHoeren: '\u25B6 Preview', soWerkSong: '\u2192 Song track', soWerkInfo: '{s} s \u00B7 {b} beats \u00B7 the original stays unchanged', soWerkFehlt: 'The clip data is missing.',
+        soWerkInSpur: 'Edited clip placed on track {s} at bar {b}.', soWerkInPalette: 'Edited clip saved in the library (no free track).',
         sub: 'pads & sounds', title: 'heinzPAD',
         mikHilfe: 'Tap Record, play or sing, tap again to stop. Needs microphone access.', dateiHilfe: 'WAV, MP3, OGG or M4A from this device (up to 3 minutes).',
         ansichtLooper: 'Looper', recAria: 'Record a loop on the next bar', loLock: 'Lock track', loMute: 'MUTE', loT1: 'TRACK 1 \u00B7 {n}', loSchritte: '{n} hits in the pattern', loKeinMuster: 'no pattern yet (Sequencer)', loBeat: 'Beat', loBars: '{b}.{s} / {n} bars',
@@ -61,6 +64,9 @@ export const D = {
         laden: 'Loading sounds …', ladenFehler: 'Some sounds could not be decoded.'
     },
     de: {
+        soWerk: '\uD83C\uDF9B Workbench', soWerkTitel: 'WORKBENCH \u00B7 {n}', soWerkZu: 'Workbench schlie\u00DFen', soWerkBeats: 'Auf Beats zuschneiden', soWerkBeat: 'Beats', soWerkOriginal: 'Original', soWerkHp: 'Hochpass', soWerkLp: 'Tiefpass', soWerkDrive: 'Drive', soWerkDelay: 'Delay', soWerkHall: 'Hall', soWerkMod: 'Modulation',
+        soWerkZielFilter: 'Filter-Sweep', soWerkZielTremolo: 'Tremolo', soWerkRate: 'Modulationszyklus {r} Beats', soWerkHoeren: '\u25B6 Anh\u00F6ren', soWerkSong: '\u2192 Song-Spur', soWerkInfo: '{s} s \u00B7 {b} Beats \u00B7 das Original bleibt unver\u00E4ndert', soWerkFehlt: 'Die Clip-Daten fehlen.',
+        soWerkInSpur: 'Bearbeiteter Clip liegt auf Spur {s} ab Takt {b}.', soWerkInPalette: 'Bearbeiteter Clip in der Bibliothek gespeichert (keine freie Spur).',
         sub: 'Tasten & Klänge', title: 'heinzPAD',
         mikHilfe: 'Aufnehmen tippen, spielen oder singen, erneut tippen zum Beenden. Braucht Zugriff auf das Mikrofon.', dateiHilfe: 'WAV, MP3, OGG oder M4A von diesem Gerät (bis 3 Minuten).',
         ansichtLooper: 'Looper', recAria: 'Loop zum nächsten Takt aufnehmen', loLock: 'Spur sperren', loMute: 'STUMM', loT1: 'SPUR 1 \u00B7 {n}', loSchritte: '{n} Schläge im Muster', loKeinMuster: 'noch kein Muster (Sequencer)', loBeat: 'Beat', loBars: '{b}.{s} / {n} Takte',

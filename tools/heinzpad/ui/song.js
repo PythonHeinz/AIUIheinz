@@ -135,11 +135,14 @@ function knoepfe() {
     $('so-play').textContent = spielt ? '■ ' + t(rec ? 'soStopRec' : 'soStop') : arm >= 0 ? '● ' + t('soRecSpur', { n: arm + 1, t: a.start + 1 }) : '▶ ' + t('soPlay', { t: a.start + 1 });
     $('so-play').classList.toggle('lauf', spielt); $('so-play').classList.toggle('aufnahme', !spielt && arm >= 0);
     $('so-leeren').disabled = !laenge();
-    const c = pin && pin.klang ? clips().find((x) => x.klang === pin.klang) : null; $('so-clipweg').disabled = !c || spielt;
+    const c = pin && pin.klang ? clips().find((x) => x.klang === pin.klang) : null; $('so-clipweg').disabled = !c || spielt; $('so-werk-auf').disabled = !c || spielt;
     const mb = clips().reduce((s, x) => s + x.dauer * 44100 * 2 / 1048576, 0);
     $('so-band-info').textContent = t('soBandInfo', { n: clips().length, mb: Math.round(mb * 10) / 10, m: BAND.maxSekunden / 60 });
 }
 function infoZeigen() { $('so-info').textContent = infoText(); knoepfe(); }
+
+/** Der in der Palette gewählte Clip (oder null) – die Workbench arbeitet darauf. */
+export function aktuellerClip() { return pin && pin.klang ? clips().find((x) => x.klang === pin.klang) || null : null; }
 
 export function zeichnen() {
     if (!S.set) return;
@@ -263,7 +266,7 @@ export function init() {
     $('so-clipweg').addEventListener('click', async () => {
         if (!pin || !pin.klang) return;
         if (Date.now() - clipWegZeit > 4000) { clipWegZeit = Date.now(); msg(t('soClipWegFrage'), 'warn'); return; }
-        clipWegZeit = 0; msg('', ''); const id = pin.klang; pin = null;
+        clipWegZeit = 0; msg('', ''); const id = pin.klang; pin = null; document.dispatchEvent(new Event('hp-clip-weg'));
         S.set.clips = clips().filter((c) => c.klang !== id); arr().spuren.forEach((sp) => { sp.bloecke = sp.bloecke.filter((b) => b.klang !== id); });
         if (!Object.values(S.set.pads).some((p) => p.klang === id)) { await SP.klangLoeschen(id); S.klaenge.delete(id); K.vergiss(id); }
         sichern(); zeichnen();

@@ -1617,3 +1617,10 @@ Auf Hinweis des Entwicklers (Bedienung leicht geändert; Fokus Engine, Modelle, 
 - Tests: 36 grün (neu: Sequencer mit vier Takten; Raster-Ansicht auf Auswahl/Klonen umgestellt). Nur simuliert, nichts am Gerät geprüft.
 - Offen: KI-Clip-Workbench, BASS/MELODY-Klaviermodus, Etappe 3 (ZIP), Stufe B (3/4).
 
+### 2026-12-01 – heinzPAD: Clip-Workbench (Produktions-Workflow Stufe 2)
+- Neu `mod/werk.js`: Regler (`werkBereinigen`), Beat-Zuschnitt auf 4/8/16/32 Beats (`beatZuschnitt`), Hoch-/Tiefpass (20 Hz–20 kHz, logarithmisch), Drive (Tanh-Kurve), Tempo-Delay (Notenwert in Beats), Hall (erzeugter Impuls), BPM-gebundene Modulation (LFO auf Filter oder Lautstärke, Zyklus 1/4 bis 4 Beats), `spektrum` (FFT, 48 Bänder). `rendern` arbeitet offline (`OfflineAudioContext`), Länge = gewählte Beat-Länge, kein Nachhall-Überhang, Pegel auf 0,98 begrenzt.
+- Neu `ui/werk.js` und Bereich `#so-werk` im Song-Studio (nur Querformat, dort liegt die Palette): Clip in der Palette wählen, „Workbench“; Wellenform und Spektrum des Ergebnisses; „Anhören“; „→ Song-Spur“ legt das Ergebnis als neuen Clip „… FX“ in die Bibliothek und auf die erste freie Spur ab der Startmarke. Das Original bleibt unverändert. Der Looper-Weg „→ Song-Spur“ ist unverändert (Direktübernahme).
+- `song.js`: `aktuellerClip()`, Ereignis `hp-clip-weg` schließt die Workbench beim Löschen des Clips.
+- Tests: 37 grün (neu: Rendern mit Hochpass/Länge/Begrenzung/Spektrum, Workbench im Song). Nur simuliert, nichts am Gerät geprüft.
+- Offen: BASS/MELODY-Klaviermodus, Etappe 3 (ZIP), Stufe B (3/4).
+

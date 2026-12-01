@@ -457,6 +457,38 @@ for (const fk of [0.5, 2]) {
         finally:
             ctx.close()
 
+    def test_workbench_rein_und_im_song(self):
+        ctx, page = self.seite()
+        page.set_viewport_size({"width": 803, "height": 426})
+        try:
+            r = page.evaluate("""async () => {
+                const W = await import('/tools/heinzpad/mod/werk.js');
+                const sin = (f, n) => new Float32Array(n).map((_, i) => Math.sin(2 * Math.PI * f * i / 44100) * 0.6);
+                const tief = sin(100, 44100), hoch = sin(8000, 44100), p = { beats: 4, hp: 0.6, lp: 1 };
+                const rt = await W.rendern(tief, 44100, 120, p), rh = await W.rendern(hoch, 44100, 120, p), rms = (a) => Math.sqrt(a.reduce((s, x) => s + x * x, 0) / a.length);
+                const lang = await W.rendern(tief, 44100, 120, { beats: 8, hall: 0.8, delay: 0.5, drive: 0.5, mod: 0.6, modZiel: 'tremolo' });
+                const f = await W.rendern(hoch, 44100, 120, { lp: 0.4, mod: 0.5, modZiel: 'filter' });
+                const sp = W.spektrum(sin(1000, 4096), 44100, 48);
+                return { n: rt.length, hpTief: rms(rt), hpHoch: rms(rh), lang: lang.length, langMax: lang.reduce((m, x) => Math.max(m, Math.abs(x)), 0), fOk: f.every(Number.isFinite), spMax: sp.indexOf(1), b: W.werkBereinigen({ beats: 7, hp: 5 }) };
+            }""")
+            self.assertEqual(r["n"], 88200); self.assertEqual(r["lang"], 44100 * 4)   # 4 Beats bei 120 BPM = 2 s, 8 Beats = 4 s
+            self.assertLess(r["hpTief"], 0.15 * r["hpHoch"]); self.assertLessEqual(r["langMax"], 0.981); self.assertTrue(r["fOk"]); self.assertEqual(r["spMax"], 27)
+            self.assertEqual((r["b"]["beats"], r["b"]["hp"]), (0, 1))
+            page.evaluate("""async () => { const So = await import('/tools/heinzpad/ui/song.js'); await So.clipUebernehmen({ daten: new Float32Array(44100 * 3).map((_, i) => Math.sin(i / 15) * 0.5), rate: 44100, name: 'KI X', ki: true }); }""")
+            page.click("#ansicht [data-a='song']"); page.wait_for_selector("#so-pal .so-cl")
+            page.click("#so-pal .so-p >> nth=0"); self.assertTrue(page.is_disabled("#so-werk-auf")); page.click("#so-pal .so-cl >> nth=0"); self.assertTrue(page.is_enabled("#so-werk-auf"))
+            page.click("#so-werk-auf"); page.wait_for_selector("#so-werk:not([hidden])")
+            page.wait_for_function("document.getElementById('so-werk-info').textContent.includes('original stays')", timeout=8000)
+            page.click("#so-werk-beats [data-beats='4']"); page.fill("#so-werk-hall", "50")
+            page.wait_for_function("document.getElementById('so-werk-info').textContent.includes('4 beats')", timeout=8000)
+            page.click("#so-werk-song"); page.wait_for_function("document.querySelectorAll('#so-pal .so-cl').length === 2", timeout=8000)
+            r = page.evaluate("""async () => { const S = await import('/tools/heinzpad/ui/state.js'); return { c: S.S.set.clips.map((x) => x.name + ':' + x.dauer), b: S.S.set.arr.spuren.map((x) => x.bloecke.length) }; }""")
+            self.assertTrue(r["c"][1].startswith("KI X FX:2")); self.assertEqual(r["b"][1], 1)   # Original-Clip liegt auf Spur 1, der bearbeitete auf Spur 2
+            self.assertIn("track 2", page.inner_text("#msg")); page.click("#so-werk-zu"); self.assertTrue(page.is_hidden("#so-werk"))
+            self.assertEqual(self.fehler, [])
+        finally:
+            ctx.close()
+
     def test_raster_modell(self):
         ctx, page = self.seite()
         try:
