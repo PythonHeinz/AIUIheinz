@@ -74,6 +74,8 @@ const KM = await import(new URL('../tools/heinzpad/mod/kimuster.js', import.meta
   ok(JSON.stringify(v1) === JSON.stringify(v2) && v1.filter((x, i) => !!x !== !![1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0][i]).length === 4, 'variieren: reproduzierbar, 25 Prozent');
   ok(KM.rolleVon('Hammond', 3) === 'sonst' && KM.rolleVon('Kick 2', 0) === 'kick', 'rolleVon');
   const ac = KM.akzenteAus(Float32Array.from({ length: 16000 }, (_, i) => ((i - 4000 * Math.floor(i / 4000)) < 200 ? 0.8 : 0.0)), 8000, 4); ok(ac.every((x) => x === 1), 'akzenteAus findet Anschläge'); }
+{ const a = KM.begleitungAuftrag({ bpm: 90, tonart: 'E minor', pads: ['Kick', 'Gitarre'] }); ok(a.user.includes('90 BPM') && a.user.includes('E minor') && a.user.includes('Gitarre'), 'begleitungAuftrag');
+  ok(KM.begleitungBereinigen('```\n"warm   organ loop"\n```') === 'warm organ loop', 'begleitungBereinigen'); }
 const sd = new Float32Array(1000); for (let i = 300; i < 600; i++) sd[i] = Math.sin(i) * 0.5;
 const sg = S.stilleGrenzen(sd, 1000, 0.03, 0); ok(sg && sg.start >= 0.29 && sg.start <= 0.31 && sg.ende >= 0.59 && sg.ende <= 0.61, 'stilleGrenzen ' + JSON.stringify(sg));
 ok(S.stilleGrenzen(new Float32Array(100), 1000) === null, 'ganz still');
@@ -436,6 +438,28 @@ for (const fk of [0.5, 2]) {
             page.click("#mu-g-ok"); self.assertGreater(page.eval_on_selector_all(".mu-s.on", "e => e.length"), n0 - 1)
             self.assertEqual(self.fehler, [])
             self.assertEqual([u for u in self.extern if "localhost:11434" not in u], [])
+        finally:
+            ctx.close()
+
+    def test_passende_begleitung_und_fusszeile(self):
+        ctx, page = self.seite()
+        try:
+            page.click("#ansicht [data-a='looper']"); self.assertTrue(page.is_hidden("#modus"))
+            page.click("#ansicht [data-a='pads']"); self.assertTrue(page.is_visible("#modus"))
+            page.click(".hp-pad >> nth=0"); page.click("#ed-q [data-q='ki']")
+            page.click("#ki-passend"); page.wait_for_function("document.getElementById('msg').textContent.includes('model')", timeout=4000)
+            page.evaluate("localStorage.setItem('heinz_chat_default', JSON.stringify({provider:'ollama', model:'qwen2.5:3b'}))")
+            def ollama(route):
+                u = route.request.url
+                if u.endswith("/api/chat"):
+                    b = json.loads(route.request.post_data)
+                    if (b.get("options") or {}).get("num_predict") == 1: return route.fulfill(status=200, content_type="application/json", body=json.dumps({"done": True}))
+                    self.prompt = [m for m in b["messages"] if m["role"] == "user"][-1]["content"]
+                    return route.fulfill(status=200, content_type="application/x-ndjson", body=json.dumps({"message": {"role": "assistant", "content": "Warm walking bass loop"}, "done": False}) + "\n" + json.dumps({"done": True}) + "\n")
+                return route.fulfill(status=200, content_type="application/json", body=json.dumps({"models": [{"name": "qwen2.5:3b"}]}) if u.endswith("/api/tags") else "{}")
+            page.route("**/localhost:11434/**", ollama)
+            page.click("#ki-passend"); page.wait_for_function("document.getElementById('cl-text').value.includes('Warm walking')", timeout=8000)
+            self.assertIn("120 BPM", self.prompt); self.assertEqual(self.fehler, [])
         finally:
             ctx.close()
 

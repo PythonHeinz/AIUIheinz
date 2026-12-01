@@ -3,7 +3,7 @@
 import { S, K, t, sichern, pad, padNr, laden, msg } from './state.js';
 import { musterBereinigen, beatFuellen, GRENZEN } from '../mod/set.js';
 import { HeinzProviders as PV } from '../../../lib/providers.js';
-import { rolleVon, luckenAuftrag, ghostPruefen, variieren } from '../mod/kimuster.js';
+import { rolleVon, luckenAuftrag, ghostPruefen, variieren, akzenteAus } from '../mod/kimuster.js';
 
 const $ = (id) => document.getElementById(id);
 let seite = 0, alle = false, variante = 0, clearZeit = 0;
@@ -114,7 +114,8 @@ async function lueckenBauen() {
     const n = muster().schritte, sp = offeneSpuren(); if (!sp.some((s) => !s.lock)) { msg(t('muNichtGesperrt'), 'warn'); return; }
     const d = PV.chatDefault(); if (!d.model) { msg(t('muKeinModell'), 'warn'); return; }
     const pv = PV.get(d.provider); if (!pv || !pv.local) { msg(t('muNurLokal'), 'warn'); return; }   // nie nach außen: nur Modelle auf diesem Gerät
-    const a = luckenAuftrag({ bpm: S.set.bpm, schritte: n, spuren: sp });
+    const au = S.aufnahme, akz = au && Math.abs(au.bpm - S.set.bpm) < 0.5 ? akzenteAus(au.daten.subarray(0, Math.round(au.rate * 15 / au.bpm * n)), au.rate, n) : null;   // Gitarrenakzente nur, wenn die Aufnahme zum Tempo passt
+    const a = luckenAuftrag({ bpm: S.set.bpm, schritte: n, spuren: sp, akzente: akz });
     ac = new AbortController(); $('mu-fuellen').textContent = t('muStop'); msg(t('muDenkt'), '');
     $('mu-fuellen').dataset.laeuft = '1';
     try {

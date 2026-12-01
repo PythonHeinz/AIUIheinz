@@ -6,6 +6,8 @@ import { MODI, FARBEN, LAENGEN, bpmAus, stilleGrenzen, sliceGrenzen } from '../m
 import { VORLAGEN, KAT, TONARTEN, vorlageText, bpmEinfuegen } from '../mod/vorlagen.js';
 import * as AUF from '../mod/aufnahme.js';
 import * as ER from '../mod/erzeugen.js';
+import { HeinzProviders as PV } from '../../../lib/providers.js';
+import { begleitungAuftrag, begleitungBereinigen } from '../mod/kimuster.js';
 
 let nr = null, rec = null, abbruch = null, wavePuf = null, letzte = '', ziehen = null;
 const lang = () => Heinz.lang === 'de' ? 'de' : 'en';
@@ -277,6 +279,19 @@ export function init() {
     };
     texte(); vorlagenFuellen(); Heinz.onLang(() => { texte(); vorlagenFuellen(); zeichnen(); });
     $('cl-vorlage').addEventListener('change', vorlageWahl);
+    $('ki-passend').addEventListener('click', async () => {   // das lokale Modell baut den Prompt aus Tempo, Tonart und den Namen der Tasten (nie ein Online-Modell)
+        const d = PV.chatDefault(), pv = d.model ? PV.get(d.provider) : null;
+        if (!d.model) { msg(t('muKeinModell'), 'warn'); return; } if (!pv || !pv.local) { msg(t('muNurLokal'), 'warn'); return; }
+        const namen = Object.keys(S.set.pads).map((k) => S.set.pads[k]).filter((p) => p.klang && p.name).map((p) => p.name).slice(0, 12);
+        const a = begleitungAuftrag({ bpm: S.set.bpm, tonart: tonart(), pads: namen }), b = $('ki-passend'); b.disabled = true; msg(t('kiPassendLaeuft'), '');
+        try {
+            try { await PV.prepare(d.provider, d.model); } catch (e) { /* die Anfrage meldet es */ }
+            const rt = PV.runtime(d.provider, d.model) || {};
+            const r = await PV.chat(d.provider, { model: d.model, system: a.system, messages: [{ role: 'user', content: a.user }], timeoutMs: 60000, options: Object.assign({}, rt.options || {}, { temperature: 0.6, num_predict: 120 }), keepAlive: rt.keepAlive });
+            const text = begleitungBereinigen(r.text); if (!text) { msg(t('muModellFehler'), 'warn'); return; }
+            vorlage = null; $('cl-text').value = text; msg('', '');
+        } catch (e) { msg(t('muModellFehler'), 'warn'); } finally { b.disabled = false; }
+    });
     $('cl-tonart').addEventListener('change', () => { if (vorlage) vorlageWahl(); });
     quelleWahl('datei');
     document.querySelectorAll('#ed-q button').forEach((b) => b.addEventListener('click', () => quelleWahl(b.dataset.q)));

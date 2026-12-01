@@ -60,3 +60,13 @@ export function akzenteAus(daten, rate, n) {
     for (let k = 0; k < n; k++) { let m = 0; for (let i = Math.floor(k * per); i < Math.floor((k + 1) * per); i++) m = Math.max(m, flux[i] || 0); aus[k] = m > max * 0.35 ? 1 : 0; }
     return aus;
 }
+
+/** Auftrag an das lokale Modell: eine kurze englische Musik-Beschreibung für KI-Klang (Lyria) passend zum Set. Antwort ist freier Text. */
+export function begleitungAuftrag({ bpm, tonart, pads }) {
+    const system = 'You write one short prompt (max 35 words, English, no quotes, no markdown) for an AI music generator. It describes a backing loop that fits the given tempo, key and instruments. Never mention vocals unless asked.';
+    const user = 'Tempo: ' + Math.round(bpm) + ' BPM. Key: ' + (tonart || 'any') + '. Sounds already in the set: ' + (pads.length ? pads.join(', ') : 'none') + '. Write the prompt.';
+    return { system, user };
+}
+export function begleitungBereinigen(text) {
+    return String(text || '').replace(/```[a-z]*|```/g, '').replace(/^["'\s]+|["'\s]+$/g, '').replace(/\s+/g, ' ').slice(0, 300);
+}

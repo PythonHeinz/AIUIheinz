@@ -1503,3 +1503,9 @@ Auf Hinweis des Entwicklers (Bedienung leicht geändert; Fokus Engine, Modelle, 
 - Humanize (`muster.humanize`, gespeichert): im Takt-Geber Zeitversatz bis ±12 ms und Anschlagstärke 70 bis 100 %.
 - Lücken füllen nutzt das Standardmodell des Heinz Chat, nur wenn es lokal ist (`PV.get(id).local`), `schema`-JSON-Modus, Temperatur 0.4, `num_predict` 256 + 24 je Spur, 90 s Zeitgrenze, Abbrechen über denselben Knopf. Ohne Modell oder bei Online-Modell nur Hinweis, nichts geht raus.
 - Tests: 25 grün (Node: ghostPruefen, variieren, akzenteAus, rolleVon; UI: Schloss, Variation/Neu/Übernehmen/Verwerfen, Humanize, Lücken füllen mit simuliertem Ollama, keine externen Anfragen). Nur simuliert; ob qwen2.5/gemma4 brauchbare Muster liefern, zeigt erst der Handytest (HP1.24).
+
+## 01.12.2026 – heinzPAD: Feinschliff nach Designkommentar, Begleitung fürs Set, Gitarrenakzente (Strang AIUIheinz-Soundboard)
+- BPM-Feld im Menü breiter (min. 80 px); im Looper entfällt „Spielen | Bearbeiten“ in der Fußleiste, „Alles stoppen“ nimmt die Breite.
+- Pad-Editor, Reiter 1, KI: Knopf „Passende Begleitung für dieses Set“. Das lokale Standardmodell (nie ein Online-Modell) schreibt aus Tempo, Tonart und den Namen der Tasten einen kurzen englischen Prompt in das Textfeld (`begleitungAuftrag`/`begleitungBereinigen` in `mod/kimuster.js`); erzeugt wird erst mit „Erzeugen“.
+- Die Looper-Aufnahme liegt in `S.aufnahme`; „Lücken füllen“ im Sequencer schickt daraus die Gitarrenakzente (`guitar_accents`, 16 oder 32 Werte), wenn Aufnahme-Tempo und Set-Tempo übereinstimmen.
+- Noch offen: A/B-Schalter für Audio-zu-Audio (erst klären, ob Lyria Audio als Eingabe annimmt), Looper-Schlösser wirksam machen. Tests: 26 grün.

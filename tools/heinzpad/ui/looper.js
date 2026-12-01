@@ -106,6 +106,7 @@ export async function aufnahme() {
         const r = await L.rec.fertig; L.rec = null; L.phase = null;
         const ctx = K.kontext(), buf = ctx.createBuffer(1, r.daten.length, r.rate); buf.copyToChannel(r.daten, 0);
         stimmeStoppen(L.t2);
+        S.aufnahme = { daten: r.daten, rate: r.rate, bpm: r.bpm };   // Anschläge für die KI im Sequencer
         const alt = L.t2; L.t2 = { buf, daten: r.daten, rate: r.rate, takte: r.takte, bpm: r.bpm, stumm: false, vol: alt ? alt.vol : 1, name: t('loName'), peaks: spitzen(r.daten, 160), voice: null, klangId: null };
         L.tonart = tonartErkennen(r.daten, r.rate, 12); L.vi = 0;
         starteSchleife(L.t2, pegel(L.t2, L.t2.vol));
