@@ -7,7 +7,9 @@ Eine Seite für **Hobbymusiker**: Tasten (Pads), auf die jeweils ein **Klang** g
 1. **Pads:** Taste wählen, Klang zuordnen (beschreiben und erzeugen, eigene Audiodatei importieren oder lokal synthetisieren), Eigenschaften je Pad: Beschriftung, Farbe, Dauer, Lautstärke, Wiedergabeart (einmal, solange gedrückt, Schleife, Ein/Aus), Fade, Tonhöhe.
 2. **Loops:** Hintergrundschleife erzeugen oder importieren, nahtlos wiederholen, mit Tempo (BPM) und Lautstärke; mehrere Pads und Loop laufen gleichzeitig.
 3. **Sets (Bänke):** Belegungen speichern, laden, exportieren, importieren.
-4. **Offline nutzbar:** Einmal erzeugte oder importierte Klänge liegen lokal und spielen ohne Netz. Das Netz wird nur zum **Erzeugen** gebraucht.
+4. **Sampler-Tonleiter:** Ein Klang kann über eine Tastenreihe als Tonleiter gespielt werden (Tonhöhe je Taste).
+5. **Spuren und Beat:** Mehrere Klänge lassen sich auf einer Spur nacheinander setzen (Schritte im Takt, Tempo), mehrere Spuren spielen zusammen; so entsteht ein Beat.
+6. **Offline nutzbar:** Einmal erzeugte oder importierte Klänge liegen lokal und spielen ohne Netz. Das Netz wird nur zum **Erzeugen** gebraucht.
 
 ## Leitregeln
 - **Das Modell beschreibt oder erzeugt; Dauer, Zuschnitt, Fade, Lautstärke, Tonhöhe, Schleifenpunkt, Mischung und Kosten macht der Code.** Wichtig: Cloud-Klangmodelle liefern feste Längen (Lyria 3 Clip immer 30 Sekunden, Lyria 3.5 einige Minuten). „Wie lange der Ton spielt“ stellt deshalb der **Code** ein (Zuschnitt, Fade-out, Schleife), nicht das Modell.
@@ -31,7 +33,13 @@ Nach jeder Phase Zwischenstand und Handytest.
 - Entscheidungsvorlage: Speicher (Klänge als Blobs in `heinz_soundboard` oder gemeinsamer Medienspeicher; Fundamentgrenze beachten), Format (Dekodieren per Web-Audio, intern als Puffer), Obergrenzen (Länge, Anzahl, Größe). Zwischenbericht an den Entwickler.
 
 ### Phase 1: Offline-Kern ohne KI
-Pad-Raster, Wiedergabe über Web-Audio, eigene Audiodateien importieren (MP3, WAV, OGG, was der Browser dekodiert), Eigenschaften je Pad (Dauer/Zuschnitt, Lautstärke, Fade, Wiedergabeart, Tonhöhe), mehrere Klänge gleichzeitig, Loop-Spur mit BPM, Sets speichern/laden/exportieren/importieren. Tests (Playwright mit simuliertem Audiokontext), Handytest.
+Pad-Raster, Wiedergabe über Web-Audio, eigene Audiodateien importieren (MP3, WAV, OGG, was der Browser dekodiert), Eigenschaften je Pad (Dauer/Zuschnitt, Lautstärke, Fade, Wiedergabeart, Tonhöhe), mehrere Klänge gleichzeitig, Loop-Spur mit BPM, Sets speichern/laden/exportieren/importieren, **eigene Aufnahmen per Mikrofon** als Klangquelle (Berechtigung erst bei Bedarf anfordern). Tests (Playwright mit simuliertem Audiokontext), Handytest.
+
+### Phase 1b: Sampler-Tonleiter
+Ein Klang wird auf einer Tastenreihe gespielt, jede Taste eine andere Tonhöhe (Abspielgeschwindigkeit beziehungsweise Tonhöhenverschiebung im Code), Grundton und Tonleiter wählbar (chromatisch, Dur, Moll, weitere), Oktavlage. Tests, Handytest.
+
+### Phase 1c: Spuren und Beat
+Zeitleiste mit Spuren: Klänge der Pads werden im Raster (Schritte, Takte) nacheinander gesetzt, Tempo (BPM), Wiederholung, Stummschalten je Spur, Aufnehmen des Tastenspiels in eine Spur. Ergebnis ist ein Muster (Pattern) als Daten im Set. Dazu der Loop aus Phase 4 als eigene Spur. Tests, Handytest.
 
 ### Phase 2: Lokale Klangerzeugung
 Klangbausteine im Code ohne Netz: Oszillatoren (Sinus, Rechteck, Säge, Dreieck), Rauschen, Hüllkurve (ADSR), Filter, einfache Effekte. Ein Klang ist ein **Rezept als JSON**. Optional schreibt ein **lokales Modell aus einer Beschreibung ein Rezept** („kurzer tiefer Pfeifton, fällt ab“); der Code spielt es, der Benutzer bestätigt. So gibt es auch ohne Cloud erzeugte Klänge.
@@ -48,9 +56,12 @@ Klänge und Sets über das Postfach an andere Werkzeuge; später (nicht jetzt) M
 ## Nicht anfassen / Berührung
 Neu: `tools/soundboard/`, Tests, Dokument zur Web-Audio-Prüfung. Berührt: `tools/soundboard/tool.json` und die Hub-Kachel nach dem Muster anderer Werkzeuge. Das Postfach wird nur benutzt, nicht geändert. Kein Eingriff in `lib/` (siehe Voraussetzung).
 
-## Offene Fragen an den Entwickler
-1. **Name:** „Soundboard“ so lassen oder anders (zum Beispiel „Klangtasten“)?
-2. **Pad-Raster oder Klaviatur:** Nur freie Pads (jede Taste eigener Klang) oder zusätzlich ein **Sampler-Modus**, in dem ein Klang über eine Tastenreihe als Tonleiter gespielt wird (Tonhöhe je Taste)? Für Hobbymusiker naheliegend; ich würde ihn nach Phase 1 als Phase einplanen.
-3. **Aufnahme per Mikrofon** als weitere Klangquelle (zuerst eigene Geräusche aufnehmen und auf Tasten legen)? Vorschlag: ja, in Phase 1 oder 2.
-4. **Weitere Anbieter** für Klänge außer Google (Phase 3): jetzt nicht, erst nach dem Test der Lyria-Einzelklänge?
-5. **Lyrics und Gesang:** Lyria kann Gesang; soll das Werkzeug das erlauben oder nur Instrumental/Klang (Vorschlag: erst nur Klang und Loop)?
+## Beschlüsse des Entwicklers (01.12.2026, 05:26)
+1. **Sampler-Tonleiter:** ja (Phase 1b).
+2. **Spuren und Beat:** mehrere Klänge hintereinander auf einer Spur, damit ein Beat entsteht (Phase 1c).
+3. **Eigene Aufnahmen:** ja (Phase 1).
+4. **Weitere Modelle:** ja, von Anfang an mitdenken. Der Klangplatz im Fundament wird **anbieterneutral** beschrieben (nicht auf Google festgelegt); Phase 0 sammelt zusätzlich eine Liste weiterer Klang- und Effektmodelle mit Zugang per API (Anbieter, Preis, Länge, Format, Einzelklänge oder Musik) als Entscheidungsvorlage. Gebaut wird zuerst Google.
+5. **Gesang:** nicht entschieden (Vorschlag bleibt: zuerst nur Klang und Loop).
+
+## Offen
+- **Name:** Der Entwickler möchte einen Namen, der sich an bekannten Pad-Geräten orientiert und „Heinz“ enthält (Muster wie docHeinz, WikiHeinz). Vorschläge des Root: **PadHeinz** (Empfehlung, kurz, sagt, was es ist), **BeatHeinz** (betont den Beat/Sequenzer), **SampleHeinz** (betont den Sampler). Geschützte Gerätenamen nicht verwenden (MPC, Launchpad, Maschine, SP-404, Push und ähnliche). Bis zur Entscheidung gilt der Arbeitsname „Soundboard“ (id `soundboard`); die id wird mit dem endgültigen Namen festgelegt, bevor `tool.json` entsteht.
