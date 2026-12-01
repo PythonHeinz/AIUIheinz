@@ -1,0 +1,8 @@
+{
+  "id": "inciheinz",
+  "form": "flach",
+  "entry": "index.html",
+  "name": "INCIheinz",
+  "db": "inciheinz-v2",
+  "extern": ["fonts.googleapis.com", "fonts.gstatic.com"]
+}

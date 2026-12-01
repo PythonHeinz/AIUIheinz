@@ -3,6 +3,8 @@
 Geprueft wird mit einem statischen Server ohne server.py (python3 -m http.server) und Playwright (simuliert, nicht am Geraet).
 Lauf:  python3 tests/test_portierung.py
 """
+import sys
+sys.dont_write_bytecode = True
 import filecmp, hashlib, json, os, shutil, subprocess, sys, tempfile, time, unittest, urllib.request, zipfile
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tools", "portierung"))
@@ -175,6 +177,102 @@ class PaketRegelnTests(unittest.TestCase):
         self.edit("tools/convert2/index.html", lambda s: s.replace(P.MANIFEST_LINE, ""))
         with self.assertRaisesRegex(P.PaketError, "nicht genau eine Zeile"):
             self.build()
+
+
+class PaketFlachTests(unittest.TestCase):
+    """Flache Form (INCIheinz): das Paket ist der Inhalt von tools/inciheinz/, Datei fuer Datei byte-gleich, in der Wurzel."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.mkdtemp(prefix="heinz-paket-flach-")
+        cls.res = P.build("inciheinz", os.path.join(cls.tmp, "a"))
+        cls.dir = cls.res["target"]
+        cls.src = os.path.join(ROOT, "tools", "inciheinz")
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.tmp, ignore_errors=True)
+
+    def test_every_file_is_byte_equal_and_nothing_else_is_in_the_package(self):
+        want = [f for f in files_of(self.src) if f not in ("tool.json", "paket.json")]
+        self.assertEqual(files_of(self.dir), want)
+        for f in want:
+            self.assertTrue(filecmp.cmp(os.path.join(self.src, f), os.path.join(self.dir, f), shallow=False), f)
+        for nope in ("tool.json", "paket.json"):
+            self.assertFalse(os.path.exists(os.path.join(self.dir, nope)))
+        for need in ("index.html", "sw.js", "manifest.webmanifest", "katalog.json", "ocr/worker.min.js", "wissen/app-landkarte.md", "icon-192.png"):
+            self.assertIn(need, want)
+
+    def test_a_second_run_is_byte_equal(self):
+        again = P.build("inciheinz", os.path.join(self.tmp, "b"))["target"]
+        self.assertEqual(tree_hash(self.dir), tree_hash(again))
+
+    def test_the_manifest_start_url_and_scope_stay_relative(self):
+        with open(os.path.join(self.dir, "manifest.webmanifest"), encoding="utf-8") as fh:
+            m = json.load(fh)
+        self.assertEqual((m["start_url"], m["scope"]), ("./", "./"))
+
+    def test_the_tool_json_marks_the_page_as_legacy(self):
+        with open(os.path.join(self.src, "tool.json"), encoding="utf-8") as fh:
+            d = json.load(fh)
+        self.assertTrue(d["legacy"])
+        self.assertEqual(d["area"], "tools")
+
+    def test_rules_of_the_flat_form(self):
+        root = tempfile.mkdtemp(prefix="heinz-paket-flach-root-")
+        self.addCleanup(shutil.rmtree, root, ignore_errors=True)
+        shutil.copytree(self.src, os.path.join(root, "tools", "inciheinz"))
+        out = os.path.join(root, "out")
+
+        def edit(rel, fn):
+            p = os.path.join(root, "tools", "inciheinz", rel)
+            with open(p, encoding="utf-8") as fh:
+                t = fh.read()
+            with open(p, "w", encoding="utf-8") as fh:
+                fh.write(fn(t))
+        P.build("inciheinz", out, root=root)      # Grundlinie
+        edit("index.html", lambda t: t.replace("</head>", '<link rel="stylesheet" href="https://evil.example/x.css"></head>', 1))
+        with self.assertRaisesRegex(P.PaketError, "fremden Host"):
+            P.build("inciheinz", out, root=root)
+        edit("index.html", lambda t: t.replace('https://evil.example/x.css', '/lib/core.css', 1))
+        with self.assertRaisesRegex(P.PaketError, "absoluter Pfad"):
+            P.build("inciheinz", out, root=root)
+        edit("index.html", lambda t: t.replace('/lib/core.css', '../../lib/core.css', 1))
+        with self.assertRaisesRegex(P.PaketError, "ausserhalb"):
+            P.build("inciheinz", out, root=root)
+        edit("index.html", lambda t: t.replace('<link rel="stylesheet" href="../../lib/core.css">', "", 1))
+        edit("js/kern-a.js", lambda t: "import '../../../lib/store.js';\n" + t)
+        with self.assertRaisesRegex(P.PaketError, "ausserhalb"):
+            P.build("inciheinz", out, root=root)
+
+    def test_the_package_runs_on_a_static_server_with_its_own_database(self):
+        port = free_port()
+        http = subprocess.Popen([sys.executable, "-m", "http.server", str(port), "--bind", "127.0.0.1", "-d", self.dir], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        self.addCleanup(lambda: (http.terminate(), http.wait(timeout=5)))
+        base = "http://127.0.0.1:%d" % port
+        for _ in range(50):
+            try:
+                urllib.request.urlopen(base + "/", timeout=1).read()
+                break
+            except Exception:
+                time.sleep(0.1)
+        with sync_playwright() as pw:
+            br = pw.chromium.launch()
+            ctx = br.new_context(viewport={"width": 426, "height": 803})
+            page = ctx.new_page()
+            errors, urls = [], []
+            page.on("pageerror", lambda e: errors.append(str(e)))
+            page.on("request", lambda r: urls.append(r.url))
+            page.goto(base + "/")
+            page.wait_for_selector("#view > *", timeout=20000)
+            page.wait_for_timeout(1500)
+            outside = sorted({u.split("/")[2] for u in urls if not u.startswith((base, "data:", "blob:"))})
+            self.assertEqual([h for h in outside if h not in ("fonts.googleapis.com", "fonts.gstatic.com")], [], "nur die Schrift darf nach aussen")
+            self.assertEqual([u for u in urls if "/api/" in u], [], "kein Aufruf von server.py")
+            self.assertEqual(errors, [])
+            names = page.evaluate("indexedDB.databases().then(d => d.map(x => x.name))")
+            self.assertNotIn("heinz", names)
+            br.close()
 
 
 class PaketLaufTests(unittest.TestCase):

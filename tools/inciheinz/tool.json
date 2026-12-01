@@ -1,0 +1,19 @@
+{
+  "id": "inciheinz",
+  "name": {
+    "en": "INCIheinz (old)",
+    "de": "INCIheinz (alt)"
+  },
+  "desc": {
+    "en": "Private raw-material store for natural cosmetics (INCI, recipes, labels). Own app, runs on its own data; ported as a package.",
+    "de": "Privates Rohstofflager für Naturkosmetik (INCI, Rezepte, Etiketten). Eigene App mit eigenen Daten; wird als Paket ausgeliefert."
+  },
+  "icon": "🌿",
+  "entry": "tools/inciheinz/index.html",
+  "color": "green",
+  "status": "beta",
+  "order": 60,
+  "legacy": true,
+  "area": "tools",
+  "symbol": "i-doc"
+}

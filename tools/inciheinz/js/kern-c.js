@@ -1,0 +1,11 @@
+const SYA={tag:'etikett',export:'export',import:'import',shield:'sicherung',refresh:'katalog-aktualisieren',trash:'loeschen',gear:'einstellungen',book:'anleitung',info:'info',pumpe:'spender',web:'web-suchen',link:'link-oeffnen',copy:'kopieren',cam:'kamera',barcode:'barcode',photo:'foto'};
+const syv=(k,c,s,w)=>`<svg width="${s}" height="${s}" viewBox="14 14 72 72" fill="none" stroke="${c||'currentColor'}" color="${c||'currentColor'}" stroke-linecap="round" stroke-linejoin="round">${SY[k]}</svg>`;
+const ic0=(n,c,s=22)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c||'currentColor'}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${P[n]||''}</svg>`;
+const ic=(n,c,s=22)=>{const k=SYA[n]||n;return SY[k]?syv(k,c,s):ic0(n,c,s)};
+const vic0=(t,c,s=26)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c||'currentColor'}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${(VT[t]||VT.glas).p}</svg>`;
+const vic=(t,c,s=26)=>{const k=SYA[t]||t;return SY[k]?syv(k,c,s):vic0(t,c,s)};
+const oic=(o,c,s=22)=>{const n=o.toLowerCase().replace('ü','ue');const k=['regal','schrank','schublade','kuehlschrank','karton'].find(x=>n.includes(x));return k?syv(k,c,s):ic('drop',c,s)};
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const $=s=>document.querySelector(s);
+const nf=(n,d=2)=>Number(n).toLocaleString(LOC,{maximumFractionDigits:d});
+const eur=n=>Number(n).toLocaleString(LOC,{minimumFractionDigits:2,maximumFractionDigits:2})+' €';

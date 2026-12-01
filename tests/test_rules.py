@@ -10,6 +10,8 @@ import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LEGACY = {"lib/dashboard/speedtest.js", "lib/dashboard/series.js", "sheet.html", "vitals.html"}   # speed test and series of the dashboard measure directly on purpose
+# INCIheinz (strand Portierung, Weg A, 01.12.2026): its own app with classic scripts and handlers in template strings, ported as a package; it stays a legacy page until the follow-up order converts it to modules
+LEGACY_TOOL_PAGES = {"tools/inciheinz/index.html"}
 DIRECT = re.compile(r"/api/(chat|generate|embed|embeddings)\b|num_thread\s*:|keep_alive\s*:")   # reading rt.options.num_thread for display is fine; setting values is not
 
 
@@ -104,6 +106,8 @@ class RuleTest(unittest.TestCase):
         pages = ["index.html", "hub.html"] + sorted(os.path.relpath(f, ROOT).replace(os.sep, "/") for f in glob.glob(os.path.join(ROOT, "tools", "*", "*.html")))
         problems = []
         for page in pages:
+            if page in LEGACY_TOOL_PAGES:
+                continue
             with open(os.path.join(ROOT, page), encoding="utf-8") as fh:
                 html = fh.read()
             for tag in re.findall(r"<script(?![^>]*\bsrc=)([^>]*)>", html):
@@ -133,6 +137,8 @@ class RuleTest(unittest.TestCase):
                 problems.append(name + ": libraries import nothing (they are leaves)")
         pages = ["index.html", "hub.html", "dashboard.html", "chat.html"] + sorted(os.path.relpath(f, ROOT).replace(os.sep, "/") for f in glob.glob(os.path.join(ROOT, "tools", "*", "*.html")))
         for page in pages:
+            if page in LEGACY_TOOL_PAGES:
+                continue
             with open(os.path.join(ROOT, page), encoding="utf-8") as fh:
                 html = fh.read()
             for src in re.findall(r'<script(?![^>]*type="module")[^>]*src="([^"]+)"', html):
@@ -140,8 +146,17 @@ class RuleTest(unittest.TestCase):
                     problems.append(page + ": classic script " + src)
         self.assertEqual(problems, [])
 
+    def test_the_legacy_exception_for_tool_pages_is_limited_to_inciheinz(self):
+        # Weg A (01.12.2026): exactly one tool page may keep classic scripts and inline handlers, and its tool.json says so (the hub shows the mark "old")
+        import json
+        self.assertEqual(LEGACY_TOOL_PAGES, {"tools/inciheinz/index.html"})
+        with open(os.path.join(ROOT, "tools", "inciheinz", "tool.json"), encoding="utf-8") as fh:
+            d = json.load(fh)
+        self.assertEqual((d["id"], d["legacy"], d["entry"]), ("inciheinz", True, "tools/inciheinz/index.html"))
+        self.assertTrue(os.path.exists(os.path.join(ROOT, "tools", "inciheinz", "index.html")))
+
     # old pages that keep their classic inline script until they are converted after consultation (docs/agent/AUFTRAG_Fundament.md)
-    LEGACY_PAGES = {"sheet.html", "vitals.html"}
+    LEGACY_PAGES = {"sheet.html", "vitals.html"} | LEGACY_TOOL_PAGES
 
     def test_no_page_has_a_classic_script_except_the_head_block_and_the_legacy_pages(self):
         problems = []

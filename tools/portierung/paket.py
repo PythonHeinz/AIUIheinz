@@ -10,6 +10,10 @@ Erlaubte Abweichungen zur Plattform (alles andere ist byte-gleich):
   (a) eine Wurzel-index.html, die auf den Einstieg weiterleitet;
   (b) im Einstieg wird die Zeile mit dem Manifest-Verweis ersetzt: Verweis auf das eigene Manifest des Pakets plus paket-start.js
       (setzt den Datenbanknamen aus paket.json vor dem ersten HeinzStore.open()).
+Form "flach" (paket.json: "form": "flach", fuer Werkzeuge, die schon eine eigenstaendige App sind und nichts aus lib/ der Plattform brauchen, zum
+Beispiel INCIheinz): das Paket ist der Inhalt von tools/<id>/ ohne tool.json und paket.json, Datei fuer Datei byte-gleich, in der Wurzel. Es wird nichts
+erzeugt oder umgeschrieben; Manifest, Service Worker und Einstieg der App bleiben, Adresse und Umfang der installierten App aendern sich nicht. Geprueft
+wird nur: kein Verweis aus html, css und js verlaesst den Ordner, keine absoluten Pfade (ausser auf die in paket.json unter "extern" genannten Hosts).
 Erzeugt werden ausserdem manifest.webmanifest, sw.js (Netz zuerst, Dateiliste vorab geladen) und paket-start.js. Kein Zeitstempel: ein zweiter Lauf ist byte-gleich.
 Ausgabe nur im Branch (paket/ steht in .gitignore, im Branch trockenlauf/<id> mit git add -f), nie in main.
 """
@@ -84,6 +88,8 @@ def build(tool_id, out_base, root=ROOT):
         raise PaketError("keine tools/%s/paket.json" % tool_id)
     with open(cfgp, encoding="utf-8") as fh:
         cfg = json.load(fh)
+    if cfg.get("form") == "flach":
+        return build_flach(tool_id, cfg, out_base, root)
     for k in ("id", "entry", "name", "short_name", "theme_color", "background_color", "db", "icons", "lib"):
         if k not in cfg:
             raise PaketError("paket.json: Feld fehlt: " + k)
@@ -165,6 +171,66 @@ def build(tool_id, out_base, root=ROOT):
     return {"target": target, "files": sorted(out), "generated": ["index.html", "manifest.webmanifest", "paket-start.js", "sw.js"],
             "changed": [cfg["entry"]], "copied": sorted(set(out) - {"index.html", "manifest.webmanifest", "paket-start.js", "sw.js", cfg["entry"]})}
 
+SKIP_FLACH = {"tool.json", "paket.json"}
+
+
+def build_flach(tool_id, cfg, out_base, root):
+    """Flache Form: Inhalt von tools/<id>/ ohne tool.json und paket.json, byte-gleich, in der Wurzel des Pakets."""
+    for k in ("id", "entry", "name", "db"):
+        if k not in cfg:
+            raise PaketError("paket.json: Feld fehlt: " + k)
+    if cfg["id"] != tool_id:
+        raise PaketError("paket.json: id passt nicht zum Werkzeug")
+    base = os.path.join(root, "tools", tool_id)
+    files = []
+    for r, _, fs in os.walk(base):
+        for f in fs:
+            rel = os.path.relpath(os.path.join(r, f), base).replace(os.sep, "/")
+            if rel not in SKIP_FLACH:
+                files.append(rel)
+    files.sort()
+    if cfg["entry"] not in files:
+        raise PaketError("Einstieg fehlt: " + cfg["entry"])
+    hosts = set(cfg.get("extern", []))
+    for rel in files:
+        if not rel.endswith((".html", ".css", ".js")):
+            continue
+        with open(os.path.join(base, rel), encoding="utf-8", errors="ignore") as fh:
+            text = fh.read()
+        for ref in all_refs(rel, text):
+            m = re.match(r"^(?:https?:)?//([^/]+)", ref)
+            if m:
+                if m.group(1) not in hosts:
+                    raise PaketError("%s: Verweis auf fremden Host %s (nicht in paket.json unter extern)" % (rel, m.group(1)))
+                continue
+            if external(ref):
+                continue
+            if ref.startswith("/"):
+                raise PaketError("%s: absoluter Pfad %s (das Paket kann unter einem Unterpfad liegen)" % (rel, ref))
+            full = os.path.normpath(os.path.join(os.path.dirname(os.path.join(base, rel)), ref))
+            if os.path.relpath(full, base).startswith(".."):
+                raise PaketError("%s: Verweis %s liegt ausserhalb des Pakets" % (rel, ref))
+    target = os.path.join(out_base, tool_id)
+    if os.path.isdir(target):
+        shutil.rmtree(target)
+    for rel in files:
+        p = os.path.join(target, rel)
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        shutil.copyfile(os.path.join(base, rel), p)
+    return {"target": target, "files": files, "generated": [], "changed": [], "copied": files, "form": "flach"}
+
+
+def all_refs(path, text):
+    """Wie refs_of, auch absolute Adressen (fuer die flache Form); js: nur import-Anweisungen am Zeilenanfang und import()."""
+    ext = os.path.splitext(path)[1].lower()
+    if ext == ".js":
+        out = re.findall(r"""(?:^|[;{}\n])\s*(?:import|export)\s*(?:[^'"()\n]*?\bfrom\s*)?(['"])([^'"]+)\1""", text)
+        out += re.findall(r"""\bimport\s*\(\s*(['"])([^'"]+)\1""", text)
+        return [m[1].split("#")[0].split("?")[0] for m in out if m[1]]
+    if ext == ".css":
+        return [(m.group(1) or m.group(2)).split("#")[0].split("?")[0] for m in CSS_RE.finditer(text) if (m.group(1) or m.group(2))]
+    return [m.group(2).split("#")[0].split("?")[0] for m in HTML_RE.finditer(text) if m.group(2)]
+
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
@@ -176,6 +242,9 @@ def main(argv=None):
     except PaketError as e:
         print("FEHLER:", e, file=sys.stderr)
         return 1
+    if r.get("form") == "flach":
+        print("Paket (flach):", r["target"], "(%d Dateien, alle byte-gleich zu tools/%s/)" % (len(r["files"]), a.tool_id))
+        return 0
     print("Paket:", os.path.relpath(r["target"], ROOT) if r["target"].startswith(ROOT) else r["target"], "(%d Dateien)" % len(r["files"]))
     print("Erzeugt (Abweichung a/b und neu):", ", ".join(r["generated"]))
     print("Im Einstieg geaendert (Abweichung b, eine Zeile):", ", ".join(r["changed"]))
