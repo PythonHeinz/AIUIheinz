@@ -543,3 +543,11 @@ Heinz Chat und Werkzeuge folgen in Schritt 3 und 4; dort stehen die Bänder noch
 - [ ] C21, C22, C26, C27 (Stand 01.12.2026, aus Beschriftungen und Handytest-Schritten geschrieben): Weg zum Büroklammer-Menü und zum Funken-Knopf, Ablageort der Sicherungsdatei (C22), Verhalten von „Wissen“ im Dashboard nachgehen und Abweichungen notieren.
 - [ ] H0: Handbuch in der App (nur simuliert getestet): Hub, Reiter „Einrichten“, Eintrag „Handbuch“. Du siehst: die Kapitel nach Teilen A, B, C mit Status. Tippe ein Kapitel: Text mit Tabellen lesbar, nichts ragt über den Rand. „Am Gerät geprüft“ markieren, Anmerkung schreiben, zurück zur Liste: Häkchen steht. App schließen und neu öffnen: Markierung und Anmerkung sind noch da. „Prüfliste kopieren“, in eine Nachricht einfügen: Liste der markierten Kapitel mit Anmerkungen. Nach `git pull` bei neuen Kapiteln erscheint die Liste ohne weitere Schritte (Manifest wird mitgeliefert).
 
+
+## W Dashboard: Gehäuse, Tasten, Eingabezeile (Strang AIUIheinz-Design, 01.12.2026, nur simuliert getestet; Hellmodus ist Platzhalter)
+1. Dunkel: der ganze Kopf bis unter die Personenleiste liegt in einem abgesetzten Gehäuse mit runden Ecken oben; die Chat-Pille darunter ist frei. Logo, Modell-Anzeige und Equalizer sitzen davor.
+2. Personentasten wirken eingelassen: Tippen drückt die Kappe sichtbar ein, die gewählte Person bleibt eingedrückt mit farbigem Symbol. Die orange Änderungs-LED unter dem Namen geht weiter wie vorher (Prompt oder Ton geändert).
+3. Tastatur öffnen (in die Eingabe tippen): das Gehäuse klappt weg, Chat und Eingabe bekommen den Platz; Tastatur zu, es ist wieder da.
+4. Eingabezeile: Plus links, Textfeld nimmt wieder den größten Teil, rechts Mikrofon und Senden. Plus öffnet Kamera, Galerie, Bild erzeugen, Bildeinstellungen. „Bild erzeugen“ schaltet den Bildmodus (Plus wird ein violettes X; Tippen auf das X beendet den Modus). „Bildeinstellungen“ öffnet die Seite Bilder.
+5. Denken (bei Modellen, die denken): Pille mit „Standard / Schnell / Tief“; Tippen öffnet das Popup, Auswahl schließt es; die gesendete Stufe steht daneben.
+6. Mehrzeiliger Text: das Plus wandert nach unten links in die Knopfzeile, Mikrofon und Senden bleiben rechts.

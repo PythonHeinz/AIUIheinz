@@ -139,6 +139,27 @@
         .mode-pill.home::before { content: ""; position: absolute; inset: 2px 3px; border-radius: 14px; background: color-mix(in srgb, var(--txt) 16%, transparent); z-index: -1; }
         .mode-pill:disabled { opacity: .5; }
 
+
+        /* Gehäuse (Entwurf 01.12.2026, Entwickler): Kopfbereich bis unter die Personenleiste als Armaturenbrett; Personentasten sitzen versenkt in schwarzen Schächten.
+           Nur im Dashboard. Hell: schlichte Platzhalterwerte, die Metall-Kippschalter folgen in einem eigenen Schritt. */
+        :root { --house: #17181b; --house-edge: #2c2e33; --house-hi: #34363c; --house-lo: #0a0a0b; --well: #050506; --well-hi: #34363c; --well-in: inset 0 3px 6px #000; --cap: #25262b; --cap-hi: #3d3f46; --cap-lo: #000; --cap-down: #141518; --cap-in: inset 0 3px 5px rgba(0,0,0,.9); }
+        :root[data-theme="lt"] { --house: #e4e7ec; --house-edge: #c9ced6; --house-hi: #fff; --house-lo: #b4bbc6; --well: #b9c0ca; --well-hi: #fff; --well-in: inset 0 2px 4px rgba(0,0,0,.28); --cap: #f7f8fa; --cap-hi: #fff; --cap-lo: #98a1ae; --cap-down: #e3e6eb; --cap-in: inset 0 2px 4px rgba(0,0,0,.3); }
+        @media (prefers-color-scheme: light) { :root[data-theme="auto"] { --house: #e4e7ec; --house-edge: #c9ced6; --house-hi: #fff; --house-lo: #b4bbc6; --well: #b9c0ca; --well-hi: #fff; --well-in: inset 0 2px 4px rgba(0,0,0,.28); --cap: #f7f8fa; --cap-hi: #fff; --cap-lo: #98a1ae; --cap-down: #e3e6eb; --cap-in: inset 0 2px 4px rgba(0,0,0,.3); } }
+        .house { position: relative; flex: none; margin-top: 8px; padding: 8px 10px 9px; background: var(--house); border: 1px solid var(--house-edge); border-bottom: 3px solid var(--house-lo); border-radius: 24px 24px 6px 6px; box-shadow: inset 0 1px 0 var(--house-hi); }
+        .house .top { height: 60px; max-height: 60px; }
+        .house .srow { margin: 0 0 6px; }
+        .house .modes { margin-top: 0; gap: 5px; }
+        .house + .bar { margin-top: 10px; }
+        body.kbd .house, body.kbd-ctx .house { display: none; }
+        .mode-pill { height: 66px; padding: 4px 3px 0; justify-content: flex-start; gap: 2px; background: var(--well); border-radius: 12px; box-shadow: var(--well-in), 0 1px 0 var(--well-hi); }
+        .mode-pill .mi { width: 100%; height: 34px; border-radius: 7px; background: var(--cap); box-shadow: inset 0 1px 0 var(--cap-hi), 0 2px 0 var(--cap-lo); color: var(--sub); transition: transform .08s ease; }
+        .mode-pill:active:not(:disabled) .mi, .mode-pill.active .mi { background: var(--cap-down); transform: translateY(1px); box-shadow: inset 0 -2px 0 var(--mc), var(--cap-in); color: var(--mc); }
+        .mode-pill.active .mi { box-shadow: inset 0 -2px 0 var(--mc), var(--cap-in); }
+        .mode-pill:active:not(.active):not(:disabled) .mi { box-shadow: var(--cap-in); color: var(--txt); }
+        .mode-pill.home::before { display: none; }
+        .mode-pill.home .mi { outline: 1px solid color-mix(in srgb, var(--txt) 22%, transparent); outline-offset: -1px; }
+        .mode-pill .mn { margin-top: 1px; font-size: .74rem; }
+
         /* Chat-Leiste */
         .bar { display: flex; align-items: center; gap: 2px; height: 44px; flex: none; background: color-mix(in srgb, var(--bg) 93%, var(--acc) 7%); border: 1px solid color-mix(in srgb, var(--acc) 55%, transparent); box-shadow: 0 0 10px color-mix(in srgb, var(--acc) 20%, transparent); border-radius: 22px; padding: 0 3px; box-sizing: border-box; margin-top: 8px; }
         .bar .ttlbox { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; padding: 0 8px; margin: 6px 0; border-left: 1px solid var(--line); }
@@ -179,7 +200,13 @@
         .m5 b { color: var(--sub); }
         /* Denken: Schnell | Tief (nur bei Modellen, die denken) */
         .think { flex: none; display: flex; align-items: center; gap: 8px; margin: 0 0 8px; }
-        .think .seg2 { margin: 0; width: 148px; flex: none; }
+        .think { position: relative; }
+        .tpill { flex: none; height: 34px; display: inline-flex; align-items: center; gap: 6px; padding: 0 12px 0 14px; border-radius: 99px; border: 1px solid var(--ol); background: var(--card); color: var(--txt); font: inherit; font-size: .88rem; cursor: pointer; }
+        .tpill[aria-expanded="true"] { border-color: var(--acc); }
+        .tpop { position: absolute; left: 0; bottom: calc(100% + 6px); z-index: 40; display: flex; flex-direction: column; gap: 2px; width: 200px; padding: 6px; border-radius: 16px; background: var(--card); border: 1px solid var(--ol); box-shadow: 0 8px 28px rgba(0,0,0,.45); }
+        .tpop[hidden] { display: none; }
+        .tpop button { display: flex; align-items: center; min-height: 44px; padding: 0 14px; border: 0; border-radius: 12px; background: none; color: var(--txt); font: inherit; font-size: .95rem; cursor: pointer; text-align: left; }
+        .tpop button.on { background: var(--acc); color: var(--onacc); font-weight: 600; }
         .think small { flex: 1; min-width: 0; color: var(--sub); font-size: .7rem; line-height: 1.3; }
         /* Schnittstellenwissen: Regler nach Zustand (lib/capabilities.json) */
         .cap-row { grid-column: 1 / -1; order: 5; }   /* unter Name, Regler und Wert, nie dazwischen */
@@ -196,7 +223,13 @@
         .prompt.multi { flex-wrap: wrap; }
         .prompt.multi textarea { flex: 1 1 100%; order: 1; padding-right: 36px; }
         .prompt.multi .xp { position: absolute; top: 8px; right: 10px; }
-        .prompt.multi .pbtns { order: 2; width: 100%; justify-content: flex-end; }
+        .prompt.multi .pbtns { order: 2; flex: 1 1 0; width: auto; justify-content: flex-end; }
+        .prompt.multi .attach-btn { order: 2; }
+        .prompt .gen-knopf { display: none; }   /* Bild erzeugen steckt im Plus-Menü (Entwurf 01.12.2026); der Knopf bleibt im DOM, das Menü löst ihn aus */
+        .prompt.full .attach-btn { display: none; }
+        .attach-btn svg { transition: transform .15s ease; }
+        .gen-bild .attach-btn { background: var(--gen); border-color: var(--gen); color: var(--ongen); }
+        .gen-bild .attach-btn svg { transform: rotate(45deg); }
         .prompt.multi .round { width: 36px; height: 36px; }
         .prompt .xp { width: 34px; height: 34px; align-self: flex-start; }
         .prompt .round { width: 44px; height: 44px; }
@@ -310,6 +343,7 @@
     <div class="bscrim" id="bscrim"></div>
     <section class="bsheet" id="sh-meldungen" aria-label="Messages"><div class="grab"></div><div class="bs-h"><h3 data-i18n="mvTitle">Messages</h3><button class="pill" id="mv-close" type="button" data-i18n="mvClose">Close</button></div><div class="bs-b"><div class="mv-list" id="mv-list"></div><div class="mv-foot"><button class="pill" id="mv-more" type="button" data-i18n="mvMore">More</button></div></div></section>
     <div class="app">
+        <div class="house" id="house">
         <div class="top">
             <a id="status-dot" class="ring-btn metal status-dot s-red" href="index.html" data-i18n-title="serverStatus" title="Server status"><span class="rt"><svg id="ring-logo" aria-label="Heinz UI" viewBox="0 0 34 22" width="34" height="22"></svg></span></a>
             <button id="model-chip" class="chip" type="button" data-click="openModels">
@@ -332,6 +366,7 @@
                 <option value="creative" data-i18n="m_creative">Creative &amp; Story</option>
             </select>
         </div>
+        </div>
 
         <div class="bar">
             <button id="chats-open" class="ibtn" type="button" data-click="openDrawer" data-i18n-title="chatsTitle" title="Chats"><svg class="i"><use href="lib/icons.svg#i-chats"/></svg><span id="chats-count" class="cnt"></span></button>
@@ -351,18 +386,22 @@
         </div>
         <div class="think" id="think-row" hidden>
             <span class="caps" data-i18n="thinkLbl">Thinking</span>
-            <div class="seg2"><button type="button" id="think-fast" data-click="setThink" data-arg="fast" data-i18n="thinkFast">Fast</button><button type="button" id="think-deep" data-click="setThink" data-arg="deep" data-i18n="thinkDeep">Deep</button></div>
+            <button type="button" id="think-pill" class="tpill" data-click="thinkPop" aria-haspopup="menu" aria-expanded="false"><span id="think-cur"></span><svg class="i sm" aria-hidden="true"><use href="lib/icons.svg#i-chev-d"/></svg></button>
             <small id="think-note"></small>
+            <div class="tpop" id="think-pop" role="menu" hidden>
+                <button type="button" role="menuitem" id="think-fast" data-click="setThink" data-arg="fast" data-i18n="thinkFast">Fast</button>
+                <button type="button" role="menuitem" id="think-deep" data-click="setThink" data-arg="deep" data-i18n="thinkDeep">Deep</button>
+            </div>
         </div>
 
         <div id="bild-ask" class="notice" role="alert" hidden style="margin: 0 0 8px"></div>
         <div id="thumbs" class="thumbs" hidden></div>
         <div id="costline" class="costline" role="status" hidden></div>
         <div class="prompt" id="prompt-wrap">
+            <button class="round attach-btn" id="attach" type="button" aria-label="Attach image"><svg class="i"><use href="lib/icons.svg#i-plus"/></svg></button>
             <textarea id="query" rows="1" data-i18n-ph="queryPh" placeholder="Ask Heinz …"></textarea>
             <button class="ibtn xp" type="button" data-click="toggleFull" data-arg="prompt-wrap" data-i18n-title="expandTitle" title="Full screen editor"><svg class="i sm"><use href="lib/icons.svg#i-expand"/></svg></button>
             <span class="pbtns">
-                <button class="round attach-btn" id="attach" type="button" aria-label="Attach image"><svg class="i"><use href="lib/icons.svg#i-paperclip"/></svg></button>
                 <button class="round voice-btn" type="button" data-click="startListening" data-i18n-title="micTitle" title="Speech input"><svg class="i"><use href="lib/icons.svg#i-mic"/></svg></button>
                 <button class="round acc" id="send-btn" type="button" data-click="askGemma" data-i18n-title="send" title="Send"><svg class="i"><use href="lib/icons.svg#i-send"/></svg></button>
             </span>

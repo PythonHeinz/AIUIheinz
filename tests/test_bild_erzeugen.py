@@ -71,13 +71,23 @@ class ErzeugenTest(unittest.TestCase):
             page.wait_for_selector("html[data-heinz-chat=ready]", state="attached")
         return page
 
+    def tap_gen(self, page):
+        """Funken-Knopf antippen. Im Dashboard ist er unsichtbar (das Plus-Menü löst ihn aus), dort geht nur das Ereignis."""
+        if page.locator(".gen-knopf").is_visible():
+            page.click(".gen-knopf")
+        else:
+            page.dispatch_event(".gen-knopf", "click")
+
     def open_panel(self, page):
         """Funken-Knopf antippen; öffnet das Overlay nicht von selbst (Heinz Chat, verfügbar), dann langer Druck."""
-        page.click(".gen-knopf")
+        self.tap_gen(page)
         if not page.locator(".gen-panel").is_visible():
-            box = page.locator(".gen-knopf").bounding_box()
-            page.mouse.move(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
-            page.mouse.down(); page.wait_for_timeout(700); page.mouse.up()
+            if page.locator(".gen-knopf").is_visible():
+                box = page.locator(".gen-knopf").bounding_box()
+                page.mouse.move(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
+                page.mouse.down(); page.wait_for_timeout(700); page.mouse.up()
+            else:
+                page.dispatch_event(".gen-knopf", "pointerdown"); page.wait_for_timeout(700); page.dispatch_event(".gen-knopf", "pointerup")
         page.wait_for_selector(".gen-panel", state="visible")
 
     def close_panel(self, page):
@@ -145,7 +155,7 @@ class ErzeugenTest(unittest.TestCase):
         page.fill("#q", "a blue cube")
         page.click("#send")
         page.wait_for_selector(".msg.a.ki .ki-badge", state="visible")
-        page.click(".gen-knopf")                              # Bildmodus aus
+        self.tap_gen(page)                              # Bildmodus aus
         page.fill("#q", "Thanks")
         page.click("#send")
         page.wait_for_function("document.querySelectorAll('.msg.a').length > 1 && !document.querySelector('.msg.a .cur')")
@@ -262,7 +272,7 @@ class ErzeugenTest(unittest.TestCase):
         page.evaluate("""() => { const P = HeinzProviders; P.setOnlineAllowed(true); P.setCustomUrl('https://generativelanguage.googleapis.com/v1beta/openai'); P.setKey('custom', 'AIza-x');
             localStorage.setItem('heinz_gen', JSON.stringify({ provider: 'custom', model: 'models/gemini-3.1-flash-image' })); }""")
         page.reload(); page.wait_for_selector("html[data-heinz-chat=ready]", state="attached")
-        page.click(".gen-knopf")                                   # Bildmodus an
+        self.tap_gen(page)                                   # Bildmodus an
         page.set_input_files("input[data-bild-input]", photo)
         page.wait_for_selector("#thumbs img", state="visible")
         page.fill("#q", "make it black and white")
@@ -275,13 +285,37 @@ class ErzeugenTest(unittest.TestCase):
         self.assertEqual(page.locator(".msg.u .msg-img").count(), 1, "the original shows in the job message")
         self.assertFalse(page.is_visible("#thumbs img"), "the attachment strip is empty again")
         # normal message after it: the chat model never gets an image
-        page.click(".gen-knopf")
+        self.tap_gen(page)
         page.fill("#q", "Thanks"); page.click("#send")
         page.wait_for_function("document.querySelectorAll('.msg.a').length > 1 && !document.querySelector('.msg.a .cur')", timeout=20000)
         self.assertTrue(all("images" not in m for m in self.ollama.requests[-1]["messages"]), "no image for the chat model")
         # engines other than Google refuse editing
         err = page.evaluate("HeinzProviders.generate('openrouter', { model: 'img/maker', prompt: 'x', images: [{ mime: 'image/png', data: 'AA==' }] }).then(() => 'ok', e => e.code)")
         self.assertEqual(err, "EDIT_UNSUPPORTED")
+        self.assertEqual(self.errors, [])
+
+    def test_dashboard_plus_menu_holds_image_creation_and_the_plus_turns_into_an_x_while_the_mode_is_on(self):
+        page = self.new_page()
+        page.goto(self.srv.base + "/dashboard.html")
+        page.wait_for_function("window.HeinzDashboard && HeinzDashboard.ready === true", timeout=15000)
+        self.assertFalse(page.is_visible("#prompt-wrap .gen-knopf"), "the sparkle button is out of the input row")
+        self.assertEqual(page.evaluate("document.querySelector('#attach').nextElementSibling.id"), "query", "the plus sits left of the text field")
+        page.click("#attach")
+        self.assertEqual(page.locator(".attach-menu button").count(), 4, "camera, gallery, create image, image settings")
+        self.assertIn("Create image", page.inner_text(".attach-menu"))
+        page.evaluate("window.__gen = 0; document.querySelector('.gen-knopf').addEventListener('click', () => { window.__gen++; })")
+        page.click(".attach-menu [data-bild-extra='0']")
+        self.assertEqual(page.evaluate("window.__gen"), 1, "the menu entry triggers the sparkle button")
+        self.assertEqual(page.locator(".attach-menu").count(), 0, "the menu closes after the choice")
+        if page.locator(".gen-x").is_visible():
+            page.click(".gen-x")
+        page.evaluate("document.body.classList.add('gen-bild')")   # Bildmodus an (der Zustand selbst ist in den Tests oben geprüft)
+        page.click("#attach")
+        self.assertEqual(page.evaluate("window.__gen"), 2, "while the mode is on, the x ends it")
+        self.assertEqual(page.locator(".attach-menu").count(), 0, "and does not open the menu")
+        page.evaluate("document.body.classList.remove('gen-bild')")
+        page.click("#attach")
+        page.click(".attach-menu [data-bild-extra='1']")
         self.assertEqual(self.errors, [])
 
     def test_price_list_knows_nano_banana_pro_by_its_second_name_and_the_size(self):
@@ -394,7 +428,7 @@ class ErzeugenTest(unittest.TestCase):
         page.wait_for_function("window.HeinzDashboard && HeinzDashboard.ready === true", timeout=15000)
         ph = page.get_attribute("#query", "placeholder")
         self.assertEqual(page.locator(".gen-bar, .gen-sum, .gen-seg").count(), 0, "no extra row around the input")
-        page.click(".gen-knopf")
+        self.tap_gen(page)
         self.assertTrue(page.evaluate("document.querySelector('.gen-knopf').classList.contains('on')"))
         self.assertEqual(page.get_attribute("#query", "placeholder"), "Image …")
         self.assertTrue(page.evaluate("document.querySelector('#send-btn').classList.contains('gen-an')"))
@@ -404,7 +438,7 @@ class ErzeugenTest(unittest.TestCase):
         self.assertLess(float(op), 0.5, "controls that do not apply to images are dimmed")
         self.close_panel(page)
         self.assertTrue(page.evaluate("document.querySelector('.gen-knopf').classList.contains('on')"), "the x does not end the image mode")
-        page.click(".gen-knopf")
+        self.tap_gen(page)
         self.assertFalse(page.evaluate("document.querySelector('.gen-knopf').classList.contains('on')"))
         self.assertEqual(page.get_attribute("#query", "placeholder"), ph)
         self.assertFalse(page.evaluate("document.querySelector('#send-btn').classList.contains('gen-an')"))

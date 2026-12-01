@@ -1735,6 +1735,7 @@ class PageTest(unittest.TestCase):
         self.send(page, "default")
         b0 = g.requests[-1][1]
         self.assertNotIn("reasoning_effort", b0, "default = send nothing")
+        page.click("#think-pill")
         page.click("#think-deep")
         self.send(page, "deep")
         b1 = g.requests[-1][1]
@@ -1742,6 +1743,7 @@ class PageTest(unittest.TestCase):
         for k in ("thinking_level", "thinking_budget"):
             self.assertNotIn(k, b1)
         self.assertNotIn("thinking_config", json.dumps(b1))
+        page.click("#think-pill")
         page.click("#think-fast")
         self.send(page, "fast")
         self.assertEqual(g.requests[-1][1].get("reasoning_effort"), "low", "fast = the rule's fast stage")
@@ -1751,6 +1753,7 @@ class PageTest(unittest.TestCase):
         self.assertEqual(page.evaluate("HeinzDashboard.thinkStage()"), "fast")
         # tapping the active stage again goes back to the model default
         page.evaluate("HeinzDashboard.renderThink()")
+        page.click("#think-pill")
         page.click("#think-fast")
         self.assertEqual(page.evaluate("HeinzDashboard.thinkEffort()"), "")
 
@@ -1887,6 +1890,7 @@ class PageTest(unittest.TestCase):
     def test_gemini_38_flash_fast_stage_is_low_because_minimal_is_rejected(self):
         # Handytest 11.11.2026: HTTP 400 "Thinking level MINIMAL is not supported" bei gemini-3.8-flash
         page, g = self.google_page("models/gemini-3.8-flash")
+        page.click("#think-pill")
         page.click("#think-fast")
         self.send(page, "Hi")
         self.assertEqual(g.requests[-1][1].get("reasoning_effort"), "low")
@@ -2036,6 +2040,7 @@ class PageTest(unittest.TestCase):
 
     def test_native_google_thinking_level_and_budget_never_both_and_real_thought_tokens(self):
         page, g = self.gemini_page(thoughts=40)
+        page.click("#think-pill")
         page.click("#think-deep")
         self.send(page, "deep")
         gc = g.requests[-1][2]["generationConfig"]
@@ -2045,6 +2050,7 @@ class PageTest(unittest.TestCase):
         self.assertEqual(page.inner_text("#dash-a-tok"), "7")
         # budget kind for Gemini 2.5 (counter test: not a level)
         page.evaluate("document.getElementById('model-select').value = 'models/gemini-2.5-flash'; HeinzDashboard.onModelChange()")
+        page.click("#think-pill")
         page.click("#think-fast")
         self.send(page, "fast")
         tc = g.requests[-1][2]["generationConfig"]["thinkingConfig"]
@@ -2058,6 +2064,7 @@ class PageTest(unittest.TestCase):
         self.send(page, "hot")
         self.assertEqual(g.requests[-1][2]["generationConfig"]["temperature"], 2)
         # honest labels for the native route
+        page.click("#think-pill")
         page.click("#think-deep")
         self.assertEqual(page.inner_text("#think-note"), "sends thinkingLevel high")
         self.assertIn("-> thinkingLevel high", page.evaluate("HeinzDashboard.capsStates()"))
@@ -3109,7 +3116,7 @@ class PageTest(unittest.TestCase):
         page.wait_for_selector(".burger-btn")
         style = "s => getComputedStyle(document.querySelector(s))"
         self.assertEqual(page.evaluate(style + ".position", "#chats-open .cnt"), "absolute")
-        self.assertEqual(page.evaluate(style + ".display", ".seg2"), "flex")
+        self.assertEqual(page.evaluate("(() => { const d = document.createElement('div'); d.className = 'seg2'; document.body.appendChild(d); return getComputedStyle(d).display; })()"), "flex")   # the dashboard itself no longer uses .seg2 (thinking is a pill with a popup)
         self.assertEqual(page.evaluate(style + ".display", ".chkrow"), "flex")
         self.assertEqual(page.evaluate(style + ".height", "select.sel"), "46px")
         self.assertEqual(self.errors, [])

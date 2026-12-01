@@ -260,7 +260,7 @@ class SlotTest(unittest.TestCase):
         self.assertEqual(st["model"], "img/maker")
         page.evaluate("HeinzProviders.setOnlineAllowed(true); HeinzProviders.setKey('openrouter', 'k')")
         page.reload(); page.wait_for_selector("html[data-heinz-chat=ready]", state="attached")
-        page.click(".gen-knopf")
+        page.dispatch_event(".gen-knopf", "click")
         self.assertTrue(page.evaluate("document.querySelector('.gen-knopf').classList.contains('on')"), "slot assigned and online allowed: the mode switches on")
         self.assertEqual(self.errors, [])
 
