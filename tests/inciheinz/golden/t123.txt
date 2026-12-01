@@ -1,0 +1,36 @@
+{
+ "flags": [
+  false,
+  true,
+  true
+ ],
+ "banner": "6 Einträge noch nicht bestätigt\nOrange h",
+ "refs": [
+  "rz-st l|Tamanuöl BIOEigene",
+  "rz-st k|BienenwachsButter & Wachs",
+  "rz-st t|Joh."
+ ],
+ "greyColor": "rgb(194, 87, 12)",
+ "okBtns": 3
+}
+{
+ "menu": true,
+ "new": [
+  true,
+  true,
+  true,
+  true
+ ],
+ "refs": [
+  "l|Tamanuöl BIOEigene|imp=true",
+  "k|BienenwachsButter & Wachs|imp=true",
+  "l|Johanniskraut mazerat OlivenölEigene|imp=false"
+ ],
+ "afterConfirm": 1,
+ "deleted": 1,
+ "pickNew": true,
+ "pickedNew": true,
+ "left": 0,
+ "bannerGone": true,
+ "saved": true
+} []

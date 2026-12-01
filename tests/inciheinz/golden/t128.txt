@@ -1,0 +1,24 @@
+{
+ "cardOpen": true,
+ "n": 0,
+ "badge": false,
+ "n2": 1,
+ "cardTxt": "1 Rohstoff ist noch nicht dem Katalog zugeordnet",
+ "badgePfl": true,
+ "listTop": true,
+ "cc": true,
+ "openBtns": 10,
+ "hits": false,
+ "linked": true,
+ "inci": true,
+ "nAfter": 0,
+ "tonkaEig": true,
+ "eig": true,
+ "nFinal": 0,
+ "allDone": true,
+ "dupBlocked": true,
+ "openLink": true,
+ "opened": true,
+ "untick": true
+}
+errors: []

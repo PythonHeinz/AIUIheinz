@@ -1,0 +1,14 @@
+{
+ "cats": [
+  "BienenwachsButter & Wachs",
+  "Optiphen PlusKonservierung · Vorschlag",
+  "H2OHydrolat & Wasser",
+  "destilliertes WasserHydrolat & Wasser",
+  "Unbekanntes Zeug"
+ ],
+ "color": "rgb(194, 87, 12)",
+ "catColor": "rgb(106, 88, 70)",
+ "banner": "7 Einträge noch nicht bestätigt | Orange heißt: noch nicht von dir geprüft. Antippen zum Prüfen, Ersetzen oder Löschen, ",
+ "afterColor": "rgb(30, 38, 33)"
+}
+errors: []

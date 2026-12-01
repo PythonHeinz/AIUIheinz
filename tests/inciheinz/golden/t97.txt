@@ -1,0 +1,30 @@
+{
+ "demo": [
+  [
+   "|Feste Bestandteile im Wasserbad schmelzen.",
+   "|Flüssige Öle einrühren, kurz abkühlen lassen.",
+   "|In saubere Gefäße füllen und fest werden lassen."
+  ],
+  [
+   "|Butter und Kokosöl im Wasserbad schmelzen, Öl und Zusätze einrühren.",
+   "|Im Kühlschrank anziehen lassen, dann cremig aufschlagen.",
+   "|In ein Glas füllen."
+  ]
+ ],
+ "cnt": "3,3,3,3,3,3,3,3,3,2,2,2,2,2,3,2,2,2,2,3,3,3,2,3,3,1,2",
+ "p": [
+  "Wasser erhitzen.",
+  "Öle schmelzen",
+  "Zusammengeben."
+ ],
+ "ph": [
+  "Phase A · Wasserphase|Wasserphase auf 70 °C erhitzen.",
+  "Phase B · Fett-/Ölphase|Fettphase schmelzen.",
+  "Phase A · Wasserphase|Phase A in Phase B rühren."
+ ],
+ "mig": 2,
+ "imp": [
+  "schritt|Schmelzen.",
+  "schritt|Abfüllen."
+ ]
+} []

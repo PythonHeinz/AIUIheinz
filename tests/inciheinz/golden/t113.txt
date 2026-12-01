@@ -1,0 +1,14 @@
+{
+ "txtEs": "Barras de champú\nVersión 1 · 30/11/2026\nRinde: 100\n\nIngredientes\n10 g Argan\nTotal: 10 g\n\nPreparación\n1. Stir until uniform.\n\nNota: Only in English\n\nINCI (Borrador): Argan [INCI fehlt]",
+ "txtDe": "Shampoo-Stücke\nVersion 1 · 30.11.2026\nErgibt: 100\n\nZutaten\n10 g Argan\nSumme: 10 g\n\nZubereitung\n1. Bis zur Gleichmäßigkeit rühren.\n\nHinweis: Only in English\n\nINCI (Entwurf): Argan [INCI fehlt]",
+ "txtPlain": "Shampoo Bars\nVersion 1 · 30.11.2026\nErgibt: 100\n\nZutaten\n10 g Argan\nSumme: 10 g\n\nZubereitung\n1. Stir until uniform.\n\nHinweis: Only in English\n\nINCI (Entwurf): Argan [INCI fehlt]",
+ "dAfter": true,
+ "htmlEs": " Barras de champú Barras de champú Versión 1 · 30/11/2026 · Rinde: 100 Ingredientes Argan 10 g 100 % Total 10 g Pasos y notas 1. Paso de trabajo Stir until uniform. Nota Only in English Declaración INCI (borrador) Argan [Falta INCI] INCIheinz · recetario privado ",
+ "docl": null,
+ "pdf": true,
+ "sel": true,
+ "selTxt": "SPRACHE DES DOKUMENTS\nDeutsch\nEnglish\nEspañol\nTexte ohne Übersetzung erscheinen in ihrer Originalsprache. Übersetzungen pflegst du am Rezept.",
+ "sel2": true,
+ "lang": "de"
+}
+ERR []

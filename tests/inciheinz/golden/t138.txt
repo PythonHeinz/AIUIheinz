@@ -1,0 +1,2 @@
+{"o":{"g":[[480,320],[1600,1067],[3000,2000]],"k":[[300,200],"liste","liste"],"h":[[240,480],[800,1600],"liste,detail"],"info":{"anzahl":3,"liste":23246,"detail":73609,"original":145404,"gesamt":242259},"infoOk":true,"url":true,"origEntf":true,"nachEntf":"liste,detail|detail","bereinigt":2,"rest":"true"},"seitenfehler":[]}
+OK

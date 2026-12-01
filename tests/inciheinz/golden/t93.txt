@@ -1,0 +1,18 @@
+{
+ "sheetAppSet": [],
+ "sheetSetSich": [],
+ "sheetSetMengen": [],
+ "sheetSetHilfe": [],
+ "sheetSetExp": [],
+ "sheetSetTest": [],
+ "artikelEdit": [
+  "Mildes anionisches Aminosäure-Tensid (Glutaminsäure + Kokosfettsäuren), Ko-Tensid und Schaumverstärker",
+  "Anionisch; Shampoos, Duschgele, Gesichtsreiniger; WAS ca. 95 % (Pulver) bzw. 25–30 % (Lösung)"
+ ],
+ "artikel": [
+  "Mildes anionisches Aminosäure-Surfactant (Glutaminsäure + Kokosfettsäuren), Ko-Surfactant und Schaumverstärker",
+  "Anionisch; Shampoos, Duschgele, Gesichtsreiniger; WAS ca. 95 % (powder) bzw. 25–30 % (Lösung)",
+  "ca. 95 % (powder) bzw. 25–30 % (Lösung)"
+ ],
+ "was": []
+}

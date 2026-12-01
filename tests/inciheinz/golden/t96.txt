@@ -1,0 +1,26 @@
+{
+ "n": 13,
+ "noD": 6,
+ "head": [
+  "Menge",
+  "Dichte",
+  "NaOH ▲",
+  "RZF"
+ ],
+ "rows": [
+  "Rosenwachs|100 Stück|0.021|0",
+  "Jojobaöl BIO kalt gepresst|60 ml|0,867|0.066|0",
+  "Bienenwachs|80 g|0,957|0.062–0.074",
+  "Mandelöl|500 ml|0,914|0.1365|40",
+  "Kokosöl|350 ml|0,92|0.183|0"
+ ],
+ "gapN": 6,
+ "gapHead": [
+  "Menge",
+  "Dichte",
+  "NaOH ▲",
+  "RZF"
+ ],
+ "pk": "Wert fehlt bei\nDichte (6 ohne, 7 mit)\nWAS (0 ohne, 1 mit)\nTensidklasse (0 ohne, 1 mit)\nNaOH-Bedarf (2 ohne, 5 mit)\nVerseifungszahl (2 ohne, 5 mit)\nJodzahl (2 ohne, 5 mit)\nSchmelzpunkt (3 ohne, 4 mit)\n",
+ "en": "Value missing for\nDichte (6 missing, 7 with value)\nWAS (0 missing, 1 with value)\nTensidklasse (0 missing, 1 with value)\n"
+} []

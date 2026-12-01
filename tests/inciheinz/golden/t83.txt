@@ -1,0 +1,4 @@
+34 neue Einträge, 0 INCI-Korrekturen, 506 ergänzte Angaben | Deine Mengen, Preise, Texte, Fotos und eigenen Änderungen bleiben unverändert. | Aktualisieren | Abbrechen
+{"n":1053,"filled":68,"own":"Eigener Text bleibt","form":63}
+{"n":"Zitronensäure (wasserfrei, ca. 100 %)","f":"Pulver","d":0,"b":"Organische Säure zur pH-Einstellung (pKa 3,13 / 4,76 / 6,40), Puffer und Komplexbildner; gut wasserlöslich"}
+ok 9 bad 0 []

@@ -1,0 +1,13 @@
+{
+ "btnOff": false,
+ "btnOn": true,
+ "shown": true,
+ "dropNote": "3 Aussagen ohne Bezug",
+ "noCausal": true,
+ "sentData": true,
+ "sentN": 5,
+ "bad": "Die Antwort der KI passt nicht zur Aufgabe. Es wurde nichts übernommen.",
+ "limit": "Das Limit ist erreicht. Versuche es später noch einmal.",
+ "btnOffAgain": false,
+ "en": "\nOnly the entries of this table are sent (recipe names, raw material names, numbers), no addresses or account data.\nWORDED BY THE AI, NOT CHECKED\nx F1"
+} []

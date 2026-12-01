@@ -1,0 +1,31 @@
+{
+ "cat": true,
+ "row": true,
+ "seife": {
+  "lauge": 71,
+  "wasser": 165,
+  "fehlt": [],
+  "mischbar": true
+ },
+ "ohneUnt": "Unterschuss und Flüssigkeit in Prozent der Fettmenge fehlen. Frage die Nutzerin.",
+ "sum": 100,
+ "regOk": true,
+ "regBad": "Diese Regel versucht, die Master-Regeln zu ändern. Das geht nicht.",
+ "regWirk": "Regeln mit Wirk- oder Gesundheitsaussagen sind nicht erlaubt.",
+ "rounds": 3,
+ "shown": true,
+ "card": true,
+ "safe": true,
+ "regInSys": true,
+ "noWirk": true,
+ "chatOnRE": true,
+ "reName": "Testseife",
+ "limit": "Plane mir eine Seife\nHier ist dein Vorschlag mit Olivenöl.\nGERECHNET VON DER APP\nOlivenöl\n350 g\nKokosöl\n150 g\nNaOH\n71 g\nWasser\n165 g\nLaugenkonzentration 30 % · Fett gesamt 500 g\nAlles im Lager\nSicherheit: Lauge ist ätzend. Schutzbrille, Handschuhe und lange Ärmel tragen. Immer die Lauge ins Wasser geben, nie umgekehrt, und nur in einem gut belüfteten Raum arbeiten. Das Ergebnis ist eine Rechenhilfe; die Verseifungszahlen sind Richtwerte und schwanken je Charge.\nREZEPTVORSCHLAG\nTestseife\nZutaten\nFettphase\nOlivenöl\n350 g\nKokosöl\n150 g\nLaugenphase\nWasser\n165 g\nNatriumhydroxid\n71 g\nNicht im Lager: Natriumhydroxid (nur im Katalog)\nAls Entwurf öffnen\nAls Regel merken\nHallo\nDas Limit ist erreicht. Versuche es später noch einmal.",
+ "loopN": 8,
+ "regRow": true,
+ "regList": true,
+ "wissen": "Noch keine Wissensdateien in der App vorhanden. Antworte nur mit dem, was die Werkzeuge liefern, und sage das offen.",
+ "rowOff": false,
+ "en": "Recipe chat",
+ "enRules": "My rules\nRules the recipe chat always follows, for example \""
+} []

@@ -1,0 +1,40 @@
+{
+ "formHint": false,
+ "formLabelEdit": "Form",
+ "sel2": [
+  "Eigen1"
+ ],
+ "groups": [
+  "Bestand und Preise\n1",
+  "Artikeldaten",
+  "Seifen- und Fettwerte",
+  "Tensidwerte",
+  "Schlagwörter"
+ ],
+ "chosen": [
+  "menge",
+  "tag:Bio",
+  "dens",
+  "sapn"
+ ],
+ "head": [
+  "Menge",
+  "Bio",
+  "Dichte",
+  "NaOH"
+ ],
+ "cells": [
+  "Bienenwachs|80 g|0,957|0.062–0.074",
+  "Jojobaöl BIO kalt gepresst|60 ml|0,867|0.066",
+  "Kokosöl|350 ml|0,92|0.183",
+  "Lavendelöl bulgarisch BIO|25 ml",
+  "Mandelöl|500 ml|0,914|0.1365",
+  "Natriumcocoylglutamat|100 Stück",
+  "Natriumhydroxid|50 Stück|1,15",
+  "Sheabutter Bio|773 g",
+  "Xanthan|90 g",
+  "Zitronensäure|480 g|0,9"
+ ],
+ "sorted": "tag:Bio",
+ "en": "Show columns\nUp to 8 columns next to the name. The column you sort by is added automatically.\nSELECTED (4 OF 8)\nQuantity\n↑\n↓\n×\nOrganic\n↑\n↓\n×\nDensity\n↑\n↓\n×\nNaOH\n"
+} []

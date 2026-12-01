@@ -1,0 +1,15 @@
+{
+ "hasChg": true,
+ "listBefore": "★★★☆☆",
+ "acc": true,
+ "k": "{\"duft\":4,\"kons\":2}",
+ "kToggle": 0,
+ "sheet": true,
+ "bew": 1,
+ "open": true,
+ "listed": true,
+ "starsKept": 3,
+ "listAfter": "★★★★★",
+ "bewDel": 0,
+ "en": "Rating\nCriteria\nHow was the result in detail? All entries ar"
+} []

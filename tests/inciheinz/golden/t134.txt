@@ -1,0 +1,26 @@
+{
+ "seedN": 55,
+ "keys": 55,
+ "alts": [
+  "Koriander ätherisch/Sonjas Liste",
+  "Majoran süß/Sonjas Liste"
+ ],
+ "hasEditBtn": true,
+ "key": "basilikum",
+ "after": [
+  "Koriander ätherisch/Eigene Liste",
+  "Majoran süß/Eigene Liste",
+  "Teebaumöl/Eigene Liste"
+ ],
+ "afterDel": [
+  "Koriander ätherisch",
+  "Majoran süß"
+ ],
+ "edit": "Alternativen für Basilikum | Deine Liste gilt für alle Rezepte. Es sind nur Vorschläge, der Tausch braucht immer deine Bestätigung. | Koriander | Majoran | + Alternative hinzufügen",
+ "pick": "Teebaumöl | im Lager | Grüntee Extrakt | Katalog | Teebaumblattextrakt | Katalog | Teebaumwasser | Katalog | Teesaatöl |",
+ "artLink": true,
+ "restKeys": [
+  "basilikum"
+ ]
+}
+errors: []

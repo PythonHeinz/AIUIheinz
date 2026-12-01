@@ -1,0 +1,89 @@
+{
+ "sentIng": [
+  "argan oil",
+  "citric acid",
+  "Red #40 water soluble dye",
+  "Stock Fragrance"
+ ],
+ "tr": {
+  "ziele": [
+   "en",
+   "es"
+  ],
+  "quelle": "de",
+  "n": 4,
+  "gloss": 0,
+  "texte": [
+   "Handcreme",
+   "Hände",
+   "Wasser",
+   "Alles verrühren und abfüllen."
+  ]
+ },
+ "calls": 3,
+ "dbg": "wasserlöslich) · freier Text\n0 g\nde: Stock Fragra · freier Text\n3 g\nBitte prüfen: Summe der Zutaten (15 g) weicht von der Ausbeute (100 g) ab\nVon der KI vorgeschlagen, noch nicht geprüft. Prüfe Zutaten und Mengen, bevor du speicherst.\n2 von 4 Zutaten wurden dem Katalog zugeordnet.\nSprache des Originals:\nEnglisch\nÜbersetzungen von der KI, nicht geprüft. Das Original bleibt gespeichert.\nIm Editor öffnen\nZurück zum Text",
+ "prev": {
+  "mapped": true,
+  "orig": true,
+  "ki": true,
+  "dryDE": true
+ },
+ "ziele": [
+  "de"
+ ],
+ "quelle": "en",
+ "gloss": 0,
+ "texte": [
+  "Shampoo Bars",
+  "around 5.3",
+  "Dry phase",
+  "Wet phase",
+  "Red #40 water soluble dye",
+  "Stock Fragrance",
+  "Put on your dust mask.",
+  "Stir until uniform.",
+  "Change the dry phase and adjust pH."
+ ],
+ "fake": "none",
+ "noEs": true,
+ "htmlDropped": true,
+ "tmS": 8,
+ "st": {
+  "de": "ki",
+  "es": "ki"
+ },
+ "edDE": true,
+ "en": true,
+ "es": true,
+ "dLang": "en",
+ "view": true,
+ "trBtn": true,
+ "shEs": true,
+ "sh": "Übersetzungen\nOriginalsprache:\nEnglisch\nDer Originaltext bleibt unverändert gespeichert. Die Übersetzung erscheint, wenn du die App-Sprache umstellst. Lücken zeigen den Originaltext.\nMeine Sprache (Zi",
+ "rows": 11,
+ "hand": "Barras de champú|hand",
+ "kiFill": {
+  "calls": 1,
+  "ziele": [
+   "es"
+  ],
+  "n": 10,
+  "keepHand": "Barras de champú",
+  "st": "ki"
+ },
+ "esShown": true,
+ "info": "2 Rezepte mit Lücken",
+ "batch": {
+  "calls": 2,
+  "info": "Fertig. 2 Rezepte übersetzt.",
+  "en": "en: Handcreme"
+ },
+ "infoAfter": "1 Rezept mit Lücken",
+ "limitMsg": "Das Limit ist erreicht. Versuche es später noch einmal.",
+ "all": [
+  "de",
+  "es"
+ ],
+ "noTrSame": 0,
+ "enUI": "Translate recipes\nThe AI translates the free texts of recipe"
+} []

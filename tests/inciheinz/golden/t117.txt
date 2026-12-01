@@ -1,0 +1,7 @@
+{
+ "stay": true,
+ "closed": true,
+ "draftGone": true,
+ "restored": "Neuer Text 123",
+ "bk": false
+} []

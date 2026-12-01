@@ -1,0 +1,11 @@
+{
+ "mutSheet": true,
+ "mut": "de",
+ "pill": [
+  "Deutsch"
+ ],
+ "sysDe": true,
+ "orig": "Shea Butter Organic",
+ "sysEn": true,
+ "sys": "sch. Der Name ist die übliche Bezeichnung des Rohstoffs in dieser Sprache, ohne Marke, Shop-Zusätze und Packungsgröße. In name_original steht der Name wörtlich wie im Dokument. INCI-Bezeichnungen, Zahlen, Einheiten, CAS-Nummern und H-Sätze bleiben unverändert."
+} []

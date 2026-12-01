@@ -1,0 +1,2 @@
+{"o":{"r1":{"q":"neu","n":197,"notiz":"Erste","rez":27},"r2":{"q":"alt","n":197,"notiz":"Zweite","rez":27},"r3":{"q":"neu","n":197,"notiz":"Zweite","rez":27},"r4":{"q":"alt","n":197,"notiz":"Zweite","rez":27}},"seitenfehler":[]}
+OK

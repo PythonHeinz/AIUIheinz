@@ -1,0 +1,2 @@
+{"o":{"n1":80,"bar":true,"label":"„Sheabutter Bio“: Rohstoff gelöschtRückgängig✕","hasName":true,"typSaveVessel":"function","undoOffer":4,"undoWrap":3,"n0":81},"seitenfehler":[]}
+OK

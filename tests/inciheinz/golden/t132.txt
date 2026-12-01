@@ -1,0 +1,38 @@
+{
+ "tags": [
+  "Alternativen im Lager: 1",
+  "Alternativen im Lager: 1",
+  "Alternativen im Lager: 1",
+  "Alternativen im Lager: 1"
+ ],
+ "alts": [
+  [
+   "Guarkernmehl/Regel"
+  ],
+  [
+   "Milchsäure 80%/Regel"
+  ],
+  [],
+  []
+ ],
+ "sheet": "Alternativen für Xanthan transparent | Das sind nur Vorschläge. Im Rezept ändert sich erst etwas, wenn du eine Alternative bestätigst. | Guarkernmehl | Regel · im Lager 100 g | Liste für diese Zutat bearbeiten | Ob ein Tausch fachlich passt, prüfst du selbst. Mengen und Eigenschaften können sich änd",
+ "ask": "Ersetzen? | Xanthan transparent wird durch Guarkernmehl ersetzt. | Die Menge bleibt 14 g. Du kannst den Tausch im Editor mit „Zurück“ rückgängig machen. Gespeichert wird erst, wenn du das Rezept speicherst. | Ersetzen | Zurück",
+ "beforeConfirm": "Xanthan transparent",
+ "after": [
+  "Guarkernmehl",
+  true,
+  "Xanthan transparent"
+ ],
+ "tags2": [
+  "ersetzt: Xanthan transparent · Zurück",
+  "Alternativen im Lager: 1",
+  "ersetzt: Xanthan transparent · Zurück",
+  "Alternativen im Lager: 1"
+ ],
+ "undo": [
+  "Xanthan transparent",
+  false
+ ],
+ "menu": true
+}
+errors: []

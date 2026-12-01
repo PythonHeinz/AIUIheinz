@@ -1,0 +1,27 @@
+{
+ "btnOff": false,
+ "btnOn": false,
+ "preview": true,
+ "kiHint": true,
+ "sent": false,
+ "warn": "Bitte prüfen: Glycerin: Menge unklar (1 el); Mandelöl: ml ohne Dichte als Gramm übernommen; Duftstoff: Menge fehlt; Aussage ohne Beleg entfernt: Diese Creme heilt Ekzeme …; Summe der Zutaten (81 g) weicht von der Ausbeute (100 g) ab",
+ "g": "Wasser:66 | Glycerin:0 | Mandelöl:10 | Sheabutter Unverseifbares:5 | Duftstoff:0",
+ "mods": [
+  "schritt:Rühren und fertig",
+  "hinweis:Nicht in die Augen",
+  "notiz:Aus Text mit KI erfasst, bitte"
+ ],
+ "noWirk": true,
+ "editor": 0,
+ "badFmt": "Die Antwort der KI war nicht lesbar. Versuche es noch einmal.",
+ "badSchema": "Die Antwort der KI passt nicht zur Aufgabe. Es wurde nichts übernommen.",
+ "limit": "Das Limit ist erreicht. Versuche es später noch einmal.",
+ "r0": true,
+ "photoBtn": false,
+ "photoCleared": true,
+ "fotoPrev": true,
+ "fotoNote": true,
+ "photoErr": "Keine Verbindung. Bist du online? Bleibe während der Anfrage in der App.",
+ "photoCleared2": true,
+ "net": 0
+} []

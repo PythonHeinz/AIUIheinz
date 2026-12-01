@@ -1,0 +1,7 @@
+{
+ "n": 33,
+ "txt": "Duftende Handcreme\nVersion 1 · 30.11.2026\nRezept nach Heike Käser, ungeprüft, nur für den privaten Test\nMischen\nBearbeiten\nVersionen\nChargen\nAls Kopie\nFoto\nÜbersetzen\nNoch nicht mischbar\nEs fehlt: Kokosöl, Phytosteryl Macadamiate, Xyliance, Phospholipon 80 H, Glycerin, Xanthan, Rokonsal BSB-N\nGesamtmenge (g)\nÄndere die Gesamtmenge, alle Zutaten rechnen sich mit. Mengen im Rezept änderst du unter Bearbeiten. Anzeige in ml geht, sobald bei allen Zutaten die Dichte bekannt ist (fehlt bei Kokosöl, A",
+ "edit": true,
+ "cids": 42,
+ "missing": []
+} []

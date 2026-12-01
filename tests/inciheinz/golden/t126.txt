@@ -1,0 +1,30 @@
+{
+ "rows": 142,
+ "snKeys": 90,
+ "noBio": true,
+ "loaded": 142,
+ "withSn": 79,
+ "withAlt": 76,
+ "noBioLoaded": true,
+ "cetAlt": [
+  "Cetylalkohol green MB"
+ ],
+ "cetSn": [
+  "Beschreibung",
+  "Erweiterte Produktbeschreibung",
+  "Hinweise zur Verarbeitung",
+  "Funktion (Stichworte)",
+  "Sonjas Kategorie"
+ ],
+ "hasBox": true,
+ "hint": true,
+ "closed": true,
+ "noRawText": true,
+ "open": true,
+ "txt": true,
+ "alt": true,
+ "noBoxWithout": true,
+ "keptSn": true,
+ "tbLeft": 0
+}
+errors: []

@@ -1,0 +1,14 @@
+{
+ "lagerKI": [
+  true,
+  true,
+  true
+ ],
+ "lagerImport": true,
+ "rezKI": [
+  true,
+  true,
+  true
+ ],
+ "imp": true
+} []

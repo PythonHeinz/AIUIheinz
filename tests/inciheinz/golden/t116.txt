@@ -1,0 +1,21 @@
+{
+ "dis": [
+  false,
+  false,
+  false,
+  true
+ ],
+ "hint": true,
+ "checked": [
+  true,
+  true,
+  true,
+  false
+ ],
+ "items": 2,
+ "new": [
+  "Geogard 221|1|0|true",
+  "Becherglas|1|0|true"
+ ],
+ "jo": 1
+} []

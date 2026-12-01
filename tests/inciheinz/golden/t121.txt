@@ -1,0 +1,11 @@
+{
+ "banner": true,
+ "after": [
+  "de",
+  "en",
+  "Mein Natriumlactat ist eine 60-%-Lösung.",
+  true,
+  "reze",
+  "Mein Natriumlactat ist eine 60-%-Lösung."
+ ]
+} []

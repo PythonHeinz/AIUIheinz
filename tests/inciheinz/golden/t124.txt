@@ -1,0 +1,31 @@
+{
+ "hasLink": true,
+ "ask": true,
+ "deleted": [
+  60,
+  59,
+  "rez"
+ ],
+ "undo": true,
+ "restored": true,
+ "settingsRow": true,
+ "noChips": true,
+ "sub": "Meine Sprache (Zielsprache)\nDeutsch\nEngl",
+ "mut": "en",
+ "links": 1,
+ "guide": "Anleitung\nÜberblick\n\nINCIheinz ist dein privates Rohstofflag",
+ "toast": "Rezept gelöscht: rückgängig gemacht",
+ "nav": [
+  "Lager",
+  "Rezeptbuch",
+  "Alle",
+  "Mischbar",
+  "Rezepte",
+  "Rechner",
+  "",
+  "Chargen",
+  "Mehr",
+  "",
+  ""
+ ]
+} []

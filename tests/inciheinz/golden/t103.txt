@@ -1,0 +1,22 @@
+{
+ "n": 5,
+ "list": [
+  "preis||Preissprung Jojobaöl BIO kalt gepresst: +44,9 %",
+  "tausch|Handcreme Olivem|Zutatentausch in Version 2: Kokosbetain statt Ol",
+  "einwaage|Lippenbalsam Jojoba-Kakao|Einwaage weicht ab: Shea Butter Bio",
+  "lieferant||Lieferantenwechsel Shea Butter Bio",
+  "wenig|Gesichtswasser Rose-Hamamelis|Zu wenig Chargen: Gesichtswasser Rose-Hamamelis"
+ ],
+ "W1": true,
+ "W2": true,
+ "W3": true,
+ "W4": true,
+ "W5": true,
+ "noExtraTrend": 0,
+ "tile": true,
+ "sheet": "Auffälligkeiten\nAlles wird auf diesem Gerät berechnet. Das sind Hinweise zum Nachsehen, kein Urteil und kein Beweis für Ursachen.\nToleranz bei der Einwaage (g)\nHANDCREME OLIVEM\n● Zutatentausch in Vers",
+ "tol3": 0,
+ "empty": 0,
+ "emptyAll": 0,
+ "en": "Anomalies\nEverything is calculated on this device. These are pointers to look at, not a ve"
+} []

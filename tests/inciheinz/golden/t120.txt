@@ -1,0 +1,47 @@
+{
+ "fresh": [
+  0,
+  60,
+  true,
+  true
+ ],
+ "stat": "Alle | 60 | Mischbar | 1 | Lippenbalsam Jojoba-Kakao | Version 1 · 20 g | fehlt 5 | Körperbutter Mango | Version 1 · 100 g | fehlt 7 | Lotio",
+ "classicNoKi": true,
+ "classic": [
+  false,
+  true,
+  true
+ ],
+ "ki": [
+  true,
+  true,
+  true,
+  true,
+  true,
+  true
+ ],
+ "kiTxt": "Rezept mit KI erfassen\nDie KI liest ein Rezept aus Webseite, Text oder Foto und ordnet es in Phasen, Zutaten, Schritte und Hinweise. Du siehst vorher eine Vorschau. Es wird nichts gespeichert, bevor du es selbst speicherst.\nOder Text einfügen\nAuch in alle anderen Sprachen übersetzen\nRezept mit KI einlesen\nDer Text geht dafür an den KI-Anbieter. Du siehst vorher eine Vorschau.\nFoto mit KI lesen\nAus",
+ "plus": [
+  true,
+  true,
+  true
+ ],
+ "lagerImp": [
+  true,
+  true
+ ],
+ "noKey": true,
+ "demo": [
+  true,
+  60,
+  true
+ ],
+ "rm": [
+  0,
+  60
+ ],
+ "reset": [
+  0,
+  60
+ ]
+} []

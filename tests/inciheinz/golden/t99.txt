@@ -1,0 +1,26 @@
+{
+ "box": true,
+ "sel": [
+  "Bio",
+  "Seife",
+  "Rosenreihe"
+ ],
+ "saved": [
+  "Bio",
+  "Seife",
+  "Rosenreihe"
+ ],
+ "custom": [
+  "Rosenreihe"
+ ],
+ "view": true,
+ "search": 1,
+ "none": 9,
+ "list": 1,
+ "head": [
+  "Menge",
+  "Schlagwörter"
+ ],
+ "cell": "100 Stück",
+ "en": "TAGS\nFor sorting, filtering and searching. Tap to set.\nFavourite\nOrganic\nVegan\nR"
+} []

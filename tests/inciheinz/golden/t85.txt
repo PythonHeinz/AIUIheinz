@@ -1,0 +1,7 @@
+{"n":1053,"k194":false,"a":"Betain HT","nb":"Natriumbenzoat (auf der Haut verbleibend)","w":true,"sap":"185–200"}
+{"t":"Warnhinweis\nEU-Kosmetikverordnung Anhang III Nr. 60: Kokosfettsäurediethanolamid nur mit höchstens 0,5 % sekundären Aminen im Rohstoff und höchstens 50 µg/kg Nitrosaminen; nicht zusammen mit nitrosierenden Stoffen verwenden.","bg":"rgb(251, 233, 231)"}
+{"f":"Verseifungszahl (mg KOH/g)185–200NaOH-Bedarf (g je g Fett)0,136Jodzahl98Richtwerte aus dem Katalog, ungeprüft","w":false}
+{"n":1034,"nid":20}
+20 neue Einträge, 0 INCI-Korrekturen, 91 ergänzte Angaben | Deine Mengen, Preise, Texte, Fotos und eigenen Änderungen bleiben unverändert. | Aktualisieren | Abbrechen
+{"n":1054,"sap":"185–200","w":true,"cid":"K0194","nm":"Natriumbenzoat (auf der Haut verbleibend)","v":"1.5.2"}
+ok 15 bad 0 []

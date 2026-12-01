@@ -1,0 +1,10 @@
+{
+ "btn": true,
+ "ask": "3 von 6 Texten haben eine Übersetzung. Texte ohne Übersetzung bleiben im Original.",
+ "nv": 2,
+ "d": "{\"name\":\"Body Lotion KI erfasst\",\"lang\":\"de\",\"olang\":\"en\",\"zweck\":\"Bodylotion\",\"ph\":\"Erhitzte Wasserphase\",\"s\":\"Bis zur Gleichmäßigkeit rühren.\",\"n\":\"Untranslated note\"}",
+ "old": "Heated water phase|en",
+ "view": true,
+ "en": true,
+ "enTab": true
+} []

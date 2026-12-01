@@ -1,0 +1,1 @@
+{"w":"Warnhinweis\nWasserstoffperoxid ist in Kosmetika nur begrenzt erlaubt (EU-Kosmetikverordnung Anhang III Nr. 12): Haarprodukte höchstens 12 %, Hautpflege 4 %, Nag","bg":"rgb(251, 233, 231)","col":"rgb(122, 31, 22)","dens":95,"total":1053,"sap":95,"was":28,"tkl":61,"jod":89,"smp":52,"rzf":40,"h":36,"wc":6} []

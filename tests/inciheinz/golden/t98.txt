@@ -1,0 +1,18 @@
+{
+ "view": [
+  "BESCHREIBUNG / FUNKTION | Vorschlag aus dem Katalog, ungeprüft | Mildes anionisches Aminosäure-Tensid (Glutaminsäure + Kokosfettsäuren), Ko-Tensid und Schaumverstärker",
+  "VERWENDUNG / WIRKWEISE | Vorschlag aus dem Katalog, ungeprüft | Anionisch; Shampoos, Duschgele, Gesichtsreiniger; WAS ca. 95 % (Pulver) bzw. 25–30 % (Lösung)",
+  "NOTIZ | Mein Lieblingsemulgator"
+ ],
+ "styled": 3,
+ "edit": [
+  "BESCHREIBUNG / FUNKTION | Vorschlag aus dem Katalog, ungeprüft",
+  "VERWENDUNG / WIRKWEISE | Vorschlag aus dem Katalog, ungeprüft",
+  "NOTIZ"
+ ],
+ "en": [
+  "DESCRIPTION / FUNCTION | Suggestion from the catalogue, unchecked | Mildes anionisches Ami",
+  "USE / EFFECT | Suggestion from the catalogue, unchecked | Anionisch; Shampoos, Duschgele, ",
+  "NOTE | Mein Lieblingsemulgator"
+ ]
+} []

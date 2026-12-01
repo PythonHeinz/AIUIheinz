@@ -1,0 +1,12 @@
+{
+ "filter": "Dragonspice Naturwaren GmbH\nRechnung 4711\n2 x Sheabutter 250 g 9,90",
+ "rzBanner": false,
+ "rzNew": [
+  false,
+  false
+ ],
+ "artKI": true,
+ "scan": "Artikel mit KI erfassen",
+ "head": true,
+ "row": true
+} []

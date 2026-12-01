@@ -1,0 +1,10 @@
+{
+ "backupAlts": 55,
+ "cols": true,
+ "txt": "Koriander; Majoran",
+ "afterAll": 55,
+ "afterMerge": 56,
+ "keepX": true
+}
+nach Reload: 56
+errors: []

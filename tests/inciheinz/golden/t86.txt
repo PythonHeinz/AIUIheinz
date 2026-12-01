@@ -1,0 +1,3 @@
+{"k":"190","sapk":{"v":"190","src":"own","cat":"185–200"},"sapn":{"v":"0.135","src":"calc","cat":"0.136"},"iod":{"v":"98","src":"cat","cat":"98"},"mid":190,"m2":192.5,"m3":0.1375}
+Verseifungszahl (mg KOH/g)190 · eigener WertNaOH-Bedarf (g je g Fett)0,135 · berechnetJodzahl98Schmelzpunkt-5 °C · eigener WertEigene Werte haben Vorrang vor dem Katalog.
+ok 9 bad 0 []

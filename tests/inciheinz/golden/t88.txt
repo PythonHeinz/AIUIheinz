@@ -1,0 +1,5 @@
+["Gefäße","INCI","Stammdaten","Meine Angaben","Haltbarkeit, Quelle & Minimum","Bezugsquellen & Preise","Dichte g/ml","Fettkennzahlen Verseifung","Seifenwerte Härte, RZF, Einsatz"]
+Ranziditätsfaktor (RZF)30Härte87Einsatz in Seifebis 100 %Richtwerte aus dem Katalog, ungeprüftNeumann „Seifen sieden“ (S. 94, 115, 135, 138) laut Notebook, Buch, Stufe 2, 06.11.2026
+{"v":"28","src":"own","cat":"30"} 0.91
+true true true
+ok 14 bad 0 []

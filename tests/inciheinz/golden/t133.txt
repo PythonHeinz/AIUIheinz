@@ -1,0 +1,16 @@
+{
+ "tags": [
+  "Alternativen im Lager: 1"
+ ],
+ "sheet": "Alternativen für Xanthan transparent | Das sind nur Vorschläge. Im Rezept ändert sich erst etwas, wenn du eine Alternative bestätigst. | Guarkernmehl | Regel · im Lager 100 g | Liste für diese Zutat b",
+ "ask": true,
+ "vorher": "Xanthan transparent",
+ "editor": "reze",
+ "re": [
+  "Guarkernmehl(ersetzt)",
+  "Wasser"
+ ],
+ "dirty": true,
+ "orig": "Xanthan transparent"
+}
+errors: []

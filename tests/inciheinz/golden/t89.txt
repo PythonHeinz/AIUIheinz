@@ -1,0 +1,8 @@
+{"Kokosöl":"l9dasmw","Olivenöl":"me7499m","Shea Butter Bio":"40l4khi","Kakaobutter Bio":"fuk9wzn","Rapsöl":"7wr78gk","Avocadoöl":"kigag0a","Traubenkernöl":"d96dzb9","Babassuöl raffiniert":"x91jxi9"}
+Eigenschaften der Seife▾Härte92 sehr hartRanziditätsfaktor (RZF)18 gut haltbarAnteil stark reinigender Fette30 %Richtwerte nach Neumann: Härte 80 bis 90 für feste Seife, RZF möglichst unter 40. Erfahrungswerte aus dem Buch, ohne Gewähr.
+weiss {"n":3,"N":7,"l":["Olivenöl 100 | H87 R30 rein0","Kokosöl 5, Olivenöl 95 | H88 R29 rein5","Kokosöl 5, Olivenöl 95 | H88 R29 rein5"],"sc":[1.5,3,3]}
+rueck {"n":3,"N":9,"l":["Olivenöl 80, Rapsöl 20 | H83 R39 rein0","Olivenöl 95, Traubenkernöl 5 | H84 R35 rein0","Kokosöl 5, Olivenöl 70, Rapsöl 25 | H83 R39 rein5"],"sc":[3,3,4.5]}
+rein {"n":3,"N":9,"l":["Kokosöl 25, Olivenöl 75 | H90 R23 rein25","Kokosöl 25, Shea Butter Bio 75 | H96 R10 rein25","Kokosöl 25, Kakaobutter Bio 75 | H100 R5 rein25"],"sc":[3,3,3]}
+Soap properties▾Hardness90 firm, in the target rangeRancidity factor (RF)23 keeps wellShare of strongly cleansing fats25 %Guide values after Neumann: hardness 80 to 90 for solid soap, RF preferably below 40. Rules of thumb from the book, without guarantee.
+Suggestion from my stockWhite Superfatted (milder) High cleansing powerAt least 25 % strongly cleansing fats such as coconut or babassu (app rule of thumb: at most 30 % per fat).Shea Butter Bio65 %Olivenöl25 %Kokosöl10 %Hardness 93 · RF 16 · Cleansing fats 10 %ApplyKakaobutter Bio65 %Olivenöl25 %Kokosöl10 %Hardness 97 · RF 11 · Cleansing fats 10 %ApplyKakaobutter Bio65 %Shea Butter Bio25 %Kokosöl1
+ok 17 bad 0 []

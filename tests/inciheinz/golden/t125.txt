@@ -1,0 +1,57 @@
+{
+ "headings": [
+  true,
+  true,
+  true,
+  true,
+  false
+ ],
+ "rows": 142,
+ "before": 0,
+ "ask": true,
+ "loaded": 142,
+ "unk": 142,
+ "cat": 141,
+ "own": [
+  "Tonka Mazerat in Sonnenblumenöl"
+ ],
+ "kinds": [
+  73,
+  69
+ ],
+ "noteSample": "Lagerreport 07.11.2026: 10 ml; 50 ml (8,90 €)",
+ "tonka": [
+  "2027-05-09",
+  "Extrakt & Tinktur",
+  "v",
+  true,
+  false,
+  "Mazerat in Sonnenblumenöl"
+ ],
+ "atlas": true,
+ "jm": "Minzöl japanisch Kobayashi",
+ "newCat": [
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true
+ ],
+ "gone": true,
+ "demoUntouched": 0,
+ "again": true,
+ "rmBtn": true,
+ "countTxt": "Geladen: 142 Rohstoffe, davon 141 ohne Menge",
+ "rmAsk": "Entfernt 140 Rohstoffe, bei denen noch keine Menge eingetragen ist und die in keinem Rezept vorkommen.\n2 Rohstoffe mit Menge oder in Rezepten bleiben als deine eigenen.",
+ "after": 2,
+ "keptA": true,
+ "keptB": true,
+ "tbLeft": 0,
+ "expected": 2
+}
+setLang function errs []

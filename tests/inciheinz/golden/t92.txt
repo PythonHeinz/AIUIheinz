@@ -1,0 +1,6 @@
+["Sprache","Meine Sprache (Zielsprache)","Sichern und zurücknehmen","Katalog","Mengeneinstellungen","Hilfe","KI-Funktionen","Expertenmodus"]
+["Sicherung",true]
+‹ Alle Rechner | Tensidrechner (WAS) | Ziel-WAS, Tenside aus deinem Lager, Mengen und Wasserphase | TENSIDE | Kokosglucosid | % WAS | % | + Aus dem Lager hinzufügen | Gesamtmenge | g | Ziel-WAS im Produkt | % | WAS ist die waschaktive Substanz. Den WAS-Gehalt jedes Tensids bringt der Katalog mit, wenn er bekannt ist (grau in der Zeile). Du kannst ihn in der Zeile mit deinem Datenblattwert überschreiben. Er wird am Ar
+Tensidwerte WAS, KlasseWAS-Gehalt51–55 %TensidklassenichtionischRichtwerte aus dem Katalog, ungeprüft
+["Language","My language (target language)","Back up and undo","Catalog","Quantity settings","Help","AI functions","Expert mode"]
+ok 22 bad 0 []

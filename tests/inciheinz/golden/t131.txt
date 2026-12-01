@@ -1,0 +1,22 @@
+{
+ "impMods": [
+  "schritt:Dry phase:Zutaten: SCI 154 g, SCS 112 g:imp",
+  "schritt:Wet phase:Zutaten: Glycerin 6 g, Zitronensäure 2 g:imp",
+  "notiz:Notiz:Aus Foto erfasst:imp"
+ ],
+ "impBtn": false,
+ "btn": true,
+ "mods2": [
+  "Dry phase",
+  "Wet phase",
+  "Notiz"
+ ],
+ "btn2": false,
+ "view": [
+  "1 Dry phase Zutaten: SCI 154 g, SCS 112 g",
+  "2 Wet phase Zutaten: Glycerin 6 g, Zitronensäure 2 g",
+  "Notiz · Notiz Aus Foto erfasst"
+ ],
+ "card": " 1. Dry phase Zutaten: SCI 154 g, SCS 112 g 2. Wet phase Zutaten: Glycerin 6 g, Zitronensäure 2 g Notiz (Notiz) Aus Foto erfasst INCI-Deklaration (Entwurf) SCI [INCI fehlt], SCS [INCI fehlt], Glycerin [INCI fehlt], Zitronensäure [INCI fehlt] INCIheinz · privat"
+}
+errors: []

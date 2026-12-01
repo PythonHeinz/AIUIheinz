@@ -1,0 +1,28 @@
+{
+ "cur": "20261130-212852",
+ "btn": "Nach Update suchen",
+ "ver": "Version vom 30.11.2026 21:28",
+ "same": {
+  "t": "Aktuell. Du hast die neueste Version vom 30.11.2026 21:28.",
+  "c": "upd55s ok",
+  "b": "Nach Update suchen"
+ },
+ "newer": {
+  "t": "Neue Version vom 31.12.2999 23:59 gefunden.",
+  "c": "upd55s new",
+  "b": "Jetzt aktualisieren"
+ },
+ "reloaded": true,
+ "err": {
+  "t": "Prüfung nicht möglich. Bist du online?",
+  "c": "upd55s err"
+ },
+ "en": {
+  "b": "Check for update",
+  "v": "Version from 30.11.2026 21:28"
+ },
+ "enAfter": "Up to date. You have the latest version from 30.11.2026 21:28.",
+ "rez": 1,
+ "rezBtn": true
+}
+errors: []

@@ -1,0 +1,15 @@
+{
+ "alk": [],
+ "trp": [],
+ "emu": [],
+ "hlb": [],
+ "prv": [],
+ "mhd": [],
+ "kal": [],
+ "was": [],
+ "spr": [
+  "Jojobaöl BIO kalt gepresst",
+  "Kokosöl",
+  "Mandelöl"
+ ]
+}

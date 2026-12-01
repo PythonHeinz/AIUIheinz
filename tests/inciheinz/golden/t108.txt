@@ -1,0 +1,15 @@
+{
+ "navZ": "10",
+ "btnMulti": true,
+ "rzImgs": 0,
+ "rzMultiText": false,
+ "prev": true,
+ "longSent": 25807,
+ "webHint": false,
+ "tooLong": "Der Text ist zu lang (mehr als 40000 Zeichen). Kopiere nur den Teil mit dem Rezept.",
+ "prodBtn": true,
+ "prodImgs": 3,
+ "prodPrev": true,
+ "prodBtnOff": false,
+ "en": "Screenshots with AI (up to 5)"
+} []

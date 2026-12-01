@@ -1,0 +1,1 @@
+{"hasSearch":true,"emptyMsg":"Noch nichts gewählt. Suche oben nach ein","res":1,"sel":1,"list":1,"head":"Druckliste · 1 Rohstoff","btn":"1 Etikett drucken","after":0,"en":"Print list"} []
