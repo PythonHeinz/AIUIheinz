@@ -1458,4 +1458,4 @@ Auf Hinweis des Entwicklers (Bedienung leicht geändert; Fokus Engine, Modelle, 
 ## 01.12.2026 – Portierung Phase 2: Umschaltung von INCIheinz-app `main` (Strang AIUIheinz-Portierung)
 - Nutzerin hat vorher ihren Lagerbestand gesichert. Sicherungsbranch `sicherung/main-vor-portierung-2026-12-01` zeigt auf den alten `main` (9ec01c7).
 - `main` war Vorfahr von `fundament/module` (26 Commits davor, keine dahinter); daher Fast-Forward auf den Release-Stand e5b743e, ohne Merge und ohne Änderung an `src/` oder den Dokumenten. Paket ist byte-gleich zu den App-Dateien im Wurzelordner (Test `test_portierung`).
-- Nicht geprüft: Übergang vom alten Einzeldatei-Dienst (`sw.js`) auf den neuen auf der echten Pages-Adresse; das geht nur dort. Rückweg: `main` auf die Sicherung zurücksetzen.
+- Nicht geprüft: Übergang vom alten Einzeldatei-Dienst (`sw.js`) auf den neuen; das prüft der Entwickler in seiner installierten App (Rohstoffe und Artikel der Nutzerin liegen als CSV vor). Rückweg: `main` auf die Sicherung zurücksetzen.
