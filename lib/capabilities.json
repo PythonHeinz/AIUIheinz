@@ -418,6 +418,18 @@
           "de": "Die Bildanleitung vom 30.11.2026 zeigt in den Beispielen nur diesen Weg. generateContent steht weiter in der API-Referenz (nicht als veraltet markiert). Welcher Weg gebaut wird, entscheidet die Sonde."
         }
       },
+      "google_interactions_audio": {
+        "label": {
+          "en": "Google Interactions API (audio output, Lyria)",
+          "de": "Googles Interactions-API (Audioausgabe, Lyria)"
+        },
+        "google": "POST /v1beta/interactions with model (lyria-3-clip-preview | lyria-3.5), input (text, or text plus up to 10 image parts) and optional response_format; answer steps[].model_output.content[] with type audio (Base64 in data) and text",
+        "status": "belegt",
+        "note": {
+          "en": "Docs ai.google.dev/gemini-api/docs/music-generation read 2026-12-01. The clip model always returns 30 s MP3; lyria-3.5 returns a song of a couple of minutes (length steered by the prompt), MP3 or WAV. The answer carries no MIME field. The exact WAV value of response_format is not named in the docs: not tried on the device. Output: 44.1 kHz stereo with SynthID.",
+          "de": "Doku ai.google.dev/gemini-api/docs/music-generation gelesen 01.12.2026. Das Clip-Modell liefert immer 30 s MP3; lyria-3.5 ein Lied von einigen Minuten (Länge über den Prompt), MP3 oder WAV. Die Antwort enthält kein MIME-Feld. Der genaue WAV-Wert von response_format steht nicht in der Doku: am Gerät nicht erprobt. Ausgabe: 44,1 kHz Stereo mit SynthID."
+        }
+      },
       "openrouter_images": {
         "label": {
           "en": "OpenRouter Images API",
@@ -664,7 +676,23 @@
       {
         "id": "google-lyria",
         "engine": "google",
-        "match": "^lyria-",
+        "match": "^lyria-(3|3\\.5)",
+        "in": [
+          "text",
+          "image"
+        ],
+        "out": [
+          "audio"
+        ],
+        "call": "google_interactions_audio",
+        "chatList": false,
+        "status": "belegt",
+        "basis": "music generation guide read 2026-12-01: lyria-3-clip-preview, lyria-3-pro-preview, lyria-3.5 over POST /v1beta/interactions; image input up to 10 parts"
+      },
+      {
+        "id": "google-lyria-realtime",
+        "engine": "google",
+        "match": "^lyria-realtime",
         "in": [
           "text"
         ],
@@ -674,7 +702,7 @@
         "call": null,
         "chatList": false,
         "status": "vermutet",
-        "basis": "names lyria-3-clip-preview, lyria-3-pro-preview, lyria-realtime-exp (deprecations page); call type unknown, music, not planned"
+        "basis": "name lyria-realtime-exp (deprecations page); streaming, call type unknown, not planned"
       },
       {
         "id": "google-robotics",
@@ -895,6 +923,28 @@
         "note": {
           "en": "Output must be marked as AI-generated (KONZEPT 20.7).",
           "de": "Ausgabe ist als KI-erzeugt zu kennzeichnen (KONZEPT 20.7)."
+        }
+      },
+      "music.make": {
+        "label": {
+          "en": "Make a sound or a piece of music",
+          "de": "Klang oder Musik erzeugen"
+        },
+        "needs": {
+          "in": [
+            "text"
+          ],
+          "out": [
+            "audio"
+          ],
+          "calls": [
+            "google_interactions_audio"
+          ]
+        },
+        "mustLabel": true,
+        "note": {
+          "en": "heinzPAD (sound for pads, loops). Vendor-neutral slot: more routes (effect models) come with their own call. The model does not set the length of a short sound; the caller trims.",
+          "de": "heinzPAD (Klänge für Pads, Loops). Anbieterneutraler Platz: weitere Wege (Effektmodelle) kommen mit eigener Aufrufart. Das Modell stellt die Länge eines kurzen Klangs nicht ein; der Aufrufer schneidet zu."
         }
       },
       "speech.say": {
