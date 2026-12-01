@@ -9,7 +9,7 @@ const D = {
           off: 'The engine is not reachable.', none: 'No models found.', needKey: 'No key saved for this engine, or “Allow online” is off. Nothing was requested.',
           catalog: 'Catalog from the data (no network): models with a known price. With “Allow online” and a key the live list of the engine is shown instead.',
           loading: 'Loading …', fail: 'The list could not be read: {m}',
-          sCap: 'Takes and gives', sSet: 'Settings', sThink: 'Thinking', sMine: 'My notes', mNote: 'Note', mMeas: 'Measurements', mAdd: 'Add', mDel: 'Delete', mPh: 'e.g. 1.2 s on the phone', mNotePh: 'Own note about this model', mNone: 'none yet', mMeasured: 'measured by you', mStore: 'Stored on this device only.', rJson: 'JSON mode', jSchema: 'with schema', jObject: 'object only (schema in the prompt)', jNone: 'not available', jUnknown: 'not known', sPrice: 'Price', sLife: 'Life cycle', sRule: 'Data source',
+          sCap: 'Takes and gives', sSet: 'Settings', sThink: 'Thinking', sManage: 'Manage (Ollama)', pullPh: 'Model to load, e.g. qwen2.5:3b', pullGo: 'Load', pullWarn: 'Loading downloads the model from the internet (Ollama does it). Needs “Allow online”.', delGo: 'Delete {m}', delSure: 'Tap again to delete {m}', pulling: 'Loading {n}: {s}', pulled: '{n} loaded.', deleted: '{n} deleted.', mFail: 'Failed: {m}',  sMine: 'My notes', mNote: 'Note', mMeas: 'Measurements', mAdd: 'Add', mDel: 'Delete', mPh: 'e.g. 1.2 s on the phone', mNotePh: 'Own note about this model', mNone: 'none yet', mMeasured: 'measured by you', mStore: 'Stored on this device only.', rJson: 'JSON mode', jSchema: 'with schema', jObject: 'object only (schema in the prompt)', jNone: 'not available', jUnknown: 'not known', sPrice: 'Price', sLife: 'Life cycle', sRule: 'Data source',
           in: 'in', out: 'out', call: 'call', unknown: 'not known', excluded: 'excluded from slots (shut down)',
           st_on: 'works', st_off: 'ignored', st_error: 'error', st_unknown: 'unchecked', st_fixed: 'fixed', st_config: 'server setting',
           imgOut: 'makes images', audioOut: 'speaks', videoOut: 'makes video', imgIn: 'reads images', audioIn: 'hears', think: 'thinks', reroute: 'rerouted', retire: 'retiring', excludedTag: 'shut down',
@@ -23,7 +23,7 @@ const D = {
           off: 'Die Engine ist nicht erreichbar.', none: 'Keine Modelle gefunden.', needKey: 'Für diese Engine fehlt der Schlüssel, oder „Online erlauben“ ist aus. Es wurde nichts angefragt.',
           catalog: 'Katalog aus den Daten (ohne Netz): Modelle mit bekanntem Preis. Mit „Online erlauben“ und Schlüssel erscheint stattdessen die Live-Liste der Engine.',
           loading: 'Lade …', fail: 'Die Liste ließ sich nicht lesen: {m}',
-          sCap: 'Nimmt und gibt', sSet: 'Regler', sThink: 'Denken', sMine: 'Meine Notizen', mNote: 'Notiz', mMeas: 'Messwerte', mAdd: 'Hinzufügen', mDel: 'Löschen', mPh: 'z. B. 1,2 s auf dem Handy', mNotePh: 'Eigene Notiz zu diesem Modell', mNone: 'noch keine', mMeasured: 'von dir gemessen', mStore: 'Nur auf diesem Gerät gespeichert.', rJson: 'JSON-Modus', jSchema: 'mit Schema', jObject: 'nur Objekt (Schema im Prompt)', jNone: 'nicht verfügbar', jUnknown: 'nicht bekannt', sPrice: 'Preis', sLife: 'Lebenslauf', sRule: 'Datenquelle',
+          sCap: 'Nimmt und gibt', sSet: 'Regler', sThink: 'Denken', sManage: 'Verwalten (Ollama)', pullPh: 'Zu ladendes Modell, z. B. qwen2.5:3b', pullGo: 'Laden', pullWarn: 'Laden holt das Modell aus dem Internet (das macht Ollama). Braucht „Online erlauben“.', delGo: '{m} löschen', delSure: 'Nochmal tippen: {m} löschen', pulling: 'Lade {n}: {s}', pulled: '{n} geladen.', deleted: '{n} gelöscht.', mFail: 'Fehlgeschlagen: {m}',  sMine: 'Meine Notizen', mNote: 'Notiz', mMeas: 'Messwerte', mAdd: 'Hinzufügen', mDel: 'Löschen', mPh: 'z. B. 1,2 s auf dem Handy', mNotePh: 'Eigene Notiz zu diesem Modell', mNone: 'noch keine', mMeasured: 'von dir gemessen', mStore: 'Nur auf diesem Gerät gespeichert.', rJson: 'JSON-Modus', jSchema: 'mit Schema', jObject: 'nur Objekt (Schema im Prompt)', jNone: 'nicht verfügbar', jUnknown: 'nicht bekannt', sPrice: 'Preis', sLife: 'Lebenslauf', sRule: 'Datenquelle',
           in: 'ein', out: 'aus', call: 'Aufruf', unknown: 'nicht bekannt', excluded: 'aus den Plätzen genommen (abgeschaltet)',
           st_on: 'wirkt', st_off: 'ignoriert', st_error: 'Fehler', st_unknown: 'ungeprüft', st_fixed: 'fest', st_config: 'Servereinstellung',
           imgOut: 'erzeugt Bilder', audioOut: 'spricht', videoOut: 'erzeugt Video', imgIn: 'liest Bilder', audioIn: 'hört', think: 'denkt', reroute: 'umgeleitet', retire: 'läuft aus', excludedTag: 'abgeschaltet',
@@ -157,7 +157,17 @@ function zeichneKopf() {
     const n = SLOTS.filter((k) => vergleich || k === 'a').map((k) => slot[k].hinweis).filter((x, i, a) => x && a.indexOf(x) === i);
     $('note').hidden = !n.length; $('note').textContent = n.join(' ');
 }
-function zeichne() { zeichneKopf(); tabelle(); }
+let verwMsg = '', delArm = false, ladeLaeuft = false;
+function verwalten() {
+    const host = $('manage'), a = slot.a;
+    host.hidden = a.eng !== 'ollama';
+    if (host.hidden) return;
+    host.innerHTML = '<h4>' + esc(t('sManage')) + '</h4><div class="m-row"><div class="m-addrow"><input id="pull-name" class="m-meas-in" type="text" placeholder="' + esc(t('pullPh')) + '"><button type="button" id="pull-go" class="m-add"' + (ladeLaeuft ? ' disabled' : '') + '>' + esc(t('pullGo')) + '</button></div>'
+        + '<div class="m-src">' + esc(t('pullWarn')) + '</div>'
+        + (a.model ? '<button type="button" id="del-go" class="m-delbtn' + (delArm ? ' sure' : '') + '">' + esc(t(delArm ? 'delSure' : 'delGo', { m: a.model })) + '</button>' : '')
+        + '<div id="verw-msg" class="m-src">' + esc(verwMsg) + '</div></div>';
+}
+function zeichne() { zeichneKopf(); verwalten(); tabelle(); }
 async function lade(k) {
     const sl = slot[k], p = PV.get(sl.eng);
     sl.liste = null; sl.hinweis = ''; sl.model = ''; zeichne();
@@ -176,10 +186,26 @@ async function lade(k) {
 async function start() {
     Heinz.header({ sub: { en: D.en.sub, de: D.de.sub }, back: '/' });
     SLOTS.forEach((k) => {
-        $('eng-' + k).addEventListener('change', (e) => { slot[k].eng = e.target.value; lade(k); });
+        $('eng-' + k).addEventListener('change', (e) => { slot[k].eng = e.target.value; if (k === 'a') { delArm = false; verwMsg = ''; } lade(k); });
         $('mod-' + k).addEventListener('change', (e) => { slot[k].model = e.target.value; tabelle(); });
     });
     $('cmp').addEventListener('change', (e) => { vergleich = e.target.checked; if (vergleich && slot.b.liste === null) lade('b'); zeichne(); });
+    $('manage').addEventListener('click', async (e) => {
+        if (e.target.closest('#pull-go')) {
+            const n = $('pull-name').value.trim(); if (!n || ladeLaeuft) return;
+            ladeLaeuft = true; $('pull-go').disabled = true;
+            try {
+                await PV.pull('ollama', n, { onProgress: (p) => { const pc = p.total ? Math.round(100 * p.completed / p.total) + ' %' : p.status; verwMsg = t('pulling', { n, s: pc }); const m = $('verw-msg'); if (m) m.textContent = verwMsg; } });
+                verwMsg = t('pulled', { n }); ladeLaeuft = false; slot.a.model = n; await lade('a'); if ((slot.a.liste || []).indexOf(n) >= 0) { slot.a.model = n; zeichne(); }
+            } catch (err) { ladeLaeuft = false; verwMsg = t('mFail', { m: (err.kind ? err.kind + ': ' : '') + (err.message || err) }); verwalten(); }
+        } else if (e.target.closest('#del-go')) {
+            if (!delArm) { delArm = true; verwalten(); return; }
+            const n = slot.a.model; delArm = false;
+            try { await PV.remove('ollama', n); verwMsg = t('deleted', { n }); await lade('a'); }
+            catch (err) { verwMsg = t('mFail', { m: (err.kind ? err.kind + ': ' : '') + (err.message || err) }); verwalten(); }
+        }
+    });
+    $('mod-a').addEventListener('change', () => { delArm = false; verwalten(); });
     const sheet = $('sheet');
     sheet.addEventListener('change', (e) => {
         const ta = e.target.closest && e.target.closest('.m-note-in'); if (!ta) return;

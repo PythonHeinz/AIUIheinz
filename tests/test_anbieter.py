@@ -168,6 +168,37 @@ class AnbieterTests(unittest.TestCase):
             self.assertIn(e["json"]["mode"], ("schema", "object", "none"), k)
             self.assertIn(e["json"]["status"], ("belegt", "drittquelle", "vermutet", "gemessen"), k)
 
+    # ---- model management (Ollama) ----
+    PULL_OK = "\n".join(json.dumps(x) for x in ({"status": "pulling manifest"}, {"status": "pulling abc", "total": 100, "completed": 40}, {"status": "success"})) + "\n"
+
+    def test_pull_streams_progress_and_needs_online(self):
+        calls = []
+        pg = self.page({"**/localhost:11434/api/pull": lambda r: (calls.append(r.request.method), r.fulfill(status=200, body=self.PULL_OK))})
+        r = pg.evaluate("""async () => { const { HeinzProviders: P } = await import('/lib/providers.js'); try { await P.pull('ollama', 'm:1b'); } catch (e) { return [e.kind, e.code]; } }""")
+        self.assertEqual(r, ["aus", "ONLINE_BLOCKED"]); self.assertEqual(calls, [])   # nothing sent without "Allow online"
+        r = pg.evaluate("""async () => { const { HeinzProviders: P } = await import('/lib/providers.js'); P.setOnlineAllowed(true); const seen = [];
+            const ok = await P.pull('ollama', 'm:1b', { onProgress: (p) => seen.push(p.status + ':' + p.completed + '/' + p.total) }); return [ok, seen]; }""")
+        self.assertEqual(r[0], True); self.assertIn("pulling abc:40/100", r[1]); self.assertEqual(self.bodies[-1], {"model": "m:1b", "stream": True})
+
+    def test_pull_error_line_and_missing_success(self):
+        pg = self.page({"**/localhost:11434/api/pull": lambda r: r.fulfill(status=200, body=json.dumps({"error": "pull model manifest: file does not exist"}) + "\n")})
+        r = pg.evaluate("""async () => { const { HeinzProviders: P } = await import('/lib/providers.js'); P.setOnlineAllowed(true); try { await P.pull('ollama', 'x'); } catch (e) { return [e.kind, e.code, e.message]; } }""")
+        self.assertEqual(r, ["dienst", "ENGINE", "pull model manifest: file does not exist"])
+        pg2 = self.page({"**/localhost:11434/api/pull": lambda r: r.fulfill(status=200, body=json.dumps({"status": "pulling manifest"}) + "\n")})
+        r = pg2.evaluate("""async () => { const { HeinzProviders: P } = await import('/lib/providers.js'); P.setOnlineAllowed(true); try { await P.pull('ollama', 'x'); } catch (e) { return [e.kind]; } }""")
+        self.assertEqual(r, ["dienst"])
+
+    def test_remove_uses_delete_and_only_ollama(self):
+        seen = []
+        pg = self.page({"**/localhost:11434/api/delete": lambda r: (seen.append(r.request.method), r.fulfill(status=200, body=""))})
+        r = pg.evaluate("""async () => { const { HeinzProviders: P } = await import('/lib/providers.js'); return await P.remove('ollama', 'm:1b'); }""")
+        self.assertEqual((r, seen, self.bodies[-1]), (True, ["DELETE"], {"model": "m:1b"}))
+        r = pg.evaluate("""async () => { const { HeinzProviders: P } = await import('/lib/providers.js'); try { await P.remove('litert', 'x'); } catch (e) { return e.kind; } }""")
+        self.assertEqual(r, "modell")
+        pg2 = self.page({"**/localhost:11434/api/delete": lambda r: r.fulfill(status=404, body='{"error":"model not found"}')})
+        r = pg2.evaluate("""async () => { const { HeinzProviders: P } = await import('/lib/providers.js'); try { await P.remove('ollama', 'zz'); } catch (e) { return e.kind; } }""")
+        self.assertEqual(r, "modell")
+
 
 if __name__ == "__main__":
     unittest.main()

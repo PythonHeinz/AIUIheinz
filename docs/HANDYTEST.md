@@ -598,3 +598,6 @@ Der Prüfstand ist **nicht im Hub**. Nach `git pull` und `bash start.sh` die Adr
 
 ## Anbieter-Schicht (JSON-Modus, Zeitgrenze, Fehlerart) – 01.12.2026
 Seite `http://localhost:3000/tools/models/json-probe.html`. Am Gerät bestätigt (Entwickler, 01.12.2026): Ollama `qwen2.5:3b` mit Schema, Zeitgrenze 5 s (`zeit`), falscher Groq-Schlüssel (`key`), Flugmodus (`netz`), „Online erlauben“ aus (`aus`), Google kompatibel und nativ mit Schema. Offen: OpenRouter, Groq, Mistral mit gültigem Schlüssel; `leer`, `zu-lang` und `format` nur simuliert getestet.
+
+## Modellverwaltung (Hub → Modelle, Ollama) – 01.12.2026
+Prüfen: (1) „Online erlauben“ aus, ein kleines Modell laden (zum Beispiel `smollm2:135m`): Fehler `aus`, nichts wird geladen. (2) „Online erlauben“ an, nochmal laden: Fortschritt in Prozent, danach steht das Modell in der Liste. (3) Dasselbe Modell löschen: erster Tipp färbt den Knopf rot, zweiter löscht; es verschwindet aus der Liste. Falls (2) oder (3) mit `netz` scheitern, lässt Ollama POST/DELETE von `localhost:3000` nicht zu (CORS).

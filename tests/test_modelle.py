@@ -1,5 +1,5 @@
 """Modellverzeichnis (tools/models): Node-Tests der Blatt-Logik, Strukturregeln und Seite mit simuliertem Ollama."""
-import os, re, shutil, subprocess, sys, unittest
+import json, os, re, shutil, subprocess, sys, unittest
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from helpers import Server
 from playwright.sync_api import sync_playwright
@@ -102,7 +102,7 @@ class ModelsPageTests(unittest.TestCase):
         pg = self.page()
         pg.wait_for_selector("#sheet .m-tile")
         pg.fill(".m-note-in", "gut fuer JSON"); pg.locator(".m-note-in").blur()
-        pg.fill(".m-meas-in", "1,2 s auf dem Handy"); pg.click(".m-add")
+        pg.fill("#sheet .m-meas-in", "1,2 s auf dem Handy"); pg.click("#sheet .m-add")
         pg.wait_for_selector(".m-meas")
         self.assertIn("1,2 s", pg.locator(".m-meas").inner_text())
         pg.reload(); pg.wait_for_selector(".m-note-in")
@@ -115,6 +115,37 @@ class ModelsPageTests(unittest.TestCase):
         pg.click(".m-del"); pg.wait_for_function("document.querySelectorAll('.m-meas').length === 0")
         self.assertEqual([u for u in self.out if "11434" not in u and "localhost:3000" not in u and "127.0.0.1" not in u], [])
         pg.close()
+
+    def test_manage_pull_and_delete(self):
+        pg = self.br.new_page(viewport={"width": 426, "height": 803}); self.addCleanup(pg.close)
+        tags = {"models": [{"name": "gemma2:2b"}]}; seen = []
+        def tags_route(r):
+            if r.request.url.endswith("/api/tags"): r.fulfill(status=200, content_type="application/json", body=json.dumps(tags))
+            elif r.request.url.endswith("/api/pull"):
+                tags["models"].append({"name": "new:1b"})
+                seen.append("pull"); r.fulfill(status=200, body=json.dumps({"status": "pulling x", "total": 10, "completed": 5}) + "\n" + json.dumps({"status": "success"}) + "\n")
+            elif r.request.url.endswith("/api/delete"):
+                tags["models"] = [m for m in tags["models"] if m["name"] != "new:1b"]; seen.append("delete"); r.fulfill(status=200, body="")
+            else: r.fulfill(status=200, body="{}")
+        pg.route("**/localhost:11434/**", tags_route)
+        pg.goto(self.srv.base + "/tools/models/index.html"); pg.wait_for_selector("#manage:not([hidden])")
+        pg.evaluate("localStorage.setItem('heinz_online', 'true')")
+        pg.fill("#pull-name", "new:1b"); pg.click("#pull-go")
+        pg.wait_for_function("document.querySelector('#verw-msg').textContent.includes('loaded')")
+        self.assertEqual(pg.input_value("#mod-a"), "new:1b")
+        pg.click("#del-go")
+        self.assertIn("Tap again", pg.locator("#del-go").inner_text()); self.assertEqual(seen, ["pull"])   # first tap only arms it
+        pg.click("#del-go")
+        pg.wait_for_function("document.querySelector('#verw-msg').textContent.includes('deleted')")
+        self.assertEqual(seen, ["pull", "delete"])
+        self.assertEqual(pg.locator("#mod-a option").count(), 1)
+        pg.select_option("#eng-a", "google"); self.assertTrue(pg.locator("#manage").is_hidden())
+
+    def test_pull_without_online_shows_the_reason_and_sends_nothing(self):
+        pg = self.page(); pg.wait_for_selector("#manage:not([hidden])")
+        pg.fill("#pull-name", "x:1b"); pg.click("#pull-go")
+        pg.wait_for_function("document.querySelector('#verw-msg').textContent.includes('aus')")
+        self.assertEqual([u for u in self.out if "/api/pull" in u], [])
 
 
 if __name__ == "__main__":

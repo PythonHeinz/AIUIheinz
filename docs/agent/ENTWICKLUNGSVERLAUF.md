@@ -1407,3 +1407,7 @@ Name vom Entwickler beschlossen: **heinzPAD**, id `heinzpad`. Nur Phase 0, kein 
 - Tests: `tests/test_modelle.py` (Speichern, Neuladen, anderes Modell hat eigene Notizen, Löschen, keine Anfrage nach außen). Nur simuliert getestet.
 - Offen: Stufe 2 (Ollama laden und löschen, berührt `server.py`, braucht Freigabe).
 - Handytest 01.12.2026 14:16: Modellverzeichnis Stufe 3, Notiz bleibt nach Neustart erhalten (Entwickler).
+
+## 01.12.2026 – Modellverzeichnis Stufe 2: Ollama-Modelle laden und löschen (Strang AIUIheinz-Modelle, Fundament, Freigabe des Entwicklers 14:17)
+- `lib/providers.js`: neu `pull` (Fortschritt, nur mit „Online erlauben“) und `remove`, nur Ollama; `server.py` unberührt (Ollama nimmt die Aufrufe direkt vom Browser an, am Gerät zu bestätigen). Seite: Kachel „Verwalten (Ollama)“ mit Zweitipp-Löschen.
+- Tests: `tests/test_anbieter.py` (Fortschritt, ohne Haken keine Anfrage, Fehlerzeile, fehlendes `success`, `DELETE`, nur Ollama) mit Mutationsprobe je Regel; `tests/test_modelle.py` (Laden und Löschen über die Seite, ohne Haken kein Aufruf). Nur simuliert getestet.
