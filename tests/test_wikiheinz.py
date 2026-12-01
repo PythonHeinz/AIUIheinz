@@ -525,5 +525,63 @@ class ZimRohTests(unittest.TestCase):
             self.assertTrue(os.path.exists(os.path.join(d, "roh", "Sokrates.html")))
 
 
+class WikiServerImportTests(unittest.TestCase):
+    """Import on the server in the background (wissenserver.py): the page only starts it and shows the progress; the data lies in the SQLite file, not in the browser."""
+    @classmethod
+    def setUpClass(cls):
+        cls.server = Server(speicher=True).start()
+        os.makedirs(os.path.join(cls.server.data, "wiki"), exist_ok=True)
+        with gzip.open(os.path.join(cls.server.data, "wiki", "wikipedia-de_2026-10.jsonl.gz"), "wt", encoding="utf-8") as f:
+            f.write("\n".join(LINES) + "\n")
+        cls.pw = sync_playwright().start()
+        cls.browser = cls.pw.chromium.launch()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.browser.close()
+        cls.pw.stop()
+        cls.server.stop()
+
+    def open(self, ctx=None):
+        ctx = ctx or self.browser.new_context(viewport={"width": 426, "height": 803})
+        page = ctx.new_page()
+        self.outside = []
+        page.on("request", lambda r: self.outside.append(r.url) if not r.url.startswith(self.server.base) and not r.url.endswith("localhost:11434/api/ps") and not r.url.startswith("blob:") and not r.url.startswith("data:") else None)
+        page.goto(self.server.base + URL)
+        page.wait_for_function("window.__wikiReady === true")
+        return ctx, page
+
+    def test_server_import_runs_in_the_background_and_survives_cleared_browser_data(self):
+        ctx, page = self.open()
+        try:
+            page.click("#tabs [data-tab=quellen]")
+            page.wait_for_selector("#srv-panel:not([hidden])")
+            self.assertIn("wikipedia-de_2026-10.jsonl.gz", page.inner_text("#srv-files"))
+            page.click("#srv-files [data-srv]")
+            page.wait_for_function("document.querySelector('#quellen').textContent.includes('complete')", timeout=20000)
+            self.assertIn("Wikipedia (de, offline)", page.inner_text("#quellen"))
+            page.click("#tabs [data-tab=stoebern]")
+            page.fill("#q", "socr")
+            page.wait_for_selector(".wh-hit")
+            self.assertEqual(page.locator(".wh-hit b").first.inner_text(), "Sokrates")
+            n = page.evaluate("""() => new Promise((res) => { const r = indexedDB.open('heinz_wikiheinz'); r.onsuccess = () => { const c = r.result.transaction('eintraege').objectStore('eintraege').count(); c.onsuccess = () => { r.result.close(); res(c.result); }; }; })""")
+            self.assertEqual(n, 0, "nothing of the Wikipedia lies in the browser, it is on the server")
+            self.assertEqual(self.outside, [], "no request leaves the device")
+        finally:
+            ctx.close()
+        ctx2, page2 = self.open()        # a new context = cleared browser data
+        try:
+            page2.click("#tabs [data-tab=quellen]")
+            page2.wait_for_function("document.querySelector('#quellen').textContent.includes('complete')")
+            page2.click("#tabs [data-tab=stoebern]")
+            page2.fill("#q", "koln")
+            page2.wait_for_selector(".wh-hit b:text-is('Köln')")
+            page2.click(".wh-hit")
+            page2.wait_for_selector("#v-art:not([hidden])")
+            self.assertIn("am Rhein", page2.inner_text("#a-text"))
+        finally:
+            ctx2.close()
+
+
 if __name__ == "__main__":
     unittest.main()
