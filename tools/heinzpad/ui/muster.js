@@ -2,13 +2,23 @@
  * Das Muster liegt im Set (`S.set.muster`, je Pad eine Spur, die beim ersten Antippen eines Schritts angelegt wird); Änderungen wirken sofort, auch während es spielt. */
 import { S, K, t, sichern, pad, padNr, laden, msg } from './state.js';
 import { musterBereinigen, beatFuellen, GRENZEN } from '../mod/set.js';
+import { HeinzProviders as PV } from '../../../lib/providers.js';
+import { rolleVon, luckenAuftrag, ghostPruefen, variieren } from '../mod/kimuster.js';
 
 const $ = (id) => document.getElementById(id);
 let seite = 0, alle = false, variante = 0, clearZeit = 0;
+let ghost = null, ac = null;   // ghost: { art: 'var'|'luecken', seed, spuren: { pad: bool[32] } }
 const SICHTBAR = 5;
 const padName = (nr) => pad(nr).name || t('padNr', { n: nr + 1 });
 
 function muster() { S.set.muster = musterBereinigen(S.set.muster); return S.set.muster; }
+/** Was der Takt-Geber spielt: das Muster, bei offener Vorschau mit den Ghost-Schritten (sie klingen live mit). */
+function spielMuster() {
+    const m = muster(); if (!ghost) return m;
+    const spuren = m.spuren.map((s) => (ghost.spuren[s.pad] ? Object.assign({}, s, { an: ghost.spuren[s.pad] }) : s));
+    Object.keys(ghost.spuren).forEach((k) => { if (!spuren.some((s) => s.pad === +k)) spuren.push({ pad: +k, stumm: false, an: ghost.spuren[k] }); });
+    return Object.assign({}, m, { spuren });
+}
 function aendern(fn) { fn(muster()); sichern(); }
 function bankPads() { const aus = []; for (let i = 0; i < GRENZEN.bank; i++) { const nr = padNr(i); if (pad(nr).klang) aus.push(nr); } return aus; }
 function spur(nr, anlegen) {
@@ -17,6 +27,7 @@ function spur(nr, anlegen) {
     return sp || null;
 }
 function statusText(idx) {
+    if (ghost) return;
     const m = muster();
     $('mu-status').textContent = t('muStatus', { n: idx >= 0 ? (idx % 16) + 1 + (m.schritte === 32 ? (idx >= 16 ? 16 : 0) : 0) : '\u2013', s: K.musterLaeuft() ? t('muSync') : t('muSteht') });
 }
@@ -49,8 +60,8 @@ export function zeichnen() {
     const pads = bankPads(), zeigen = alle ? pads : pads.slice(0, SICHTBAR);
     $('mu-mehr').hidden = pads.length <= SICHTBAR; $('mu-mehr').textContent = t(alle ? 'muWeniger' : 'muMehr', { n: pads.length });
     $('mu-leer').hidden = !!pads.length; nums.hidden = !pads.length;
-    $('mu-fuellen').disabled = !pads.length;
-    playLabel(); statusText(-1);
+    $('mu-beat').disabled = !pads.length; $('mu-var').disabled = $('mu-fuellen').disabled = !pads.length;
+    playLabel(); statusText(-1); ghostLeiste();
     zeigen.forEach((nr, z) => {
         const p = pad(nr), sp = spur(nr, false), meta = p.klang && S.klaenge.get(p.klang);
         const zeile = document.createElement('div'); zeile.className = 'mu-spur hp-c' + p.farbe;
@@ -59,14 +70,19 @@ export function zeichnen() {
         const l2 = document.createElement('b'); l2.textContent = padName(nr);
         nm.append(l1, l2); if (meta && meta.ki) { const k = document.createElement('small'); k.textContent = '[AI]'; nm.appendChild(k); }
         nm.addEventListener('click', async () => { await K.starten(); const q = pad(nr), b = q.klang && (K.gepuffert(q.klang) || await laden(q.klang)); if (b) K.druecken(nr, Object.assign({}, q, { modus: 'einmal' }), b, { einrasten: false }); });
-        zeile.appendChild(nm);
+        const nk = document.createElement('div'); nk.className = 'mu-nk'; nk.appendChild(nm);
+        const lk = document.createElement('button'); lk.type = 'button'; lk.className = 'mu-lock'; const gesperrt = !!(sp && sp.lock);
+        lk.textContent = gesperrt ? '\u{1F512}' : '\u{1F513}'; lk.setAttribute('aria-pressed', gesperrt ? 'true' : 'false'); lk.setAttribute('aria-label', t('muLock')); lk.title = t('muLock');
+        lk.addEventListener('click', () => { let s2; aendern(() => { s2 = spur(nr, true); s2.lock = !s2.lock; }); lk.textContent = s2.lock ? '\u{1F512}' : '\u{1F513}'; lk.setAttribute('aria-pressed', s2.lock ? 'true' : 'false'); zeile.classList.toggle('gesperrt', !!s2.lock); });
+        nk.appendChild(lk); zeile.classList.toggle('gesperrt', gesperrt); zeile.appendChild(nk);
+        const gh = ghost && ghost.spuren[nr];
         const r = document.createElement('div'); r.className = 'mu-schritte';
         for (let i = 0; i < 16; i++) {
             const idx = seite * 16 + i, an = !!(sp && sp.an[idx]), b = document.createElement('button'); b.type = 'button';
-            b.className = 'mu-s' + (an ? ' on' : '') + (i % 4 === 3 && i < 15 ? ' gap' : ''); b.dataset.i = idx; b.dataset.nr = nr;
+            b.className = 'mu-s' + (an ? ' on' : '') + (gh && gh[idx] && !an ? ' geist' : '') + (gh && an && !gh[idx] ? ' weg' : '') + (i % 4 === 3 && i < 15 ? ' gap' : ''); b.dataset.i = idx; b.dataset.nr = nr;
             b.setAttribute('aria-label', t('muSchritt', { n: idx + 1 })); b.setAttribute('aria-pressed', an ? 'true' : 'false');
             b.addEventListener('click', () => {
-                aendern(() => { const s2 = spur(nr, true); s2.an[idx] = !s2.an[idx]; b.classList.toggle('on', s2.an[idx]); b.setAttribute('aria-pressed', s2.an[idx] ? 'true' : 'false'); });
+                aendern(() => { const s2 = spur(nr, true); s2.an[idx] = !s2.an[idx]; if (gh) gh[idx] = s2.an[idx]; b.classList.remove('geist', 'weg'); b.classList.toggle('on', s2.an[idx]); b.setAttribute('aria-pressed', s2.an[idx] ? 'true' : 'false'); });
             });
             r.appendChild(b);
         }
@@ -74,8 +90,49 @@ export function zeichnen() {
     });
 }
 
+function ghostLeiste() {
+    const an = !!ghost; $('mu-ghostbar').hidden = !an; $('mu-ki').hidden = an;
+    if (an) { let n = 0; Object.keys(ghost.spuren).forEach((k) => { const sp = spur(+k, false); for (let i = 0; i < muster().schritte; i++) if (!!ghost.spuren[k][i] !== !!(sp && sp.an[i])) n++; }); $('mu-status').textContent = t('muGhostInfo', { n }); }
+    $('mu-hum').setAttribute('aria-pressed', muster().humanize ? 'true' : 'false'); $('mu-hum').classList.toggle('on', !!muster().humanize);
+}
+function ghostWeg() { ghost = null; zeichnen(); }
+function ghostUebernehmen() {
+    if (!ghost) return; const g = ghost; ghost = null;
+    aendern(() => { Object.keys(g.spuren).forEach((k) => { const s = spur(+k, true); s.an = g.spuren[k].slice(0, 32).concat(new Array(32).fill(false)).slice(0, 32).map(Boolean); }); }); zeichnen();
+}
+function offeneSpuren() {   // alle Tasten der Bank mit Klang als Spur-Beschreibung für Variation und Modell
+    const n = muster().schritte;
+    return bankPads().map((nr) => { const sp = spur(nr, false), p = pad(nr); return { pad: nr, name: padName(nr), rolle: rolleVon(p.name, p.farbe), lock: !!(sp && sp.lock), an: sp ? sp.an.slice(0, 32) : new Array(32).fill(false), n }; });
+}
+function variationBauen(seed) {
+    const n = muster().schritte, sp = offeneSpuren().filter((s) => !s.lock && s.an.slice(0, n).some(Boolean)); if (!sp.length) { msg(t('muVarKeine'), 'warn'); return; }
+    ghost = { art: 'var', seed, spuren: {} };
+    sp.forEach((s) => { ghost.spuren[s.pad] = variieren(s.an, n, seed * 31 + s.pad, 0.25); });
+    zeichnen();
+}
+async function lueckenBauen() {
+    const n = muster().schritte, sp = offeneSpuren(); if (!sp.some((s) => !s.lock)) { msg(t('muNichtGesperrt'), 'warn'); return; }
+    const d = PV.chatDefault(); if (!d.model) { msg(t('muKeinModell'), 'warn'); return; }
+    const pv = PV.get(d.provider); if (!pv || !pv.local) { msg(t('muNurLokal'), 'warn'); return; }   // nie nach außen: nur Modelle auf diesem Gerät
+    const a = luckenAuftrag({ bpm: S.set.bpm, schritte: n, spuren: sp });
+    ac = new AbortController(); $('mu-fuellen').textContent = t('muStop'); msg(t('muDenkt'), '');
+    $('mu-fuellen').dataset.laeuft = '1';
+    try {
+        try { await PV.prepare(d.provider, d.model); } catch (e) { /* die Anfrage meldet ein echtes Problem */ }
+        const rt = PV.runtime(d.provider, d.model) || {};
+        const r = await PV.chat(d.provider, { model: d.model, system: a.system, messages: [{ role: 'user', content: a.user }], schema: a.schema, signal: ac.signal, timeoutMs: 90000,
+            options: Object.assign({}, rt.options || {}, { temperature: 0.4, num_predict: 256 + 24 * sp.length }), keepAlive: rt.keepAlive });
+        const v = ghostPruefen(r.text, sp, n);
+        if (v.fehler) { msg(t('muModellFehler'), 'warn'); return; }
+        if (!v.ghost.length) { msg(t('muKeineLuecken'), 'warn'); return; }
+        ghost = { art: 'luecken', seed: 0, spuren: {} }; v.ghost.forEach((g) => { ghost.spuren[g.pad] = g.an.concat(new Array(32).fill(false)).slice(0, 32); });
+        msg('', ''); zeichnen();
+    } catch (e) { if (!(e && e.name === 'AbortError')) msg(t('muModellFehler'), 'warn'); }
+    finally { ac = null; delete $('mu-fuellen').dataset.laeuft; $('mu-fuellen').textContent = t('muLuecken'); }
+}
+
 export function init() {
-    K.setzeMuster(() => (S.set ? muster() : null), (nr) => { const p = pad(nr), b = p.klang ? K.gepuffert(p.klang) : null; return b ? { pad: p, buf: b } : null; });
+    K.setzeMuster(() => (S.set ? spielMuster() : null), (nr) => { const p = pad(nr), b = p.klang ? K.gepuffert(p.klang) : null; return b ? { pad: p, buf: b } : null; });
     $('mu-play').addEventListener('click', () => {
         if (K.musterLaeuft()) { K.musterStopp(); zeichnen(); return; }
         K.starten(); K.setzeTakt({ bpm: S.set.bpm, quant: S.set.quant, raster: S.set.raster, klick: S.set.klick }); K.musterStart(); zeichnen();
@@ -85,14 +142,19 @@ export function init() {
     $('mu-mehr').addEventListener('click', () => { alle = !alle; zeichnen(); });
     $('mu-aus').addEventListener('click', () => {   // zweimal tippen: ein Fehltipp löscht kein Muster
         if (Date.now() - clearZeit > 4000) { clearZeit = Date.now(); msg(t('muClearFrage'), 'warn'); return; }
-        clearZeit = 0; msg('', ''); aendern((mm) => { mm.spuren.forEach((sp) => sp.an.fill(false)); }); zeichnen();
+        clearZeit = 0; ghost = null; msg('', ''); aendern((mm) => { mm.spuren.forEach((sp) => sp.an.fill(false)); }); zeichnen();
     });
-    $('mu-fuellen').addEventListener('click', () => {
+    $('mu-beat').addEventListener('click', () => {
         const m = muster(), r = beatFuellen(bankPads().map((nr) => ({ nr, name: pad(nr).name, farbe: pad(nr).farbe })), m.schritte, variante);
         if (!Object.keys(r).length) { msg(t('muFuellenKeine'), 'warn'); return; }
-        variante++;
+        variante++; ghost = null;
         aendern(() => { Object.keys(r).forEach((nr) => { spur(+nr, true).an = r[nr]; }); }); zeichnen(); msg(t('muFuellenOk', { bpm: S.set.bpm }), '');
     });
+    $('mu-var').addEventListener('click', () => variationBauen(++variante));
+    $('mu-hum').addEventListener('click', () => { aendern((mm) => { mm.humanize = !mm.humanize; }); ghostLeiste(); msg(t(muster().humanize ? 'muHumAn' : 'muHumAus'), ''); });
+    $('mu-fuellen').addEventListener('click', () => { if (ac) { ac.abort(); return; } lueckenBauen(); });
+    $('mu-g-ok').addEventListener('click', ghostUebernehmen); $('mu-g-nein').addEventListener('click', ghostWeg);
+    $('mu-g-neu').addEventListener('click', () => { if (ghost && ghost.art === 'var') { const s = ghost.seed + 1; ghost = null; variationBauen(s); } else { ghost = null; zeichnen(); lueckenBauen(); } });
     document.querySelectorAll('#mu-zoom button').forEach((b) => b.addEventListener('click', () => { zoom = +b.dataset.z; zoomAnwenden(); }));
     $('mu-scroll').addEventListener('input', () => { const mx = $('mu-matrix'); mx.scrollLeft = (+$('mu-scroll').value / 1000) * (mx.scrollWidth - mx.clientWidth); });
     $('mu-matrix').addEventListener('scroll', scrollBalken, { passive: true });

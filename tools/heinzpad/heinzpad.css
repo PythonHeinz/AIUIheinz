@@ -254,3 +254,18 @@ body[data-ansicht="seq"] #mu-play { display: inline-flex; } .hp-bar #mu-play { f
 .mu-zoom { flex: 0 0 auto; margin: 0; min-width: 108px; } .mu-zoom button { min-height: 40px; }
 .mu-scroll { flex: none; width: 100%; margin: 0; accent-color: var(--acc); }
 .hp-bar .seg2 { flex: 1.6; min-width: 0; } .hp-bar #modus button { font-size: .74rem; padding: 0 2px; white-space: nowrap; } .hp-bar #mu-play { flex: 1.2; } .hp-bar .hp-stop { flex: 1; }
+
+/* KI im Sequencer: Schloss, Ghost-Schritte, Leisten */
+.mu-nk { position: sticky; left: 0; z-index: 3; flex: none; width: 90px; margin-right: 6px; display: flex; gap: 2px; background: var(--hp-karte, var(--card)); }
+.mu-nk .mu-name { position: static; flex: 1; width: auto; min-width: 0; height: auto; }
+.mu-lock { flex: 0 0 22px; border: 1px solid var(--hp-seg-kante); border-radius: 4px; background: var(--hp-seg); font-size: .7rem; padding: 0; cursor: pointer; color: var(--sub); }
+.mu-lock[aria-pressed="true"] { border-color: var(--c); background: color-mix(in srgb, var(--c) 25%, var(--hp-seg)); }
+.mu-spur.gesperrt .mu-s:not(.on) { opacity: .55; }
+.mu-nummern { margin-left: 96px; }
+.mu-s.geist { background: color-mix(in srgb, var(--c) 20%, transparent); border: 2px dashed var(--c); opacity: .85; }
+.mu-s.weg { background: transparent; border: 2px dashed var(--sub); opacity: .75; }
+.mu-ki { margin: 0; flex-wrap: nowrap; gap: 6px; } .mu-ki .pill { flex: 1; min-width: 0; min-height: 40px; font-size: .74rem; padding: 0 4px; white-space: nowrap; }
+.mu-ki #mu-hum[aria-pressed="true"] { background: var(--acc); color: var(--onacc); border-color: var(--acc); }
+.mu-ghostbar { margin: 0; flex-wrap: nowrap; gap: 6px; } .mu-ghostbar .pill { flex: 1; min-height: 44px; font-weight: 700; }
+.mu-aktionen #mu-beat { flex: 1; }
+.mu-zwei .mu-nk .mu-name { }

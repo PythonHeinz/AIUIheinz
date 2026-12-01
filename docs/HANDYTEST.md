@@ -599,3 +599,4 @@ Nach `git pull` und `bash start.sh`: Hub › Werkzeuge › heinzPAD.
 - HP1.21: Zurück-Geste: im Menü, im Editor, im Sequencer und im Looper jeweils von links wischen. Schließt sie zuerst diese Ebene und führt erst von den Tasten aus zum Hub?
 - HP1.22: Neue Optik: Tasten eckig, Segmentleisten bündig, KI-Vorlagen im 2-Spalten-Raster, Bibliothek als Zeilen, Menü in drei Farbkarten. Passt das Menü ohne Scrollen? Sind alle Tasten gut treffbar (mind. 36 px)?
 - HP1.23: Sequencer: Zoom 2x/3x, mit Balken und Wischen seitlich verschieben; sind die Schritte so gut treffbar? Läuft der Playhead beim Abspielen mit? Kopfzeile: Pfeil oben links führt zum Hub.
+- HP1.24: Sequencer-KI: Spur sperren (Schloss), „Variation“ und „Humanize“ ausprobieren; „Lücken füllen“ mit lokalem Modell (qwen2.5 oder gemma4, im Heinz Chat gewählt): kommt eine brauchbare Vorschau in wenigen Sekunden? Klingen die gestrichelten Schritte mit? Übernehmen, Neu, Verwerfen. Wie lange braucht das Modell?

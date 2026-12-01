@@ -63,6 +63,17 @@ const WV = await import(new URL('../tools/heinzpad/mod/wav.js', import.meta.url)
 const TA = await import(new URL('../tools/heinzpad/mod/tonart.js', import.meta.url));
 { const sr = 48000, y = new Float32Array(sr * 3), f = (m) => 440 * Math.pow(2, (m - 69) / 12); for (let i = 0; i < y.length; i++) y[i] = 0.3 * (Math.sin(2 * Math.PI * f(57) * i / sr) + 0.7 * Math.sin(2 * Math.PI * f(61) * i / sr) + 0.7 * Math.sin(2 * Math.PI * f(64) * i / sr) + Math.sin(2 * Math.PI * f(45) * i / sr));
   const r = TA.tonartErkennen(y, sr); ok(r && r.name === 'A major', 'Tonart A-Dur ' + JSON.stringify(r)); ok(TA.tonartErkennen(new Float32Array(sr), sr) === null, 'Tonart bei Stille'); }
+const KM = await import(new URL('../tools/heinzpad/mod/kimuster.js', import.meta.url));
+{ const sp = [{ pad: 0, name: 'Kick', rolle: 'kick', lock: false, an: [1,0,0,0,1,0,0,0] }, { pad: 1, name: 'Snare', rolle: 'snare', lock: true, an: [0,0,0,0,0,0,0,0] }, { pad: 2, name: 'Hat', rolle: 'hat', lock: false, an: [0,0,0,0,0,0,0,0] }];
+  const r = KM.ghostPruefen('Text {"ghost_tracks":[{"pad":0,"pattern":[0,0,0,0,0,0,1,0]},{"pad":1,"pattern":[1,1,1,1,1,1,1,1]},{"pad":2,"pattern":[1,0,1,0,1,0,1,0,1,1]},{"pad":9,"pattern":[1]}]}', sp, 8);
+  ok(r.ghost.length === 2 && r.verworfen === 2, 'ghostPruefen verwirft gesperrte und unbekannte Spuren');
+  ok(r.ghost[0].an[0] === true && r.ghost[0].an[4] === true && r.ghost[0].an[6] === true, 'vorhandene Einsen bleiben');
+  ok(r.ghost[1].an.length === 8, 'auf Länge gekürzt');
+  ok(KM.ghostPruefen('kein json', sp, 8).fehler === true, 'ungültige Antwort');
+  const v1 = KM.variieren([1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0], 16, 3, 0.25), v2 = KM.variieren([1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0], 16, 3, 0.25);
+  ok(JSON.stringify(v1) === JSON.stringify(v2) && v1.filter((x, i) => !!x !== !![1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0][i]).length === 4, 'variieren: reproduzierbar, 25 Prozent');
+  ok(KM.rolleVon('Hammond', 3) === 'sonst' && KM.rolleVon('Kick 2', 0) === 'kick', 'rolleVon');
+  const ac = KM.akzenteAus(Float32Array.from({ length: 16000 }, (_, i) => ((i - 4000 * Math.floor(i / 4000)) < 200 ? 0.8 : 0.0)), 8000, 4); ok(ac.every((x) => x === 1), 'akzenteAus findet Anschläge'); }
 const sd = new Float32Array(1000); for (let i = 300; i < 600; i++) sd[i] = Math.sin(i) * 0.5;
 const sg = S.stilleGrenzen(sd, 1000, 0.03, 0); ok(sg && sg.start >= 0.29 && sg.start <= 0.31 && sg.ende >= 0.59 && sg.ende <= 0.61, 'stilleGrenzen ' + JSON.stringify(sg));
 ok(S.stilleGrenzen(new Float32Array(100), 1000) === null, 'ganz still');
@@ -306,7 +317,7 @@ for (const fk of [0.5, 2]) {
             self.assertEqual(page.eval_on_selector_all(".mu-s.on", "e => e.length"), 2)
             page.click("#mu-aus")
             self.assertEqual(page.eval_on_selector_all(".mu-s.on", "e => e.length"), 0)
-            page.click("#mu-fuellen")   # Kick: 1, 9 (+Füllschlag), Snare: 5, 13
+            page.click("#mu-beat")   # Kick: 1, 9 (+Füllschlag), Snare: 5, 13
             self.assertGreaterEqual(page.eval_on_selector_all(".mu-s.on", "e => e.length"), 4)
             self.assertTrue(page.eval_on_selector(".mu-spur .mu-s[data-i='0']", "e => e.classList.contains('on')"))
             n = page.eval_on_selector_all(".mu-s.on", "e => e.length")
@@ -376,6 +387,55 @@ for (const fk of [0.5, 2]) {
             self.assertGreater(page.evaluate("document.getElementById('mu-matrix').scrollLeft"), 50)
             page.click("#mu-zoom [data-z='1']"); self.assertEqual(page.evaluate("document.getElementById('mu-matrix').scrollLeft"), 0)
             self.assertEqual(self.fehler, [])
+        finally:
+            ctx.close()
+
+    def test_ki_steuerung_sequencer(self):
+        ctx, page = self.seite()
+        try:
+            for i, nm in enumerate(["Kick", "Snare"]):
+                page.click(".hp-pad >> nth=%d" % i); page.fill("#ed-name", nm)
+                page.evaluate("""async () => { const f = %s; const dt = new DataTransfer(); dt.items.add(f); const i = document.getElementById('ed-datei'); i.files = dt.files; i.dispatchEvent(new Event('change')); }""" % self.WAV)
+                page.wait_for_function("document.getElementById('ed-klang').textContent.includes('ping')", timeout=8000); page.click("#ed-zu")
+            page.click("#ansicht [data-a='seq']"); page.click("#mu-beat")
+            n0 = page.eval_on_selector_all(".mu-s.on", "e => e.length")
+            page.click(".mu-spur >> nth=0 >> .mu-lock")   # Kick sperren
+            self.assertEqual(page.get_attribute(".mu-spur >> nth=0 >> .mu-lock", "aria-pressed"), "true")
+            page.click("#mu-var")
+            self.assertTrue(page.is_visible("#mu-ghostbar")); self.assertTrue(page.is_hidden("#mu-ki"))
+            self.assertEqual(page.eval_on_selector_all(".mu-spur >> nth=0 >> .mu-s.geist, .mu-spur >> nth=0 >> .mu-s.weg", "e => e.length"), 0)   # gesperrte Spur bleibt
+            self.assertGreater(page.eval_on_selector_all(".mu-s.geist, .mu-s.weg", "e => e.length"), 0)
+            page.click("#mu-g-nein"); self.assertTrue(page.is_hidden("#mu-ghostbar")); self.assertEqual(page.eval_on_selector_all(".mu-s.on", "e => e.length"), n0)
+            page.click("#mu-var"); page.click("#mu-g-neu"); self.assertTrue(page.is_visible("#mu-ghostbar"))
+            page.click("#mu-g-ok"); self.assertTrue(page.is_hidden("#mu-ghostbar")); self.assertEqual(page.eval_on_selector_all(".mu-s.geist, .mu-s.weg", "e => e.length"), 0)
+            page.click("#mu-hum"); self.assertEqual(page.get_attribute("#mu-hum", "aria-pressed"), "true")
+            page.click("#mu-fuellen")   # ohne gewähltes Modell: Hinweis, nichts geht raus
+            page.wait_for_function("document.getElementById('msg').textContent.includes('model')", timeout=4000)
+            # Lücken füllen mit simuliertem lokalem Ollama
+            page.evaluate("localStorage.setItem('heinz_chat_default', JSON.stringify({provider:'ollama', model:'qwen2.5:3b'}))")
+            antwort = json.dumps({"ghost_tracks": [{"pad": 1, "pattern": [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0]}, {"pad": 0, "pattern": [1] * 16}]})
+            def ollama(route):
+                u = route.request.url
+                if u.endswith("/api/tags"): return route.fulfill(status=200, content_type="application/json", body=json.dumps({"models": [{"name": "qwen2.5:3b"}]}))
+                if u.endswith("/api/ps"): return route.fulfill(status=200, content_type="application/json", body=json.dumps({"models": [{"name": "qwen2.5:3b"}]}))
+                if u.endswith("/api/show"): return route.fulfill(status=200, content_type="application/json", body="{}")
+                if u.endswith("/api/chat"):
+                    b = json.loads(route.request.post_data)
+                    if (b.get("options") or {}).get("num_predict") == 1: return route.fulfill(status=200, content_type="application/json", body=json.dumps({"done": True}))
+                    self.chatbody = b
+                    return route.fulfill(status=200, content_type="application/x-ndjson", body=json.dumps({"message": {"role": "assistant", "content": antwort}, "done": False}) + "\n" + json.dumps({"done": True}) + "\n")
+                return route.fulfill(status=200, content_type="application/json", body="{}")
+            page.route("**/localhost:11434/**", ollama)
+            self.chatbody = None
+            page.click("#mu-fuellen"); page.wait_for_selector("#mu-ghostbar:not([hidden])", timeout=8000)
+            user = json.loads([m for m in self.chatbody["messages"] if m["role"] == "user"][-1]["content"])
+            self.assertEqual(user["task"], "fill_gaps"); self.assertEqual(user["steps"], 16)
+            self.assertTrue(any(x["locked"] for x in user["tracks"]))
+            self.assertGreater(page.eval_on_selector_all(".mu-spur >> nth=1 >> .mu-s.geist", "e => e.length"), 0)
+            self.assertEqual(page.eval_on_selector_all(".mu-spur >> nth=0 >> .mu-s.geist", "e => e.length"), 0)   # gesperrte Spur ignoriert
+            page.click("#mu-g-ok"); self.assertGreater(page.eval_on_selector_all(".mu-s.on", "e => e.length"), n0 - 1)
+            self.assertEqual(self.fehler, [])
+            self.assertEqual([u for u in self.extern if "localhost:11434" not in u], [])
         finally:
             ctx.close()
 

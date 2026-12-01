@@ -39,9 +39,9 @@ export function musterBereinigen(m) {
         const nr = Math.round(Number(sp.pad));
         if (!(nr >= 0 && nr < GRENZEN.pads)) return null;
         const an = []; for (let i = 0; i < 32; i++) an.push(!!(sp.an && sp.an[i]));
-        return { pad: nr, stumm: sp.stumm === true, an };
+        return { pad: nr, stumm: sp.stumm === true, lock: sp.lock === true, an };
     }).filter(Boolean).slice(0, MUSTER.spuren);
-    return { schritte: MUSTER.schritteListe.includes(m.schritte) ? m.schritte : 16, spuren };
+    return { schritte: MUSTER.schritteListe.includes(m.schritte) ? m.schritte : 16, humanize: m.humanize === true, spuren };
 }
 
 export function neuesSet(name, id) {
