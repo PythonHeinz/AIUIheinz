@@ -99,7 +99,7 @@
             <!-- Reiter 1: Quelle und KI -->
             <div class="hp-tab" data-t="1">
                 <div class="hp-namezeile"><input type="text" id="ed-name" class="inp" maxlength="12" autocomplete="off" data-ph="padName" aria-label="Pad name"><div class="hp-farben" id="ed-farben"></div></div>
-                <div class="seg2 hp-quellen" id="ed-q"><button type="button" data-q="mik" data-i="q_mik"></button><button type="button" data-q="datei" data-i="q_datei"></button><button type="button" data-q="ki" data-i="q_ki"></button><button type="button" data-q="lib" data-i="q_lib"></button></div>
+                <div class="seg2 hp-quellen" id="ed-q"><button type="button" data-q="mik" data-i="q_mik"></button><button type="button" data-q="datei" data-i="q_datei"></button><button type="button" data-q="ki" data-i="q_ki"></button><button type="button" data-q="lib" data-i="q_lib"></button><button type="button" data-q="synth" data-i="q_synth"></button></div>
                 <p class="help hp-klangzeile" id="ed-klang"></p>
                 <div class="hp-qp" data-p="datei"><div class="hp-row"><button type="button" class="pill acc" id="ed-datei-btn" data-i="datei"></button></div><small class="help" data-i="dateiHilfe"></small></div>
                 <div class="hp-qp" data-p="mik"><div class="hp-row"><button type="button" class="pill" id="ed-mik" data-i="aufnehmen"></button></div><small class="help" id="ed-rec" data-i="mikHilfe"></small></div>
@@ -112,6 +112,14 @@
                     <p class="help hp-status" id="cl-status"></p>
                     <div class="hp-row"><button type="button" class="pill hp-ki-go" id="cl-go"></button><button type="button" class="pill" id="cl-stop" hidden data-i="abbrechen"></button></div>
                     <select id="cl-vorlage" hidden></select>
+                </div>
+                <div class="hp-qp" data-p="synth">
+                    <div class="hp-synth hp-k0"><b class="caps" data-i="syKit"></b>
+                        <div class="hp-row"><select id="sy-kit" class="sel" aria-label="Drum kit style"></select><button type="button" class="pill hp-ki-go" id="sy-kit-go" data-i="syKitGo"></button></div></div>
+                    <div class="hp-synth hp-k1"><b class="caps" data-i="syBass"></b>
+                        <div class="hp-row"><select id="sy-bass" class="sel" aria-label="Bass type"></select><select id="sy-wurzel" class="sel hp-wurzel" aria-label="Lowest note"><option value="24">C1</option><option value="36" selected>C2</option><option value="48">C3</option></select></div>
+                        <div class="hp-row"><button type="button" class="pill hp-ki-go" id="sy-bass-go" data-i="syBassGo"></button></div></div>
+                    <small class="help" id="sy-status" data-i="syHilfe"></small>
                 </div>
                 <div class="hp-qp" data-p="lib"><small class="help" data-i="libHinweis"></small><div class="hp-lib" id="ed-lib"></div></div>
                 <input type="file" id="ed-datei" accept="audio/*,.wav,.mp3,.ogg,.m4a" hidden>

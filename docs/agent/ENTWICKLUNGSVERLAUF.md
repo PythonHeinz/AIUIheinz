@@ -1520,3 +1520,10 @@ Auf Hinweis des Entwicklers (Bedienung leicht geändert; Fokus Engine, Modelle, 
 - Handytest: Die meisten KI-Vorlagen endeten mit Modellfehler. Alle 14 Prompts folgen jetzt dem Muster „Solo <Instrument> …, <Instrument> only, no …“ (ohne Markennamen, ohne „silence“, Einzelschläge als „one hit at a time with long gaps“). Ob das den Fehler behebt, zeigt der Handytest (HP1.26); der echte Fehlertext der API ist nicht bekannt.
 - Meldet die API einen Recitation-Block, erscheint ein verständlicher Hinweis mit Beispiel statt „Request failed“ (Editor und Looper).
 - Vermerk des Entwicklers: Akkordfolge bleibt draußen; später ein Kaossilator (Fläche, die Tonhöhe und Effekt steuert). Offene Ideen: Bass-Tonleiter auf eine Bank verteilen (1 Klang, 12 Pads chromatisch), lokaler Drum-/Bass-Synthesizer (Web Audio, offline), freie Sample-Packs per Datei laden.
+
+## 01.12.2026 – heinzPAD: eingebauter Drum- und Bass-Synthesizer (Strang AIUIheinz-Soundboard)
+- Anlass: Die KI-Klänge liefen oft in Modellfehler; der Entwickler will schnell brauchbare Drumkits und Bassinstrumente. Lösung ohne Cloud: `mod/synth.js` rendert mit `OfflineAudioContext` sofort, offline und kostenlos.
+- Drumkit (3 Stile: 808 Hip-Hop, Tight Pop, Akustik-Rock): Kick, Snare, Hat, Open, Clap, Tom, Stick, Crash; die Namen treffen die Erkennung von „Beat füllen“. Bass (Sub, Finger gezupft, Analog-Synth): 12 Töne ab C1, C2 oder C3, je ein Ton pro Taste (direkt in der Tonhöhe gerechnet, nicht per Pitch-Shift).
+- Neue Quelle „Synth“ im Pad-Editor, Reiter 1: Die Klänge landen als normale Klänge der Bibliothek (`art: 'synth'`) auf freien Tasten der aktuellen Bank, reicht die Bank nicht, weicht es auf die nächste mit genug freien Tasten aus (Bankwechsel, Ereignis `hp-bank-gewechselt`). Nichts wird überschrieben.
+- Test (27 grün): Pegel, Namen, Grundfrequenz der Sub-Töne (C2 65 Hz, G2 98 Hz), Kick tief, Hat hoch, Ablage auf Tasten mit Bankwechsel, „Beat füllen“ erkennt das Kit. Wie die Klänge klingen, ist nur am Gerät zu beurteilen (HP1.27).
+- Idee später: Kaossilator (Fläche steuert Tonhöhe und Effekt), Synth-Parameter (Punch, Decay) als Regler.

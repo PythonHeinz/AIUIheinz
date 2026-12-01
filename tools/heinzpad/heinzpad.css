@@ -273,3 +273,6 @@ body[data-ansicht="seq"] #mu-play { display: inline-flex; } .hp-bar #mu-play { f
 .hp-feld-bpm .inp { width: 9.5ch; min-width: 80px; }
 body[data-ansicht="looper"] #modus { display: none; } body[data-ansicht="looper"] .hp-bar .hp-stop { flex: 1; }
 .hp-passend { width: 100%; min-height: 40px; margin: 0 0 8px; background: var(--k3); color: #fff; border-color: transparent; font-weight: 700; }
+.hp-synth { border: 1px solid var(--hp-karte-kante); border-left: 3px solid var(--c); border-radius: 6px; background: var(--hp-karte); padding: 8px; margin-bottom: 8px; display: flex; flex-direction: column; gap: 6px; }
+.hp-synth .caps { color: var(--c); margin: 0; } .hp-synth .hp-row { margin: 0; flex-wrap: nowrap; gap: 6px; } .hp-synth .sel { flex: 1; min-width: 0; } .hp-synth .hp-wurzel { flex: 0 0 30%; } .hp-synth .pill { flex: 1; min-height: 40px; }
+.hp-quellen button { font-size: .72rem; }

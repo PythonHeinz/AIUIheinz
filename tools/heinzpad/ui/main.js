@@ -262,6 +262,7 @@ function zurueckEbenen() {
     document.addEventListener('hp-looper-zeigen', () => { Editor.schliessen(); S.ansicht = 'looper'; modus(); });
     K.beiZustand((nr, an) => { const el = $('grid').querySelector('[data-nr="' + nr + '"]'); if (el) el.classList.toggle('an', an); });
     beiAenderung(() => { raster(); setLeiste(); kontext(); if (S.ansicht === 'looper') Looper.zeichnen(); });
+    document.addEventListener('hp-bank-gewechselt', () => { banken(); raster(); kontext(); });
     banken(); modus(); raster(); setLeiste();
     (function fortschrittSchleife() {
         document.querySelectorAll('#grid .hp-pad.an').forEach((el) => { const f = el.querySelector('.hp-fort'), v = K.fortschritt(+el.dataset.nr); if (f) f.style.width = v === null ? '0' : (v * 100).toFixed(1) + '%'; });

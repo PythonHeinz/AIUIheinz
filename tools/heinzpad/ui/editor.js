@@ -6,6 +6,8 @@ import { MODI, FARBEN, LAENGEN, bpmAus, stilleGrenzen, sliceGrenzen } from '../m
 import { VORLAGEN, KAT, TONARTEN, vorlageText, bpmEinfuegen } from '../mod/vorlagen.js';
 import * as AUF from '../mod/aufnahme.js';
 import * as ER from '../mod/erzeugen.js';
+import * as SY from '../mod/synth.js';
+import { wavKodieren } from '../mod/wav.js';
 import { HeinzProviders as PV } from '../../../lib/providers.js';
 import { begleitungAuftrag, begleitungBereinigen } from '../mod/kimuster.js';
 
@@ -191,6 +193,7 @@ function vorlagenFuellen() {
     const ton = $('cl-tonart'), tAlt = ton.value; ton.textContent = '';
     TONARTEN.forEach((n) => ['dur', 'moll'].forEach((a) => { const o = document.createElement('option'); o.value = n + ' ' + (a === 'dur' ? 'major' : 'minor'); o.textContent = n + ' ' + t(a); ton.appendChild(o); }));
     ton.value = tAlt || 'C major'; if (!ton.value) ton.selectedIndex = 0;
+    [['sy-kit', SY.KIT_STILE], ['sy-bass', SY.BASS_TYPEN]].forEach(([id, l]) => { const s = $(id), alt2 = s.value; s.textContent = ''; l.forEach((x) => { const o = document.createElement('option'); o.value = x.id; o.textContent = de ? x.de : x.en; s.appendChild(o); }); if (alt2) s.value = alt2; });
 }
 function chipsFuellen() {
     const box = $('ki-chips'); if (!box) return; box.textContent = ''; const de = Heinz.lang === 'de';
@@ -279,6 +282,29 @@ export function init() {
     };
     texte(); vorlagenFuellen(); Heinz.onLang(() => { texte(); vorlagenFuellen(); zeichnen(); });
     $('cl-vorlage').addEventListener('change', vorlageWahl);
+    // Synth: Kit oder Bass rendern, als Klänge ablegen, auf freie Tasten der aktuellen Bank legen
+    const fuellen = (el, art) => async () => {
+        const bedarf = art === 'kit' ? 8 : 12; let frei = [], bank = S.bank;
+        for (let k = 0; k < 4; k++) {   // aktuelle Bank zuerst, sonst die nächste mit genug freien Tasten
+            const b = (S.bank + k) % 4, von = b * GRENZEN.bank, f = []; for (let i = 0; i < GRENZEN.bank; i++) if (padLeer(von + i)) f.push(von + i);
+            if (f.length >= bedarf) { frei = f; bank = b; break; }
+        }
+        if (frei.length < bedarf) { msg(t('syZuWenig', { n: bedarf }), 'warn'); return; }
+        el.disabled = true; msg(t('syLaeuft'), '');
+        try {
+            await K.starten(); const ctx = K.kontext();
+            const liste = art === 'kit' ? await SY.drumKit($('sy-kit').value) : await SY.bassBank($('sy-bass').value, parseInt($('sy-wurzel').value, 10));
+            for (let i = 0; i < liste.length; i++) {
+                const k = liste[i], buf = ctx.createBuffer(1, k.daten.length, k.rate); buf.copyToChannel(k.daten, 0);
+                const blob = new Blob([wavKodieren([k.daten], k.rate)], { type: 'audio/wav' }), meta = { name: k.name, art: 'synth', dauer: buf.duration, rate: k.rate, kanaele: 1 };
+                const id = await SP.klangLegen(blob, meta); K.merke(id, buf); S.klaenge.set(id, Object.assign({ id }, meta));
+                padSetzen(frei[i], { klang: id, name: k.name, farbe: k.farbe, modus: 'einmal', start: 0, ende: null, laenge: null, vol: 0.85 });
+            }
+            msg(t('syFertig', { n: liste.length, a: frei[0] + 1, b: frei[liste.length - 1] + 1 }), ''); schliessen();
+            if (bank !== S.bank) { S.bank = bank; sichern(); document.dispatchEvent(new Event('hp-bank-gewechselt')); }
+        } catch (e) { msg(t('fehler_x', { m: (e && e.message) || '?' }), 'warn'); } finally { el.disabled = false; }
+    };
+    $('sy-kit-go').addEventListener('click', fuellen($('sy-kit-go'), 'kit')); $('sy-bass-go').addEventListener('click', fuellen($('sy-bass-go'), 'bass'));
     $('ki-passend').addEventListener('click', async () => {   // das lokale Modell baut den Prompt aus Tempo, Tonart und den Namen der Tasten (nie ein Online-Modell)
         const d = PV.chatDefault(), pv = d.model ? PV.get(d.provider) : null;
         if (!d.model) { msg(t('muKeinModell'), 'warn'); return; } if (!pv || !pv.local) { msg(t('muNurLokal'), 'warn'); return; }

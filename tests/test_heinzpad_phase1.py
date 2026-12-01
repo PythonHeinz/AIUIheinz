@@ -463,6 +463,34 @@ for (const fk of [0.5, 2]) {
         finally:
             ctx.close()
 
+    def test_synth_kit_und_bass(self):
+        ctx, page = self.seite()
+        try:
+            r = page.evaluate("""async () => {
+                const SY = await import('/tools/heinzpad/mod/synth.js');
+                const zcr = (d) => { let z = 0; for (let i = 1; i < d.length; i++) if ((d[i - 1] < 0) !== (d[i] < 0)) z++; return z / (d.length / 44100); };
+                const peak = (d) => { let m = 0; for (const x of d) m = Math.max(m, Math.abs(x)); return m; };
+                const kit = await SY.drumKit('808'), bass = await SY.bassBank('pluck', 36), sub = await SY.bassBank('sub', 36);
+                const f0 = (d) => { const n = 20000; let best = 0, bl = 0; for (let l = 200; l < 1200; l++) { let s = 0; for (let i = 2000; i < 2000 + n; i += 2) s += d[i] * d[i + l]; if (s > best) { best = s; bl = l; } } return 44100 / bl; };
+                return { namen: kit.map((k) => k.name), peaks: kit.map((k) => peak(k.daten)), kickZ: zcr(kit[0].daten.subarray(0, 8000)), hatZ: zcr(kit[2].daten), bassN: bass.map((b) => b.name), c2: f0(sub[0].daten), g2: f0(sub[7].daten), nan: kit.concat(bass).some((k) => k.daten.some((x) => Number.isNaN(x))) };
+            }""")
+            self.assertEqual(r["namen"], ["Kick", "Snare", "Hat", "Open", "Clap", "Tom", "Stick", "Crash"])
+            self.assertTrue(all(p > 0.8 for p in r["peaks"]), r["peaks"]); self.assertFalse(r["nan"])
+            self.assertLess(r["kickZ"], 300); self.assertGreater(r["hatZ"], 3000)
+            self.assertEqual(r["bassN"][0], "C2"); self.assertEqual(r["bassN"][11], "B2")
+            self.assertAlmostEqual(r["c2"], 65.4, delta=3); self.assertAlmostEqual(r["g2"], 98.0, delta=4)
+            page.click(".hp-pad >> nth=0"); page.click("#ed-q [data-q='synth']"); page.click("#sy-kit-go")
+            page.wait_for_function("document.querySelectorAll('.hp-pad:not(.leer)').length === 8", timeout=40000)
+            page.click("#ed-zu") if page.is_visible("#editor") else None
+            page.click(".hp-pad >> nth=9"); page.click("#ed-q [data-q='synth']"); page.click("#sy-bass-go")   # nur 8 Tasten frei: weicht auf Bank B aus
+            page.wait_for_function("document.querySelector('#banken .on').textContent.trim() === 'B'", timeout=40000)
+            self.assertEqual(page.eval_on_selector_all("#grid .hp-pad:not(.leer)", "e => e.length"), 12)
+            page.click("#ansicht [data-a='seq']"); page.click("#banken button >> nth=0"); page.click("#mu-beat")
+            self.assertGreaterEqual(page.eval_on_selector_all(".mu-s.on", "e => e.length"), 4)   # „Beat füllen“ erkennt Kick, Snare, Hat
+            self.assertEqual(self.fehler, [])
+        finally:
+            ctx.close()
+
     def test_slice_und_reiter_ohne_scrollen(self):
         ctx, page = self.seite()
         try:
