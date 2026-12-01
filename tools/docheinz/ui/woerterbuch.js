@@ -81,7 +81,7 @@ async function importFile(file) {
     const meta = { id: 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), name: niceName(file.name, t, document.documentElement.lang), count: 0, size: file.size, added: Date.now() };
     await db.dictCreate(meta);
     let n = 0, seen = 0;
-    const flush = async (batch) => { if (!batch.length) return; await db.dictAdd(meta.id, batch); n += batch.length; D.busy = t('d_busy', { n, name: meta.name }); render(); };
+    const flush = async (batch) => { if (!batch.length) return; await db.dictAdd(meta.id, batch); n += batch.length; progress(t('d_busy', { n, name: meta.name }), null); };
     try {
         if (fmt === 'json') {
             let txt = ''; const rd = textStream(file, gz).getReader();
@@ -125,15 +125,35 @@ function serverPanel(box, srv, list) {
     }
     if (laeuft) {
         const p = imp.size ? Math.min(99, Math.round(imp.bytes / imp.size * 100)) : 0;
-        const bar = document.createElement('div'); bar.className = 'prog'; const i = document.createElement('i'); i.style.width = p + '%'; bar.appendChild(i);
-        const info = document.createElement('p'); info.className = 'help'; info.textContent = t('d_srvRun', { name: imp.name, n: imp.gespeichert, p });
+        const bar = document.createElement('div'); bar.className = 'prog'; const i = document.createElement('i'); i.className = 'dh-srvbar'; i.style.width = p + '%'; bar.appendChild(i);
+        const info = document.createElement('p'); info.className = 'help dh-srvinfo'; info.textContent = t('d_srvRun', { name: imp.name, n: imp.gespeichert, p });
         const stop = Object.assign(document.createElement('button'), { type: 'button', className: 'pill', textContent: t('d_srvStop') }); stop.dataset.dc = 'srvstop';
         box.append(bar, info, stop);
     } else if (imp && imp.fehler) { const p = document.createElement('p'); p.className = 'help'; p.textContent = t('d_srvFail', { why: imp.fehler }); box.appendChild(p); }
 }
+// Fortschritt ohne Neuzeichnen: Text und Balken der laufenden Aufgabe werden an Ort und Stelle geändert (kein Zucken); nur der erste Aufruf zeichnet die Liste.
+function progress(text, pct) {
+    D.busy = text; D.pct = pct;
+    const p = $('dict').querySelector('.dh-prog');
+    if (p) { p.querySelector('.dh-progt').textContent = text; const bar = p.querySelector('.prog'); bar.hidden = pct == null; bar.querySelector('i').style.width = (pct || 0) + '%'; }
+    else render();
+}
+const prozent = (n, total) => total > 0 ? Math.min(99, Math.round(n / total * 100)) : null;
+async function pollTick() {
+    if (!D.open) return;
+    const st = await serverStatus(), imp = st && st.import, box = $('dict');
+    const bar = box.querySelector('.dh-srvbar'), info = box.querySelector('.dh-srvinfo');
+    if (imp && imp.laeuft && bar && info) {
+        const p = imp.size ? Math.min(99, Math.round(imp.bytes / imp.size * 100)) : 0;
+        bar.style.width = p + '%'; info.textContent = D.env.t('d_srvRun', { name: imp.name, n: imp.gespeichert, p });
+        return;
+    }
+    render();
+}
+
 function pollServer(srv) {
     const imp = srv && srv.import, laeuft = !!(imp && imp.laeuft), t = D.env.t;
-    if (laeuft) { D.lief = true; if (!D.timer) D.timer = setInterval(() => { if (D.open) render(); }, 1500); return; }
+    if (laeuft) { D.lief = true; if (!D.timer) D.timer = setInterval(pollTick, 1500); return; }
     if (D.timer) { clearInterval(D.timer); D.timer = null; }
     if (D.lief && imp) {                                                      // eben fertig geworden, angehalten oder fehlgeschlagen
         D.lief = false;
@@ -161,15 +181,19 @@ async function render() {
         const r = document.createElement('div'); r.className = 'dh-dictrow';
         const s = document.createElement('span'); s.textContent = m.name + ' · ' + t('d_count', { n: m.count }) + (m.server ? ' · ' + t('d_srvServer') + (m.fertig ? '' : ' · ' + t('d_srvPart')) : '');
         const ico = (d, label, id) => { const x = document.createElement('button'); x.type = 'button'; x.className = 'ibtn'; x.dataset.dc = d; x.dataset.id = id; x.title = label; x.setAttribute('aria-label', label); x.innerHTML = '<svg class="i"><use href="../../lib/icons.svg#i-' + (d === 'del' ? 'trash' : d === 'up' ? 'cloud' : 'pencil') + '"/></svg>'; return x; };
-        const b = ico('del', t('d_del'), m.id), rn = ico('ren', t('d_ren'), m.id); rn.dataset.name = m.name;
-        const acts = document.createElement('span'); acts.className = 'dh-dacts'; if (srv && !m.server) acts.append(ico('up', t('d_up'), m.id));
+        const b = ico('del', t('d_del'), m.id), rn = ico('ren', t('d_ren'), m.id); rn.dataset.name = m.name; b.dataset.count = m.count;
+        const acts = document.createElement('span'); acts.className = 'dh-dacts'; if (srv && !m.server) { const up = ico('up', t('d_up'), m.id); up.dataset.count = m.count; acts.append(up); }
         acts.append(rn, b);
         r.append(s, acts); box.appendChild(r);
         
         if (istWikiKopie(m) && wikiDa) { const h = document.createElement('p'); h.className = 'help'; h.textContent = t('d_wikiMoved'); box.appendChild(h); }
     });
     if (srv) serverPanel(box, srv, list);
-    if (D.busy) { const p = document.createElement('p'); p.className = 'help'; p.textContent = D.busy; box.appendChild(p); }
+    if (D.busy) {
+        const w = document.createElement('div'); w.className = 'dh-prog';
+        const bar = document.createElement('div'); bar.className = 'prog'; bar.hidden = D.pct == null; const i = document.createElement('i'); i.style.width = (D.pct || 0) + '%'; bar.appendChild(i);
+        const p = document.createElement('p'); p.className = 'help dh-progt'; p.textContent = D.busy; w.append(bar, p); box.appendChild(w);
+    }
     else {
         const lab = document.createElement('label'); lab.className = 'pill acc dh-addbtn';
         const sp = document.createElement('span'); sp.textContent = t('d_add');
@@ -199,8 +223,9 @@ export function initDict(env) {
         else if (b.dataset.dc === 'up') {
             if (D.busy) return;
             const t = D.env.t, name = b.closest('.dh-dictrow').querySelector('span').textContent.split(' · ')[0];
-            D.busy = t('d_upBusy', { n: 0, name }); render();
-            try { const r = await serverSichern(D.env.db(), { id: b.dataset.id, name }, (n) => { D.busy = t('d_upBusy', { n, name }); render(); }); D.busy = ''; D.env.say(t('d_upDone', { name, n: r.count }), 'ok'); }
+            const total = +b.dataset.count || 0;
+            progress(t('d_upBusy', { n: 0, name }), 0);
+            try { const r = await serverSichern(D.env.db(), { id: b.dataset.id, name }, (n) => progress(t('d_upBusy', { n, name }), prozent(n, total))); D.busy = ''; D.env.say(t('d_upDone', { name, n: r.count }), 'ok'); }
             catch (err) { D.busy = ''; D.env.say(t('d_upFail', { why: (err && err.message) || '' }), 'err'); }
             render();
         }
@@ -217,8 +242,9 @@ export function initDict(env) {
         else if (b.dataset.dc === 'del') {
             if (D.busy) return;
             const t = D.env.t; let last = 0;
-            D.busy = t('d_deleting', { n: 0 }); render();
-            try { await D.env.db().dictRemove(b.dataset.id, (n) => { if (n - last >= 20000) { last = n; D.busy = t('d_deleting', { n }); render(); } }); }
+            const total = +b.dataset.count || 0;
+            progress(t('d_deleting', { n: 0 }), 0);
+            try { await D.env.db().dictRemove(b.dataset.id, (n) => { if (n - last >= 20000) { last = n; progress(t('d_deleting', { n }), prozent(n, total)); } }); }
             catch { D.env.say(t('d_delFail'), 'err'); }
             D.busy = ''; render();
         }
