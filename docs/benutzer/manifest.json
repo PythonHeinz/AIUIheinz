@@ -349,7 +349,7 @@
    "titel_en": "Attach and analyse images",
    "status": "beta",
    "stand": "2026-12-01 (Version 1.0)",
-   "pfad": "Heinz Chat › Eingabefeld › Büroklammer"
+   "pfad": "Heinz Chat › Eingabefeld › Plus"
   },
   {
    "id": "C22",
@@ -369,7 +369,7 @@
    "titel_en": "Create images",
    "status": "beta",
    "stand": "2026-12-01 (Version 1.0)",
-   "pfad": "Heinz Chat › Eingabefeld › Funken-Knopf"
+   "pfad": "Heinz Chat › Eingabefeld › Plus › Bild erzeugen"
   },
   {
    "id": "C27",

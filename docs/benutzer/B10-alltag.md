@@ -26,8 +26,8 @@ Täglich.
 
 ## Schritte
 
-1. Starte mit `bash start.sh` aus dem Projektordner (zu prüfen). Du siehst: den Server laufen.
-2. Nach einem Neustart des Handys: Termux öffnen und dasselbe tun.
+1. Öffne Termux und gib `heinz` ein (Kurzbefehl aus B4). Er startet in einem Schritt Ollama, LiteRT-LM (falls installiert) und den Seitenserver; ein bereits laufender Ollama wird nicht doppelt gestartet. Ohne Kurzbefehl: `cd ~/AIUIheinz && bash start.sh`. Du siehst: Meldungen wie „Starting Ollama …“, dann den Server laufen.
+2. Nach einem Neustart des Handys oder einem Absturz des Modellservers: Termux öffnen und wieder nur `heinz` eingeben. Der Befehl startet den Seitenserver neu und holt fehlende Engines nach. Öffne danach die Seite `http://localhost:3000` neu.
 3. Ports: Seiten 3000, Ollama 11434, LiteRT-LM 9379 (aus den Projektdokumenten).
 
 ## Woran du erkennst, dass es geklappt hat

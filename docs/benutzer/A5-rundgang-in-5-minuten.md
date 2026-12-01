@@ -34,17 +34,18 @@ Die Startseite mit drei Reitern:
 ## Heinz Chat
 
 - Oben das **Modell**; Tippen darauf öffnet das **Modellblatt**. Es zeigt nur an (Konfiguration, Engine, Modell, Person, Prompt, Ton, Laufzeit, Status); bedienen kannst du dort nichts.
-- Darunter die Unterhaltung, unten das Eingabefeld.
+- Darunter die Unterhaltung, unten das Eingabefeld mit dem **Plus** links (Kamera, Galerie, Bild erzeugen, Bildeinstellungen).
 - Über das Schnellblatt erreichst du deine **Unterhaltungen**: laden, suchen, anpinnen, mehrere markieren und löschen.
 
 ## Heinz Dashboard
 
-- **Personenleiste** mit Nativ, Heinz, Wilson, Audit, Code, Kreativ. Die gewählte Person trägt ihre Farbe.
+- **Bedienpult oben:** Die Köpfe der Seite sitzen in einem Gehäuse wie ein altes Bedienpult (dunkel: schwarze Platte mit Schrauben; hell: weiße Platte mit Metall-Kippschaltern). Die **Personenleiste** mit Nativ, Heinz, Wilson, Audit, Code, Kreativ besteht aus Tasten (hell: Kippschalter); die gewählte Person ist eingedrückt und trägt ihre Farbe (Nativ weiß bzw. graphit, Code limonengrün). Bei geöffneter Tastatur klappt das Gehäuse weg.
+- **Glocke** mittig unter der ersten Taste: Sie öffnet den Verlauf der Meldungen; Statusmeldungen klappen als Blase über der Statuszeile auf.
 - **LEDs:** ein orangefarbener Punkt zeigt, dass Prompt, Ton oder Laufzeit von der Vorgabe abweichen. Der Personenknopf trägt eine Sammel-LED.
 - **Menü:** Das Zahnrad öffnet direkt „Modell & Person“ mit den Reitern Prompt und Ton und darunter der Laufzeit. In der linken Kerbe liegen Konfigurationen, Leistung, Verbindung & Datenschutz und App.
 - **Modellblatt:** Modelle suchen, laden, Favoriten, zuletzt benutzte.
 - **Antwortzeile:** Kennzahlen wie Token pro Sekunde und Zeit bis zur ersten Antwort.
-- Über dem Eingabefeld liegen der **Wissen-Schalter**, das **Quelltext**-Feld und der Funken-Knopf für Bilder.
+- Über dem Eingabefeld liegen der **Wissen-Schalter** und das **Quelltext**-Feld. In der Eingabezeile sitzt links das **Plus** (Kamera, Galerie, Bild erzeugen, Bildeinstellungen), rechts Mikrofon und Senden. Bei Modellen, die denken, steht in der Eingabe die Pille **Denken** (Standard, Schnell, Tief).
 
 ## Stand und Status
 

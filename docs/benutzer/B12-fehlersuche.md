@@ -37,7 +37,8 @@ Das Symptom verschwindet.
 | Symptom | Ursache | Lösung |
 |---|---|---|
 | Antwort kommt sehr langsam | Termux im Hintergrund, zweites Modell geladen, langer Verlauf | Termux in den Vordergrund, ein Modell, neue Unterhaltung (aus den Projektdokumenten) |
-| Seite lädt nicht | Server aus | B10 |
+| Seite lädt nicht | Server aus | In Termux `heinz` eingeben (B4, B10) |
+| Modell antwortet nicht mehr oder die Engine ist „nicht erreichbar“ | Modellserver abgestürzt oder vom System beendet | In Termux `heinz` eingeben: startet Ollama und LiteRT-LM neu, falls sie nicht laufen, und den Seitenserver; danach die Seite neu laden |
 | Einstellungen fehlen | App und Browsertab haben getrennten Speicher | A2 |
 
 ## Siehe auch

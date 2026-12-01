@@ -36,7 +36,7 @@ Einstieg für das Handbuch. Kapitel, die noch nicht geschrieben sind, stehen als
 | Heinz UI holen und starten | B4 |
 | Ollama und ein erstes Modell installieren | B5 |
 | optional LiteRT-LM als zweite Engine nutzen | B6 |
-| Heinz UI im Alltag starten und beenden | B10 |
+| Heinz UI im Alltag starten (Kurzbefehl `heinz`, nach Absturz oder Neustart) | B10 |
 | aktualisieren und die Version prüfen | B11 |
 | ein Problem finden und lösen | B12 |
 | als App auf den Startbildschirm legen, Einrichtungsassistent, erster Test | B7 bis B9 (folgt, Phase 2) |

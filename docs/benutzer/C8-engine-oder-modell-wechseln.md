@@ -43,7 +43,7 @@ Der Chip zeigt Engine und Modell, der Statusring ist blau, und die nächste Antw
 | „Modellliste nicht ladbar“ / „Verbindung … fehlgeschlagen“ | die Engine läuft nicht oder die Adresse stimmt nicht | Engine starten (B10) |
 | Eintrag gesperrt, „braucht Online erlauben“ | Online-Engine bei ausgeschaltetem Haken | „Online erlauben“ einschalten (A3) oder lokales Modell wählen |
 | „Diese Engine braucht einen API-Schlüssel“ | Schlüssel fehlt | Schlüssel im Menü bei der Engine eintragen |
-| „Modell nicht installiert?“ | Modell fehlt | In Termux `ollama list` prüfen (B5) |
+| „Modell nicht installiert?“ | Modell fehlt | Modell laden: `Hub › Chat › Modelle` (Weg zu prüfen) › „Verwalten (Ollama)“, Name eintragen, „Laden“ (braucht „Online erlauben“, A3); oder in Termux `ollama pull <Name>` (B5) |
 
 ## Siehe auch
 
