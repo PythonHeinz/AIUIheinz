@@ -571,6 +571,7 @@ Heinz Chat und Werkzeuge folgen in Schritt 3 und 4; dort stehen die Bänder noch
 6. Seite neu laden: Auswahl bleibt; „Neu beginnen“ leert. Hell und dunkel prüfen.
 
 ## P0 Portierung, Trockenlauf an convert2 (Strang AIUIheinz-Portierung, 01.12.2026, nur simuliert getestet; nichts am Gerät)
+**Ergebnis 01.12.2026, 13:24 (Entwickler): P0 im Browser erfolgreich getestet.** Ob P3 (Installation als App) und P2 (Flugmodus) auf dem Handy geprüft wurden, ist nicht festgehalten; was nicht ausdrücklich geprüft wurde, gilt als offen.
 Das Paket liegt im Branch `trockenlauf/convert2` (erzeugt von `tools/portierung/paket.py`, nie in `main`). Holen getrennt vom Klon der App (kein Branchwechsel dort):
 1. `git fetch`, dann `git worktree add ~/trockenlauf origin/trockenlauf/convert2`.
 2. `python3 -m http.server 3100 -d ~/trockenlauf/paket/convert2`, dann `http://localhost:3100` öffnen (andere Adresse bedeutet getrennten Speicher). Die Zielseite ist Convert2.
