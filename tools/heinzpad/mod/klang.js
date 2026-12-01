@@ -13,6 +13,7 @@
  *   beiZustand(fn)                  fn(nr, läuft) bei Start und Ende einer Stimme
  *   setzeTakt({ bpm, quant, raster, klick })   Takt-Einrasten: neue Stimmen starten auf dem nächsten Rasterpunkt (raster in Schlägen); Raster beginnt beim Takt-Geber oder bei der ersten laufenden Stimme
  *   dehnPuffer(buf, ton)            gedehnter Puffer für „Länge behalten“ (zwischengespeichert)
+ *   setzeMuster(holen, quelle), musterStart(), musterStopp(), musterLaeuft(), beiSchritt(fn)   Step-Sequencer auf dem Takt-Geber (Sechzehntel, fn(schritt 0..31, -1 = aus))
  *   taktStart(), taktStopp(), taktLaeuft(), beiSchlag(fn)   Takt-Geber mit Klick; fn(schlag 0..3, an) bei jedem Schlag, fn(-1, false) beim Stopp */
 import { plan, naechsterSchlag } from './set.js';
 import { dehnen } from './dehnen.js';
@@ -37,12 +38,32 @@ function klickAt(t, akzent) {
     o.frequency.value = akzent ? 1500 : 1000; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(akzent ? 0.5 : 0.3, t + 0.003); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
     o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.06);
 }
+let musterFn = null, quelleFn = null;
+const schrittHoerer = [];
+export const beiSchritt = (fn) => { schrittHoerer.push(fn); };
+/** Muster: `holen()` liefert { schritte, spuren: [{ pad, stumm, an[] }] }, `quelle(nr)` liefert { pad, buf } oder null. */
+export function setzeMuster(holen, quelle) { musterFn = holen; quelleFn = quelle; }
+function musterSchritt(s, t) {
+    const m = musterFn && musterFn(); if (!m || !m.spuren.length || s < tr.musterAb) return;
+    const idx = (s - tr.musterAb) % m.schritte, mine = tr;
+    m.spuren.forEach((sp) => {
+        if (sp.stumm || !sp.an[idx]) return;
+        const q = quelleFn && quelleFn(sp.pad); if (!q || !q.buf || q.pad.stumm) return;
+        abspielen(sp.pad, Object.assign({}, q.pad, { modus: 'einmal' }), q.buf, { wann: t });
+    });
+    setTimeout(() => { if (tr === mine) schrittHoerer.forEach((f) => { try { f(idx); } catch (e) { /* Hörer stört nicht */ } }); }, Math.max(0, (t - ctx.currentTime) * 1000));
+}
 function tick() {
     if (!tr) return;
-    while (tr.anker + tr.n * 60 / bpm < ctx.currentTime + 0.12) {
-        const t = tr.anker + tr.n * 60 / bpm, b = tr.n % 4, mine = tr;
-        if (tr.klick) klickAt(t, b === 0);
-        setTimeout(() => { if (tr === mine) beatHoerer.forEach((f) => { try { f(b, true); } catch (e) { /* Hörer stört nicht */ } }); }, Math.max(0, (t - ctx.currentTime) * 1000));
+    const sd = 15 / bpm;   // Sechzehntel
+    while (tr.anker + tr.n * sd < ctx.currentTime + 0.12) {
+        const s = tr.n, t = tr.anker + s * sd, mine = tr;
+        if (s % 4 === 0) {
+            const b = (s >> 2) % 4;
+            if (tr.klick) klickAt(t, b === 0);
+            setTimeout(() => { if (tr === mine) beatHoerer.forEach((f) => { try { f(b, true); } catch (e) { /* Hörer stört nicht */ } }); }, Math.max(0, (t - ctx.currentTime) * 1000));
+        }
+        if (tr.muster) musterSchritt(s, t);
         tr.n++;
     }
 }
@@ -50,9 +71,22 @@ export function taktStart() {
     if (!ctx || tr) return;
     tr = { anker: ctx.currentTime + 0.06, n: 0, klick: klickAn }; anker = tr.anker; tr.timer = setInterval(tick, 25); tick();
 }
+export const musterLaeuft = () => !!(tr && tr.muster);
+/** Muster ab dem nächsten Taktanfang spielen; startet den Takt-Geber, falls er nicht läuft (dann stoppt `musterStopp` ihn wieder). */
+export function musterStart() {
+    if (!ctx) return;
+    const eigen = !tr; if (!tr) taktStart();
+    tr.eigen = eigen; tr.muster = true; tr.musterAb = Math.ceil(tr.n / 16) * 16;
+    tr.klick = eigen ? false : tr.klick;
+}
+export function musterStopp() {
+    if (!tr) return;
+    if (tr.eigen) { taktStopp(); return; }
+    tr.muster = false; schrittHoerer.forEach((f) => { try { f(-1); } catch (e) { /* weg */ } });
+}
 export function taktStopp() {
     if (!tr) return;
-    clearInterval(tr.timer); tr = null; if (!stimmen.size) anker = null;
+    clearInterval(tr.timer); const war = tr.muster; tr = null; if (war) schrittHoerer.forEach((f) => { try { f(-1); } catch (e) { /* weg */ } }); if (!stimmen.size) anker = null;
     beatHoerer.forEach((f) => { try { f(-1, false); } catch (e) { /* weg */ } });
 }
 export const kontext = () => ctx;
@@ -84,9 +118,10 @@ export const merke = (id, buf) => { cache.set(id, buf); };
 export const laeuft = (nr) => stimmen.has(nr);
 export const anzahl = () => stimmen.size;
 
-function beende(nr, mitFade) {
+function beende(nr, mitFade, bei) {
     const s = stimmen.get(nr);
     if (!s) return;
+    if (bei) { try { s.gain.gain.cancelScheduledValues(bei); s.gain.gain.setTargetAtTime(0, bei, 0.004); s.quelle.stop(bei + 0.03); } catch (e) { /* schon beendet */ } return; }   // Neuanschlag im Muster: alte Stimme genau zum neuen Zeitpunkt abklingen lassen
     const t = ctx.currentTime, f = mitFade === false ? 0.01 : Math.max(0.015, s.fadeOut);
     try { s.gain.gain.cancelScheduledValues(t); s.gain.gain.setValueAtTime(s.gain.gain.value, t); s.gain.gain.linearRampToValueAtTime(0, t + f); s.quelle.stop(t + f + 0.005); } catch (e) { /* schon beendet */ }
 }
@@ -108,11 +143,12 @@ export function dehnPuffer(buf, ton) {
 function abspielen(nr, pad, buf, opt) {
     const p = plan(pad, buf.duration, bpm), t0 = ctx.currentTime, schleife = pad.modus === 'schleife';
     let wann = t0 + 0.005;
-    if (opt && opt.einrasten && quant) {
+    if (opt && opt.wann) wann = opt.wann;
+    else if (opt && opt.einrasten && quant) {
         if (anker === null) anker = t0;
         wann = Math.max(wann, naechsterSchlag(t0 + 0.005, anker, bpm, raster));
     }
-    if (stimmen.has(nr)) beende(nr, false);
+    if (stimmen.has(nr)) beende(nr, false, opt && opt.wann ? opt.wann : 0);
     const q = ctx.createBufferSource(), g = ctx.createGain();
     q.buffer = p.gedehnt ? dehnPuffer(buf, pad.ton) : buf; q.playbackRate.value = p.rate; q.connect(g); g.connect(master);
     if (schleife) { q.loop = true; q.loopStart = p.start; q.loopEnd = p.ende; }
@@ -128,7 +164,7 @@ function abspielen(nr, pad, buf, opt) {
 }
 
 export function druecken(nr, pad, buf, opt) {
-    if (!ctx || !buf) return;
+    if (!ctx || !buf || pad.stumm) return;
     if (pad.modus === 'ein-aus' || pad.modus === 'schleife') {
         if (stimmen.has(nr)) { beende(nr, true); return; }   // erneut gedrückt: aus (mit Fade-out)
     }

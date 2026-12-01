@@ -6,7 +6,7 @@
 
 export const GRENZEN = { pads: 64, bank: 16, bpmMin: 40, bpmMax: 240, tonMax: 24, fadeMaxMs: 5000, padSekunden: 60, loopSekunden: 180, aufnahmeSekunden: 30, speicherWarnMB: 150 };
 export const MODI = ['einmal', 'halten', 'schleife', 'ein-aus'];
-export const FARBEN = 8;
+export const FARBEN = 4;   // Kategorien: 0 Drums (orange), 1 Bass/Loops (grün), 2 Stimme/Mikro (gelb), 3 KI (violett); ältere Werte 4..7 werden zu 0
 /** Längen einer Taste in Schlägen (Viervierteltakt: 1 Schlag = 1/4, 4 Schläge = 1 Takt); null = frei. */
 export const RASTER = [0.25, 0.5, 1, 2, 4];   // Einrastraster in Schlägen
 export const LAENGEN = [null, 0.25, 0.5, 1, 2, 4, 8, 16];
@@ -14,7 +14,7 @@ export const LAENGEN = [null, 0.25, 0.5, 1, 2, 4, 8, 16];
 const zahl = (v, lo, hi, vorgabe) => { const n = typeof v === 'string' ? parseFloat(v) : v; return typeof n === 'number' && isFinite(n) ? Math.min(hi, Math.max(lo, n)) : vorgabe; };
 
 export function neuesPad(teil) {
-    const p = { name: '', farbe: 0, klang: null, modus: 'einmal', vol: 0.8, start: 0, ende: null, fadeIn: 0, fadeOut: 0, ton: 0, laenge: null, tempo: false };
+    const p = { name: '', farbe: 0, klang: null, modus: 'einmal', vol: 0.8, start: 0, ende: null, fadeIn: 0, fadeOut: 0, ton: 0, laenge: null, tempo: false, stumm: false };
     return Object.assign(p, teil || {});
 }
 
@@ -23,14 +23,29 @@ export function padBereinigen(p) {
     const ende = p.ende === null || p.ende === undefined ? null : zahl(p.ende, 0, 3600, null);
     const start = zahl(p.start, 0, 3600, 0);
     return {
-        name: String(p.name || '').slice(0, 24), farbe: Math.round(zahl(p.farbe, 0, FARBEN - 1, 0)), klang: typeof p.klang === 'string' && p.klang ? p.klang : null,
+        name: String(p.name || '').slice(0, 24), farbe: (() => { const f = Math.round(zahl(p.farbe, 0, 7, 0)); return f < FARBEN ? f : 0; })(), stumm: p.stumm === true, klang: typeof p.klang === 'string' && p.klang ? p.klang : null,
         modus: MODI.includes(p.modus) ? p.modus : 'einmal', vol: zahl(p.vol, 0, 1, 0.8), start: ende !== null && start >= ende ? 0 : start, ende,
         fadeIn: Math.round(zahl(p.fadeIn, 0, GRENZEN.fadeMaxMs, 0)), fadeOut: Math.round(zahl(p.fadeOut, 0, GRENZEN.fadeMaxMs, 0)), ton: Math.round(zahl(p.ton, -GRENZEN.tonMax, GRENZEN.tonMax, 0)), laenge: LAENGEN.includes(p.laenge) ? p.laenge : null, tempo: p.tempo === true,
     };
 }
 
+/** Muster (Step-Sequencer): `schritte` 16 (ein Takt, Sechzehntel) oder 32 (zwei Takte); bis zu 8 Spuren, je eine Taste (`pad`) mit 32 Schritt-Schaltern (`an`) und Stummschaltung. */
+export const MUSTER = { spuren: 8, schritteListe: [16, 32] };
+export const neuesMuster = () => ({ schritte: 16, spuren: [] });
+export function musterBereinigen(m) {
+    m = m && typeof m === 'object' ? m : {};
+    const spuren = (Array.isArray(m.spuren) ? m.spuren : []).map((sp) => {
+        if (!sp || typeof sp !== 'object') return null;
+        const nr = Math.round(Number(sp.pad));
+        if (!(nr >= 0 && nr < GRENZEN.pads)) return null;
+        const an = []; for (let i = 0; i < 32; i++) an.push(!!(sp.an && sp.an[i]));
+        return { pad: nr, stumm: sp.stumm === true, an };
+    }).filter(Boolean).slice(0, MUSTER.spuren);
+    return { schritte: MUSTER.schritteListe.includes(m.schritte) ? m.schritte : 16, spuren };
+}
+
 export function neuesSet(name, id) {
-    return { id: id || ('s' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6)), name: String(name || 'Set').slice(0, 32), bpm: 120, quant: false, raster: 1, klick: true, pads: {} };
+    return { id: id || ('s' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6)), name: String(name || 'Set').slice(0, 32), bpm: 120, quant: false, raster: 1, klick: true, muster: neuesMuster(), pads: {} };
 }
 
 export function setBereinigen(s) {
@@ -40,7 +55,7 @@ export function setBereinigen(s) {
         const i = parseInt(k, 10);
         if (String(i) === k && i >= 0 && i < GRENZEN.pads) pads[k] = padBereinigen(s.pads[k]);
     });
-    return { id: String(s.id || neuesSet().id), name: String(s.name || 'Set').slice(0, 32), bpm: Math.round(zahl(s.bpm, GRENZEN.bpmMin, GRENZEN.bpmMax, 120)), quant: s.quant === true, raster: RASTER.includes(s.raster) ? s.raster : 1, klick: s.klick !== false, pads };
+    return { id: String(s.id || neuesSet().id), name: String(s.name || 'Set').slice(0, 32), bpm: Math.round(zahl(s.bpm, GRENZEN.bpmMin, GRENZEN.bpmMax, 120)), quant: s.quant === true, raster: RASTER.includes(s.raster) ? s.raster : 1, klick: s.klick !== false, muster: musterBereinigen(s.muster), pads };
 }
 
 export const padHolen = (set, i) => padBereinigen(set.pads[String(i)] || neuesPad());

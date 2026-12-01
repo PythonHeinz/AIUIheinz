@@ -43,7 +43,7 @@ async function libFuellen() {
         b.textContent = (r.ki ? 'KI · ' : r.art === 'aufnahme' ? '\u25CF ' : '') + (r.name || t('klangAufnahme')) + ' · ' + t('sek', { s: (r.dauer || 0).toFixed(1) }) + (benutzt.has(r.id) ? '' : ' · ' + t('libFrei'));
         b.addEventListener('click', async () => {
             const buf = await laden(r.id); if (!buf) { msg(t('dateiFehler'), 'warn'); return; }
-            padSetzen(nr, Object.assign({ klang: r.id, name: pad(nr).name || (r.name || '').slice(0, 24) }, r.art === 'import' ? { start: 0, ende: null } : autoZuschnitt(buf)));
+            padSetzen(nr, Object.assign(katAus(r, nr), { klang: r.id, name: pad(nr).name || (r.name || '').slice(0, 24) }, r.art === 'import' ? { start: 0, ende: null } : autoZuschnitt(buf)));
             $('ed-quelle').open = false; zeichnen();
         });
         box.appendChild(b);
@@ -65,6 +65,9 @@ function waveZeichnen() {
     g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(0, 0, x0, h); g.fillRect(x1, 0, w - x1, h);
     g.fillStyle = css.getPropertyValue('--acc') || '#8ab4f8'; g.fillRect(x0, 0, 4, h); g.fillRect(x1 - 4, 0, 4, h);
 }
+
+/** Kategorie (Farbe) beim ersten Klang einer Taste: KI violett, Aufnahme gelb; sonst bleibt die Wahl des Nutzers. */
+function katAus(meta, n) { return pad(n).klang ? {} : (meta.ki ? { farbe: 3 } : meta.art === 'aufnahme' ? { farbe: 2 } : {}); }
 
 function werte() {
     const p = pad(nr), dur = wavePuf ? wavePuf.duration : 0, e = p.ende === null ? dur : p.ende, rate = p.tempo ? 1 : Math.pow(2, p.ton / 12);
@@ -111,7 +114,7 @@ async function klangSpeichern(blob, meta) {
     const id = await SP.klangLegen(blob, Object.assign({ dauer: buf.duration, rate: buf.sampleRate, kanaele: buf.numberOfChannels }, meta));
     K.merke(id, buf);
     S.klaenge.set(id, Object.assign({ id, dauer: buf.duration, rate: buf.sampleRate, kanaele: buf.numberOfChannels, kosten: null }, meta));
-    padSetzen(nr, Object.assign({ klang: id, name: pad(nr).name || (meta.name || '').slice(0, 24) }, meta.art === 'import' ? { start: 0, ende: null } : autoZuschnitt(buf)));
+    padSetzen(nr, Object.assign(katAus(meta, nr), { klang: id, name: pad(nr).name || (meta.name || '').slice(0, 24) }, meta.art === 'import' ? { start: 0, ende: null } : autoZuschnitt(buf)));
     $('ed-quelle').open = false;
     if (buf.duration > GRENZEN.padSekunden) msg(t('dateiLang', { s: Math.round(buf.duration) }), 'warn'); else msg(t('gespeichert'), '');
     zeichnen();
@@ -162,7 +165,7 @@ async function erzeugen() {
         const id = await SP.klangLegen(r.blob, { name: text.slice(0, 40), art: 'erzeugt', ki: true, modell: m, prompt: r.prompt, kosten: r.usd === null ? null : r.usd, dauer: buf.duration, rate: buf.sampleRate, kanaele: buf.numberOfChannels });
         K.merke(id, buf);
         S.klaenge.set(id, { id, name: text.slice(0, 40), art: 'erzeugt', ki: true, modell: m, prompt: r.prompt, kosten: r.usd, dauer: buf.duration, rate: buf.sampleRate, kanaele: buf.numberOfChannels });
-        nr = n; padSetzen(n, Object.assign({ klang: id, name: pad(n).name || text.slice(0, 24) }, autoZuschnitt(buf)));
+        nr = n; padSetzen(n, Object.assign(katAus({ ki: true }, n), { klang: id, name: pad(n).name || text.slice(0, 24) }, autoZuschnitt(buf)));
         letzte = t('erzeugtOk', { modell: m }); $('ed-quelle').open = false; zeichnen();
     } catch (e) {
         letzte = '';
@@ -195,7 +198,7 @@ function ziehenInit() {
 
 export function init() {
     const farben = $('ed-farben');
-    for (let i = 0; i < FARBEN; i++) { const b = document.createElement('button'); b.type = 'button'; b.className = 'hp-f hp-c' + i; b.dataset.f = i; b.setAttribute('aria-label', 'c' + (i + 1)); b.addEventListener('click', () => padSetzen(nr, { farbe: i })); farben.appendChild(b); }
+    for (let i = 0; i < FARBEN; i++) { const b = document.createElement('button'); b.type = 'button'; b.className = 'hp-f hp-c' + i; b.dataset.f = i; b.setAttribute('aria-label', t('kat' + i)); b.title = t('kat' + i); b.addEventListener('click', () => padSetzen(nr, { farbe: i })); farben.appendChild(b); }
     MODI.forEach((m) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.m = m; b.addEventListener('click', () => padSetzen(nr, { modus: m })); $('ed-modus').appendChild(b); });
     LAENGEN.forEach((l) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.l = l === null ? '' : String(l); b.addEventListener('click', () => padSetzen(nr, { laenge: l })); $('ed-laenge').appendChild(b); });
     ER.MODELLE.forEach((m) => { const o = document.createElement('option'); o.value = m.id; $('cl-modell').appendChild(o); });

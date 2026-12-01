@@ -1,13 +1,15 @@
 /* tools/heinzpad/ui/main.js – heinzPAD: Tastenfeld (4 Bänke × 16), Sets, Stopp für alles, Spiel-/Bearbeitungsmodus. */
 import { Heinz, HeinzStore, $ } from './base.js';
 import { D } from './i18n.js';
-import { S, KEY, t, msg, beiAenderung, emit, sichern, sofort, pad, padNr, padLeer, K, SP, GRENZEN, setVorladen, speicherInfo, usd, laden } from './state.js';
+import { S, KEY, t, msg, beiAenderung, emit, sichern, sofort, pad, padSetzen, padNr, padLeer, K, SP, GRENZEN, setVorladen, speicherInfo, usd, laden } from './state.js';
 import { neuesSet, setBereinigen, exportBauen, importPruefen, RASTER } from '../mod/set.js';
+import * as Muster from './muster.js';
 import * as Editor from './editor.js';
 
 function applyI18n() {
     document.documentElement.lang = Heinz.lang;
     document.querySelectorAll('[data-i]').forEach((e) => { e.textContent = t(e.getAttribute('data-i')); });
+    document.querySelectorAll('[data-ia]').forEach((e) => { e.setAttribute('aria-label', t(e.getAttribute('data-ia'))); });
     document.querySelectorAll('[data-ph]').forEach((e) => { e.placeholder = t(e.getAttribute('data-ph')); });
     document.title = 'AIUIheinz · ' + t('title');
 }
@@ -17,7 +19,7 @@ function raster() {
     const g = $('grid'); g.textContent = '';
     for (let i = 0; i < GRENZEN.bank; i++) {
         const nr = padNr(i), p = pad(nr), b = document.createElement('button');
-        b.type = 'button'; b.className = 'hp-pad hp-c' + p.farbe + (p.klang ? '' : ' leer') + (S.sel === nr ? ' sel' : '') + (K.laeuft(nr) ? ' an' : '');
+        b.type = 'button'; b.className = 'hp-pad hp-c' + p.farbe + (p.klang ? '' : ' leer') + (S.sel === nr || (S.kontext === nr && S.modus === 'spielen') ? ' sel' : '') + (p.stumm ? ' stumm' : '') + (K.laeuft(nr) ? ' an' : '');
         b.dataset.nr = nr; b.setAttribute('aria-label', t('padNr', { n: nr + 1 }) + (p.name ? ': ' + p.name : ''));
         const n = document.createElement('i'); n.textContent = String(i + 1);
         const l = document.createElement('span'); l.textContent = p.name || (p.klang ? '' : t('leerPad'));
@@ -37,13 +39,40 @@ function banken() {
         h.appendChild(x);
     }
 }
-function modus() { document.querySelectorAll('#modus button').forEach((b) => b.classList.toggle('on', b.dataset.m === S.modus)); document.body.dataset.modus = S.modus; $('modus-hinweis').textContent = t(S.modus === 'spielen' ? 'hinSpielen' : 'hinBearbeiten'); }
+function modus() {
+    document.querySelectorAll('#modus button').forEach((b) => b.classList.toggle('on', b.dataset.m === S.modus));
+    document.querySelectorAll('#ansicht button').forEach((b) => b.classList.toggle('on', b.dataset.a === S.ansicht));
+    const seq = S.ansicht === 'seq';
+    document.body.dataset.modus = S.modus; document.body.dataset.ansicht = S.ansicht;
+    $('modus-hinweis').textContent = t(seq ? 'hinMuster' : S.modus === 'spielen' ? 'hinSpielen' : 'hinBearbeiten');
+    $('muster').hidden = !seq; $('grid').hidden = $('banken').hidden = seq; $('modus').hidden = seq;
+    if (seq) Muster.zeichnen();
+    kontext();
+}
+/** Kontextleiste (Spielen): Lautstärke und Stumm der mit langem Druck gewählten Taste. */
+function kontext() {
+    const nr = S.kontext, p = Number.isInteger(nr) ? pad(nr) : null, an = !!(p && p.klang && S.modus === 'spielen' && S.ansicht === 'pads');
+    $('kontext').hidden = !an; if (!an) return;
+    $('k-name').textContent = t('kName', { n: nr + 1 }) + (p.name ? ' \u00B7 ' + p.name : '');
+    if (document.activeElement !== $('k-vol')) $('k-vol').value = String(Math.round(p.vol * 100));
+    $('k-mute').classList.toggle('on', p.stumm); $('k-mute').setAttribute('aria-pressed', p.stumm ? 'true' : 'false');
+}
+function bpmSetzen(v) {
+    S.set.bpm = Math.min(GRENZEN.bpmMax, Math.max(GRENZEN.bpmMin, Math.round(isFinite(v) ? v : 120))); setLeiste(); sichern();
+}
+const taps = [];
+function tapTempo() {
+    const jetzt = performance.now();
+    if (taps.length && jetzt - taps[taps.length - 1] > 2000) taps.length = 0;
+    taps.push(jetzt); if (taps.length > 7) taps.shift();
+    if (taps.length >= 3) bpmSetzen(60000 / ((taps[taps.length - 1] - taps[0]) / (taps.length - 1)));
+}
 function setLeiste() {
     $('set-titel').textContent = S.set.name;
     const w = $('set-wahl'); w.textContent = '';
     S.sets.forEach((s) => { const o = document.createElement('option'); o.value = s.id; o.textContent = s.name; if (s.id === S.set.id) o.selected = true; w.appendChild(o); });
     if (document.activeElement !== $('set-name')) $('set-name').value = S.set.name;
-    $('set-bpm').value = String(S.set.bpm); $('set-quant').checked = S.set.quant;
+    $('set-bpm').value = String(S.set.bpm); if (document.activeElement !== $('bpm-wert')) $('bpm-wert').value = String(S.set.bpm); $('set-quant').checked = S.set.quant;
     const i = speicherInfo();
     $('set-info').textContent = t('info', { p: i.pads, k: i.klaenge, mb: i.mb }) + (i.mb > GRENZEN.speicherWarnMB ? ' · ' + t('warnRAM', { mb: i.mb }) : '');
     $('kosten-summe').textContent = i.kosten > 0 ? t('kosten', { usd: usd(i.kosten) }) : '';
@@ -66,7 +95,7 @@ async function neuesSetAnlegen(teil) {
 }
 
 function padEreignisse() {
-    const g = $('grid'), halten = new Map();
+    const g = $('grid'), halten = new Map(); let lang = null;
     g.addEventListener('contextmenu', (e) => e.preventDefault());
     g.addEventListener('pointerdown', (e) => {
         const b = e.target.closest('.hp-pad'); if (!b) return;
@@ -74,11 +103,12 @@ function padEreignisse() {
         const nr = +b.dataset.nr, p = pad(nr);
         K.starten();   // Kontext bei der ersten Berührung erzeugen/wecken, ohne zu warten
         if (S.modus === 'bearbeiten' || !p.klang) { Editor.oeffnen(nr); raster(); return; }
+        clearTimeout(lang); lang = setTimeout(() => { S.kontext = nr; raster(); kontext(); }, 500);   // langer Druck: Taste in der Kontextleiste wählen
         const buf = K.gepuffert(p.klang);
         if (buf) { K.druecken(nr, p, buf); if (p.modus === 'halten') halten.set(e.pointerId, nr); }
         else laden(p.klang).then((bb) => { if (bb) K.druecken(nr, p, bb); });
     });
-    const los = (e) => { if (halten.has(e.pointerId)) { K.loslassen(halten.get(e.pointerId)); halten.delete(e.pointerId); } };
+    const los = (e) => { clearTimeout(lang); if (halten.has(e.pointerId)) { K.loslassen(halten.get(e.pointerId)); halten.delete(e.pointerId); } };
     g.addEventListener('pointerup', los); g.addEventListener('pointercancel', los); g.addEventListener('pointerleave', los);
 }
 
@@ -148,8 +178,14 @@ function leiste() {
     $('set-exp').addEventListener('click', exportieren);
     $('set-imp').addEventListener('click', () => $('set-imp-datei').click());
     $('set-imp-datei').addEventListener('change', () => { const f = $('set-imp-datei').files[0]; $('set-imp-datei').value = ''; importieren(f); });
-    $('stop').addEventListener('click', () => { K.stoppAlles(); K.taktStopp(); });
-    document.querySelectorAll('#modus button').forEach((b) => b.addEventListener('click', () => { S.modus = b.dataset.m; if (S.modus === 'spielen') Editor.schliessen(); modus(); }));
+    $('stop').addEventListener('click', () => { K.stoppAlles(); K.taktStopp(); if (S.ansicht === 'seq') Muster.zeichnen(); });
+    document.querySelectorAll('#modus button').forEach((b) => b.addEventListener('click', () => { S.modus = b.dataset.m; if (S.modus !== 'bearbeiten') Editor.schliessen(); modus(); }));
+    document.querySelectorAll('#ansicht button').forEach((b) => b.addEventListener('click', () => { S.ansicht = b.dataset.a; Editor.schliessen(); modus(); }));
+    $('bpm-minus').addEventListener('click', () => bpmSetzen(S.set.bpm - 1)); $('bpm-plus').addEventListener('click', () => bpmSetzen(S.set.bpm + 1));
+    $('bpm-wert').addEventListener('change', () => bpmSetzen(parseInt($('bpm-wert').value, 10)));
+    $('tap').addEventListener('pointerdown', (e) => { e.preventDefault(); tapTempo(); });
+    $('k-vol').addEventListener('input', () => { if (Number.isInteger(S.kontext)) padSetzen(S.kontext, { vol: parseFloat($('k-vol').value) / 100 }); });
+    $('k-mute').addEventListener('click', () => { if (Number.isInteger(S.kontext)) padSetzen(S.kontext, { stumm: !pad(S.kontext).stumm }); });
 }
 
 (async function init() {
@@ -163,9 +199,9 @@ function leiste() {
     if (!S.sets.length) { const s = neuesSet(t('setNeuName', { n: 1 })); await SP.setLegen(s); S.sets = [s]; }
     S.set = S.sets.find((s) => s.id === z.set) || S.sets[0];
     S.bank = Number.isInteger(z.bank) && z.bank >= 0 && z.bank < 4 ? z.bank : 0;
-    Editor.init(); padEreignisse(); leiste();
+    Editor.init(); Muster.init(); padEreignisse(); leiste();
     K.beiZustand((nr, an) => { const el = $('grid').querySelector('[data-nr="' + nr + '"]'); if (el) el.classList.toggle('an', an); });
-    beiAenderung(() => { raster(); setLeiste(); });
+    beiAenderung(() => { raster(); setLeiste(); kontext(); });
     banken(); modus(); raster(); setLeiste();
     Heinz.onLang(() => { applyI18n(); banken(); modus(); raster(); setLeiste(); });
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') sofort(); });

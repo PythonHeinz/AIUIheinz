@@ -69,3 +69,7 @@ Unten neben „Alles stoppen“ startet der Knopf „Takt“ einen Klick im BPM 
 ## Länge beim Umstimmen behalten
 
 Normalerweise macht eine tiefere Tonhöhe den Klang auch länger. Unter „Mehr“ beim Regler Tonhöhe schaltet „Länge beim Umstimmen behalten“ die Zeitdehnung ein: Der Klang wird einmal umgerechnet, danach ändert sich nur die Tonhöhe, die Dauer bleibt. Bei großen Sprüngen (mehr als ±7 Halbtöne) können leichte Klangartefakte hörbar werden.
+
+## Muster: einen Beat bauen
+
+Oben auf „Muster“ tippen. Mit „Spur hinzufügen“ bekommt jede Taste mit Klang eine eigene Zeile mit 16 Schritten (ein Takt, jeder Schritt ein Sechzehntel). Schritt antippen schaltet den Schlag an oder aus; „M“ stellt die Spur stumm, „×“ entfernt sie, der Name hört die Taste an. „Muster spielen“ startet beim nächsten Takt im BPM des Sets, Änderungen wirken sofort. Mit „2 Takte“ verdoppelt sich das Muster auf 32 Schritte. Die Länge jeder Taste (z. B. ein Viertel) gilt auch im Muster, kurze Klänge ergeben so einen straffen Beat.

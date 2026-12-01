@@ -15,7 +15,7 @@ JS_TEST = r"""
 import * as S from '%s/tools/heinzpad/mod/set.js';
 const ok = (c, m) => { if (!c) { console.error('FEHLER: ' + m); process.exit(1); } };
 const p = S.padBereinigen({ name: 'x'.repeat(40), farbe: 99, modus: 'quatsch', vol: 7, ton: 99, fadeIn: 99999, start: 5, ende: 2, klang: 5 });
-ok(p.name.length === 24 && p.farbe === 7 && p.modus === 'einmal' && p.vol === 1 && p.ton === 24 && p.fadeIn === 5000 && p.start === 0 && p.ende === 2 && p.klang === null, 'padBereinigen ' + JSON.stringify(p));
+ok(p.name.length === 24 && p.farbe === 0 && p.modus === 'einmal' && p.vol === 1 && p.ton === 24 && p.fadeIn === 5000 && p.start === 0 && p.ende === 2 && p.klang === null, 'padBereinigen ' + JSON.stringify(p));
 ok(S.padBereinigen(null).modus === 'einmal', 'padBereinigen null');
 const s = S.setBereinigen({ id: 'a', name: 'n', bpm: 999, quant: 'ja', pads: { '0': { klang: 'k1' }, '64': {}, 'x': {}, '5': { name: 'b' } } });
 ok(s.bpm === 240 && s.quant === false && Object.keys(s.pads).join() === '0,5', 'setBereinigen ' + JSON.stringify(s));
@@ -35,6 +35,9 @@ ok(pT.rate === 2 && Math.abs(pT.uhr - 2) < 1e-9 && Math.abs(pT.ende - 4) < 1e-9 
 const pT2 = S.plan({ ton: -12, tempo: true, laenge: 4 }, 10, 120);   // 1 Takt = 2 s auf der Uhr
 ok(Math.abs(pT2.uhr - 2) < 1e-9 && Math.abs(pT2.laenge - 1) < 1e-9, 'plan tempo Länge ' + JSON.stringify(pT2));
 ok(!S.plan({ ton: 0, tempo: true }, 2, 120).gedehnt && S.padBereinigen({ tempo: 'ja' }).tempo === false, 'tempo Randfälle');
+const mu = S.musterBereinigen({ schritte: 7, spuren: [{ pad: 3, an: [1, 0, 1], stumm: 1 }, { pad: 99 }, { pad: 0 }, null, ...Array(12).fill({ pad: 1 })] });
+ok(mu.schritte === 16 && mu.spuren.length === 8 && mu.spuren[0].pad === 3 && mu.spuren[0].an.length === 32 && mu.spuren[0].an[0] === true && mu.spuren[0].an[1] === false && mu.spuren[0].stumm === false, 'musterBereinigen ' + JSON.stringify(mu).slice(0, 200));
+ok(S.setBereinigen({ muster: { schritte: 32, spuren: [{ pad: 2, stumm: true }] } }).muster.schritte === 32 && S.setBereinigen({}).muster.spuren.length === 0, 'Muster im Set');
 const sd = new Float32Array(1000); for (let i = 300; i < 600; i++) sd[i] = Math.sin(i) * 0.5;
 const sg = S.stilleGrenzen(sd, 1000, 0.03, 0); ok(sg && sg.start >= 0.29 && sg.start <= 0.31 && sg.ende >= 0.59 && sg.ende <= 0.61, 'stilleGrenzen ' + JSON.stringify(sg));
 ok(S.stilleGrenzen(new Float32Array(100), 1000) === null, 'ganz still');
@@ -190,7 +193,8 @@ class Oberflaeche(unittest.TestCase):
         ctx, page = self.seite()
         try:
             y = page.evaluate("document.getElementById('modus').getBoundingClientRect().top")
-            self.assertLess(y, 200, "Spielen/Bearbeiten steht oben neben den Bänken")
+            self.assertGreater(y, 650, "Spielen/Bearbeiten steht in der festen Fußleiste, immer sichtbar")
+            self.assertTrue(page.is_visible("#modus"))
             page.click("#modus [data-m='bearbeiten']")
             self.assertEqual(page.evaluate("document.body.dataset.modus"), "bearbeiten")
             self.assertIn("Edit mode", page.inner_text("#modus-hinweis"))
@@ -238,6 +242,61 @@ for (const fk of [0.5, 2]) {
             page.click(".hp-pad >> nth=0")
             page.evaluate("document.querySelector('.hp-mehr').open = true")
             self.assertTrue(page.is_checked("#ed-tempo"))
+            self.assertEqual(self.fehler, [])
+        finally:
+            ctx.close()
+
+    def test_muster_spuren_und_wiedergabe(self):
+        ctx, page = self.seite()
+        try:
+            page.click(".hp-pad >> nth=0")
+            page.evaluate("""async () => { const f = %s; const dt = new DataTransfer(); dt.items.add(f); const i = document.getElementById('ed-datei'); i.files = dt.files; i.dispatchEvent(new Event('change')); }""" % self.WAV)
+            page.wait_for_function("document.getElementById('ed-klang').textContent.includes('ping')", timeout=8000)
+            page.click("#ed-zu")
+            page.click("#ansicht [data-a='seq']")
+            self.assertTrue(page.is_hidden("#grid")); self.assertTrue(page.is_visible("#muster"))
+            page.click("#mu-add")
+            self.assertEqual(page.eval_on_selector_all(".mu-spur", "e => e.length"), 1)
+            page.click(".mu-spur .mu-s >> nth=0"); page.click(".mu-spur .mu-s >> nth=4")
+            self.assertEqual(page.eval_on_selector_all(".mu-s.on", "e => e.length"), 2)
+            page.click("#mu-play")
+            page.wait_for_function("document.querySelector('.mu-s.cur') !== null && document.getElementById('mu-play').classList.contains('lauf')", timeout=6000)
+            page.click("#mu-play")
+            page.wait_for_function("document.querySelector('.mu-s.cur') === null", timeout=4000)
+            page.select_option("#mu-laenge", "32")
+            self.assertEqual(page.eval_on_selector_all(".mu-spur:first-of-type .mu-s", "e => e.length"), 32)
+            page.click(".mu-m"); self.assertTrue(page.eval_on_selector(".mu-spur", "e => e.classList.contains('stumm')"))
+            page.wait_for_timeout(600)
+            page.reload(); page.wait_for_function("window.__heinzpadReady === true", timeout=8000)
+            page.click("#ansicht [data-a='seq']")
+            self.assertEqual(page.eval_on_selector_all(".mu-spur", "e => e.length"), 1)
+            self.assertEqual(page.eval_on_selector_all(".mu-s.on", "e => e.length"), 2)
+            self.assertEqual(self.fehler, [])
+        finally:
+            ctx.close()
+
+    def test_transportleiste_tap_kontext_und_kategorien(self):
+        ctx, page = self.seite()
+        try:
+            self.assertEqual(page.get_attribute("html", "translate"), "no")
+            self.assertEqual(page.input_value("#bpm-wert"), "120")
+            page.click("#bpm-plus"); self.assertEqual(page.input_value("#bpm-wert"), "121")
+            page.click("#bpm-minus"); page.click("#bpm-minus"); self.assertEqual(page.input_value("#bpm-wert"), "119")
+            for _ in range(4):
+                page.dispatch_event("#tap", "pointerdown"); page.wait_for_timeout(500)
+            bpm = int(page.input_value("#bpm-wert")); self.assertTrue(112 <= bpm <= 128, bpm)
+            page.click(".hp-pad >> nth=0")
+            self.assertEqual(page.eval_on_selector_all("#ed-farben button", "e => e.length"), 4)
+            page.evaluate("""async () => { const f = %s; const dt = new DataTransfer(); dt.items.add(f); const i = document.getElementById('ed-datei'); i.files = dt.files; i.dispatchEvent(new Event('change')); }""" % self.WAV)
+            page.wait_for_function("document.getElementById('ed-klang').textContent.includes('ping')", timeout=8000)
+            page.click("#ed-zu")
+            self.assertTrue(page.is_hidden("#kontext"))
+            page.dispatch_event(".hp-pad >> nth=0", "pointerdown"); page.wait_for_timeout(700); page.dispatch_event(".hp-pad >> nth=0", "pointerup")
+            self.assertTrue(page.is_visible("#kontext"))
+            page.click("#k-mute")
+            page.wait_for_function("document.querySelector('.hp-pad').classList.contains('stumm')", timeout=3000)
+            page.click("#modus [data-m='bearbeiten']"); self.assertTrue(page.is_hidden("#kontext"))
+            page.click("#ansicht [data-a='seq']"); self.assertTrue(page.is_hidden("#modus")); self.assertTrue(page.is_visible("#takt"))
             self.assertEqual(self.fehler, [])
         finally:
             ctx.close()

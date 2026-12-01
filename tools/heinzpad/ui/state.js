@@ -7,7 +7,7 @@ import { padHolen, neuesPad, padBereinigen, puffergroesseMB, GRENZEN } from '../
 
 export const KEY = { zustand: 'heinz_heinzpad_zustand' };
 export const t = (k, v) => Heinz.t(D, k, v);
-export const S = { set: null, sets: [], bank: 0, modus: 'spielen', sel: null, klaenge: new Map() };   // klaenge: id -> Metadaten (ohne Blob)
+export const S = { set: null, sets: [], bank: 0, modus: 'spielen', ansicht: 'pads', kontext: null, sel: null, klaenge: new Map() };   // klaenge: id -> Metadaten (ohne Blob)
 
 const hoerer = [];
 export const beiAenderung = (fn) => hoerer.push(fn);
