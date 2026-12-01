@@ -55,7 +55,12 @@ body { margin: 0; background: var(--bg); color: var(--txt); font-family: var(--f
 .swr { display: flex; align-items: center; gap: 12px; padding: 8px 0; } .swr .tx { flex: 1; font-size: .95rem; }
 .row .ibtn { margin-left: auto; }
 #mv-more[hidden] { display: none; }
-</style>
+        /* Plus statt Büroklammer und Funken-Knopf (Entwurf 01.12.2026); der Funken-Knopf bleibt unsichtbar im DOM */
+        .gen-knopf { display: none; }
+        .attach-btn svg { transition: transform .15s ease; }
+        .gen-bild .attach-btn { background: var(--gen); border-color: var(--gen); color: var(--ongen); }
+        .gen-bild .attach-btn svg { transform: rotate(45deg); }
+    </style>
 </head>
 <body>
 <div class="app" id="app">
@@ -73,7 +78,7 @@ body { margin: 0; background: var(--bg); color: var(--txt); font-family: var(--f
     <div id="thumbs" class="thumbs" hidden></div>
     <div id="costline" class="costline" role="status" hidden></div>
     <div class="comp">
-        <button class="round attach-btn" id="attach" type="button" aria-label="Attach image"><svg class="i"><use href="/lib/icons.svg#i-paperclip"/></svg></button>
+        <button class="round attach-btn" id="attach" type="button" aria-label="Attach image"><svg class="i"><use href="/lib/icons.svg#i-plus"/></svg></button>
         <textarea id="q" rows="1" autocomplete="off"></textarea>
         <button class="round acc" id="send" type="button" aria-label="Send"><svg class="i"><use href="/lib/icons.svg#i-send"/></svg></button>
     </div>

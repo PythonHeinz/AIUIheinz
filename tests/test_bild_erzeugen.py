@@ -87,7 +87,7 @@ class ErzeugenTest(unittest.TestCase):
                 page.mouse.move(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
                 page.mouse.down(); page.wait_for_timeout(700); page.mouse.up()
             else:
-                page.dispatch_event(".gen-knopf", "pointerdown"); page.wait_for_timeout(700); page.dispatch_event(".gen-knopf", "pointerup")
+                page.dispatch_event(".gen-knopf", "pointerdown"); page.wait_for_timeout(700); page.dispatch_event(".gen-knopf", "pointerup"); page.dispatch_event(".gen-knopf", "click")   # wie im Browser: dem langen Druck folgt ein Klick
         page.wait_for_selector(".gen-panel", state="visible")
 
     def close_panel(self, page):
@@ -316,6 +316,28 @@ class ErzeugenTest(unittest.TestCase):
         page.evaluate("document.body.classList.remove('gen-bild')")
         page.click("#attach")
         page.click(".attach-menu [data-bild-extra='1']")
+        self.assertEqual(self.errors, [])
+
+    def test_chat_plus_menu_holds_image_creation_and_settings_and_the_plus_becomes_an_x(self):
+        page = self.go_chat(online=True)
+        self.assertFalse(page.is_visible(".gen-knopf"), "the sparkle button is out of the input row")
+        page.click("#attach")
+        self.assertEqual(page.locator(".attach-menu button").count(), 4)
+        page.evaluate("window.__gen = 0; document.querySelector('.gen-knopf').addEventListener('click', () => { window.__gen++; })")
+        page.click(".attach-menu [data-bild-extra='0']")
+        self.assertEqual(page.evaluate("window.__gen"), 1, "the entry triggers the sparkle button")
+        if page.locator(".gen-x").is_visible():
+            page.click(".gen-x")
+        page.evaluate("document.body.classList.add('gen-bild')")
+        page.click("#attach")
+        self.assertEqual(page.evaluate("window.__gen"), 2, "while the mode is on, the x ends it")
+        self.assertEqual(page.locator(".attach-menu").count(), 0)
+        page.evaluate("document.body.classList.remove('gen-bild')")
+        if page.locator(".gen-x").is_visible():
+            page.click(".gen-x")
+        page.click("#attach")
+        page.click(".attach-menu [data-bild-extra='1']")
+        page.wait_for_selector(".gen-panel", state="visible")
         self.assertEqual(self.errors, [])
 
     def test_price_list_knows_nano_banana_pro_by_its_second_name_and_the_size(self):

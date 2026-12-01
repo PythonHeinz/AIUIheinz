@@ -552,3 +552,4 @@ Heinz Chat und Werkzeuge folgen in Schritt 3 und 4; dort stehen die Bänder noch
 4. Eingabezeile: Plus links, Textfeld nimmt wieder den größten Teil, rechts Mikrofon und Senden. Plus öffnet Kamera, Galerie, Bild erzeugen, Bildeinstellungen. „Bild erzeugen“ schaltet den Bildmodus (Plus wird ein violettes X; Tippen auf das X beendet den Modus). „Bildeinstellungen“ öffnet die Seite Bilder.
 5. Denken (bei Modellen, die denken): Pille mit „Standard / Schnell / Tief“; Tippen öffnet das Popup, Auswahl schließt es; die gesendete Stufe steht daneben.
 6. Mehrzeiliger Text: das Plus wandert nach unten links in die Knopfzeile, Mikrofon und Senden bleiben rechts.
+- W7: Heinz Chat hat dasselbe Plus: Kamera, Galerie, Bild erzeugen, Bildeinstellungen (öffnet dort das Fenster). Bildmodus an: Plus wird ein violettes X. Ein fehlgeschlagener Bildauftrag: über „Bildeinstellungen“ das Modell wechseln können.
