@@ -49,6 +49,22 @@ Art: **off** = offizielle Anbieterquelle, **fach** = Fachlexikon, Lehrseite oder
 | Q36 | Kinnu, 20th Century: Fashion Through the Decades, `kinnu.xyz/?p=8705` | dritt | Auszug |
 | Q37 | Who What Wear, Fashion Trends Decade by Decade, `whowhatwear.com/uk/fashion-by-the-decade` | dritt | Auszug |
 | Q38 | Suchauszüge zu Kunstrichtungen mit Jahreszahlen (Impressionismus, Expressionismus, Künstlernamen). **Genaue Adresse in der Sitzung nicht festgehalten; vor Phase 1 durch eine benannte Quelle ersetzen.** | dritt | Auszug |
+| Q41 | Google Cloud Blog, Ultimate prompting guide for Veo 3.1, `cloud.google.com/blog/products/ai-machine-learning/ultimate-prompting-guide-for-veo-3-1` | off | Auszug |
+| Q42 | Google Blog, 7 tips for Nano Banana Pro, `blog.google/products/gemini/prompting-tips-nano-banana-pro/` | off | Auszug |
+| Q43 | Google DeepMind, Prompt guide Gemini Image, `deepmind.google/models/gemini-image/prompt-guide/` | off | nur Titel und Kopf |
+| Q44 | Google Cloud Blog, Ultimate prompting guide for Nano Banana, `cloud.google.com/blog/products/ai-machine-learning/ultimate-prompting-guide-for-nano-banana` | off | nur Kopf |
+| Q45 | Dreamhost, Ultimate Veo 3.1 Prompt Guide, `dreamhost.com/blog/veo-3-1-prompt-guide/` | dritt | Auszug |
+| Q46 | invideo, Veo-Prompt-Leitfaden und FAQ-Reihe zu Kamera, Reihenfolge, Vokabular, `invideo.io/blog/google-veo-prompt-guide/`, `invideo.io/faq/what-are-the-elements-of-a-structured-ai-video-prompt/` | dritt | Auszug |
+| Q47 | Picsart, Veo prompts, `picsart.com/blog/veo-prompts/` | dritt | Auszug |
+| Q48 | Filmora, Veo 3.1 prompt, `filmora.wondershare.com/ai-prompt/veo3-1-prompt.html` | dritt | Auszug |
+| Q49 | Luma Labs, How to Write AI Video Prompts, `lumalabs.ai/news/write-ai-video-prompts` und `lumalabs.ai/news/ai-video-prompts` | dritt (Anbieter) | Auszug |
+| Q50 | Adobe Firefly, AI video prompts guide, `adobe.com/in/products/firefly/discover/ai-video-prompts-guide.html` | dritt (Anbieter) | Auszug |
+| Q51 | Renderforest, Prompts for AI video generation, `renderforest.com/blog/how-to-write-prompts-for-ai-video-generation` | dritt | Auszug |
+| Q52 | Figma, AI cinematography, `figma.com/resource-library/ai-cinematography/` | dritt | Auszug |
+| Q53 | VEED, Nano Banana (Pro) prompting guides, `veed.io/learn/nano-banana-prompting-guide` | dritt | Auszug |
+| Q54 | aihubinfo, Nano Banana Prompt Guide 2026 (9-Teile-Struktur), `aihubinfo.github.io/familypro/en/blog/nanobanana-image-prompt-guide-model-comparison-50-examples-2026/` | dritt | Auszug |
+| Q55 | TechRadar, Gemini-Rat zu Licht, Layout, Schrift, `techradar.com/ai-platforms-assistants/gemini/i-upgraded-my-ai-image-prompts-using-geminis-advice-...` | dritt | Auszug |
+| Q56 | Sider, Prompt-Struktur Nano Banana Pro (7 Teile), `sider.ai/en/blog/ai-image/best-prompt-structure-for-nano-banana-pro-realism-a-practical-guide` | dritt | Auszug |
 
 ## B Befunde je Modell
 **„Belegt“ heißt hier: die Quelle sagt es.** Ob ein Baustein bei einem bestimmten Modell wirkt, ist damit nicht bewiesen; das prüft erst Phase 4.
@@ -343,3 +359,59 @@ Beschlossen vom Entwickler am 01.12.2026, 04:48 (Auftrag, Abschnitt „Beschlüs
 2. **Titelliste für Film-Looks:** erst in Phase 1 aus je einer Quelle; sag, wenn du bestimmte Titel willst.
 3. **Umfang von Phase 1:** Profile gemini-bild, veo, omni zuerst (Beschluss 6), openai-bild, flux, runway, midjourney als Zugabe, weil sie belegt sind; Kling, Stability, Lyria nur auf Zuruf.
 4. **Freigabe für Phase 1** (Katalog als Daten, Prüfskript, Tests) nach diesem Bericht.
+
+## H Phase 0b: Was professionelle Prompts tatsächlich enthalten (von den Prompts her gerechnet)
+Anlass: Die Kategorien in D1 bis D15 folgen dem Auftrag, nicht der Praxis. Hier das Gegenstück: Bestandteile aus den Formeln von Anbietern und Praxisleitfäden, Google zuerst. Grundlage: 18 Formeln aus Q41 bis Q56 (Auszüge, nicht die vollen Seiten).
+
+### H1 Die Formeln im Vergleich (Reihenfolge wie in der Quelle)
+| Quelle | Bestandteile |
+|---|---|
+| Veo 3.1, Google offiziell (Q41) | Kameraführung, Subjekt, Handlung, Kontext, Stil und Atmosphäre |
+| Veo 3.1, 7 Schichten (Q46) | Kamera und Linse, Subjekt, Handlung und Physik, Umgebung, Licht, Stil und Textur, Ton |
+| Veo, 7 Elemente (Q47) | Subjekt, Handlung, Kontext, Kamera, Stil, Ton, Einschränkungen |
+| Veo, 6 Zutaten (Q45) | Subjekt und Handlung, visueller Stil, Kamera, Licht und Atmosphäre, Ort, technische Angaben |
+| Veo, 5 Elemente (Q48) | Einstellungsart, Subjekt und Handlung, Szene, Stil und Licht, Ton |
+| Nano Banana, Vorlage (Q55 u. a.) | Einstellungsart, Subjekt, Handlung, Umgebung, Licht, Stimmung, Kamera und Linse, Texturen, Seitenverhältnis |
+| Nano Banana Pro, Google-Tipp (Q42) | Kamera- und Lichtdetails (Winkel, Schärfentiefe, Lichtrichtung, Farbgrading), Bearbeitungsanweisung, Format |
+| Nano Banana, 9 Teile (Q54) | Subjekt, Szene, Handlung, Komposition und Kamera, Stil, Licht und Farbe, Materialdetails, Ausgabeangaben, Ausschlüsse |
+| Nano Banana Pro, 7 Teile (Q56) | Person, Szene und Komposition, Kamera und Linse, Licht, Materialeigenschaften, u. a. |
+| Allgemein Video, Luma (Q49) | Kamerabewegung, Subjekt, Handlung, Umgebung, Licht, Stimmung |
+| Allgemein Video, Adobe (Q50) | Stil, Einstellung, Figur, Handlung, Ort, Ästhetik |
+| Allgemein Video, invideo, 9 Elemente (Q46) | Kamera, Linse und Seitenverhältnis, Lichtquelle, Palette, Komposition, Atmosphäre, Stimmung, Film- oder Kameramann-Bezug, Ausschluss |
+
+### H2 Auszählung der Bestandteile (nur über diese 18 Formeln, Näherung, Auszüge)
+- **In fast allen:** Subjekt/Figur, Handlung, Kamera/Einstellung, Umgebung/Ort, Stil bzw. Stimmung. **Licht** steht in den meisten als eigener Punkt, in Googles Veo-Formel steckt es in „Stil und Atmosphäre“.
+- **Bei Video mit Ton:** Ton (Dialog, Geräusche, Musik) als eigener Punkt; bei Google-Veo ausdrücklich ein Vorzug des Modells.
+- **Häufig, aber nicht überall:** Linse bzw. Technikangaben (Brennweite, Blende), Farbpalette/Grading, Format, Ausschlüsse oder Einschränkungen.
+- **Nur bei einzelnen:** Materialdetails (Texturen, Oberflächen), Bearbeitungsanweisung, Referenzbilder, Text im Bild, Beibehalten („what must stay unchanged“), Film- oder Kameramann-Bezug (invideo).
+- **Reihenfolge:** Kamera zuerst (Google Veo offiziell, Luma, invideo) oder Subjekt zuerst (Nano-Banana-Vorlage, eine Entwickler-Anleitung); das ist **modellabhängig**, also Sache des Profils, nicht des Katalogs.
+- **Warnung gegen Stimmungswörter allein** („cinematic“, „realistic“, „4K“): Figma, LinkedIn-Beitrag und Luma sagen übereinstimmend, erst die konkreten Aufnahmeangaben tragen, Stimmung kommt danach (Q49, Q52).
+- **Länge:** nur dritt belegt („100 bis 200 Wörter“, Q28, Q45). Google selbst nennt keine Grenze.
+
+### H3 Abgleich mit den Kategorien des Auftrags
+| Kategorie des Auftrags | Befund |
+|---|---|
+| szene | In der Praxis zwei Teile: **Subjekt/Figur** (Aussehen, Kleidung, Ausdruck) und **Handlung**. Beides fehlt als eigene Gruppe, ist aber der Kern jedes Prompts. |
+| kamera (Einstellung, Perspektive, Linse) | Bestätigt, in allen Formeln. |
+| bewegung | Bestätigt, nur Video. |
+| licht | Bestätigt. |
+| tageszeit, wetter | Gehört zu **Umgebung/Atmosphäre**, nicht in eine eigene Säule. |
+| farbwirkung | Bestätigt als Palette/Grading (invideo, Google-Tipp Q42). |
+| stil, medium | Bestätigt. |
+| mode, epoche | **Keine eigene Säule in den Formeln.** Sie erscheinen als Beschreibung von Subjekt und Ort. Für den Katalog sinnvoll als Unterpunkt von Subjekt (Kleidung) und Ort (Zeit). |
+| format | Bestätigt, bei Google im Prompt selbst (B1). |
+| ton | Bestätigt, nur Video. |
+| ausschluss | Bestätigt (invideo, Q47, Q54), je Modell andere Form. |
+| fehlt | **Subjekt/Figur, Handlung, Materialdetails, Beibehalten, Text im Bild, Referenzbild, Bearbeitungsanweisung** |
+
+### H4 Folgen für den Katalog (Vorschlag, für Phase 1 nach Freigabe)
+1. **Säulen als Gerüst:** Subjekt, Handlung, Ort/Umgebung, Kamera, Licht, Farbe, Stil, Ton (nur Video), Format, Ausschluss. Mode und Epoche wandern unter Subjekt bzw. Ort, Tageszeit und Wetter unter Ort und Licht. Bewegung bleibt Teil von Kamera.
+2. Neu als Eingabefelder (frei oder aus kurzer Liste): **Subjekt (Wer/Was, Aussehen, Kleidung, Ausdruck)** und **Handlung (ein Verb, eine Aktion)**. Das ist der Teil, den Modelle nicht aus Katalogbegriffen erraten.
+3. Neu als Option: **Beibehalten** (bei Bearbeitung/Folgebildern), **Text im Bild**, **Referenzbild** (nur Hinweis auf Modellfähigkeit, kein Upload in AVprompt).
+4. Pro **Modellprofil** nur die Reihenfolge der Säulen und die Form (Fließtext, Liste, Parameter am Ende); die Säulen selbst bleiben für alle gleich.
+5. Die Begriffslisten aus D1 bis D15 bleiben gültig, ordnen sich aber unter diese Säulen.
+
+### H5 Grenzen dieser Runde
+- Alle 18 Formeln aus Auszügen. Die Google-Cloud-Seiten (Q41, Q44) und die DeepMind-Seite (Q43) sind nur im Kopf gelesen; **Phase 0b, zweiter Teil: volle Seiten nachlesen**, sobald der Abruf freigegeben ist.
+- Eine Auszählung ist keine Wirkungsmessung. Welche Säule das Ergebnis am stärksten verbessert, zeigt nur ein Test (Phase 4).
+- Nicht ausgewertet: Midjourney-, Flux-, OpenAI- und Runway-Formeln in dieser Runde (stehen aus B5 bis B8); Kling, Stability, Lyria.

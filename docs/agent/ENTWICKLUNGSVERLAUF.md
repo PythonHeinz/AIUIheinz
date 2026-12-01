@@ -1339,3 +1339,4 @@ Auf Wunsch des Entwicklers (beide Werkzeuge fertig) neun Aufgabenkapitel, je Wer
 
 ## 01.12.2026 – Dashboard: LED hell, mehr Weiß innen und glühender Schachtrand (Strang AIUIheinz-Design, `lib/core.css`)
 - Handyfoto 04:51: aktive LED mit größerer weißer Mitte (Radialverlauf breiter); der schwarze Schachtrand (`.led-trough`) glüht bei aktiv und gehalten bernsteinfarben (Innenschein). Nur Hellmodus.
+- Phase 0b 01.12.2026 (Entwickler: Katalog soll aus der Praxis professioneller Prompts folgen, Google zuerst): neuer Abschnitt H in `docs/AVPROMPT_QUELLEN.md` mit Formelvergleich (18 Formeln, Quellen Q41 bis Q56, nur Auszüge), Auszählung der Bestandteile, Abgleich mit den Kategorien des Auftrags und Gerüstvorschlag. Kernbefund: Subjekt/Figur und Handlung fehlen als Säulen; Mode, Epoche, Tageszeit und Wetter sind Unterpunkte; Reihenfolge ist modellabhängig. Nichts gebaut, nichts auf dem Gerät getestet.
