@@ -27,16 +27,14 @@ Für Geräusche, kurze Musikschnipsel, Rhythmen oder einen Klangteppich, den du 
 
 ## Schritte
 
-1. Öffne `Hub › Werkzeuge › heinzPAD`. Du siehst 16 Tasten (eine Bank), vier Bänke A bis D und unten „Alles stoppen“ sowie „Spielen / Bearbeiten“.
-2. Tippe eine leere Taste. Der Editor öffnet sich.
-3. Wähle die Quelle:
-   - „Datei …“: wähle eine Audiodatei (bis 180 Sekunden).
-   - „Aufnehmen“: erlaube das Mikrofon, sprich oder spiele, tippe „Stopp“ (höchstens 30 Sekunden).
-   - „KI-Klang (online)“: Modell wählen, den Klang beschreiben, „Ohne Gesang“ nach Wunsch, dann „Erzeugen“.
-4. Stelle ein: „Wiedergabe“ (Einmal, Halten, Schleife, Ein/Aus), „Zuschnitt“ (Start und Ende), Lautstärke, Tonhöhe in Halbtönen, Ein- und Ausblenden. „Anhören“ spielt die Taste mit diesen Werten.
-5. Tippe „Fertig“. Der Name und die Farbe stehen auf der Taste; KI-Klänge tragen das Zeichen „KI“.
-6. Im Modus „Spielen“ tippst du die Tasten. Eine Schleife läuft, bis du die Taste erneut tippst. „Alles stoppen“ beendet jeden Klang sofort.
-7. Unter „Set“ stellst du BPM ein und schaltest „Auf Takt einrasten“ an, damit neue Klänge auf dem nächsten Schlag starten. Hier legst du auch neue Sets an, kopierst, löschst, exportierst und importierst sie.
+1. Öffne `Hub › Werkzeuge › heinzPAD`. Oben stehen die Bänke A bis D und daneben der Schalter „Spielen / Bearbeiten“. Darunter liegen 16 Tasten, unten steht immer „Alles stoppen“. Der Modus ist farbig markiert: Spielen blau, Bearbeiten orange mit gestricheltem Rahmen um das Feld.
+2. Tippe eine leere Taste (oder im Modus „Bearbeiten“ irgendeine). Der Editor öffnet sich als eigenes Fenster; „Anhören“ und „Fertig“ stehen oben.
+3. **Klang holen:** Unter „Neuen Klang holen“ wählst du „Datei“ (bis 180 Sekunden), „Aufnehmen“ (Mikrofon erlauben, „Stopp“, höchstens 30 Sekunden) oder „KI (online)“ (Modell wählen, Klang beschreiben, „Erzeugen“). Aufnahmen und KI-Klänge werden von Stille am Anfang und Ende befreit; die Originaldatei bleibt unverändert.
+4. **Zuschneiden:** Ziehe die beiden Marken in der Wellenform. „Stille abschneiden“ setzt sie auf den hörbaren Teil. „Anhören“ spielt den Ausschnitt und wird zu „Stopp“.
+5. **Länge (Viervierteltakt):** Wähle 1/16, 1/8, 1/4, 1/2, 1 Takt, 2 oder 4 Takte oder „Frei“. Die Taste spielt dann genau so lange, bezogen auf das BPM des Sets; Längeres wird mit kurzem Ausblenden abgeschnitten. Ist ein Klang genau 1, 2 oder 4 Takte lang, tippe darunter die passende Zahl: das BPM des Sets wird daraus berechnet.
+6. **Wiedergabe:** One-shot (spielt einmal aus), Gate (spielt nur, solange du hältst), Loop (wiederholt bis zum nächsten Antippen), Toggle (Antippen startet, erneut Antippen stoppt, ohne Wiederholung). Auf der Taste zeigt ein Symbol die Art.
+7. Unter „Mehr“ stehen Lautstärke, Tonhöhe (Halbtöne), Ein- und Ausblenden, Feinzuschnitt und „Taste leeren“. Tippe „Fertig“.
+8. Im Modus „Spielen“ tippst du die Tasten; mehrere Klänge laufen gleichzeitig. Unter „Set“ stellst du BPM ein und schaltest „Auf Takt einrasten“ an, damit neue Klänge auf dem nächsten Schlag starten. Dort legst du Sets an, kopierst, löschst, exportierst und importierst sie.
 
 ## Woran du erkennst, dass es geklappt hat
 

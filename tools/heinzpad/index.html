@@ -32,65 +32,66 @@
         <small class="help" id="kosten-summe"></small>
     </details>
 
-    <div class="seg2 hp-bank" id="banken" role="tablist" aria-label="Bank"></div>
+    <div class="hp-top"><div class="seg2 hp-bank" id="banken" role="tablist" aria-label="Bank"></div><div class="seg2" id="modus"><button type="button" data-m="spielen" data-i="spielen"></button><button type="button" data-m="bearbeiten" data-i="bearbeiten"></button></div></div>
     <div class="hp-grid" id="grid"></div>
     <p class="help" id="modus-hinweis"></p>
     <p class="help" id="leer-hinweis" data-i="leerHinweis" hidden></p>
 
     <section class="hp-editor" id="editor" hidden role="dialog" aria-modal="true" aria-labelledby="ed-titel">
-        <div class="hp-edkopf"><b id="ed-titel"></b><button type="button" class="pill" id="ed-hoeren" data-i="hoeren"></button><button type="button" class="pill acc" id="ed-zu" data-i="fertig"></button></div>
+        <div class="hp-edkopf"><b id="ed-titel"></b><button type="button" class="pill" id="ed-hoeren"></button><button type="button" class="pill acc" id="ed-zu" data-i="fertig"></button></div>
         <div class="hp-edkoerper">
-        <p class="help hp-anleitung" data-i="anleitung"></p>
-        <label class="caps" for="ed-name" data-i="padName"></label>
-        <input type="text" id="ed-name" class="inp" maxlength="24" autocomplete="off">
-        <div class="caps hp-gap" data-i="farbe"></div>
-        <div class="hp-farben" id="ed-farben"></div>
+        <div class="hp-namezeile"><input type="text" id="ed-name" class="inp" maxlength="24" autocomplete="off" data-ph="padName" aria-label="Pad name"><div class="hp-farben" id="ed-farben"></div></div>
 
-        <div class="caps hp-gap" data-i="klang"></div>
+        <div class="caps" data-i="klang"></div>
         <p class="help" id="ed-klang"></p>
-        <div class="hp-row">
-            <button type="button" class="pill" id="ed-datei-btn" data-i="datei"></button>
-            <button type="button" class="pill" id="ed-mik" data-i="aufnehmen"></button>
-            <button type="button" class="pill" id="ed-weg" data-i="entfernen"></button>
-        </div>
-        <input type="file" id="ed-datei" accept="audio/*" hidden>
-        <small class="help" id="ed-rec"></small>
+        <details class="hp-quelle" id="ed-quelle">
+            <summary data-i="neuerKlang"></summary>
+            <div class="seg2" id="ed-q"><button type="button" data-q="datei" data-i="q_datei"></button><button type="button" data-q="mik" data-i="q_mik"></button><button type="button" data-q="ki" data-i="q_ki"></button></div>
+            <div class="hp-qp" data-p="datei"><div class="hp-row"><button type="button" class="pill" id="ed-datei-btn" data-i="datei"></button></div></div>
+            <div class="hp-qp" data-p="mik"><div class="hp-row"><button type="button" class="pill" id="ed-mik" data-i="aufnehmen"></button></div><small class="help" id="ed-rec"></small></div>
+            <div class="hp-qp" data-p="ki" id="ed-cloud">
+                <label class="caps" for="cl-modell" data-i="modell"></label>
+                <select id="cl-modell" class="sel"></select>
+                <label class="caps" for="cl-text" data-i="beschr"></label>
+                <textarea id="cl-text" class="inp hp-ta" rows="3" maxlength="600" data-ph="beschrPh"></textarea>
+                <label class="chkrow"><input type="checkbox" id="cl-ohne" checked> <span data-i="ohneGesang"></span></label>
+                <p class="help" id="cl-preis"></p>
+                <p class="help" id="cl-status"></p>
+                <div class="hp-row"><button type="button" class="pill acc" id="cl-go"></button><button type="button" class="pill" id="cl-stop" hidden data-i="abbrechen"></button></div>
+            </div>
+            <input type="file" id="ed-datei" accept="audio/*" hidden>
+        </details>
+
+        <div class="caps hp-gap" data-i="zuschnitt"></div>
+        <canvas id="ed-wave" class="hp-wave" width="600" height="96" aria-label="Waveform"></canvas>
+        <small class="help" id="ed-zeit"></small>
+        <div class="hp-row"><button type="button" class="pill acc" id="wave-play"></button><button type="button" class="pill" id="ed-stille" data-i="stille"></button><button type="button" class="pill danger" id="ed-weg" data-i="entfernen"></button></div>
+
+        <div class="caps hp-gap" data-i="laengeTitel"></div>
+        <div class="seg2 hp-modi" id="ed-laenge"></div>
+        <small class="help" id="ed-laenge-h"></small>
+        <div class="hp-row hp-bpmaus"><span class="help" data-i="bpmAus"></span><button type="button" class="pill" data-takte="1">1</button><button type="button" class="pill" data-takte="2">2</button><button type="button" class="pill" data-takte="4">4</button></div>
 
         <div class="caps hp-gap" data-i="wieder"></div>
         <div class="seg2 hp-modi" id="ed-modus"></div>
         <small class="help" id="ed-modus-h"></small>
 
-        <details class="hp-cloud" id="ed-cloud">
-            <summary data-i="cloud"></summary>
-            <label class="caps" for="cl-modell" data-i="modell"></label>
-            <select id="cl-modell" class="sel"></select>
-            <label class="caps" for="cl-text" data-i="beschr"></label>
-            <textarea id="cl-text" class="inp hp-ta" rows="3" maxlength="600" data-ph="beschrPh"></textarea>
-            <label class="chkrow"><input type="checkbox" id="cl-ohne" checked> <span data-i="ohneGesang"></span></label>
-            <p class="help" id="cl-preis"></p>
-            <p class="help" id="cl-status"></p>
-            <div class="hp-row"><button type="button" class="pill acc" id="cl-go"></button><button type="button" class="pill" id="cl-stop" hidden data-i="abbrechen"></button></div>
+        <details class="hp-mehr">
+            <summary data-i="mehr"></summary>
+            <div class="slidercard"><div class="sc-top"><b data-i="start"></b><output id="o-start"></output></div><input type="range" id="ed-start" min="0" max="1" step="0.01" value="0"></div>
+            <div class="slidercard"><div class="sc-top"><b data-i="ende"></b><output id="o-ende"></output></div><input type="range" id="ed-ende" min="0" max="1" step="0.01" value="1"></div>
+            <div class="slidercard"><div class="sc-top"><b data-i="vol"></b><output id="o-vol"></output></div><input type="range" id="ed-vol" min="0" max="100" step="1" value="80"></div>
+            <div class="slidercard"><div class="sc-top"><b data-i="ton"></b><output id="o-ton"></output></div><input type="range" id="ed-ton" min="-24" max="24" step="1" value="0"></div>
+            <div class="slidercard"><div class="sc-top"><b data-i="fadeIn"></b><output id="o-fin"></output></div><input type="range" id="ed-fin" min="0" max="2000" step="10" value="0"></div>
+            <div class="slidercard"><div class="sc-top"><b data-i="fadeOut"></b><output id="o-fout"></output></div><input type="range" id="ed-fout" min="0" max="2000" step="10" value="0"></div>
+            <div class="hp-row"><button type="button" class="pill danger" id="ed-leeren" data-i="padLeeren"></button></div>
         </details>
-
-        <div class="caps hp-gap" data-i="zuschnitt"></div>
-        <canvas id="ed-wave" class="hp-wave" width="600" height="96" aria-label="Waveform"></canvas>
-        <div class="hp-row"><button type="button" class="pill acc" id="wave-play"></button></div>
-        <div class="slidercard"><div class="sc-top"><b data-i="start"></b><output id="o-start"></output></div><input type="range" id="ed-start" min="0" max="1" step="0.01" value="0"></div>
-        <div class="slidercard"><div class="sc-top"><b data-i="ende"></b><output id="o-ende"></output></div><input type="range" id="ed-ende" min="0" max="1" step="0.01" value="1"></div>
-
-        <div class="slidercard"><div class="sc-top"><b data-i="vol"></b><output id="o-vol"></output></div><input type="range" id="ed-vol" min="0" max="100" step="1" value="80"></div>
-        <div class="slidercard"><div class="sc-top"><b data-i="ton"></b><output id="o-ton"></output></div><input type="range" id="ed-ton" min="-24" max="24" step="1" value="0"></div>
-        <div class="slidercard"><div class="sc-top"><b data-i="fadeIn"></b><output id="o-fin"></output></div><input type="range" id="ed-fin" min="0" max="2000" step="10" value="0"></div>
-        <div class="slidercard"><div class="sc-top"><b data-i="fadeOut"></b><output id="o-fout"></output></div><input type="range" id="ed-fout" min="0" max="2000" step="10" value="0"></div>
-
-        <div class="hp-row"><button type="button" class="pill danger" id="ed-leeren" data-i="padLeeren"></button></div>
         </div>
     </section>
 </main>
 
 <footer class="hp-bar">
     <button type="button" class="pill danger hp-stop" id="stop"><span data-i="stopAlles"></span></button>
-    <div class="seg2" id="modus"><button type="button" data-m="spielen" data-i="spielen"></button><button type="button" data-m="bearbeiten" data-i="bearbeiten"></button></div>
 </footer>
 <script type="module" src="ui/main.js"></script>
 </body>

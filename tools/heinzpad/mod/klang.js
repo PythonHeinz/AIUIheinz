@@ -59,7 +59,7 @@ export const stoppPad = (nr) => beende(nr, true);
 export function stoppAlles() { Array.from(stimmen.keys()).forEach((nr) => beende(nr, false)); }
 
 function abspielen(nr, pad, buf, opt) {
-    const p = plan(pad, buf.duration), t0 = ctx.currentTime, schleife = pad.modus === 'schleife';
+    const p = plan(pad, buf.duration, bpm), t0 = ctx.currentTime, schleife = pad.modus === 'schleife';
     let wann = t0 + 0.005;
     if (opt && opt.einrasten && quant) {
         if (anker === null) anker = t0;

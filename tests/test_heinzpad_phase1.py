@@ -22,6 +22,15 @@ ok(s.bpm === 240 && s.quant === false && Object.keys(s.pads).join() === '0,5', '
 ok(S.naechsterSchlag(10, 10, 120) === 10 && Math.abs(S.naechsterSchlag(10.1, 10, 120) - 10.5) < 1e-9 && Math.abs(S.naechsterSchlag(10.5, 10, 120) - 10.5) < 1e-9, 'Schlagraster');
 const pl = S.plan({ start: 1, ende: 3, ton: 12, fadeOut: 5000 }, 10);
 ok(pl.start === 1 && pl.ende === 3 && pl.laenge === 2 && pl.rate === 2 && pl.uhr === 1 && pl.fadeOut === 0.5, 'plan ' + JSON.stringify(pl));
+const pL = S.plan({ laenge: 1 }, 10, 120);   // 1 Schlag bei 120 BPM = 0,5 s
+ok(Math.abs(pL.uhr - 0.5) < 1e-9 && pL.beschnitten && pL.fadeOut >= 0.008, 'Länge 1 Schlag ' + JSON.stringify(pL));
+ok(!S.plan({ laenge: 16 }, 2, 120).beschnitten && S.plan({ laenge: 16 }, 2, 120).uhr === 2, 'kürzerer Klang spielt aus');
+ok(Math.abs(S.plan({ laenge: 4, ton: 12 }, 10, 120).uhr - 2) < 1e-9, 'Länge gilt auf der Uhr, auch bei geänderter Tonhöhe');
+ok(S.padBereinigen({ laenge: 3 }).laenge === null && S.padBereinigen({ laenge: 0.25 }).laenge === 0.25, 'erlaubte Längen');
+ok(S.bpmAus(2, 1) === 120 && S.bpmAus(8, 4) === 120 && S.bpmAus(0.5, 1) === null && S.bpmAus(0, 1) === null && S.bpmAus(4, 1) === 60, 'bpmAus');
+const sd = new Float32Array(1000); for (let i = 300; i < 600; i++) sd[i] = Math.sin(i) * 0.5;
+const sg = S.stilleGrenzen(sd, 1000, 0.03, 0); ok(sg && sg.start >= 0.29 && sg.start <= 0.31 && sg.ende >= 0.59 && sg.ende <= 0.61, 'stilleGrenzen ' + JSON.stringify(sg));
+ok(S.stilleGrenzen(new Float32Array(100), 1000) === null, 'ganz still');
 ok(S.plan({ ende: 99 }, 4).ende === 4, 'Ende wird auf Puffer gekappt');
 ok(S.puffergroesseMB([{ dauer: 10, rate: 48000, kanaele: 2 }]) === 3.7, 'Puffergröße ' + S.puffergroesseMB([{ dauer: 10, rate: 48000, kanaele: 2 }]));
 const set = S.setBereinigen({ id: 's1', name: 'T', pads: { '0': { klang: 'a' }, '1': { klang: 'b' } } });
@@ -102,7 +111,7 @@ class Oberflaeche(unittest.TestCase):
             page.fill("#ed-name", "Ping")
             page.evaluate("""async () => { const f = %s; const dt = new DataTransfer(); dt.items.add(f); const i = document.getElementById('ed-datei'); i.files = dt.files; i.dispatchEvent(new Event('change')); }""" % self.WAV)
             page.wait_for_function("document.getElementById('ed-klang').textContent.includes('ping')", timeout=8000)
-            self.assertIn("Imported file", page.inner_text("#ed-klang"))
+            self.assertIn("File: ping", page.inner_text("#ed-klang"))
             page.click("#ed-farben [data-f='3']")   # Befund Handytest 14:58: Auswahl und Wiedergabeart zeigten ihre Änderung nicht
             self.assertIn("on", page.get_attribute("#ed-farben [data-f='3']", "class").split())
             page.click("#ed-modus [data-m='halten']")
@@ -113,6 +122,7 @@ class Oberflaeche(unittest.TestCase):
             page.click("#wave-play")
             page.wait_for_function("document.getElementById('wave-play').textContent.includes('Listen')", timeout=4000)
             page.click("#ed-modus [data-m='schleife']")
+            page.click(".hp-mehr summary")
             page.fill("#ed-vol", "50"); page.dispatch_event("#ed-vol", "input")
             page.click("#ed-zu")
             self.assertIn("Ping", page.inner_text(".hp-pad >> nth=0"))
@@ -128,6 +138,36 @@ class Oberflaeche(unittest.TestCase):
             self.assertIn("on", page.get_attribute("#ed-modus [data-m='schleife']", "class"))
             self.assertEqual(self.fehler, [])
             self.assertEqual(self.extern, [])
+        finally:
+            ctx.close()
+
+    def test_laenge_bpm_und_zuschnitt(self):
+        ctx, page = self.seite()
+        try:
+            page.click(".hp-pad >> nth=0")
+            page.evaluate("""async () => { const f = %s; const dt = new DataTransfer(); dt.items.add(f); const i = document.getElementById('ed-datei'); i.files = dt.files; i.dispatchEvent(new Event('change')); }""" % self.WAV)
+            page.wait_for_function("document.getElementById('ed-klang').textContent.includes('ping')", timeout=8000)
+            self.assertFalse(page.get_attribute("#ed-quelle", "open") is not None, "Quelle klappt nach dem Laden zu")
+            page.click("#ed-laenge [data-l='0.5']")
+            self.assertIn("on", page.get_attribute("#ed-laenge [data-l='0.5']", "class").split())
+            self.assertIn("0.25 s", page.inner_text("#ed-laenge-h"))   # 1/8 bei 120 BPM
+            page.click("#ed-laenge [data-l='']")
+            page.click(".hp-bpmaus [data-takte='1']")   # 0,5 s sollen 1 Takt sein: 480 BPM, außerhalb
+            page.wait_for_function("document.getElementById('msg').textContent.includes('outside')", timeout=4000)
+            page.click("#ed-stille")
+            self.assertIn("beats", page.inner_text("#ed-zeit"))
+            self.assertEqual(self.fehler, [])
+        finally:
+            ctx.close()
+
+    def test_modus_oben_sichtbar(self):
+        ctx, page = self.seite()
+        try:
+            y = page.evaluate("document.getElementById('modus').getBoundingClientRect().top")
+            self.assertLess(y, 200, "Spielen/Bearbeiten steht oben neben den Bänken")
+            page.click("#modus [data-m='bearbeiten']")
+            self.assertEqual(page.evaluate("document.body.dataset.modus"), "bearbeiten")
+            self.assertIn("Edit mode", page.inner_text("#modus-hinweis"))
         finally:
             ctx.close()
 
@@ -174,7 +214,8 @@ class Oberflaeche(unittest.TestCase):
         ctx, page = self.seite()
         try:
             page.click(".hp-pad >> nth=0")
-            page.click("#ed-cloud summary")
+            page.click("#ed-q [data-q='ki']")
+            page.wait_for_function("document.getElementById('cl-go').disabled && document.getElementById('cl-preis').textContent.includes('0.04')", timeout=4000)
             self.assertTrue(page.is_disabled("#cl-go"))
             self.assertIn("Online is off", page.inner_text("#cl-status"))
             self.assertIn("0.04", page.inner_text("#cl-preis"))
@@ -197,7 +238,7 @@ class Oberflaeche(unittest.TestCase):
                 route.fulfill(status=200, content_type="application/json", body=json.dumps({"steps": [{"type": "model_output", "content": [{"type": "audio", "data": b64}, {"type": "text", "text": "ok"}]}]}))
             page.route("**/v1beta/interactions", antwort)
             page.click(".hp-pad >> nth=0")
-            page.click("#ed-cloud summary")
+            page.click("#ed-q [data-q='ki']")
             page.wait_for_function("!document.getElementById('cl-go').disabled", timeout=4000)
             page.fill("#cl-text", "soft rain")
             page.click("#cl-go")

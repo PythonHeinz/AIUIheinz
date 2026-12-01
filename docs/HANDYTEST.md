@@ -600,7 +600,8 @@ Der Prüfstand ist **nicht im Hub**. Nach `git pull` und `bash start.sh` die Adr
 Nach `git pull` und `bash start.sh`: Hub › Werkzeuge › heinzPAD.
 - HP1.1: Taste 1 antippen, „Datei …“, eine kurze Audiodatei wählen. Name und Klang erscheinen; „Anhören“ klingt richtig.
 - HP1.2: Modus „Schleife“, „Fertig“, im Modus „Spielen“ tippen: Schleife läuft, erneutes Tippen beendet sie. „Alles stoppen“ beendet sofort. Modus „Halten“: Ton nur solange der Finger liegt.
-- HP1.3: Zuschnitt und Tonhöhe (+12 klingt eine Oktave höher, kürzer), Ein- und Ausblenden hörbar.
+- HP1.3: Marken in der Wellenform ziehen, „Stille abschneiden“, Tonhöhe (+12 klingt eine Oktave höher, kürzer), Ein- und Ausblenden hörbar.
+- HP1.3b (neu 15:10): Länge wählen (zum Beispiel 1/4 bei 120 BPM): ist die Taste genau 0,5 s lang, ohne Knacken am Ende? Aufnahme von zwei Sekunden einer Silbe: „1 Takt“ antippen unter „Set-BPM so setzen“ – stimmt das BPM zum Gefühl? Zwei Tasten mit 1/4 und 1 Takt nacheinander tippen: wirkt es musikalisch?
 - HP1.4: BPM 100, „Auf Takt einrasten“ an, zwei Tasten im Takt tippen: starten sie auf dem Schlag? Fühlt sich die Wartezeit störend an?
 - HP1.5: „Aufnehmen“: Mikrofon erlauben, zwei Sekunden sprechen, „Stopp“, Taste spielt die Aufnahme.
 - HP1.6: Online erlauben an, Google-Schlüssel gespeichert: „KI-Klang“, Modell Lyria 3 Clip, „A single dry kick drum hit“ beschreiben, Preis auf dem Knopf notieren, „Erzeugen“. Notieren: Dauer bis zum Klang, wie lang ist er (soll 30 s sein), taugt er als Einzelklang (Zuschnitt), Vermerk „KI-erzeugt“, Kosten in der Google-Abrechnung.

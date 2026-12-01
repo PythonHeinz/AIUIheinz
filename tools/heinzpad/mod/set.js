@@ -7,11 +7,13 @@
 export const GRENZEN = { pads: 64, bank: 16, bpmMin: 40, bpmMax: 240, tonMax: 24, fadeMaxMs: 5000, padSekunden: 60, loopSekunden: 180, aufnahmeSekunden: 30, speicherWarnMB: 150 };
 export const MODI = ['einmal', 'halten', 'schleife', 'ein-aus'];
 export const FARBEN = 8;
+/** Längen einer Taste in Schlägen (Viervierteltakt: 1 Schlag = 1/4, 4 Schläge = 1 Takt); null = frei. */
+export const LAENGEN = [null, 0.25, 0.5, 1, 2, 4, 8, 16];
 
 const zahl = (v, lo, hi, vorgabe) => { const n = typeof v === 'string' ? parseFloat(v) : v; return typeof n === 'number' && isFinite(n) ? Math.min(hi, Math.max(lo, n)) : vorgabe; };
 
 export function neuesPad(teil) {
-    const p = { name: '', farbe: 0, klang: null, modus: 'einmal', vol: 0.8, start: 0, ende: null, fadeIn: 0, fadeOut: 0, ton: 0 };
+    const p = { name: '', farbe: 0, klang: null, modus: 'einmal', vol: 0.8, start: 0, ende: null, fadeIn: 0, fadeOut: 0, ton: 0, laenge: null };
     return Object.assign(p, teil || {});
 }
 
@@ -22,7 +24,7 @@ export function padBereinigen(p) {
     return {
         name: String(p.name || '').slice(0, 24), farbe: Math.round(zahl(p.farbe, 0, FARBEN - 1, 0)), klang: typeof p.klang === 'string' && p.klang ? p.klang : null,
         modus: MODI.includes(p.modus) ? p.modus : 'einmal', vol: zahl(p.vol, 0, 1, 0.8), start: ende !== null && start >= ende ? 0 : start, ende,
-        fadeIn: Math.round(zahl(p.fadeIn, 0, GRENZEN.fadeMaxMs, 0)), fadeOut: Math.round(zahl(p.fadeOut, 0, GRENZEN.fadeMaxMs, 0)), ton: Math.round(zahl(p.ton, -GRENZEN.tonMax, GRENZEN.tonMax, 0)),
+        fadeIn: Math.round(zahl(p.fadeIn, 0, GRENZEN.fadeMaxMs, 0)), fadeOut: Math.round(zahl(p.fadeOut, 0, GRENZEN.fadeMaxMs, 0)), ton: Math.round(zahl(p.ton, -GRENZEN.tonMax, GRENZEN.tonMax, 0)), laenge: LAENGEN.includes(p.laenge) ? p.laenge : null,
     };
 }
 
@@ -49,11 +51,33 @@ export function naechsterSchlag(jetzt, anker, bpm) {
 }
 
 /** Abspielplan eines Pads für einen Puffer der Länge `dauer` (Sekunden): Ausschnitt, Tempofaktor aus der Tonhöhe, Dauer auf der Uhr. */
-export function plan(pad, dauer) {
+export function plan(pad, dauer, bpm) {
     pad = padBereinigen(pad);
-    const start = Math.min(pad.start, Math.max(0, dauer - 0.001)), ende = Math.min(pad.ende === null ? dauer : pad.ende, dauer);
-    const laenge = Math.max(0.001, ende - start), rate = Math.pow(2, pad.ton / 12);
-    return { start, ende, laenge, rate, uhr: laenge / rate, fadeIn: pad.fadeIn / 1000, fadeOut: Math.min(pad.fadeOut / 1000, laenge / rate / 2) };
+    const start = Math.min(pad.start, Math.max(0, dauer - 0.001)), ende = Math.min(pad.ende === null ? dauer : pad.ende, dauer), rate = Math.pow(2, pad.ton / 12);
+    let seg = Math.max(0.001, ende - start), beschnitten = false;
+    if (pad.laenge) { const w = pad.laenge * 60 / zahl(bpm, GRENZEN.bpmMin, GRENZEN.bpmMax, 120) * rate; if (w < seg) { seg = w; beschnitten = true; } }   // Länge in Schlägen, auf der Uhr gemessen
+    const uhr = seg / rate;
+    return { start, ende: start + seg, laenge: seg, rate, uhr, beschnitten, fadeIn: pad.fadeIn / 1000, fadeOut: Math.min(Math.max(pad.fadeOut / 1000, beschnitten ? 0.008 : 0), uhr / 2) };
+}
+
+/** BPM, wenn `sekunden` Klang genau `takte` Takte (4/4) lang sein sollen; null außerhalb 40..240. */
+export function bpmAus(sekunden, takte) {
+    if (!(sekunden > 0) || !(takte > 0)) return null;
+    const b = Math.round(takte * 4 * 60 / sekunden * 10) / 10;
+    return b >= GRENZEN.bpmMin && b <= GRENZEN.bpmMax ? b : null;
+}
+
+/** Erste und letzte Stelle (Sekunden) über der Schwelle (Anteil des Spitzenwerts); null, wenn alles still ist. `rand`: Sicherheitsabstand in Sekunden. */
+export function stilleGrenzen(daten, rate, schwelle, rand) {
+    let mx = 0;
+    for (let i = 0; i < daten.length; i++) { const a = Math.abs(daten[i]); if (a > mx) mx = a; }
+    if (mx < 1e-4) return null;
+    const lim = mx * (schwelle || 0.03);
+    let a = 0, b = daten.length - 1;
+    while (a < b && Math.abs(daten[a]) < lim) a++;
+    while (b > a && Math.abs(daten[b]) < lim) b--;
+    const r = rand === undefined ? 0.01 : rand;
+    return { start: Math.max(0, a / rate - r), ende: Math.min(daten.length / rate, (b + 1) / rate + r) };
 }
 
 /** Grobe Größe der dekodierten Puffer in MB (Gleitkomma, 4 Byte je Wert) – Grundlage der Speicherwarnung (Vorschlag in docs/HEINZPAD_PHASE0.md 6). */

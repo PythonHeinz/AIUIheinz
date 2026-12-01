@@ -1,27 +1,40 @@
-/* tools/heinzpad/ui/editor.js – Editor einer Taste: Name, Farbe, Klangquelle (Datei, Mikrofon, KI), Wiedergabemodus, Zuschnitt, Fade, Tonhöhe. */
+/* tools/heinzpad/ui/editor.js – Editor einer Taste. Reihenfolge nach dem Arbeitsablauf (Vorbilder: Koala Sampler, Ableton Live, MPC, Roland SP):
+ * Klang holen (Datei, Aufnahme, KI) → zuschneiden (Marken in der Wellenform ziehen, Stille automatisch abschneiden) → Länge in Schlägen (4/4) → Wiedergabeart → „Mehr“. */
 import { $, Heinz } from './base.js';
 import { S, t, msg, pad, padSetzen, sichern, emit, beiAenderung, K, SP, GRENZEN, laden, usd } from './state.js';
-import { MODI, FARBEN } from '../mod/set.js';
+import { MODI, FARBEN, LAENGEN, bpmAus, stilleGrenzen } from '../mod/set.js';
 import * as AUF from '../mod/aufnahme.js';
 import * as ER from '../mod/erzeugen.js';
 
-let nr = null, rec = null, abbruch = null, wavePuf = null, letzte = '';
+let nr = null, rec = null, abbruch = null, wavePuf = null, letzte = '', ziehen = null;
 const lang = () => Heinz.lang === 'de' ? 'de' : 'en';
+const laengenName = (b) => b === null ? t('l_frei') : b < 4 ? '1/' + Math.round(4 / b) : b === 4 ? t('l_takt') : t('l_takte', { n: b / 4 });
 
 export const offen = () => nr !== null;
-function hoerLabel() { const an = K.laeuft(-1), txt = t(an ? 'stoppen' : 'hoeren'); $('ed-hoeren').textContent = txt; $('wave-play').textContent = (an ? '\u25A0 ' : '\u25B6 ') + txt; $('ed-hoeren').classList.toggle('danger', an); $('wave-play').classList.toggle('danger', an); }
+function hoerLabel() {
+    const an = K.laeuft(-1), txt = t(an ? 'stoppen' : 'hoeren');
+    $('ed-hoeren').textContent = '▶ ' + txt; if (an) $('ed-hoeren').textContent = '■ ' + txt;
+    $('wave-play').textContent = (an ? '■ ' : '▶ ') + txt;
+    $('ed-hoeren').classList.toggle('danger', an); $('wave-play').classList.toggle('danger', an);
+}
 async function hoerUmschalten() { if (K.laeuft(-1)) { K.stoppPad(-1); return; } await K.starten(); const p = pad(nr), b = await laden(p.klang); K.vorhoeren(b, p); }
-export function oeffnen(n) { nr = n; S.sel = n; $('editor').hidden = false; document.body.classList.add('hp-ed-offen'); $('editor').querySelector('.hp-edkoerper').scrollTop = 0; zeichnen(); emit('sel'); }
+export function oeffnen(n) {
+    nr = n; S.sel = n; $('editor').hidden = false; document.body.classList.add('hp-ed-offen'); $('editor').querySelector('.hp-edkoerper').scrollTop = 0;
+    $('ed-quelle').open = !pad(n).klang; letzte = ''; zeichnen(); emit('sel');
+}
 export function schliessen() { if (rec) rec.stoppen(); K.stoppPad(-1); nr = null; S.sel = null; $('editor').hidden = true; document.body.classList.remove('hp-ed-offen'); emit('sel'); }
 
-async function klangMeta() { const p = pad(nr); return p.klang ? S.klaenge.get(p.klang) || null : null; }
+function quelleWahl(q) {
+    document.querySelectorAll('#ed-q button').forEach((b) => b.classList.toggle('on', b.dataset.q === q));
+    document.querySelectorAll('.hp-qp').forEach((p) => p.classList.toggle('on', p.dataset.p === q));
+    if (q === 'ki') cloudStatus();
+}
 
 function waveZeichnen() {
     const c = $('ed-wave'), g = c.getContext('2d'), w = c.width, h = c.height;
     g.clearRect(0, 0, w, h);
-    const css = getComputedStyle(document.documentElement);
-    if (!wavePuf) return;
-    const d = wavePuf.getChannelData(0), n = d.length, schritt = Math.max(1, Math.floor(n / w));
+    if (!wavePuf || nr === null) return;
+    const css = getComputedStyle(document.documentElement), d = wavePuf.getChannelData(0), n = d.length, schritt = Math.max(1, Math.floor(n / w));
     g.fillStyle = css.getPropertyValue('--sub') || '#999';
     for (let x = 0; x < w; x++) {
         let mx = 0;
@@ -30,36 +43,45 @@ function waveZeichnen() {
     }
     const p = pad(nr), dur = wavePuf.duration, x0 = p.start / dur * w, x1 = (p.ende === null ? dur : p.ende) / dur * w;
     g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(0, 0, x0, h); g.fillRect(x1, 0, w - x1, h);
-    g.fillStyle = css.getPropertyValue('--acc') || '#8ab4f8'; g.fillRect(x0, 0, 2, h); g.fillRect(x1 - 2, 0, 2, h);
+    g.fillStyle = css.getPropertyValue('--acc') || '#8ab4f8'; g.fillRect(x0, 0, 4, h); g.fillRect(x1 - 4, 0, 4, h);
 }
 
 function werte() {
-    const p = pad(nr), dur = wavePuf ? wavePuf.duration : 0;
+    const p = pad(nr), dur = wavePuf ? wavePuf.duration : 0, e = p.ende === null ? dur : p.ende, rate = Math.pow(2, p.ton / 12);
     $('o-start').textContent = t('sek', { s: p.start.toFixed(2) });
-    $('o-ende').textContent = t('sek', { s: (p.ende === null ? dur : p.ende).toFixed(2) });
+    $('o-ende').textContent = t('sek', { s: e.toFixed(2) });
     $('o-vol').textContent = Math.round(p.vol * 100) + ' %';
     $('o-ton').textContent = t('halb', { n: (p.ton > 0 ? '+' : '') + p.ton });
     $('o-fin').textContent = t('ms', { ms: p.fadeIn }); $('o-fout').textContent = t('ms', { ms: p.fadeOut });
+    const sek = Math.max(0, e - p.start) / rate, schlaege = sek * S.set.bpm / 60;
+    $('ed-zeit').textContent = wavePuf ? t('zeitInfo', { a: p.start.toFixed(2), b: e.toFixed(2), s: sek.toFixed(2), n: (Math.round(schlaege * 100) / 100), bpm: S.set.bpm }) : '';
 }
 
 export async function zeichnen() {
     if (nr === null) return;
-    const p = pad(nr), meta = await klangMeta();
+    const p = pad(nr), meta = p.klang ? S.klaenge.get(p.klang) || null : null;
     $('ed-titel').textContent = t('padNr', { n: nr + 1 }) + (p.name ? ' · ' + p.name : '');
     if (document.activeElement !== $('ed-name')) $('ed-name').value = p.name;
     document.querySelectorAll('#ed-farben button').forEach((b) => b.classList.toggle('on', +b.dataset.f === p.farbe));
     document.querySelectorAll('#ed-modus button').forEach((b) => b.classList.toggle('on', b.dataset.m === p.modus));
+    document.querySelectorAll('#ed-laenge button').forEach((b) => b.classList.toggle('on', (b.dataset.l === '' ? null : +b.dataset.l) === p.laenge));
     $('ed-modus-h').textContent = t('h_' + p.modus);
+    $('ed-laenge-h').textContent = p.laenge ? t('laengeHilfe', { bpm: S.set.bpm, sek: (p.laenge * 60 / S.set.bpm).toFixed(2) }) : t('laengeFrei');
     wavePuf = p.klang ? K.gepuffert(p.klang) : null;
     const dur = wavePuf ? wavePuf.duration : 0;
     ['ed-start', 'ed-ende'].forEach((id) => { $(id).max = String(dur || 1); $(id).disabled = !wavePuf; });
     const setze = (id, v) => { if (document.activeElement !== $(id)) $(id).value = String(v); };
     setze('ed-start', p.start); setze('ed-ende', p.ende === null ? dur : p.ende); setze('ed-vol', Math.round(p.vol * 100)); setze('ed-ton', p.ton); setze('ed-fin', p.fadeIn); setze('ed-fout', p.fadeOut);
-    $('ed-hoeren').disabled = !wavePuf; $('wave-play').disabled = !wavePuf; $('ed-weg').disabled = !p.klang; hoerLabel();
+    ['ed-hoeren', 'wave-play', 'ed-stille'].forEach((id) => { $(id).disabled = !wavePuf; });
+    document.querySelectorAll('.hp-bpmaus .pill').forEach((b) => { b.disabled = !wavePuf; });
+    $('ed-weg').disabled = !p.klang; hoerLabel();
     $('ed-klang').textContent = !meta ? t('keinKlang')
-        : t('klangInfo', { name: meta.name || '', dauer: (meta.dauer || 0).toFixed(1) }) + ' · ' + (meta.ki ? t('klangKI', { modell: meta.modell }) : meta.art === 'aufnahme' ? t('klangAufnahme') : t('klangDatei'));
-    werte(); waveZeichnen(); cloudStatus();
+        : (meta.ki ? t('klangKI', { modell: meta.modell }) : meta.art === 'aufnahme' ? t('klangAufnahme') : t('klangDatei', { name: meta.name || '' })) + ' · ' + t('sek', { s: (meta.dauer || 0).toFixed(1) });
+    werte(); waveZeichnen();
 }
+
+/** Neuer Klang: Stille an Anfang und Ende wird als Zuschnitt vorbelegt (Rohdatei bleibt unverändert). */
+function autoZuschnitt(buf) { const g = stilleGrenzen(buf.getChannelData(0), buf.sampleRate, 0.03, 0.01); return g ? { start: g.start, ende: g.ende >= buf.duration - 0.01 ? null : g.ende } : { start: 0, ende: null }; }
 
 async function klangSpeichern(blob, meta) {
     const ab = await blob.arrayBuffer();
@@ -69,7 +91,8 @@ async function klangSpeichern(blob, meta) {
     const id = await SP.klangLegen(blob, Object.assign({ dauer: buf.duration, rate: buf.sampleRate, kanaele: buf.numberOfChannels }, meta));
     K.merke(id, buf);
     S.klaenge.set(id, Object.assign({ id, dauer: buf.duration, rate: buf.sampleRate, kanaele: buf.numberOfChannels, kosten: null }, meta));
-    padSetzen(nr, { klang: id, start: 0, ende: null, name: pad(nr).name || (meta.name || '').slice(0, 24) });
+    padSetzen(nr, Object.assign({ klang: id, name: pad(nr).name || (meta.name || '').slice(0, 24) }, meta.art === 'import' ? { start: 0, ende: null } : autoZuschnitt(buf)));
+    $('ed-quelle').open = false;
     if (buf.duration > GRENZEN.padSekunden) msg(t('dateiLang', { s: Math.round(buf.duration) }), 'warn'); else msg(t('gespeichert'), '');
     zeichnen();
     return id;
@@ -86,8 +109,8 @@ async function mikro() {
     if (!AUF.unterstuetzt()) { msg(t('aufnahmeNein'), 'warn'); return; }
     try {
         K.starten();
-        rec = await AUF.aufnehmen({ maxS: GRENZEN.aufnahmeSekunden, bei: (s) => { $('ed-mik').textContent = t('aufnahmeStop', { s: Math.floor(s) }); } });
-        $('ed-mik').textContent = t('aufnahmeStop', { s: 0 }); $('ed-mik').classList.add('danger');
+        rec = await AUF.aufnehmen({ maxS: GRENZEN.aufnahmeSekunden, bei: (s) => { $('ed-mik').textContent = '■ ' + t('aufnahmeStop', { s: Math.floor(s) }); } });
+        $('ed-mik').textContent = '■ ' + t('aufnahmeStop', { s: 0 }); $('ed-mik').classList.add('danger');
         const blob = await rec.fertig; rec = null;
         $('ed-mik').classList.remove('danger'); $('ed-mik').textContent = t('aufnehmen');
         await klangSpeichern(blob, { name: t('klangAufnahme'), art: 'aufnahme', ki: false });
@@ -119,8 +142,8 @@ async function erzeugen() {
         const id = await SP.klangLegen(r.blob, { name: text.slice(0, 40), art: 'erzeugt', ki: true, modell: m, prompt: r.prompt, kosten: r.usd === null ? null : r.usd, dauer: buf.duration, rate: buf.sampleRate, kanaele: buf.numberOfChannels });
         K.merke(id, buf);
         S.klaenge.set(id, { id, name: text.slice(0, 40), art: 'erzeugt', ki: true, modell: m, prompt: r.prompt, kosten: r.usd, dauer: buf.duration, rate: buf.sampleRate, kanaele: buf.numberOfChannels });
-        nr = n; padSetzen(n, { klang: id, start: 0, ende: null, name: pad(n).name || text.slice(0, 24) });
-        letzte = t('erzeugtOk', { modell: m }); zeichnen();
+        nr = n; padSetzen(n, Object.assign({ klang: id, name: pad(n).name || text.slice(0, 24) }, autoZuschnitt(buf)));
+        letzte = t('erzeugtOk', { modell: m }); $('ed-quelle').open = false; zeichnen();
     } catch (e) {
         letzte = '';
         if (e && (e.name === 'AbortError')) letzte = '';
@@ -130,33 +153,74 @@ async function erzeugen() {
     abbruch = null; $('cl-stop').hidden = true; cloudStatus();
 }
 
+function ziehenInit() {
+    const c = $('ed-wave'), dur = () => (wavePuf ? wavePuf.duration : 0);
+    const pos = (e) => { const r = c.getBoundingClientRect(); return Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)) * dur(); };
+    c.addEventListener('pointerdown', (e) => {
+        if (!wavePuf) return;
+        const p = pad(nr), v = pos(e), a = p.start, b = p.ende === null ? dur() : p.ende;
+        ziehen = Math.abs(v - a) <= Math.abs(v - b) ? 'start' : 'ende';
+        c.setPointerCapture(e.pointerId); e.preventDefault();
+        bewegen(e);
+    });
+    function bewegen(e) {
+        if (!ziehen) return;
+        const p = pad(nr), v = pos(e), a = p.start, b = p.ende === null ? dur() : p.ende;
+        if (ziehen === 'start') padSetzen(nr, { start: Math.min(v, b - 0.02) });
+        else padSetzen(nr, { ende: Math.max(v, a + 0.02) >= dur() - 0.005 ? null : Math.max(v, a + 0.02) });
+    }
+    c.addEventListener('pointermove', bewegen);
+    const aus = () => { ziehen = null; }; c.addEventListener('pointerup', aus); c.addEventListener('pointercancel', aus);
+}
+
 export function init() {
     const farben = $('ed-farben');
     for (let i = 0; i < FARBEN; i++) { const b = document.createElement('button'); b.type = 'button'; b.className = 'hp-f hp-c' + i; b.dataset.f = i; b.setAttribute('aria-label', 'c' + (i + 1)); b.addEventListener('click', () => padSetzen(nr, { farbe: i })); farben.appendChild(b); }
     MODI.forEach((m) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.m = m; b.addEventListener('click', () => padSetzen(nr, { modus: m })); $('ed-modus').appendChild(b); });
+    LAENGEN.forEach((l) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.l = l === null ? '' : String(l); b.addEventListener('click', () => padSetzen(nr, { laenge: l })); $('ed-laenge').appendChild(b); });
     ER.MODELLE.forEach((m) => { const o = document.createElement('option'); o.value = m.id; $('cl-modell').appendChild(o); });
-    const modelle = () => { Array.from($('cl-modell').options).forEach((o, i) => { o.textContent = ER.MODELLE[i].label[lang()]; }); document.querySelectorAll('#ed-modus button').forEach((b) => { b.textContent = t('m_' + b.dataset.m); }); $('cl-text').placeholder = t('beschrPh'); if (!rec) $('ed-mik').textContent = t('aufnehmen'); };
-    modelle(); Heinz.onLang(() => { modelle(); zeichnen(); });
+    const texte = () => {
+        Array.from($('cl-modell').options).forEach((o, i) => { o.textContent = ER.MODELLE[i].label[lang()]; });
+        document.querySelectorAll('#ed-modus button').forEach((b) => { b.textContent = t('m_' + b.dataset.m); });
+        document.querySelectorAll('#ed-laenge button').forEach((b) => { b.textContent = laengenName(b.dataset.l === '' ? null : +b.dataset.l); });
+        $('cl-text').placeholder = t('beschrPh'); if (!rec) $('ed-mik').textContent = t('aufnehmen');
+        document.querySelectorAll('.hp-bpmaus [data-takte]').forEach((b) => { b.textContent = b.dataset.takte === '1' ? t('l_takt') : t('l_takte', { n: b.dataset.takte }); });
+    };
+    texte(); Heinz.onLang(() => { texte(); zeichnen(); });
+    quelleWahl('datei');
+    document.querySelectorAll('#ed-q button').forEach((b) => b.addEventListener('click', () => quelleWahl(b.dataset.q)));
     $('ed-zu').addEventListener('click', schliessen);
     $('ed-name').addEventListener('input', () => { S.set.pads[String(nr)] = Object.assign({}, pad(nr), { name: $('ed-name').value.slice(0, 24) }); sichern(); emit('pad'); });
     $('ed-datei-btn').addEventListener('click', () => $('ed-datei').click());
     $('ed-datei').addEventListener('change', () => { const f = $('ed-datei').files[0]; $('ed-datei').value = ''; dateiWahl(f); });
     $('ed-mik').addEventListener('click', mikro);
-    $('ed-weg').addEventListener('click', () => { padSetzen(nr, { klang: null, start: 0, ende: null }); zeichnen(); });
-    $('ed-leeren').addEventListener('click', () => { delete S.set.pads[String(nr)]; sichern(); emit('pad'); zeichnen(); });
+    $('ed-weg').addEventListener('click', () => { padSetzen(nr, { klang: null, start: 0, ende: null }); $('ed-quelle').open = true; zeichnen(); });
+    $('ed-leeren').addEventListener('click', () => { delete S.set.pads[String(nr)]; sichern(); emit('pad'); $('ed-quelle').open = true; zeichnen(); });
+    $('ed-stille').addEventListener('click', () => {
+        if (!wavePuf) return;
+        const g = stilleGrenzen(wavePuf.getChannelData(0), wavePuf.sampleRate, 0.03, 0.01);
+        if (!g) { msg(t('stilleKeine'), 'warn'); return; }
+        padSetzen(nr, { start: g.start, ende: g.ende >= wavePuf.duration - 0.01 ? null : g.ende });
+    });
+    document.querySelectorAll('.hp-bpmaus [data-takte]').forEach((b) => b.addEventListener('click', () => {
+        if (!wavePuf) return;
+        const p = pad(nr), e = p.ende === null ? wavePuf.duration : p.ende, sek = (e - p.start) / Math.pow(2, p.ton / 12), bpm = bpmAus(sek, +b.dataset.takte);
+        if (bpm === null) { msg(t('bpmAusserhalb', { bpm: Math.round(+b.dataset.takte * 240 / sek) }), 'warn'); return; }
+        S.set.bpm = Math.round(bpm); sichern(); emit('pad'); msg(t('bpmGesetzt', { bpm: S.set.bpm }), '');
+    }));
     const reg = (id, fn) => $(id).addEventListener('input', () => { fn(parseFloat($(id).value)); });
     const dur = () => (wavePuf ? wavePuf.duration : 0);
-    reg('ed-start', (v) => { const e = pad(nr).ende === null ? dur() : pad(nr).ende; padSetzen(nr, { start: Math.min(v, Math.max(0, e - 0.02)) }); werte(); waveZeichnen(); });
-    reg('ed-ende', (v) => { const s = pad(nr).start, e = Math.max(v, s + 0.02); padSetzen(nr, { ende: e >= dur() - 0.005 ? null : e }); werte(); waveZeichnen(); });
-    reg('ed-vol', (v) => { padSetzen(nr, { vol: v / 100 }); werte(); });
-    reg('ed-ton', (v) => { padSetzen(nr, { ton: v }); werte(); });
-    reg('ed-fin', (v) => { padSetzen(nr, { fadeIn: v }); werte(); });
-    reg('ed-fout', (v) => { padSetzen(nr, { fadeOut: v }); werte(); });
+    reg('ed-start', (v) => { const e = pad(nr).ende === null ? dur() : pad(nr).ende; padSetzen(nr, { start: Math.min(v, Math.max(0, e - 0.02)) }); });
+    reg('ed-ende', (v) => { const s = pad(nr).start, e = Math.max(v, s + 0.02); padSetzen(nr, { ende: e >= dur() - 0.005 ? null : e }); });
+    reg('ed-vol', (v) => padSetzen(nr, { vol: v / 100 }));
+    reg('ed-ton', (v) => padSetzen(nr, { ton: v }));
+    reg('ed-fin', (v) => padSetzen(nr, { fadeIn: v }));
+    reg('ed-fout', (v) => padSetzen(nr, { fadeOut: v }));
+    ziehenInit();
     $('ed-hoeren').addEventListener('click', hoerUmschalten); $('wave-play').addEventListener('click', hoerUmschalten);
     K.beiZustand((n) => { if (n === -1 && nr !== null) hoerLabel(); });
-    beiAenderung((was) => { if (nr !== null && was === 'pad') zeichnen(); });
+    beiAenderung((was) => { if (nr !== null && (was === 'pad' || was === 'set')) zeichnen(); });
     $('cl-modell').addEventListener('change', cloudStatus);
     $('cl-go').addEventListener('click', erzeugen);
     $('cl-stop').addEventListener('click', () => { if (abbruch) abbruch.abort(); });
-    $('ed-cloud').addEventListener('toggle', cloudStatus);
 }
