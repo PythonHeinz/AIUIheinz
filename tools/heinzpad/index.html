@@ -63,9 +63,14 @@
         </details>
 
         <div class="caps hp-gap" data-i="zuschnitt"></div>
-        <canvas id="ed-wave" class="hp-wave" width="600" height="96" aria-label="Waveform"></canvas>
-        <small class="help" id="ed-zeit"></small>
-        <div class="hp-row"><button type="button" class="pill acc" id="wave-play"></button><button type="button" class="pill" id="ed-stille" data-i="stille"></button><button type="button" class="pill danger" id="ed-weg" data-i="entfernen"></button></div>
+        <div class="hp-fest">
+            <canvas id="ed-wave" class="hp-wave" width="600" height="96" aria-label="Waveform"></canvas>
+            <small class="help" id="ed-zeit"></small>
+            <div class="hp-row"><button type="button" class="pill acc" id="wave-play"></button><button type="button" class="pill" id="ed-stille" data-i="stille"></button></div>
+        </div>
+        <div class="slidercard"><div class="sc-top"><b data-i="start"></b><output id="o-start"></output></div><input type="range" id="ed-start" min="0" max="1" step="0.01" value="0"></div>
+        <div class="slidercard"><div class="sc-top"><b data-i="ende"></b><output id="o-ende"></output></div><input type="range" id="ed-ende" min="0" max="1" step="0.01" value="1"></div>
+        <div class="hp-row"><button type="button" class="pill danger" id="ed-weg" data-i="entfernen"></button></div>
 
         <div class="caps hp-gap" data-i="laengeTitel"></div>
         <div class="seg2 hp-modi" id="ed-laenge"></div>
@@ -78,8 +83,6 @@
 
         <details class="hp-mehr">
             <summary data-i="mehr"></summary>
-            <div class="slidercard"><div class="sc-top"><b data-i="start"></b><output id="o-start"></output></div><input type="range" id="ed-start" min="0" max="1" step="0.01" value="0"></div>
-            <div class="slidercard"><div class="sc-top"><b data-i="ende"></b><output id="o-ende"></output></div><input type="range" id="ed-ende" min="0" max="1" step="0.01" value="1"></div>
             <div class="slidercard"><div class="sc-top"><b data-i="vol"></b><output id="o-vol"></output></div><input type="range" id="ed-vol" min="0" max="100" step="1" value="80"></div>
             <div class="slidercard"><div class="sc-top"><b data-i="ton"></b><output id="o-ton"></output></div><input type="range" id="ed-ton" min="-24" max="24" step="1" value="0"></div>
             <div class="slidercard"><div class="sc-top"><b data-i="fadeIn"></b><output id="o-fin"></output></div><input type="range" id="ed-fin" min="0" max="2000" step="10" value="0"></div>

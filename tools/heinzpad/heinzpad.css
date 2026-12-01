@@ -65,3 +65,7 @@ body[data-modus="bearbeiten"] #modus button.on { background: var(--orange); colo
 .hp-bpmaus .pill { min-width: 52px; padding: 0 12px; }
 .hp-wave { touch-action: none; cursor: ew-resize; }
 .hp-modi button { flex: 1 1 22%; }
+
+/* Wellenform bleibt beim Scrollen oben stehen, damit man Start und Ende beim Verstellen sieht */
+.hp-fest { position: sticky; top: -12px; z-index: 5; background: var(--bg); padding: 12px 0 2px; margin: 0 0 8px; border-bottom: 1px solid var(--line); }
+.hp-fest .hp-wave { height: 64px; margin-bottom: 6px; } .hp-fest .hp-row { margin: 6px 0; } .hp-fest .help { display: block; margin: 0; line-height: 1.3; }
