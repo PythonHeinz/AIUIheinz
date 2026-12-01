@@ -563,82 +563,11 @@ Heinz Chat und Werkzeuge folgen in Schritt 3 und 4; dort stehen die Bänder noch
 - W12: Chatliste: die Mulde rechts an jeder Zeile (Anfasser für die Aktionen) ist hell dezent eingesenkt, dunkel als hellere Mulde gut sichtbar.
 - Z18: Bildauftrag mit Verlauf: im Heinz Chat eine ASCII-Grafik oder einen Text vom Modell schreiben lassen, Bildmodus an, „Ein Bild dieses Diagramms“ senden: das Bild zeigt das Diagramm aus dem Gespräch (nicht irgendein Beispiel). Gegenprobe: ein ganz neuer Auftrag („eine Katze“) mitten im Gespräch soll nicht vom Verlauf verdorben werden.
 
-## AV AVprompt (Strang AIUIheinz-AVprompt, 01.12.2026, nur simuliert getestet)
+## AV AVprompt (Strang AIUIheinz-AVprompt, 01.12.2026, Umbau: zwei Spalten, eckig; nur simuliert getestet)
 1. `git pull`, `bash start.sh`, Hub › Werkzeuge › AVprompt öffnen (Status Beta).
-2. Art Bild/Video, Zielmodell und Sprache des Prompts wechseln; EN/DE-Umschalter oben: alle Texte wechseln mit.
-3. Szenenart „Porträt“ tippen: Karten werden vorbelegt; jede Auswahl lässt sich ändern. „Eigener Begriff“ hinzufügen.
-4. Feste Vorschau unten: „Zeigen“ klappt den vollen Text mit Hinweisen auf; Text von Hand ändern, „Aus Auswahl neu bauen“ setzt zurück.
-5. „Kopieren“ in die Zwischenablage; Tastaturdiktat in „Deine Idee“ (Offline-Verhalten ungeprüft).
-6. Seite neu laden: Auswahl bleibt; „Neu beginnen“ leert. Hell und dunkel prüfen.
-
-## P0 Portierung, Trockenlauf an convert2 (Strang AIUIheinz-Portierung, 01.12.2026, nur simuliert getestet; nichts am Gerät)
-**Ergebnis 01.12.2026, 13:24 (Entwickler): P0 im Browser erfolgreich getestet.** Ob P3 (Installation als App) und P2 (Flugmodus) auf dem Handy geprüft wurden, ist nicht festgehalten; was nicht ausdrücklich geprüft wurde, gilt als offen.
-Das Paket liegt im Branch `trockenlauf/convert2` (erzeugt von `tools/portierung/paket.py`, nie in `main`). Holen getrennt vom Klon der App (kein Branchwechsel dort):
-1. `git fetch`, dann `git worktree add ~/trockenlauf origin/trockenlauf/convert2`.
-2. `python3 -m http.server 3100 -d ~/trockenlauf/paket/convert2`, dann `http://localhost:3100` öffnen (andere Adresse bedeutet getrennten Speicher). Die Zielseite ist Convert2.
-Prüfen:
-- P1: Start ohne Hub und ohne `server.py` (der Hub muss dafür nicht laufen; Port 3000 darf aus sein).
-- P2: Flugmodus an, Seite neu laden: Convert2 läuft weiter (Service Worker hat die Dateien beim ersten Besuch geladen).
-- P3: als eigene App installieren („Zum Startbildschirm“); Name Convert2, öffnet im eigenen Fenster.
-- P4: eine Konvertierung: Text zu Markdown, dann EPUB mit Autor erzeugen und herunterladen.
-- P5: App schließen und neu öffnen: Eingabe, Zielformat und Schrift sind noch da.
-- P6: Gegenprobe Datenhaltung: `http://localhost:3000/tools/convert2/index.html` (Hub) zeigt davon nichts (anderer Ursprung, eigene Datenbank `convert2-app`).
-- P7: keine Anfrage nach außen (Flugmodus genügt; der Test prüft sie ohnehin).
-
-## HP0 heinzPAD, Web-Audio-Prüfstand (Strang AIUIheinz-Soundboard, Phase 0, 01.12.2026, nur simuliert getestet; nichts am Gerät)
-Der Prüfstand ist **nicht im Hub**. Nach `git pull` und `bash start.sh` die Adresse `http://localhost:3000/tools/heinzpad/pruefstand.html` öffnen (Pixel 9 Pro, Chrome oder App). Ausführliche Beschreibung der Blöcke: `docs/HEINZPAD_PHASE0.md` Abschnitt 3.
-- HP0.1: „Audio starten“; die Info zeigt Abtastrate, `baseLatency`, `outputLatency`, Zustand `running`.
-- HP0.2: Block 1: Pad 20-mal tippen (Finger und Tempo wechseln); Werte „Event“ und „Event + Ausgabe“ notieren.
-- HP0.3: Block 3: 8, 16, 32, 64 Stimmen; nach jeder Probe im Auswahlfeld eintragen, ob es sauber klang, knackste oder aussetzte (steht dann im Bericht).
-- HP0.4: Block 4: „Ton an“, eine Minute in eine andere App, zurück; Bildschirm sperren, entsperren; einmal die App aus der Übersicht wischen und neu öffnen. Der Verlauf zeigt, was geschah (er bleibt nach dem Neuladen).
-- HP0.5: Block 5: Tonleiter klingt sauber? Block 6: „Erzeugte WAV dekodieren“ und je eine eigene MP3, WAV und OGG wählen. Block 7: Mikrofon anfragen.
-- HP0.6 (optional, ohne Kopfhörer, ruhig): Block 2 Rundlauf.
-- HP0.7: „Bericht kopieren“ und in den Strang AIUIheinz-Soundboard einfügen.
-**Ergebnis 01.12.2026, 14:09 (Entwickler, erster Durchlauf):** Kontext 48 kHz, `baseLatency` 5 ms, **`outputLatency` 176 ms**, Zustand `running`, `renderCapacity` nein, AudioWorklet ja. 64 Stimmen knacksten, 32 klangen sauber (8 und 16 ohne Eintrag); Start aller Stimmen unter 17 ms; WAV 5 s dekodiert in 29,5 ms; Mikrofon war schon erteilt (385 ms). **Im Bericht fehlten Tippen und Rundlauf:** Fehler im Prüfstand („Median undefined“), am 01.12.2026 behoben; Block 1, 2, 4 (App-Wechsel), 5 und 6 mit eigenen Dateien stehen noch aus. Offen: Ob beim Durchlauf Kopfhörer (Bluetooth) verbunden waren; die 176 ms sind sonst auffällig hoch.
-**Ergebnis 01.12.2026, 14:12 (Entwickler, zweiter Durchlauf, keine Kopfhörer):** `outputLatency` jetzt **25 ms** (der erste Wert von 176 ms stand vor dem ersten Abspielen und war kein Dauerwert). **Antippen (n=23): Ereignis Median 16,1 ms (p95 22,9, max 27,1); Ereignis + Ausgabe Median 45,6 ms (p95 52,4, max 57,1).** App-Wechsel: Seite 2:37 min im Hintergrund (`hidden`), danach `visible`, Kontext in beiden Fällen `running`; **der Dauerton lief im Hintergrund und bei gesperrtem Bildschirm weiter (Entwickler, 14:13)**. Der Eintrag „Seite geladen – reload“ kam vom Neuladen für die Fehlerkorrektur, nicht von Android. Noch offen: App aus der Übersicht wischen, Stimmen 8 und 16 mit Urteil, Tonleiter, Dekodieren eigener Dateien, Rundlauf.
-
-## HP1 heinzPAD, Tasten und Lyria (Strang AIUIheinz-Soundboard, Phase 1, 01.12.2026, nur simuliert getestet; nichts am Gerät)
-Nach `git pull` und `bash start.sh`: Hub › Werkzeuge › heinzPAD.
-- HP1.1: Taste 1 antippen, „Datei …“, eine kurze Audiodatei wählen. Name und Klang erscheinen; „Anhören“ klingt richtig.
-- HP1.2: Modus „Schleife“, „Fertig“, im Modus „Spielen“ tippen: Schleife läuft, erneutes Tippen beendet sie. „Alles stoppen“ beendet sofort. Modus „Halten“: Ton nur solange der Finger liegt.
-- HP1.3: Marken in der Wellenform ziehen, „Stille abschneiden“, Tonhöhe (+12 klingt eine Oktave höher, kürzer), Ein- und Ausblenden hörbar.
-- HP1.3b (neu 15:10): Länge wählen (zum Beispiel 1/4 bei 120 BPM): ist die Taste genau 0,5 s lang, ohne Knacken am Ende? Aufnahme von zwei Sekunden einer Silbe: „1 Takt“ antippen unter „Set-BPM so setzen“ – stimmt das BPM zum Gefühl? Zwei Tasten mit 1/4 und 1 Takt nacheinander tippen: wirkt es musikalisch?
-- HP1.4: BPM 100, „Auf Takt einrasten“ an, zwei Tasten im Takt tippen: starten sie auf dem Schlag? Fühlt sich die Wartezeit störend an?
-- HP1.5: „Aufnehmen“: Mikrofon erlauben, zwei Sekunden sprechen, „Stopp“, Taste spielt die Aufnahme.
-- HP1.6: Online erlauben an, Google-Schlüssel gespeichert: „KI-Klang“, Modell Lyria 3 Clip, „A single dry kick drum hit“ beschreiben, Preis auf dem Knopf notieren, „Erzeugen“. Notieren: Dauer bis zum Klang, wie lang ist er (soll 30 s sein), taugt er als Einzelklang (Zuschnitt), Vermerk „KI-erzeugt“, Kosten in der Google-Abrechnung.
-- HP1.7: Set benennen, exportieren, Seite neu laden, Set importieren (neue Kopie mit Klängen); Seite neu laden: alles noch da. Zwölf Klänge laden: Info „im Speicher“ plausibel?
-- HP1.9: Unten „Takt“ tippen: Klick und vier Punkte (erster orange) laufen im BPM des Sets; Takt stoppt mit erneutem Tippen und mit „Alles stoppen“. Einrastraster 1/4 und 1 Takt probieren: landen Tasten sauber auf dem Raster, und wie eng klingt der Klick zum Punkt (Versatz)?
-- HP1.10: Unter „Mehr“ bei Tonhöhe „Länge beim Umstimmen behalten“ an: Tonhöhe ±3, ±7, ±12 Halbtöne, einmal anhören. Bleibt die Dauer gleich, wie klingt es (Artefakte, Flattern)? Wie lange dauert das erste Antippen bei einem langen Klang?
-- HP1.11: Oben „Muster“: eine Spur je Taste anlegen, Schritte antippen (Sechzehntel), „Muster spielen“. Laufen die Schläge gleichmäßig im BPM des Sets, ohne Stolpern, auch mit 4 bis 8 Spuren? Startet es auf dem nächsten Takt? Änderungen während des Spielens, Stumm (M), 2 Takte, Tasten dazu spielen (Raster auf 1/16), Neuladen: bleibt das Muster erhalten? Ist der Schrittanzeiger (grüner Rahmen) im Takt mit dem Ton?
-- HP1.12: Obere Leiste: BPM mit − und +, Zahl direkt tippen, TAP viermal im Takt (stellt es das Tempo richtig ein?), „Metro“ startet Klick und Punkte. Reiter „Pads | Sequencer“. Taste im Spielen 0,5 s halten: erscheint die Kontextleiste mit Lautstärke und STUMM, und bleibt der Ton beim Halten nicht hängen? Farben: Drums orange, Bass/Loop grün, Stimme/Mikro gelb, KI violett (Aufnahme und KI-Klang färben sich selbst). Meldet Chrome beim Öffnen noch den Übersetzer?
-- HP1.13: KI-Reiter: Vorlage wählen (Schlagzeug, Walking Bass, Hammond, Synth, Streicher). Stimmen Tempo und Tonart im Text (BPM des Sets, gewählte Tonart)? Die fünf „Audio zu Audio“-Vorlagen sind grau und noch nicht nutzbar. Gelingt ein Klang aus einer Vorlage, trägt die Taste den Vorlagennamen und die passende Farbe? Pro Klang bitte Länge, Eignung als Einzelton oder Schleife und Kosten notieren (Lyria-Test).
-- HP1.14: Scrollen: Auf der Hauptseite über leere Tasten und im Bearbeiten über Tasten scrollen, ohne dass sich ein Editor öffnet. Im Spielen lösen gefüllte Tasten sofort aus (dort scrollt die Seite nicht, sondern ab Leiste oder Hinweistext). BPM − und + gedrückt halten wiederholt (nach 0,4 s, später in Fünferschritten).
-- HP1.15: Aufnahme-Versatz: Set-Einstellungen, „Messen“. Handy ca. 30 cm weg, Lautsprecher laut, keine Kopfhörer, ruhiger Raum. Wert in ms notieren, 3 Messungen hintereinander (Streuung?), einmal mit und einmal ohne Hülle. Meldet das Mikrofon „nicht gehört“, Lautstärke erhöhen. Der Wert wird gespeichert und später im Looper als Ausgleich der Aufnahme verwendet.
-- HP1.16: Taste auf Schleife: einmal tippen startet, noch einmal tippen stoppt (innerhalb etwa 0,3 s). Falls es nicht stoppt, bitte notieren: Länge, Ausblenden, „Auf Takt einrasten“, läuft ein Muster, Stopp-Tippen kurz oder lang? Unter „Tempo an diesen Klang anpassen“ zeigt die Zeile den Stand, die passende Länge ist markiert.
-- HP1.17 (neue Oberfläche): Hauptseite ohne Scrollen? Tasten antippen: Name groß, Fortschrittsbalken unten bei Loops, Kontextleiste unten zeigt die zuletzt angetippte Taste, EDIT PAD öffnet den Editor. Editor: drei Reiter, nichts scrollt, Master Deck bleibt oben (Nummer der Taste als Plakette). Welche Reiter wirken überladen oder zu eng?
-- HP1.18: Auto-Slice (Reiter Wellenform): Klang mit mehreren Schlägen, 4 oder 8 Teile; landen die Teile auf den nächsten leeren Tasten, klingen sie wie erwartet?
-- HP1.19: Sequencer: Spuren erscheinen von selbst, Schritte tippen, Pattern Start/Stop, Takt 1/2 bei 2 Takten, Playhead (▼) im Takt zum Klang? „Beat füllen“ mit Tasten namens Kick, Snare, Hat: klingt das brauchbar, Variation beim zweiten Tippen?
-- HP1.8: Ton läuft weiter, wenn die App im Hintergrund oder der Bildschirm gesperrt ist (wie HP0, jetzt mit Schleife).
-**Ergebnis:** steht aus.
-
-## Anbieter-Schicht (JSON-Modus, Zeitgrenze, Fehlerart) – 01.12.2026
-Seite `http://localhost:3000/tools/models/json-probe.html`. Am Gerät bestätigt (Entwickler, 01.12.2026): Ollama `qwen2.5:3b` mit Schema, Zeitgrenze 5 s (`zeit`), falscher Groq-Schlüssel (`key`), Flugmodus (`netz`), „Online erlauben“ aus (`aus`), Google kompatibel und nativ mit Schema. Offen: OpenRouter, Groq, Mistral mit gültigem Schlüssel; `leer`, `zu-lang` und `format` nur simuliert getestet.
-
-## Modellverwaltung (Hub → Modelle, Ollama) – 01.12.2026
-Prüfen: (1) „Online erlauben“ aus, ein kleines Modell laden (zum Beispiel `smollm2:135m`): Fehler `aus`, nichts wird geladen. (2) „Online erlauben“ an, nochmal laden: Fortschritt in Prozent, danach steht das Modell in der Liste. (3) Dasselbe Modell löschen: erster Tipp färbt den Knopf rot, zweiter löscht; es verschwindet aus der Liste. Falls (2) oder (3) mit `netz` scheitern, lässt Ollama POST/DELETE von `localhost:3000` nicht zu (CORS).
-
-Am Gerät bestätigt (Entwickler, 01.12.2026): Laden ohne „Online erlauben“ → `aus`; Laden mit Haken (Fortschritt, Modell in der Liste); Löschen mit Zweitipp.
-
-## P1 INCIheinz-Paket (Strang AIUIheinz-Portierung, Phase 2, 01.12.2026, nur simuliert getestet; nichts am Gerät)
-**Ergebnis 01.12.2026, 16:04 (Entwickler): P1.1 bis P1.5 am Handy im Browser getestet, App funktioniert (Paket über `http.server` auf Port 3200, Branch `release/inciheinz-2026-12-01`).** **P1.6 (Hub) am Handy bestätigt 01.12.2026, 16:07: Kachel „INCIheinz (alt)“ unter Tools, App öffnet.** (Die Kachel fehlte zuerst, weil die Id in `AREAS` von `index.html` fehlte; eingetragen, Test angepasst.) Einzelne Punkte (Flugmodus, Installation, OCR) wurden nicht einzeln gemeldet; Übergang an der Adresse der Nutzerin bleibt ungeprüft.
-Das Paket liegt im Branch `release/inciheinz-2026-12-01` von `PythonHeinz/INCIheinz-app` (nicht `main`; die Pages-Adresse der Nutzerin ändert sich dadurch nicht). Es ist Datei für Datei byte-gleich zu `tools/inciheinz/` der Plattform und zum Stand der Wurzel von `fundament/module` (Beleg: `diff -rq`, `tests/test_portierung.py`). Holen getrennt vom Klon der App:
-1. `git fetch`, dann `git worktree add ~/inci-release origin/release/inciheinz-2026-12-01` (im Klon von INCIheinz-app).
-2. `python3 -m http.server 3200 -d ~/inci-release`, dann `http://localhost:3200` (andere Adresse bedeutet getrennten Speicher; die Daten der Nutzerin sind dort nicht zu sehen).
-Prüfen (nur mit Testdaten, nicht an den Daten der Nutzerin):
-- P1.1: Start; Lager, Katalog, Rezepte, Etiketten, Einstellungen öffnen; Testdaten laden und sichern/wiederherstellen.
-- P1.2: Flugmodus, Seite neu laden: App läuft (Service Worker der App; die Schrift kommt nur beim ersten Mal aus dem Netz).
-- P1.3: als App installieren; Name INCIheinz; eine Änderung machen, App schließen, neu öffnen: Zustand da.
-- P1.4: Bild lesen (OCR) mit einem Foto; Kamera.
-- P1.5: Update-Knopf der App (Service-Worker-Wechsel; Übergang von der alten Einzeldatei-Version ist nur an der Adresse der Nutzerin prüfbar, vorher Sicherung).
-- P1.6: im Hub (`http://localhost:3000`, Werkzeuge › INCIheinz (alt)) öffnet dieselbe App; ihre Daten liegen getrennt vom Hub-Paket (anderer Port, anderer Speicher).
-Freigabe nach `main` von INCIheinz-app erst nach diesem Test und ausdrücklich durch den Entwickler; der vorherige Stand von `main` bleibt dann als Branch `sicherung/<name>` erhalten.
+2. Oben Art und Zielmodell; darunter links Eingabe, rechts der Prompt (sticky, bleibt beim Scrollen stehen). Fußleiste: Kopieren, Neu bauen, Zurücksetzen.
+3. Zellen unter „Stile & Parameter“: Tippen klappt auf; „+“ wird „✓“, blauer Begriff darunter. Szenenart „Porträt“ belegt Zellen vor.
+4. Text rechts von Hand ändern: Hinweis „Handänderung aktiv“, „Neu bauen“ wird aktiv und überschreibt.
+5. Prompt-Sprache English/Deutsch rechts oben; EN/DE oben im Kopf wechselt die Oberfläche.
+6. Kopieren in die Zwischenablage; Tastaturdiktat in „Deine Idee“ (Offline-Verhalten ungeprüft). Neu laden: Auswahl bleibt. Hell und dunkel; Tastatur offen (Höhe ca. 400 px).
+7. Lesbarkeit: rechte Spalte ist nur etwa 200 px breit (Monospace). Bitte melden, ob das lesbar genug ist.

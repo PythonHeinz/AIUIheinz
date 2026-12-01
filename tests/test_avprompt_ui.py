@@ -77,7 +77,6 @@ class Oberflaeche(unittest.TestCase):
             page.fill("#f-ort", "on a pier")
             page.locator(".av-card[data-gruppe=licht] > summary").click()
             page.locator(".av-card[data-gruppe=licht] .av-chip[data-id='licht.weich']").click()
-            page.locator("#v-toggle").click()
             val = page.input_value("#v-text")
             self.assertEqual(val, "An old fisherman, mends a net, on a pier, soft diffused light.")
             page.click("#v-copy")
@@ -89,6 +88,7 @@ class Oberflaeche(unittest.TestCase):
     def test_szenenvorlage_belegt_vor_und_laesst_aendern(self):
         ctx, page = self.seite()
         try:
+            page.locator("#szene-card > summary").click()
             page.locator("[data-szene='szene.portraet']").click()
             self.assertEqual(page.locator(".av-chip[data-id='linse.85'][aria-pressed=true]").count(), 1)
             page.locator(".av-card[data-gruppe=kamera] > summary").click()
@@ -108,7 +108,6 @@ class Oberflaeche(unittest.TestCase):
             page.fill("#f-subjekt", "a fox"); page.fill("#f-handlung", "trots"); page.fill("#f-ort", "in snow")
             page.locator(".av-card[data-gruppe=dauer] > summary").click()
             page.locator(".av-chip[data-id='dauer.8s']").click()
-            page.locator("#v-toggle").click()
             self.assertIn("8 s", page.inner_text("#v-set"))
             self.assertNotIn("8 s", page.input_value("#v-text"))
         finally:
@@ -119,7 +118,6 @@ class Oberflaeche(unittest.TestCase):
         try:
             page.locator(".av-more > summary").click()
             page.fill("#f-ausschluss", "cars")
-            page.locator("#v-toggle").click()
             self.assertNotIn("cars", page.input_value("#v-text"))
             self.assertIn("cars", page.inner_text("#v-hints"))
         finally:
@@ -129,7 +127,6 @@ class Oberflaeche(unittest.TestCase):
         ctx, page = self.seite()
         try:
             page.fill("#f-subjekt", "a cat"); page.fill("#f-handlung", "sleeps"); page.fill("#f-ort", "on a sofa")
-            page.locator("#v-toggle").click()
             page.fill("#v-text", "my own text")
             self.assertTrue(page.locator("#v-rebuild").is_visible())
             page.fill("#f-ort", "on a bed")
@@ -145,6 +142,7 @@ class Oberflaeche(unittest.TestCase):
             page.fill("#f-subjekt", "a lighthouse")
             page.locator(".av-card[data-gruppe=stimmung] > summary").click()
             page.locator(".av-chip[data-id='stimmung.ruhig']").click()
+            page.locator("#looks-card > summary").click()
             page.fill("#look-name", "Mein Look")
             page.click("#look-save")
             page.wait_for_timeout(700)
@@ -152,7 +150,7 @@ class Oberflaeche(unittest.TestCase):
             page.wait_for_function("window.__avpromptReady === true")
             self.assertEqual(page.input_value("#f-subjekt"), "a lighthouse")
             self.assertEqual(page.locator(".av-chip[data-id='stimmung.ruhig'][aria-pressed=true]").count(), 1)
-            self.assertEqual(page.locator("#looks .av-chip").first.inner_text(), "Mein Look")
+            self.assertEqual(page.locator("#looks .av-chip").first.text_content(), "Mein Look")
         finally:
             ctx.close()
 
@@ -163,7 +161,6 @@ class Oberflaeche(unittest.TestCase):
             page.locator(".av-card[data-gruppe=stimmung] .av-own input").fill("quietly hopeful")
             page.locator(".av-card[data-gruppe=stimmung] .av-own button").click()
             page.fill("#f-subjekt", "a girl"); page.fill("#f-handlung", "waits"); page.fill("#f-ort", "at a station")
-            page.locator("#v-toggle").click()
             self.assertIn("quietly hopeful", page.input_value("#v-text"))
             page.click("#art [data-art=video]")
             page.locator(".av-card[data-gruppe=ton] > summary").click()
@@ -177,13 +174,16 @@ class Oberflaeche(unittest.TestCase):
         ctx, page = self.seite(lang="de", theme="lt")
         try:
             self.assertIn("Deutsch", page.inner_text("#sprache"))
-            self.assertEqual(page.inner_text("#art [data-art=bild]"), "Bild")
+            self.assertEqual(page.text_content("#art [data-art=bild]"), "Bild")
             self.assertTrue(page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1"))
             page.set_viewport_size({"width": 426, "height": 400})
-            page.locator("#v-toggle").click()
+            page.wait_for_timeout(300)
             box = page.locator("#vorschau").bounding_box()
-            self.assertLessEqual(box["y"] + box["height"], 401)
-            self.assertGreaterEqual(box["y"], 0)
+            foot = page.locator(".av-foot").bounding_box()
+            self.assertLessEqual(box["y"] + box["height"], foot["y"] + 1)
+            self.assertLessEqual(foot["y"] + foot["height"], 401)
+            self.assertGreaterEqual(page.locator("#vorschau").evaluate("e => e.clientHeight"), 100)
+            self.assertTrue(page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1"))
         finally:
             ctx.close()
 
@@ -194,7 +194,6 @@ class Oberflaeche(unittest.TestCase):
             page.locator(".av-card[data-gruppe=licht] > summary").click()
             page.locator(".av-chip[data-id='licht.weich']").click()
             page.click("#sprache [data-s=de]")
-            page.locator("#v-toggle").click()
             self.assertIn("Weiches", page.input_value("#v-text"))
         finally:
             ctx.close()

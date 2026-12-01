@@ -13,63 +13,58 @@
 <body>
 <div id="app-header"></div>
 <main class="page av">
-    <p class="help" id="intro" data-i="intro"></p>
-    <small class="help" id="msg" hidden></small>
+    <small class="help av-msg" id="msg" hidden></small>
 
-    <section class="panel">
-        <div class="caps" data-i="art"></div>
-        <div class="seg2" id="art"><button type="button" data-art="bild" data-i="bild"></button><button type="button" data-art="video" data-i="video"></button></div>
-        <label class="caps" for="profil" data-i="target"></label>
-        <select id="profil" class="sel"></select>
-        <div class="caps av-gap" data-i="promptLang"></div>
-        <div class="seg2" id="sprache"><button type="button" data-s="en">English</button><button type="button" data-s="de">Deutsch</button></div>
-    </section>
-
-    <section class="panel">
-        <div class="caps" data-i="scene"></div>
-        <div class="av-chips" id="szenen"></div>
-        <small class="help" data-i="sceneHelp"></small>
-    </section>
-
-    <section class="panel">
-        <div class="caps" data-i="tell"></div>
-        <div id="felder-haupt"></div>
-        <details class="av-more"><summary data-i="more"></summary><div id="felder-mehr"></div></details>
-        <small class="help" data-i="dictate"></small>
-    </section>
-
-    <div id="karten"></div>
-
-    <section class="panel">
-        <div class="caps" data-i="looks"></div>
-        <div id="looks"></div>
-        <input type="text" id="look-name" class="inp" data-ph="lookName" aria-label="Look">
-        <button type="button" class="pill av-gap" id="look-save" data-i="lookSave"></button>
-    </section>
-</main>
-
-<aside id="vorschau" class="av-bar" aria-label="Prompt">
-    <div class="av-bar-in">
-        <div class="av-bar-head">
-            <span class="caps" id="t-prompt"></span><span class="av-n" id="v-n"></span>
-            <button type="button" class="pill" id="v-toggle" aria-expanded="false" aria-controls="v-body"></button>
+    <div class="av-top">
+        <div class="av-tc">
+            <div class="caps" data-i="art"></div>
+            <div class="av-seg" id="art"><button type="button" data-art="bild" data-i="bild"></button><button type="button" data-art="video" data-i="video"></button></div>
         </div>
-        <button type="button" class="av-short" id="v-kurz"></button>
-        <div id="v-body" class="av-body">
-            <textarea id="v-text" class="inp av-out" rows="7" aria-label="Prompt"></textarea>
-            <p class="help" id="v-edited" hidden></p>
+        <div class="av-tc">
+            <label class="caps" for="profil" data-i="target"></label>
+            <select id="profil" class="sel av-sel"></select>
+        </div>
+    </div>
+
+    <div class="av-split">
+        <section class="av-left" aria-label="Input">
+            <div class="caps av-h" data-i="tell"></div>
+            <div id="felder-haupt"></div>
+            <details class="av-more"><summary data-i="more"></summary><div id="felder-mehr"></div></details>
+
+            <div class="caps av-h" data-i="styles"></div>
+            <details class="av-card" id="szene-card" data-gruppe="szene">
+                <summary><span class="av-ic" data-ic="szene"></span><span class="av-sum"><b data-i="scene"></b><span class="av-pick" id="szene-pick"></span></span><span class="av-ind">+</span></summary>
+                <div class="av-chips" id="szenen"></div>
+                <small class="help" data-i="sceneHelp"></small>
+            </details>
+            <div id="karten"></div>
+            <details class="av-card" id="looks-card">
+                <summary><span class="av-ic" data-ic="looks"></span><span class="av-sum"><b data-i="looks"></b></span><span class="av-ind">+</span></summary>
+                <div id="looks"></div>
+                <input type="text" id="look-name" class="inp" data-ph="lookName" aria-label="Look">
+                <button type="button" class="av-btn av-gap" id="look-save" data-i="lookSave"></button>
+            </details>
+        </section>
+
+        <section class="av-right" id="vorschau" aria-label="Prompt">
+            <div class="av-rhead"><span class="caps" id="t-prompt"></span><span class="av-n" id="v-n"></span></div>
+            <div class="av-seg av-seg-s" id="sprache" aria-label="Prompt language"><button type="button" data-s="en">English</button><button type="button" data-s="de">Deutsch</button></div>
+            <textarea id="v-text" class="av-out" aria-label="Prompt" data-ph="empty"></textarea>
+            <p class="help av-edit" id="v-edited" hidden></p>
             <div id="v-set"></div>
             <div id="v-hints"></div>
             <div id="v-model"></div>
-        </div>
-        <div class="av-actions">
-            <button type="button" class="pill acc" id="v-copy"></button>
-            <button type="button" class="pill" id="v-rebuild" hidden></button>
-            <button type="button" class="pill danger" id="v-reset"></button>
-            <small class="help" id="v-msg" hidden></small>
-        </div>
+        </section>
     </div>
-</aside>
+</main>
+
+<footer class="av-foot">
+    <button type="button" class="av-btn acc" id="v-copy"></button>
+    <button type="button" class="av-btn" id="v-rebuild"></button>
+    <button type="button" class="av-btn mut" id="v-reset"></button>
+    <small class="help av-fmsg" id="v-msg" hidden></small>
+</footer>
 <script type="module" src="ui/main.js"></script>
 </body>
 </html>

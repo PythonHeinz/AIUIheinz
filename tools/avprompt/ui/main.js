@@ -35,7 +35,7 @@ function looksListe() {
             S.z.frei = Object.assign({}, l.frei || {}); S.z.texte = Object.assign({}, l.texte || {}); S.z.prompt = null;
             bereinigen(); sichern(); alles();
         });
-        const d = el('button', 'pill', t('lookDel')); d.type = 'button';
+        const d = el('button', 'av-btn', t('lookDel')); d.type = 'button';
         d.addEventListener('click', () => { S.looks.splice(i, 1); looksSichern(); looksListe(); });
         w.append(b, d); host.appendChild(w);
     });

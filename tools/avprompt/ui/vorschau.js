@@ -4,7 +4,7 @@ import { S, t, profil, sichern } from './state.js';
 import { bauen } from '../mod/bauen.js';
 
 const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
-let offen = false, resetAsk = 0;
+let resetAsk = 0;
 
 export function zeichnen() {
     const p = profil();
@@ -13,11 +13,9 @@ export function zeichnen() {
     const text = manuell ? S.z.prompt : r.prompt;
     const ta = $('v-text');
     if (ta.value !== text) ta.value = text;
-    $('v-kurz').textContent = text || t('empty');
-    $('v-kurz').classList.toggle('leer', !text);
     $('v-n').textContent = t('words', { n: (text.trim().match(/\S+/g) || []).length });
     $('v-edited').hidden = !manuell;
-    $('v-rebuild').hidden = !manuell;
+    $('v-rebuild').disabled = !manuell;
     const set = $('v-set'); set.textContent = '';
     if (r.einstellungen.length) {
         set.appendChild(el('div', 'caps', t('settings')));
@@ -31,17 +29,7 @@ export function zeichnen() {
     return r;
 }
 
-function umschalten(an) {
-    offen = typeof an === 'boolean' ? an : !offen;
-    $('vorschau').classList.toggle('open', offen);
-    $('v-toggle').setAttribute('aria-expanded', String(offen));
-    $('v-toggle').textContent = offen ? t('hide') : t('show');
-    document.body.classList.toggle('av-open', offen);
-}
-
 export function initVorschau(onReset) {
-    $('v-toggle').addEventListener('click', () => umschalten());
-    $('v-kurz').addEventListener('click', () => umschalten(true));
     $('v-text').addEventListener('input', () => { S.z.prompt = $('v-text').value; sichern(); zeichnen(); });
     $('v-rebuild').addEventListener('click', () => { S.z.prompt = null; sichern(); zeichnen(); });
     $('v-copy').addEventListener('click', async () => {
@@ -56,10 +44,8 @@ export function initVorschau(onReset) {
         if (jetzt - resetAsk > 3500) { resetAsk = jetzt; const b = $('v-reset'); b.textContent = t('resetAsk'); setTimeout(() => { b.textContent = t('reset'); }, 3500); return; }
         resetAsk = 0; $('v-reset').textContent = t('reset'); onReset();
     });
-    umschalten(false);
 }
 export function textenNeu() {
-    $('v-toggle').textContent = offen ? t('hide') : t('show');
     $('v-reset').textContent = t('reset'); $('v-copy').textContent = t('copy'); $('v-rebuild').textContent = t('rebuild');
     $('v-edited').textContent = t('edited'); $('t-prompt').textContent = t('prompt');
 }

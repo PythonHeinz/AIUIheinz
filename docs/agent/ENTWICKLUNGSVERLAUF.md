@@ -1474,3 +1474,8 @@ Auf Hinweis des Entwicklers (Bedienung leicht geändert; Fokus Engine, Modelle, 
 - Anlass: Schattenmodus-Test (js56) schlug in der installierten App mit echten Daten fehl (Schlüssel ungültig). Fix im INCIheinz-Strang (`fundament/module`, Commit ed80729): `mitK` in `src/lib/speicher.js`, eigenes Feld `k` wird nach `_k` gerettet, Fehlertext nennt Speicherbereich und Position, Test t144.
 - Übernommen in `tools/inciheinz/`: `index.html`, `lib/speicher.js`, `sw.js` (Build-Stempel 20261201-165604), `wissen/app-landkarte.md`; byte-gleich zum Wurzelstand von ed80729. Dazu `tests/inciheinz/t144.js` mit Golden. t143 (Katalog-Quelle `src/katalog_master.json`) bleibt in der Quelle, weil `src/` nicht im Paket liegt.
 - Nachweis: `test_portierung`, `test_rules`, `test_inciheinz` (inkl. t144) grün. Auf dem Handy mit echten Daten noch nicht geprüft.
+
+## 01.12.2026 – AVprompt: Layout umgebaut (zwei Spalten, eckig; Strang AIUIheinz-AVprompt)
+- Nach Vorschlag des Entwicklers: Einstellleiste oben (Art | Zielmodell), darunter zwei Spalten. Links Eingabe (Haarlinien-Felder, Zellen mit Symbol, Wert in Blau, „+“ / „✓“), rechts der Prompt (sticky, live, direkt editierbar, Hinweis „Handänderung aktiv“, Sprache des Prompts, Hinweise zum Modell). Fußleiste Kopieren | Neu bauen | Zurücksetzen. Alle Radien 3 px, keine Pillen, keine Schatten. Feste Vorschau mit Aufklappen entfällt.
+- Nicht umgesetzt: Rückpfeil entfernen und Logo als Rückweg. Die Kopfzeile ist Fundament (`lib/core.js`); nur mit Freigabe.
+- Tests angepasst (12 grün), Handbuch C35 und HANDYTEST AV neu. Nur simuliert getestet. Offen: Lesbarkeit der etwa 200 px breiten Spalten am Gerät.

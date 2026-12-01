@@ -8,6 +8,32 @@ const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) 
 const MULTI = new Set(['ton']);
 let letzte = {}; // Karte -> zuletzt angetippter Eintrag (für die Erklärung)
 
+
+const IC = {
+    szene: '<rect x="3" y="5" width="18" height="14" rx="1"/><path d="M3 15l5-4 4 3 3-2 6 5"/>',
+    tageszeit: '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/>',
+    wetter: '<path d="M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 11a3.5 3.5 0 0 0 1 7z"/>',
+    epoche: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    mode: '<path d="M8 4l4 2 4-2 5 4-3 3v9H6v-9L3 8z"/>',
+    kamera: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+    bewegung: '<path d="M4 12h14M13 7l5 5-5 5"/>',
+    tempo: '<path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-5"/>',
+    schnitt: '<path d="M4 7h7v10H4zM13 7h7v10h-7z"/>',
+    licht: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.3.3.5.8.5 1.1v1h6v-1c0-.3.2-.8.5-1.1A6 6 0 0 0 12 3z"/>',
+    stimmung: '<circle cx="12" cy="12" r="9"/><path d="M8 14c1 1.5 2.3 2 4 2s3-.5 4-2M9 9.5h.01M15 9.5h.01"/>',
+    farbwirkung: '<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',
+    stil: '<path d="M4 20l4-1 11-11-3-3L5 16z"/>',
+    kunst: '<rect x="4" y="4" width="16" height="16"/><rect x="8" y="8" width="8" height="8"/>',
+    ton: '<path d="M9 18V6l10-2v12"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="16" r="2"/>',
+    format: '<rect x="4" y="7" width="16" height="10"/>',
+    dauer: '<path d="M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9"/>',
+    looks: '<path d="M6 4h12v17l-6-4-6 4z"/>'
+};
+const icon = (id) => '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (IC[id] || '<rect x="5" y="5" width="14" height="14"/>') + '</svg>';
+export function symbole() { document.querySelectorAll('[data-ic]').forEach(e => { e.innerHTML = icon(e.dataset.ic); }); }
+
+function wachsen(ta) { ta.style.height = 'auto'; ta.style.height = Math.max(40, ta.scrollHeight) + 'px'; }
+export function felderHoehe() { document.querySelectorAll('.av-ta').forEach(wachsen); }
 const schluessel = (g, u) => g.id + (u ? '.' + u : '');
 const eintraege = (gid, uid) => S.katalog.eintraege.filter(e => e.gruppe === gid && (!uid || e.untergruppe === uid) && e.gilt.includes(S.z.art));
 const eigene = (gid, uid) => S.z.eigene.filter(e => e.gruppe === gid && (e.untergruppe || '') === (uid || ''));
@@ -36,7 +62,7 @@ function erklaerung(key, kopf) {
 function eigenFeld(g, uid, key) {
     const w = el('div', 'av-own');
     const inp = el('input', 'inp'); inp.type = 'text'; inp.placeholder = t('ownPh'); inp.setAttribute('aria-label', t('own'));
-    const add = el('button', 'pill', t('ownAdd')); add.type = 'button';
+    const add = el('button', 'av-btn', t('ownAdd')); add.type = 'button';
     add.addEventListener('click', () => {
         const v = inp.value.trim(); if (!v) return;
         const id = 'eigen.' + Date.now().toString(36) + Math.floor(Math.random() * 100);
@@ -50,7 +76,7 @@ function eigenFeld(g, uid, key) {
 
 function karte(g) {
     const d = el('details', 'av-card panel'); d.dataset.gruppe = g.id;
-    const sm = el('summary'); const kopf = el('span', 'av-sum'); kopf.append(el('b', '', nm(g.name)), el('span', 'av-pick', '')); sm.appendChild(kopf); d.appendChild(sm);
+    const sm = el('summary'); const kopf = el('span', 'av-sum'); kopf.append(el('b', '', nm(g.name)), el('span', 'av-pick', '')); const ic = el('span', 'av-ic'); ic.dataset.ic = g.id; sm.append(ic, kopf, el('span', 'av-ind', '+')); d.appendChild(sm);
     const subs = g.untergruppen || [null];
     for (const u of subs) {
         const key = schluessel(g, u && u.id);
@@ -102,7 +128,7 @@ export function felder() {
         const l = el('label', 'caps', nm(g.name)); l.htmlFor = 'f-' + g.id;
         const ta = el('textarea', 'inp av-ta'); ta.id = 'f-' + g.id; ta.rows = g.pflicht ? 2 : 2; ta.placeholder = nm(g.frage);
         ta.value = S.z.frei[g.id] || '';
-        ta.addEventListener('input', () => { S.z.frei[g.id] = ta.value; sichern(); emit('frei'); });
+        ta.addEventListener('input', () => { wachsen(ta); S.z.frei[g.id] = ta.value; sichern(); emit('frei'); });
         w.append(l, ta);
         (g.pflicht ? haupt : mehr).appendChild(w);
     }
@@ -117,7 +143,7 @@ export function texteFelder() {
             if (!e || !e.platzhalter) continue;
             const w = el('div', 'av-field'); const l = el('label', 'caps', nm(e.name));
             const ta = el('textarea', 'inp av-ta'); ta.rows = 2; ta.placeholder = t('textPh'); ta.value = S.z.texte[id] || ''; ta.id = 't-' + id; l.htmlFor = ta.id;
-            ta.addEventListener('input', () => { S.z.texte[id] = ta.value; sichern(); emit('frei'); });
+            ta.addEventListener('input', () => { wachsen(ta); S.z.texte[id] = ta.value; sichern(); emit('frei'); });
             w.append(l, ta); host.appendChild(w);
         }
     });
@@ -129,7 +155,7 @@ export function aktualisieren() {
         const sel = S.z.auswahl[row.dataset.key] || [];
         row.querySelectorAll('.av-chip').forEach(b => b.setAttribute('aria-pressed', sel.includes(b.dataset.id) ? 'true' : 'false'));
     });
-    document.querySelectorAll('.av-card').forEach(d => {
+    document.querySelectorAll('#karten .av-card').forEach(d => {
         const gid = d.dataset.gruppe, g = S.katalog.gruppen.find(x => x.id === gid);
         const namen = [];
         for (const u of (g.untergruppen || [null])) {
@@ -140,6 +166,7 @@ export function aktualisieren() {
         }
         d.querySelector('.av-pick').textContent = namen.join(', ');
         d.classList.toggle('on', namen.length > 0);
+        const ind = d.querySelector('.av-ind'); if (ind) ind.textContent = namen.length ? '✓' : '+';
     });
     document.querySelectorAll('.av-expl').forEach(b => {
         const id = letzte[b.dataset.expl]; const e = id && idx.get(id);
@@ -149,7 +176,12 @@ export function aktualisieren() {
         b.hidden = false;
     });
     document.querySelectorAll('[data-szene]').forEach(b => b.setAttribute('aria-pressed', b.dataset.szene === (S.z.szene || '') ? 'true' : 'false'));
+    const sz = S.z.szene && idx.get(S.z.szene);
+    if ($('szene-pick')) $('szene-pick').textContent = sz ? nm(sz.name) : '';
+    const sc = $('szene-card'); if (sc) { sc.classList.toggle('on', !!sz); sc.querySelector('.av-ind').textContent = sz ? '✓' : '+'; }
+    symbole();
     texteFelder();
+    felderHoehe();
 }
 
 export function initKarten() {
