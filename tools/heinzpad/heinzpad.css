@@ -242,3 +242,15 @@ body[data-ansicht="seq"] #mu-play { display: inline-flex; } .hp-bar #mu-play { f
 .hp-karte #set-exp, .hp-karte #set-imp, .hp-karte #lat-messen { flex: 1; }
 .hp .inp, .hp .sel, .hp-menue-blatt .inp, .hp-menue-blatt .sel { border-radius: 4px; }
 .hp-dfuss .pill { min-height: 44px; }
+
+/* Sequencer: Zoom 1x bis 3x, seitlich scrollbar; Spurnamen bleiben links stehen */
+.mu-matrix { overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.mu-matrix::-webkit-scrollbar { height: 8px; width: 8px; } .mu-matrix::-webkit-scrollbar-thumb { background: var(--hp-seg-kante); border-radius: 4px; }
+.mu-innen { min-width: 100%; box-sizing: border-box; }
+.mu-spur .mu-name { position: sticky; float: left; left: 0; top: auto; bottom: auto; height: 100%; z-index: 3; border-radius: 4px; background: var(--hp-karte, var(--card)); }
+.mu-spur { display: flex; align-items: stretch; } .mu-spur .mu-name { position: sticky; flex: none; margin-right: 6px; } .mu-schritte { flex: 1; margin-left: 0 !important; min-width: 0; }
+.mu-nummern { margin-left: 72px; }
+.mu-s { border-radius: 4px; }
+.mu-zoom { flex: 0 0 auto; margin: 0; min-width: 108px; } .mu-zoom button { min-height: 40px; }
+.mu-scroll { flex: none; width: 100%; margin: 0; accent-color: var(--acc); }
+.hp-bar .seg2 { flex: 1.6; min-width: 0; } .hp-bar #modus button { font-size: .74rem; padding: 0 2px; white-space: nowrap; } .hp-bar #mu-play { flex: 1.2; } .hp-bar .hp-stop { flex: 1; }

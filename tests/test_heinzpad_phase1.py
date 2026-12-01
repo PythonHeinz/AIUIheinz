@@ -359,6 +359,26 @@ for (const fk of [0.5, 2]) {
         finally:
             ctx.close()
 
+    def test_sequencer_zoom_und_scroll(self):
+        ctx, page = self.seite()
+        try:
+            page.click(".hp-pad >> nth=0"); page.fill("#ed-name", "Kick")
+            page.evaluate("""async () => { const f = %s; const dt = new DataTransfer(); dt.items.add(f); const i = document.getElementById('ed-datei'); i.files = dt.files; i.dispatchEvent(new Event('change')); }""" % self.WAV)
+            page.wait_for_function("document.getElementById('ed-klang').textContent.includes('ping')", timeout=8000); page.click("#ed-zu")
+            page.click("#ansicht [data-a='seq']"); page.wait_for_selector(".mu-s")
+            b1 = page.evaluate("document.querySelector('.mu-s').getBoundingClientRect().width")
+            self.assertTrue(page.is_hidden("#mu-scroll"))
+            page.click("#mu-zoom [data-z='3']"); page.wait_for_timeout(100)
+            b3 = page.evaluate("document.querySelector('.mu-s').getBoundingClientRect().width")
+            self.assertGreater(b3, b1 * 2.2); self.assertTrue(page.is_visible("#mu-scroll"))
+            self.assertTrue(page.evaluate("document.getElementById('mu-matrix').scrollWidth > document.getElementById('mu-matrix').clientWidth + 10"))
+            page.evaluate("() => { const s = document.getElementById('mu-scroll'); s.value = 1000; s.dispatchEvent(new Event('input')); }")
+            self.assertGreater(page.evaluate("document.getElementById('mu-matrix').scrollLeft"), 50)
+            page.click("#mu-zoom [data-z='1']"); self.assertEqual(page.evaluate("document.getElementById('mu-matrix').scrollLeft"), 0)
+            self.assertEqual(self.fehler, [])
+        finally:
+            ctx.close()
+
     def test_slice_und_reiter_ohne_scrollen(self):
         ctx, page = self.seite()
         try:

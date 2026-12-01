@@ -42,14 +42,18 @@
         <section id="muster" hidden>
             <div class="hp-row mu-kopfzeile">
                 <div class="seg2 mu-laenge" id="mu-laenge"><button type="button" data-s="16" data-i="mu16"></button><button type="button" data-s="32" data-i="mu32"></button></div>
+                <div class="seg2 mu-zoom" id="mu-zoom" role="group" data-ia="muZoom"><button type="button" data-z="1" class="on">1×</button><button type="button" data-z="2">2×</button><button type="button" data-z="3">3×</button></div>
                 <button type="button" class="pill danger mu-clear" id="mu-aus" data-ia="muAus">🗑</button>
             </div>
             <div class="seg2 mu-bar" id="mu-bar" hidden><button type="button" data-b="0" data-i="muBar1"></button><button type="button" data-b="1" data-i="muBar2"></button></div>
-            <div class="mu-matrix">
-                <div class="mu-nummern" id="mu-nummern"></div>
-                <div id="mu-spuren"></div>
-                <p class="help" id="mu-leer" data-i="muLeer"></p>
+            <div class="mu-matrix" id="mu-matrix">
+                <div class="mu-innen" id="mu-innen">
+                    <div class="mu-nummern" id="mu-nummern"></div>
+                    <div id="mu-spuren"></div>
+                    <p class="help" id="mu-leer" data-i="muLeer"></p>
+                </div>
             </div>
+            <input type="range" id="mu-scroll" class="mu-scroll" min="0" max="1000" value="0" hidden data-ia="muScroll">
             <div class="hp-row mu-aktionen"><button type="button" class="pill" id="mu-mehr" data-i="muMehr"></button><button type="button" class="pill hp-ki-go" id="mu-fuellen" data-i="muFuellen"></button></div>
             <small class="help mu-status" id="mu-status"></small>
         </section>

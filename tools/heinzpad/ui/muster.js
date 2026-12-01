@@ -24,6 +24,19 @@ function playLabel() {
     const an = K.musterLaeuft(); $('mu-play').classList.toggle('lauf', an); $('mu-play').textContent = (an ? '\u25A0 ' : '\u25B6 ') + t('muStartStopp');
 }
 
+let zoom = 1;
+function zoomAnwenden() {
+    const mx = $('mu-matrix'); $('mu-innen').style.width = (zoom * 100) + '%';
+    document.querySelectorAll('#mu-zoom button').forEach((b) => b.classList.toggle('on', +b.dataset.z === zoom));
+    $('mu-scroll').hidden = zoom === 1; if (zoom === 1) mx.scrollLeft = 0; scrollBalken();
+}
+function scrollBalken() { const mx = $('mu-matrix'), r = mx.scrollWidth - mx.clientWidth; $('mu-scroll').value = r > 0 ? Math.round(mx.scrollLeft / r * 1000) : 0; }
+function imBild(idx) {
+    if (zoom === 1 || idx < 0) return; const mx = $('mu-matrix'), e = document.querySelector('#mu-nummern i[data-i="' + idx + '"]'); if (!e) return;
+    const mr = mx.getBoundingClientRect(), er = e.getBoundingClientRect(), x = er.left - mr.left;
+    if (x < 76 || x + er.width > mr.width) { mx.scrollLeft += x - 80; scrollBalken(); }
+}
+
 export function zeichnen() {
     const m = muster(), box = $('mu-spuren'); box.textContent = '';
     if (m.schritte !== 32) seite = 0;
@@ -80,9 +93,12 @@ export function init() {
         variante++;
         aendern(() => { Object.keys(r).forEach((nr) => { spur(+nr, true).an = r[nr]; }); }); zeichnen(); msg(t('muFuellenOk', { bpm: S.set.bpm }), '');
     });
+    document.querySelectorAll('#mu-zoom button').forEach((b) => b.addEventListener('click', () => { zoom = +b.dataset.z; zoomAnwenden(); }));
+    $('mu-scroll').addEventListener('input', () => { const mx = $('mu-matrix'); mx.scrollLeft = (+$('mu-scroll').value / 1000) * (mx.scrollWidth - mx.clientWidth); });
+    $('mu-matrix').addEventListener('scroll', scrollBalken, { passive: true });
     K.beiSchritt((idx) => {
         document.querySelectorAll('#mu-spuren .mu-s.cur, #mu-nummern i.cur').forEach((e) => e.classList.remove('cur'));
         if (idx >= 0) document.querySelectorAll('#mu-spuren .mu-s[data-i="' + idx + '"], #mu-nummern i[data-i="' + idx + '"]').forEach((e) => e.classList.add('cur'));
-        playLabel(); statusText(idx);
+        imBild(idx); playLabel(); statusText(idx);
     });
 }

@@ -248,7 +248,7 @@ function zurueckEbenen() {
 }
 
 (async function init() {
-    Heinz.header({ sub: { en: D.en.sub, de: D.de.sub } });
+    Heinz.header({ sub: { en: D.en.sub, de: D.de.sub }, back: '/' });
     await HeinzStore.open();
     applyI18n();
     const m = await SP.open();
