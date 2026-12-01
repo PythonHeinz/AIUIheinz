@@ -316,11 +316,19 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border: 0; bord
 
 /* Person LEDs on the light page: the halo hardly shows on a light ground, so the lit state gets a ring of amber light and a stronger glow;
    "kept" is a saturated, calm amber (not a washed-out mix), so lit white and amber stay apart as in the dark theme. */
-:root[data-theme="lt"] .chg > .led-trough .led-slit, :root[data-theme="lt"] .led-slit.on { background: radial-gradient(ellipse 60% 140% at 50% 50%, #fffdf0 0, #ffe9a6 28%, #ffb800 62%, #ff9400 100%); box-shadow: 0 0 0 1.5px #ff8a00, 0 0 5px 2px #ff9800, 0 0 11px 4px rgba(255,120,0,.75), 0 0 18px 6px rgba(255,120,0,.4); }   /* aktiv: weißglühende Mitte, nach außen sattes Bernstein (auf hellem Grund trägt der Rand die Sättigung) */
+:root[data-theme="lt"] .chg > .led-trough .led-slit, :root[data-theme="lt"] .led-slit.on { background: radial-gradient(ellipse 90% 170% at 50% 50%, #fffef6 0, #fffbe2 40%, #ffe580 60%, #ffb800 84%, #ff9400 100%); box-shadow: 0 0 0 1.5px #ff8a00, 0 0 5px 2px #ff9800, 0 0 11px 4px rgba(255,120,0,.75), 0 0 18px 6px rgba(255,120,0,.4); }   /* aktiv: weißglühende Mitte, nach außen sattes Bernstein (auf hellem Grund trägt der Rand die Sättigung) */
 :root[data-theme="lt"] .kept > .led-trough .led-slit { background: #f59a00; box-shadow: 0 0 0 1px rgba(255,140,0,.55), 0 0 4px 1px #ff9800, 0 0 8px 2px rgba(255,130,0,.35); }   /* gehalten: reines Bernstein, etwas schwächer als aktiv */
 @media (prefers-color-scheme: light) {
-  :root[data-theme="auto"] .chg > .led-trough .led-slit, :root[data-theme="auto"] .led-slit.on { background: radial-gradient(ellipse 60% 140% at 50% 50%, #fffdf0 0, #ffe9a6 28%, #ffb800 62%, #ff9400 100%); box-shadow: 0 0 0 1.5px #ff8a00, 0 0 5px 2px #ff9800, 0 0 11px 4px rgba(255,120,0,.75), 0 0 18px 6px rgba(255,120,0,.4); }   /* aktiv: weißglühende Mitte, nach außen sattes Bernstein (auf hellem Grund trägt der Rand die Sättigung) */
+  :root[data-theme="auto"] .chg > .led-trough .led-slit, :root[data-theme="auto"] .led-slit.on { background: radial-gradient(ellipse 90% 170% at 50% 50%, #fffef6 0, #fffbe2 40%, #ffe580 60%, #ffb800 84%, #ff9400 100%); box-shadow: 0 0 0 1.5px #ff8a00, 0 0 5px 2px #ff9800, 0 0 11px 4px rgba(255,120,0,.75), 0 0 18px 6px rgba(255,120,0,.4); }   /* aktiv: weißglühende Mitte, nach außen sattes Bernstein (auf hellem Grund trägt der Rand die Sättigung) */
   :root[data-theme="auto"] .kept > .led-trough .led-slit { background: #f59a00; box-shadow: 0 0 0 1px rgba(255,140,0,.55), 0 0 4px 1px #ff9800, 0 0 8px 2px rgba(255,130,0,.35); }   /* gehalten: reines Bernstein, etwas schwächer als aktiv */
+}
+
+/* Hell: die LED beleuchtet die Wand ihres Schachts, der schwarze Rand bekommt Bernstein */
+:root[data-theme="lt"] .kept > .led-trough { border-color: rgba(255,150,0,.8); box-shadow: inset 0 0 4px 1px rgba(255,150,0,.75), inset 0 1px 2px rgba(0,0,0,.6); }
+:root[data-theme="lt"] .chg > .led-trough { border-color: rgba(255,170,0,.9); box-shadow: inset 0 0 5px 1px rgba(255,160,0,.85), inset 0 1px 2px rgba(0,0,0,.5); }
+@media (prefers-color-scheme: light) {
+  :root[data-theme="auto"] .kept > .led-trough { border-color: rgba(255,150,0,.8); box-shadow: inset 0 0 4px 1px rgba(255,150,0,.75), inset 0 1px 2px rgba(0,0,0,.6); }
+  :root[data-theme="auto"] .chg > .led-trough { border-color: rgba(255,170,0,.9); box-shadow: inset 0 0 5px 1px rgba(255,160,0,.85), inset 0 1px 2px rgba(0,0,0,.5); }
 }
 
 /* Bildanhang (Auftrag Bild, lib/shared/bild.js): Vorschaustreifen über der Eingabe, Kostenzeile darunter, Bild in der Nachricht */
