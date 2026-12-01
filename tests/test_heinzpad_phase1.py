@@ -705,8 +705,8 @@ for (const fk of [0.5, 2]) {
             page.click("#bpm-plus"); self.assertEqual(page.input_value("#bpm-wert"), "121")
             page.click("#bpm-minus"); page.click("#bpm-minus"); self.assertEqual(page.input_value("#bpm-wert"), "119")
             for _ in range(4):
-                page.dispatch_event("#tap", "pointerdown"); page.wait_for_timeout(500)
-            bpm = float(page.input_value("#bpm-wert")); self.assertTrue(40 <= bpm <= 240 and bpm != 119, bpm)   # Messwert hängt von der Last des Prüfrechners ab (Genauigkeit: Handytest)
+                page.dispatch_event("#tap", "pointerdown"); page.wait_for_timeout(300)
+            bpm = float(page.input_value("#bpm-wert")); self.assertTrue(150 <= bpm <= 240, bpm)   # 300 ms Abstand = rund 200 BPM, deutlich weg vom Ausgangswert 119   # Messwert hängt von der Last des Prüfrechners ab (Genauigkeit: Handytest)
             page.click(".hp-pad >> nth=0")
             self.assertEqual(page.eval_on_selector_all("#ed-farben button", "e => e.length"), 4)
             page.evaluate("""async () => { const f = %s; const dt = new DataTransfer(); dt.items.add(f); const i = document.getElementById('ed-datei'); i.files = dt.files; i.dispatchEvent(new Event('change')); }""" % self.WAV)
