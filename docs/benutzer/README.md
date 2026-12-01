@@ -10,7 +10,7 @@ Zielgruppe: Neulinge ohne Programmierkenntnisse, aber mit einem Android-Handy. S
 |---|---|---|
 | A Verstehen | Was die App ist, wie alles zusammenhängt, Datenschutz, Begriffe, Rundgang | A1 bis A7 |
 | B Inbetriebnahme | Termux, Ollama, Start, Alltag, Aktualisieren, Fehlersuche | B1 bis B12 |
-| C Anwendungsfälle | Aufgaben im Heinz Chat und im Heinz Dashboard | C1 bis C25 (Phase 2) |
+| C Anwendungsfälle | Aufgaben im Heinz Chat und im Heinz Dashboard | C1 bis C25 und C26, C27 (ergänzt 01.12.2026: Bilder erzeugen, Wissen-Schalter) |
 | D Nachschlagen | Referenz (Kacheln, Parameter, Modelle, Glossar) | D1 bis D9 (zuletzt) |
 | E Hintergrund | Arbeitsprinzip, Grenzen, FAQ | E1 bis E4 (nach Bedarf) |
 

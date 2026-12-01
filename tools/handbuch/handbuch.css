@@ -17,4 +17,5 @@
 .hb-check { display: grid; gap: 8px; margin: 8px 2px 24px; }
 .hb-check textarea { width: 100%; box-sizing: border-box; }
 .hb-check .pill.on { background: var(--acc); color: var(--onacc); border-color: var(--acc); }
+.hb-ref { color: var(--pri); font-weight: 600; text-decoration: underline; }
 #list-view[hidden], #read-view[hidden] { display: none; }

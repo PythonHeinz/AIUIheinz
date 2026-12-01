@@ -1266,3 +1266,7 @@ Register heißt „Markierungen & Notizen“. „+ Notiz zu dieser Seite“ legt
 - **Einzige Berührung des Fundaments:** eine id in `AREAS` in `index.html` (`list` von Einrichten), nach der Regel in `NEUES_WERKZEUG.md`; der Entwickler hat das Lesen in der App ausdrücklich verlangt. Sonst nur neue Dateien.
 - Tests: `tests/test_handbuch_ui.py` (Liste, Lesen, Markieren, Notiz, Prüfliste, Neuladen, 426×400, Hub-Eintrag) in `run_all.sh`; `test_handbuch.py` um Manifest und `tool.json` erweitert. Nur simuliert getestet; Handytest H0.
 - Offen: Verweise auf Kapitel-ids im Text sind noch keine Links; Kapitel nur Deutsch; Hilfe aus der App heraus (Phase 3 mit Assistent) weiterhin nicht gebaut.
+
+## 01.12.2026, Strang AIUIheinz-Handbuch, Teil C (C21, C22, C26, C27) und Kapitel-Links
+- Neu: C21 Bilder anhängen und auswerten, C26 Bilder erzeugen, C27 Wissen-Schalter, C22 Sichern, Umziehen und Speicher von App und Browsertab. C26 und C27 sind zusätzliche ids (Ergänzung zur Anhangsliste des Auftrags, im README vermerkt). Quellen: Handytest-Schritte Z bis Z13 (am Handy bestätigt), `dashboard.i18n.json`, `lib/chat/i18n.js`.
+- Handbuch-Werkzeug: Kapitel-ids im Text (A2, C3 …) sind jetzt Links (nur bei vorhandenem Kapitel, nicht in Code). Test ergänzt.

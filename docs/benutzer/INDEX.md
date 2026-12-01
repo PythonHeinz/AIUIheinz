@@ -57,4 +57,8 @@ Einstieg für das Handbuch. Kapitel, die noch nicht geschrieben sind, stehen als
 | das Tempo messen und die beste Thread-Zahl finden | C10 |
 | Testreihen laufen lassen und exportieren | C11 |
 | das richtige Modell finden | C13 |
-| weitere Anwendungsfälle (C12, C14 bis C25) | folgen |
+| Bilder anhängen und auswerten lassen | C21 |
+| Bilder erzeugen | C26 |
+| Wissen aus dem Gerät nutzen (Schalter „Wissen“) | C27 |
+| sichern, umziehen, zwischen App und Browsertab wechseln | C22 |
+| weitere Anwendungsfälle (C12, C14 bis C20, C23 bis C25) | folgen |

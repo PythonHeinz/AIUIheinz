@@ -320,6 +320,46 @@
    "status": "beta",
    "stand": "2026-12-01 (Version 1.0)",
    "pfad": "Heinz Dashboard › Menü › Modell & Person"
+  },
+  {
+   "id": "C21",
+   "file": "C21-bilder-anhaengen.md",
+   "typ": "aufgabe",
+   "titel_de": "Bilder anhängen und auswerten lassen",
+   "titel_en": "Attach and analyse images",
+   "status": "beta",
+   "stand": "2026-12-01 (Version 1.0)",
+   "pfad": "Heinz Chat › Eingabefeld › Büroklammer"
+  },
+  {
+   "id": "C22",
+   "file": "C22-sichern-und-umziehen.md",
+   "typ": "aufgabe",
+   "titel_de": "Sichern, Umziehen und Speicher von App und Browsertab",
+   "titel_en": "Back up, move and the storage of app and browser tab",
+   "status": "beta",
+   "stand": "2026-12-01 (Version 1.0)",
+   "pfad": "Heinz Dashboard › App › Info, Sicherung, Update"
+  },
+  {
+   "id": "C26",
+   "file": "C26-bilder-erzeugen.md",
+   "typ": "aufgabe",
+   "titel_de": "Bilder erzeugen",
+   "titel_en": "Create images",
+   "status": "beta",
+   "stand": "2026-12-01 (Version 1.0)",
+   "pfad": "Heinz Chat › Eingabefeld › Funken-Knopf"
+  },
+  {
+   "id": "C27",
+   "file": "C27-wissen-schalter.md",
+   "typ": "aufgabe",
+   "titel_de": "Wissen aus dem Gerät nutzen (Schalter „Wissen“)",
+   "titel_en": "Use knowledge from the device",
+   "status": "beta",
+   "stand": "2026-12-01 (Version 1.0)",
+   "pfad": "Heinz Chat › Eingabefeld › Wissen"
   }
  ]
 }

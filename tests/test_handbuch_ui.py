@@ -49,6 +49,15 @@ class HandbuchUiTests(unittest.TestCase):
         self.assertEqual(self.errors, [])
         ctx.close()
 
+    def test_chapter_ids_in_the_text_are_links(self):
+        ctx, page = self.page()
+        page.goto(self.server.base + "/tools/handbuch/index.html?k=A3")
+        page.wait_for_selector("#doc h1")
+        page.click("#doc .hb-ref[data-ref=A2]")
+        page.wait_for_function("document.querySelector('#doc h1') && document.querySelector('#doc h1').innerText.indexOf('zusammen') >= 0")
+        self.assertEqual(self.errors, [])
+        ctx.close()
+
     def test_small_viewport_and_language(self):
         ctx, page = self.page(426, 400)
         page.goto(self.server.base + "/tools/handbuch/index.html?k=C1")

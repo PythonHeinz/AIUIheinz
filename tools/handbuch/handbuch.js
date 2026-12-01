@@ -60,8 +60,19 @@ async function openChapter(id) {
         const r = await fetch(BASE + c.file, { cache: 'no-cache' });
         if (!r.ok) throw new Error('HTTP ' + r.status);
         const text = (await r.text()).replace(/^---\n[\s\S]*?\n---\n/, '');
-        $('doc').innerHTML = HeinzMarkdown.parse(text);
+        $('doc').innerHTML = linkIds(HeinzMarkdown.parse(text));
     } catch (e) { $('doc').textContent = t('fail', { m: e.message }); }
+}
+
+// Kapitel-ids im Text (A4, C3 …) werden zu Links, aber nur, wenn es das Kapitel gibt; Tags und Code bleiben unberührt.
+function linkIds(html) {
+    const known = new Set(state.chapters.map((c) => c.id));
+    let inCode = 0;
+    return html.split(/(<[^>]+>)/).map(function (part) {
+        if (part[0] === '<') { if (/^<(code|pre|a)\b/.test(part)) inCode++; else if (/^<\/(code|pre|a)>/.test(part)) inCode = Math.max(0, inCode - 1); return part; }
+        if (inCode) return part;
+        return part.replace(/\b([A-E]\d{1,2})\b/g, function (m) { return known.has(m) ? '<a href="#" class="hb-ref" data-ref="' + m + '">' + m + '</a>' : m; });
+    }).join('');
 }
 
 function checklist() {
@@ -77,6 +88,7 @@ function checklist() {
 
 function wire() {
     $('list').addEventListener('click', function (e) { const b = e.target.closest('.hb-row'); if (b) openChapter(b.dataset.id); });
+    $('doc').addEventListener('click', function (e) { const a = e.target.closest('.hb-ref'); if (a) { e.preventDefault(); openChapter(a.dataset.ref); } });
     $('back-btn').addEventListener('click', function () { show('list'); renderList(); });
     $('done-btn').addEventListener('click', function () { saveMark(state.cur.id, { ok: !mark(state.cur.id).ok }); renderCheck(); });
     $('note').addEventListener('input', function () { saveMark(state.cur.id, { note: $('note').value }); });
