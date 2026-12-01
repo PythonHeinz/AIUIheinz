@@ -153,6 +153,15 @@ export function initDict(env) {
             row.textContent = ''; row.append(inp, ok); inp.focus(); inp.select();
         }
         else if (b.dataset.dc === 'rok') { const v = b.closest('.dh-dictrow').querySelector('input').value.trim(); if (v) await D.env.db().dictRename(b.dataset.id, v); render(); }
+        else if (b.dataset.dc === 'dno') render();
+        else if (b.dataset.dc === 'del' && !b.dataset.sure) {
+            if (D.busy) return;
+            const row = b.closest('.dh-dictrow'), tt = D.env.t, nm = row.querySelector('span').textContent.split(' · ')[0];
+            const q = Object.assign(document.createElement('span'), { className: 'dh-ask', textContent: tt('d_delAsk', { t: nm }) });
+            const no = Object.assign(document.createElement('button'), { type: 'button', className: 'pill', textContent: tt('delNo') }); no.dataset.dc = 'dno';
+            const yes = Object.assign(document.createElement('button'), { type: 'button', className: 'pill danger', textContent: tt('delYes') }); yes.dataset.dc = 'del'; yes.dataset.sure = '1'; yes.dataset.id = b.dataset.id;
+            row.classList.add('ask'); row.textContent = ''; row.append(q, no, yes);
+        }
         else if (b.dataset.dc === 'del') {
             if (D.busy) return;
             const t = D.env.t; let last = 0;
