@@ -264,6 +264,55 @@ class SlotTest(unittest.TestCase):
         self.assertTrue(page.evaluate("document.querySelector('.gen-knopf').classList.contains('on')"), "slot assigned and online allowed: the mode switches on")
         self.assertEqual(self.errors, [])
 
+    def test_configuration_keeps_the_backup_model_of_both_slots(self):
+        page = self.new_page()
+        page.goto(self.srv.base + "/chat.html")
+        page.wait_for_selector("html[data-heinz-chat=ready]", state="attached")
+        r = page.evaluate("""() => {
+            const P = HeinzProviders;
+            const a = P.saveConfig({ name: 'ersatz', provider: 'ollama', model: 'm', bildLesen: { provider: 'ollama', model: 'vis-model', ersatz: 'vis-2' }, bildErzeugen: { provider: 'openrouter', model: 'img/maker', ersatz: 'img/b' } });
+            const same = P.saveConfig({ name: 'gleich', provider: 'ollama', model: 'm', bildLesen: { provider: 'ollama', model: 'vis-model', ersatz: 'vis-model' } });
+            return { a: a, same: same, back: P.importConfig(JSON.parse(JSON.stringify(P.exportConfig(a)))) };
+        }""")
+        self.assertEqual(r["a"]["bildLesen"]["ersatz"], "vis-2")
+        self.assertEqual(r["a"]["bildErzeugen"]["ersatz"], "img/b")
+        self.assertNotIn("ersatz", r["same"]["bildLesen"], "a backup equal to the model is dropped")
+        self.assertEqual(r["back"]["bildErzeugen"]["ersatz"], "img/b")
+
+    def test_dashboard_offers_a_backup_for_reading_and_stores_it_in_the_configuration(self):
+        page = self.new_page()
+        page.goto(self.srv.base + "/dashboard.html")
+        page.wait_for_function("window.HeinzDashboard && HeinzDashboard.ready === true", timeout=15000)
+        page.wait_for_function("document.querySelectorAll('#slot-lesen option').length >= 3", timeout=15000)
+        page.evaluate("(() => { const s = document.getElementById('slot-lesen'); s.value = 'ollama|vis-model'; s.dispatchEvent(new Event('change')); })()")
+        self.assertEqual(page.evaluate("Array.from(document.querySelectorAll('#slot-lesen-ers option')).map(o => o.value)"), ["", "vis-two"], "only other models of the same engine")
+        page.evaluate("(() => { const s = document.getElementById('slot-lesen-ers'); s.value = 'vis-two'; s.dispatchEvent(new Event('change')); })()")
+        page.evaluate("document.getElementById('cfg-name').value = 'Mit Ersatz'")
+        page.evaluate("document.querySelector('[data-click=saveConfig]').click()")
+        c = page.evaluate("HeinzProviders.configs().filter(c => c.name === 'Mit Ersatz')[0]")
+        self.assertEqual(c["bildLesen"], {"provider": "ollama", "model": "vis-model", "ersatz": "vis-two"})
+        page.evaluate("(() => { const s = document.getElementById('slot-lesen'); s.value = 'ollama|vis-two'; s.dispatchEvent(new Event('change')); })()")
+        self.assertEqual(page.input_value("#slot-lesen-ers"), "", "a new main model clears the backup")
+
+    def test_chat_reads_with_the_backup_when_the_model_of_the_slot_is_gone_and_the_bell_says_so(self):
+        page = self.new_page()
+        self.chat_with(page, bildLesen={"provider": "ollama", "model": "gone-vis", "ersatz": "vis-model"})
+        page.wait_for_selector("#bell .n", state="attached", timeout=10000)
+        page.click("#bell"); page.wait_for_selector("#sh-meldungen.open")
+        self.assertIn("Image model replaced: gone-vis by vis-model", page.inner_text("#sh-meldungen"))
+        self.assertEqual(self.errors, [])
+
+    def test_chat_creates_images_with_the_backup_when_the_model_of_the_slot_is_gone(self):
+        page = self.new_page()
+        page.route("**/openrouter.ai/**", lambda r: r.fulfill(status=200, content_type="application/json", body=json.dumps({"data": [{"id": "img/maker"}]})))
+        self.chat_with(page, bildErzeugen={"provider": "openrouter", "model": "gone/model", "ersatz": "img/maker"})
+        page.evaluate("HeinzProviders.setOnlineAllowed(true); HeinzProviders.setKey('openrouter', 'k')")
+        page.reload(); page.wait_for_selector("html[data-heinz-chat=ready]", state="attached")
+        page.wait_for_selector("#bell .n", state="attached", timeout=10000)
+        page.click("#bell"); page.wait_for_selector("#sh-meldungen.open")
+        self.assertIn("Image model replaced: gone/model by img/maker", page.inner_text("#sh-meldungen"))
+        self.assertEqual(page.evaluate("HeinzProviders.chatSlot('bildErzeugen').model"), "gone/model", "the configuration itself is not changed")
+
 
 if __name__ == "__main__":
     unittest.main()
