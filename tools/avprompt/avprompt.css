@@ -1,0 +1,43 @@
+/* tools/avprompt/avprompt.css – nur was nur dieses Werkzeug braucht. Alles Übrige kommt aus lib/core.css. Klassen mit Präfix av-. */
+.av { padding-bottom: 150px; }
+body.av-open .av { padding-bottom: 60vh; }
+.av .panel { margin-bottom: 12px; }
+.av-gap { margin-top: 10px; }
+.av .sel { width: 100%; margin: 4px 0 0; }
+.av-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.av-chip { min-height: 36px; padding: 0 12px; border-radius: 99px; background: var(--card); border: 1px solid var(--ol); color: var(--txt); font-size: .82rem; cursor: pointer; }
+.av-chip[aria-pressed="true"] { background: var(--acc); border-color: var(--acc); color: var(--onacc); font-weight: 600; }
+.av-chip.marke::after { content: "®"; font-size: .6rem; vertical-align: super; margin-left: 2px; color: var(--sub); }
+.av-field { margin-top: 10px; }
+.av-ta { display: block; width: 100%; min-height: 56px; resize: vertical; margin-top: 4px; font-family: inherit; }
+.av-more { margin-top: 10px; }
+.av-more summary { cursor: pointer; font-size: .86rem; min-height: 32px; display: flex; align-items: center; }
+.av-card { padding: 0; }
+.av-card > summary { list-style: none; cursor: pointer; padding: 14px; min-height: 48px; display: flex; align-items: center; }
+.av-card > summary::-webkit-details-marker { display: none; }
+.av-card > :not(summary) { margin-left: 14px; margin-right: 14px; }
+.av-card > :last-child { margin-bottom: 14px; }
+.av-sum { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.av-sum b { font-weight: 600; color: var(--txt); }
+.av-pick { font-size: .78rem; color: var(--sub); overflow-wrap: anywhere; }
+.av-card.on > summary .av-pick { color: var(--acc); }
+.av-sub { margin-top: 10px; }
+.av-expl { margin-top: 8px; padding: 8px 10px; border-radius: 12px; background: var(--bg); }
+.av-own { display: flex; gap: 8px; margin-top: 10px; }
+.av-own .inp { flex: 1; min-width: 0; }
+.av-look { display: flex; gap: 8px; align-items: center; margin-bottom: 6px; }
+.av-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; background: var(--surf); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
+.av-bar-in { max-width: 640px; margin: 0 auto; padding: 8px 12px 10px; }
+.av-bar-head { display: flex; align-items: center; gap: 10px; }
+.av-n { flex: 1; font-size: .74rem; color: var(--sub); }
+.av-bar .pill { min-height: 36px; padding: 0 14px; }
+.av-short { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; width: 100%; text-align: left; background: none; border: 0; color: var(--txt); font-size: .86rem; line-height: 1.35; padding: 4px 0; cursor: pointer; overflow-wrap: anywhere; }
+.av-short.leer { color: var(--muted); }
+.av-body { display: none; max-height: 48vh; overflow-y: auto; overscroll-behavior-y: none; padding: 4px 0; }
+.av-bar.open .av-body { display: block; }
+.av-bar.open .av-short { display: none; }
+.av-out { display: block; width: 100%; min-height: 120px; resize: vertical; font-family: inherit; font-size: .9rem; }
+.av-set { font-size: .84rem; margin-top: 4px; }
+.av-hint { margin-top: 6px; }
+.av-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 6px; }
+.av-expl[hidden] { display: none; }

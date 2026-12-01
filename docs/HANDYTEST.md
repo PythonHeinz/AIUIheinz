@@ -561,3 +561,11 @@ Heinz Chat und Werkzeuge folgen in Schritt 3 und 4; dort stehen die Bänder noch
 - W15: Farben: Native ist dunkel weiß, hell graphit; Code ist Limone (Schalter-Ring, LED-Umgebung, Chat-Leiste, Eintragsbalken in der Chatliste). Prüfen, ob Schrift auf Limone (Sendepfeil, Plus) lesbar ist.
 - W12: Chatliste: die Mulde rechts an jeder Zeile (Anfasser für die Aktionen) ist hell dezent eingesenkt, dunkel als hellere Mulde gut sichtbar.
 - Z18: Bildauftrag mit Verlauf: im Heinz Chat eine ASCII-Grafik oder einen Text vom Modell schreiben lassen, Bildmodus an, „Ein Bild dieses Diagramms“ senden: das Bild zeigt das Diagramm aus dem Gespräch (nicht irgendein Beispiel). Gegenprobe: ein ganz neuer Auftrag („eine Katze“) mitten im Gespräch soll nicht vom Verlauf verdorben werden.
+
+## AV AVprompt (Strang AIUIheinz-AVprompt, 01.12.2026, nur simuliert getestet)
+1. `git pull`, `bash start.sh`, Hub › Werkzeuge › AVprompt öffnen (Status Beta).
+2. Art Bild/Video, Zielmodell und Sprache des Prompts wechseln; EN/DE-Umschalter oben: alle Texte wechseln mit.
+3. Szenenart „Porträt“ tippen: Karten werden vorbelegt; jede Auswahl lässt sich ändern. „Eigener Begriff“ hinzufügen.
+4. Feste Vorschau unten: „Zeigen“ klappt den vollen Text mit Hinweisen auf; Text von Hand ändern, „Aus Auswahl neu bauen“ setzt zurück.
+5. „Kopieren“ in die Zwischenablage; Tastaturdiktat in „Deine Idee“ (Offline-Verhalten ungeprüft).
+6. Seite neu laden: Auswahl bleibt; „Neu beginnen“ leert. Hell und dunkel prüfen.

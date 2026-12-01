@@ -11,7 +11,7 @@
   "icon": "🎬",
   "entry": "tools/avprompt/index.html",
   "color": "green",
-  "status": "placeholder",
+  "status": "beta",
   "order": 26,
   "area": "tools",
   "symbol": "i-sparkle"

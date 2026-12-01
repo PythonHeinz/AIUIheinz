@@ -286,3 +286,13 @@ Importgraph: keine Kreise; Module anderer Werkzeuge werden nicht importiert (Ins
 
 **Server-Seite von WikiHeinz (Variante B, seit 26.11.2026):** `wikizim.py` (Projektstamm, nur Standardbibliothek, bei zstd-ZIM zusätzlich `zstandard`) liest die ZIM-Datei nur lesend (mmap): `Zim` (Kopf, Binärsuche nach Adresse, Weiterleitungen, Cluster unkomprimiert/xz/zstd, kleiner Cluster-Zwischenspeicher), `zerlege(titel, html)` und `artikel(zim, titel)` → `{titel, intro, abschnitte: [{h, text}], infobox: [[Name, Wert]], zeichen}`, `finde_zim`. `server.py` nutzt es lazy: `GET /api/wiki/status` und `GET /api/wiki/artikel?titel=…` (Titel höchstens 200 Zeichen, kein Pfad vom Client; Datei: `--zim`, `HEINZ_ZIM` oder die erste `*.zim` in `data/wiki/`); `/wikizim.py` wird nicht ausgeliefert. Tests: `tests/test_wikizim.py` (Zerlegen, Leser, Endpunkte mit Mini-ZIM aus `tests/zimbau.py`).
 
+
+## Werkzeug AVprompt (`tools/avprompt/`, seit 01.12.2026)
+
+Eigene Insel (Auftrag `docs/agent/AUFTRAG_AVprompt.md`, Bericht `docs/AVPROMPT_QUELLEN.md`). `mod/bauen.js` kennt die Oberfläche nicht, `ui/` importiert nur Dateien des eigenen Ordners. Daten in `data/` (Katalog, Quellen, Profile), geprüft von `pruefen.py`. Kein Netz, kein Sprachmodell. Speicher: HeinzStore `heinz_avprompt_zustand`, `_looks`, `_eigene`.
+
+| Modul | Schnittstelle | Braucht | Tests |
+|---|---|---|---|
+| `mod/bauen.js` | `bauen(katalog, profil, zustand)` → `{prompt, einstellungen, hinweise, teile, woerter}`, `eintraegeFuer`, `profileFuer`, `vorbelegen` | nichts | Node (`tests/avprompt/bauen.test.mjs`) |
+| `ui/` (`state`, `karten`, `vorschau`, `i18n`, `main`) | Seite, Karten, feste Vorschau | `mod/bauen.js`, `data/*.json`, HeinzStore | Playwright (`tests/test_avprompt_ui.py`) |
+| `data/*.json` | Katalog, Quellen, Profile (EN/DE) | nichts | `tests/test_avprompt.py`, `pruefen.py` |

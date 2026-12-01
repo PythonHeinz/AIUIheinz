@@ -450,6 +450,16 @@
    "status": "beta",
    "stand": "2026-12-01 (Version 1.0)",
    "pfad": "Hub › Werkzeuge › WikiHeinz › Mein Wiki"
+  },
+  {
+   "id": "C35",
+   "file": "C35-avprompt-prompt-bauen.md",
+   "typ": "aufgabe",
+   "titel_de": "AVprompt: Einen Prompt für ein Bild- oder Videomodell bauen",
+   "titel_en": "AVprompt: build a prompt for an image or video model",
+   "status": "beta",
+   "stand": "2026-12-01 (Version 1.0)",
+   "pfad": "Hub › Werkzeuge › AVprompt"
   }
  ]
 }

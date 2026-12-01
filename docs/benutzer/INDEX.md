@@ -75,6 +75,7 @@ Einstieg für das Handbuch. Kapitel, die noch nicht geschrieben sind, stehen als
 | in WikiHeinz eine Wikipedia einrichten und stöbern | C19 |
 | in WikiHeinz Fragen mit Quellen stellen | C33 |
 | mein eigenes Wiki führen, Merkzettel aufnehmen | C34 |
+| Prompt für Bild- oder Videomodell bauen | C35 |
 
 (Weitere Werkzeuge: Filter ist zurückgestellt, convert2, Sheet, Scan folgen.)
 | weitere Anwendungsfälle (C12, C14 bis C17, C20, C23 bis C25) | folgen |
