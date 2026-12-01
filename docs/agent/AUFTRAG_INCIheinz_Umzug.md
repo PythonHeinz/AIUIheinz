@@ -21,6 +21,9 @@ Ziel: INCIheinz wird in der Plattform (`tools/inciheinz/`) weiterentwickelt und 
 4. Die Umhüllungsketten (`NAME_Ln`) aus Phase 3c-3 sind die Naht: sie werden zu normalen Importen und Aufrufen, ohne dass sich das Verhalten ändert. Vorher `funktionsvergleich.js` und `ansichtsvergleich.js` als Nachweis laufen lassen.
 5. Ergebnis: ein Branch `release/inciheinz-<datum>` mit lauffähiger App. Die Legacy-Ausnahme in `tests/test_rules.py` entfällt in Schritt 3.
 
+### Zusatz in Schritt 1: Rückweg zum Hub (gemeldet vom Entwickler, 01.12.2026)
+Die App im Hub hat keine Kopfzeile der Plattform; wer sie öffnet, kommt nicht zur Startseite zurück (ohne Browserleiste, z. B. in einer installierten Hub-App, gar nicht). Fix in der App selbst, nicht in `lib/`: Läuft die Seite unter dem Pfad `/tools/inciheinz/` (also im Hub, nicht als eigenständige App an der Pages-Adresse), zeigt das Menü „Mehr“ oben einen Eintrag „Heinz UI“ (EN: „Heinz UI“, Untertitel „Zurück zur Startseite“ / „Back to the start page“) mit Link auf `/`. Als eigenständige App erscheint er nicht. Test: Seite unter `/tools/inciheinz/` zeigt den Eintrag und der Link ist `/`; unter der Wurzel eines Pakets fehlt er. Neue Texte EN und DE.
+
 ## Schritt 2: Quelle ziehen um (Entscheidung: die Quelle ist danach `tools/inciheinz/`)
 Mit ES-Modulen ohne Build ist die Quelle die ausgelieferte App. Es bleiben nur zwei Erzeugungsschritte:
 - `js/katalog-daten.js` und `katalog.json` aus `src/katalog_master.json` (Phase 3d, Test t143),
