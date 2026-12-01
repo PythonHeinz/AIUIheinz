@@ -1539,3 +1539,4 @@ Auf Hinweis des Entwicklers (Bedienung leicht geändert; Fokus Engine, Modelle, 
 - Fehler vom Handy: Variation/Humanize/„Lücken füllen“ lagen hinter der festen Fußleiste. Ursache: feste Annahme `--hp-fuss: 68px`; real ist die Leiste höher (zweizeilige Taste, Gestenleiste).
 - Behoben: `main.js` misst Kopfzeile und Fußleiste (ResizeObserver) und setzt `--hp-kopf`/`--hp-fuss`; `.hp-bar` hat `min-height` statt fester Höhe. Test `test_sequencer_unten_nicht_verdeckt`. Auf dem Gerät noch nicht geprüft.
 
+- Auslieferung vorbereitet: Branch `release/inciheinz-2026-12-01c` in INCIheinz-app (Commit c168e45 auf ed80729, Paket Build 20261201-181430, ersetzt nur App-Dateien, `src/` bleibt als Archiv). `main` dort steht weiter auf ed80729 und wird nach Handytest des Hub-Stands und Freigabe des Entwicklers per Fast-Forward umgesetzt (Sicherung: `sicherung/main-vor-portierung-2026-12-01` und `release/inciheinz-2026-12-01b`).
