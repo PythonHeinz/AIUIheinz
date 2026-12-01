@@ -226,7 +226,7 @@ async function erzeugen() {
         letzte = '';
         if (e && (e.name === 'AbortError')) letzte = '';
         else if (e && e.lang) letzte = t('dateiZuLang', { s: Math.round(e.lang), m: GRENZEN.loopSekunden });
-        else { const c = e && e.code; letzte = ['ONLINE_BLOCKED', 'NO_KEY', 'NO_AUDIO', 'SOUND_UNSUPPORTED', 'BAD_REQUEST'].includes(c) ? t('fehler_' + c) : t('fehler_x', { m: (e && e.message) || '?' }); }
+        else { const c = e && /recit/i.test(String((e && e.message) || '')) ? 'RECITATION' : e && e.code; letzte = ['RECITATION', 'ONLINE_BLOCKED', 'NO_KEY', 'NO_AUDIO', 'SOUND_UNSUPPORTED', 'BAD_REQUEST'].includes(c) ? t('fehler_' + c) : t('fehler_x', { m: (e && e.message) || '?' }); }
     }
     abbruch = null; $('cl-stop').hidden = true; cloudStatus();
 }

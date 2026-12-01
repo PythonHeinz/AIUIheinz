@@ -1515,3 +1515,8 @@ Auf Hinweis des Entwicklers (Bedienung leicht geändert; Fokus Engine, Modelle, 
 - Die fünf Umwandeln-Vorlagen sind jetzt Text-zu-Audio-Vorlagen mit `{BPM}` und `{KEY}` (Funky Finger-Bass, Röhren-E-Gitarre Riff, Analog-Synth Lead, 3-stimmiger Chor-Pad, Akustik-Percussion Groove); neue Gruppe „Gesang“ im Vorlagenfeld.
 - Recitation-Vorsicht: „Hammond B3“ und „Leslie“ heißen jetzt Drawbar-Orgel / drehender Lautsprecher, im Drum-Kit-Prompt ist „silence between hits“ ersetzt. Standardmodell bleibt `lyria-3-clip-preview` (erster Eintrag in `mod/erzeugen.js`). Tests: 26 grün.
 - Idee, nicht gebaut: Akkordfolge aus der Aufnahme erkennen und als Text in den Prompt schreiben (Tonart ist schon drin).
+
+## 01.12.2026 – heinzPAD: Vorlagen im Muster „Solo … only“, Hinweis bei Recitation (Strang AIUIheinz-Soundboard)
+- Handytest: Die meisten KI-Vorlagen endeten mit Modellfehler. Alle 14 Prompts folgen jetzt dem Muster „Solo <Instrument> …, <Instrument> only, no …“ (ohne Markennamen, ohne „silence“, Einzelschläge als „one hit at a time with long gaps“). Ob das den Fehler behebt, zeigt der Handytest (HP1.26); der echte Fehlertext der API ist nicht bekannt.
+- Meldet die API einen Recitation-Block, erscheint ein verständlicher Hinweis mit Beispiel statt „Request failed“ (Editor und Looper).
+- Vermerk des Entwicklers: Akkordfolge bleibt draußen; später ein Kaossilator (Fläche, die Tonhöhe und Effekt steuert). Offene Ideen: Bass-Tonleiter auf eine Bank verteilen (1 Klang, 12 Pads chromatisch), lokaler Drum-/Bass-Synthesizer (Web Audio, offline), freie Sample-Packs per Datei laden.

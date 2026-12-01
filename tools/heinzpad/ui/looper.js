@@ -130,7 +130,7 @@ async function generieren() {
         L.t3 = { buf, blob: r.blob, r, ghost: true, takte: L.takte, stumm: false, vol: 1, name: (lang() === 'de' ? v.de : v.en).slice(0, 20), peaks: spitzen(buf.getChannelData(0), 160), voice: null, text };
         starteSchleife(L.t3, 0.9);
     } catch (e) {
-        const c = e && e.code; msg(['ONLINE_BLOCKED', 'NO_KEY', 'NO_AUDIO', 'SOUND_UNSUPPORTED', 'BAD_REQUEST'].includes(c) ? t('fehler_' + c) : t('fehler_x', { m: (e && e.message) || '?' }), 'warn');
+        const c = e && /recit/i.test(String((e && e.message) || '')) ? 'RECITATION' : e && e.code; msg(['RECITATION', 'ONLINE_BLOCKED', 'NO_KEY', 'NO_AUDIO', 'SOUND_UNSUPPORTED', 'BAD_REQUEST'].includes(c) ? t('fehler_' + c) : t('fehler_x', { m: (e && e.message) || '?' }), 'warn');
     }
     L.erzeugt = false; zeichnen();
 }
