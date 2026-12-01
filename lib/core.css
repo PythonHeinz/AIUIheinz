@@ -317,10 +317,10 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border: 0; bord
 /* Person LEDs on the light page: the halo hardly shows on a light ground, so the lit state gets a ring of amber light and a stronger glow;
    "kept" is a saturated, calm amber (not a washed-out mix), so lit white and amber stay apart as in the dark theme. */
 :root[data-theme="lt"] .chg > .led-trough .led-slit, :root[data-theme="lt"] .led-slit.on { background: #ffb000; box-shadow: 0 0 0 1.5px #ff8a00, 0 0 5px 2px #ff9800, 0 0 11px 4px rgba(255,120,0,.75), 0 0 18px 6px rgba(255,120,0,.4); }   /* satt statt weißglühend: auf hellem Grund trägt nur die Sättigung */
-:root[data-theme="lt"] .kept > .led-trough .led-slit { background: #d98a00; box-shadow: 0 0 3px #f59e0b, 0 0 6px rgba(245,158,11,.5); }
+:root[data-theme="lt"] .kept > .led-trough .led-slit { background: linear-gradient(180deg, transparent 0 .4px, #ffd98a .4px 1.3px, #e58a00 1.3px); box-shadow: 0 0 0 1px rgba(255,140,0,.6), 0 0 5px 1.5px rgba(255,140,0,.7), 0 0 10px 3px rgba(255,130,0,.28); }   /* gehalten (schwächer als aktiv): feine helle Mittellinie und eigener Hof, damit es auf hellem Grund leuchtet */
 @media (prefers-color-scheme: light) {
   :root[data-theme="auto"] .chg > .led-trough .led-slit, :root[data-theme="auto"] .led-slit.on { background: #ffb000; box-shadow: 0 0 0 1.5px #ff8a00, 0 0 5px 2px #ff9800, 0 0 11px 4px rgba(255,120,0,.75), 0 0 18px 6px rgba(255,120,0,.4); }   /* satt statt weißglühend: auf hellem Grund trägt nur die Sättigung */
-  :root[data-theme="auto"] .kept > .led-trough .led-slit { background: #d98a00; box-shadow: 0 0 3px #f59e0b, 0 0 6px rgba(245,158,11,.5); }
+  :root[data-theme="auto"] .kept > .led-trough .led-slit { background: linear-gradient(180deg, transparent 0 .4px, #ffd98a .4px 1.3px, #e58a00 1.3px); box-shadow: 0 0 0 1px rgba(255,140,0,.6), 0 0 5px 1.5px rgba(255,140,0,.7), 0 0 10px 3px rgba(255,130,0,.28); }   /* gehalten (schwächer als aktiv): feine helle Mittellinie und eigener Hof, damit es auf hellem Grund leuchtet */
 }
 
 /* Bildanhang (Auftrag Bild, lib/shared/bild.js): Vorschaustreifen über der Eingabe, Kostenzeile darunter, Bild in der Nachricht */

@@ -1323,3 +1323,6 @@ Auf Wunsch des Entwicklers (beide Werkzeuge fertig) neun Aufgabenkapitel, je Wer
 
 ## 01.12.2026 – Dashboard: Eingabe im Hellmodus als graues LCD-Fach (Strang AIUIheinz-Design, `dashboard.html`)
 - Hell: Eingabezeile und Quelltext-Kasten hellgrau (#e3e6ea) mit eingesenktem Rand, Text und Platzhalter LCD-grau, Plus/Pille/Vollbild-Knopf heller darauf. Beim Tippen färbt sich nur der Rand (2 px) in der Personenfarbe. Dunkel unverändert. Der alte Hell-Eintrag `.prompt { background: var(--surf) }` ist entfallen.
+
+## 01.12.2026 – Dashboard: gehaltene LED im Hellmodus mit Mittellinie und Hof (Strang AIUIheinz-Design, `lib/core.css`)
+- Zustand „gehalten“ (Person nicht gewählt, eigener Zustand bleibt): feine helle Mittellinie (#ffd98a) auf kräftigem Bernstein und ein eigener Hof, schwächer als die aktive LED. Nur Hellmodus; dunkel unverändert.
