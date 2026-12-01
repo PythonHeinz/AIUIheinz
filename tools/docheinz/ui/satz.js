@@ -59,7 +59,7 @@ function row(it, API, root) {
         const sel = document.createElement('select'); sel.className = 'sel';
         const lg = API.lang && API.lang() === 'de' ? 'de' : 'en', opts = it.select === 'fonts' ? FONTS.map(f => [f.id, f.label[lg]]) : it.select.map(([v, key]) => [v, t(key)]);
         opts.forEach(([v, text]) => sel.appendChild(Object.assign(document.createElement('option'), { value: v, textContent: text })));
-        sel.addEventListener('change', () => { API.set(it.k, +sel.value); sync(false); });
+        sel.addEventListener('change', () => { API.set(it.k, /^-?\d+(\.\d+)?$/.test(sel.value) ? +sel.value : sel.value); sync(false); });
         lab.appendChild(sel);
     } else if (it.color) {
         const box = document.createElement('div'); box.className = 'dh-sw';

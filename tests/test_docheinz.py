@@ -1658,6 +1658,19 @@ class DocHeinzUiTests(DocHeinzBase):
         p.click("#look-reset")
         self.assertEqual(p.evaluate("() => document.querySelector('#r-set label[data-k=lh] input').value"), "1.65")
 
+    def test_theme_select_in_the_menu_sticks_even_after_custom_colours(self):
+        p = self.open(lang="de")
+        self.open_menu(p, "look"); p.click("#menu .dh-mcell[data-page=lcolor]")
+        p.click("#menu .dh-pre:has-text('Kerzenschein')")                                   # setzt Thema auf „eigene“
+        p.click("#menu-back"); p.click("#menu .dh-mcell[data-page=lfont]")
+        p.select_option("#menu label[data-k=theme] select", "sepia")
+        self.assertEqual(p.input_value("#menu label[data-k=theme] select"), "sepia")
+        p.click("#menu-back"); p.click("#menu .dh-mcell[data-page=lfont]")
+        self.assertEqual(p.input_value("#menu label[data-k=theme] select"), "sepia")
+        p.select_option("#menu label[data-k=font] select", "sans")
+        self.assertEqual(p.input_value("#menu label[data-k=font] select"), "sans")
+        self.assertEqual(p.errors, [])
+
     def test_default_look_in_the_menu_reader_changes_stay_in_the_book_brightness_is_global(self):
         p = self.open(lang="de")
         self.open_menu(p, "look"); p.click("#menu .dh-mcell[data-page=lspace]")
@@ -1772,6 +1785,9 @@ class DocHeinzUiTests(DocHeinzBase):
         self.assertEqual(self.rows(p), 3)
         p.fill("#q", "urlaub")
         self.assertEqual(p.locator("#list .dh-tx b").all_inner_texts(), ["Alpha"])
+        p.click("#tagbar button:has-text('All')")
+        self.assertEqual(p.input_value("#q"), "")
+        self.assertEqual(self.rows(p), 3)
         p.fill("#q", "")
         p.select_option("#sort", "author")
         self.assertEqual(p.locator("#list .dh-group").all_inner_texts(), ["ANNA", "ZORA", "UNKNOWN AUTHOR"])

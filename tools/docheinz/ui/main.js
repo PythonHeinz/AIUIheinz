@@ -738,7 +738,7 @@ async function start() {
     initTags({ t, say: msg, books: () => state.books, registry: () => state.registry, setRegistry: (l) => { state.registry = l; HeinzStore.set(K('tags'), l); },
         save: async (id, patch) => { const rec = state.books.find(b => b.id === id); if (rec) Object.assign(rec, patch); try { await state.db.update(id, patch); } catch { msg(t('e_open'), 'err'); } }, refresh: () => render() });
     initNotes({ t, say: msg, suggest: () => suggestions(state.books, state.registry), books: () => state.books, open: (id, jump) => openBook(id, jump), refresh: () => render(), save: async (id, marks) => { try { await state.db.update(id, { marks }); } catch { msg(t('e_open'), 'err'); } } });
-    $('tagbar').addEventListener('click', (e) => { const c = e.target.closest('button[data-tag]'); if (!c) return; state.tag = c.dataset.tag; render(); });
+    $('tagbar').addEventListener('click', (e) => { const c = e.target.closest('button[data-tag]'); if (!c) return; state.tag = c.dataset.tag; if (!state.tag) { state.q = ''; $('q').value = ''; if (state.ft) closeFt(); } render(); });
     $('sw-wiki').addEventListener('change', (e) => setWikiOn(e.target.checked));
     $('sw-full').addEventListener('change', (e) => { state.full = e.target.checked; HeinzStore.set(K('full'), state.full ? 1 : 0); });
     $('ft').addEventListener('click', (e) => {
