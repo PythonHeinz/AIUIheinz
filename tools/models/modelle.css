@@ -29,3 +29,10 @@
 .m-st.unknown, .m-st.config { color: var(--sub); } .m-st.fixed { color: var(--blue); }
 .m-src { font-size: 10.5px; color: var(--sub); opacity: .85; }
 .m-warn { color: var(--red); }
+.m-mine .m-row { border-bottom: 0; }
+.m-note-in, .m-meas-in { width: 100%; box-sizing: border-box; background: var(--bg); color: var(--txt); border: 1px solid var(--ol); border-radius: 10px; padding: 8px 10px; font: inherit; font-size: 12.5px; }
+.m-note-in { resize: vertical; margin-bottom: 8px; }
+.m-meas { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 4px 0; border-bottom: 1px solid var(--ol); font-size: 12.5px; }
+.m-del { flex: none; width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--ol); background: none; color: var(--sub); font-size: 16px; }
+.m-addrow { display: flex; gap: 6px; margin: 8px 0 6px; }
+.m-add { flex: none; padding: 0 14px; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--green) 55%, var(--ol)); background: color-mix(in srgb, var(--green) 14%, transparent); color: var(--green); font: inherit; font-size: 12.5px; }

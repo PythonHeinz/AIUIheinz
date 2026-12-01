@@ -1401,3 +1401,8 @@ Name vom Entwickler beschlossen: **heinzPAD**, id `heinzpad`. Nur Phase 0, kein 
 
 - Handytest 01.12.2026 14:05: Google nativ mit Schema gültiges JSON (809 ms), `capabilities.json` `google.json.status = gemessen`; Zeitgrenze greift auch beim Streaming (5006 ms). Handytest der Anbieter-Schicht damit für Ollama, Google (nativ und kompatibel) und alle Fehlerarten außer `leer`, `zu-lang`, `format` am Gerät erledigt; offen: OpenRouter, Groq, Mistral mit gültigem Schlüssel.
 - Modellverzeichnis: Zeile „JSON-Modus“ (mit Schema / nur Objekt / nicht verfügbar, Status) im Abschnitt Denken, aus der Zelle `json` der Engine; Test ergänzt. Nur simuliert getestet.
+
+## 01.12.2026 – Modellverzeichnis Stufe 3: eigene Notizen und Messwerte (Strang AIUIheinz-Modelle)
+- Hub → Modelle, Kachel „Meine Notizen“ je Modell: freie Notiz und eigene Messwerte (Text mit Datum, einzeln löschbar). Im Vergleich hat jede Spalte ihre eigenen. Speicher: eigener Schlüssel `heinz_model_notes` in `localStorage` (Schlüssel `Engine|Modell`), nur auf dem Gerät, keine Anfrage nach außen; **nicht** im Backup unter Info (Seitenschlüssel, kein Fundament).
+- Tests: `tests/test_modelle.py` (Speichern, Neuladen, anderes Modell hat eigene Notizen, Löschen, keine Anfrage nach außen). Nur simuliert getestet.
+- Offen: Stufe 2 (Ollama laden und löschen, berührt `server.py`, braucht Freigabe).

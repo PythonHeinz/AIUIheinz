@@ -98,6 +98,24 @@ class ModelsPageTests(unittest.TestCase):
         self.assertIn("DENKEN", pg.locator("#sheet").inner_text().upper())
         pg.close()
 
+    def test_own_notes_and_measurements_stay_on_the_device(self):
+        pg = self.page()
+        pg.wait_for_selector("#sheet .m-tile")
+        pg.fill(".m-note-in", "gut fuer JSON"); pg.locator(".m-note-in").blur()
+        pg.fill(".m-meas-in", "1,2 s auf dem Handy"); pg.click(".m-add")
+        pg.wait_for_selector(".m-meas")
+        self.assertIn("1,2 s", pg.locator(".m-meas").inner_text())
+        pg.reload(); pg.wait_for_selector(".m-note-in")
+        self.assertEqual(pg.input_value(".m-note-in"), "gut fuer JSON")
+        self.assertEqual(pg.locator(".m-meas").count(), 1)
+        pg.select_option("#mod-a", "gemma2:2b")   # another model has its own notes
+        pg.wait_for_function("document.querySelector('.m-name b').textContent === 'gemma2:2b'")
+        self.assertEqual(pg.input_value(".m-note-in"), ""); self.assertEqual(pg.locator(".m-meas").count(), 0)
+        pg.select_option("#mod-a", "gpt-oss:20b"); pg.wait_for_selector(".m-meas")
+        pg.click(".m-del"); pg.wait_for_function("document.querySelectorAll('.m-meas').length === 0")
+        self.assertEqual([u for u in self.out if "11434" not in u and "localhost:3000" not in u and "127.0.0.1" not in u], [])
+        pg.close()
+
 
 if __name__ == "__main__":
     unittest.main()

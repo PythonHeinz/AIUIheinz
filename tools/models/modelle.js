@@ -9,7 +9,7 @@ const D = {
           off: 'The engine is not reachable.', none: 'No models found.', needKey: 'No key saved for this engine, or “Allow online” is off. Nothing was requested.',
           catalog: 'Catalog from the data (no network): models with a known price. With “Allow online” and a key the live list of the engine is shown instead.',
           loading: 'Loading …', fail: 'The list could not be read: {m}',
-          sCap: 'Takes and gives', sSet: 'Settings', sThink: 'Thinking', rJson: 'JSON mode', jSchema: 'with schema', jObject: 'object only (schema in the prompt)', jNone: 'not available', jUnknown: 'not known', sPrice: 'Price', sLife: 'Life cycle', sRule: 'Data source',
+          sCap: 'Takes and gives', sSet: 'Settings', sThink: 'Thinking', sMine: 'My notes', mNote: 'Note', mMeas: 'Measurements', mAdd: 'Add', mDel: 'Delete', mPh: 'e.g. 1.2 s on the phone', mNotePh: 'Own note about this model', mNone: 'none yet', mMeasured: 'measured by you', mStore: 'Stored on this device only.', rJson: 'JSON mode', jSchema: 'with schema', jObject: 'object only (schema in the prompt)', jNone: 'not available', jUnknown: 'not known', sPrice: 'Price', sLife: 'Life cycle', sRule: 'Data source',
           in: 'in', out: 'out', call: 'call', unknown: 'not known', excluded: 'excluded from slots (shut down)',
           st_on: 'works', st_off: 'ignored', st_error: 'error', st_unknown: 'unchecked', st_fixed: 'fixed', st_config: 'server setting',
           imgOut: 'makes images', audioOut: 'speaks', videoOut: 'makes video', imgIn: 'reads images', audioIn: 'hears', think: 'thinks', reroute: 'rerouted', retire: 'retiring', excludedTag: 'shut down',
@@ -23,7 +23,7 @@ const D = {
           off: 'Die Engine ist nicht erreichbar.', none: 'Keine Modelle gefunden.', needKey: 'Für diese Engine fehlt der Schlüssel, oder „Online erlauben“ ist aus. Es wurde nichts angefragt.',
           catalog: 'Katalog aus den Daten (ohne Netz): Modelle mit bekanntem Preis. Mit „Online erlauben“ und Schlüssel erscheint stattdessen die Live-Liste der Engine.',
           loading: 'Lade …', fail: 'Die Liste ließ sich nicht lesen: {m}',
-          sCap: 'Nimmt und gibt', sSet: 'Regler', sThink: 'Denken', rJson: 'JSON-Modus', jSchema: 'mit Schema', jObject: 'nur Objekt (Schema im Prompt)', jNone: 'nicht verfügbar', jUnknown: 'nicht bekannt', sPrice: 'Preis', sLife: 'Lebenslauf', sRule: 'Datenquelle',
+          sCap: 'Nimmt und gibt', sSet: 'Regler', sThink: 'Denken', sMine: 'Meine Notizen', mNote: 'Notiz', mMeas: 'Messwerte', mAdd: 'Hinzufügen', mDel: 'Löschen', mPh: 'z. B. 1,2 s auf dem Handy', mNotePh: 'Eigene Notiz zu diesem Modell', mNone: 'noch keine', mMeasured: 'von dir gemessen', mStore: 'Nur auf diesem Gerät gespeichert.', rJson: 'JSON-Modus', jSchema: 'mit Schema', jObject: 'nur Objekt (Schema im Prompt)', jNone: 'nicht verfügbar', jUnknown: 'nicht bekannt', sPrice: 'Preis', sLife: 'Lebenslauf', sRule: 'Datenquelle',
           in: 'ein', out: 'aus', call: 'Aufruf', unknown: 'nicht bekannt', excluded: 'aus den Plätzen genommen (abgeschaltet)',
           st_on: 'wirkt', st_off: 'ignoriert', st_error: 'Fehler', st_unknown: 'ungeprüft', st_fixed: 'fest', st_config: 'Servereinstellung',
           imgOut: 'erzeugt Bilder', audioOut: 'spricht', videoOut: 'erzeugt Video', imgIn: 'liest Bilder', audioIn: 'hört', think: 'denkt', reroute: 'umgeleitet', retire: 'läuft aus', excludedTag: 'abgeschaltet',
@@ -41,6 +41,19 @@ const stat = (s) => (s && STATUS[String(s).split(' ')[0]]) ? t(STATUS[String(s).
 
 
 const SLOTS = ['a', 'b'];
+// own notes and measurements per model (page-own key, this device only)
+const NK = 'heinz_model_notes';
+const notizen = () => { try { return JSON.parse(localStorage.getItem(NK) || '{}') || {}; } catch (e) { return {}; } };
+const speichere = (all) => { try { localStorage.setItem(NK, JSON.stringify(all)); } catch (e) { /* storage unavailable */ } };
+const nkey = (eng, model) => eng + '|' + String(model || '').replace(/^models\//, '');
+function meineHtml(b, eng) {
+    const k = nkey(eng, b.model), n = notizen()[k] || { note: '', meas: [] };
+    const ms = (n.meas || []).map((m, i) => '<div class="m-meas"><span>' + esc(m.text) + ' <span class="m-src">' + esc(m.date || '') + ' · ' + esc(t('mMeasured')) + '</span></span><button type="button" class="m-del" data-k="' + esc(k) + '" data-i="' + i + '" aria-label="' + esc(t('mDel')) + '">×</button></div>').join('') || '<span class="m-src">' + esc(t('mNone')) + '</span>';
+    return '<textarea class="m-note-in" data-k="' + esc(k) + '" rows="2" placeholder="' + esc(t('mNotePh')) + '">' + esc(n.note || '') + '</textarea>'
+        + '<div class="m-lab">' + esc(t('mMeas')) + '</div>' + ms
+        + '<div class="m-addrow"><input class="m-meas-in" data-k="' + esc(k) + '" type="text" placeholder="' + esc(t('mPh')) + '"><button type="button" class="m-add" data-k="' + esc(k) + '">' + esc(t('mAdd')) + '</button></div>'
+        + '<div class="m-src">' + esc(t('mStore')) + '</div>';
+}
 const slot = { a: { eng: 'ollama', model: '', liste: null, hinweis: '' }, b: { eng: 'ollama', model: '', liste: null, hinweis: '' } };
 let daten = null, vergleich = false;
 const cache = {};
@@ -73,7 +86,7 @@ function preisHtml(b) {
     return h + '<br><span class="m-src">' + esc(t('src')) + ': ' + esc(stat(p.status)) + '</span>';
 }
 // one model -> sections with rows {k (merge key), label, html}
-function abschnitte(b) {
+function abschnitte(b, eng) {
     const m = aufnahme(b.medien);
     const cap = [{ k: 'in', label: t('rIn'), html: m.in }, { k: 'out', label: t('rOut'), html: m.out }, { k: 'call', label: t('rCall'), html: m.call }];
     if (b.medien && b.medien.excluded) cap.push({ k: 'ex', label: '', html: '<span class="m-warn">' + esc(t('excluded')) + '</span>' });
@@ -96,6 +109,7 @@ function abschnitte(b) {
         { k: 'en', label: t('rEngine'), html: esc(b.engineName) },
         { k: 'ru', label: t('rRule'), html: b.regel ? esc(b.regel.id) + ' <span class="m-src">' + esc(stat(b.regel.status)) + '</span>' : esc(t('noRule')) },
     ] });
+    out.push({ id: 'mine', title: t('sMine'), rows: [{ k: 'mine', label: '', html: meineHtml(b, eng) }] });
     return out;
 }
 function blattFuer(sl) {
@@ -108,7 +122,7 @@ function tabelle() {
     const bl = aktiv.map((k) => blattFuer(slot[k]));
     const host = $('sheet');
     if (!bl[0] && !(vergleich && bl[1])) { host.innerHTML = '<div class="m-empty">' + esc(t('pickModel')) + '</div>'; return; }
-    const secs = bl.map((b) => (b ? abschnitte(b) : []));
+    const secs = bl.map((b, i) => (b ? abschnitte(b, slot[aktiv[i]].eng) : []));
     const cols = aktiv.length;
     let h = '<div class="m-cols c' + cols + ' m-names">' + bl.map((b, i) => '<div class="m-name"><small>' + (cols > 1 ? (i ? 'Y' : 'X') + ' · ' : '') + esc(b ? b.engineName : '') + '</small><b>' + esc(b ? b.model : '–') + '</b>'
         + (b ? '<div>' + marken(b).map((m) => '<span class="m-tag">' + esc(t(m === 'excluded' ? 'excludedTag' : m)) + '</span>').join('') + '</div>' : '') + '</div>').join('') + '</div>';
@@ -166,6 +180,21 @@ async function start() {
         $('mod-' + k).addEventListener('change', (e) => { slot[k].model = e.target.value; tabelle(); });
     });
     $('cmp').addEventListener('change', (e) => { vergleich = e.target.checked; if (vergleich && slot.b.liste === null) lade('b'); zeichne(); });
+    const sheet = $('sheet');
+    sheet.addEventListener('change', (e) => {
+        const ta = e.target.closest && e.target.closest('.m-note-in'); if (!ta) return;
+        const all = notizen(), k = ta.getAttribute('data-k'); all[k] = all[k] || { note: '', meas: [] }; all[k].note = ta.value; speichere(all);
+    });
+    sheet.addEventListener('click', (e) => {
+        const add = e.target.closest && e.target.closest('.m-add'), del = e.target.closest && e.target.closest('.m-del');
+        if (!add && !del) return;
+        const all = notizen(), k = (add || del).getAttribute('data-k'); all[k] = all[k] || { note: '', meas: [] };
+        if (add) {
+            const inp = add.parentNode.querySelector('.m-meas-in'), v = inp.value.trim(); if (!v) return;
+            all[k].meas.push({ text: v, date: new Date().toISOString().slice(0, 10) });
+        } else all[k].meas.splice(Number(del.getAttribute('data-i')), 1);
+        speichere(all); tabelle();
+    });
     Heinz.enhanceSelects();
     Heinz.onLang(zeichne);
     try { const r = await fetch('/lib/capabilities.json'); daten = r.ok ? await r.json() : null; } catch (e) { daten = null; }
