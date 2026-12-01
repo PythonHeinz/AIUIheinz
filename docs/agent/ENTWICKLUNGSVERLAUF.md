@@ -1421,3 +1421,4 @@ HP0 am Pixel 9 Pro ausgewertet (48 kHz, Antippen bis Klang etwa 46 ms, bis 32 St
 - **Tests:** `tests/test_heinzpad_phase1.py` (Node: Datenlogik; Playwright 426 × 803: Aufbau EN/DE, Datei zuweisen, Neuladen, Schleife und Stopp, Sets Export/Import, KI-Klang ohne Online/Schlüssel und simuliert, keine Anfrage nach außen). `test_heinzpad_klang` gegen das Rennen mit der Modellliste abgesichert; `test_server` erwartet `avprompt` und `heinzpad` in der Werkzeugliste.
 - **Handbuch:** C36. **Nur simuliert getestet:** Klang, Latenz, Aufnahme, echte Lyria-Antwort, WAV-Wert und Preis; Handytest HP1.
 
+- Handytest 01.12.2026 14:40: Laden über die Modellseite läuft (POST /api/pull, 36 %). Der scharfgestellte Löschknopf stand ohne Absicht rot da, deshalb fällt er nach 4 s zurück. Offen am Gerät: Löschen.

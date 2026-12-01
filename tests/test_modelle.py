@@ -154,6 +154,12 @@ class ModelsPageTests(unittest.TestCase):
         self.assertEqual(pg.evaluate("document.documentElement.lang"), "en")
         pg.close()
 
+    def test_the_armed_delete_button_falls_back_by_itself(self):
+        pg = self.page(); pg.wait_for_selector("#del-go")
+        pg.click("#del-go"); self.assertIn("Tap again", pg.locator("#del-go").inner_text())
+        pg.wait_for_function("!document.querySelector('#del-go').textContent.includes('Tap again')", timeout=8000)
+        pg.close()
+
 
 if __name__ == "__main__":
     unittest.main()

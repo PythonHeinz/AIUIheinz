@@ -157,7 +157,7 @@ function zeichneKopf() {
     const n = SLOTS.filter((k) => vergleich || k === 'a').map((k) => slot[k].hinweis).filter((x, i, a) => x && a.indexOf(x) === i);
     $('note').hidden = !n.length; $('note').textContent = n.join(' ');
 }
-let verwMsg = '', delArm = false, ladeLaeuft = false;
+let verwMsg = '', delArm = false, ladeLaeuft = false, delTimer = null;
 function verwalten() {
     const host = $('manage'), a = slot.a;
     host.hidden = a.eng !== 'ollama';
@@ -199,7 +199,7 @@ async function start() {
                 verwMsg = t('pulled', { n }); ladeLaeuft = false; slot.a.model = n; await lade('a'); if ((slot.a.liste || []).indexOf(n) >= 0) { slot.a.model = n; zeichne(); }
             } catch (err) { ladeLaeuft = false; verwMsg = t('mFail', { m: (err.kind ? err.kind + ': ' : '') + (err.message || err) }); verwalten(); }
         } else if (e.target.closest('#del-go')) {
-            if (!delArm) { delArm = true; verwalten(); return; }
+            if (!delArm) { delArm = true; verwalten(); clearTimeout(delTimer); delTimer = setTimeout(() => { delArm = false; verwalten(); }, 4000); return; }
             const n = slot.a.model; delArm = false;
             try { await PV.remove('ollama', n); verwMsg = t('deleted', { n }); await lade('a'); }
             catch (err) { verwMsg = t('mFail', { m: (err.kind ? err.kind + ': ' : '') + (err.message || err) }); verwalten(); }
