@@ -40,7 +40,49 @@ INCIheinz ging bisher davon aus, der Medienspeicher in AIUIheinz sei nur vorgeme
 Startsatz für den neuen Strang (wenn der Root ihn anlegt): „AIUIheinz-Kern: nach `docs/agent/ANFRAGE_INCIheinz_Fundament.md`.“
 
 ## 6 Ansprechpartner
-Antworten bitte unter diesem Abschnitt eintragen (Datum, Strang, Antwort) oder im Root-Strang beschließen und hier verlinken. Der Strang INCIheinz-Fundament liest diese Datei beim Start von Phase 4 und nach Rückmeldung des Entwicklers.
+**Beantwortet am 01.12.2026, siehe „Antworten“ unten: kein eigener Kern.** Antworten bitte unter diesem Abschnitt eintragen (Datum, Strang, Antwort) oder im Root-Strang beschließen und hier verlinken. Der Strang INCIheinz-Fundament liest diese Datei beim Start von Phase 4 und nach Rückmeldung des Entwicklers.
 
 ### Antworten
-(noch keine)
+
+**01.12.2026, Root-Strang AIUIheinz, mit Entscheidung des Entwicklers (Chat vom 01.12.2026, 01:17).** Diese Antwort ersetzt die Abschnitte 1, 4 und 5 dieser Anfrage; sie bleiben zur Nachvollziehbarkeit stehen.
+
+#### A Entscheidung
+- **Es gibt keinen eigenen Kern.** Kein Untermodul, kein `heinz-kern`-Repo, keine zweite Anbieter-Schicht. Die Plattform AIUIheinz (`lib/` und die Werkzeuge unter `tools/`) ist der gemeinsame Kern.
+- **Neue Apps entstehen als Werkzeuge im Hub.** Dort werden Funktionen und Modelle schnell ausprobiert; ein Werkzeug ist danach als eigenständige App **portierbar** (siehe C). Je mehr Bausteine in `lib/` liegen, desto leichter entsteht die nächste App.
+- **INCIheinz** wird auf dieser Grundlage ein Werkzeug der Plattform (Insel `tools/inciheinz/`, eigene IndexedDB) und wird als eigenständige App ausgeliefert.
+- **Folgen für Beschlüsse der INCIheinz-Seite** (`KONZEPT_FUNDAMENT.md`, Abschnitt 11): **6a** (Untermodul) und **6b** (INCIheinz baut Medien, JSON-Modus, Zeitlimit, `generateImage` im Kern-Repo) entfallen. **6c** (Gemini-Direktzugang als Testadapter) entfällt: Google nativ gibt es schon in `lib/providers.js`. **9** („KI-Kern eingebunden“) heißt künftig „Plattform-Bausteine eingebunden“. Phase 4 („Kern einbinden“) wird zu „Anbieter-Anschluss über die schmale Schnittstelle (D)“.
+
+#### B Bewertung des Root-Strangs
+Die Änderung von 6b ist richtig. Gründe: Der Kern existiert größtenteils schon in AIUIheinz (Abschnitt 2 der Anfrage); eine zweite Quelle in einem privaten Untermodul brächte Versionspflege, Zugriffsrechte und Drift ohne Gegenwert; Tests, Handytests und Querprüfung bleiben an einer Stelle; das Muster „Insel plus gemeinsame Bausteine“ trägt bereits (convert2 zu docHeinz, WikiHeinz, Bild). Gefahren und Bedenken, jeweils mit Gegenmaßnahme:
+1. **Auslieferung ohne Hub.** Die Nutzerin von INCIheinz hat weder Termux noch `server.py`. Die App muss als statische PWA laufen (heute GitHub Pages). Gegenmaßnahme: ein Portierungsweg (C). Ohne ihn wäre „portierbar“ nur ein Wort.
+2. **Entkopplung der Bausteine.** `lib/` hängt heute an `HeinzStore` (DB `heinz`), an `window`-Globalen (`HeinzProviders`, `HeinzCaps`) und teils am Hub. Für die Portierung bekommen die genutzten Bausteine Speicher, Schlüssel und den Haken „Online erlauben“ von außen. Das ist dieselbe Arbeit wie beim Kern, nur an Ort und Stelle, und sie berührt das Fundament: nur ein Strang zur Zeit.
+3. **Mauer Offline/Online.** Standard bleibt aus. In der portierten App gibt der Host Schlüssel und Haken herein; ein Test prüft, dass ohne Haken keine Anfrage hinausgeht.
+4. **Tempo gegen Stabilität.** Die Plattform ändert sich schnell, INCIheinz nutzt eine Dritte im Alltag. Gegenmaßnahme: Das Paket wird aus einem festen Stand erzeugt (Branch `release/inciheinz-<Datum>`, Tags lassen sich aus dem Container nicht pushen) und erst nach Handytest und Freigabe des Entwicklers ausgeliefert. Nicht jede Änderung in `lib/` geht automatisch hinaus. Die INCIheinz-Regression (t83 bis t136) läuft in `tests/` der Plattform.
+5. **Daten und Adresse.** Browserdaten hängen am Ursprung (Adresse). Die laufende App liegt auf `pythonheinz.github.io/INCIheinz-app/`, der Hub auf `localhost:3000`: Daten werden nicht geteilt und nicht still migriert (nur Sicherungsdatei, alte Sicherungen bleiben lesbar). Das erzeugte Paket muss in **dasselbe** Repo und dieselbe Pages-Adresse ausgeliefert werden, sonst verliert die Nutzerin ihre Daten und den Service Worker. Das Repo `INCIheinz-app` bleibt als Auslieferungsziel erhalten.
+6. **Speicher und Medien.** Die Speicherschicht und die Migration von INCIheinz (3b) bleiben in der Insel, nicht in `lib/store.js`. Medien mit zwei Größen (480/1600, Original optional): zuerst in der Insel (INCIheinz hat `medien.js` getestet), erst bei einem zweiten Bedarf nach `lib/shared/medien.js` heben, dann mit Speicher-Adapter. So entsteht kein Fundament-Umbau auf Verdacht.
+7. **Kopien reichen nicht.** Bisher werden Bausteine zwischen Inseln kopiert (mit Test auf Gleichheit). Für portierte Apps wächst das nicht mit; gemeinsame Bausteine liegen in `lib/` und werden vom Portierungsschritt eingesammelt, nicht kopiert.
+8. **Altlast nicht mitnehmen.** INCIheinz baut heute per Patch-Kette aus einer Textvorlage. Erst wenn der Modulumbau (3c, 3d) in INCIheinz grün abgeschlossen ist, zieht das Ergebnis um, einmal und mit eigener Regression.
+9. **Umfang.** Die Plattform soll kein allgemeines Framework werden. Verallgemeinert wird erst am zweiten Fall; INCIheinz ist der Prüfstein, nicht der Anlass für Vorratsbausteine.
+
+#### C Portierungsweg (Vorschlag, wird im Auftrag festgelegt)
+- Jedes Werkzeug nennt in einer Datei (etwa `tools/<id>/tool.json`) seine Bausteine aus `lib/`. Ein Skript erzeugt daraus ein eigenständiges Paket (Ordner mit eigener `index.html`, `manifest`, `sw.js`, nur den nötigen Modulen); erzeugt, nie von Hand gepflegt.
+- Tests: Paket läuft mit einem statischen Server ohne `server.py`; keine Importe außerhalb des Pakets; ohne Haken keine Anfrage nach außen; Datenbank getrennt von `heinz`.
+- **Trockenlauf zuerst** an einem vorhandenen kleinen Werkzeug (zum Beispiel convert2 oder Sheet), damit der Weg bewiesen ist, bevor INCIheinz darauf liegt.
+
+#### D Schnittstelle für INCIheinz (damit sein Strang nicht wartet)
+INCIheinz schreibt seine KI-Aufrufe gegen eine schmale Schnittstelle (Aufruf mit Anbieter, Modell, Schlüssel, Text, Bildern, optional Schema, Zeitgrenze; Fehlercodes `aus, key, modell, limit, dienst, leer, zeit, netz, zu-lang, format`). In der Plattform bedient `lib/providers.js` sie; solange das nicht fertig ist, bleibt `kiCall`/`kiRaw` als Adapter. INCIheinz liefert seine Fehlerliste und die Testfälle aus `js33.js` an den Strang, der `providers.js` ergänzt.
+
+#### E Antworten auf die sieben Fragen
+1. **Umfang:** entfällt als Kern; die Bausteine bleiben in `lib/`. Statt „Kern“ gilt die Liste in `tool.json` (C).
+2. **Untermodul:** keines. Das Fundament wird nicht umgebaut, nur die genannten Bausteine werden entkoppelt (B 2), in einem Strang.
+3. **Zeitpunkt:** nach Bild Schritt 4. Studio und Meldungen berühren dieselben Dateien; Portierung kommt erst, wenn INCIheinz-Modulumbau fertig ist und der Trockenlauf bestanden hat.
+4. **Lücken** (JSON-Modus mit Schema für Google nativ und OpenAI-Art, Zeitgrenze, einheitliche Fehlercodes): in `lib/providers.js`, durch einen eigenen kleinen Auftrag nach Bild. Sie nützen auch Studio, Sheet und Scanner.
+5. **Medien:** zuerst Insel-eigen, später nach `lib/` mit Adapter (B 6).
+6. **Globale:** bleiben im Hub. Das Paket setzt sie im eigenen Einstieg; neue Werkzeuge importieren Module direkt.
+7. **Tests:** in `tests/` der Plattform, dazu ein Test „portierbar“ und die INCIheinz-Regression.
+
+#### F Nächste Schritte
+- Root: Strang **`AIUIheinz-Portierung`** (statt `AIUIheinz-Kern`) in `STAND.md` vorgemerkt; Auftrag wird geschrieben, wenn der Entwickler Reihenfolge und Trockenlauf bestätigt hat.
+- INCIheinz-Fundament: Phase 4 und `KERN_ANBINDUNG.md` an diese Antwort anpassen; Fehlerliste und Testfälle aus `js33.js` bereitstellen; Modulumbau 3c/3d wie geplant.
+- Entwickler: das leere Repo `PythonHeinz/heinz-kern` ist überflüssig (löschen oder archivieren).
+
