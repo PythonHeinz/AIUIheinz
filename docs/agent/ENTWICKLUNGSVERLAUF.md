@@ -1355,3 +1355,10 @@ Auf Wunsch des Entwicklers (beide Werkzeuge fertig) neun Aufgabenkapitel, je Wer
 
 ## 01.12.2026 – Personenfarben: Native hell/dunkel, Code Limone (Strang AIUIheinz-Design, `lib/data/modes.json`)
 - Native: Weiß (#f2f2f5) im Dunkelmodus, Graphit (#2b2f36) im Hellmodus; Code: Limone (dunkel #b4d630, hell #8fb01a, Schrift darauf #1a2000), damit Code sich vom Heinz-Blau und den Signalfarben oben abhebt. Die Theme-Auflösung läuft über CSS `light-dark()` im Farbwert (setzt `color-scheme` der Seite voraus, vorhanden); kein JS-Umbau. Pink, Türkis, Gold, Violett unverändert.
+
+## 01.12.2026 – AVprompt Phase 2: Oberfläche (Strang AIUIheinz-AVprompt)
+- Neu: `tools/avprompt/` Seite (`index.html`, `avprompt.css`, `ui/`, `mod/bauen.js`): Art, Zielmodell, Sprache des Prompts, Szenenvorlagen, freie Felder „Deine Idee“, einklappbare Karten je Gruppe mit Erklärung unter der Auswahl, eigene Begriffe, Platzhalterfelder, feste Vorschau unten (kurz/voll, Hinweise zum Modell, Handänderung, „Aus Auswahl neu bauen“), Looks, „Neu beginnen“. Speicher über HeinzStore (`heinz_avprompt_*`).
+- `bauen()` ist rein (kein DOM) und baut je Profil Satzform, Reihenfolge, Ausschlussform und Parameter (Midjourney `--ar`/`--no`, Einstellungen getrennt).
+- Hub: nur die id in `AREAS`, tool.json Status `beta`. Tests: 15 Node, 12 Playwright, run_all ergänzt. Handbuch C35, MODULE.md, HANDYTEST.md Abschnitt AV.
+- Nur simuliert getestet; nichts am Gerät. Voller Lauf: `test_models_page_lists_ollama_models` rot, auch ohne diese Änderung (Strang Modelle).
+- Offen: Senden an Bildfenster/Studio (neue Postfach-Art in `lib/shared/postfach.js`, Fundament, erst fragen), eigenes Beispiel hochladen, Phase 3 und 4.
