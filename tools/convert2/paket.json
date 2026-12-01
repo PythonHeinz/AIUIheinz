@@ -1,0 +1,13 @@
+{
+  "id": "convert2",
+  "entry": "tools/convert2/index.html",
+  "name": "Convert2",
+  "short_name": "Convert2",
+  "description": "Text, Tabellen oder ein Buch in Markdown, HTML, EPUB, CSV und mehr umwandeln. Offline.",
+  "theme_color": "#121212",
+  "background_color": "#000000",
+  "symbol": "i-refresh",
+  "db": "convert2-app",
+  "icons": ["icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png"],
+  "lib": ["lib/core.css", "lib/core.js", "lib/icons.svg", "lib/store.js"]
+}

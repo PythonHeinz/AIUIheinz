@@ -208,6 +208,50 @@ class StoreTest(unittest.TestCase):
         self.assertIsNone(self.ls(page, "other"))
 
     # ---- mailbox between tools (heinz_postfach, 26.11.2026) ----
+    # ---- optional database name (strand AIUIheinz-Portierung: a ported package keeps its data apart from the hub) ----
+    def blank_store_page(self):
+        page = self.new_page()
+        page.route("**/_blank.html", lambda r: r.fulfill(status=200, content_type="text/html", body="<!doctype html><title>x</title>"))
+        page.goto(self.srv.base + "/_blank.html")
+        return page
+
+    def idb_names(self, page):
+        return sorted(d["name"] for d in page.evaluate("indexedDB.databases()"))
+
+    def test_the_database_name_is_heinz_without_configure(self):
+        page = self.blank_store_page()
+        page.evaluate("import('/lib/store.js').then(m => m.HeinzStore.open())")
+        page.evaluate("HeinzStore.set('heinz_chats', [{id: 1}])")
+        self.assertEqual(self.idb_names(page), ["heinz"])
+
+    def test_configure_opens_another_database_and_the_key_prefix_and_backup_stay_the_same(self):
+        page = self.blank_store_page()
+        self.assertEqual(page.evaluate("import('/lib/store.js').then(m => m.HeinzStore.configure({ db: 'paket-x' }))"), "paket-x")
+        page.evaluate("HeinzStore.open()")
+        page.evaluate("HeinzStore.set('heinz_chats', [{id: 7}])")
+        page.evaluate("HeinzStore.set('heinz_settings', {lang: 'de'})")
+        self.assertEqual(self.idb_names(page), ["paket-x"], "no database called heinz")
+        self.assertEqual(page.evaluate("HeinzStore.get('heinz_chats', [])"), [{"id": 7}])
+        data = page.evaluate("HeinzStore.exportAll(false)")
+        self.assertEqual(sorted(data), ["heinz_chats", "heinz_settings"], "keys still start with heinz, the backup format is unchanged")
+
+    def test_configure_after_open_and_invalid_names_change_nothing(self):
+        page = self.blank_store_page()
+        self.assertEqual(page.evaluate("import('/lib/store.js').then(m => m.HeinzStore.configure({ db: 'a b/../x' }))"), "heinz")
+        self.assertEqual(page.evaluate("HeinzStore.configure({ db: 5 })"), "heinz")
+        page.evaluate("HeinzStore.open()")
+        self.assertEqual(page.evaluate("HeinzStore.configure({ db: 'zu-spaet' })"), "heinz", "too late after open()")
+        self.assertEqual(self.idb_names(page), ["heinz"])
+
+    def test_the_hub_pages_do_not_call_configure(self):
+        for root, _, files in os.walk(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")):
+            if any(x in root for x in (".git", "node_modules", os.sep + "paket", os.sep + "tests", os.sep + "docs")):
+                continue
+            for f in files:
+                if f.endswith((".html", ".js")) and f != "store.js":
+                    with open(os.path.join(root, f), encoding="utf-8", errors="ignore") as fh:
+                        self.assertNotIn("HeinzStore.configure(", fh.read(), os.path.join(root, f))
+
     def test_the_mailbox_lives_in_indexeddb_and_is_never_exported_or_imported(self):
         page = self.new_page()
         self.dash(page)

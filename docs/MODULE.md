@@ -296,3 +296,10 @@ Eigene Insel (Auftrag `docs/agent/AUFTRAG_AVprompt.md`, Bericht `docs/AVPROMPT_Q
 | `mod/bauen.js` | `bauen(katalog, profil, zustand)` → `{prompt, einstellungen, hinweise, teile, woerter}`, `eintraegeFuer`, `profileFuer`, `vorbelegen` | nichts | Node (`tests/avprompt/bauen.test.mjs`) |
 | `ui/` (`state`, `karten`, `vorschau`, `i18n`, `main`) | Seite, Karten, feste Vorschau | `mod/bauen.js`, `data/*.json`, HeinzStore | Playwright (`tests/test_avprompt_ui.py`) |
 | `data/*.json` | Katalog, Quellen, Profile (EN/DE) | nichts | `tests/test_avprompt.py`, `pruefen.py` |
+
+## Portierung (`tools/portierung/`, seit 01.12.2026, kein Werkzeug des Hubs)
+Kein `tool.json`, erscheint nicht in `/api/tools` (Test). `paket.py <id>` erzeugt aus `tools/<id>/paket.json` ein statisches Paket. `paket.json` nennt Einstieg, Name, Farben, Datenbankname (nie `heinz`), `icons` und die benötigten `lib/`-Dateien; das Skript prüft die Liste gegen die tatsächlichen Importe.
+| Baustein | Schnittstelle | Braucht | Tests |
+|---|---|---|---|
+| `paket.py` | `build(tool_id, out_base)` → Ergebnis mit Dateiliste, Fehler `PaketError`; Kommandozeile `paket.py <id> [--out paket]` | nur Standardbibliothek | `tests/test_portierung.py` |
+| `HeinzStore.configure({ db })` in `lib/store.js` | optionaler Datenbankname vor dem ersten `open()` | nichts | `tests/test_store.py` |

@@ -569,3 +569,16 @@ Heinz Chat und Werkzeuge folgen in Schritt 3 und 4; dort stehen die Bänder noch
 4. Feste Vorschau unten: „Zeigen“ klappt den vollen Text mit Hinweisen auf; Text von Hand ändern, „Aus Auswahl neu bauen“ setzt zurück.
 5. „Kopieren“ in die Zwischenablage; Tastaturdiktat in „Deine Idee“ (Offline-Verhalten ungeprüft).
 6. Seite neu laden: Auswahl bleibt; „Neu beginnen“ leert. Hell und dunkel prüfen.
+
+## P0 Portierung, Trockenlauf an convert2 (Strang AIUIheinz-Portierung, 01.12.2026, nur simuliert getestet; nichts am Gerät)
+Das Paket liegt im Branch `trockenlauf/convert2` (erzeugt von `tools/portierung/paket.py`, nie in `main`). Holen getrennt vom Klon der App (kein Branchwechsel dort):
+1. `git fetch`, dann `git worktree add ~/trockenlauf origin/trockenlauf/convert2`.
+2. `python3 -m http.server 3100 -d ~/trockenlauf/paket/convert2`, dann `http://localhost:3100` öffnen (andere Adresse bedeutet getrennten Speicher). Die Zielseite ist Convert2.
+Prüfen:
+- P1: Start ohne Hub und ohne `server.py` (der Hub muss dafür nicht laufen; Port 3000 darf aus sein).
+- P2: Flugmodus an, Seite neu laden: Convert2 läuft weiter (Service Worker hat die Dateien beim ersten Besuch geladen).
+- P3: als eigene App installieren („Zum Startbildschirm“); Name Convert2, öffnet im eigenen Fenster.
+- P4: eine Konvertierung: Text zu Markdown, dann EPUB mit Autor erzeugen und herunterladen.
+- P5: App schließen und neu öffnen: Eingabe, Zielformat und Schrift sind noch da.
+- P6: Gegenprobe Datenhaltung: `http://localhost:3000/tools/convert2/index.html` (Hub) zeigt davon nichts (anderer Ursprung, eigene Datenbank `convert2-app`).
+- P7: keine Anfrage nach außen (Flugmodus genügt; der Test prüft sie ohnehin).
