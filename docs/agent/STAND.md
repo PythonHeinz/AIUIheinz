@@ -5,7 +5,6 @@ Projekt „Heinz UI“: Weboberfläche für lokale Modelle (Ollama in Termux, Pi
 ## Aktive Arbeit
 Jeder Strang trägt vor der ersten Änderung eine Zeile ein (Datum, Strangname, Vorhaben, berührte Dateien), pusht sofort und löscht die Zeile nach dem Push. Zeilen älter als 24 Stunden gelten als verwaist; vor dem Entfernen den Entwickler fragen.
 Aktuell:
-- 01.12.2026, AIUIheinz-Modelle: Browser-Übersetzungsangebot aus (Freigabe des Entwicklers 14:47); **berührt Fundament**: nur `Heinz.header` in `lib/core.js` (setzt `translate="no"`), `tests/`, Doku.
 
 
 
@@ -124,6 +123,7 @@ Regel für alle: Neue Seiten und Tools müssen im Hub erreichbar sein (`TECHNIK.
 - 12.11.2026, AIUIheinz-Aufraeumen: nur Dokumente und Pfad in `tests/test_rules.py`.
 - 01.12.2026, AIUIheinz-Modelle (Auftrag Anbieter): `lib/providers.js` (`req.schema`, `req.timeoutMs`, `e.kind`, `parseJson`), `lib/capabilities.json` Version 4 (Zelle `json` je Engine); nur Zusätze, `e.code` unverändert.
 - 01.12.2026, AIUIheinz-Modelle (Stufe 2, Freigabe des Entwicklers): `lib/providers.js` neu `pull`, `remove` (nur Ollama); `server.py` nicht berührt.
+- 01.12.2026, AIUIheinz-Modelle (Freigabe des Entwicklers 14:47): `lib/core.js` `Heinz.header` setzt `translate="no"` und `<meta name="google" content="notranslate">` für jede Seite mit Kopfzeile.
 - 20.11.2026, AIUIheinz-Filter (Freigabe des Entwicklers): `lib/providers.js` `chatOllama` reicht `req.format` (JSON-Schema) durch; Test in `tests/test_filter.py`.
 - 12.11.2026, AIUIheinz-Menu (Freigabe des Entwicklers): `lib/core.css` (Bausteine aus `dashboard.html` und `tools/setup` hierher gezogen, `.chk` → `.chkrow`), `lib/core.js` (`Heinz.setting/setSetting/bindSwitch/bindSlider`), `tools/design/index.html`; `dashboard.html` und `chat.html` nur Regeln entfernt bzw. Klasse umbenannt, Verhalten gleich (Heinz Chat: Felder jetzt wie im Dashboard, 46 statt 44 px).
 - 12.11.2026, AIUIheinz-Dashboard (Freigabe des Entwicklers): neue Dateien `lib/markdown.js`, `lib/dashboarddata.js`, `lib/store.js`, `lib/data/*.json`, `lib/dashboard/*.js`; `lib/core.*` und `lib/providers.js` unberührt.
