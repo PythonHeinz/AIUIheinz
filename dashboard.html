@@ -253,7 +253,20 @@
         /* Prompt */
         .prompt { flex: none; display: flex; align-items: flex-end; gap: 6px; min-height: 60px; padding: 8px 8px 8px 8px; border-radius: 28px; background: var(--surf); border: 1.5px solid var(--edge); }
         .prompt:focus-within { border-color: var(--acc); }
-        :root[data-theme="lt"] .prompt { background: var(--surf); border-color: var(--edge); }
+        /* Eingabe im Hellmodus: grau wie ein LCD-Fach (hebt sich vom weißen Grund ab), Text LCD-grau; nur beim Tippen färbt der Rand sich in der Personenfarbe. Dunkel unverändert. */
+        :root[data-theme="lt"] .prompt, :root[data-theme="lt"] .ctx { background: #e3e6ea; border-color: #c3c8cf; box-shadow: inset 0 2px 4px rgba(0,0,0,.12), 0 1px 0 #fff; }
+        :root[data-theme="lt"] .prompt:focus-within { border-color: var(--acc); border-width: 2px; }
+        :root[data-theme="lt"] .prompt textarea, :root[data-theme="lt"] .ctx textarea { color: #30353b; }
+        :root[data-theme="lt"] .prompt textarea::placeholder, :root[data-theme="lt"] .ctx textarea::placeholder { color: #6b727a; }
+        :root[data-theme="lt"] .prompt .round:not(.acc), :root[data-theme="lt"] .prompt .tpill, :root[data-theme="lt"] .prompt .xp { background: #f6f7f9; border-color: #c3c8cf; }
+        @media (prefers-color-scheme: light) {
+        /* Eingabe im Hellmodus: grau wie ein LCD-Fach (hebt sich vom weißen Grund ab), Text LCD-grau; nur beim Tippen färbt der Rand sich in der Personenfarbe. Dunkel unverändert. */
+        :root[data-theme="auto"] .prompt, :root[data-theme="auto"] .ctx { background: #e3e6ea; border-color: #c3c8cf; box-shadow: inset 0 2px 4px rgba(0,0,0,.12), 0 1px 0 #fff; }
+        :root[data-theme="auto"] .prompt:focus-within { border-color: var(--acc); border-width: 2px; }
+        :root[data-theme="auto"] .prompt textarea, :root[data-theme="auto"] .ctx textarea { color: #30353b; }
+        :root[data-theme="auto"] .prompt textarea::placeholder, :root[data-theme="auto"] .ctx textarea::placeholder { color: #6b727a; }
+        :root[data-theme="auto"] .prompt .round:not(.acc), :root[data-theme="auto"] .prompt .tpill, :root[data-theme="auto"] .prompt .xp { background: #f6f7f9; border-color: #c3c8cf; }
+        }
         .prompt textarea { flex: 1; min-width: 0; align-self: stretch; background: none; border: 0; outline: none; resize: none; color: var(--txt); font: inherit; font-size: 1.1rem; line-height: 1.4; padding: 8px 6px 8px 8px; max-height: 40dvh; overflow-y: auto; }
         .prompt textarea::placeholder { color: var(--muted); }
         .prompt { position: relative; }

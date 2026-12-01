@@ -1320,3 +1320,6 @@ Auf Wunsch des Entwicklers (beide Werkzeuge fertig) neun Aufgabenkapitel, je Wer
 - Glocke `transform: scale(.9)`, mittig unter der ersten Taste. Kennzahlen und Eingabe waren schon gleich breit (je 8 bis 418 px); nichts geändert.
 - Bild Handytest 01.12.2026, 04:04 (Entwickler): Z14 (Preis aus der Liste, 0,134 $ im Chat), Z15 (Ersatzmodell im Bildfenster) und Z17 (Menüseite „Bilder“) bestätigt. Offen: Z16 (Ersatz in den Plätzen der Konfiguration und im Heinz Chat).
 - Bild Handytest 01.12.2026, 04:05 (Entwickler): Z16 bestätigt (Feld „Ersatzmodell“ erscheint, bei Gemini steht „keins“ als Vorgabe). Das tatsächliche Einspringen des Ersatzes bei weggefallenem Modell ist am Handy nicht erzwungen worden (nur simuliert). Strang Bild damit abgeschlossen bis auf die an Design übergebenen Punkte (Funken-Knopf, Knopf „Dieses Bild analysieren“).
+
+## 01.12.2026 – Dashboard: Eingabe im Hellmodus als graues LCD-Fach (Strang AIUIheinz-Design, `dashboard.html`)
+- Hell: Eingabezeile und Quelltext-Kasten hellgrau (#e3e6ea) mit eingesenktem Rand, Text und Platzhalter LCD-grau, Plus/Pille/Vollbild-Knopf heller darauf. Beim Tippen färbt sich nur der Rand (2 px) in der Personenfarbe. Dunkel unverändert. Der alte Hell-Eintrag `.prompt { background: var(--surf) }` ist entfallen.
