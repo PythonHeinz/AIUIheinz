@@ -27,6 +27,7 @@ function playLabel() {
 export function zeichnen() {
     const m = muster(), box = $('mu-spuren'); box.textContent = '';
     if (m.schritte !== 32) seite = 0;
+    $('muster').classList.toggle('mu-zwei', m.schritte === 32);
     document.querySelectorAll('#mu-laenge button').forEach((b) => b.classList.toggle('on', +b.dataset.s === m.schritte));
     $('mu-bar').hidden = m.schritte !== 32;
     document.querySelectorAll('#mu-bar button').forEach((b) => b.classList.toggle('on', +b.dataset.b === seite));

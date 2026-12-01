@@ -78,3 +78,7 @@ Oben auf „Sequencer“ tippen. Jede Taste mit Klang aus der gewählten Bank (A
 ## Vorlagen für KI-Klänge
 
 Im Reiter „KI“ gibt es unter „Vorlage“ fertige Beschreibungen für Schlagzeug-Grooves und Begleitung (Walking Bass, Hammond-Orgel, Synth-Fläche, Streicher). Das Tempo kommt aus dem Set, die Tonart wählst du daneben aus. Der Text lässt sich vor dem Erzeugen noch ändern. Die Taste bekommt den Namen der Vorlage und ihre Farbe.
+
+## Looper: Gitarre aufnehmen und begleiten lassen
+
+Oben auf „Looper“ tippen (oder auf den roten REC-Knopf im Deck). Es gibt drei Spuren: Spur 1 für einen vorhandenen Klang, Spur 2 für deine Aufnahme, Spur 3 für eine KI-Begleitung. Wähle bei Spur 2 die Länge (2, 4 oder 8 Takte) und tippe auf Aufnehmen. Die Aufnahme beginnt mit dem nächsten Taktanfang des Metronoms und wird um die gemessene Latenz korrigiert (Menü, Latenzmessung), damit die Schleife genau auf der Eins liegt. Danach läuft sie als Schleife, die Tonart wird geschätzt und angezeigt. Das Schloss an einer Spur schützt sie vor späteren KI-Änderungen. „Begleitung erzeugen“ (Spur 3) braucht „Online erlauben“ und einen Schlüssel; der Vorschlagstext nimmt Tonart und Tempo auf. Übernehmen legt den Klang auf eine freie Taste, Verwerfen löscht ihn.

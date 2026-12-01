@@ -51,6 +51,18 @@ const LA = await import(new URL('../tools/heinzpad/mod/latenz.js', import.meta.u
 { const rate = 48000, n = rate * 4, dig = new Float32Array(n), mic = new Float32Array(n), v = Math.round(0.087 * rate), kl = [0, 1, 2, 3].map((i) => Math.round((0.6 + i * 0.6) * rate));
   kl.forEach((k) => { for (let j = 0; j < 400; j++) { const x = Math.sin(2 * Math.PI * 2000 * j / rate) * 0.9; dig[k + j] = x; mic[k + j + v] += x * 0.3; } });
   const r = LA.auswerten(mic, dig, rate, kl, 500); ok(r && r.ms === 87 && r.n === 4, 'Latenz 87 ms ' + JSON.stringify(r)); ok(LA.auswerten(new Float32Array(n), dig, rate, kl, 500) === null, 'Latenz ohne Mikro-Signal'); }
+const LP = await import(new URL('../tools/heinzpad/mod/looper.js', import.meta.url));
+{ const rate = 8000, n = rate * 3, dig = new Float32Array(n), mic = new Float32Array(n), d = 4000, lat = 87, dl = Math.round(lat * rate / 1000);
+  for (let j = 0; j < 20; j++) dig[d + j] = 0.9;
+  for (let j = 0; j < rate; j++) mic[d + dl + j] = j === 0 ? 0.5 : 0.2;   // Signal beginnt genau um den Versatz nach dem Impuls
+  const cut = LP.schneiden(mic, dig, rate, lat, 1); ok(cut && cut.length === rate && cut[0] === 0.5 && Math.abs(cut[1] - 0.2) < 1e-6, 'schneiden: Ausschnitt beginnt am Taktanfang plus Versatz');
+  ok(LP.schneiden(mic, new Float32Array(n), rate, lat, 1) === null, 'schneiden ohne Impuls');
+  const kurz = LP.schneiden(mic.subarray(0, d + dl + 100), dig, rate, lat, 1); ok(kurz.length === rate && kurz[200] === 0, 'schneiden: fehlender Rest bleibt still'); }
+const WV = await import(new URL('../tools/heinzpad/mod/wav.js', import.meta.url));
+{ const w = WV.wavKodieren([new Float32Array([0, 1, -1, 0.5])], 8000), v = new DataView(w.buffer); ok(w.length === 44 + 8 && String.fromCharCode(w[0], w[1], w[2], w[3]) === 'RIFF' && v.getUint32(24, true) === 8000 && v.getInt16(46, true) === 32767 && v.getInt16(48, true) === -32768, 'WAV-Kopf und Werte'); }
+const TA = await import(new URL('../tools/heinzpad/mod/tonart.js', import.meta.url));
+{ const sr = 48000, y = new Float32Array(sr * 3), f = (m) => 440 * Math.pow(2, (m - 69) / 12); for (let i = 0; i < y.length; i++) y[i] = 0.3 * (Math.sin(2 * Math.PI * f(57) * i / sr) + 0.7 * Math.sin(2 * Math.PI * f(61) * i / sr) + 0.7 * Math.sin(2 * Math.PI * f(64) * i / sr) + Math.sin(2 * Math.PI * f(45) * i / sr));
+  const r = TA.tonartErkennen(y, sr); ok(r && r.name === 'A major', 'Tonart A-Dur ' + JSON.stringify(r)); ok(TA.tonartErkennen(new Float32Array(sr), sr) === null, 'Tonart bei Stille'); }
 const sd = new Float32Array(1000); for (let i = 300; i < 600; i++) sd[i] = Math.sin(i) * 0.5;
 const sg = S.stilleGrenzen(sd, 1000, 0.03, 0); ok(sg && sg.start >= 0.29 && sg.start <= 0.31 && sg.ende >= 0.59 && sg.ende <= 0.61, 'stilleGrenzen ' + JSON.stringify(sg));
 ok(S.stilleGrenzen(new Float32Array(100), 1000) === null, 'ganz still');
@@ -304,6 +316,31 @@ for (const fk of [0.5, 2]) {
             self.assertEqual(page.eval_on_selector_all(".mu-spur", "e => e.length"), 2)
             self.assertEqual(page.eval_on_selector_all(".mu-s.on", "e => e.length"), n)
             self.assertEqual(self.fehler, [])
+        finally:
+            ctx.close()
+
+    def test_looper_ansicht(self):
+        ctx, page = self.seite()
+        try:
+            self.assertEqual(page.eval_on_selector_all("#ansicht button", "e => e.length"), 3)
+            page.click("#ansicht [data-a='looper']")
+            self.assertTrue(page.is_visible("#looper")); self.assertTrue(page.is_hidden("#grid")); self.assertTrue(page.is_hidden("#kontext")); self.assertTrue(page.is_visible("#rec"))
+            self.assertTrue(page.evaluate("document.documentElement.scrollHeight <= window.innerHeight + 1"))
+            self.assertTrue(page.inner_text("#lo-status-t").strip() != "")
+            self.assertTrue(page.is_disabled("#lo-t2-play")); self.assertTrue(page.is_disabled("#lo-gen"))   # offline und ohne Schlüssel
+            self.assertIn("Online is off", page.inner_text("#lo-ki-hinweis"))
+            page.click("#lo-t1-lock"); self.assertEqual(page.get_attribute("#lo-t1-lock", "aria-pressed"), "true")
+            page.click("#lo-t1-mute"); self.assertEqual(page.get_attribute("#lo-t1-mute", "aria-pressed"), "true")
+            page.click("#lo-takte [data-b='8']"); self.assertIn("on", page.get_attribute("#lo-takte [data-b='8']", "class").split())
+            v0 = page.inner_text("#lo-vorschlag"); page.click("#lo-vorschlag"); self.assertNotEqual(page.inner_text("#lo-vorschlag"), v0)
+            # Aufnahme ohne Mikrofon: klare Meldung, nichts bleibt hängen
+            page.evaluate("() => { navigator.mediaDevices.getUserMedia = () => Promise.reject(new Error('x')); }")
+            page.click("#lo-t2-rec")
+            page.wait_for_function("document.getElementById('msg').textContent.includes('microphone')", timeout=6000)
+            self.assertFalse(page.evaluate("document.getElementById('rec').classList.contains('lauf')"))
+            page.click("#lo-t1-play"); page.wait_for_function("document.getElementById('lo-t1-play').classList.contains('lauf')", timeout=4000)
+            page.click("#stop"); page.wait_for_function("!document.getElementById('lo-t1-play').classList.contains('lauf')", timeout=4000)
+            self.assertEqual(self.fehler, []); self.assertEqual(self.extern, [])
         finally:
             ctx.close()
 

@@ -1,0 +1,64 @@
+/* tools/heinzpad/mod/looper.js – Looper von heinzPAD: takt-genaue Mikrofonaufnahme mit Latenzausgleich und Schleifen-Wiedergabe auf dem Takt-Geber.
+ * Ebene 1 (braucht den Kontext der Klangmaschine, importiert ./klang.js). Kein DOM.
+ * Prinzip der Aufnahme: Das Mikro läuft ab dem Scharfstellen mit. Zum nächsten Taktanfang (Uhrzeit des Takt-Gebers) wird ein kurzer digitaler Impuls in Kanal 2 desselben Stroms gelegt.
+ * Dessen Position im Strom ist der Taktanfang in Abtastwerten; die Spielerin hat zum gehörten Klick gespielt, ihr Signal liegt deshalb um den gemessenen Versatz (ms) später im Strom.
+ * Ausschnitt = [Impuls + Versatz, + Länge der Takte]. So bleiben Blockgrößen und Zeitstempel des Geräts ohne Einfluss.
+ *   schneiden(mic, dig, rate, latenzMs, dauerS)   rein: Float32Array des Ausschnitts oder null
+ *   aufnehmen({ takte, bpm, latenzMs, bei })       -> { abbrechen(), fertig: Promise<{ daten, rate, dauer, takte, bpm }> }; Fehler: 'MIC', 'LEISE', 'TAKT' (Takt-Geber läuft nicht), 'ABBRUCH'
+ *   schleife(buf, { wann, dauer, pegel })          -> { stopp(), pegel(v), start }   Wiedergabe in Schleife über genau `dauer` Sekunden, ab Uhrzeit `wann` */
+import * as K from './klang.js';
+
+export function schneiden(mic, dig, rate, latenzMs, dauerS) {
+    let d = -1; for (let i = 0; i < dig.length; i++) if (Math.abs(dig[i]) > 0.1) { d = i; break; }
+    if (d < 0) return null;
+    const von = d + Math.round(Math.max(0, latenzMs || 0) * rate / 1000), n = Math.round(dauerS * rate);
+    if (von >= mic.length) return null;
+    const aus = new Float32Array(n); aus.set(mic.subarray(von, Math.min(mic.length, von + n)));   // fehlender Rest bleibt still
+    return aus;
+}
+
+export async function aufnehmen({ takte = 4, bpm = 120, latenzMs = 0, bei } = {}) {
+    const ctx = K.kontext(); if (!ctx) throw new Error('TAKT');
+    let strom;
+    try { strom = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }); } catch (e) { throw new Error('MIC'); }
+    const tStart = K.naechsterTaktbeginn(ctx.currentTime + 0.6);
+    if (tStart === null) { strom.getTracks().forEach((x) => x.stop()); throw new Error('TAKT'); }
+    const dauer = takte * 240 / bpm, rate = ctx.sampleRate, ende = tStart + dauer + (latenzMs || 0) / 1000 + 0.25;
+    const quelle = ctx.createMediaStreamSource(strom), merger = ctx.createChannelMerger(2), sp = ctx.createScriptProcessor(2048, 2, 1), still = ctx.createGain();
+    still.gain.value = 0; quelle.connect(merger, 0, 0); merger.connect(sp); sp.connect(still); still.connect(ctx.destination);
+    const mic = [], dig = []; sp.onaudioprocess = (e) => { mic.push(new Float32Array(e.inputBuffer.getChannelData(0))); dig.push(new Float32Array(e.inputBuffer.getChannelData(1))); };
+    const o = ctx.createOscillator(), g = ctx.createGain();   // digitaler Taktanfang, nur im Aufnahmestrom (nicht zu den Lautsprechern)
+    o.frequency.value = 2000; g.gain.setValueAtTime(0.0001, tStart); g.gain.exponentialRampToValueAtTime(0.95, tStart + 0.002); g.gain.exponentialRampToValueAtTime(0.0001, tStart + 0.04);
+    o.connect(g); g.connect(merger, 0, 1); o.start(tStart); o.stop(tStart + 0.05);
+    let aus = false, timer = null, neinFn;
+    const aufraeumen = () => { clearInterval(timer); sp.onaudioprocess = null; try { quelle.disconnect(); sp.disconnect(); o.disconnect(); g.disconnect(); } catch (e) { /* schon getrennt */ } strom.getTracks().forEach((x) => x.stop()); };
+    const fertig = new Promise((ok, nein) => {
+        neinFn = nein;
+        timer = setInterval(() => {
+            const t = ctx.currentTime;
+            if (bei) bei({ phase: t < tStart ? 'wartet' : 'laeuft', rest: Math.max(0, tStart - t), pos: Math.max(0, Math.min(1, (t - tStart) / dauer)) });
+            if (t < ende) return;
+            aufraeumen();
+            const flach = (l) => { const n = l.reduce((a, b) => a + b.length, 0), r = new Float32Array(n); let p = 0; l.forEach((b) => { r.set(b, p); p += b.length; }); return r; };
+            const daten = schneiden(flach(mic), flach(dig), rate, latenzMs, dauer);
+            let spitze = 0; if (daten) for (let i = 0; i < daten.length; i += 16) spitze = Math.max(spitze, Math.abs(daten[i]));
+            if (!daten || spitze < 0.01) { nein(new Error('LEISE')); return; }
+            ok({ daten, rate, dauer, takte, bpm });
+        }, 50);
+    });
+    return { abbrechen() { if (aus) return; aus = true; aufraeumen(); neinFn(new Error('ABBRUCH')); }, fertig, startZeit: tStart, dauer };
+}
+
+export function schleife(buf, { wann, dauer, pegel = 1 } = {}) {
+    const ctx = K.kontext(), q = ctx.createBufferSource(), g = ctx.createGain();
+    q.buffer = buf; q.loop = true; q.loopStart = 0; q.loopEnd = Math.min(buf.duration, dauer || buf.duration);
+    g.gain.value = pegel; q.connect(g); g.connect(K.ausgang());
+    const t = Math.max(wann || 0, ctx.currentTime + 0.01); q.start(t, 0);
+    let laeuft = true;
+    return {
+        start: t, dauer: q.loopEnd, gain: g,
+        stopp() { if (!laeuft) return; laeuft = false; try { g.gain.setTargetAtTime(0, ctx.currentTime, 0.01); q.stop(ctx.currentTime + 0.06); } catch (e) { /* schon beendet */ } },
+        pegel(v) { g.gain.value = Math.max(0, Math.min(1.5, v)); },
+        laeuft: () => laeuft
+    };
+}

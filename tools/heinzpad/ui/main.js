@@ -4,6 +4,7 @@ import { D } from './i18n.js';
 import { S, KEY, t, msg, beiAenderung, emit, sichern, sofort, pad, padSetzen, padNr, padLeer, K, SP, GRENZEN, setVorladen, speicherInfo, usd, laden, latenzMs } from './state.js';
 import { neuesSet, setBereinigen, exportBauen, importPruefen, RASTER } from '../mod/set.js';
 import * as Muster from './muster.js';
+import * as Looper from './looper.js';
 import * as LAT from '../mod/latenz.js';
 import * as Editor from './editor.js';
 
@@ -45,7 +46,9 @@ function modus() {
     document.querySelectorAll('#ansicht button').forEach((b) => b.classList.toggle('on', b.dataset.a === S.ansicht));
     const seq = S.ansicht === 'seq';
     document.body.dataset.modus = S.modus; document.body.dataset.ansicht = S.ansicht;
-    $('muster').hidden = !seq; $('grid').hidden = seq; $('mu-play').hidden = !seq;
+    const lo = S.ansicht === 'looper';
+    $('muster').hidden = !seq; $('grid').hidden = seq || lo; $('mu-play').hidden = !seq; $('looper').hidden = !lo; document.querySelector('.hp-top').hidden = lo;
+    if (lo) Looper.zeichnen();
     if (seq) Muster.zeichnen();
     kontext();
 }
@@ -154,7 +157,7 @@ async function importieren(datei) {
     msg(t('importOk', { n: r.set.name, k: Object.keys(karte).length }), '');
 }
 
-let loeschen = 0;
+let loeschen = 0, oeffneMenue = () => {};
 function leiste() {
     $('set-wahl').addEventListener('change', () => setWechseln(S.sets.find((s) => s.id === $('set-wahl').value)));
     $('set-neu').addEventListener('click', () => neuesSetAnlegen());
@@ -198,7 +201,7 @@ function leiste() {
     $('set-exp').addEventListener('click', exportieren);
     $('set-imp').addEventListener('click', () => $('set-imp-datei').click());
     $('set-imp-datei').addEventListener('change', () => { const f = $('set-imp-datei').files[0]; $('set-imp-datei').value = ''; importieren(f); });
-    $('stop').addEventListener('click', () => { K.stoppAlles(); K.taktStopp(); if (S.ansicht === 'seq') Muster.zeichnen(); });
+    $('stop').addEventListener('click', () => { K.stoppAlles(); Looper.stoppAlles(); K.taktStopp(); if (S.ansicht === 'seq') Muster.zeichnen(); });
     document.querySelectorAll('#modus button').forEach((b) => b.addEventListener('click', () => { S.modus = b.dataset.m; if (S.modus !== 'bearbeiten') Editor.schliessen(); modus(); raster(); }));
     document.querySelectorAll('#ansicht button').forEach((b) => b.addEventListener('click', () => { S.ansicht = b.dataset.a; Editor.schliessen(); modus(); }));
     // Gedrückt halten wiederholt (nach 0,4 s, dann schneller); ein einzelnes Antippen ändert um 1. Tastatur (click ohne Zeiger) geht weiter.
@@ -218,6 +221,7 @@ function leiste() {
     $('k-vol').addEventListener('input', () => { if (Number.isInteger(S.kontext)) padSetzen(S.kontext, { vol: parseFloat($('k-vol').value) / 100 }); });
     $('snap').addEventListener('click', () => { S.set.quant = !S.set.quant; setLeiste(); sichern(); });
     const menue = (auf) => { $('menue').hidden = !auf; };
+    oeffneMenue = () => menue(true);
     $('menue-btn').addEventListener('click', () => menue(true)); $('set-pill').addEventListener('click', () => menue(true)); $('menue-zu').addEventListener('click', () => menue(false));
     $('k-edit').addEventListener('click', () => { if (Number.isInteger(S.kontext) && pad(S.kontext).klang) { Editor.oeffnen(S.kontext); raster(); } });
     $('k-mute').addEventListener('click', () => { if (Number.isInteger(S.kontext)) padSetzen(S.kontext, { stumm: !pad(S.kontext).stumm }); });
@@ -234,9 +238,10 @@ function leiste() {
     if (!S.sets.length) { const s = neuesSet(t('setNeuName', { n: 1 })); await SP.setLegen(s); S.sets = [s]; }
     S.set = S.sets.find((s) => s.id === z.set) || S.sets[0];
     S.bank = Number.isInteger(z.bank) && z.bank >= 0 && z.bank < 4 ? z.bank : 0;
-    Editor.init(); Muster.init(); padEreignisse(); leiste();
+    Editor.init(); Muster.init(); padEreignisse(); leiste(); Looper.init(() => oeffneMenue());
+    document.addEventListener('hp-looper-zeigen', () => { Editor.schliessen(); S.ansicht = 'looper'; modus(); });
     K.beiZustand((nr, an) => { const el = $('grid').querySelector('[data-nr="' + nr + '"]'); if (el) el.classList.toggle('an', an); });
-    beiAenderung(() => { raster(); setLeiste(); kontext(); });
+    beiAenderung(() => { raster(); setLeiste(); kontext(); if (S.ansicht === 'looper') Looper.zeichnen(); });
     banken(); modus(); raster(); setLeiste();
     (function fortschrittSchleife() {
         document.querySelectorAll('#grid .hp-pad.an').forEach((el) => { const f = el.querySelector('.hp-fort'), v = K.fortschritt(+el.dataset.nr); if (f) f.style.width = v === null ? '0' : (v * 100).toFixed(1) + '%'; });

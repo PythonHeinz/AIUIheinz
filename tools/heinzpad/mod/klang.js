@@ -49,7 +49,7 @@ function musterSchritt(s, t) {
     m.spuren.forEach((sp) => {
         if (sp.stumm || !sp.an[idx]) return;
         const q = quelleFn && quelleFn(sp.pad); if (!q || !q.buf || q.pad.stumm) return;
-        abspielen(sp.pad, Object.assign({}, q.pad, { modus: 'einmal' }), q.buf, { wann: t });
+        abspielen(sp.pad, Object.assign({}, q.pad, { modus: 'einmal' }), q.buf, { wann: t, bus: true });
     });
     setTimeout(() => { if (tr === mine) schrittHoerer.forEach((f) => { try { f(idx); } catch (e) { /* Hörer stört nicht */ } }); }, Math.max(0, (t - ctx.currentTime) * 1000));
 }
@@ -90,6 +90,20 @@ export function taktStopp() {
     beatHoerer.forEach((f) => { try { f(-1, false); } catch (e) { /* weg */ } });
 }
 export const kontext = () => ctx;
+export const ausgang = () => master;
+/** Position des Takt-Gebers in Sechzehnteln (Bruchzahl, ab Start); null, wenn er nicht läuft. */
+export const position = () => (tr && ctx ? (ctx.currentTime - tr.anker) / (15 / bpm) : null);
+/** Sechzehntel-Zahl, ab der das Muster spielt (für die Taktanzeige im Looper); null ohne laufendes Muster. */
+export const musterBeginn = () => (tr && tr.muster ? tr.musterAb : null);
+/** Uhrzeit (Kontextzeit) des ersten Taktanfangs ab `minAb`; null, wenn der Takt-Geber nicht läuft. */
+export function naechsterTaktbeginn(minAb) {
+    if (!tr) return null; const sd = 15 / bpm, n = Math.ceil((minAb - tr.anker) / sd / 16 - 1e-9) * 16;
+    return tr.anker + Math.max(0, n) * sd;
+}
+let bus = null;
+function musterBus() { if (!bus) { bus = ctx.createGain(); bus.connect(master); } return bus; }
+/** Pegel des Muster-Beats (0 = stumm) für den Looper. */
+export function musterPegel(v) { if (ctx) musterBus().gain.value = Math.max(0, Math.min(1, v)); }
 
 export async function starten() {
     if (!ctx) {
@@ -163,7 +177,7 @@ function abspielen(nr, pad, buf, opt) {
     }
     if (stimmen.has(nr)) beende(nr, false, opt && opt.wann ? opt.wann : 0);
     const q = ctx.createBufferSource(), g = ctx.createGain();
-    q.buffer = p.gedehnt ? dehnPuffer(buf, pad.ton) : buf; q.playbackRate.value = p.rate; q.connect(g); g.connect(master);
+    q.buffer = p.gedehnt ? dehnPuffer(buf, pad.ton) : buf; q.playbackRate.value = p.rate; q.connect(g); g.connect(opt && opt.bus ? musterBus() : master);
     if (schleife) { q.loop = true; q.loopStart = p.start; q.loopEnd = p.ende; }
     g.gain.setValueAtTime(p.fadeIn > 0 ? 0 : pad.vol, wann);
     if (p.fadeIn > 0) g.gain.linearRampToValueAtTime(pad.vol, wann + p.fadeIn);
