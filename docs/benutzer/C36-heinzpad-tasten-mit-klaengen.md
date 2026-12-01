@@ -77,7 +77,7 @@ Oben auf „Sequencer“ tippen. Jede Taste mit Klang aus der gewählten Bank (A
 
 ## Vorlagen für KI-Klänge
 
-Im Reiter „KI“ gibt es unter „Vorlage“ fertige Beschreibungen für Schlagzeug-Grooves und Begleitung (Walking Bass, Hammond-Orgel, Synth-Fläche, Streicher). Das Tempo kommt aus dem Set, die Tonart wählst du daneben aus. Der Text lässt sich vor dem Erzeugen noch ändern. Die Taste bekommt den Namen der Vorlage und ihre Farbe.
+Im Reiter „KI“ gibt es unter „Vorlage“ fertige Beschreibungen für Schlagzeug-Grooves, Begleitung und Gesang (Walking Bass, Funk-Bass, E-Gitarren-Riff, Drawbar-Orgel, Synth, Streicher, Chor-Pad, Percussion). Die KI bekommt nur Text, keine Audio-Aufnahme: Tempo und Tonart wirken, deine Melodie nicht. Der Knopf „Passende Begleitung für dieses Set“ lässt ein lokales Modell einen Prompt aus Tempo, Tonart und deinen Tastennamen schreiben. Das Tempo kommt aus dem Set, die Tonart wählst du daneben aus. Der Text lässt sich vor dem Erzeugen noch ändern. Die Taste bekommt den Namen der Vorlage und ihre Farbe.
 
 ## Looper: Gitarre aufnehmen und begleiten lassen
 

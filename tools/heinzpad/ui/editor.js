@@ -179,10 +179,10 @@ const tonart = () => $('cl-tonart').value;
 function vorlagenFuellen() {
     const v = $('cl-vorlage'), de = Heinz.lang === 'de', alt = v.value; v.textContent = '';
     const o0 = document.createElement('option'); o0.value = ''; o0.textContent = t('vorlageKeine'); v.appendChild(o0);
-    [['drums', 'generate'], ['loop', 'generate'], ['transform', null]].forEach(([k, m]) => {
-        const g = document.createElement('optgroup'); g.label = t('vl_' + (m ? k : 'transform'));
-        VORLAGEN.filter((x) => (m ? x.modus === 'generate' && x.kat === k : x.modus === 'transform')).forEach((x) => {
-            const o = document.createElement('option'); o.value = x.id; o.textContent = de ? x.de : x.en; if (!m) o.disabled = true; g.appendChild(o);
+    ['drums', 'loop', 'vocal'].forEach((k) => {
+        const g = document.createElement('optgroup'); g.label = t('vl_' + k);
+        VORLAGEN.filter((x) => x.kat === k).forEach((x) => {
+            const o = document.createElement('option'); o.value = x.id; o.textContent = de ? x.de : x.en; g.appendChild(o);
         });
         v.appendChild(g);
     });

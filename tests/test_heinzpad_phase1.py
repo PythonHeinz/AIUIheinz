@@ -630,7 +630,9 @@ for (const fk of [0.5, 2]) {
         ctx, page = self.seite()
         try:
             page.click(".hp-pad >> nth=0"); page.click("#ed-q [data-q='ki']")
-            self.assertEqual(page.eval_on_selector_all("#ki-chips .hp-chip", "o => o.length"), 9)
+            self.assertEqual(page.eval_on_selector_all("#ki-chips .hp-chip", "o => o.length"), 14)
+            self.assertEqual(page.locator("#ki-modus").count(), 0)   # kein totes Umwandeln mehr
+            self.assertNotIn("Hammond", page.inner_text("#ki-chips")); self.assertNotIn("->", page.inner_text("#ki-chips"))
             page.select_option("#cl-tonart", "A minor"); page.click("#ki-chips [data-id='back_walking_bass']")
             txt = page.input_value("#cl-text"); self.assertIn("in A minor", txt); self.assertIn("120 BPM", txt); self.assertNotIn("{", txt)
             self.assertTrue(page.is_checked("#cl-ohne"))

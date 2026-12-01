@@ -1509,3 +1509,9 @@ Auf Hinweis des Entwicklers (Bedienung leicht geändert; Fokus Engine, Modelle, 
 - Pad-Editor, Reiter 1, KI: Knopf „Passende Begleitung für dieses Set“. Das lokale Standardmodell (nie ein Online-Modell) schreibt aus Tempo, Tonart und den Namen der Tasten einen kurzen englischen Prompt in das Textfeld (`begleitungAuftrag`/`begleitungBereinigen` in `mod/kimuster.js`); erzeugt wird erst mit „Erzeugen“.
 - Die Looper-Aufnahme liegt in `S.aufnahme`; „Lücken füllen“ im Sequencer schickt daraus die Gitarrenakzente (`guitar_accents`, 16 oder 32 Werte), wenn Aufnahme-Tempo und Set-Tempo übereinstimmen.
 - Noch offen: A/B-Schalter für Audio-zu-Audio (erst klären, ob Lyria Audio als Eingabe annimmt), Looper-Schlösser wirksam machen. Tests: 26 grün.
+
+## 01.12.2026 – heinzPAD: ehrliche Vorlagen, kein Umwandeln-Reiter (Strang AIUIheinz-Soundboard)
+- Recherche: Lyria 3 nimmt als Eingabe nur Text und Bilder (Google-Doku zur Musikgenerierung), kein Audio. Der A/B-Schalter für Audio-zu-Audio entfällt. Der Reiter „Umwandeln (bald)“ ist entfernt.
+- Die fünf Umwandeln-Vorlagen sind jetzt Text-zu-Audio-Vorlagen mit `{BPM}` und `{KEY}` (Funky Finger-Bass, Röhren-E-Gitarre Riff, Analog-Synth Lead, 3-stimmiger Chor-Pad, Akustik-Percussion Groove); neue Gruppe „Gesang“ im Vorlagenfeld.
+- Recitation-Vorsicht: „Hammond B3“ und „Leslie“ heißen jetzt Drawbar-Orgel / drehender Lautsprecher, im Drum-Kit-Prompt ist „silence between hits“ ersetzt. Standardmodell bleibt `lyria-3-clip-preview` (erster Eintrag in `mod/erzeugen.js`). Tests: 26 grün.
+- Idee, nicht gebaut: Akkordfolge aus der Aufnahme erkennen und als Text in den Prompt schreiben (Tonart ist schon drin).
