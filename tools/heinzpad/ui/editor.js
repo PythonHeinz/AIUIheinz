@@ -28,6 +28,26 @@ function quelleWahl(q) {
     document.querySelectorAll('#ed-q button').forEach((b) => b.classList.toggle('on', b.dataset.q === q));
     document.querySelectorAll('.hp-qp').forEach((p) => p.classList.toggle('on', p.dataset.p === q));
     if (q === 'ki') cloudStatus();
+    if (q === 'lib') libFuellen();
+}
+
+/** Ablage: alle auf diesem Gerät gespeicherten Klänge (auch solche, die von keiner Taste mehr benutzt werden) einer Taste zuweisen. */
+async function libFuellen() {
+    const box = $('ed-lib'); box.textContent = '';
+    const liste = (await SP.klangListe()).sort((a, b) => (b.ts || 0) - (a.ts || 0));
+    liste.forEach((r) => S.klaenge.set(r.id, r));
+    if (!liste.length) { const p = document.createElement('p'); p.className = 'help'; p.textContent = t('libLeer'); box.appendChild(p); return; }
+    const benutzt = new Set(Object.values(S.set.pads).map((p) => p.klang));
+    liste.forEach((r) => {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'pill hp-libitem'; b.dataset.id = r.id;
+        b.textContent = (r.ki ? 'KI · ' : r.art === 'aufnahme' ? '\u25CF ' : '') + (r.name || t('klangAufnahme')) + ' · ' + t('sek', { s: (r.dauer || 0).toFixed(1) }) + (benutzt.has(r.id) ? '' : ' · ' + t('libFrei'));
+        b.addEventListener('click', async () => {
+            const buf = await laden(r.id); if (!buf) { msg(t('dateiFehler'), 'warn'); return; }
+            padSetzen(nr, Object.assign({ klang: r.id, name: pad(nr).name || (r.name || '').slice(0, 24) }, r.art === 'import' ? { start: 0, ende: null } : autoZuschnitt(buf)));
+            $('ed-quelle').open = false; zeichnen();
+        });
+        box.appendChild(b);
+    });
 }
 
 function waveZeichnen() {
@@ -194,7 +214,11 @@ export function init() {
     $('ed-datei-btn').addEventListener('click', () => $('ed-datei').click());
     $('ed-datei').addEventListener('change', () => { const f = $('ed-datei').files[0]; $('ed-datei').value = ''; dateiWahl(f); });
     $('ed-mik').addEventListener('click', mikro);
-    $('ed-weg').addEventListener('click', () => { padSetzen(nr, { klang: null, start: 0, ende: null }); $('ed-quelle').open = true; zeichnen(); });
+    let wegZeit = 0;
+    $('ed-weg').addEventListener('click', () => {   // zweimal tippen: ein Fehltipp löscht nichts (der Klang bliebe sonst nur noch in der Ablage)
+        if (Date.now() - wegZeit > 4000) { wegZeit = Date.now(); $('ed-weg').textContent = t('entfernenFrage'); setTimeout(() => { $('ed-weg').textContent = t('entfernen'); }, 4000); return; }
+        wegZeit = 0; $('ed-weg').textContent = t('entfernen'); padSetzen(nr, { klang: null, start: 0, ende: null }); $('ed-quelle').open = true; msg(t('entferntInfo'), ''); zeichnen();
+    });
     $('ed-leeren').addEventListener('click', () => { delete S.set.pads[String(nr)]; sichern(); emit('pad'); $('ed-quelle').open = true; zeichnen(); });
     $('ed-stille').addEventListener('click', () => {
         if (!wavePuf) return;

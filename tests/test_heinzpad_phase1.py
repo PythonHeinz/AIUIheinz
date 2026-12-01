@@ -160,6 +160,25 @@ class Oberflaeche(unittest.TestCase):
         finally:
             ctx.close()
 
+    def test_entfernen_braucht_zweimal_und_ablage_holt_den_klang_zurueck(self):   # Befund Handytest 15:25: Klang „verschwand“ von der Taste
+        ctx, page = self.seite()
+        try:
+            page.click(".hp-pad >> nth=0")
+            page.evaluate("""async () => { const f = %s; const dt = new DataTransfer(); dt.items.add(f); const i = document.getElementById('ed-datei'); i.files = dt.files; i.dispatchEvent(new Event('change')); }""" % self.WAV)
+            page.wait_for_function("document.getElementById('ed-klang').textContent.includes('ping')", timeout=8000)
+            page.click("#ed-weg")   # erster Tipp fragt nur nach
+            self.assertIn("ping", page.inner_text("#ed-klang"))
+            page.click("#ed-weg")
+            page.wait_for_function("document.getElementById('ed-klang').textContent.includes('No sound yet')", timeout=4000)
+            page.click("#ed-q [data-q='lib']")
+            page.wait_for_selector(".hp-libitem", timeout=4000)
+            self.assertIn("unused", page.inner_text(".hp-libitem"))
+            page.click(".hp-libitem")
+            page.wait_for_function("document.getElementById('ed-klang').textContent.includes('ping')", timeout=4000)
+            self.assertEqual(self.fehler, [])
+        finally:
+            ctx.close()
+
     def test_modus_oben_sichtbar(self):
         ctx, page = self.seite()
         try:
