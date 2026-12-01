@@ -72,3 +72,9 @@ body[data-modus="bearbeiten"] #modus button.on { background: var(--orange); colo
 
 .hp-lib { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; max-height: 260px; overflow-y: auto; }
 .hp-libitem { justify-content: flex-start; text-align: left; min-height: 44px; height: auto; padding: 8px 14px; white-space: normal; }
+
+.hp-bar { gap: 8px; } .hp-bar .hp-stop { flex: 1 1 auto; }
+.hp-takt { flex: 0 0 auto; flex-direction: column; gap: 4px; min-height: 52px; padding: 0 16px; font-weight: 600; }
+.hp-tl { font-size: .72rem; line-height: 1; }
+.hp-dots { display: flex; gap: 6px; } .hp-dots i { width: 10px; height: 10px; border-radius: 50%; background: var(--edge); }
+.hp-takt.lauf { border-color: var(--green); } .hp-takt.lauf .hp-dots i.on { background: var(--green); box-shadow: 0 0 6px var(--green); } .hp-takt.lauf .hp-dots i.on:first-child { background: var(--orange); box-shadow: 0 0 6px var(--orange); }

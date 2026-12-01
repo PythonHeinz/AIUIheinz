@@ -8,6 +8,7 @@ export const GRENZEN = { pads: 64, bank: 16, bpmMin: 40, bpmMax: 240, tonMax: 24
 export const MODI = ['einmal', 'halten', 'schleife', 'ein-aus'];
 export const FARBEN = 8;
 /** Längen einer Taste in Schlägen (Viervierteltakt: 1 Schlag = 1/4, 4 Schläge = 1 Takt); null = frei. */
+export const RASTER = [0.25, 0.5, 1, 2, 4];   // Einrastraster in Schlägen
 export const LAENGEN = [null, 0.25, 0.5, 1, 2, 4, 8, 16];
 
 const zahl = (v, lo, hi, vorgabe) => { const n = typeof v === 'string' ? parseFloat(v) : v; return typeof n === 'number' && isFinite(n) ? Math.min(hi, Math.max(lo, n)) : vorgabe; };
@@ -29,7 +30,7 @@ export function padBereinigen(p) {
 }
 
 export function neuesSet(name, id) {
-    return { id: id || ('s' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6)), name: String(name || 'Set').slice(0, 32), bpm: 120, quant: false, pads: {} };
+    return { id: id || ('s' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6)), name: String(name || 'Set').slice(0, 32), bpm: 120, quant: false, raster: 1, klick: true, pads: {} };
 }
 
 export function setBereinigen(s) {
@@ -39,14 +40,14 @@ export function setBereinigen(s) {
         const i = parseInt(k, 10);
         if (String(i) === k && i >= 0 && i < GRENZEN.pads) pads[k] = padBereinigen(s.pads[k]);
     });
-    return { id: String(s.id || neuesSet().id), name: String(s.name || 'Set').slice(0, 32), bpm: Math.round(zahl(s.bpm, GRENZEN.bpmMin, GRENZEN.bpmMax, 120)), quant: s.quant === true, pads };
+    return { id: String(s.id || neuesSet().id), name: String(s.name || 'Set').slice(0, 32), bpm: Math.round(zahl(s.bpm, GRENZEN.bpmMin, GRENZEN.bpmMax, 120)), quant: s.quant === true, raster: RASTER.includes(s.raster) ? s.raster : 1, klick: s.klick !== false, pads };
 }
 
 export const padHolen = (set, i) => padBereinigen(set.pads[String(i)] || neuesPad());
 
 /** Nächster Schlag des Taktrasters ab `jetzt` (Sekunden der Audiouhr); `anker` ist der Zeitpunkt von Schlag 0. */
-export function naechsterSchlag(jetzt, anker, bpm) {
-    const d = 60 / zahl(bpm, GRENZEN.bpmMin, GRENZEN.bpmMax, 120), n = Math.ceil((jetzt - anker) / d - 1e-9);
+export function naechsterSchlag(jetzt, anker, bpm, schlaege) {
+    const d = 60 / zahl(bpm, GRENZEN.bpmMin, GRENZEN.bpmMax, 120) * (RASTER.includes(schlaege) ? schlaege : 1), n = Math.ceil((jetzt - anker) / d - 1e-9);
     return anker + Math.max(0, n) * d;
 }
 

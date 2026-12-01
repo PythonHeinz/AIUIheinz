@@ -2,7 +2,7 @@
 import { Heinz, HeinzStore, $ } from './base.js';
 import { D } from './i18n.js';
 import { S, KEY, t, msg, beiAenderung, emit, sichern, sofort, pad, padNr, padLeer, K, SP, GRENZEN, setVorladen, speicherInfo, usd, laden } from './state.js';
-import { neuesSet, setBereinigen, exportBauen, importPruefen } from '../mod/set.js';
+import { neuesSet, setBereinigen, exportBauen, importPruefen, RASTER } from '../mod/set.js';
 import * as Editor from './editor.js';
 
 function applyI18n() {
@@ -47,7 +47,8 @@ function setLeiste() {
     const i = speicherInfo();
     $('set-info').textContent = t('info', { p: i.pads, k: i.klaenge, mb: i.mb }) + (i.mb > GRENZEN.speicherWarnMB ? ' · ' + t('warnRAM', { mb: i.mb }) : '');
     $('kosten-summe').textContent = i.kosten > 0 ? t('kosten', { usd: usd(i.kosten) }) : '';
-    K.setzeTakt({ bpm: S.set.bpm, quant: S.set.quant });
+    $('set-raster').value = String(S.set.raster); $('set-klick').checked = S.set.klick;
+    K.setzeTakt({ bpm: S.set.bpm, quant: S.set.quant, raster: S.set.raster, klick: S.set.klick });
 }
 
 async function setWechseln(s) {
@@ -128,10 +129,26 @@ function leiste() {
     $('set-name').addEventListener('input', () => { S.set.name = $('set-name').value.slice(0, 32) || 'Set'; const e = S.sets.find((s) => s.id === S.set.id); if (e) e.name = S.set.name; $('set-titel').textContent = S.set.name; const o = Array.from($('set-wahl').options).find((x) => x.value === S.set.id); if (o) o.textContent = S.set.name; sichern(); });
     $('set-bpm').addEventListener('change', () => { const v = parseInt($('set-bpm').value, 10); S.set.bpm = Math.min(GRENZEN.bpmMax, Math.max(GRENZEN.bpmMin, isFinite(v) ? v : 120)); setLeiste(); sichern(); });
     $('set-quant').addEventListener('change', () => { S.set.quant = $('set-quant').checked; setLeiste(); sichern(); });
+    RASTER.forEach((r) => { const o = document.createElement('option'); o.value = String(r); $('set-raster').appendChild(o); });
+    const rasterTexte = () => Array.from($('set-raster').options).forEach((o) => { o.textContent = t('r_' + o.value.replace('.', '')); });
+    rasterTexte(); Heinz.onLang(rasterTexte); $('set-raster').value = String(S.set.raster);
+    $('set-raster').addEventListener('change', () => { S.set.raster = parseFloat($('set-raster').value); setLeiste(); sichern(); });
+    $('set-klick').addEventListener('change', () => { S.set.klick = $('set-klick').checked; setLeiste(); sichern(); });
+    $('takt').addEventListener('click', () => {
+        if (K.taktLaeuft()) { K.taktStopp(); return; }
+        K.starten();
+        K.setzeTakt({ bpm: S.set.bpm, quant: S.set.quant, raster: S.set.raster, klick: S.set.klick });
+        K.taktStart();
+    });
+    K.beiSchlag((b, an) => {
+        const lauf = an || b >= 0;
+        $('takt').classList.toggle('lauf', lauf); $('takt').setAttribute('aria-pressed', lauf ? 'true' : 'false');
+        document.querySelectorAll('#takt .hp-dots i').forEach((d, i) => d.classList.toggle('on', lauf && i === b));
+    });
     $('set-exp').addEventListener('click', exportieren);
     $('set-imp').addEventListener('click', () => $('set-imp-datei').click());
     $('set-imp-datei').addEventListener('change', () => { const f = $('set-imp-datei').files[0]; $('set-imp-datei').value = ''; importieren(f); });
-    $('stop').addEventListener('click', () => K.stoppAlles());
+    $('stop').addEventListener('click', () => { K.stoppAlles(); K.taktStopp(); });
     document.querySelectorAll('#modus button').forEach((b) => b.addEventListener('click', () => { S.modus = b.dataset.m; if (S.modus === 'spielen') Editor.schliessen(); modus(); }));
 }
 

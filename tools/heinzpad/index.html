@@ -25,6 +25,9 @@
             <label class="caps" for="set-bpm">BPM</label><input type="number" id="set-bpm" class="inp" min="40" max="240" step="1" inputmode="numeric">
             <label class="chkrow"><input type="checkbox" id="set-quant"> <span data-i="quant"></span></label>
         </div>
+        <label class="caps" for="set-raster" data-i="raster"></label>
+        <select id="set-raster" class="sel"></select>
+        <label class="chkrow"><input type="checkbox" id="set-klick" checked> <span data-i="klick"></span></label>
         <small class="help" data-i="quantHelp"></small>
         <div class="hp-row"><button type="button" class="pill" id="set-exp" data-i="export"></button><button type="button" class="pill" id="set-imp" data-i="import"></button></div>
         <input type="file" id="set-imp-datei" accept=".json,application/json" hidden>
@@ -96,6 +99,7 @@
 
 <footer class="hp-bar">
     <button type="button" class="pill danger hp-stop" id="stop"><span data-i="stopAlles"></span></button>
+    <button type="button" class="pill hp-takt" id="takt" aria-pressed="false"><span class="hp-tl" data-i="takt"></span><span class="hp-dots"><i></i><i></i><i></i><i></i></span></button>
 </footer>
 <script type="module" src="ui/main.js"></script>
 </body>

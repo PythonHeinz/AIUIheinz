@@ -61,3 +61,7 @@ A3
 ## Stand und Status
 
 Nur simuliert getestet, nicht am Gerät (Status `beta`). Ungeprüft am Pixel 9 Pro: wie klingen Wiedergabe und Schleifen, funktioniert die Aufnahme, was liefert Lyria und was kostet es wirklich (Handytest HP1 in docs/HANDYTEST.md). Der Ton läuft bewusst im Hintergrund und bei gesperrtem Bildschirm weiter; „Alles stoppen“ beendet ihn.
+
+## Takt-Geber und Einrastraster
+
+Unten neben „Alles stoppen“ startet der Knopf „Takt“ einen Klick im BPM des Sets; vier Punkte zeigen den Schlag (der erste, orange, ist die Eins). In den Set-Einstellungen legt das Einrastraster (1/16 bis 1 Takt) fest, wann eine angetippte Taste startet, wenn „Auf Takt einrasten“ an ist. Der Klick lässt sich dort abschalten.

@@ -19,6 +19,8 @@ ok(p.name.length === 24 && p.farbe === 7 && p.modus === 'einmal' && p.vol === 1 
 ok(S.padBereinigen(null).modus === 'einmal', 'padBereinigen null');
 const s = S.setBereinigen({ id: 'a', name: 'n', bpm: 999, quant: 'ja', pads: { '0': { klang: 'k1' }, '64': {}, 'x': {}, '5': { name: 'b' } } });
 ok(s.bpm === 240 && s.quant === false && Object.keys(s.pads).join() === '0,5', 'setBereinigen ' + JSON.stringify(s));
+ok(Math.abs(S.naechsterSchlag(10.1, 10, 120, 4) - 12) < 1e-9 && Math.abs(S.naechsterSchlag(10.1, 10, 120, 0.25) - 10.125) < 1e-9, 'Raster');
+ok(S.setBereinigen({ raster: 2, klick: false }).raster === 2 && S.setBereinigen({ raster: 3 }).raster === 1 && S.setBereinigen({ klick: false }).klick === false && S.setBereinigen({}).klick === true, 'Raster/Klick im Set');
 ok(S.naechsterSchlag(10, 10, 120) === 10 && Math.abs(S.naechsterSchlag(10.1, 10, 120) - 10.5) < 1e-9 && Math.abs(S.naechsterSchlag(10.5, 10, 120) - 10.5) < 1e-9, 'Schlagraster');
 const pl = S.plan({ start: 1, ende: 3, ton: 12, fadeOut: 5000 }, 10);
 ok(pl.start === 1 && pl.ende === 3 && pl.laenge === 2 && pl.rate === 2 && pl.uhr === 1 && pl.fadeOut === 0.5, 'plan ' + JSON.stringify(pl));
@@ -202,6 +204,24 @@ class Oberflaeche(unittest.TestCase):
             page.wait_for_function("document.querySelector('.hp-pad').classList.contains('an')", timeout=4000)
             page.click("#stop")
             page.wait_for_function("!document.querySelector('.hp-pad').classList.contains('an')", timeout=4000)
+            self.assertEqual(self.fehler, [])
+        finally:
+            ctx.close()
+
+    def test_takt_geber_und_raster(self):
+        ctx, page = self.seite()
+        try:
+            self.assertEqual(page.eval_on_selector_all("#set-raster option", "o => o.length"), 5)
+            page.evaluate("document.getElementById('setleiste').open = true")
+            page.select_option("#set-raster", "4")
+            page.click("#takt")
+            page.wait_for_function("document.getElementById('takt').classList.contains('lauf') && document.querySelectorAll('#takt .hp-dots i.on').length === 1", timeout=4000)
+            page.click("#takt")
+            page.wait_for_function("!document.getElementById('takt').classList.contains('lauf') && !document.querySelector('#takt .hp-dots i.on')", timeout=4000)
+            page.wait_for_timeout(1500)
+            page.reload(); page.wait_for_function("window.__heinzpadReady === true", timeout=8000)
+            page.evaluate("document.getElementById('setleiste').open = true")
+            self.assertEqual(page.input_value("#set-raster"), "4")
             self.assertEqual(self.fehler, [])
         finally:
             ctx.close()

@@ -11,15 +11,48 @@
  *   vorhoeren(buf, pad)             spielt mit den Einstellungen des Pads ohne Takt-Einrasten, Nummer -1
  *   laeuft(nr), anzahl(), stoppAlles(), stoppPad(nr)
  *   beiZustand(fn)                  fn(nr, läuft) bei Start und Ende einer Stimme
- *   setzeTakt({ bpm, quant })       Takt-Einrasten: neue Stimmen starten auf dem nächsten Schlag, Raster beginnt bei der ersten laufenden Stimme */
+ *   setzeTakt({ bpm, quant, raster, klick })   Takt-Einrasten: neue Stimmen starten auf dem nächsten Rasterpunkt (raster in Schlägen); Raster beginnt beim Takt-Geber oder bei der ersten laufenden Stimme
+ *   taktStart(), taktStopp(), taktLaeuft(), beiSchlag(fn)   Takt-Geber mit Klick; fn(schlag 0..3, an) bei jedem Schlag, fn(-1, false) beim Stopp */
 import { plan, naechsterSchlag } from './set.js';
 
-let ctx = null, master = null, bpm = 120, quant = false, anker = null;
+let ctx = null, master = null, bpm = 120, quant = false, raster = 1, klickAn = true, anker = null, tr = null;
 const stimmen = new Map(), cache = new Map(), hoerer = [];
 
 const meld = (nr, an) => hoerer.forEach((f) => { try { f(nr, an); } catch (e) { /* ein fehlerhafter Hörer stört die Klangmaschine nicht */ } });
 export const beiZustand = (fn) => { hoerer.push(fn); };
-export const setzeTakt = (o) => { bpm = o.bpm || 120; quant = o.quant === true; };
+export function setzeTakt(o) {
+    const neu = o.bpm || 120; raster = o.raster || 1; klickAn = o.klick !== false;
+    if (tr) { tr.klick = klickAn; if (neu !== bpm) { bpm = neu; tr.anker = ctx.currentTime + 0.06; tr.n = 0; anker = tr.anker; } }   // anderes Tempo: Raster neu ab jetzt
+    bpm = neu; quant = o.quant === true;
+}
+
+/* Takt-Geber: läuft unabhängig von den Tasten, spielt auf Wunsch einen Klick (Schlag 1 betont) und meldet den Schlag (0..3) an die Oberfläche; die Tasten rasten auf sein Raster ein. */
+const beatHoerer = [];
+export const beiSchlag = (fn) => { beatHoerer.push(fn); };
+export const taktLaeuft = () => !!tr;
+function klickAt(t, akzent) {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.frequency.value = akzent ? 1500 : 1000; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(akzent ? 0.5 : 0.3, t + 0.003); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
+    o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.06);
+}
+function tick() {
+    if (!tr) return;
+    while (tr.anker + tr.n * 60 / bpm < ctx.currentTime + 0.12) {
+        const t = tr.anker + tr.n * 60 / bpm, b = tr.n % 4, mine = tr;
+        if (tr.klick) klickAt(t, b === 0);
+        setTimeout(() => { if (tr === mine) beatHoerer.forEach((f) => { try { f(b, true); } catch (e) { /* Hörer stört nicht */ } }); }, Math.max(0, (t - ctx.currentTime) * 1000));
+        tr.n++;
+    }
+}
+export function taktStart() {
+    if (!ctx || tr) return;
+    tr = { anker: ctx.currentTime + 0.06, n: 0, klick: klickAn }; anker = tr.anker; tr.timer = setInterval(tick, 25); tick();
+}
+export function taktStopp() {
+    if (!tr) return;
+    clearInterval(tr.timer); tr = null; if (!stimmen.size) anker = null;
+    beatHoerer.forEach((f) => { try { f(-1, false); } catch (e) { /* weg */ } });
+}
 export const kontext = () => ctx;
 
 export async function starten() {
@@ -63,7 +96,7 @@ function abspielen(nr, pad, buf, opt) {
     let wann = t0 + 0.005;
     if (opt && opt.einrasten && quant) {
         if (anker === null) anker = t0;
-        wann = Math.max(wann, naechsterSchlag(t0 + 0.005, anker, bpm));
+        wann = Math.max(wann, naechsterSchlag(t0 + 0.005, anker, bpm, raster));
     }
     if (stimmen.has(nr)) beende(nr, false);
     const q = ctx.createBufferSource(), g = ctx.createGain();
@@ -76,7 +109,7 @@ function abspielen(nr, pad, buf, opt) {
         q.start(wann, p.start); q.stop(wann + p.uhr + 0.002);   // Ende auf der Uhr statt über den Dauer-Parameter (dessen Zeitbezug bei geänderter Tonhöhe uneinheitlich gelesen wird)
         if (p.fadeOut > 0) { g.gain.setValueAtTime(pad.vol, Math.max(wann + p.fadeIn, wann + p.uhr - p.fadeOut)); g.gain.linearRampToValueAtTime(0, wann + p.uhr); }
     }
-    q.onended = () => { if (stimmen.get(nr) === st) { stimmen.delete(nr); if (!stimmen.size) anker = null; meld(nr, false); } try { g.disconnect(); } catch (e) { /* weg */ } };
+    q.onended = () => { if (stimmen.get(nr) === st) { stimmen.delete(nr); if (!stimmen.size && !tr) anker = null; meld(nr, false); } try { g.disconnect(); } catch (e) { /* weg */ } };
     stimmen.set(nr, st); meld(nr, true);
 }
 

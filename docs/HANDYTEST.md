@@ -606,6 +606,7 @@ Nach `git pull` und `bash start.sh`: Hub › Werkzeuge › heinzPAD.
 - HP1.5: „Aufnehmen“: Mikrofon erlauben, zwei Sekunden sprechen, „Stopp“, Taste spielt die Aufnahme.
 - HP1.6: Online erlauben an, Google-Schlüssel gespeichert: „KI-Klang“, Modell Lyria 3 Clip, „A single dry kick drum hit“ beschreiben, Preis auf dem Knopf notieren, „Erzeugen“. Notieren: Dauer bis zum Klang, wie lang ist er (soll 30 s sein), taugt er als Einzelklang (Zuschnitt), Vermerk „KI-erzeugt“, Kosten in der Google-Abrechnung.
 - HP1.7: Set benennen, exportieren, Seite neu laden, Set importieren (neue Kopie mit Klängen); Seite neu laden: alles noch da. Zwölf Klänge laden: Info „im Speicher“ plausibel?
+- HP1.9: Unten „Takt“ tippen: Klick und vier Punkte (erster orange) laufen im BPM des Sets; Takt stoppt mit erneutem Tippen und mit „Alles stoppen“. Einrastraster 1/4 und 1 Takt probieren: landen Tasten sauber auf dem Raster, und wie eng klingt der Klick zum Punkt (Versatz)?
 - HP1.8: Ton läuft weiter, wenn die App im Hintergrund oder der Bildschirm gesperrt ist (wie HP0, jetzt mit Schleife).
 **Ergebnis:** steht aus.
 
