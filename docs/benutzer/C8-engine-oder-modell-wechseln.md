@@ -28,7 +28,7 @@ Wenn ein Modell zu langsam ist, nicht antwortet oder du Modelle vergleichen will
 
 1. Tippe oben im Dashboard auf den Modellchip („Tippen, um ein Modell zu wählen“). Du siehst: das Modellblatt mit der Modellliste. Oben stehen Suche („Modelle filtern“), zuletzt benutzte und Favoriten; die übrigen Modelle sind unter „Weitere Modelle“ eingeklappt.
 2. Tippe ein Modell an. Du siehst: der Ring wird orange (das Modell lädt), dann blau; bei Bereitschaft meldet die App „Modell bereit“.
-3. Engine wechseln: Wähle im Menü die Engine (Eintrag „Engine“; genauer Weg im neuen Menü: zu prüfen). Zur Wahl stehen Ollama, LiteRT-LM und, mit „Online erlauben“, die Online-Engines.
+3. Engine wechseln: Öffne `Verbindung & Datenschutz › Engine` (linke Seitenleiste) und wähle die Engine. Zur Wahl stehen Ollama, LiteRT-LM und, mit „Online erlauben“, die Online-Engines.
 4. Gibt es keine Modelle, steht „Keine Modelle gefunden. Modellnamen unten eintippen.“ Tippe den Namen von Hand ein.
 5. Der Heinz Chat wechselt dabei nicht mit: Er bleibt bei seiner zugewiesenen Konfiguration (A6).
 

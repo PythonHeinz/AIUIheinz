@@ -53,4 +53,8 @@ Einstieg für das Handbuch. Kapitel, die noch nicht geschrieben sind, stehen als
 | eine Konfiguration exportieren, importieren oder als Modelfile ausgeben | C6 |
 | im Dashboard ein Modell einstellen (Person, Prompt, Ton, Laufzeit) | C7 |
 | Engine oder Modell wechseln | C8 |
-| weitere Anwendungsfälle (C9 bis C25) | folgen |
+| Online-Modelle nutzen (optional) | C9 |
+| das Tempo messen und die beste Thread-Zahl finden | C10 |
+| Testreihen laufen lassen und exportieren | C11 |
+| das richtige Modell finden | C13 |
+| weitere Anwendungsfälle (C12, C14 bis C25) | folgen |

@@ -5,7 +5,7 @@ titel_de: Konfiguration anlegen
 titel_en: Create a configuration
 stand: 2026-12-01 (Version 1.0)
 status: beta
-pfad: Heinz Dashboard › Menü › Konfigurationen
+pfad: Heinz Dashboard › Konfigurationen
 voraussetzungen: [A6, C7]
 tags: [konfiguration, dashboard]
 ---
@@ -26,7 +26,7 @@ Wenn dir ein Zustand des Dashboards gefällt und du ihn wiederfinden oder dem He
 
 ## Schritte
 
-1. Öffne im Heinz Dashboard die Seite „Konfigurationen“ (Menü, linke Kerbe; genauer Weg: zu prüfen). Du siehst: das Feld „Name für die aktuellen Einstellungen“.
+1. Öffne im Heinz Dashboard die Seite „Konfigurationen“ (in der linken Seitenleiste). Du siehst: das Feld „Name für die aktuellen Einstellungen“.
 2. Tippe einen Namen ein und wähle „Speichern“. Du siehst: den neuen Eintrag in der Liste. Ohne Namen meldet die App, dass du zuerst einen Namen brauchst; ohne Modell, dass du zuerst ein Modell wählen sollst.
 3. Speicherst du erneut unter demselben Namen mit gleichem Modell und gleicher Engine, ersetzt der neue Eintrag den alten. Passt der aktuelle Stand zu einer vorhandenen Konfiguration, steht an ihr „Speichern (überschreiben)“.
 4. Zum späteren Laden wähle die Konfiguration und tippe „Laden“. Du siehst: Person, Prompt, Ton und Laufzeit wie gespeichert. Gehört sie zu einer anderen Engine, wechselt das Dashboard auf diese Engine (Meldung „Engine auf … gewechselt“).

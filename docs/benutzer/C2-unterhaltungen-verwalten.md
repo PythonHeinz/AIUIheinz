@@ -43,7 +43,7 @@ Die Unterhaltung erscheint unter dem neuen Titel, ist angepinnt oder ist aus der
 | Symptom | Ursache | Lösung |
 |---|---|---|
 | Liste leer, obwohl du Gespräche hattest | App und Browsertab haben getrennten Speicher | Dort nachsehen, wo du sie geführt hast (A2) |
-| „Speicher voll“ oder Browserspeicher zu mehr als 80 % voll | viele oder große Unterhaltungen | Alte Unterhaltungen löschen oder im Dashboard unter `Menü › Info, Sicherung, Update` eine Sicherung exportieren |
+| „Speicher voll“ oder Browserspeicher zu mehr als 80 % voll | viele oder große Unterhaltungen | Alte Unterhaltungen löschen oder im Dashboard unter `App › Info, Sicherung, Update` eine Sicherung exportieren |
 | Unterhaltungen weg nach „Sicherung importieren“ | Import ersetzt Chats und Einstellungen auf dem Gerät | Vor dem Import immer erst exportieren |
 
 ## Siehe auch
