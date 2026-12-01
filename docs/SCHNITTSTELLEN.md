@@ -608,3 +608,5 @@ Unterschiede zu Ollama: Ollama setzt das Schema in der Dekodierung durch; die Op
 Gemessen am Gerät (01.12.2026, 13:59): Groq mit falschem Schlüssel, Aufruf `chat` mit Schema: `kind=key`, `code=HTTP`, HTTP 401 nach 112 ms (Groq-Antwort „Invalid API Key“); der Aufruf von außen aus dem Browser ist also nicht durch CORS blockiert (POST).
 
 Gemessen am Gerät (01.12.2026, 14:01): Flugmodus, Groq: `kind=netz` (Angabe des Entwicklers); „Online erlauben“ aus, Groq: `kind=aus`, `code=ONLINE_BLOCKED` nach 3 ms, keine Anfrage nach außen.
+
+Gemessen am Gerät (01.12.2026, 14:03): Engine „Custom“ mit der Adresse der Google-Kompatibilitätsroute (Engine `gemini-compat`), Modell `gemini-3.5-flash-lite`, `response_format` mit `json_schema`: gültiges JSON mit allen drei Feldern, 1099 ms. Damit ist der OpenAI-Pfad des JSON-Modus für diese Route gemessen (Status `gemessen`). Die **native** Route (`responseJsonSchema`) ist am Gerät noch nicht gemessen.

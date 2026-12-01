@@ -136,7 +136,7 @@
     },
     "gemini-compat": {
       "label": "Google AI Studio, OpenAI-compatible route",
-      "json": { "mode": "schema", "status": "drittquelle", "note": "response_format json_schema on the compatible route (third-party reference), not measured" },
+      "json": { "mode": "schema", "status": "gemessen", "note": "response_format json_schema on the compatible route; measured on the device 01.12.2026 (gemini-3.5-flash-lite, valid JSON with all schema fields, 1.1 s)" },
       "baseUrl": "https://generativelanguage.googleapis.com/v1beta/openai",
       "keyHeader": "Authorization: Bearer",
       "params": {
