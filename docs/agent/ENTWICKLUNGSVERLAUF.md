@@ -1423,3 +1423,5 @@ HP0 am Pixel 9 Pro ausgewertet (48 kHz, Antippen bis Klang etwa 46 ms, bis 32 St
 
 - Handytest 01.12.2026 14:40: Laden über die Modellseite läuft (POST /api/pull, 36 %). Der scharfgestellte Löschknopf stand ohne Absicht rot da, deshalb fällt er nach 4 s zurück. Offen am Gerät: Löschen.
 - Handytest 01.12.2026 14:44: Stufe 2 komplett bestätigt (Laden mit Fortschritt, Löschen mit Zweitipp, `aus` ohne Haken); CORS für POST /api/pull und DELETE /api/delete von localhost:3000 offen gewesen, jetzt belegt.
+- **Bedienung überarbeitet (Handytest 01.12.2026 14:53, Lyria funktioniert):** Editor ist jetzt ein eigenes Fenster über dem Tastenfeld (fester Kopf mit Tastenname, Anhören, Fertig; eigener Bildlauf; „Alles stoppen“ bleibt sichtbar) statt eines Blocks unter dem Feld mit `scrollIntoView`. Wiedergabeart (Einmal/Halten/Schleife/Ein-Aus) steht direkt unter dem Klang und als Symbol auf jeder Taste. Hinweistext erklärt Spielen gegen Bearbeiten, im Bearbeiten-Modus gestrichelter Rahmen und Stiftsymbol. Meldungen schweben als Hinweis über der unteren Leiste (7 s) und verschieben das Feld nicht mehr. Nur simuliert getestet.
+

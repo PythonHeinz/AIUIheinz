@@ -13,7 +13,8 @@ const hoerer = [];
 export const beiAenderung = (fn) => hoerer.push(fn);
 export const emit = (was) => hoerer.forEach((f) => f(was));
 
-export function msg(text, kind) { const m = $('msg'); m.textContent = text || ''; m.className = 'help' + (kind ? ' ' + kind : ''); m.hidden = !text; }
+let msgTimer = null;
+export function msg(text, kind) { const m = $('msg'); clearTimeout(msgTimer); m.textContent = text || ''; m.className = kind || ''; m.hidden = !text; if (text) msgTimer = setTimeout(() => { m.hidden = true; }, 7000); }   // schwebender Hinweis: verschiebt nie das Feld
 
 let timer = null;
 /** Schreibt Set und Auswahl sofort (vor Setwechsel, beim Ausblenden der Seite). */

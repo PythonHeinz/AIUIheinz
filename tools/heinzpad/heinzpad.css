@@ -1,5 +1,5 @@
 /* tools/heinzpad/heinzpad.css – nur heinzPAD (Präfix hp-). Gemeinsame Bausteine kommen aus lib/core.css. */
-.hp { padding-bottom: 130px; }
+.hp { padding-bottom: 110px; }
 .hp-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; align-items: center; }
 .hp-row .inp { width: 90px; margin: 0; }
 .hp-bpm .caps { margin: 0; }
@@ -29,4 +29,17 @@
 .hp-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; display: flex; gap: 10px; align-items: center; padding: 10px 14px max(10px, env(safe-area-inset-bottom)); background: var(--surf); border-top: 1px solid var(--line); }
 .hp-stop { flex: 1; min-height: 52px; font-weight: 700; font-size: 1rem; }
 .hp-bar .seg2 { margin: 0; flex: 1.2; } .hp-bar .seg2 button { flex: 1; min-height: 44px; }
-.hp .help.warn, #msg.warn { color: var(--red); }
+#msg { position: fixed; left: 12px; right: 12px; bottom: 82px; z-index: 70; padding: 10px 14px; border-radius: 12px; background: var(--card); border: 1px solid var(--ol); color: var(--txt); font-size: .84rem; line-height: 1.4; box-shadow: 0 6px 20px rgba(0,0,0,.35); }
+#msg[hidden] { display: none; } #msg.warn { border-color: var(--red); }
+/* Editor: eigenes Fenster über dem Feld, eigener Bildlauf; die untere Leiste mit „Alles stoppen“ bleibt frei */
+.hp-editor { position: fixed; left: 0; right: 0; top: 0; bottom: 72px; z-index: 40; background: var(--bg); display: flex; flex-direction: column; }
+.hp-editor[hidden] { display: none; }
+.hp-edkopf { display: flex; gap: 8px; align-items: center; padding: 10px 14px; border-bottom: 1px solid var(--line); background: var(--surf); }
+.hp-edkopf b { flex: 1; font-size: 1rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hp-edkoerper { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 12px 16px 28px; }
+body.hp-ed-offen { overflow: hidden; }
+.hp-pad .hp-m { position: absolute; bottom: 4px; right: 6px; font: 600 .7rem var(--font); font-style: normal; color: var(--sub); }
+.hp-pad.an .hp-m { color: #fff; }
+body[data-modus="bearbeiten"] .hp-grid { outline: 2px dashed var(--acc); outline-offset: 4px; border-radius: 12px; }
+body[data-modus="bearbeiten"] .hp-pad:not(.leer)::after { content: "\270E"; position: absolute; top: 3px; right: 6px; font-size: .8rem; color: var(--sub); }
+#modus-hinweis { min-height: 2.8em; }

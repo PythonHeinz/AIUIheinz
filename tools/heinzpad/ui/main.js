@@ -12,6 +12,7 @@ function applyI18n() {
     document.title = 'AIUIheinz · ' + t('title');
 }
 
+const MODIKON = { einmal: '\u25B6', halten: '\u270B', schleife: '\u21BB', 'ein-aus': '\u23FB' };
 function raster() {
     const g = $('grid'); g.textContent = '';
     for (let i = 0; i < GRENZEN.bank; i++) {
@@ -20,7 +21,8 @@ function raster() {
         b.dataset.nr = nr; b.setAttribute('aria-label', t('padNr', { n: nr + 1 }) + (p.name ? ': ' + p.name : ''));
         const n = document.createElement('i'); n.textContent = String(i + 1);
         const l = document.createElement('span'); l.textContent = p.name || (p.klang ? '' : t('leerPad'));
-        b.append(n, l);
+        const ic = document.createElement('em'); ic.className = 'hp-m'; ic.textContent = p.klang ? MODIKON[p.modus] : ''; ic.title = p.klang ? t('m_' + p.modus) : '';
+        b.append(n, l, ic);
         const meta = p.klang && S.klaenge.get(p.klang);
         if (meta && meta.ki) { const k = document.createElement('em'); k.className = 'hp-ki'; k.textContent = 'KI'; b.appendChild(k); }
         g.appendChild(b);
@@ -35,7 +37,7 @@ function banken() {
         h.appendChild(x);
     }
 }
-function modus() { document.querySelectorAll('#modus button').forEach((b) => b.classList.toggle('on', b.dataset.m === S.modus)); document.body.dataset.modus = S.modus; }
+function modus() { document.querySelectorAll('#modus button').forEach((b) => b.classList.toggle('on', b.dataset.m === S.modus)); document.body.dataset.modus = S.modus; $('modus-hinweis').textContent = t(S.modus === 'spielen' ? 'hinSpielen' : 'hinBearbeiten'); }
 function setLeiste() {
     $('set-titel').textContent = S.set.name;
     const w = $('set-wahl'); w.textContent = '';
@@ -148,7 +150,7 @@ function leiste() {
     K.beiZustand((nr, an) => { const el = $('grid').querySelector('[data-nr="' + nr + '"]'); if (el) el.classList.toggle('an', an); });
     beiAenderung(() => { raster(); setLeiste(); });
     banken(); modus(); raster(); setLeiste();
-    Heinz.onLang(() => { applyI18n(); banken(); raster(); setLeiste(); });
+    Heinz.onLang(() => { applyI18n(); banken(); modus(); raster(); setLeiste(); });
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') sofort(); });
     window.addEventListener('pagehide', sofort);
     window.__heinzpadReady = true;

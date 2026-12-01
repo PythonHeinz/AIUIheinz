@@ -9,8 +9,8 @@ let nr = null, rec = null, abbruch = null, wavePuf = null, letzte = '';
 const lang = () => Heinz.lang === 'de' ? 'de' : 'en';
 
 export const offen = () => nr !== null;
-export function oeffnen(n) { nr = n; S.sel = n; $('editor').hidden = false; zeichnen(); emit('sel'); $('editor').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
-export function schliessen() { nr = null; S.sel = null; $('editor').hidden = true; emit('sel'); }
+export function oeffnen(n) { nr = n; S.sel = n; $('editor').hidden = false; document.body.classList.add('hp-ed-offen'); $('editor').querySelector('.hp-edkoerper').scrollTop = 0; zeichnen(); emit('sel'); }
+export function schliessen() { if (rec) rec.stoppen(); nr = null; S.sel = null; $('editor').hidden = true; document.body.classList.remove('hp-ed-offen'); emit('sel'); }
 
 async function klangMeta() { const p = pad(nr); return p.klang ? S.klaenge.get(p.klang) || null : null; }
 
@@ -43,7 +43,7 @@ function werte() {
 export async function zeichnen() {
     if (nr === null) return;
     const p = pad(nr), meta = await klangMeta();
-    $('ed-titel').textContent = t('padNr', { n: nr + 1 });
+    $('ed-titel').textContent = t('padNr', { n: nr + 1 }) + (p.name ? ' · ' + p.name : '');
     if (document.activeElement !== $('ed-name')) $('ed-name').value = p.name;
     document.querySelectorAll('#ed-farben button').forEach((b) => b.classList.toggle('on', +b.dataset.f === p.farbe));
     document.querySelectorAll('#ed-modus button').forEach((b) => b.classList.toggle('on', b.dataset.m === p.modus));
