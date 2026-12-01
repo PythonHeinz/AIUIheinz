@@ -1,0 +1,18 @@
+{
+  "id": "avprompt",
+  "name": {
+    "en": "AVprompt",
+    "de": "AVprompt"
+  },
+  "desc": {
+    "en": "Build a good prompt for an image or video model step by step: scene, camera, light, style. Works offline.",
+    "de": "Schritt für Schritt einen guten Prompt für ein Bild- oder Videomodell zusammenstellen: Szene, Kamera, Licht, Stil. Funktioniert offline."
+  },
+  "icon": "🎬",
+  "entry": "tools/avprompt/index.html",
+  "color": "green",
+  "status": "placeholder",
+  "order": 26,
+  "area": "tools",
+  "symbol": "i-sparkle"
+}
