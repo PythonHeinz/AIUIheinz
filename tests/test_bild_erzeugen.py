@@ -180,6 +180,7 @@ class ErzeugenTest(unittest.TestCase):
         self.assertIn("Draw an ASCII process diagram of the repair", prompt, "the earlier user text is context")
         self.assertIn("Assistant:", prompt)
         self.assertTrue(prompt.rstrip().endswith("Request: A picture of this diagram in modern style"), prompt)
+        self.assertIn("with conversation", page.inner_text(".msg.a.ki .ki-badge"), "the note under the image says the conversation went along")
         self.assertEqual(self.errors, [])
 
     def test_job_context_prefers_the_newest_text_skips_earlier_jobs_and_images_and_respects_the_limit(self):
