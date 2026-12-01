@@ -1,0 +1,292 @@
+{
+ "version": 1,
+ "stand": "2026-12-01",
+ "hinweis": {
+  "en": "Output profiles. No model IDs are stored; a profile describes how a prompt is shaped, not which model version runs.",
+  "de": "Ausgabeprofile. Es werden keine Modell-IDs gespeichert; ein Profil beschreibt die Form des Prompts, nicht welche Modellversion läuft."
+ },
+ "werte": {
+  "satzform": [
+   "absatz",
+   "saetze",
+   "abschnitte",
+   "stichworte"
+  ],
+  "ausschluss": [
+   "keiner",
+   "positiv",
+   "liste",
+   "ende",
+   "parameter"
+  ],
+  "formatort": [
+   "prompt",
+   "parameter",
+   "ende",
+   "unbekannt"
+  ]
+ },
+ "profile": [
+  {
+   "id": "gemini-bild",
+   "name": "Gemini Bild (Nano Banana)",
+   "anbieter": "Google",
+   "art": "bild",
+   "satzform": "absatz",
+   "ausschluss": "positiv",
+   "formatort": "prompt",
+   "reihenfolge": [
+    "stil",
+    "kunst",
+    "kamera",
+    "subjekt",
+    "mode",
+    "handlung",
+    "ort",
+    "epoche",
+    "tageszeit",
+    "wetter",
+    "licht",
+    "stimmung",
+    "farbwirkung",
+    "textimbild",
+    "format"
+   ],
+   "hinweise": {
+    "en": "Write one flowing description, not a keyword list. Name aspect ratio in the prompt. Describe exclusions positively (for example 'empty street' instead of 'no cars'). Put exact text in quotation marks and describe the font.",
+    "de": "Eine zusammenhängende Beschreibung schreiben, keine Stichwortliste. Seitenverhältnis im Prompt nennen. Ausschlüsse positiv umschreiben (zum Beispiel 'leere Straße' statt 'keine Autos'). Genauen Text in Anführungszeichen setzen und die Schrift beschreiben."
+   },
+   "quellen": [
+    "Q04",
+    "Q05",
+    "Q06",
+    "Q42"
+   ],
+   "geprueft": "2026-12-01"
+  },
+  {
+   "id": "veo",
+   "name": "Veo",
+   "anbieter": "Google",
+   "art": "video",
+   "satzform": "saetze",
+   "ausschluss": "liste",
+   "formatort": "parameter",
+   "reihenfolge": [
+    "kamera",
+    "bewegung",
+    "tempo",
+    "subjekt",
+    "mode",
+    "handlung",
+    "ort",
+    "epoche",
+    "tageszeit",
+    "wetter",
+    "licht",
+    "stimmung",
+    "farbwirkung",
+    "stil",
+    "kunst",
+    "schnitt",
+    "ton"
+   ],
+   "hinweise": {
+    "en": "One moment per clip. Name sound explicitly in its own sentences; write dialogue after the speaker's action with a colon and without quotation marks. List unwanted things instead of using 'no' or 'not'. Aspect ratio and duration are API values (16:9 or 9:16; 8 s in the Gemini API, 4, 6 or 8 s on Vertex).",
+    "de": "Ein Moment je Clip. Ton ausdrücklich in eigenen Sätzen nennen; Dialog nach der Handlung des Sprechers mit Doppelpunkt und ohne Anführungszeichen. Unerwünschtes als Liste nennen statt mit 'kein' oder 'nicht'. Seitenverhältnis und Dauer sind API-Werte (16:9 oder 9:16; 8 s im Gemini API, 4, 6 oder 8 s auf Vertex)."
+   },
+   "quellen": [
+    "Q01",
+    "Q02",
+    "Q03",
+    "Q08",
+    "Q41"
+   ],
+   "geprueft": "2026-12-01"
+  },
+  {
+   "id": "omni",
+   "name": "Gemini Omni Flash",
+   "anbieter": "Google",
+   "art": "video",
+   "satzform": "saetze",
+   "ausschluss": "positiv",
+   "formatort": "parameter",
+   "reihenfolge": [
+    "schnitt",
+    "kamera",
+    "bewegung",
+    "tempo",
+    "subjekt",
+    "mode",
+    "handlung",
+    "ort",
+    "epoche",
+    "tageszeit",
+    "wetter",
+    "licht",
+    "stimmung",
+    "farbwirkung",
+    "stil",
+    "kunst",
+    "ton"
+   ],
+   "hinweise": {
+    "en": "Without instructions the model builds a short multi-shot sequence. For one take say 'single continuous shot, no scene cuts' (also 'oner'); for a fixed camera 'static' or 'locked off'. Describe the sound yourself, otherwise the model invents it. For edits keep the instruction short and add 'everything else unchanged'.",
+    "de": "Ohne Vorgabe baut das Modell eine kurze Folge mehrerer Einstellungen. Für eine Einstellung 'single continuous shot, no scene cuts' sagen (auch 'oner'); für feste Kamera 'static' oder 'locked off'. Ton selbst beschreiben, sonst erfindet ihn das Modell. Bei Bearbeitungen die Anweisung kurz halten und 'alles andere unverändert' ergänzen."
+   },
+   "quellen": [
+    "Q02",
+    "Q10",
+    "Q25",
+    "Q26",
+    "Q27"
+   ],
+   "geprueft": "2026-12-01",
+   "unsicher": {
+    "en": "Duration limits conflict between third-party sources; the official page could not be read.",
+    "de": "Dauergrenzen widersprechen sich zwischen Drittquellen; die offizielle Seite war nicht lesbar."
+   }
+  },
+  {
+   "id": "openai-bild",
+   "name": "OpenAI Bild (GPT Image)",
+   "anbieter": "OpenAI",
+   "art": "bild",
+   "satzform": "abschnitte",
+   "ausschluss": "ende",
+   "formatort": "parameter",
+   "reihenfolge": [
+    "szene",
+    "ort",
+    "tageszeit",
+    "wetter",
+    "epoche",
+    "kamera",
+    "subjekt",
+    "mode",
+    "handlung",
+    "licht",
+    "stimmung",
+    "farbwirkung",
+    "stil",
+    "kunst",
+    "textimbild",
+    "beibehalten",
+    "ausschluss"
+   ],
+   "hinweise": {
+    "en": "Order: purpose, scene and composition, subject with pose and action, details (material, light, color, texture), constraints last. Say 'photograph' explicitly. Lens, focal length and film type act as appearance hints, not exact simulation. For edits say 'change only X' and list what stays.",
+    "de": "Reihenfolge: Zweck, Szene und Komposition, Motiv mit Pose und Handlung, Details (Material, Licht, Farbe, Textur), Einschränkungen zuletzt. 'Fotografie' ausdrücklich sagen. Linse, Brennweite und Filmtyp wirken als Aussehenshinweise, nicht als genaue Simulation. Bei Bearbeitungen 'ändere nur X' sagen und aufzählen, was bleibt."
+   },
+   "quellen": [
+    "Q13",
+    "Q14"
+   ],
+   "geprueft": "2026-12-01"
+  },
+  {
+   "id": "flux",
+   "name": "Flux",
+   "anbieter": "Black Forest Labs",
+   "art": "bild",
+   "satzform": "absatz",
+   "ausschluss": "keiner",
+   "formatort": "unbekannt",
+   "reihenfolge": [
+    "subjekt",
+    "mode",
+    "handlung",
+    "ort",
+    "epoche",
+    "tageszeit",
+    "wetter",
+    "kamera",
+    "licht",
+    "stimmung",
+    "farbwirkung",
+    "stil",
+    "kunst",
+    "textimbild"
+   ],
+   "hinweise": {
+    "en": "Put the most important thing first. No negative prompt in FLUX 3 Image and FLUX.2 [pro]/[max]; describe what you want instead. Details vary by model version.",
+    "de": "Das Wichtigste zuerst. Bei FLUX 3 Image und FLUX.2 [pro]/[max] gibt es keinen Negativprompt; beschreibe stattdessen, was du willst. Einzelheiten hängen von der Modellversion ab."
+   },
+   "quellen": [
+    "Q11",
+    "Q12"
+   ],
+   "geprueft": "2026-12-01"
+  },
+  {
+   "id": "midjourney",
+   "name": "Midjourney",
+   "anbieter": "Midjourney",
+   "art": "bild",
+   "satzform": "stichworte",
+   "ausschluss": "parameter",
+   "formatort": "ende",
+   "reihenfolge": [
+    "subjekt",
+    "mode",
+    "handlung",
+    "ort",
+    "epoche",
+    "tageszeit",
+    "wetter",
+    "kamera",
+    "licht",
+    "stimmung",
+    "farbwirkung",
+    "stil",
+    "kunst",
+    "format",
+    "ausschluss"
+   ],
+   "hinweise": {
+    "en": "Text plus a parameter line at the end: --ar for aspect ratio, --no for exclusions; also --stylize, --chaos, --weird, --seed. The parameter page lists no term effects, so only the output form is supported.",
+    "de": "Text plus Parameterzeile am Ende: --ar für das Seitenverhältnis, --no für Ausschlüsse; außerdem --stylize, --chaos, --weird, --seed. Die Parameterseite nennt keine Begriffswirkungen, daher wird nur die Ausgabeform unterstützt."
+   },
+   "quellen": [
+    "Q15"
+   ],
+   "geprueft": "2026-12-01"
+  },
+  {
+   "id": "runway",
+   "name": "Runway",
+   "anbieter": "Runway",
+   "art": "video",
+   "satzform": "saetze",
+   "ausschluss": "positiv",
+   "formatort": "parameter",
+   "reihenfolge": [
+    "kamera",
+    "bewegung",
+    "tempo",
+    "ort",
+    "subjekt",
+    "mode",
+    "handlung",
+    "epoche",
+    "tageszeit",
+    "wetter",
+    "licht",
+    "stimmung",
+    "farbwirkung",
+    "stil",
+    "kunst"
+   ],
+   "hinweise": {
+    "en": "Camera first. Add a speed word to every movement. One movement per clip. For image to video describe only the motion, not the picture again. Phrase everything positively.",
+    "de": "Kamera zuerst. Jede Bewegung mit einem Tempowort verbinden. Eine Bewegung je Clip. Bei Bild zu Video nur die Bewegung beschreiben, nicht das Bild noch einmal. Alles positiv formulieren."
+   },
+   "quellen": [
+    "Q16",
+    "Q17"
+   ],
+   "geprueft": "2026-12-01"
+  }
+ ]
+}

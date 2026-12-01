@@ -1,0 +1,445 @@
+{
+ "stand": "2026-12-01",
+ "quellen": [
+  {
+   "id": "Q01",
+   "titel": "Google Cloud, Veo video generation prompt guide",
+   "art": "offiziell",
+   "gelesen": "Hauptteil",
+   "abgerufen": "2026-12-01",
+   "url": "https://docs.cloud.google.com/vertex-ai/generative-ai/docs/video/video-gen-prompt-guide"
+  },
+  {
+   "id": "Q02",
+   "titel": "Google Cloud, Best practices for Gemini Omni and Veo videos",
+   "art": "offiziell",
+   "gelesen": "ganz",
+   "abgerufen": "2026-12-01",
+   "url": "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/video/best-practice"
+  },
+  {
+   "id": "Q03",
+   "titel": "Google Cloud Blog, Ultimate prompting guide for Veo 3.1",
+   "art": "offiziell",
+   "gelesen": "nur Auszug (Auflösung, Seitenverhältnis, Clip-Längen)",
+   "abgerufen": "2026-12-01",
+   "url": "https://cloud.google.com/blog/products/ai-machine-learning/ultimate-prompting-guide-for-veo-3-1"
+  },
+  {
+   "id": "Q04",
+   "titel": "Google DeepMind, Gemini Image (Nano Banana) prompt guide",
+   "art": "offiziell",
+   "gelesen": "ganz",
+   "abgerufen": "2026-12-01",
+   "url": "https://deepmind.google/models/gemini-image/prompt-guide/"
+  },
+  {
+   "id": "Q05",
+   "titel": "Google Developers Blog, How to prompt Gemini 2.5 Flash Image",
+   "art": "offiziell",
+   "gelesen": "ganz",
+   "abgerufen": "2026-12-01",
+   "url": "https://developers.googleblog.com/en/how-to-prompt-gemini-2-5-flash-image-generation-for-the-best-results/"
+  },
+  {
+   "id": "Q06",
+   "titel": "Gemini API, Image generation",
+   "art": "offiziell",
+   "gelesen": "erste 100.000 von 238.000 Zeichen",
+   "abgerufen": "2026-12-01",
+   "url": "https://ai.google.dev/gemini-api/docs/image-generation"
+  },
+  {
+   "id": "Q07",
+   "titel": "Gemini API, Imagen (Hinweisseite)",
+   "art": "offiziell",
+   "gelesen": "ganz (nur Abschaltungshinweis)",
+   "abgerufen": "2026-12-01",
+   "url": "https://ai.google.dev/gemini-api/docs/imagen-prompt-guide"
+  },
+  {
+   "id": "Q08",
+   "titel": "Gemini API, Veo 3.1 (Hinweis zur Abschaltung)",
+   "art": "offiziell",
+   "gelesen": "nur Auszug",
+   "abgerufen": "2026-12-01",
+   "url": "https://ai.google.dev/gemini-api/docs/veo"
+  },
+  {
+   "id": "Q09",
+   "titel": "Gemini API, Gemini Omni Flash",
+   "art": "offiziell",
+   "gelesen": "nur Auszug (Abruf der Seite war gesperrt)",
+   "abgerufen": "2026-12-01",
+   "url": "https://ai.google.dev/gemini-api/docs/omni"
+  },
+  {
+   "id": "Q10",
+   "titel": "Google DeepMind, Gemini Omni prompt guide",
+   "art": "offiziell",
+   "gelesen": "nur Auszug",
+   "abgerufen": "2026-12-01",
+   "url": "https://deepmind.google/models/gemini-omni/prompt-guide/"
+  },
+  {
+   "id": "Q11",
+   "titel": "Black Forest Labs, FLUX Prompt Reference",
+   "art": "offiziell",
+   "gelesen": "ganz",
+   "abgerufen": "2026-12-01",
+   "url": "https://docs.bfl.ai/guides/prompting_unified_reference.md"
+  },
+  {
+   "id": "Q12",
+   "titel": "Black Forest Labs, Prompting fundamentals",
+   "art": "offiziell",
+   "gelesen": "nur Auszug",
+   "abgerufen": "2026-12-01",
+   "url": "https://docs.bfl.ai/guides/prompting_guide_t2i_fundamentals"
+  },
+  {
+   "id": "Q13",
+   "titel": "OpenAI, GPT Image prompting guide",
+   "art": "offiziell",
+   "gelesen": "erste 100.000 von 203.000 Zeichen",
+   "abgerufen": "2026-12-01",
+   "url": "https://developers.openai.com/api/docs/guides/image-prompting"
+  },
+  {
+   "id": "Q14",
+   "titel": "OpenAI Cookbook, GPT Image Prompting Guide (21.04.2026)",
+   "art": "offiziell",
+   "gelesen": "nur Auszug",
+   "abgerufen": "2026-12-01",
+   "url": "https://developers.openai.com/cookbook/examples/multimodal/image-gen-models-prompting-guide"
+  },
+  {
+   "id": "Q15",
+   "titel": "Midjourney, Parameter List",
+   "art": "offiziell",
+   "gelesen": "Hauptteil",
+   "abgerufen": "2026-12-01",
+   "url": "https://docs.midjourney.com/parameter-list"
+  },
+  {
+   "id": "Q16",
+   "titel": "Runway, AI camera prompts",
+   "art": "offiziell",
+   "gelesen": "ganz",
+   "abgerufen": "2026-12-01",
+   "url": "https://runway.com/resources/ai-camera-prompts"
+  },
+  {
+   "id": "Q17",
+   "titel": "Runway, AI video prompting guide",
+   "art": "offiziell",
+   "gelesen": "nur Auszug",
+   "abgerufen": "2026-12-01",
+   "url": "https://runway.com/resources/ai-video-prompting-guide"
+  },
+  {
+   "id": "Q18",
+   "titel": "Google Cloud, Prompt and image attribute guide (Imagen)",
+   "art": "offiziell",
+   "gelesen": "nur Auszug (Kategorien)",
+   "abgerufen": "2026-12-01",
+   "url": "https://docs.cloud.google.com/vertex-ai/generative-ai/docs/image/img-gen-prompt-guide"
+  },
+  {
+   "id": "Q19",
+   "titel": "MasterClass, Guide to the Film Noir Style",
+   "art": "fach",
+   "gelesen": "Auszug",
+   "abgerufen": "2026-12-01",
+   "url": "https://masterclass.com/articles/guide-to-the-film-noir-style"
+  },
+  {
+   "id": "Q20",
+   "titel": "PetaPixel, Low-key black-and-white style of film noir",
+   "art": "fach",
+   "gelesen": "Auszug",
+   "abgerufen": "2026-12-01",
+   "url": "https://petapixel.com/2015/07/04/a-look-at-the-striking-low-key-black-and-white-style-of-film-noir-cinema"
+  },
+  {
+   "id": "Q21",
+   "titel": "Fiveable, Film noir (Lehrseite)",
+   "art": "fach",
+   "gelesen": "Auszug",
+   "abgerufen": "2026-12-01",
+   "url": "https://library.fiveable.me/film-history-and-form/unit-2/film-noir/study-guide/ox6tJnwXH2l0aADA"
+  },
+  {
+   "id": "Q22",
+   "titel": "Storyblocks, What is color grading",
+   "art": "fach",
+   "gelesen": "Auszug",
+   "abgerufen": "2026-12-01",
+   "url": "https://storyblocks.com/resources/blog/what-is-color-grading"
+  },
+  {
+   "id": "Q23",
+   "titel": "getimg.ai, Film Looks Explained",
+   "art": "dritt",
+   "gelesen": "Auszug",
+   "abgerufen": "2026-12-01",
+   "url": "https://getimg.ai/blog/film-looks-explained"
+  },
+  {
+   "id": "Q24",
+   "titel": "O'Reilly, Color Correction Look Book, Kap. 2 Bleach Bypass",
+   "art": "fach",
+   "gelesen": "Auszug",
+   "abgerufen": "2026-12-01",
+   "url": "https://oreilly.com/library/view/color-correction-look/9780133818482/ch02.html"
+  },
+  {
+   "id": "Q25",
+   "titel": "OpenArt, Gemini Omni Flash Prompt Guide (02.07.2026)",
+   "art": "dritt",
+   "gelesen": "Auszug",
+   "abgerufen": "2026-12-01",
+   "url": "https://openart.ai/blog/gemini-omni-flash-prompt-guide/"
+  },
+  {
+   "id": "Q26",
+   "titel": "Morphic, Gemini Omni Flash 1.1 und 1.2 Guide",
+   "art": "dritt",
+   "gelesen": "Auszug",
+   "abgerufen": "2026-12-01",
+   "url": "https://morphic.com/resources/how-to/gemini-omni-flash-1-1-guide"
+  },
+  {
+   "id": "Q27",
+   "titel": "Picsart, Gemini Omni Prompts",
+   "art": "dritt",
+   "gelesen": "Auszug",
+   "abgerufen": "2026-12-01",
+   "url": "https://picsart.com/blog/?p=263286"
+  },
+  {
+   "id": "Q28",
+   "titel": "Veed, Veo 3 prompts",
+   "art": "dritt",
+   "gelesen": "Auszug",
+   "abgerufen": "2026-12-01",
+   "url": "https://veed.io/learn/veo-3-prompts"
+  },
+  {
+   "id": "Q29",
+   "titel": "Art in Context, Art Periods (Zeittafel)",
+   "art": "fach",
+   "gelesen": "Auszug",
+   "abgerufen": "2026-12-01",
+   "url": "https://artincontext.org/art-periods/"
+  },
+  {
+   "id": "Q30",
+   "titel": "StudioBinder, Art History Timeline",
+   "art": "fach",
+   "gelesen": "Auszug",
+   "abgerufen": "2026-12-01",
+   "url": "https://studiobinder.com/blog/art-history-timeline"
+  },
+  {
+   "id": "Q31",
+   "titel": "The Collector, Top 30 Western Art Movements",
+   "art": "fach",
+   "gelesen": "Auszug",
+   "abgerufen": "2026-12-01",
+   "url": "https://thecollector.com/top-30-art-movements/"
+  },
+  {
+   "id": "Q32",
+   "titel": "The Metropolitan Museum of Art, Post-Impressionism (Essay)",
+   "art": "offiziell",
+   "gelesen": "Auszug",
+   "abgerufen": "2026-12-01",
+   "url": "https://metmuseum.org/essays/post-impressionism"
+  },
+  {
+   "id": "Q33",
+   "titel": "Medium (Thinksheet), Essential Guide to Artistic Styles in Western Art History",
+   "art": "dritt",
+   "gelesen": "Auszug",
+   "abgerufen": "2026-12-01",
+   "url": "https://medium.com/thinksheet/essential-guide-to-artistic-styles-in-western-art-history-37be74bdd867"
+  },
+  {
+   "id": "Q34",
+   "titel": "GeeksforGeeks, Most Famous Art Movements and Styles",
+   "art": "dritt",
+   "gelesen": "Auszug",
+   "abgerufen": "2026-12-01",
+   "url": "https://geeksforgeeks.org/?p=1153552"
+  },
+  {
+   "id": "Q35",
+   "titel": "Fashion-Era.com, Fashion Eras",
+   "art": "fach",
+   "gelesen": "Auszug",
+   "abgerufen": "2026-12-01",
+   "url": "https://fashion-era.com/fashion-eras"
+  },
+  {
+   "id": "Q36",
+   "titel": "Kinnu, 20th Century: Fashion Through the Decades",
+   "art": "dritt",
+   "gelesen": "Auszug",
+   "abgerufen": "2026-12-01",
+   "url": "https://kinnu.xyz/?p=8705"
+  },
+  {
+   "id": "Q37",
+   "titel": "Who What Wear, Fashion Trends Decade by Decade",
+   "art": "dritt",
+   "gelesen": "Auszug",
+   "abgerufen": "2026-12-01",
+   "url": "https://whowhatwear.com/uk/fashion-by-the-decade"
+  },
+  {
+   "id": "Q38",
+   "titel": "Suchauszüge zu Kunstrichtungen mit Jahreszahlen (Impressionismus, Expressionismus, Künstlernamen). **Genaue Adresse in der Sitzung nicht festgehalten; vor Phase 1 durch eine benannte Quelle ersetzen.**",
+   "art": "dritt",
+   "gelesen": "Auszug",
+   "abgerufen": "2026-12-01",
+   "url": "",
+   "adresse_offen": true
+  },
+  {
+   "id": "Q41",
+   "titel": "Google Cloud Blog, Ultimate prompting guide for Veo 3.1",
+   "art": "offiziell",
+   "gelesen": "Auszug",
+   "abgerufen": "2026-12-01",
+   "url": "https://cloud.google.com/blog/products/ai-machine-learning/ultimate-prompting-guide-for-veo-3-1"
+  },
+  {
+   "id": "Q42",
+   "titel": "Google Blog, 7 tips for Nano Banana Pro",
+   "art": "offiziell",
+   "gelesen": "Auszug",
+   "abgerufen": "2026-12-01",
+   "url": "https://blog.google/products/gemini/prompting-tips-nano-banana-pro/"
+  },
+  {
+   "id": "Q43",
+   "titel": "Google DeepMind, Prompt guide Gemini Image",
+   "art": "offiziell",
+   "gelesen": "nur Titel und Kopf",
+   "abgerufen": "2026-12-01",
+   "url": "https://deepmind.google/models/gemini-image/prompt-guide/"
+  },
+  {
+   "id": "Q44",
+   "titel": "Google Cloud Blog, Ultimate prompting guide for Nano Banana",
+   "art": "offiziell",
+   "gelesen": "nur Kopf",
+   "abgerufen": "2026-12-01",
+   "url": "https://cloud.google.com/blog/products/ai-machine-learning/ultimate-prompting-guide-for-nano-banana"
+  },
+  {
+   "id": "Q45",
+   "titel": "Dreamhost, Ultimate Veo 3.1 Prompt Guide",
+   "art": "dritt",
+   "gelesen": "Auszug",
+   "abgerufen": "2026-12-01",
+   "url": "https://dreamhost.com/blog/veo-3-1-prompt-guide/"
+  },
+  {
+   "id": "Q46",
+   "titel": "invideo, Veo-Prompt-Leitfaden und FAQ-Reihe zu Kamera, Reihenfolge, Vokabular",
+   "art": "dritt",
+   "gelesen": "Auszug",
+   "abgerufen": "2026-12-01",
+   "url": "https://invideo.io/blog/google-veo-prompt-guide/",
+   "weitere_urls": [
+    "https://invideo.io/faq/what-are-the-elements-of-a-structured-ai-video-prompt/"
+   ]
+  },
+  {
+   "id": "Q47",
+   "titel": "Picsart, Veo prompts",
+   "art": "dritt",
+   "gelesen": "Auszug",
+   "abgerufen": "2026-12-01",
+   "url": "https://picsart.com/blog/veo-prompts/"
+  },
+  {
+   "id": "Q48",
+   "titel": "Filmora, Veo 3.1 prompt",
+   "art": "dritt",
+   "gelesen": "Auszug",
+   "abgerufen": "2026-12-01",
+   "url": "https://filmora.wondershare.com/ai-prompt/veo3-1-prompt.html"
+  },
+  {
+   "id": "Q49",
+   "titel": "Luma Labs, How to Write AI Video Prompts",
+   "art": "dritt",
+   "gelesen": "Auszug",
+   "abgerufen": "2026-12-01",
+   "url": "https://lumalabs.ai/news/write-ai-video-prompts",
+   "weitere_urls": [
+    "https://lumalabs.ai/news/ai-video-prompts"
+   ]
+  },
+  {
+   "id": "Q50",
+   "titel": "Adobe Firefly, AI video prompts guide",
+   "art": "dritt",
+   "gelesen": "Auszug",
+   "abgerufen": "2026-12-01",
+   "url": "https://adobe.com/in/products/firefly/discover/ai-video-prompts-guide.html"
+  },
+  {
+   "id": "Q51",
+   "titel": "Renderforest, Prompts for AI video generation",
+   "art": "dritt",
+   "gelesen": "Auszug",
+   "abgerufen": "2026-12-01",
+   "url": "https://renderforest.com/blog/how-to-write-prompts-for-ai-video-generation"
+  },
+  {
+   "id": "Q52",
+   "titel": "Figma, AI cinematography",
+   "art": "dritt",
+   "gelesen": "Auszug",
+   "abgerufen": "2026-12-01",
+   "url": "https://figma.com/resource-library/ai-cinematography/"
+  },
+  {
+   "id": "Q53",
+   "titel": "VEED, Nano Banana (Pro) prompting guides",
+   "art": "dritt",
+   "gelesen": "Auszug",
+   "abgerufen": "2026-12-01",
+   "url": "https://veed.io/learn/nano-banana-prompting-guide"
+  },
+  {
+   "id": "Q54",
+   "titel": "aihubinfo, Nano Banana Prompt Guide 2026 (9-Teile-Struktur)",
+   "art": "dritt",
+   "gelesen": "Auszug",
+   "abgerufen": "2026-12-01",
+   "url": "https://aihubinfo.github.io/familypro/en/blog/nanobanana-image-prompt-guide-model-comparison-50-examples-2026/"
+  },
+  {
+   "id": "Q55",
+   "titel": "TechRadar, Gemini-Rat zu Licht, Layout, Schrift",
+   "art": "dritt",
+   "gelesen": "Auszug",
+   "abgerufen": "2026-12-01",
+   "url": "",
+   "adresse_offen": true
+  },
+  {
+   "id": "Q56",
+   "titel": "Sider, Prompt-Struktur Nano Banana Pro (7 Teile)",
+   "art": "dritt",
+   "gelesen": "Auszug",
+   "abgerufen": "2026-12-01",
+   "url": "https://sider.ai/en/blog/ai-image/best-prompt-structure-for-nano-banana-pro-realism-a-practical-guide"
+  }
+ ]
+}

@@ -1348,3 +1348,7 @@ Auf Wunsch des Entwicklers (beide Werkzeuge fertig) neun Aufgabenkapitel, je Wer
 
 ## 01.12.2026 – Dashboard hell: Name über dem Schalter, Symbol gefräst darunter (zurückgenommen, Strang AIUIheinz-Design)
 - Entwickler (05:13): „war einen Schritt vorher besser“. Die Umstellung (Name oben, Symbol groß gefräst unter dem Schalter, Tasche 98 px) ist zurückgenommen; es gilt wieder Symbol über dem Schalter, Name darunter, LED ganz unten. Der Entwurf lässt sich über den Commit b49b4eb wiederholen.
+## 01.12.2026 – AVprompt Phase 1: Katalog als Daten (Strang AIUIheinz-AVprompt)
+- Neu: `tools/avprompt/data/katalog.json` (23 Gruppen, 201 Einträge, je EN und DE mit Baustein und Erklärung, Verlässlichkeit, Quellen), `quellen.json` (54 Quellen aus dem Bericht), `profile.json` (7 Ausgabeprofile: gemini-bild, veo, omni, openai-bild, flux, midjourney, runway; keine Modell-IDs), `tools/avprompt/pruefen.py`, `tests/test_avprompt.py` (22 Tests, in `run_all.sh`).
+- Gerüst nach Abschnitt H4: Säulen als Gruppen, freie Eingaben (Subjekt, Handlung, Ort, Text im Bild, Beibehalten, Ausschluss) als Gruppen vom Typ `freitext`. Wirkungen unter `modelle` bleiben leer bis Phase 4. Keine Künstlerlisten, keine Filmtitel.
+- Kein Eingriff in lib/, server.py, sw.js oder Hub. Nichts am Gerät geprüft, reine Daten und Tests.

@@ -1,0 +1,5930 @@
+{
+ "version": 1,
+ "stand": "2026-12-01",
+ "hinweis": {
+  "en": "Catalog of building blocks for image and video prompts. Reliability refers to the term, not to its effect on a model; effects are listed under 'modelle' and are unchecked until tested.",
+  "de": "Katalog von Bausteinen für Bild- und Videoprompts. Die Verlässlichkeit betrifft den Begriff, nicht seine Wirkung auf ein Modell; Wirkungen stehen unter 'modelle' und sind bis zum Test ungeprüft."
+ },
+ "gruppen": [
+  {
+   "id": "szene",
+   "name": {
+    "en": "Scene type",
+    "de": "Szenenart"
+   },
+   "typ": "auswahl",
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "frage": {
+    "en": "What kind of scene do you need?",
+    "de": "Welche Art Szene brauchst du?"
+   },
+   "pflicht": false,
+   "reihenfolge": 1
+  },
+  {
+   "id": "subjekt",
+   "name": {
+    "en": "Subject",
+    "de": "Subjekt"
+   },
+   "typ": "freitext",
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "pflicht": true,
+   "frage": {
+    "en": "Who or what is in the picture? Describe look, clothing and expression.",
+    "de": "Wer oder was ist im Bild? Beschreibe Aussehen, Kleidung und Ausdruck."
+   },
+   "reihenfolge": 2
+  },
+  {
+   "id": "handlung",
+   "name": {
+    "en": "Action",
+    "de": "Handlung"
+   },
+   "typ": "freitext",
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "pflicht": true,
+   "frage": {
+    "en": "What happens? One clear action.",
+    "de": "Was geschieht? Eine klare Handlung."
+   },
+   "reihenfolge": 3
+  },
+  {
+   "id": "ort",
+   "name": {
+    "en": "Place",
+    "de": "Ort"
+   },
+   "typ": "freitext",
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "pflicht": true,
+   "frage": {
+    "en": "Where does it take place?",
+    "de": "Wo spielt es?"
+   },
+   "reihenfolge": 4
+  },
+  {
+   "id": "tageszeit",
+   "name": {
+    "en": "Time of day",
+    "de": "Tageszeit"
+   },
+   "typ": "auswahl",
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "pflicht": false,
+   "reihenfolge": 5
+  },
+  {
+   "id": "wetter",
+   "name": {
+    "en": "Weather",
+    "de": "Wetter"
+   },
+   "typ": "auswahl",
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "pflicht": false,
+   "reihenfolge": 6
+  },
+  {
+   "id": "epoche",
+   "name": {
+    "en": "Era",
+    "de": "Epoche"
+   },
+   "typ": "auswahl",
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "pflicht": false,
+   "reihenfolge": 7
+  },
+  {
+   "id": "mode",
+   "name": {
+    "en": "Fashion",
+    "de": "Mode"
+   },
+   "typ": "auswahl",
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "pflicht": false,
+   "reihenfolge": 8
+  },
+  {
+   "id": "kamera",
+   "name": {
+    "en": "Camera",
+    "de": "Kamera"
+   },
+   "typ": "auswahl",
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "pflicht": false,
+   "untergruppen": [
+    {
+     "id": "groesse",
+     "name": {
+      "en": "Shot size",
+      "de": "Einstellungsgröße"
+     }
+    },
+    {
+     "id": "perspektive",
+     "name": {
+      "en": "Angle",
+      "de": "Perspektive"
+     }
+    },
+    {
+     "id": "linse",
+     "name": {
+      "en": "Lens",
+      "de": "Linse"
+     }
+    },
+    {
+     "id": "schaerfe",
+     "name": {
+      "en": "Focus and depth",
+      "de": "Schärfe und Tiefe"
+     }
+    }
+   ],
+   "reihenfolge": 9
+  },
+  {
+   "id": "bewegung",
+   "name": {
+    "en": "Camera movement",
+    "de": "Kamerabewegung"
+   },
+   "typ": "auswahl",
+   "gilt": [
+    "video"
+   ],
+   "pflicht": false,
+   "reihenfolge": 10
+  },
+  {
+   "id": "tempo",
+   "name": {
+    "en": "Pace",
+    "de": "Tempo"
+   },
+   "typ": "auswahl",
+   "gilt": [
+    "video"
+   ],
+   "pflicht": false,
+   "reihenfolge": 11
+  },
+  {
+   "id": "schnitt",
+   "name": {
+    "en": "Cuts",
+    "de": "Schnitt"
+   },
+   "typ": "auswahl",
+   "gilt": [
+    "video"
+   ],
+   "pflicht": false,
+   "reihenfolge": 12
+  },
+  {
+   "id": "licht",
+   "name": {
+    "en": "Light",
+    "de": "Licht"
+   },
+   "typ": "auswahl",
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "pflicht": false,
+   "reihenfolge": 13
+  },
+  {
+   "id": "stimmung",
+   "name": {
+    "en": "Mood",
+    "de": "Stimmung"
+   },
+   "typ": "auswahl",
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "pflicht": false,
+   "reihenfolge": 14
+  },
+  {
+   "id": "farbwirkung",
+   "name": {
+    "en": "Color look",
+    "de": "Farbwirkung"
+   },
+   "typ": "auswahl",
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "pflicht": false,
+   "reihenfolge": 15
+  },
+  {
+   "id": "stil",
+   "name": {
+    "en": "Style and medium",
+    "de": "Stil und Medium"
+   },
+   "typ": "auswahl",
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "pflicht": false,
+   "reihenfolge": 16
+  },
+  {
+   "id": "kunst",
+   "name": {
+    "en": "Art movement",
+    "de": "Kunstrichtung"
+   },
+   "typ": "auswahl",
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "pflicht": false,
+   "reihenfolge": 17
+  },
+  {
+   "id": "ton",
+   "name": {
+    "en": "Sound",
+    "de": "Ton"
+   },
+   "typ": "auswahl",
+   "gilt": [
+    "video"
+   ],
+   "pflicht": false,
+   "reihenfolge": 18
+  },
+  {
+   "id": "format",
+   "name": {
+    "en": "Aspect ratio",
+    "de": "Seitenverhältnis"
+   },
+   "typ": "auswahl",
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "pflicht": false,
+   "reihenfolge": 19
+  },
+  {
+   "id": "dauer",
+   "name": {
+    "en": "Duration",
+    "de": "Dauer"
+   },
+   "typ": "auswahl",
+   "gilt": [
+    "video"
+   ],
+   "pflicht": false,
+   "reihenfolge": 20
+  },
+  {
+   "id": "textimbild",
+   "name": {
+    "en": "Text in the image",
+    "de": "Text im Bild"
+   },
+   "typ": "freitext",
+   "gilt": [
+    "bild"
+   ],
+   "pflicht": false,
+   "frage": {
+    "en": "Which exact words should appear in the image, and in what font style?",
+    "de": "Welche genauen Wörter sollen im Bild stehen, und in welcher Schriftart?"
+   },
+   "reihenfolge": 21
+  },
+  {
+   "id": "beibehalten",
+   "name": {
+    "en": "Keep unchanged",
+    "de": "Beibehalten"
+   },
+   "typ": "freitext",
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "pflicht": false,
+   "frage": {
+    "en": "When editing: what must stay exactly as it is?",
+    "de": "Beim Bearbeiten: was muss genau so bleiben?"
+   },
+   "reihenfolge": 22
+  },
+  {
+   "id": "ausschluss",
+   "name": {
+    "en": "Exclusions",
+    "de": "Ausschluss"
+   },
+   "typ": "freitext",
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "pflicht": false,
+   "frage": {
+    "en": "What should not appear?",
+    "de": "Was soll nicht vorkommen?"
+   },
+   "reihenfolge": 23
+  }
+ ],
+ "eintraege": [
+  {
+   "id": "groesse.extremnah",
+   "gruppe": "kamera",
+   "untergruppe": "groesse",
+   "name": {
+    "en": "extreme close-up",
+    "de": "Extrem nah (Detail)"
+   },
+   "fragment": {
+    "en": "extreme close-up",
+    "de": "Extrem nah"
+   },
+   "erklaerung": {
+    "en": "Fills the frame with one small detail, such as an eye or a hand.",
+    "de": "Füllt das Bild mit einem kleinen Detail, etwa einem Auge oder einer Hand."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q01",
+    "Q16"
+   ],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "groesse.nah",
+   "gruppe": "kamera",
+   "untergruppe": "groesse",
+   "name": {
+    "en": "close-up",
+    "de": "Nah"
+   },
+   "fragment": {
+    "en": "close-up",
+    "de": "Nah"
+   },
+   "erklaerung": {
+    "en": "Face or object fills most of the frame.",
+    "de": "Gesicht oder Gegenstand füllt den Großteil des Bildes."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q01",
+    "Q05",
+    "Q16"
+   ],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "groesse.halbnah",
+   "gruppe": "kamera",
+   "untergruppe": "groesse",
+   "name": {
+    "en": "medium shot",
+    "de": "Halbnah"
+   },
+   "fragment": {
+    "en": "medium shot",
+    "de": "Halbnah"
+   },
+   "erklaerung": {
+    "en": "Person shown from about the waist up.",
+    "de": "Person etwa von der Hüfte aufwärts."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q01",
+    "Q16"
+   ],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "groesse.ganz",
+   "gruppe": "kamera",
+   "untergruppe": "groesse",
+   "name": {
+    "en": "full shot",
+    "de": "Ganz (Kopf bis Fuß)"
+   },
+   "fragment": {
+    "en": "full shot",
+    "de": "Ganz"
+   },
+   "erklaerung": {
+    "en": "Whole person from head to toe, with some surroundings.",
+    "de": "Ganze Person von Kopf bis Fuß, mit etwas Umgebung."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q01",
+    "Q16"
+   ],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "groesse.weit",
+   "gruppe": "kamera",
+   "untergruppe": "groesse",
+   "name": {
+    "en": "wide shot / establishing shot",
+    "de": "Weit, Überblick"
+   },
+   "fragment": {
+    "en": "wide shot / establishing shot",
+    "de": "Weit, Überblick"
+   },
+   "erklaerung": {
+    "en": "Subject is small in its surroundings; shows place and scale.",
+    "de": "Motiv ist klein in der Umgebung; zeigt Ort und Größenverhältnis."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q01",
+    "Q05",
+    "Q16"
+   ],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "groesse.schulter",
+   "gruppe": "kamera",
+   "untergruppe": "groesse",
+   "name": {
+    "en": "over-the-shoulder shot",
+    "de": "Über die Schulter"
+   },
+   "fragment": {
+    "en": "over-the-shoulder shot",
+    "de": "Über die Schulter"
+   },
+   "erklaerung": {
+    "en": "Camera looks past one person's shoulder at another.",
+    "de": "Kamera blickt über die Schulter einer Person auf eine andere."
+   },
+   "gilt": [
+    "video"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q01",
+    "Q16"
+   ],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "groesse.pov",
+   "gruppe": "kamera",
+   "untergruppe": "groesse",
+   "name": {
+    "en": "point-of-view shot",
+    "de": "Ich-Perspektive"
+   },
+   "fragment": {
+    "en": "point-of-view shot",
+    "de": "Ich-Perspektive"
+   },
+   "erklaerung": {
+    "en": "Shows what a character sees, from their own eyes.",
+    "de": "Zeigt, was eine Figur sieht, aus ihren Augen."
+   },
+   "gilt": [
+    "video"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q01",
+    "Q16"
+   ],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "persp.augenhoehe",
+   "gruppe": "kamera",
+   "untergruppe": "perspektive",
+   "name": {
+    "en": "eye-level",
+    "de": "Augenhöhe"
+   },
+   "fragment": {
+    "en": "eye-level",
+    "de": "Augenhöhe"
+   },
+   "erklaerung": {
+    "en": "Camera at the subject's eye height; neutral and natural.",
+    "de": "Kamera auf Augenhöhe des Motivs; neutral und natürlich."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q01",
+    "Q16"
+   ],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "persp.untersicht",
+   "gruppe": "kamera",
+   "untergruppe": "perspektive",
+   "name": {
+    "en": "low angle",
+    "de": "Untersicht (von unten)"
+   },
+   "fragment": {
+    "en": "low angle",
+    "de": "Untersicht"
+   },
+   "erklaerung": {
+    "en": "Camera looks up from below; the subject appears large and powerful.",
+    "de": "Kamera blickt von unten hinauf; das Motiv wirkt groß und mächtig."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q01",
+    "Q05",
+    "Q11"
+   ],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "persp.aufsicht",
+   "gruppe": "kamera",
+   "untergruppe": "perspektive",
+   "name": {
+    "en": "high angle",
+    "de": "Aufsicht (von oben)"
+   },
+   "fragment": {
+    "en": "high angle",
+    "de": "Aufsicht"
+   },
+   "erklaerung": {
+    "en": "Camera looks down from above; the subject appears smaller.",
+    "de": "Kamera blickt von oben herab; das Motiv wirkt kleiner."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q01",
+    "Q11"
+   ],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "persp.vogel",
+   "gruppe": "kamera",
+   "untergruppe": "perspektive",
+   "name": {
+    "en": "bird's-eye view, top-down",
+    "de": "Vogelperspektive"
+   },
+   "fragment": {
+    "en": "bird's-eye view, top-down",
+    "de": "Vogelperspektive"
+   },
+   "erklaerung": {
+    "en": "Straight down from high above, like a map or a bird.",
+    "de": "Senkrecht von hoch oben, wie eine Karte oder ein Vogel."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q01",
+    "Q16"
+   ],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "persp.frosch",
+   "gruppe": "kamera",
+   "untergruppe": "perspektive",
+   "name": {
+    "en": "worm's-eye view",
+    "de": "Froschperspektive"
+   },
+   "fragment": {
+    "en": "worm's-eye view",
+    "de": "Froschperspektive"
+   },
+   "erklaerung": {
+    "en": "From ground level, looking steeply up.",
+    "de": "Vom Boden aus steil nach oben."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q01",
+    "Q16"
+   ],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "persp.dutch",
+   "gruppe": "kamera",
+   "untergruppe": "perspektive",
+   "name": {
+    "en": "Dutch angle (tilted horizon)",
+    "de": "Schräger Horizont"
+   },
+   "fragment": {
+    "en": "Dutch angle (tilted horizon)",
+    "de": "Schräger Horizont"
+   },
+   "erklaerung": {
+    "en": "The horizon is tilted; creates unease or tension.",
+    "de": "Der Horizont ist schief; erzeugt Unruhe oder Spannung."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q01",
+    "Q05",
+    "Q11"
+   ],
+   "modelle": {},
+   "hinweis": {
+    "en": "Google lists this term but says the effect varies.",
+    "de": "Google nennt den Begriff, sagt aber, die Wirkung schwanke."
+   },
+   "eigen": false
+  },
+  {
+   "id": "persp.drohne",
+   "gruppe": "kamera",
+   "untergruppe": "perspektive",
+   "name": {
+    "en": "aerial drone shot",
+    "de": "Drohnenaufnahme"
+   },
+   "fragment": {
+    "en": "aerial drone shot",
+    "de": "Drohnenaufnahme"
+   },
+   "erklaerung": {
+    "en": "Aerial view as from a flying drone.",
+    "de": "Luftaufnahme wie von einer fliegenden Drohne."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q01",
+    "Q16"
+   ],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "linse.weitwinkel",
+   "gruppe": "kamera",
+   "untergruppe": "linse",
+   "name": {
+    "en": "wide-angle lens (24 mm)",
+    "de": "Weitwinkel"
+   },
+   "fragment": {
+    "en": "wide-angle lens",
+    "de": "Weitwinkel"
+   },
+   "erklaerung": {
+    "en": "Wide field of view with strong perspective; shows much of the scene.",
+    "de": "Weites Blickfeld mit starker Perspektive; zeigt viel von der Szene."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q01",
+    "Q05",
+    "Q11"
+   ],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "linse.35",
+   "gruppe": "kamera",
+   "untergruppe": "linse",
+   "name": {
+    "en": "35 mm lens, documentary feel",
+    "de": "35 mm, dokumentarisch"
+   },
+   "fragment": {
+    "en": "35 mm lens, documentary feel",
+    "de": "35 mm, dokumentarisch"
+   },
+   "erklaerung": {
+    "en": "Moderately wide, natural, documentary look.",
+    "de": "Mäßig weit, natürlich, dokumentarisch."
+   },
+   "gilt": [
+    "bild"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q11"
+   ],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "linse.50",
+   "gruppe": "kamera",
+   "untergruppe": "linse",
+   "name": {
+    "en": "50 mm lens, natural perspective",
+    "de": "50 mm, natürliche Sicht"
+   },
+   "fragment": {
+    "en": "50 mm lens, natural perspective",
+    "de": "50 mm, natürliche Sicht"
+   },
+   "erklaerung": {
+    "en": "Close to the view of the human eye.",
+    "de": "Nahe am Blick des menschlichen Auges."
+   },
+   "gilt": [
+    "bild"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q11"
+   ],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "linse.85",
+   "gruppe": "kamera",
+   "untergruppe": "linse",
+   "name": {
+    "en": "85 mm portrait lens, soft blurred background",
+    "de": "85 mm Porträt"
+   },
+   "fragment": {
+    "en": "85 mm portrait lens, soft blurred background",
+    "de": "85 mm Porträt"
+   },
+   "erklaerung": {
+    "en": "Classic portrait lens: flattering faces, softly blurred background.",
+    "de": "Klassisches Porträtobjektiv: schmeichelnde Gesichter, weich unscharfer Hintergrund."
+   },
+   "gilt": [
+    "bild"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q05",
+    "Q11"
+   ],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "linse.tele",
+   "gruppe": "kamera",
+   "untergruppe": "linse",
+   "name": {
+    "en": "telephoto lens, compressed background",
+    "de": "Teleobjektiv, gestauchter Hintergrund"
+   },
+   "fragment": {
+    "en": "telephoto lens, compressed background",
+    "de": "Teleobjektiv, gestauchter Hintergrund"
+   },
+   "erklaerung": {
+    "en": "Narrow field of view; compresses distances and blurs the background.",
+    "de": "Enges Blickfeld; staucht Entfernungen und macht den Hintergrund unscharf."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q01",
+    "Q11"
+   ],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "linse.makro",
+   "gruppe": "kamera",
+   "untergruppe": "linse",
+   "name": {
+    "en": "macro lens",
+    "de": "Makro"
+   },
+   "fragment": {
+    "en": "macro lens",
+    "de": "Makro"
+   },
+   "erklaerung": {
+    "en": "Extreme close-ups of small things.",
+    "de": "Extreme Nahaufnahmen kleiner Dinge."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q05",
+    "Q11"
+   ],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "linse.fisheye",
+   "gruppe": "kamera",
+   "untergruppe": "linse",
+   "name": {
+    "en": "fisheye lens",
+    "de": "Fisheye"
+   },
+   "fragment": {
+    "en": "fisheye lens",
+    "de": "Fisheye"
+   },
+   "erklaerung": {
+    "en": "Extremely wide view with curved, bulging distortion.",
+    "de": "Extrem weites Bild mit gewölbter Verzerrung."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q01"
+   ],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "linse.anamorph",
+   "gruppe": "kamera",
+   "untergruppe": "linse",
+   "name": {
+    "en": "anamorphic lens, oval bokeh, widescreen",
+    "de": "Anamorphot, Kinobreitbild"
+   },
+   "fragment": {
+    "en": "anamorphic lens, oval bokeh, widescreen",
+    "de": "Anamorphot, Kinobreitbild"
+   },
+   "erklaerung": {
+    "en": "Cinema look: wide frame, oval out-of-focus highlights, horizontal flares.",
+    "de": "Kinolook: breites Bild, ovale Unschärfepunkte, waagerechte Reflexe."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q11"
+   ],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "schaerfe.flach",
+   "gruppe": "kamera",
+   "untergruppe": "schaerfe",
+   "name": {
+    "en": "shallow depth of field, background blur",
+    "de": "Flache Schärfentiefe (Hintergrund unscharf)"
+   },
+   "fragment": {
+    "en": "shallow depth of field, background blur",
+    "de": "Flache Schärfentiefe"
+   },
+   "erklaerung": {
+    "en": "Only the subject is sharp; the background dissolves into blur.",
+    "de": "Nur das Motiv ist scharf; der Hintergrund verschwimmt."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q01",
+    "Q11"
+   ],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "schaerfe.tief",
+   "gruppe": "kamera",
+   "untergruppe": "schaerfe",
+   "name": {
+    "en": "deep depth of field, everything sharp",
+    "de": "Alles scharf"
+   },
+   "fragment": {
+    "en": "deep depth of field, everything sharp",
+    "de": "Alles scharf"
+   },
+   "erklaerung": {
+    "en": "Foreground and background are both sharp.",
+    "de": "Vorder- und Hintergrund sind scharf."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q01",
+    "Q11"
+   ],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "schaerfe.rack",
+   "gruppe": "kamera",
+   "untergruppe": "schaerfe",
+   "name": {
+    "en": "rack focus",
+    "de": "Schärfeverlagerung"
+   },
+   "fragment": {
+    "en": "rack focus",
+    "de": "Schärfeverlagerung"
+   },
+   "erklaerung": {
+    "en": "Focus shifts from one subject to another within the shot.",
+    "de": "Die Schärfe wandert innerhalb der Einstellung von einem Motiv zum anderen."
+   },
+   "gilt": [
+    "video"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q01"
+   ],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "schaerfe.flare",
+   "gruppe": "kamera",
+   "untergruppe": "schaerfe",
+   "name": {
+    "en": "lens flare",
+    "de": "Linsenreflex"
+   },
+   "fragment": {
+    "en": "lens flare",
+    "de": "Linsenreflex"
+   },
+   "erklaerung": {
+    "en": "Bright streaks or glow where strong light hits the lens.",
+    "de": "Helle Streifen oder Schein, wenn starkes Licht ins Objektiv fällt."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q01",
+    "Q11"
+   ],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "cam.fest",
+   "gruppe": "bewegung",
+   "name": {
+    "en": "static shot, locked off",
+    "de": "Feste Kamera"
+   },
+   "fragment": {
+    "en": "static shot, locked off",
+    "de": "Feste Kamera"
+   },
+   "erklaerung": {
+    "en": "Camera does not move.",
+    "de": "Die Kamera bewegt sich nicht."
+   },
+   "gilt": [
+    "video"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q01",
+    "Q10",
+    "Q16"
+   ],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "cam.schwenk",
+   "gruppe": "bewegung",
+   "name": {
+    "en": "pan left / right",
+    "de": "Schwenk"
+   },
+   "fragment": {
+    "en": "pan left / right",
+    "de": "Schwenk"
+   },
+   "erklaerung": {
+    "en": "Camera turns left or right on the spot.",
+    "de": "Die Kamera dreht sich auf der Stelle nach links oder rechts."
+   },
+   "gilt": [
+    "video"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q01",
+    "Q16"
+   ],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "cam.neigen",
+   "gruppe": "bewegung",
+   "name": {
+    "en": "tilt up / down",
+    "de": "Neigen"
+   },
+   "fragment": {
+    "en": "tilt up / down",
+    "de": "Neigen"
+   },
+   "erklaerung": {
+    "en": "Camera tilts up or down on the spot.",
+    "de": "Die Kamera neigt sich auf der Stelle nach oben oder unten."
+   },
+   "gilt": [
+    "video"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q01",
+    "Q16"
+   ],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "cam.dolly_ein",
+   "gruppe": "bewegung",
+   "name": {
+    "en": "slow dolly in (push-in)",
+    "de": "Heranfahren"
+   },
+   "fragment": {
+    "en": "slow dolly in (push-in)",
+    "de": "Heranfahren"
+   },
+   "erklaerung": {
+    "en": "Camera moves toward the subject.",
+    "de": "Die Kamera fährt auf das Motiv zu."
+   },
+   "gilt": [
+    "video"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q01",
+    "Q02",
+    "Q16"
+   ],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "cam.dolly_aus",
+   "gruppe": "bewegung",
+   "name": {
+    "en": "dolly out (pull-back)",
+    "de": "Zurückfahren"
+   },
+   "fragment": {
+    "en": "dolly out (pull-back)",
+    "de": "Zurückfahren"
+   },
+   "erklaerung": {
+    "en": "Camera moves away from the subject.",
+    "de": "Die Kamera fährt vom Motiv weg."
+   },
+   "gilt": [
+    "video"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q01",
+    "Q16"
+   ],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "cam.truck",
+   "gruppe": "bewegung",
+   "name": {
+    "en": "truck left / right",
+    "de": "Seitliche Fahrt"
+   },
+   "fragment": {
+    "en": "truck left / right",
+    "de": "Seitliche Fahrt"
+   },
+   "erklaerung": {
+    "en": "Camera moves sideways along the scene.",
+    "de": "Die Kamera fährt seitlich an der Szene entlang."
+   },
+   "gilt": [
+    "video"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q01",
+    "Q16"
+   ],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "cam.pedestal",
+   "gruppe": "bewegung",
+   "name": {
+    "en": "pedestal up / down",
+    "de": "Kamera heben/senken"
+   },
+   "fragment": {
+    "en": "pedestal up / down",
+    "de": "Kamera heben/senken"
+   },
+   "erklaerung": {
+    "en": "Camera rises or lowers vertically.",
+    "de": "Die Kamera hebt oder senkt sich senkrecht."
+   },
+   "gilt": [
+    "video"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q01",
+    "Q16"
+   ],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "cam.zoom",
+   "gruppe": "bewegung",
+   "name": {
+    "en": "zoom in / out (lens zoom)",
+    "de": "Zoom"
+   },
+   "fragment": {
+    "en": "zoom in / out (lens zoom)",
+    "de": "Zoom"
+   },
+   "erklaerung": {
+    "en": "Lens zooms in or out; the camera itself stays in place (not the same as a dolly).",
+    "de": "Das Objektiv zoomt; die Kamera bleibt stehen (nicht dasselbe wie eine Kamerafahrt)."
+   },
+   "gilt": [
+    "video"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q01",
+    "Q16"
+   ],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "cam.kran",
+   "gruppe": "bewegung",
+   "name": {
+    "en": "crane up, aerial rise",
+    "de": "Kranfahrt, Aufstieg"
+   },
+   "fragment": {
+    "en": "crane up, aerial rise",
+    "de": "Kranfahrt, Aufstieg"
+   },
+   "erklaerung": {
+    "en": "Camera rises like on a crane, often revealing the surroundings.",
+    "de": "Die Kamera steigt wie an einem Kran auf und gibt oft die Umgebung frei."
+   },
+   "gilt": [
+    "video"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q01",
+    "Q02",
+    "Q16"
+   ],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "cam.orbit",
+   "gruppe": "bewegung",
+   "name": {
+    "en": "orbit around the subject",
+    "de": "Kreis um das Motiv"
+   },
+   "fragment": {
+    "en": "orbit around the subject",
+    "de": "Kreis um das Motiv"
+   },
+   "erklaerung": {
+    "en": "Camera circles around the subject.",
+    "de": "Die Kamera kreist um das Motiv."
+   },
+   "gilt": [
+    "video"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q16"
+   ],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "cam.bogen",
+   "gruppe": "bewegung",
+   "name": {
+    "en": "arc shot",
+    "de": "Bogenfahrt"
+   },
+   "fragment": {
+    "en": "arc shot",
+    "de": "Bogenfahrt"
+   },
+   "erklaerung": {
+    "en": "Camera moves along a curve around the subject.",
+    "de": "Die Kamera fährt in einem Bogen um das Motiv."
+   },
+   "gilt": [
+    "video"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q01",
+    "Q16"
+   ],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "cam.hand",
+   "gruppe": "bewegung",
+   "name": {
+    "en": "handheld",
+    "de": "Handkamera"
+   },
+   "fragment": {
+    "en": "handheld",
+    "de": "Handkamera"
+   },
+   "erklaerung": {
+    "en": "Slightly shaky, lively look as if filmed by hand.",
+    "de": "Leicht wackeliger, lebendiger Look wie von Hand gefilmt."
+   },
+   "gilt": [
+    "video"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q01",
+    "Q16"
+   ],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "cam.steadicam",
+   "gruppe": "bewegung",
+   "name": {
+    "en": "steadicam / gimbal, smooth",
+    "de": "Steadicam, ruhig"
+   },
+   "fragment": {
+    "en": "steadicam / gimbal, smooth",
+    "de": "Steadicam, ruhig"
+   },
+   "erklaerung": {
+    "en": "Smooth, floating movement that follows the action.",
+    "de": "Ruhige, schwebende Bewegung, die der Handlung folgt."
+   },
+   "gilt": [
+    "video"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q16"
+   ],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "cam.reiss",
+   "gruppe": "bewegung",
+   "name": {
+    "en": "whip pan",
+    "de": "Reißschwenk"
+   },
+   "fragment": {
+    "en": "whip pan",
+    "de": "Reißschwenk"
+   },
+   "erklaerung": {
+    "en": "Very fast pan that blurs the image.",
+    "de": "Sehr schneller Schwenk, der das Bild verwischt."
+   },
+   "gilt": [
+    "video"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q01",
+    "Q16"
+   ],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "cam.vertigo",
+   "gruppe": "bewegung",
+   "name": {
+    "en": "dolly zoom (vertigo effect)",
+    "de": "Vertigo-Effekt"
+   },
+   "fragment": {
+    "en": "dolly zoom (vertigo effect)",
+    "de": "Vertigo-Effekt"
+   },
+   "erklaerung": {
+    "en": "Camera moves one way while the lens zooms the other; the background seems to stretch.",
+    "de": "Die Kamera fährt in die eine Richtung, das Objektiv zoomt in die andere; der Hintergrund scheint sich zu dehnen."
+   },
+   "gilt": [
+    "video"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q01",
+    "Q16"
+   ],
+   "modelle": {},
+   "hinweis": {
+    "en": "Google lists this term but may not support it.",
+    "de": "Google nennt den Begriff, unterstützt ihn aber eventuell nicht."
+   },
+   "eigen": false
+  },
+  {
+   "id": "cam.folgt",
+   "gruppe": "bewegung",
+   "name": {
+    "en": "camera follows the subject",
+    "de": "Kamera folgt dem Motiv"
+   },
+   "fragment": {
+    "en": "camera follows the subject",
+    "de": "Kamera folgt dem Motiv"
+   },
+   "erklaerung": {
+    "en": "Camera stays with the moving subject.",
+    "de": "Die Kamera bleibt beim bewegten Motiv."
+   },
+   "gilt": [
+    "video"
+   ],
+   "verlaesslichkeit": "ueblich",
+   "quellen": [
+    "Q16"
+   ],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "licht.weich",
+   "gruppe": "licht",
+   "name": {
+    "en": "soft diffused light",
+    "de": "Weiches, diffuses Licht"
+   },
+   "fragment": {
+    "en": "soft diffused light",
+    "de": "Weiches, diffuses Licht"
+   },
+   "erklaerung": {
+    "en": "Gentle shadows with soft edges; flattering.",
+    "de": "Sanfte Schatten mit weichen Rändern; schmeichelnd."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q05",
+    "Q11"
+   ],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "licht.hart",
+   "gruppe": "licht",
+   "name": {
+    "en": "harsh direct light, hard shadows",
+    "de": "Hartes Licht"
+   },
+   "fragment": {
+    "en": "harsh direct light, hard shadows",
+    "de": "Hartes Licht"
+   },
+   "erklaerung": {
+    "en": "Direct light with sharp, dark shadows.",
+    "de": "Direktes Licht mit scharfen, dunklen Schatten."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q05",
+    "Q11"
+   ],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "licht.gegen",
+   "gruppe": "licht",
+   "name": {
+    "en": "backlit, rim light",
+    "de": "Gegenlicht, Kantenlicht"
+   },
+   "fragment": {
+    "en": "backlit, rim light",
+    "de": "Gegenlicht, Kantenlicht"
+   },
+   "erklaerung": {
+    "en": "Light from behind the subject, outlining it with a bright edge.",
+    "de": "Licht von hinten, das das Motiv mit einem hellen Rand umreißt."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q11"
+   ],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "licht.rembrandt",
+   "gruppe": "licht",
+   "name": {
+    "en": "Rembrandt lighting",
+    "de": "Rembrandt-Licht"
+   },
+   "fragment": {
+    "en": "Rembrandt lighting",
+    "de": "Rembrandt-Licht"
+   },
+   "erklaerung": {
+    "en": "Portrait light from the side and above; a small lit triangle under the eye on the shadow side.",
+    "de": "Porträtlicht von der Seite oben; ein kleines beleuchtetes Dreieck unter dem Auge auf der Schattenseite."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q01",
+    "Q11"
+   ],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "licht.split",
+   "gruppe": "licht",
+   "name": {
+    "en": "split lighting",
+    "de": "Seitenlicht geteilt"
+   },
+   "fragment": {
+    "en": "split lighting",
+    "de": "Seitenlicht geteilt"
+   },
+   "erklaerung": {
+    "en": "Light from the side; one half of the face is lit, the other in shadow.",
+    "de": "Licht von der Seite; eine Gesichtshälfte ist hell, die andere im Schatten."
+   },
+   "gilt": [
+    "bild"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q11"
+   ],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "licht.chiaroscuro",
+   "gruppe": "licht",
+   "name": {
+    "en": "chiaroscuro",
+    "de": "Starker Hell-Dunkel-Kontrast"
+   },
+   "fragment": {
+    "en": "chiaroscuro",
+    "de": "Starker Hell-Dunkel-Kontrast"
+   },
+   "erklaerung": {
+    "en": "Strong contrast between bright and dark areas, as in Baroque painting.",
+    "de": "Starker Kontrast zwischen hellen und dunklen Flächen, wie in der Barockmalerei."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q11",
+    "Q19"
+   ],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "licht.lowkey",
+   "gruppe": "licht",
+   "name": {
+    "en": "low-key lighting",
+    "de": "Low-Key (dunkel, hoher Kontrast)"
+   },
+   "fragment": {
+    "en": "low-key lighting",
+    "de": "Low-Key"
+   },
+   "erklaerung": {
+    "en": "Mostly dark image with a few bright areas; dramatic.",
+    "de": "Überwiegend dunkles Bild mit wenigen hellen Stellen; dramatisch."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q01",
+    "Q19"
+   ],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "licht.highkey",
+   "gruppe": "licht",
+   "name": {
+    "en": "high-key lighting",
+    "de": "High-Key (hell, wenig Schatten)"
+   },
+   "fragment": {
+    "en": "high-key lighting",
+    "de": "High-Key"
+   },
+   "erklaerung": {
+    "en": "Bright image with few shadows; light and friendly.",
+    "de": "Helles Bild mit wenig Schatten; leicht und freundlich."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q01"
+   ],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "licht.volumetrisch",
+   "gruppe": "licht",
+   "name": {
+    "en": "volumetric light, light rays",
+    "de": "Lichtstrahlen im Dunst"
+   },
+   "fragment": {
+    "en": "volumetric light, light rays",
+    "de": "Lichtstrahlen im Dunst"
+   },
+   "erklaerung": {
+    "en": "Visible beams of light in haze, dust or fog.",
+    "de": "Sichtbare Lichtstrahlen in Dunst, Staub oder Nebel."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q01"
+   ],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "licht.studio",
+   "gruppe": "licht",
+   "name": {
+    "en": "three-point softbox studio lighting",
+    "de": "Studiolicht (Softbox)"
+   },
+   "fragment": {
+    "en": "three-point softbox studio lighting",
+    "de": "Studiolicht"
+   },
+   "erklaerung": {
+    "en": "Even, controlled studio light from soft boxes.",
+    "de": "Gleichmäßiges, kontrolliertes Studiolicht aus Softboxen."
+   },
+   "gilt": [
+    "bild"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q05",
+    "Q11"
+   ],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "licht.praktisch",
+   "gruppe": "licht",
+   "name": {
+    "en": "practical lights visible in the scene",
+    "de": "Lampen im Bild als Lichtquelle"
+   },
+   "fragment": {
+    "en": "practical lights visible in the scene",
+    "de": "Lampen im Bild als Lichtquelle"
+   },
+   "erklaerung": {
+    "en": "Lamps visible in the picture act as the light source.",
+    "de": "Im Bild sichtbare Lampen dienen als Lichtquelle."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q11"
+   ],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "licht.neon",
+   "gruppe": "licht",
+   "name": {
+    "en": "neon lighting",
+    "de": "Neonlicht"
+   },
+   "fragment": {
+    "en": "neon lighting",
+    "de": "Neonlicht"
+   },
+   "erklaerung": {
+    "en": "Colored glow from neon signs.",
+    "de": "Farbiges Leuchten von Neonschildern."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "ueblich",
+   "quellen": [
+    "Q13"
+   ],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "farbe.noir",
+   "gruppe": "farbwirkung",
+   "name": {
+    "en": "film noir look, black and white, low-key, hard shadows",
+    "de": "Film Noir"
+   },
+   "fragment": {
+    "en": "film noir look, black and white, low-key, hard shadows",
+    "de": "Film Noir"
+   },
+   "erklaerung": {
+    "en": "Black and white, hard shadows and strong contrast, like classic crime films.",
+    "de": "Schwarzweiß, harte Schatten und starker Kontrast, wie bei klassischen Kriminalfilmen."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q11",
+    "Q19",
+    "Q20",
+    "Q21"
+   ],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "farbe.tealorange",
+   "gruppe": "farbwirkung",
+   "name": {
+    "en": "teal and orange color grading",
+    "de": "Teal und Orange (Kinolook)"
+   },
+   "fragment": {
+    "en": "teal and orange color grading",
+    "de": "Teal und Orange"
+   },
+   "erklaerung": {
+    "en": "Warm orange skin tones against cool teal backgrounds; a common cinema look.",
+    "de": "Warme orange Hauttöne vor kühlem Blaugrün; ein verbreiteter Kinolook."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q11",
+    "Q22",
+    "Q23"
+   ],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "farbe.bleach",
+   "gruppe": "farbwirkung",
+   "name": {
+    "en": "bleach bypass look, desaturated, high contrast",
+    "de": "Bleach Bypass (entsättigt, hart)"
+   },
+   "fragment": {
+    "en": "bleach bypass look, desaturated, high contrast",
+    "de": "Bleach Bypass"
+   },
+   "erklaerung": {
+    "en": "Faded colors with strong contrast and a gritty feel.",
+    "de": "Verblasste Farben mit starkem Kontrast und rauem Eindruck."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q22",
+    "Q23",
+    "Q24"
+   ],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "farbe.warmkino",
+   "gruppe": "farbwirkung",
+   "name": {
+    "en": "cinematic movie still, muted orange warm tones",
+    "de": "Kino, gedämpfte Warmtöne"
+   },
+   "fragment": {
+    "en": "cinematic movie still, muted orange warm tones",
+    "de": "Kino, gedämpfte Warmtöne"
+   },
+   "erklaerung": {
+    "en": "Film-like picture with muted, warm orange tones.",
+    "de": "Filmartiges Bild mit gedämpften, warmen Orangetönen."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q18"
+   ],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "farbe.sw",
+   "gruppe": "farbwirkung",
+   "name": {
+    "en": "black and white photograph",
+    "de": "Schwarzweiß"
+   },
+   "fragment": {
+    "en": "black and white photograph",
+    "de": "Schwarzweiß"
+   },
+   "erklaerung": {
+    "en": "Image without color.",
+    "de": "Bild ohne Farbe."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "ueblich",
+   "quellen": [
+    "Q11"
+   ],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "farbe.sepia",
+   "gruppe": "farbwirkung",
+   "name": {
+    "en": "sepia",
+    "de": "Sepia"
+   },
+   "fragment": {
+    "en": "sepia",
+    "de": "Sepia"
+   },
+   "erklaerung": {
+    "en": "Brownish monochrome tone of old photographs.",
+    "de": "Bräunlicher Einfarb-Ton alter Fotografien."
+   },
+   "gilt": [
+    "bild"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q11"
+   ],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "farbe.entsaettigt",
+   "gruppe": "farbwirkung",
+   "name": {
+    "en": "muted, desaturated colors",
+    "de": "Gedämpfte Farben"
+   },
+   "fragment": {
+    "en": "muted, desaturated colors",
+    "de": "Gedämpfte Farben"
+   },
+   "erklaerung": {
+    "en": "Subdued colors with little saturation.",
+    "de": "Zurückhaltende Farben mit wenig Sättigung."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "ueblich",
+   "quellen": [
+    "Q22"
+   ],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "farbe.vintage80",
+   "gruppe": "farbwirkung",
+   "name": {
+    "en": "1980s vintage photo",
+    "de": "Foto der 1980er"
+   },
+   "fragment": {
+    "en": "1980s vintage photo",
+    "de": "Foto der 1980er"
+   },
+   "erklaerung": {
+    "en": "Faded colors and soft detail like a photo from the 1980s.",
+    "de": "Verblasste Farben und weiche Details wie ein Foto aus den 1980ern."
+   },
+   "gilt": [
+    "bild"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q11"
+   ],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "farbe.digicam",
+   "gruppe": "farbwirkung",
+   "name": {
+    "en": "2000s digicam look",
+    "de": "Digitalkamera der 2000er"
+   },
+   "fragment": {
+    "en": "2000s digicam look",
+    "de": "Digitalkamera der 2000er"
+   },
+   "erklaerung": {
+    "en": "Slightly harsh flash and flat colors of early compact digital cameras.",
+    "de": "Leicht hartes Blitzlicht und flache Farben früher Digital-Kompaktkameras."
+   },
+   "gilt": [
+    "bild"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q11"
+   ],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "farbe.polaroid",
+   "gruppe": "farbwirkung",
+   "name": {
+    "en": "Polaroid instant photo",
+    "de": "Sofortbild"
+   },
+   "fragment": {
+    "en": "Polaroid instant photo",
+    "de": "Sofortbild"
+   },
+   "erklaerung": {
+    "en": "Soft, slightly faded instant-photo look with a white frame.",
+    "de": "Weicher, leicht verblasster Sofortbild-Look mit weißem Rahmen."
+   },
+   "gilt": [
+    "bild"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q11"
+   ],
+   "modelle": {},
+   "marke": true,
+   "eigen": false
+  },
+  {
+   "id": "farbe.vhs",
+   "gruppe": "farbwirkung",
+   "name": {
+    "en": "VHS look",
+    "de": "VHS-Look"
+   },
+   "fragment": {
+    "en": "VHS look",
+    "de": "VHS-Look"
+   },
+   "erklaerung": {
+    "en": "Soft, noisy video look with color bleeding, like an old tape.",
+    "de": "Weicher, rauschender Videolook mit ausblutenden Farben wie eine alte Kassette."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q11"
+   ],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "farbe.portra",
+   "gruppe": "farbwirkung",
+   "name": {
+    "en": "Kodak Portra 400 look",
+    "de": "Kodak Portra 400 (weich, warme Hauttöne)"
+   },
+   "fragment": {
+    "en": "Kodak Portra 400 look",
+    "de": "Kodak Portra 400"
+   },
+   "erklaerung": {
+    "en": "Soft, natural colors and warm skin tones of a popular portrait film.",
+    "de": "Weiche, natürliche Farben und warme Hauttöne eines beliebten Porträtfilms."
+   },
+   "gilt": [
+    "bild"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q11",
+    "Q23"
+   ],
+   "modelle": {},
+   "marke": true,
+   "eigen": false
+  },
+  {
+   "id": "farbe.kodachrome",
+   "gruppe": "farbwirkung",
+   "name": {
+    "en": "Kodachrome look",
+    "de": "Kodachrome (Retro-Kampagne)"
+   },
+   "fragment": {
+    "en": "Kodachrome look",
+    "de": "Kodachrome"
+   },
+   "erklaerung": {
+    "en": "Rich, slightly warm colors of a classic slide film.",
+    "de": "Satte, leicht warme Farben eines klassischen Diafilms."
+   },
+   "gilt": [
+    "bild"
+   ],
+   "verlaesslichkeit": "ueblich",
+   "quellen": [
+    "Q23"
+   ],
+   "modelle": {},
+   "marke": true,
+   "eigen": false
+  },
+  {
+   "id": "farbe.cinestill",
+   "gruppe": "farbwirkung",
+   "name": {
+    "en": "CineStill 800T look",
+    "de": "CineStill 800T"
+   },
+   "fragment": {
+    "en": "CineStill 800T look",
+    "de": "CineStill 800T"
+   },
+   "erklaerung": {
+    "en": "Cinema film for night scenes; red glow around lights.",
+    "de": "Kinofilm für Nachtszenen; roter Schein um Lichter."
+   },
+   "gilt": [
+    "bild"
+   ],
+   "verlaesslichkeit": "ueblich",
+   "quellen": [
+    "Q23"
+   ],
+   "modelle": {},
+   "marke": true,
+   "eigen": false
+  },
+  {
+   "id": "farbe.velvia",
+   "gruppe": "farbwirkung",
+   "name": {
+    "en": "Fujifilm Velvia look, saturated",
+    "de": "Velvia (satt)"
+   },
+   "fragment": {
+    "en": "Fujifilm Velvia look, saturated",
+    "de": "Velvia"
+   },
+   "erklaerung": {
+    "en": "Very saturated colors, strong greens and blues; popular for landscapes.",
+    "de": "Sehr satte Farben, kräftige Grün- und Blautöne; beliebt für Landschaften."
+   },
+   "gilt": [
+    "bild"
+   ],
+   "verlaesslichkeit": "ueblich",
+   "quellen": [
+    "Q23"
+   ],
+   "modelle": {},
+   "marke": true,
+   "eigen": false
+  },
+  {
+   "id": "farbe.eterna",
+   "gruppe": "farbwirkung",
+   "name": {
+    "en": "Fujifilm Eterna look, low contrast",
+    "de": "Eterna (flach, filmisch)"
+   },
+   "fragment": {
+    "en": "Fujifilm Eterna look, low contrast",
+    "de": "Eterna"
+   },
+   "erklaerung": {
+    "en": "Flat, low-contrast cinema film look.",
+    "de": "Flacher, kontrastarmer Kinofilm-Look."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "ueblich",
+   "quellen": [
+    "Q23"
+   ],
+   "modelle": {},
+   "marke": true,
+   "eigen": false
+  },
+  {
+   "id": "farbe.hochkey",
+   "gruppe": "farbwirkung",
+   "name": {
+    "en": "bright, airy, high-key color",
+    "de": "Hell und luftig"
+   },
+   "fragment": {
+    "en": "bright, airy, high-key color",
+    "de": "Hell und luftig"
+   },
+   "erklaerung": {
+    "en": "Bright, airy colors with light tones.",
+    "de": "Helle, luftige Farben mit hellen Tönen."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "ueblich",
+   "quellen": [
+    "Q22"
+   ],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "tageszeit.sonnenaufgang",
+   "gruppe": "tageszeit",
+   "name": {
+    "en": "sunrise",
+    "de": "Sonnenaufgang"
+   },
+   "fragment": {
+    "en": "sunrise",
+    "de": "Sonnenaufgang"
+   },
+   "erklaerung": {
+    "en": "Low sun, soft pink and golden light.",
+    "de": "Tiefe Sonne, weiches rosa-goldenes Licht."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "ueblich",
+   "quellen": [],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "tageszeit.morgen",
+   "gruppe": "tageszeit",
+   "name": {
+    "en": "morning",
+    "de": "Morgen"
+   },
+   "fragment": {
+    "en": "morning",
+    "de": "Morgen"
+   },
+   "erklaerung": {
+    "en": "Fresh, clear daylight.",
+    "de": "Frisches, klares Tageslicht."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "ueblich",
+   "quellen": [],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "tageszeit.mittag",
+   "gruppe": "tageszeit",
+   "name": {
+    "en": "midday",
+    "de": "Mittag"
+   },
+   "fragment": {
+    "en": "midday",
+    "de": "Mittag"
+   },
+   "erklaerung": {
+    "en": "High sun, short and hard shadows.",
+    "de": "Hohe Sonne, kurze und harte Schatten."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "ueblich",
+   "quellen": [],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "tageszeit.nachmittag",
+   "gruppe": "tageszeit",
+   "name": {
+    "en": "afternoon",
+    "de": "Nachmittag"
+   },
+   "fragment": {
+    "en": "afternoon",
+    "de": "Nachmittag"
+   },
+   "erklaerung": {
+    "en": "Warm daylight, longer shadows.",
+    "de": "Warmes Tageslicht, längere Schatten."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "ueblich",
+   "quellen": [],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "tageszeit.goldene",
+   "gruppe": "tageszeit",
+   "name": {
+    "en": "golden hour",
+    "de": "Goldene Stunde"
+   },
+   "fragment": {
+    "en": "golden hour",
+    "de": "Goldene Stunde"
+   },
+   "erklaerung": {
+    "en": "Shortly after sunrise or before sunset: warm, golden, soft light.",
+    "de": "Kurz nach Sonnenaufgang oder vor Sonnenuntergang: warmes, goldenes, weiches Licht."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q05",
+    "Q11"
+   ],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "tageszeit.sonnenuntergang",
+   "gruppe": "tageszeit",
+   "name": {
+    "en": "sunset",
+    "de": "Sonnenuntergang"
+   },
+   "fragment": {
+    "en": "sunset",
+    "de": "Sonnenuntergang"
+   },
+   "erklaerung": {
+    "en": "Low sun, orange to red sky.",
+    "de": "Tiefe Sonne, oranger bis roter Himmel."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "ueblich",
+   "quellen": [],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "tageszeit.blaue",
+   "gruppe": "tageszeit",
+   "name": {
+    "en": "blue hour",
+    "de": "Blaue Stunde"
+   },
+   "fragment": {
+    "en": "blue hour",
+    "de": "Blaue Stunde"
+   },
+   "erklaerung": {
+    "en": "Just after sunset: deep blue, cool light.",
+    "de": "Kurz nach Sonnenuntergang: tiefblaues, kühles Licht."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q11"
+   ],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "tageszeit.daemmerung",
+   "gruppe": "tageszeit",
+   "name": {
+    "en": "dusk",
+    "de": "Dämmerung"
+   },
+   "fragment": {
+    "en": "dusk",
+    "de": "Dämmerung"
+   },
+   "erklaerung": {
+    "en": "Fading light between day and night.",
+    "de": "Schwindendes Licht zwischen Tag und Nacht."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "ueblich",
+   "quellen": [],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "tageszeit.nacht",
+   "gruppe": "tageszeit",
+   "name": {
+    "en": "night",
+    "de": "Nacht"
+   },
+   "fragment": {
+    "en": "night",
+    "de": "Nacht"
+   },
+   "erklaerung": {
+    "en": "Dark scene lit by artificial light or the moon.",
+    "de": "Dunkle Szene, beleuchtet von Kunstlicht oder Mond."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "ueblich",
+   "quellen": [],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "wetter.sonnig",
+   "gruppe": "wetter",
+   "name": {
+    "en": "sunny",
+    "de": "Sonnig"
+   },
+   "fragment": {
+    "en": "sunny",
+    "de": "Sonnig"
+   },
+   "erklaerung": {
+    "en": "Clear sky, strong sun.",
+    "de": "Klarer Himmel, kräftige Sonne."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "ueblich",
+   "quellen": [],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "wetter.bedeckt",
+   "gruppe": "wetter",
+   "name": {
+    "en": "overcast",
+    "de": "Bedeckt"
+   },
+   "fragment": {
+    "en": "overcast",
+    "de": "Bedeckt"
+   },
+   "erklaerung": {
+    "en": "Cloudy sky; even, soft light without hard shadows.",
+    "de": "Wolkenverhangener Himmel; gleichmäßiges, weiches Licht ohne harte Schatten."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q11"
+   ],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "wetter.regen",
+   "gruppe": "wetter",
+   "name": {
+    "en": "rain",
+    "de": "Regen"
+   },
+   "fragment": {
+    "en": "rain",
+    "de": "Regen"
+   },
+   "erklaerung": {
+    "en": "Falling rain, wet surfaces and reflections.",
+    "de": "Fallender Regen, nasse Flächen und Spiegelungen."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q13"
+   ],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "wetter.nebel",
+   "gruppe": "wetter",
+   "name": {
+    "en": "fog",
+    "de": "Nebel"
+   },
+   "fragment": {
+    "en": "fog",
+    "de": "Nebel"
+   },
+   "erklaerung": {
+    "en": "Haze that hides the distance and softens light.",
+    "de": "Dunst, der die Ferne verbirgt und das Licht weicher macht."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q02"
+   ],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "wetter.schnee",
+   "gruppe": "wetter",
+   "name": {
+    "en": "snow",
+    "de": "Schnee"
+   },
+   "fragment": {
+    "en": "snow",
+    "de": "Schnee"
+   },
+   "erklaerung": {
+    "en": "Falling or lying snow, bright and quiet.",
+    "de": "Fallender oder liegender Schnee, hell und still."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "ueblich",
+   "quellen": [],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "wetter.gewitter",
+   "gruppe": "wetter",
+   "name": {
+    "en": "thunderstorm",
+    "de": "Gewitter"
+   },
+   "fragment": {
+    "en": "thunderstorm",
+    "de": "Gewitter"
+   },
+   "erklaerung": {
+    "en": "Dark clouds, lightning, heavy rain.",
+    "de": "Dunkle Wolken, Blitze, starker Regen."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "ueblich",
+   "quellen": [],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "wetter.wind",
+   "gruppe": "wetter",
+   "name": {
+    "en": "windy",
+    "de": "Wind"
+   },
+   "fragment": {
+    "en": "windy",
+    "de": "Wind"
+   },
+   "erklaerung": {
+    "en": "Moving hair, clothes, grass and leaves.",
+    "de": "Bewegte Haare, Kleidung, Gräser und Blätter."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "ueblich",
+   "quellen": [],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "stil.foto",
+   "gruppe": "stil",
+   "name": {
+    "en": "photograph",
+    "de": "Foto"
+   },
+   "fragment": {
+    "en": "photograph",
+    "de": "Foto"
+   },
+   "erklaerung": {
+    "en": "Photo look as taken with a camera.",
+    "de": "Fotolook, als wäre mit einer Kamera aufgenommen."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "ueblich",
+   "quellen": [
+    "Q05"
+   ],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "stil.filmstandbild",
+   "gruppe": "stil",
+   "name": {
+    "en": "cinematic movie still",
+    "de": "Filmstandbild"
+   },
+   "fragment": {
+    "en": "cinematic movie still",
+    "de": "Filmstandbild"
+   },
+   "erklaerung": {
+    "en": "Looks like a frame from a feature film.",
+    "de": "Sieht aus wie ein Einzelbild aus einem Spielfilm."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "ueblich",
+   "quellen": [
+    "Q18"
+   ],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "stil.dokufoto",
+   "gruppe": "stil",
+   "name": {
+    "en": "documentary photograph",
+    "de": "Dokumentarfoto"
+   },
+   "fragment": {
+    "en": "documentary photograph",
+    "de": "Dokumentarfoto"
+   },
+   "erklaerung": {
+    "en": "Unstaged, realistic reportage look.",
+    "de": "Ungestellter, realistischer Reportagelook."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "ueblich",
+   "quellen": [],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "stil.studiofoto",
+   "gruppe": "stil",
+   "name": {
+    "en": "studio photograph",
+    "de": "Studiofoto"
+   },
+   "fragment": {
+    "en": "studio photograph",
+    "de": "Studiofoto"
+   },
+   "erklaerung": {
+    "en": "Controlled light and a plain background.",
+    "de": "Kontrolliertes Licht und ruhiger Hintergrund."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "ueblich",
+   "quellen": [
+    "Q05"
+   ],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "stil.strassenfoto",
+   "gruppe": "stil",
+   "name": {
+    "en": "street photography",
+    "de": "Straßenfotografie"
+   },
+   "fragment": {
+    "en": "street photography",
+    "de": "Straßenfotografie"
+   },
+   "erklaerung": {
+    "en": "Candid moments in public places.",
+    "de": "Spontane Momente an öffentlichen Orten."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "ueblich",
+   "quellen": [
+    "Q18"
+   ],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "stil.produktfoto",
+   "gruppe": "stil",
+   "name": {
+    "en": "product photograph",
+    "de": "Produktfoto"
+   },
+   "fragment": {
+    "en": "product photograph",
+    "de": "Produktfoto"
+   },
+   "erklaerung": {
+    "en": "Clean presentation of an object.",
+    "de": "Saubere Darstellung eines Gegenstands."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "ueblich",
+   "quellen": [
+    "Q05"
+   ],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "stil.oel",
+   "gruppe": "stil",
+   "name": {
+    "en": "oil painting",
+    "de": "Ölgemälde"
+   },
+   "fragment": {
+    "en": "oil painting",
+    "de": "Ölgemälde"
+   },
+   "erklaerung": {
+    "en": "Painted look with visible brushwork and rich colors.",
+    "de": "Gemälde-Look mit sichtbarem Pinselstrich und satten Farben."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q04",
+    "Q11"
+   ],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "stil.aquarell",
+   "gruppe": "stil",
+   "name": {
+    "en": "watercolor painting",
+    "de": "Aquarell"
+   },
+   "fragment": {
+    "en": "watercolor painting",
+    "de": "Aquarell"
+   },
+   "erklaerung": {
+    "en": "Transparent, flowing colors on paper.",
+    "de": "Durchscheinende, verlaufende Farben auf Papier."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q11"
+   ],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "stil.bleistift",
+   "gruppe": "stil",
+   "name": {
+    "en": "pencil sketch",
+    "de": "Bleistiftskizze"
+   },
+   "fragment": {
+    "en": "pencil sketch",
+    "de": "Bleistiftskizze"
+   },
+   "erklaerung": {
+    "en": "Drawn with pencil, shaded in grey.",
+    "de": "Mit Bleistift gezeichnet, grau schattiert."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q11"
+   ],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "stil.impasto",
+   "gruppe": "stil",
+   "name": {
+    "en": "impasto painting",
+    "de": "Impasto"
+   },
+   "fragment": {
+    "en": "impasto painting",
+    "de": "Impasto"
+   },
+   "erklaerung": {
+    "en": "Paint applied thickly so that the texture stands out.",
+    "de": "Farbe dick aufgetragen, sodass die Struktur hervortritt."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q11"
+   ],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "stil.pixel",
+   "gruppe": "stil",
+   "name": {
+    "en": "pixel art",
+    "de": "Pixel Art"
+   },
+   "fragment": {
+    "en": "pixel art",
+    "de": "Pixel Art"
+   },
+   "erklaerung": {
+    "en": "Image built from large visible pixels.",
+    "de": "Bild aus großen sichtbaren Pixeln."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "ungeprueft",
+   "quellen": [],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "stil.papier",
+   "gruppe": "stil",
+   "name": {
+    "en": "paper cut-out art",
+    "de": "Papierschnitt"
+   },
+   "fragment": {
+    "en": "paper cut-out art",
+    "de": "Papierschnitt"
+   },
+   "erklaerung": {
+    "en": "Layered cut paper shapes.",
+    "de": "Geschichtete Formen aus Papier."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "ungeprueft",
+   "quellen": [],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "stil.infografik",
+   "gruppe": "stil",
+   "name": {
+    "en": "infographic",
+    "de": "Infografik"
+   },
+   "fragment": {
+    "en": "infographic",
+    "de": "Infografik"
+   },
+   "erklaerung": {
+    "en": "Diagram-like image with labels and icons.",
+    "de": "Diagrammartiges Bild mit Beschriftungen und Symbolen."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q13"
+   ],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "stil.tusche",
+   "gruppe": "stil",
+   "name": {
+    "en": "ink drawing",
+    "de": "Tuschezeichnung"
+   },
+   "fragment": {
+    "en": "ink drawing",
+    "de": "Tuschezeichnung"
+   },
+   "erklaerung": {
+    "en": "Lines drawn with ink.",
+    "de": "Mit Tusche gezeichnete Linien."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "ungeprueft",
+   "quellen": [],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "stil.konzept",
+   "gruppe": "stil",
+   "name": {
+    "en": "concept art",
+    "de": "Konzeptzeichnung"
+   },
+   "fragment": {
+    "en": "concept art",
+    "de": "Konzeptzeichnung"
+   },
+   "erklaerung": {
+    "en": "Illustration used to design worlds, characters or props.",
+    "de": "Illustration zum Entwurf von Welten, Figuren oder Requisiten."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q11"
+   ],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "stil.matte",
+   "gruppe": "stil",
+   "name": {
+    "en": "matte painting",
+    "de": "Matte Painting"
+   },
+   "fragment": {
+    "en": "matte painting",
+    "de": "Matte Painting"
+   },
+   "erklaerung": {
+    "en": "Painted backdrop for film scenes.",
+    "de": "Gemalter Hintergrund für Filmszenen."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q11"
+   ],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "stil.render3d",
+   "gruppe": "stil",
+   "name": {
+    "en": "3D render",
+    "de": "3D-Render"
+   },
+   "fragment": {
+    "en": "3D render",
+    "de": "3D-Render"
+   },
+   "erklaerung": {
+    "en": "Computer-generated 3D image.",
+    "de": "Am Computer erzeugtes 3D-Bild."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "ueblich",
+   "quellen": [],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "stil.flach",
+   "gruppe": "stil",
+   "name": {
+    "en": "flat design",
+    "de": "Flaches Design"
+   },
+   "fragment": {
+    "en": "flat design",
+    "de": "Flaches Design"
+   },
+   "erklaerung": {
+    "en": "Simple shapes and flat colors, no depth.",
+    "de": "Einfache Formen und flache Farben ohne Tiefe."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q11"
+   ],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "stil.vektor",
+   "gruppe": "stil",
+   "name": {
+    "en": "vector illustration",
+    "de": "Vektorgrafik"
+   },
+   "fragment": {
+    "en": "vector illustration",
+    "de": "Vektorgrafik"
+   },
+   "erklaerung": {
+    "en": "Clean shapes with sharp edges.",
+    "de": "Saubere Formen mit scharfen Kanten."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q11"
+   ],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "stil.comic",
+   "gruppe": "stil",
+   "name": {
+    "en": "comic book art",
+    "de": "Comic"
+   },
+   "fragment": {
+    "en": "comic book art",
+    "de": "Comic"
+   },
+   "erklaerung": {
+    "en": "Outlined drawing with flat colors and panels.",
+    "de": "Konturenzeichnung mit flachen Farben, oft in Panels."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q11"
+   ],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "stil.anime",
+   "gruppe": "stil",
+   "name": {
+    "en": "anime style",
+    "de": "Anime"
+   },
+   "fragment": {
+    "en": "anime style",
+    "de": "Anime"
+   },
+   "erklaerung": {
+    "en": "Japanese animation style.",
+    "de": "Stil der japanischen Animation."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q11"
+   ],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "stil.graphicnovel",
+   "gruppe": "stil",
+   "name": {
+    "en": "graphic novel style",
+    "de": "Graphic Novel"
+   },
+   "fragment": {
+    "en": "graphic novel style",
+    "de": "Graphic Novel"
+   },
+   "erklaerung": {
+    "en": "Book-length comic style, often darker and more detailed.",
+    "de": "Stil buchlanger Comics, oft dunkler und detailreicher."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q11"
+   ],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "stil.animation",
+   "gruppe": "stil",
+   "name": {
+    "en": "animation",
+    "de": "Animation"
+   },
+   "fragment": {
+    "en": "animation",
+    "de": "Animation"
+   },
+   "erklaerung": {
+    "en": "Drawn or computer-animated moving images.",
+    "de": "Gezeichnete oder computeranimierte Bewegtbilder."
+   },
+   "gilt": [
+    "video"
+   ],
+   "verlaesslichkeit": "ueblich",
+   "quellen": [
+    "Q01"
+   ],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "stil.realfilm",
+   "gruppe": "stil",
+   "name": {
+    "en": "live-action film",
+    "de": "Realfilm"
+   },
+   "fragment": {
+    "en": "live-action film",
+    "de": "Realfilm"
+   },
+   "erklaerung": {
+    "en": "Real people and places filmed with a camera.",
+    "de": "Echte Menschen und Orte, mit einer Kamera gefilmt."
+   },
+   "gilt": [
+    "video"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q01"
+   ],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "stil.stopmotion",
+   "gruppe": "stil",
+   "name": {
+    "en": "stop-motion animation",
+    "de": "Stop-Motion"
+   },
+   "fragment": {
+    "en": "stop-motion animation",
+    "de": "Stop-Motion"
+   },
+   "erklaerung": {
+    "en": "Objects moved a little between single frames.",
+    "de": "Objekte, zwischen Einzelbildern minimal bewegt."
+   },
+   "gilt": [
+    "video"
+   ],
+   "verlaesslichkeit": "ungeprueft",
+   "quellen": [],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "stil.dokustil",
+   "gruppe": "stil",
+   "name": {
+    "en": "documentary style",
+    "de": "Dokumentarstil"
+   },
+   "fragment": {
+    "en": "documentary style",
+    "de": "Dokumentarstil"
+   },
+   "erklaerung": {
+    "en": "Observing camera, natural light, no staging.",
+    "de": "Beobachtende Kamera, natürliches Licht, keine Inszenierung."
+   },
+   "gilt": [
+    "video"
+   ],
+   "verlaesslichkeit": "ueblich",
+   "quellen": [],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "kunst.renaissance",
+   "gruppe": "kunst",
+   "name": {
+    "en": "Renaissance",
+    "de": "Renaissance"
+   },
+   "fragment": {
+    "en": "Renaissance style",
+    "de": "Renaissance-Stil"
+   },
+   "erklaerung": {
+    "en": "Revival of ancient ideals; harmony and balance. Period: ca. 1400–1600.",
+    "de": "Wiederbelebung antiker Ideale; Harmonie und Ausgewogenheit. Zeitraum: ca. 1400–1600."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "ueblich",
+   "quellen": [
+    "Q34"
+   ],
+   "modelle": {},
+   "hinweis": {
+    "en": "Dates are approximate; sources differ by 10 to 30 years.",
+    "de": "Zeiträume sind ungefähr; die Quellen weichen um 10 bis 30 Jahre ab."
+   },
+   "zeitraum": "ca. 1400–1600",
+   "eigen": false
+  },
+  {
+   "id": "kunst.barock",
+   "gruppe": "kunst",
+   "name": {
+    "en": "Baroque",
+    "de": "Barock"
+   },
+   "fragment": {
+    "en": "Baroque style",
+    "de": "Barock-Stil"
+   },
+   "erklaerung": {
+    "en": "Drama, strong light and dark, splendor. Period: ca. 1600–1750.",
+    "de": "Dramatik, starke Hell-Dunkel-Wirkung, Pracht. Zeitraum: ca. 1600–1750."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "ueblich",
+   "quellen": [
+    "Q30",
+    "Q33"
+   ],
+   "modelle": {},
+   "hinweis": {
+    "en": "Dates are approximate; sources differ by 10 to 30 years.",
+    "de": "Zeiträume sind ungefähr; die Quellen weichen um 10 bis 30 Jahre ab."
+   },
+   "zeitraum": "ca. 1600–1750",
+   "eigen": false
+  },
+  {
+   "id": "kunst.rokoko",
+   "gruppe": "kunst",
+   "name": {
+    "en": "Rococo",
+    "de": "Rokoko"
+   },
+   "fragment": {
+    "en": "Rococo style",
+    "de": "Rokoko-Stil"
+   },
+   "erklaerung": {
+    "en": "Delicate, pastel, playful and decorative. Period: ca. 1720–1780.",
+    "de": "Zart, pastellfarben, spielerisch und dekorativ. Zeitraum: ca. 1720–1780."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "ueblich",
+   "quellen": [
+    "Q31"
+   ],
+   "modelle": {},
+   "hinweis": {
+    "en": "Dates are approximate; sources differ by 10 to 30 years.",
+    "de": "Zeiträume sind ungefähr; die Quellen weichen um 10 bis 30 Jahre ab."
+   },
+   "zeitraum": "ca. 1720–1780",
+   "eigen": false
+  },
+  {
+   "id": "kunst.klassizismus",
+   "gruppe": "kunst",
+   "name": {
+    "en": "Neoclassicism",
+    "de": "Klassizismus"
+   },
+   "fragment": {
+    "en": "Neoclassicism style",
+    "de": "Klassizismus-Stil"
+   },
+   "erklaerung": {
+    "en": "Return to order and clarity; antique themes. Period: ca. 1750–1830.",
+    "de": "Rückkehr zu Ordnung und Klarheit; antike Themen. Zeitraum: ca. 1750–1830."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "ueblich",
+   "quellen": [
+    "Q31",
+    "Q33"
+   ],
+   "modelle": {},
+   "hinweis": {
+    "en": "Dates are approximate; sources differ by 10 to 30 years.",
+    "de": "Zeiträume sind ungefähr; die Quellen weichen um 10 bis 30 Jahre ab."
+   },
+   "zeitraum": "ca. 1750–1830",
+   "eigen": false
+  },
+  {
+   "id": "kunst.romantik",
+   "gruppe": "kunst",
+   "name": {
+    "en": "Romanticism",
+    "de": "Romantik"
+   },
+   "fragment": {
+    "en": "Romanticism style",
+    "de": "Romantik-Stil"
+   },
+   "erklaerung": {
+    "en": "Feeling, nature and atmospheric landscapes. Period: ca. 1790–1850.",
+    "de": "Gefühl, Natur und stimmungsvolle Landschaften. Zeitraum: ca. 1790–1850."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "ueblich",
+   "quellen": [
+    "Q31",
+    "Q33"
+   ],
+   "modelle": {},
+   "hinweis": {
+    "en": "Dates are approximate; sources differ by 10 to 30 years.",
+    "de": "Zeiträume sind ungefähr; die Quellen weichen um 10 bis 30 Jahre ab."
+   },
+   "zeitraum": "ca. 1790–1850",
+   "eigen": false
+  },
+  {
+   "id": "kunst.realismus",
+   "gruppe": "kunst",
+   "name": {
+    "en": "Realism",
+    "de": "Realismus"
+   },
+   "fragment": {
+    "en": "Realism style",
+    "de": "Realismus-Stil"
+   },
+   "erklaerung": {
+    "en": "Unvarnished everyday life and work. Period: ca. 1840–1870.",
+    "de": "Unbeschönigter Alltag und Arbeit. Zeitraum: ca. 1840–1870."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "ueblich",
+   "quellen": [
+    "Q31"
+   ],
+   "modelle": {},
+   "hinweis": {
+    "en": "Dates are approximate; sources differ by 10 to 30 years.",
+    "de": "Zeiträume sind ungefähr; die Quellen weichen um 10 bis 30 Jahre ab."
+   },
+   "zeitraum": "ca. 1840–1870",
+   "eigen": false
+  },
+  {
+   "id": "kunst.impressionismus",
+   "gruppe": "kunst",
+   "name": {
+    "en": "Impressionism",
+    "de": "Impressionismus"
+   },
+   "fragment": {
+    "en": "Impressionism style",
+    "de": "Impressionismus-Stil"
+   },
+   "erklaerung": {
+    "en": "Fleeting light and visible brushstrokes. Period: ca. 1865–1890.",
+    "de": "Flüchtiges Licht und sichtbare Pinselstriche. Zeitraum: ca. 1865–1890."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "ueblich",
+   "quellen": [
+    "Q29",
+    "Q38"
+   ],
+   "modelle": {},
+   "hinweis": {
+    "en": "Dates are approximate; sources differ by 10 to 30 years.",
+    "de": "Zeiträume sind ungefähr; die Quellen weichen um 10 bis 30 Jahre ab."
+   },
+   "zeitraum": "ca. 1865–1890",
+   "eigen": false
+  },
+  {
+   "id": "kunst.postimpressionismus",
+   "gruppe": "kunst",
+   "name": {
+    "en": "Post-Impressionism",
+    "de": "Post-Impressionismus"
+   },
+   "fragment": {
+    "en": "Post-Impressionism style",
+    "de": "Post-Impressionismus-Stil"
+   },
+   "erklaerung": {
+    "en": "Expressive color, firm structure and dotted technique. Period: ca. 1885–1910.",
+    "de": "Ausdrucksstarke Farbe, feste Struktur und Punkttechnik. Zeitraum: ca. 1885–1910."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q32"
+   ],
+   "modelle": {},
+   "hinweis": {
+    "en": "Dates are approximate; sources differ by 10 to 30 years.",
+    "de": "Zeiträume sind ungefähr; die Quellen weichen um 10 bis 30 Jahre ab."
+   },
+   "zeitraum": "ca. 1885–1910",
+   "eigen": false
+  },
+  {
+   "id": "kunst.symbolismus",
+   "gruppe": "kunst",
+   "name": {
+    "en": "Symbolism",
+    "de": "Symbolismus"
+   },
+   "fragment": {
+    "en": "Symbolism style",
+    "de": "Symbolismus-Stil"
+   },
+   "erklaerung": {
+    "en": "Counter-movement to naturalism; dreamlike and symbolic. Period: ca. 1886–1900.",
+    "de": "Gegenbewegung zum Naturalismus; traumhaft und symbolisch. Zeitraum: ca. 1886–1900."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "ueblich",
+   "quellen": [
+    "Q29"
+   ],
+   "modelle": {},
+   "hinweis": {
+    "en": "Dates are approximate; sources differ by 10 to 30 years.",
+    "de": "Zeiträume sind ungefähr; die Quellen weichen um 10 bis 30 Jahre ab."
+   },
+   "zeitraum": "ca. 1886–1900",
+   "eigen": false
+  },
+  {
+   "id": "kunst.jugendstil",
+   "gruppe": "kunst",
+   "name": {
+    "en": "Art Nouveau",
+    "de": "Jugendstil"
+   },
+   "fragment": {
+    "en": "Art Nouveau style",
+    "de": "Jugendstil-Stil"
+   },
+   "erklaerung": {
+    "en": "Floral, natural forms and flowing lines. Period: ca. 1890–1910.",
+    "de": "Florale, natürliche Formen und fließende Linien. Zeitraum: ca. 1890–1910."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q11",
+    "Q29"
+   ],
+   "modelle": {},
+   "hinweis": {
+    "en": "Dates are approximate; sources differ by 10 to 30 years.",
+    "de": "Zeiträume sind ungefähr; die Quellen weichen um 10 bis 30 Jahre ab."
+   },
+   "zeitraum": "ca. 1890–1910",
+   "eigen": false
+  },
+  {
+   "id": "kunst.expressionismus",
+   "gruppe": "kunst",
+   "name": {
+    "en": "Expressionism",
+    "de": "Expressionismus"
+   },
+   "fragment": {
+    "en": "Expressionism style",
+    "de": "Expressionismus-Stil"
+   },
+   "erklaerung": {
+    "en": "Distorted forms; feeling over realism. Period: ca. 1905–1930.",
+    "de": "Verzerrte Formen; Gefühl vor Wirklichkeit. Zeitraum: ca. 1905–1930."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "ueblich",
+   "quellen": [
+    "Q33",
+    "Q38"
+   ],
+   "modelle": {},
+   "hinweis": {
+    "en": "Dates are approximate; sources differ by 10 to 30 years.",
+    "de": "Zeiträume sind ungefähr; die Quellen weichen um 10 bis 30 Jahre ab."
+   },
+   "zeitraum": "ca. 1905–1930",
+   "eigen": false
+  },
+  {
+   "id": "kunst.kubismus",
+   "gruppe": "kunst",
+   "name": {
+    "en": "Cubism",
+    "de": "Kubismus"
+   },
+   "fragment": {
+    "en": "Cubism style",
+    "de": "Kubismus-Stil"
+   },
+   "erklaerung": {
+    "en": "Geometry; several views of an object at once. Period: ca. 1907–1914.",
+    "de": "Geometrie; mehrere Ansichten eines Gegenstands zugleich. Zeitraum: ca. 1907–1914."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "ueblich",
+   "quellen": [
+    "Q33"
+   ],
+   "modelle": {},
+   "hinweis": {
+    "en": "Dates are approximate; sources differ by 10 to 30 years.",
+    "de": "Zeiträume sind ungefähr; die Quellen weichen um 10 bis 30 Jahre ab."
+   },
+   "zeitraum": "ca. 1907–1914",
+   "eigen": false
+  },
+  {
+   "id": "kunst.futurismus",
+   "gruppe": "kunst",
+   "name": {
+    "en": "Futurism",
+    "de": "Futurismus"
+   },
+   "fragment": {
+    "en": "Futurism style",
+    "de": "Futurismus-Stil"
+   },
+   "erklaerung": {
+    "en": "Movement and technology. Period: ca. 1909–1918.",
+    "de": "Bewegung und Technik. Zeitraum: ca. 1909–1918."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "ueblich",
+   "quellen": [
+    "Q29"
+   ],
+   "modelle": {},
+   "hinweis": {
+    "en": "Dates are approximate; sources differ by 10 to 30 years.",
+    "de": "Zeiträume sind ungefähr; die Quellen weichen um 10 bis 30 Jahre ab."
+   },
+   "zeitraum": "ca. 1909–1918",
+   "eigen": false
+  },
+  {
+   "id": "kunst.dada",
+   "gruppe": "kunst",
+   "name": {
+    "en": "Dadaism",
+    "de": "Dadaismus"
+   },
+   "fragment": {
+    "en": "Dadaism style",
+    "de": "Dadaismus-Stil"
+   },
+   "erklaerung": {
+    "en": "Period: ca. 1912–1923.",
+    "de": "Zeitraum: ca. 1912–1923."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "ueblich",
+   "quellen": [
+    "Q29"
+   ],
+   "modelle": {},
+   "hinweis": {
+    "en": "Dates are approximate; sources differ by 10 to 30 years.",
+    "de": "Zeiträume sind ungefähr; die Quellen weichen um 10 bis 30 Jahre ab."
+   },
+   "zeitraum": "ca. 1912–1923",
+   "eigen": false
+  },
+  {
+   "id": "kunst.surrealismus",
+   "gruppe": "kunst",
+   "name": {
+    "en": "Surrealism",
+    "de": "Surrealismus"
+   },
+   "fragment": {
+    "en": "Surrealism style",
+    "de": "Surrealismus-Stil"
+   },
+   "erklaerung": {
+    "en": "Dreams and impossible combinations. Period: ca. 1924–1945.",
+    "de": "Träume und unmögliche Kombinationen. Zeitraum: ca. 1924–1945."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "ueblich",
+   "quellen": [
+    "Q29"
+   ],
+   "modelle": {},
+   "hinweis": {
+    "en": "Dates are approximate; sources differ by 10 to 30 years.",
+    "de": "Zeiträume sind ungefähr; die Quellen weichen um 10 bis 30 Jahre ab."
+   },
+   "zeitraum": "ca. 1924–1945",
+   "eigen": false
+  },
+  {
+   "id": "kunst.artdeco",
+   "gruppe": "kunst",
+   "name": {
+    "en": "Art Deco",
+    "de": "Art déco"
+   },
+   "fragment": {
+    "en": "Art Deco style",
+    "de": "Art déco-Stil"
+   },
+   "erklaerung": {
+    "en": "Geometric shapes, long lines, bold colors. Period: ca. 1920–1939.",
+    "de": "Geometrische Formen, lange Linien, kräftige Farben. Zeitraum: ca. 1920–1939."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "ueblich",
+   "quellen": [
+    "Q36"
+   ],
+   "modelle": {},
+   "hinweis": {
+    "en": "Dates are approximate; sources differ by 10 to 30 years.",
+    "de": "Zeiträume sind ungefähr; die Quellen weichen um 10 bis 30 Jahre ab."
+   },
+   "zeitraum": "ca. 1920–1939",
+   "eigen": false
+  },
+  {
+   "id": "kunst.bauhaus",
+   "gruppe": "kunst",
+   "name": {
+    "en": "Bauhaus",
+    "de": "Bauhaus"
+   },
+   "fragment": {
+    "en": "Bauhaus style",
+    "de": "Bauhaus-Stil"
+   },
+   "erklaerung": {
+    "en": "Beauty combined with usefulness; clear forms. Period: ca. 1919–1933.",
+    "de": "Schönheit verbunden mit Nutzen; klare Formen. Zeitraum: ca. 1919–1933."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q11",
+    "Q30"
+   ],
+   "modelle": {},
+   "hinweis": {
+    "en": "Dates are approximate; sources differ by 10 to 30 years.",
+    "de": "Zeiträume sind ungefähr; die Quellen weichen um 10 bis 30 Jahre ab."
+   },
+   "zeitraum": "ca. 1919–1933",
+   "eigen": false
+  },
+  {
+   "id": "kunst.abstrakterexpr",
+   "gruppe": "kunst",
+   "name": {
+    "en": "Abstract Expressionism",
+    "de": "Abstrakter Expressionismus"
+   },
+   "fragment": {
+    "en": "Abstract Expressionism style",
+    "de": "Abstrakter Expressionismus-Stil"
+   },
+   "erklaerung": {
+    "en": "Spontaneous, gestural brushwork. Period: ca. 1945–1960.",
+    "de": "Spontane, gestische Pinselführung. Zeitraum: ca. 1945–1960."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "ueblich",
+   "quellen": [
+    "Q34"
+   ],
+   "modelle": {},
+   "hinweis": {
+    "en": "Dates are approximate; sources differ by 10 to 30 years.",
+    "de": "Zeiträume sind ungefähr; die Quellen weichen um 10 bis 30 Jahre ab."
+   },
+   "zeitraum": "ca. 1945–1960",
+   "eigen": false
+  },
+  {
+   "id": "kunst.popart",
+   "gruppe": "kunst",
+   "name": {
+    "en": "Pop Art",
+    "de": "Pop-Art"
+   },
+   "fragment": {
+    "en": "Pop Art style",
+    "de": "Pop-Art-Stil"
+   },
+   "erklaerung": {
+    "en": "Repetition and mass production themes. Period: ca. 1956–1969.",
+    "de": "Wiederholung und Themen der Massenproduktion. Zeitraum: ca. 1956–1969."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "ueblich",
+   "quellen": [
+    "Q34"
+   ],
+   "modelle": {},
+   "hinweis": {
+    "en": "Dates are approximate; sources differ by 10 to 30 years.",
+    "de": "Zeiträume sind ungefähr; die Quellen weichen um 10 bis 30 Jahre ab."
+   },
+   "zeitraum": "ca. 1956–1969",
+   "eigen": false
+  },
+  {
+   "id": "kunst.fotorealismus",
+   "gruppe": "kunst",
+   "name": {
+    "en": "Photorealism",
+    "de": "Fotorealismus"
+   },
+   "fragment": {
+    "en": "Photorealism style",
+    "de": "Fotorealismus-Stil"
+   },
+   "erklaerung": {
+    "en": "Period: ca. ab 1968.",
+    "de": "Zeitraum: ca. ab 1968."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "ueblich",
+   "quellen": [
+    "Q29"
+   ],
+   "modelle": {},
+   "hinweis": {
+    "en": "Dates are approximate; sources differ by 10 to 30 years.",
+    "de": "Zeiträume sind ungefähr; die Quellen weichen um 10 bis 30 Jahre ab."
+   },
+   "zeitraum": "ca. ab 1968",
+   "eigen": false
+  },
+  {
+   "id": "kunst.minimalismus",
+   "gruppe": "kunst",
+   "name": {
+    "en": "Minimalism",
+    "de": "Minimalismus"
+   },
+   "fragment": {
+    "en": "Minimalism style",
+    "de": "Minimalismus-Stil"
+   },
+   "erklaerung": {
+    "en": "Period: ca. 1960–1975.",
+    "de": "Zeitraum: ca. 1960–1975."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "ueblich",
+   "quellen": [
+    "Q29"
+   ],
+   "modelle": {},
+   "hinweis": {
+    "en": "Dates are approximate; sources differ by 10 to 30 years.",
+    "de": "Zeiträume sind ungefähr; die Quellen weichen um 10 bis 30 Jahre ab."
+   },
+   "zeitraum": "ca. 1960–1975",
+   "eigen": false
+  },
+  {
+   "id": "mode.georgian",
+   "gruppe": "mode",
+   "name": {
+    "en": "Georgian / Regency fashion",
+    "de": "Georgianisch, Regency"
+   },
+   "fragment": {
+    "en": "Georgian / Regency fashion",
+    "de": "Georgianisch, Regency"
+   },
+   "erklaerung": {
+    "en": "Antique-inspired, high Empire waistline. Period: ca. 1714–1830.",
+    "de": "Antik inspiriert, hohe Empire-Taille. Zeitraum: ca. 1714–1830."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "ueblich",
+   "quellen": [
+    "Q35"
+   ],
+   "modelle": {},
+   "hinweis": {
+    "en": "Dates are approximate; summarized from excerpts.",
+    "de": "Zeiträume sind ungefähr; aus Auszügen zusammengefasst."
+   },
+   "zeitraum": "ca. 1714–1830",
+   "eigen": false
+  },
+  {
+   "id": "mode.viktorianisch_frueh",
+   "gruppe": "mode",
+   "name": {
+    "en": "Early Victorian fashion (crinoline era)",
+    "de": "Frühviktorianisch (Krinoline)"
+   },
+   "fragment": {
+    "en": "Early Victorian fashion (crinoline era)",
+    "de": "Frühviktorianisch"
+   },
+   "erklaerung": {
+    "en": "Wide skirts, corsets, high necklines. Period: ca. 1837–1856.",
+    "de": "Weite Röcke, Korsett, hochgeschlossen. Zeitraum: ca. 1837–1856."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "ueblich",
+   "quellen": [
+    "Q35"
+   ],
+   "modelle": {},
+   "hinweis": {
+    "en": "Dates are approximate; summarized from excerpts.",
+    "de": "Zeiträume sind ungefähr; aus Auszügen zusammengefasst."
+   },
+   "zeitraum": "ca. 1837–1856",
+   "eigen": false
+  },
+  {
+   "id": "mode.viktorianisch_mitte",
+   "gruppe": "mode",
+   "name": {
+    "en": "Mid-Victorian fashion (bustle era)",
+    "de": "Mittelviktorianisch (Tournüre)"
+   },
+   "fragment": {
+    "en": "Mid-Victorian fashion (bustle era)",
+    "de": "Mittelviktorianisch"
+   },
+   "erklaerung": {
+    "en": "Bustle skirts. Period: ca. 1860–1882.",
+    "de": "Röcke mit Tournüre. Zeitraum: ca. 1860–1882."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "ueblich",
+   "quellen": [
+    "Q35"
+   ],
+   "modelle": {},
+   "hinweis": {
+    "en": "Dates are approximate; summarized from excerpts.",
+    "de": "Zeiträume sind ungefähr; aus Auszügen zusammengefasst."
+   },
+   "zeitraum": "ca. 1860–1882",
+   "eigen": false
+  },
+  {
+   "id": "mode.edwardian",
+   "gruppe": "mode",
+   "name": {
+    "en": "Edwardian fashion",
+    "de": "Edwardianisch"
+   },
+   "fragment": {
+    "en": "Edwardian fashion",
+    "de": "Edwardianisch"
+   },
+   "erklaerung": {
+    "en": "S-curve silhouette from the corset, romantic and restrained. Period: ca. 1901–1914.",
+    "de": "S-Kurve durch das Korsett, romantisch und zurückhaltend. Zeitraum: ca. 1901–1914."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "ueblich",
+   "quellen": [
+    "Q36"
+   ],
+   "modelle": {},
+   "hinweis": {
+    "en": "Dates are approximate; summarized from excerpts.",
+    "de": "Zeiträume sind ungefähr; aus Auszügen zusammengefasst."
+   },
+   "zeitraum": "ca. 1901–1914",
+   "eigen": false
+  },
+  {
+   "id": "mode.20er",
+   "gruppe": "mode",
+   "name": {
+    "en": "1920s flapper style",
+    "de": "1920er (Flapper)"
+   },
+   "fragment": {
+    "en": "1920s flapper style",
+    "de": "1920er"
+   },
+   "erklaerung": {
+    "en": "Straight knee-length dresses, fringes, beads, cloche hats. Period: ca. 1920–1929.",
+    "de": "Gerade, knielange Kleider, Fransen, Perlen, Glockenhut. Zeitraum: ca. 1920–1929."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "ueblich",
+   "quellen": [
+    "Q36",
+    "Q37"
+   ],
+   "modelle": {},
+   "hinweis": {
+    "en": "Dates are approximate; summarized from excerpts.",
+    "de": "Zeiträume sind ungefähr; aus Auszügen zusammengefasst."
+   },
+   "zeitraum": "ca. 1920–1929",
+   "eigen": false
+  },
+  {
+   "id": "mode.30er",
+   "gruppe": "mode",
+   "name": {
+    "en": "1930s fashion",
+    "de": "1930er"
+   },
+   "fragment": {
+    "en": "1930s fashion",
+    "de": "1930er"
+   },
+   "erklaerung": {
+    "en": "Slim, long and feminine again. Period: ca. 1930–1939.",
+    "de": "Schmal, lang und wieder feminin. Zeitraum: ca. 1930–1939."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "ueblich",
+   "quellen": [
+    "Q36"
+   ],
+   "modelle": {},
+   "hinweis": {
+    "en": "Dates are approximate; summarized from excerpts.",
+    "de": "Zeiträume sind ungefähr; aus Auszügen zusammengefasst."
+   },
+   "zeitraum": "ca. 1930–1939",
+   "eigen": false
+  },
+  {
+   "id": "mode.40er",
+   "gruppe": "mode",
+   "name": {
+    "en": "1940s utility fashion",
+    "de": "1940er (Rationierung)"
+   },
+   "fragment": {
+    "en": "1940s utility fashion",
+    "de": "1940er"
+   },
+   "erklaerung": {
+    "en": "Economical cuts because of rationing. Period: ca. 1940–1945.",
+    "de": "Sparsame Schnitte wegen der Rationierung. Zeitraum: ca. 1940–1945."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "ueblich",
+   "quellen": [
+    "Q35"
+   ],
+   "modelle": {},
+   "hinweis": {
+    "en": "Dates are approximate; summarized from excerpts.",
+    "de": "Zeiträume sind ungefähr; aus Auszügen zusammengefasst."
+   },
+   "zeitraum": "ca. 1940–1945",
+   "eigen": false
+  },
+  {
+   "id": "mode.50er",
+   "gruppe": "mode",
+   "name": {
+    "en": "1950s New Look silhouette",
+    "de": "1950er (New Look)"
+   },
+   "fragment": {
+    "en": "1950s New Look silhouette",
+    "de": "1950er"
+   },
+   "erklaerung": {
+    "en": "Narrow waist, emphasized bust, full tulle skirt, petticoat. Period: ca. 1947–1959.",
+    "de": "Schmale Taille, betonte Büste, weiter Tüllrock, Petticoat. Zeitraum: ca. 1947–1959."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "ueblich",
+   "quellen": [
+    "Q36",
+    "Q37"
+   ],
+   "modelle": {},
+   "hinweis": {
+    "en": "Dates are approximate; summarized from excerpts.",
+    "de": "Zeiträume sind ungefähr; aus Auszügen zusammengefasst."
+   },
+   "zeitraum": "ca. 1947–1959",
+   "eigen": false
+  },
+  {
+   "id": "mode.60er",
+   "gruppe": "mode",
+   "name": {
+    "en": "1960s mini dress",
+    "de": "1960er (Minikleid)"
+   },
+   "fragment": {
+    "en": "1960s mini dress",
+    "de": "1960er"
+   },
+   "erklaerung": {
+    "en": "Period: ca. 1960–1969.",
+    "de": "Zeitraum: ca. 1960–1969."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "ueblich",
+   "quellen": [
+    "Q35"
+   ],
+   "modelle": {},
+   "hinweis": {
+    "en": "Dates are approximate; summarized from excerpts.",
+    "de": "Zeiträume sind ungefähr; aus Auszügen zusammengefasst."
+   },
+   "zeitraum": "ca. 1960–1969",
+   "eigen": false
+  },
+  {
+   "id": "mode.70er",
+   "gruppe": "mode",
+   "name": {
+    "en": "1970s disco fashion",
+    "de": "1970er (Disco)"
+   },
+   "fragment": {
+    "en": "1970s disco fashion",
+    "de": "1970er"
+   },
+   "erklaerung": {
+    "en": "Period: ca. 1970–1979.",
+    "de": "Zeitraum: ca. 1970–1979."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "ueblich",
+   "quellen": [
+    "Q35"
+   ],
+   "modelle": {},
+   "hinweis": {
+    "en": "Dates are approximate; summarized from excerpts.",
+    "de": "Zeiträume sind ungefähr; aus Auszügen zusammengefasst."
+   },
+   "zeitraum": "ca. 1970–1979",
+   "eigen": false
+  },
+  {
+   "id": "mode.80er",
+   "gruppe": "mode",
+   "name": {
+    "en": "1980s power dressing and New Romantics",
+    "de": "1980er"
+   },
+   "fragment": {
+    "en": "1980s power dressing and New Romantics",
+    "de": "1980er"
+   },
+   "erklaerung": {
+    "en": "Period: ca. 1980–1989.",
+    "de": "Zeitraum: ca. 1980–1989."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "ueblich",
+   "quellen": [
+    "Q35"
+   ],
+   "modelle": {},
+   "hinweis": {
+    "en": "Dates are approximate; summarized from excerpts.",
+    "de": "Zeiträume sind ungefähr; aus Auszügen zusammengefasst."
+   },
+   "zeitraum": "ca. 1980–1989",
+   "eigen": false
+  },
+  {
+   "id": "epoche.antike",
+   "gruppe": "epoche",
+   "name": {
+    "en": "ancient world",
+    "de": "Antike"
+   },
+   "fragment": {
+    "en": "ancient world",
+    "de": "Antike"
+   },
+   "erklaerung": {
+    "en": "Greek and Roman antiquity.",
+    "de": "Griechische und römische Antike."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "ueblich",
+   "quellen": [
+    "Q01"
+   ],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "epoche.mittelalter",
+   "gruppe": "epoche",
+   "name": {
+    "en": "medieval period",
+    "de": "Mittelalter"
+   },
+   "fragment": {
+    "en": "medieval period",
+    "de": "Mittelalter"
+   },
+   "erklaerung": {
+    "en": "Castles, knights, simple craftsmanship.",
+    "de": "Burgen, Ritter, einfaches Handwerk."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "ueblich",
+   "quellen": [
+    "Q01"
+   ],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "epoche.gegenwart",
+   "gruppe": "epoche",
+   "name": {
+    "en": "present day",
+    "de": "Gegenwart"
+   },
+   "fragment": {
+    "en": "present day",
+    "de": "Gegenwart"
+   },
+   "erklaerung": {
+    "en": "Today.",
+    "de": "Heute."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "ueblich",
+   "quellen": [
+    "Q01"
+   ],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "epoche.nahe_zukunft",
+   "gruppe": "epoche",
+   "name": {
+    "en": "near future",
+    "de": "Nahe Zukunft"
+   },
+   "fragment": {
+    "en": "near future",
+    "de": "Nahe Zukunft"
+   },
+   "erklaerung": {
+    "en": "Familiar world with advanced technology.",
+    "de": "Vertraute Welt mit fortgeschrittener Technik."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "ueblich",
+   "quellen": [
+    "Q01"
+   ],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "epoche.ferne_zukunft",
+   "gruppe": "epoche",
+   "name": {
+    "en": "far future",
+    "de": "Ferne Zukunft"
+   },
+   "fragment": {
+    "en": "far future",
+    "de": "Ferne Zukunft"
+   },
+   "erklaerung": {
+    "en": "Strongly changed world, space travel.",
+    "de": "Stark veränderte Welt, Raumfahrt."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "ueblich",
+   "quellen": [
+    "Q01"
+   ],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "stimmung.freudig",
+   "gruppe": "stimmung",
+   "name": {
+    "en": "joyful",
+    "de": "Freudig"
+   },
+   "fragment": {
+    "en": "joyful mood",
+    "de": "Freudige Stimmung"
+   },
+   "erklaerung": {
+    "en": "Cheerful, bright mood.",
+    "de": "Heitere, helle Stimmung."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q01"
+   ],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "stimmung.melancholisch",
+   "gruppe": "stimmung",
+   "name": {
+    "en": "melancholic",
+    "de": "Melancholisch"
+   },
+   "fragment": {
+    "en": "melancholic mood",
+    "de": "Melancholische Stimmung"
+   },
+   "erklaerung": {
+    "en": "Quiet, wistful mood.",
+    "de": "Stille, wehmütige Stimmung."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q01"
+   ],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "stimmung.spannend",
+   "gruppe": "stimmung",
+   "name": {
+    "en": "tense",
+    "de": "Spannend"
+   },
+   "fragment": {
+    "en": "tense mood",
+    "de": "Spannend"
+   },
+   "erklaerung": {
+    "en": "Suspense and unease.",
+    "de": "Spannung und Unruhe."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q01"
+   ],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "stimmung.ruhig",
+   "gruppe": "stimmung",
+   "name": {
+    "en": "calm",
+    "de": "Ruhig"
+   },
+   "fragment": {
+    "en": "calm mood",
+    "de": "Ruhig"
+   },
+   "erklaerung": {
+    "en": "Peaceful, still mood.",
+    "de": "Friedliche, stille Stimmung."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q01"
+   ],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "stimmung.episch",
+   "gruppe": "stimmung",
+   "name": {
+    "en": "epic",
+    "de": "Episch"
+   },
+   "fragment": {
+    "en": "epic mood",
+    "de": "Episch"
+   },
+   "erklaerung": {
+    "en": "Grand scale and drama.",
+    "de": "Große Dimension und Dramatik."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q01"
+   ],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "stimmung.romantisch",
+   "gruppe": "stimmung",
+   "name": {
+    "en": "romantic",
+    "de": "Romantisch"
+   },
+   "fragment": {
+    "en": "romantic mood",
+    "de": "Romantische Stimmung"
+   },
+   "erklaerung": {
+    "en": "Tender, warm mood.",
+    "de": "Zärtliche, warme Stimmung."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q01"
+   ],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "stimmung.horror",
+   "gruppe": "stimmung",
+   "name": {
+    "en": "horror",
+    "de": "Horror"
+   },
+   "fragment": {
+    "en": "horror mood",
+    "de": "Horror"
+   },
+   "erklaerung": {
+    "en": "Fear and dread.",
+    "de": "Angst und Grauen."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q01"
+   ],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "stimmung.retro",
+   "gruppe": "stimmung",
+   "name": {
+    "en": "retro, vintage",
+    "de": "Retro, Vintage"
+   },
+   "fragment": {
+    "en": "retro, vintage mood",
+    "de": "Retro, Vintage"
+   },
+   "erklaerung": {
+    "en": "Looks like from an earlier decade.",
+    "de": "Wirkt wie aus einem früheren Jahrzehnt."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q01"
+   ],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "stimmung.scifi",
+   "gruppe": "stimmung",
+   "name": {
+    "en": "science fiction",
+    "de": "Science-Fiction"
+   },
+   "fragment": {
+    "en": "science fiction mood",
+    "de": "Science-Fiction"
+   },
+   "erklaerung": {
+    "en": "Futuristic technology and worlds.",
+    "de": "Futuristische Technik und Welten."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q01"
+   ],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "tempo.langsam",
+   "gruppe": "tempo",
+   "name": {
+    "en": "slow",
+    "de": "Langsam"
+   },
+   "fragment": {
+    "en": "slow",
+    "de": "Langsam"
+   },
+   "erklaerung": {
+    "en": "Slow movement.",
+    "de": "Langsame Bewegung."
+   },
+   "gilt": [
+    "video"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q01",
+    "Q16"
+   ],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "tempo.ruhig",
+   "gruppe": "tempo",
+   "name": {
+    "en": "steady",
+    "de": "Gleichmäßig"
+   },
+   "fragment": {
+    "en": "steady",
+    "de": "Gleichmäßig"
+   },
+   "erklaerung": {
+    "en": "Even, controlled pace.",
+    "de": "Gleichmäßiges, kontrolliertes Tempo."
+   },
+   "gilt": [
+    "video"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q16"
+   ],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "tempo.schnell",
+   "gruppe": "tempo",
+   "name": {
+    "en": "rapid",
+    "de": "Schnell"
+   },
+   "fragment": {
+    "en": "rapid",
+    "de": "Schnell"
+   },
+   "erklaerung": {
+    "en": "Fast movement.",
+    "de": "Schnelle Bewegung."
+   },
+   "gilt": [
+    "video"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q16"
+   ],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "tempo.zeitlupe",
+   "gruppe": "tempo",
+   "name": {
+    "en": "slow motion",
+    "de": "Zeitlupe"
+   },
+   "fragment": {
+    "en": "slow motion",
+    "de": "Zeitlupe"
+   },
+   "erklaerung": {
+    "en": "Action shown slowed down.",
+    "de": "Handlung verlangsamt gezeigt."
+   },
+   "gilt": [
+    "video"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q01"
+   ],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "tempo.zeitraffer",
+   "gruppe": "tempo",
+   "name": {
+    "en": "time-lapse",
+    "de": "Zeitraffer"
+   },
+   "fragment": {
+    "en": "time-lapse",
+    "de": "Zeitraffer"
+   },
+   "erklaerung": {
+    "en": "Long periods compressed into seconds.",
+    "de": "Lange Zeiträume auf Sekunden verdichtet."
+   },
+   "gilt": [
+    "video"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q01"
+   ],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "schnitt.einzel",
+   "gruppe": "schnitt",
+   "name": {
+    "en": "single continuous shot, no scene cuts",
+    "de": "Eine durchgehende Einstellung (kein Schnitt)"
+   },
+   "fragment": {
+    "en": "single continuous shot, no scene cuts",
+    "de": "Eine durchgehende Einstellung"
+   },
+   "erklaerung": {
+    "en": "The clip stays in one take without cuts.",
+    "de": "Der Clip bleibt in einer Einstellung ohne Schnitte."
+   },
+   "gilt": [
+    "video"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q10",
+    "Q25",
+    "Q27"
+   ],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "schnitt.mehr",
+   "gruppe": "schnitt",
+   "name": {
+    "en": "multi-shot sequence",
+    "de": "Mehrere Einstellungen"
+   },
+   "fragment": {
+    "en": "multi-shot sequence",
+    "de": "Mehrere Einstellungen"
+   },
+   "erklaerung": {
+    "en": "Short sequence of several shots.",
+    "de": "Kurze Folge mehrerer Einstellungen."
+   },
+   "gilt": [
+    "video"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q25"
+   ],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "schnitt.match",
+   "gruppe": "schnitt",
+   "name": {
+    "en": "match cut",
+    "de": "Match Cut"
+   },
+   "fragment": {
+    "en": "match cut",
+    "de": "Match Cut"
+   },
+   "erklaerung": {
+    "en": "Cut that links two shots by a similar shape or movement.",
+    "de": "Schnitt, der zwei Einstellungen durch ähnliche Form oder Bewegung verbindet."
+   },
+   "gilt": [
+    "video"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q01"
+   ],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "schnitt.jump",
+   "gruppe": "schnitt",
+   "name": {
+    "en": "jump cut",
+    "de": "Jump Cut"
+   },
+   "fragment": {
+    "en": "jump cut",
+    "de": "Jump Cut"
+   },
+   "erklaerung": {
+    "en": "Abrupt cut within the same scene.",
+    "de": "Abrupter Schnitt innerhalb derselben Szene."
+   },
+   "gilt": [
+    "video"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q01"
+   ],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "schnitt.montage",
+   "gruppe": "schnitt",
+   "name": {
+    "en": "montage",
+    "de": "Montage"
+   },
+   "fragment": {
+    "en": "montage",
+    "de": "Montage"
+   },
+   "erklaerung": {
+    "en": "Quick series of shots that condense time or ideas.",
+    "de": "Schnelle Folge von Einstellungen, die Zeit oder Gedanken verdichtet."
+   },
+   "gilt": [
+    "video"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q01"
+   ],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "ton.umgebung",
+   "gruppe": "ton",
+   "name": {
+    "en": "ambient sound",
+    "de": "Umgebungsgeräusche"
+   },
+   "fragment": {
+    "en": "ambient sound: {text}",
+    "de": "Umgebungsgeräusche: {text}"
+   },
+   "erklaerung": {
+    "en": "Background sounds of the place.",
+    "de": "Hintergrundgeräusche des Ortes."
+   },
+   "gilt": [
+    "video"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q01",
+    "Q02"
+   ],
+   "modelle": {},
+   "platzhalter": true,
+   "eigen": false
+  },
+  {
+   "id": "ton.effekte",
+   "gruppe": "ton",
+   "name": {
+    "en": "sound effects",
+    "de": "Geräuscheffekte"
+   },
+   "fragment": {
+    "en": "sound effects: {text}",
+    "de": "Geräuscheffekte: {text}"
+   },
+   "erklaerung": {
+    "en": "Specific sounds of actions.",
+    "de": "Bestimmte Geräusche von Handlungen."
+   },
+   "gilt": [
+    "video"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q01",
+    "Q02"
+   ],
+   "modelle": {},
+   "platzhalter": true,
+   "eigen": false
+  },
+  {
+   "id": "ton.musik",
+   "gruppe": "ton",
+   "name": {
+    "en": "music",
+    "de": "Musik"
+   },
+   "fragment": {
+    "en": "music: {text}",
+    "de": "Musik: {text}"
+   },
+   "erklaerung": {
+    "en": "Style and mood of the music.",
+    "de": "Stil und Stimmung der Musik."
+   },
+   "gilt": [
+    "video"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q01",
+    "Q25"
+   ],
+   "modelle": {},
+   "platzhalter": true,
+   "eigen": false
+  },
+  {
+   "id": "ton.dialog",
+   "gruppe": "ton",
+   "name": {
+    "en": "dialogue",
+    "de": "Dialog"
+   },
+   "fragment": {
+    "en": "{text}",
+    "de": "{text}"
+   },
+   "erklaerung": {
+    "en": "Spoken words; describe the voice too.",
+    "de": "Gesprochene Worte; beschreibe auch die Stimme."
+   },
+   "gilt": [
+    "video"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q01",
+    "Q02"
+   ],
+   "modelle": {},
+   "platzhalter": true,
+   "eigen": false
+  },
+  {
+   "id": "ton.keindialog",
+   "gruppe": "ton",
+   "name": {
+    "en": "no dialogue",
+    "de": "Kein Dialog"
+   },
+   "fragment": {
+    "en": "no dialogue",
+    "de": "kein Dialog"
+   },
+   "erklaerung": {
+    "en": "No spoken words.",
+    "de": "Keine gesprochenen Worte."
+   },
+   "gilt": [
+    "video"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q25",
+    "Q26"
+   ],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "ton.keintext",
+   "gruppe": "ton",
+   "name": {
+    "en": "no on-screen text",
+    "de": "Kein Text im Bild"
+   },
+   "fragment": {
+    "en": "no on-screen text",
+    "de": "kein Text im Bild"
+   },
+   "erklaerung": {
+    "en": "No written text or subtitles in the picture.",
+    "de": "Keine Schrift oder Untertitel im Bild."
+   },
+   "gilt": [
+    "video"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q25",
+    "Q26"
+   ],
+   "modelle": {},
+   "eigen": false
+  },
+  {
+   "id": "format.1_1",
+   "gruppe": "format",
+   "name": {
+    "en": "aspect ratio 1:1",
+    "de": "Seitenverhältnis 1:1"
+   },
+   "fragment": {
+    "en": "aspect ratio 1:1",
+    "de": "Seitenverhältnis 1:1"
+   },
+   "erklaerung": {
+    "en": "Image proportions 1:1.",
+    "de": "Bildproportion 1:1."
+   },
+   "gilt": [
+    "bild"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q06"
+   ],
+   "modelle": {},
+   "hinweis": {
+    "en": "Listed for one Gemini image model; other models are unchecked.",
+    "de": "Für ein Gemini-Bildmodell genannt; andere Modelle ungeprüft."
+   },
+   "wert": "1:1",
+   "eigen": false
+  },
+  {
+   "id": "format.3_2",
+   "gruppe": "format",
+   "name": {
+    "en": "aspect ratio 3:2",
+    "de": "Seitenverhältnis 3:2"
+   },
+   "fragment": {
+    "en": "aspect ratio 3:2",
+    "de": "Seitenverhältnis 3:2"
+   },
+   "erklaerung": {
+    "en": "Image proportions 3:2.",
+    "de": "Bildproportion 3:2."
+   },
+   "gilt": [
+    "bild"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q06"
+   ],
+   "modelle": {},
+   "hinweis": {
+    "en": "Listed for one Gemini image model; other models are unchecked.",
+    "de": "Für ein Gemini-Bildmodell genannt; andere Modelle ungeprüft."
+   },
+   "wert": "3:2",
+   "eigen": false
+  },
+  {
+   "id": "format.2_3",
+   "gruppe": "format",
+   "name": {
+    "en": "aspect ratio 2:3",
+    "de": "Seitenverhältnis 2:3"
+   },
+   "fragment": {
+    "en": "aspect ratio 2:3",
+    "de": "Seitenverhältnis 2:3"
+   },
+   "erklaerung": {
+    "en": "Image proportions 2:3.",
+    "de": "Bildproportion 2:3."
+   },
+   "gilt": [
+    "bild"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q06"
+   ],
+   "modelle": {},
+   "hinweis": {
+    "en": "Listed for one Gemini image model; other models are unchecked.",
+    "de": "Für ein Gemini-Bildmodell genannt; andere Modelle ungeprüft."
+   },
+   "wert": "2:3",
+   "eigen": false
+  },
+  {
+   "id": "format.3_4",
+   "gruppe": "format",
+   "name": {
+    "en": "aspect ratio 3:4",
+    "de": "Seitenverhältnis 3:4"
+   },
+   "fragment": {
+    "en": "aspect ratio 3:4",
+    "de": "Seitenverhältnis 3:4"
+   },
+   "erklaerung": {
+    "en": "Image proportions 3:4.",
+    "de": "Bildproportion 3:4."
+   },
+   "gilt": [
+    "bild"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q06"
+   ],
+   "modelle": {},
+   "hinweis": {
+    "en": "Listed for one Gemini image model; other models are unchecked.",
+    "de": "Für ein Gemini-Bildmodell genannt; andere Modelle ungeprüft."
+   },
+   "wert": "3:4",
+   "eigen": false
+  },
+  {
+   "id": "format.4_3",
+   "gruppe": "format",
+   "name": {
+    "en": "aspect ratio 4:3",
+    "de": "Seitenverhältnis 4:3"
+   },
+   "fragment": {
+    "en": "aspect ratio 4:3",
+    "de": "Seitenverhältnis 4:3"
+   },
+   "erklaerung": {
+    "en": "Image proportions 4:3.",
+    "de": "Bildproportion 4:3."
+   },
+   "gilt": [
+    "bild"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q06"
+   ],
+   "modelle": {},
+   "hinweis": {
+    "en": "Listed for one Gemini image model; other models are unchecked.",
+    "de": "Für ein Gemini-Bildmodell genannt; andere Modelle ungeprüft."
+   },
+   "wert": "4:3",
+   "eigen": false
+  },
+  {
+   "id": "format.4_5",
+   "gruppe": "format",
+   "name": {
+    "en": "aspect ratio 4:5",
+    "de": "Seitenverhältnis 4:5"
+   },
+   "fragment": {
+    "en": "aspect ratio 4:5",
+    "de": "Seitenverhältnis 4:5"
+   },
+   "erklaerung": {
+    "en": "Image proportions 4:5.",
+    "de": "Bildproportion 4:5."
+   },
+   "gilt": [
+    "bild"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q06"
+   ],
+   "modelle": {},
+   "hinweis": {
+    "en": "Listed for one Gemini image model; other models are unchecked.",
+    "de": "Für ein Gemini-Bildmodell genannt; andere Modelle ungeprüft."
+   },
+   "wert": "4:5",
+   "eigen": false
+  },
+  {
+   "id": "format.5_4",
+   "gruppe": "format",
+   "name": {
+    "en": "aspect ratio 5:4",
+    "de": "Seitenverhältnis 5:4"
+   },
+   "fragment": {
+    "en": "aspect ratio 5:4",
+    "de": "Seitenverhältnis 5:4"
+   },
+   "erklaerung": {
+    "en": "Image proportions 5:4.",
+    "de": "Bildproportion 5:4."
+   },
+   "gilt": [
+    "bild"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q06"
+   ],
+   "modelle": {},
+   "hinweis": {
+    "en": "Listed for one Gemini image model; other models are unchecked.",
+    "de": "Für ein Gemini-Bildmodell genannt; andere Modelle ungeprüft."
+   },
+   "wert": "5:4",
+   "eigen": false
+  },
+  {
+   "id": "format.21_9",
+   "gruppe": "format",
+   "name": {
+    "en": "aspect ratio 21:9",
+    "de": "Seitenverhältnis 21:9"
+   },
+   "fragment": {
+    "en": "aspect ratio 21:9",
+    "de": "Seitenverhältnis 21:9"
+   },
+   "erklaerung": {
+    "en": "Image proportions 21:9.",
+    "de": "Bildproportion 21:9."
+   },
+   "gilt": [
+    "bild"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q06"
+   ],
+   "modelle": {},
+   "hinweis": {
+    "en": "Listed for one Gemini image model; other models are unchecked.",
+    "de": "Für ein Gemini-Bildmodell genannt; andere Modelle ungeprüft."
+   },
+   "wert": "21:9",
+   "eigen": false
+  },
+  {
+   "id": "format.16_9",
+   "gruppe": "format",
+   "name": {
+    "en": "aspect ratio 16:9",
+    "de": "Seitenverhältnis 16:9"
+   },
+   "fragment": {
+    "en": "aspect ratio 16:9",
+    "de": "Seitenverhältnis 16:9"
+   },
+   "erklaerung": {
+    "en": "Image proportions 16:9.",
+    "de": "Bildproportion 16:9."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q02",
+    "Q03",
+    "Q06"
+   ],
+   "modelle": {},
+   "wert": "16:9",
+   "eigen": false
+  },
+  {
+   "id": "format.9_16",
+   "gruppe": "format",
+   "name": {
+    "en": "aspect ratio 9:16",
+    "de": "Seitenverhältnis 9:16"
+   },
+   "fragment": {
+    "en": "aspect ratio 9:16",
+    "de": "Seitenverhältnis 9:16"
+   },
+   "erklaerung": {
+    "en": "Image proportions 9:16.",
+    "de": "Bildproportion 9:16."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q02",
+    "Q03",
+    "Q06"
+   ],
+   "modelle": {},
+   "wert": "9:16",
+   "eigen": false
+  },
+  {
+   "id": "dauer.4s",
+   "gruppe": "dauer",
+   "name": {
+    "en": "4 seconds",
+    "de": "4 Sekunden"
+   },
+   "fragment": {
+    "en": "",
+    "de": ""
+   },
+   "erklaerung": {
+    "en": "Clip length of 4 seconds. Usually set as an API value, not in the prompt.",
+    "de": "Clip-Länge von 4 Sekunden. Meist als API-Wert, nicht im Prompt."
+   },
+   "gilt": [
+    "video"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q03",
+    "Q08"
+   ],
+   "modelle": {},
+   "hinweis": {
+    "en": "Veo: 8 s in the Gemini API; 4, 6 or 8 s on Vertex.",
+    "de": "Veo: 8 s im Gemini API; 4, 6 oder 8 s auf Vertex."
+   },
+   "wert": 4,
+   "nurparameter": true,
+   "eigen": false
+  },
+  {
+   "id": "dauer.6s",
+   "gruppe": "dauer",
+   "name": {
+    "en": "6 seconds",
+    "de": "6 Sekunden"
+   },
+   "fragment": {
+    "en": "",
+    "de": ""
+   },
+   "erklaerung": {
+    "en": "Clip length of 6 seconds. Usually set as an API value, not in the prompt.",
+    "de": "Clip-Länge von 6 Sekunden. Meist als API-Wert, nicht im Prompt."
+   },
+   "gilt": [
+    "video"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q03",
+    "Q08"
+   ],
+   "modelle": {},
+   "hinweis": {
+    "en": "Veo: 8 s in the Gemini API; 4, 6 or 8 s on Vertex.",
+    "de": "Veo: 8 s im Gemini API; 4, 6 oder 8 s auf Vertex."
+   },
+   "wert": 6,
+   "nurparameter": true,
+   "eigen": false
+  },
+  {
+   "id": "dauer.8s",
+   "gruppe": "dauer",
+   "name": {
+    "en": "8 seconds",
+    "de": "8 Sekunden"
+   },
+   "fragment": {
+    "en": "",
+    "de": ""
+   },
+   "erklaerung": {
+    "en": "Clip length of 8 seconds. Usually set as an API value, not in the prompt.",
+    "de": "Clip-Länge von 8 Sekunden. Meist als API-Wert, nicht im Prompt."
+   },
+   "gilt": [
+    "video"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q03",
+    "Q08"
+   ],
+   "modelle": {},
+   "hinweis": {
+    "en": "Veo: 8 s in the Gemini API; 4, 6 or 8 s on Vertex.",
+    "de": "Veo: 8 s im Gemini API; 4, 6 oder 8 s auf Vertex."
+   },
+   "wert": 8,
+   "nurparameter": true,
+   "eigen": false
+  },
+  {
+   "id": "szene.portraet",
+   "gruppe": "szene",
+   "name": {
+    "en": "portrait",
+    "de": "Porträt"
+   },
+   "fragment": {
+    "en": "",
+    "de": ""
+   },
+   "erklaerung": {
+    "en": "A person, close up.",
+    "de": "Eine Person aus der Nähe."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "ueblich",
+   "quellen": [],
+   "modelle": {},
+   "hinweis": {
+    "en": "The preset is a suggestion; every choice can be changed.",
+    "de": "Die Vorbelegung ist ein Vorschlag; jede Auswahl lässt sich ändern."
+   },
+   "vorbelegung": {
+    "kamera.groesse": "groesse.nah",
+    "kamera.perspektive": "persp.augenhoehe",
+    "kamera.linse": "linse.85",
+    "kamera.schaerfe": "schaerfe.flach",
+    "licht": "licht.weich"
+   },
+   "eigen": false
+  },
+  {
+   "id": "szene.landschaft",
+   "gruppe": "szene",
+   "name": {
+    "en": "landscape",
+    "de": "Landschaft"
+   },
+   "fragment": {
+    "en": "",
+    "de": ""
+   },
+   "erklaerung": {
+    "en": "Wide natural scenery.",
+    "de": "Weite Naturszene."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "ueblich",
+   "quellen": [],
+   "modelle": {},
+   "hinweis": {
+    "en": "The preset is a suggestion; every choice can be changed.",
+    "de": "Die Vorbelegung ist ein Vorschlag; jede Auswahl lässt sich ändern."
+   },
+   "vorbelegung": {
+    "kamera.groesse": "groesse.weit",
+    "kamera.linse": "linse.weitwinkel",
+    "kamera.schaerfe": "schaerfe.tief"
+   },
+   "eigen": false
+  },
+  {
+   "id": "szene.produkt",
+   "gruppe": "szene",
+   "name": {
+    "en": "product",
+    "de": "Produkt"
+   },
+   "fragment": {
+    "en": "",
+    "de": ""
+   },
+   "erklaerung": {
+    "en": "An object presented cleanly.",
+    "de": "Ein sauber präsentierter Gegenstand."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "ueblich",
+   "quellen": [
+    "Q05"
+   ],
+   "modelle": {},
+   "hinweis": {
+    "en": "The preset is a suggestion; every choice can be changed.",
+    "de": "Die Vorbelegung ist ein Vorschlag; jede Auswahl lässt sich ändern."
+   },
+   "vorbelegung": {
+    "licht": "licht.studio",
+    "stil": "stil.produktfoto"
+   },
+   "eigen": false
+  },
+  {
+   "id": "szene.innenraum",
+   "gruppe": "szene",
+   "name": {
+    "en": "interior",
+    "de": "Innenraum"
+   },
+   "fragment": {
+    "en": "",
+    "de": ""
+   },
+   "erklaerung": {
+    "en": "A room seen as a whole.",
+    "de": "Ein Raum als Ganzes."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "ueblich",
+   "quellen": [],
+   "modelle": {},
+   "hinweis": {
+    "en": "The preset is a suggestion; every choice can be changed.",
+    "de": "Die Vorbelegung ist ein Vorschlag; jede Auswahl lässt sich ändern."
+   },
+   "vorbelegung": {
+    "kamera.linse": "linse.weitwinkel"
+   },
+   "eigen": false
+  },
+  {
+   "id": "szene.architektur",
+   "gruppe": "szene",
+   "name": {
+    "en": "architecture",
+    "de": "Architektur"
+   },
+   "fragment": {
+    "en": "",
+    "de": ""
+   },
+   "erklaerung": {
+    "en": "Buildings and structures.",
+    "de": "Gebäude und Bauwerke."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "ueblich",
+   "quellen": [],
+   "modelle": {},
+   "hinweis": {
+    "en": "The preset is a suggestion; every choice can be changed.",
+    "de": "Die Vorbelegung ist ein Vorschlag; jede Auswahl lässt sich ändern."
+   },
+   "vorbelegung": {
+    "kamera.groesse": "groesse.weit",
+    "kamera.linse": "linse.weitwinkel"
+   },
+   "eigen": false
+  },
+  {
+   "id": "szene.strasse",
+   "gruppe": "szene",
+   "name": {
+    "en": "street",
+    "de": "Straße"
+   },
+   "fragment": {
+    "en": "",
+    "de": ""
+   },
+   "erklaerung": {
+    "en": "Life in a street.",
+    "de": "Leben auf der Straße."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "ueblich",
+   "quellen": [],
+   "modelle": {},
+   "hinweis": {
+    "en": "The preset is a suggestion; every choice can be changed.",
+    "de": "Die Vorbelegung ist ein Vorschlag; jede Auswahl lässt sich ändern."
+   },
+   "vorbelegung": {
+    "kamera.linse": "linse.35",
+    "stil": "stil.strassenfoto"
+   },
+   "eigen": false
+  },
+  {
+   "id": "szene.action",
+   "gruppe": "szene",
+   "name": {
+    "en": "action",
+    "de": "Action"
+   },
+   "fragment": {
+    "en": "",
+    "de": ""
+   },
+   "erklaerung": {
+    "en": "Fast, dynamic events.",
+    "de": "Schnelle, dynamische Ereignisse."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "ueblich",
+   "quellen": [],
+   "modelle": {},
+   "hinweis": {
+    "en": "The preset is a suggestion; every choice can be changed.",
+    "de": "Die Vorbelegung ist ein Vorschlag; jede Auswahl lässt sich ändern."
+   },
+   "vorbelegung": {},
+   "eigen": false
+  },
+  {
+   "id": "szene.tier",
+   "gruppe": "szene",
+   "name": {
+    "en": "animal",
+    "de": "Tier"
+   },
+   "fragment": {
+    "en": "",
+    "de": ""
+   },
+   "erklaerung": {
+    "en": "An animal in its habitat.",
+    "de": "Ein Tier in seinem Lebensraum."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "ueblich",
+   "quellen": [],
+   "modelle": {},
+   "hinweis": {
+    "en": "The preset is a suggestion; every choice can be changed.",
+    "de": "Die Vorbelegung ist ein Vorschlag; jede Auswahl lässt sich ändern."
+   },
+   "vorbelegung": {
+    "kamera.linse": "linse.tele"
+   },
+   "eigen": false
+  },
+  {
+   "id": "szene.essen",
+   "gruppe": "szene",
+   "name": {
+    "en": "food",
+    "de": "Essen"
+   },
+   "fragment": {
+    "en": "",
+    "de": ""
+   },
+   "erklaerung": {
+    "en": "Dishes and ingredients.",
+    "de": "Gerichte und Zutaten."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "ueblich",
+   "quellen": [],
+   "modelle": {},
+   "hinweis": {
+    "en": "The preset is a suggestion; every choice can be changed.",
+    "de": "Die Vorbelegung ist ein Vorschlag; jede Auswahl lässt sich ändern."
+   },
+   "vorbelegung": {
+    "kamera.linse": "linse.makro"
+   },
+   "eigen": false
+  },
+  {
+   "id": "szene.detail",
+   "gruppe": "szene",
+   "name": {
+    "en": "macro and detail",
+    "de": "Makro, Detail"
+   },
+   "fragment": {
+    "en": "",
+    "de": ""
+   },
+   "erklaerung": {
+    "en": "Small things very close.",
+    "de": "Kleine Dinge ganz nah."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "ueblich",
+   "quellen": [],
+   "modelle": {},
+   "hinweis": {
+    "en": "The preset is a suggestion; every choice can be changed.",
+    "de": "Die Vorbelegung ist ein Vorschlag; jede Auswahl lässt sich ändern."
+   },
+   "vorbelegung": {
+    "kamera.groesse": "groesse.extremnah",
+    "kamera.linse": "linse.makro"
+   },
+   "eigen": false
+  },
+  {
+   "id": "szene.nachtstadt",
+   "gruppe": "szene",
+   "name": {
+    "en": "city at night",
+    "de": "Nacht in der Stadt"
+   },
+   "fragment": {
+    "en": "",
+    "de": ""
+   },
+   "erklaerung": {
+    "en": "Streets and lights after dark.",
+    "de": "Straßen und Lichter nach Einbruch der Dunkelheit."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "ueblich",
+   "quellen": [],
+   "modelle": {},
+   "hinweis": {
+    "en": "The preset is a suggestion; every choice can be changed.",
+    "de": "Die Vorbelegung ist ein Vorschlag; jede Auswahl lässt sich ändern."
+   },
+   "vorbelegung": {
+    "tageszeit": "tageszeit.nacht",
+    "licht": "licht.neon"
+   },
+   "eigen": false
+  },
+  {
+   "id": "farbe.filmnoir_umgang",
+   "gruppe": "farbwirkung",
+   "name": {
+    "en": "film noir",
+    "de": "Film Noir (Umgangsname)"
+   },
+   "fragment": {
+    "en": "film noir style",
+    "de": "Film-Noir-Stil"
+   },
+   "erklaerung": {
+    "en": "Popular name for the black-and-white, high-contrast crime-film look; see the technical entry.",
+    "de": "Geläufiger Name für den kontrastreichen Schwarzweiß-Look der Kriminalfilme; siehe den Fachbegriff."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "belegt",
+   "quellen": [
+    "Q19",
+    "Q20",
+    "Q21"
+   ],
+   "modelle": {},
+   "siehe": "farbe.noir",
+   "eigen": false
+  },
+  {
+   "id": "farbe.kinolook_umgang",
+   "gruppe": "farbwirkung",
+   "name": {
+    "en": "cinematic look",
+    "de": "Kinolook (Umgangsname)"
+   },
+   "fragment": {
+    "en": "cinematic look",
+    "de": "filmischer Look"
+   },
+   "erklaerung": {
+    "en": "Popular name for a film-like look; Figma warns that the word alone is too vague, so combine it with concrete choices.",
+    "de": "Geläufiger Name für einen filmischen Look; Figma warnt, dass das Wort allein zu vage ist, daher mit konkreten Angaben verbinden."
+   },
+   "gilt": [
+    "bild",
+    "video"
+   ],
+   "verlaesslichkeit": "ueblich",
+   "quellen": [
+    "Q52"
+   ],
+   "modelle": {},
+   "siehe": "farbe.warmkino",
+   "eigen": false
+  }
+ ]
+}
