@@ -73,38 +73,36 @@ export function aufnehmen({ strom, zeit, latenzMs = 0, maxSek = 480, bei } = {})
     };
 }
 
-let spuren = [], gains = [], puffer = new Map();
-/** Dekodiert die belegten Spuren (Index → AudioBuffer). `holen(id)` liefert den Datensatz { blob } der Ablage. */
-export async function laden(tape, holen) {
+let quellen = [], gains = [], puffer = new Map();
+/** Dekodiert die genannten Klänge (Ids → AudioBuffer); `holen(id)` liefert den Datensatz { blob } der Ablage. Nur belegte Blöcke, nie die ganze Bibliothek. */
+export async function laden(ids, holen) {
     const ctx = K.kontext(); puffer = new Map();
-    for (let i = 0; i < tape.length; i++) {
-        const b = tape[i]; if (!b || !b.klang) continue;
-        const r = await holen(b.klang); if (!r || !r.blob) continue;
-        puffer.set(i, await ctx.decodeAudioData(await r.blob.arrayBuffer()));
-    }
+    for (const id of new Set(ids)) { const r = await holen(id); if (!r || !r.blob) continue; puffer.set(id, await ctx.decodeAudioData(await r.blob.arrayBuffer())); }
     return puffer;
 }
-/** Startet alle geladenen Spuren zur Uhrzeit `zeit`; `ohne`: Spurindex, der gerade neu aufgenommen wird (bleibt stumm). */
-export function abspielen(tape, zeit, ohne) {
-    const ctx = K.kontext(); stopp(false);
-    puffer.forEach((buf, i) => {
+/** Startet alle Audio-Blöcke des Rasters passend zur Uhrzeit `zeit` (= Takt `startTakt`); `ohne`: Spurindex, der gerade aufgenommen wird (bleibt stumm). Blöcke, die schon laufen müssten, starten mitten im Clip. */
+export function abspielen(arr, clips, bpm, startTakt, zeit, ohne) {
+    const ctx = K.kontext(); stopp(false); const takt = 240 / bpm;
+    arr.spuren.forEach((sp, i) => {
         if (i === ohne) return;
-        const q = ctx.createBufferSource(), g = ctx.createGain(); q.buffer = buf; q.connect(g); g.connect(K.ausgang());
-        if (tape[i] && tape[i].schleife) { q.loop = true; q.loopStart = 0; q.loopEnd = tape[i].ldauer > 0 ? Math.min(buf.duration, tape[i].ldauer) : buf.duration; }   // Clip wiederholt sich bis Songende
-        const t = Math.max(zeit, ctx.currentTime + 0.01); q.start(t); spuren.push(q); gains[i] = g;
+        let g = null;
+        sp.bloecke.forEach((b) => {
+            const buf = b.klang && puffer.get(b.klang); if (!buf) return;
+            const an = zeit + (b.ab - startTakt) * takt, versatz = Math.max(0, zeit - an); if (versatz >= buf.duration) return;
+            if (!g) { g = ctx.createGain(); g.connect(K.ausgang()); gains[i] = g; }
+            const q = ctx.createBufferSource(); q.buffer = buf; q.connect(g); q.start(Math.max(zeit, an, ctx.currentTime + 0.01), versatz); quellen.push(q);
+        });
     });
-    mischen(tape);
+    mischen(arr);
 }
-/** Pegel, Stumm und Solo anwenden (auch während der Wiedergabe). Gibt zurück, ob irgendeine Spur Solo hat. */
-export function mischen(tape) {
-    const solo = tape.some((b) => b && b.solo);
-    gains.forEach((g, i) => { if (!g || !tape[i]) return; const hoerbar = !tape[i].stumm && (!solo || tape[i].solo); g.gain.value = hoerbar ? tape[i].vol : 0; });
-    return solo;
+/** Pegel, Stumm und Solo der Audio-Spuren anwenden (auch während der Wiedergabe). */
+export function mischen(arr) {
+    const solo = arr.spuren.some((sp) => sp.solo);
+    gains.forEach((g, i) => { if (!g || !arr.spuren[i]) return; const sp = arr.spuren[i]; g.gain.value = !sp.stumm && (!solo || sp.solo) ? sp.vol : 0; });
 }
 export function stopp(freigeben = true) {
-    spuren.forEach((q) => { try { q.stop(); } catch (e) { /* schon beendet */ } try { q.disconnect(); } catch (e) { /* weg */ } });
-    spuren = []; gains = []; if (freigeben) puffer = new Map();
+    quellen.forEach((q) => { try { q.stop(); } catch (e) { /* schon beendet */ } try { q.disconnect(); } catch (e) { /* weg */ } });
+    gains.forEach((g) => { try { g.disconnect(); } catch (e) { /* weg */ } });
+    quellen = []; gains = []; if (freigeben) puffer = new Map();
 }
-/** Länge der längsten geladenen Spur in Sekunden. */
-export const laengste = (tape) => { let m = 0, alle = 0; puffer.forEach((b, i) => { alle = Math.max(alle, b.duration); if (!(tape && tape[i] && tape[i].schleife) && b.duration > m) m = b.duration; }); return m || (tape && tape.some((x) => x && x.schleife) ? 0 : alle); };   // Schleifen verlängern den Song nicht
 export const geladen = () => puffer.size;

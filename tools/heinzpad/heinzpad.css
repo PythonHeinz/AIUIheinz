@@ -299,31 +299,42 @@ body[data-ansicht="looper"] #modus { display: none; } body[data-ansicht="looper"
 /* Song-Ansicht: Pattern-Bank und Songkette; Pattern-Zeile im Sequencer */
 #song { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 6px; overflow-y: auto; overscroll-behavior: contain; }
 #song .caps { margin: 6px 0 2px; }
-.so-bank { display: grid; grid-template-columns: repeat(8, 1fr); gap: 5px; }
-.so-p { min-height: 44px; border-radius: 6px; border: 2px solid var(--hp-seg-kante, var(--ol)); background: var(--hp-seg, var(--card)); color: var(--sub); font: 700 .68rem var(--font); padding: 0; cursor: pointer; }
-.so-p.belegt { color: var(--txt); border-color: color-mix(in srgb, var(--k0) 60%, var(--hp-seg-kante, var(--ol))); }
-.so-p.on { background: var(--acc); border-color: var(--acc); color: var(--onacc, #fff); }
-.so-kette { display: flex; flex-wrap: wrap; gap: 5px; min-height: 48px; padding: 6px; border-radius: 10px; border: 1px solid var(--hp-kante, var(--edge)); background: var(--hp-karte, var(--card)); }
-.so-c { min-width: 46px; min-height: 40px; border-radius: 6px; border: 2px solid var(--hp-seg-kante, var(--ol)); background: var(--hp-seg, var(--card)); color: var(--txt); font: 700 .74rem var(--font); padding: 0 6px; cursor: pointer; }
-.so-c.leer { opacity: .5; } .so-c.sel { border-color: var(--k2); box-shadow: 0 0 0 2px color-mix(in srgb, var(--k2) 40%, transparent); } .so-c.lauf { background: var(--k2); color: #111; border-color: var(--k2); }
-.so-akt, .so-spiel { margin: 0; flex-wrap: nowrap; gap: 6px; } .so-akt .pill, .so-spiel .pill { min-height: 44px; flex: 1; padding: 0 6px; font-size: .74rem; } .so-akt #so-add { flex: 2; } #so-links, #so-rechts { flex: 0 0 44px; }
+.so-spiel { margin: 0; flex-wrap: nowrap; gap: 6px; } .so-spiel .pill { min-height: 44px; flex: 1; padding: 0 6px; font-size: .74rem; }
 #so-play { flex: 2; font-weight: 800; } #so-play.lauf { background: #ef4444; border-color: #ef4444; color: #fff; }
 body[data-ansicht="song"] #modus { display: none; } body[data-ansicht="song"] .hp-bar .hp-stop { flex: 1; }
 .mu-patzeile { margin: 0; flex-wrap: nowrap; gap: 6px; } .mu-patlabel { flex: 1; display: flex; align-items: center; gap: 8px; font-size: .72rem; color: var(--sub); } .mu-patlabel .sel { flex: 1; min-height: 38px; } #mu-dup { min-height: 38px; flex: 0 0 auto; font-size: .74rem; }
 
-/* Portastudio im Song-Reiter */
-.so-band { position: relative; display: flex; flex-direction: column; gap: 4px; }
-.so-spur { display: grid; grid-template-columns: 62px 1fr 128px; gap: 4px; align-items: stretch; min-height: 52px; padding: 3px; border-radius: 10px; border: 2px solid color-mix(in srgb, var(--c, var(--k1)) 70%, transparent); background: color-mix(in srgb, var(--c, var(--k1)) 14%, var(--hp-karte, var(--card))); }
-.so-spur.stumm { opacity: .5; } .so-spur.armiert { box-shadow: 0 0 0 2px #ef4444; } .so-spur.gew { border-color: var(--txt); }
-.so-name { border: 0; background: transparent; color: var(--txt); text-align: left; padding: 0 2px; cursor: pointer; display: flex; flex-direction: column; justify-content: center; font-family: var(--font); }
-.so-name small { font-size: .55rem; color: var(--c, var(--sub)); } .so-name b { font-size: .64rem; text-transform: uppercase; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.so-wave { width: 100%; height: 100%; min-height: 44px; border-radius: 6px; background: color-mix(in srgb, #000 55%, transparent); display: block; }
-.so-ctl { display: flex; flex-direction: column; justify-content: space-between; gap: 3px; }
-.so-reihe { display: flex; gap: 3px; flex: 1; } .so-reihe button { flex: 1; min-height: 28px; border: 1px solid var(--hp-seg-kante, var(--ol)); border-radius: 5px; background: var(--hp-seg, var(--card)); color: var(--sub); font: 800 .7rem var(--font); padding: 0; cursor: pointer; }
-.so-reihe .so-r[aria-pressed="true"] { background: #ef4444; border-color: #ef4444; color: #fff; } .so-reihe .so-m[aria-pressed="true"] { background: #f59e0b; border-color: #f59e0b; color: #111; } .so-reihe .so-s[aria-pressed="true"] { background: #3b82f6; border-color: #3b82f6; color: #fff; }
-.so-reihe .so-lp[aria-pressed="true"] { border-color: var(--c); color: var(--c); }
-.so-reihe .so-l[aria-pressed="true"] { border-color: var(--c); background: color-mix(in srgb, var(--c) 25%, var(--hp-seg)); }
-.so-pegel { width: 100%; height: 16px; margin: 0; touch-action: none; accent-color: var(--c, var(--acc)); }
-.so-kopf { position: absolute; width: 2px; background: #ef4444; z-index: 4; pointer-events: none; box-shadow: 0 0 4px rgba(239,68,68,.8); }
 .so-spiel2 { margin: 0; flex-wrap: nowrap; gap: 8px; } .so-spiel2 .pill { min-height: 38px; flex: 0 0 auto; font-size: .72rem; } .so-spiel2 small { flex: 1; text-align: right; }
 #so-play.aufnahme { background: #ef4444; border-color: #ef4444; color: #fff; }
+
+/* ---- Song: Arrangement-Raster (8 Spuren × Takte, linke Spurspalte fest, rechts horizontal scrollbar) ---- */
+.so-raster { flex: 0 0 auto; display: flex; align-items: flex-start; border: 1px solid var(--hp-seg-kante, var(--ol)); border-radius: 6px; background: var(--hp-deck, var(--card)); overflow: hidden; }
+.so-spuren { flex: 0 0 148px; border-right: 1px solid var(--hp-seg-kante, var(--ol)); }
+.so-lk, .so-lineal { height: 34px; box-sizing: border-box; }
+.so-lk { display: flex; align-items: center; padding: 0 8px; font: 800 .6rem var(--font); letter-spacing: .08em; color: var(--sub); border-bottom: 1px solid var(--hp-seg-kante, var(--ol)); }
+.so-kopf2 { height: 76px; box-sizing: border-box; padding: 4px 5px; display: flex; flex-direction: column; justify-content: space-between; gap: 4px; border-bottom: 1px solid var(--hp-seg-kante, var(--ol)); border-left: 3px solid var(--c); }
+.so-kopf2.stumm { opacity: .5; } .so-kopf2.armiert { box-shadow: inset 0 0 0 2px #ef4444; }
+.so-r1, .so-r2 { display: flex; gap: 4px; align-items: stretch; flex: 1; min-height: 0; }
+.so-kopf2 .so-name { flex: 1 1 auto; min-width: 0; width: 0; border: 0; background: transparent; color: var(--txt); text-align: left; padding: 0 2px; font: 800 .72rem var(--font); letter-spacing: .02em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.so-kopf2 input.so-name { width: 0; border: 1px solid var(--c); border-radius: 4px; background: var(--card); }
+.so-kopf2 button.so-m, .so-kopf2 button.so-s, .so-kopf2 button.so-r { flex: 0 0 34px; min-height: 32px; border: 1px solid var(--hp-seg-kante, var(--ol)); border-radius: 4px; background: var(--hp-seg, var(--card)); color: var(--sub); font: 800 .75rem var(--font); padding: 0; cursor: pointer; }
+.so-kopf2 .so-r[aria-pressed="true"] { background: #ef4444; border-color: #ef4444; color: #fff; } .so-kopf2 .so-m[aria-pressed="true"] { background: #f59e0b; border-color: #f59e0b; color: #111; } .so-kopf2 .so-s[aria-pressed="true"] { background: #3b82f6; border-color: #3b82f6; color: #fff; }
+.so-kopf2 .so-pegel { flex: 1; min-width: 0; width: 0; height: 32px; margin: 0; touch-action: none; accent-color: var(--c); }
+.so-matrix { flex: 1; min-width: 0; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; }
+.so-innen { position: relative; }
+.so-lineal { position: relative; border-bottom: 1px solid var(--hp-seg-kante, var(--ol)); }
+.so-lz { position: absolute; top: 0; width: 40px; height: 34px; border: 0; border-left: 1px solid var(--hp-seg-kante, var(--ol)); background: transparent; color: var(--sub); padding: 2px 0 0; cursor: pointer; display: flex; flex-direction: column; align-items: center; }
+.so-lz b { font: 800 .72rem var(--font); } .so-lz small { font: 600 .55rem var(--font); opacity: .8; height: 11px; }
+.so-lz.vier { border-left: 2px solid var(--sub); color: var(--txt); }
+.so-lz.start { background: color-mix(in srgb, var(--acc) 30%, transparent); color: var(--txt); box-shadow: inset 0 3px 0 var(--acc); }
+.so-zeile { position: relative; height: 76px; box-sizing: border-box; border-bottom: 1px solid var(--hp-seg-kante, var(--ol)); cursor: pointer;
+    background-image: repeating-linear-gradient(to right, transparent 0 39px, color-mix(in srgb, var(--sub) 25%, transparent) 39px 40px), repeating-linear-gradient(to right, transparent 0 159px, color-mix(in srgb, var(--sub) 55%, transparent) 159px 160px); }
+.so-zeile.stumm { opacity: .5; }
+.so-blk { position: absolute; top: 6px; bottom: 6px; box-sizing: border-box; border-radius: 4px; background: color-mix(in srgb, var(--c) 82%, #000); color: #fff; font: 800 .7rem var(--font); padding: 4px 6px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; pointer-events: none; }
+.so-blk.audio { background: color-mix(in srgb, var(--c) 40%, var(--card)); border: 1px solid var(--c); } .so-blk.leer { opacity: .45; }
+.so-kopf { position: absolute; top: 0; width: 2px; background: #ef4444; z-index: 4; pointer-events: none; }
+.so-pal { flex: 0 0 auto; display: flex; flex-wrap: wrap; gap: 5px; }
+.so-chip { min-height: 40px; padding: 0 10px; border-radius: 4px; border: 2px solid var(--hp-seg-kante, var(--ol)); background: var(--hp-seg, var(--card)); color: var(--sub); font: 800 .78rem var(--font); cursor: pointer; }
+.so-chip.belegt { color: var(--txt); border-color: color-mix(in srgb, var(--k0) 60%, var(--hp-seg-kante, var(--ol))); } .so-chip.so-cl { color: var(--txt); border-color: var(--k1); } .so-chip.ki { border-color: var(--k3); }
+.so-chip.on { background: var(--acc); border-color: var(--acc); color: var(--onacc, #fff); }
+.so-spiel .pill.on { background: var(--acc); color: var(--onacc, #fff); border-color: var(--acc); } #so-fuell { flex: 1.2; }

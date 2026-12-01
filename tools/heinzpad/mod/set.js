@@ -32,19 +32,85 @@ export function padBereinigen(p) {
 /** Muster (Step-Sequencer): `schritte` 16 (ein Takt, Sechzehntel) oder 32 (zwei Takte); bis zu 8 Spuren, je eine Taste (`pad`) mit 32 Schritt-Schaltern (`an`) und Stummschaltung. */
 export const MUSTER = { spuren: 16, schritteListe: [16, 32] };
 export const neuesMuster = () => ({ schritte: 16, spuren: [] });
-/** Patterns und Songkette (Korg-DS-10/Rebirth-Art): 16 Patterns P01..P16 pro Set, `aktiv` ist das im Sequencer bearbeitete; `muster` zeigt immer auf `patterns[aktiv]`.
- * Die Songkette `kette` ist eine Liste von Pattern-Nummern (0..15), höchstens 128, und spielt sie nacheinander ab. */
-export const PATTERNS = 16, KETTE_MAX = 128;
-/** Bandspuren (Portastudio, Spuren 2..8 der Ansicht „Song“): lineare Aufnahmen ab Songanfang. `klang` verweist auf einen WAV-Klang in der Ablage; `peaks` ist die Wellenform (0..100). */
-export const BAND = { spuren: 7, maxSekunden: 480, peaks: 200 };
-export const neueBandspur = () => ({ klang: null, stumm: false, solo: false, lock: false, vol: 0.8, dauer: 0, peaks: [], schleife: false, ldauer: 0 });
-export function bandspurBereinigen(b) {
-    b = b && typeof b === 'object' ? b : {};
-    const klang = typeof b.klang === 'string' && b.klang ? b.klang.slice(0, 80) : null;
-    const schleife = klang ? b.schleife === true : false;
-    return { klang, schleife, ldauer: schleife ? Math.round(zahl(b.ldauer, 0, BAND.maxSekunden, 0) * 1000) / 1000 : 0, stumm: b.stumm === true, solo: b.solo === true, lock: b.lock === true, vol: Math.round(zahl(b.vol, 0, 1, 0.8) * 100) / 100,
-        dauer: klang ? Math.round(zahl(b.dauer, 0, BAND.maxSekunden + 5, 0) * 100) / 100 : 0,
-        peaks: klang && Array.isArray(b.peaks) ? b.peaks.slice(0, BAND.peaks).map((x) => Math.round(zahl(x, 0, 100, 0))) : [] };
+/** Patterns (Korg-DS-10/Rebirth-Art): 16 Patterns P01..P16 pro Set, `aktiv` ist das im Sequencer bearbeitete; `muster` zeigt immer auf `patterns[aktiv]`. */
+export const PATTERNS = 16;
+/** Arrangement-Raster (Ansicht „Song“): 8 frei belegbare Spuren, bis 160 Takte. Ein Block ist ein Pattern { ab, len, p } oder ein Audio-Clip { ab, len, klang } an einer Taktposition (ab = Takt ab 0).
+ * Die Clip-Bibliothek `clips` verweist auf WAV-Klänge der Ablage; Audio-Blöcke spielen den Clip einmal ab Blockanfang. */
+export const ARR = { spuren: 8, takte: 160, clips: 40 };
+export const BAND = { maxSekunden: 480, peaks: 200 };
+export const taktSekunden = (bpm) => 240 / bpm;
+export const neueArrSpur = (i) => ({ name: 'TRACK ' + (i + 1), stumm: false, solo: false, vol: 0.8, bloecke: [] });
+export const neuesArr = () => ({ start: 0, spuren: Array.from({ length: ARR.spuren }, (_, i) => neueArrSpur(i)) });
+export function clipBereinigen(c) {
+    if (!c || typeof c !== 'object' || typeof c.klang !== 'string' || !c.klang) return null;
+    return { klang: c.klang.slice(0, 80), name: String(c.name || '').slice(0, 24), dauer: Math.round(zahl(c.dauer, 0, BAND.maxSekunden + 5, 0) * 100) / 100, ki: c.ki === true,
+        peaks: Array.isArray(c.peaks) ? c.peaks.slice(0, BAND.peaks).map((x) => Math.round(zahl(x, 0, 100, 0))) : [] };
+}
+/** Länge eines Blocks in Takten (Audio: aus der Clip-Dauer und dem Tempo, damit eine Tempoänderung den Block nicht verfälscht). */
+export function blockLaenge(b, bpm, clips) {
+    if (b.klang) { const c = (clips || []).find((x) => x.klang === b.klang), d = c ? c.dauer : b.len * taktSekunden(bpm); return Math.max(1, Math.ceil(d / taktSekunden(bpm) - 0.01)); }
+    return Math.max(1, b.len);
+}
+function blockBereinigen(b, patterns) {
+    if (!b || typeof b !== 'object') return null;
+    const ab = Math.round(zahl(b.ab, 0, ARR.takte - 1, -1)); if (ab < 0) return null;
+    const len = Math.round(zahl(b.len, 1, ARR.takte, 1)), mx = Math.min(len, ARR.takte - ab);
+    if (typeof b.klang === 'string' && b.klang) return { ab, len: mx, klang: b.klang.slice(0, 80) };
+    const p = Math.round(zahl(b.p, 0, patterns - 1, -1)); return p < 0 ? null : { ab, len: mx, p };
+}
+export function arrBereinigen(a, clips) {
+    a = a && typeof a === 'object' ? a : {};
+    const klaenge = new Set((clips || []).map((c) => c.klang));
+    const spuren = Array.from({ length: ARR.spuren }, (_, i) => {
+        const r = Array.isArray(a.spuren) && a.spuren[i] && typeof a.spuren[i] === 'object' ? a.spuren[i] : {};
+        const bl = (Array.isArray(r.bloecke) ? r.bloecke : []).map((b) => blockBereinigen(b, PATTERNS)).filter((b) => b && (!b.klang || klaenge.has(b.klang))).sort((x, y) => x.ab - y.ab);
+        const frei = []; let ende = 0; bl.forEach((b) => { if (b.ab >= ende) { frei.push(b); ende = b.ab + blockLaenge(b, 120, clips); } });   // keine Überlappung
+        return { name: String(r.name || '').slice(0, 12) || 'TRACK ' + (i + 1), stumm: r.stumm === true, solo: r.solo === true, vol: Math.round(zahl(r.vol, 0, 1, 0.8) * 100) / 100, bloecke: frei };
+    });
+    return { start: Math.round(zahl(a.start, 0, ARR.takte - 1, 0)), spuren };
+}
+/** Block setzen; Blöcke, die er überdeckt, werden entfernt. Gibt false zurück, wenn er nicht mehr ins Raster passt. */
+export function arrSetzen(spur, block, bpm, clips) {
+    const len = blockLaenge(block, bpm, clips), ende = block.ab + len;
+    if (block.ab < 0 || ende > ARR.takte) return false;
+    spur.bloecke = spur.bloecke.filter((o) => o.ab + blockLaenge(o, bpm, clips) <= block.ab || o.ab >= ende);
+    spur.bloecke.push(Object.assign({}, block, { len })); spur.bloecke.sort((x, y) => x.ab - y.ab); return true;
+}
+/** Index des Blocks, der den Takt `takt` belegt, sonst -1. */
+export const arrBlockBei = (spur, takt, bpm, clips) => spur.bloecke.findIndex((o) => takt >= o.ab && takt < o.ab + blockLaenge(o, bpm, clips));
+/** Block ab `block.ab` lückenlos wiederholen, solange er vor Takt `bis` (exklusiv) endet. Gibt die Zahl der gesetzten Blöcke zurück. */
+export function arrFuellen(spur, block, bis, bpm, clips) {
+    const len = blockLaenge(block, bpm, clips); let n = 0;
+    for (let ab = block.ab; ab + len <= Math.min(bis, ARR.takte); ab += len) { if (arrSetzen(spur, Object.assign({}, block, { ab }), bpm, clips)) n++; }
+    return n;
+}
+/** Songlänge in Takten (Ende des letzten Blocks). */
+export function arrLaenge(arr, bpm, clips) {
+    let m = 0; arr.spuren.forEach((sp) => sp.bloecke.forEach((b) => { m = Math.max(m, b.ab + blockLaenge(b, bpm, clips)); })); return m;
+}
+const hoerbar = (arr, sp) => !sp.stumm && (!arr.spuren.some((x) => x.solo) || sp.solo);
+/** Alle Pattern-Blöcke, die am Schritt `rel` (Sechzehntel ab Taktraster-Anfang) klingen: [{ muster, idx, vol }]. */
+export function arrSchritt(arr, patterns, rel) {
+    const aus = [], takt = Math.floor(rel / 16);
+    arr.spuren.forEach((sp) => {
+        if (!hoerbar(arr, sp)) return;
+        const b = sp.bloecke.find((o) => o.p !== undefined && takt >= o.ab && takt < o.ab + o.len), m = b && patterns[b.p];
+        if (m) aus.push({ muster: m, idx: (rel - b.ab * 16) % m.schritte, vol: sp.vol });
+    });
+    return aus;
+}
+/** Umwandlung alter Sets (Songkette `kette`, Bandspuren `tape`) in das Raster: Kette → Spur 1, Bandspuren → Clips ab Takt 1 (Schleifen über die Kettenlänge wiederholt). */
+function arrAusAlt(s, patterns) {
+    const arr = neuesArr(), clips = [], kette = (Array.isArray(s.kette) ? s.kette : []).map((x) => Math.round(Number(x))).filter((x) => x >= 0 && x < PATTERNS);
+    let ab = 0; kette.forEach((p) => { const m = patterns[p], len = m ? Math.max(1, Math.ceil(m.schritte / 16)) : 1; if (ab + len <= ARR.takte) arr.spuren[0].bloecke.push({ ab, len, p }); ab += len; });
+    (Array.isArray(s.tape) ? s.tape : []).slice(0, ARR.spuren - 1).forEach((b, i) => {
+        if (!b || typeof b.klang !== 'string' || !b.klang) return;
+        const c = clipBereinigen({ klang: b.klang, name: 'TRACK ' + (i + 2), dauer: b.dauer, peaks: b.peaks }); if (!c) return; clips.push(c);
+        const sp = arr.spuren[i + 1]; sp.stumm = b.stumm === true; sp.solo = b.solo === true; sp.vol = zahl(b.vol, 0, 1, 0.8);
+        const len = blockLaenge({ klang: c.klang, len: 1 }, 120, clips), schleife = b.schleife === true && kette.length;
+        if (schleife) arrFuellen(sp, { ab: 0, len, klang: c.klang }, Math.max(ab, len), 120, clips); else arrSetzen(sp, { ab: 0, len, klang: c.klang }, 120, clips);
+    });
+    return { arr, clips };
 }
 export function musterBereinigen(m) {
     m = m && typeof m === 'object' ? m : {};
@@ -60,7 +126,7 @@ export function musterBereinigen(m) {
 
 export function neuesSet(name, id) {
     const patterns = Array.from({ length: PATTERNS }, neuesMuster);
-    return { id: id || ('s' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6)), name: String(name || 'Set').slice(0, 32), bpm: 120, quant: false, raster: 1, klick: true, muster: patterns[0], patterns, aktiv: 0, kette: [], tape: Array.from({ length: BAND.spuren }, neueBandspur), pads: {} };
+    return { id: id || ('s' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6)), name: String(name || 'Set').slice(0, 32), bpm: 120, quant: false, raster: 1, klick: true, muster: patterns[0], patterns, aktiv: 0, arr: neuesArr(), clips: [], pads: {} };
 }
 
 export function setBereinigen(s) {
@@ -70,12 +136,13 @@ export function setBereinigen(s) {
         const i = parseInt(k, 10);
         if (String(i) === k && i >= 0 && i < GRENZEN.pads) pads[k] = padBereinigen(s.pads[k]);
     });
-    const tape = Array.from({ length: BAND.spuren }, (_, i) => bandspurBereinigen(Array.isArray(s.tape) ? s.tape[i] : null));
     const roh = Array.isArray(s.patterns) ? s.patterns : null;   // ältere Sets haben nur `muster`: es wird zu P01
     const patterns = Array.from({ length: PATTERNS }, (_, i) => musterBereinigen(roh ? roh[i] : (i === 0 ? s.muster : null)));
     const aktiv = Math.min(PATTERNS - 1, Math.max(0, Math.round(zahl(s.aktiv, 0, PATTERNS - 1, 0))));
-    const kette = (Array.isArray(s.kette) ? s.kette : []).map((x) => Math.round(Number(x))).filter((x) => x >= 0 && x < PATTERNS).slice(0, KETTE_MAX);
-    return { id: String(s.id || neuesSet().id), name: String(s.name || 'Set').slice(0, 32), bpm: Math.round(zahl(s.bpm, GRENZEN.bpmMin, GRENZEN.bpmMax, 120) * 10) / 10, quant: s.quant === true, raster: RASTER.includes(s.raster) ? s.raster : 1, klick: s.klick !== false, muster: patterns[aktiv], patterns, aktiv, kette, tape, pads };
+    let clips = (Array.isArray(s.clips) ? s.clips : []).map(clipBereinigen).filter(Boolean).slice(0, ARR.clips), arr;
+    if (s.arr && typeof s.arr === 'object') arr = arrBereinigen(s.arr, clips);
+    else { const alt = arrAusAlt(s, patterns); clips = alt.clips; arr = arrBereinigen(alt.arr, clips); }
+    return { id: String(s.id || neuesSet().id), name: String(s.name || 'Set').slice(0, 32), bpm: Math.round(zahl(s.bpm, GRENZEN.bpmMin, GRENZEN.bpmMax, 120) * 10) / 10, quant: s.quant === true, raster: RASTER.includes(s.raster) ? s.raster : 1, klick: s.klick !== false, muster: patterns[aktiv], patterns, aktiv, arr, clips, pads };
 }
 
 export const padHolen = (set, i) => padBereinigen(set.pads[String(i)] || neuesPad());
@@ -124,7 +191,7 @@ export function puffergroesseMB(klaenge) {
 
 /** Dateien eines Exports: { format: 'heinzpad-set', version: 1, set, klaenge: [{ id, name, art, ki, modell, prompt, mime, data (Base64) }] } */
 export function exportBauen(set, klaenge) {
-    const gebraucht = new Set(Object.values(set.pads).map((p) => p.klang).filter(Boolean)); (set.tape || []).forEach((b) => { if (b && b.klang) gebraucht.add(b.klang); });
+    const gebraucht = new Set(Object.values(set.pads).map((p) => p.klang).filter(Boolean)); (set.clips || []).forEach((c) => { if (c && c.klang) gebraucht.add(c.klang); });
     return { format: 'heinzpad-set', version: 1, set: setBereinigen(set), klaenge: klaenge.filter((k) => gebraucht.has(k.id)) };
 }
 
@@ -141,7 +208,7 @@ export function importPruefen(obj) {
     });
     const da = new Set(klaenge.map((k) => k.id));
     Object.keys(set.pads).forEach((k) => { if (set.pads[k].klang && !da.has(set.pads[k].klang)) set.pads[k].klang = null; });
-    set.tape = set.tape.map((b) => (b.klang && !da.has(b.klang) ? neueBandspur() : b));
+    set.clips = set.clips.filter((c) => da.has(c.klang)); set.arr = arrBereinigen(set.arr, set.clips);
     return { ok: true, set, klaenge, fehler: null };
 }
 
@@ -180,16 +247,3 @@ export function beatFuellen(pads, schritte, variante) {
 
 /** Ist im Pattern mindestens ein Schritt gesetzt? */
 export const patternBelegt = (m) => !!(m && m.spuren && m.spuren.some((sp) => sp.an.slice(0, m.schritte).some(Boolean)));
-
-/** Songkette: Pattern am Schritt `rel` (Sechzehntel ab Songanfang). { muster, idx, pos } mit pos = Stelle in der Kette; null hinter dem Ende. */
-export function songSchritt(patterns, kette, rel) {
-    if (!Array.isArray(patterns) || !Array.isArray(kette) || !(rel >= 0)) return null;
-    for (let i = 0; i < kette.length; i++) {
-        const m = patterns[kette[i]]; if (!m) continue;
-        if (rel < m.schritte) return { muster: m, idx: rel, pos: i };
-        rel -= m.schritte;
-    }
-    return null;
-}
-/** Länge der Songkette in Sechzehnteln. */
-export const songLaenge = (patterns, kette) => (kette || []).reduce((n, k) => n + ((patterns && patterns[k]) ? patterns[k].schritte : 0), 0);

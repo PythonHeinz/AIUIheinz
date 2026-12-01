@@ -15,7 +15,6 @@ function muster() {
     const k = S.set;
     if (!Array.isArray(k.patterns) || k.patterns.length !== PATTERNS) { const alt = k.muster; k.patterns = Array.from({ length: PATTERNS }, (_, i) => musterBereinigen(i === 0 ? alt : null)); k.aktiv = 0; }
     if (!Number.isInteger(k.aktiv) || k.aktiv < 0 || k.aktiv >= PATTERNS) k.aktiv = 0;
-    if (!Array.isArray(k.kette)) k.kette = [];
     k.patterns[k.aktiv] = musterBereinigen(k.patterns[k.aktiv]); k.muster = k.patterns[k.aktiv]; return k.muster;
 }
 export const patternName = (i) => 'P' + String(i + 1).padStart(2, '0');

@@ -639,3 +639,4 @@ Vorher: `git pull`, `bash start.sh` (der Server muss neu starten, sonst fehlt `/
 - SI4: Eine Unterhaltung löschen. Ist `heinz_chats.json` danach aktuell, und liegt der vorherige Stand in `data/speicher/_alt/<Tag>/`?
 **Noch nicht gesichert:** eBooks und Dateien (docHeinz), Eigenes aus WikiHeinz, heinzPAD (eigene Datenbanken; Stufe 2).
 **Ergebnis:** steht aus.
+- HP1.34: Song-Raster. P01 vorgewählt, in Spur „DRUMS“ Takt 1 bis 4 antippen: Blöcke erscheinen, Block antippen = weg. „Bis Ende füllen“, dann Takt antippen. Startmarke im Lineal setzen, „Song ab Takt n“: Einstieg und Kopf stimmen? Spur umbenennen, M, S, Fader. Bass-Pattern P02 in Spur 2 ab Takt 5. Aufnahme: Spur 5 mit ● scharf, Startmarke Takt 9, aufnehmen: Clip belegt danach genau die Takte, die du gesungen hast, und liegt auf dem Beat? Looper: „→ Song-Spur“ und „Keep it": Clip landet an der Startmarke einer freien Spur. Passen acht Spuren (Scrollen) und das horizontale Wischen im Raster bei 426 px?

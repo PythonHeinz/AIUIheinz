@@ -44,24 +44,26 @@ export const beiSchritt = (fn) => { schrittHoerer.push(fn); };
 /** Muster: `holen()` liefert { schritte, spuren: [{ pad, stumm, an[] }] }, `quelle(nr)` liefert { pad, buf } oder null. */
 export function setzeMuster(holen, quelle) { musterFn = holen; quelleFn = quelle; }
 let songFn = null;
-/** Songkette: `fn(rel)` liefert { muster, idx, pos } für den Schritt rel ab Songanfang oder null hinter dem Ende (dann endet der Song). */
+/** Song: `fn(rel)` liefert { liste: [{ muster, idx, vol }], pos } (mehrere Spuren gleichzeitig; alt: { muster, idx, pos }) für den Schritt rel ab Songanfang oder null hinter dem Ende (dann endet der Song). `pos` geht an die Schritthörer. */
 export function setzeSong(fn) { songFn = fn; }
 export const songLaeuft = () => !!(tr && tr.muster && tr.song);
 function musterSchritt(s, t) {
     if (!tr || !tr.muster || s < tr.musterAb) return;
-    let m, idx, pos = -1;
+    let liste, idx = 0, pos = -1;
     if (tr.song && songFn) {
         const r = songFn(s - tr.musterAb), mine0 = tr;
         if (!r) { setTimeout(() => { if (tr === mine0 && tr.song) musterStopp(); }, Math.max(0, (t - ctx.currentTime) * 1000)); return; }
-        m = r.muster; idx = r.idx; pos = r.pos;
-    } else { m = musterFn && musterFn(); if (!m) return; idx = (s - tr.musterAb) % m.schritte; }
+        liste = r.liste || [{ muster: r.muster, idx: r.idx, vol: 1 }]; idx = liste.length ? liste[0].idx : 0; pos = r.pos;
+    } else { const m = musterFn && musterFn(); if (!m) return; idx = (s - tr.musterAb) % m.schritte; liste = [{ muster: m, idx, vol: 1 }]; }
     const mine = tr;
-    if (m.spuren.length) m.spuren.forEach((sp) => {
-        if (sp.stumm || !sp.an[idx]) return;
-        const q = quelleFn && quelleFn(sp.pad); if (!q || !q.buf || q.pad.stumm) return;
-        const h = m.humanize, pd = Object.assign({}, q.pad, { modus: 'einmal' }), sv = typeof sp.vol === 'number' ? sp.vol : 1;   // sv: Spurpegel des Sequencers
-        pd.vol = (q.pad.vol === undefined ? 1 : q.pad.vol) * sv * (h ? 0.7 + Math.random() * 0.3 : 1);
-        abspielen(sp.pad, pd, q.buf, { wann: h ? Math.max(ctx.currentTime + 0.002, t + (Math.random() - 0.5) * 0.024) : t, bus: true });   // Humanize: Zeitversatz bis ±12 ms
+    liste.forEach(({ muster: m, idx: ix, vol }) => {
+        if (m.spuren.length) m.spuren.forEach((sp) => {
+            if (sp.stumm || !sp.an[ix]) return;
+            const q = quelleFn && quelleFn(sp.pad); if (!q || !q.buf || q.pad.stumm) return;
+            const h = m.humanize, pd = Object.assign({}, q.pad, { modus: 'einmal' }), sv = typeof sp.vol === 'number' ? sp.vol : 1;   // sv: Spurpegel des Sequencers, vol: Pegel der Song-Spur
+            pd.vol = (q.pad.vol === undefined ? 1 : q.pad.vol) * sv * vol * (h ? 0.7 + Math.random() * 0.3 : 1);
+            abspielen(sp.pad, pd, q.buf, { wann: h ? Math.max(ctx.currentTime + 0.002, t + (Math.random() - 0.5) * 0.024) : t, bus: true });   // Humanize: Zeitversatz bis ±12 ms
+        });
     });
     setTimeout(() => { if (tr === mine) schrittHoerer.forEach((f) => { try { f(idx, pos); } catch (e) { /* Hörer stört nicht */ } }); }, Math.max(0, (t - ctx.currentTime) * 1000));
 }
