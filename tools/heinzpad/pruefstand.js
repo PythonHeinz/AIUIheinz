@@ -123,6 +123,7 @@ async function stimmen(n) {
     if (!ctx) { aus.textContent = t('nicht'); return; }
     stimmenStop();
     const c = ctx, t0 = performance.now();
+    $('gehoert').value = '';   // das Hörurteil gilt immer für die letzte Probe
     const puffer = c.createBuffer(1, c.sampleRate, c.sampleRate), d = puffer.getChannelData(0);
     for (let i = 0; i < d.length; i++) d[i] = Math.sin(2 * Math.PI * 220 * i / c.sampleRate);
     const master = c.createGain(); master.gain.value = 0.3 / Math.sqrt(n); master.connect(c.destination);
@@ -212,7 +213,7 @@ function anzeigen() {
     $('dek-aus').textContent = daten.dekodiert.map((x) => `${x.name}: ${x.ms} ms, ${x.sekunden} s, ${x.kanaele} ch`).join('\n') || '–';
     $('hg-aus').textContent = daten.hintergrund.map((e) => `${e.zeit} ${e.art}${e.detail ? ' – ' + e.detail : ''}`).join('\n') || '–';
     $('mik-aus').textContent = daten.mikrofon || '–';
-    $('ber-aus').textContent = bericht(daten);
+    $('ber-aus').textContent = bericht(Object.assign({}, daten, { tipp: { ereignis: s1, gesamt: s2 }, rundlauf: sr }));   // der Bericht erwartet fertige Statistiken, keine Rohlisten
 }
 
 function texte() {

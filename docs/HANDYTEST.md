@@ -593,7 +593,7 @@ Der Prüfstand ist **nicht im Hub**. Nach `git pull` und `bash start.sh` die Adr
 - HP0.5: Block 5: Tonleiter klingt sauber? Block 6: „Erzeugte WAV dekodieren“ und je eine eigene MP3, WAV und OGG wählen. Block 7: Mikrofon anfragen.
 - HP0.6 (optional, ohne Kopfhörer, ruhig): Block 2 Rundlauf.
 - HP0.7: „Bericht kopieren“ und in den Strang AIUIheinz-Soundboard einfügen.
-Ergebnis: noch offen.
+**Ergebnis 01.12.2026, 14:09 (Entwickler, erster Durchlauf):** Kontext 48 kHz, `baseLatency` 5 ms, **`outputLatency` 176 ms**, Zustand `running`, `renderCapacity` nein, AudioWorklet ja. 64 Stimmen knacksten, 32 klangen sauber (8 und 16 ohne Eintrag); Start aller Stimmen unter 17 ms; WAV 5 s dekodiert in 29,5 ms; Mikrofon war schon erteilt (385 ms). **Im Bericht fehlten Tippen und Rundlauf:** Fehler im Prüfstand („Median undefined“), am 01.12.2026 behoben; Block 1, 2, 4 (App-Wechsel), 5 und 6 mit eigenen Dateien stehen noch aus. Offen: Ob beim Durchlauf Kopfhörer (Bluetooth) verbunden waren; die 176 ms sind sonst auffällig hoch.
 
 ## Anbieter-Schicht (JSON-Modus, Zeitgrenze, Fehlerart) – 01.12.2026
 Seite `http://localhost:3000/tools/models/json-probe.html`. Am Gerät bestätigt (Entwickler, 01.12.2026): Ollama `qwen2.5:3b` mit Schema, Zeitgrenze 5 s (`zeit`), falscher Groq-Schlüssel (`key`), Flugmodus (`netz`), „Online erlauben“ aus (`aus`), Google kompatibel und nativ mit Schema. Offen: OpenRouter, Groq, Mistral mit gültigem Schlüssel; `leer`, `zu-lang` und `format` nur simuliert getestet.

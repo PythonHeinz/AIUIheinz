@@ -86,6 +86,7 @@ class Pruefstand(unittest.TestCase):
             self.assertIn("n=3", page.inner_text("#tipp-aus"))
             self.assertIn("Median", page.inner_text("#ber-aus"))
             self.assertIn("Antippen bis Ereignis", page.inner_text("#ber-aus"))
+            self.assertNotIn("undefined", page.inner_text("#ber-aus"))   # Befund HP0: Bericht zeigte „Median undefined“
             self.assertEqual(self.fehler, [])
             self.assertEqual(self.extern, [], "der Prüfstand darf nichts nach außen senden")
         finally:
