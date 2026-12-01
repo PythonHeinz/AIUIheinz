@@ -92,5 +92,7 @@ Neu: `tools/reheinz/` (außer den vom Root angelegten `tool.json` und Platzhalte
 2. **Skalen:** Die Liste darf **groß** sein (Dur, Moll, Kirchentonarten, Pentatoniken, Blues, Harmonisch/Melodisch Moll, Ganzton, verminderte Skalen, Exoten wie phrygisch dominant oder harmonisch Moll phrygisch, dazu chromatisch). Als Daten (JSON mit Intervallen), erweiterbar; Auswahl mit Suche oder Gruppen, damit sie auf dem Handy bedienbar bleibt.
 3. **Start sofort**, ohne auf den Handytest HP1 von heinzPAD zu warten. ReHeinz ist **für sich eine eigene App**: Der Strang baut es so, dass es später als eigenständige App portierbar ist (`NEUES_WERKZEUG.md`, Abschnitt Portierung; Abhängigkeiten von `lib/` klein halten und in `tool.json` nennen).
 
+4. **Exportformate (21:08):** **Kein MP3.** Export als **WAV** (verlustfrei, für die Weiterarbeit) und als **komprimiertes Format, das der Browser selbst kodiert (Opus oder AAC)**, um Platz zu sparen, wenn ein Song oder seine Stems als Audiospur exportiert werden. Welches der beiden Formate auf dem Pixel 9 Pro zuverlässig kodiert (`MediaRecorder` oder `AudioEncoder`) und von heinzPAD wieder dekodiert wird, klärt der Strang in Stufe 0 mit einem kleinen Prüfstand (Kodierzeit, Dateigröße, Rückdekodierung in heinzPAD). Bevorzugt das, was Chrome sicher kodiert und heinzPAD sicher dekodiert; die Wahl steht dann im Auftrag. Keine Bibliothek ohne Rückfrage.
+
 ## Noch offen
-- **Exportformate:** Reicht WAV (und später ein komprimiertes Format nach Messung), oder soll MP3 ausdrücklich dabei sein (dann lokale Bibliothek, nur nach Rückfrage)? Bis zur Antwort baut der Strang WAV und Stems; die Entscheidung wird erst bei Stufe 4 gebraucht.
+Nichts. (Anmerkung 9 und die Exportzeile von Stufe 4 gelten mit Beschluss 4.)
