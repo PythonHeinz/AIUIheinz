@@ -149,23 +149,26 @@
     <div class="hp-menuekoerper">
         <details class="panel hp-set" id="setleiste" open>
             <summary hidden></summary>
-            <select id="set-wahl" class="sel" aria-label="Set"></select>
-            <div class="hp-row"><button type="button" class="pill" id="set-neu" data-i="neu"></button><button type="button" class="pill" id="set-dup" data-i="dup"></button><button type="button" class="pill" id="set-del" data-i="del"></button></div>
-            <label class="caps" for="set-name" data-i="name"></label>
-            <input type="text" id="set-name" class="inp" maxlength="32" autocomplete="off">
-            <div class="hp-row hp-bpm">
-                <label class="caps" for="set-bpm">BPM</label><input type="number" id="set-bpm" class="inp" min="40" max="240" step="0.1" inputmode="decimal">
-                <label class="chkrow"><input type="checkbox" id="set-quant"> <span data-i="quant"></span></label>
-            </div>
-            <label class="caps" for="set-raster" data-i="raster"></label>
-            <select id="set-raster" class="sel"></select>
-            <label class="chkrow"><input type="checkbox" id="set-klick" checked> <span data-i="klick"></span></label>
-            <small class="help" data-i="quantHelp"></small>
-            <div class="hp-row"><button type="button" class="pill" id="set-exp" data-i="export"></button><button type="button" class="pill" id="set-imp" data-i="import"></button></div>
-            <input type="file" id="set-imp-datei" accept=".json,application/json" hidden>
-            <label class="caps" for="lat-ms" data-i="latTitel"></label>
-            <div class="hp-row"><input type="number" id="lat-ms" class="inp" min="0" max="500" step="1" inputmode="numeric" aria-label="Recording offset ms"><span class="hp-ms">ms</span><button type="button" class="pill" id="lat-messen" data-i="latMessen"></button></div>
-            <small class="help" id="lat-status" data-i="latHilfe"></small>
+            <section class="hp-karte hp-k1">
+                <h3 class="caps" data-i="setAuswahl"></h3>
+                <div class="hp-row hp-setzeile"><select id="set-wahl" class="sel" aria-label="Set"></select><button type="button" class="pill" id="set-neu" data-i="neu"></button><button type="button" class="pill" id="set-dup" data-i="dup"></button><button type="button" class="pill" id="set-del" data-i="del"></button></div>
+                <label class="hp-feld"><span class="caps" data-i="name"></span><input type="text" id="set-name" class="inp" maxlength="32" autocomplete="off"></label>
+            </section>
+            <section class="hp-karte hp-k0">
+                <h3 class="caps" data-i="tempoRaster"></h3>
+                <div class="hp-row hp-bpm"><label class="hp-feld hp-feld-bpm"><span class="caps">BPM</span><input type="number" id="set-bpm" class="inp" min="40" max="240" step="0.1" inputmode="decimal"></label>
+                    <label class="chkrow"><input type="checkbox" id="set-quant"> <span data-i="quant"></span></label></div>
+                <label class="hp-feld"><span class="caps" data-i="raster"></span><select id="set-raster" class="sel"></select></label>
+                <label class="chkrow"><input type="checkbox" id="set-klick" checked> <span data-i="klick"></span></label>
+                <small class="help" data-i="quantHelp"></small>
+                <div class="hp-row"><button type="button" class="pill" id="set-exp" data-i="export"></button><button type="button" class="pill" id="set-imp" data-i="import"></button></div>
+                <input type="file" id="set-imp-datei" accept=".json,application/json" hidden>
+            </section>
+            <section class="hp-karte hp-k3">
+                <h3 class="caps" data-i="latTitel"></h3>
+                <div class="hp-row"><input type="number" id="lat-ms" class="inp" min="0" max="500" step="1" inputmode="numeric" aria-label="Recording offset ms"><span class="hp-ms">ms</span><button type="button" class="pill" id="lat-messen" data-i="latMessen"></button></div>
+                <small class="help" id="lat-status" data-i="latHilfe"></small>
+            </section>
             <small class="help" id="set-info"></small>
             <small class="help" id="kosten-summe"></small>
         </details>

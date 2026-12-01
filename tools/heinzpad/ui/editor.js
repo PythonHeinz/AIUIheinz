@@ -44,8 +44,12 @@ async function libFuellen() {
     if (!liste.length) { const p = document.createElement('p'); p.className = 'help'; p.textContent = t('libLeer'); box.appendChild(p); return; }
     const benutzt = new Set(Object.values(S.set.pads).map((p) => p.klang));
     liste.forEach((r) => {
-        const b = document.createElement('button'); b.type = 'button'; b.className = 'pill hp-libitem'; b.dataset.id = r.id;
-        b.textContent = (r.ki ? 'KI · ' : r.art === 'aufnahme' ? '\u25CF ' : '') + (r.name || t('klangAufnahme')) + ' · ' + t('sek', { s: (r.dauer || 0).toFixed(1) }) + (benutzt.has(r.id) ? '' : ' · ' + t('libFrei'));
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'hp-libitem hp-c' + (r.ki ? (Number.isInteger(r.kat) ? r.kat : 3) : r.art === 'aufnahme' ? 2 : 1); b.dataset.id = r.id;
+        const pk = document.createElement('i'); pk.className = 'hp-libpunkt';
+        const ti = document.createElement('span'); ti.className = 'hp-libtitel'; ti.textContent = (r.ki ? 'KI \u00B7 ' : r.art === 'aufnahme' ? '\u25CF ' : '') + (r.name || t('klangAufnahme')) + (benutzt.has(r.id) ? '' : ' \u00B7 ' + t('libFrei'));
+        const du = document.createElement('em'); du.className = 'hp-libdauer'; du.textContent = t('sek', { s: (r.dauer || 0).toFixed(1) });
+        const pl = document.createElement('u'); pl.className = 'hp-libplay'; pl.textContent = '\u25B6';
+        b.append(pk, ti, du, pl);
         b.addEventListener('click', async () => {
             const buf = await laden(r.id); if (!buf) { msg(t('dateiFehler'), 'warn'); return; }
             padSetzen(nr, Object.assign(katAus(r, nr), { klang: r.id, name: pad(nr).name || (r.name || '').slice(0, 24) }, r.art === 'import' ? { start: 0, ende: null } : autoZuschnitt(buf)));

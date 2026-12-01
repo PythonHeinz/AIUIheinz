@@ -195,3 +195,50 @@ body[data-ansicht="seq"] #mu-play { display: inline-flex; } .hp-bar #mu-play { f
 
 .hp, .hp-bar, .hp-menue-blatt { --acc: #3B82F6; --onacc: #FFFFFF; }
 .hp-bpmwert input { width: 4.2ch; font-size: 1.3rem; } .hp-bpmwert { gap: 2px; } .hp-takt { padding: 0 8px; } .hp-bpmb { flex-basis: 40px; }
+
+/* ===== Tactile Studio Hardware: keine Kapseln, 4 px Tasten, 6 px Karten, bündige Segmentleisten ===== */
+.hp .pill, .hp-bar .pill, .hp-menue-blatt .pill { border-radius: 4px; min-height: 36px; padding: 0 10px; font-size: .8rem; box-shadow: inset 0 1px 0 rgba(255,255,255,.06); }
+.hp .pill.acc, .hp-menue-blatt .pill.acc { background: var(--acc); color: var(--onacc); }
+.hp .seg2, .hp-bar .seg2, .hp-menue-blatt .seg2 { gap: 0; padding: 0; border-radius: 6px; overflow: hidden; background: var(--hp-seg, #12151B); border: 1px solid var(--hp-seg-kante, #2A303D); }
+.hp .seg2 button, .hp-bar .seg2 button { border-radius: 0; padding: 0 4px; min-height: 36px; font-size: .76rem; font-weight: 500; position: relative; }
+.hp .seg2 button + button, .hp-bar .seg2 button + button { border-left: 1px solid var(--hp-seg-kante, #2A303D); }
+.hp .seg2 button.on, .hp-bar .seg2 button.on { background: var(--acc); color: var(--onacc); font-weight: 700; }
+.hp-bar .pill, .hp-bar .seg2 button { min-height: 44px; } .hp-bar { gap: 8px; }
+.hp-setpill { border-radius: 4px; } .hp-menue { border-radius: 4px; }
+.hp-f { border-radius: 4px; width: 28px; height: 28px; border-width: 2px; }
+.hp-padbadge { border-radius: 4px; }
+.hp-pad .hp-ki { border-radius: 3px; }
+:root { --hp-seg: #12151B; --hp-seg-kante: #2A303D; --hp-zeile: #1F242E; --hp-karte: #161A21; --hp-karte-kante: #262C38; --hp-kachel: #181C23; }
+:root[data-theme="lt"] { --hp-seg: #E2E8F0; --hp-seg-kante: #CBD5E1; --hp-zeile: #E2E8F0; --hp-karte: #FFFFFF; --hp-karte-kante: #CBD5E1; --hp-kachel: #FFFFFF; }
+@media (prefers-color-scheme: light) { :root[data-theme="auto"] { --hp-seg: #E2E8F0; --hp-seg-kante: #CBD5E1; --hp-zeile: #E2E8F0; --hp-karte: #FFFFFF; --hp-karte-kante: #CBD5E1; --hp-kachel: #FFFFFF; } }
+/* KI-Vorlagen: gleichmäßiges 2-Spalten-Raster mit Farbbalken */
+.hp-chips { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; max-height: 160px; overflow-y: auto; }
+.hp-chip { min-height: 36px; border-radius: 4px; border: 1px solid var(--hp-karte-kante); border-left: 3px solid var(--c); background: var(--hp-kachel); text-align: left; padding: 0 8px; font-weight: 500; font-size: .76rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hp-chip.on { background: color-mix(in srgb, var(--c) 28%, var(--hp-kachel)); color: var(--txt); border-color: var(--c); }
+/* Bibliothek: flache Datenzeilen */
+.hp-lib { gap: 0; border: 1px solid var(--hp-karte-kante); border-radius: 6px; overflow: hidden; background: var(--hp-karte); max-height: 220px; overflow-y: auto; }
+.hp-libitem { display: flex; align-items: center; gap: 8px; width: 100%; height: 38px; min-height: 38px; padding: 0 10px; border: 0; border-bottom: 1px solid var(--hp-zeile); border-radius: 0; background: none; color: var(--txt); font: 500 .8rem var(--font); text-align: left; cursor: pointer; }
+.hp-libitem:last-child { border-bottom: 0; } .hp-libitem:active { background: color-mix(in srgb, var(--c) 18%, transparent); }
+.hp-libpunkt { width: 6px; height: 6px; border-radius: 50%; background: var(--c); flex: none; }
+.hp-libtitel { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hp-libdauer { font: 400 .72rem var(--mono); font-style: normal; color: var(--sub); flex: none; } .hp-libplay { text-decoration: none; color: var(--c); font-size: .7rem; flex: none; }
+/* Looper: Spurkarten mit Farbbalken, bündige Steuerleiste */
+.lo-spur { border-radius: 6px; border-left: 3px solid var(--c, var(--blue)); }
+.lo-ctrl { gap: 0; border: 1px solid var(--hp-seg-kante); border-radius: 4px; overflow: hidden; background: var(--hp-seg); align-items: stretch; }
+.lo-ctrl .pill { border: 0; border-radius: 0; box-shadow: none; background: none; min-height: 36px; } .lo-ctrl .pill + .pill, .lo-ctrl .pill + input { border-left: 1px solid var(--hp-seg-kante); }
+.lo-ctrl input[type=range] { flex: 1; min-width: 40px; margin: 0 8px; align-self: center; }
+.lo-ki { display: flex; gap: 6px; } .lo-ki .pill { flex: 1; min-height: 40px; }
+.lo-gen, .hp-ki-go { border-radius: 4px; }
+/* Menü: Karten mit Farbbalken, kompakt */
+.hp-menuekoerper { padding-top: 2px; }
+.hp-karte { background: var(--hp-karte); border: 1px solid var(--hp-karte-kante); border-left: 3px solid var(--c, var(--blue)); border-radius: 6px; padding: 8px 10px; margin-bottom: 8px; display: flex; flex-direction: column; gap: 6px; }
+.hp-k0 { --c: var(--k0); } .hp-k1 { --c: var(--k1); } .hp-k3 { --c: var(--k3); }
+.hp-karte h3 { margin: 0; font-size: .68rem; letter-spacing: .12em; color: var(--c); }
+.hp-karte .hp-row { margin: 0; flex-wrap: nowrap; gap: 6px; } .hp-karte .hp-row .pill { flex: 0 0 auto; padding: 0 10px; }
+.hp-setzeile .sel { flex: 1; min-width: 0; }
+.hp-feld { display: flex; align-items: center; gap: 8px; } .hp-feld .caps { flex: 0 0 auto; margin: 0; } .hp-feld .inp, .hp-feld .sel { flex: 1; min-width: 0; margin: 0; }
+.hp-feld-bpm { flex: 0 0 auto; } .hp-feld-bpm .inp { width: 7ch; flex: none; }
+.hp-karte .sel, .hp-karte .inp { border-radius: 4px; min-height: 36px; } .hp-karte .help { margin: 0; line-height: 1.3; }
+.hp-karte #set-exp, .hp-karte #set-imp, .hp-karte #lat-messen { flex: 1; }
+.hp .inp, .hp .sel, .hp-menue-blatt .inp, .hp-menue-blatt .sel { border-radius: 4px; }
+.hp-dfuss .pill { min-height: 44px; }

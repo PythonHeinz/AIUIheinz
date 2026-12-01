@@ -1488,3 +1488,7 @@ Auf Hinweis des Entwicklers (Bedienung leicht geändert; Fokus Engine, Modelle, 
 
 ## 01.12.2026 – heinzPAD: Zurück-Geste schließt Ebenen (Strang AIUIheinz-Soundboard)
 - Handytest: Es gab keinen Weg zurück, nur die Wischgeste, und die führte direkt zum Hub. Jetzt legt jede geöffnete Ebene (Menü, Editor, Sequencer/Looper) einen Verlaufseintrag an; Zurück-Geste oder -Taste schließt zuerst die oberste Ebene (`zurueckEbenen` in `ui/main.js`), erst von der Tasten-Ansicht aus geht es zum Hub. Test `test_zurueck_schliesst_ebenen` (23 grün). Nur simuliert; am Gerät prüfen (HP1.21).
+
+## 01.12.2026 – heinzPAD: Hardware-Geometrie statt Kapseln, Menü in Karten (Strang AIUIheinz-Soundboard)
+- Nach Vorgabe des Entwicklers (Anti-Pillen-Anweisung): Tasten 4 px, Karten 6 px, bündige Segmentleisten mit Haarlinien (aktives Feld füllt die ganze Zelle), KI-Vorlagen als 2-Spalten-Raster mit 3-px-Farbbalken, Bibliothek als 38-px-Datenzeilen (Punkt, Titel, Dauer, ▶), Looper-Steuerleiste je Spur bündig, Farbfelder eckig. Alles als Überschreibblock am Ende von `heinzpad.css`, nur unter `.hp`, `.hp-bar`, `.hp-menue-blatt` (Fundament-CSS unberührt).
+- Menü „Set & Einstellungen“ in drei Karten (Set-Auswahl grün, Tempo & Raster orange, Aufnahme-Versatz violett), Neu/Kopie/Löschen neben der Set-Auswahl, BPM und Einrasten in einer Zeile; alle Ids unverändert. Neue Texte `setAuswahl`, `tempoRaster` (EN/DE). Tests 23 grün; nur Screenshots im Container, nicht am Gerät (HANDYTEST HP1.22).
