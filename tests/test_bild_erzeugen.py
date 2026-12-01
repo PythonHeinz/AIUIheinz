@@ -165,6 +165,39 @@ class ErzeugenTest(unittest.TestCase):
         self.assertTrue(any(m["role"] == "assistant" and "Image generated" in m["content"] for m in msgs), "a text note stands for the image")
         self.assertTrue(all("images" not in m for m in msgs), "the image itself never goes to the chat model")
 
+    def test_an_image_job_carries_the_text_of_the_conversation_so_that_this_diagram_is_clear(self):
+        page = self.go_chat(online=True)
+        page.evaluate("localStorage.setItem('heinz_gen', JSON.stringify({ provider: 'openrouter', model: 'img/maker' }))")
+        page.fill("#q", "Draw an ASCII process diagram of the repair")
+        page.click("#send")
+        page.wait_for_function("document.querySelectorAll('.msg.a').length >= 1 && !document.querySelector('.msg.a .cur')")
+        self.open_panel(page)
+        self.close_panel(page)
+        page.fill("#q", "A picture of this diagram in modern style")
+        page.click("#send")
+        page.wait_for_selector(".msg.a.ki .ki-badge", state="visible")
+        prompt = self.router.images[-1]["prompt"]
+        self.assertIn("Draw an ASCII process diagram of the repair", prompt, "the earlier user text is context")
+        self.assertIn("Assistant:", prompt)
+        self.assertTrue(prompt.rstrip().endswith("Request: A picture of this diagram in modern style"), prompt)
+        self.assertEqual(self.errors, [])
+
+    def test_job_context_prefers_the_newest_text_skips_earlier_jobs_and_images_and_respects_the_limit(self):
+        page = self.new_page()
+        page.goto(self.srv.base + "/chat.html")
+        page.wait_for_selector("html[data-heinz-chat=ready]", state="attached")
+        r = page.evaluate("""import('/lib/shared/erzeugen.js').then(m => {
+            const v = [{ role: 'user', content: 'old question' }, { role: 'user', content: 'a cat', gen: true }, { role: 'assistant', content: '', ki: true, medien: ['x'] },
+                       { role: 'assistant', content: 'A'.repeat(500) }];
+            return { none: m.bildAuftrag('draw a cat', [], 'en', 3000), jobsOnly: m.bildAuftrag('x', [v[1], v[2]], 'en', 3000), full: m.bildAuftrag('draw', v, 'de', 3000),
+                     cut: m.bildAuftrag('draw', [{ role: 'assistant', content: 'B'.repeat(5000) }], 'en', 300) };
+        })""")
+        self.assertEqual(r["none"], {"prompt": "draw a cat", "n": 0})
+        self.assertEqual(r["jobsOnly"]["n"], 0, "earlier image jobs and images are no context")
+        self.assertEqual(r["full"]["n"], 2)
+        self.assertIn("Assistent:", r["full"]["prompt"]); self.assertIn("Auftrag: draw", r["full"]["prompt"])
+        self.assertLessEqual(r["cut"]["prompt"].count("B"), 300, "the newest message is cut to the limit")
+
     def test_chat_overlay_has_aspect_and_count_and_a_change_stays_in_the_chat(self):
         page = self.go_chat(online=True)
         page.evaluate("localStorage.setItem('heinz_gen', JSON.stringify({ provider: 'openrouter', model: 'img/maker', aspect: '1:1', n: 1 }))")
