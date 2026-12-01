@@ -99,7 +99,7 @@ Von einem Skript erzeugt (`python3 tests/modulegraph.py --write`), nicht von Han
 | 8 | `config.js` | `base`, `caps`, `hooks`, `i18n`, `params`, `persist`, `settings`, `state`, `status` |
 | 9 | `engine.js` | `base`, `caps`, `config`, `hooks`, `i18n`, `menu`, `params`, `persist`, `settings`, `state`, `status` |
 | 9 | `speedtest.js` | `base`, `clipboard`, `config`, `i18n`, `persist`, `settings`, `state` |
-| 10 | `bild.js` | `base`, `caps`, `engine`, `i18n`, `menu`, `persist`, `state` |
+| 10 | `bild.js` | `base`, `caps`, `engine`, `i18n`, `meldungen`, `menu`, `persist`, `state` |
 | 10 | `quick.js` | `base`, `caps`, `engine`, `menu`, `state` |
 | 10 | `speech.js` | `caps`, `engine`, `i18n`, `state` |
 | 11 | `configs.js` | `base`, `bild`, `build`, `hooks`, `i18n`, `meldungen`, `params`, `persist`, `settings`, `sliders`, `state` |

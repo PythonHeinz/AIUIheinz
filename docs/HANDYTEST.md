@@ -536,3 +536,4 @@ Heinz Chat und Werkzeuge folgen in Schritt 3 und 4; dort stehen die Bänder noch
 4. Im Buch Schrift, Farben, Abstände ändern: nur dieses Buch ändert sich; andere Bücher und das Menü behalten den Standard. Die Auswahl „Alle Bücher / Dieses Buch“ gibt es nicht mehr, oben steht ein Hinweis.
 5. Helligkeit im Buch ändern: gilt für alle Bücher (im Menü unter Farben steht derselbe Wert).
 6. Umblättertasten und Seitenlücke stehen nur noch im Menü unter „Bedienung“.
+- Z15: Ersatzmodell: im Bildfenster (Dashboard) unter „Modell“ ein „Ersatzmodell“ wählen (erscheint bei mehr als einem Bildmodell). Fällt das gewählte Modell bei Google aus der Liste (schwer zu erzwingen; am Handy nur der Normalfall prüfbar), tritt der Ersatz ein und die Glocke meldet „Bildmodell ersetzt: A durch B.“. Prüfen am Handy: Feld erscheint, Auswahl bleibt nach Neuladen.

@@ -341,6 +341,34 @@ class ErzeugenTest(unittest.TestCase):
         self.assertIn("0.0670", page.inner_text(".gen-cost"))
         self.assertIn("price list", page.inner_text(".gen-cost"))
 
+    def test_a_disappeared_image_model_is_replaced_by_the_backup_and_the_bell_says_so(self):
+        page = self.new_page()
+        page.goto(self.srv.base + "/dashboard.html")
+        page.wait_for_function("window.HeinzDashboard && HeinzDashboard.ready === true", timeout=15000)
+        cors = {"access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "*"}
+
+        def google(route):
+            if route.request.method == "OPTIONS":
+                return route.fulfill(status=204, headers=cors)
+            return route.fulfill(status=200, content_type="application/json", headers=cors, body=json.dumps(
+                {"data": [{"id": "models/gemini-3.1-flash-image"}, {"id": "models/gemini-3-pro-image-preview"}],
+                 "models": [{"name": "models/gemini-3.1-flash-image", "supportedGenerationMethods": ["generateContent"]},
+                            {"name": "models/gemini-3-pro-image-preview", "supportedGenerationMethods": ["generateContent"]}]}))
+        page.route("https://generativelanguage.googleapis.com/**", google)
+        page.evaluate("""HeinzProviders.setOnlineAllowed(true); HeinzProviders.setCustomUrl('https://generativelanguage.googleapis.com/v1beta/openai'); HeinzProviders.setKey('custom', 'AIza-x');
+            localStorage.setItem('heinz_gen', JSON.stringify({ provider: 'custom', model: 'models/gemini-old-image', ersatz: 'models/gemini-3-pro-image-preview' }))""")
+        page.reload()
+        page.wait_for_function("window.HeinzDashboard && HeinzDashboard.ready === true", timeout=15000)
+        self.open_panel(page)
+        page.wait_for_selector("#gen-model", state="attached")
+        self.assertEqual(page.input_value("#gen-model"), "models/gemini-3-pro-image-preview", "the backup steps in")
+        self.assertEqual(page.locator("#gen-backup").count(), 1, "backup field is offered with more than one model")
+        page.click(".gen-x")
+        page.click("#bell"); page.wait_for_selector("#sh-meldungen.open")
+        txt = page.inner_text("#sh-meldungen")
+        self.assertIn("Image model replaced: models/gemini-old-image by models/gemini-3-pro-image-preview", txt)
+        self.assertEqual(json.loads(page.evaluate("localStorage.getItem('heinz_gen')"))["model"], "models/gemini-3-pro-image-preview")
+
     def test_a_price_per_image_entered_in_the_dashboard_is_used_for_estimate_and_after_cost_without_provider_amount(self):
         page = self.new_page()
         page.goto(self.srv.base + "/dashboard.html")
