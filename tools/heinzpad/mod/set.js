@@ -30,7 +30,7 @@ export function padBereinigen(p) {
 }
 
 /** Muster (Step-Sequencer): `schritte` 16 (ein Takt, Sechzehntel) oder 32 (zwei Takte); bis zu 8 Spuren, je eine Taste (`pad`) mit 32 Schritt-Schaltern (`an`) und Stummschaltung. */
-export const MUSTER = { spuren: 16, schritteListe: [16, 32] };
+export const MUSTER = { spuren: 16, schritteListe: [16, 32, 64] };   // 1, 2 oder 4 Takte
 export const neuesMuster = () => ({ schritte: 16, spuren: [] });
 /** Patterns (Korg-DS-10/Rebirth-Art): 16 Patterns P01..P16 pro Set, `aktiv` ist das im Sequencer bearbeitete; `muster` zeigt immer auf `patterns[aktiv]`. */
 export const PATTERNS = 16;
@@ -126,7 +126,7 @@ export function musterBereinigen(m) {
         if (!sp || typeof sp !== 'object') return null;
         const nr = Math.round(Number(sp.pad));
         if (!(nr >= 0 && nr < GRENZEN.pads)) return null;
-        const an = []; for (let i = 0; i < 32; i++) an.push(!!(sp.an && sp.an[i]));
+        const an = []; for (let i = 0; i < 64; i++) an.push(!!(sp.an && sp.an[i]));
         const vol = Number(sp.vol); return { pad: nr, stumm: sp.stumm === true, lock: sp.lock === true, vol: Number.isFinite(vol) ? Math.min(1, Math.max(0, vol)) : 1, an };
     }).filter(Boolean).slice(0, MUSTER.spuren);
     return { schritte: MUSTER.schritteListe.includes(m.schritte) ? m.schritte : 16, humanize: m.humanize === true, spuren };
@@ -238,7 +238,7 @@ export function beatFuellen(pads, schritte, variante) {
     if (!rollen.length) return aus;
     hatDa = rollen.some((x) => x.r === 'hat');
     rollen.forEach((x) => {
-        const an = new Array(32).fill(false); let k = 0;
+        const an = new Array(64).fill(false); let k = 0;
         for (let i = 0; i < schritte; i++) {
             const b = i % 16, takt2 = i >= 16;
             if (x.r === 'kick') an[i] = b === 0 || b === 8 || (b === 4 && variante % 2 === 1) || (b === 10 && zufall(i) > (takt2 ? .3 : .55)) || (b === 14 && takt2 && zufall(i) > .6);

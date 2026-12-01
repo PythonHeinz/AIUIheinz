@@ -45,13 +45,13 @@ function aendern(fn) { fn(muster()); sichern(); }
 function bankPads() { const aus = []; for (let i = 0; i < GRENZEN.bank; i++) { const nr = padNr(i); if (pad(nr).klang) aus.push(nr); } return aus; }
 function spur(nr, anlegen) {
     const m = muster(); let sp = m.spuren.find((s) => s.pad === nr);
-    if (!sp && anlegen) { sp = { pad: nr, stumm: false, vol: 1, an: new Array(32).fill(false) }; m.spuren.push(sp); }
+    if (!sp && anlegen) { sp = { pad: nr, stumm: false, vol: 1, an: new Array(64).fill(false) }; m.spuren.push(sp); }
     return sp || null;
 }
 function statusText(idx) {
     if (ghost) return;
     const m = muster();
-    $('mu-status').textContent = t('muStatus', { n: idx >= 0 ? (idx % 16) + 1 + (m.schritte === 32 ? (idx >= 16 ? 16 : 0) : 0) : '\u2013', s: K.musterLaeuft() ? t('muSync') : t('muSteht') });
+    $('mu-status').textContent = t('muStatus', { n: idx >= 0 ? idx + 1 : '\u2013', s: K.musterLaeuft() ? t('muSync') : t('muSteht') });
 }
 function playLabel() {
     const an = K.musterLaeuft(); $('mu-play').classList.toggle('lauf', an); $('mu-play').textContent = (an ? '\u25A0 ' : '\u25B6 ') + t('muStartStopp');
@@ -72,13 +72,15 @@ function imBild(idx) {
 
 export function zeichnen() {
     const m = muster(), box = $('mu-spuren'); box.textContent = '';
-    if (m.schritte !== 32) seite = 0;
-    $('muster').classList.toggle('mu-zwei', m.schritte === 32);
+    const takte = m.schritte / 16, quer = takte > 1 && window.matchMedia('(orientation: landscape)').matches, anzahl = quer ? m.schritte : 16;   // Querformat: alle Schritte nebeneinander, Hochformat: ein Takt mit Reitern
+    if (seite >= takte) seite = 0; const von = quer ? 0 : seite * 16;
+    $('muster').classList.toggle('mu-zwei', quer); $('muster').classList.toggle('mu-quer', quer);
     document.querySelectorAll('#mu-laenge button').forEach((b) => b.classList.toggle('on', +b.dataset.s === m.schritte));
-    $('mu-bar').hidden = m.schritte !== 32;
-    document.querySelectorAll('#mu-bar button').forEach((b) => b.classList.toggle('on', +b.dataset.b === seite));
-    const nums = $('mu-nummern'); nums.textContent = '';
-    for (let i = 0; i < 16; i++) { const e = document.createElement('i'); e.textContent = String(seite * 16 + i + 1); e.dataset.i = seite * 16 + i; if (i % 4 === 0) e.className = 'g'; nums.appendChild(e); }
+    $('mu-bar').hidden = takte === 1 || quer; $('mu-kopie').hidden = takte === 1;
+    document.querySelectorAll('#mu-bar button').forEach((b) => { b.hidden = +b.dataset.b >= takte; b.classList.toggle('on', +b.dataset.b === seite); });
+    $('mu-insong').textContent = t('muInSong', { n: takte });
+    const nums = $('mu-nummern'); nums.textContent = ''; nums.style.gridTemplateColumns = 'repeat(' + anzahl + ', 1fr)';
+    for (let i = 0; i < anzahl; i++) { const e = document.createElement('i'); e.textContent = String(von + i + 1); e.dataset.i = von + i; if (i % 4 === 0) e.className = 'g'; if (i % 16 === 0 && quer) e.classList.add('t'); nums.appendChild(e); }
     const pads = bankPads(), zeigen = alle ? pads : pads.slice(0, SICHTBAR);
     $('mu-mehr').hidden = pads.length <= SICHTBAR; $('mu-mehr').textContent = t(alle ? 'muWeniger' : 'muMehr', { n: pads.length });
     $('mu-leer').hidden = !!pads.length; nums.hidden = !pads.length;
@@ -104,10 +106,10 @@ export function zeichnen() {
         const kn = document.createElement('div'); kn.className = 'mu-knoepfe'; kn.append(lk, mu);
         nk.append(kn, vo); zeile.classList.toggle('gesperrt', gesperrt); zeile.classList.toggle('stumm', stumm0); zeile.appendChild(nk);
         const gh = ghost && ghost.spuren[nr];
-        const r = document.createElement('div'); r.className = 'mu-schritte';
-        for (let i = 0; i < 16; i++) {
-            const idx = seite * 16 + i, an = !!(sp && sp.an[idx]), b = document.createElement('button'); b.type = 'button';
-            b.className = 'mu-s' + (an ? ' on' : '') + (gh && gh[idx] && !an ? ' geist' : '') + (gh && an && !gh[idx] ? ' weg' : '') + (i % 4 === 3 && i < 15 ? ' gap' : ''); b.dataset.i = idx; b.dataset.nr = nr;
+        const r = document.createElement('div'); r.className = 'mu-schritte'; r.style.gridTemplateColumns = 'repeat(' + anzahl + ', 1fr)';
+        for (let i = 0; i < anzahl; i++) {
+            const idx = von + i, an = !!(sp && sp.an[idx]), b = document.createElement('button'); b.type = 'button';
+            b.className = 'mu-s' + (an ? ' on' : '') + (gh && gh[idx] && !an ? ' geist' : '') + (gh && an && !gh[idx] ? ' weg' : '') + (i % 4 === 3 && i < anzahl - 1 ? (i % 16 === 15 ? ' gap2' : ' gap') : ''); b.dataset.i = idx; b.dataset.nr = nr;
             b.setAttribute('aria-label', t('muSchritt', { n: idx + 1 })); b.setAttribute('aria-pressed', an ? 'true' : 'false');
             b.addEventListener('click', () => {
                 aendern(() => { const s2 = spur(nr, true); s2.an[idx] = !s2.an[idx]; if (gh) gh[idx] = s2.an[idx]; b.classList.remove('geist', 'weg'); b.classList.toggle('on', s2.an[idx]); b.setAttribute('aria-pressed', s2.an[idx] ? 'true' : 'false'); });
@@ -126,11 +128,11 @@ function ghostLeiste() {
 function ghostWeg() { ghost = null; zeichnen(); }
 function ghostUebernehmen() {
     if (!ghost) return; const g = ghost; ghost = null;
-    aendern(() => { Object.keys(g.spuren).forEach((k) => { const s = spur(+k, true); s.an = g.spuren[k].slice(0, 32).concat(new Array(32).fill(false)).slice(0, 32).map(Boolean); }); }); zeichnen();
+    aendern(() => { Object.keys(g.spuren).forEach((k) => { const s = spur(+k, true); s.an = g.spuren[k].slice(0, 64).concat(new Array(64).fill(false)).slice(0, 64).map(Boolean); }); }); zeichnen();
 }
 function offeneSpuren() {   // alle Tasten der Bank mit Klang als Spur-Beschreibung für Variation und Modell
     const n = muster().schritte;
-    return bankPads().map((nr) => { const sp = spur(nr, false), p = pad(nr); return { pad: nr, name: padName(nr), rolle: rolleVon(p.name, p.farbe), lock: !!(sp && sp.lock), an: sp ? sp.an.slice(0, 32) : new Array(32).fill(false), n }; });
+    return bankPads().map((nr) => { const sp = spur(nr, false), p = pad(nr); return { pad: nr, name: padName(nr), rolle: rolleVon(p.name, p.farbe), lock: !!(sp && sp.lock), an: sp ? sp.an.slice(0, 64) : new Array(64).fill(false), n }; });
 }
 function variationBauen(seed) {
     const n = muster().schritte, sp = offeneSpuren().filter((s) => !s.lock && s.an.slice(0, n).some(Boolean)); if (!sp.length) { msg(t('muVarKeine'), 'warn'); return; }
@@ -154,7 +156,7 @@ async function lueckenBauen() {
         const v = ghostPruefen(r.text, sp, n);
         if (v.fehler) { msg(t('muModellFehler'), 'warn'); return; }
         if (!v.ghost.length) { msg(t('muKeineLuecken'), 'warn'); return; }
-        ghost = { art: 'luecken', seed: 0, spuren: {} }; v.ghost.forEach((g) => { ghost.spuren[g.pad] = g.an.concat(new Array(32).fill(false)).slice(0, 32); });
+        ghost = { art: 'luecken', seed: 0, spuren: {} }; v.ghost.forEach((g) => { ghost.spuren[g.pad] = g.an.concat(new Array(64).fill(false)).slice(0, 64); });
         msg('', ''); zeichnen();
     } catch (e) { if (!(e && e.name === 'AbortError')) msg(t('muModellFehler'), 'warn'); }
     finally { ac = null; delete $('mu-fuellen').dataset.laeuft; $('mu-fuellen').textContent = t('muLuecken'); }
@@ -171,6 +173,11 @@ export function init() {
     document.querySelectorAll('#mu-laenge button').forEach((b) => b.addEventListener('click', () => { aendern((mm) => { mm.schritte = +b.dataset.s; }); zeichnen(); }));
     document.querySelectorAll('#mu-bar button').forEach((b) => b.addEventListener('click', () => { seite = +b.dataset.b; zeichnen(); }));
     $('mu-mehr').addEventListener('click', () => { alle = !alle; zeichnen(); });
+    $('mu-kopie').addEventListener('click', () => {   // Takt 1 auf die übrigen Takte kopieren (alle Spuren)
+        aendern((mm) => { mm.spuren.forEach((sp) => { for (let k = 1; k < mm.schritte / 16; k++) for (let i = 0; i < 16; i++) sp.an[k * 16 + i] = !!sp.an[i]; }); ghost = null; }); zeichnen(); msg(t('muKopiert', { n: muster().schritte / 16 }), '');
+    });
+    $('mu-insong').addEventListener('click', () => document.dispatchEvent(new CustomEvent('hp-pattern-in-song', { detail: { p: S.set.aktiv } })));
+    window.matchMedia('(orientation: landscape)').addEventListener('change', () => { if (!$('muster').hidden) zeichnen(); });
     $('mu-aus').addEventListener('click', () => {   // zweimal tippen: ein Fehltipp löscht kein Muster
         if (Date.now() - clearZeit > 4000) { clearZeit = Date.now(); msg(t('muClearFrage'), 'warn'); return; }
         clearZeit = 0; ghost = null; msg('', ''); aendern((mm) => { mm.spuren.forEach((sp) => sp.an.fill(false)); }); zeichnen();

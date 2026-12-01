@@ -9,7 +9,7 @@ import { patternName, patternWaehlen } from './muster.js';
 
 const $ = (id) => document.getElementById(id);
 const CB = 40;   // Breite einer Takt-Spalte in px
-let pin = null, fuell = false, clearZeit = 0, clipWegZeit = 0, arm = -1, rec = null, laeuft = false, raf = 0, endSchritte = 0;
+let pin = null, gew = null, clearZeit = 0, clipWegZeit = 0, arm = -1, rec = null, laeuft = false, raf = 0, endSchritte = 0;
 const LEER = { schritte: 16, humanize: false, spuren: [] };
 
 const arr = () => { if (!S.set.arr || !Array.isArray(S.set.arr.spuren)) S.set.arr = neuesArr(); return S.set.arr; };
@@ -81,7 +81,7 @@ function raster() {
         sp.bloecke.forEach((b) => {
             const len = bl(b), d = document.createElement('div'); d.className = 'so-blk' + (b.klang ? ' audio' : ''); d.style.left = b.ab * CB + 1 + 'px'; d.style.width = len * CB - 2 + 'px';
             const c = b.klang ? cl.find((x) => x.klang === b.klang) : null;
-            d.textContent = b.klang ? (c ? c.name : '?') : patternName(b.p); d.classList.toggle('leer', !b.klang && !patternBelegt(pats[b.p])); z.appendChild(d);
+            d.classList.toggle('gew', !!gew && gew.spur === i && gew.ab === b.ab); d.textContent = b.klang ? (c ? c.name : '?') : patternName(b.p); d.classList.toggle('leer', !b.klang && !patternBelegt(pats[b.p])); z.appendChild(d);
         });
         z.addEventListener('click', (e) => { const x = e.clientX - z.getBoundingClientRect().left; platzieren(i, Math.floor(x / CB)); });
         innen.appendChild(z);
@@ -91,18 +91,26 @@ function raster() {
 }
 function platzieren(spur, takt) {
     if (rec || laeuft) return; const a = arr(), sp = a.spuren[spur];
-    if (sp.sperre) { msg(t('soGesperrt', { n: spur + 1 }), 'warn'); return; }
     const bi = arrBlockBei(sp, takt, bpm(), clips());
-    if (bi >= 0) { sp.bloecke.splice(bi, 1); fuell = false; sichern(); zeichnen(); return; }
+    if (bi >= 0) { const b = sp.bloecke[bi]; gew = gew && gew.spur === spur && gew.ab === b.ab ? null : { spur, ab: b.ab }; raster(); klonLeiste(); return; }   // Block antippen = auswählen
+    if (sp.sperre) { msg(t('soGesperrt', { n: spur + 1 }), 'warn'); return; }
     if (!pin) { msg(t('soWaehle'), 'warn'); return; }
     let block;
     if (pin.p !== undefined) { const m = S.set.patterns[pin.p]; block = { ab: takt, len: Math.max(1, Math.ceil(m.schritte / 16)), p: pin.p }; }
     else block = { ab: takt, len: 1, klang: pin.klang };
-    if (fuell) {
-        let anderes = 0; a.spuren.forEach((x, i) => { if (i !== spur) x.bloecke.forEach((b) => { anderes = Math.max(anderes, b.ab + bl(b)); }); });
-        const len = bl(block), n = arrFuellen(sp, block, Math.max(anderes, takt + len * 4), bpm(), clips()); fuell = false;
-        if (!n) msg(t('soPasstNicht'), 'warn');
-    } else if (!arrSetzen(sp, block, bpm(), clips())) msg(t('soPasstNicht'), 'warn');
+    if (!arrSetzen(sp, block, bpm(), clips())) { msg(t('soPasstNicht'), 'warn'); return; }
+    gew = { spur, ab: takt }; sichern(); zeichnen();
+}
+function gewaehlt() { if (!gew) return null; const sp = arr().spuren[gew.spur], b = sp && sp.bloecke.find((x) => x.ab === gew.ab); return b ? { sp, b } : null; }
+function klonLeiste() {
+    const g = gewaehlt(); if (!g) gew = null; $('so-klon').hidden = !g; if (!g) return;
+    $('so-klon-info').textContent = t('soKlonInfo', { n: bl(g.b), b: g.b.ab + 1 }); $('so-klon-go').textContent = t('soKlon', { n: Math.max(1, +$('so-klon-n').value || 1) });
+}
+function klonen(bis) {   // gewählten Block lückenlos wiederholen: `n` Blöcke insgesamt oder bis Takt `bis`
+    const g = gewaehlt(); if (!g) return; if (g.sp.sperre) { msg(t('soGesperrt', { n: gew.spur + 1 }), 'warn'); return; }
+    const len = bl(g.b), n = bis === undefined ? Math.max(1, Math.min(ARR.takte, Math.round(+$('so-klon-n').value || 1))) : 0;
+    let ende = bis === undefined ? g.b.ab + len * n : bis; if (!(ende > g.b.ab + len)) ende = g.b.ab + len * 4;
+    const k = arrFuellen(g.sp, g.b, ende, bpm(), clips()); if (!k) msg(t('soPasstNicht'), 'warn');
     sichern(); zeichnen();
 }
 
@@ -127,7 +135,6 @@ function knoepfe() {
     $('so-play').textContent = spielt ? '■ ' + t(rec ? 'soStopRec' : 'soStop') : arm >= 0 ? '● ' + t('soRecSpur', { n: arm + 1, t: a.start + 1 }) : '▶ ' + t('soPlay', { t: a.start + 1 });
     $('so-play').classList.toggle('lauf', spielt); $('so-play').classList.toggle('aufnahme', !spielt && arm >= 0);
     $('so-leeren').disabled = !laenge();
-    $('so-fuell').setAttribute('aria-pressed', fuell ? 'true' : 'false'); $('so-fuell').classList.toggle('on', fuell);
     const c = pin && pin.klang ? clips().find((x) => x.klang === pin.klang) : null; $('so-clipweg').disabled = !c || spielt;
     const mb = clips().reduce((s, x) => s + x.dauer * 44100 * 2 / 1048576, 0);
     $('so-band-info').textContent = t('soBandInfo', { n: clips().length, mb: Math.round(mb * 10) / 10, m: BAND.maxSekunden / 60 });
@@ -137,7 +144,7 @@ function infoZeigen() { $('so-info').textContent = infoText(); knoepfe(); }
 export function zeichnen() {
     if (!S.set) return;
     if (!pin) pin = { p: aktiv() };
-    raster(); palette(); infoZeigen();
+    raster(); palette(); infoZeigen(); klonLeiste();
 }
 
 function mischen() {
@@ -232,10 +239,26 @@ export function init() {
         const liste = arrSchritt(a, S.set.patterns, abs, bpm(), clips()).filter((x) => !(rec && x.spur === rec.i)); return { liste: liste.length ? liste : [{ muster: LEER, idx: 0, vol: 1 }], pos: abs };
     });
     K.beiSchritt(ablauf);
-    $('so-fuell').addEventListener('click', () => { fuell = !fuell; knoepfe(); if (fuell) msg(t('soFuellHinweis'), ''); });
+    $('so-klon-minus').addEventListener('click', () => { $('so-klon-n').value = String(Math.max(1, (+$('so-klon-n').value || 1) - 1)); klonLeiste(); });
+    $('so-klon-plus').addEventListener('click', () => { $('so-klon-n').value = String(Math.min(ARR.takte, (+$('so-klon-n').value || 1) + 1)); klonLeiste(); });
+    $('so-klon-n').addEventListener('input', klonLeiste);
+    $('so-klon-go').addEventListener('click', () => klonen());
+    $('so-klon-ende').addEventListener('click', () => {   // bis zum Ende der übrigen Spuren (mindestens 4 Wiederholungen)
+        const a = arr(); let anderes = 0; a.spuren.forEach((x, i) => { if (!gew || i !== gew.spur) x.bloecke.forEach((b) => { anderes = Math.max(anderes, b.ab + bl(b)); }); }); klonen(anderes);
+    });
+    $('so-blkweg').addEventListener('click', () => {
+        const g = gewaehlt(); if (!g) return; if (g.sp.sperre) { msg(t('soGesperrt', { n: gew.spur + 1 }), 'warn'); return; }
+        g.sp.bloecke = g.sp.bloecke.filter((x) => x !== g.b); gew = null; sichern(); zeichnen();
+    });
+    document.addEventListener('hp-pattern-in-song', (e) => {   // Brücke aus dem Sequencer: Pattern als Block an die Startmarke der ersten freien Spur
+        const a = arr(), p = e.detail.p, m = S.set.patterns[p], len = Math.max(1, Math.ceil(m.schritte / 16)); let ziel = -1;
+        for (let i = 0; i < a.spuren.length && ziel < 0; i++) { const sp = a.spuren[i]; if (!sp.sperre && !sp.bloecke.some((b) => b.ab < a.start + len && b.ab + bl(b) > a.start)) ziel = i; }
+        if (ziel < 0 || !arrSetzen(a.spuren[ziel], { ab: a.start, len, p }, bpm(), clips())) { msg(t('soInSongVoll'), 'warn'); return; }
+        gew = { spur: ziel, ab: a.start }; pin = { p }; sichern(); msg(t('soInSongOk', { p: patternName(p), s: ziel + 1, b: a.start + 1 }), ''); if (!$('song').hidden) zeichnen();
+    });
     $('so-leeren').addEventListener('click', () => {   // zweimal tippen, wie beim Papierkorb im Sequencer
         if (Date.now() - clearZeit > 4000) { clearZeit = Date.now(); msg(t('soLeerenFrage'), 'warn'); return; }
-        clearZeit = 0; arr().spuren.forEach((sp) => { sp.bloecke = []; }); msg('', ''); sichern(); zeichnen();
+        clearZeit = 0; gew = null; arr().spuren.forEach((sp) => { sp.bloecke = []; }); msg('', ''); sichern(); zeichnen();
     });
     $('so-clipweg').addEventListener('click', async () => {
         if (!pin || !pin.klang) return;

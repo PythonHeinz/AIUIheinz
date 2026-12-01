@@ -36,7 +36,7 @@ const pT2 = S.plan({ ton: -12, tempo: true, laenge: 4 }, 10, 120);   // 1 Takt =
 ok(Math.abs(pT2.uhr - 2) < 1e-9 && Math.abs(pT2.laenge - 1) < 1e-9, 'plan tempo Länge ' + JSON.stringify(pT2));
 ok(!S.plan({ ton: 0, tempo: true }, 2, 120).gedehnt && S.padBereinigen({ tempo: 'ja' }).tempo === false, 'tempo Randfälle');
 const mu = S.musterBereinigen({ schritte: 7, spuren: [{ pad: 3, an: [1, 0, 1], stumm: 1 }, { pad: 99 }, { pad: 0 }, null, ...Array(12).fill({ pad: 1 })] });
-ok(mu.schritte === 16 && mu.spuren.length === 14 && mu.spuren[0].pad === 3 && mu.spuren[0].an.length === 32 && mu.spuren[0].an[0] === true && mu.spuren[0].an[1] === false && mu.spuren[0].stumm === false, 'musterBereinigen ' + JSON.stringify(mu).slice(0, 200));
+ok(mu.schritte === 16 && mu.spuren.length === 14 && mu.spuren[0].pad === 3 && mu.spuren[0].an.length === 64 && mu.spuren[0].an[0] === true && mu.spuren[0].an[1] === false && mu.spuren[0].stumm === false, 'musterBereinigen ' + JSON.stringify(mu).slice(0, 200));
 const bf = S.beatFuellen([{ nr: 0, name: 'Kick', farbe: 0 }, { nr: 1, name: 'Snare', farbe: 0 }, { nr: 2, name: 'Hat', farbe: 0 }, { nr: 3, name: 'Git', farbe: 1 }], 16, 0);
 ok(Object.keys(bf).join() === '0,1,2' && bf[0][0] && bf[0][8] && !bf[0][1] && bf[1][4] && bf[1][12] && !bf[1][0] && bf[2][0] && bf[2][2] && !bf[2][1], 'beatFuellen ' + JSON.stringify(bf).slice(0, 120));
 ok(JSON.stringify(S.beatFuellen([{ nr: 0, name: 'Kick', farbe: 0 }], 16, 0)) !== JSON.stringify(S.beatFuellen([{ nr: 0, name: 'Kick', farbe: 0 }], 16, 1)) && Object.keys(S.beatFuellen([{ nr: 3, name: 'Git', farbe: 1 }], 16, 0)).length === 0, 'beatFuellen Variante und ohne Drums');
@@ -435,6 +435,28 @@ for (const fk of [0.5, 2]) {
         finally:
             ctx.close()
 
+    def test_sequencer_vier_takte(self):
+        ctx, page = self.seite()
+        try:
+            page.click("#ansicht [data-a='seq']"); page.wait_for_selector("#mu-laenge")
+            page.click("#mu-laenge [data-s='64']")
+            self.assertEqual(page.eval_on_selector_all("#mu-bar button:not([hidden])", "e => e.length"), 4); self.assertTrue(page.is_visible("#mu-kopie"))
+            self.assertIn("4", page.inner_text("#mu-insong")); self.assertEqual(page.eval_on_selector_all("#mu-nummern i", "e => e.length"), 16)   # Hochformat: ein Takt
+            page.click("#mu-bar [data-b='3']"); self.assertEqual(page.inner_text("#mu-nummern i >> nth=0"), "49")
+            page.evaluate("""async () => { const S = await import('/tools/heinzpad/ui/state.js'); S.S.set.muster.spuren.push({ pad: 0, stumm: false, lock: false, vol: 1, an: [true, false, false, true].concat(new Array(60).fill(false)) }); }""")
+            page.click("#mu-kopie")
+            r = page.evaluate("""async () => { const S = await import('/tools/heinzpad/ui/state.js'), a = S.S.set.muster.spuren[0].an; return [a[16], a[19], a[32], a[48], a[51], a[17]]; }""")
+            self.assertEqual(r, [True, True, True, True, True, False])
+            page.set_viewport_size({"width": 803, "height": 426})   # Querformat: alle 64 Schritte, keine Reiter
+            page.wait_for_function("document.querySelectorAll('#mu-nummern i').length === 64", timeout=4000); self.assertTrue(page.is_hidden("#mu-bar"))
+            page.set_viewport_size({"width": 426, "height": 803})
+            page.click("#mu-insong")
+            r = page.evaluate("""async () => { const S = await import('/tools/heinzpad/ui/state.js'), b = S.S.set.arr.spuren[0].bloecke; return [b.length, b[0].len, b[0].ab]; }""")
+            self.assertEqual(r, [1, 4, 0]); self.assertIn("placed on track 1", page.inner_text("#msg"))
+            self.assertEqual(self.fehler, [])
+        finally:
+            ctx.close()
+
     def test_raster_modell(self):
         ctx, page = self.seite()
         try:
@@ -470,11 +492,11 @@ for (const fk of [0.5, 2]) {
             zk(20); zk(60)
             self.assertEqual(page.eval_on_selector_all("#so-innen .so-zeile >> nth=0 >> .so-blk", "e => e.map((x) => x.textContent)"), ["P01", "P01"])
             self.assertTrue(page.is_enabled("#so-play")); self.assertIn("2 bars", page.inner_text("#so-info"))
-            zk(60)   # Block antippen = entfernen
+            # frisch gesetzter Block ist gewählt; Entfernen-Knopf löscht ihn
+            self.assertTrue(page.is_visible("#so-klon")); page.click("#so-blkweg")
             self.assertEqual(page.eval_on_selector_all("#so-innen .so-zeile >> nth=0 >> .so-blk", "e => e.length"), 1)
-            # Bis Ende füllen (mindestens 4-mal)
-            page.click("#so-fuell"); self.assertEqual(page.get_attribute("#so-fuell", "aria-pressed"), "true")
-            zk(100)
+            # N× klonen: Block wählen, 5 Blöcke insgesamt
+            zk(20); page.fill("#so-klon-n", "5"); self.assertIn("5", page.inner_text("#so-klon-go")); page.click("#so-klon-go")
             self.assertEqual(page.eval_on_selector_all("#so-innen .so-zeile >> nth=0 >> .so-blk", "e => e.length"), 5)
             # Startmarke, Umbenennen, Mute, Solo
             page.click("#so-innen .so-lz >> nth=2"); self.assertIn("Play song from bar 3", page.inner_text("#so-play"))

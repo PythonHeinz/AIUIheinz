@@ -1609,3 +1609,11 @@ Auf Hinweis des Entwicklers (Bedienung leicht geändert; Fokus Engine, Modelle, 
 - Tests: 35 grün (neu: Mischpult im Hochformat, Umschalten ins Querformat; Raster-Tests laufen im Querformat). Der TAP-Test flackert unter Last weiter (allein grün).
 - Offen/Grenze: Im Querformat bleibt am Pixel nur wenig Höhe unter Master-Leiste und Tabs; das Raster erreicht man durch Scrollen. Falls zu eng: Kopfzeile im Querformat ausblenden (Handytest HP1.35).
 
+### 2026-12-01 – heinzPAD: Produktions-Workflow Stufe 1 (4-Takt-Pattern, In-Song-Knopf, N×-Klonen)
+- Wunsch (22:35, Auswahl „1+2“): Pattern bis 64 Schritte (4 Takte) belegen 4 Takt-Spalten im Song; Klonen statt Füllmodus.
+- `mod/set.js`: `schritteListe` 16/32/64, `an` hat 64 Felder, `beatFuellen` füllt 64.
+- Sequencer (`ui/muster.js`): Länge 16/32/64; Hochformat zeigt einen Takt mit Reitern T1–T4, Querformat alle Schritte; „Takt 1 → 2–4 kopieren“; Knopf „→ In Song“ setzt das aktive Pattern an die Startmarke auf die erste freie Spur (Ereignis `hp-pattern-in-song`).
+- Song (`ui/song.js`): Tippen auf einen Block wählt ihn aus (statt zu löschen); Leiste mit `[N×]`, `[Bis Ende füllen]` (mind. 4×) und „Entfernen“; frisch gesetzter Block ist gewählt. Der alte Füllmodus (`so-fuell`) entfällt.
+- Tests: 36 grün (neu: Sequencer mit vier Takten; Raster-Ansicht auf Auswahl/Klonen umgestellt). Nur simuliert, nichts am Gerät geprüft.
+- Offen: KI-Clip-Workbench, BASS/MELODY-Klaviermodus, Etappe 3 (ZIP), Stufe B (3/4).
+

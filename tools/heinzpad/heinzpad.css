@@ -370,3 +370,13 @@ body[data-ansicht="song"] #modus { display: none; } body[data-ansicht="song"] .h
     .so-spiel { position: sticky; bottom: 0; z-index: 5; background: var(--bg, var(--card)); padding: 6px 0; }
 }
 #so-fuell { border: 1px solid var(--hp-seg-kante, var(--ol)); background: var(--hp-seg, var(--card)); } #so-fuell.on { border-color: var(--acc); }
+
+/* ---- Sequencer: 4 Takte (Reiter im Hochformat, alle Schritte im Querformat), Brücke in den Song ---- */
+.mu-aktionen2 { margin: 0; flex-wrap: nowrap; gap: 6px; } .mu-aktionen2 .pill { flex: 1; min-height: 44px; font-size: .74rem; } #mu-insong { flex: 1.2; }
+.mu-bar button[hidden] { display: none; }
+.mu-s.gap2 { margin-right: 8px; } .mu-nummern i.t { border-left: 2px solid var(--sub); }
+@media (orientation: landscape) { .mu-quer .mu-s { border-radius: 2px; } .mu-quer .mu-schritte { height: 34px; } .mu-quer .mu-nummern i { font-size: .45rem; overflow: hidden; } }
+.so-klon { margin: 0 0 6px; flex-wrap: wrap; gap: 6px; align-items: center; }
+.so-klon-info { flex: 1 1 100%; font: 700 .72rem var(--font); color: var(--sub); }
+.so-klon .pill { min-height: 44px; } #so-klon-n { width: 64px; min-height: 44px; text-align: center; font: 800 .95rem var(--font); border: 1px solid var(--hp-seg-kante, var(--ol)); border-radius: 4px; background: var(--card); color: var(--txt); }
+.so-blk.gew { outline: 3px solid var(--txt); outline-offset: -3px; }
