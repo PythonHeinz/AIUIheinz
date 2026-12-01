@@ -3163,7 +3163,7 @@ class PageTest(unittest.TestCase):
         self.assertEqual(page.locator("#think-row .caps").count(), 0, "no word 'Thinking' next to the pill")
         pill = page.evaluate("(() => { const r = document.getElementById('think-pill').getBoundingClientRect(), p = document.getElementById('query').getBoundingClientRect(); return [r.top, p.bottom]; })()")
         self.assertGreater(pill[0], pill[1] - 1, "the pill sits in the button row under the text field")
-        self.assertEqual(page.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--screw').includes('#000')"), True, "dark: the screws are black holes")
+        self.assertEqual(page.evaluate("(() => { document.documentElement.dataset.theme = 'dk'; return getComputedStyle(document.documentElement).getPropertyValue('--screw').includes('#000'); })()"), True, "dark: the screws are black holes")
         self.assertEqual(self.errors, [])
 
     def test_moved_blocks_work_in_the_test_bench_and_do_not_leak_into_other_pages(self):
