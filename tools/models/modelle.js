@@ -5,7 +5,7 @@ import { HeinzProviders as PV } from '/lib/providers.js';
 import { blatt, katalog, marken, preisText } from '/tools/models/blatt.js';
 
 const D = {
-    en: { sub: 'models', intro: 'One sheet per model: what it takes and gives, which settings work, price, and what is known about it. Everything is read from the app’s data; online lists only load with “Allow online” and a key.',
+    en: { sub: 'models', grpOff: 'Offline (on this device)', grpOn: 'Online', cmp: 'Compare X vs Y', pickModel: 'Choose a model', engine: 'Engine', model: 'Model', rIn: 'Takes', rOut: 'Gives', rCall: 'Call', rThink: 'Rule', rPrice: 'Price', rReroute: 'Reroute', rRetire: 'Retirement', rEngine: 'Engine', rRule: 'Rule', none_: '–', intro: 'One sheet per model: what it takes and gives, which settings work, price, and what is known about it. Everything is read from the app’s data; online lists only load with “Allow online” and a key.',
           off: 'The engine is not reachable.', none: 'No models found.', needKey: 'No key saved for this engine, or “Allow online” is off. Nothing was requested.',
           catalog: 'Catalog from the data (no network): models with a known price. With “Allow online” and a key the live list of the engine is shown instead.',
           loading: 'Loading …', fail: 'The list could not be read: {m}',
@@ -19,7 +19,7 @@ const D = {
           promo: 'cheaper until {d}: {p}', after: 'Shown price is the one after the offer, so a cost estimate is never too low.', long: 'higher price for long prompts, see note',
           reroute_: 'From {d} requests go to {to} and are billed at its rates.', retire_: 'Shutdown {d}, replacement {to}.',
           src: 'source', bel: 'documented', dritt: 'third party', ver: 'assumed', unb: 'unknown', gem: 'measured', code: 'from code' },
-    de: { sub: 'modelle', intro: 'Ein Blatt je Modell: was es aufnimmt und ausgibt, welche Regler wirken, Preis und alles, was bekannt ist. Alles stammt aus den Daten der App; Online-Listen laden nur mit „Online erlauben“ und Schlüssel.',
+    de: { sub: 'modelle', grpOff: 'Offline (auf diesem Gerät)', grpOn: 'Online', cmp: 'Vergleich X gegen Y', pickModel: 'Modell wählen', engine: 'Engine', model: 'Modell', rIn: 'Nimmt', rOut: 'Gibt', rCall: 'Aufruf', rThink: 'Regel', rPrice: 'Preis', rReroute: 'Umleitung', rRetire: 'Abschaltung', rEngine: 'Engine', rRule: 'Regel', none_: '–', intro: 'Ein Blatt je Modell: was es aufnimmt und ausgibt, welche Regler wirken, Preis und alles, was bekannt ist. Alles stammt aus den Daten der App; Online-Listen laden nur mit „Online erlauben“ und Schlüssel.',
           off: 'Die Engine ist nicht erreichbar.', none: 'Keine Modelle gefunden.', needKey: 'Für diese Engine fehlt der Schlüssel, oder „Online erlauben“ ist aus. Es wurde nichts angefragt.',
           catalog: 'Katalog aus den Daten (ohne Netz): Modelle mit bekanntem Preis. Mit „Online erlauben“ und Schlüssel erscheint stattdessen die Live-Liste der Engine.',
           loading: 'Lade …', fail: 'Die Liste ließ sich nicht lesen: {m}',
@@ -39,89 +39,132 @@ const esc = (s) => Heinz.esc(s);
 const STATUS = { belegt: 'bel', drittquelle: 'dritt', vermutet: 'ver', unbekannt: 'unb', gemessen: 'gem', code: 'code' };
 const stat = (s) => (s && STATUS[String(s).split(' ')[0]]) ? t(STATUS[String(s).split(' ')[0]]) : (s || '');
 
-let daten = null, aktiv = 'ollama', modelle = null, hinweis = '', katalogModus = false;
 
-function medienText(m) {
-    if (!m) return t('unknown');
-    const f = (a) => (a && a.length ? a.join(', ') : '–');
-    return t('in') + ': ' + f(m.in) + ' · ' + t('out') + ': ' + f(m.out) + (m.call ? ' · ' + t('call') + ': ' + m.call : '');
+const SLOTS = ['a', 'b'];
+const slot = { a: { eng: 'ollama', model: '', liste: null, hinweis: '' }, b: { eng: 'ollama', model: '', liste: null, hinweis: '' } };
+let daten = null, vergleich = false;
+const cache = {};
+const $ = (id) => document.getElementById(id);
+
+const istOnline = (p) => !!(p.needsKey || (p.custom && p.local === false));
+function aufnahme(m) {
+    const f = (a) => (a && a.length ? a.map((x) => '<span class="m-k">' + esc(x) + '</span>').join('') : '–');
+    return m ? { in: f(m.in), out: f(m.out), call: m.call ? '<span class="m-k">' + esc(m.call) + '</span>' : '–' } : { in: esc(t('unknown')), out: esc(t('unknown')), call: '–' };
 }
 function denkenText(b) {
     const d = b.denken;
-    if (!d) return t('thinkNone');
+    if (!d) return esc(t('thinkNone'));
     const art = d.kind === 'level' ? t('levels') + ' ' + (d.levels || []).join('/') : d.kind === 'budget' ? t('budget') : t('toggle');
-    return art + (d.canDisable === true ? ' · ' + t('canOff') : d.canDisable === false ? ' · ' + t('cannotOff') : '') + (b.denkenEntwurf ? ' · ' + t('thinkDraft') : '');
+    return esc(art + (d.canDisable === true ? ' · ' + t('canOff') : d.canDisable === false ? ' · ' + t('cannotOff') : '')) + (b.denkenEntwurf ? '<br><span class="m-src">' + esc(t('thinkDraft')) + '</span>' : '');
 }
 function preisHtml(b) {
     const p = b.preis;
     if (!p) return esc(t('noPrice'));
     const lang = Heinz.lang;
-    let h = esc(preisText(p, lang) || t('noPrice'));
+    let h = '<b>' + esc(preisText(p, lang) || t('noPrice')) + '</b>';
     if (p.promo) h += '<br>' + esc(t('promo', { d: p.promo.until, p: preisText({ kind: p.kind, usd: p.promo.usd }, lang) })) + '<br><span class="m-src">' + esc(t('after')) + '</span>';
     if (p.note) h += '<br><span class="m-src">' + esc(p.note) + '</span>';
-    h += '<br><span class="m-src">' + esc(t('src')) + ': ' + esc(stat(p.status)) + '</span>';
-    return h;
+    return h + '<br><span class="m-src">' + esc(t('src')) + ': ' + esc(stat(p.status)) + '</span>';
 }
-function lebenHtml(b) {
-    const out = [];
-    if (b.umleitung) out.push(esc(t('reroute_', { d: b.umleitung.from, to: b.umleitung.to })));
-    if (b.abkuendigung) out.push(esc(t('retire_', { d: b.abkuendigung.shutdown, to: b.abkuendigung.replacement })) + ' <span class="m-src">' + esc(stat(b.abkuendigung.status)) + '</span>');
-    return out.join('<br>');
-}
-function blattHtml(b) {
-    let h = '<h4>' + esc(t('sCap')) + '</h4><div>' + esc(medienText(b.medien)) + (b.medien && b.medien.excluded ? '<br><span class="m-warn">' + esc(t('excluded')) + '</span>' : '') + '</div>';
-    h += '<h4>' + esc(t('sSet')) + '</h4>' + b.params.map((p) => {
+// one model -> sections with rows {k (merge key), label, html}
+function abschnitte(b) {
+    const m = aufnahme(b.medien);
+    const cap = [{ k: 'in', label: t('rIn'), html: m.in }, { k: 'out', label: t('rOut'), html: m.out }, { k: 'call', label: t('rCall'), html: m.call }];
+    if (b.medien && b.medien.excluded) cap.push({ k: 'ex', label: '', html: '<span class="m-warn">' + esc(t('excluded')) + '</span>' });
+    const set = b.params.map((p) => {
         const hint = p.hint ? Heinz.pick(p.hint) : '';
-        return '<div class="m-par"><b>' + esc(Heinz.pick(p.label)) + '</b><span><span class="m-st ' + esc(p.state) + '">' + esc(t('st_' + p.state)) + '</span>'
-            + (p.recommended !== undefined ? esc(String(p.recommended)) + ' ' : '') + '<span class="m-src">' + esc(stat(p.status)) + '</span>' + (hint ? '<br>' + esc(hint) : '') + '</span></div>';
-    }).join('');
-    h += '<h4>' + esc(t('sThink')) + '</h4><div>' + esc(denkenText(b)) + '</div>';
-    h += '<h4>' + esc(t('sPrice')) + '</h4><div>' + preisHtml(b) + '</div>';
-    const leben = lebenHtml(b);
-    if (leben) h += '<h4>' + esc(t('sLife')) + '</h4><div>' + leben + '</div>';
-    h += '<h4>' + esc(t('sRule')) + '</h4><div>' + esc(b.engineName) + (b.regel ? ' · ' + esc(b.regel.id) + ' · ' + esc(stat(b.regel.status)) : ' · ' + esc(t('noRule'))) + '</div>';
-    return h;
+        return { k: 'p:' + p.key, label: Heinz.pick(p.label), html: '<span class="m-st ' + esc(p.state) + '">' + esc(t('st_' + p.state)) + '</span>'
+            + (p.recommended !== undefined ? '<b>' + esc(String(p.recommended)) + '</b> ' : '') + '<span class="m-src">' + esc(stat(p.status)) + '</span>' + (hint ? '<div class="m-hint">' + esc(hint) + '</div>' : '') };
+    });
+    const life = [];
+    if (b.umleitung) life.push({ k: 'rr', label: t('rReroute'), html: esc(t('reroute_', { d: b.umleitung.from, to: b.umleitung.to })) });
+    if (b.abkuendigung) life.push({ k: 'rt', label: t('rRetire'), html: esc(t('retire_', { d: b.abkuendigung.shutdown, to: b.abkuendigung.replacement })) + ' <span class="m-src">' + esc(stat(b.abkuendigung.status)) + '</span>' });
+    const out = [
+        { id: 'cap', title: t('sCap'), rows: cap },
+        { id: 'set', title: t('sSet'), rows: set },
+        { id: 'think', title: t('sThink'), rows: [{ k: 'th', label: t('rThink'), html: denkenText(b) }] },
+        { id: 'price', title: t('sPrice'), rows: [{ k: 'pr', label: t('rPrice'), html: preisHtml(b) }] },
+    ];
+    if (life.length) out.push({ id: 'life', title: t('sLife'), rows: life });
+    out.push({ id: 'src', title: t('sRule'), rows: [
+        { k: 'en', label: t('rEngine'), html: esc(b.engineName) },
+        { k: 'ru', label: t('rRule'), html: b.regel ? esc(b.regel.id) + ' <span class="m-src">' + esc(stat(b.regel.status)) + '</span>' : esc(t('noRule')) },
+    ] });
+    return out;
 }
-function eintrag(p, id) {
-    const o = { provider: p.id, baseUrl: p.baseUrl, format: p.format, model: id };
-    const b = blatt(daten, o);
-    const tags = marken(b).map((m) => '<span class="m-tag">' + esc(t(m === 'excluded' ? 'excludedTag' : m)) + '</span>').join('');
-    const el = document.createElement('details');
-    el.className = 'mrow';
-    el.innerHTML = '<summary><span>' + esc(b.model) + '</span>' + tags + '</summary><div class="m-body"></div>';
-    el.addEventListener('toggle', () => { const body = el.querySelector('.m-body'); if (el.open && !body.innerHTML) body.innerHTML = blattHtml(b); });
-    return el;
+function blattFuer(sl) {
+    if (!sl.model || !daten) return null;
+    const p = PV.get(sl.eng);
+    return blatt(daten, { provider: p.id, baseUrl: p.baseUrl, format: p.format, model: sl.model });
 }
-function zeichne() {
-    document.getElementById('intro').textContent = t('intro');
-    const chips = document.getElementById('chips');
-    chips.innerHTML = PV.list().map((p) => '<button type="button" class="pill' + (p.id === aktiv ? ' on' : '') + '" data-id="' + esc(p.id) + '">' + esc(p.name) + '</button>').join('');
-    const note = document.getElementById('note'), list = document.getElementById('list');
-    note.hidden = !hinweis; note.textContent = hinweis;
-    list.innerHTML = '';
-    if (!daten || modelle === null) { if (!hinweis) { note.hidden = false; note.textContent = t('loading'); } return; }
-    const p = PV.get(aktiv);
-    if (!modelle.length) { if (!hinweis) list.innerHTML = '<div class="panel">' + esc(t('none')) + '</div>'; return; }
-    modelle.forEach((id) => list.appendChild(eintrag(p, id)));
+function tabelle() {
+    const aktiv = vergleich ? SLOTS : ['a'];
+    const bl = aktiv.map((k) => blattFuer(slot[k]));
+    const host = $('sheet');
+    if (!bl[0] && !(vergleich && bl[1])) { host.innerHTML = '<div class="m-empty">' + esc(t('pickModel')) + '</div>'; return; }
+    const secs = bl.map((b) => (b ? abschnitte(b) : []));
+    const cols = aktiv.length;
+    let h = '<div class="m-cols c' + cols + ' m-names">' + bl.map((b, i) => '<div class="m-name"><small>' + (cols > 1 ? (i ? 'Y' : 'X') + ' · ' : '') + esc(b ? b.engineName : '') + '</small><b>' + esc(b ? b.model : '–') + '</b>'
+        + (b ? '<div>' + marken(b).map((m) => '<span class="m-tag">' + esc(t(m === 'excluded' ? 'excludedTag' : m)) + '</span>').join('') + '</div>' : '') + '</div>').join('') + '</div>';
+    const ids = [];
+    secs.forEach((ss) => ss.forEach((x) => { if (ids.indexOf(x.id) < 0) ids.push(x.id); }));
+    ids.forEach((id) => {
+        const per = secs.map((ss) => ss.find((x) => x.id === id));
+        const keys = [], labels = {};
+        per.forEach((x) => { if (x) x.rows.forEach((r) => { if (keys.indexOf(r.k) < 0) keys.push(r.k); if (r.label && !labels[r.k]) labels[r.k] = r.label; }); });
+        h += '<section class="m-tile m-' + id + '"><h4>' + esc(per.find(Boolean).title) + '</h4>';
+        keys.forEach((k) => {
+            h += '<div class="m-row">' + (labels[k] ? '<div class="m-lab">' + esc(labels[k]) + '</div>' : '') + '<div class="m-cols c' + cols + '">'
+                + per.map((x) => { const r = x && x.rows.find((q) => q.k === k); return '<div class="m-cell">' + (r ? r.html : '<span class="m-src">–</span>') + '</div>'; }).join('') + '</div></div>';
+        });
+        h += '</section>';
+    });
+    host.innerHTML = h;
 }
-async function lade() {
-    const p = PV.get(aktiv); modelle = null; hinweis = ''; katalogModus = false; zeichne();
+function zeichneKopf() {
+    const eng = PV.list();
+    const opt = (list, sel) => list.map((p) => '<option value="' + esc(p.id) + '"' + (p.id === sel ? ' selected' : '') + '>' + esc(p.name) + '</option>').join('');
+    SLOTS.forEach((k) => {
+        const sl = slot[k];
+        $('eng-' + k).innerHTML = '<optgroup label="' + esc(t('grpOff')) + '">' + opt(eng.filter((p) => !istOnline(p)), sl.eng) + '</optgroup><optgroup label="' + esc(t('grpOn')) + '">' + opt(eng.filter(istOnline), sl.eng) + '</optgroup>';
+        const ms = sl.liste || [];
+        $('mod-' + k).innerHTML = (ms.length ? '' : '<option value="">' + esc(sl.liste === null ? t('loading') : t('pickModel')) + '</option>')
+            + ms.map((id) => '<option value="' + esc(id) + '"' + (id === sl.model ? ' selected' : '') + '>' + esc(id) + '</option>').join('');
+    });
+    $('row-b').hidden = !vergleich;
+    $('cmp').checked = vergleich;
+    $('cmp-l').textContent = t('cmp');
+    const n = SLOTS.filter((k) => vergleich || k === 'a').map((k) => slot[k].hinweis).filter((x, i, a) => x && a.indexOf(x) === i);
+    $('note').hidden = !n.length; $('note').textContent = n.join(' ');
+}
+function zeichne() { zeichneKopf(); tabelle(); }
+async function lade(k) {
+    const sl = slot[k], p = PV.get(sl.eng);
+    sl.liste = null; sl.hinweis = ''; sl.model = ''; zeichne();
     if (!daten) return;
     const live = !p.needsKey || (PV.onlineAllowed() && PV.getKey(p.id));
     if (!live) {
-        if (p.format === 'gemini' || String(p.baseUrl).indexOf('generativelanguage.googleapis.com') >= 0) { katalogModus = true; hinweis = t('catalog'); modelle = katalog(daten).map((k) => k.id); }
-        else { hinweis = t('needKey'); modelle = []; }
-        zeichne(); return;
+        if (p.format === 'gemini' || String(p.baseUrl).indexOf('generativelanguage.googleapis.com') >= 0) { sl.hinweis = t('catalog'); sl.liste = katalog(daten).map((x) => x.id); }
+        else { sl.hinweis = t('needKey'); sl.liste = []; }
+    } else {
+        try { sl.liste = await PV.models(p.id); }
+        catch (e) { sl.liste = []; sl.hinweis = p.needsKey ? t('fail', { m: e && e.message ? e.message : String(e) }) : t('off'); }
     }
-    try { modelle = await PV.models(p.id); }
-    catch (e) { modelle = []; hinweis = p.needsKey ? t('fail', { m: e && e.message ? e.message : String(e) }) : t('off'); }
+    sl.model = sl.liste.length ? sl.liste[0] : '';
     zeichne();
 }
 async function start() {
     Heinz.header({ sub: { en: D.en.sub, de: D.de.sub }, back: '/' });
-    document.getElementById('chips').addEventListener('click', (e) => { const b = e.target.closest('[data-id]'); if (!b) return; aktiv = b.getAttribute('data-id'); lade(); });
+    SLOTS.forEach((k) => {
+        $('eng-' + k).addEventListener('change', (e) => { slot[k].eng = e.target.value; lade(k); });
+        $('mod-' + k).addEventListener('change', (e) => { slot[k].model = e.target.value; tabelle(); });
+    });
+    $('cmp').addEventListener('change', (e) => { vergleich = e.target.checked; if (vergleich && slot.b.liste === null) lade('b'); zeichne(); });
+    Heinz.enhanceSelects();
     Heinz.onLang(zeichne);
     try { const r = await fetch('/lib/capabilities.json'); daten = r.ok ? await r.json() : null; } catch (e) { daten = null; }
-    lade();
+    await lade('a');
+    slot.b.eng = slot.a.eng; slot.b.liste = slot.a.liste; slot.b.model = (slot.a.liste || [])[1] || (slot.a.liste || [])[0] || ''; slot.b.hinweis = slot.a.hinweis;
+    zeichne();
 }
 start();

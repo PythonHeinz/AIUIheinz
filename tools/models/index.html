@@ -12,10 +12,13 @@
 <body>
 <div id="app-header"></div>
 <main class="page">
-    <p class="m-note" id="intro"></p>
-    <div class="m-chips" id="chips"></div>
-    <p class="m-note" id="note" hidden></p>
-    <div id="list"></div>
+    <div class="m-pick">
+        <div class="m-sel"><select class="sel" id="eng-a" aria-label="Engine"></select><select class="sel" id="mod-a" aria-label="Model"></select></div>
+        <label class="m-cmp"><span id="cmp-l"></span><span class="sw"><input type="checkbox" id="cmp"><i></i></span></label>
+        <div class="m-sel" id="row-b" hidden><select class="sel" id="eng-b" aria-label="Engine Y"></select><select class="sel" id="mod-b" aria-label="Model Y"></select></div>
+        <p class="m-note" id="note" hidden></p>
+    </div>
+    <div id="sheet"></div>
 </main>
 <script src="/lib/core.js"></script>
 <script type="module" src="/tools/models/modelle.js"></script>

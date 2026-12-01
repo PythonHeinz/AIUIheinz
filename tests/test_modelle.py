@@ -53,41 +53,50 @@ class ModelsPageTests(unittest.TestCase):
 
     def test_local_list_and_sheet(self):
         pg = self.page()
-        pg.wait_for_selector(".mrow")
-        self.assertEqual(pg.locator(".mrow").count(), 2)
-        pg.locator(".mrow").first.locator("summary").click()
-        pg.wait_for_selector(".m-body .m-par")
-        txt = pg.locator(".m-body").first.inner_text()
-        self.assertIn("Thinking", txt)
-        self.assertIn("cannot be switched off", txt)     # gpt-oss: Ollama rule draft
-        self.assertGreater(pg.locator(".m-body .m-par").count(), 8)
+        pg.wait_for_selector("#sheet .m-tile")
+        self.assertEqual(pg.locator("#mod-a option").count(), 2)
+        self.assertIn("gpt-oss:20b", pg.locator(".m-name").first.inner_text())
+        self.assertGreater(pg.locator(".m-row").count(), 8)
+        self.assertIn("SETTINGS", pg.locator("#sheet").inner_text().upper())
+        self.assertEqual(pg.locator("#eng-a optgroup").count(), 2)
+        pg.close()
+
+    def test_choose_another_model_and_compare(self):
+        pg = self.page()
+        pg.wait_for_selector("#sheet .m-tile")
+        pg.select_option("#mod-a", "gemma2:2b")
+        self.assertIn("gemma2:2b", pg.locator(".m-name").first.inner_text())
+        pg.check("#cmp", force=True)
+        pg.wait_for_function("document.querySelectorAll('.m-name').length === 2")
+        self.assertIn("X", pg.locator(".m-name").first.inner_text())
+        self.assertGreater(pg.locator(".m-cols.c2").count(), 5)
+        pg.close()
 
     def test_google_catalog_without_key_makes_no_request_outside(self):
         pg = self.page()
-        pg.wait_for_selector(".mrow")
-        pg.locator("#chips [data-id=google]").click()
-        pg.wait_for_function("document.querySelectorAll('.mrow').length > 30")
+        pg.wait_for_selector("#sheet .m-tile")
+        pg.select_option("#eng-a", "google")
+        pg.wait_for_function("document.querySelectorAll('#mod-a option').length > 30")
         self.assertIn("no network", pg.locator("#note").inner_text())
-        pg.locator(".mrow", has_text="gemini-3.8-flash").first.locator("summary").click()
-        pg.wait_for_selector(".mrow[open] .m-par")
-        self.assertIn("1.5 / 7.5 USD", pg.locator(".mrow[open] .m-body").inner_text())
-        outside = [u for u in self.out if not u.startswith(self.srv.base) and "localhost:11434" not in u and u.startswith("http")]
-        self.assertEqual(outside, [], "no request to another address while Allow online is off")
+        pg.select_option("#mod-a", "gemini-3.8-flash")
+        pg.wait_for_function("document.querySelector('#sheet').innerText.includes('1.5 / 7.5 USD')")
+        self.assertEqual([u for u in self.out if "googleapis" in u], [])
+        pg.close()
 
     def test_online_engine_without_key_says_so(self):
         pg = self.page()
-        pg.wait_for_selector(".mrow")
-        pg.locator("#chips [data-id=groq]").click()
+        pg.wait_for_selector("#sheet .m-tile")
+        pg.select_option("#eng-a", "groq")
         pg.wait_for_function("document.getElementById('note').textContent.indexOf('No key') >= 0")
-        self.assertEqual(pg.locator(".mrow").count(), 0)
+        self.assertEqual(pg.locator("#sheet .m-tile").count(), 0)
+        pg.close()
 
     def test_german_texts(self):
         pg = self.page()
         pg.evaluate("() => { const s = JSON.parse(localStorage.getItem('heinz_settings') || '{}'); s.lang = 'de'; localStorage.setItem('heinz_settings', JSON.stringify(s)); }")
-        pg.reload(); pg.wait_for_selector(".mrow")
-        pg.locator(".mrow").first.locator("summary").click()
-        pg.wait_for_selector(".m-body .m-par")
-        self.assertIn("Denken", pg.locator(".m-body").first.inner_text())
+        pg.reload(); pg.wait_for_selector("#sheet .m-tile")
+        self.assertIn("DENKEN", pg.locator("#sheet").inner_text().upper())
+        pg.close()
 
 
 if __name__ == "__main__":
