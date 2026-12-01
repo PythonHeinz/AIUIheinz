@@ -303,3 +303,5 @@ Kein `tool.json`, erscheint nicht in `/api/tools` (Test). `paket.py <id>` erzeug
 |---|---|---|---|
 | `paket.py` | `build(tool_id, out_base)` → Ergebnis mit Dateiliste, Fehler `PaketError`; Kommandozeile `paket.py <id> [--out paket]` | nur Standardbibliothek | `tests/test_portierung.py` |
 | `HeinzStore.configure({ db })` in `lib/store.js` | optionaler Datenbankname vor dem ersten `open()` | nichts | `tests/test_store.py` |
+
+- Flache Form (Phase 2, 01.12.2026): `paket.json` mit `"form": "flach"` macht aus `tools/<id>/` ein Paket in der Wurzel (byte-gleich, ohne `tool.json` und `paket.json`); nur für Werkzeuge, die schon eigenständige Apps sind und nichts aus `lib/` der Plattform brauchen (INCIheinz, Legacy-Seite, `tools/inciheinz/`).

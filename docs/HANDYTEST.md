@@ -617,3 +617,16 @@ Seite `http://localhost:3000/tools/models/json-probe.html`. Am Gerät bestätigt
 Prüfen: (1) „Online erlauben“ aus, ein kleines Modell laden (zum Beispiel `smollm2:135m`): Fehler `aus`, nichts wird geladen. (2) „Online erlauben“ an, nochmal laden: Fortschritt in Prozent, danach steht das Modell in der Liste. (3) Dasselbe Modell löschen: erster Tipp färbt den Knopf rot, zweiter löscht; es verschwindet aus der Liste. Falls (2) oder (3) mit `netz` scheitern, lässt Ollama POST/DELETE von `localhost:3000` nicht zu (CORS).
 
 Am Gerät bestätigt (Entwickler, 01.12.2026): Laden ohne „Online erlauben“ → `aus`; Laden mit Haken (Fortschritt, Modell in der Liste); Löschen mit Zweitipp.
+
+## P1 INCIheinz-Paket (Strang AIUIheinz-Portierung, Phase 2, 01.12.2026, nur simuliert getestet; nichts am Gerät)
+Das Paket liegt im Branch `release/inciheinz-2026-12-01` von `PythonHeinz/INCIheinz-app` (nicht `main`; die Pages-Adresse der Nutzerin ändert sich dadurch nicht). Es ist Datei für Datei byte-gleich zu `tools/inciheinz/` der Plattform und zum Stand der Wurzel von `fundament/module` (Beleg: `diff -rq`, `tests/test_portierung.py`). Holen getrennt vom Klon der App:
+1. `git fetch`, dann `git worktree add ~/inci-release origin/release/inciheinz-2026-12-01` (im Klon von INCIheinz-app).
+2. `python3 -m http.server 3200 -d ~/inci-release`, dann `http://localhost:3200` (andere Adresse bedeutet getrennten Speicher; die Daten der Nutzerin sind dort nicht zu sehen).
+Prüfen (nur mit Testdaten, nicht an den Daten der Nutzerin):
+- P1.1: Start; Lager, Katalog, Rezepte, Etiketten, Einstellungen öffnen; Testdaten laden und sichern/wiederherstellen.
+- P1.2: Flugmodus, Seite neu laden: App läuft (Service Worker der App; die Schrift kommt nur beim ersten Mal aus dem Netz).
+- P1.3: als App installieren; Name INCIheinz; eine Änderung machen, App schließen, neu öffnen: Zustand da.
+- P1.4: Bild lesen (OCR) mit einem Foto; Kamera.
+- P1.5: Update-Knopf der App (Service-Worker-Wechsel; Übergang von der alten Einzeldatei-Version ist nur an der Adresse der Nutzerin prüfbar, vorher Sicherung).
+- P1.6: im Hub (`http://localhost:3000`, Werkzeuge › INCIheinz (alt)) öffnet dieselbe App; ihre Daten liegen getrennt vom Hub-Paket (anderer Port, anderer Speicher).
+Freigabe nach `main` von INCIheinz-app erst nach diesem Test und ausdrücklich durch den Entwickler; der vorherige Stand von `main` bleibt dann als Branch `sicherung/<name>` erhalten.
