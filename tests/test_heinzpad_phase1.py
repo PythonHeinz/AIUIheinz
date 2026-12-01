@@ -511,6 +511,55 @@ for (const fk of [0.5, 2]) {
         finally:
             ctx.close()
 
+    def test_buendel_rein(self):
+        ctx, page = self.seite()
+        try:
+            r = page.evaluate("""async () => {
+                const B = await import('/tools/heinzpad/mod/buendel.js'), M = await import('/tools/heinzpad/mod/set.js');
+                const set = M.neuesSet('X', 'x1'); set.pads['0'] = Object.assign(M.neuesPad ? M.neuesPad() : {}, { klang: 'k1' }); set.clips = [{ klang: 'k2', name: 'A', dauer: 2, ki: false, peaks: [] }, { klang: 'k3', name: 'B', dauer: 4, ki: false, peaks: [] }];
+                set.arr = M.arrBereinigen({ spuren: [{ bloecke: [{ ab: 0, len: 1, klang: 'k2' }] }] }, set.clips);
+                const pr = B.projektBauen(set, [{ id: 'k1', mime: 'audio/wav', name: 'a' }, { id: 'k2', mime: 'audio/mpeg', name: 'b' }, { id: 'zz', mime: 'audio/wav' }]);
+                const ok = B.projektPruefen(JSON.parse(JSON.stringify(pr.projekt))), schlecht = B.projektPruefen({ format: 'heinzsong', version: 1, set: {}, klaenge: [{ id: 'a', datei: '../x.wav' }, { id: 'b', datei: 'audio/b.wav' }] });
+                const neu = B.idsAbbilden(JSON.parse(JSON.stringify(ok.set)), { k1: 'n1', k2: 'n2' }), u = B.ungenutzteClips(set);
+                return { n: pr.projekt.klaenge.length, d: pr.dateien.map((x) => x.datei), f: B.projektPruefen({ format: 'x' }).ok, bad: schlecht.klaenge.length, pad: neu.pads['0'].klang, clips: neu.clips.map((c) => c.klang), blk: neu.arr.spuren[0].bloecke.map((b) => b.klang), u: [u.clips.map((c) => c.klang), u.mb] };
+            }""")
+            self.assertEqual(r["n"], 2); self.assertEqual(r["d"], ["audio/k1.wav", "audio/k2.mp3"]); self.assertFalse(r["f"]); self.assertEqual(r["bad"], 1)
+            self.assertEqual(r["pad"], "n1"); self.assertEqual(r["clips"], ["n2"]); self.assertEqual(r["blk"], ["n2"]); self.assertEqual(r["u"][0], ["k3"]); self.assertEqual(r["u"][1], 0.3)
+        finally:
+            ctx.close()
+
+    def test_buendel_sichern_laden_bereinigen(self):
+        import zipfile, tempfile
+        ctx, page = self.seite(); page.set_viewport_size({"width": 803, "height": 426})
+        try:
+            page.click(".hp-pad >> nth=0"); page.fill("#ed-name", "Kick")
+            page.evaluate("""async () => { const f = %s; const dt = new DataTransfer(); dt.items.add(f); const i = document.getElementById('ed-datei'); i.files = dt.files; i.dispatchEvent(new Event('change')); }""" % self.WAV)
+            page.wait_for_function("document.getElementById('ed-klang').textContent.includes('ping')", timeout=8000); page.click("#ed-zu")
+            page.evaluate("""async () => { const So = await import('/tools/heinzpad/ui/song.js'), S = await import('/tools/heinzpad/ui/state.js');
+                S.S.set.muster.spuren.push({ pad: 0, stumm: false, lock: false, vol: 1, an: [true, false, false, false, true].concat(new Array(59).fill(false)) });
+                await So.clipUebernehmen({ daten: new Float32Array(44100 * 2).map((_, i) => Math.sin(i / 15) * 0.5), rate: 44100, name: 'KI X', ki: true });
+                await So.clipUebernehmen({ daten: new Float32Array(44100 * 2).map((_, i) => Math.sin(i / 9) * 0.5), rate: 44100, name: 'Frei', ki: false }); }""")
+            page.evaluate("""async () => { const S = await import('/tools/heinzpad/ui/state.js'); S.S.set.arr.spuren[1].bloecke = []; }""")   # „Frei“ bleibt ohne Block
+            page.click("#ansicht [data-a='song']"); page.wait_for_selector("#so-pal .so-cl")
+            page.click("#so-pal .so-p >> nth=0"); page.locator("#so-innen .so-zeile >> nth=3").click(position={"x": 20, "y": 30})   # Pattern P01 auf Spur 4
+            with page.expect_download(timeout=20000) as d:
+                page.click("#so-zip")
+            pfad = tempfile.mkdtemp() + "/t.heinzsong.zip"; d.value.save_as(pfad); self.assertTrue(d.value.suggested_filename.endswith(".heinzsong.zip"))
+            z = zipfile.ZipFile(pfad); namen = z.namelist(); self.assertIn("project.json", namen); self.assertIn("mixdown.wav", namen); self.assertGreaterEqual(len([n for n in namen if n.startswith("audio/")]), 3)
+            mw = z.read("mixdown.wav"); self.assertEqual(mw[:4], b"RIFF"); self.assertGreater(len(mw), 100000); self.assertTrue(any(mw[i] or mw[i + 1] for i in range(44, len(mw) - 1, 2)));   # Stereo-WAV mit hörbarem Inhalt
+            pj = json.loads(z.read("project.json")); self.assertEqual(pj["format"], "heinzsong")
+            n0 = page.evaluate("() => document.getElementById('set-wahl').options.length")
+            page.set_input_files("#so-zip-datei", pfad); page.wait_for_function("document.getElementById('msg').textContent.includes('loaded as a new set')", timeout=20000)
+            self.assertEqual(page.evaluate("() => document.getElementById('set-wahl').options.length"), n0 + 1)
+            r = page.evaluate("""async () => { const S = await import('/tools/heinzpad/ui/state.js'), s = S.S.set; return { clips: s.clips.length, ids: s.clips.every((c) => S.S.klaenge.has(c.klang)), pad: S.S.klaenge.has(s.pads['0'].klang), bl: s.arr.spuren.map((x) => x.bloecke.length) }; }""")
+            self.assertEqual((r["clips"], r["ids"], r["pad"]), (2, True, True)); self.assertEqual(sum(r["bl"]), 2)
+            # Bereinigen: der Clip „Frei“ liegt in keinem Block
+            page.click("#ansicht [data-a='looper']"); page.click("#ansicht [data-a='song']"); page.wait_for_function("document.getElementById('so-bereinigen').textContent.includes('1 clips')", timeout=4000)
+            page.click("#so-bereinigen"); page.click("#so-bereinigen"); page.wait_for_function("document.querySelectorAll('#so-pal .so-cl').length === 1", timeout=6000); self.assertTrue(page.is_disabled("#so-bereinigen"))
+            self.assertEqual(self.fehler, [])
+        finally:
+            ctx.close()
+
     def test_raster_modell(self):
         ctx, page = self.seite()
         try:

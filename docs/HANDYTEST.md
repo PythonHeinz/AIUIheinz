@@ -661,3 +661,5 @@ Voraussetzung: `git pull`, `bash start.sh`. Dateien aus `~/storage/downloads` na
 - WB3: Anhalten mitten im Import, danach „Importieren“: setzt fort (Zeile „unvollständig“), keine doppelten Treffer.
 - WB4: Erst wenn WB2 klappt: Chrome-Websitedaten von `localhost` löschen. Wörterbücher noch da, Nachschlagen geht ohne neuen Import? Alte Browser-Wörterbücher vorher löschen (sonst doppelte Treffer).
 
+
+- HP1.39: Song quer: „Song-Bündel sichern (.zip)“: Datei landet im Download-Ordner? Entpacken (am PC): project.json, audio/, mixdown.wav; klingt mixdown.wav wie der Song (Pegel, Pan, Filter, Melodie-Töne, Loops)? Danach auf dem Handy „Bündel laden“: neues Set mit gleichen Klängen, Clips und Blöcken, spielt identisch? „Bereinigen“ zeigt Clips und MB der Clips ohne Block; zweimal tippen entfernt sie. Wie lange dauert Sichern bei einem langen Song (Mixdown)?

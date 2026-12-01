@@ -147,7 +147,7 @@ export function aktuellerClip() { return pin && pin.klang ? clips().find((x) => 
 export function zeichnen() {
     if (!S.set) return;
     if (!pin) pin = { p: aktiv() };
-    raster(); palette(); infoZeigen(); klonLeiste();
+    raster(); palette(); infoZeigen(); klonLeiste(); document.dispatchEvent(new Event('hp-song-gezeichnet'));
 }
 
 function mischen() {

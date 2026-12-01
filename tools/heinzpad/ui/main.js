@@ -7,6 +7,7 @@ import * as Muster from './muster.js';
 import * as Looper from './looper.js';
 import * as Song from './song.js';
 import * as Werk from './werk.js';
+import * as Buendel from './buendel.js';
 import * as LAT from '../mod/latenz.js';
 import * as Editor from './editor.js';
 
@@ -169,7 +170,7 @@ function leiste() {
         if (Date.now() - loeschen > 4000) { loeschen = Date.now(); msg(t('setLoeschFrage'), 'warn'); return; }
         loeschen = 0; msg('', ''); const id = S.set.id; await SP.setLoeschen(id); await listeLaden();
         if (!S.sets.length) { await neuesSetAnlegen(); } else await setWechseln(S.sets[0]);
-        await SP.aufraeumen(new Set(S.sets.flatMap((s) => Object.values(s.pads).map((p) => p.klang).filter(Boolean)))); await klaengeLaden(); setLeiste();
+        await SP.aufraeumen(new Set(S.sets.flatMap((s) => Object.values(s.pads).map((p) => p.klang).concat((s.clips || []).map((c) => c.klang)).filter(Boolean))));   // Clips der übrigen Sets zählen mit await klaengeLaden(); setLeiste();
     });
     $('set-name').addEventListener('input', () => { S.set.name = $('set-name').value.slice(0, 32) || 'Set'; const e = S.sets.find((s) => s.id === S.set.id); if (e) e.name = S.set.name; $('set-titel').textContent = S.set.name; const o = Array.from($('set-wahl').options).find((x) => x.value === S.set.id); if (o) o.textContent = S.set.name; sichern(); });
     $('set-bpm').addEventListener('change', () => { bpmSetzen(parseFloat($('set-bpm').value)); });
@@ -277,7 +278,7 @@ function hoehenBeobachten() {
     if (!S.sets.length) { const s = neuesSet(t('setNeuName', { n: 1 })); await SP.setLegen(s); S.sets = [s]; }
     S.set = S.sets.find((s) => s.id === z.set) || S.sets[0];
     S.bank = Number.isInteger(z.bank) && z.bank >= 0 && z.bank < 4 ? z.bank : 0;
-    Editor.init(); Muster.init(); padEreignisse(); leiste(); Looper.init(() => oeffneMenue()); Song.init(); Werk.init(); zurueckEbenen();
+    Editor.init(); Muster.init(); padEreignisse(); leiste(); Looper.init(() => oeffneMenue()); Song.init(); Werk.init(); Buendel.init(async (set) => { set.id = neuesSet().id; await klaengeLaden(); await SP.setLegen(set); await listeLaden(); await setWechseln(S.sets.find((x) => x.id === set.id)); }); zurueckEbenen();
     document.addEventListener('hp-looper-zeigen', () => { Editor.schliessen(); S.ansicht = 'looper'; modus(); });
     K.beiZustand((nr, an) => { const el = $('grid').querySelector('[data-nr="' + nr + '"]'); if (el) el.classList.toggle('an', an); });
     beiAenderung(() => { raster(); setLeiste(); kontext(); if (S.ansicht === 'looper') Looper.zeichnen(); if (S.ansicht === 'song') Song.zeichnen(); });
