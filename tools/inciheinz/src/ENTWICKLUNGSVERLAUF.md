@@ -692,3 +692,10 @@ Ziel: INCIheinz in die Form der Plattform bringen (Aktionstabelle statt Inline-H
 - Build: `patch7.py` setzt nur noch die Datenmodule zusammen (`katalog-daten.js`, `sprache.js`, `symbole.js` als `NS.CAT=…`/`NS.LANGS=…`/`NS.SY=…`), `build_netlify.py` schreibt Module, `ns.js`, `main.js`, `index.html`, `sw.js` (73 Dateien in der Liste); Syntaxprüfung je Datei als Modul.
 
 **1c – Rückweg zum Hub.** Läuft die Seite unter `/tools/inciheinz/`, steht unter Mehr ganz oben „Heinz UI / Zurück zur Startseite“ (EN „Back to the start page“, ES „Volver a la página de inicio“) und führt nach `/`. Als eigenständige App fehlt der Eintrag. Quelle: `hubRueckweg()` in `kern-q.js` (umhüllt `sheetMehr`), Test t146 (beide Fälle, DE/EN/ES, Klick).
+
+## 2026-12-01 – Umzug Schritt 2 und 3 (Quelle in der Plattform)
+- Quelle, Build, Tests und Golden liegen jetzt in `PythonHeinz/AIUIheinz`: App und Quelle `tools/inciheinz/` (`src/` mit Build `src/build.sh`, Katalog-Master, Werkzeuge), Regression t83 bis t146 in `tests/inciheinz/`, Dokumente `docs/inciheinz/`. Branch `umzug/inciheinz-quelle`, Commit dde746c.
+- `LEGACY_TOOL_PAGES` und sein Test sind aus `tests/test_rules.py` entfernt; Regeltests laufen für INCIheinz wie für die anderen Werkzeuge. `tool.json` trägt weiter `legacy: true` (Test in `test_portierung`; Entscheidung bei Schritt 4).
+- Plattform-Lauf: alle Testdateien grün; einmal fiel `test_pages` (Konfigurationsliste) unter Last, einzeln grün; `test_rules` fiel wegen `__pycache__` aus parallelen Tests, nach Aufräumen grün.
+- Offen: Schritt 4 (Strang Portierung: `paket.py` ohne `src/`, Auslieferung nach Handytest). Maßgebliche Quelle ab jetzt die Plattform; `INCIheinz-app` bekommt nur das Paket.
+
