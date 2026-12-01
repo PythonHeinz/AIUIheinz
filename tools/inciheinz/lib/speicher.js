@@ -8,6 +8,9 @@ const reqP=r=>new Promise((ok,err)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>
 const txP=t=>new Promise((ok,err)=>{t.oncomplete=()=>ok();t.onerror=()=>err(t.error);t.onabort=()=>err(t.error||new Error('abgebrochen'))});
 function hash(s){let a=5381,b=52711;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=((a<<5)+a+c)|0;b=((b<<5)^b^c)|0}return (a>>>0).toString(36)+(b>>>0).toString(36)+s.length.toString(36)}
 const tief=o=>JSON.parse(JSON.stringify(o));
+/* Strukturfelder (k, _pos, Verweise) stehen immer NACH den Nutzerdaten, damit ein eigenes Feld gleichen Namens sie nicht überschreibt
+   (Fehler 01.12.2026: eigenes Feld k überschrieb den Schlüssel → "not a valid key"). Ein eigenes k wird als _k gerettet, exportAlt stellt es her. */
+const mitK=(daten,fest)=>{const o={...daten,...fest};if(daten&&Object.prototype.hasOwnProperty.call(daten,'k'))o._k=daten.k;return o};
 const istBild=s=>typeof s==='string'&&/^data:image\/[a-z+.-]+;base64,/i.test(s);
 function dataUrlZuBlob(u){const m=/^data:([^;,]+);base64,(.*)$/s.exec(u);const bin=atob(m[2]);const a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return new Blob([a],{type:m[1]})}
 function blobZuDataUrl(b){return new Promise((ok,err)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>err(r.error);r.readAsDataURL(b)})}
@@ -21,7 +24,11 @@ export async function oeffnen({name='inciheinz-v2',idb=globalThis.indexedDB}={})
     async nach(art,index,wert){return reqP(T(art).objectStore(art).index(index).getAll(wert))},
     async schreiben(art,obj){const t=T(art,'readwrite');t.objectStore(art).put(obj);return txP(t)},
     async loeschen(art,k){const t=T(art,'readwrite');t.objectStore(art).delete(k);return txP(t)},
-    async viele(ops){const arten=[...new Set(ops.map(o=>o.art))];if(!arten.length)return;const t=T(arten,'readwrite');ops.forEach(o=>o.op==='del'?t.objectStore(o.art).delete(o.k):t.objectStore(o.art).put(o.obj));return txP(t)},
+    async viele(ops){const arten=[...new Set(ops.map(o=>o.art))];if(!arten.length)return;const t=T(arten,'readwrite');let n=0,o=null;
+      try{for(;n<ops.length;n++){o=ops[n];o.op==='del'?t.objectStore(o.art).delete(o.k):t.objectStore(o.art).put(o.obj)}}
+      catch(e){try{t.abort()}catch(_){}const kk=o&&o.obj?o.obj.k:undefined,pos=o&&o.obj?o.obj._pos:undefined;
+        throw new Error('Speicher "'+(o&&o.art)+'", Eintrag '+(n+1)+' von '+ops.length+(pos!==undefined?', Position '+pos:'')+', Schlüsselfeld k vom Typ '+(kk===null?'null':Array.isArray(kk)?'Liste':typeof kk)+': '+(e&&e.message||e))}
+      return txP(t)},
     async leeren(arten=STORES){const t=T(arten,'readwrite');arten.forEach(a=>t.objectStore(a).clear());return txP(t)},
     async zaehlen(){const o={};for(const s of STORES)o[s]=await reqP(T(s).objectStore(s).count());return o},
     async einstellung(key,wert){if(wert===undefined){const r=await sp.lesen('einstellungen',key);return r?r.v:undefined}return sp.schreiben('einstellungen',{k:key,v:wert})},
@@ -55,32 +62,32 @@ async function importAlt(sp,S0){
   const bild=async(s,art)=>{const blob=dataUrlZuBlob(s);const id='m_'+hash(s);const m=await sp.lesen('medien',id);const gleich=ops.some(o=>o.art==='medien'&&o.obj.k===id);
     if(!gleich){put('medien',{k:id,art,mime:blob.type,breite:0,hoehe:0,groessen:['liste']});put('medien_daten',{k:id+':liste',blob,bytes:blob.size})}return id};
   for(const [pos,i] of (S.items||[]).entries()){
-    const k=i.id||('p'+pos);const {vessels,bezug,foto,...rest}=i;const rec={k,_pos:pos,...rest};
+    const k=i.id||('p'+pos);const {vessels,bezug,foto,...rest}=i;const rec=mitK(rest,{k,_pos:pos});
     if(!i.id)rec._ohneId=true;
     if(istBild(foto))rec.foto_id=await bild(foto,'foto');else if('foto' in i)rec.foto_roh=foto;
     put('items',rec);
-    (vessels||[]).forEach((v,vp)=>{const {ort,...vr}=v;const r={k:k+'#'+vp,_pos:vp,item_id:k,...vr};if(typeof ort==='string'&&ort!=='')r.ort_id=orteId(ort,!orte.has(ort)||orte.get(ort)._impl);else if('ort' in v)r.ort_roh=ort;put('vessels',r)});
-    (bezug||[]).forEach((b,bp)=>{const {lief,...br}=b;const r={k:k+'#'+bp,_pos:bp,item_id:k,...br};if(typeof lief==='string'&&lief!=='')r.lief_id=liefId(lief,true);else if('lief' in b)r.lief_roh=lief;put('bezug',r)});
+    (vessels||[]).forEach((v,vp)=>{const {ort,...vr}=v;const r=mitK(vr,{k:k+'#'+vp,_pos:vp,item_id:k});if(typeof ort==='string'&&ort!=='')r.ort_id=orteId(ort,!orte.has(ort)||orte.get(ort)._impl);else if('ort' in v)r.ort_roh=ort;put('vessels',r)});
+    (bezug||[]).forEach((b,bp)=>{const {lief,...br}=b;const r=mitK(br,{k:k+'#'+bp,_pos:bp,item_id:k});if(typeof lief==='string'&&lief!=='')r.lief_id=liefId(lief,true);else if('lief' in b)r.lief_roh=lief;put('bezug',r)});
     if(!Array.isArray(vessels))put('einstellungen',{k:'_x_items_'+k+'_vessels',v:vessels});
   }
   for(const [pos,x] of (S.rez||[]).entries()){
-    const rk=x.id||('p'+pos);const {vers,...rr}=x;put('rezepte',{k:rk,_pos:pos,...rr,...(x.id?{}:{_ohneId:true})});
+    const rk=x.id||('p'+pos);const {vers,...rr}=x;put('rezepte',mitK(rr,{k:rk,_pos:pos,...(x.id?{}:{_ohneId:true})}));
     for(const [vp,v] of (vers||[]).entries()){
-      const vk=rk+'#'+vp;const {d,...vr}=v;const rec={k:vk,_pos:vp,rezept_id:rk,...vr};
+      const vk=rk+'#'+vp;const {d,...vr}=v;const rec=mitK(vr,{k:vk,_pos:vp,rezept_id:rk});
       if(d){const {phasen,photo,...dr}=d;rec.d=dr;
         if(istBild(photo))rec.photo_id=await bild(photo,'foto');else if('photo' in d)rec.photo_roh=photo;
         rec.phasen=(phasen||[]).map(ph=>{const {z,...pr}=ph;return pr});rec._hatPhasen=Array.isArray(phasen);
-        (phasen||[]).forEach((ph,pp)=>(ph.z||[]).forEach((z,zp)=>put('zutaten',{k:vk+'#'+pp+'#'+zp,_pos:zp,version_id:vk,phase_pos:pp,...z})))}
+        (phasen||[]).forEach((ph,pp)=>(ph.z||[]).forEach((z,zp)=>put('zutaten',mitK(z,{k:vk+'#'+pp+'#'+zp,_pos:zp,version_id:vk,phase_pos:pp}))))}
       else rec._ohneD=true;
       put('versionen',rec)}
   }
-  (S.shop||[]).forEach((s,pos)=>{const {lief,...r}=s;const o={k:s.id||('p'+pos),_pos:pos,...r,...(s.id?{}:{_ohneId:true})};if(typeof lief==='string'&&lief!=='')o.lief_id=liefId(lief,true);else if('lief' in s)o.lief_roh=lief;put('einkauf',o)});
-  (S.chg||[]).forEach((c,pos)=>put('chargen',{k:c&&c.id||('p'+pos),_pos:pos,...c}));
-  (S.inv||[]).forEach((c,pos)=>put('inv',{k:'p'+pos,_pos:pos,...c}));
-  Object.keys(S.alts||{}).forEach((key,pos)=>put('alts',{k:key,_pos:pos,...S.alts[key]}));
-  Object.keys(S.tm||{}).forEach((key,pos)=>put('tm',{k:key,_pos:pos,...S.tm[key]}));
+  (S.shop||[]).forEach((s,pos)=>{const {lief,...r}=s;const o=mitK(r,{k:s.id||('p'+pos),_pos:pos,...(s.id?{}:{_ohneId:true})});if(typeof lief==='string'&&lief!=='')o.lief_id=liefId(lief,true);else if('lief' in s)o.lief_roh=lief;put('einkauf',o)});
+  (S.chg||[]).forEach((c,pos)=>put('chargen',mitK(c,{k:c&&c.id||('p'+pos),_pos:pos})));
+  (S.inv||[]).forEach((c,pos)=>put('inv',mitK(c,{k:'p'+pos,_pos:pos})));
+  Object.keys(S.alts||{}).forEach((key,pos)=>put('alts',mitK(S.alts[key],{k:key,_pos:pos})));
+  Object.keys(S.tm||{}).forEach((key,pos)=>put('tm',mitK(S.tm[key],{k:key,_pos:pos})));
   orte.forEach(o=>put('orte',o));
-  liefs.forEach(l=>{const {daten,...r}=l;put('lieferanten',{...r,...(daten||{})})});
+  liefs.forEach(l=>{const {daten,...r}=l;put('lieferanten',mitK(daten||{},r))});
   Object.keys(S).filter(k=>!BEKANNT.includes(k)).forEach(k=>put('einstellungen',{k,v:S[k]}));
   put('einstellungen',{k:'_vorhanden',v:BEKANNT.filter(k=>k in S)});
   await sp.viele(ops);
@@ -92,7 +99,7 @@ async function exportAlt(sp){
   const med=async id=>{const m=await sp.medienLesen(id,'liste');return blobZuDataUrl(m.blob)};
   const vess=await sp.alle('vessels'),bez=await sp.alle('bezug');
   const vBy={},bBy={};vess.forEach(v=>(vBy[v.item_id]=vBy[v.item_id]||[]).push(v));bez.forEach(b=>(bBy[b.item_id]=bBy[b.item_id]||[]).push(b));
-  const sauber=(r,weg)=>{const o={};for(const k in r)if(!weg.includes(k))o[k]=r[k];return o};
+  const sauber=(r,weg)=>{const o={};for(const k in r)if(!weg.includes(k)&&k!=='_k')o[k]=r[k];if(Object.prototype.hasOwnProperty.call(r,'_k'))o.k=r._k;return o};
   if(vorh.includes('items')){S.items=[];for(const r of await sp.alle('items')){
     const i=sauber(r,['k','_pos','_ohneId','foto_id','foto_roh']);if(!r._ohneId)i.id=r.k;
     if(r.foto_id)i.foto=await med(r.foto_id);else if('foto_roh' in r)i.foto=r.foto_roh;

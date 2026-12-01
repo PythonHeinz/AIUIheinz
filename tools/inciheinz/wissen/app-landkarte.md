@@ -86,6 +86,7 @@ Pfad: `Lager › Mehr › Etiketten`. Größen Klein 38×21, Mittel 48×25, Gro�
 - **Daten:** **Import** (Artikel und Preise aus Listen), **Export** (Einkaufsliste, Bestandstabelle mit Filter und Spaltenauswahl)
 - **Voreinstellungen Lager:** **Lagerorte & Lieferanten** (Orte für Gefäße, Lieferanten mit Versandkosten und Frei-ab-Betrag)
 - **Für die ganze App:** **Einstellungen** (Abschnitt 4)
+- **App:** Knopf **Nach Update suchen** (ganz unten): vergleicht die laufende Version mit der auf GitHub Pages und zeigt „Aktuell“ mit Versionsdatum, „Neue Version gefunden“ (dann wird der Knopf zu **Jetzt aktualisieren**) oder einen Fehlerhinweis. Gleicher Knopf im Mehr-Menü des Rezeptbuchs.
 
 ---
 
@@ -151,6 +152,7 @@ Rechner übernehmen Ergebnisse nie still: Übernahme öffnet immer einen Entwurf
 - **Daten:** **Import** (Rezepte aus Text, Foto oder Datei), **Export** (Rezepte als Text, Chargentabelle), **Rezept teilen** (fertiges PDF)
 - **Voreinstellungen Rezeptbuch:** **Module & Ablauf** (Bausteine und Standard-Ablauf)
 - **Für die ganze App:** **Einstellungen**
+- **App:** Knopf **Nach Update suchen** (wie im Lager, Abschnitt 2.10)
 
 ---
 
