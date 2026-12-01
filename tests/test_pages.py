@@ -3137,6 +3137,8 @@ class PageTest(unittest.TestCase):
         a = page.evaluate(pos)
         self.assertAlmostEqual(a["bell"][0], a["key"][0], delta=1.5, msg="the bell is centred under the first key")
         self.assertLessEqual(a["bell"][3], 46, "the bell pill is about 85 % of its former size")
+        ring = page.evaluate("(() => { const r = document.querySelector('#status-dot').getBoundingClientRect(); return r.left + r.width / 2; })()")
+        self.assertAlmostEqual(ring, a["key"][0], delta=1.5, msg="logo, bell and first key share one vertical axis")
         page.evaluate("document.getElementById('preload-status').textContent = 'Cloud engine connected (nothing is sent until you send what is in this line, and more text so that it wraps)'")
         page.click("#preload-status")
         b = page.evaluate(pos)
