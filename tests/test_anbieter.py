@@ -1,0 +1,173 @@
+"""Anbieter-Schicht (lib/providers.js): JSON-Modus mit Schema je Wire-Format, Zeitgrenze, Fehlerart e.kind. Simulierte Anbieter über page.route."""
+import json, os, sys, unittest
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from helpers import Server
+from playwright.sync_api import sync_playwright
+
+SCHEMA = {"type": "object", "properties": {"name": {"type": "string"}}, "required": ["name"]}
+OLLAMA_OK = json.dumps({"message": {"content": "{\"name\":\"Shea\"}"}, "done": True, "done_reason": "stop"}) + "\n"
+GEMINI_OK = 'data: ' + json.dumps({"candidates": [{"content": {"parts": [{"text": "{\"name\":\"Shea\"}"}]}, "finishReason": "STOP"}]}) + "\n\n"
+def oai(text, finish="stop"):
+    return 'data: ' + json.dumps({"choices": [{"delta": {"content": text}, "finish_reason": finish}]}) + "\n\ndata: [DONE]\n\n"
+
+CALL = """async ([id, req, setup]) => {
+  const { HeinzProviders: P } = await import('/lib/providers.js');
+  if (setup && setup.key) { P.setKey(id, setup.key); P.setOnlineAllowed(true); }
+  const t0 = Date.now();
+  const hang = new Promise((res) => setTimeout(() => res({ ok: false, kind: 'HANG' }), 4000));
+  try { const r = await Promise.race([hang, P.chat(id, Object.assign({ model: 'm', messages: [{ role: 'user', content: 'x' }], stream: true }, req))]);
+        if (r.ok === false) return r;
+        return { ok: true, text: r.text, ms: Date.now() - t0, ex: P.lastExchange || null }; }
+  catch (e) { return { ok: false, kind: e.kind || null, code: e.code || null, name: e.name, partial: e.partial === undefined ? null : e.partial, ms: Date.now() - t0 }; }
+}"""
+
+
+class AnbieterTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.srv = Server(); cls.srv.start(); cls.pw = sync_playwright().start(); cls.br = cls.pw.chromium.launch()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.br.close(); cls.pw.stop(); cls.srv.stop()
+
+    def page(self, routes):
+        pg = self.br.new_page(); self.addCleanup(pg.close)
+        self.bodies = []
+        def mk(fn):
+            def h(route):
+                try: self.bodies.append(json.loads(route.request.post_data or '{}'))
+                except Exception: self.bodies.append({})
+                fn(route)
+            return h
+        for pat, fn in routes.items(): pg.route(pat, mk(fn))
+        pg.goto(self.srv.base + "/tools/models/index.html")
+        return pg
+
+    def call(self, pg, id, req=None, key=None):
+        return pg.evaluate(CALL, [id, req or {}, {"key": key} if key else None])
+
+    # ---- schema in the body, per wire format ----
+    def test_schema_ollama(self):
+        pg = self.page({"**/localhost:11434/api/chat": lambda r: r.fulfill(status=200, body=OLLAMA_OK)})
+        r = self.call(pg, "ollama", {"schema": SCHEMA})
+        self.assertTrue(r["ok"], r); self.assertEqual(self.bodies[-1]["format"], SCHEMA)
+
+    def test_schema_wins_over_format_and_format_still_works(self):
+        pg = self.page({"**/localhost:11434/api/chat": lambda r: r.fulfill(status=200, body=OLLAMA_OK)})
+        self.call(pg, "ollama", {"schema": SCHEMA, "format": {"type": "string"}})
+        self.assertEqual(self.bodies[-1]["format"], SCHEMA)
+        self.call(pg, "ollama", {"format": {"type": "string"}})
+        self.assertEqual(self.bodies[-1]["format"], {"type": "string"})
+        self.call(pg, "ollama", {})
+        self.assertNotIn("format", self.bodies[-1])
+
+    def test_schema_google(self):
+        pg = self.page({"**/generativelanguage.googleapis.com/**": lambda r: r.fulfill(status=200, content_type="text/event-stream", body=GEMINI_OK)})
+        r = self.call(pg, "google", {"schema": SCHEMA}, key="k")
+        self.assertTrue(r["ok"], r)
+        gc = self.bodies[-1]["generationConfig"]
+        self.assertEqual(gc["responseMimeType"], "application/json"); self.assertEqual(gc["responseJsonSchema"], SCHEMA)
+        self.call(pg, "google", {})
+        self.assertNotIn("generationConfig", self.bodies[-1])
+
+    def test_schema_openai_style_json_schema_and_object_mode(self):
+        pg = self.page({"**/api.groq.com/**": lambda r: r.fulfill(status=200, content_type="text/event-stream", body=oai("{\"name\":\"Shea\"}"))})
+        r = self.call(pg, "groq", {"schema": SCHEMA}, key="k")
+        self.assertTrue(r["ok"], r)
+        self.assertEqual(self.bodies[-1]["response_format"]["type"], "json_schema")
+        self.assertEqual(self.bodies[-1]["response_format"]["json_schema"]["schema"], SCHEMA)
+        self.call(pg, "groq", {})
+        self.assertNotIn("response_format", self.bodies[-1])
+
+    def test_object_mode_from_the_data(self):
+        # engine with mode "object": no schema on the wire, the schema goes into the system prompt
+        pg = self.page({"**/api.groq.com/**": lambda r: r.fulfill(status=200, content_type="text/event-stream", body=oai("{\"name\":\"x\"}"))})
+        pg.evaluate("""async () => { await import('/lib/providers.js'); window.HeinzCaps.data = () => ({ engines: { groq: { json: { mode: 'object' } } } }); window.HeinzCaps.engineFor = () => 'groq'; }""")
+        r = self.call(pg, "groq", {"schema": SCHEMA}, key="k")
+        self.assertTrue(r["ok"], r)
+        b = self.bodies[-1]
+        self.assertEqual(b["response_format"], {"type": "json_object"})
+        self.assertIn("JSON schema", b["messages"][0]["content"])
+
+    def test_no_json_mode_is_a_format_error_without_a_request(self):
+        pg = self.page({"**/api.groq.com/**": lambda r: r.fulfill(status=200, body="")})
+        pg.evaluate("""async () => { await import('/lib/providers.js'); window.HeinzCaps.data = () => ({ engines: { groq: { json: { mode: 'none' } } } }); window.HeinzCaps.engineFor = () => 'groq'; }""")
+        r = self.call(pg, "groq", {"schema": SCHEMA}, key="k")
+        self.assertEqual((r["ok"], r["kind"]), (False, "format")); self.assertEqual(self.bodies, [])
+
+    # ---- error kinds ----
+    def test_http_status_to_kind(self):
+        for status, kind in ((401, "key"), (403, "key"), (404, "modell"), (429, "limit"), (500, "dienst"), (503, "dienst")):
+            pg = self.page({"**/api.groq.com/**": lambda r, s=status: r.fulfill(status=s, body="{}")})
+            r = self.call(pg, "groq", {}, key="k")
+            self.assertEqual((r["kind"], r["code"]), (kind, "HTTP"), (status, r))
+            pg.close()
+
+    def test_400_key_text_is_key_and_400_with_schema_is_format(self):
+        pg = self.page({"**/generativelanguage.googleapis.com/**": lambda r: r.fulfill(status=400, body='{"error":{"message":"API key not valid"}}')})
+        self.assertEqual(self.call(pg, "google", {}, key="k")["kind"], "key")
+        pg2 = self.page({"**/api.groq.com/**": lambda r: r.fulfill(status=400, body='{"error":"schema not supported"}')})
+        self.assertEqual(self.call(pg2, "groq", {"schema": SCHEMA}, key="k")["kind"], "format")
+        self.assertEqual(self.call(pg2, "groq", {}, key="k")["kind"], "dienst")
+
+    def test_block_and_key_kinds_send_nothing(self):
+        pg = self.page({"**/api.groq.com/**": lambda r: r.fulfill(status=200, body="")})
+        r = pg.evaluate(CALL, ["groq", {}, None])   # no key, online off
+        self.assertEqual((r["kind"], r["code"]), ("aus", "ONLINE_BLOCKED"))
+        r = pg.evaluate("""async () => { const { HeinzProviders: P } = await import('/lib/providers.js'); P.setOnlineAllowed(true);
+            try { await P.chat('groq', { model: 'm', messages: [] }); } catch (e) { return [e.kind, e.code]; } }""")
+        self.assertEqual(r, ["key", "NO_KEY"])
+        r = pg.evaluate(CALL, ["nonexistent", {}, None]); self.assertEqual(r["kind"], "modell")
+        self.assertEqual(self.bodies, [])
+
+    def test_network_failure_is_netz(self):
+        pg = self.page({"**/api.groq.com/**": lambda r: r.abort()})
+        self.assertEqual(self.call(pg, "groq", {}, key="k")["kind"], "netz")
+
+    def test_engine_error_is_dienst_and_code_stays(self):
+        pg = self.page({"**/localhost:11434/api/chat": lambda r: r.fulfill(status=200, body=json.dumps({"error": "boom"}) + "\n")})
+        r = self.call(pg, "ollama"); self.assertEqual((r["kind"], r["code"]), ("dienst", "ENGINE"))
+
+    def test_empty_and_cut_off_answers_in_json_mode_only(self):
+        pg = self.page({"**/api.groq.com/**": lambda r: r.fulfill(status=200, content_type="text/event-stream", body=oai(""))})
+        self.assertEqual(self.call(pg, "groq", {"schema": SCHEMA}, key="k")["kind"], "leer")
+        self.assertTrue(self.call(pg, "groq", {})["ok"])   # without schema an empty answer stays as it was
+        pg2 = self.page({"**/api.groq.com/**": lambda r: r.fulfill(status=200, content_type="text/event-stream", body=oai("{\"na", "length"))})
+        r = self.call(pg2, "groq", {"schema": SCHEMA}, key="k")
+        self.assertEqual((r["kind"], r["partial"]), ("zu-lang", "{\"na"))
+
+    # ---- time limit ----
+    def test_timeout_is_zeit_and_user_cancel_is_not(self):
+        pg = self.page({"**/localhost:11434/api/chat": lambda r: None})   # never answered
+        r = self.call(pg, "ollama", {"timeoutMs": 300})
+        self.assertEqual((r["kind"], r["code"]), ("zeit", "TIMEOUT")); self.assertLess(r["ms"], 3000)
+        r = pg.evaluate("""async () => { const { HeinzProviders: P } = await import('/lib/providers.js'); const ac = new AbortController();
+            setTimeout(() => ac.abort(), 200);
+            try { await P.chat('ollama', { model: 'm', messages: [], signal: ac.signal, timeoutMs: 5000 }); } catch (e) { return [e.name, e.kind || null]; } }""")
+        self.assertEqual(r, ["AbortError", None])
+
+    def test_no_timeout_without_the_field_and_fast_answer_within_limit(self):
+        pg = self.page({"**/localhost:11434/api/chat": lambda r: r.fulfill(status=200, body=OLLAMA_OK)})
+        self.assertTrue(self.call(pg, "ollama", {"timeoutMs": 5000, "schema": SCHEMA})["ok"])
+        self.assertTrue(self.call(pg, "ollama", {})["ok"])
+
+    # ---- parseJson ----
+    def test_parse_json(self):
+        pg = self.page({})
+        r = pg.evaluate("""async () => { const { HeinzProviders: P } = await import('/lib/providers.js'); const out = [];
+            out.push(P.parseJson('{"a":1}').a, P.parseJson('```json\\n{"a":2}\\n```').a, P.parseJson('Hier: {"a":3} Ende').a, P.parseJson('[1,2]').length, P.parseJson('```\\n"x"\\n```'));
+            try { P.parseJson('kein json'); } catch (e) { out.push(e.kind); }
+            try { P.parseJson('{"a":'); } catch (e) { out.push(e.kind); } return out; }""")
+        self.assertEqual(r, [1, 2, 3, 2, "x", "format", "format"])
+
+    def test_capabilities_have_a_json_cell_per_engine(self):
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        d = json.load(open(os.path.join(root, "lib", "capabilities.json"), encoding="utf-8"))
+        for k, e in d["engines"].items():
+            self.assertIn(e["json"]["mode"], ("schema", "object", "none"), k)
+            self.assertIn(e["json"]["status"], ("belegt", "drittquelle", "vermutet", "gemessen"), k)
+
+
+if __name__ == "__main__":
+    unittest.main()

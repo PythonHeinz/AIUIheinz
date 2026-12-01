@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JSON-Modus-Probe / JSON mode probe</title>
+<style>body{background:#000;color:#0f0;font:17px monospace;padding:12px}select,input,button{font:17px monospace;padding:8px;margin:6px 0;width:100%;box-sizing:border-box;background:#111;color:#0f0;border:1px solid #0f0}pre{white-space:pre-wrap}</style>
+</head><body>
+<h3>JSON-Modus-Probe / JSON mode probe</h3>
+<p>Fragt ein echtes Modell nach einem Rohstoff als JSON (Schema). Online-Engines nur mit Haken „Online erlauben“ und Schlüssel.<br>Asks a real model for a raw material as JSON (schema). Online engines only with “Allow online” and a key.</p>
+<select id="eng"></select>
+<select id="mod"></select>
+<input id="ms" type="number" value="" placeholder="Zeitgrenze ms (leer = keine) / time limit ms (empty = none)">
+<button id="go">Start</button>
+<pre id="o"></pre>
+<script type="module" src="json-probe.js"></script></body></html>

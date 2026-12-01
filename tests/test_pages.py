@@ -2974,7 +2974,7 @@ class PageTest(unittest.TestCase):
         page = self.new_page()
         page.route("**/localhost:11434/**", lambda route: route.fulfill(status=200, content_type="application/json", body='{"models":[{"name":"gemma2:2b"}]}'))
         page.goto(self.srv.base + "/tools/models/index.html")
-        page.wait_for_function("document.querySelector('#list') && document.querySelector('#list').textContent.includes('gemma2:2b')")
+        page.wait_for_function("document.querySelector('#mod-a') && document.querySelector('#mod-a').textContent.includes('gemma2:2b')")
         self.assertEqual(self.errors, [])
 
     def test_no_element_with_the_hidden_attribute_is_visible_on_any_page_with_core_css(self):

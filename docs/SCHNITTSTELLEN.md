@@ -568,3 +568,37 @@ Die Abschnitte 10 und 12 sind gegen die aktuellen Anbieterseiten geprüft (Seite
 **Entscheidung des Entwicklers (30.11.2026):** Zusätzlich zu Google und OpenRouter kommt zuerst die frei einstellbare OpenAI-kompatible Engine (`custom`): `images/generations` und `image_url`.
 
 **Offen für die Sonde (am Handy, mit Schlüssel und kleinen Beträgen):** Geht der Browseraufruf an `…/interactions` und `…/images` (CORS)? Antwortet `generateContent` mit `responseModalities` für Bildmodelle weiter? Liefert Google bei Bildausgabe `usageMetadata` mit Token je Bild? Welche Eingabegrößen nehmen die Bildmodelle?
+
+
+## 20 Anbieter-Schicht: JSON-Modus mit Schema, Zeitgrenze, Fehlerart (01.12.2026, Strang AIUIheinz-Modelle, nach `AUFTRAG_Anbieter.md`; Version 4 von `lib/capabilities.json`)
+Vorlage von INCIheinz: `KI_SCHNITTSTELLE.md` (Repo `INCIheinz-app`, Branch `fundament/module`). Alles ist **zusätzlich**: ohne die neuen Felder bleibt das Verhalten gleich, `e.code` und alle bisherigen Felder bleiben.
+
+**Aufruf:** `HeinzProviders.chat(id, req)` mit den neuen optionalen Feldern `req.schema` (JSON-Schema als Objekt) und `req.timeoutMs` (Gesamtzeit in ms). `req.format` (Ollama) bleibt gültig; ist `schema` gesetzt, hat es Vorrang. Der Antworttext wird nicht verändert; `HeinzProviders.parseJson(text)` liest ihn (entfernt Codezäune und Text um das äußere `{ }` oder `[ ]`, wirft `kind: 'format'`).
+
+| Format | Abbildung von `schema` | Status |
+|---|---|---|
+| `ollama` | `body.format = schema` | belegt (wie `tools/filter`) |
+| `gemini` (nativ) | `generationConfig.responseMimeType = "application/json"` und `responseJsonSchema = schema` (volles JSON-Schema; `responseSchema` wäre die engere OpenAPI-Teilmenge) | belegt für nativ (Dokumentation), am Gerät nicht gemessen |
+| `openai` (OpenRouter, Groq, Mistral, LiteRT-LM, eigene Adresse) | je Engine in `capabilities.json` `engines.<id>.json.mode`: `schema` = `response_format: { type: "json_schema", json_schema: { name: "answer", schema } }`; `object` = `response_format: { type: "json_object" }` und das Schema als Systemtext davor; `none` = Fehler `format` ohne Anfrage | alle außer Ollama und Google **vermutet** (Entwurf, nicht gemessen); ohne geladene Daten gilt `schema` |
+
+Unterschiede zu Ollama: Ollama setzt das Schema in der Dekodierung durch; die OpenAI-Art kennt je nach Modell nur `json_object`, dann prüft nur `parseJson`. Bei `json_schema` ohne `strict` ist die Einhaltung nicht garantiert.
+
+**Zeitgrenze:** `timeoutMs` bricht nach der Gesamtzeit ab (auch beim Streaming). Fehler: `e.code = 'TIMEOUT'`, `e.kind = 'zeit'`, `e.partial` = bis dahin gestreamter Text (nur wenn `timeoutMs` gesetzt ist). Ein Abbruch durch `req.signal` oder durch Verlassen der Seite bleibt ein `AbortError` ohne `kind`.
+
+**Fehlerart `e.kind`** (zentral in `kindOf`, aufgerufen in `P.chat`; gesetzt nur, wenn noch keine da ist):
+| kind | Auslöser |
+|---|---|
+| `aus` | `ONLINE_BLOCKED`, `NO_URL` |
+| `key` | `NO_KEY`, HTTP 401/403, HTTP 400 mit „API key“ im Text (Google meldet so) |
+| `modell` | `UNKNOWN_PROVIDER`, `NO_VISION`, HTTP 404 |
+| `limit` | HTTP 429 |
+| `dienst` | HTTP 5xx und andere, `ENGINE`, HTTP 400 ohne Schlüsselhinweis und ohne `schema` |
+| `leer` | **nur mit `schema`:** Antwort ohne Text |
+| `zu-lang` | **nur mit `schema`:** `finishReason` ist `length` (abgeschnittenes JSON), Teiltext in `e.partial` |
+| `zeit` | Zeitgrenze |
+| `netz` | `fetch` selbst scheitert (`TypeError`: kein Netz, CORS-Sperre) |
+| `format` | `parseJson` scheitert; HTTP 400 **mit** `schema` (Anbieter lehnt das Schema ab); Engine mit `json.mode = none` |
+
+**Abweichung von der INCIheinz-Liste:** HTTP 400 ist dort pauschal `key`; hier nur mit Schlüsselhinweis im Text, weil ein 400 bei einem Schema vor allem „Schema nicht unterstützt“ heißt. Die Eingabegrenze (`zu-lang` vor dem Netzaufruf, `max` Zeichen, Bilder über 18 MB) und der Mock-Haken `KI_MOCK` bleiben im INCIheinz-Adapter (`kiCall`): sie sind seine Regeln, nicht die der Plattform. Die Standard-Zeitgrenze von INCIheinz (`min(170 s, 45 s + 8 ms je Zeichen + 15 s je Bild)`) setzt der Aufrufer als `timeoutMs`.
+
+**Tests:** `tests/test_anbieter.py` (simulierte Anbieter je Wire-Format, jede `kind` der Tabelle, Zeitgrenze und Nutzerabbruch, `parseJson`); INCI-Testfälle 1, 2, 3, 5, 7 sind dort abgedeckt. Mutationsprobe je Regel bestanden. **Handytest:** Seite `tools/models/json-probe.html` (Engine, Modell, Zeitgrenze wählen, Start).

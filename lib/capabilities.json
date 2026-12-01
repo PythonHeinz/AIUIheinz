@@ -1,5 +1,5 @@
 {
-  "version": 3,
+  "version": 4,
   "stand": "2026-11-30",
   "note": {
     "en": "Capabilities of engines and models as data. Written by the Models strand from vendor documentation; not verified on the device. Entries marked unknown stay adjustable and are flagged so they can be tried (probe).",
@@ -49,6 +49,7 @@
   "engines": {
     "ollama": {
       "label": "Ollama",
+      "json": { "mode": "schema", "status": "belegt", "note": "format = JSON schema (used by tools/filter)" },
       "params": {
         "temperature": { "state": "on", "via": "options.temperature", "status": "code" },
         "top_p": { "state": "on", "via": "options.top_p", "status": "code" },
@@ -67,6 +68,7 @@
 
     "litert": {
       "label": "LiteRT-LM serve",
+      "json": { "mode": "schema", "status": "vermutet", "note": "Draft: not measured; LiteRT-LM serve follows the OpenAI route" },
       "backends": [
         { "id": "cpu", "status": "code" },
         { "id": "gpu", "status": "code" },
@@ -93,6 +95,7 @@
 
     "openai": {
       "label": "OpenAI-compatible (OpenRouter, Groq, Mistral, custom)",
+      "json": { "mode": "schema", "status": "vermutet", "note": "Draft: response_format json_schema; many servers only know json_object" },
       "note": { "en": "Default for providers without their own entry (custom engines); based on the OpenAI standard. OpenRouter, Groq and Mistral have their own entries since 11.11.2026.", "de": "Vorgabe für Anbieter ohne eigenen Eintrag (eigene Engines); beruht auf dem OpenAI-Standard. OpenRouter, Groq und Mistral haben seit 11.11.2026 eigene Einträge." },
       "params": {
         "temperature": { "state": "on", "via": "temperature", "status": "vermutet" },
@@ -112,6 +115,7 @@
 
     "google": {
       "label": "Google AI Studio, native route (generateContent)",
+      "json": { "mode": "schema", "status": "belegt", "note": "generationConfig.responseMimeType + responseJsonSchema (documented for the native route)" },
       "baseUrl": "https://generativelanguage.googleapis.com/v1beta",
       "keyHeader": "x-goog-api-key",
       "modelRulesFrom": "gemini-compat",
@@ -132,6 +136,7 @@
     },
     "gemini-compat": {
       "label": "Google AI Studio, OpenAI-compatible route",
+      "json": { "mode": "schema", "status": "drittquelle", "note": "response_format json_schema on the compatible route (third-party reference), not measured" },
       "baseUrl": "https://generativelanguage.googleapis.com/v1beta/openai",
       "keyHeader": "Authorization: Bearer",
       "params": {
@@ -159,6 +164,7 @@
 
     "openrouter": {
       "label": "OpenRouter",
+      "json": { "mode": "schema", "status": "vermutet", "note": "Draft: depends on the model behind the route (supported_parameters)" },
       "note": {"en": "Gateway to many providers; each model has its own supported_parameters. A parameter the chosen model does not support is ignored (documentation).", "de": "Vermittler zu vielen Anbietern; jedes Modell hat eigene supported_parameters. Ein Parameter, den das Modell nicht kann, wird ignoriert (Dokumentation)."},
       "params": {
         "temperature": {"state": "on", "via": "temperature", "status": "belegt", "range": [0, 2], "default": 1.0},
@@ -178,6 +184,7 @@
 
     "groq": {
       "label": "Groq",
+      "json": { "mode": "schema", "status": "vermutet", "note": "Draft: json_schema only on some models, others json_object" },
       "note": {"en": "OpenAI-compatible; reasoning has its own fields (reasoning_effort, reasoning_format) with per-model values.", "de": "OpenAI-kompatibel; das Denken hat eigene Felder (reasoning_effort, reasoning_format) mit Werten je Modell."},
       "params": {
         "temperature": {"state": "on", "via": "temperature", "status": "vermutet"},
@@ -197,6 +204,7 @@
 
     "mistral": {
       "label": "Mistral",
+      "json": { "mode": "schema", "status": "vermutet", "note": "Draft: response_format json_schema, not measured" },
       "note": {"en": "Own API shape close to OpenAI; seed is random_seed. Reasoning models (Magistral) have their own controls.", "de": "Eigene API-Form nahe an OpenAI; seed heißt random_seed. Denkmodelle (Magistral) haben eigene Regler."},
       "params": {
         "temperature": {"state": "on", "via": "temperature", "status": "belegt", "range": [0, 2], "default": 0.7},
@@ -216,6 +224,7 @@
 
     "ollama-cloud": {
       "label": "Ollama Cloud",
+      "json": { "mode": "schema", "status": "vermutet", "note": "Draft: same format field as local Ollama, not measured with a key" },
       "note": {"en": "Hosted models through ollama.com; same native API shape as local Ollama (/api/chat, think, options), but runs on Ollama's servers. Models carry the suffix :cloud when reached through a local Ollama; direct use needs a key. Only partly read.", "de": "Gehostete Modelle über ollama.com; gleiche native API-Form wie lokales Ollama (/api/chat, think, options), läuft aber auf Servern von Ollama. Über ein lokales Ollama tragen die Modelle das Suffix :cloud; direkter Zugriff braucht einen Schlüssel. Nur teilweise gelesen."},
       "params": {
         "temperature": {"state": "on", "via": "options.temperature", "status": "vermutet"},
@@ -235,6 +244,7 @@
 
     "llamacpp": {
       "label": "llama.cpp (llama-server)",
+      "json": { "mode": "schema", "status": "vermutet", "note": "Draft: server accepts response_format with json_schema, not measured" },
       "note": {"en": "Own server: OpenAI-compatible /v1/chat/completions plus the native /completion. Sampling fields are request fields (default values set at server start); the native route takes repeat_penalty and n_predict, the OpenAI route max_tokens. Typical port 8080; no host rule, so the engine must be chosen by the user.", "de": "Eigener Server: OpenAI-kompatibles /v1/chat/completions plus das native /completion. Sampling-Felder sind Anfragefelder (Vorgabewerte beim Serverstart); die native Route nimmt repeat_penalty und n_predict, die OpenAI-Route max_tokens. Üblicher Port 8080; keine Host-Regel, die Engine muss der Nutzer wählen."},
       "params": {
         "temperature": {"state": "on", "via": "temperature", "status": "belegt", "default": 0.8},
