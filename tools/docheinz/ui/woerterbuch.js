@@ -3,9 +3,10 @@
  *   lookup(auswahl, sprache) -> Promise<{ none, groups: [{ word, items: [{ name, o, d }] }], tried }>   (none: kein Wörterbuch eingelesen)
  * Alles bleibt auf dem Gerät (IndexedDB, Stores dict und dictmeta). */
 import { $, HeinzWissen } from './base.js';
+import { serverStatus, serverStart, serverStopp } from '../mod/dictserver.js';
 import { detect, parseLine, parseJson, wanted, candidates, keyOf, words } from '../mod/woerterbuch.js';
 
-const D = { env: null, open: false, busy: '', seq: 0 };
+const D = { env: null, open: false, busy: '', seq: 0, timer: null, lief: false };
 const BATCH = 4000;
 // Lesbarer Name statt Dateiname: de-extract -> „Deutsches Wörterbuch (Wiktionary)“, simple-extract -> „Englisches Wörterbuch (Simple English)“
 function niceName(file, t, ui) {
@@ -107,6 +108,39 @@ async function importFile(file) {
     return { name: meta.name, count: n };
 }
 
+// Server-Import (dictserver.py): Dateien aus data/woerterbuch, Fortschritt, Anhalten. Läuft ein Import, fragt die Seite alle 1,5 s nach; sie darf geschlossen werden.
+function serverPanel(box, srv, list) {
+    const t = D.env.t, imp = srv.import, laeuft = !!(imp && imp.laeuft);
+    const head = document.createElement('div'); head.className = 'caps grp'; head.textContent = t('d_srvTitle');
+    const help = document.createElement('p'); help.className = 'help'; help.textContent = t('d_srvHelp');
+    box.append(head, help);
+    if (!srv.dateien.length) { const p = document.createElement('p'); p.className = 'help'; p.textContent = t('d_srvNo'); box.appendChild(p); }
+    for (const f of srv.dateien) {
+        const m = list.find(x => x.id === f.id);
+        if (m && m.fertig) continue;                                          // fertig importiert: steht oben in der Liste
+        const r = document.createElement('div'); r.className = 'dh-dictrow';
+        const sp = document.createElement('span'); sp.textContent = f.name + ' · ' + t('d_srvSize', { m: Math.max(1, Math.round(f.size / 1e6)) }) + (m ? ' · ' + t('d_srvPart') : '');
+        const b = Object.assign(document.createElement('button'), { type: 'button', className: 'pill acc', textContent: t('d_srvImp'), disabled: laeuft }); b.dataset.dc = 'srv'; b.dataset.file = f.name;
+        r.append(sp, b); box.appendChild(r);
+    }
+    if (laeuft) {
+        const p = imp.size ? Math.min(99, Math.round(imp.bytes / imp.size * 100)) : 0;
+        const bar = document.createElement('div'); bar.className = 'prog'; const i = document.createElement('i'); i.style.width = p + '%'; bar.appendChild(i);
+        const info = document.createElement('p'); info.className = 'help'; info.textContent = t('d_srvRun', { name: imp.name, n: imp.gespeichert, p });
+        const stop = Object.assign(document.createElement('button'), { type: 'button', className: 'pill', textContent: t('d_srvStop') }); stop.dataset.dc = 'srvstop';
+        box.append(bar, info, stop);
+    } else if (imp && imp.fehler) { const p = document.createElement('p'); p.className = 'help'; p.textContent = t('d_srvFail', { why: imp.fehler }); box.appendChild(p); }
+}
+function pollServer(srv) {
+    const imp = srv && srv.import, laeuft = !!(imp && imp.laeuft), t = D.env.t;
+    if (laeuft) { D.lief = true; if (!D.timer) D.timer = setInterval(() => { if (D.open) render(); }, 1500); return; }
+    if (D.timer) { clearInterval(D.timer); D.timer = null; }
+    if (D.lief && imp) {                                                      // eben fertig geworden, angehalten oder fehlgeschlagen
+        D.lief = false;
+        D.env.say(imp.fehler ? t('d_srvFail', { why: imp.fehler }) : imp.abgebrochen ? t('d_srvStopped', { n: imp.gespeichert }) : t('d_srvDone', { name: imp.name, n: imp.gespeichert }), imp.fehler ? 'err' : imp.abgebrochen ? 'warn' : 'ok');
+    }
+}
+
 async function render() {
     const my = ++D.seq;
     const box = $('dict'); box.hidden = !D.open; box.textContent = '';
@@ -119,11 +153,13 @@ async function render() {
     // Nur der neueste Aufruf zeichnet (D.seq): mehrere gleichzeitige Aufrufe (Fortschritt beim Import) verdoppelten sonst die Liste
     const list = db ? await db.dictList() : [];
     const wikiDa = list.some(istWikiKopie) && await wikiHeinzHatWikipedia();
+    const srv = await serverStatus();
     if (my !== D.seq) return;
+    pollServer(srv);
     if (!list.length) { const p = document.createElement('p'); p.className = 'help'; p.textContent = t('d_empty'); box.appendChild(p); }
     list.forEach(m => {
         const r = document.createElement('div'); r.className = 'dh-dictrow';
-        const s = document.createElement('span'); s.textContent = m.name + ' · ' + t('d_count', { n: m.count });
+        const s = document.createElement('span'); s.textContent = m.name + ' · ' + t('d_count', { n: m.count }) + (m.server ? ' · ' + t('d_srvServer') + (m.fertig ? '' : ' · ' + t('d_srvPart')) : '');
         const ico = (d, label, id) => { const x = document.createElement('button'); x.type = 'button'; x.className = 'ibtn'; x.dataset.dc = d; x.dataset.id = id; x.title = label; x.setAttribute('aria-label', label); x.innerHTML = '<svg class="i"><use href="../../lib/icons.svg#i-' + (d === 'del' ? 'trash' : 'pencil') + '"/></svg>'; return x; };
         const b = ico('del', t('d_del'), m.id), rn = ico('ren', t('d_ren'), m.id); rn.dataset.name = m.name;
         const acts = document.createElement('span'); acts.className = 'dh-dacts'; acts.append(rn, b);
@@ -131,6 +167,7 @@ async function render() {
         
         if (istWikiKopie(m) && wikiDa) { const h = document.createElement('p'); h.className = 'help'; h.textContent = t('d_wikiMoved'); box.appendChild(h); }
     });
+    if (srv) serverPanel(box, srv, list);
     if (D.busy) { const p = document.createElement('p'); p.className = 'help'; p.textContent = D.busy; box.appendChild(p); }
     else {
         const lab = document.createElement('label'); lab.className = 'pill acc dh-addbtn';
@@ -153,6 +190,12 @@ export function initDict(env) {
             row.textContent = ''; row.append(inp, ok); inp.focus(); inp.select();
         }
         else if (b.dataset.dc === 'rok') { const v = b.closest('.dh-dictrow').querySelector('input').value.trim(); if (v) await D.env.db().dictRename(b.dataset.id, v); render(); }
+        else if (b.dataset.dc === 'srv') {
+            const r = await serverStart(b.dataset.file, niceName(b.dataset.file, D.env.t, document.documentElement.lang));
+            if (!r.ok) D.env.say(r.status === 409 && !/exists/.test((r.body && r.body.error) || '') ? D.env.t('d_srvBusy') : D.env.t('d_srvFail', { why: (r.body && r.body.error) || r.status }), 'err');
+            D.lief = true; render();
+        }
+        else if (b.dataset.dc === 'srvstop') { await serverStopp(); render(); }
         else if (b.dataset.dc === 'dno') render();
         else if (b.dataset.dc === 'del' && !b.dataset.sure) {
             if (D.busy) return;

@@ -26,11 +26,15 @@ try:
     import wissenserver
 except ImportError:        # an older checkout without the file: the server import stays off
     wissenserver = None
+try:
+    import dictserver
+except ImportError:        # an older checkout without the file: the dictionary server import stays off
+    dictserver = None
 
 VERSION = "1"
 MAX_BYTES = 5 * 1024 * 1024
 NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9 _.\-]{0,63}\.(csv|json|txt)$")
-BLOCKED_STATIC = ("/data", "/server.py", "/start.sh", "/wikizim.py", "/wissenserver.py")
+BLOCKED_STATIC = ("/data", "/server.py", "/start.sh", "/wikizim.py", "/wissenserver.py", "/dictserver.py")
 
 VITALS_COLS = ["ts", "batt", "status", "plugged", "batt_temp", "cpu_temp", "mem_avail_mb", "mem_total_mb", "load1", "pressure"]
 VITALS_INTERVAL = 60
@@ -133,7 +137,7 @@ def update_from_git():
             files = [f for f in _git(["diff", "--name-only", old, new]).stdout.split("\n") if f]
         ver = app_version(refresh=True) or {}
         old_short = _git(["rev-parse", "--short", old]).stdout.strip() if old else ""
-        return 200, {"ok": True, "changed": new != old, "files": files, "restarting": "server.py" in files or "wikizim.py" in files or "wissenserver.py" in files, "output": out,
+        return 200, {"ok": True, "changed": new != old, "files": files, "restarting": "server.py" in files or "wikizim.py" in files or "wissenserver.py" in files or "dictserver.py" in files, "output": out,
                      "from": old_short, "to": ver.get("commit", ""), "date": ver.get("date", ""), "version": ver.get("version", "")}
     except FileNotFoundError:
         return 500, {"ok": False, "error": "git is not installed"}
@@ -453,6 +457,13 @@ class Handler(SimpleHTTPRequestHandler):
             return None
         return wissenserver.wissen_fuer(DATA_DIR)
 
+    def _dict(self):
+        """Server import and query of the docHeinz dictionaries (dictserver.py); None answers for the caller (off or no SQLite)."""
+        if SPEICHER_AUS or dictserver is None or dictserver.woerterbuch_fuer(DATA_DIR) is None:
+            self._json(200, {"aus": True, "aktiv": False, "woerterbuecher": [], "dateien": [], "import": None})
+            return None
+        return dictserver.woerterbuch_fuer(DATA_DIR)
+
     def _body_json(self, limit=65536):
         try:
             n = int(self.headers.get("Content-Length", "0"))
@@ -520,6 +531,15 @@ class Handler(SimpleHTTPRequestHandler):
             if path.endswith("/hole"):
                 return self._json(200, {"eintraege": w.hole(qid, k)})
             return self._json(200, {"eintraege": w.praefix(qid, k, (qs.get("limit") or ["50"])[0])})
+        if path == "/api/woerterbuch":
+            w = self._dict()
+            return self._json(200, w.status()) if w else None
+        if path == "/api/woerterbuch/finde":
+            w = self._dict()
+            if not w:
+                return None
+            ks = [k for k in parse_qs(urlparse(self.path).query).get("k", []) if k][:8]
+            return self._json(200, {"eintraege": w.finde(ks)})
         if path == "/api/speicher":
             return self._json(200, {"aus": True, "keys": []} if SPEICHER_AUS else {"keys": speicher_list()})      # off: a quiet 200, so no error line appears in the browser console
         if path.startswith("/api/speicher/") and not SPEICHER_AUS:
@@ -610,6 +630,14 @@ class Handler(SimpleHTTPRequestHandler):
 
     def do_DELETE(self):
         path = urlparse(self.path).path
+        if path.startswith("/api/woerterbuch/") and not SPEICHER_AUS:
+            if not self._guard_write():
+                return
+            w = dictserver.woerterbuch_fuer(DATA_DIR) if dictserver else None
+            if w is None:
+                return self._json(404, {"error": "unknown endpoint"})
+            code, res = w.loesche(unquote(path[len("/api/woerterbuch/"):]))
+            return self._json(code, res)
         if path.startswith("/api/wissen/quelle/") and not SPEICHER_AUS:
             if not self._guard_write():
                 return
@@ -651,6 +679,20 @@ class Handler(SimpleHTTPRequestHandler):
             if res.get("restarting"):
                 threading.Timer(0.7, _restart_self).start()   # after the answer is sent
             return
+        if path in ("/api/woerterbuch/import", "/api/woerterbuch/stop", "/api/woerterbuch/benenne") and not SPEICHER_AUS:
+            if not self._guard_write():
+                return
+            w = dictserver.woerterbuch_fuer(DATA_DIR) if dictserver else None
+            if w is None:
+                return self._json(404, {"error": "unknown endpoint"})
+            if path.endswith("/stop"):
+                code, res = w.stoppe()
+                return self._json(code, res)
+            o = self._body_json()
+            if o is None:
+                return
+            code, res = w.benenne(o.get("id"), o.get("name")) if path.endswith("/benenne") else w.starte(o.get("datei"), o.get("name"))
+            return self._json(code, res)
         if path in ("/api/wissen/import", "/api/wissen/import/stop") and not SPEICHER_AUS:
             if not self._guard_write():
                 return

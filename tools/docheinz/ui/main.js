@@ -2,6 +2,7 @@
 import { Heinz, HeinzStore, $, entwurfLesen, entwurfWaechter } from './base.js';
 import { D } from './i18n.js';
 import { openDb, storage, persist } from '../mod/db.js';
+import { withServer } from '../mod/dictserver.js';
 import { formatOf, openSource, describe, BuchFehler } from '../mod/buch.js';
 import { makeRecord, signature, filterSort, percent, initial, parseTags, allTags, hasTag } from '../mod/bibliothek.js';
 import { Clock, addSecs } from '../mod/statistik.js';
@@ -785,7 +786,7 @@ async function start() {
     document.addEventListener('dragleave', (e) => { if (!e.relatedTarget) document.body.classList.remove('dh-drop'); });
     document.addEventListener('drop', (e) => { if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) { e.preventDefault(); document.body.classList.remove('dh-drop'); addFiles(e.dataTransfer.files); } });
 
-    try { state.db = await openDb(); await reload(); }
+    try { state.db = withServer(await openDb()); await reload(); }
     catch { msg(t('e_idb'), 'err'); $('b-plus').disabled = true; $('file').disabled = true; }
     document.documentElement.setAttribute('data-dh', 'ready');
     if (state.db) backfillCovers();

@@ -653,3 +653,11 @@ Vorher: `git pull`, `bash start.sh` (neuer Server nötig, sonst fehlt `/api/wiss
 - WS4: Abbruch und Fortsetzen: Neu starten (nur wenn du magst, mitten im Import): `pkill -f server.py`, `bash start.sh`, WikiHeinz › Quellen: Datei zeigt „unvollständig“; „Importieren“ setzt bei der gespeicherten Zeile fort. Danach Chrome-Websitedaten von `localhost` löschen: ist die Wikipedia danach noch da (Quelle „vollständig“, Suche funktioniert)?
 **Hinweise:** Die SQLite-Datei braucht etwa so viel Platz wie die entpackte Wikipedia-Datei. Das Löschen einer Quelle gibt den Platz nicht von selbst frei. Der Import im Browser („Datei wählen“) bleibt für den Fall ohne Server.
 **Ergebnis:** steht aus.
+
+### Wörterbücher im Hintergrund auf dem Server (docHeinz, 01.12.2026)
+Voraussetzung: `git pull`, `bash start.sh`. Dateien aus `~/storage/downloads` nach `~/AIUIheinz/data/woerterbuch/` kopieren (Ordner anlegen, falls nötig).
+- WB1: docHeinz › Wörterbücher: Im Feld „Import auf dem Server“ steht die Datei mit Größe. „Importieren“ tippen. Fortschrittsbalken und Zahl wachsen, die Seite wechseln (Hub, anderes Werkzeug) und zurückkommen: Import läuft weiter. Notiere die Dauer und die Größe von `data/woerterbuch/woerterbuch.sqlite3`.
+- WB2: Nach dem Ende steht das Wörterbuch oben in der Liste („auf dem Server“). Im Buch ein Wort markieren › Wörterbuch: Treffer kommt, auch für Beugungsformen („dummen“ › „dumm“).
+- WB3: Anhalten mitten im Import, danach „Importieren“: setzt fort (Zeile „unvollständig“), keine doppelten Treffer.
+- WB4: Erst wenn WB2 klappt: Chrome-Websitedaten von `localhost` löschen. Wörterbücher noch da, Nachschlagen geht ohne neuen Import? Alte Browser-Wörterbücher vorher löschen (sonst doppelte Treffer).
+

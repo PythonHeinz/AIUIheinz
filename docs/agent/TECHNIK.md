@@ -167,3 +167,6 @@ Auf Tasten nie auf `pointerdown` öffnen oder umschalten, was nicht sofort kling
 - **Regler:** `ui/regler.js` summiert Bruchteile eines Schritts in `roh`; wer in `setze` auf den gerundeten Wert zurückschreibt, kann mit langsamem Ziehen nie von der Stelle kommen.
 - **Höhe:** Die Schrittknöpfe schrumpfen mit der Höhe (`clamp` in `reheinz.css`, 34 px bei 800 px Höhe); unter 690 px Höhe darf die Seite scrollen. Die Hauptansicht ist auf 426 × 803 ohne Scrollen geprüft.
 - heinzPAD `ui/muster.js`: `muster()` bereinigt bei jedem Aufruf neu und liefert ein neues Objekt. Spuren nie vor `aendern(...)` merken, sondern innerhalb neu holen (`spur(nr, true)`), sonst gehen Änderungen verloren.
+
+- **Wörterbücher auf dem Server (docHeinz, `dictserver.py`):** Ids der Server-Wörterbücher beginnen mit `s-`, lokale (IndexedDB) nie; `withServer(db)` in `tools/docheinz/mod/dictserver.js` entscheidet daran, wohin Umbenennen und Löschen gehen. `dictFind` fragt den Server nur, wenn der letzte `dictList` Server-Wörterbücher meldete (sonst kein Netzaufruf je Suchschlüssel). Das Parsing steht doppelt (JS in `tools/docheinz/mod/woerterbuch.js`, Python in `dictserver.py`): wer eines ändert, ändert das andere; `tests/test_dictserver.py` vergleicht beide. Lokal vorhandene Wörterbücher gleichen Inhalts liefern doppelte Treffer: lokale löschen, sobald das Server-Wörterbuch fertig ist.
+
