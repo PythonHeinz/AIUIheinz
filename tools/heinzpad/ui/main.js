@@ -1,0 +1,157 @@
+/* tools/heinzpad/ui/main.js – heinzPAD: Tastenfeld (4 Bänke × 16), Sets, Stopp für alles, Spiel-/Bearbeitungsmodus. */
+import { Heinz, HeinzStore, $ } from './base.js';
+import { D } from './i18n.js';
+import { S, KEY, t, msg, beiAenderung, emit, sichern, sofort, pad, padNr, padLeer, K, SP, GRENZEN, setVorladen, speicherInfo, usd, laden } from './state.js';
+import { neuesSet, setBereinigen, exportBauen, importPruefen } from '../mod/set.js';
+import * as Editor from './editor.js';
+
+function applyI18n() {
+    document.documentElement.lang = Heinz.lang;
+    document.querySelectorAll('[data-i]').forEach((e) => { e.textContent = t(e.getAttribute('data-i')); });
+    document.querySelectorAll('[data-ph]').forEach((e) => { e.placeholder = t(e.getAttribute('data-ph')); });
+    document.title = 'AIUIheinz · ' + t('title');
+}
+
+function raster() {
+    const g = $('grid'); g.textContent = '';
+    for (let i = 0; i < GRENZEN.bank; i++) {
+        const nr = padNr(i), p = pad(nr), b = document.createElement('button');
+        b.type = 'button'; b.className = 'hp-pad hp-c' + p.farbe + (p.klang ? '' : ' leer') + (S.sel === nr ? ' sel' : '') + (K.laeuft(nr) ? ' an' : '');
+        b.dataset.nr = nr; b.setAttribute('aria-label', t('padNr', { n: nr + 1 }) + (p.name ? ': ' + p.name : ''));
+        const n = document.createElement('i'); n.textContent = String(i + 1);
+        const l = document.createElement('span'); l.textContent = p.name || (p.klang ? '' : t('leerPad'));
+        b.append(n, l);
+        const meta = p.klang && S.klaenge.get(p.klang);
+        if (meta && meta.ki) { const k = document.createElement('em'); k.className = 'hp-ki'; k.textContent = 'KI'; b.appendChild(k); }
+        g.appendChild(b);
+    }
+    $('leer-hinweis').hidden = Object.values(S.set.pads).some((p) => p.klang);
+}
+function banken() {
+    const h = $('banken'); h.textContent = '';
+    for (let b = 0; b < 4; b++) {
+        const x = document.createElement('button'); x.type = 'button'; x.textContent = 'ABCD'[b]; x.setAttribute('aria-label', t('bank', { b: 'ABCD'[b] }));
+        x.className = S.bank === b ? 'on' : ''; x.addEventListener('click', () => { S.bank = b; Editor.schliessen(); sichern(); raster(); banken(); });
+        h.appendChild(x);
+    }
+}
+function modus() { document.querySelectorAll('#modus button').forEach((b) => b.classList.toggle('on', b.dataset.m === S.modus)); document.body.dataset.modus = S.modus; }
+function setLeiste() {
+    $('set-titel').textContent = S.set.name;
+    const w = $('set-wahl'); w.textContent = '';
+    S.sets.forEach((s) => { const o = document.createElement('option'); o.value = s.id; o.textContent = s.name; if (s.id === S.set.id) o.selected = true; w.appendChild(o); });
+    if (document.activeElement !== $('set-name')) $('set-name').value = S.set.name;
+    $('set-bpm').value = String(S.set.bpm); $('set-quant').checked = S.set.quant;
+    const i = speicherInfo();
+    $('set-info').textContent = t('info', { p: i.pads, k: i.klaenge, mb: i.mb }) + (i.mb > GRENZEN.speicherWarnMB ? ' · ' + t('warnRAM', { mb: i.mb }) : '');
+    $('kosten-summe').textContent = i.kosten > 0 ? t('kosten', { usd: usd(i.kosten) }) : '';
+    K.setzeTakt({ bpm: S.set.bpm, quant: S.set.quant });
+}
+
+async function setWechseln(s) {
+    await sofort();
+    K.stoppAlles(); Editor.schliessen(); S.set = s; S.bank = Math.min(S.bank, 3);
+    sichern(); setLeiste(); raster(); banken();
+    await setVorladen(); raster(); setLeiste();
+}
+async function listeLaden() { S.sets = (await SP.setListe()).map(setBereinigen).sort((a, b) => a.name.localeCompare(b.name)); }
+async function klaengeLaden() { S.klaenge = new Map((await SP.klangListe()).map((r) => [r.id, r])); }
+async function neuesSetAnlegen(teil) {
+    await sofort();
+    const s = Object.assign(neuesSet(t('setNeuName', { n: S.sets.length + 1 })), teil || {});
+    await SP.setLegen(s); await listeLaden(); await setWechseln(S.sets.find((x) => x.id === s.id));
+}
+
+function padEreignisse() {
+    const g = $('grid'), halten = new Map();
+    g.addEventListener('contextmenu', (e) => e.preventDefault());
+    g.addEventListener('pointerdown', (e) => {
+        const b = e.target.closest('.hp-pad'); if (!b) return;
+        e.preventDefault();
+        const nr = +b.dataset.nr, p = pad(nr);
+        K.starten();   // Kontext bei der ersten Berührung erzeugen/wecken, ohne zu warten
+        if (S.modus === 'bearbeiten' || !p.klang) { Editor.oeffnen(nr); raster(); return; }
+        const buf = K.gepuffert(p.klang);
+        if (buf) { K.druecken(nr, p, buf); if (p.modus === 'halten') halten.set(e.pointerId, nr); }
+        else laden(p.klang).then((bb) => { if (bb) K.druecken(nr, p, bb); });
+    });
+    const los = (e) => { if (halten.has(e.pointerId)) { K.loslassen(halten.get(e.pointerId)); halten.delete(e.pointerId); } };
+    g.addEventListener('pointerup', los); g.addEventListener('pointercancel', los); g.addEventListener('pointerleave', los);
+}
+
+function exportieren() {
+    (async () => {
+        const ids = Array.from(new Set(Object.values(S.set.pads).map((p) => p.klang).filter(Boolean))), klaenge = [];
+        for (const id of ids) {
+            const r = await SP.klangHolen(id); if (!r) continue;
+            const data = await new Promise((ok, no) => { const f = new FileReader(); f.onload = () => ok(String(f.result).split(',')[1] || ''); f.onerror = no; f.readAsDataURL(r.blob); });
+            klaenge.push({ id, name: r.name, art: r.art, ki: r.ki, modell: r.modell, prompt: r.prompt, mime: r.mime, data });
+        }
+        const blob = new Blob([JSON.stringify(exportBauen(S.set, klaenge))], { type: 'application/json' }), a = document.createElement('a');
+        a.href = URL.createObjectURL(blob); a.download = (S.set.name.replace(/[^\w\-]+/g, '_') || 'set') + '.heinzpad.json'; document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 4000); msg(t('exportOk'), '');
+    })().catch(() => msg(t('importFehler'), 'warn'));
+}
+async function importieren(datei) {
+    if (!datei) return;
+    let r;
+    try { r = importPruefen(JSON.parse(await datei.text())); } catch (e) { r = { ok: false }; }
+    if (!r.ok) { msg(t('importFehler'), 'warn'); return; }
+    const karte = {};
+    for (const k of r.klaenge) {
+        const bin = atob(k.data.replace(/\s/g, '')), u = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+        const blob = new Blob([u], { type: k.mime });
+        let dauer = 0, rate = 0, kan = 0;
+        try { await K.starten(); const b = await K.dekodieren(u.buffer.slice(0)); dauer = b.duration; rate = b.sampleRate; kan = b.numberOfChannels; } catch (e) { continue; }
+        karte[k.id] = await SP.klangLegen(blob, { name: k.name, art: k.art, ki: k.ki, modell: k.modell, prompt: k.prompt, dauer, rate, kanaele: kan });
+    }
+    Object.keys(r.set.pads).forEach((i) => { const p = r.set.pads[i]; p.klang = p.klang && karte[p.klang] ? karte[p.klang] : null; });
+    r.set.id = neuesSet().id;
+    await klaengeLaden(); await SP.setLegen(r.set); await listeLaden(); await setWechseln(S.sets.find((x) => x.id === r.set.id));
+    msg(t('importOk', { n: r.set.name, k: Object.keys(karte).length }), '');
+}
+
+let loeschen = 0;
+function leiste() {
+    $('set-wahl').addEventListener('change', () => setWechseln(S.sets.find((s) => s.id === $('set-wahl').value)));
+    $('set-neu').addEventListener('click', () => neuesSetAnlegen());
+    $('set-dup').addEventListener('click', () => neuesSetAnlegen({ name: t('setKopie', { n: S.set.name }).slice(0, 32), bpm: S.set.bpm, quant: S.set.quant, pads: JSON.parse(JSON.stringify(S.set.pads)) }));
+    $('set-del').addEventListener('click', async () => {
+        if (Date.now() - loeschen > 4000) { loeschen = Date.now(); msg(t('setLoeschFrage'), 'warn'); return; }
+        loeschen = 0; msg('', ''); const id = S.set.id; await SP.setLoeschen(id); await listeLaden();
+        if (!S.sets.length) { await neuesSetAnlegen(); } else await setWechseln(S.sets[0]);
+        await SP.aufraeumen(new Set(S.sets.flatMap((s) => Object.values(s.pads).map((p) => p.klang).filter(Boolean)))); await klaengeLaden(); setLeiste();
+    });
+    $('set-name').addEventListener('input', () => { S.set.name = $('set-name').value.slice(0, 32) || 'Set'; const e = S.sets.find((s) => s.id === S.set.id); if (e) e.name = S.set.name; $('set-titel').textContent = S.set.name; const o = Array.from($('set-wahl').options).find((x) => x.value === S.set.id); if (o) o.textContent = S.set.name; sichern(); });
+    $('set-bpm').addEventListener('change', () => { const v = parseInt($('set-bpm').value, 10); S.set.bpm = Math.min(GRENZEN.bpmMax, Math.max(GRENZEN.bpmMin, isFinite(v) ? v : 120)); setLeiste(); sichern(); });
+    $('set-quant').addEventListener('change', () => { S.set.quant = $('set-quant').checked; setLeiste(); sichern(); });
+    $('set-exp').addEventListener('click', exportieren);
+    $('set-imp').addEventListener('click', () => $('set-imp-datei').click());
+    $('set-imp-datei').addEventListener('change', () => { const f = $('set-imp-datei').files[0]; $('set-imp-datei').value = ''; importieren(f); });
+    $('stop').addEventListener('click', () => K.stoppAlles());
+    document.querySelectorAll('#modus button').forEach((b) => b.addEventListener('click', () => { S.modus = b.dataset.m; if (S.modus === 'spielen') Editor.schliessen(); modus(); }));
+}
+
+(async function init() {
+    Heinz.header({ sub: { en: D.en.sub, de: D.de.sub }, back: '/' });
+    await HeinzStore.open();
+    applyI18n();
+    const m = await SP.open();
+    if (m === 'memory') msg(t('storeMem'), 'warn');
+    await listeLaden(); await klaengeLaden();
+    const z = HeinzStore.get(KEY.zustand, null) || {};
+    if (!S.sets.length) { const s = neuesSet(t('setNeuName', { n: 1 })); await SP.setLegen(s); S.sets = [s]; }
+    S.set = S.sets.find((s) => s.id === z.set) || S.sets[0];
+    S.bank = Number.isInteger(z.bank) && z.bank >= 0 && z.bank < 4 ? z.bank : 0;
+    Editor.init(); padEreignisse(); leiste();
+    K.beiZustand((nr, an) => { const el = $('grid').querySelector('[data-nr="' + nr + '"]'); if (el) el.classList.toggle('an', an); });
+    beiAenderung(() => { raster(); setLeiste(); });
+    banken(); modus(); raster(); setLeiste();
+    Heinz.onLang(() => { applyI18n(); banken(); raster(); setLeiste(); });
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') sofort(); });
+    window.addEventListener('pagehide', sofort);
+    window.__heinzpadReady = true;
+    await setVorladen(); raster(); setLeiste();
+    window.__heinzpadGeladen = true;
+})();

@@ -1,0 +1,213 @@
+#!/usr/bin/env python3
+"""heinzPAD Phase 1 (tools/heinzpad/): Datenlogik (Node) und Oberfläche (Playwright, 426 x 803). Chromium im Container hat keinen Lautsprecher und kein Mikrofon:
+geprüft werden Logik, Ablage, Bedienung und dass nichts nach außen geht; Klang, Latenz, Aufnahme und Lyria nur am Pixel 9 Pro (docs/HANDYTEST.md HP1)."""
+import json, os, shutil, subprocess, sys, unittest
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.dont_write_bytecode = True
+from helpers import Server
+from playwright.sync_api import sync_playwright
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+NODE = shutil.which("node")
+URL = "/tools/heinzpad/index.html"
+
+JS_TEST = r"""
+import * as S from '%s/tools/heinzpad/mod/set.js';
+const ok = (c, m) => { if (!c) { console.error('FEHLER: ' + m); process.exit(1); } };
+const p = S.padBereinigen({ name: 'x'.repeat(40), farbe: 99, modus: 'quatsch', vol: 7, ton: 99, fadeIn: 99999, start: 5, ende: 2, klang: 5 });
+ok(p.name.length === 24 && p.farbe === 7 && p.modus === 'einmal' && p.vol === 1 && p.ton === 24 && p.fadeIn === 5000 && p.start === 0 && p.ende === 2 && p.klang === null, 'padBereinigen ' + JSON.stringify(p));
+ok(S.padBereinigen(null).modus === 'einmal', 'padBereinigen null');
+const s = S.setBereinigen({ id: 'a', name: 'n', bpm: 999, quant: 'ja', pads: { '0': { klang: 'k1' }, '64': {}, 'x': {}, '5': { name: 'b' } } });
+ok(s.bpm === 240 && s.quant === false && Object.keys(s.pads).join() === '0,5', 'setBereinigen ' + JSON.stringify(s));
+ok(S.naechsterSchlag(10, 10, 120) === 10 && Math.abs(S.naechsterSchlag(10.1, 10, 120) - 10.5) < 1e-9 && Math.abs(S.naechsterSchlag(10.5, 10, 120) - 10.5) < 1e-9, 'Schlagraster');
+const pl = S.plan({ start: 1, ende: 3, ton: 12, fadeOut: 5000 }, 10);
+ok(pl.start === 1 && pl.ende === 3 && pl.laenge === 2 && pl.rate === 2 && pl.uhr === 1 && pl.fadeOut === 0.5, 'plan ' + JSON.stringify(pl));
+ok(S.plan({ ende: 99 }, 4).ende === 4, 'Ende wird auf Puffer gekappt');
+ok(S.puffergroesseMB([{ dauer: 10, rate: 48000, kanaele: 2 }]) === 3.7, 'Puffergröße ' + S.puffergroesseMB([{ dauer: 10, rate: 48000, kanaele: 2 }]));
+const set = S.setBereinigen({ id: 's1', name: 'T', pads: { '0': { klang: 'a' }, '1': { klang: 'b' } } });
+const ex = S.exportBauen(set, [{ id: 'a', data: 'QUJD' }, { id: 'zz', data: 'QUJD' }]);
+ok(ex.format === 'heinzpad-set' && ex.klaenge.length === 1, 'Export nimmt nur genutzte Klänge');
+const im = S.importPruefen(JSON.parse(JSON.stringify(ex)));
+ok(im.ok && im.set.pads['0'].klang === 'a' && im.set.pads['1'].klang === null, 'Import entfernt Verweis auf fehlenden Klang');
+ok(!S.importPruefen({ format: 'x' }).ok && !S.importPruefen(null).ok && S.importPruefen({ format: 'heinzpad-set', version: 2 }).fehler === 'version', 'Import prüft Format');
+ok(S.importPruefen({ format: 'heinzpad-set', version: 1, set: {}, klaenge: [{ id: 'a', data: '<script>' }] }).klaenge.length === 0, 'Import lehnt Müll ab');
+""" % ROOT.replace("\\", "/")
+
+
+@unittest.skipUnless(NODE, "node fehlt")
+class Rechnen(unittest.TestCase):
+    def test_set_js(self):
+        p = os.path.join(ROOT, "tests", "_heinzpad1_tmp.mjs")
+        with open(p, "w", encoding="utf-8") as f:
+            f.write(JS_TEST)
+        try:
+            r = subprocess.run([NODE, p], capture_output=True, text=True)
+        finally:
+            os.remove(p)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
+
+class Oberflaeche(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.server = Server().start()
+        cls.pw = sync_playwright().start()
+        cls.browser = cls.pw.chromium.launch(args=["--autoplay-policy=no-user-gesture-required"])
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.browser.close(); cls.pw.stop(); cls.server.stop()
+
+    def seite(self, lang="en", ctx=None):
+        ctx = ctx or self.browser.new_context(viewport={"width": 426, "height": 803}, has_touch=True)
+        page = ctx.new_page()
+        self.fehler, self.extern = [], []
+        page.on("pageerror", lambda e: self.fehler.append(str(e)))
+        page.on("request", lambda r: self.extern.append(r.url) if not r.url.startswith(self.server.base) and not r.url.startswith("data:") and not r.url.startswith("blob:") else None)
+        page.add_init_script("if(!localStorage.getItem('heinz_settings')) localStorage.setItem('heinz_settings', JSON.stringify({lang:'%s'}))" % lang)
+        page.goto(self.server.base + URL)
+        page.wait_for_function("window.__heinzpadGeladen === true", timeout=8000)
+        return ctx, page
+
+    WAV = """(()=>{const sr=8000,n=sr/2,b=new ArrayBuffer(44+n*2),v=new DataView(b),w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i));};
+        w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+        for(let i=0;i<n;i++)v.setInt16(44+i*2,Math.sin(i/8)*12000,true);return new File([b],'ping.wav',{type:'audio/wav'});})()"""
+
+    def test_aufbau_leer_und_deutsch(self):
+        ctx, page = self.seite()
+        try:
+            self.assertIn("heinzPAD", page.title())
+            self.assertEqual(page.locator(".hp-pad").count(), 16)
+            self.assertEqual(page.locator("#banken button").count(), 4)
+            self.assertIn("Stop all", page.inner_text("#stop"))
+            self.assertTrue(page.is_visible("#stop"))
+            self.assertFalse(page.is_visible("#editor"))
+            self.assertIn("Tap an empty pad", page.inner_text("#leer-hinweis"))
+            self.assertEqual(self.fehler, [])
+            self.assertEqual(self.extern, [])
+        finally:
+            ctx.close()
+        ctx, page = self.seite("de")
+        try:
+            self.assertIn("Alles stoppen", page.inner_text("#stop"))
+            self.assertIn("Spielen", page.inner_text("#modus"))
+        finally:
+            ctx.close()
+
+    def test_datei_zuweisen_speichern_und_neu_laden(self):
+        ctx, page = self.seite()
+        try:
+            page.click(".hp-pad >> nth=0")
+            self.assertTrue(page.is_visible("#editor"))
+            page.fill("#ed-name", "Ping")
+            page.evaluate("""async () => { const f = %s; const dt = new DataTransfer(); dt.items.add(f); const i = document.getElementById('ed-datei'); i.files = dt.files; i.dispatchEvent(new Event('change')); }""" % self.WAV)
+            page.wait_for_function("document.getElementById('ed-klang').textContent.includes('ping')", timeout=8000)
+            self.assertIn("Imported file", page.inner_text("#ed-klang"))
+            page.click("#ed-modus [data-m='schleife']")
+            page.fill("#ed-vol", "50"); page.dispatch_event("#ed-vol", "input")
+            page.click("#ed-zu")
+            self.assertIn("Ping", page.inner_text(".hp-pad >> nth=0"))
+            self.assertNotIn("leer", page.get_attribute(".hp-pad >> nth=0", "class").split())
+            page.wait_for_timeout(600)   # entprellte Sicherung
+            page.reload()
+            page.wait_for_function("window.__heinzpadGeladen === true", timeout=8000)
+            self.assertIn("Ping", page.inner_text(".hp-pad >> nth=0"))
+            self.assertIn("1 sounds", page.text_content("#set-info"))
+            page.click("#modus [data-m='bearbeiten']")
+            page.click(".hp-pad >> nth=0")
+            self.assertEqual(page.input_value("#ed-vol"), "50")
+            self.assertIn("on", page.get_attribute("#ed-modus [data-m='schleife']", "class"))
+            self.assertEqual(self.fehler, [])
+            self.assertEqual(self.extern, [])
+        finally:
+            ctx.close()
+
+    def test_antippen_schleife_und_stopp(self):
+        ctx, page = self.seite()
+        try:
+            page.click(".hp-pad >> nth=0")
+            page.evaluate("""async () => { const f = %s; const dt = new DataTransfer(); dt.items.add(f); const i = document.getElementById('ed-datei'); i.files = dt.files; i.dispatchEvent(new Event('change')); }""" % self.WAV)
+            page.wait_for_function("document.getElementById('ed-klang').textContent.includes('ping')", timeout=8000)
+            page.click("#ed-modus [data-m='schleife']"); page.click("#ed-zu")
+            page.click("#modus [data-m='spielen']")
+            page.dispatch_event(".hp-pad >> nth=0", "pointerdown")
+            page.wait_for_function("document.querySelector('.hp-pad').classList.contains('an')", timeout=4000)
+            page.click("#stop")
+            page.wait_for_function("!document.querySelector('.hp-pad').classList.contains('an')", timeout=4000)
+            self.assertEqual(self.fehler, [])
+        finally:
+            ctx.close()
+
+    def test_sets_export_import_und_bpm(self):
+        ctx, page = self.seite()
+        try:
+            page.click("#setleiste summary")
+            page.fill("#set-name", "Regen"); page.fill("#set-bpm", "90"); page.dispatch_event("#set-bpm", "change"); page.check("#set-quant")
+            page.click("#set-neu")
+            page.wait_for_function("document.getElementById('set-wahl').options.length === 2", timeout=4000)
+            page.select_option("#set-wahl", label="Regen")
+            page.wait_for_function("document.getElementById('set-bpm').value === '90'", timeout=4000)
+            self.assertTrue(page.is_checked("#set-quant"))
+            with page.expect_download() as d:
+                page.click("#set-exp")
+            data = json.load(open(d.value.path(), encoding="utf-8"))
+            self.assertEqual((data["format"], data["version"], data["set"]["name"], data["set"]["bpm"]), ("heinzpad-set", 1, "Regen", 90))
+            page.set_input_files("#set-imp-datei", {"name": "falsch.json", "mimeType": "application/json", "buffer": b'{"a":1}'})
+            page.wait_for_function("document.getElementById('msg').textContent.includes('not a heinzPAD set')", timeout=4000)
+            page.set_input_files("#set-imp-datei", {"name": "ok.json", "mimeType": "application/json", "buffer": json.dumps(data).encode()})
+            page.wait_for_function("document.getElementById('set-wahl').options.length === 3", timeout=4000)
+            self.assertEqual(self.fehler, [])
+            self.assertEqual(self.extern, [])
+        finally:
+            ctx.close()
+
+    def test_ki_klang_ohne_online_und_ohne_schluessel(self):
+        ctx, page = self.seite()
+        try:
+            page.click(".hp-pad >> nth=0")
+            page.click("#ed-cloud summary")
+            self.assertTrue(page.is_disabled("#cl-go"))
+            self.assertIn("Online is off", page.inner_text("#cl-status"))
+            self.assertIn("0.04", page.inner_text("#cl-preis"))
+            self.assertEqual(self.extern, [])
+        finally:
+            ctx.close()
+
+    def test_ki_klang_simuliert(self):
+        ctx = self.browser.new_context(viewport={"width": 426, "height": 803}, has_touch=True)
+        ctx.add_init_script("localStorage.setItem('heinz_online','true');localStorage.setItem('heinz_keys', JSON.stringify({google:'TESTKEY'}))")
+        page_calls = []
+        wav = """(()=>{const sr=8000,n=sr/4,b=new Uint8Array(44+n*2),v=new DataView(b.buffer),w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i));};
+            w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+            for(let i=0;i<n;i++)v.setInt16(44+i*2,Math.sin(i/6)*9000,true);let s='';b.forEach(x=>s+=String.fromCharCode(x));return btoa(s);})()"""
+        ctx_, page = self.seite("en", ctx)
+        try:
+            b64 = page.evaluate(wav)
+            def antwort(route):
+                page_calls.append(route.request.post_data)
+                route.fulfill(status=200, content_type="application/json", body=json.dumps({"steps": [{"type": "model_output", "content": [{"type": "audio", "data": b64}, {"type": "text", "text": "ok"}]}]}))
+            page.route("**/v1beta/interactions", antwort)
+            page.click(".hp-pad >> nth=0")
+            page.click("#ed-cloud summary")
+            page.wait_for_function("!document.getElementById('cl-go').disabled", timeout=4000)
+            page.fill("#cl-text", "soft rain")
+            page.click("#cl-go")
+            try:
+                page.wait_for_function("document.getElementById('cl-status').textContent.includes('AI-generated')", timeout=8000)
+            except Exception:
+                self.fail("Status: " + page.inner_text("#cl-status") + " | Fehler: " + str(self.fehler))
+            self.assertEqual(len(page_calls), 1)
+            body = json.loads(page_calls[0])
+            self.assertEqual(body["model"], "lyria-3-clip-preview")
+            self.assertIn("soft rain", json.dumps(body["input"]))
+            self.assertIn("no vocals", json.dumps(body["input"]).lower())
+            self.assertIn("AI-generated · lyria-3-clip-preview", page.inner_text("#ed-klang"))
+            page.click("#ed-zu")
+            self.assertIn("KI", page.inner_text(".hp-pad >> nth=0"))
+            self.assertEqual(self.fehler, [])
+        finally:
+            ctx.close()
+
+
+if __name__ == "__main__":
+    unittest.main()

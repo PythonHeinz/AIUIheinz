@@ -139,3 +139,12 @@ Wer ein lokales Modell anspricht (jede Seite, jedes neue Tool), liest zuerst `do
 - Ziele: `glocke` (Verlauf, Zähler), `band` (Frage oder Fehler, bleibt als Band, nichts wird gespeichert), `dauerhaft`, `menue`. Info läuft nach 300 s ab und fällt nach dem Lesen weg; Warnung bleibt, bis gelesen (mit `bleibt: 'bisErledigt'` bis erledigt oder bestätigt); Fehler bleiben bis `erledige`. Mehrere Meldungen derselben id (Heinz-Chat-Fehler) bekommen eine `instanz`.
 - Zeitabläufe laufen über einen einzigen Timer, der nur während Hörern (`beiAenderung`) aktiv ist; Tests injizieren `jetzt` und `timer`. Eine Seite, die die Glocke zeichnet, ruft `zustand()` bei jeder Änderung und blendet ohne Hörer nichts selbst aus.
 - **Glocke (Schritt 2, 01.12.2026):** Eine Seite baut sie mit `baueGlocke` (`lib/shared/glocke.js`) und `neueMeldungen`; im Dashboard läuft alles über `lib/dashboard/meldungen.js` (`melde(id, { key | text, art, instanz })`, `erledige(id)`). Neue Meldung = Zeile in `lib/data/meldungen.json` plus Aufruf, nie wieder ein Band. Der Schlüssel `key` liefert beide Sprachen, `text` nur die aktuelle. Das Blatt ist ein `.bsheet`; Öffnen und Schließen (Glocke, Hintergrund, Escape) erkennt `baueGlocke` am Stil `.open`, dabei gelten Meldungen als gelesen und gelesene Infos fallen weg. Meldungen vor dem Start der Zentrale (Speicherproblem beim Öffnen) warten in `meldungen.js`. Tests lesen die Zeilen mit `glocke_zeile/glocke_text/glocke_wait/glocke_leer` (`tests/helpers.py`); die Liste zeigt nur die letzten drei, ein Test, der mehr als drei Meldungen erwartet, öffnet „Mehr“.
+
+## Seiten in tools/<id>/ und Fundament-Daten (seit 01.12.2026)
+`HeinzCaps.load()` holt `/lib/capabilities.json` absolut. Ein relativer Pfad liefert aus Unterordnern 404 und stillschweigend „Preis unbekannt“. Neue Fundament-Funktionen, die Dateien laden, nehmen immer Pfade mit führendem `/`.
+
+## Audio im Browser (heinzPAD)
+- Der `AudioContext` wird bei der ersten Berührung erzeugt (`K.starten()` ohne `await` im Handler, der Kontext liegt synchron vor dem ersten `await`) und bleibt offen. Dekodieren geht auch im schlafenden Kontext; zum Antippen den Puffer synchron mit `gepuffert(id)` holen.
+- Enden nicht über den Dauer-Parameter von `start()`, sondern mit `stop(wann + dauerAufDerUhr)`: der Zeitbezug bei geänderter Tonhöhe ist uneinheitlich.
+- Ein entprellter Speicherstand geht beim Setwechsel verloren: vor jedem Wechsel `sofort()` aufrufen und beim Ausblenden der Seite (`visibilitychange`, `pagehide`).
+

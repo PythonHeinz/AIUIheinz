@@ -30,6 +30,8 @@ class Klang(unittest.TestCase):
         def google(route):
             if route.request.method == "OPTIONS":
                 return route.fulfill(status=204, headers=CORS)
+            if not route.request.url.endswith('/v1beta/interactions'):   # die Seite holt nebenher die Modellliste
+                return route.fulfill(status=200, content_type='application/json', headers=CORS, body='{"models": []}')
             self.gesendet.append((route.request.url, route.request.headers.get("x-goog-api-key"), json.loads(route.request.post_data or "{}")))
             body = antwort if antwort is not None else {"steps": [{"type": "model_output", "content": [{"type": "text", "text": "[Intro]"}, {"type": "audio", "data": MP3}]}]}
             return route.fulfill(status=status, content_type="application/json", headers=CORS, body=json.dumps(body))

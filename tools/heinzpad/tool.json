@@ -1,0 +1,18 @@
+{
+  "id": "heinzpad",
+  "name": {
+    "en": "heinzPAD",
+    "de": "heinzPAD"
+  },
+  "desc": {
+    "en": "Pads with your own sounds, recordings and AI sounds, loops and sets. Plays offline.",
+    "de": "Tasten mit eigenen Klängen, Aufnahmen und KI-Klängen, Loops und Sets. Spielt offline."
+  },
+  "icon": "🥁",
+  "entry": "tools/heinzpad/index.html",
+  "color": "orange",
+  "status": "beta",
+  "order": 27,
+  "area": "tools",
+  "symbol": "i-volume"
+}

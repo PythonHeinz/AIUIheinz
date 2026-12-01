@@ -460,6 +460,16 @@
    "status": "beta",
    "stand": "2026-12-01 (Version 1.0)",
    "pfad": "Hub › Werkzeuge › AVprompt"
+  },
+  {
+   "id": "C36",
+   "file": "C36-heinzpad-tasten-mit-klaengen.md",
+   "typ": "aufgabe",
+   "titel_de": "heinzPAD: Tasten mit eigenen Klängen, Aufnahmen und KI-Klängen belegen",
+   "titel_en": "heinzPAD: fill pads with your own sounds, recordings and AI sounds",
+   "status": "beta",
+   "stand": "2026-12-01 (Version 1.0)",
+   "pfad": "Hub › Werkzeuge › heinzPAD"
   }
  ]
 }

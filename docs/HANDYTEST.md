@@ -596,6 +596,18 @@ Der Prüfstand ist **nicht im Hub**. Nach `git pull` und `bash start.sh` die Adr
 **Ergebnis 01.12.2026, 14:09 (Entwickler, erster Durchlauf):** Kontext 48 kHz, `baseLatency` 5 ms, **`outputLatency` 176 ms**, Zustand `running`, `renderCapacity` nein, AudioWorklet ja. 64 Stimmen knacksten, 32 klangen sauber (8 und 16 ohne Eintrag); Start aller Stimmen unter 17 ms; WAV 5 s dekodiert in 29,5 ms; Mikrofon war schon erteilt (385 ms). **Im Bericht fehlten Tippen und Rundlauf:** Fehler im Prüfstand („Median undefined“), am 01.12.2026 behoben; Block 1, 2, 4 (App-Wechsel), 5 und 6 mit eigenen Dateien stehen noch aus. Offen: Ob beim Durchlauf Kopfhörer (Bluetooth) verbunden waren; die 176 ms sind sonst auffällig hoch.
 **Ergebnis 01.12.2026, 14:12 (Entwickler, zweiter Durchlauf, keine Kopfhörer):** `outputLatency` jetzt **25 ms** (der erste Wert von 176 ms stand vor dem ersten Abspielen und war kein Dauerwert). **Antippen (n=23): Ereignis Median 16,1 ms (p95 22,9, max 27,1); Ereignis + Ausgabe Median 45,6 ms (p95 52,4, max 57,1).** App-Wechsel: Seite 2:37 min im Hintergrund (`hidden`), danach `visible`, Kontext in beiden Fällen `running`; **der Dauerton lief im Hintergrund und bei gesperrtem Bildschirm weiter (Entwickler, 14:13)**. Der Eintrag „Seite geladen – reload“ kam vom Neuladen für die Fehlerkorrektur, nicht von Android. Noch offen: App aus der Übersicht wischen, Stimmen 8 und 16 mit Urteil, Tonleiter, Dekodieren eigener Dateien, Rundlauf.
 
+## HP1 heinzPAD, Tasten und Lyria (Strang AIUIheinz-Soundboard, Phase 1, 01.12.2026, nur simuliert getestet; nichts am Gerät)
+Nach `git pull` und `bash start.sh`: Hub › Werkzeuge › heinzPAD.
+- HP1.1: Taste 1 antippen, „Datei …“, eine kurze Audiodatei wählen. Name und Klang erscheinen; „Anhören“ klingt richtig.
+- HP1.2: Modus „Schleife“, „Fertig“, im Modus „Spielen“ tippen: Schleife läuft, erneutes Tippen beendet sie. „Alles stoppen“ beendet sofort. Modus „Halten“: Ton nur solange der Finger liegt.
+- HP1.3: Zuschnitt und Tonhöhe (+12 klingt eine Oktave höher, kürzer), Ein- und Ausblenden hörbar.
+- HP1.4: BPM 100, „Auf Takt einrasten“ an, zwei Tasten im Takt tippen: starten sie auf dem Schlag? Fühlt sich die Wartezeit störend an?
+- HP1.5: „Aufnehmen“: Mikrofon erlauben, zwei Sekunden sprechen, „Stopp“, Taste spielt die Aufnahme.
+- HP1.6: Online erlauben an, Google-Schlüssel gespeichert: „KI-Klang“, Modell Lyria 3 Clip, „A single dry kick drum hit“ beschreiben, Preis auf dem Knopf notieren, „Erzeugen“. Notieren: Dauer bis zum Klang, wie lang ist er (soll 30 s sein), taugt er als Einzelklang (Zuschnitt), Vermerk „KI-erzeugt“, Kosten in der Google-Abrechnung.
+- HP1.7: Set benennen, exportieren, Seite neu laden, Set importieren (neue Kopie mit Klängen); Seite neu laden: alles noch da. Zwölf Klänge laden: Info „im Speicher“ plausibel?
+- HP1.8: Ton läuft weiter, wenn die App im Hintergrund oder der Bildschirm gesperrt ist (wie HP0, jetzt mit Schleife).
+**Ergebnis:** steht aus.
+
 ## Anbieter-Schicht (JSON-Modus, Zeitgrenze, Fehlerart) – 01.12.2026
 Seite `http://localhost:3000/tools/models/json-probe.html`. Am Gerät bestätigt (Entwickler, 01.12.2026): Ollama `qwen2.5:3b` mit Schema, Zeitgrenze 5 s (`zeit`), falscher Groq-Schlüssel (`key`), Flugmodus (`netz`), „Online erlauben“ aus (`aus`), Google kompatibel und nativ mit Schema. Offen: OpenRouter, Groq, Mistral mit gültigem Schlüssel; `leer`, `zu-lang` und `format` nur simuliert getestet.
 
