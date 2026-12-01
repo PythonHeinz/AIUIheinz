@@ -5,7 +5,7 @@ Projekt „Heinz UI“: Weboberfläche für lokale Modelle (Ollama in Termux, Pi
 ## Aktive Arbeit
 Jeder Strang trägt vor der ersten Änderung eine Zeile ein (Datum, Strangname, Vorhaben, berührte Dateien), pusht sofort und löscht die Zeile nach dem Push. Zeilen älter als 24 Stunden gelten als verwaist; vor dem Entfernen den Entwickler fragen.
 Aktuell:
-- 01.12.2026, AIUIheinz-Modelle: Modellverzeichnis Stufe 2 (Ollama-Modelle laden und löschen); **berührt Fundament** (Freigabe des Entwicklers 14:17): `lib/providers.js` (nur neue `pull`, `remove`), `tools/models/`, `tests/`, Doku; `server.py` nicht.
+- 01.12.2026, AIUIheinz-Modelle: Browser-Übersetzungsangebot aus (Freigabe des Entwicklers 14:47); **berührt Fundament**: nur `Heinz.header` in `lib/core.js` (setzt `translate="no"`), `tests/`, Doku.
 
 
 
