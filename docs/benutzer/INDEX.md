@@ -41,12 +41,16 @@ Einstieg für das Handbuch. Kapitel, die noch nicht geschrieben sind, stehen als
 | ein Problem finden und lösen | B12 |
 | als App auf den Startbildschirm legen, Einrichtungsassistent, erster Test | B7 bis B9 (folgt, Phase 2) |
 
-## Benutzen (folgt, Phase 2)
+## Benutzen
 
 | Ich möchte … | Kapitel |
 |---|---|
-| mein erstes Gespräch im Heinz Chat führen | C1 (folgt) |
-| Unterhaltungen verwalten | C2 (folgt) |
-| eine Konfiguration anlegen, zuweisen, bearbeiten, exportieren | C3 bis C6 (folgt) |
-| im Dashboard ein Modell einstellen | C7 (folgt) |
-| Engine oder Modell wechseln | C8 (folgt) |
+| mein erstes Gespräch im Heinz Chat führen | C1 |
+| Unterhaltungen verwalten (umbenennen, anpinnen, exportieren, löschen) | C2 |
+| eine Konfiguration anlegen | C3 |
+| dem Heinz Chat eine Konfiguration zuweisen | C4 |
+| eine Konfiguration bearbeiten, umbenennen oder löschen | C5 |
+| eine Konfiguration exportieren, importieren oder als Modelfile ausgeben | C6 |
+| im Dashboard ein Modell einstellen (Person, Prompt, Ton, Laufzeit) | C7 |
+| Engine oder Modell wechseln | C8 |
+| weitere Anwendungsfälle (C9 bis C25) | folgen |
