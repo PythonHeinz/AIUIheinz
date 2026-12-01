@@ -1,20 +1,27 @@
-# Auftrag: Sicherung der Browserdaten (Hub, Werkzeuge)
+# Auftrag: Serverdateien als Hauptablage im Hub (statt Browserspeicher)
 
-Anlass (01.12.2026, Entwickler): Beim Löschen der Websitedaten für `localhost:3200` hat Chrome die Daten von `localhost` insgesamt entfernt; alle Unterhaltungen des Hub waren weg. Browserspeicher gilt hier für alle Ports eines Hosts, es gibt keine Wiederherstellung.
+Anlass (01.12.2026, Entwickler): Beim Löschen der Websitedaten für `localhost:3200` hat Chrome die Daten von `localhost` insgesamt entfernt (alle Ports eines Hosts); Unterhaltungen und die eBook-Bibliothek in docHeinz waren weg, es gibt keine Wiederherstellung. **Entscheidung des Entwicklers:** Modelle, Zuweisungen und Einstellungen sowie die eBooks sollen nicht im Browser gespeichert werden.
 
 ## Ziel
-Eigene Daten dürfen nie nur im Browserspeicher liegen. Ein Verlust des Browserspeichers kostet höchstens die Zeit seit der letzten Sicherung.
+Im Hub liegt alles, was der Entwickler behalten will, als Dateien in `data/` auf dem Handy (Termux, vom Server geschrieben). Der Browser hält höchstens eine schnelle Kopie und kann jederzeit geleert werden, ohne dass etwas verloren geht.
 
-## Umfang
-- Unterhaltungen, Ergebnisse, Einstellungen (`heinz_settings`, Engines ohne Schlüssel), Eigenes aus WikiHeinz („Mein Wiki“), heinzPAD (Pads, Muster), docHeinz (Bibliothek, Leseposition), Sheet-Listen. Nicht: Wikipedia-Import (neu erzeugbar), Medien-Cache, API-Schlüssel (Absicht, siehe Datenschutz).
-- Eine Sicherung als eine Datei (`heinz-sicherung-<datum>.json` oder Zip) über das bestehende Backup (`HeinzStore`, Info-Menü); Import stellt alles wieder her.
+## Ausnahme
+INCIheinz (eigenständige App, Pages-Adresse) bleibt beim Browserspeicher; dort sind Import und Export wesentliche Funktionen (Sicherung als Datei, Bestandstabelle als CSV). Ein regelmäßiger Hinweis zum Sichern ist dort ausreichend.
+
+## Umfang (Reihenfolge nach Wichtigkeit)
+1. **Modelle und Zuweisungen:** Auswahl je Modus/Werkzeug, eigene Engines (`heinz_engines`, Schlüssel getrennt und nur auf dem Gerät), Einstellungen (`heinz_settings`), Presets, Wissensschalter.
+2. **eBooks (docHeinz):** Bibliothek, Dateien, Leseposition, Notizen, Lesezeichen; die Bücher selbst als Dateien unter `data/` (nicht als Blob im Browser), der Browser holt sie über den Server.
+3. **Unterhaltungen, Ergebnisse, Postfach:** wie bisher aus `HeinzStore`, aber mit dem Server als Hauptablage.
+4. **Eigenes aus WikiHeinz („Mein Wiki“), heinzPAD (Pads, Muster), Sheet-Listen.**
+Nicht: Wikipedia-Import als Browserdatenbank (Variante B liest die ZIM auf dem Server; Variante A ist neu erzeugbar), API-Schlüssel in Sicherungsdateien (Datenschutz).
 
 ## Schritte
-1. Server-Weg: `server.py` bekommt `POST /api/sicherung` und `GET /api/sicherung`, schreibt nach `data/sicherung/` (außerhalb Browser, nicht im Repo, `.gitignore`). Die Seite sichert automatisch nach Änderungen (mit Verzögerung) und beim Verlassen, solange der Server läuft.
-2. Wiederherstellung beim Start: Ist der Browserspeicher leer und liegt eine Sicherung im Server, fragt der Hub „Sicherung wiederherstellen?“.
-3. Mehrere Stände (die letzten 7), Größe begrenzt, Datei prüfbar (Version, Zähler).
-4. Hinweis im Hub, wenn die letzte Sicherung älter als 7 Tage ist.
-5. Tests: Sicherung schreiben, Speicher leeren, wiederherstellen, Rundlauf gleich; Fehlerfälle (Server aus, Datei beschädigt).
+1. **Entwurf (Fundament, Freigabe des Entwicklers vorher):** Ablageschicht in `lib/store.js`: austauschbarer Speicher-Teil (`setBackend`, schon vorgesehen) bekommt einen Server-Teil: Lesen beim Start vom Server, Schreiben nach jeder Änderung (mit Verzögerung), Browser nur Zwischenspeicher. Server: `GET/PUT /api/speicher/<bereich>` in `server.py`, Dateien in `data/speicher/`, atomar geschrieben (erst Temp-Datei, dann umbenennen), Pfade nur aus festen Bereichsnamen, nie vom Client (Regel wie bei der ZIM).
+2. **Wiederherstellung:** Ist der Browserspeicher leer, liest die Seite einfach vom Server; kein Sonderweg nötig.
+3. **Mehrere Stände:** Server hält die letzten 7 Tagesstände je Bereich (`data/speicher/_alt/`), Größe begrenzt.
+4. **Ohne Server:** Läuft der Hub ohne `server.py` (reine Dateiauslieferung), bleibt der Browserspeicher wie heute, mit deutlichem Hinweis „nicht gesichert“.
+5. **eBooks:** Import legt die Datei auf dem Server ab; Bibliothek und Leseposition als Dateien; das Löschen im Browser betrifft nur den Zwischenspeicher.
+6. **Tests:** Schreiben, Browserspeicher leeren, Rundlauf gleich; Server aus; beschädigte Datei; gleichzeitige Seiten; Berechtigungen (nur `localhost`, keine Anfrage nach außen).
 
 ## Regeln
-Fundament (`lib/store.js`, `server.py`, Hub): nur ein Strang zur Zeit, vorher fragen. Ohne Haken „Online erlauben“ keine Anfrage nach außen (die Sicherung geht nur an `localhost`). Texte EN und DE.
+Fundament (`lib/store.js`, `server.py`, Hub): nur ein Strang zur Zeit, vorher mit dem Entwickler abstimmen. Ohne Haken „Online erlauben“ keine Anfrage nach außen (der Server liegt auf dem Gerät). Texte EN und DE. `data/` bleibt in `.gitignore`. Bei Änderungen an `HeinzStore` die Tests `test_store.py` und die Seitentests erweitern.
