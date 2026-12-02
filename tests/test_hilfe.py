@@ -53,7 +53,7 @@ class HilfePageTests(unittest.TestCase):
         self.errors = []
         page.on("pageerror", lambda e: self.errors.append(str(e)))
         self.outside = []
-        page.on("request", lambda r: self.outside.append(r.url) if not r.url.startswith(self.server.base) and not r.url.startswith("data:") else None)
+        page.on("request", lambda r: self.outside.append(r.url) if not r.url.startswith(self.server.base) and "localhost:11434" not in r.url and "127.0.0.1:9379" not in r.url and not r.url.startswith("data:") else None)   # local engines are not outside
         return ctx, page
 
     def test_ask_find_chapter_open_and_honest_empty(self):
