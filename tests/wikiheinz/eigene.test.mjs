@@ -67,3 +67,12 @@ test('Module: Text entsteht aus den Modulen, Export/Wiederherstellen, Textbearbe
     assert.equal((await W.seiten(sp2, Q))[0].module.length, 2);
     const e2 = await W.speichere(sp, Q, { titel: 'Mit Modulen', text: 'frei' }, 'd2'); assert.deepEqual(e2.module, []);
 });
+
+test('Handbuch-Wiki (docs/meinwiki/heinz-handbuch.json) lässt sich wiederherstellen, Seiten tragen gültige Module', async () => {
+    const { readFileSync } = await import('node:fs'), json = readFileSync(new URL('../../docs/meinwiki/heinz-handbuch.json', import.meta.url), 'utf8');
+    const sp = neuerSpeicher(), n = await W.wiederherstellen(sp, Q, json), s = await W.seiten(sp, Q);
+    assert.ok(n >= 40); assert.equal(s.length, n);
+    const a = s.filter(x => x.typ === 'anleitung'); assert.ok(a.length > 20);
+    for (const x of s) { assert.ok(x.module.length >= 2, x.t); assert.ok(x.x.length > 100, x.t); }
+    assert.ok(a.every(x => x.module.some(m => m.t === 'schritt')), 'jede Anleitung hat Schrittmodule');
+});

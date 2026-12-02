@@ -1,0 +1,113 @@
+#!/usr/bin/env python3
+"""Baut aus dem Handbuch (docs/benutzer/*.md, feste Kapitelvorlage) ein WikiHeinz-Wiki mit fertigen Modulen:
+docs/meinwiki/heinz-handbuch.json (Format "wikiheinz-1"; WikiHeinz > Mein Wiki > Wiederherstellen).
+Aufgabenkapitel werden Anleitungen (Ziel, Voraussetzungen, je Schritt ein Modul, Erfolgskontrolle, je Symptom ein Hinweis), Konzept- und Referenzkapitel Begriffe mit Textmodulen.
+Aufruf: python3 tools/wikiheinz/make_handbuch_wiki.py  (die Handbuchdateien werden nur gelesen)"""
+import glob, json, os, re
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+SRC, OUT = os.path.join(ROOT, "docs", "benutzer"), os.path.join(ROOT, "docs", "meinwiki", "heinz-handbuch.json")
+DATE = "2026-12-02"
+WARN = re.compile(r"^(Achtung|Warnung|Vorsicht)\s*:\s*", re.I)
+n = [0]
+
+
+def clean(s):
+    s = re.sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", s)
+    return re.sub(r"[*`]|^>\s*", "", s).strip()
+
+
+def mod(t, titel, text, nr=None):
+    n[0] += 1
+    m = {"id": "h%d" % n[0], "t": t, "titel": titel, "text": text.strip()}
+    if nr:
+        m["nr"] = nr
+    return m
+
+
+def sections(body):
+    out, cur = [], ["", []]
+    for line in body.split("\n"):
+        m = re.match(r"^##\s+(.*)$", line)
+        if m:
+            out.append(cur); cur = [m.group(1).strip(), []]
+        else:
+            cur[1].append(line)
+    out.append(cur)
+    return [(h, [l for l in ls]) for h, ls in out if h or any(l.strip() for l in ls)]
+
+
+def tabelle(lines):
+    rows = [[clean(c) for c in l.strip().strip("|").split("|")] for l in lines if l.strip().startswith("|")]
+    return [r for r in rows[2:] if any(r)] if len(rows) > 2 else [], rows[0] if rows else []
+
+
+def modules(head, secs):
+    out = []
+    for h, ls in secs:
+        low = h.lower()
+        if low.startswith("stand und status") or low == "siehe auch":
+            continue
+        txt = [l for l in ls if l.strip()]
+        h = h or "Einleitung"; low = h.lower()
+        if not txt:
+            continue
+        if low == "schritte":
+            nr = 0
+            for l in ls:
+                m = re.match(r"^\d+\.\s+(.*)$", l)
+                if m:
+                    nr += 1; out.append(mod("schritt", "", clean(m.group(1)), nr))
+                elif out and out[-1]["t"] == "schritt" and l.strip():
+                    out[-1]["text"] += "\n" + clean(re.sub(r"^\s*[-*]\s+", "", l))
+        elif low.startswith("wenn etwas nicht klappt"):
+            rows, kopf = tabelle(ls)
+            for r in rows:
+                if len(r) >= 3:
+                    out.append(mod("hinweis", r[0], "Ursache: %s\nLösung: %s" % (r[1], r[2])))
+                elif r:
+                    out.append(mod("hinweis", r[0], " ".join(r[1:])))
+            rest = [clean(l) for l in ls if l.strip() and not l.strip().startswith("|")]
+            if rest:
+                out.append(mod("notiz", "Wenn etwas nicht klappt", "\n".join(rest)))
+        elif any(l.strip().startswith("|") for l in ls):
+            rows, kopf = tabelle(ls)
+            for r in rows:
+                if len(r) >= 2:
+                    out.append(mod("text", r[0], " – ".join(r[1:])))
+        else:
+            zeilen = [clean(re.sub(r"^\s*[-*]\s+", "", l)) for l in txt]
+            if low == "voraussetzungen" or all(re.match(r"^\s*[-*]\s", l) for l in txt):
+                out.append(mod("liste", h, "\n".join(zeilen)))
+            else:
+                out.append(mod("text", h, "\n".join(zeilen)))
+    for m in out:
+        if m["t"] != "warnung" and WARN.match(m["text"]):
+            m["t"] = "warnung"; m["titel"] = "Sicherheitshinweis"; m["text"] = WARN.sub("", m["text"])
+    return out
+
+
+def page(path):
+    text = open(path, encoding="utf-8").read()
+    mm = re.match(r"---\n(.*?)\n---\n", text, re.S)
+    head = dict((k.strip(), v.strip()) for k, _, v in (l.partition(":") for l in mm.group(1).split("\n")))
+    body = re.sub(r"^# [^\n]*\n*", "", text[mm.end():].strip(), count=1).strip()
+    aufgabe = head.get("typ") == "aufgabe"
+    tags = ["handbuch"] + [t.strip() for t in head.get("tags", "").strip("[]").split(",") if t.strip()]
+    kz = [{"key": "Kapitel", "val": head.get("id", ""), "einheit": ""}]
+    if head.get("pfad") and head["pfad"] != "außerhalb der App":
+        kz.append({"key": "Pfad in der App", "val": head["pfad"], "einheit": ""})
+    return {"titel": head["titel_de"], "text": body, "tags": tags, "links": [], "herkunft": None, "erstellt": DATE, "geaendert": DATE,
+            "typ": "anleitung" if aufgabe else "begriff", "domaene": "it_elektronik", "kennzahlen": kz, "medien": [],
+            "module": modules(head, sections(body)), "roh": ""}
+
+
+def build():
+    files = [f for f in sorted(glob.glob(os.path.join(SRC, "*.md"))) if not os.path.basename(f).startswith(("_", "README", "INDEX"))]
+    return json.dumps({"format": "wikiheinz-1", "quelle": {"id": "mein-wiki", "name": "Mein Wiki"}, "seiten": [page(f) for f in files]}, ensure_ascii=False, indent=1) + "\n"
+
+
+if __name__ == "__main__":
+    with open(OUT, "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(build())
+    print("heinz-handbuch.json geschrieben")

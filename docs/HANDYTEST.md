@@ -680,3 +680,5 @@ Voraussetzung: `git pull`, `bash start.sh`. Dateien aus `~/storage/downloads` na
 - WH4d: Mehrere Screenshots einer Anleitung (beliebige Reihenfolge) einlesen/einfügen → Erfassen: Schritte aufsteigend, keine Uhrzeit/Akku-Zeilen, doppelter Schritt zusammengeführt. (Nur simuliert getestet.)
 
 - WH5: Erfassen → Anleitung sortieren: Modul-Karten je Schritt, Warnungen als eigenes Modul; Art umstellen, verschieben, speichern; in Stöbern: Schritte nummeriert, Warnung roter Kasten. (Nur simuliert getestet.)
+
+- WH6: Mein Wiki › Wiederherstellen › `docs/meinwiki/heinz-handbuch.json` (47 Seiten). Eine Aufgabenseite öffnen: Schritte nummeriert, Symptome als Hinweise. Suche nach einer Funktion (z. B. „Konfiguration“) liefert die Kapitel. (Nur simuliert getestet.)
