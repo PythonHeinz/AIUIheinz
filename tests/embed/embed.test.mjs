@@ -42,7 +42,10 @@ test('vektor: normieren, kürzen, int8 und f32 ordnen gleich', () => {
 });
 test('schema: Vorsätze je Modell', () => {
     assert.equal(schemaFuer('embeddinggemma:latest').frage('x'), 'task: search result | query: x');
-    assert.equal(schemaFuer('embeddinggemma-2:270m').dok('t', 'Titel'), 'title: Titel | text: t');
+    assert.equal(schemaFuer('embeddinggemma:latest').dok('t', 'Titel'), 'title: Titel | text: t');
+    assert.equal(schemaFuer('embeddinggemma-2:270m').dok(' t ', 'Titel'), 'task: search result | text: t');
+    assert.equal(schemaFuer('embedding-gemma-v2.litertlm,gpu').frage('x'), 'task: search query | text: x');
+    assert.notEqual(schemaFuer('embeddinggemma-2:270m').id, schemaFuer('embeddinggemma').id);
     assert.equal(schemaFuer('nomic-embed-text').frage('x'), 'search_query: x');
     assert.equal(schemaFuer('unbekannt').frage('x'), 'x');
 });

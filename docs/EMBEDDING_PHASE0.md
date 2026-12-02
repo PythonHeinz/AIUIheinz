@@ -129,3 +129,4 @@ Fehlt EM1 bis EM3, bleibt jede Aufbauzeit in diesem Bericht Annahme.
 - **Alternative für große Quellen: Index auf dem PC bauen und aufs Handy kopieren** (Surface oder späterer PC, derselbe Modellname). Der Index ist reine Zahlen plus Beschreibung; dann braucht das Handy nur noch das Modell für die Frage (1,9 s). Erfordert Export/Import des Index (nicht gebaut, Fundament `lib/wissen`/Sicherung berührt, Rückfrage).
 - **Handbuch:** Embedding nicht ausliefern, bis die Umschreibungsfragen und echte Handyfragen das Messtor erreichen; der Baustein bleibt als abschaltbare Option.
 
+**Nachtrag 19:58:** Die LiteRT-LM-Doku nennt für EmbeddingGemma 2 andere Präfixe als Fassung 1: Dokument `task: search result | text: …`, Frage `task: search query | text: …`. `lib/embed/schema.js` unterscheidet jetzt beide (`embeddinggemma:latest` = Fassung 1 mit `title: … | text: …`). Der Ollama-Name `embeddinggemma-2:270m` wird als Fassung 2 behandelt (Annahme, am Gerät zu prüfen).
