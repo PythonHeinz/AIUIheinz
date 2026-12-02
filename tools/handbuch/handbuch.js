@@ -51,9 +51,9 @@ function renderCheck() {
     if (document.activeElement !== $('note')) $('note').value = m.note || '';
 }
 
-async function openChapter(id) {
+async function openChapter(id, deep) {
     const c = state.chapters.find((x) => x.id === id); if (!c) return;
-    if (history.state && history.state.hb) history.replaceState({ hb: 1, id: id }, ''); else history.pushState({ hb: 1, id: id }, '');
+    if (deep) history.replaceState({ hb: 1, id: id, deep: 1 }, ''); else if (history.state && history.state.hb) history.replaceState({ hb: 1, id: id, deep: history.state.deep }, ''); else history.pushState({ hb: 1, id: id }, '');
     state.cur = c; show('read'); $('doc').textContent = t('loading');
     $('meta').textContent = c.id + ' · ' + t(c.status) + ' · ' + c.stand;
     renderCheck();
@@ -91,9 +91,10 @@ function wire() {
     $('list').addEventListener('click', function (e) { const b = e.target.closest('.hb-row'); if (b) openChapter(b.dataset.id); });
     $('doc').addEventListener('click', function (e) { const a = e.target.closest('.hb-ref'); if (a) { e.preventDefault(); openChapter(a.dataset.ref); } });
     // Zurück aus einem Kapitel führt zur Kapitelliste, nicht aus dem Handbuch: Knopf, Pfeil der Kopfzeile und Zurück-Taste des Geräts
-    const toList = function () { show('list'); renderList(); };
+    const toList = function () { if (history.state && history.state.deep) history.replaceState(null, ''); show('list'); renderList(); };
     const inRead = function () { return !$('read-view').hidden; };
-    $('back-btn').addEventListener('click', function () { if (history.state && history.state.hb) history.back(); else toList(); });
+    // Direkt per Link geöffnetes Kapitel (?k=…): Zurück-Taste und Pfeil führen zur Seite davor (z. B. Kachel), der Knopf „Liste“ zur Kapitelliste
+    $('back-btn').addEventListener('click', function () { if (history.state && history.state.hb && !history.state.deep) history.back(); else toList(); });
     window.addEventListener('popstate', function () { if (inRead()) toList(); });
     $('app-header').addEventListener('click', function (e) {
         const a = e.target.closest('a.ib'); if (!a || !inRead()) return;
@@ -120,7 +121,7 @@ async function main() {
     } catch (e) { $('msg').textContent = t('fail', { m: e.message }); }
     renderList();
     const want = new URLSearchParams(location.search).get('k');
-    if (want) openChapter(want);
+    if (want) openChapter(want, true);
     Heinz.onLang(function () { renderList(); if (state.cur && !$('read-view').hidden) { renderCheck(); $('meta').textContent = state.cur.id + ' · ' + t(state.cur.status) + ' · ' + state.cur.stand; } });
     document.documentElement.setAttribute('data-hb', 'ready');
 }
