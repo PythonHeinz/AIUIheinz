@@ -136,3 +136,13 @@ test('kleine Quelle (T4-Wiki): Volltext findet „Vorwahluhr“ im Titel-Inneren
         assert.ok(/programmieren/.test(k.verwendet.find(q => q.q === 't4-wiki').auszug), 'passender Absatz statt Seitenanfang');
     }
 });
+
+test('Volltext gewichtet seltene Wörter: „T4“ auf jeder Seite zählt kaum, der Jargon-Titel gewinnt', async () => {
+    const sp = await aufbau(false);
+    await sp.quelleSetzen(neueQuelle({ id: 't4-wiki', name: 'T4-Wiki', anzahl: 6 }));
+    const fuell = (t) => e(t, 'Im T4 ist das VW T4 Thema. ' + t + ' beim T4.');
+    await sp.add('t4-wiki', [fuell('Scheibenwischer'), fuell('Kühlmittel'), fuell('Bremsen'), fuell('Kabelbaum'), e('Vorwahluhr', 'VW T4: die Standheizung wird über die programmierbare Uhr gesteuert.'), e('Radio', 'VW T4 Radio mit Standheizung-Hinweis.')]);
+    const { volltextFrage } = await import('../../lib/wissen/suche.js');
+    const r = await volltextFrage(sp, woerter('Wie kann ich in meinem VW T4 die Standheizung programmieren?'), { quellen: ['t4-wiki'] });
+    assert.equal(r[0].titel, 'Vorwahluhr');
+});
