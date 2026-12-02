@@ -149,6 +149,28 @@ class EmbedBrowserTests(unittest.TestCase):
             return { modell, dim: x.dim, model: x.model }; }""")
         self.assertEqual(r, {"modell": "embeddinggemma2", "dim": 2, "model": "embeddinggemma2"})
 
+    def test_pdf_reader_reads_pages_joins_hyphens_and_reports_scans(self):
+        import base64
+        pdf = bau_pdf([["Verbin-", "dung der Teile ist wichtig fuer das Buch.", "Zweite Zeile."], [], ["Dritte Seite (mit Klammern) und genug Text."]])
+        pg = self.page()
+        r = pg.evaluate("""async (b64) => {
+            const { liesPdf } = await import('/lib/embed/pdf.js');
+            const bytes = Uint8Array.from(atob(b64), c => c.charCodeAt(0)); const fort = [];
+            const x = await liesPdf(bytes, { id: 'buch1', onSeite: (p) => fort.push(p.seite) });
+            const { HeinzEmbed: E } = await import('/lib/embed/index.js');
+            const plan = await E.plane({ id: 'buch1', stand: 'v1', einheiten: x.einheiten, teilen: { max: 1200, min: 300 } });
+            return { x, fort, plan }; }""", base64.b64encode(pdf).decode())
+        x = r["x"]
+        self.assertEqual((x["titel"], x["seiten"], x["ohneText"]), ("Testbuch", 3, 1))      # Seite 2 hat keinen Text (Scan)
+        self.assertEqual([e["ref"]["seite"] for e in x["einheiten"]], [1, 3]); self.assertEqual(r["fort"], [1, 2, 3])
+        self.assertIn("Verbindung der Teile", x["einheiten"][0]["text"])                    # Silbentrennung am Zeilenende aufgelöst
+        self.assertIn("(mit Klammern)", x["einheiten"][1]["text"])
+        self.assertEqual(x["einheiten"][0]["abschnitt"], "Seite 1")
+        self.assertEqual(r["plan"]["stuecke"], 1)                                            # beide Seiten in einem Stück, Herkunft läuft von Seite 1 bis 3
+        self.assertEqual(self.errors, [])
+        self.assertEqual(self.outside, [])                                                   # nichts verlässt das Gerät
+
+
     def test_heinzembed_end_to_end_with_indexeddb(self):
         pg = self.page()
         res = pg.evaluate("""async () => {
@@ -178,6 +200,23 @@ class EmbedBrowserTests(unittest.TestCase):
         pg = self.page()
         r = pg.evaluate("""async () => { const { HeinzEmbed: E } = await import('/lib/embed/index.js'); return { an: E.an(), s: (await E.suche('x', 'Frage')).zustand, st: (await E.status('x')).zustand }; }""")
         self.assertEqual(r, {"an": False, "s": "aus", "st": "aus"}); self.assertEqual(self.calls, [])
+
+def bau_pdf(seiten, titel="Testbuch"):
+    """Kleine gültige PDF-Datei (Helvetica) aus Seiten; jede Seite eine Liste von Zeilen (leer = Seite ohne Text)."""
+    def esc(t): return t.replace("\\", "\\\\").replace("(", "\\(").replace(")", "\\)")
+    objs = {1: "<< /Type /Catalog /Pages 2 0 R >>", 3: "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>", 4: "<< /Title (%s) >>" % esc(titel)}
+    objs[2] = "<< /Type /Pages /Kids [%s] /Count %d >>" % (" ".join("%d 0 R" % (6 + 2 * i) for i in range(len(seiten))), len(seiten))
+    for i, zeilen in enumerate(seiten):
+        inhalt = ("BT /F1 12 Tf 14 TL 50 740 Td " + " ".join("(%s) Tj T*" % esc(z) for z in zeilen) + " ET") if zeilen else ""
+        objs[5 + 2 * i] = "<< /Length %d >>\nstream\n%s\nendstream" % (len(inhalt.encode("latin-1")), inhalt)
+        objs[6 + 2 * i] = "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents %d 0 R /Resources << /Font << /F1 3 0 R >> >> >>" % (5 + 2 * i)
+    out = b"%PDF-1.4\n"; offs = {}
+    for n in sorted(objs):
+        offs[n] = len(out); out += ("%d 0 obj\n%s\nendobj\n" % (n, objs[n])).encode("latin-1")
+    x = len(out); out += ("xref\n0 %d\n0000000000 65535 f \n" % (len(objs) + 1)).encode()
+    for n in sorted(objs): out += ("%010d 00000 n \n" % offs[n]).encode()
+    out += ("trailer\n<< /Size %d /Root 1 0 R /Info 4 0 R >>\nstartxref\n%d\n%%%%EOF" % (len(objs) + 1, x)).encode()
+    return out
 
 
 @unittest.skipUnless(NODE, "node fehlt")
