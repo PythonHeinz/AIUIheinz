@@ -1795,3 +1795,4 @@ Wunsch des Entwicklers: kleine Anleitungen für ihn selbst im Wiki-Format, durch
 - Rückmeldung: Karten, Editor, Menü, Looper-Spuren und Song wirkten noch grau/dunkel wie die alte Oberfläche.
 - `body.hp-body` überschreibt die Theme-Variablen mit der Creme-Palette; `.lo-spur`, `#song`, `.hp-drawer` sind Blechplatten mit dunkler Beschriftung. Dunkel bleibt nur für Displays (LCD, VU, Wellenfenster, Step-Matrix, Pads).
 - Tests: 43 grün (Playwright, simuliert; nicht am Gerät geprüft).
+- Erfassen-Tab: „Sortieren“ (Regeln) steht vorn und ist hervorgehoben, „Mit KI sortieren“ daneben; Hilfezeile sagt, wann welcher Weg passt. Nur simuliert getestet.
