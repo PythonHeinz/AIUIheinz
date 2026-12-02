@@ -115,6 +115,18 @@ class Test(unittest.TestCase):
         self.assertEqual(t, "Einleitung\n[[h:Funktion]]\nText mit Anzeige.\n[[h3:Einbau hinten]]\nMehr.\n[[h:Titel]]")
         self.assertEqual(wh.kopf_marken("Eins\n== Aus dem Auszug ==\nZwei"), "Eins\n[[h:Aus dem Auszug]]\nZwei")
 
+    def test_neu_fetches_again_and_keeps_the_old_file(self):
+        self.assertEqual(wh.main([self.url, "--out", self.out, "--pause", "0"]), 0)
+        n = len(self.lies())
+        Wiki.anfragen = []
+        self.assertEqual(wh.main([self.url, "--out", self.out, "--pause", "0"]), 0)
+        bekannt = {e["word"] for e in self.lies()}
+        self.assertFalse(any(q.get("prop") == "extracts" and q["titles"] in bekannt for q in Wiki.anfragen), "ohne --neu wird nichts erneut geholt")
+        Wiki.anfragen = []
+        self.assertEqual(wh.main([self.url, "--out", self.out, "--pause", "0", "--neu"]), 0)
+        self.assertTrue(any(q.get("prop") == "extracts" and q["titles"] in bekannt for q in Wiki.anfragen), "mit --neu wird alles erneut geholt")
+        self.assertEqual(len(self.lies()), n); self.assertTrue(os.path.isfile(self.out + ".alt"))
+
     def test_forced_wikitext_mode_and_plain_file_and_limit(self):
         out = os.path.join(self.tmp, "w.jsonl")
         self.assertEqual(wh.main([self.url, "--out", out, "--modus", "wikitext", "--limit", "2", "--pause", "0"]), 0)

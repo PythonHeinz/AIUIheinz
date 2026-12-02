@@ -60,4 +60,7 @@ Eine Seite („Wissenskarte“) hat immer dieselben Felder, gleich aus welcher Q
 | `tags` | Liste | freie Querschlagworte (`zuheizer`, `d4ws`, `12v`) |
 | `verweise` | Liste, optional | `id`s verknüpfter Seiten |
 
-Zu klären beim Bau (Rückfrage an den Entwickler): wohin Schritte (Anleitung) und Symptom/Ursache/Lösung (Störung) gehören (Vorschlag: Überschriften im `inhalt` mit festen Namen, die das Layout erkennt, statt weiterer Felder); wie die bestehenden Seiten in Mein Wiki und die importierten Quellen auf `id`, `typ` und `domaene` kommen (Vorschlag: Standardwerte je Quelle, `typ` zunächst `begriff`); Speicherort der Fotos eigener Seiten auf dem Server.
+Entschieden (Entwickler, 02.12.2026):
+- **Schritte und Störungen** bekommen keine eigenen Felder, sondern feste Überschriften im `inhalt`; `stoebern.js` wertet sie je nach `typ` aus: `anleitung` → `[[h:Werkzeug & Material]]` (Checkliste), `[[h:Schritte]]` (nummeriert, große Abstände); `stoerung` → `[[h:Symptom]]`, `[[h:Ursache]]`, `[[h:Lösung]]` (getrennte Diagnose-Blöcke). Alle anderen `[[h:…]]` bleiben Fließtext mit Überschrift.
+- **Bestandsdaten:** `id` = Quellenpräfix + `:` + Titel-Slug (`wikipedia:zuheizer`, `t4wiki:zuheizer`), `domaene` = fester Standard je Quelle (Parameter, Wikipedia → `allgemein_lexikon`, T4-Wiki → `technik_kfz`), `typ` zunächst pauschal `begriff`.
+- **Fotos eigener Seiten** liegen auf dem Server, nicht nur im Browser. Vorschlag: `data/wiki/bilder/mein-wiki/`, ausgeliefert über das vorhandene `/api/wissen/bild?q=mein-wiki&n=…`. Das Hochladen braucht einen neuen Endpunkt in `server.py` (Fundament, vorher mit dem Entwickler abstimmen).

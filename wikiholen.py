@@ -8,6 +8,7 @@ Danach in WikiHeinz › Quellen bei der Datei auf „Import“ tippen; der Serve
 Das Skript nutzt die Schnittstelle api.php des Wikis (kein Spiegeln der Webseiten): es listet alle Seiten des Hauptnamensraums auf und holt je Seite den Text.
   --modus auto      Klartext-Auszug, wenn das Wiki ihn liefert (Erweiterung TextExtracts, eine Anfrage je Seite), sonst Wikitext in Stapeln, grob bereinigt
   --modus wikitext  immer Wikitext in Stapeln (schneller, Text weniger sauber)
+  --neu             Text von vorn holen (alte Datei wird zu <Datei>.alt; nötig, wenn sich das Textformat geändert hat, z. B. Überschriftsmarken)
   --bilder          auch die Bilder holen: Sie stehen als Zeile [[img:Dateiname|Beschriftung]] im Text (dafür wird Wikitext genommen) und liegen verkleinert (--bildbreite,
                     Standard 900 Pixel) in <Ordner der Ausgabe>/bilder/<Name der Quelle>/. Der Server liefert sie aus, WikiHeinz zeigt sie im Artikel an.
                     Läuft auch auf einer vorhandenen Datei: dann werden nur fehlende Bilder nachgeladen (--nur-bilder).
@@ -276,6 +277,7 @@ def main(argv=None):
     ap.add_argument("--limit", type=int, default=0, help="nur die ersten N Seiten (zum Ausprobieren)")
     ap.add_argument("--min", type=int, default=40, help="Seiten mit weniger Zeichen Text auslassen")
     ap.add_argument("--bilder", action="store_true", help="auch die Bilder holen (Text als Wikitext, Bilder verkleinert)")
+    ap.add_argument("--neu", action="store_true", help="Text von vorn holen (die vorhandene Ausgabedatei wird zu <Datei>.alt, schon geladene Bilder bleiben)")
     ap.add_argument("--nur-bilder", action="store_true", help="nur fehlende Bilder zu einer vorhandenen Ausgabedatei nachladen")
     ap.add_argument("--bildbreite", type=int, default=900, help="Breite der geholten Bilder in Pixeln")
     ap.add_argument("--maxbild", type=int, default=3000000, help="größere Bilder (Bytes) auslassen")
@@ -287,6 +289,9 @@ def main(argv=None):
         return 2
     print("Schnittstelle:", url)
     os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
+    if a.neu and os.path.isfile(a.out) and not a.nur_bilder:
+        os.replace(a.out, a.out + ".alt")
+        print("Alte Datei gesichert als", a.out + ".alt")
     fertig = vorhandene_titel(a.out)
     if fertig:
         print("Fortsetzen: %d Seiten schon vorhanden" % len(fertig))
