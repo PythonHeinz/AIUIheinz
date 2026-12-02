@@ -93,3 +93,18 @@ test('Handbuch als eigene Quelle: schreibgeschützt, gegliedert, ersetzbar, Mein
     assert.equal(ex.quelle.id, 'heinz-handbuch'); assert.equal(ex.quelle.name, 'Heinz Handbuch'); assert.equal((await W.seiten(sp, Q)).length, 1, 'ein Mein-Wiki-Export landet als eigene Quelle, nicht in Mein Wiki');
     await assert.rejects(() => W.importiereBuch(sp, 'kein json'), /nicht lesbar/);
 });
+
+test('Buch mit Seiten: seite, kapitel und fester Schlüssel bleiben erhalten, leere Seiten auch, praefix liest in Reihenfolge', async () => {
+    const sp = neuerSpeicher();
+    const json = JSON.stringify({ format: 'wikiheinz-1', quelle: { id: 'lehrbuch', name: 'Lehrbuch' }, seiten: [
+        { titel: '3 Mechanik', k: 'S0042', seite: 42, kapitel: '3 Mechanik', text: 'Kraft ist Masse mal Beschleunigung.' },
+        { k: 'S0043', seite: 43, text: '' },
+        { titel: '3 Mechanik', k: 'S0044', seite: 44, kapitel: '3 Mechanik', text: 'Impuls.' },
+        { titel: 'Normale Seite', text: 'ohne Seitenzahl' }] });
+    const r = await W.importiereBuch(sp, json, 'lehrbuch.json');
+    assert.equal(r.n, 4);
+    const l = await sp.praefix('lehrbuch', 's00', 10);
+    assert.deepEqual(l.map(e => [e.k, e.seite]), [['s0042', 42], ['s0043', 43], ['s0044', 44]]);
+    assert.equal(l[0].kapitel, '3 Mechanik'); assert.equal(l[1].t, 'Seite 43'); assert.equal(l[1].x, ''); assert.equal(l[2].t, '3 Mechanik');
+    assert.equal((await sp.hole('lehrbuch', 'normale seite'))[0].seite, undefined);
+});
