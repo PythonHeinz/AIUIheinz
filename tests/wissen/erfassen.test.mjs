@@ -138,3 +138,12 @@ test('Zeilenumbrüche aus Fotos werden zusammengeführt, echte Einzelzeilen blei
     const r = erfasse(readFileSync(new URL('./screenshots-beispiel.txt', import.meta.url), 'utf8'), { typ: 'anleitung' });
     assert.match(r.inhalt, /- Der Deckel zum Akkufach ist mit einer Kreuzschlitzschraube #00 gesichert\./); assert.match(r.inhalt, /- Ziehe die Rückabdeckung mit den Händen vom Gehäuse\./);
 });
+
+test('Schwache KI-Zuordnung: nur Regelergebnis, wenn das Modell fast alles verwirft; Kleinbuchstaben werden gelesen', async () => {
+    const { pruefeZeilen } = await import('../../lib/wissen/erfassen.js');
+    assert.equal(pruefeZeilen('1 s, 2: x', [{ nr: 1, z: 'a' }, { nr: 2, z: 'b' }], 'anleitung').get(1), 'S');
+    const text = readFileSync(new URL('./ifixit-beispiel.txt', import.meta.url), 'utf8');
+    const schwach = async (a) => /Word 1/.test(a.user) ? 'anleitung' : '1T';                     // beschriftet nur Zeile 1
+    const r = await sortiereMitKi({ text, typ: 'anleitung', senden: schwach, domaenen: [] }), regel = erfasse(text, { typ: 'anleitung' });
+    assert.equal(r.module.filter(m => m.t === 'schritt').length, regel.module.filter(m => m.t === 'schritt').length); assert.ok(r.hinweise.includes('kiWeak'));
+});
