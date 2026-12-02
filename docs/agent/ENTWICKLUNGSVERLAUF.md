@@ -1882,3 +1882,10 @@ Wunsch des Entwicklers: kleine Anleitungen für ihn selbst im Wiki-Format, durch
 
 - Nachtrag: `volltextFrage` gewichtet seltene Wörter (log(Seiten/Seiten mit Wort)); Wörter auf über der Hälfte der Seiten („T4“ im T4-Wiki) zählen nicht. Grund: Jargon (T4-Wiki: „Vorwahluhr“ statt „Standheizung programmieren“). Offen (Absprache nötig): Chips im Heinz Chat/Dashboard auf eine Direktadresse in WikiHeinz (`#seite=<quelle>|<titel>`) statt Wikipedia-Link; Antwort im Chat stützt sich nicht auf den Auszug (Systemprompt, Strang Chat/KI-Hilfe). Node 88 grün, simuliert.
 - **Hub-Eintrag (Freigabe des Entwicklers 02.12., 16:49):** `hilfe` steht in `AREAS` (`index.html`) im Bereich Einrichten hinter `handbuch`. Playwright: Kachel „Frag Heinz“ erscheint, öffnet die Seite ohne Fehler; `test_server`, `test_hilfe`, `test_pages` Anteil 1 von 4 grün (simuliert).
+
+## 02.12.2026 – Embedding, Phase 0 (Strang AIUIheinz-Embedding)
+- Nur Dokumente, kein Code, nichts am Gerät gemessen, nichts simuliert (Container erreicht keine Modellhosts). Bericht `docs/EMBEDDING_PHASE0.md`; Messplan EM1 bis EM6 in `docs/HANDYTEST.md`.
+- **Gerechnet (Parser `lib/hilfe/parse.js`):** Handbuch 44 fertige Kapitel, 356 Module, 87.787 Zeichen, rund 27.000 Token; Index-Einheiten rund 250 bis 370; Index 0,09 bis 1,1 MB je nach Vektorform. Brute-Force-Suche reicht bis etwa 100.000 Einträge (Annahme). Wikipedia komplett einzubetten ist unrealistisch (Phase 3 nur als Neuordnung der Treffer).
+- **Belegt (Doku):** LiteRT-LM `/v1/embeddings` mit `embedding-gemma-v2.litertlm`, Ollama `/api/embed`, EmbeddingGemma 2 768 Dimensionen; `nomic-embed-text` 274 MB, schon auf dem Handy. **Unbekannt:** ob EmbeddingGemma 2 auf dem Pixel läuft, Tempo, RAM neben einem Chatmodell, Deutsch-Güte von `nomic-embed-text`.
+- **Empfehlung:** bauen, klein, mit Messtor; Handbuch nur als Testbett (Wortsuche liegt schon bei 97 % unter den ersten 3), eigentlicher Nutzen bei Mein Wiki, T4-Wiki, Beständen. Cloud-Embedding nicht bauen (Fragevektor und Index müssen vom selben Modell stammen). Rückfragen vor Phase 1: `lib/providers.js` (`embed()`), Sicherung, Hilfe-Seite.
+

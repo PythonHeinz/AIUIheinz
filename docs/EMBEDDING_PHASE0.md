@@ -1,0 +1,99 @@
+# Embedding, Phase 0: Inventur, Zahlen, Messplan (Strang AIUIheinz-Embedding)
+
+Stand: 02.12.2026. Nur gelesen, gerechnet, geplant; **kein Code, nichts am Gerät gemessen, nichts simuliert** (der Container erreicht keine Modellhosts, Hugging Face und die Ollama-Registry sind gesperrt). Jede Zahl ist als **belegt** (Quelle), **gerechnet** (aus belegten Größen) oder **Annahme** (muss am Handy gemessen werden) gekennzeichnet. Grundlage: `agent/AUFTRAG_Embedding.md`, `KONZEPT.md` 19.6, `SCHNITTSTELLEN.md`, `MODELLQUELLEN.md`, `GEPLANT.md`, `lib/hilfe/`, `lib/wissen/`.
+
+## 1. Empfehlung
+
+1. **Bauen, aber klein und mit Messtor.** Einbettungssuche lohnt sich vor allem für **„Mein Wiki“, T4-Wiki und eigene Bestände**, wo Fragen und Texte in verschiedenen Wörtern reden (Beispiel aus dem Handytest: „Standheizung programmieren“ gegen „Vorwahluhr“). Für das **Handbuch allein** ist der Nutzen voraussichtlich gering: Die Wortsuche liegt bei 90 % Platz 1 und 97 % unter den ersten 3 (31 Testfragen, `tests/hilfe/bericht.mjs`), der Entwickler nennt sie am Handy „sehr zuverlässig“ (HI1). Das Handbuch ist aber das **billigste Testbett** (rund 370 Abschnitte, unter 1,2 MB Index) und bleibt deshalb Phase 1.
+2. **Wortsuche bleibt Grundlage, Embedding ist die zweite Stufe** (Listen zusammenführen). Ohne Embedding-Modell ändert sich nichts.
+3. **Modell:** auf dem Handy zuerst **`embeddinggemma`** (Ollama, mehrsprachig) und, falls es sich holen lässt, die kleine Textfassung von **EmbeddingGemma 2** messen; **`nomic-embed-text`** ist schon installiert und dient als Vergleich, ist aber vermutlich für Deutsch schwächer (englisch trainiert, Annahme). Entscheidung erst nach der Messung (Abschnitt 7).
+4. **Kein Vollindex der Wikipedia.** Phase 3 nur als Neuordnung der Treffer der Titelsuche (Abschnitt 6).
+5. **Gate für Phase 1** (Zahlen, nicht Gefühl): Embedding kommt ins Handbuch, wenn die Hybridsuche an einer **größeren, unabhängigen Fragenliste** die Treffer unter den ersten 3 um mindestens 5 Prozentpunkte hebt oder die drei bekannten Fehlgriffe behebt, ohne bestehende Treffer zu verlieren. Sonst bleibt das Handbuch bei der Wortsuche und Embedding wandert direkt zu Phase 2.
+
+## 2. Was belegt ist
+
+| Thema | Befund | Quelle / Art |
+|---|---|---|
+| LiteRT-LM | `POST /v1/embeddings` bei `litert-lm serve` mit `embedding-gemma-v2.litertlm` (Modellname im Aufruf mit Backend-Suffix, etwa `,gpu`); Aufgaben-Präfixe (asymmetrisch) nötig, sonst schlechtere Ähnlichkeit | developers.google.com/edge/litert-lm/embedding_models, belegt (Doku). **Am Handy ungeprüft** |
+| EmbeddingGemma 2 | 740M gesamt (Text 270M), **768 Dimensionen**, bis 8192 Token, über 100 Sprachen im Text, auch Bild, Audio, Video | ai.google.dev/gemma/docs/embeddinggemma, belegt |
+| EmbeddingGemma 1 | 308M, mehrsprachig, Matryoshka (Kürzen der Vektoren bis 128 Dimensionen, Gewichte bis 4 Bit tragen ohne großen Verlust) | arXiv 2509.20354, belegt |
+| LiteRT-Umwandlung von Fassung 1 (Drittanbieter) | 256 Dimensionen, 512 Token, rund 171 MB, int8/fp16 | Hugging Face `kontextdev/embeddinggemma-300m-litertlm`, belegt, **nicht das offizielle Paket** |
+| Ollama | `POST /api/embed` mit `input` (Text oder Liste), optional `dimensions` und `truncate`; `nomic-embed-text`: 137M, **274 MB**, 768 Dimensionen, Karte nennt 2048 Token (nativ 8192) | docs.ollama.com, ollama.com/library, belegt |
+| Ollama-Modelle (Zweitquelle) | `embeddinggemma` 300M, 622 MB, 768 Dim.; `embeddinggemma-2:270m` 378 MB, `:440m` 714 MB, `:740m` 1,3 GB | morphllm.com (9.6.2026), **nur Zweitquelle**; mit `ollama pull` prüfen |
+| Handy | `nomic-embed-text` ist installiert (`docs/OLLAMA_UND_MODELLE.md`); `gemma2:2b` geladen: freier RAM fällt von rund 3,4 GB auf unter 1 GB (15,6 GB gesamt, Beobachtung 26.10.2026) | eigene Messung früher |
+| Quelle der Wahrheit im Code | `lib/providers.js` hat **keinen** `embed()`-Aufruf (Embedding-Modelle werden nur aus der Modellliste gefiltert, Zeile 201); `lib/capabilities.json` kennt `embed.local` und `google-embedding` | gelesen |
+
+Folgerung: **Ob EmbeddingGemma 2 auf dem Pixel 9 Pro über LiteRT-LM oder Ollama wirklich läuft, ist unbekannt.** Ollama-Weg und LiteRT-Weg werden beide gemessen; der Ollama-Weg ist der einfachere (keine zweite Engine nötig).
+
+## 3. Das Handbuch in Zahlen (gerechnet mit `lib/hilfe/parse.js`)
+
+- 44 fertige Kapitel (Gerüste zählen nicht), **356 Module** (Abschnitte), zusammen **87.787 Zeichen**, grob **27.000 Token** (Annahme: 3,2 Zeichen je Token).
+- Länge je Modul: Median 137 Zeichen, 90 % unter 669, längstes 2.697; 83 Module unter 100 Zeichen.
+- Daraus **Abschnittseinheiten für den Index:** kleine Module mit dem Kapiteltitel zusammenfassen, lange bei rund 1.200 Zeichen teilen: **rund 250 bis 370 Einträge** (Obergrenze gerechnet: 367). Der Eintrag trägt Kapitel-ID, Abschnittsname und Hash des Textes.
+- Dem Modell geht je Eintrag „Kapiteltitel, Abschnitt, Text“ voran (Dokument-Präfix des Modells, dazu Frage-Präfix bei der Suche).
+
+## 4. Speicher und Rechenzeit
+
+Gerechnet; ein Vektor hat bei 768 Dimensionen 3.072 Byte (32 Bit), 1.536 (16 Bit), 768 (8 Bit, dazu ein Skalenwert); bei auf 256 gekürzten Vektoren (Matryoshka) ein Drittel davon.
+
+| Quelle | Einträge | 32 Bit | 16 Bit | 8 Bit | 8 Bit, 256 Dim. |
+|---|---|---|---|---|---|
+| Handbuch | 370 | 1,1 MB | 0,57 MB | 0,28 MB | 0,09 MB |
+| Mein Wiki / T4-Wiki | 10.000 | 31 MB | 15 MB | 7,7 MB | 2,6 MB |
+| größere eigene Quelle | 100.000 | 307 MB | 154 MB | 77 MB | 26 MB |
+| Wikipedia, alle Artikel | 4.600.000 | 14 GB | 7 GB | 3,5 GB | 1,2 GB |
+
+- Die Obergrenzen aus dem Beschluss (Handbuch 5 MB, eigene Quelle 50 MB) reichen bis etwa 100.000 Einträge bei 8 Bit und 256 Dimensionen, bis etwa 32.000 bei 16 Bit und 768 Dimensionen (65.000 bei 8 Bit). **Welche Form genügt, entscheidet die Trefferquote (Messplan).**
+- **Suchzeit (Annahme, Brute Force über alle Vektoren im Arbeitsspeicher, Fließkommafelder in JavaScript):** 370 Einträge unter 1 ms, 10.000 etwa 10 ms, 100.000 etwa 100 bis 200 ms. Eine Index-Struktur (Näherungssuche) ist bis dahin **nicht nötig** und wird nicht gebaut.
+- **Aufbauzeit (Annahme, entscheidet am Handy):** je Eintrag 0,05 s / 0,2 s / 1 s ergibt für das Handbuch 18 s / 74 s / 6 min; für 10.000 Einträge 8 min / 33 min / 2,8 h. Ab etwa 30 Minuten braucht der Aufbau Fortschritt, Abbruch, Wiederaufnahme und einen Hinweis zu Akku und Wärme (steht im Auftrag).
+- **Arbeitsspeicher beim Aufbau:** Das Einbettungsmodell (274 MB bis 1,3 GB) liegt neben einem möglicherweise geladenen Chatmodell. Plan: Aufbau mit Chatmodell **entladen** (`keep_alive` 0 nach dem Aufbau), Messung der RAM-Reserve gehört in den Messplan. Frage zur Suchzeit: Das Modell muss bei jeder Frage **einmal** laufen (Fragevektor); Kaltstart des Modells gehört in die Messung.
+
+## 5. Index-Ablage und Datenfluss (Vorschlag, noch nichts gebaut)
+
+- **Eigene IndexedDB** `heinz_embed` (Insel wie `heinz_wikiheinz`, `lib/wissen/db.js`; berührt weder `heinz` noch `heinz_wikiheinz`). Speicher `quellen` (Schlüssel id; Modellname, Modellversion oder Datei-Hash, Dimension, Vektorform 32/16/8 Bit, **Präfix-Schema**, Anzahl, Stand, Zustand aufgebaut/teilweise) und `vektoren` (Schlüssel [quelle, eintrag]; Bytes als `ArrayBuffer`, Hash des Quelltextes). Beim Start wird ein Quellindex als ein `Float32Array`/`Int8Array` geladen.
+- **Wechsel des Modells oder des Präfix-Schemas macht den Index ungültig** (Leitregel); die Oberfläche zeigt „neu aufbauen“. Änderungen einzelner Einträge werden über den Hash erkannt (Phase 2: nur geänderte neu).
+- **Aufbau mit Fortschritt, Abbruch, Wiederaufnahme:** Stapel von 8 bis 32 Einträgen je Aufruf (`input` als Liste), nach jedem Stapel speichern; Wiederaufnahme ab dem ersten Eintrag ohne Vektor. Vor dem Start Schätzung von Größe und Dauer (aus einer Probe von 8 Einträgen), Bestätigung durch den Benutzer.
+- **Wo gerechnet wird:** Der Browser ruft das Modell über `HeinzProviders` (neuer Aufruf `embed()`, Zeitgrenze, Fehlerart, Mauer `guard()`, Muster der anderen Aufrufe); die Ähnlichkeit rechnet der Code in der Seite. Nichts geht an den Python-Server außer, falls später nötig, ein Stückchen für die Sicherung.
+- **Cloud-Hinweis (wichtig):** Fragevektor und Index müssen vom **selben Modell** stammen. Ein Cloud-Modell (`embedContent`) für nur die Frage geht deshalb **nicht** mit einem lokalen Index. Ein Cloud-Index hieße, alle Texte nach außen zu schicken; das gilt für eigene Bestände **nie**. Nur das öffentliche Handbuch käme dafür in Frage, ist aber nicht nötig. Vorschlag: Cloud-Embedding in diesem Strang **nicht bauen**.
+- **Sicherung:** Der Index soll Teil der Sicherung der Browserdaten werden (Beschluss 3). `lib/wissen/db.js` hält fest, dass Wiki-Inhalte nicht im App-Backup liegen; die Sicherungsformate (`AUFTRAG_Sicherung.md`) gehören einem anderen Strang. **Rückfrage nötig, bevor etwas geändert wird** (Abschnitt 8). Da der Index jederzeit aus der Quelle neu gebaut werden kann, ist ein Verzicht in der ersten Fassung vertretbar.
+
+## 6. Große Quellen (Wikipedia)
+
+Alle Artikel einzubetten ist **unrealistisch**: 4,6 Mio. Einträge sind bei 8 Bit und 256 Dimensionen noch 1,2 GB, und selbst bei 0,05 s je Eintrag wären es rund 64 Stunden Rechenzeit am Handy (gerechnet). Alternativen, in dieser Reihenfolge zu prüfen:
+1. **Titelsuche und Volltext der Treffer neu ordnen:** die besten 30 bis 50 Treffer der Titelsuche bekommen zur Anfragezeit ihre Einleitung eingebettet (Aufwand je Frage 30 bis 50 Modellaufrufe, **muss gemessen werden**, bei 0,2 s je Aufruf rund 6 bis 10 s, ein Zwischenspeicher für schon berechnete Einleitungen hilft).
+2. **Nur Einleitungen** vorab einbetten für ein auswählbares Teilgebiet (zum Beispiel Kategorie oder Liste vom Benutzer gewählt), nicht für alle.
+3. **Fragewörter erweitern lassen** (das Chatmodell nennt Suchbegriffe, die Wortsuche läuft). Bei rund 7 Token/s (gemma:2b) langsam; nur Zusatz.
+Entscheidung erst nach Phase 2.
+
+## 7. Messmaßstab und Messplan
+
+**Maßstab.** `tests/hilfe/fragen.json` hat 31 Fragen mit Antwort; die Wortsuche trifft schon 97 % unter den ersten 3, die Liste kann also kaum noch etwas **zeigen** (Deckeneffekt) und stammt vom selben Strang wie die Suche. Für die Entscheidung gebraucht:
+- Die 31 Fragen **plus** mindestens 30 neue, absichtlich ohne Wörter aus dem Kapitel (Umschreibungen, Fachbegriff gegen Alltagswort), plus die **echten Fehlgriffe vom Handy**, die der Entwickler bei Frag Heinz sammelt.
+- Für „Mein Wiki“ eine eigene Liste aus dem T4-Wiki (mit „Vorwahluhr“ als Prüfstein) von rund 20 Fragen mit erwartetem Eintrag.
+- Kennzahlen je Verfahren (Wortsuche, Embedding, Hybrid): Platz 1, unter den ersten 3, Fragen ohne Antwort (müssen leer bleiben), Zeit je Frage.
+
+**Messplan am Gerät** (Entwickler, Checkliste `HANDYTEST.md` EM1 bis EM6; ein Messskript, das nur die Standardbibliothek braucht und in Termux läuft, baue ich auf Zuruf):
+- **EM1:** Ollama: `ollama pull embeddinggemma`, dann `curl` auf `/api/embed` (ein Text, danach 16 Texte als Liste): Antwortzeit, Vektorlänge. Gleiches für `nomic-embed-text`. Ergebnis: Vektorlänge, Zeit je Text, Zeit je Stapel.
+- **EM2:** `ollama pull embeddinggemma-2:270m` (falls vorhanden): geht das auf dem Handy? Größe, Zeit, Vektorlänge.
+- **EM3:** LiteRT-LM: `litert-lm serve --cors-origin http://localhost:3000`, `POST /v1/embeddings` mit `embedding-gemma-v2.litertlm` (zuerst ohne, dann mit Suffix `,gpu`): geht es, wie lange, welche Vektorlänge, braucht es das Präfix aus der Doku.
+- **EM4:** RAM und Wärme: freier Speicher (`free -m` oder Termux-Anzeige) vor dem Laden, mit nur dem Einbettungsmodell, mit Chatmodell (z. B. gemma2:2b) daneben; Handbuch-Gesamtlauf (370 Texte) mit Zeit, Akku in Prozent, Wärmeeindruck.
+- **EM5:** Kaltstart: erste Anfrage nach längerer Pause gegen die folgenden.
+- **EM6:** Sprachprobe: 10 deutsche Satzpaare (gleiche Bedeutung, verschiedene Wörter) und 10 ähnlich aussehende Paare mit anderer Bedeutung: Ähnlichkeit je Modell (kleines Skript rechnet den Cosinus). Zeigt, ob `nomic-embed-text` für Deutsch taugt.
+Fehlt EM1 bis EM3, bleibt jede Aufbauzeit in diesem Bericht Annahme.
+
+## 8. Berührt Fundament (Rückfragen vor dem Bau, Phase 1)
+
+1. **`lib/providers.js`:** neuer Aufruf `embed()` und Funktionsplatz `embed.local` (Modellseite zeigt ihn nicht in der Chatliste). Fundament, nur mit Freigabe.
+2. **`lib/wissen/`:** Phase 2 (eigene Quellen) berührt es; Phase 1 kommt ohne aus, wenn der Embedding-Baustein in `lib/embed/` liegt und `lib/hilfe/` nur einen optionalen Haken bekommt (`HeinzHilfe.suche()` bleibt stabil, nach Absprache in `STAND.md`). Zeile des Strangs WikiHeinz ist verschwunden, trotzdem erst fragen.
+3. **`lib/capabilities.json`:** nur Einträge für `embed`/`embed.local` ergänzen, falls nötig.
+4. **`server.py`, `sw.js`:** nicht berührt (Index liegt in IndexedDB, nicht im Zwischenspeicher der App).
+5. **Sicherung:** Index in die Sicherung aufnehmen oder in der ersten Fassung bewusst nicht (Vorschlag: nicht; Neuaufbau aus der Quelle).
+6. **Hilfe-Seite `tools/hilfe/`:** Schalter „Suche nach Bedeutung“ mit Fortschritt für den Aufbau; Oberfläche nach Design-Katalog; EN und DE; Kapitel im Handbuch (Dokumentationspflicht).
+
+## 9. Offen
+
+- Läuft EmbeddingGemma 2 im Ollama von Termux (ARM, Version) und über `litert-lm serve`? (EM2, EM3)
+- Wie viel RAM bleibt neben einem Chatmodell? Lädt Ollama beide, oder verdrängt das eine das andere? (EM4)
+- Präfix-Schema von EmbeddingGemma 2 (Doku nennt Aufgaben-Präfixe, den genauen Wortlaut vor dem Bau aus der Modellkarte übernehmen und im Index speichern).
+- Deutsch-Güte von `nomic-embed-text` gegen `embeddinggemma` (EM6).
+- Ob sich ein echtes Bedürfnis im Handbuch zeigt (Fehlgriffe vom Handy).
