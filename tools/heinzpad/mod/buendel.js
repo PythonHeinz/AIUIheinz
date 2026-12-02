@@ -1,6 +1,6 @@
 /* tools/heinzpad/mod/buendel.js – Song-Bündel (`.heinzsong.zip`): Aufbau, Prüfung, Id-Abbildung beim Laden, Mixdown und „Bereinigen“. Reine Funktionen (Mixdown braucht einen OfflineAudioContext, sonst kein Browserbezug).
  * Inhalt des ZIP: project.json (Set, Clips, Raster + Klangliste), audio/<id>.<ext> (Originaldateien der Pads und Clips), mixdown.wav (Stereo, 16 Bit, ab Startmarke). */
-import { setBereinigen, arrBereinigen, arrLaenge, arrZyklus, arrSchritt, arrHoerbar, plan, padBereinigen, taktSekunden } from './set.js';
+import { setBereinigen, arrBereinigen, arrLaenge, arrZyklus, arrSchritt, arrHoerbar, velFaktor, plan, padBereinigen, taktSekunden } from './set.js';
 import { dehnen } from './dehnen.js';
 import { wavKodieren } from './wav.js';
 
@@ -56,7 +56,7 @@ export async function mixdown(set, puffer, rate = 44100) {
             m.spuren.forEach((sp) => {
                 if (sp.stumm || !sp.an[idx]) return; const basis = padBereinigen(set.pads[String(sp.pad)]); if (!basis.klang || basis.stumm) return;
                 const pd = Object.assign({}, basis, { modus: 'einmal' }); if (sp.melodie && sp.ton) { pd.ton = Math.max(-24, Math.min(24, basis.ton + (sp.ton[idx] || 0))); pd.tempo = false; }
-                const h = holen(basis.klang, pd); if (!h) return; const { b, pl } = h, q = ctx.createBufferSource(), g = ctx.createGain(), vol = basis.vol * (typeof sp.vol === 'number' ? sp.vol : 1);
+                const h = holen(basis.klang, pd); if (!h) return; const { b, pl } = h, q = ctx.createBufferSource(), g = ctx.createGain(), vol = basis.vol * (typeof sp.vol === 'number' ? sp.vol : 1) * velFaktor(sp, idx);
                 q.buffer = b; q.playbackRate.value = pl.rate; q.connect(g); g.connect(ketten[spur]);
                 g.gain.setValueAtTime(pl.fadeIn > 0 ? 0 : vol, t); if (pl.fadeIn > 0) g.gain.linearRampToValueAtTime(vol, t + pl.fadeIn);
                 const aus = t + pl.uhr; g.gain.setValueAtTime(vol, Math.max(t, aus - pl.fadeOut)); g.gain.linearRampToValueAtTime(0, aus + 0.005);

@@ -42,6 +42,31 @@ function spielMuster() {
     return Object.assign({}, m, { spuren });
 }
 function aendern(fn) { fn(muster()); sichern(); }
+let velWahl = 3, malen = null, gemaltZeit = -1e9;   // velWahl: Anschlagstärke für neu gesetzte Schritte (1 leise · 2 mittel · 3 laut)
+/** Setzt oder löscht einen Schritt (Drum-Spur) samt Anschlagstärke; wird vom Antippen und vom Wischen benutzt. */
+function schrittSetzen(b, wert) {
+    const nr = +b.dataset.nr, idx = +b.dataset.i;
+    aendern(() => { const s2 = spur(nr, true); s2.an[idx] = wert; if (wert && (velWahl < 3 || s2.vel)) { if (!s2.vel) s2.vel = new Array(64).fill(3); s2.vel[idx] = velWahl; } });
+    if (ghost && ghost.spuren[nr]) ghost.spuren[nr][idx] = wert;
+    b.classList.remove('geist', 'weg'); b.classList.toggle('on', wert); b.setAttribute('aria-pressed', wert ? 'true' : 'false'); b.dataset.v = wert ? String(velWahl) : '3';
+}
+function velZeichnen() { document.querySelectorAll('#mu-vel [data-v]').forEach((e) => { const an = +e.dataset.v === velWahl; e.classList.toggle('on', an); e.setAttribute('aria-pressed', an ? 'true' : 'false'); }); }
+function wischenAnbinden() {
+    const box = $('mu-spuren');
+    box.addEventListener('pointerdown', (e) => {
+        const b = e.target.closest && e.target.closest('.mu-s'); if (!b || (e.pointerType === 'mouse' && e.button > 0)) return; const s0 = spur(+b.dataset.nr, false); if (s0 && s0.melodie) { malen = null; return; }
+        const v0 = s0 && s0.vel ? s0.vel[+b.dataset.i] || 3 : 3; malen = { wert: !(b.classList.contains('on') && v0 === velWahl), start: b, zuletzt: b, bewegt: false };
+    });
+    box.addEventListener('pointermove', (e) => {
+        if (!malen) return; const el = document.elementFromPoint(e.clientX, e.clientY), b = el && el.closest && el.closest('.mu-s'); if (!b || b === malen.zuletzt) return;
+        const s0 = spur(+b.dataset.nr, false); if (s0 && s0.melodie) return;
+        if (!malen.bewegt) { malen.bewegt = true; schrittSetzen(malen.start, malen.wert); } malen.zuletzt = b; schrittSetzen(b, malen.wert);
+    });
+    const ende = () => { if (malen && malen.bewegt) gemaltZeit = performance.now(); malen = null; };
+    document.addEventListener('pointerup', ende); document.addEventListener('pointercancel', ende);
+    box.addEventListener('click', (e) => { if (performance.now() - gemaltZeit < 400) { e.stopPropagation(); e.preventDefault(); gemaltZeit = -1e9; } }, true);   // das Klick-Ereignis nach dem Wischen nicht noch mal umschalten
+    document.querySelectorAll('#mu-vel [data-v]').forEach((e) => e.addEventListener('click', () => { velWahl = +e.dataset.v; velZeichnen(); }));
+}
 function bankPads() { const aus = []; for (let i = 0; i < GRENZEN.bank; i++) { const nr = padNr(i); if (pad(nr).klang) aus.push(nr); } return aus; }
 const NOTEN = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 let tonWahl = 0;   // gewählter Halbton (-12..+23): Taste + 12 · Oktave
@@ -121,7 +146,7 @@ export function zeichnen() {
         const r = document.createElement('div'); r.className = 'mu-schritte'; r.style.gridTemplateColumns = 'repeat(' + anzahl + ', 1fr)';
         for (let i = 0; i < anzahl; i++) {
             const idx = von + i, an = !!(sp && sp.an[idx]), b = document.createElement('button'); b.type = 'button';
-            b.className = 'mu-s' + (an ? ' on' : '') + (gh && gh[idx] && !an ? ' geist' : '') + (gh && an && !gh[idx] ? ' weg' : '') + (i % 4 === 3 && i < anzahl - 1 ? (i % 16 === 15 ? ' gap2' : ' gap') : ''); b.dataset.i = idx; b.dataset.nr = nr;
+            b.className = 'mu-s' + (an ? ' on' : '') + (gh && gh[idx] && !an ? ' geist' : '') + (gh && an && !gh[idx] ? ' weg' : '') + (i % 4 === 3 && i < anzahl - 1 ? (i % 16 === 15 ? ' gap2' : ' gap') : ''); b.dataset.i = idx; b.dataset.nr = nr; b.dataset.v = String(an && sp.vel ? sp.vel[idx] : 3);
             b.setAttribute('aria-label', t('muSchritt', { n: idx + 1 })); b.setAttribute('aria-pressed', an ? 'true' : 'false');
             if (sp && sp.melodie && an) b.textContent = notenName(sp.ton[idx] || 0);
             b.addEventListener('click', () => {
@@ -132,7 +157,7 @@ export function zeichnen() {
                     if (!gleich) { const q = pad(nr); (async () => { await K.starten(); const bf = q.klang && (K.gepuffert(q.klang) || await laden(q.klang)); if (bf) K.druecken(nr, Object.assign({}, q, { modus: 'einmal', tempo: false, ton: Math.max(-24, Math.min(24, (q.ton || 0) + tonWahl)) }), bf, { einrasten: false }); })(); }
                     return;
                 }
-                aendern(() => { const s2 = spur(nr, true); s2.an[idx] = !s2.an[idx]; if (gh) gh[idx] = s2.an[idx]; b.classList.remove('geist', 'weg'); b.classList.toggle('on', s2.an[idx]); b.setAttribute('aria-pressed', s2.an[idx] ? 'true' : 'false'); });
+                const v0 = s0 && s0.vel ? s0.vel[idx] || 3 : 3; schrittSetzen(b, !(b.classList.contains('on') && v0 === velWahl));   // an mit anderer Stärke: Stärke ändern; sonst umschalten
             });
             r.appendChild(b);
         }
@@ -183,6 +208,7 @@ async function lueckenBauen() {
 }
 
 export function init() {
+    wischenAnbinden(); velZeichnen();
     $('mu-okt-minus').addEventListener('click', () => { tonWahl = Math.max(-12, tonWahl - 12); klavierZeichnen(); });
     $('mu-okt-plus').addEventListener('click', () => { tonWahl = Math.min(12, tonWahl + 12); klavierZeichnen(); });
     $('mu-pat').addEventListener('change', () => { patternWaehlen(+$('mu-pat').value); zeichnen(); });
@@ -196,7 +222,7 @@ export function init() {
     document.querySelectorAll('#mu-bar button').forEach((b) => b.addEventListener('click', () => { seite = +b.dataset.b; zeichnen(); }));
     $('mu-mehr').addEventListener('click', () => { alle = !alle; zeichnen(); });
     $('mu-kopie').addEventListener('click', () => {   // Takt 1 auf die übrigen Takte kopieren (alle Spuren)
-        aendern((mm) => { mm.spuren.forEach((sp) => { for (let k = 1; k < mm.schritte / 16; k++) for (let i = 0; i < 16; i++) { sp.an[k * 16 + i] = !!sp.an[i]; if (sp.melodie && sp.ton) sp.ton[k * 16 + i] = sp.ton[i] || 0; } }); ghost = null; }); zeichnen(); msg(t('muKopiert', { n: muster().schritte / 16 }), '');
+        aendern((mm) => { mm.spuren.forEach((sp) => { for (let k = 1; k < mm.schritte / 16; k++) for (let i = 0; i < 16; i++) { sp.an[k * 16 + i] = !!sp.an[i]; if (sp.melodie && sp.ton) sp.ton[k * 16 + i] = sp.ton[i] || 0; if (sp.vel) sp.vel[k * 16 + i] = sp.vel[i] || 3; } }); ghost = null; }); zeichnen(); msg(t('muKopiert', { n: muster().schritte / 16 }), '');
     });
     $('mu-insong').addEventListener('click', () => document.dispatchEvent(new CustomEvent('hp-pattern-in-song', { detail: { p: S.set.aktiv } })));
     window.matchMedia('(orientation: landscape)').addEventListener('change', () => { if (!$('muster').hidden) zeichnen(); });

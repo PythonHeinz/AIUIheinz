@@ -15,7 +15,7 @@
  *   dehnPuffer(buf, ton)            gedehnter Puffer für „Länge behalten“ (zwischengespeichert)
  *   setzeMuster(holen, quelle), musterStart(), musterStopp(), musterLaeuft(), beiSchritt(fn)   Step-Sequencer auf dem Takt-Geber (Sechzehntel, fn(schritt 0..31, -1 = aus))
  *   taktStart(), taktStopp(), taktLaeuft(), beiSchlag(fn)   Takt-Geber mit Klick; fn(schlag 0..3, an) bei jedem Schlag, fn(-1, false) beim Stopp */
-import { plan, naechsterSchlag } from './set.js';
+import { plan, naechsterSchlag, velFaktor } from './set.js';
 import { dehnen } from './dehnen.js';
 
 let ctx = null, master = null, bpm = 120, quant = false, raster = 1, klickAn = true, anker = null, tr = null;
@@ -62,7 +62,7 @@ function musterSchritt(s, t) {
             const q = quelleFn && quelleFn(sp.pad); if (!q || !q.buf || q.pad.stumm) return;
             const h = m.humanize, pd = Object.assign({}, q.pad, { modus: 'einmal' }), sv = typeof sp.vol === 'number' ? sp.vol : 1;   // sv: Spurpegel des Sequencers, vol: Pegel der Song-Spur
             if (sp.melodie && sp.ton) { pd.ton = Math.max(-24, Math.min(24, (q.pad.ton || 0) + (sp.ton[ix] || 0))); pd.tempo = false; }   // Melodie-Spur: Tonhöhe je Schritt über die Abspielrate
-            pd.vol = (q.pad.vol === undefined ? 1 : q.pad.vol) * sv * (h ? 0.7 + Math.random() * 0.3 : 1);
+            pd.vol = (q.pad.vol === undefined ? 1 : q.pad.vol) * sv * velFaktor(sp, ix) * (h ? 0.7 + Math.random() * 0.3 : 1);
             abspielen(sp.pad, pd, q.buf, { wann: h ? Math.max(ctx.currentTime + 0.002, t + (Math.random() - 0.5) * 0.024) : t, bus: true, ziel: spur === undefined ? undefined : spurKette(spur).eingang });   // Humanize: Zeitversatz bis ±12 ms
         });
     });

@@ -1,6 +1,7 @@
 /* tools/heinzpad/ui/i18n.js – Texte der Oberfläche, EN und DE (Format wie Heinz.t: D[lang][key]). */
 export const D = {
     en: {
+        muVel: 'Velocity for new steps', muVelText: 'Velocity:', muVel1: '\u25D4 soft', muVel2: '\u25D1 mid', muVel3: '\u25CF loud',
         soZip: '\uD83D\uDCE6 Save song bundle (.zip)', soZipLaden: 'Load bundle', soBereinigen: 'Clean up \u00B7 {n} clips \u00B7 {mb} MB', soBereinigenFrage: 'Remove {n} clips that are in no block ({mb} MB)? Tap again to confirm.', soBereinigtOk: '{n} clips removed, {mb} MB freed.', soZipLaeuft: 'Working \u2026', soZipOk: 'Bundle saved: {n} sounds, {mb} MB, with mixdown.wav.', soZipOhneMix: 'Bundle saved: {n} sounds, {mb} MB (no mixdown: nothing in the grid).', soZipFehler: 'The bundle could not be created.', soZipUngueltig: 'This file is not a heinzPAD song bundle.', soZipGeladen: 'Bundle loaded as a new set: {n} ({k} sounds).',
         muMel: 'Melody track (\u266A): set a pitch per step', muOkt: 'Octave {n}', muKlavier: 'Pitch for the next step', muOktMinus: 'Octave down', muOktPlus: 'Octave up', muKlavierHilfe: 'Pick a key, tap a step: same key again switches it off.',
         soWerk: '\uD83C\uDF9B Workbench', soWerkTitel: 'WORKBENCH \u00B7 {n}', soWerkZu: 'Close workbench', soWerkBeats: 'Trim to beats', soWerkBeat: 'beats', soWerkOriginal: 'Original', soWerkHp: 'High-pass', soWerkLp: 'Low-pass', soWerkDrive: 'Drive', soWerkDelay: 'Delay', soWerkHall: 'Reverb', soWerkMod: 'Modulation',
@@ -66,6 +67,7 @@ export const D = {
         laden: 'Loading sounds …', ladenFehler: 'Some sounds could not be decoded.'
     },
     de: {
+        muVel: 'Anschlagst\u00E4rke f\u00FCr neue Schritte', muVelText: 'Anschlag:', muVel1: '\u25D4 leise', muVel2: '\u25D1 mittel', muVel3: '\u25CF laut',
         soZip: '\uD83D\uDCE6 Song-B\u00FCndel sichern (.zip)', soZipLaden: 'B\u00FCndel laden', soBereinigen: 'Bereinigen \u00B7 {n} Clips \u00B7 {mb} MB', soBereinigenFrage: '{n} Clips entfernen, die in keinem Block liegen ({mb} MB)? Zur Best\u00E4tigung noch mal tippen.', soBereinigtOk: '{n} Clips entfernt, {mb} MB frei.', soZipLaeuft: 'Einen Moment \u2026', soZipOk: 'B\u00FCndel gesichert: {n} Kl\u00E4nge, {mb} MB, mit mixdown.wav.', soZipOhneMix: 'B\u00FCndel gesichert: {n} Kl\u00E4nge, {mb} MB (kein Mixdown: im Raster liegt nichts).', soZipFehler: 'Das B\u00FCndel konnte nicht erstellt werden.', soZipUngueltig: 'Das ist kein heinzPAD-Song-B\u00FCndel.', soZipGeladen: 'B\u00FCndel als neues Set geladen: {n} ({k} Kl\u00E4nge).',
         muMel: 'Melodie-Spur (\u266A): Tonh\u00F6he je Schritt', muOkt: 'Oktave {n}', muKlavier: 'Tonh\u00F6he f\u00FCr den n\u00E4chsten Schritt', muOktMinus: 'Oktave tiefer', muOktPlus: 'Oktave h\u00F6her', muKlavierHilfe: 'Taste w\u00E4hlen, Schritt antippen: dieselbe Taste noch mal schaltet aus.',
         soWerk: '\uD83C\uDF9B Workbench', soWerkTitel: 'WORKBENCH \u00B7 {n}', soWerkZu: 'Workbench schlie\u00DFen', soWerkBeats: 'Auf Beats zuschneiden', soWerkBeat: 'Beats', soWerkOriginal: 'Original', soWerkHp: 'Hochpass', soWerkLp: 'Tiefpass', soWerkDrive: 'Drive', soWerkDelay: 'Delay', soWerkHall: 'Hall', soWerkMod: 'Modulation',

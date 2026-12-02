@@ -397,3 +397,9 @@ body[data-ansicht="song"] #modus { display: none; } body[data-ansicht="song"] .h
 .mu-mel { flex: 0 0 22px; border: 1px solid var(--hp-seg-kante); border-radius: 4px; background: var(--hp-seg); font-size: .7rem; padding: 0; cursor: pointer; } .mu-mel[aria-pressed="true"] { border-color: var(--c); background: color-mix(in srgb, var(--c) 25%, var(--hp-seg)); }
 .mu-s { font-size: .55rem; line-height: 1; overflow: hidden; color: #fff; }
 .so-buendel { margin: 4px 0; flex-wrap: wrap; gap: 6px; } .so-buendel .pill { min-height: 38px; font-size: .72rem; }
+
+/* Wischen zum Malen, Anschlagstärke */
+.mu-s, .mu-schritte { touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.mu-s.on[data-v="2"] { opacity: .72; } .mu-s.on[data-v="1"] { opacity: .45; }
+.mu-vel { margin: 4px 0; gap: 6px; align-items: center; } .mu-vel .pill { min-height: 34px; font-size: .72rem; } .mu-vel .pill.on { outline: 2px solid currentColor; }
+

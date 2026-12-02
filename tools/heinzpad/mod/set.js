@@ -38,6 +38,9 @@ export const PATTERNS = 16;
  * Die Clip-Bibliothek `clips` verweist auf WAV-Klänge der Ablage; Audio-Blöcke spielen den Clip einmal ab Blockanfang. */
 export const ARR = { spuren: 8, takte: 160, clips: 40 };
 export const BAND = { maxSekunden: 480, peaks: 200 };
+/** Pegelfaktor je Anschlagstärke 1..3. */
+export const VEL = [1, 0.4, 0.7, 1];
+export const velFaktor = (sp, idx) => VEL[(sp.vel && sp.vel[idx]) || 3] || 1;
 export const taktSekunden = (bpm) => 240 / bpm;
 /** Spur: Pegel `vol` 0..1, `pan` −1..1, `filter` 0..1 (Tiefpass, 1 = offen), `schleife` (Blockgruppe wiederholt sich bis Songende), `sperre` (keine Änderungen, keine Aufnahme). */
 export const neueArrSpur = (i) => ({ name: 'TRACK ' + (i + 1), stumm: false, solo: false, vol: 0.8, pan: 0, filter: 1, schleife: false, sperre: false, bloecke: [] });
@@ -128,6 +131,7 @@ export function musterBereinigen(m) {
         if (!(nr >= 0 && nr < GRENZEN.pads)) return null;
         const an = []; for (let i = 0; i < 64; i++) an.push(!!(sp.an && sp.an[i]));
         const vol = Number(sp.vol), r = { pad: nr, stumm: sp.stumm === true, lock: sp.lock === true, vol: Number.isFinite(vol) ? Math.min(1, Math.max(0, vol)) : 1, an };
+        if (Array.isArray(sp.vel) && sp.vel.some((v) => Math.round(+v) >= 1 && Math.round(+v) < 3)) { r.vel = []; for (let i = 0; i < 64; i++) r.vel.push(Math.round(zahl(sp.vel[i], 1, 3, 3))); }   // Anschlagstärke je Schritt 1 leise · 2 mittel · 3 laut (fehlt = überall laut)
         if (sp.melodie === true) { r.melodie = true; r.ton = []; for (let i = 0; i < 64; i++) r.ton.push(Math.round(zahl(sp.ton && sp.ton[i], -GRENZEN.tonMax, GRENZEN.tonMax, 0))); }   // Melodie-Spur: Halbtonschritt je Sechzehntel (0 = Originalton des Pads)
         return r;
     }).filter(Boolean).slice(0, MUSTER.spuren);

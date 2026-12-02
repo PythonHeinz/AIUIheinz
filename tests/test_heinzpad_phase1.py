@@ -560,6 +560,33 @@ for (const fk of [0.5, 2]) {
         finally:
             ctx.close()
 
+    def test_wischen_und_anschlag(self):
+        ctx, page = self.seite()
+        try:
+            r = page.evaluate("""async () => { const M = await import('/tools/heinzpad/mod/set.js'); const a = M.musterBereinigen({ schritte: 16, spuren: [{ pad: 0, an: [true, true], vel: [1, 2, 9, 0, 'x'] }, { pad: 1, an: [true], vel: [3, 3] }] });
+                return { v: a.spuren[0].vel.slice(0, 5), l: a.spuren[0].vel.length, kein: a.spuren[1].vel === undefined, f: [M.velFaktor(a.spuren[0], 0), M.velFaktor(a.spuren[0], 1), M.velFaktor(a.spuren[0], 2), M.velFaktor(a.spuren[1], 0)] }; }""")
+            self.assertEqual(r["v"], [1, 2, 3, 1, 3]); self.assertEqual(r["l"], 64); self.assertTrue(r["kein"]); self.assertEqual(r["f"], [0.4, 0.7, 1, 1])
+            page.click(".hp-pad >> nth=0"); page.fill("#ed-name", "Kick")
+            page.evaluate("""async () => { const f = %s; const dt = new DataTransfer(); dt.items.add(f); const i = document.getElementById('ed-datei'); i.files = dt.files; i.dispatchEvent(new Event('change')); }""" % self.WAV)
+            page.wait_for_function("document.getElementById('ed-klang').textContent.includes('ping')", timeout=8000); page.click("#ed-zu")
+            page.click("#ansicht [data-a='seq']"); page.wait_for_selector("#mu-spuren .mu-spur")
+            sp = "#mu-spuren .mu-spur >> nth=0 >> .mu-s >> nth=%d"
+            def box(n): return page.locator(sp % n).bounding_box()
+            def an(): return page.evaluate("""async () => { const S = await import('/tools/heinzpad/ui/state.js'); const s = S.S.set.muster.spuren[0]; return s ? s.an.slice(0, 16).map((x) => x ? 1 : 0).join('') : '0'.repeat(16); }""")
+            def wischen(a, b):
+                x0, y0, x1 = box(a)["x"] + 4, box(a)["y"] + 8, box(b)["x"] + 4
+                page.mouse.move(x0, y0); page.mouse.down(); page.mouse.move((x0 + x1) / 2, y0, steps=6); page.mouse.move(x1, y0, steps=6); page.mouse.up()
+            wischen(2, 6); self.assertEqual(an(), "0011111000000000")   # Darüberziehen setzt durchgehend
+            wischen(4, 8); self.assertEqual(an(), "0011000000000000")   # Start auf aktivem Schritt: Löschen bis Schritt 9
+            page.click(sp % 14); self.assertEqual(an()[14], "1"); page.click(sp % 14); self.assertEqual(an()[14], "0")   # einfaches Tippen schaltet weiter um
+            wischen(3, 5); self.assertEqual(an()[3:6], "000")   # Start auf aktivem Schritt: Löschen
+            page.click("#mu-vel [data-v='1']"); page.click(sp % 10); self.assertEqual(page.get_attribute(sp % 10, "data-v"), "1")
+            r = page.evaluate("""async () => { const S = await import('/tools/heinzpad/ui/state.js'); return S.S.set.muster.spuren[0].vel[10]; }""")
+            self.assertEqual(r, 1); page.click("#mu-vel [data-v='3']"); page.click(sp % 10); self.assertEqual(page.get_attribute(sp % 10, "data-v"), "3")   # andere Stärke auf aktivem Schritt ändert nur die Stärke
+            self.assertEqual(an()[10], "1"); self.assertEqual(self.fehler, [])
+        finally:
+            ctx.close()
+
     def test_raster_modell(self):
         ctx, page = self.seite()
         try:

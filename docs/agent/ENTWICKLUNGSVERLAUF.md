@@ -1678,3 +1678,11 @@ Auf Hinweis des Entwicklers (Bedienung leicht geändert; Fokus Engine, Modelle, 
 - **Quellenwahl:** In Stöbern erscheint ab zwei Quellen eine Chip-Zeile „Alle Quellen / Wikipedia / T4-Wiki / Mein Wiki“, die die Suche auf eine Quelle begrenzt. Im Artikel zeigt „Auch in: …“ Knöpfe zu demselben Titel in den anderen Quellen.
 - **Schema für strukturierte Seiten** (Aufgabe 3) als verbindlicher Beschluss in `WIKIHEINZ_ENTWURF.md` festgehalten (id, titel, typ, domaene, quelle, kennzahlen, inhalt, medien, tags, verweise), drei Fragen für den Bau stehen dort.
 - Tests: `tests/wikiheinz/bild.test.mjs`, `tests/test_wikiholen.py` (Überschriften), `tests/test_wikiheinz.py` (Überschriften im Artikel, Quellenfilter, „Auch in“). Gesamtlauf grün; test_pages (Konfigurationsliste) und test_heinzpad_phase1 (Aufnahme) schwankten unter Last und liefen einzeln grün. Nur simuliert.
+
+### 2026-12-02 – heinzPAD: Wischen zum Malen und Anschlagstärken im Sequencer
+- Wischen (`ui/muster.js`, `wischenAnbinden`): Finger oder Maus über die Schritte ziehen setzt (Start auf leerem Schritt) oder löscht (Start auf aktivem Schritt) durchgehend, auch über mehrere Spuren; Melodie-Spuren bleiben beim Antippen. Das Klick-Ereignis nach dem Wischen wird 400 ms lang geschluckt. `touch-action: pan-y`: waagerecht malt, senkrecht scrollt weiter.
+- Anschlagstärke: Spur kann `vel[64]` (1 leise · 2 mittel · 3 laut, fehlt = laut) tragen; Faktoren 0,4 / 0,7 / 1 (`VEL`, `velFaktor` in `mod/set.js`), wirksam im Sequencer, im Song und im Mixdown. Zeile „Anschlag“ wählt die Stärke für neu gesetzte Schritte; ein Antippen eines aktiven Schritts mit anderer Stärke ändert nur die Stärke. Anzeige über Deckkraft (`data-v`); „Takt 1 → 2–4 kopieren“ nimmt `vel` mit.
+- Fallstrick: Zeitstempel für „gerade gewischt“ nie mit 0 starten (`performance.now()` ist in den ersten 400 ms nach dem Laden kleiner und schluckt Klicks).
+- Tests: 41 grün (neu: Wischen und Anschlag). Nur simuliert, nichts am Gerät geprüft.
+- Offen: Wischen im Song-Raster (Blöcke ziehen), Stufe B (3/4-Takt), Effekte je Spur, „Auf Takt dehnen“.
+
