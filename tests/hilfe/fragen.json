@@ -33,6 +33,8 @@
   {"f": "Wie fotografiere ich eine Buchseite?", "ok": ["C31"]},
   {"f": "Wie bringe ich das Modell dazu, in meinem Wiki nachzuschlagen?", "ok": ["C27", "C33"]},
   {"f": "Wie ändere ich den Systemprompt eines Modells?", "ok": ["C7", "C3", "C5"]},
+  {"f": "Wie ändere ich den Systemprompt?", "ok": ["C7"]},
+  {"f": "Wie bringe ich das Modell dazu, in meinem Wiki nachzuschlagen?", "ok": ["C27"]},
   {"f": "Wie koche ich Nudeln?", "leer": true},
   {"f": "Wer wird Fußballweltmeister?", "leer": true},
   {"f": "Wie hoch ist die Zugspitze?", "leer": true},
