@@ -685,3 +685,5 @@ Voraussetzung: `git pull`, `bash start.sh`. Dateien aus `~/storage/downloads` na
 
 - WH5-Ergebnis (Handy, Foto/Screenshots, Vision-Modell): Anleitung wird relativ gut erkannt und in Module verteilt; Titel fehlte. WH5b: gleiche Fotos nochmal mit „Mit KI sortieren“: Titel wird vorgeschlagen und als Vorschlag gekennzeichnet (nur simuliert getestet).
 - HP1.44: Looper im Deck-Design (hochkant und quer): alle drei Decks sichtbar ohne Scrollen, Fenster Deck 1 gelb, Aufnahme/Play/Takte bedienbar, Fader nicht zu fummelig?
+
+- WH5c: iFixit-Volltext einfügen, „Mit KI sortieren“ (Cloud-Modell): fünf Schritte erwartet. Bei Abweichung unter „Antworten des Modells“ nachsehen und die Antwort an Claude geben. (Nur simuliert getestet.)

@@ -19,6 +19,7 @@ function zeige(vorschau) { $('c-eingabe').hidden = vorschau; $('c-vorschau').hid
 function vorschau(r) {
     $('c-titel').value = r.titel; $('c-typ2').value = r.typ; $('c-dom').value = DOMAENEN.includes(r.domaene) ? r.domaene : ''; $('c-kennz').value = kennzahlenText(r.kennzahlen); $('c-text').value = r.inhalt; mods = (r.module && r.module.length ? r.module : modulAusInhalt(r.inhalt, r.typ)).map(m => ({ ...m })); if (editor) editor.neu();
     const h = $('c-hinweis'); h.textContent = r.hinweise.map(k => t(k === 'noSteps' ? 'capNoSteps' : k === 'unlabeled' ? 'capUnlabeled' : k === 'titleSuggested' ? 'capTitleSuggested' : k === 'kiWeak' ? 'capKiWeak' : 'capNoTitle')).join(' '); h.hidden = !r.hinweise.length;
+    const d = $('c-diag'); d.hidden = !(r.antworten && r.antworten.length); $('c-diagtext').textContent = (r.antworten || []).map((a, i) => (i + 1) + ': ' + a).join('\n---\n');
     zeige(true);
 }
 function sortieren() {

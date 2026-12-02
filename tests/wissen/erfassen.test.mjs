@@ -147,3 +147,11 @@ test('Schwache KI-Zuordnung: nur Regelergebnis, wenn das Modell fast alles verwi
     const r = await sortiereMitKi({ text, typ: 'anleitung', senden: schwach, domaenen: [] }), regel = erfasse(text, { typ: 'anleitung' });
     assert.equal(r.module.filter(m => m.t === 'schritt').length, regel.module.filter(m => m.t === 'schritt').length); assert.ok(r.hinweise.includes('kiWeak'));
 });
+
+test('Volltext einer iFixit-Seite: Regelweg und KI-Weg mit schwachem Modell ergeben alle fünf Schritte, Schrittüberschriften setzt der Code', async () => {
+    const text = readFileSync(new URL('./ifixit-volltext.txt', import.meta.url), 'utf8'), regel = erfasse(text, { typ: 'anleitung', quelle: 'iFixit' });
+    assert.equal(regel.titel, 'Nintendo DS Rückabdeckung Austausch'); assert.equal(regel.module.filter(m => m.t === 'schritt').length, 5);
+    assert.ok(!regel.inhalt.includes('Warenkorb') && !regel.inhalt.includes('Kommentar') && regel.inhalt.includes('Abschluss'));
+    const r = await sortiereMitKi({ text, typ: 'anleitung', senden: async () => 'X', domaenen: [] });
+    assert.equal(r.module.filter(m => m.t === 'schritt').length, 5); assert.ok(r.antworten.length >= 1);
+});
