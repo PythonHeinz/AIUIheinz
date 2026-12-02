@@ -34,7 +34,7 @@ except ImportError:        # an older checkout without the file: the dictionary 
 VERSION = "1"
 MAX_BYTES = 5 * 1024 * 1024
 NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9 _.\-]{0,63}\.(csv|json|txt)$")
-BLOCKED_STATIC = ("/data", "/server.py", "/start.sh", "/wikizim.py", "/wissenserver.py", "/dictserver.py")
+BLOCKED_STATIC = ("/data", "/server.py", "/start.sh", "/wikizim.py", "/wissenserver.py", "/dictserver.py", "/wikiholen.py")
 
 VITALS_COLS = ["ts", "batt", "status", "plugged", "batt_temp", "cpu_temp", "mem_avail_mb", "mem_total_mb", "load1", "pressure"]
 VITALS_INTERVAL = 60
