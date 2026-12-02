@@ -88,7 +88,7 @@ Fehlt EM1 bis EM3, bleibt jede Aufbauzeit in diesem Bericht Annahme.
 3. **`lib/capabilities.json`:** nur Einträge für `embed`/`embed.local` ergänzen, falls nötig.
 4. **`server.py`, `sw.js`:** nicht berührt (Index liegt in IndexedDB, nicht im Zwischenspeicher der App).
 5. **Sicherung:** Index in die Sicherung aufnehmen oder in der ersten Fassung bewusst nicht (Vorschlag: nicht; Neuaufbau aus der Quelle).
-6. **Hilfe-Seite `tools/hilfe/`:** Schalter „Suche nach Bedeutung“ mit Fortschritt für den Aufbau; Oberfläche nach Design-Katalog; EN und DE; Kapitel im Handbuch (Dokumentationspflicht).
+6. **Hilfe-Seite `tools/hilfe/`:** Der Schalter „Suche nach Bedeutung“ wird vom **Strang KIHilfe** gebaut (Entscheidung des Entwicklers 02.12., 17:06); dieser Strang liefert nur den Baustein und die Schnittstelle. Gesamtbild: `EMBEDDING_KONZEPT_RAG.md`.
 
 ## 9. Offen
 
