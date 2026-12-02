@@ -119,3 +119,15 @@ test('Module: Schritt, Sicherheitshinweis und Hinweis werden eigene Module, Rund
     const a = erfasse('Schritt 1 Akku\n• Heble den Akku heraus.\nWarnung Nicht knicken.\nSchritt 2\n• Fertig.', { typ: 'anleitung' });
     assert.deepEqual(a.module.map(m => m.t), ['schritt', 'warnung', 'schritt']);
 });
+
+test('Fehlender Titel (nur Schritte, z. B. Fotos): Modell schlägt einen vor, Hinweis steht dabei', async () => {
+    const { pruefeTitel } = await import('../../lib/wissen/erfassen.js');
+    assert.equal(pruefeTitel('Titel: "Akku im Nintendo DS wechseln".\nWeitere Erklärung'), 'Akku im Nintendo DS wechseln');
+    const text = readFileSync(new URL('./screenshots-beispiel.txt', import.meta.url), 'utf8'); let titelFragen = 0;
+    const senden = async (a) => {
+        if (/at most 8 words/.test(a.user)) { titelFragen++; return 'Akku wechseln'; }
+        const z = [...a.user.matchAll(/^(\d+) \| (.*)$/gm)]; return z.map(m => m[1] + (/^Schritt/i.test(m[2]) ? 'H' : 'S')).join(' ');
+    };
+    const r = await sortiereMitKi({ text, typ: 'anleitung', senden, domaenen: [] });
+    assert.equal(titelFragen, 1); assert.equal(r.titel, 'Akku wechseln'); assert.ok(r.hinweise.includes('titleSuggested') && !r.hinweise.includes('noTitle'));
+});

@@ -18,7 +18,7 @@ function auswahl() {
 function zeige(vorschau) { $('c-eingabe').hidden = vorschau; $('c-vorschau').hidden = !vorschau; window.scrollTo(0, 0); }
 function vorschau(r) {
     $('c-titel').value = r.titel; $('c-typ2').value = r.typ; $('c-dom').value = DOMAENEN.includes(r.domaene) ? r.domaene : ''; $('c-kennz').value = kennzahlenText(r.kennzahlen); $('c-text').value = r.inhalt; mods = (r.module && r.module.length ? r.module : modulAusInhalt(r.inhalt, r.typ)).map(m => ({ ...m })); if (editor) editor.neu();
-    const h = $('c-hinweis'); h.textContent = r.hinweise.map(k => t(k === 'noSteps' ? 'capNoSteps' : k === 'unlabeled' ? 'capUnlabeled' : 'capNoTitle')).join(' '); h.hidden = !r.hinweise.length;
+    const h = $('c-hinweis'); h.textContent = r.hinweise.map(k => t(k === 'noSteps' ? 'capNoSteps' : k === 'unlabeled' ? 'capUnlabeled' : k === 'titleSuggested' ? 'capTitleSuggested' : 'capNoTitle')).join(' '); h.hidden = !r.hinweise.length;
     zeige(true);
 }
 function sortieren() {
@@ -45,7 +45,7 @@ async function mitKi() {
     roh = $('c-roh').value; if (!roh.trim()) { msg(t('capEmpty'), 'err'); return; }
     const fehler = $('c-fehler'); if (!bereit(mitKi)) return;
     ac = new AbortController(); sperre(true);
-    const status = (s) => { $('c-status').textContent = s.phase === 'typ' ? t('capTypeStatus') : s.phase === 'nach' ? t('capRetryStatus', { n: s.anzahl }) : t('capLinesStatus', { a: s.von, b: s.bis, n: s.von_gesamt }); };
+    const status = (s) => { $('c-status').textContent = s.phase === 'typ' ? t('capTypeStatus') : s.phase === 'titel' ? t('capTitleStatus') : s.phase === 'nach' ? t('capRetryStatus', { n: s.anzahl }) : t('capLinesStatus', { a: s.von, b: s.bis, n: s.von_gesamt }); };
     try {
         await kiVorbereiten();
         vorschau(await sortiereMitKi({ text: roh, typ: $('c-typ').value, quelle: $('c-quelle').value, senden: (a) => kiSenden(a, ac.signal), signal: ac.signal, onStatus: status, domaenen: DOMAENEN }));

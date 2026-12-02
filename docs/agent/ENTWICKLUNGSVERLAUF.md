@@ -1775,3 +1775,7 @@ Wunsch des Entwicklers: kleine Anleitungen für ihn selbst im Wiki-Format, durch
 
 ### 2026-12-02 – WikiHeinz: Handbuch als Wiki mit Modulen
 - Neu `tools/wikiheinz/make_handbuch_wiki.py`: baut aus `docs/benutzer/*.md` (nur gelesen) `docs/meinwiki/heinz-handbuch.json` (47 Seiten, rund 570 Module: Schritte, Hinweise je Symptom, Listen, Text). Vorgabe für den Handbuch-Strang: `docs/agent/WIKI_VORGABE_Handbuch.md`. Test in `tests/wikiheinz/eigene.test.mjs`. Die Datei wird nicht automatisch auf Aktualität geprüft.
+
+### 2026-12-02 – WikiHeinz Erfassen: Handytest Modul-Baukasten, Titel-Vorschlag
+- Handytest (Foto/Screenshots einer iFixit-Anleitung, Vision-Modell): Anleitung wird relativ gut erkannt und auf Module verteilt (Schritte 1–5, Namen wie „Akku“, „Rückabdeckung“). Es fehlte der Titel der Anleitung, weil die Screenshots nur Schritte zeigen. Richtung stimmt.
+- Neu: Fehlt der Titel nach der KI-Zuordnung, fragt `sortiereMitKi` das Modell einmal nach einem kurzen Titel (`baueTitelAnfrage`/`pruefeTitel`, nur Wörter aus dem Text); der Hinweis „vom Modell vorgeschlagen, bitte prüfen“ erscheint. Regelweg ohne Modell lässt das Feld leer. Nur simuliert getestet.
