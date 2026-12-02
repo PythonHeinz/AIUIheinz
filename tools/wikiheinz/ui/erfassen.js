@@ -3,7 +3,7 @@ import { $, t, S, emit, msg, eigene, ladeQuellen, on } from './state.js';
 import { neueQuelle, ART, EIGEN_ID, DOMAENEN } from '../../../lib/wissen/quelle.js';
 import { TYPEN, kennzahlenText } from '../../../lib/wissen/karte.js';
 import { erfasse, sortiereMitKi } from '../../../lib/wissen/erfassen.js';
-import { kiZugang, kiVorbereiten, kiSenden, kiFehler } from './fragen.js';
+import { kiZugang, kiVorbereiten, kiSenden, kiFehler } from './modellwahl.js';
 import { speichere } from '../../../lib/wissen/eigene.js';
 import { keyOf } from '../../../lib/wissen/schluessel.js';
 
@@ -23,7 +23,7 @@ function sortieren() {
     vorschau(erfasse(roh, { typ: $('c-typ').value, quelle: $('c-quelle').value }));
 }
 let ac = null;
-function modellZeile() { const z = kiZugang(); $('c-modell').textContent = z.model ? t('capModel', { m: z.model, e: z.name }) : ''; return z; }
+const modellZeile = () => kiZugang();
 async function mitKi() {
     if (ac) return;
     roh = $('c-roh').value; if (!roh.trim()) { msg(t('capEmpty'), 'err'); return; }

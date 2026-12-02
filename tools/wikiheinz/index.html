@@ -123,9 +123,19 @@
                 <button type="button" class="pill" id="c-sortieren"><span data-i="capSort"></span></button>
                 <button type="button" class="pill" id="c-stop" hidden><svg class="i sm"><use href="../../lib/icons.svg#i-stop"/></svg><span data-i="stop"></span></button>
             </div>
+            <details class="wh-par" id="c-params">
+                <summary><span class="tile"><svg class="i"><use href="../../lib/icons.svg#i-sliders"/></svg></span><span class="tx"><b data-i="capModelTitle"></b><small id="c-par-sum"></small></span><svg class="i sm go"><use href="../../lib/icons.svg#i-chev-r"/></svg></summary>
+                <div class="wh-pg">
+                    <label class="fld wh-full"><span data-i="cfg"></span><select id="c-cfgsel" class="sel"></select></label>
+                    <label class="fld"><span data-i="engine"></span><select id="c-provider" class="sel"></select></label>
+                    <label class="fld"><span data-i="model"></span><select id="c-model" class="sel"></select></label>
+                </div>
+                <div class="help" id="c-cfghelp"></div>
+                <div class="help" id="c-modelhelp"></div>
+            </details>
             <div class="notice warn" id="c-fehler" hidden></div>
             <div class="help" id="c-status"></div>
-            <div class="help" id="c-modell"></div>
+            
         </div>
         <div id="c-vorschau" hidden>
             <div class="help" data-i="capPreviewHelp"></div>

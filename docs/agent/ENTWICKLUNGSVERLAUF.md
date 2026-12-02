@@ -1752,3 +1752,5 @@ Wunsch des Entwicklers: kleine Anleitungen für ihn selbst im Wiki-Format, durch
 
 ### 2026-12-02 – heinzPAD: Korrektur Design, Rand unten
 - Auf dem Handy (Gestenleiste, größere Systemschrift) war der Sequencer unten abgeschnitten. Jetzt: 44 px Luft unten, Meldung (`#msg`) ist ein Hinweis oben (quer unten) statt einer reservierten 38-px-Zeile; `test_meldestreifen_fest` prüft nur noch `position: fixed`.
+- WikiHeinz › Erfassen, Nachtrag 02.12.2026: eigene Modellwahl „Modell zum Sortieren“ (einklappbar im Reiter): Konfiguration aus dem Dashboard oder Engine und Modell einzeln, nur Engines auf dem Gerät (`ui/modellwahl.js`, Schlüssel `heinz_wikiheinz_settings.erfassen`, getrennt von `.fragen`; beim ersten Mal mit „Fragen“ vorbelegt). `kiZugang`/`kiSenden` wanderten aus `fragen.js` hierher, `fragen.js` ist unverändert bis auf diese Entfernung. Bewusst keine gemeinsame Auswahlkomponente für beide Reiter gebaut (zu viel Umbau am laufenden „Fragen“-Reiter); die Doppelung ist klein und kann später zusammengeführt werden. Test: `test_capture_has_its_own_model_choice_separate_from_ask`.
+

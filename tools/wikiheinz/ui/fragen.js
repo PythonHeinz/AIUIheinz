@@ -168,14 +168,3 @@ export function initFragen() {
     fillProviders(); fillScope(); fillConfigs(); renderOnline();
     zeigeModell(); setInterval(() => { if (!document.hidden && !ac && !laedt) zeigeModell(); }, 15000);   // Ring in der Kopfzeile: Modellstatus auf jedem Reiter
 }
-
-// ---- für „Erfassen“: dasselbe Modell wie unter „Fragen“ (Engine, Modell, Konfiguration), ohne Oberfläche; nur Modelle auf dem Gerät ----
-export const kiZugang = () => ({ provider: cfg.provider, model: cfg.model, name: providerName(), zustand: onlineState() });
-export async function kiVorbereiten() { try { await PV.prepare(cfg.provider, cfg.model); } catch (e) { /* die erste Anfrage meldet ein echtes Problem */ } }
-export async function kiSenden(a, signal) {
-    const kf = cfgObj(), rt = PV.runtime(cfg.provider, cfg.model, undefined, kf && kf.runtime) || {};
-    const r = await PV.chat(cfg.provider, { model: cfg.model, system: a.system, messages: [{ role: 'user', content: a.user }], signal,
-        options: Object.assign({}, rt.options || {}, kf && kf.tone ? kf.tone : {}, kf && kf.stop && kf.stop.length ? { stop: kf.stop.slice() } : {}, { temperature: 0, num_predict: a.maxTok || 100 }), keepAlive: rt.keepAlive });
-    return r.text;
-}
-export { errText as kiFehler };

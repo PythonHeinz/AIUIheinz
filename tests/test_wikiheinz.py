@@ -387,6 +387,30 @@ class WikiUiTests(unittest.TestCase):
         finally:
             ctx.close()
 
+    def test_capture_has_its_own_model_choice_separate_from_ask(self):
+        ctx, page, be = self.open_asking()
+        modelle = []
+        def chat(route):
+            body = json.loads(route.request.post_data)
+            if (body.get("options") or {}).get("num_predict") == 1:
+                return route.fallback()
+            modelle.append(body["model"])
+            return route.fulfill(status=200, content_type="application/x-ndjson", body=json.dumps({"message": {"role": "assistant", "content": "notiz allgemein_lexikon"}, "done": False}) + "\n" + json.dumps({"done": True, "eval_count": 5}) + "\n")
+        page.route("**/localhost:11434/api/chat", chat)
+        page.route("**/localhost:11434/api/tags", lambda r: r.fulfill(status=200, content_type="application/json", body=json.dumps({"models": [{"name": "qwen2.5:3b"}, {"name": "gemma2:2b"}]})))
+        try:
+            page.click("#tabs [data-tab=erfassen]")
+            self.assertIn("qwen2.5:3b", page.inner_text("#c-par-sum"))                       # beim ersten Mal wie unter „Fragen“
+            page.click("#c-params summary"); page.wait_for_function("document.querySelectorAll('#c-model option').length >= 2")
+            page.select_option("#c-model", "gemma2:2b"); self.assertIn("gemma2:2b", page.inner_text("#c-par-sum"))
+            self.assertEqual(page.evaluate("JSON.parse(localStorage.getItem('heinz_wikiheinz_settings')).erfassen.model"), "gemma2:2b")
+            self.assertNotEqual(page.evaluate("((JSON.parse(localStorage.getItem('heinz_wikiheinz_settings')) || {}).fragen || {}).model || ''"), "gemma2:2b", "„Fragen“ bleibt unberührt")
+            page.fill("#c-roh", "Ein kurzer Text"); page.click("#c-ki"); page.wait_for_selector("#c-vorschau:not([hidden])", timeout=20000)
+            self.assertTrue(modelle and set(modelle) == {"gemma2:2b"}, modelle)
+            self.assertEqual(self.outside, [])
+        finally:
+            ctx.close()
+
     def test_type_domain_and_id_of_my_pages_are_saved_and_shown(self):
         ctx, page = self.open()
         try:
