@@ -520,6 +520,21 @@ class Handler(SimpleHTTPRequestHandler):
         if path == "/api/wissen":
             w = self._wissen()
             return self._json(200, w.status()) if w else None
+        if path == "/api/wissen/bild":
+            w = None if SPEICHER_AUS or wissenserver is None else wissenserver.wissen_fuer(DATA_DIR)
+            qs = parse_qs(urlparse(self.path).query)
+            b = w.bild((qs.get("q") or [""])[0], (qs.get("n") or [""])[0]) if w else None
+            if not b:
+                return self._json(404, {"error": "not found"})
+            with open(b[0], "rb") as f:
+                data = f.read()
+            self.send_response(200)
+            self.send_header("Content-Type", b[1])
+            self.send_header("Content-Length", str(len(data)))
+            self.send_header("Cache-Control", "public, max-age=31536000, immutable")
+            self.end_headers()
+            self.wfile.write(data)
+            return
         if path in ("/api/wissen/hole", "/api/wissen/praefix"):
             w = self._wissen()
             if not w:

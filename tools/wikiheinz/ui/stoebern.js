@@ -1,5 +1,6 @@
 /* tools/wikiheinz/ui/stoebern.js – Reiter „Stöbern“: Suche, Trefferliste, Artikelansicht mit Quellenangabe. Logik in ../../../lib/wissen/. */
 import { HeinzMarkdown } from './base.js';
+import { zerlege, bildUrl } from '../../../lib/wissen/bild.js';
 import { $, t, S, on, emit, esc, quelleVon, eigene, zim } from './state.js';
 import { suche, volltext } from '../../../lib/wissen/suche.js';
 import { angabe, linkZu } from '../../../lib/wissen/quelle.js';
@@ -34,7 +35,11 @@ function renderWiki(text) {
     const links = [], md = String(text || '').replace(/\[\[([^\[\]|]+?)(?:\|([^\[\]]*))?\]\]/g, (m, a, b) => { links.push([a.trim(), (b || a).trim()]); return 'WHLINK' + (links.length - 1) + 'END'; });
     return HeinzMarkdown.parse(md).replace(/WHLINK(\d+)END/g, (m, i) => '<a data-wh="' + attr(links[i][0]) + '">' + esc(links[i][1]) + '</a>');
 }
-const absaetze = (x) => String(x || '').split(/\n+/).filter(Boolean).map(p => '<p>' + esc(p) + '</p>').join('');
+const absaetze = (x, qid) => zerlege(x).map(z => {
+    if (z.art !== 'bild') return '<p>' + esc(z.text) + '</p>';
+    const u = bildUrl(qid, z.name);
+    return '<figure class="wh-fig"><a href="' + attr(u) + '" target="_blank" rel="noopener"><img loading="lazy" decoding="async" src="' + attr(u) + '" alt="' + attr(z.text) + '"></a>' + (z.text ? '<figcaption>' + esc(z.text) + '</figcaption>' : '') + '</figure>';
+}).join('');
 
 export async function oeffne(qid, titel) {
     let e = (await S.sp.hole(qid, keyOf(titel))).find(x => x.t === titel) || (await S.sp.hole(qid, keyOf(titel)))[0], via = '', n = 0;
@@ -60,7 +65,8 @@ async function zeige() {
     const { e, via } = cur, q = quelleVon(cur.q), mein = q && q.art === 'eigen';
     $('v-suche').hidden = true; $('v-art').hidden = false;
     $('a-titel').textContent = e.t; $('a-via').textContent = via ? t('redirectFrom', { v: via }) : '';
-    $('a-text').innerHTML = mein ? renderWiki(e.x) : absaetze(e.x);
+    $('a-text').innerHTML = mein ? renderWiki(e.x) : absaetze(e.x, cur.q);
+    for (const im of $('a-text').querySelectorAll('.wh-fig img')) im.addEventListener('error', () => { const f = im.closest('figure'); if (f) f.remove(); });          // Bild nicht geladen (nicht auf dem Server): keine kaputte Fläche zeigen
     $('a-tools').hidden = !mein;
     const teile = [];
     if (mein) {

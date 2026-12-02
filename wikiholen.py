@@ -8,12 +8,16 @@ Danach in WikiHeinz › Quellen bei der Datei auf „Import“ tippen; der Serve
 Das Skript nutzt die Schnittstelle api.php des Wikis (kein Spiegeln der Webseiten): es listet alle Seiten des Hauptnamensraums auf und holt je Seite den Text.
   --modus auto      Klartext-Auszug, wenn das Wiki ihn liefert (Erweiterung TextExtracts, eine Anfrage je Seite), sonst Wikitext in Stapeln, grob bereinigt
   --modus wikitext  immer Wikitext in Stapeln (schneller, Text weniger sauber)
+  --bilder          auch die Bilder holen: Sie stehen als Zeile [[img:Dateiname|Beschriftung]] im Text (dafür wird Wikitext genommen) und liegen verkleinert (--bildbreite,
+                    Standard 900 Pixel) in <Ordner der Ausgabe>/bilder/<Name der Quelle>/. Der Server liefert sie aus, WikiHeinz zeigt sie im Artikel an.
+                    Läuft auch auf einer vorhandenen Datei: dann werden nur fehlende Bilder nachgeladen (--nur-bilder).
 Ausgabe: eine JSON-Zeile je Seite im Format der Wikipedia-Dateien ({"word": Titel, "senses": [{"glosses": [Text]}]}). Eine vorhandene Ausgabedatei wird fortgesetzt (schon
 geholte Titel werden übersprungen); mit .gz am Ende wird sie gepackt. Zwischen den Anfragen wartet das Skript (--pause), um das Wiki zu schonen.
 Hinweis: Inhalt und Lizenz gehören dem Wiki; die Datei ist für den eigenen Gebrauch offline gedacht.
 """
 import argparse
 import gzip
+import hashlib
 import json
 import os
 import re
@@ -77,9 +81,46 @@ def titel_liste(url, ns, pause):
         time.sleep(pause)
 
 
+# ---------- Bilder ----------
+BILD_ENDUNGEN = {"jpg": "jpg", "jpeg": "jpg", "png": "png", "gif": "gif", "webp": "webp", "svg": "png"}      # svg kommt als png-Vorschau
+OPTIONEN = re.compile(r"^(thumb|thumbnail|mini|miniatur|frame|framed|frameless|rahmen|rahmenlos|border|rand|left|right|center|centre|none|links|rechts|zentriert|ohne|upright(?:=.*)?|hochkant(?:=.*)?|\d+x?\d*px|x\d+px|link=.*|alt=.*|class=.*|page=.*|lang=.*|baseline|middle|sub|super|top|text-top|bottom|text-bottom)$", re.I)
+BILD_PRAEFIX = r"(?:Datei|File|Bild|Image)"
+
+
+BILD_TITEL = {}          # sicherer Name -> Dateititel (für das Nachladen der Bilder)
+
+
+def bild_name(titel):
+    """Dateiname im Titel -> sicherer Name auf der Platte (stabil, nur a-z 0-9 -) oder '' (Format nicht unterstützt)."""
+    t = re.sub(r"^" + BILD_PRAEFIX + r":", "", titel.strip(), flags=re.I).replace("_", " ").strip()
+    stamm, _, end = t.rpartition(".")
+    if not stamm or end.lower() not in BILD_ENDUNGEN:
+        return ""
+    slug = re.sub(r"[^a-z0-9]+", "-", stamm.lower().replace("ä", "ae").replace("ö", "oe").replace("ü", "ue").replace("ß", "ss")).strip("-")[:40] or "bild"
+    n = hashlib.sha1(t.encode("utf-8")).hexdigest()[:8] + "-" + slug + "." + BILD_ENDUNGEN[end.lower()]
+    BILD_TITEL[n] = t
+    return n
+
+
+def _beschriftung(teile):
+    cap = [x for x in teile if x.strip() and not OPTIONEN.match(x.strip())]
+    c = cap[-1].strip() if cap else ""
+    c = re.sub(r"\[\[(?:[^\]|]*\|)?([^\]]*)\]\]", r"\1", c)
+    return re.sub(r"[\[\]|\n]+", " ", c).strip()
+
+
+def _bild_marke(inhalt):
+    teile = inhalt.split("|")
+    n = bild_name(teile[0])
+    return "\n\x01" + n + "|" + _beschriftung(teile[1:]) + "\x02\n" if n else ""
+
+
 # ---------- Wikitext grob in Text umwandeln ----------
-def wikitext_zu_text(t):
+def wikitext_zu_text(t, bilder=False):
     t = re.sub(r"<!--.*?-->", "", t, flags=re.S)
+    if bilder:
+        t = re.sub(r"<gallery[^>]*>(.*?)</gallery>", lambda m: "\n".join(_bild_marke(l) for l in m.group(1).split("\n") if l.strip()), t, flags=re.S | re.I)
+        t = re.sub(r"\[\[" + BILD_PRAEFIX + r":((?:[^\[\]]|\[\[[^\[\]]*\]\])*)\]\]", lambda m: _bild_marke(m.group(1)), t, flags=re.I)
     t = re.sub(r"<ref[^>/]*/>", "", t)
     t = re.sub(r"<ref[^>]*>.*?</ref>", "", t, flags=re.S)
     t = re.sub(r"<(script|style|gallery|math|syntaxhighlight|pre)[^>]*>.*?</\1>", "", t, flags=re.S | re.I)
@@ -102,6 +143,7 @@ def wikitext_zu_text(t):
     t = re.sub(r"__[A-Z]+__", "", t)
     t = re.sub(r"[ \t]+", " ", t)
     t = re.sub(r"\n{3,}", "\n\n", t)
+    t = re.sub(r"\x01([^|\x02]*)\|([^\x02]*)\x02", lambda m: "[[img:" + m.group(1) + ("|" + m.group(2) if m.group(2) else "") + "]]", t)
     return t.strip()
 
 
@@ -111,18 +153,83 @@ def seite_extrakt(url, titel):
     return (ps[0].get("extract") or "").strip() if ps else ""
 
 
-def stapel_wikitext(url, titel_liste_):
+def stapel_wikitext(url, titel_liste_, bilder=False):
     d = api(url, {"action": "query", "prop": "revisions", "rvprop": "content", "rvslots": "main", "titles": "|".join(titel_liste_)})
     out = {}
     for p in (d.get("query") or {}).get("pages") or []:
         try:
-            out[p["title"]] = wikitext_zu_text(p["revisions"][0]["slots"]["main"]["content"])
+            out[p["title"]] = wikitext_zu_text(p["revisions"][0]["slots"]["main"]["content"], bilder)
         except (KeyError, IndexError, TypeError):
             out[p.get("title", "")] = ""
     return out
 
 
-def zeile(titel, text):
+IMG_MARKE = re.compile(r"^\[\[img:([a-z0-9][a-z0-9-]*\.(?:jpg|png|gif|webp))(?:\|.*)?\]\]$", re.M)
+
+
+def bilder_in_datei(pfad):
+    """Dateinamen aller Bildzeilen einer jsonl-Datei (die Originaltitel lassen sich daraus nicht zurückrechnen, darum steht der Titel in der Zeile 'bilder')."""
+    opener = gzip.open if pfad.endswith(".gz") else open
+    out = {}
+    try:
+        with opener(pfad, "rt", encoding="utf-8", errors="replace") as f:
+            for l in f:
+                try:
+                    o = json.loads(l)
+                except ValueError:
+                    continue
+                for titel, n in (o.get("bilder") or {}).items():
+                    out[n] = titel
+    except (EOFError, OSError):
+        pass
+    return out
+
+
+def bilder_herunterladen(url, ordner, namen, breite, max_byte, pause):
+    """namen: {sicherer Name: Dateititel}. Holt fehlende Bilder verkleinert; gibt (geladen, fehlend) zurück."""
+    os.makedirs(ordner, exist_ok=True)
+    offen = [(n, t) for n, t in namen.items() if not os.path.isfile(os.path.join(ordner, n))]
+    geladen = fehlend = 0
+    for i in range(0, len(offen), 40):
+        gruppe = offen[i:i + 40]
+        titel = {("Datei:" + t if not re.match(r"^" + BILD_PRAEFIX + ":", t, re.I) else t): n for n, t in gruppe}
+        d = api(url, {"action": "query", "prop": "imageinfo", "iiprop": "url|size", "iiurlwidth": str(breite), "titles": "|".join(titel)})
+        norm = {x["to"]: x["from"] for x in (d.get("query") or {}).get("normalized") or []}
+        for p in (d.get("query") or {}).get("pages") or []:
+            orig = norm.get(p.get("title"), p.get("title"))
+            n = titel.get(orig) or titel.get(p.get("title"))
+            ii = (p.get("imageinfo") or [None])[0]
+            if not n or not ii:
+                fehlend += 1
+                continue
+            quelle = ii.get("thumburl") or ii.get("url")
+            try:
+                with urllib.request.urlopen(urllib.request.Request(quelle, headers={"User-Agent": UA}), timeout=60) as r:
+                    daten = r.read(max_byte + 1)
+                if len(daten) > max_byte:
+                    fehlend += 1
+                    continue
+                tmp = os.path.join(ordner, n + ".tmp")
+                with open(tmp, "wb") as f:
+                    f.write(daten)
+                os.replace(tmp, os.path.join(ordner, n))
+                geladen += 1
+            except (urllib.error.URLError, OSError):
+                fehlend += 1
+            time.sleep(pause)
+        print("  Bilder: %d geladen, %d nicht verfügbar" % (geladen, fehlend), flush=True)
+        time.sleep(pause)
+    return geladen, fehlend
+
+
+def quelle_id(pfad):
+    n = re.sub(r"\.(jsonl|json|txt)(\.gz)?$", "", os.path.basename(pfad), flags=re.I)
+    return re.sub(r"^-+|-+$", "", re.sub(r"[^a-z0-9-]+", "-", n.lower())) or "quelle"
+
+
+def zeile(titel, text, bilder=None):
+    if bilder:
+        return json.dumps({"word": titel, "senses": [{"glosses": [text[:MAX_TEXT]]}], "bilder": bilder}, ensure_ascii=False) + "\n"
     return json.dumps({"word": titel, "senses": [{"glosses": [text[:MAX_TEXT]]}]}, ensure_ascii=False) + "\n"
 
 
@@ -143,6 +250,14 @@ def vorhandene_titel(pfad):
     return ts
 
 
+def bilder_nachladen(url, a, ordner):
+    namen = bilder_in_datei(a.out)
+    print("Bilder: %d verwendet, Ordner %s" % (len(namen), ordner))
+    g, f = bilder_herunterladen(url, ordner, namen, a.bildbreite, a.maxbild, a.pause)
+    print("Bilder fertig: %d neu geladen, %d nicht verfügbar. Der Server liefert sie unter dem Namen der Quelle aus." % (g, f))
+    return 0
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description="MediaWiki als jsonl-Datei für WikiHeinz holen")
     ap.add_argument("wiki", help="Adresse des Wikis, z. B. https://www.t4-wiki.de/")
@@ -152,6 +267,10 @@ def main(argv=None):
     ap.add_argument("--pause", type=float, default=0.4, help="Sekunden zwischen Anfragen")
     ap.add_argument("--limit", type=int, default=0, help="nur die ersten N Seiten (zum Ausprobieren)")
     ap.add_argument("--min", type=int, default=40, help="Seiten mit weniger Zeichen Text auslassen")
+    ap.add_argument("--bilder", action="store_true", help="auch die Bilder holen (Text als Wikitext, Bilder verkleinert)")
+    ap.add_argument("--nur-bilder", action="store_true", help="nur fehlende Bilder zu einer vorhandenen Ausgabedatei nachladen")
+    ap.add_argument("--bildbreite", type=int, default=900, help="Breite der geholten Bilder in Pixeln")
+    ap.add_argument("--maxbild", type=int, default=3000000, help="größere Bilder (Bytes) auslassen")
     a = ap.parse_args(argv)
 
     url = finde_api(a.wiki)
@@ -164,7 +283,10 @@ def main(argv=None):
     if fertig:
         print("Fortsetzen: %d Seiten schon vorhanden" % len(fertig))
     opener = gzip.open if a.out.endswith(".gz") else open
-    modus = a.modus
+    modus = "wikitext" if (a.bilder or a.nur_bilder) else a.modus
+    bilderdir = os.path.join(os.path.dirname(os.path.abspath(a.out)), "bilder", quelle_id(a.out))
+    if a.nur_bilder:
+        return bilder_nachladen(url, a, bilderdir)
     n = neu = 0
     puffer = []
     with opener(a.out, "at", encoding="utf-8") as f:
@@ -172,7 +294,7 @@ def main(argv=None):
             nonlocal neu
             for t, x in puffer:
                 if len(x) >= a.min:
-                    f.write(zeile(t, x))
+                    f.write(zeile(t, x, {BILD_TITEL[b]: b for b in IMG_MARKE.findall(x) if b in BILD_TITEL} if a.bilder else None))
                     neu += 1
             puffer.clear()
             f.flush()
@@ -181,7 +303,7 @@ def main(argv=None):
 
         def stapel_abarbeiten():
             if modus == "wikitext" and stapel:
-                texte = stapel_wikitext(url, stapel)
+                texte = stapel_wikitext(url, stapel, a.bilder)
                 for t in stapel:
                     puffer.append((t, texte.get(t, "")))
                 stapel.clear()
@@ -214,6 +336,8 @@ def main(argv=None):
         stapel_abarbeiten()
         sichere()
     print("Fertig:", a.out, "(%d Seiten neu, %d gesamt)" % (neu, neu + len(fertig)))
+    if a.bilder:
+        return bilder_nachladen(url, a, bilderdir)
     return 0
 
 

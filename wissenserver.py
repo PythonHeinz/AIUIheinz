@@ -31,6 +31,8 @@ ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,39}$")
 FILE_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9 _.\-]{0,95}\.(jsonl|json|txt)(\.gz)?$")
 STAPEL = 20000
 DB_NAME = "wissen.sqlite3"
+BILD_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,80}\.(jpg|png|gif|webp)$")
+BILD_TYPEN = {"jpg": "image/jpeg", "png": "image/png", "gif": "image/gif", "webp": "image/webp"}
 
 
 # ---------- Schlüssel und Zeilenformat (Fassung von lib/wissen/schluessel.js und import.js) ----------
@@ -139,6 +141,13 @@ class Wissen:
             return [{"q": r[0], "k": r[1], "t": r[2], "x": r[3], "v": r[4]} for r in c.execute(sql, args)]
         finally:
             c.close()
+
+    def bild(self, qid, name):
+        """-> (Pfad, Inhaltstyp) | None; Bilder liegen in data/wiki/bilder/<Quelle>/ (von wikiholen.py)."""
+        if not isinstance(qid, str) or not isinstance(name, str) or not ID_RE.match(qid) or not BILD_RE.match(name):
+            return None
+        p = os.path.join(self.ordner, "bilder", qid, name)
+        return (p, BILD_TYPEN[name.rsplit(".", 1)[1]]) if os.path.isfile(p) else None
 
     def status(self):
         j = self.job

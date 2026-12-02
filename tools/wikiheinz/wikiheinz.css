@@ -63,3 +63,7 @@ header .ring.wh-status { border-color: var(--s, var(--blue)); background: color-
 .wh-zettel { border-color: var(--acc); }
 .wh-zettel b { display: block; font-family: var(--serif); font-weight: 600; overflow-wrap: anywhere; }
 .wh-zettel .wh-row { margin-top: 8px; }
+.wh-fig { margin: 12px 0; }
+.wh-fig img { display: block; max-width: 100%; height: auto; border-radius: 8px; background: #fff; }
+.wh-fig figcaption { font-size: .85rem; color: var(--sub); margin-top: 4px; }
+
