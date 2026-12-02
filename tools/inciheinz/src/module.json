@@ -1,0 +1,132 @@
+{
+ "gruppen": {
+  "basis": [
+   "kern-a.js",
+   "kern-b.js",
+   "kern-c.js",
+   "kern-d.js",
+   "aktionen.js",
+   "qr.js",
+   "ns.js"
+  ],
+  "kern": [
+   "kern-q.js"
+  ],
+  "ui": [
+   "js23.js",
+   "js25.js",
+   "js30.js",
+   "js55.js",
+   "js56.js",
+   "js15.js",
+   "js16.js",
+   "js17.js"
+  ],
+  "fach": [
+   "js14.js",
+   "js21.js",
+   "js27.js",
+   "js28.js",
+   "js29.js",
+   "js35.js"
+  ],
+  "lager": [
+   "js11.js",
+   "js31.js",
+   "js50.js",
+   "js51.js",
+   "js53.js",
+   "js54.js"
+  ],
+  "rez": [
+   "js18.js",
+   "js19.js",
+   "js20.js",
+   "js24.js",
+   "js26.js",
+   "js32.js",
+   "js47.js",
+   "js48.js",
+   "js52.js"
+  ],
+  "io": [
+   "js7.js",
+   "js8.js",
+   "js9.js",
+   "js10.js",
+   "js12.js",
+   "js13.js",
+   "js22.js"
+  ],
+  "ki": [
+   "js33.js",
+   "js34.js",
+   "js36.js",
+   "js37.js",
+   "js38.js",
+   "js39.js",
+   "js40.js",
+   "js41.js",
+   "js42.js",
+   "js43.js",
+   "js44.js",
+   "js45.js",
+   "js46.js"
+  ],
+  "test": [
+   "testdaten.js",
+   "testdaten_ki.js",
+   "testdaten_kaeser.js",
+   "js49.js"
+  ],
+  "katalog": [
+   "katalog-daten.js"
+  ],
+  "sprache": [
+   "sprache.js"
+  ],
+  "symbole": [
+   "symbole.js"
+  ]
+ },
+ "ordnung": [
+  "katalog",
+  "sprache",
+  "symbole",
+  "basis",
+  "fach",
+  "io",
+  "test",
+  "rez",
+  "ui",
+  "lager",
+  "ki",
+  "kern"
+ ],
+ "standard": "basis",
+ "zustand_zusatz": [
+  "dlFile",
+  "mk",
+  "scan",
+  "closeSheet",
+  "sheetClear"
+ ],
+ "haken": [
+  [
+   "draw_L3",
+   "rzView"
+  ],
+  [
+   "draw_L3",
+   "rzVerl"
+  ],
+  [
+   "draw_L3",
+   "rzMisch"
+  ],
+  [
+   "draw_L3",
+   "rzChg"
+  ]
+ ]
+}

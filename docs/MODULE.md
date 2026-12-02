@@ -131,6 +131,26 @@ Von einem Skript erzeugt (`python3 tests/modulegraph.py --write`), nicht von Han
 | 7 | `entwurf.js` | `base`, `meldungen`, `send`, `state` |
 | 8 | `main.js` | `actions`, `base`, `conversations`, `entwurf`, `i18n`, `meldungen`, `model`, `send`, `state`, `status`, `view`, `wissen` |
 
+**INCIheinz** (`tools/inciheinz/js/`, 15 Dateien)
+
+| Ebene | Datei | importiert |
+|---|---|---|
+| 0 | `haken.js` | – |
+| 0 | `katalog.js` | – |
+| 0 | `sprache.js` | – |
+| 0 | `symbole.js` | – |
+| 0 | `zustand.js` | – |
+| 1 | `basis.js` | `haken`, `katalog`, `sprache`, `symbole`, `zustand` |
+| 2 | `fach.js` | `basis`, `katalog`, `zustand` |
+| 3 | `io.js` | `basis`, `fach`, `katalog`, `zustand` |
+| 4 | `test.js` | `basis`, `fach`, `io`, `zustand` |
+| 5 | `rez.js` | `basis`, `fach`, `haken`, `io`, `katalog`, `test`, `zustand` |
+| 6 | `ui.js` | `basis`, `fach`, `io`, `katalog`, `rez`, `zustand` |
+| 7 | `ki.js` | `basis`, `fach`, `io`, `katalog`, `rez`, `sprache`, `test`, `ui`, `zustand` |
+| 7 | `lager.js` | `basis`, `fach`, `io`, `katalog`, `rez`, `ui`, `zustand` |
+| 8 | `kern.js` | `basis`, `fach`, `io`, `lager`, `test`, `ui`, `zustand` |
+| 9 | `main.js` | `basis`, `fach`, `io`, `katalog`, `kern`, `ki`, `lager`, `rez`, `sprache`, `symbole`, `test`, `ui`, `zustand` |
+
 <!-- graph:end -->
 
 ## Hooks (`lib/dashboard/hooks.js`)
@@ -305,6 +325,6 @@ Kein `tool.json`, erscheint nicht in `/api/tools` (Test). `paket.py <id>` erzeug
 | `HeinzStore.configure({ db })` in `lib/store.js` | optionaler Datenbankname vor dem ersten `open()` | nichts | `tests/test_store.py` |
 
 - Flache Form (Phase 2, 01.12.2026): `paket.json` mit `"form": "flach"` macht aus `tools/<id>/` ein Paket in der Wurzel (byte-gleich, ohne `tool.json` und `paket.json`); nur für Werkzeuge, die schon eigenständige Apps sind und nichts aus `lib/` der Plattform brauchen (INCIheinz, Legacy-Seite, `tools/inciheinz/`).
-- INCIheinz (Quelle ab 01.12.2026 in der Plattform, Strang INCIheinz): `tools/inciheinz/` ist die ausgelieferte App und zugleich die Modulquelle (ES-Module ab `js/main.js`, Handler als `data-click` mit Tabelle `ACTIONS`, kein `onclick`). Erzeugt werden nur `js/katalog-daten.js`, `js/sprache.js`, `js/symbole.js`, `katalog.json` und `sw.js` mit `tools/inciheinz/src/build.sh` (Quelle: `src/proto/`, Katalog `src/katalog_master.json`); alles andere in `js/` entsteht dabei ebenfalls aus `src/proto/` und darf nicht von Hand geaendert werden. Dokumente: `tools/inciheinz/src/*.md` (Entwicklungsverlauf, App-Landkarte) und `docs/inciheinz/` (Uebergabe, Ideen). Regression `tests/inciheinz/` (t83 bis t146, Aufruf ueber `tests/test_inciheinz.py`). Das Paket fuer `INCIheinz-app` darf `src/` nicht enthalten (Schritt 4, Strang Portierung).
+- INCIheinz (Quelle ab 01.12.2026 in der Plattform, Strang INCIheinz): `tools/inciheinz/` ist die ausgelieferte App und zugleich die Modulquelle (ES-Module ab `js/main.js`, Handler als `data-click` mit Tabelle `ACTIONS`, kein `onclick`). Erzeugt werden nur `js/katalog-daten.js`, `js/sprache.js`, `js/symbole.js`, `katalog.json` und `sw.js` mit `tools/inciheinz/src/build.sh` (Quelle: `src/proto/`, Katalog `src/katalog_master.json`); alles andere in `js/` entsteht dabei ebenfalls aus `src/proto/` und darf nicht von Hand geaendert werden. Dokumente: `tools/inciheinz/src/*.md` (Entwicklungsverlauf, App-Landkarte) und `docs/inciheinz/` (Uebergabe, Ideen). Regression `tests/inciheinz/` (t83 bis t146, Aufruf ueber `tests/test_inciheinz.py`). Seit Entflechtung Stufe 2 (02.12.2026) sind die Module in `js/` Ergebnis von `src/proto/werkzeuge/umverteilen.js` (Konfiguration `src/module.json`); Zustand liegt in `Z` (`zustand.js`), Zyklen werden über `HK` (`haken.js`) gebrochen. Das Paket fuer `INCIheinz-app` darf `src/` nicht enthalten (Schritt 4, Strang Portierung).
 
 - Flache Paketform: `paket.json` kann unter `ausschluss` Ordner oder Dateien nennen, die nicht ins Paket kommen (INCIheinz: `src`, die Quelle und die Werkzeuge der App).

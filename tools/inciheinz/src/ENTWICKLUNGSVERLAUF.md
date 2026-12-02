@@ -699,3 +699,9 @@ Ziel: INCIheinz in die Form der Plattform bringen (Aktionstabelle statt Inline-H
 - Plattform-Lauf: alle Testdateien grün; einmal fiel `test_pages` (Konfigurationsliste) unter Last, einzeln grün; `test_rules` fiel wegen `__pycache__` aus parallelen Tests, nach Aufräumen grün.
 - Offen: Schritt 4 (Strang Portierung: `paket.py` ohne `src/`, Auslieferung nach Handytest). Maßgebliche Quelle ab jetzt die Plattform; `INCIheinz-app` bekommt nur das Paket.
 
+## 2026-12-02 – Entflechtung Stufe 2: Module mit echten Importen
+- Neu: `src/proto/werkzeuge/umverteilen.js` (acorn, eslint-scope) setzt die Zwischenstufe mit Namensraum `NS` in Module mit echten Importen um, Konfiguration `src/module.json`; `build_netlify.py` ruft es auf. Ergebnis: 15 Dateien in `js/` statt 65 (`katalog`, `sprache`, `symbole`, `basis`, `fach`, `io`, `test`, `rez`, `ui`, `ki`, `lager`, `kern`, `zustand`, `haken`, `main`); Importgraph ohne Zyklus (`docs/MODULE.md`, Test in `tests/test_rules.py`), Dienst-Zwischenspeicher mit 23 statt 73 Dateien.
+- Nachweis: Regression t83 bis t146 ohne Abweichung (t141: Dateizahl der Service-Worker-Liste 73 → 23, t143 liest `js/katalog.js`), `ansichtsvergleich.js` 30 Ansichten 0 Abweichungen, `funktionsvergleich.js` NORM=1 1208 Funktionen 0 Abweichungen, Aktionstabelle 508 Einträge gleich.
+- Befund beim Vergleich: `sheetClear` wird in der Zwischenstufe von js46 (`freshAsk`) überschrieben; das Werkzeug lässt bei mehrfach definierten Zustandsnamen nur die letzte Zuweisung gelten. Haken: `draw` → `rzView`, `rzVerl`, `rzMisch`, `rzChg`.
+- Offen: die Gruppen in `module.json` folgen noch den alten Dateien (z. B. `basis` 1,2 MB mit Katalogdaten getrennt, `fach` und `io` groß); feinere Aufteilung und Abbau der 307 Umhüllungsketten sind die nächsten Stufen (`docs/inciheinz/ENTFLECHTUNG_INVENTUR.md`).
+

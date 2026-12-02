@@ -1,70 +1,21 @@
-/* Einstieg der App: hier steht die Reihenfolge, in der die Module ausgewertet werden (sie ist die frühere Reihenfolge der Skripte). */
-import {NS} from './ns.js';
-import './katalog-daten.js';
-import './kern-a.js';
-import './aktionen.js';
-import './sprache.js';
-import './kern-b.js';
-import './symbole.js';
-import './kern-c.js';
-import './qr.js';
-import './kern-q.js';
-import './js7.js';
-import './js8.js';
-import './js9.js';
-import './js10.js';
-import './js11.js';
-import './js12.js';
-import './js13.js';
-import './js14.js';
-import './js15.js';
-import './js16.js';
-import './js17.js';
-import './js18.js';
-import './js19.js';
-import './testdaten.js';
-import './js20.js';
-import './js21.js';
-import './js22.js';
-import './js23.js';
-import './js24.js';
-import './js25.js';
-import './js26.js';
-import './js27.js';
-import './js28.js';
-import './js29.js';
-import './js30.js';
-import './js31.js';
-import './js32.js';
-import './testdaten_ki.js';
-import './js33.js';
-import './js34.js';
-import './js35.js';
-import './js36.js';
-import './js37.js';
-import './js38.js';
-import './js39.js';
-import './js40.js';
-import './js41.js';
-import './js42.js';
-import './js43.js';
-import './js44.js';
-import './js45.js';
-import './testdaten_kaeser.js';
-import './js46.js';
-import './js47.js';
-import './js48.js';
-import './js49.js';
-import './js50.js';
-import './js51.js';
-import './js52.js';
-import './js53.js';
-import './js54.js';
-import './js55.js';
-import './js56.js';
-import './kern-d.js';
+/* Einstieg der App: laedt alle Module in Schichtenreihenfolge (unten zuerst). */
+import {Z} from './zustand.js';
+import * as m_katalog from './katalog.js';
+import * as m_sprache from './sprache.js';
+import * as m_symbole from './symbole.js';
+import * as m_basis from './basis.js';
+import * as m_fach from './fach.js';
+import * as m_io from './io.js';
+import * as m_test from './test.js';
+import * as m_rez from './rez.js';
+import * as m_ui from './ui.js';
+import * as m_lager from './lager.js';
+import * as m_ki from './ki.js';
+import * as m_kern from './kern.js';
 
-/* Zugriff für Tests und Konsole: jeder Name des Namensraums NS ist auch als window.<Name> les- und schreibbar */
-for(const k of Object.keys(NS)){try{Object.defineProperty(window,k,{get:()=>NS[k],set:v=>{NS[k]=v},configurable:true})}catch(e){}}
-/* Service Worker (früher ein eingebettetes Skript am Ende der Seite) */
+/* Zugriff fuer Tests und Konsole: jeder Name ist auch als window.<Name> les- und (fuer Zustand) schreibbar */
+const NSX={...m_katalog,...m_sprache,...m_symbole,...m_basis,...m_fach,...m_io,...m_test,...m_rez,...m_ui,...m_lager,...m_ki,...m_kern};
+for(const k of Object.keys(NSX)){try{Object.defineProperty(window,k,{get:()=>NSX[k],set:()=>{},configurable:true})}catch(e){}}
+for(const k of ["BZPRE","BZST","CAM","CCL","CCO","CH","CU","DOCL","DRG","DR_LAST","DR_PEND","ED","FI","HBUSY","HD","HIGN","HMAX","HT","IMP","INV","KI_AUS_BUSY","KI_BUSY","KI_GA","KI_GQ","KI_MAP","KI_MSG","KI_PHOTO","KI_PROD_BUSY","KI_RZ_BUSY","KI_SEND","KI_WIDX","LANG","LE","LIEFCB","LOC","NEU","OBS","OCRCB","OCRF","OCRX","PDFCTX","PH","PK","PP","R","RC","RCH","RE","RM","RZALTBK","RZAS","RZAV","RZDN","RZF","RZIM","RZINS","RZKIMODE","RZMODE","RZNR","RZPHCB","RZPK","RZQ","RZS","RZSU","RZW","RZX","RZ_CB","S","SETCTX","SHARE22","SNAV","SNAVCLICK","SNAVH","SNAVPEND","SNAVRAW","SNAVT","TOASTED","TRS","UNDO","UPD55","XF","XG","closeSheet","dlFile","mk","rzBN","rzBewOpen","rzNT","scan","sheetClear","stack"]){try{Object.defineProperty(window,k,{get:()=>Z[k],set:v=>{Z[k]=v},configurable:true})}catch(e){}}
+/* Service Worker */
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){window.addEventListener('load',()=>{try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}})}

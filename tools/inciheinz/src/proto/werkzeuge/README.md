@@ -15,3 +15,4 @@ Nur Messen und Vergleichen, ändern nichts an der App. Aufruf immer aus dem Repo
 
 
 **Nach 3c-1 (01.12.2026):** `inventur.py` liest die Dateiliste aus `js_reihenfolge.txt` und die Vorlage `tpl7_quelle.html`; die Quellen enthalten jetzt die früheren 118 Textersetzungen, deshalb weichen die Zahlen leicht von `basis_2026-11-30.json` ab. Neue Basis: `basis_2026-12-01_nach-3c1.json`. `regression.py` maskiert Datum/Build-Kennung (t110, t113, t122, t136). `quelle_festschreiben.py` ist das historische Einmalwerkzeug.
+| `importgraph.py`, `namensgraph.js` | Importgraph auf Datei- und Namensebene (Entflechtung Schritt 1); Ergebnis in `docs/inciheinz/ENTFLECHTUNG_INVENTUR.md` |
