@@ -1764,3 +1764,6 @@ Wunsch des Entwicklers: kleine Anleitungen für ihn selbst im Wiki-Format, durch
 - Statusleiste (Uhrzeit, Akku, Signal), „Frag FixBot“, „Probleme mit der Anleitung?“ und Aufzählungspunkte werden entfernt; „Probleme mit…“ mitten im Text schneidet nichts mehr ab.
 - `ordneSchritte`: Schritte nach Quellnummer sortiert, gleiche Nummern zusammengeführt (längster Name), doppelte und abgeschnittene Zeilen gestrichen (Regel- und KI-Weg).
 - Prompts: Statusleiste und Text auf Gegenständen in Fotos = X. Fixture `tests/wissen/screenshots-beispiel.txt`. Nur simuliert getestet.
+
+### 2026-12-02 – heinzPAD: Sequencer hochkant auf einer Seite
+- Handytest: Unterkante passt jetzt; Sequencer musste noch scrollen. Tasten kompakter (32 px), Taktlängen-Tasten kurz („1 Takt“, „2 Takte“, „4 Takte“ statt mit Schrittzahl), Spuren flacher, Kopieren/Beat füllen/In Song und die KI-Tasten je in einer Zeile. Fünf Spuren passen bei 859 px Höhe ohne Scrollen; bei mehr Spuren scrollt nur die Matrix. Nur simuliert getestet.

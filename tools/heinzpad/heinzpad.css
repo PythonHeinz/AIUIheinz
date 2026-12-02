@@ -646,3 +646,22 @@ body.hp-body .hp { padding-top: 6px; }
 body.hp-body .hp, body.hp-ed-offen.hp-body .hp { position: fixed; inset: 0; height: auto !important; }
 .hp-grid { grid-template-rows: repeat(4, minmax(0, 1fr)); min-height: 0; }
 .hp-pad { min-height: 0; overflow: hidden; }
+
+/* Sequencer hochkant: alles auf eine Seite (kompakte Tasten, flachere Spuren, Aktionen und KI-Tasten in je einer Zeile) */
+@media (orientation: portrait) {
+    #muster { gap: 5px; overflow-y: auto; }
+    #muster .pill, #muster .seg2 button, #muster select.sel { min-height: 32px !important; height: 32px; font-size: .62rem; padding: 0 6px; }
+    #muster .mu-patzeile, #muster .mu-kopfzeile, #muster .mu-vel { margin: 0; gap: 5px; } #muster .mu-kopfzeile .pill { padding: 0 8px; }
+    #muster .mu-patlabel span { display: none; } .mu-etikett { display: none; }
+    #muster > .mu-matrix { min-height: 0; max-height: none; flex: 1 1 auto; overflow-y: auto; }
+    .mu-spur { margin: 3px 0; } .mu-schritte { height: 32px; } .mu-nk { width: 96px; grid-template-rows: auto auto; } .mu-pegel { height: 14px; }
+    .mu-spur .mu-name { padding: 0 2px; } .mu-name small { display: none; } .mu-name b { font-size: .6rem; }
+    #muster > .mu-aktionen, #muster > .mu-aktionen2 { display: flex; flex-wrap: nowrap; gap: 5px; margin: 0; } #muster > .mu-aktionen > .pill, #muster > .mu-aktionen2 > .pill { flex: 1 1 0; min-width: 0; font-size: .56rem; white-space: normal; line-height: 1.05; }
+    #muster > .mu-aktionen2 .hp-blau { flex: 1.2 1 0; }
+    .mu-ki { padding: 4px; gap: 5px; } .mu-kititel { display: none; } #muster .mu-ki .pill { font-size: .6rem; padding: 0 2px; }
+    #muster > .mu-status { font-size: .62rem; margin: 0; }
+}
+@media (orientation: portrait) {
+    .mu-knoepfe .mu-lock, .mu-knoepfe .mu-mute, .mu-knoepfe .mu-mel { min-height: 0 !important; height: auto; padding: 0; font-size: .62rem; line-height: 1; }
+    .mu-knoepfe { gap: 1px; } .mu-schritte { height: 38px; } .mu-spur { margin: 2px 0; }
+}
