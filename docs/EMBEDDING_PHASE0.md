@@ -145,3 +145,18 @@ Modell: `litert-community/embeddinggemma-2-740m-litert-lm` (Datei `embeddinggemm
 - **Gerechnet, nicht gemessen:** Handbuch (179 Stücke) etwa 30 s; PDF-Lehrbuch mit 300 Seiten etwa 1,5 min; 100 MB Text etwa 4 h; die ganze deutsche Wikipedia bleibt außer Reichweite.
 - **Offen:** (a) ob das Modell lange Stücke still abschneidet (gleichbleibende Zeit könnte eine feste Eingabelänge bedeuten; prüfen über Trefferqualität und Stücke verschiedener Länge); (b) Trefferqualität mit den Präfixen von Fassung 2 gegen die Handbuchfragen (`messen.mjs --litert`, EM7 in `docs/HANDYTEST.md`); (c) Stapel in `/v1/embeddings` ist nicht belegt, das Skript sendet Einzelanfragen; (d) Arbeitsspeicher und Wärme nicht erfasst; (e) Zeiten bei laufendem Chatmodell.
 - **Import-Stolperstein:** `litert-lm import` bricht in Termux mit `AttributeError: module 'os' has no attribute 'link'` ab (Hardlink fehlt). Umgehung: `os.link` vor dem Aufruf durch eine Funktion ersetzen, die `OSError` wirft; dann wird kopiert (Block in `docs/HANDYTEST.md`, EM7).
+
+**EM7 (Entwickler, 02.12.2026 20:10, `messen.mjs --litert --modell embeddinggemma2`, Handbuch 179 Stücke, 32 Fragen mit Antwort, 4 ohne):**
+
+| | Ollama `embeddinggemma` | LiteRT-LM `embeddinggemma2` |
+|---|---|---|
+| Aufbau Handbuch | 19 min | 38 s (0,21 s je Stück) |
+| Suchzeit je Frage | 1,9 s | 0,2 s |
+| Wortsuche Platz 1 / Top 3 | 91 % / 97 % | 91 % / 97 % |
+| Bedeutung allein Top 3 | 94 % | 84 % |
+| Beides Platz 1 / Top 3 | – | 88 % / 100 % |
+
+- Messtor (mindestens 5 Punkte mehr unter den ersten 3) **wieder nicht erreicht**: die Mischung bringt eine Frage mehr in die Top 3, Platz 1 wird schlechter (88 % statt 91 %).
+- **Schwelle „nicht gefunden“ trägt mit Fassung 2 nicht**: kleinster Kosinus mit Antwort 0,761, größter ohne Antwort 0,805. Kosinus-Werte liegen insgesamt eng beisammen (EM6: gleiche Bedeutung Ø 0,81, ähnlich aussehend Ø 0,89).
+- **Kein stilles Abschneiden** (Handtest, Frage nach einem Satz am Ende eines Textes von 1255 Zeichen: Satz hinten 0,705, Satz vorn 0,759, ohne Satz 0,649; bei 681 Zeichen 0,723 / 0,762 / 0,651). Die schwächere Bedeutungssuche liegt am Modell (Fassung 2 mit deutschem Handbuchtext), nicht an der Stückgröße.
+- Folge: Für das **Handbuch** reicht die Wortsuche; Embedding bleibt abschaltbare Option. Der Nutzen der schnellen Engine liegt bei **großen eigenen Quellen** (PDF-Lehrbuch: Minuten statt Stunden). Fassung 1 (`embeddinggemma` in Ollama) bleibt für die Schwelle „nicht gefunden“ die bessere Wahl, ist aber 95-mal langsamer.
