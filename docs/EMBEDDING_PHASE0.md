@@ -190,3 +190,5 @@ Modell: `litert-community/embeddinggemma-2-740m-litert-lm` (Datei `embeddinggemm
 - **Schwelle „nicht gefunden“ trägt mit keinem Modell** (Fassung 1: kleinster Wert mit Antwort 0,23, größter ohne 0,565 bei 6 Fragen ohne Antwort; früher mit 4 Fragen hatte es noch getragen).
 - **Folge:** `lib/embed/anbieter.js` nimmt ohne gespeicherte Wahl zuerst LiteRT-LM, dann Ollama. Wer nur Ollama hat, bekommt Fassung 1 und kann den Aufbau über Nacht laufen lassen. EM2 (`embeddinggemma-2:270m` in Ollama) ist noch nicht gemessen.
 - Auf dem Handy wurde der Lauf mit dem Chatmodell im Hintergrund gestartet; Wärme und Akku wurden nicht erfasst.
+
+**EM7, gewichtete Mischung (Entwickler, 02.12.2026 22:38, LiteRT-LM `embeddinggemma2`, dieselben 62 Fragen):** Bedeutung doppelt gewichtet ergibt 38 Treffer auf Platz 1 (61 %) und 51 unter den ersten 3 (82 %), gleich viele wie die gleich gewichtete Mischung (39 / 51). **Kein Gewinn, deshalb bleibt es bei gleichem Gewicht (RRF k = 60).** Aufbau diesmal 31 s (0,17 s je Stück), Suche 0,10 s je Frage.
