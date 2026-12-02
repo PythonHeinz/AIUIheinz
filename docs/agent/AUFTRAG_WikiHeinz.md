@@ -55,3 +55,18 @@ Zwei Reiter **Stöbern** und **Fragen** (zweiter erst, wenn Stufe 2 gebaut ist):
 ## Grenzen
 - Keine Änderungen an `lib/*`, `server.py`, `sw.js`, gemeinsamen Schlüsseln (Ausnahme nur mit Freigabe, Mini-Commit); keine Bibliotheken ohne Rückfrage (zstd-Decoder im Browser, Volltextindex-Bibliothek, Embedding-Modelle: vorlegen); kein Netzzugriff ohne Haken; **keine Antwort aus dem Gedächtnis des Modells**, nur aus Auszügen; keine Änderung an docHeinz.
 - Wikipedia-Text ist CC BY-SA: Quelle, Titel, Link, Lizenz immer sichtbar; Dateien nicht ins Repo (`data/` bleibt in `.gitignore`, Quelldateien liegen beim Entwickler).
+
+## Folgeauftrag 02.12.2026 (Übergabe aus AIUIheinz-Portierung)
+Anlass: Beim Datenverlust (Browserdaten von `localhost` geleert) und der Portierung entstanden im Strang AIUIheinz-Portierung Werkzeuge, die zu WikiHeinz gehören. Sie liegen im Repo, getestet und am Handy bestätigt wie unten genannt. Weiterentwicklung gehört in diesen Strang.
+
+Stand (bitte vor der Arbeit lesen: `ENTWICKLUNGSVERLAUF.md` Abschnitt 02.12.2026 „WikiHeinz: ein MediaWiki (T4-Wiki) als Quelle holen“):
+- Server-Import der Wikipedia (`wissenserver.py`, `data/wiki/wissen.sqlite3`): am Handy bestätigt (4.638.122 Einträge).
+- `wikiholen.py`: holt ein MediaWiki über `api.php` als jsonl.gz (Text) und mit `--bilder` die Bilder nach `data/wiki/bilder/<quelle>/`; **am Handy bestätigt am T4-Wiki** (3788 Seiten, 3910 Bilder, 445 MB). Server liefert Bilder über `/api/wissen/bild`, WikiHeinz zeigt sie im Artikel (Antippen = groß). Nach `git pull` den Server neu starten.
+- Wunsch des Entwicklers (Anwendungsfall): WikiHeinz = Fakten nachschlagen und der KI Testfragen stellen; docHeinz = Wort nachschlagen. Kein eBook-Lesen von Wikipedia oder Handbuch. Mein Wiki soll strukturierte Artikel mit immer gleichen Modulen können (Überschrift, Kennzahlen, Foto, Inhalt), gespeist aus offiziellen Wikis, Nischen-Wikis (z. B. T4-Forum) und eigenen Notizen, so dass alles wie eine große Wissensdatenbank aussieht.
+
+Offene Aufgaben (Reihenfolge):
+1. Zwischenüberschriften („Funktion“) erscheinen als normaler Absatz: `wikitext_zu_text` entfernt die `=`-Zeichen; eine Marke (z. B. `[[h:Text]]`) schreiben und in `tools/wikiheinz/ui/stoebern.js` als Überschrift rendern, `ohneBilder`/Suche anpassen, Tests, Text einmal neu holen (Bilder bleiben).
+2. Gleicher Titel in zwei Quellen (Wikipedia, T4-Wiki): Stöbern zeigt den Treffer der Wikipedia; Quellenwahl oder Kennzeichnung ergänzen.
+3. Strukturierte Seiten in Mein Wiki: **zuerst mit dem Entwickler die Felder festlegen** (Vorschlag: Überschrift, Kennzahlen als Name/Wert-Liste, Foto(s), Inhalt, Quelle, Tags), dann Vorlage und Anzeige; Fotos in eigenen Seiten (Speicherort auf dem Server, nicht nur im Browser).
+4. Später: EPUB-Export einer Quelle (nur auf Wunsch).
+Hinweis: Fundament (`lib/`, `server.py`) ändert nur ein Strang zur Zeit; `wikiholen.py`, `wissenserver.py`, `lib/wissen/`, `tools/wikiheinz/` sind WikiHeinz-eigen, `server.py` nur die Auslieferung der Bilder (bereits gebaut).
