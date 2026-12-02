@@ -55,7 +55,7 @@ async function verkleinere(datei) {
     c.width = Math.max(1, Math.round(bmp.width * f)); c.height = Math.max(1, Math.round(bmp.height * f)); c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height); if (bmp.close) bmp.close();
     return { mime: 'image/jpeg', data: c.toDataURL('image/jpeg', 0.85).split(',')[1] };
 }
-const FOTO_ANFRAGE = { system: 'You read text from photos. Answer only with the text.', user: 'Write down all text visible in this photo exactly as written, line by line, in reading order. Keep numbers, units, headings and list structure. Do not summarize, translate, explain or add anything. If there is no text, answer with nothing.' };
+const FOTO_ANFRAGE = { system: 'You read text from photos. Answer only with the text.', user: 'Write down all text visible in this photo exactly as written, line by line, in reading order. Keep numbers, units, headings and list structure. Ignore the phone status bar (time, battery, signal) and text printed on objects inside pictures. Do not summarize, translate, explain or add anything. If there is no text, answer with nothing.' };
 async function fotos(dateien) {
     if (ac || !dateien.length) return;
     const fehler = $('c-fehler'); if (!bereit(() => fotos(dateien))) return;

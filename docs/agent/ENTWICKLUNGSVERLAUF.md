@@ -1759,3 +1759,8 @@ Wunsch des Entwicklers: kleine Anleitungen für ihn selbst im Wiki-Format, durch
 
 ### 2026-12-02 – heinzPAD: Korrektur Design, Höhe auf dem Pixel
 - Handytest: Unterkante blieb abgeschnitten (Pads: Fader-Feld, Song: Bündel-Tasten). Ursache vermutlich `100dvh` höher als der sichtbare Bereich (die fixierten Schrauben saßen richtig). `.hp` ist jetzt `position: fixed; inset: 0` (gleiche Box wie die Schrauben), Pad-Raster mit `minmax(0, 1fr)`-Zeilen schrumpft statt zu überlaufen. Nur simuliert getestet; bitte auf dem Handy prüfen.
+
+### 2026-12-02 – WikiHeinz Erfassen: Screenshots/Fotos robust
+- Statusleiste (Uhrzeit, Akku, Signal), „Frag FixBot“, „Probleme mit der Anleitung?“ und Aufzählungspunkte werden entfernt; „Probleme mit…“ mitten im Text schneidet nichts mehr ab.
+- `ordneSchritte`: Schritte nach Quellnummer sortiert, gleiche Nummern zusammengeführt (längster Name), doppelte und abgeschnittene Zeilen gestrichen (Regel- und KI-Weg).
+- Prompts: Statusleiste und Text auf Gegenständen in Fotos = X. Fixture `tests/wissen/screenshots-beispiel.txt`. Nur simuliert getestet.

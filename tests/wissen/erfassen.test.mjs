@@ -41,7 +41,7 @@ test('Anleitung ohne Schritte und leere Eingabe: Hinweis statt Absturz, Typ läs
     assert.equal(erfasse('').typ, 'notiz'); assert.equal(erfasse('Text', { typ: 'unsinn' }).typ, 'notiz');
 });
 
-import { baueTypAnfrage, pruefeTyp, baueZeilenAnfrage, pruefeZeilen, ordneZu, sortiereMitKi, zeilenVon } from '../../lib/wissen/erfassen.js';
+import { ordneSchritte, baueTypAnfrage, pruefeTyp, baueZeilenAnfrage, pruefeZeilen, ordneZu, sortiereMitKi, zeilenVon } from '../../lib/wissen/erfassen.js';
 const DOM = ['technik_kfz', 'it_elektronik', 'allgemein_lexikon'];
 // ein „Modell“, das die Zeilen nach dem iFixit-Muster beschriftet (wie ein gutes kleines Modell), mit Gerede und fehlerhaften Nummern dazwischen
 function fakeModell() {
@@ -97,4 +97,14 @@ test('KI-Zuordnung: ohne Titel- und Kennzahl-Beschriftung greifen die Regeln, fe
         return z.map(m => m[1] + (/^Schritt \d/.test(m[2]) ? 'H' : /^(Entferne|Der Deckel|Heble)/.test(m[2]) ? 'S' : /Spudger/.test(m[2]) ? 'W' : 'X')).filter((x, i) => n > 3 || i % 2 === 0).join(' '); };
     const r = await sortiereMitKi({ text: ifixit, senden, domaenen: DOM, chunkGroesse: 100 });
     assert.equal(r.titel, 'Nintendo DS Rückabdeckung Austausch'); assert.deepEqual(r.kennzahlen.map(k => k.key), ['Zeitaufwand', 'Schwierigkeitsgrad']); assert.ok(n >= 3, 'Nachfrage');
+});
+
+test('Screenshots in falscher Reihenfolge: Statusleiste weg, Schritte nach Nummer sortiert, doppelte Nummern zusammengeführt', () => {
+    const t = readFileSync(new URL('./screenshots-beispiel.txt', import.meta.url), 'utf8'), r = erfasse(t, { typ: 'anleitung' }), kopf = (r.inhalt.match(/^### Schritt .*$/gm) || []);
+    assert.deepEqual(kopf, ['### Schritt 1 – Akku', '### Schritt 2', '### Schritt 3', '### Schritt 5']);
+    assert.match(r.inhalt, /### Schritt 1 – Akku\n- Entferne die Cartridge\n- Der Deckel zum Akkufach[^\n]*\n(- [^\n]*\n)*- Entferne den Akkufachdeckel\./);
+    assert.match(r.inhalt, /### Schritt 2\n- Heble den Akku/); assert.match(r.inhalt, /### Schritt 5\n- Ziehe die Rückabdeckung/);
+    for (const x of ['07:27', 'C24', 'FixBot', 'Probleme mit', 'Wobei', '1004']) assert.ok(!r.inhalt.includes(x), x);
+    assert.ok(zeilenVon(t).some(z => z.startsWith('Entferne den Akkufachdeckel')), 'KI-Weg: „Probleme mit der Anleitung?“ mitten im Text schneidet nichts ab');
+    assert.deepEqual(ordneSchritte([{ n: '2', name: '', z: ['Heble den Akku', 'Heble'] }, { n: '2', name: 'Akku', z: ['Heble den Akku'] }, { n: '1', name: '', z: ['A'] }]).map(s => s.n + s.name + s.z.join('|')), ['1A', '2AkkuHeble den Akku']);
 });
