@@ -613,3 +613,23 @@ body.hp-body #modus button.on, body.hp-body[data-modus="bearbeiten"] #modus butt
     .mu-laenge button { white-space: normal; line-height: 1; } .mu-clear { flex: 0 0 34px !important; }
     #muster .mu-ki { flex-wrap: nowrap; } #muster .mu-ki .pill { min-height: 30px; }
 }
+
+/* Farben der Transporttasten: PLAY grün, STOP gelb, REC rot (immer farbig, laufend heller) */
+body.hp-body .hp-play { background: linear-gradient(#7fdc96, #3fae5c) !important; color: #06240f !important; border-color: #1f6d36 !important; box-shadow: 0 2px 0 #1b6a31, inset 0 1px 0 rgba(255,255,255,.4) !important; }
+body.hp-body .hp-play span { color: #0b3a1a; }
+body.hp-body .hp-play.lauf { background: linear-gradient(#8bffa6, #2fd062) !important; box-shadow: 0 2px 0 #1b6a31, 0 0 14px rgba(61,255,110,.85) !important; }
+body.hp-body .hp-stop { background: linear-gradient(#ffe27a, #f2b61c) !important; color: #3a2600 !important; border-color: #9a6c00 !important; box-shadow: 0 2px 0 #8a5a00, inset 0 1px 0 rgba(255,255,255,.45) !important; }
+body.hp-body .hp-rec { background: linear-gradient(#ff6b5f, #d3281f) !important; color: #fff !important; border-color: #7d120c !important; box-shadow: 0 2px 0 #7d120c, inset 0 1px 0 rgba(255,255,255,.35) !important; }
+body.hp-body .hp-rec span { color: #fff; } body.hp-body .hp-rec .hp-led { background: #7d120c; }
+body.hp-body .hp-rec.lauf { background: linear-gradient(#ff8a80, #ff2a1f) !important; box-shadow: 0 2px 0 #7d120c, 0 0 14px rgba(255,60,45,.9) !important; } body.hp-body .hp-rec.lauf .hp-led { background: #fff; box-shadow: 0 0 8px #fff; }
+
+/* Hochformat: Kopf etwas flacher, unten Luft für Gestenleiste, Sequencer scrollt statt abzuschneiden */
+body.hp-body .hp { padding-bottom: max(16px, env(safe-area-inset-bottom)); }
+@media (orientation: portrait) {
+    .hp-deck { padding: 4px 0 4px !important; gap: 5px; }
+    .hp-panel { padding: 6px; gap: 6px; } .hp-fahrt .pill { min-height: 36px; } .hp-bpmb { min-height: 36px; } .hp-tap, .hp-takt { min-height: 30px; }
+    .hp-setpill, .hp-snap, .hp-menue { min-height: 32px; }
+    body.hp-body .hp-ansicht button, body.hp-body .hp-bank button { min-height: 32px; }
+    #muster { overflow-y: auto; overscroll-behavior: contain; }
+    #muster > .mu-matrix { flex: 1 0 auto; min-height: 150px; max-height: 46vh; }
+}
