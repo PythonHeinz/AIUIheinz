@@ -48,6 +48,17 @@ Zum Vergleichen von Einstellungen (zum Beispiel Temperatur, Threads) an festen F
 | „Nach drei Fehlern in Folge gestoppt“ | Engine oder Modell antwortet nicht | Engine prüfen (B10), neu starten |
 | „Online ist aus.“ | Online-Engine ohne Haken | C9 |
 
+## Auch gesucht als
+
+Vergleich, mehrere Modelle testen, Test, Auswertung, Serie, Messreihe
+
+## Typische Fragen
+
+- Wie vergleiche ich zwei Modelle?
+- Wie starte ich eine Testreihe?
+- Wo sehe ich die Ergebnisse einer Testreihe?
+- Wie lange dauert eine Testreihe?
+
 ## Siehe auch
 
 C10, C13, C7

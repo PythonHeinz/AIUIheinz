@@ -47,6 +47,17 @@ Eine Antwort bezieht sich sichtbar auf den Bildinhalt. Nach dem Neuladen der Unt
 | Speicher wird voll | Fotos liegen im Medienspeicher | `App › Info, Sicherung, Update`: „Unbenutzte Bilder entfernen“ (C22) |
 | Standort im Foto | Fotos werden vor dem Senden verkleinert und ohne Ortsdaten gesendet | nichts zu tun |
 
+## Auch gesucht als
+
+Foto, Kamera, Galerie, Bild hochladen, Bild beschreiben, Vision
+
+## Typische Fragen
+
+- Wie hänge ich ein Foto an?
+- Welche Modelle können Bilder lesen?
+- Warum erkennt das Modell mein Bild nicht?
+- Wie nutze ich die Kamera im Heinz Chat?
+
 ## Siehe auch
 
 A3, C3, C4, C22, C26

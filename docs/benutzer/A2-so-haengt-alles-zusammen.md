@@ -26,6 +26,10 @@ Handy
     └─ Hub  →  Heinz Chat · Heinz Dashboard · Werkzeuge · Einrichten
 ```
 
+## Die Teile im Einzelnen
+
+Die Teile der App und ihre Aufgaben in Heinz UI:
+
 - **Seitenserver:** ein kleines Programm, das die Seiten der App ausliefert. Du öffnest `http://localhost:3000`. „localhost“ heißt: dein eigenes Handy, nicht das Internet.
 - **Engine:** das Programm, das das Sprachmodell wirklich rechnet. Ollama ist die Hauptengine, LiteRT-LM die optionale zweite. Online-Engines gibt es zusätzlich, aber nur, wenn du sie ausdrücklich erlaubst (siehe A3).
 - **Modell:** die Datei mit dem „Wissen“, die eine Engine lädt. Es ist immer nur ein Modell gleichzeitig im Arbeitsspeicher; das hält das Handy stabil.
@@ -44,6 +48,17 @@ Du tippst eine Nachricht. Die Seite schickt sie an die Engine auf demselben Hand
 ## Wenn Termux beendet wird
 
 Ohne Termux gibt es keine Engine und keinen Server: die Seite lädt nicht oder meldet, dass die Engine nicht erreicht wird. Dann Termux wieder starten (siehe B10).
+
+## Auch gesucht als
+
+Aufbau, Architektur, Server, Ollama, Zusammenspiel, Ports
+
+## Typische Fragen
+
+- Wie hängen Heinz UI, Ollama und LiteRT-LM zusammen?
+- Welche Teile laufen auf dem Handy?
+- Welcher Port gehört zu welchem Programm?
+- Was macht der Server in Termux?
 
 ## Siehe auch
 

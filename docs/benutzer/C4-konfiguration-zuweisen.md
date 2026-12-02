@@ -44,6 +44,17 @@ Das Modellblatt des Heinz Chat nennt deine Konfiguration. Die Antworten kommen m
 | Rote Anzeige im Heinz Chat | die Engine der Konfiguration ist nicht erreichbar | Engine starten (B10); der Heinz Chat wechselt nie still auf eine andere Engine |
 | Online-Konfiguration wirkt nicht | „Online erlauben“ ist aus | A3; der Heinz Chat fragt bei Online-Konfigurationen für die laufende Sitzung nach |
 
+## Auch gesucht als
+
+Konfiguration auswählen, Standard setzen, dem Chat geben, zuordnen
+
+## Typische Fragen
+
+- Wie weise ich dem Heinz Chat eine Konfiguration zu?
+- Wie ändere ich das Modell im Heinz Chat?
+- Warum nutzt der Heinz Chat nicht meine Konfiguration?
+- Wie setze ich eine Standardkonfiguration?
+
 ## Siehe auch
 
 A6, C3, C5

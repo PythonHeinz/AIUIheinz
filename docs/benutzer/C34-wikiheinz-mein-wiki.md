@@ -45,6 +45,17 @@ Die Seite steht in der Liste, die Verweise führen weiter, und eine Frage unter 
 | Seiten nach Gerätewechsel weg | Mein Wiki ist nicht im App-Backup | regelmäßig exportieren, siehe C22 |
 | „Diese Datei ließ sich nicht wiederherstellen“ | Falsche oder beschädigte Datei | die eigene Exportdatei (JSON oder Markdown-Zip) wählen |
 
+## Auch gesucht als
+
+Eigene Seiten, Notizen sammeln, Wiki selbst schreiben, Import, Export, Anleitung erfassen
+
+## Typische Fragen
+
+- Wie lege ich eine eigene Wiki-Seite an?
+- Wie erfasse ich eine Anleitung aus einem Foto?
+- Wie exportiere ich Mein Wiki?
+- Wie importiere ich eine Wiki-Datei?
+
 ## Siehe auch
 
 C28, C33, C27, C22

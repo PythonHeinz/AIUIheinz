@@ -46,6 +46,17 @@ Die Unterhaltung erscheint unter dem neuen Titel, ist angepinnt oder ist aus der
 | „Speicher voll“ oder Browserspeicher zu mehr als 80 % voll | viele oder große Unterhaltungen | Alte Unterhaltungen löschen oder im Dashboard unter `App › Info, Sicherung, Update` eine Sicherung exportieren |
 | Unterhaltungen weg nach „Sicherung importieren“ | Import ersetzt Chats und Einstellungen auf dem Gerät | Vor dem Import immer erst exportieren |
 
+## Auch gesucht als
+
+Unterhaltung löschen, umbenennen, speichern, Verlauf, Liste, suchen
+
+## Typische Fragen
+
+- Wie lösche ich eine Unterhaltung?
+- Wie benenne ich eine Unterhaltung um?
+- Wo finde ich alte Unterhaltungen?
+- Werden Unterhaltungen automatisch gespeichert?
+
 ## Siehe auch
 
 A2, C1, C3 (Dashboard hat eigene Liste je Person)

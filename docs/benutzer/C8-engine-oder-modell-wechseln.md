@@ -45,6 +45,17 @@ Der Chip zeigt Engine und Modell, der Statusring ist blau, und die nächste Antw
 | „Diese Engine braucht einen API-Schlüssel“ | Schlüssel fehlt | Schlüssel im Menü bei der Engine eintragen |
 | „Modell nicht installiert?“ | Modell fehlt | Modell laden: `Hub › Chat › Modelle` (Weg zu prüfen) › „Verwalten (Ollama)“, Name eintragen, „Laden“ (braucht „Online erlauben“, A3); oder in Termux `ollama pull <Name>` (B5) |
 
+## Auch gesucht als
+
+Anderes Modell, Ollama oder LiteRT-LM, Engine umstellen, Modell tauschen
+
+## Typische Fragen
+
+- Wie wechsle ich von Ollama zu LiteRT-LM?
+- Wie wechsle ich das Modell?
+- Warum fehlt mein Modell in der Liste?
+- Wird beim Wechsel das alte Modell entladen?
+
 ## Siehe auch
 
 A2, A7, C7, B5

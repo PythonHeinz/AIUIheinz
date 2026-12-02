@@ -48,6 +48,17 @@ Die Suche liefert Artikel, die Artikelansicht nennt Quelle und Lizenz. Nichts da
 | „Der Server hat nicht geantwortet“ | Seite nicht über `server.py` ausgeliefert | mit `bash start.sh` starten (B4) |
 | Speicher knapp | Wikipedia ist groß | Angabe unter „Quellen“ prüfen; Speicherschutz „Vor automatischem Aufräumen geschützt“ sollte stehen |
 
+## Auch gesucht als
+
+Wikipedia offline, Nachschlagewerk, ZIM, Quelle, Artikel suchen, stöbern
+
+## Typische Fragen
+
+- Wie bekomme ich die Wikipedia aufs Handy?
+- Wie suche ich einen Artikel in WikiHeinz?
+- Was ist eine Quelle in WikiHeinz?
+- Wie viel Speicher braucht die Wikipedia?
+
 ## Siehe auch
 
 C33, C27, C29, C22, B4

@@ -40,6 +40,17 @@ Der Hub öffnet sich nach dem Start.
 |---|---|---|
 | (noch aus der Probe zu füllen) | | |
 
+## Auch gesucht als
+
+Täglich benutzen, Server beenden, nach Neustart, Ports, Termux weg
+
+## Typische Fragen
+
+- Wie starte ich Heinz UI nach einem Neustart?
+- Wie beende ich den Server?
+- Welche Ports nutzt Heinz UI?
+- Was tue ich, wenn die Server in Termux weg sind?
+
 ## Siehe auch
 
 B11, B12

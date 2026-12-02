@@ -46,6 +46,17 @@ Der Chip zeigt die Online-Engine mit „ONLINE“, und die Antwort kommt vom Die
 | „Verbindung zu … fehlgeschlagen“ | Dienst nicht erreichbar, falsche Adresse, kein Internet | Adresse und Verbindung prüfen |
 | Sorge um den Schlüssel | Er liegt im Browserspeicher | Sicherungen ohne Schlüssel exportieren (der Haken „API-Schlüssel einschließen“ ist Absicht) |
 
+## Auch gesucht als
+
+Cloud, API-Schlüssel, Online erlauben, Gemini, OpenRouter, Kosten, Internet
+
+## Typische Fragen
+
+- Wie erlaube ich Online-Modelle?
+- Wo trage ich den API-Schlüssel ein?
+- Was kosten Online-Modelle?
+- Wie schalte ich Online wieder aus?
+
 ## Siehe auch
 
 A3, C4, C8

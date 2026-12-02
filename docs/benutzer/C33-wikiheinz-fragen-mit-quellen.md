@@ -47,6 +47,17 @@ Die Antwort trägt Auszugsnummern, und die Auszüge darunter belegen sie. Trägt
 | „Nicht gefunden“, obwohl das Thema existiert | Suchbegriffe passen nicht | Frage umformulieren, Dashboard-Konfiguration mit anderem Modell nutzen |
 | „Diese Engine ist online und Online erlauben ist aus“ | Freigabe fehlt | lokale Engine wählen oder C9 |
 
+## Auch gesucht als
+
+Frage an Wikipedia, Antwort mit Quelle, Fakten prüfen, Nachschlagen mit KI
+
+## Typische Fragen
+
+- Wie stelle ich WikiHeinz eine Frage?
+- Woran erkenne ich die Quelle einer Antwort?
+- Warum steht in der Antwort, dass nichts gefunden wurde?
+- Welches Modell beantwortet die Fragen?
+
 ## Siehe auch
 
 C19, C27, C34, C1, A7

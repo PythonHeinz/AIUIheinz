@@ -46,6 +46,17 @@ Eine Antwort steht unter deiner Nachricht. Die erste Antwort kommt bei geladenem
 | „Diese Konfiguration braucht einen API-Schlüssel“ | Online-Engine ohne Schlüssel | Schlüssel im Dashboard unter Engine eintragen (C8) |
 | Antwort kommt sehr langsam | langes Gespräch, Termux im Hintergrund, zweites Modell geladen | neuen Chat beginnen, Termux in den Vordergrund (B12) |
 
+## Auch gesucht als
+
+Chatten, Frage stellen, mit dem Modell reden, erste Nachricht, Antwort
+
+## Typische Fragen
+
+- Wie stelle ich dem Modell eine Frage?
+- Wie starte ich eine neue Unterhaltung?
+- Warum kommt keine Antwort im Heinz Chat?
+- Wie wähle ich ein Modell im Heinz Chat?
+
 ## Siehe auch
 
 A6 (wer steuert was), C2, C7, B12

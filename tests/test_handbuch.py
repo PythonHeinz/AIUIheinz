@@ -96,6 +96,22 @@ class ManualTest(unittest.TestCase):
             for s in SECTIONS:
                 self.assertIn(s, titles, name + ": section '" + s + "' missing")
 
+    def test_content_chapters_have_search_words_and_typical_questions(self):
+        """Online-Hilfe (WIKI_VORGABE_Handbuch.md, Regel 2 und 2a): jedes Kapitel mit Inhalt hat Synonyme und 3 bis 5 Fragen.
+        Gerüstkapitel mit Platzhaltern (Teil B, wartet auf die Probe) sind ausgenommen."""
+        for name, f in chapters():
+            data, body = head(f)
+            if not re.match(r"[A-E]\d+-", name) or re.search(r"noch aus der Probe|\(Phase 2\)", body):
+                continue
+            titles = re.findall(r"^## (.+)$", body, re.M)
+            self.assertIn("Auch gesucht als", titles, name + ": 'Auch gesucht als' missing")
+            self.assertIn("Typische Fragen", titles, name + ": 'Typische Fragen' missing")
+            sec = re.search(r"^## Typische Fragen\n(.*?)(?=^## |\Z)", body, re.M | re.S).group(1)
+            qs = [l for l in sec.split("\n") if l.startswith("- ")]
+            self.assertTrue(3 <= len(qs) <= 5, name + ": 3 to 5 questions needed, found " + str(len(qs)))
+            for q in qs:
+                self.assertTrue(q.rstrip().endswith("?"), name + ": question without '?': " + q)
+
     def test_paths_use_the_separator(self):
         for name, f in chapters():
             pfad = head(f)[0]["pfad"]

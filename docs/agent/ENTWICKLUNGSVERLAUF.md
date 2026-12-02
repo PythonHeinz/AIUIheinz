@@ -1854,3 +1854,8 @@ Wunsch des Entwicklers: kleine Anleitungen für ihn selbst im Wiki-Format, durch
 - Regelwerk für Bilder im Handbuch (`WIKI_VORGABE_Handbuch.md`); KI-Hilfe-Auftrag liegt in `docs/agent/AUFTRAG_KIHilfe.md` (anderer Strang).
 - Tests: Node 53 (wissen und wikiheinz), `test_wikiheinz` 30, simuliert; nicht am Gerät geprüft.
 
+### 2026-12-02 – Handbuch: Nachführung auf die Online-Hilfe (Strang AIUIheinz-Handbuch)
+- Nach `WIKI_VORGABE_Handbuch.md`: Alle Kapitel mit Inhalt (A1 bis A7, C1 bis C37, B3, B4, B10 bis B12) haben jetzt „Auch gesucht als“ (Synonyme) und „Typische Fragen“ (3 bis 5, jede im Kapitel beantwortet; Fragen ohne Antwort im Kapitel wurden weggelassen). Teil-B-Gerüste mit Platzhaltern (B1, B2, B5 bis B9) bleiben ohne die Abschnitte, bis die Probe sie füllt.
+- Überlange Module geteilt (A2 „Die Teile“, A5 „Heinz Dashboard“, C36 Looper); `_vorlage.md` um beide Abschnitte ergänzt; neuer Test `test_content_chapters_have_search_words_and_typical_questions`. `manifest.json` und `docs/meinwiki/heinz-handbuch.json` neu gebaut. Offene Hinweise des Bauskripts: nur die Platzhalter-Gerüste und ein Modul mit 933 Zeichen (C36).
+- Bilder: noch keine Screenshots im Handbuch (`docs/benutzer/bilder/`); die müssen vom Handy kommen. Nur simuliert getestet; voller Lauf: `test_inciheinz` (fremder Strang) und ein Timeout in `test_pages` (Konfigurationsliste, unter Last) rot, beide ohne Bezug zu den Dokumenten.
+

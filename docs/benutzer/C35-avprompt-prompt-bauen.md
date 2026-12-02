@@ -46,6 +46,17 @@ Wenn ein Bild- oder Videomodell nur mit Stichworten schlechte Ergebnisse liefert
 | Hinweis „Pflichtgruppe leer“ | Motiv oder Ähnliches fehlt | Feld unter „Deine Idee“ füllen |
 | Kopieren ohne Wirkung | Zwischenablage vom Browser gesperrt | Vorschau öffnen, Text markieren und von Hand kopieren |
 
+## Auch gesucht als
+
+Prompt schreiben, Bildprompt, Videoprompt, Midjourney, Stable Diffusion, Prompt-Assistent
+
+## Typische Fragen
+
+- Wie baue ich einen Prompt für ein Bildmodell?
+- Wie erstelle ich einen Videoprompt?
+- Brauche ich dafür ein Modell auf dem Handy?
+- Wie kopiere ich den fertigen Prompt?
+
 ## Siehe auch
 
 A3

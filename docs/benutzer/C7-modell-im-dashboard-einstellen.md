@@ -49,6 +49,17 @@ Die LEDs zeigen, was von der Vorgabe abweicht, und die Antworten klingen nach de
 | Modell lädt nach Threadänderung neu | Threads und Kontext erzwingen ein Neuladen | Werte nicht ständig ändern (Dauer: Sekunden bis Minuten) |
 | Regler wirkt nicht | die Engine ignoriert die Einstellung (Hinweis im Menü) | Hinweistext am Regler lesen |
 
+## Auch gesucht als
+
+Modell wählen, Temperatur, Kontext, Regler, Parameter, Einstellungen
+
+## Typische Fragen
+
+- Wie stelle ich das Modell im Heinz Dashboard ein?
+- Was bedeutet Temperatur?
+- Wie ändere ich die Kontextlänge?
+- Wo finde ich Modell & Person?
+
 ## Siehe auch
 
 A4, A6, C3, C8

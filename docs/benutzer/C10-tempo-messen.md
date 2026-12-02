@@ -48,6 +48,17 @@ Die gespeicherte Thread-Zahl steht im Menü bei „Threads · dieses Modell“, 
 | „Warte, bis die Antwort fertig ist.“ | eine Antwort läuft noch | abwarten |
 | Werte schwanken stark | Termux im Hintergrund, anderes Modell geladen | Termux sichtbar lassen, Test wiederholen |
 
+## Auch gesucht als
+
+Geschwindigkeit, Token pro Sekunde, Messung, langsam, Benchmark
+
+## Typische Fragen
+
+- Wie schnell ist mein Modell?
+- Wie messe ich die Geschwindigkeit?
+- Warum antwortet das Modell so langsam?
+- Was bedeuten Token pro Sekunde?
+
 ## Siehe auch
 
 A7, C7, B12

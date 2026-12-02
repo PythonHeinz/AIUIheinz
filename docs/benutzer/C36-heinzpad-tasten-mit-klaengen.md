@@ -55,6 +55,16 @@ Für Geräusche, kurze Musikschnipsel, Rhythmen oder einen Klangteppich, den du 
 | „Diese Datei ist … lang“ | Die Datei ist länger als 180 Sekunden | Vorher zuschneiden |
 | Hinweis „Speicher nicht verfügbar“ | Der Browser sperrt die Ablage | Sets halten nur bis zum Schließen; Set exportieren |
 
+## Auch gesucht als
+
+Soundboard, Pads, Klänge aufnehmen, Looper, Gitarre aufnehmen, KI-Klang, Sample
+
+## Typische Fragen
+
+- Wie belege ich eine Pad-Taste mit einem Klang?
+- Wie nehme ich mit dem Looper auf?
+- Wie erzeuge ich einen KI-Klang?
+
 ## Siehe auch
 
 A3
@@ -81,7 +91,11 @@ Im Reiter „KI“ gibt es unter „Vorlage“ fertige Beschreibungen für Schla
 
 ## Looper: Gitarre aufnehmen und begleiten lassen
 
-Oben auf „Looper“ tippen (oder auf den roten REC-Knopf im Deck). Es gibt drei Spuren: Spur 1 für einen vorhandenen Klang, Spur 2 für deine Aufnahme, Spur 3 für eine KI-Begleitung. Wähle bei Spur 2 die Länge (2, 4 oder 8 Takte) und tippe auf Aufnehmen. Vor der Länge stellst du den Vorlauf ein (0, 1, 2 oder 4 Takte, Standard 2): So lange zählt die App ein, der Klick ist dabei immer zu hören, und eine große Zahl zeigt, in wie vielen Schlägen die Aufnahme beginnt. Danach steht dort „LOS“ mit dem laufenden Takt. Du kannst vorher den Beat in Spur 1 starten, dann spielst du zum Beat ein. Die Aufnahme zählt ab dem Taktanfang nach dem Vorlauf und wird um die gemessene Latenz korrigiert (Menü, Latenzmessung), damit die Schleife genau auf der Eins liegt. Danach läuft sie als Schleife, die Tonart wird geschätzt und angezeigt. Das Schloss an einer Spur schützt sie vor späteren KI-Änderungen. „Begleitung erzeugen“ (Spur 3) braucht „Online erlauben“ und einen Schlüssel; der Vorschlagstext nimmt Tonart und Tempo auf. Übernehmen legt den Klang auf eine freie Taste, Verwerfen löscht ihn.
+Oben auf „Looper“ tippen (oder auf den roten REC-Knopf im Deck). Es gibt drei Spuren: Spur 1 für einen vorhandenen Klang, Spur 2 für deine Aufnahme, Spur 3 für eine KI-Begleitung. 
+
+## Looper: Vorlauf, Aufnahme und Begleitung
+
+Im Looper von heinzPAD wählst du bei Spur 2 die Länge (2, 4 oder 8 Takte) und tippe auf Aufnehmen. Vor der Länge stellst du den Vorlauf ein (0, 1, 2 oder 4 Takte, Standard 2): So lange zählt die App ein, der Klick ist dabei immer zu hören, und eine große Zahl zeigt, in wie vielen Schlägen die Aufnahme beginnt. Danach steht dort „LOS“ mit dem laufenden Takt. Du kannst vorher den Beat in Spur 1 starten, dann spielst du zum Beat ein. Die Aufnahme zählt ab dem Taktanfang nach dem Vorlauf und wird um die gemessene Latenz korrigiert (Menü, Latenzmessung), damit die Schleife genau auf der Eins liegt. Danach läuft sie als Schleife, die Tonart wird geschätzt und angezeigt. Das Schloss an einer Spur schützt sie vor späteren KI-Änderungen. „Begleitung erzeugen“ (Spur 3) braucht „Online erlauben“ und einen Schlüssel; der Vorschlagstext nimmt Tonart und Tempo auf. Übernehmen legt den Klang auf eine freie Taste, Verwerfen löscht ihn.
 
 ## Synth: Drumkit und Bass sofort, ohne Internet
 

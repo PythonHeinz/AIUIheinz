@@ -45,6 +45,17 @@ Unter der Antwort stehen Quellenchips; die Antwort stützt sich sichtbar auf die
 | „Die Wissenssuche ist fehlgeschlagen; ich antworte ohne sie.“ | Quelle nicht bereit | Quelle im Werkzeug WikiHeinz einrichten |
 | Antwort passt nicht zur Quelle | kleines Modell, ungenaue Suchbegriffe | Suchbegriffe „Modell“ probieren, Frage genauer stellen (A7) |
 
+## Auch gesucht als
+
+Wissensquelle, Nachschlagen, Quellen nutzen, Wikipedia im Heinz Chat, Wissen an
+
+## Typische Fragen
+
+- Wie schalte ich „Wissen“ ein?
+- Woher kommen die Quellen in der Antwort?
+- Warum zeigt „Wissen“ keine Treffer?
+- Gilt der Schalter „Wissen“ auch im Dashboard?
+
 ## Siehe auch
 
 A3, A7, C8

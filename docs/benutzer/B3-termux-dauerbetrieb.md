@@ -39,6 +39,17 @@ Termux läuft auch nach längerer Zeit im Hintergrund weiter (zu prüfen).
 |---|---|---|
 | Termux wurde beendet | Android spart Speicher oder Akku | Optimierung ausschalten, nur ein Modell laden (zu prüfen) |
 
+## Auch gesucht als
+
+Termux läuft nicht weiter, Absturz, Hintergrund, Akku, Dauerbetrieb, wird beendet
+
+## Typische Fragen
+
+- Warum wird Termux im Hintergrund beendet?
+- Wie halte ich Termux dauerhaft am Laufen?
+- Welche Android-Einstellung hilft gegen das Beenden von Termux?
+- Was bedeutet Signal 9 in Termux?
+
 ## Siehe auch
 
 A2, B10

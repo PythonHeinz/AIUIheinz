@@ -50,6 +50,17 @@ Das Buch steht in der Liste, öffnet sich und blättert. Nach dem Schließen zei
 | „Speicher ist nicht verfügbar“ oder „nicht genug Speicher“ | Privates Fenster oder Gerät voll | normales Fenster nutzen, Bücher löschen; Speicherhinweis im Menü › Speicher |
 | Bücher fehlen nach dem Wechsel zwischen App und Browser-Tab | App und Browser-Tab haben getrennte Speicher (A2) | immer im selben Zugang arbeiten, siehe C22 |
 
+## Auch gesucht als
+
+eBook, EPUB, lesen, Reader, Buch öffnen, Bibliothek
+
+## Typische Fragen
+
+- Wie füge ich ein Buch hinzu?
+- Wie lese ich ein EPUB in Heinz UI?
+- Wo finde ich meine Bücher?
+- Welche Buchformate kann docHeinz öffnen?
+
 ## Siehe auch
 
 C28, C29, C30, C31, C32, C22, A3

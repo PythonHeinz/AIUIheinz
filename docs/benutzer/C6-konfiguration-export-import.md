@@ -42,6 +42,17 @@ Die Datei liegt auf dem Gerät, beziehungsweise der importierte Eintrag steht in
 | „Diese Datei ist keine Konfiguration dieser App.“ | falsche oder beschädigte Datei | Eine mit „Exportieren“ erzeugte Datei wählen |
 | Kein Modelfile-Knopf | Engine ist nicht Ollama | Modelfile gibt es nur bei Ollama |
 
+## Auch gesucht als
+
+Teilen, Sicherung, Modelfile, Datei, Datei laden, Backup
+
+## Typische Fragen
+
+- Wie exportiere ich eine Konfiguration?
+- Wie importiere ich eine Konfiguration aus einer Datei?
+- Was ist ein Modelfile?
+- Wie übertrage ich Konfigurationen auf ein anderes Handy?
+
 ## Siehe auch
 
 C3, C5, B5

@@ -42,6 +42,17 @@ Die Datei liegt im Download-Ordner des Handys und öffnet sich im passenden Prog
 | „Der Export ist fehlgeschlagen“ | Datei zu groß oder Speicher knapp | Platz schaffen, erneut versuchen |
 | PDF wird nicht gespeichert | Druckdialog nicht auf „Als PDF speichern“ | im Druckdialog das Ziel ändern |
 
+## Auch gesucht als
+
+EPUB erzeugen, Word, DOCX, PDF, Markdown, Ausgabe, speichern, publizieren
+
+## Typische Fragen
+
+- Wie exportiere ich ein Buch als EPUB?
+- Wie bekomme ich ein Buch als Word-Datei?
+- Wo landet die exportierte Datei?
+- Kann ich eigenen Text in ein EPUB umwandeln?
+
 ## Siehe auch
 
 C18, C28, C22

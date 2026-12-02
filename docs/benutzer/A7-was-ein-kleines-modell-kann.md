@@ -38,6 +38,17 @@ Am Pixel 9 Pro kommt die erste Antwort nach etwa 4 bis 6 Sekunden, wenn das Mode
 
 Eine Person (Heinz, Wilson, Audit, Code, Kreativ) ändert Prompt und Ton, nicht das Wissen des Modells. „Nativ“ heißt: kein Prompt, kein Ton.
 
+## Auch gesucht als
+
+Kleine Modelle, Grenzen, Qualität, Halluzination, Rechnen, schlechte Antworten
+
+## Typische Fragen
+
+- Was kann ein kleines Modell auf dem Handy?
+- Warum rechnet das Modell falsch?
+- Warum erfindet das Modell Antworten?
+- Welche Aufgaben passen zu kleinen Modellen?
+
 ## Siehe auch
 
 A4, C13 (das richtige Modell finden, Phase 2), D6 (Modelle, später).

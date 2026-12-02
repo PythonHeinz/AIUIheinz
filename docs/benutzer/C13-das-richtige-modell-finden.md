@@ -47,6 +47,16 @@ Du hast ein Modell mit passender Antwortqualität und einer Geschwindigkeit, mit
 | Antworten falsch oder erfunden | Grenzen kleiner Modelle | A7, Wissen-Schalter oder Quelltext nutzen |
 | Messwerte unterschiedlich | andere Bedingungen | Alles gleich halten, Tempo-Test zweimal laufen lassen |
 
+## Auch gesucht als
+
+Bestes Modell, Modellwahl, Empfehlung, welches Modell, passendes Modell
+
+## Typische Fragen
+
+- Welches Modell passt zu meinem Handy?
+- Wie finde ich das richtige Modell für meine Aufgabe?
+- Wie vergleiche ich Modelle miteinander?
+
 ## Siehe auch
 
 A7, C7, C10, C11

@@ -40,6 +40,17 @@ Der Schalter „Wissen“ über dem Eingabefeld holt Auszüge aus lokalem Wissen
 
 Du kannst den Offline-Betrieb mit dem Flugmodus selbst prüfen. Eine Schritt-für-Schritt-Anleitung kommt als Kapitel C25 (noch nicht geschrieben).
 
+## Auch gesucht als
+
+Datenschutz, privat, Daten bleiben auf dem Gerät, Cloud, Internet
+
+## Typische Fragen
+
+- Verlassen meine Daten das Handy?
+- Was bedeutet „Online erlauben“?
+- Wie nutze ich Heinz UI komplett offline?
+- Wo werden meine Unterhaltungen gespeichert?
+
 ## Siehe auch
 
 A2, A6, C9 (Online-Modelle, Phase 2), C25 (Privatsphäre prüfen, Phase 2).

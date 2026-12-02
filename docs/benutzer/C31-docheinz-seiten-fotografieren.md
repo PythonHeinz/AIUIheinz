@@ -46,6 +46,16 @@ Beim Buch steht „… ist bereit zum Lesen“; es lässt sich öffnen, durchsuc
 | „Texterkennung fehlgeschlagen“ | Abbruch durch Speicher oder Verbindung | erkannte Seiten bleiben; OCR erneut starten |
 | Cloud-Erkennung abgelehnt | Online oder Schlüssel fehlt | siehe C9; ohne beides bleibt alles auf dem Gerät |
 
+## Auch gesucht als
+
+OCR, Foto von Buchseite, Scan, Text aus Bild, Seite abfotografieren
+
+## Typische Fragen
+
+- Wie fotografiere ich eine Buchseite?
+- Wie wird aus dem Foto Text?
+- Warum ist der erkannte Text fehlerhaft?
+
 ## Siehe auch
 
 C18, C9, A3

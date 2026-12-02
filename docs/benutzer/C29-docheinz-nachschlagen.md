@@ -45,6 +45,17 @@ Das Blatt zeigt einen Eintrag oder Treffer aus WikiHeinz. Die Meldung „Kein Ei
 | Der Online-Schalter hilft nicht | „Online erlauben“ ist aus | im Dashboard einschalten (A3) |
 | „WikiHeinz hat schon eine Wikipedia. Dort importieren, nicht hier.“ | Die Wikipedia gehört jetzt WikiHeinz | Datei in WikiHeinz › Quellen importieren (C19) |
 
+## Auch gesucht als
+
+Wort nachschlagen, Wörterbuch, Lexikon, Bedeutung, Definition, Wikipedia
+
+## Typische Fragen
+
+- Wie schlage ich ein Wort nach?
+- Wie installiere ich ein Wörterbuch?
+- Wie springe ich vom Buch zu WikiHeinz?
+- Funktioniert das Nachschlagen offline?
+
 ## Siehe auch
 
 C19, C18, A3

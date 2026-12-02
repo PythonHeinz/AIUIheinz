@@ -51,6 +51,16 @@ Für einen Rhythmus zum Üben, Skizzieren oder als Grundlage für ein späteres 
 | Die Seite scrollt auf einem kleinen Gerät | Weniger als etwa 690 Pixel Höhe | Gerät hochkant halten; bei weniger Höhe darf die Seite scrollen |
 | Hinweis „kein Web Audio“ | Der Browser kann keinen Ton erzeugen | Aktuellen Chrome verwenden |
 
+## Auch gesucht als
+
+Drumcomputer, Beat bauen, Schlagzeug, Acid, Groovebox, Step-Sequencer
+
+## Typische Fragen
+
+- Wie baue ich einen Beat in ReHeinz?
+- Was ist ein 16-Step-Sequencer?
+- Wie ändere ich das Tempo?
+
 ## Siehe auch
 
 - A3

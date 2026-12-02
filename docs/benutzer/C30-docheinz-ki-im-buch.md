@@ -46,6 +46,17 @@ Es erscheint eine Antwort in einem Blatt; bei einem Online-Modell steht darüber
 | „Das Modell hat nicht geantwortet“ | Engine läuft nicht | Ollama oder LiteRT-LM starten (B12) |
 | „Der Abschnitt war lang; nur der erste Teil wurde verwendet“ | Stelle zu lang für den Kontext | kürzere Stelle markieren |
 
+## Auch gesucht als
+
+Zusammenfassung, erklären lassen, KI im Buch, Frage zum Kapitel, Vorlesen
+
+## Typische Fragen
+
+- Wie lasse ich mir eine Textstelle erklären?
+- Wie fasse ich ein Kapitel zusammen?
+- Wie stelle ich dem Modell eine Frage zum Buch?
+- Welches Modell nutzt docHeinz?
+
 ## Siehe auch
 
 C1, C3, C8, C9, A7

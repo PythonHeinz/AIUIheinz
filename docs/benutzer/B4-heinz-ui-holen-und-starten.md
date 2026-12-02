@@ -42,6 +42,17 @@ Der Hub öffnet sich mit den Reitern Chat, Werkzeuge und Einrichten.
 | Seite lädt nicht | Server läuft nicht | In Termux `heinz` eingeben (oder `cd ~/AIUIheinz && bash start.sh`) |
 | `heinz` tut nichts oder meldet einen Fehler bei `git pull` | Kein Netz: `git pull` scheitert, und wegen `&&` startet dann nichts | Mit Netz erneut versuchen oder ohne Update starten: `cd ~/AIUIheinz && bash start.sh` |
 
+## Auch gesucht als
+
+Starten, Server starten, Update holen, Kurzbefehl heinz, Neustart, git pull
+
+## Typische Fragen
+
+- Wie starte ich Heinz UI nach einem Neustart?
+- Wie hole ich die neueste Version von Heinz UI?
+- Was macht der Kurzbefehl heinz?
+- Wie starte ich den Server in Termux?
+
 ## Siehe auch
 
 B5, B10, B12

@@ -41,6 +41,17 @@ Das Symptom verschwindet.
 | Modell antwortet nicht mehr oder die Engine ist „nicht erreichbar“ | Modellserver abgestürzt oder vom System beendet | In Termux `heinz` eingeben: startet Ollama und LiteRT-LM neu, falls sie nicht laufen, und den Seitenserver; danach die Seite neu laden |
 | Einstellungen fehlen | App und Browsertab haben getrennten Speicher | A2 |
 
+## Auch gesucht als
+
+Fehler, Problem, geht nicht, Fehlermeldung, Störung, kein Modell, keine Antwort
+
+## Typische Fragen
+
+- Warum antwortet das Modell nicht?
+- Warum erreicht die App Ollama nicht?
+- Was tue ich, wenn localhost:3000 nicht lädt?
+- Was tue ich, wenn Termux die Server beendet hat?
+
 ## Siehe auch
 
 A2, B10

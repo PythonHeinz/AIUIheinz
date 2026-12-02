@@ -46,6 +46,17 @@ Die Stelle ist farbig, die Notiz erscheint im Reiter „Notizen“, und die Such
 | „Höchstens 6 Schlagwörter je Notiz“ | Grenze erreicht | ein Schlagwort entfernen |
 | „Kopieren ist hier nicht erlaubt“ | Der Browser sperrt die Zwischenablage | „Als Markdown exportieren“ nutzen |
 
+## Auch gesucht als
+
+Markierung, Notiz, Lesezeichen, Schlagwort, Tag, Highlight, anstreichen
+
+## Typische Fragen
+
+- Wie markiere ich Text in docHeinz?
+- Wie schreibe ich eine Notiz zu einer Stelle?
+- Wie vergebe ich Schlagwörter?
+- Wo finde ich meine Notizen wieder?
+
 ## Siehe auch
 
 C18, C34, C32

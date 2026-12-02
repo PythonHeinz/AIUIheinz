@@ -56,6 +56,17 @@ Die Wörter, die du in der App und im Handbuch triffst. Das vollständige Glossa
 | **LED** | Orange Punkt: Dieser Wert weicht von der Vorgabe ab. |
 | **Jetzt parametrieren** | Knopf an einer Konfiguration im Hub: öffnet das Dashboard mit genau dieser Konfiguration. |
 
+## Auch gesucht als
+
+Glossar, Wörterbuch, Fachwörter, Strang, Unterhaltung, Engine, Modell
+
+## Typische Fragen
+
+- Was ist eine Unterhaltung?
+- Was ist der Unterschied zwischen Engine und Modell?
+- Was ist das Heinz Dashboard?
+- Was bedeutet Konfiguration in Heinz UI?
+
 ## Stand und Status
 
 Begriffe aus der Begriffsliste des Projekts (Stand 13.11.2026). Die Bedeutung der Knöpfe stimmt mit dem Bedienkonzept überein; die Namen im Dashboard-Menü ändern sich gelegentlich und sind vor Veröffentlichung gegen die App abzugleichen (zu prüfen).

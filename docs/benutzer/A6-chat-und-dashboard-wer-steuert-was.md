@@ -52,6 +52,17 @@ Wichtig für die Praxis:
 
 Immer vorhanden und nicht löschbar: Modell `qwen2.5:3b`, Ton 0,6 / 0,9 / 40, Kontext 4096, 2 Threads und ein Prompt für flüssige, formatierte Antworten. Ein früher gewähltes Modell hat Vorrang. Beim allerersten Start bietet der Heinz Chat einmal eine Modellwahl an.
 
+## Auch gesucht als
+
+Chat oder Dashboard, Unterschied, welche Seite, Einstellungen, Zuweisung
+
+## Typische Fragen
+
+- Was ist der Unterschied zwischen Heinz Chat und Heinz Dashboard?
+- Wo stelle ich das Modell für den Heinz Chat ein?
+- Warum gelten Dashboard-Einstellungen nicht im Heinz Chat?
+- Wer bestimmt die Konfiguration im Heinz Chat?
+
 ## Siehe auch
 
 A4 (Begriffe), C3 bis C5 (Konfigurationen, Phase 2), C7 (Modell im Dashboard einstellen, Phase 2).

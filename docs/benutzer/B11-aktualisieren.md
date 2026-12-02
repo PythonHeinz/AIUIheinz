@@ -39,6 +39,16 @@ Die Version im Hub passt zur neuen Fassung.
 |---|---|---|
 | (noch aus der Probe zu füllen) | | |
 
+## Auch gesucht als
+
+Update, neue Version, aktualisieren, Version anzeigen
+
+## Typische Fragen
+
+- Wie aktualisiere ich Heinz UI?
+- Wie sehe ich, welche Version ich habe?
+- Warum zeigt die App nach dem Update noch die alte Version?
+
 ## Siehe auch
 
 B10

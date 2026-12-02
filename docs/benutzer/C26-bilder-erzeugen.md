@@ -47,6 +47,17 @@ Ein Bild mit der Kennzeichnung „KI-erzeugt“ steht in der Unterhaltung und bl
 | Fehler wegen Browsersperre (CORS) | Dienst erlaubt den Aufruf aus dem Browser nicht | Meldung notieren (zu prüfen); anderen Dienst wählen |
 | Kosten höher als gedacht | Schätzung vorab, echte Kosten vom Anbieter | Anzahl und Auflösung klein halten |
 
+## Auch gesucht als
+
+Bild generieren, Bild malen, Bildgenerierung, Text zu Bild, Grafik erzeugen
+
+## Typische Fragen
+
+- Wie erzeuge ich ein Bild?
+- Welche Anbieter erzeugen Bilder?
+- Was kostet das Erzeugen eines Bildes?
+- Wie beende ich den Bildmodus?
+
 ## Siehe auch
 
 A3, C9, C21

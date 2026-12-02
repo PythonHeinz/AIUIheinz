@@ -43,6 +43,17 @@ Die Konfiguration steht in der Liste und auch unter `Hub › Einrichten › Konf
 | „Ihr Modell … ist hier nicht installiert“ | das Modell der Konfiguration fehlt auf diesem Gerät | selbst ein anderes wählen oder das Modell installieren (B5) |
 | „Ihre Engine … ist online; erlaube zuerst Online“ | Online-Konfiguration bei ausgeschaltetem „Online erlauben“ | Online erlauben (A3) |
 
+## Auch gesucht als
+
+Neue Konfiguration, Voreinstellung, Profil, Preset, Modellprofil
+
+## Typische Fragen
+
+- Wie lege ich eine Konfiguration an?
+- Was steckt in einer Konfiguration?
+- Wozu brauche ich eine Konfiguration?
+- Wie ändere ich Temperatur und Kontext in einer Konfiguration?
+
 ## Siehe auch
 
 A6, C4, C5, C7

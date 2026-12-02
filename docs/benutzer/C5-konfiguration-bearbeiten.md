@@ -42,6 +42,17 @@ Die Liste zeigt den neuen Namen, die geänderten Werte oder die Konfiguration is
 | Gelöscht, aber der Heinz Chat läuft noch damit | war zugewiesen | Nach dem Löschen gilt wieder die Standardkonfiguration (zu prüfen) |
 | „Diese Konfiguration gibt es nicht mehr.“ | gelöscht, während die Seite offen war | Seite neu laden |
 
+## Auch gesucht als
+
+Ändern, ersetzen, Namen ändern, Konfiguration löschen, entfernen
+
+## Typische Fragen
+
+- Wie benenne ich eine Konfiguration um?
+- Wie lösche ich eine Konfiguration?
+- Wie ändere ich eine vorhandene Konfiguration?
+- Kann ich eine Konfiguration zurücksetzen?
+
 ## Siehe auch
 
 C3, C4, C6

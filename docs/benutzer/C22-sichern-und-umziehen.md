@@ -46,6 +46,17 @@ Nach dem Import sind Unterhaltungen und Einstellungen wie in der Sicherung vorha
 | „Die Sicherung konnte nicht auf dieses Gerät geschrieben werden“ | Speicher voll | Platz schaffen, erneut importieren |
 | Daten fehlen im Browsertab, sind aber in der App | getrennter Speicher | Sicherung in der App exportieren, im Browsertab importieren |
 
+## Auch gesucht als
+
+Backup, Datensicherung, neues Handy, Export, Import, Speicher, Browsertab
+
+## Typische Fragen
+
+- Wie sichere ich meine Daten?
+- Wie ziehe ich auf ein neues Handy um?
+- Was passiert beim Import der Sicherung?
+- Wo werden die Daten der App gespeichert?
+
 ## Siehe auch
 
 A2, A3, C2

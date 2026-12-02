@@ -40,6 +40,17 @@ Für Menschen, die private, lokale KI auf dem Handy ausprobieren und im Alltag n
 
 Kein Ersatz für große Cloud-Modelle. Kleine lokale Modelle sind langsamer und weniger zuverlässig; was sie gut und schlecht können, steht in A7.
 
+## Auch gesucht als
+
+Was ist das, Offline-KI, lokales Sprachmodell, Voraussetzungen, Handy-Anforderungen
+
+## Typische Fragen
+
+- Was ist Heinz UI?
+- Brauche ich Internet, um Heinz UI zu benutzen?
+- Welches Handy brauche ich für Heinz UI?
+- Für wen ist Heinz UI gedacht?
+
 ## Stand und Status
 
 Beschreibung auf Grundlage der Projektdokumente, Version 1.0. Am Pixel 9 Pro bestätigt sind Ollama und LiteRT-LM im Dashboard, der Heinz Chat und der Hub. Auf anderen Geräten ungeprüft.

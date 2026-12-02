@@ -39,6 +39,14 @@ Sichtbares Zeichen in der App.
 |---|---|---|
 | Was du siehst | Warum | Was du tust |
 
+## Auch gesucht als
+
+Zwei bis fünf Synonyme und Alltagswörter, durch Komma getrennt (zum Beispiel: Update, neue Version, aktualisieren).
+
+## Typische Fragen
+
+- Drei bis fünf Fragen, so wie jemand sie in die Hilfe tippt. Jede Frage muss im Kapitel beantwortet sein.
+
 ## Siehe auch
 
 - ids verwandter Kapitel
