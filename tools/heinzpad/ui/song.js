@@ -9,6 +9,7 @@ import { patternName, patternWaehlen } from './muster.js';
 
 const $ = (id) => document.getElementById(id);
 const CB = 40;   // Breite einer Takt-Spalte in px
+const offen = new Set();   // Spuren mit aufgeklappten Reglern (Hochformat)
 let pin = null, gew = null, clearZeit = 0, clipWegZeit = 0, arm = -1, rec = null, laeuft = false, raf = 0, endSchritte = 0;
 const LEER = { schritte: 16, humanize: false, spuren: [] };
 
@@ -64,7 +65,7 @@ function raster() {
         const vo = document.createElement('input'); vo.type = 'range'; vo.min = '0'; vo.max = '100'; vo.value = String(Math.round(sp.vol * 100)); vo.className = 'so-pegel'; vo.setAttribute('aria-label', t('soPegel')); vo.title = t('soPegel');
         vo.addEventListener('input', () => { sp.vol = +vo.value / 100; mischen(); }); vo.addEventListener('change', () => sichern());
         const fad = document.createElement('div'); fad.className = 'so-fader'; const mess = document.createElement('i'); mess.className = 'so-meter'; fad.append(mess, vo);
-        const r2 = document.createElement('div'); r2.className = 'so-r2'; r2.append(rc, fad);
+        const r2 = document.createElement('div'); r2.className = 'so-r2'; const me = mk('\u22EF', 'so-mehr', t('soMehr')); me.setAttribute('aria-expanded', offen.has(i) ? 'true' : 'false'); me.addEventListener('click', () => { if (offen.has(i)) offen.delete(i); else offen.add(i); raster(); }); r2.append(rc, fad, me);
         // Mischpult (Hochformat): Schleife/1×, Sperre, Pan und Filter
         const lp = mk(sp.schleife ? '\u{1F501} Loop' : '1\u00D7', 'so-lp', t('soSchleife')); lp.setAttribute('aria-pressed', sp.schleife ? 'true' : 'false');
         lp.addEventListener('click', () => { sp.schleife = !sp.schleife; sichern(); raster(); });
@@ -76,7 +77,7 @@ function raster() {
             x.addEventListener('input', () => { set(+x.value / 100); mischen(); }); x.addEventListener('change', () => sichern()); w.append(sm, x); return w;
         };
         const ex = document.createElement('div'); ex.className = 'so-extra'; ex.append(lp, lk, reg('so-pan', t('soPan'), -100, 100, sp.pan, (v) => { sp.pan = v; }), reg('so-filter', t('soFilter'), 0, 100, sp.filter, (v) => { sp.filter = v; }));
-        kopf.append(r1, r2, ex); links.appendChild(kopf);
+        kopf.classList.toggle('offen', offen.has(i)); kopf.append(r1, r2, ex); links.appendChild(kopf);
         const z = document.createElement('div'); z.className = 'so-zeile ' + spurKlasse(i) + (sp.stumm || (solo && !sp.solo) ? ' stumm' : ''); z.dataset.spur = String(i);
         sp.bloecke.forEach((b) => {
             const len = bl(b), d = document.createElement('div'); d.className = 'so-blk' + (b.klang ? ' audio' : ''); d.style.left = b.ab * CB + 1 + 'px'; d.style.width = len * CB - 2 + 'px';

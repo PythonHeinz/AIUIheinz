@@ -1686,3 +1686,10 @@ Auf Hinweis des Entwicklers (Bedienung leicht geändert; Fokus Engine, Modelle, 
 - Tests: 41 grün (neu: Wischen und Anschlag). Nur simuliert, nichts am Gerät geprüft.
 - Offen: Wischen im Song-Raster (Blöcke ziehen), Stufe B (3/4-Takt), Effekte je Spur, „Auf Takt dehnen“.
 
+### 2026-12-02 – heinzPAD: Song-Ansicht nach Handytest überarbeitet (kompaktes Mischpult, volle Höhe quer)
+- Rückmeldung (Pixel 9 Pro): Hochformat zu groß, Regler verstellen sich beim Scrollen; Querformat zeigt kaum Spuren; Bündel-Knöpfe nicht auffindbar.
+- Hochformat: eine Zeile je Spur (Name, M, S, ●, Fader mit Pegelanzeige, „⋯“); Loop/1×, Sperre, Pan und Filter klappen je Spur über „⋯“ auf (`offen` in `ui/song.js`). Hinweise, Info und Bündel-Knöpfe stehen unter den Spuren (`order`), die Bündel-Zeile liegt nicht mehr im Studio-Bereich, der nur quer sichtbar ist.
+- Regler: `touch-action: pan-y` für alle Song-Regler: senkrechtes Wischen scrollt, nur waagerechtes Ziehen stellt.
+- Querformat (Höhe unter 560 px, Song-Ansicht): Kopfzeile, Set-Zeile, leere Meldung und Hinweis ausgeblendet, `--hp-kopf` 0 und `--hp-fuss` 40 px, Transport, Reiter und Spielzeile verdichtet, Spurzeilen 40 px; bei 816 × 366 sind vier bis fünf Spuren sichtbar, der Rest scrollt. Der Zurück-Pfeil im Kopf fehlt dort; zum Verlassen Telefon drehen.
+- Tests: 41 grün (Mischpult-Test auf „⋯“ angepasst). Nur simuliert.
+

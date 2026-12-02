@@ -421,12 +421,13 @@ for (const fk of [0.5, 2]) {
         ctx, page = self.seite()
         try:
             page.click("#ansicht [data-a='song']"); page.wait_for_selector("#so-spuren .so-kopf2")
-            self.assertFalse(page.is_visible("#so-matrix")); self.assertFalse(page.is_visible("#so-pal")); self.assertTrue(page.is_visible("#so-spuren .so-extra >> nth=0")); self.assertIn("sideways", page.inner_text("#song .so-drehen"))
+            self.assertFalse(page.is_visible("#so-matrix")); self.assertFalse(page.is_visible("#so-pal")); self.assertFalse(page.is_visible("#so-spuren .so-extra >> nth=0")); page.click("#so-spuren .so-mehr >> nth=0"); self.assertTrue(page.is_visible("#so-spuren .so-extra >> nth=0")); self.assertEqual(page.get_attribute("#so-spuren .so-mehr >> nth=0", "aria-expanded"), "true");   # Regler klappen über ⋯ auf
+            self.assertIn("sideways", page.inner_text("#song .so-drehen"))
             self.assertEqual(page.eval_on_selector_all("#so-spuren .so-kopf2", "e => e.length"), 8)
             page.click("#so-spuren .so-lp >> nth=0"); self.assertEqual(page.get_attribute("#so-spuren .so-lp >> nth=0", "aria-pressed"), "true")
-            page.click("#so-spuren .so-l >> nth=1"); self.assertEqual(page.get_attribute("#so-spuren .so-l >> nth=1", "aria-pressed"), "true")
+            page.click("#so-spuren .so-mehr >> nth=1"); page.click("#so-spuren .so-l >> nth=1"); self.assertEqual(page.get_attribute("#so-spuren .so-l >> nth=1", "aria-pressed"), "true")
             page.click("#so-spuren .so-r >> nth=1"); self.assertIn("locked", page.inner_text("#msg")); self.assertEqual(page.get_attribute("#so-spuren .so-r >> nth=1", "aria-pressed"), "false")
-            page.fill("#so-spuren .so-pan >> nth=2", "-50"); page.fill("#so-spuren .so-filter >> nth=2", "40")
+            page.click("#so-spuren .so-mehr >> nth=2"); page.fill("#so-spuren .so-pan >> nth=2", "-50"); page.fill("#so-spuren .so-filter >> nth=2", "40")
             r = page.evaluate("""async () => { const S = await import('/tools/heinzpad/ui/state.js'), sp = S.S.set.arr.spuren; return [sp[0].schleife, sp[1].sperre, sp[2].pan, sp[2].filter]; }""")
             self.assertEqual(r, [True, True, -0.5, 0.4])
             page.set_viewport_size({"width": 803, "height": 426})   # Querformat: Raster sichtbar, Mischpult-Zeile weg

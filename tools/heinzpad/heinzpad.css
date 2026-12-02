@@ -319,7 +319,7 @@ body[data-ansicht="song"] #modus { display: none; } body[data-ansicht="song"] .h
 .so-kopf2 input.so-name { width: 0; border: 1px solid var(--c); border-radius: 4px; background: var(--card); }
 .so-kopf2 button.so-m, .so-kopf2 button.so-s, .so-kopf2 button.so-r { flex: 0 0 34px; min-height: 32px; border: 1px solid var(--hp-seg-kante, var(--ol)); border-radius: 4px; background: var(--hp-seg, var(--card)); color: var(--sub); font: 800 .75rem var(--font); padding: 0; cursor: pointer; }
 .so-kopf2 .so-r[aria-pressed="true"] { background: #ef4444; border-color: #ef4444; color: #fff; } .so-kopf2 .so-m[aria-pressed="true"] { background: #f59e0b; border-color: #f59e0b; color: #111; } .so-kopf2 .so-s[aria-pressed="true"] { background: #3b82f6; border-color: #3b82f6; color: #fff; }
-.so-kopf2 .so-pegel { flex: 1; min-width: 0; width: 0; height: 32px; margin: 0; touch-action: none; accent-color: var(--c); }
+.so-kopf2 .so-pegel { flex: 1; min-width: 0; width: 0; height: 32px; margin: 0; touch-action: pan-y; accent-color: var(--c); }
 .so-matrix { flex: 1; min-width: 0; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; }
 .so-innen { position: relative; }
 .so-lineal { position: relative; border-bottom: 1px solid var(--hp-seg-kante, var(--ol)); }
@@ -366,7 +366,7 @@ body[data-ansicht="song"] #modus { display: none; } body[data-ansicht="song"] .h
     .so-kopf2 .so-pegel { height: 44px; } .so-meter { height: 10px; margin-top: -5px; }
     .so-extra { flex-wrap: wrap; }
     .so-kopf2 .so-lp, .so-kopf2 .so-l { flex: 1 1 0; min-height: 44px; }
-    .so-reg { flex: 1 1 100%; display: flex; align-items: center; gap: 8px; } .so-reg small { flex: 0 0 52px; font: 800 .62rem var(--font); letter-spacing: .08em; color: var(--sub); } .so-reg input { flex: 1; min-width: 0; height: 36px; accent-color: var(--c); touch-action: none; }
+    .so-reg { flex: 1 1 100%; display: flex; align-items: center; gap: 8px; } .so-reg small { flex: 0 0 52px; font: 800 .62rem var(--font); letter-spacing: .08em; color: var(--sub); } .so-reg input { flex: 1; min-width: 0; height: 36px; accent-color: var(--c); touch-action: pan-y; }
     .so-spiel { position: sticky; bottom: 0; z-index: 5; background: var(--bg, var(--card)); padding: 6px 0; }
 }
 #so-fuell { border: 1px solid var(--hp-seg-kante, var(--ol)); background: var(--hp-seg, var(--card)); } #so-fuell.on { border-color: var(--acc); }
@@ -402,4 +402,32 @@ body[data-ansicht="song"] #modus { display: none; } body[data-ansicht="song"] .h
 .mu-s, .mu-schritte { touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 .mu-s.on[data-v="2"] { opacity: .72; } .mu-s.on[data-v="1"] { opacity: .45; }
 .mu-vel { margin: 4px 0; gap: 6px; align-items: center; } .mu-vel .pill { min-height: 34px; font-size: .72rem; } .mu-vel .pill.on { outline: 2px solid currentColor; }
+
+/* ---- Song: Mischpult kompakt (Hochformat) und volle Höhe im Querformat ---- */
+.so-mehr { display: none; }
+.so-pegel, .so-reg input, .so-werk input[type="range"] { touch-action: pan-y; }   /* senkrecht wischen scrollt, nur waagerecht stellt den Regler */
+@media (orientation: portrait) {
+    .so-spuren { gap: 4px; }
+    .so-kopf2 { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 5px; padding: 4px 6px; border-left-width: 4px; }
+    .so-r1, .so-r2 { display: contents; }
+    .so-kopf2 .so-name { flex: 0 0 66px; width: 66px; min-height: 40px; font-size: .74rem; }
+    .so-kopf2 button.so-m, .so-kopf2 button.so-s, .so-kopf2 button.so-r, .so-kopf2 button.so-mehr { flex: 0 0 38px; min-height: 40px; font-size: .78rem; display: block; }
+    .so-fader { flex: 1 1 60px; min-width: 60px; } .so-kopf2 .so-pegel { height: 40px; }
+    .so-extra { display: none; flex: 1 1 100%; flex-wrap: wrap; gap: 4px; padding-top: 2px; } .so-kopf2.offen .so-extra { display: flex; }
+    .so-kopf2 .so-lp, .so-kopf2 .so-l { min-height: 36px; font-size: .72rem; } .so-reg input { height: 32px; } .so-reg small { flex: 0 0 44px; }
+    .so-spiel .pill { min-height: 40px; }
+    #song > .so-drehen, #song > #so-info, #song > .so-buendel { order: 9; }   /* Hinweise und Bündel unter die Spuren */
+}
+@media (orientation: landscape) and (max-height: 560px) {
+    /* Song quer: Kopf, Set-Zeile und leere Meldung weg, damit das Raster die Höhe bekommt */
+    body[data-ansicht="song"] #app-header, body[data-ansicht="song"] .hp-deckzeile, body[data-ansicht="song"] #msg:not(.an), body[data-ansicht="song"] .so-drehen { display: none; }
+    body[data-ansicht="song"] .hp-transport .pill, body[data-ansicht="song"] .hp-transport .hp-bpmwert { min-height: 34px; } body[data-ansicht="song"] .hp-ansicht button { min-height: 32px; }
+    body[data-ansicht="song"] .hp-bar { min-height: 38px; padding-top: 2px; padding-bottom: 2px; } body[data-ansicht="song"] .hp-bar .hp-stop, body[data-ansicht="song"] .hp-bar .pill { min-height: 32px; }
+    body[data-ansicht="song"] { --hp-kopf: 0px; --hp-fuss: 40px; }
+    #song { gap: 3px; } #song > #so-info, #song > .so-buendel { order: 9; } .hp-deck { padding-top: 4px; padding-bottom: 4px; } .hp-transport { gap: 6px; }
+    body[data-ansicht="song"] .hp-transport .pill, body[data-ansicht="song"] .hp-transport .hp-bpmwert, body[data-ansicht="song"] .hp-transport .hp-bpmb { min-height: 30px; height: 30px; } body[data-ansicht="song"] .hp-ansicht button { min-height: 28px; height: 28px; }
+    .so-lk, .so-lineal, .so-lz { height: 24px; } .so-spiel .pill, .so-spiel2 .pill { min-height: 30px; height: 30px; }
+    .so-spuren { flex-basis: 220px; } .so-kopf2 { height: 40px; } .so-zeile { height: 40px; } .so-blk { top: 3px; bottom: 3px; padding: 2px 6px; font-size: .64rem; }
+    .so-kopf2 button.so-m, .so-kopf2 button.so-s, .so-kopf2 button.so-r { flex-basis: 28px; min-height: 28px; }
+}
 
