@@ -556,6 +556,9 @@ class WikiServerImportTests(unittest.TestCase):
         try:
             page.click("#tabs [data-tab=quellen]")
             page.wait_for_selector("#srv-panel:not([hidden])")
+            self.assertTrue(page.locator("#imp-panel").is_hidden(), "with the server import, the browser import is hidden")
+            self.assertIn("ZIM", page.inner_text("#p-quellen"))
+            self.assertIn("docHeinz", page.inner_text("#p-quellen"), "the explanation names the dictionary lookup in docHeinz")
             self.assertIn("wikipedia-de_2026-10.jsonl.gz", page.inner_text("#srv-files"))
             page.click("#srv-files [data-srv]")
             page.wait_for_function("document.querySelector('#quellen').textContent.includes('complete')", timeout=20000)

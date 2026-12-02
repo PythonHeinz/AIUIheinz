@@ -107,6 +107,7 @@
         <div class="panel">
             <div class="caps grp"><span data-i="zimTitle"></span></div>
             <div class="help" id="zimstat"></div>
+            <div class="help" data-i="zimHelp"></div>
         </div>
         <div class="panel" id="srv-panel" hidden>
             <div class="caps grp"><span data-i="srvTitle"></span></div>
@@ -118,8 +119,9 @@
             <div class="prog" id="srv-prog" hidden><i id="srv-bar"></i></div>
             <div class="help" id="srv-info"></div>
         </div>
-        <div class="panel">
+        <div class="panel" id="imp-panel">
             <div class="caps grp"><span data-i="importTitle"></span></div>
+            <div class="help" data-i="importNote"></div>
             <div class="help" data-i="importHelp"></div>
             <div class="wh-row">
                 <label class="pill acc" id="b-import"><svg class="i sm"><use href="../../lib/icons.svg#i-doc"/></svg><span data-i="importFile"></span><input type="file" id="f-import" class="sr-only" accept=".gz,.jsonl,.json,.txt"></label>

@@ -5,7 +5,6 @@ Projekt „Heinz UI“: Weboberfläche für lokale Modelle (Ollama in Termux, Pi
 ## Aktive Arbeit
 Jeder Strang trägt vor der ersten Änderung eine Zeile ein (Datum, Strangname, Vorhaben, berührte Dateien), pusht sofort und löscht die Zeile nach dem Push. Zeilen älter als 24 Stunden gelten als verwaist; vor dem Entfernen den Entwickler fragen.
 Aktuell:
-- 02.12.2026, AIUIheinz-Portierung (WikiHeinz › Quellen: Erklärung ZIM und Quellen, Browser-Import ausblenden, wenn Server da): `tools/wikiheinz/index.html`, `tools/wikiheinz/ui/serverimport.js`, `tools/wikiheinz/ui/i18n.js`, `tests/test_wikiheinz.py`.
 - 01.12.2026, INCIheinz (Umzug Schritt 2/3 fertig, wartet auf Handytest des Entwicklers und Schritt 4; Branch `umzug/inciheinz-quelle`): `tools/inciheinz/` (js, index.html, sw.js, `src/`), `tests/inciheinz/`, `tests/test_rules.py` (Legacy-Ausnahme entfernt), `docs/MODULE.md`, `docs/inciheinz/`.
 
 **Handytest-Bestätigungen 30.11.2026 (Entwickler, 19:32):** Bild (Z bis Z4), Fix-Zustand (Y35, App-Wechsel), Menü des Dashboards im jetzigen Zustand freigegeben (Y29 bis Y34; kann sich weiter ändern), Schalter „Wissen“ in Heinz Chat und Dashboard (Y26/Y27), Heller Modus (vom Designer überarbeitet), Seite Konfigurationen (V), docHeinz (alles Vorhandene bestätigt; Überarbeitungen kommen laufend). **Filter wird derzeit nicht weiterverfolgt.** Details je Test in `docs/HANDYTEST.md`.

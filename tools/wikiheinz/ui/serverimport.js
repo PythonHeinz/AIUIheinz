@@ -9,7 +9,8 @@ const meta = (name) => neueQuelle(ausDatei(name) || { id: name.replace(/\.(jsonl
 const idVon = (name) => meta(name).id;
 
 function zeige(st) {
-    const panel = $('srv-panel'); if (!st) { panel.hidden = true; return; }
+    const panel = $('srv-panel'), imp0 = $('imp-panel'); if (!st) { panel.hidden = true; imp0.hidden = false; return; }
+    imp0.hidden = !S.laeuft;                        // der Import im Browser ist der Rückfall ohne Server; er bleibt nur sichtbar, solange einer läuft
     panel.hidden = false;
     const imp = st.import, laeuft = !!(imp && imp.laeuft);
     const box = $('srv-files'); box.innerHTML = '';
