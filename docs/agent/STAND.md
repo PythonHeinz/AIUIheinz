@@ -5,6 +5,7 @@ Projekt „Heinz UI“: Weboberfläche für lokale Modelle (Ollama in Termux, Pi
 ## Aktive Arbeit
 Jeder Strang trägt vor der ersten Änderung eine Zeile ein (Datum, Strangname, Vorhaben, berührte Dateien), pusht sofort und löscht die Zeile nach dem Push. Zeilen älter als 24 Stunden gelten als verwaist; vor dem Entfernen den Entwickler fragen.
 Aktuell:
+- 02.12.2026, AIUIheinz-Embedding (Phase 0: nur Dokumente, kein Code): `docs/EMBEDDING_PHASE0.md` (neu), `docs/HANDYTEST.md` (Messplan), `docs/agent/STAND.md`, `docs/agent/ENTWICKLUNGSVERLAUF.md`.
 - 02.12.2026, AIUIheinz-ReHeinz (Web-Fassung entfernen, Kachel ReHeinz verweist auf die native App ReHeinz338: Info- und Downloadseite): `tools/reheinz/`, `tests/test_reheinz.py`, `tests/test_pages.py`, `docs/benutzer/C37-*.md`, `docs/agent/TECHNIK.md`, `docs/HANDYTEST.md`, `docs/agent/STAND.md`.
 - 02.12.2026, INCIheinz (Entflechtung Stufe 2 fertig und auf `main`: App aus 15 Modulen mit echten Importen, `tools/inciheinz/src/proto/werkzeuge/umverteilen.js`, `src/module.json`; Auslieferung durch Strang Portierung erfolgt am 02.12.2026 (Branch `release/inciheinz-2026-12-02` in INCIheinz-app, Build 20261202-145943, `main` per Fast-Forward auf cc700b8 am 02.12.2026 nach Hub-Test und Freigabe des Entwicklers, Test der installierten App offen); nächste Stufe: feinere Module, Ketten, NS in der Quelle abbauen): `tools/inciheinz/`, `tests/inciheinz/`, `tests/test_rules.py`, `tests/modulegraph.py`, `tests/test_portierung.py`, `docs/MODULE.md`, `docs/inciheinz/`.
 
