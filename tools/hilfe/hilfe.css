@@ -15,3 +15,13 @@
 .hl-ctx { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 8px; font-size: .8rem; color: var(--sub); }
 .hl-ctx:empty { display: none; }
 .hl-ctx .pill { min-height: 30px; padding: 0 10px; font-size: .75rem; }
+
+.hl-sem { margin: 0 0 10px; }
+.hl-sw { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 12px; border-radius: 14px; background: var(--card); border: 1px solid var(--ol); }
+.hl-swt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.hl-swt b { font-size: .88rem; }
+.hl-swt small { font-size: .72rem; color: var(--sub); }
+.hl-sem .hl-n { margin: 8px 0 0; }
+.hl-btns { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 0; align-items: center; }
+.hl-btns .pill, .hl-n .pill { min-height: 34px; padding: 0 12px; font-size: .8rem; }
+#vermisst:empty { display: none; }

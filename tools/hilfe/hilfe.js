@@ -1,19 +1,23 @@
 /* tools/hilfe/hilfe.js – „Frag Heinz“ (Phase 1): Suche im Handbuch ohne Modell. Quelle: docs/benutzer/ über lib/hilfe/ (HeinzHilfe).
  * Treffer sind Kapitelkarten mit Auszug, Stand und Pfad; Tippen öffnet das Kapitel im Handbuch (/tools/handbuch/index.html?k=<id>).
- * Steht nichts im Handbuch, sagt die Seite das. Es geht nichts nach außen. ES module, keine Kreise. */
-import { laden, suche, vorschlaege } from '/lib/hilfe/index.js';
+ * Steht nichts im Handbuch, sagt die Seite das. Optional (Schalter, Standard aus): Suche nach Bedeutung über lib/embed/ (lokaler Index, nur nach Bestätigung aufgebaut). Es geht nichts nach außen. ES module, keine Kreise. */
+import { laden, sucheHybrid, setzeBedeutung, quelle, stand, vorschlaege } from '/lib/hilfe/index.js';
 
 const Heinz = window.Heinz;
 const D = {
     en: { sub: 'ask heinz', intro: 'Ask in your own words. The answer comes from the manual on this device, no model needed. The manual is written in German so far.', ph: 'e.g. How do I attach a photo?', go: 'Search',
-        loading: 'Loading the manual …', fail: 'The manual could not be loaded ({m}).', none: 'Nothing about this in the manual. Try other words, or open the manual.', open: 'Open manual', hint: 'Try asking', folgt: 'The chapter for this is not written yet: {t}.', ch: 'Chapter', more: 'Possibly related', ctx: 'Asked from {t}', ctxOff: 'Search everything' },
+        loading: 'Loading the manual …', fail: 'The manual could not be loaded ({m}).', none: 'Nothing about this in the manual. Try other words, or open the manual.', open: 'Open manual', hint: 'Try asking', folgt: 'The chapter for this is not written yet: {t}.', ch: 'Chapter', more: 'Possibly related', ctx: 'Asked from {t}', ctxOff: 'Search everything',
+        sem: 'Search by meaning', semOff: 'off', semOn: 'on', semBuild: 'Index is built on this device', semNeed: 'Building the index needs an embedding model on this device (about 274 MB to 1.3 GB, depending on the model) and about {s} of storage. The manual has {n} passages; on the Pixel 9 Pro this took about 40 seconds. Nothing leaves the device.', semGo: 'Build index', semCancel: 'Cancel', semStop: 'Stop', semProg: 'Building … {a} of {b}', semDone: 'Index is ready.', semStopped: 'Stopped. The index is incomplete and not used yet; switching on again resumes.', semNoModel: 'No embedding model found. Load one in Ollama or LiteRT-LM first (see Setup). Meaning search stays off.', semErr: 'Meaning search failed ({m}). Word search keeps working.', semDel: 'Delete index', semStale: 'The manual has changed; the index must be rebuilt.', semNoLib: 'Meaning search is not available in this version.', miss: 'Not found?', missDone: 'Saved on this device. Thanks.', missCopy: 'Copy list ({n})', missCopied: 'List copied.', byMeaning: 'also by meaning' },
     de: { sub: 'frag heinz', intro: 'Frag in eigenen Worten. Die Antwort kommt aus dem Handbuch auf diesem Gerät, ein Modell ist nicht nötig. Das Handbuch liegt bisher nur auf Deutsch vor.', ph: 'z. B. Wie hänge ich ein Foto an?', go: 'Suchen',
-        loading: 'Handbuch wird geladen …', fail: 'Das Handbuch konnte nicht geladen werden ({m}).', none: 'Dazu steht nichts im Handbuch. Versuche andere Wörter oder öffne das Handbuch.', open: 'Handbuch öffnen', hint: 'Zum Beispiel fragen', folgt: 'Das Kapitel dazu ist noch nicht geschrieben: {t}.', ch: 'Kapitel', more: 'Vielleicht verwandt', ctx: 'Gefragt aus {t}', ctxOff: 'Überall suchen' }
+        loading: 'Handbuch wird geladen …', fail: 'Das Handbuch konnte nicht geladen werden ({m}).', none: 'Dazu steht nichts im Handbuch. Versuche andere Wörter oder öffne das Handbuch.', open: 'Handbuch öffnen', hint: 'Zum Beispiel fragen', folgt: 'Das Kapitel dazu ist noch nicht geschrieben: {t}.', ch: 'Kapitel', more: 'Vielleicht verwandt', ctx: 'Gefragt aus {t}', ctxOff: 'Überall suchen',
+        sem: 'Suche nach Bedeutung', semOff: 'aus', semOn: 'an', semBuild: 'Der Index wird auf diesem Gerät gebaut', semNeed: 'Zum Aufbau des Index braucht es ein Einbettungsmodell auf diesem Gerät (rund 274 MB bis 1,3 GB, je nach Modell) und etwa {s} Speicher. Das Handbuch hat {n} Abschnitte; auf dem Pixel 9 Pro dauerte das etwa 40 Sekunden. Es verlässt nichts das Gerät.', semGo: 'Index aufbauen', semCancel: 'Abbrechen', semStop: 'Stoppen', semProg: 'Aufbau … {a} von {b}', semDone: 'Der Index ist bereit.', semStopped: 'Gestoppt. Der Index ist unvollständig und wird noch nicht genutzt; beim erneuten Einschalten geht es weiter.', semNoModel: 'Kein Einbettungsmodell gefunden. Lade zuerst eins in Ollama oder LiteRT-LM (siehe Einrichtung). Die Suche nach Bedeutung bleibt aus.', semErr: 'Die Suche nach Bedeutung ist fehlgeschlagen ({m}). Die Wortsuche funktioniert weiter.', semDel: 'Index löschen', semStale: 'Das Handbuch hat sich geändert; der Index muss neu gebaut werden.', semNoLib: 'Die Suche nach Bedeutung gibt es in dieser Version nicht.', miss: 'Nicht gefunden?', missDone: 'Auf diesem Gerät gemerkt. Danke.', missCopy: 'Liste kopieren ({n})', missCopied: 'Liste kopiert.', byMeaning: 'auch nach Bedeutung' }
 };
 const t = (k, v) => Heinz.t(D, k, v);
 const $ = (id) => document.getElementById(id);
 const esc = (s) => Heinz.esc(s);
-const state = { frage: '', ergebnis: null, bereit: false, fehler: '', von: '', vonName: null, vonEntry: '' };
+const state = { frage: '', ergebnis: null, bereit: false, fehler: '', von: '', vonName: null, vonEntry: '', sem: { lib: null, anbieter: null, zustand: 'aus', plan: null, bau: null, meldung: '', fort: null, token: 0 }, nr: 0, vermisst: false, kopiert: false };
+const VERMISST = 'heinz_hilfe_vermisst';
+const vermisstListe = () => { const l = Heinz.lsGet(VERMISST, []); return Array.isArray(l) ? l : []; };
 const VON_OK = /^[a-z0-9_-]{1,40}$/;   // werkzeug id from ?von=, never put into HTML unchecked
 async function ladeVon() {
     const v = (new URLSearchParams(location.search).get('von') || '').toLowerCase(); if (!VON_OK.test(v)) return;
@@ -39,11 +43,80 @@ function render() {
         if (r.zustand === 'ok' && r.folgt.length) h += '<div class="hl-n">' + esc(t('folgt', { t: r.folgt.map(x => x.id + ' ' + x.titel).join(', ') })) + '</div>';
     }
     $('treffer').innerHTML = h;
+    renderSem(); renderVermisst();
 }
 
-function frage(text) {
-    state.frage = String(text || '').trim(); $('q').value = state.frage;
-    state.ergebnis = state.frage ? suche(state.frage, { max: 4, sprache: Heinz.lang === 'de' ? 'de' : 'en', geprueft: geprueft(), bevorzuge: state.von ? ['werkzeug:' + state.von] : [] }) : null;
+const fmtMB = (b) => b >= 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB';
+function renderSem() {
+    const m = state.sem, an = !!(m.lib && m.lib.an()), z = m.zustand;
+    let h = '<div class="hl-sw"><span class="hl-swt"><b>' + esc(t('sem')) + '</b><small>' + esc(!m.lib ? t('semNoLib') : an ? (z === 'bereit' ? t('semOn') : z === 'aufbau' || z === 'kein-index' || z === 'veraltet' || z === 'unbekannt' ? t('semBuild') : t('semOn')) : t('semOff')) + '</small></span>' +
+        '<label class="sw"><input type="checkbox" id="sem-sw"' + (an ? ' checked' : '') + (m.lib ? '' : ' disabled') + '><i></i></label></div>';
+    if (m.bau) h += '<div class="hl-n" id="sem-prog">' + esc(t('semProg', { a: m.fort ? m.fort.fertig : 0, b: m.fort ? m.fort.gesamt : (m.plan ? m.plan.stuecke : 0) })) + ' <button type="button" class="pill" id="sem-stop">' + esc(t('semStop')) + '</button></div>';
+    else if (m.plan) h += '<div class="hl-n" id="sem-plan">' + esc(t('semNeed', { s: fmtMB(m.plan.bytes), n: m.plan.stuecke })) + '<div class="hl-btns"><button type="button" class="pill acc" id="sem-go">' + esc(t('semGo')) + '</button> <button type="button" class="pill" id="sem-cancel">' + esc(t('semCancel')) + '</button></div></div>';
+    if (m.meldung) h += '<div class="hl-n" id="sem-msg">' + esc(m.meldung) + '</div>';
+    if (m.lib && !m.bau && !m.plan && (z === 'bereit' || z === 'veraltet' || z === 'aufbau')) h += '<div class="hl-btns"><button type="button" class="pill" id="sem-del">' + esc(t('semDel')) + '</button></div>';
+    $('sem').innerHTML = h;
+}
+function renderVermisst() {
+    const n = vermisstListe().length;
+    $('vermisst').innerHTML = state.frage && state.bereit ? '<div class="hl-btns">' + (state.vermisst ? '<span class="help">' + esc(t('missDone')) + '</span>' : '<button type="button" class="pill" id="miss">' + esc(t('miss')) + '</button>') +
+        (n ? ' <button type="button" class="pill" id="miss-copy">' + esc(state.kopiert ? t('missCopied') : t('missCopy', { n: n })) + '</button>' : '') + '</div>' : '';
+}
+function merkeVermisst() {
+    const l = vermisstListe(), f = state.frage; if (f && !l.some(x => x.frage === f)) l.push({ frage: f, erwartet: [] });
+    Heinz.lsSet(VERMISST, l.slice(-200)); state.vermisst = true; renderVermisst();
+}
+async function kopiereVermisst() {
+    const text = JSON.stringify(vermisstListe(), null, 2);
+    try { await navigator.clipboard.writeText(text); } catch (e) { const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch (e2) { /* nothing */ } ta.remove(); }
+    state.kopiert = true; renderVermisst(); setTimeout(function () { state.kopiert = false; renderVermisst(); }, 2500);
+}
+
+// ---- Suche nach Bedeutung (Schalter, Standard aus) ----
+async function semInit() {
+    const m = state.sem;
+    try { const mod = await import('/lib/embed/index.js'); m.lib = mod.HeinzEmbed; } catch (e) { m.lib = null; renderSem(); return; }
+    m.anbieter = m.lib.fuerQuelle('handbuch', { stand: stand() });
+    if (m.lib.an()) { setzeBedeutung(m.anbieter); try { m.zustand = await m.anbieter.pruefe(); } catch (e) { m.zustand = 'fehler'; } if (m.zustand === 'veraltet') m.meldung = t('semStale'); }
+    renderSem();
+}
+async function semAn() {
+    const m = state.sem; if (!m.lib) return;
+    m.lib.setzeAn(true); setzeBedeutung(m.anbieter); m.meldung = ''; m.plan = null;
+    try { m.zustand = await m.anbieter.pruefe(); } catch (e) { m.zustand = 'fehler'; }
+    if (m.zustand === 'bereit') { renderSem(); return; }
+    if (m.zustand === 'veraltet') m.meldung = t('semStale');
+    try { const q = quelle(), p = await m.lib.plane(q); m.plan = { stuecke: p.stuecke, bytes: p.bytes }; } catch (e) { m.meldung = t('semErr', { m: String(e && e.message || e) }); semAus(false); }
+    renderSem();
+}
+function semAus(meldungBehalten) {
+    const m = state.sem; if (m.lib) m.lib.setzeAn(false); setzeBedeutung(null); m.zustand = 'aus'; m.plan = null; if (m.bau) m.bau.abort(); if (!meldungBehalten) m.meldung = '';
+}
+async function semBaue() {
+    const m = state.sem; if (!m.lib || m.bau) return;
+    m.bau = new AbortController(); m.fort = { fertig: 0, gesamt: m.plan ? m.plan.stuecke : 0 }; m.plan = null; m.meldung = ''; renderSem();
+    try {
+        const r = await m.lib.baue(quelle(), { abbruch: m.bau.signal, onFortschritt: function (f) { m.fort = f; const el = document.getElementById('sem-prog'); if (el && !m.bau.signal.aborted) renderSem(); } });
+        m.bau = null; m.zustand = await m.anbieter.pruefe();
+        if (r.zustand === 'bereit' && m.zustand === 'bereit') m.meldung = t('semDone');
+        else if (r.zustand === 'abgebrochen') m.meldung = t('semStopped');
+        else m.meldung = t('semErr', { m: m.zustand });
+    } catch (e) {
+        m.bau = null; const txt = String(e && e.message || e);
+        if (/modell|model/i.test(txt) || m.zustand === 'kein-modell') { m.meldung = t('semNoModel'); semAus(true); } else m.meldung = t('semErr', { m: txt });
+    }
+    m.fort = null; renderSem(); if (state.frage) frage(state.frage);
+}
+async function semLoesche() { const m = state.sem; if (!m.lib) return; try { await m.lib.verwirf('handbuch'); } catch (e) { /* ignore */ } semAus(false); renderSem(); if (state.frage) frage(state.frage); }
+
+async function frage(text) {
+    state.frage = String(text || '').trim(); $('q').value = state.frage; state.vermisst = false;
+    const nr = ++state.nr;
+    const o = { max: 4, sprache: Heinz.lang === 'de' ? 'de' : 'en', geprueft: geprueft(), bevorzuge: state.von ? ['werkzeug:' + state.von] : [] };
+    let erg = null; if (state.frage) { try { erg = await sucheHybrid(state.frage, o); } catch (e) { erg = null; } }
+    if (nr !== state.nr) return;   // eine neuere Frage ist schon unterwegs
+    state.ergebnis = erg;
+    if (erg && state.sem.lib && state.sem.lib.an()) { try { state.sem.zustand = state.sem.anbieter.zustand(); } catch (e) { /* ignore */ } }
     render();
     const u = new URL(location.href); if (state.frage) u.searchParams.set('q', state.frage); else u.searchParams.delete('q'); history.replaceState(history.state, '', u);
 }
@@ -56,9 +129,13 @@ async function main() {
     $('form').addEventListener('submit', function (e) { e.preventDefault(); frage($('q').value); });
     $('vorschlaege').addEventListener('click', function (e) { const b = e.target.closest('[data-q]'); if (b) frage(b.getAttribute('data-q')); });
     $('treffer').addEventListener('click', function (e) { const b = e.target.closest('[data-id]'); if (b) location.href = '/tools/handbuch/index.html?k=' + encodeURIComponent(b.getAttribute('data-id')); });
+    $('sem').addEventListener('change', function (e) { if (e.target.id !== 'sem-sw') return; if (e.target.checked) semAn(); else { semAus(false); renderSem(); if (state.frage) frage(state.frage); } });
+    $('sem').addEventListener('click', function (e) { const id = (e.target.closest('button') || {}).id; if (id === 'sem-go') semBaue(); else if (id === 'sem-cancel') { const m = state.sem; m.plan = null; semAus(false); renderSem(); } else if (id === 'sem-stop') { if (state.sem.bau) state.sem.bau.abort(); } else if (id === 'sem-del') semLoesche(); });
+    $('vermisst').addEventListener('click', function (e) { const id = (e.target.closest('button') || {}).id; if (id === 'miss') merkeVermisst(); else if (id === 'miss-copy') kopiereVermisst(); });
     Heinz.onLang(function () { if (state.frage) frage(state.frage); else render(); });
     const r = await laden(); state.bereit = r.zustand === 'bereit'; state.fehler = r.fehler || '';
-    const q = new URLSearchParams(location.search).get('q'); if (q) frage(q); else render();
+    await semInit();
+    const q = new URLSearchParams(location.search).get('q'); if (q) await frage(q); else render();
     document.documentElement.setAttribute('data-hilfe', state.bereit ? 'ready' : 'error');
 }
 main();

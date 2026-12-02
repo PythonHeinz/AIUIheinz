@@ -2,6 +2,7 @@
 import json, os, shutil, subprocess, sys, unittest
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from helpers import Server
+from test_embed import ollama_routes
 from playwright.sync_api import sync_playwright
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -107,6 +108,78 @@ class HilfePageTests(unittest.TestCase):
         page.wait_for_selector("html[data-hilfe=ready]")
         self.assertEqual(page.locator("#ctx b").count(), 0)
         self.assertEqual(self.errors, [])
+        ctx.close()
+
+    def sem_page(self, **kw):
+        ctx = self.browser.new_context(viewport={"width": 426, "height": 803})
+        page = ctx.new_page(); self.errors = []; self.calls = []
+        page.on("pageerror", lambda e: self.errors.append(str(e)))
+        self.outside = []
+        page.on("request", lambda r: self.outside.append(r.url) if not r.url.startswith(self.server.base) and "11434" not in r.url and not r.url.startswith("data:") else None)
+        page.route("**/localhost:11434/**", ollama_routes(self, **kw))
+        page.goto(self.server.base + "/tools/hilfe/index.html"); page.wait_for_selector("html[data-hilfe=ready]")
+        page.evaluate("window.Heinz.setLang('de')")
+        return ctx, page
+
+    def embed_calls(self): return [c for c in self.calls if c[0] == "/api/embed"]
+
+    def test_meaning_switch_default_off_asks_before_building_and_can_be_cancelled(self):
+        ctx, page = self.sem_page()
+        self.assertFalse(page.is_checked("#sem-sw"))
+        self.assertEqual(self.embed_calls(), [])                                        # off: no engine call at all
+        page.click("#sem-sw")
+        page.wait_for_selector("#sem-plan")
+        self.assertIn("Speicher", page.inner_text("#sem-plan")); self.assertIn("Abschnitte", page.inner_text("#sem-plan"))
+        self.assertEqual(self.embed_calls(), [])                                        # nothing is built before the confirmation
+        page.click("#sem-cancel")
+        self.assertFalse(page.is_checked("#sem-sw")); self.assertEqual(page.locator("#sem-plan").count(), 0)
+        self.assertEqual(page.evaluate("localStorage.getItem('heinz_embed_on')"), "false")
+        self.assertEqual(self.embed_calls(), []); self.assertEqual(self.errors, []); self.assertEqual(self.outside, [])
+        ctx.close()
+
+    def test_meaning_switch_builds_index_survives_reload_and_switches_off(self):
+        ctx, page = self.sem_page()
+        page.click("#sem-sw"); page.wait_for_selector("#sem-go"); page.click("#sem-go")
+        page.wait_for_function("document.getElementById('sem-msg') && document.getElementById('sem-msg').textContent.includes('bereit')", timeout=30000)
+        self.assertTrue(len(self.embed_calls()) >= 1)
+        page.fill("#q", "Wie exportiere ich?"); page.click("#go")
+        page.wait_for_selector(".hl-k")
+        page.reload(); page.wait_for_selector("html[data-hilfe=ready]")                 # IndexedDB keeps the index, the switch stays on
+        self.assertTrue(page.is_checked("#sem-sw")); self.assertEqual(page.locator("#sem-plan").count(), 0)
+        n = len(self.embed_calls())
+        page.fill("#q", "Wie hänge ich ein Foto an?"); page.click("#go"); page.wait_for_function("decodeURIComponent(location.search).includes('Foto')")
+        self.assertGreater(len(self.embed_calls()), n)                                  # the question itself is embedded
+        page.click("#sem-sw")
+        self.assertFalse(page.is_checked("#sem-sw"))
+        n = len(self.embed_calls()); page.fill("#q", "Wie sichere ich meine Daten?"); page.click("#go"); page.wait_for_function("decodeURIComponent(location.search).includes('sichere')"); page.wait_for_timeout(200)
+        self.assertEqual(len(self.embed_calls()), n)                                    # off again: word search only
+        page.click("#sem-sw"); page.wait_for_timeout(300)
+        self.assertEqual(page.locator("#sem-plan").count(), 0)                          # still built, no second confirmation
+        self.assertEqual(self.errors, []); self.assertEqual(self.outside, [])
+        ctx.close()
+
+    def test_meaning_failure_keeps_word_search_working(self):
+        ctx, page = self.sem_page(fail=404)
+        page.click("#sem-sw"); page.wait_for_selector("#sem-go"); page.click("#sem-go")
+        page.wait_for_selector("#sem-msg", timeout=30000)
+        self.assertNotEqual(page.inner_text("#sem-msg").strip(), "")
+        page.fill("#q", "Wie exportiere ich?"); page.click("#go")
+        page.wait_for_selector(".hl-k")                                                 # word search still answers
+        self.assertEqual(self.errors, [])
+        ctx.close()
+
+    def test_not_found_button_stores_locally_and_copies_list(self):
+        ctx, page = self.page()
+        page.goto(self.server.base + "/tools/hilfe/index.html"); page.wait_for_selector("html[data-hilfe=ready]")
+        page.evaluate("window.Heinz.setLang('de')")
+        self.assertEqual(page.locator("#miss").count(), 0)                              # nothing asked yet
+        page.fill("#q", "Wie viele Planeten hat das Sonnensystem?"); page.click("#go")
+        page.wait_for_selector("#miss"); page.click("#miss")
+        self.assertIn("gemerkt", page.inner_text("#vermisst"))
+        stored = json.loads(page.evaluate("localStorage.getItem('heinz_hilfe_vermisst')"))
+        self.assertEqual(stored, [{"frage": "Wie viele Planeten hat das Sonnensystem?", "erwartet": []}])
+        self.assertIn("(1)", page.inner_text("#miss-copy"))
+        self.assertEqual(self.errors, []); self.assertEqual(self.outside, [])           # no network for this
         ctx.close()
 
 

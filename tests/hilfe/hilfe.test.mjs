@@ -88,3 +88,47 @@ test('Gerüstkapitel und Inhaltsverzeichnis erscheinen nie als Treffer', () => {
     }
     assert.ok(vorschlaege({ index: ix }).length >= 4);
 });
+
+import { sucheHybrid, setzeBedeutung, module as modulListe, stand as standHash, quelle as quelleFuer, setzeIndex } from '../../lib/hilfe/index.js';
+const anbieter = (zustand, treffer, wirft) => ({ zustand: () => zustand, suche: async () => { if (wirft) throw new Error('weg'); return { zustand: 'bereit', treffer }; } });
+
+test('module(), stand() und quelle() liefern den Stoff für den Index (ohne Gerüstkapitel), der Hash ändert sich mit dem Text', () => {
+    const ix = ladeIndex(), m = modulListe({ index: ix });
+    assert.ok(m.length > 100 && m.every(x => x.id && x.text), 'Module mit Kapitel-ID und Text');
+    assert.ok(!m.some(x => ['B7', 'B8', 'B9'].includes(x.id)), 'Gerüstkapitel fehlen');
+    const q = quelleFuer({ index: ix }); assert.equal(q.id, 'handbuch'); assert.equal(q.einheiten.length, m.length); assert.equal(q.einheiten[0].gruppe, m[0].id);
+    const manifest = { chapters: [{ id: 'X1', file: 'x1.md' }] }, a = aufbereiten({ manifest, dateien: { 'x1.md': KAP } }), b = aufbereiten({ manifest, dateien: { 'x1.md': KAP + '\nNeu.' } });
+    assert.notEqual(standHash({ index: a }), standHash({ index: b })); assert.equal(standHash({ index: a }), standHash({ index: aufbereiten({ manifest, dateien: { 'x1.md': KAP } }) }));
+});
+
+test('Hybrid: ohne Anbieter oder ohne Bereitschaft bleibt es die Wortsuche', async () => {
+    const ix = ladeIndex(); setzeIndex(ix);
+    const frage = 'Wie hänge ich ein Foto an?', wort = suche(frage, { index: ix, max: 4 });
+    setzeBedeutung(null); let r = await sucheHybrid(frage, { index: ix }); assert.equal(r.bedeutung, 'aus'); assert.deepEqual(r.treffer.map(t => t.id), wort.treffer.map(t => t.id));
+    setzeBedeutung(anbieter('aufbau', [{ id: 'C26', abschnitt: '' }])); r = await sucheHybrid(frage, { index: ix }); assert.equal(r.bedeutung, 'nicht-bereit'); assert.deepEqual(r.treffer.map(t => t.id), wort.treffer.map(t => t.id));
+    setzeBedeutung(anbieter('bereit', [], true)); r = await sucheHybrid(frage, { index: ix }); assert.equal(r.bedeutung, 'fehler'); assert.deepEqual(r.treffer.map(t => t.id), wort.treffer.map(t => t.id), 'ein Fehler des Anbieters kippt die Suche nicht');
+    setzeBedeutung(null);
+});
+
+test('Hybrid: Rangmischung hebt Kapitel, die beide Listen nennen; Fremdes aus der Bedeutung kommt dazu; Gerüst und Doppelte nicht', async () => {
+    const ix = ladeIndex(); setzeIndex(ix);
+    const frage = 'Wie exportiere ich?', wort = suche(frage, { index: ix, max: 8 }).treffer.map(t => t.id);
+    assert.ok(wort.length >= 2);
+    const zweiter = wort[1];
+    setzeBedeutung(anbieter('bereit', [{ id: zweiter, abschnitt: '' }, { id: zweiter, abschnitt: 'x' }, { id: 'B7', abschnitt: '' }, { id: 'C37', abschnitt: '' }]));
+    const r = await sucheHybrid(frage, { index: ix, max: 4 });
+    assert.equal(r.bedeutung, 'beides'); assert.equal(r.treffer[0].id, zweiter, 'beide Listen nennen es: nach vorn');
+    assert.equal(r.treffer.filter(t => t.id === zweiter).length, 1, 'Doppelte zusammengefasst');
+    assert.ok(!r.treffer.some(t => t.id === 'B7'), 'Gerüstkapitel nur über die Wortsuche („folgt“)');
+    const neu = r.treffer.find(t => t.id === 'C37'); if (neu) { assert.equal(neu.quelle, 'bedeutung'); assert.ok(neu.titel && neu.link, 'Karte wird aus den Kapiteldaten ergänzt'); }
+    assert.equal(r.treffer.find(t => t.id === zweiter).quelle, 'beides');
+    setzeBedeutung(null);
+});
+
+test('Hybrid: leer und „folgt“ entscheidet allein die Wortsuche, die Bedeutung ergänzt dann nichts', async () => {
+    const ix = ladeIndex(); setzeIndex(ix);
+    setzeBedeutung(anbieter('bereit', [{ id: 'C21', abschnitt: '' }, { id: 'C22', abschnitt: '' }]));
+    let r = await sucheHybrid('Wie koche ich Nudeln?', { index: ix }); assert.equal(r.zustand, 'leer'); assert.equal(r.treffer.length, 0);
+    r = await sucheHybrid('Wie lege ich Heinz UI als App auf den Startbildschirm?', { index: ix }); assert.equal(r.zustand, 'folgt'); assert.equal(r.treffer.length, 0);
+    setzeBedeutung(null);
+});
