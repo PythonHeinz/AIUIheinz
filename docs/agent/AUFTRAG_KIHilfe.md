@@ -28,6 +28,9 @@ Zuerst die Hilfe-Seite (Vollansicht, Insel `tools/hilfe/` oder Baustein, nach Ph
 ### Phase 3: Hilfe mit Zustand (später, nur mit Freigabe)
 Der **Code prüft den Zustand** (läuft Ollama, ist ein Modell geladen, ist „Online erlauben“ an, wie viel Speicher ist frei) und gibt ihn der Hilfe mit; die Antwort verbindet Handbuch und Zustand („Ollama antwortet nicht, siehe B12“). Der Knopf „Hilfe zu dieser Seite“ in allen Werkzeugen und im Hub (Beschluss 1) kommt früher, sobald Phase 1 steht; er berührt das Fundament, vorher fragen.
 
+### Embedding (Vermerk 02.12.2026)
+Phase 1 nutzt **nur Wortsuche** (mit Synonymen und `INDEX.md`). Die Bedeutungssuche (Embedding) untersucht der eigene Strang `AIUIheinz-Embedding` (`docs/agent/AUFTRAG_Embedding.md`). Die Fragenliste und die gemessene Trefferquote aus Phase 1 sind dessen Vergleichsbasis; deshalb die Liste in `tests/` so ablegen, dass der andere Strang sie weiterverwenden kann. Embedding kommt in Frag Heinz nur dazu, wenn die Messung es rechtfertigt.
+
 ## Nicht anfassen / Berührung
 Neu: `tools/hilfe/`, `tests/test_hilfe.py`, Handbuchkapitel. Lesend: `lib/wissen/`, `docs/benutzer/`, `HeinzProviders`. **Berührt das Fundament, deshalb vor dem Bau fragen:** Hub-Eintrag (`AREAS` in `index.html`, Bereich Einrichten), Änderungen an `lib/wissen/`. Kein Eingriff in `tools/handbuch/` (anderer Strang), `tools/setup/` (Assistent), `server.py`, `sw.js`.
 
