@@ -97,3 +97,35 @@ Fehlt EM1 bis EM3, bleibt jede Aufbauzeit in diesem Bericht Annahme.
 - Präfix-Schema von EmbeddingGemma 2 (Doku nennt Aufgaben-Präfixe, den genauen Wortlaut vor dem Bau aus der Modellkarte übernehmen und im Index speichern).
 - Deutsch-Güte von `nomic-embed-text` gegen `embeddinggemma` (EM6).
 - Ob sich ein echtes Bedürfnis im Handbuch zeigt (Fehlgriffe vom Handy).
+
+## 10. Messung am Handy, 02.12.2026 (Entwickler, Pixel 9 Pro, Termux, `tests/embed/messen.mjs`, Ollama, Form f32, 768 Dimensionen)
+
+**Erste echte Zahlen; sie ersetzen die Annahmen aus Abschnitt 4 und das Messtor aus Abschnitt 1.** Nicht erfasst: Akku (Entwickler hat keine Werte; „ein wenig warm geworden“). Engine-Backend (CPU/GPU) von Ollama und der Zustand des Handys während des Laufs sind nicht bekannt. LiteRT-LM (EM3) und `embeddinggemma-2:270m` (EM2) sind noch **nicht** gemessen.
+
+| | `embeddinggemma` (649 MB geladen) | `nomic-embed-text` (359 MB geladen) |
+|---|---|---|
+| Vektorlänge | 768 | 768 |
+| Erste Anfrage (kalt) / kurze Frage warm | 3,6 s / 1,6 s | 1,4 s / 0,3 s |
+| 16 Stücke à 1.036 Zeichen am Stück | 129,5 s (8,1 s je Stück) | 47,4 s (3,0 s je Stück) |
+| Aufbau Handbuch (179 Stücke, 91.190 Zeichen) | **1.149 s (19 min)**, 6,4 s je Stück | **258 s (4,3 min)**, 1,4 s je Stück |
+| Suchzeit je Frage (Median, Modell geladen) | 1,85 s | 0,32 s |
+| RAM frei: vorher / mit Modell / nach Aufbau | 2.229 / 1.644 / 1.337 MB | 1.445 / 1.823 / 1.895 MB (Werte schwanken, andere Apps) |
+| Platz 1 / unter den ersten 3 (32 Fragen): Wortsuche | 29 (91 %) / 31 (97 %) | gleich |
+| nur Bedeutung | 21 (66 %) / 30 (94 %) | 18 (56 %) / 25 (78 %) |
+| beides, Rangmischung (RRF, k = 60) | **30 (94 %) / 31 (97 %)** | 27 (84 %) / 31 (97 %) |
+| Kosinus Platz 1: Fragen mit / ohne Antwort (Ø) | 0,487 / 0,246 | 0,756 / 0,693 |
+| EM6 Deutsch-Probe: gleiche Bedeutung / ähnlich aussehend (Ø), gleich höher | 0,642 / 0,730, 3 von 10 | 0,715 / 0,848, 1 von 10 |
+
+**Lesart (nur was die Zahlen tragen):**
+1. **Messtor für das Handbuch nicht erreicht.** Unter den ersten 3 bleibt es bei 97 % (Hybrid wie Wortsuche); Platz 1 gewinnt mit `embeddinggemma` eine Frage (+3 Prozentpunkte), mit `nomic-embed-text` verliert es zwei. Die Fehlgriffe der Wortsuche (`C27`, Wiki-Nachschlagen) behebt die Mischung nicht. Die Liste ist mit Blick auf die Kapitel geschrieben (Deckeneffekt); die 30 Umschreibungsfragen von KIHilfe (`fragen_umschreibung.json`) gibt es noch nicht. **Das Urteil für das Handbuch ist erst mit ihnen und echten Handyfragen endgültig; nach heutigen Zahlen lohnt sich der Aufwand dort nicht.**
+2. **`nomic-embed-text` taugt für Deutsch nicht** (78 % unter den ersten 3 allein, Mischung verschlechtert Platz 1). `embeddinggemma` ist der einzige Kandidat.
+3. **Die Annahmen zum Tempo waren um das 6- bis 100-Fache zu optimistisch.** Gemessen: etwa 79 Zeichen/s (`embeddinggemma`) und 353 Zeichen/s (`nomic-embed-text`). Gerechnet für die Quellen: **1 MB Text ≈ 3,5 h (`embeddinggemma`) bzw. 0,8 h (`nomic-embed-text`)**; ein PDF-Lehrbuch von 300 Seiten (rund 0,6 MB) etwa 2 h bzw. 30 min; das T4-Wiki (8.000 bis 20.000 Stücke) 14 bis 36 h bzw. 3 bis 8 h. **Ein Index über T4-Wiki oder Wikipedia mit Ollama auf dem Handy ist so nicht machbar**, ein Lehrbuch nur als einmaliger langer Lauf (Wärme, Akku).
+4. **Eine „nicht gefunden“-Schwelle ist mit `embeddinggemma` möglich** (Kosinus Platz 1: Ø 0,49 mit Antwort gegen 0,25 ohne; nur 4 Fragen ohne Antwort, kleinster und größter Wert werden ab Skriptstand 02.12.2026 abends mitgemessen); mit `nomic-embed-text` nicht.
+5. **Suchzeit:** 1,9 s je Frage bei geladenem Modell; in der App kommt das Entladen und Neuladen des Chatmodells hinzu (Regel „ein Modell im Speicher“), nicht gemessen.
+6. **EM6:** Die Probe ist absichtlich schwer (ähnlich aussehende Paare mit Gegenteil haben fast gleiche Wörter und damit hohe Ähnlichkeit). Das Ergebnis zeigt, dass beide Modelle Gegenteile („einschalten“ gegen „ausschalten“) kaum trennen; für die Handbuchsuche ist das unerheblich (dasselbe Kapitel), für Fragen mit Verneinung nicht.
+
+**Folgen für den Plan:**
+- Die Entscheidung hängt jetzt an **EM3 (LiteRT-LM mit GPU)**: Google nennt für EmbeddingGemma auf Beschleunigern zweistellige Millisekunden je Stück (Quelle: Modellseite, nicht am Gerät bestätigt). Bestätigt sich eine Größenordnung Schneller, wird Lehrbuch und T4-Wiki wieder machbar; sonst nicht.
+- **Alternative für große Quellen: Index auf dem PC bauen und aufs Handy kopieren** (Surface oder späterer PC, derselbe Modellname). Der Index ist reine Zahlen plus Beschreibung; dann braucht das Handy nur noch das Modell für die Frage (1,9 s). Erfordert Export/Import des Index (nicht gebaut, Fundament `lib/wissen`/Sicherung berührt, Rückfrage).
+- **Handbuch:** Embedding nicht ausliefern, bis die Umschreibungsfragen und echte Handyfragen das Messtor erreichen; der Baustein bleibt als abschaltbare Option.
+

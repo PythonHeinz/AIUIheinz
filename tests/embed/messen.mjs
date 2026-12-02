@@ -81,9 +81,9 @@ async function messeModell(model, fragen, hilfeIndex) {
         for (const [k, ids] of [['wort', w], ['bed', bIds], ['hyb', h]]) { if (ids[0] && q.ok.includes(ids[0])) z[k][0]++; if (ids.slice(0, 3).some(i => q.ok.includes(i))) z[k][1]++; else fehl[k].push(q.f + ' (erwartet ' + q.ok[0] + ' → ' + ids.slice(0, 3).join(',') + ')'); }
     }
     const pr = (p) => p[0] + ' (' + Math.round(100 * p[0] / z.n) + ' %) / ' + p[1] + ' (' + Math.round(100 * p[1] / z.n) + ' %)';
-    const ø = (x) => x.length ? Math.round(1000 * x.reduce((s, y) => s + y, 0) / x.length) / 1000 : 0;
-    aus.treffer = { fragen: z.n, wortPlatz1_Top3: pr(z.wort), bedeutungPlatz1_Top3: pr(z.bed), hybridPlatz1_Top3: pr(z.hyb), suchzeitMedianS: sek(med(tZeit)), kosinusPlatz1: { mitAntwort: ø(topA), ohneAntwort: ø(topL) }, fehlgriffe: fehl };
-    console.log(`Treffer  ${z.n} Fragen mit Antwort; Platz 1 / unter den ersten 3:\n         Wortsuche  ${pr(z.wort)}\n         Bedeutung  ${pr(z.bed)}\n         Beides     ${pr(z.hyb)}\n         Suchzeit je Frage (Median) ${aus.treffer.suchzeitMedianS} s | Kosinus Platz 1: Fragen mit Antwort Ø ${ø(topA)}, ohne Antwort Ø ${ø(topL)}`);
+    const ø = (x) => x.length ? Math.round(1000 * x.reduce((s, y) => s + y, 0) / x.length) / 1000 : 0, r3 = (v) => Math.round(1000 * v) / 1000;
+    aus.treffer = { fragen: z.n, wortPlatz1_Top3: pr(z.wort), bedeutungPlatz1_Top3: pr(z.bed), hybridPlatz1_Top3: pr(z.hyb), suchzeitMedianS: sek(med(tZeit)), kosinusPlatz1: { mitAntwort: ø(topA), ohneAntwort: ø(topL), mitAntwortMin: topA.length ? r3(Math.min(...topA)) : 0, ohneAntwortMax: topL.length ? r3(Math.max(...topL)) : 0 }, fehlgriffe: fehl };
+    console.log(`Treffer  ${z.n} Fragen mit Antwort; Platz 1 / unter den ersten 3:\n         Wortsuche  ${pr(z.wort)}\n         Bedeutung  ${pr(z.bed)}\n         Beides     ${pr(z.hyb)}\n         Suchzeit je Frage (Median) ${aus.treffer.suchzeitMedianS} s | Kosinus Platz 1: Fragen mit Antwort Ø ${ø(topA)} (kleinster ${aus.treffer.kosinusPlatz1.mitAntwortMin}), ohne Antwort Ø ${ø(topL)} (größter ${aus.treffer.kosinusPlatz1.ohneAntwortMax}) – liegt der kleinste „mit“ über dem größten „ohne“, trägt eine Schwelle`);
     for (const k of ['bed', 'hyb']) if (fehl[k].length) console.log('  ' + (k === 'bed' ? 'Bedeutung' : 'Beides') + ' ohne Treffer unter den ersten 3:\n    - ' + fehl[k].join('\n    - '));
     await anbieter.freigeben(); return aus;
 }
