@@ -29,7 +29,7 @@ Folgerung: **Ob EmbeddingGemma 2 auf dem Pixel 9 Pro über LiteRT-LM oder Ollama
 
 - 44 fertige Kapitel (Gerüste zählen nicht), **356 Module** (Abschnitte), zusammen **87.787 Zeichen**, grob **27.000 Token** (Annahme: 3,2 Zeichen je Token).
 - Länge je Modul: Median 137 Zeichen, 90 % unter 669, längstes 2.697; 83 Module unter 100 Zeichen.
-- Daraus **Abschnittseinheiten für den Index:** kleine Module mit dem Kapiteltitel zusammenfassen, lange bei rund 1.200 Zeichen teilen: **rund 250 bis 370 Einträge** (Obergrenze gerechnet: 367). Der Eintrag trägt Kapitel-ID, Abschnittsname und Hash des Textes.
+- Daraus **Abschnittseinheiten für den Index:** kleine Module mit dem Kapiteltitel zusammenfassen, lange bei rund 1.200 Zeichen teilen: **rund 170 bis 370 Einträge** (Obergrenze ohne Zusammenfassen gerechnet: 367; mit dem Teiler aus `lib/embed/teilen.js`, Mindestlänge 300 Zeichen, tatsächlich 168 Stücke, Stand 02.12.2026). Der Eintrag trägt Kapitel-ID, Abschnittsname und Hash des Textes.
 - Dem Modell geht je Eintrag „Kapiteltitel, Abschnitt, Text“ voran (Dokument-Präfix des Modells, dazu Frage-Präfix bei der Suche).
 
 ## 4. Speicher und Rechenzeit
