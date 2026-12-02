@@ -163,3 +163,10 @@ test('Antwort: Ablauf ok, erfundene Verweise fliegen raus, Streaming, Abbruch, F
     assert.equal((await beantworte('Frage', trf, mod, { chat: async () => ({}) })).fehler.kind, 'format');   // leere Antwort
     assert.deepEqual(verweiseIn('[C1] [X] [C1] [D2]', ['C1']), { verweise: ['C1'], unbekannt: ['D2'] });
 });
+
+test('Antwort: ehrliche Absage ohne Verweis (Wort KEINE_ANTWORT oder kurze Absage)', async () => {
+    const m = (t) => async (req) => { req.onDelta(t); return {}; };
+    const a = await beantworte('Frage', trf, mod, { chat: m('KEINE_ANTWORT') }); assert.equal(a.keineAntwort, true); assert.deepEqual(a.verweise, []); assert.equal(a.zustand, 'ok');
+    const b = await beantworte('Frage', trf, mod, { chat: m('Der bereitgestellte Handbuchausschnitt enthält keine Informationen darüber, wie man den Systemprompt ändert. [C27]') }); assert.equal(b.keineAntwort, true);
+    const c = await beantworte('Frage', trf, mod, { chat: m('Der Schalter enthält eine Funktion, die keine Auszüge verschickt, siehe unten. Das geht so: Tippe auf Wissen und wähle eine Quelle aus der Liste, die du vorher angelegt hast. [C27]') }); assert.notEqual(c.keineAntwort, true);
+});
