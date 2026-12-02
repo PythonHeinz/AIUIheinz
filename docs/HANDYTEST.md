@@ -715,3 +715,4 @@ Messung (baut den Handbuch-Index, vergleicht Wort, Bedeutung und beides):
 cd ~/AIUIheinz && git pull && node tests/embed/messen.mjs --litert http://127.0.0.1:9379 --modell embeddinggemma2
 ```
 Ich brauche die ganze Ausgabe (Aufbauzeit, Trefferzahlen, Kosinus-Werte).
+- HI2 (Frag Heinz mit Kontext): `git pull`, im Browser `http://localhost:3000/tools/hilfe/index.html?von=docheinz` öffnen, „Wie mache ich Fotos?“ fragen. Erwartet: oben „Gefragt aus docHeinz“, erstes Kapitel C31; „Überall suchen“ zeigt C21 vorn; der Pfeil führt zu docHeinz. (Nur simuliert getestet; der Menüeintrag in den Werkzeugen folgt.)

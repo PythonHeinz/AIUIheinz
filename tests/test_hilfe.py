@@ -91,6 +91,24 @@ class HilfePageTests(unittest.TestCase):
         self.assertIn("manual", page.inner_text("#intro"))
         ctx.close()
 
+    def test_context_from_a_tool_prefers_its_chapters_and_leads_back(self):
+        ctx, page = self.page()
+        page.goto(self.server.base + "/tools/hilfe/index.html?von=docheinz&q=Wie%20mache%20ich%20Fotos%3F")
+        page.wait_for_selector(".hl-k.top")
+        page.evaluate("window.Heinz.setLang('de')")
+        self.assertEqual(page.locator(".hl-k.top .hl-id").inner_text(), "C31")       # docHeinz photographs book pages
+        self.assertIn("Gefragt aus", page.inner_text("#ctx"))
+        self.assertTrue(page.locator("header .ib").get_attribute("href").startswith("/tools/docheinz"))
+        page.click("#ctx-off")
+        page.wait_for_function("document.querySelector('.hl-k.top .hl-id').textContent === 'C21'")   # without context the chat chapter wins the tie
+        self.assertEqual(page.locator("#ctx").inner_text(), "")
+        self.assertNotIn("von=", page.url)
+        page.goto(self.server.base + "/tools/hilfe/index.html?von=%3Cb%3Ex%3C%2Fb%3E")      # unsafe id is ignored, nothing is injected
+        page.wait_for_selector("html[data-hilfe=ready]")
+        self.assertEqual(page.locator("#ctx b").count(), 0)
+        self.assertEqual(self.errors, [])
+        ctx.close()
+
 
 if __name__ == "__main__":
     unittest.main()

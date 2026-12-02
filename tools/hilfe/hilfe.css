@@ -12,3 +12,6 @@
 .hl-a { margin: 6px 0 0; font-size: .86rem; line-height: 1.45; overflow-wrap: anywhere; }
 .hl-h { margin: 8px 0 0; font-size: .75rem; color: var(--sub); }
 .hl-n { padding: 12px; border-radius: 14px; border: 1px dashed var(--ol); color: var(--sub); font-size: .88rem; line-height: 1.45; margin: 0 0 8px; }
+.hl-ctx { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 8px; font-size: .8rem; color: var(--sub); }
+.hl-ctx:empty { display: none; }
+.hl-ctx .pill { min-height: 30px; padding: 0 10px; font-size: .75rem; }
