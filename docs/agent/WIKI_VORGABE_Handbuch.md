@@ -32,3 +32,41 @@ Mein Wiki ist für selbst gesammelte Wissenseinheiten. Das Handbuch gehört nich
 - Sicherheitsrelevantes steht als eigene Zeile mit „Achtung:“ am Anfang, damit daraus ein Warnungsmodul wird.
 - Tabellen „Begriff | Bedeutung“ werden je Zeile ein Textmodul, also Begriff und Bedeutung in je eine Zelle schreiben.
 - Seitentitel eindeutig halten (Titel = Schlüssel in Mein Wiki).
+
+# Regelwerk: Das Handbuch ist die Online-Hilfe der App
+
+Die Hilfe in der App (Fragen und Schalter „Wissen“) arbeitet so: Ein kleines lokales Modell übersetzt die Frage in Suchbegriffe, der Code sucht in der Quelle „Heinz Handbuch“, nimmt die passenden **Module** (jeweils bis etwa 900 Zeichen, zusammen rund 3200 Zeichen) und das Modell antwortet nur aus diesen Auszügen. Es gibt keine Bilder-Erkennung und kein Hintergrundwissen. Was nicht als Text im Handbuch steht, kann die Hilfe nicht sagen. Deshalb gelten diese Regeln für jedes Kapitel.
+
+## 1. Das Modul ist die Einheit
+- Jedes Modul versteht sich allein, wenn man es einzeln liest. Kein „wie oben“, „wie vorher“, „der Schalter“ ohne Namen. Nenne beim ersten Satz Gegenstand und Ort („Im Heinz Dashboard, Chatmenü …“).
+- Richtwert höchstens 900 Zeichen je Modul, besser 300 bis 600. Längere Module teilen (das Bauskript meldet sie).
+- Ein Schritt ist eine Handlung. Eine Warnung ist ein eigenes Modul, kein Nebensatz im Schritt.
+
+## 2. Wörter, die Nutzer wirklich benutzen
+- Schreibe die Aufgabe in der Sprache des Fragenden („Heinz UI aktualisieren“, nicht „Update-Prozess“). Titel sind eindeutig und beschreiben die Aufgabe.
+- Schreibe die Namen der Bedienelemente genau wie in der App, in Anführungszeichen („Online erlauben“, „Quelle löschen“). Beim ersten Vorkommen steht die englische Beschriftung dahinter, wenn die Oberfläche beide Sprachen hat.
+- Abschnitt „Auch gesucht als“: zwei bis fünf Synonyme und Alltagswörter („Update, neue Version, aktualisieren“). Das ist der größte Hebel für die Suche.
+- Fehlermeldungen **wörtlich** in „Wenn etwas nicht klappt“. Das Symptom in den Worten, mit denen jemand fragt („Es erscheint nichts“, „Datei nicht lesbar“), dann Ursache und Lösung.
+- Einheitliche Begriffe laut `BEGRIFFE.md` („Heinz Chat“, „Heinz Dashboard“, „Unterhaltung“, „Strang“). Ein Ding hat einen Namen.
+
+## 2a. Typische Fragen
+Jedes Kapitel hat einen Abschnitt „Typische Fragen“ mit drei bis fünf Fragen, so wie jemand sie in die Hilfe tippt („Wie starte ich Heinz UI nach einem Neustart?“). Das Bauskript macht daraus eine Liste. Frageform findet die Hilfe am besten.
+
+## 3. Wo in der App
+- Jedes Kapitel gibt den Pfad an, genau so: `Hub › Werkzeuge › WikiHeinz › Quellen`. Die Hilfe kann damit „Wo finde ich …?“ beantworten. Er steht in den Kopfdaten (`pfad`) und im Text des Schritts, in dem man dorthin geht.
+
+## 4. Keine Platzhalter, keine Doppelungen
+- Kein „(noch aus der Probe zu füllen)“, kein „(Phase 2)“, kein leeres „Ursache/Lösung“. Das Bauskript entfernt sie und meldet jede Fundstelle. Ein Kapitel ohne eigenen Inhalt kommt gar nicht ins Wiki. Die Hilfe würde sonst Platzhalter als Antwort zitieren. Gehört etwas noch nicht in die Hilfe, bleibt es aus der Datei.
+- Jede Tatsache steht genau einmal, in dem Kapitel, in das sie gehört. Andere Kapitel verweisen mit Nummer und Titel („B4 – Heinz UI holen und starten“). Zwei Fassungen derselben Tatsache laufen irgendwann auseinander.
+- Stimmt eine Angabe nicht auf dem Gerät, gilt sie nicht als fertig. Unsicheres steht im Entwurf, nicht im Wiki.
+
+## 5. Bilder und Screenshots
+- Ablage im Repo: `docs/benutzer/bilder/`, Name `<Kapitel>-<Nr>-<kurz>.png` (zum Beispiel `B6-1-litert-start.png`). PNG oder WebP, höchstens etwa 300 KB, Hochformat in Pixel-9-Größe.
+- Einbindung im Kapitel als `![Beschreibung](bilder/B6-1-litert-start.png)`, direkt hinter dem Schritt. Die **Beschreibung ist Pflicht**: Sie sagt, was zu sehen ist und worauf es ankommt („Das Chatmenü ist offen, der Punkt ‚Konfiguration‘ ist markiert“). Sie wird durchsucht und von der Hilfe gelesen. Das Modell kann das Bild selbst nicht lesen.
+- Ein Bild nur, wenn es etwas zeigt, das der Text nicht ersetzt: ein Menü, ein Knopf, ein Ergebnis. Der Schritt muss auch ohne Bild verständlich sein.
+- Keine persönlichen Daten auf Screenshots (Namen, Schlüssel, Adressen, Pfade mit Benutzername). Schwärzen oder Testdaten nutzen.
+
+## 6. Prüfen vor dem Commit
+1. `python3 tools/wikiheinz/make_handbuch_wiki.py` laufen lassen und die ausgegebenen Hinweise lesen: Platzhalter, überlange Module, Anleitungen ohne Schritte. Hinweise abarbeiten oder bewusst stehen lassen und im Verlauf begründen.
+2. Drei echte Fragen zum Kapitel stellen sich selbst: Findet die Suche im Wiki (WikiHeinz › Stöbern, nur Handbuch) das Kapitel mit diesen Wörtern? Wenn nicht, fehlt ein Wort aus Regel 2.
+3. Die Wiki-Datei gehört in denselben Commit wie das Kapitel.

@@ -8,7 +8,7 @@
  "seiten": [
   {
    "titel": "Heinz Handbuch – Inhalt",
-   "text": "Das Handbuch zu Heinz UI, Kapitel für Kapitel. Tippe ein Kapitel an. Unten in jedem Kapitel führt „Weiter“ zum nächsten.\n\n## Verstehen\n\n- [[Was ist Heinz UI, für wen, was braucht man|A1 – Was ist Heinz UI, für wen, was braucht man]]\n- [[So hängt alles zusammen|A2 – So hängt alles zusammen]]\n- [[Offline und Datenschutz|A3 – Offline und Datenschutz]]\n- [[Die Begriffe|A4 – Die Begriffe]]\n- [[Rundgang in 5 Minuten|A5 – Rundgang in 5 Minuten]]\n- [[Heinz Chat und Dashboard: wer steuert was|A6 – Heinz Chat und Dashboard: wer steuert was]]\n- [[Was ein kleines Modell kann und nicht kann|A7 – Was ein kleines Modell kann und nicht kann]]\n\n## Einrichten und betreiben\n\n- [[Voraussetzungen prüfen|B1 – Voraussetzungen prüfen]]\n- [[Termux erklären und installieren|B2 – Termux erklären und installieren]]\n- [[Termux für den Dauerbetrieb|B3 – Termux für den Dauerbetrieb]]\n- [[Heinz UI holen und starten|B4 – Heinz UI holen und starten]]\n- [[Ollama installieren, erstes Modell|B5 – Ollama installieren, erstes Modell]]\n- [[Optional: LiteRT-LM mit CORS starten|B6 – Optional: LiteRT-LM mit CORS starten]]\n- [[Als App auf den Startbildschirm|B7 – Als App auf den Startbildschirm]]\n- [[Einrichtungsassistent|B8 – Einrichtungsassistent]]\n- [[Erster Test, Prüfliste „Alles grün?“|B9 – Erster Test, Prüfliste „Alles grün?“]]\n- [[Alltag: starten, beenden, nach Neustart, Ports|B10 – Alltag: starten, beenden, nach Neustart, Ports]]\n- [[Aktualisieren, Version prüfen|B11 – Aktualisieren, Version prüfen]]\n- [[Fehlersuche nach Symptom|B12 – Fehlersuche nach Symptom]]\n\n## Benutzen und Werkzeuge\n\n- [[Erstes Gespräch im Heinz Chat|C1 – Erstes Gespräch im Heinz Chat]]\n- [[Unterhaltungen verwalten|C2 – Unterhaltungen verwalten]]\n- [[Konfiguration anlegen|C3 – Konfiguration anlegen]]\n- [[Konfiguration dem Heinz Chat zuweisen|C4 – Konfiguration dem Heinz Chat zuweisen]]\n- [[Konfiguration bearbeiten, umbenennen, löschen|C5 – Konfiguration bearbeiten, umbenennen, löschen]]\n- [[Konfiguration exportieren, importieren, als Modelfile|C6 – Konfiguration exportieren, importieren, als Modelfile]]\n- [[Im Dashboard ein Modell einstellen|C7 – Im Dashboard ein Modell einstellen]]\n- [[Engine oder Modell wechseln|C8 – Engine oder Modell wechseln]]\n- [[Online-Modelle nutzen (optional)|C9 – Online-Modelle nutzen (optional)]]\n- [[Tempo messen (Tempo-Test)|C10 – Tempo messen (Tempo-Test)]]\n- [[Testreihen|C11 – Testreihen]]\n- [[Das richtige Modell finden|C13 – Das richtige Modell finden]]\n- [[docHeinz: Bücher hinzufügen und lesen|C18 – docHeinz: Bücher hinzufügen und lesen]]\n- [[WikiHeinz: Wikipedia einrichten und stöbern|C19 – WikiHeinz: Wikipedia einrichten und stöbern]]\n- [[Bilder anhängen und auswerten lassen|C21 – Bilder anhängen und auswerten lassen]]\n- [[Sichern, Umziehen und Speicher von App und Browsertab|C22 – Sichern, Umziehen und Speicher von App und Browsertab]]\n- [[Bilder erzeugen|C26 – Bilder erzeugen]]\n- [[Wissen aus dem Gerät nutzen (Schalter „Wissen“)|C27 – Wissen aus dem Gerät nutzen (Schalter „Wissen“)]]\n- [[docHeinz: Markieren, Notizen und Schlagwörter|C28 – docHeinz: Markieren, Notizen und Schlagwörter]]\n- [[docHeinz: Wörter nachschlagen (Wörterbuch, WikiHeinz, Wikipedia)|C29 – docHeinz: Wörter nachschlagen (Wörterbuch, WikiHeinz, Wikipedia)]]\n- [[docHeinz: Erklären, Zusammenfassen und Fragen mit dem Modell|C30 – docHeinz: Erklären, Zusammenfassen und Fragen mit dem Modell]]\n- [[docHeinz: Buchseiten fotografieren und Text erkennen (OCR)|C31 – docHeinz: Buchseiten fotografieren und Text erkennen (OCR)]]\n- [[docHeinz: Ein Buch exportieren (EPUB, Word, Markdown, PDF)|C32 – docHeinz: Ein Buch exportieren (EPUB, Word, Markdown, PDF)]]\n- [[WikiHeinz: Fragen stellen und Antworten mit Quellen|C33 – WikiHeinz: Fragen stellen und Antworten mit Quellen]]\n- [[WikiHeinz: Das eigene Wiki „Mein Wiki“ führen|C34 – WikiHeinz: Das eigene Wiki „Mein Wiki“ führen]]\n- [[AVprompt: Einen Prompt für ein Bild- oder Videomodell bauen|C35 – AVprompt: Einen Prompt für ein Bild- oder Videomodell bauen]]\n- [[heinzPAD: Tasten mit eigenen Klängen, Aufnahmen und KI-Klängen belegen|C36 – heinzPAD: Tasten mit eigenen Klängen, Aufnahmen und KI-Klängen belegen]]\n- [[ReHeinz: Beat mit dem 16-Step-Sequencer bauen|C37 – ReHeinz: Beat mit dem 16-Step-Sequencer bauen]]",
+   "text": "Das Handbuch zu Heinz UI, Kapitel für Kapitel. Tippe ein Kapitel an. Unten in jedem Kapitel führt „Weiter“ zum nächsten.\n\n## Verstehen\n\n- [[Was ist Heinz UI, für wen, was braucht man|A1 – Was ist Heinz UI, für wen, was braucht man]]\n- [[So hängt alles zusammen|A2 – So hängt alles zusammen]]\n- [[Offline und Datenschutz|A3 – Offline und Datenschutz]]\n- [[Die Begriffe|A4 – Die Begriffe]]\n- [[Rundgang in 5 Minuten|A5 – Rundgang in 5 Minuten]]\n- [[Heinz Chat und Dashboard: wer steuert was|A6 – Heinz Chat und Dashboard: wer steuert was]]\n- [[Was ein kleines Modell kann und nicht kann|A7 – Was ein kleines Modell kann und nicht kann]]\n\n## Einrichten und betreiben\n\n- [[Voraussetzungen prüfen|B1 – Voraussetzungen prüfen]]\n- [[Termux erklären und installieren|B2 – Termux erklären und installieren]]\n- [[Termux für den Dauerbetrieb|B3 – Termux für den Dauerbetrieb]]\n- [[Heinz UI holen und starten|B4 – Heinz UI holen und starten]]\n- [[Ollama installieren, erstes Modell|B5 – Ollama installieren, erstes Modell]]\n- [[Optional: LiteRT-LM mit CORS starten|B6 – Optional: LiteRT-LM mit CORS starten]]\n- [[Alltag: starten, beenden, nach Neustart, Ports|B10 – Alltag: starten, beenden, nach Neustart, Ports]]\n- [[Aktualisieren, Version prüfen|B11 – Aktualisieren, Version prüfen]]\n- [[Fehlersuche nach Symptom|B12 – Fehlersuche nach Symptom]]\n\n## Benutzen und Werkzeuge\n\n- [[Erstes Gespräch im Heinz Chat|C1 – Erstes Gespräch im Heinz Chat]]\n- [[Unterhaltungen verwalten|C2 – Unterhaltungen verwalten]]\n- [[Konfiguration anlegen|C3 – Konfiguration anlegen]]\n- [[Konfiguration dem Heinz Chat zuweisen|C4 – Konfiguration dem Heinz Chat zuweisen]]\n- [[Konfiguration bearbeiten, umbenennen, löschen|C5 – Konfiguration bearbeiten, umbenennen, löschen]]\n- [[Konfiguration exportieren, importieren, als Modelfile|C6 – Konfiguration exportieren, importieren, als Modelfile]]\n- [[Im Dashboard ein Modell einstellen|C7 – Im Dashboard ein Modell einstellen]]\n- [[Engine oder Modell wechseln|C8 – Engine oder Modell wechseln]]\n- [[Online-Modelle nutzen (optional)|C9 – Online-Modelle nutzen (optional)]]\n- [[Tempo messen (Tempo-Test)|C10 – Tempo messen (Tempo-Test)]]\n- [[Testreihen|C11 – Testreihen]]\n- [[Das richtige Modell finden|C13 – Das richtige Modell finden]]\n- [[docHeinz: Bücher hinzufügen und lesen|C18 – docHeinz: Bücher hinzufügen und lesen]]\n- [[WikiHeinz: Wikipedia einrichten und stöbern|C19 – WikiHeinz: Wikipedia einrichten und stöbern]]\n- [[Bilder anhängen und auswerten lassen|C21 – Bilder anhängen und auswerten lassen]]\n- [[Sichern, Umziehen und Speicher von App und Browsertab|C22 – Sichern, Umziehen und Speicher von App und Browsertab]]\n- [[Bilder erzeugen|C26 – Bilder erzeugen]]\n- [[Wissen aus dem Gerät nutzen (Schalter „Wissen“)|C27 – Wissen aus dem Gerät nutzen (Schalter „Wissen“)]]\n- [[docHeinz: Markieren, Notizen und Schlagwörter|C28 – docHeinz: Markieren, Notizen und Schlagwörter]]\n- [[docHeinz: Wörter nachschlagen (Wörterbuch, WikiHeinz, Wikipedia)|C29 – docHeinz: Wörter nachschlagen (Wörterbuch, WikiHeinz, Wikipedia)]]\n- [[docHeinz: Erklären, Zusammenfassen und Fragen mit dem Modell|C30 – docHeinz: Erklären, Zusammenfassen und Fragen mit dem Modell]]\n- [[docHeinz: Buchseiten fotografieren und Text erkennen (OCR)|C31 – docHeinz: Buchseiten fotografieren und Text erkennen (OCR)]]\n- [[docHeinz: Ein Buch exportieren (EPUB, Word, Markdown, PDF)|C32 – docHeinz: Ein Buch exportieren (EPUB, Word, Markdown, PDF)]]\n- [[WikiHeinz: Fragen stellen und Antworten mit Quellen|C33 – WikiHeinz: Fragen stellen und Antworten mit Quellen]]\n- [[WikiHeinz: Das eigene Wiki „Mein Wiki“ führen|C34 – WikiHeinz: Das eigene Wiki „Mein Wiki“ führen]]\n- [[AVprompt: Einen Prompt für ein Bild- oder Videomodell bauen|C35 – AVprompt: Einen Prompt für ein Bild- oder Videomodell bauen]]\n- [[heinzPAD: Tasten mit eigenen Klängen, Aufnahmen und KI-Klängen belegen|C36 – heinzPAD: Tasten mit eigenen Klängen, Aufnahmen und KI-Klängen belegen]]\n- [[ReHeinz: Beat mit dem 16-Step-Sequencer bauen|C37 – ReHeinz: Beat mit dem 16-Step-Sequencer bauen]]",
    "tags": [
     "handbuch"
    ],
@@ -30,25 +30,25 @@
    "medien": [],
    "module": [
     {
-     "id": "h577",
+     "id": "h574",
      "t": "text",
      "titel": "Einleitung",
      "text": "Das Handbuch zu Heinz UI, Kapitel für Kapitel. Tippe ein Kapitel an. Unten in jedem Kapitel führt „Weiter“ zum nächsten."
     },
     {
-     "id": "h578",
+     "id": "h575",
      "t": "liste",
      "titel": "Verstehen",
      "text": "[[Was ist Heinz UI, für wen, was braucht man|A1 – Was ist Heinz UI, für wen, was braucht man]]\n[[So hängt alles zusammen|A2 – So hängt alles zusammen]]\n[[Offline und Datenschutz|A3 – Offline und Datenschutz]]\n[[Die Begriffe|A4 – Die Begriffe]]\n[[Rundgang in 5 Minuten|A5 – Rundgang in 5 Minuten]]\n[[Heinz Chat und Dashboard: wer steuert was|A6 – Heinz Chat und Dashboard: wer steuert was]]\n[[Was ein kleines Modell kann und nicht kann|A7 – Was ein kleines Modell kann und nicht kann]]"
     },
     {
-     "id": "h579",
+     "id": "h576",
      "t": "liste",
      "titel": "Einrichten und betreiben",
-     "text": "[[Voraussetzungen prüfen|B1 – Voraussetzungen prüfen]]\n[[Termux erklären und installieren|B2 – Termux erklären und installieren]]\n[[Termux für den Dauerbetrieb|B3 – Termux für den Dauerbetrieb]]\n[[Heinz UI holen und starten|B4 – Heinz UI holen und starten]]\n[[Ollama installieren, erstes Modell|B5 – Ollama installieren, erstes Modell]]\n[[Optional: LiteRT-LM mit CORS starten|B6 – Optional: LiteRT-LM mit CORS starten]]\n[[Als App auf den Startbildschirm|B7 – Als App auf den Startbildschirm]]\n[[Einrichtungsassistent|B8 – Einrichtungsassistent]]\n[[Erster Test, Prüfliste „Alles grün?“|B9 – Erster Test, Prüfliste „Alles grün?“]]\n[[Alltag: starten, beenden, nach Neustart, Ports|B10 – Alltag: starten, beenden, nach Neustart, Ports]]\n[[Aktualisieren, Version prüfen|B11 – Aktualisieren, Version prüfen]]\n[[Fehlersuche nach Symptom|B12 – Fehlersuche nach Symptom]]"
+     "text": "[[Voraussetzungen prüfen|B1 – Voraussetzungen prüfen]]\n[[Termux erklären und installieren|B2 – Termux erklären und installieren]]\n[[Termux für den Dauerbetrieb|B3 – Termux für den Dauerbetrieb]]\n[[Heinz UI holen und starten|B4 – Heinz UI holen und starten]]\n[[Ollama installieren, erstes Modell|B5 – Ollama installieren, erstes Modell]]\n[[Optional: LiteRT-LM mit CORS starten|B6 – Optional: LiteRT-LM mit CORS starten]]\n[[Alltag: starten, beenden, nach Neustart, Ports|B10 – Alltag: starten, beenden, nach Neustart, Ports]]\n[[Aktualisieren, Version prüfen|B11 – Aktualisieren, Version prüfen]]\n[[Fehlersuche nach Symptom|B12 – Fehlersuche nach Symptom]]"
     },
     {
-     "id": "h580",
+     "id": "h577",
      "t": "liste",
      "titel": "Benutzen und Werkzeuge",
      "text": "[[Erstes Gespräch im Heinz Chat|C1 – Erstes Gespräch im Heinz Chat]]\n[[Unterhaltungen verwalten|C2 – Unterhaltungen verwalten]]\n[[Konfiguration anlegen|C3 – Konfiguration anlegen]]\n[[Konfiguration dem Heinz Chat zuweisen|C4 – Konfiguration dem Heinz Chat zuweisen]]\n[[Konfiguration bearbeiten, umbenennen, löschen|C5 – Konfiguration bearbeiten, umbenennen, löschen]]\n[[Konfiguration exportieren, importieren, als Modelfile|C6 – Konfiguration exportieren, importieren, als Modelfile]]\n[[Im Dashboard ein Modell einstellen|C7 – Im Dashboard ein Modell einstellen]]\n[[Engine oder Modell wechseln|C8 – Engine oder Modell wechseln]]\n[[Online-Modelle nutzen (optional)|C9 – Online-Modelle nutzen (optional)]]\n[[Tempo messen (Tempo-Test)|C10 – Tempo messen (Tempo-Test)]]\n[[Testreihen|C11 – Testreihen]]\n[[Das richtige Modell finden|C13 – Das richtige Modell finden]]\n[[docHeinz: Bücher hinzufügen und lesen|C18 – docHeinz: Bücher hinzufügen und lesen]]\n[[WikiHeinz: Wikipedia einrichten und stöbern|C19 – WikiHeinz: Wikipedia einrichten und stöbern]]\n[[Bilder anhängen und auswerten lassen|C21 – Bilder anhängen und auswerten lassen]]\n[[Sichern, Umziehen und Speicher von App und Browsertab|C22 – Sichern, Umziehen und Speicher von App und Browsertab]]\n[[Bilder erzeugen|C26 – Bilder erzeugen]]\n[[Wissen aus dem Gerät nutzen (Schalter „Wissen“)|C27 – Wissen aus dem Gerät nutzen (Schalter „Wissen“)]]\n[[docHeinz: Markieren, Notizen und Schlagwörter|C28 – docHeinz: Markieren, Notizen und Schlagwörter]]\n[[docHeinz: Wörter nachschlagen (Wörterbuch, WikiHeinz, Wikipedia)|C29 – docHeinz: Wörter nachschlagen (Wörterbuch, WikiHeinz, Wikipedia)]]\n[[docHeinz: Erklären, Zusammenfassen und Fragen mit dem Modell|C30 – docHeinz: Erklären, Zusammenfassen und Fragen mit dem Modell]]\n[[docHeinz: Buchseiten fotografieren und Text erkennen (OCR)|C31 – docHeinz: Buchseiten fotografieren und Text erkennen (OCR)]]\n[[docHeinz: Ein Buch exportieren (EPUB, Word, Markdown, PDF)|C32 – docHeinz: Ein Buch exportieren (EPUB, Word, Markdown, PDF)]]\n[[WikiHeinz: Fragen stellen und Antworten mit Quellen|C33 – WikiHeinz: Fragen stellen und Antworten mit Quellen]]\n[[WikiHeinz: Das eigene Wiki „Mein Wiki“ führen|C34 – WikiHeinz: Das eigene Wiki „Mein Wiki“ führen]]\n[[AVprompt: Einen Prompt für ein Bild- oder Videomodell bauen|C35 – AVprompt: Einen Prompt für ein Bild- oder Videomodell bauen]]\n[[heinzPAD: Tasten mit eigenen Klängen, Aufnahmen und KI-Klängen belegen|C36 – heinzPAD: Tasten mit eigenen Klängen, Aufnahmen und KI-Klängen belegen]]\n[[ReHeinz: Beat mit dem 16-Step-Sequencer bauen|C37 – ReHeinz: Beat mit dem 16-Step-Sequencer bauen]]"
@@ -695,12 +695,6 @@
      "text": "Du kennst den freien Speicher und hast WLAN für die Einrichtung."
     },
     {
-     "id": "h59",
-     "t": "hinweis",
-     "titel": "(noch aus der Probe zu füllen)",
-     "text": "Ursache: \nLösung:"
-    },
-    {
      "id": "h537",
      "t": "text",
      "titel": "Weiter lesen",
@@ -770,12 +764,6 @@
      "t": "text",
      "titel": "Woran du erkennst, dass es geklappt hat",
      "text": "Die Befehle git --version und python --version melden eine Version (zu prüfen)."
-    },
-    {
-     "id": "h66",
-     "t": "hinweis",
-     "titel": "(noch aus der Probe zu füllen)",
-     "text": "Ursache: \nLösung:"
     },
     {
      "id": "h538",
@@ -1023,12 +1011,6 @@
      "text": "Im Heinz Chat antwortet das Modell."
     },
     {
-     "id": "h90",
-     "t": "hinweis",
-     "titel": "(noch aus der Probe zu füllen)",
-     "text": "Ursache: \nLösung:"
-    },
-    {
      "id": "h541",
      "t": "text",
      "titel": "Weiter lesen",
@@ -1039,7 +1021,7 @@
   },
   {
    "titel": "Optional: LiteRT-LM mit CORS starten",
-   "text": "## Ziel\n\nLiteRT-LM läuft als zweite Engine.\n\n## Wozu / wann\n\nWenn du neben Ollama eine zweite Engine nutzen willst.\n\n## Voraussetzungen\n\n- B4 erledigt, LiteRT-LM installiert (zu prüfen).\n\n## Schritte\n\n1. `start.sh` startet LiteRT-LM, falls installiert, mit `litert-lm serve --cors-origin http://localhost:3000` (laut README, zu prüfen).\n\n## Woran du erkennst, dass es geklappt hat\n\nIm Heinz Dashboard erscheint LiteRT-LM als Engine.\n\n## Wenn etwas nicht klappt\n\n| Symptom | Ursache | Lösung |\n|---|---|---|\n| (noch aus der Probe zu füllen) | | |\n\n## Siehe auch\n\nA2\n\n## Stand und Status\n\nGerüst nach dem Auftrag Handbuch (Phase 1). **Status in-arbeit:** Der Text wird erst aus dem Protokoll der frischen Probe auf einem leeren oder zweiten Gerät geschrieben. Angaben mit „zu prüfen“ sind aus den Projektdokumenten übernommen und am Gerät nicht mit diesem Text nachvollzogen.\n\n## Weiter lesen\n\n← Zurück: [[Ollama installieren, erstes Modell|B5 – Ollama installieren, erstes Modell]]\n\nWeiter: [[Als App auf den Startbildschirm|B7 – Als App auf den Startbildschirm]] →\n\nInhalt: [[Heinz Handbuch – Inhalt]]",
+   "text": "## Ziel\n\nLiteRT-LM läuft als zweite Engine.\n\n## Wozu / wann\n\nWenn du neben Ollama eine zweite Engine nutzen willst.\n\n## Voraussetzungen\n\n- B4 erledigt, LiteRT-LM installiert (zu prüfen).\n\n## Schritte\n\n1. `start.sh` startet LiteRT-LM, falls installiert, mit `litert-lm serve --cors-origin http://localhost:3000` (laut README, zu prüfen).\n\n## Woran du erkennst, dass es geklappt hat\n\nIm Heinz Dashboard erscheint LiteRT-LM als Engine.\n\n## Wenn etwas nicht klappt\n\n| Symptom | Ursache | Lösung |\n|---|---|---|\n| (noch aus der Probe zu füllen) | | |\n\n## Siehe auch\n\nA2\n\n## Stand und Status\n\nGerüst nach dem Auftrag Handbuch (Phase 1). **Status in-arbeit:** Der Text wird erst aus dem Protokoll der frischen Probe auf einem leeren oder zweiten Gerät geschrieben. Angaben mit „zu prüfen“ sind aus den Projektdokumenten übernommen und am Gerät nicht mit diesem Text nachvollzogen.\n\n## Weiter lesen\n\n← Zurück: [[Ollama installieren, erstes Modell|B5 – Ollama installieren, erstes Modell]]\n\nWeiter: [[Alltag: starten, beenden, nach Neustart, Ports|B10 – Alltag: starten, beenden, nach Neustart, Ports]] →\n\nInhalt: [[Heinz Handbuch – Inhalt]]",
    "tags": [
     "handbuch",
     "inbetriebnahme"
@@ -1093,233 +1075,17 @@
      "text": "Im Heinz Dashboard erscheint LiteRT-LM als Engine."
     },
     {
-     "id": "h96",
-     "t": "hinweis",
-     "titel": "(noch aus der Probe zu füllen)",
-     "text": "Ursache: \nLösung:"
-    },
-    {
      "id": "h542",
      "t": "text",
      "titel": "Weiter lesen",
-     "text": "← Zurück: [[Ollama installieren, erstes Modell|B5 – Ollama installieren, erstes Modell]]\nWeiter: [[Als App auf den Startbildschirm|B7 – Als App auf den Startbildschirm]] →\nInhalt: [[Heinz Handbuch – Inhalt]]"
-    }
-   ],
-   "roh": ""
-  },
-  {
-   "titel": "Als App auf den Startbildschirm",
-   "text": "## Ziel\n\n(Phase 2, noch nicht geschrieben.)\n\n## Wozu / wann\n\n(Phase 2)\n\n## Voraussetzungen\n\n- B4 erledigt.\n\n## Schritte\n\n1. (Phase 2)\n\n## Woran du erkennst, dass es geklappt hat\n\n(Phase 2)\n\n## Wenn etwas nicht klappt\n\n| Symptom | Ursache | Lösung |\n|---|---|---|\n| (Phase 2) | | |\n\n## Siehe auch\n\nA2\n\n## Stand und Status\n\nGerüst nach dem Auftrag Handbuch (Phase 1). **Status in-arbeit:** Der Text wird erst aus dem Protokoll der frischen Probe auf einem leeren oder zweiten Gerät geschrieben. Angaben mit „zu prüfen“ sind aus den Projektdokumenten übernommen und am Gerät nicht mit diesem Text nachvollzogen.\n\n## Weiter lesen\n\n← Zurück: [[Optional: LiteRT-LM mit CORS starten|B6 – Optional: LiteRT-LM mit CORS starten]]\n\nWeiter: [[Einrichtungsassistent|B8 – Einrichtungsassistent]] →\n\nInhalt: [[Heinz Handbuch – Inhalt]]",
-   "tags": [
-    "handbuch",
-    "inbetriebnahme"
-   ],
-   "links": [],
-   "herkunft": {
-    "sammlung": "Heinz Handbuch"
-   },
-   "erstellt": "2026-12-02",
-   "geaendert": "2026-12-02",
-   "typ": "anleitung",
-   "domaene": "it_elektronik",
-   "kennzahlen": [
-    {
-     "key": "Kapitel",
-     "val": "B7",
-     "einheit": ""
-    }
-   ],
-   "medien": [],
-   "module": [
-    {
-     "id": "h97",
-     "t": "text",
-     "titel": "Ziel",
-     "text": "(Phase 2, noch nicht geschrieben.)"
-    },
-    {
-     "id": "h98",
-     "t": "text",
-     "titel": "Wozu / wann",
-     "text": "(Phase 2)"
-    },
-    {
-     "id": "h99",
-     "t": "liste",
-     "titel": "Voraussetzungen",
-     "text": "B4 erledigt."
-    },
-    {
-     "id": "h100",
-     "t": "schritt",
-     "titel": "",
-     "text": "(Phase 2)",
-     "nr": 1
-    },
-    {
-     "id": "h101",
-     "t": "text",
-     "titel": "Woran du erkennst, dass es geklappt hat",
-     "text": "(Phase 2)"
-    },
-    {
-     "id": "h102",
-     "t": "hinweis",
-     "titel": "(Phase 2)",
-     "text": "Ursache: \nLösung:"
-    },
-    {
-     "id": "h543",
-     "t": "text",
-     "titel": "Weiter lesen",
-     "text": "← Zurück: [[Optional: LiteRT-LM mit CORS starten|B6 – Optional: LiteRT-LM mit CORS starten]]\nWeiter: [[Einrichtungsassistent|B8 – Einrichtungsassistent]] →\nInhalt: [[Heinz Handbuch – Inhalt]]"
-    }
-   ],
-   "roh": ""
-  },
-  {
-   "titel": "Einrichtungsassistent",
-   "text": "## Ziel\n\n(Phase 2, noch nicht geschrieben.)\n\n## Wozu / wann\n\n(Phase 2)\n\n## Voraussetzungen\n\n- B4 erledigt.\n\n## Schritte\n\n1. (Phase 2)\n\n## Woran du erkennst, dass es geklappt hat\n\n(Phase 2)\n\n## Wenn etwas nicht klappt\n\n| Symptom | Ursache | Lösung |\n|---|---|---|\n| (Phase 2) | | |\n\n## Siehe auch\n\nB7\n\n## Stand und Status\n\nGerüst nach dem Auftrag Handbuch (Phase 1). **Status in-arbeit:** Der Text wird erst aus dem Protokoll der frischen Probe auf einem leeren oder zweiten Gerät geschrieben. Angaben mit „zu prüfen“ sind aus den Projektdokumenten übernommen und am Gerät nicht mit diesem Text nachvollzogen.\n\n## Weiter lesen\n\n← Zurück: [[Als App auf den Startbildschirm|B7 – Als App auf den Startbildschirm]]\n\nWeiter: [[Erster Test, Prüfliste „Alles grün?“|B9 – Erster Test, Prüfliste „Alles grün?“]] →\n\nInhalt: [[Heinz Handbuch – Inhalt]]",
-   "tags": [
-    "handbuch",
-    "inbetriebnahme"
-   ],
-   "links": [],
-   "herkunft": {
-    "sammlung": "Heinz Handbuch"
-   },
-   "erstellt": "2026-12-02",
-   "geaendert": "2026-12-02",
-   "typ": "anleitung",
-   "domaene": "it_elektronik",
-   "kennzahlen": [
-    {
-     "key": "Kapitel",
-     "val": "B8",
-     "einheit": ""
-    }
-   ],
-   "medien": [],
-   "module": [
-    {
-     "id": "h103",
-     "t": "text",
-     "titel": "Ziel",
-     "text": "(Phase 2, noch nicht geschrieben.)"
-    },
-    {
-     "id": "h104",
-     "t": "text",
-     "titel": "Wozu / wann",
-     "text": "(Phase 2)"
-    },
-    {
-     "id": "h105",
-     "t": "liste",
-     "titel": "Voraussetzungen",
-     "text": "B4 erledigt."
-    },
-    {
-     "id": "h106",
-     "t": "schritt",
-     "titel": "",
-     "text": "(Phase 2)",
-     "nr": 1
-    },
-    {
-     "id": "h107",
-     "t": "text",
-     "titel": "Woran du erkennst, dass es geklappt hat",
-     "text": "(Phase 2)"
-    },
-    {
-     "id": "h108",
-     "t": "hinweis",
-     "titel": "(Phase 2)",
-     "text": "Ursache: \nLösung:"
-    },
-    {
-     "id": "h544",
-     "t": "text",
-     "titel": "Weiter lesen",
-     "text": "← Zurück: [[Als App auf den Startbildschirm|B7 – Als App auf den Startbildschirm]]\nWeiter: [[Erster Test, Prüfliste „Alles grün?“|B9 – Erster Test, Prüfliste „Alles grün?“]] →\nInhalt: [[Heinz Handbuch – Inhalt]]"
-    }
-   ],
-   "roh": ""
-  },
-  {
-   "titel": "Erster Test, Prüfliste „Alles grün?“",
-   "text": "## Ziel\n\n(Phase 2, noch nicht geschrieben.)\n\n## Wozu / wann\n\n(Phase 2)\n\n## Voraussetzungen\n\n- B4 erledigt.\n\n## Schritte\n\n1. (Phase 2)\n\n## Woran du erkennst, dass es geklappt hat\n\n(Phase 2)\n\n## Wenn etwas nicht klappt\n\n| Symptom | Ursache | Lösung |\n|---|---|---|\n| (Phase 2) | | |\n\n## Siehe auch\n\nB8\n\n## Stand und Status\n\nGerüst nach dem Auftrag Handbuch (Phase 1). **Status in-arbeit:** Der Text wird erst aus dem Protokoll der frischen Probe auf einem leeren oder zweiten Gerät geschrieben. Angaben mit „zu prüfen“ sind aus den Projektdokumenten übernommen und am Gerät nicht mit diesem Text nachvollzogen.\n\n## Weiter lesen\n\n← Zurück: [[Einrichtungsassistent|B8 – Einrichtungsassistent]]\n\nWeiter: [[Alltag: starten, beenden, nach Neustart, Ports|B10 – Alltag: starten, beenden, nach Neustart, Ports]] →\n\nInhalt: [[Heinz Handbuch – Inhalt]]",
-   "tags": [
-    "handbuch",
-    "inbetriebnahme"
-   ],
-   "links": [],
-   "herkunft": {
-    "sammlung": "Heinz Handbuch"
-   },
-   "erstellt": "2026-12-02",
-   "geaendert": "2026-12-02",
-   "typ": "anleitung",
-   "domaene": "it_elektronik",
-   "kennzahlen": [
-    {
-     "key": "Kapitel",
-     "val": "B9",
-     "einheit": ""
-    }
-   ],
-   "medien": [],
-   "module": [
-    {
-     "id": "h109",
-     "t": "text",
-     "titel": "Ziel",
-     "text": "(Phase 2, noch nicht geschrieben.)"
-    },
-    {
-     "id": "h110",
-     "t": "text",
-     "titel": "Wozu / wann",
-     "text": "(Phase 2)"
-    },
-    {
-     "id": "h111",
-     "t": "liste",
-     "titel": "Voraussetzungen",
-     "text": "B4 erledigt."
-    },
-    {
-     "id": "h112",
-     "t": "schritt",
-     "titel": "",
-     "text": "(Phase 2)",
-     "nr": 1
-    },
-    {
-     "id": "h113",
-     "t": "text",
-     "titel": "Woran du erkennst, dass es geklappt hat",
-     "text": "(Phase 2)"
-    },
-    {
-     "id": "h114",
-     "t": "hinweis",
-     "titel": "(Phase 2)",
-     "text": "Ursache: \nLösung:"
-    },
-    {
-     "id": "h545",
-     "t": "text",
-     "titel": "Weiter lesen",
-     "text": "← Zurück: [[Einrichtungsassistent|B8 – Einrichtungsassistent]]\nWeiter: [[Alltag: starten, beenden, nach Neustart, Ports|B10 – Alltag: starten, beenden, nach Neustart, Ports]] →\nInhalt: [[Heinz Handbuch – Inhalt]]"
+     "text": "← Zurück: [[Ollama installieren, erstes Modell|B5 – Ollama installieren, erstes Modell]]\nWeiter: [[Alltag: starten, beenden, nach Neustart, Ports|B10 – Alltag: starten, beenden, nach Neustart, Ports]] →\nInhalt: [[Heinz Handbuch – Inhalt]]"
     }
    ],
    "roh": ""
   },
   {
    "titel": "Alltag: starten, beenden, nach Neustart, Ports",
-   "text": "## Ziel\n\nDu startest und beendest Heinz UI sicher.\n\n## Wozu / wann\n\nTäglich.\n\n## Voraussetzungen\n\n- B4 erledigt.\n\n## Schritte\n\n1. Öffne Termux und gib `heinz` ein (Kurzbefehl aus B4). Er startet in einem Schritt Ollama, LiteRT-LM (falls installiert) und den Seitenserver; ein bereits laufender Ollama wird nicht doppelt gestartet. Ohne Kurzbefehl: `cd ~/AIUIheinz && bash start.sh`. Du siehst: Meldungen wie „Starting Ollama …“, dann den Server laufen.\n2. Nach einem Neustart des Handys oder einem Absturz des Modellservers: Termux öffnen und wieder nur `heinz` eingeben. Der Befehl startet den Seitenserver neu und holt fehlende Engines nach. Öffne danach die Seite `http://localhost:3000` neu.\n3. Ports: Seiten 3000, Ollama 11434, LiteRT-LM 9379 (aus den Projektdokumenten).\n\n## Woran du erkennst, dass es geklappt hat\n\nDer Hub öffnet sich nach dem Start.\n\n## Wenn etwas nicht klappt\n\n| Symptom | Ursache | Lösung |\n|---|---|---|\n| (noch aus der Probe zu füllen) | | |\n\n## Siehe auch\n\nB11, B12\n\n## Stand und Status\n\nGerüst nach dem Auftrag Handbuch (Phase 1). **Status in-arbeit:** Der Text wird erst aus dem Protokoll der frischen Probe auf einem leeren oder zweiten Gerät geschrieben. Angaben mit „zu prüfen“ sind aus den Projektdokumenten übernommen und am Gerät nicht mit diesem Text nachvollzogen.\n\n## Weiter lesen\n\n← Zurück: [[Erster Test, Prüfliste „Alles grün?“|B9 – Erster Test, Prüfliste „Alles grün?“]]\n\nWeiter: [[Aktualisieren, Version prüfen|B11 – Aktualisieren, Version prüfen]] →\n\nInhalt: [[Heinz Handbuch – Inhalt]]",
+   "text": "## Ziel\n\nDu startest und beendest Heinz UI sicher.\n\n## Wozu / wann\n\nTäglich.\n\n## Voraussetzungen\n\n- B4 erledigt.\n\n## Schritte\n\n1. Öffne Termux und gib `heinz` ein (Kurzbefehl aus B4). Er startet in einem Schritt Ollama, LiteRT-LM (falls installiert) und den Seitenserver; ein bereits laufender Ollama wird nicht doppelt gestartet. Ohne Kurzbefehl: `cd ~/AIUIheinz && bash start.sh`. Du siehst: Meldungen wie „Starting Ollama …“, dann den Server laufen.\n2. Nach einem Neustart des Handys oder einem Absturz des Modellservers: Termux öffnen und wieder nur `heinz` eingeben. Der Befehl startet den Seitenserver neu und holt fehlende Engines nach. Öffne danach die Seite `http://localhost:3000` neu.\n3. Ports: Seiten 3000, Ollama 11434, LiteRT-LM 9379 (aus den Projektdokumenten).\n\n## Woran du erkennst, dass es geklappt hat\n\nDer Hub öffnet sich nach dem Start.\n\n## Wenn etwas nicht klappt\n\n| Symptom | Ursache | Lösung |\n|---|---|---|\n| (noch aus der Probe zu füllen) | | |\n\n## Siehe auch\n\nB11, B12\n\n## Stand und Status\n\nGerüst nach dem Auftrag Handbuch (Phase 1). **Status in-arbeit:** Der Text wird erst aus dem Protokoll der frischen Probe auf einem leeren oder zweiten Gerät geschrieben. Angaben mit „zu prüfen“ sind aus den Projektdokumenten übernommen und am Gerät nicht mit diesem Text nachvollzogen.\n\n## Weiter lesen\n\n← Zurück: [[Optional: LiteRT-LM mit CORS starten|B6 – Optional: LiteRT-LM mit CORS starten]]\n\nWeiter: [[Aktualisieren, Version prüfen|B11 – Aktualisieren, Version prüfen]] →\n\nInhalt: [[Heinz Handbuch – Inhalt]]",
    "tags": [
     "handbuch",
     "inbetriebnahme"
@@ -1387,16 +1153,10 @@
      "text": "Der Hub öffnet sich nach dem Start."
     },
     {
-     "id": "h122",
-     "t": "hinweis",
-     "titel": "(noch aus der Probe zu füllen)",
-     "text": "Ursache: \nLösung:"
-    },
-    {
-     "id": "h546",
+     "id": "h543",
      "t": "text",
      "titel": "Weiter lesen",
-     "text": "← Zurück: [[Erster Test, Prüfliste „Alles grün?“|B9 – Erster Test, Prüfliste „Alles grün?“]]\nWeiter: [[Aktualisieren, Version prüfen|B11 – Aktualisieren, Version prüfen]] →\nInhalt: [[Heinz Handbuch – Inhalt]]"
+     "text": "← Zurück: [[Optional: LiteRT-LM mit CORS starten|B6 – Optional: LiteRT-LM mit CORS starten]]\nWeiter: [[Aktualisieren, Version prüfen|B11 – Aktualisieren, Version prüfen]] →\nInhalt: [[Heinz Handbuch – Inhalt]]"
     }
    ],
    "roh": ""
@@ -1464,13 +1224,7 @@
      "text": "Die Version im Hub passt zur neuen Fassung."
     },
     {
-     "id": "h129",
-     "t": "hinweis",
-     "titel": "(noch aus der Probe zu füllen)",
-     "text": "Ursache: \nLösung:"
-    },
-    {
-     "id": "h547",
+     "id": "h544",
      "t": "text",
      "titel": "Weiter lesen",
      "text": "← Zurück: [[Alltag: starten, beenden, nach Neustart, Ports|B10 – Alltag: starten, beenden, nach Neustart, Ports]]\nWeiter: [[Fehlersuche nach Symptom|B12 – Fehlersuche nach Symptom]] →\nInhalt: [[Heinz Handbuch – Inhalt]]"
@@ -1558,7 +1312,7 @@
      "text": "Ursache: App und Browsertab haben getrennten Speicher\nLösung: A2"
     },
     {
-     "id": "h548",
+     "id": "h545",
      "t": "text",
      "titel": "Weiter lesen",
      "text": "← Zurück: [[Aktualisieren, Version prüfen|B11 – Aktualisieren, Version prüfen]]\nWeiter: [[Erstes Gespräch im Heinz Chat|C1 – Erstes Gespräch im Heinz Chat]] →\nInhalt: [[Heinz Handbuch – Inhalt]]"
@@ -1680,7 +1434,7 @@
      "text": "Ursache: langes Gespräch, Termux im Hintergrund, zweites Modell geladen\nLösung: neuen Chat beginnen, Termux in den Vordergrund (B12)"
     },
     {
-     "id": "h549",
+     "id": "h546",
      "t": "text",
      "titel": "Weiter lesen",
      "text": "← Zurück: [[Fehlersuche nach Symptom|B12 – Fehlersuche nach Symptom]]\nWeiter: [[Unterhaltungen verwalten|C2 – Unterhaltungen verwalten]] →\nInhalt: [[Heinz Handbuch – Inhalt]]"
@@ -1811,7 +1565,7 @@
      "text": "Ursache: Import ersetzt Chats und Einstellungen auf dem Gerät\nLösung: Vor dem Import immer erst exportieren"
     },
     {
-     "id": "h550",
+     "id": "h547",
      "t": "text",
      "titel": "Weiter lesen",
      "text": "← Zurück: [[Erstes Gespräch im Heinz Chat|C1 – Erstes Gespräch im Heinz Chat]]\nWeiter: [[Konfiguration anlegen|C3 – Konfiguration anlegen]] →\nInhalt: [[Heinz Handbuch – Inhalt]]"
@@ -1920,7 +1674,7 @@
      "text": "Ursache: Online-Konfiguration bei ausgeschaltetem „Online erlauben“\nLösung: Online erlauben (A3)"
     },
     {
-     "id": "h551",
+     "id": "h548",
      "t": "text",
      "titel": "Weiter lesen",
      "text": "← Zurück: [[Unterhaltungen verwalten|C2 – Unterhaltungen verwalten]]\nWeiter: [[Konfiguration dem Heinz Chat zuweisen|C4 – Konfiguration dem Heinz Chat zuweisen]] →\nInhalt: [[Heinz Handbuch – Inhalt]]"
@@ -2037,7 +1791,7 @@
      "text": "Ursache: „Online erlauben“ ist aus\nLösung: A3; der Heinz Chat fragt bei Online-Konfigurationen für die laufende Sitzung nach"
     },
     {
-     "id": "h552",
+     "id": "h549",
      "t": "text",
      "titel": "Weiter lesen",
      "text": "← Zurück: [[Konfiguration anlegen|C3 – Konfiguration anlegen]]\nWeiter: [[Konfiguration bearbeiten, umbenennen, löschen|C5 – Konfiguration bearbeiten, umbenennen, löschen]] →\nInhalt: [[Heinz Handbuch – Inhalt]]"
@@ -2140,7 +1894,7 @@
      "text": "Ursache: gelöscht, während die Seite offen war\nLösung: Seite neu laden"
     },
     {
-     "id": "h553",
+     "id": "h550",
      "t": "text",
      "titel": "Weiter lesen",
      "text": "← Zurück: [[Konfiguration dem Heinz Chat zuweisen|C4 – Konfiguration dem Heinz Chat zuweisen]]\nWeiter: [[Konfiguration exportieren, importieren, als Modelfile|C6 – Konfiguration exportieren, importieren, als Modelfile]] →\nInhalt: [[Heinz Handbuch – Inhalt]]"
@@ -2245,7 +1999,7 @@
      "text": "Ursache: Engine ist nicht Ollama\nLösung: Modelfile gibt es nur bei Ollama"
     },
     {
-     "id": "h554",
+     "id": "h551",
      "t": "text",
      "titel": "Weiter lesen",
      "text": "← Zurück: [[Konfiguration bearbeiten, umbenennen, löschen|C5 – Konfiguration bearbeiten, umbenennen, löschen]]\nWeiter: [[Im Dashboard ein Modell einstellen|C7 – Im Dashboard ein Modell einstellen]] →\nInhalt: [[Heinz Handbuch – Inhalt]]"
@@ -2399,7 +2153,7 @@
      "text": "Ursache: die Engine ignoriert die Einstellung (Hinweis im Menü)\nLösung: Hinweistext am Regler lesen"
     },
     {
-     "id": "h555",
+     "id": "h552",
      "t": "text",
      "titel": "Weiter lesen",
      "text": "← Zurück: [[Konfiguration exportieren, importieren, als Modelfile|C6 – Konfiguration exportieren, importieren, als Modelfile]]\nWeiter: [[Engine oder Modell wechseln|C8 – Engine oder Modell wechseln]] →\nInhalt: [[Heinz Handbuch – Inhalt]]"
@@ -2522,7 +2276,7 @@
      "text": "Ursache: Modell fehlt\nLösung: Modell laden: Hub › Chat › Modelle (Weg zu prüfen) › „Verwalten (Ollama)“, Name eintragen, „Laden“ (braucht „Online erlauben“, A3); oder in Termux ollama pull <Name> (B5)"
     },
     {
-     "id": "h556",
+     "id": "h553",
      "t": "text",
      "titel": "Weiter lesen",
      "text": "← Zurück: [[Im Dashboard ein Modell einstellen|C7 – Im Dashboard ein Modell einstellen]]\nWeiter: [[Online-Modelle nutzen (optional)|C9 – Online-Modelle nutzen (optional)]] →\nInhalt: [[Heinz Handbuch – Inhalt]]"
@@ -2652,7 +2406,7 @@
      "text": "Ursache: Er liegt im Browserspeicher\nLösung: Sicherungen ohne Schlüssel exportieren (der Haken „API-Schlüssel einschließen“ ist Absicht)"
     },
     {
-     "id": "h557",
+     "id": "h554",
      "t": "text",
      "titel": "Weiter lesen",
      "text": "← Zurück: [[Engine oder Modell wechseln|C8 – Engine oder Modell wechseln]]\nWeiter: [[Tempo messen (Tempo-Test)|C10 – Tempo messen (Tempo-Test)]] →\nInhalt: [[Heinz Handbuch – Inhalt]]"
@@ -2789,7 +2543,7 @@
      "text": "Ursache: Termux im Hintergrund, anderes Modell geladen\nLösung: Termux sichtbar lassen, Test wiederholen"
     },
     {
-     "id": "h558",
+     "id": "h555",
      "t": "text",
      "titel": "Weiter lesen",
      "text": "← Zurück: [[Online-Modelle nutzen (optional)|C9 – Online-Modelle nutzen (optional)]]\nWeiter: [[Testreihen|C11 – Testreihen]] →\nInhalt: [[Heinz Handbuch – Inhalt]]"
@@ -2933,7 +2687,7 @@
      "text": "Ursache: Online-Engine ohne Haken\nLösung: C9"
     },
     {
-     "id": "h559",
+     "id": "h556",
      "t": "text",
      "titel": "Weiter lesen",
      "text": "← Zurück: [[Tempo messen (Tempo-Test)|C10 – Tempo messen (Tempo-Test)]]\nWeiter: [[Das richtige Modell finden|C13 – Das richtige Modell finden]] →\nInhalt: [[Heinz Handbuch – Inhalt]]"
@@ -3071,7 +2825,7 @@
      "text": "Ursache: andere Bedingungen\nLösung: Alles gleich halten, Tempo-Test zweimal laufen lassen"
     },
     {
-     "id": "h560",
+     "id": "h557",
      "t": "text",
      "titel": "Weiter lesen",
      "text": "← Zurück: [[Testreihen|C11 – Testreihen]]\nWeiter: [[docHeinz: Bücher hinzufügen und lesen|C18 – docHeinz: Bücher hinzufügen und lesen]] →\nInhalt: [[Heinz Handbuch – Inhalt]]"
@@ -3221,7 +2975,7 @@
      "text": "Ursache: App und Browser-Tab haben getrennte Speicher (A2)\nLösung: immer im selben Zugang arbeiten, siehe C22"
     },
     {
-     "id": "h561",
+     "id": "h558",
      "t": "text",
      "titel": "Weiter lesen",
      "text": "← Zurück: [[Das richtige Modell finden|C13 – Das richtige Modell finden]]\nWeiter: [[WikiHeinz: Wikipedia einrichten und stöbern|C19 – WikiHeinz: Wikipedia einrichten und stöbern]] →\nInhalt: [[Heinz Handbuch – Inhalt]]"
@@ -3350,7 +3104,7 @@
      "text": "Ursache: Wikipedia ist groß\nLösung: Angabe unter „Quellen“ prüfen; Speicherschutz „Vor automatischem Aufräumen geschützt“ sollte stehen"
     },
     {
-     "id": "h562",
+     "id": "h559",
      "t": "text",
      "titel": "Weiter lesen",
      "text": "← Zurück: [[docHeinz: Bücher hinzufügen und lesen|C18 – docHeinz: Bücher hinzufügen und lesen]]\nWeiter: [[Bilder anhängen und auswerten lassen|C21 – Bilder anhängen und auswerten lassen]] →\nInhalt: [[Heinz Handbuch – Inhalt]]"
@@ -3487,7 +3241,7 @@
      "text": "Ursache: Fotos werden vor dem Senden verkleinert und ohne Ortsdaten gesendet\nLösung: nichts zu tun"
     },
     {
-     "id": "h563",
+     "id": "h560",
      "t": "text",
      "titel": "Weiter lesen",
      "text": "← Zurück: [[WikiHeinz: Wikipedia einrichten und stöbern|C19 – WikiHeinz: Wikipedia einrichten und stöbern]]\nWeiter: [[Sichern, Umziehen und Speicher von App und Browsertab|C22 – Sichern, Umziehen und Speicher von App und Browsertab]] →\nInhalt: [[Heinz Handbuch – Inhalt]]"
@@ -3617,7 +3371,7 @@
      "text": "Ursache: getrennter Speicher\nLösung: Sicherung in der App exportieren, im Browsertab importieren"
     },
     {
-     "id": "h564",
+     "id": "h561",
      "t": "text",
      "titel": "Weiter lesen",
      "text": "← Zurück: [[Bilder anhängen und auswerten lassen|C21 – Bilder anhängen und auswerten lassen]]\nWeiter: [[Bilder erzeugen|C26 – Bilder erzeugen]] →\nInhalt: [[Heinz Handbuch – Inhalt]]"
@@ -3747,7 +3501,7 @@
      "text": "Ursache: Schätzung vorab, echte Kosten vom Anbieter\nLösung: Anzahl und Auflösung klein halten"
     },
     {
-     "id": "h565",
+     "id": "h562",
      "t": "text",
      "titel": "Weiter lesen",
      "text": "← Zurück: [[Sichern, Umziehen und Speicher von App und Browsertab|C22 – Sichern, Umziehen und Speicher von App und Browsertab]]\nWeiter: [[Wissen aus dem Gerät nutzen (Schalter „Wissen“)|C27 – Wissen aus dem Gerät nutzen (Schalter „Wissen“)]] →\nInhalt: [[Heinz Handbuch – Inhalt]]"
@@ -3864,7 +3618,7 @@
      "text": "Ursache: kleines Modell, ungenaue Suchbegriffe\nLösung: Suchbegriffe „Modell“ probieren, Frage genauer stellen (A7)"
     },
     {
-     "id": "h566",
+     "id": "h563",
      "t": "text",
      "titel": "Weiter lesen",
      "text": "← Zurück: [[Bilder erzeugen|C26 – Bilder erzeugen]]\nWeiter: [[docHeinz: Markieren, Notizen und Schlagwörter|C28 – docHeinz: Markieren, Notizen und Schlagwörter]] →\nInhalt: [[Heinz Handbuch – Inhalt]]"
@@ -3995,7 +3749,7 @@
      "text": "Ursache: Der Browser sperrt die Zwischenablage\nLösung: „Als Markdown exportieren“ nutzen"
     },
     {
-     "id": "h567",
+     "id": "h564",
      "t": "text",
      "titel": "Weiter lesen",
      "text": "← Zurück: [[Wissen aus dem Gerät nutzen (Schalter „Wissen“)|C27 – Wissen aus dem Gerät nutzen (Schalter „Wissen“)]]\nWeiter: [[docHeinz: Wörter nachschlagen (Wörterbuch, WikiHeinz, Wikipedia)|C29 – docHeinz: Wörter nachschlagen (Wörterbuch, WikiHeinz, Wikipedia)]] →\nInhalt: [[Heinz Handbuch – Inhalt]]"
@@ -4111,7 +3865,7 @@
      "text": "Ursache: Die Wikipedia gehört jetzt WikiHeinz\nLösung: Datei in WikiHeinz › Quellen importieren (C19)"
     },
     {
-     "id": "h568",
+     "id": "h565",
      "t": "text",
      "titel": "Weiter lesen",
      "text": "← Zurück: [[docHeinz: Markieren, Notizen und Schlagwörter|C28 – docHeinz: Markieren, Notizen und Schlagwörter]]\nWeiter: [[docHeinz: Erklären, Zusammenfassen und Fragen mit dem Modell|C30 – docHeinz: Erklären, Zusammenfassen und Fragen mit dem Modell]] →\nInhalt: [[Heinz Handbuch – Inhalt]]"
@@ -4234,7 +3988,7 @@
      "text": "Ursache: Stelle zu lang für den Kontext\nLösung: kürzere Stelle markieren"
     },
     {
-     "id": "h569",
+     "id": "h566",
      "t": "text",
      "titel": "Weiter lesen",
      "text": "← Zurück: [[docHeinz: Wörter nachschlagen (Wörterbuch, WikiHeinz, Wikipedia)|C29 – docHeinz: Wörter nachschlagen (Wörterbuch, WikiHeinz, Wikipedia)]]\nWeiter: [[docHeinz: Buchseiten fotografieren und Text erkennen (OCR)|C31 – docHeinz: Buchseiten fotografieren und Text erkennen (OCR)]] →\nInhalt: [[Heinz Handbuch – Inhalt]]"
@@ -4351,7 +4105,7 @@
      "text": "Ursache: Online oder Schlüssel fehlt\nLösung: siehe C9; ohne beides bleibt alles auf dem Gerät"
     },
     {
-     "id": "h570",
+     "id": "h567",
      "t": "text",
      "titel": "Weiter lesen",
      "text": "← Zurück: [[docHeinz: Erklären, Zusammenfassen und Fragen mit dem Modell|C30 – docHeinz: Erklären, Zusammenfassen und Fragen mit dem Modell]]\nWeiter: [[docHeinz: Ein Buch exportieren (EPUB, Word, Markdown, PDF)|C32 – docHeinz: Ein Buch exportieren (EPUB, Word, Markdown, PDF)]] →\nInhalt: [[Heinz Handbuch – Inhalt]]"
@@ -4454,7 +4208,7 @@
      "text": "Ursache: Druckdialog nicht auf „Als PDF speichern“\nLösung: im Druckdialog das Ziel ändern"
     },
     {
-     "id": "h571",
+     "id": "h568",
      "t": "text",
      "titel": "Weiter lesen",
      "text": "← Zurück: [[docHeinz: Buchseiten fotografieren und Text erkennen (OCR)|C31 – docHeinz: Buchseiten fotografieren und Text erkennen (OCR)]]\nWeiter: [[WikiHeinz: Fragen stellen und Antworten mit Quellen|C33 – WikiHeinz: Fragen stellen und Antworten mit Quellen]] →\nInhalt: [[Heinz Handbuch – Inhalt]]"
@@ -4584,7 +4338,7 @@
      "text": "Ursache: Freigabe fehlt\nLösung: lokale Engine wählen oder C9"
     },
     {
-     "id": "h572",
+     "id": "h569",
      "t": "text",
      "titel": "Weiter lesen",
      "text": "← Zurück: [[docHeinz: Ein Buch exportieren (EPUB, Word, Markdown, PDF)|C32 – docHeinz: Ein Buch exportieren (EPUB, Word, Markdown, PDF)]]\nWeiter: [[WikiHeinz: Das eigene Wiki „Mein Wiki“ führen|C34 – WikiHeinz: Das eigene Wiki „Mein Wiki“ führen]] →\nInhalt: [[Heinz Handbuch – Inhalt]]"
@@ -4707,7 +4461,7 @@
      "text": "Ursache: Falsche oder beschädigte Datei\nLösung: die eigene Exportdatei (JSON oder Markdown-Zip) wählen"
     },
     {
-     "id": "h573",
+     "id": "h570",
      "t": "text",
      "titel": "Weiter lesen",
      "text": "← Zurück: [[WikiHeinz: Fragen stellen und Antworten mit Quellen|C33 – WikiHeinz: Fragen stellen und Antworten mit Quellen]]\nWeiter: [[AVprompt: Einen Prompt für ein Bild- oder Videomodell bauen|C35 – AVprompt: Einen Prompt für ein Bild- oder Videomodell bauen]] →\nInhalt: [[Heinz Handbuch – Inhalt]]"
@@ -4832,7 +4586,7 @@
      "text": "Ursache: Zwischenablage vom Browser gesperrt\nLösung: Vorschau öffnen, Text markieren und von Hand kopieren"
     },
     {
-     "id": "h574",
+     "id": "h571",
      "t": "text",
      "titel": "Weiter lesen",
      "text": "← Zurück: [[WikiHeinz: Das eigene Wiki „Mein Wiki“ führen|C34 – WikiHeinz: Das eigene Wiki „Mein Wiki“ führen]]\nWeiter: [[heinzPAD: Tasten mit eigenen Klängen, Aufnahmen und KI-Klängen belegen|C36 – heinzPAD: Tasten mit eigenen Klängen, Aufnahmen und KI-Klängen belegen]] →\nInhalt: [[Heinz Handbuch – Inhalt]]"
@@ -5038,7 +4792,7 @@
      "text": "Im Pad-Editor, Reiter „Quelle & KI“, gibt es die Quelle „Synth“. „Kit auf freie Tasten“ legt acht Schlagzeug-Klänge (Kick, Snare, Hat, Open, Clap, Tom, Stick, Crash) auf freie Tasten der aktuellen Bank, in einem von drei Stilen. „12 Töne auf freie Tasten“ legt einen Bass (Sub, gezupft oder Analog-Synth) als Tonleiter auf zwölf Tasten, eine Taste je Halbton ab C1, C2 oder C3. Das läuft auf dem Gerät, kostet nichts und dauert wenige Sekunden. Vorhandene Tasten werden nicht überschrieben; ist in der Bank nicht genug Platz, nimmt die App die nächste freie Bank. Mit dem Kit funktioniert „Beat füllen“ im Sequencer sofort."
     },
     {
-     "id": "h575",
+     "id": "h572",
      "t": "text",
      "titel": "Weiter lesen",
      "text": "← Zurück: [[AVprompt: Einen Prompt für ein Bild- oder Videomodell bauen|C35 – AVprompt: Einen Prompt für ein Bild- oder Videomodell bauen]]\nWeiter: [[ReHeinz: Beat mit dem 16-Step-Sequencer bauen|C37 – ReHeinz: Beat mit dem 16-Step-Sequencer bauen]] →\nInhalt: [[Heinz Handbuch – Inhalt]]"
@@ -5196,7 +4950,7 @@
      "text": "Ursache: Der Browser kann keinen Ton erzeugen\nLösung: Aktuellen Chrome verwenden"
     },
     {
-     "id": "h576",
+     "id": "h573",
      "t": "text",
      "titel": "Weiter lesen",
      "text": "← Zurück: [[heinzPAD: Tasten mit eigenen Klängen, Aufnahmen und KI-Klängen belegen|C36 – heinzPAD: Tasten mit eigenen Klängen, Aufnahmen und KI-Klängen belegen]]\nInhalt: [[Heinz Handbuch – Inhalt]]"

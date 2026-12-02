@@ -13,6 +13,20 @@ START = "Heinz Handbuch – Inhalt"
 GRUPPEN = {"A": "Verstehen", "B": "Einrichten und betreiben", "C": "Benutzen und Werkzeuge"}
 WARN = re.compile(r"^(Achtung|Warnung|Vorsicht)\s*:\s*", re.I)
 n = [0]
+PLATZ = re.compile(r"\((?:noch|Phase)[^)]*\)|noch nicht geschrieben|noch aus der Probe|\bTODO\b|\bTBD\b", re.I)     # Platzhalter gehören nicht in die Online-Hilfe
+WARN_LISTE = []
+
+
+def ohne_platzhalter(titel, ms):
+    """Module ohne Inhalt oder nur mit Platzhalter entfernen und melden (die Hilfe würde sie als Antwort zitieren)."""
+    out = []
+    for m in ms:
+        rest = PLATZ.sub("", re.sub(r"(Ursache|Lösung)\s*:", "", m["text"] + " " + (m["titel"] if m["t"] == "hinweis" else ""))).strip()
+        if len(rest) < 25 and (PLATZ.search(m["titel"] + " " + m["text"]) or not rest):
+            WARN_LISTE.append("%s: Modul „%s“ übersprungen (leer oder Platzhalter)" % (titel, m["titel"] or m["t"]))
+            continue
+        out.append(m)
+    return out
 
 
 def clean(s):
@@ -102,7 +116,7 @@ def page(path):
         kz.append({"key": "Pfad in der App", "val": head["pfad"], "einheit": ""})
     return {"titel": head["titel_de"], "text": body, "tags": tags, "links": [], "herkunft": {"sammlung": SAMMLUNG}, "erstellt": DATE, "geaendert": DATE,
             "typ": "anleitung" if aufgabe else "begriff", "domaene": "it_elektronik", "kennzahlen": kz, "medien": [],
-            "module": modules(head, sections(body)), "roh": ""}
+            "module": ohne_platzhalter(head["titel_de"], modules(head, sections(body))), "roh": ""}
 
 
 def natuerlich(f):
@@ -142,11 +156,23 @@ def verknuepfe(seiten):
 
 def build():
     files = [f for f in glob.glob(os.path.join(SRC, "*.md")) if not os.path.basename(f).startswith(("_", "README", "INDEX"))]
-    seiten = verknuepfe([page(f) for f in sorted(files, key=natuerlich)])
+    alle = [page(f) for f in sorted(files, key=natuerlich)]
+    for p in alle:
+        if sum(len(m["text"]) for m in p["module"]) < 120:
+            p["module"] = []
+            WARN_LISTE.append("%s: Seite übersprungen (kein oder nur Platzhalter-Inhalt)" % p["titel"])
+        if sum(len(m["text"]) for m in p["module"]) > 0 and not any(m["t"] in ("schritt", "hinweis") for m in p["module"]) and p["typ"] == "anleitung":
+            WARN_LISTE.append("%s: Anleitung ohne Schritte und Hinweise" % p["titel"])
+        for m in p["module"]:
+            if len(m["text"]) > 900:
+                WARN_LISTE.append("%s: Modul „%s“ hat %d Zeichen (Richtwert höchstens 900, besser teilen)" % (p["titel"], m["titel"] or m["t"], len(m["text"])))
+    seiten = verknuepfe([p for p in alle if p["module"]])
     return json.dumps({"format": "wikiheinz-1", "quelle": {"id": "heinz-handbuch", "name": SAMMLUNG}, "stand": DATE, "seiten": seiten}, ensure_ascii=False, indent=1) + "\n"
 
 
 if __name__ == "__main__":
     with open(OUT, "w", encoding="utf-8", newline="\n") as fh:
         fh.write(build())
-    print("heinz-handbuch.json geschrieben")
+    print("heinz-handbuch.json geschrieben (%d Hinweise)" % len(WARN_LISTE))
+    for w in WARN_LISTE:
+        print("  - " + w)

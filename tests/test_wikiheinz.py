@@ -8,6 +8,7 @@ from test_pages import FakeOllama
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 NODE = shutil.which("node")
+HB_ANZAHL = len(json.load(open(os.path.join(ROOT, "docs", "meinwiki", "heinz-handbuch.json"), encoding="utf-8"))["seiten"])      # Seiten des Handbuch-Wikis (Platzhalterseiten sind schon aussortiert)
 
 
 @unittest.skipUnless(NODE, "node fehlt")
@@ -339,7 +340,7 @@ class WikiUiTests(unittest.TestCase):
             page.set_input_files("#f-rest", os.path.join(ROOT, "docs", "meinwiki", "heinz-handbuch.json"))
             page.wait_for_function("document.querySelectorAll('#seiten .wh-hit').length > 40")
             page.select_option("#w-samml", "Heinz Handbuch")
-            page.wait_for_function("document.querySelectorAll('#seiten .wh-hit').length === 48")
+            page.wait_for_function("document.querySelectorAll('#seiten .wh-hit').length === %d" % HB_ANZAHL)
             first = page.locator("#seiten .wh-hit").first.inner_text()
             self.assertIn("Inhalt", first)
             self.assertIn("A1 · ", page.locator("#seiten .wh-hit").nth(1).inner_text())
@@ -364,7 +365,7 @@ class WikiUiTests(unittest.TestCase):
             page.click("#tabs [data-tab=quellen]")
             page.set_input_files("#f-buch", os.path.join(ROOT, "docs", "meinwiki", "heinz-handbuch.json"))
             page.wait_for_selector("#quellen .wh-src:has-text('Heinz Handbuch')")
-            self.assertIn("48 entries", page.inner_text("#quellen .wh-src:has-text('Heinz Handbuch') small"))
+            self.assertIn("%d entries" % HB_ANZAHL, page.inner_text("#quellen .wh-src:has-text('Heinz Handbuch') small"))
             page.click("#tabs [data-tab=wiki]")
             self.assertEqual(page.locator("#seiten .wh-hit").count(), 0, "Mein Wiki bleibt leer")
             page.click("#tabs [data-tab=stoebern]"); page.fill("#q", "Heinz Handbuch")

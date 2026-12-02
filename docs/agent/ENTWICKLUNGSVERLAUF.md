@@ -1842,3 +1842,8 @@ Wunsch des Entwicklers: kleine Anleitungen für ihn selbst im Wiki-Format, durch
 - Handytest: Mit Server-Import blendet die App den Browser-Datei-Import aus, der Handbuch-Import war dadurch nicht erreichbar. Eigener, immer sichtbarer Block „Handbuch oder Sammlung importieren“ (`#f-buch`) im Quellen-Reiter. Nur simuliert getestet.
 - Handbuch-Import akzeptiert jede wikiheinz-1-Datei: trägt sie „Mein Wiki“ oder keine Quelle (Export, Agent), entstehen Name und ID der Quelle aus dem Dateinamen; Mein Wiki bleibt unberührt. Nur simuliert getestet.
 
+### 2026-12-02 – WikiHeinz: Regelwerk fürs Handbuch als Online-Hilfe
+- Entscheidung des Entwicklers: Das Handbuch ist zugleich die Online-Hilfe der App; der Handbuch-Agent bekommt ein Regelwerk, damit sie gut findet und antwortet (`docs/agent/WIKI_VORGABE_Handbuch.md`, Abschnitt „Regelwerk“): Modul als Einheit (bis etwa 900 Zeichen), Wörter der Nutzer inklusive „Auch gesucht als“ und „Typische Fragen“, wörtliche Fehlermeldungen, Pfad in der App, keine Platzhalter und Doppelungen, Bilder mit Pflicht-Beschreibung (Ablage `docs/benutzer/bilder/`).
+- `make_handbuch_wiki.py` entfernt Platzhalter-Module („(noch aus der Probe zu füllen)“, „(Phase 2)“, leeres Ursache/Lösung), lässt Seiten ohne eigenen Inhalt weg und meldet überlange Module und Anleitungen ohne Schritte. Das Wiki hat dadurch 45 statt 48 Seiten. Tests lesen die Seitenzahl aus der Datei.
+- Noch offen: Bild-Modul (Anzeige, Ablage), Handbuch-Filter und Modul-Auszüge in der Hilfe (`lib/wissen/frage.js`, Fundament, braucht Freigabe), Hilfe-Knopf. Nur simuliert getestet.
+
