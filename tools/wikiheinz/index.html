@@ -23,6 +23,7 @@
     <section id="p-stoebern">
         <div id="v-suche">
             <label class="fld"><span class="sr-only" data-i="search"></span><input id="q" class="inp" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" data-ph="searchPh"></label>
+            <div class="wh-row wh-qf" id="qfilter" hidden></div>
             <div class="help" id="suchinfo"></div>
             <div id="treffer" class="wh-list"></div>
         </div>
@@ -31,6 +32,7 @@
             <h2 id="a-titel"></h2>
             <div class="help" id="a-via"></div>
             <div id="a-text" class="wh-text"></div>
+            <div class="wh-row wh-auch" id="a-auch" hidden></div>
             <div id="a-voll" class="wh-text wh-voll" hidden></div>
             <div class="wh-row" id="a-tools" hidden>
                 <button type="button" class="pill" id="b-edit"><svg class="i sm"><use href="../../lib/icons.svg#i-pencil"/></svg><span data-i="edit"></span></button>

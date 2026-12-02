@@ -116,6 +116,14 @@ def _bild_marke(inhalt):
 
 
 # ---------- Wikitext grob in Text umwandeln ----------
+def kopf_marken(t):
+    """Überschriftszeilen „== Text ==“ werden zur Marke „[[h:Text]]“ (ab Ebene 3 „[[h3:Text]]“); so bleibt die Gliederung erhalten."""
+    def marke(m):
+        text = m.group(2).strip()
+        return ("[[h" + ("3" if len(m.group(1)) >= 3 else "") + ":" + text + "]]") if text else ""
+    return re.sub(r"^(=+)\s*(.*?)\s*=+[ \t]*$", marke, t, flags=re.M)
+
+
 def wikitext_zu_text(t, bilder=False):
     t = re.sub(r"<!--.*?-->", "", t, flags=re.S)
     if bilder:
@@ -136,7 +144,7 @@ def wikitext_zu_text(t, bilder=False):
     t = re.sub(r"\[(?:https?:)?//\S+\s+([^\]]*)\]", r"\1", t)
     t = re.sub(r"\[(?:https?:)?//\S+\]", "", t)
     t = re.sub(r"'{2,5}", "", t)
-    t = re.sub(r"^=+\s*(.*?)\s*=+\s*$", r"\1", t, flags=re.M)
+    t = kopf_marken(t)
     t = re.sub(r"^[*#:;]+\s*", "", t, flags=re.M)
     t = re.sub(r"<br\s*/?>", "\n", t, flags=re.I)
     t = re.sub(r"</?[a-zA-Z][^>]*>", "", t)
@@ -150,7 +158,7 @@ def wikitext_zu_text(t, bilder=False):
 def seite_extrakt(url, titel):
     d = api(url, {"action": "query", "prop": "extracts", "explaintext": "1", "exlimit": "1", "titles": titel})
     ps = (d.get("query") or {}).get("pages") or []
-    return (ps[0].get("extract") or "").strip() if ps else ""
+    return kopf_marken((ps[0].get("extract") or "").strip()) if ps else ""
 
 
 def stapel_wikitext(url, titel_liste_, bilder=False):

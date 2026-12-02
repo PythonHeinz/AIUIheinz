@@ -101,13 +101,19 @@ class Test(unittest.TestCase):
         self.assertEqual(wh.main([self.url, "--out", self.out, "--pause", "0"]), 0)
         z = {e["word"]: e["senses"][0]["glosses"][0] for e in self.lies()}
         t = z["Ölwechsel"]
-        for rest in ("{{", "[[", "'''", "<ref", "Datei", "Kategorie", "=="):
+        for rest in ("{{", "'''", "<ref", "Datei", "Kategorie", "=="):
             self.assertNotIn(rest, t)
+        self.assertNotRegex(t, r"\[\[(?!h3?:)")                          # Links weg, nur Überschriftsmarken bleiben
         self.assertIn("Motoröl wechseln: Motor warm fahren", t)
         self.assertIn("Filter tauschen", t)
         self.assertIn("Werkstatt", z["Zahnriemen"])
         self.assertNotIn("Tabelle", z["Zahnriemen"])
         self.assertTrue(any(q.get("prop") == "revisions" and "|" in q["titles"] for q in Wiki.anfragen), "Wikitext kommt in Stapeln")
+
+    def test_headings_become_markers_in_wikitext_and_extracts(self):
+        t = wh.wikitext_zu_text("Einleitung\n== Funktion ==\nText mit [[Link|Anzeige]].\n=== Einbau hinten ===\nMehr.\n= Titel =")
+        self.assertEqual(t, "Einleitung\n[[h:Funktion]]\nText mit Anzeige.\n[[h3:Einbau hinten]]\nMehr.\n[[h:Titel]]")
+        self.assertEqual(wh.kopf_marken("Eins\n== Aus dem Auszug ==\nZwei"), "Eins\n[[h:Aus dem Auszug]]\nZwei")
 
     def test_forced_wikitext_mode_and_plain_file_and_limit(self):
         out = os.path.join(self.tmp, "w.jsonl")

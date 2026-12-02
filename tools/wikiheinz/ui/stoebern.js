@@ -9,7 +9,15 @@ import { keyOf } from '../../../lib/wissen/schluessel.js';
 
 const attr = (s) => esc(String(s)).replace(/"/g, '&quot;');
 const kurz = (x) => { const s = String(x || '').replace(/[#>*_`\[\]]+/g, ' ').replace(/\s+/g, ' ').trim(); return s.length > 140 ? s.slice(0, 137).replace(/\s+\S*$/, '') + ' …' : s; };
-let seq = 0, cur = null, timer = 0;
+let seq = 0, cur = null, timer = 0, qf = '';          // qf: gewählte Quelle der Suche („“ = alle)
+
+function zeigeFilter() {
+    const box = $('qfilter'); if (!box) return;
+    if (qf && !quelleVon(qf)) qf = '';
+    box.hidden = S.quellen.length < 2;
+    const chip = (id, name) => '<button type="button" class="pill' + (qf === id ? ' acc' : '') + '" data-qf="' + attr(id) + '" aria-pressed="' + (qf === id) + '">' + esc(name) + '</button>';
+    box.innerHTML = S.quellen.length < 2 ? '' : chip('', t('allSources')) + S.quellen.map(q => chip(q.id, q.name)).join('');
+}
 
 export function zeigeTreffer(liste, q) {
     const box = $('treffer'), neu = document.createDocumentFragment();
@@ -26,8 +34,9 @@ export function zeigeTreffer(liste, q) {
 async function suchen() {
     const id = ++seq, q = $('q').value;
     if (!keyOf(q)) { if (id === seq) zeigeTreffer([], ''); return; }
-    const r = await suche(S.sp, q, { limit: 30 }), e = eigene();
-    if (e && keyOf(q).length >= 3) for (const v of await volltext(S.sp, e.id, q, 10)) if (!r.some(x => x.q === v.q && x.titel === v.titel)) r.push({ ...v, voll: true });
+    const qs = qf ? [qf] : undefined, r = await suche(S.sp, q, { limit: 30, quellen: qs }), e = eigene();
+    zeigeFilter();
+    if (e && keyOf(q).length >= 3 && (!qf || qf === e.id)) for (const v of await volltext(S.sp, e.id, q, 10)) if (!r.some(x => x.q === v.q && x.titel === v.titel)) r.push({ ...v, voll: true });
     if (id === seq) zeigeTreffer(r, q);
 }
 
@@ -36,6 +45,7 @@ function renderWiki(text) {
     return HeinzMarkdown.parse(md).replace(/WHLINK(\d+)END/g, (m, i) => '<a data-wh="' + attr(links[i][0]) + '">' + esc(links[i][1]) + '</a>');
 }
 const absaetze = (x, qid) => zerlege(x).map(z => {
+    if (z.art === 'kopf') return '<h' + (z.ebene + 1) + ' class="wh-h">' + esc(z.text) + '</h' + (z.ebene + 1) + '>';
     if (z.art !== 'bild') return '<p>' + esc(z.text) + '</p>';
     const u = bildUrl(qid, z.name);
     return '<figure class="wh-fig"><a href="' + attr(u) + '" target="_blank" rel="noopener"><img loading="lazy" decoding="async" src="' + attr(u) + '" alt="' + attr(z.text) + '"></a>' + (z.text ? '<figcaption>' + esc(z.text) + '</figcaption>' : '') + '</figure>';
@@ -60,6 +70,14 @@ async function zeigeVoll(c) {
     box.innerHTML = '<div class="help">' + esc(t('fullFromZim', { f: st.datei })) + '</div>' + h.join(''); box.hidden = false;
 }
 
+async function zeigeAuch(c) {
+    const box = $('a-auch'); box.hidden = true; box.replaceChildren();
+    const andere = S.quellen.filter(q => q.id !== c.q), h = [];
+    for (const q of andere) { const r = await suche(S.sp, c.e.t, { quellen: [q.id], limit: 3 }); const g = r.find(x => x.genau); if (g) h.push('<button type="button" class="pill" data-q="' + attr(g.q) + '" data-t="' + attr(g.titel) + '">' + esc(q.name) + '</button>'); }
+    if (cur !== c || !h.length) return;
+    box.innerHTML = '<span class="help">' + esc(t('alsoIn')) + '</span> ' + h.join(' '); box.hidden = false;
+}
+
 async function zeige() {
     if (!cur) return;
     const { e, via } = cur, q = quelleVon(cur.q), mein = q && q.art === 'eigen';
@@ -79,7 +97,7 @@ async function zeige() {
         const l = linkZu(q, e.t); if (l) teile.push('<a href="' + attr(l) + '" target="_blank" rel="noopener noreferrer">' + esc(t('openWiki')) + '</a>');
     }
     $('a-quelle').innerHTML = teile.join('<br>');
-    zeigeVoll(cur);
+    zeigeVoll(cur); zeigeAuch(cur);
     const rb = mein ? await rueckverweise(S.sp, cur.q, e.t) : [];
     $('a-rueck').hidden = !rb.length;
     $('a-rueck').innerHTML = rb.length ? esc(t('backlinks', { l: '' })) + rb.map(x => '<a data-wh="' + attr(x.t) + '" class="wh-text"><u>' + esc(x.t) + '</u></a>').join(', ') : '';
@@ -95,6 +113,8 @@ async function folge(titel) {
 export function initStoebern() {
     $('q').addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(suchen, 150); });
     $('treffer').addEventListener('click', (ev) => { const b = ev.target.closest('.wh-hit'); if (b) oeffne(b.dataset.q, b.dataset.t); });
+    $('qfilter').addEventListener('click', (ev) => { const b = ev.target.closest('[data-qf]'); if (!b) return; qf = b.dataset.qf; suchen(); });
+    $('a-auch').addEventListener('click', (ev) => { const b = ev.target.closest('button[data-q]'); if (b) oeffne(b.dataset.q, b.dataset.t); });
     $('b-back').addEventListener('click', () => { cur = null; $('v-art').hidden = true; $('v-suche').hidden = false; });
     $('b-edit').addEventListener('click', () => { if (cur) emit('edit', { titel: cur.e.t, q: cur.q }); });
     for (const id of ['a-text', 'a-rueck']) $(id).addEventListener('click', (ev) => { const a = ev.target.closest('a[data-wh]'); if (a) { ev.preventDefault(); folge(a.dataset.wh); } });

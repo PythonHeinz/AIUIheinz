@@ -67,3 +67,7 @@ header .ring.wh-status { border-color: var(--s, var(--blue)); background: color-
 .wh-fig img { display: block; max-width: 100%; height: auto; border-radius: 8px; background: #fff; }
 .wh-fig figcaption { font-size: .85rem; color: var(--sub); margin-top: 4px; }
 
+.wh-art h3.wh-h { font-family: var(--serif); font-weight: 600; font-size: 1.15rem; margin: 18px 0 2px; overflow-wrap: anywhere; }
+.wh-art h4.wh-h { font-weight: 600; font-size: 1rem; margin: 14px 0 0; color: var(--sub); overflow-wrap: anywhere; }
+.wh-qf, .wh-auch { flex-wrap: wrap; align-items: center; gap: 6px; margin: 6px 0; }
+.wh-qf .pill, .wh-auch .pill { flex: 0 0 auto; min-height: 36px; font-size: .85rem; }

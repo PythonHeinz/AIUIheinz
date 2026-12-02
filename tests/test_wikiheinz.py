@@ -91,7 +91,7 @@ def weg(t, z):
     return json.dumps({"word": t, "senses": [{"form_of": [{"word": z}]}]}, ensure_ascii=False)
 
 
-LINES = [art("Sokrates", "Sokrates war ein antiker Philosoph aus Athen."), weg("Socrates", "Sokrates"), art("Köln", "Köln ist eine Stadt am Rhein."), art("Platon", "Platon war ein Schüler des Sokrates.")]
+LINES = [art("Sokrates", "Sokrates war ein antiker Philosoph aus Athen."), weg("Socrates", "Sokrates"), art("Köln", "Köln ist eine Stadt am Rhein."), art("Platon", "Platon war ein Schüler des Sokrates.\n[[h:Werk]]\nDie Politeia.\n[[h3:Dialoge]]\nViele.")]
 
 
 class Modell:
@@ -245,6 +245,39 @@ class WikiUiTests(unittest.TestCase):
             self.assertEqual(sorted(t for t, x in pages()), ["Platon"], "the discarded note created no page")
             page.reload(); page.wait_for_function("window.__wikiReady === true")
             self.assertIsNone(page.get_attribute("#tabs [data-tab=wiki]", "data-n"))
+            self.assertEqual(self.outside, [])
+        finally:
+            ctx.close()
+
+    def test_headings_render_and_the_same_title_in_two_sources_can_be_chosen(self):
+        ctx, page = self.open()
+        try:
+            self.importieren(page)
+            page.click("#tabs [data-tab=stoebern]")
+            self.assertTrue(page.locator("#qfilter").is_hidden())                    # eine Quelle: keine Auswahl nötig
+            page.fill("#q", "platon"); page.wait_for_selector(".wh-hit"); page.click(".wh-hit")
+            page.wait_for_selector("#a-text h3.wh-h")
+            self.assertEqual(page.inner_text("#a-text h3.wh-h"), "Werk"); self.assertEqual(page.inner_text("#a-text h4.wh-h"), "Dialoge")
+            self.assertNotIn("[[h", page.inner_text("#a-text"))
+            page.click("#b-back")
+            page.click("#tabs [data-tab=wiki]"); page.click("#b-neu"); page.fill("#e-titel", "Platon"); page.fill("#e-text", "Meine Notiz zu Platon."); page.click("#b-save")
+            page.wait_for_function("document.querySelectorAll('#seiten .wh-hit').length === 1")
+            page.click("#tabs [data-tab=stoebern]")
+            page.fill("#q", "platon")
+            page.wait_for_function("document.querySelectorAll('#treffer .wh-hit').length === 2")
+            self.assertEqual(page.locator("#qfilter [data-qf]").count(), 3)          # Alle Quellen, Wikipedia, Mein Wiki
+            page.click("#qfilter [data-qf=mein-wiki]")
+            page.wait_for_function("document.querySelectorAll('#treffer .wh-hit').length === 1")
+            self.assertIn("Mein Wiki", page.inner_text("#treffer .wh-tag"))
+            page.click("#qfilter [data-qf='']")
+            page.wait_for_function("document.querySelectorAll('#treffer .wh-hit').length === 2")
+            page.click("#treffer .wh-hit:has(.wh-tag:text-is('Wikipedia (de, offline)'))")
+            page.wait_for_selector("#a-auch:not([hidden])")
+            self.assertIn("Mein Wiki", page.inner_text("#a-auch"))
+            page.click("#a-auch button")
+            page.wait_for_function("document.getElementById('a-text').textContent.includes('Meine Notiz')")
+            page.wait_for_selector("#a-auch:not([hidden])")
+            self.assertIn("Wikipedia", page.inner_text("#a-auch"))                   # und zurück
             self.assertEqual(self.outside, [])
         finally:
             ctx.close()

@@ -43,3 +43,21 @@ Wikipedia: CC BY-SA; jede Antwort und Artikelansicht nennt Quelle, Titel, Link, 
 - Enthält „mini“ die Infobox? Prüfung mit dem ZIM-Leser in Termux an wenigen Artikeln (Rohausgabe), dann Stufe „Infobox“.
 - Wortindex-Größe für die Wikipedia (nur messen, wenn Version 1 steht).
 - Berührung des Fundaments: nur `index.html` `AREAS` (Mini-Commit, Rückfrage); sonst keine.
+
+## Strukturierte Seiten (Beschluss Entwickler 02.12.2026, Aufgabe 3 des Folgeauftrags; Schema verbindlich, noch nicht gebaut)
+Eine Seite („Wissenskarte“) hat immer dieselben Felder, gleich aus welcher Quelle (offizielles Wiki, Nischen-Wiki, eigene Notiz):
+
+| Feld | Art | Bedeutung |
+|---|---|---|
+| `id` | Text, Pflicht | eindeutig mit Quelle, z. B. `t4wiki:zuheizer`, `meinwiki:zuheizer_umbau`; löst gleiche Titel in zwei Quellen dauerhaft |
+| `titel` | Text | Überschrift für Suche und Anzeige |
+| `typ` | `begriff`, `komponente`, `anleitung`, `stoerung` | steuert das Layout: Begriff = Lexikoneintrag; Komponente = Bauteil/Rohstoff/Gerät mit zwingend Kennzahlen; Anleitung = Schritte plus Werkzeug/Zutaten; Störung = Symptom → Ursache → Lösung |
+| `domaene` | feste Liste | `technik_kfz`, `chemie_kosmetik`, `it_elektronik`, `outdoor_werkstatt`, `allgemein_lexikon` (Platz für 6 bis 8; Filter Ebene 1); `wikiholen.py` kann einer ganzen Quelle eine Standard-Domäne zuweisen |
+| `quelle` | Objekt | `{ name, url, stand }` |
+| `kennzahlen` | Liste | `[{ key, val, einheit }]` |
+| `inhalt` | Text | Fließtext mit Überschriftsmarken `[[h:…]]` und Bildzeilen `[[img:…]]` |
+| `medien` | Liste | `[{ datei, caption }]`, Dateien auf dem Server |
+| `tags` | Liste | freie Querschlagworte (`zuheizer`, `d4ws`, `12v`) |
+| `verweise` | Liste, optional | `id`s verknüpfter Seiten |
+
+Zu klären beim Bau (Rückfrage an den Entwickler): wohin Schritte (Anleitung) und Symptom/Ursache/Lösung (Störung) gehören (Vorschlag: Überschriften im `inhalt` mit festen Namen, die das Layout erkennt, statt weiterer Felder); wie die bestehenden Seiten in Mein Wiki und die importierten Quellen auf `id`, `typ` und `domaene` kommen (Vorschlag: Standardwerte je Quelle, `typ` zunächst `begriff`); Speicherort der Fotos eigener Seiten auf dem Server.
