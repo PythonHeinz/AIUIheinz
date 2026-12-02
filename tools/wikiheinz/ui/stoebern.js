@@ -8,7 +8,7 @@ import { rueckverweise } from '../../../lib/wissen/eigene.js';
 import { keyOf } from '../../../lib/wissen/schluessel.js';
 
 const attr = (s) => esc(String(s)).replace(/"/g, '&quot;');
-const kurz = (x) => { const s = String(x || '').replace(/[#>*_`\[\]]+/g, ' ').replace(/\s+/g, ' ').trim(); return s.length > 140 ? s.slice(0, 137).replace(/\s+\S*$/, '') + ' …' : s; };
+const kurz = (x) => { const z = String(x || '').split('\n'), o = z.filter(l => !l.startsWith('Abbildung: ')); const s = (o.some(l => l.trim()) ? o.join('\n') : z.join('\n')).replace(/[#>*_`\[\]]+/g, ' ').replace(/\s+/g, ' ').trim(); return s.length > 140 ? s.slice(0, 137).replace(/\s+\S*$/, '') + ' …' : s; };
 let seq = 0, cur = null, timer = 0, qf = '';          // qf: gewählte Quelle der Suche („“ = alle)
 
 function zeigeFilter() {

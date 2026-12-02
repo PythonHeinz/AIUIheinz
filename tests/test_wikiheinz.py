@@ -91,7 +91,7 @@ def weg(t, z):
     return json.dumps({"word": t, "senses": [{"form_of": [{"word": z}]}]}, ensure_ascii=False)
 
 
-LINES = [art("Sokrates", "Sokrates war ein antiker Philosoph aus Athen."), weg("Socrates", "Sokrates"), art("Köln", "Köln ist eine Stadt am Rhein."), art("Platon", "Platon war ein Schüler des Sokrates.\n[[h:Werk]]\nDie Politeia.\n[[h3:Dialoge]]\nViele.")]
+LINES = [art("Sokrates", "Sokrates war ein antiker Philosoph aus Athen."), weg("Socrates", "Sokrates"), art("Köln", "Köln ist eine Stadt am Rhein."), art("Platon", "[[img:ab12cd34-bueste.jpg|Büste Platons]]\nPlaton war ein Schüler des Sokrates.\n[[h:Werk]]\nDie Politeia.\n[[h3:Dialoge]]\nViele.")]
 
 
 class Modell:
@@ -255,7 +255,9 @@ class WikiUiTests(unittest.TestCase):
             self.importieren(page)
             page.click("#tabs [data-tab=stoebern]")
             self.assertTrue(page.locator("#qfilter").is_hidden())                    # eine Quelle: keine Auswahl nötig
-            page.fill("#q", "platon"); page.wait_for_selector(".wh-hit"); page.click(".wh-hit")
+            page.fill("#q", "platon"); page.wait_for_selector(".wh-hit")
+            self.assertNotIn("Abbildung", page.inner_text(".wh-hit"))               # Trefferauszug beginnt nicht mit einer Bildbeschriftung
+            self.assertIn("Schüler des Sokrates", page.inner_text(".wh-hit")); page.click(".wh-hit")
             page.wait_for_selector("#a-text h3.wh-h")
             self.assertEqual(page.inner_text("#a-text h3.wh-h"), "Werk"); self.assertEqual(page.inner_text("#a-text h4.wh-h"), "Dialoge")
             self.assertNotIn("[[h", page.inner_text("#a-text"))
