@@ -1,0 +1,177 @@
+{
+ "format": "wikiheinz-1",
+ "quelle": {
+  "id": "mein-wiki",
+  "name": "Mein Wiki"
+ },
+ "seiten": [
+  {
+   "titel": "Heinz UI – Mein Setup",
+   "text": "Die Übersicht über mein eigenes Heinz-UI-System. Von hier gehe ich zu den Anleitungen. Alle Seiten sind kurz und für mich geschrieben, nicht für andere Nutzer (dafür gibt es das Handbuch in der App).\n\n## Das Setup auf einen Blick\n\n```\n Pixel 9 Pro\n └─ Termux\n     ├─ Ollama          Port 11434   Modelle (qwen2.5:3b u. a.)\n     ├─ LiteRT-LM       Port 9379    Gemma (nur wenn installiert)\n     └─ server.py       Port 3000    liefert die Seiten, speichert in data/\n          ▲\n          └─ Browser oder App:  http://localhost:3000  (Hub)\n```\n\n| Was | Wert |\n|---|---|\n| Gerät | Pixel 9 Pro (Termux, Android) |\n| Projektordner am Handy | `~/AIUIheinz` |\n| Repo (maßgebliche Fassung) | GitHub `PythonHeinz/AIUIheinz`, Zweig `main` |\n| Klon am PC (nur lesen) | `%USERPROFILE%\\Toolsbyclaude\\AIUIheinz\\repo` |\n| Kurzbefehl | `heinz` (holt Update, startet alles) |\n| Oberfläche | `http://localhost:3000` |\n| Daten (nicht im Repo) | `~/AIUIheinz/data/` |\n\n## Wenn etwas ist\n\n- Alles weg nach Update oder Neustart: [[Termux: Server nach Update oder Neustart weg]]\n- Handy verloren oder neu: [[Neues Handy einrichten]]\n- Vorher vorsorgen: [[Heinz UI sichern und Daten retten]]\n- Befehle für Dateien: [[Termux: Dateien kopieren und suchen]]\n- Server starten und beenden: [[Termux: Server starten, prüfen, beenden]]\n\n## Merksätze\n\n- Erst `heinz`, dann nachdenken. Der Kurzbefehl startet alles Fehlende.\n- Mein Wiki und eigene Daten sind **nicht** im Repo und nicht im App-Backup. Sie extra sichern.\n- API-Schlüssel gehören in den Passwortmanager, nie in eine Wikiseite.\n\n#heinz #setup #termux",
+   "tags": [
+    "heinz",
+    "setup",
+    "termux"
+   ],
+   "links": [
+    "Termux: Server nach Update oder Neustart weg",
+    "Neues Handy einrichten",
+    "Heinz UI sichern und Daten retten",
+    "Termux: Dateien kopieren und suchen",
+    "Termux: Server starten, prüfen, beenden"
+   ],
+   "herkunft": null,
+   "erstellt": "2026-12-02",
+   "geaendert": "2026-12-02",
+   "typ": "begriff",
+   "domaene": "it_elektronik",
+   "kennzahlen": [
+    {
+     "key": "Seiten (server.py)",
+     "val": "3000",
+     "einheit": ""
+    },
+    {
+     "key": "Ollama",
+     "val": "11434",
+     "einheit": ""
+    },
+    {
+     "key": "LiteRT-LM",
+     "val": "9379",
+     "einheit": ""
+    }
+   ],
+   "medien": [],
+   "roh": ""
+  },
+  {
+   "titel": "Neues Handy einrichten",
+   "text": "Ziel: Auf einem neuen oder zurückgesetzten Handy läuft Heinz UI wieder wie vorher. Dauer etwa eine Stunde, mehr, wenn viele Modelle neu geladen werden. Vorher lesen: [[Heinz UI sichern und Daten retten]] (was du von der Sicherung brauchst).\n\n## Du brauchst\n\n- Termux aus **F-Droid** (nicht aus dem Play Store, dort ist es veraltet). Optional Termux:API aus derselben Quelle.\n- WLAN und Strom.\n- Die letzte Sicherungsdatei `heinz-ui-backup-<Datum>.json` und, falls vorhanden, Export von Mein Wiki und Ordner `data/` (auf dem PC oder in den Downloads).\n- API-Schlüssel aus dem Passwortmanager.\n\n## 1. Android vorbereiten\n\n1. Einstellungen › Akku › Termux: **Nicht eingeschränkt**.\n2. Entwickleroptionen: Beschränkungen für Unterprozesse deaktivieren (sonst beendet Android Ollama und Server, siehe [[Termux: Server nach Update oder Neustart weg]]).\n3. Termux öffnen, einmal `termux-setup-storage` eingeben und den Zugriff erlauben (Ordner `~/storage/downloads`).\n\n## 2. Projekt und Ollama\n\n```bash\npkg update -y && pkg install -y git python\ngit clone https://github.com/PythonHeinz/AIUIheinz.git ~/AIUIheinz\npkg install -y ollama\n```\n\nKurzbefehl einrichten, danach gilt: `heinz` startet alles.\n\n```bash\necho \"alias heinz='cd ~/AIUIheinz && git pull && bash start.sh'\" >> ~/.bashrc && source ~/.bashrc\n```\n\n## 3. Modelle laden\n\n```bash\nollama serve &          # falls Ollama noch nicht läuft\nollama pull qwen2.5:3b\nollama list\n```\n\nMeine weiteren Modelle trage ich hier ein: ______ (Vorlage: `ollama list` am alten Gerät oder der Abschnitt Modelle im Hub unter „Modelle“). Mit „Online erlauben“ lassen sich Ollama-Modelle auch in der App laden (Hub › Modelle › Verwalten).\n\n## 4. LiteRT-LM (nur wenn ich Gemma darüber nutze)\n\n1. `litert-lm` wie auf dem alten Gerät installieren (Befehl hier eintragen: ______).\n2. Modell importieren: `litert-lm import --from-huggingface-repo <Repo>`. In Termux bricht das nach dem Download mit `os has no attribute link` ab. Dann das Hilfsskript benutzen, das `os.link` abfängt (Ablage: ______; Hintergrund steht in `docs/agent/TECHNIK.md`).\n3. Gestartet wird LiteRT-LM von `start.sh` mit `--cors-origin http://localhost:3000`; ohne diesen Schalter blockiert der Browser die Aufrufe.\n\n## 5. Starten und Daten zurückholen\n\n```bash\nheinz\n```\n\n1. Browser: `http://localhost:3000`. Hub erscheint. Bei Bedarf „Zum Startbildschirm hinzufügen“ (App). App und Browsertab haben getrennten Speicher: die Sicherung in dem einspielen, den ich benutze.\n2. Dashboard › App › Info, Sicherung, Update › **Sicherung importieren**. Die Datei wählen und bestätigen. Der Import **ersetzt**, er mischt nicht.\n3. Fehlen Schlüssel (Sicherung ohne Haken gemacht): im Dashboard unter Verbindung & Datenschutz neu eintragen.\n4. WikiHeinz › Mein Wiki › **Wiederherstellen**: die Export-Datei (JSON) wählen.\n5. Wikipedia und andere Wissensquellen: `data/wiki/` vom PC zurückkopieren (siehe [[Termux: Dateien kopieren und suchen]]) oder die Wikipedia-Datei neu importieren. Der Server importiert Dateien im Ordner `data/wiki` selbst im Hintergrund.\n\n## Prüfen\n\n```bash\ncurl -s http://localhost:11434/api/tags | head -c 200     # Ollama antwortet\ncurl -s -o /dev/null -w \"%{http_code}\\n\" http://localhost:3000    # 200\n```\n\nIm Dashboard ein Modell wählen, „Hallo“ senden. Kommt eine Antwort, ist alles da. Danach das Dashboard-Menü, die Konfigurationen und die Zuweisung für den Heinz Chat ansehen (Teil der Sicherung).\n\n#heinz #termux #neues-handy #sicherung",
+   "tags": [
+    "heinz",
+    "termux",
+    "neues-handy",
+    "sicherung"
+   ],
+   "links": [
+    "Heinz UI sichern und Daten retten",
+    "Termux: Server nach Update oder Neustart weg",
+    "Termux: Dateien kopieren und suchen"
+   ],
+   "herkunft": null,
+   "erstellt": "2026-12-02",
+   "geaendert": "2026-12-02",
+   "typ": "anleitung",
+   "domaene": "it_elektronik",
+   "kennzahlen": [],
+   "medien": [],
+   "roh": ""
+  },
+  {
+   "titel": "Termux: Server nach Update oder Neustart weg",
+   "text": "**Symptom:** Nach einem Android-Update, Neustart oder langer Pause öffnet `localhost:3000` nicht, die Modellliste ist leer oder „Engine nicht erreichbar“.\n\n**Ursache:** Android beendet Prozesse in Termux (Neustart, Speicherdruck, Signal 9). Ollama, LiteRT-LM und `server.py` laufen dann nicht mehr. Die Daten sind nicht weg.\n\n## Schnell beheben\n\n```\n Termux öffnen\n      │\n      ▼\n   heinz            ← startet alles, was fehlt\n      │\n      ├─ „command not found“ ──► cd ~/AIUIheinz && bash start.sh\n      ├─ git pull schlägt fehl (kein Netz) ──► cd ~/AIUIheinz && bash start.sh\n      └─ läuft ──► Seite neu laden (http://localhost:3000)\n```\n\n1. Termux öffnen, `heinz` eingeben. `start.sh` hält das Handy wach, startet Ollama und LiteRT-LM (nur wenn sie nicht laufen) und danach den Seitenserver.\n2. Die Seite im Browser oder in der App **neu laden**. Android entlädt Seiten im Hintergrund, sie startet danach neu.\n3. Im Dashboard das Modell neu wählen, falls es nicht geladen wird.\n\n## Prüfen, was läuft\n\n```bash\npgrep -af ollama\npgrep -af \"litert-lm serve\"\npgrep -af server.py\ncurl -s -m 2 http://localhost:11434/api/tags | head -c 120\ncurl -s -m 2 -o /dev/null -w \"%{http_code}\\n\" http://localhost:3000\n```\n\nEine leere Ausgabe heißt: läuft nicht. Dann `heinz` (siehe [[Termux: Server starten, prüfen, beenden]]).\n\n## Wenn `heinz` nicht klappt\n\n| Meldung | Lösung |\n|---|---|\n| `heinz: command not found` | `.bashrc` ist weg oder Termux ist neu: Kurzbefehl neu einrichten (siehe [[Neues Handy einrichten]], Schritt 2) |\n| `git pull` meldet Konflikte oder lokale Änderungen | `cd ~/AIUIheinz && git status`; Änderungen sichern, dann `git stash` und `git pull` |\n| `python: not found`, `ollama: not found` oder Bibliotheksfehler nach einem Termux-Update | `pkg update && pkg upgrade -y`, dann `pkg install -y python ollama` |\n| Ollama startet, aber `ollama list` ist leer | Modelle fehlen: `ollama pull qwen2.5:3b` |\n| Alles da, aber Antworten sehr langsam | Termux war im Hintergrund oder zwei Modelle geladen: `ollama ps`, Modell mit `ollama stop <Name>` entladen, Termux sichtbar lassen |\n| Termux-Ordner `~/AIUIheinz` fehlt | Neu einrichten: [[Neues Handy einrichten]] |\n\n## Vorbeugen\n\n- Akku für Termux auf „Nicht eingeschränkt“, Entwickleroption für Unterprozesse bleibt aus (siehe [[Neues Handy einrichten]], Schritt 1).\n- Termux nicht aus der Übersicht wegwischen, solange Modelle laufen.\n- Vor größeren Updates sichern: [[Heinz UI sichern und Daten retten]].\n\n#heinz #termux #stoerung #server",
+   "tags": [
+    "heinz",
+    "termux",
+    "stoerung",
+    "server"
+   ],
+   "links": [
+    "Termux: Server starten, prüfen, beenden",
+    "Neues Handy einrichten",
+    "Heinz UI sichern und Daten retten"
+   ],
+   "herkunft": null,
+   "erstellt": "2026-12-02",
+   "geaendert": "2026-12-02",
+   "typ": "stoerung",
+   "domaene": "it_elektronik",
+   "kennzahlen": [],
+   "medien": [],
+   "roh": ""
+  },
+  {
+   "titel": "Termux: Dateien kopieren und suchen",
+   "text": "Die Befehle, die ich im Projekt wirklich brauche. Projektordner am Handy: `~/AIUIheinz`.\n\n## Orientieren\n\n| Ziel | Befehl |\n|---|---|\n| Wo bin ich? | `pwd` |\n| In einen Ordner | `cd ~/AIUIheinz` |\n| Eine Ebene hoch | `cd ..` |\n| Inhalt mit Größen | `ls -lh` |\n| Versteckte Dateien | `ls -la` |\n| Belegter Platz eines Ordners | `du -sh ~/AIUIheinz/data` |\n| Freier Speicher | `df -h ~` |\n\n## Zugriff auf die Handy-Ordner\n\nEinmalig `termux-setup-storage`. Danach liegen die Downloads unter `~/storage/downloads`, die Bilder unter `~/storage/pictures`.\n\n## Kopieren und verschieben\n\n```bash\ncp datei.txt ~/storage/downloads/              # eine Datei kopieren\ncp -r ~/AIUIheinz/data ~/storage/downloads/heinz-data   # Ordner kopieren\nmv alt.txt neu.txt                             # umbenennen\nmv datei.txt ~/storage/downloads/              # verschieben\nmkdir -p ~/AIUIheinz/data/wiki                 # Ordner anlegen\n```\n\n`rm datei` löscht **endgültig**, es gibt keinen Papierkorb. `rm -r` löscht Ordner samt Inhalt: vorher mit `ls` prüfen.\n\n## Vom Handy zum PC und zurück\n\n1. Handy per USB anschließen, Modus „Dateiübertragung“.\n2. Am Handy nach `~/storage/downloads` kopieren, am PC im Ordner „Download“ des Handys abholen.\n3. Zurück genauso: Datei in „Download“ legen, in Termux `cp ~/storage/downloads/datei ziel/`.\n4. Große Wissensdateien (zum Beispiel `wikipedia-de.jsonl.gz`) nach `~/AIUIheinz/data/wiki/` kopieren; der Server importiert sie im Hintergrund.\n\n## Suchen\n\n```bash\nfind ~/AIUIheinz -name \"*.md\"                              # Dateien nach Namen\nfind ~/AIUIheinz -name \"*wiki*\" -not -path \"*/data/*\"      # ohne Datenordner\nfind ~/AIUIheinz -mtime -1                                 # in den letzten 24 Stunden geändert\ngrep -rn \"Suchwort\" ~/AIUIheinz/docs                       # Text in Dateien\ngrep -rln \"Suchwort\" ~/AIUIheinz --include=\"*.js\"          # nur die Dateinamen\ngrep -rni \"suchwort\" ~/AIUIheinz/docs/agent/STAND.md       # ohne Groß/Klein\n```\n\nEinmal `pkg install -y ripgrep` macht `rg \"Suchwort\" ~/AIUIheinz` schneller und übersichtlicher.\n\n## Lesen und bearbeiten\n\n| Ziel | Befehl |\n|---|---|\n| Datei ansehen | `cat datei` oder seitenweise `less datei` (Beenden mit `q`) |\n| Anfang oder Ende | `head -20 datei`, `tail -20 datei` |\n| Live mitlesen | `tail -f datei` (Ctrl+C beendet) |\n| Bearbeiten | `nano datei` (Speichern Ctrl+O, Beenden Ctrl+X) |\n| Stand des Projekts | `cd ~/AIUIheinz && git status`, `git log --oneline -5` |\n\n## Am PC (nur lesen)\n\nDer Klon `%USERPROFILE%\\Toolsbyclaude\\AIUIheinz\\repo` wird nur gelesen. In der Eingabeaufforderung: `git pull` zum Aktualisieren, `dir /s /b *.md` listet Markdown-Dateien, `findstr /s /i /n \"Suchwort\" *.md` sucht Text.\n\nWeiter: [[Termux: Server starten, prüfen, beenden]], [[Heinz UI sichern und Daten retten]].\n\n#heinz #termux #befehle #dateien",
+   "tags": [
+    "heinz",
+    "termux",
+    "befehle",
+    "dateien"
+   ],
+   "links": [
+    "Termux: Server starten, prüfen, beenden",
+    "Heinz UI sichern und Daten retten"
+   ],
+   "herkunft": null,
+   "erstellt": "2026-12-02",
+   "geaendert": "2026-12-02",
+   "typ": "anleitung",
+   "domaene": "it_elektronik",
+   "kennzahlen": [],
+   "medien": [],
+   "roh": ""
+  },
+  {
+   "titel": "Termux: Server starten, prüfen, beenden",
+   "text": "Drei Dienste laufen in Termux. Normalfall: ein Befehl, `heinz`.\n\n| Dienst | Port | Zweck |\n|---|---|---|\n| `server.py` | 3000 | liefert die Seiten, speichert Dateien in `data/` |\n| Ollama | 11434 | Modelle |\n| LiteRT-LM | 9379 | Gemma-Modelle (nur wenn installiert) |\n\n## Starten\n\n```bash\nheinz\n```\n\nDas ist `cd ~/AIUIheinz && git pull && bash start.sh`. `start.sh` hält das Handy wach, startet Ollama und LiteRT-LM nur, wenn sie nicht laufen, beendet einen alten Seitenserver und startet ihn neu.\n\nOhne Update oder ohne Netz:\n\n```bash\ncd ~/AIUIheinz && bash start.sh\n```\n\nDer Seitenserver läuft im Vordergrund und belegt die Termux-Sitzung. Für weitere Befehle eine **zweite Sitzung** öffnen (von links wischen, „New session“).\n\nNur ein Dienst einzeln:\n\n```bash\nnohup ollama serve >/dev/null 2>&1 &\nnohup litert-lm serve --cors-origin http://localhost:3000 >/dev/null 2>&1 &\ncd ~/AIUIheinz && python server.py\n```\n\n## Prüfen\n\n```bash\ncurl -s -m 2 -o /dev/null -w \"Seiten %{http_code}\\n\" http://localhost:3000\ncurl -s -m 2 http://localhost:11434/api/tags | head -c 120\ncurl -s -m 2 http://127.0.0.1:9379/v1/models | head -c 120\nollama ps          # welches Modell ist geladen?\npgrep -af server.py\n```\n\nAntwort 200 beziehungsweise JSON heißt: läuft. Keine Ausgabe: läuft nicht (siehe [[Termux: Server nach Update oder Neustart weg]]).\n\n## Beenden\n\n| Was | Befehl |\n|---|---|\n| Seitenserver (Vordergrund) | in seiner Sitzung Ctrl+C |\n| Seitenserver (von woanders) | `pkill -f server.py` |\n| Ollama | `pkill ollama` |\n| LiteRT-LM | `pkill -f \"litert-lm serve\"` |\n| Ein Modell entladen | `ollama stop qwen2.5:3b` |\n| Handy wieder schlafen lassen | `termux-wake-unlock` |\n\nAlles auf einmal: `pkill -f server.py; pkill ollama; pkill -f \"litert-lm serve\"; termux-wake-unlock`\n\n## Hinweise\n\n- Es soll nur **ein** Modell im Speicher sein (`OLLAMA_MAX_LOADED_MODELS=1` setzt `start.sh`). Zwei große Modelle gleichzeitig führen zu Abstürzen (Signal 9).\n- Termux sichtbar lassen oder im Hintergrund mit Wake-Lock; mit Termux im Hintergrund sinkt das Tempo deutlich.\n- Optionen des Servers: `python server.py --vitals-interval 0` schaltet die Messwerte aus.\n\nVerwandt: [[Termux: Dateien kopieren und suchen]], [[Heinz UI – Mein Setup]].\n\n#heinz #termux #server #befehle",
+   "tags": [
+    "heinz",
+    "termux",
+    "server",
+    "befehle"
+   ],
+   "links": [
+    "Termux: Server nach Update oder Neustart weg",
+    "Termux: Dateien kopieren und suchen",
+    "Heinz UI – Mein Setup"
+   ],
+   "herkunft": null,
+   "erstellt": "2026-12-02",
+   "geaendert": "2026-12-02",
+   "typ": "anleitung",
+   "domaene": "it_elektronik",
+   "kennzahlen": [
+    {
+     "key": "Seiten (server.py)",
+     "val": "3000",
+     "einheit": ""
+    },
+    {
+     "key": "Ollama",
+     "val": "11434",
+     "einheit": ""
+    },
+    {
+     "key": "LiteRT-LM",
+     "val": "9379",
+     "einheit": ""
+    }
+   ],
+   "medien": [],
+   "roh": ""
+  },
+  {
+   "titel": "Heinz UI sichern und Daten retten",
+   "text": "Was ich regelmäßig sichern muss, damit ein verlorenes Handy ([[Neues Handy einrichten]]) nur Arbeit macht, aber nichts kostet. Gesichert wird **ohne Cloud**: Dateien auf den PC.\n\n## Was liegt wo\n\n| Inhalt | Wo | Gesichert durch |\n|---|---|---|\n| Programm | Repo `PythonHeinz/AIUIheinz` | GitHub (`git clone`) |\n| Unterhaltungen, Konfigurationen, Zuweisungen, Einstellungen | Speicher der App im Browser (und Spiegel auf dem Server) | **App-Sicherung** (Schritt 1) |\n| API-Schlüssel | App-Speicher | nur mit Haken in der Sicherung, sonst Passwortmanager |\n| Mein Wiki | App-Speicher von WikiHeinz | **eigener Export** (Schritt 2), nicht in der App-Sicherung |\n| Bücher und Markierungen (docHeinz) | App-Speicher | docHeinz-Export (Buch oder Notizen) |\n| Wikipedia, T4-Wiki, Bilder | `~/AIUIheinz/data/wiki/` | Ordner kopieren (Schritt 3) |\n| Tabellen, Messwerte | `~/AIUIheinz/data/` | Ordner kopieren (Schritt 3) |\n| Ollama-Modelle | `~/.ollama` | nicht sichern, neu laden |\n\n## 1. App-Sicherung\n\n1. Dashboard › App › Info, Sicherung, Update.\n2. Haken „API-Schlüssel einschließen“ nur setzen, wenn ich die Datei sicher aufbewahre. Haken „Bilder einschließen“ nach Bedarf.\n3. **Sicherung exportieren**. Es entsteht `heinz-ui-backup-<Datum>.json`.\n4. Datei zum PC kopieren (siehe [[Termux: Dateien kopieren und suchen]]).\n\nDer Import **ersetzt** den Stand auf dem Zielgerät, er mischt nicht.\n\n## 2. Mein Wiki exportieren\n\nWikiHeinz › Mein Wiki › Export (JSON) für das Wiederherstellen, Export (Markdown) zum Lesen. WikiHeinz meldet „Seit dem letzten Export geändert“, wenn es wieder Zeit ist.\n\n## 3. Datenordner kopieren\n\n```bash\ntermux-setup-storage          # einmalig\ncd ~/AIUIheinz\ntar czf ~/storage/downloads/heinz-data-$(date +%F).tar.gz data\n```\n\nWiederherstellen auf dem neuen Handy:\n\n```bash\ncd ~/AIUIheinz\ntar xzf ~/storage/downloads/heinz-data-<Datum>.tar.gz\n```\n\nDie Wikipedia-Datei ist am schnellsten aus der Sicherung zurück, das Neuholen des T4-Wikis mit Bildern dauert lange (445 MB).\n\n## Rhythmus\n\n- Nach größeren Änderungen an Konfigurationen: App-Sicherung.\n- Wöchentlich: Mein Wiki exportieren.\n- Vor Updates und vor jeder Reise: alles, plus Passwortmanager prüfen.\n\nDie Dateien am PC in einen Ordner `Heinz-Sicherung\\<Datum>` legen.\n\n#heinz #sicherung #backup",
+   "tags": [
+    "heinz",
+    "sicherung",
+    "backup"
+   ],
+   "links": [
+    "Neues Handy einrichten",
+    "Termux: Dateien kopieren und suchen"
+   ],
+   "herkunft": null,
+   "erstellt": "2026-12-02",
+   "geaendert": "2026-12-02",
+   "typ": "anleitung",
+   "domaene": "it_elektronik",
+   "kennzahlen": [],
+   "medien": [],
+   "roh": ""
+  }
+ ]
+}
