@@ -421,7 +421,7 @@ for (const fk of [0.5, 2]) {
         ctx, page = self.seite()
         try:
             page.click("#ansicht [data-a='song']"); page.wait_for_selector("#so-spuren .so-kopf2")
-            self.assertFalse(page.is_visible("#so-matrix")); self.assertFalse(page.is_visible("#so-pal")); self.assertFalse(page.is_visible("#so-spuren .so-extra >> nth=0")); page.click("#so-spuren .so-mehr >> nth=0"); self.assertTrue(page.is_visible("#so-spuren .so-extra >> nth=0")); self.assertEqual(page.get_attribute("#so-spuren .so-mehr >> nth=0", "aria-expanded"), "true");   # Regler klappen über ⋯ auf
+            self.assertTrue(page.is_visible("#so-matrix")); self.assertTrue(page.is_visible("#so-pal")); self.assertFalse(page.is_visible("#so-spuren .so-extra >> nth=0")); page.click("#so-spuren .so-mehr >> nth=0"); self.assertTrue(page.is_visible("#so-spuren .so-extra >> nth=0")); self.assertEqual(page.get_attribute("#so-spuren .so-mehr >> nth=0", "aria-expanded"), "true");   # Regler klappen über ⋯ auf
             self.assertIn("sideways", page.inner_text("#song .so-drehen"))
             self.assertEqual(page.eval_on_selector_all("#so-spuren .so-kopf2", "e => e.length"), 8)
             page.click("#so-spuren .so-lp >> nth=0"); self.assertEqual(page.get_attribute("#so-spuren .so-lp >> nth=0", "aria-pressed"), "true")
@@ -431,7 +431,7 @@ for (const fk of [0.5, 2]) {
             r = page.evaluate("""async () => { const S = await import('/tools/heinzpad/ui/state.js'), sp = S.S.set.arr.spuren; return [sp[0].schleife, sp[1].sperre, sp[2].pan, sp[2].filter]; }""")
             self.assertEqual(r, [True, True, -0.5, 0.4])
             page.set_viewport_size({"width": 803, "height": 426})   # Querformat: Raster sichtbar, Mischpult-Zeile weg
-            self.assertTrue(page.is_visible("#so-matrix")); self.assertTrue(page.is_visible("#so-pal")); self.assertTrue(page.is_visible("#so-spuren .so-extra >> nth=0"))   # in Spur 1 aufgeklappt (Zustand bleibt beim Drehen)
+            self.assertTrue(page.is_visible("#so-matrix")); self.assertTrue(page.is_visible("#so-pal")); self.assertTrue(page.is_visible("#so-spuren .so-extra >> nth=2"))   # in Spur 3 aufgeklappt (Zustand bleibt beim Drehen)
             self.assertEqual(self.fehler, [])
         finally:
             ctx.close()
@@ -631,7 +631,7 @@ for (const fk of [0.5, 2]) {
         try:
             page.click("#ansicht [data-a='song']"); page.wait_for_selector("#so-innen .so-zeile")
             self.assertEqual(page.eval_on_selector_all("#so-innen .so-zeile", "e => e.length"), 8); self.assertEqual(page.eval_on_selector_all("#so-spuren .so-kopf2", "e => e.length"), 8)
-            self.assertTrue(page.is_disabled("#so-play")); self.assertIn("pattern or clip", page.inner_text("#so-info"))
+            self.assertTrue(page.is_disabled("#so-play", strict=False)); self.assertIn("pattern or clip", page.inner_text("#so-info"))
             # P01 ist vorgewählt: Takt 1 und 2 in Spur 1, Spur 2 Takt 3
             z0 = page.locator("#so-innen .so-zeile >> nth=0"); zk = lambda x: z0.click(position={"x": x, "y": 30})
             zk(20); zk(60)
@@ -644,7 +644,7 @@ for (const fk of [0.5, 2]) {
             zk(20); page.fill("#so-klon-n", "5"); self.assertIn("5", page.inner_text("#so-klon-go")); page.click("#so-klon-go")
             self.assertEqual(page.eval_on_selector_all("#so-innen .so-zeile >> nth=0 >> .so-blk", "e => e.length"), 5)
             # Startmarke, Umbenennen, Mute, Solo
-            page.click("#so-innen .so-lz >> nth=2"); self.assertIn("Play song from bar 3", page.inner_text("#so-play"))
+            page.click("#so-innen .so-lz >> nth=2"); self.assertIn("Play song from bar 3", page.text_content("#so-play"))
             page.click("#so-spuren .so-kopf2 >> nth=1 >> .so-name"); page.fill("#so-spuren input.so-name", "BASS"); page.keyboard.press("Enter")
             self.assertEqual(page.inner_text("#so-spuren .so-kopf2 >> nth=1 >> .so-name"), "BASS")
             page.click("#so-spuren .so-m >> nth=0"); self.assertEqual(page.get_attribute("#so-spuren .so-m >> nth=0", "aria-pressed"), "true")
@@ -654,9 +654,9 @@ for (const fk of [0.5, 2]) {
             self.assertEqual(page.eval_on_selector_all("#so-innen .so-zeile >> nth=1 >> .so-blk", "e => e.map((x) => x.textContent)"), ["P02"])
             # Song abspielen, endet von selbst, Kopf läuft
             page.click("#so-spuren .so-m >> nth=0"); page.click("#so-spuren .so-s >> nth=1"); page.click("#so-innen .so-lz >> nth=0")
-            page.click("#so-play"); page.wait_for_function("document.getElementById('so-play').classList.contains('lauf')", timeout=6000)
+            page.click("#play"); page.wait_for_function("document.getElementById('so-play').classList.contains('lauf')", timeout=6000)
             page.wait_for_function("document.getElementById('so-kopf') && !document.getElementById('so-kopf').hidden", timeout=8000)
-            page.click("#so-play"); page.wait_for_function("!document.getElementById('so-play').classList.contains('lauf')", timeout=6000)
+            page.click("#play"); page.wait_for_function("!document.getElementById('so-play').classList.contains('lauf')", timeout=6000)
             # Leeren (zweimal tippen)
             page.click("#so-leeren"); self.assertEqual(page.eval_on_selector_all("#so-innen .so-blk", "e => e.length"), 6); page.click("#so-leeren"); self.assertEqual(page.eval_on_selector_all("#so-innen .so-blk", "e => e.length"), 0)
             self.assertEqual(self.fehler, [])
@@ -689,10 +689,10 @@ for (const fk of [0.5, 2]) {
             page.click("#ansicht [data-a='song']"); page.wait_for_selector("#so-innen .so-zeile")
             page.click("#so-innen .so-lz >> nth=1")   # Startmarke Takt 2
             page.click("#so-spuren .so-r >> nth=2"); self.assertEqual(page.get_attribute("#so-spuren .so-r >> nth=2", "aria-pressed"), "true")
-            self.assertIn("Record track 3 from bar 2", page.inner_text("#so-play"))
-            page.click("#so-play")
+            self.assertIn("Record track 3 from bar 2", page.text_content("#so-play"))
+            page.click("#play")
             page.wait_for_function("document.getElementById('so-info').textContent.includes('Recording track 3')", timeout=9000)
-            page.wait_for_timeout(1500); page.click("#so-play")
+            page.wait_for_timeout(1500); page.click("#play")
             page.wait_for_function("document.querySelectorAll('#so-innen .so-zeile')[2].querySelectorAll('.so-blk').length === 1", timeout=9000)
             self.assertIn("recorded", page.inner_text("#msg"))
             self.assertEqual(page.eval_on_selector("#so-innen .so-zeile >> nth=2 >> .so-blk", "e => e.style.left"), "41px")   # Takt 2 = 40 px + 1

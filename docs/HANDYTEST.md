@@ -688,3 +688,5 @@ Voraussetzung: `git pull`, `bash start.sh`. Dateien aus `~/storage/downloads` na
 
 - WH5c: iFixit-Volltext einfügen, „Mit KI sortieren“ (Cloud-Modell): fünf Schritte erwartet. Bei Abweichung unter „Antworten des Modells“ nachsehen und die Antwort an Claude geben. (Nur simuliert getestet.)
 - HP1.45 Farbgebung: Editor, Looper, Song und Menü (☰) sind durchgehend creme/Blech statt grau; nur Displays, Matrix und Pads dunkel. Fällt noch etwas Graues auf?
+
+- HP1.46 Song-Pult (Hochformat): Zeitleiste oben (Clip/Pattern wählen, Takt antippen, Block erscheint), 8 Kanalzüge: Fader senkrecht gut zu bedienen? M/S/● reagieren, ⋯ öffnet Schublade; PLAY im Kopf startet den Song.

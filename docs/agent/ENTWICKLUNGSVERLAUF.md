@@ -1796,3 +1796,7 @@ Wunsch des Entwicklers: kleine Anleitungen für ihn selbst im Wiki-Format, durch
 - `body.hp-body` überschreibt die Theme-Variablen mit der Creme-Palette; `.lo-spur`, `#song`, `.hp-drawer` sind Blechplatten mit dunkler Beschriftung. Dunkel bleibt nur für Displays (LCD, VU, Wellenfenster, Step-Matrix, Pads).
 - Tests: 43 grün (Playwright, simuliert; nicht am Gerät geprüft).
 - Erfassen-Tab: „Sortieren“ (Regeln) steht vorn und ist hervorgehoben, „Mit KI sortieren“ daneben; Hilfezeile sagt, wann welcher Weg passt. Nur simuliert getestet.
+
+### heinzPAD Etappe 4: Song als Mischpult (Strang AIUIheinz-Soundboard)
+- Hochformat: 8 Kanalzüge nebeneinander (Farbstreifen, runde Metalltasten M/S/●, senkrechter Fader, ⋯ öffnet Schublade mit Loop/Sperre/Leeren/Pan/Filter, jeweils nur eine offen). Darüber Mini-Zeitleiste (Blöcke antippen/setzen, Startmarke, Wischen) und die Palette. Querformat unverändert (Arrangement-Raster).
+- Doppeltes PLAY im Song ausgeblendet (`#so-play` bleibt für das Kopf-Panel im DOM). Tests angepasst; 43 grün, nur simuliert.

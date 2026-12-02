@@ -762,3 +762,38 @@ body.hp-body { --bg: #d8cfb6; --surf: #e2dac3; --card: #e4dcc6; --line: #b3aa92;
 #looper .lo-einst { color: #8a4b00; }
 /* Beschriftungen wie aufgedruckt */
 .lo-kopf b, .hp-kvol span, .mu-etikett, .mu-kititel { letter-spacing: .1em; }
+
+/* ---- Etappe 4: Song als Mischpult (8 Kanalzüge) + Mini-Zeitleiste (Hochformat) ---- */
+#so-play { display: none !important; }   /* PLAY/STOP sitzen im Kopf-Panel */
+@media (orientation: portrait) {
+    #song .so-raster { display: contents; }
+    #song .so-matrix { display: block; order: 3; border: 2px solid var(--hp-kante); border-radius: 6px; background: #1b1710; box-shadow: inset 0 2px 6px rgba(0,0,0,.6); overflow-x: auto; overflow-y: hidden; flex: 0 0 auto; }
+    #song .so-klon { order: 4; } #song .so-studio { display: block; order: 5; } #song .so-spuren { order: 6; }
+    #song .so-lineal, #song .so-lz { height: 22px; } #song .so-lz small { display: none; } #song .so-lz b { font-size: .6rem; }
+    #song .so-lineal { background: #2a2418; } #song .so-lz { color: #b8ad90; border-left-color: #4a4230; } #song .so-lz.vier { color: #ffd27a; border-left-color: #8a7a50; }
+    #song .so-zeile { height: 20px; border-bottom: 1px solid #3a3322; background: #1b1710; }
+    #song .so-blk { top: 2px; bottom: 2px; font-size: .5rem; padding: 0 2px; border-radius: 2px; }
+    #song .so-blk .so-x, #song .so-zeile.stumm { opacity: .45; }
+    /* Pult */
+    #song .so-spuren { position: relative; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; padding: 8px 6px 8px; border: 2px solid var(--hp-kante); border-radius: 8px; background: linear-gradient(#e6dec9, #cfc6ac); box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 2px 4px rgba(0,0,0,.35); }
+    #song .so-kopf2 { height: auto; padding: 0 0 6px; gap: 6px; flex-direction: column; align-items: center; justify-content: flex-start; border: 0; border-top: 5px solid var(--c); border-radius: 3px; background: rgba(0,0,0,.06); box-shadow: inset 1px 0 0 rgba(255,255,255,.4), inset -1px 0 0 rgba(0,0,0,.12); }
+    #song .so-r1, #song .so-r2 { display: contents; }
+    #song .so-kopf2 .so-name { order: 1; flex: 0 0 auto; width: 100%; min-height: 22px; font-size: .55rem; text-align: center; padding: 3px 0 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #2c2a24; }
+    #song .so-kopf2 input.so-name { width: 100%; }
+    #song .so-kopf2 button.so-m, #song .so-kopf2 button.so-s, #song .so-kopf2 button.so-r, #song .so-kopf2 button.so-mehr {
+        flex: 0 0 34px; width: 34px; min-height: 34px; height: 34px; padding: 0; border-radius: 50%; border: 1px solid #6c6450; font: 800 .7rem var(--font); color: #2c2a24;
+        background: radial-gradient(circle at 35% 30%, #f4efe0, #b9b09a 70%); box-shadow: 0 2px 0 #6c6450, 0 3px 4px rgba(0,0,0,.35), inset 0 1px 0 #fff; }
+    #song .so-kopf2 .so-m { order: 2; } #song .so-kopf2 .so-s { order: 3; } #song .so-kopf2 .so-r { order: 4; color: #b00020; } #song .so-kopf2 .so-mehr { order: 7; }
+    #song .so-kopf2 .so-m[aria-pressed="true"] { background: radial-gradient(circle at 35% 30%, #ffd27a, #e08a00 75%); border-color: #8a4a00; box-shadow: 0 0 8px #ffa000, 0 1px 0 #6c6450; }
+    #song .so-kopf2 .so-s[aria-pressed="true"] { background: radial-gradient(circle at 35% 30%, #fff3a0, #d9b800 75%); border-color: #8a7400; box-shadow: 0 0 8px #ffd500, 0 1px 0 #6c6450; }
+    #song .so-kopf2 .so-r[aria-pressed="true"] { background: radial-gradient(circle at 35% 30%, #ff8a8a, #d01818 75%); color: #fff; border-color: #700; box-shadow: 0 0 8px #ff2a2a, 0 1px 0 #6c6450; }
+    #song .so-kopf2.armiert { box-shadow: none; }
+    #song .so-fader { order: 5; flex: 0 0 auto; width: 34px; height: 132px; min-width: 0; justify-content: center; border-radius: 4px; background: linear-gradient(90deg, transparent calc(50% - 2px), #2a2418 calc(50% - 2px), #2a2418 calc(50% + 2px), transparent calc(50% + 2px)); }
+    #song .so-meter { display: none; }
+    #song .so-kopf2 .so-pegel { writing-mode: vertical-lr; direction: rtl; -webkit-appearance: slider-vertical; appearance: slider-vertical; width: 34px; height: 132px; margin: 0; accent-color: #5f5842; touch-action: pan-x; }
+    #song .so-kopf2 .so-extra { display: none; }
+    #song .so-kopf2.offen .so-extra { display: flex; position: absolute; left: 0; right: 0; top: 100%; margin-top: 6px; z-index: 8; flex-wrap: wrap; gap: 6px; padding: 8px; border: 2px solid var(--hp-kante); border-radius: 8px; background: linear-gradient(#e6dec9, #cfc6ac); box-shadow: 0 6px 14px rgba(0,0,0,.45); }
+    #song .so-kopf2 .so-mehr[aria-expanded="true"] { background: radial-gradient(circle at 35% 30%, #ffd27a, #e08a00 75%); }
+    #song .so-kopf2 .so-lp, #song .so-kopf2 .so-l, #song .so-kopf2 .so-weg { flex: 1 1 0; min-height: 40px; color: #2c2a24; }
+    #song .so-reg small { color: #2c2a24; }
+}

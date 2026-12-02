@@ -66,7 +66,7 @@ function raster() {
         const vo = document.createElement('input'); vo.type = 'range'; vo.min = '0'; vo.max = '100'; vo.value = String(Math.round(sp.vol * 100)); vo.className = 'so-pegel'; vo.setAttribute('aria-label', t('soPegel')); vo.title = t('soPegel');
         vo.addEventListener('input', () => { sp.vol = +vo.value / 100; mischen(); }); vo.addEventListener('change', () => sichern());
         const fad = document.createElement('div'); fad.className = 'so-fader'; const mess = document.createElement('i'); mess.className = 'so-meter'; fad.append(mess, vo);
-        const r2 = document.createElement('div'); r2.className = 'so-r2'; const me = mk('\u22EF', 'so-mehr', t('soMehr')); me.setAttribute('aria-expanded', offen.has(i) ? 'true' : 'false'); me.addEventListener('click', () => { if (offen.has(i)) offen.delete(i); else offen.add(i); raster(); }); r2.append(rc, fad, me);
+        const r2 = document.createElement('div'); r2.className = 'so-r2'; const me = mk('\u22EF', 'so-mehr', t('soMehr')); me.setAttribute('aria-expanded', offen.has(i) ? 'true' : 'false'); me.addEventListener('click', () => { if (offen.has(i)) offen.delete(i); else { offen.clear(); offen.add(i); } raster(); }); r2.append(rc, fad, me);
         // Mischpult (Hochformat): Schleife/1×, Sperre, Pan und Filter
         const lp = mk(sp.schleife ? '\u{1F501} Loop' : '1\u00D7', 'so-lp', t('soSchleife')); lp.setAttribute('aria-pressed', sp.schleife ? 'true' : 'false');
         lp.addEventListener('click', () => { sp.schleife = !sp.schleife; sichern(); raster(); });
