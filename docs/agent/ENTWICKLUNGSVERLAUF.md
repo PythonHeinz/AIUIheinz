@@ -1840,4 +1840,5 @@ Wunsch des Entwicklers: kleine Anleitungen für ihn selbst im Wiki-Format, durch
 - Looper Querformat: kurze Status-Texte (KEIN MUSTER / BEREIT), Umschalten beim Drehen.
 - Tests: 43 grün (simuliert).
 - Handytest: Mit Server-Import blendet die App den Browser-Datei-Import aus, der Handbuch-Import war dadurch nicht erreichbar. Eigener, immer sichtbarer Block „Handbuch oder Sammlung importieren“ (`#f-buch`) im Quellen-Reiter. Nur simuliert getestet.
+- Handbuch-Import akzeptiert jede wikiheinz-1-Datei: trägt sie „Mein Wiki“ oder keine Quelle (Export, Agent), entstehen Name und ID der Quelle aus dem Dateinamen; Mein Wiki bleibt unberührt. Nur simuliert getestet.
 

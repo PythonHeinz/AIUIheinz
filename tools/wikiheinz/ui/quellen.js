@@ -47,7 +47,7 @@ async function buchImportieren(file) {                          // Handbuch-JSON
     let text; try { text = await file.text(); } catch (e) { return false; }
     if (!/"format"\s*:\s*"wikiheinz-1"/.test(text.slice(0, 400))) return false;
     S.laeuft = true;
-    try { const r = await importiereBuch(S.sp, text); msg(t(r.ersetzt ? 'bookUpdated' : 'bookDone', { n: zahl(r.n), name: r.quelle.name }), 'ok'); }
+    try { const r = await importiereBuch(S.sp, text, file.name); msg(t(r.ersetzt ? 'bookUpdated' : 'bookDone', { n: zahl(r.n), name: r.quelle.name }), 'ok'); }
     catch (e) { msg(t('restoreFail', { why: e.message }), 'err'); }
     S.laeuft = false; await ladeQuellen(); speicherInfo(); return true;
 }

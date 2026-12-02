@@ -89,6 +89,7 @@ test('Handbuch als eigene Quelle: schreibgeschützt, gegliedert, ersetzbar, Mein
     assert.equal((await W.seiten(sp, Q)).length, 1, 'Mein Wiki bekommt nichts');
     const r2 = await W.importiereBuch(sp, json); assert.equal(r2.ersetzt, true); assert.equal((await sp.alle('heinz-handbuch')).length, r.n, 'zweiter Import ersetzt statt zu verdoppeln');
     await sp.quelleLoeschen('heinz-handbuch'); assert.equal((await sp.alle('heinz-handbuch')).length, 0); assert.equal((await W.seiten(sp, Q)).length, 1);
-    await assert.rejects(() => W.importiereBuch(sp, '{"format":"wikiheinz-1","quelle":{"id":"mein-wiki"},"seiten":[]}'), /Mein Wiki/);
+    const ex = await W.importiereBuch(sp, '{"format":"wikiheinz-1","quelle":{"id":"mein-wiki","name":"Mein Wiki"},"seiten":[{"titel":"A","text":"x"}]}', 'heinz-handbuch.json');
+    assert.equal(ex.quelle.id, 'heinz-handbuch'); assert.equal(ex.quelle.name, 'Heinz Handbuch'); assert.equal((await W.seiten(sp, Q)).length, 1, 'ein Mein-Wiki-Export landet als eigene Quelle, nicht in Mein Wiki');
     await assert.rejects(() => W.importiereBuch(sp, 'kein json'), /nicht lesbar/);
 });
