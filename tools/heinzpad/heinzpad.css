@@ -813,3 +813,42 @@ body.hp-body { --bg: #d8cfb6; --surf: #e2dac3; --card: #e4dcc6; --line: #b3aa92;
     #song .so-tag .so-tm[aria-pressed="true"] { background: linear-gradient(#ffd27a, #e08a00); } #song .so-tag .so-ts[aria-pressed="true"] { background: linear-gradient(#fff3a0, #d9b800); }
     #song .so-zeile { cursor: pointer; }
 }
+
+/* ---- Song Querformat: dunkles Studio-Raster, feste Spur-Kopfspalte, Spur-Schublade ---- */
+@media (orientation: landscape) {
+    #song .so-raster { border: 2px solid var(--hp-kante); border-radius: 6px; background: #1b1710; box-shadow: inset 0 2px 6px rgba(0,0,0,.6); overflow: hidden; }
+    #song .so-matrix { background: #1b1710; } #song .so-lk { display: none; }
+    #song .so-lineal, #song .so-lz { height: 22px; } #song .so-lz small { display: none; } #song .so-lz b { font-size: .62rem; }
+    #song .so-lineal { background: #2a2418; overflow: visible; border-bottom-color: #3a3322; } #song .so-lz { color: #b8ad90; border-left-color: #4a4230; } #song .so-lz.vier { color: #ffd27a; border-left-color: #8a7a50; }
+    #song .so-zeile { height: 26px; border-bottom: 1px solid #3a3322; background: #1b1710; }
+    #song .so-blk { top: 3px; bottom: 3px; font-size: .62rem; padding: 0 4px; border-radius: 2px; }
+    #song .so-tag { display: flex; position: sticky; left: 0; z-index: 5; width: 112px; height: 100%; box-sizing: border-box; align-items: center; gap: 3px; padding: 0 4px; background: linear-gradient(#e6dec9, #cfc6ac); border-right: 2px solid #6c6450; border-bottom: 1px solid #a39a82; float: left; }
+    #song .so-tag b { flex: 1 1 0; min-width: 0; font: 800 .6rem var(--font); color: #2c2a24; white-space: nowrap; overflow: visible; cursor: pointer; }
+    #song .so-lineal .so-tag { position: sticky; left: 0; height: 22px; font: 800 .55rem var(--font); color: #5f5842; justify-content: center; }
+    #song .so-tag button { flex: 0 0 20px; width: 20px; height: 20px; padding: 0; border-radius: 4px; border: 1px solid #6c6450; font: 800 .62rem var(--font); color: #2c2a24; background: linear-gradient(#f4efe0, #b9b09a); box-shadow: 0 1px 0 #6c6450; min-height: 0; }
+    #song .so-tag .so-tm[aria-pressed="true"] { background: linear-gradient(#ffd27a, #e08a00); } #song .so-tag .so-ts[aria-pressed="true"] { background: linear-gradient(#fff3a0, #d9b800); }
+    #song .so-tag .so-tr { color: #b00020; } #song .so-tag .so-tr[aria-pressed="true"] { background: linear-gradient(#ff8a8a, #d01818); color: #fff; }
+    /* linke Spalte wird zur Schublade */
+    #song .so-spuren { display: none; }
+    #song .so-spuren.offen-an { display: block; position: fixed; left: 8px; right: 8px; bottom: 8px; z-index: 30; flex: none; padding: 8px; border: 2px solid var(--hp-kante); border-radius: 8px; background: linear-gradient(#e6dec9, #cfc6ac); box-shadow: 0 6px 16px rgba(0,0,0,.55); }
+    #song .so-kopf2:not(.offen) { display: none; }
+    #song .so-kopf2.offen { height: auto; flex-wrap: wrap; border: 0; background: transparent; padding: 0; gap: 6px; }
+    #song .so-kopf2.offen .so-r1 { flex: 1 1 40%; } #song .so-kopf2.offen .so-r2 { flex: 1 1 55%; }
+    #song .so-kopf2.offen .so-mehr { display: block; flex: 0 0 34px; min-height: 30px; }
+    #song .so-kopf2.offen button.so-m, #song .so-kopf2.offen button.so-s, #song .so-kopf2.offen button.so-r { flex: 0 0 38px; min-height: 34px; }
+    #song .so-kopf2.offen .so-extra { display: flex; flex: 1 1 100%; flex-wrap: wrap; gap: 6px; }
+    #song .so-kopf2.offen .so-lp, #song .so-kopf2.offen .so-l, #song .so-kopf2.offen .so-weg { flex: 1 1 60px; min-height: 34px; color: #2c2a24; }
+    #song .so-kopf2.offen .so-reg { flex: 1 1 45%; display: flex; align-items: center; gap: 6px; } #song .so-reg small { flex: 0 0 44px; color: #2c2a24; } #song .so-reg input { flex: 1; min-width: 0; }
+    /* kompakt unten */
+    #song .so-klon { margin: 2px 0; gap: 4px; flex-wrap: nowrap; } #song .so-klon-info { flex: 1 1 auto; white-space: nowrap; } #song .so-klon .pill { min-height: 32px; padding: 0 8px; } #so-klon-n { min-height: 32px !important; width: 52px !important; }
+    #song .so-grp { flex-basis: auto; padding-right: 8px; border: 0; } #song .so-pal { gap: 4px; align-items: center; } #song .so-chip { min-height: 32px; padding: 0 8px; }
+    .hp-lcd input { width: 5.8ch; }
+}
+/* Hardware-Aktionstasten (Song) */
+#song .so-klon .pill, #song .so-spiel2 .pill, #song .so-buendel .pill, #song .so-werk .pill {
+    border-radius: 4px; border: 1px solid #2d2c27; text-transform: uppercase; letter-spacing: .05em; font: 800 .66rem var(--font); color: #2c2a24; padding: 0 10px;
+    background: linear-gradient(#f4efe0, #b9b09a); box-shadow: 0 3px 0 #3b3a33, 0 5px 4px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.6); }
+#song .so-klon .pill:active, #song .so-spiel2 .pill:active, #song .so-buendel .pill:active { transform: translateY(2px); box-shadow: 0 1px 0 #3b3a33, inset 0 1px 0 rgba(255,255,255,.4); }
+#song .so-klon .pill.hp-blau { background: linear-gradient(#7fdc96, #3fae5c); color: #06240f; }
+#song .so-klon .pill.danger, #song .so-spiel2 .pill.danger, #song .so-buendel .pill.danger { background: linear-gradient(#ff8a80, #d8322a); color: #fff; text-shadow: 0 -1px 0 rgba(0,0,0,.3); }
+#song .so-klon .pill:disabled, #song .so-spiel2 .pill:disabled, #song .so-buendel .pill:disabled { opacity: .45; }

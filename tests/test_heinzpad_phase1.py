@@ -485,7 +485,7 @@ for (const fk of [0.5, 2]) {
             page.click("#so-werk-song"); page.wait_for_function("document.querySelectorAll('#so-pal .so-cl').length === 2", timeout=8000)
             r = page.evaluate("""async () => { const S = await import('/tools/heinzpad/ui/state.js'); return { c: S.S.set.clips.map((x) => x.name + ':' + x.dauer), b: S.S.set.arr.spuren.map((x) => x.bloecke.length) }; }""")
             self.assertTrue(r["c"][1].startswith("KI X FX:2")); self.assertEqual(r["b"][1], 1)   # Original-Clip liegt auf Spur 1, der bearbeitete auf Spur 2
-            self.assertIn("track 2", page.inner_text("#msg")); page.click("#so-werk-zu"); self.assertTrue(page.is_hidden("#so-werk"))
+            self.assertIn("track 3", page.inner_text("#msg")); page.click("#so-werk-zu"); self.assertTrue(page.is_hidden("#so-werk"))
             self.assertEqual(self.fehler, [])
         finally:
             ctx.close()
@@ -542,7 +542,7 @@ for (const fk of [0.5, 2]) {
                 await So.clipUebernehmen({ daten: new Float32Array(44100 * 2).map((_, i) => Math.sin(i / 9) * 0.5), rate: 44100, name: 'Frei', ki: false }); }""")
             page.evaluate("""async () => { const S = await import('/tools/heinzpad/ui/state.js'); S.S.set.arr.spuren[1].bloecke = []; }""")   # „Frei“ bleibt ohne Block
             page.click("#ansicht [data-a='song']"); page.wait_for_selector("#so-pal .so-cl")
-            page.click("#so-pal .so-p >> nth=0"); page.locator("#so-innen .so-zeile >> nth=0").click(position={"x": 90, "y": 12})   # Pattern P01 auf Spur 1
+            page.click("#so-pal .so-p >> nth=0"); page.locator("#so-innen .so-zeile >> nth=0").click(position={"x": 132, "y": 12})   # Pattern P01 auf Spur 1
             with page.expect_download(timeout=20000) as d:
                 page.click("#so-zip")
             pfad = tempfile.mkdtemp() + "/t.heinzsong.zip"; d.value.save_as(pfad); self.assertTrue(d.value.suggested_filename.endswith(".heinzsong.zip"))
@@ -594,9 +594,9 @@ for (const fk of [0.5, 2]) {
             page.evaluate("""async () => { const So = await import('/tools/heinzpad/ui/song.js'); for (const n of ['A', 'B']) await So.clipUebernehmen({ daten: new Float32Array(44100 * 2).map((_, i) => Math.sin(i / 15) * 0.5), rate: 44100, name: 'Clip ' + n, ki: false }); }""")
             page.click("#ansicht [data-a='song']"); page.wait_for_selector("#so-innen .so-blk")
             self.assertEqual(page.eval_on_selector_all(".so-blk", "e => e.length"), 2)
-            page.click("#so-spuren .so-mehr >> nth=0"); self.assertTrue(page.is_visible("#so-spuren .so-weg >> nth=0"))
-            page.click("#so-spuren .so-weg >> nth=0"); self.assertEqual(page.eval_on_selector_all(".so-blk", "e => e.length"), 2); self.assertIn("Tap the bin again", page.inner_text("#msg"))   # erst Rückfrage
-            page.click("#so-spuren .so-weg >> nth=0"); self.assertEqual(page.eval_on_selector_all(".so-blk", "e => e.length"), 1); self.assertEqual(page.eval_on_selector_all("#so-pal .so-cl", "e => e.length"), 2)   # Block weg, Clips bleiben
+            page.click("#so-innen .so-tn >> nth=1"); self.assertTrue(page.is_visible("#so-spuren .so-weg >> nth=1"))
+            page.click("#so-spuren .so-weg >> nth=1"); self.assertEqual(page.eval_on_selector_all(".so-blk", "e => e.length"), 2); self.assertIn("Tap the bin again", page.inner_text("#msg"))   # erst Rückfrage
+            page.click("#so-spuren .so-weg >> nth=1"); self.assertEqual(page.eval_on_selector_all(".so-blk", "e => e.length"), 1); self.assertEqual(page.eval_on_selector_all("#so-pal .so-cl", "e => e.length"), 2)   # Block weg, Clips bleiben
             page.click("#ansicht [data-a='looper']"); self.assertTrue(page.is_disabled("#lo-t2-weg"))
             self.assertEqual(self.fehler, [])
         finally:
@@ -633,29 +633,29 @@ for (const fk of [0.5, 2]) {
             self.assertEqual(page.eval_on_selector_all("#so-innen .so-zeile", "e => e.length"), 8); self.assertEqual(page.eval_on_selector_all("#so-spuren .so-kopf2", "e => e.length"), 8)
             self.assertTrue(page.is_disabled("#so-play", strict=False)); self.assertIn("pattern or clip", page.inner_text("#so-info"))
             # P01 ist vorgewählt: Takt 1 und 2 in Spur 1, Spur 2 Takt 3
-            z0 = page.locator("#so-innen .so-zeile >> nth=0"); zk = lambda x: z0.click(position={"x": x, "y": 30})
-            zk(20); zk(60)
+            z0 = page.locator("#so-innen .so-zeile >> nth=0"); zk = lambda x: z0.click(position={"x": x, "y": 12})
+            zk(132); zk(172)
             self.assertEqual(page.eval_on_selector_all("#so-innen .so-zeile >> nth=0 >> .so-blk", "e => e.map((x) => x.textContent)"), ["P01", "P01"])
             self.assertTrue(page.is_enabled("#so-play")); self.assertIn("2 bars", page.inner_text("#so-info"))
             # frisch gesetzter Block ist gewählt; Entfernen-Knopf löscht ihn
             self.assertTrue(page.is_visible("#so-klon")); page.click("#so-blkweg")
             self.assertEqual(page.eval_on_selector_all("#so-innen .so-zeile >> nth=0 >> .so-blk", "e => e.length"), 1)
             # N× klonen: Block wählen, 5 Blöcke insgesamt
-            zk(20); page.fill("#so-klon-n", "5"); self.assertIn("5", page.inner_text("#so-klon-go")); page.click("#so-klon-go")
+            zk(132); page.fill("#so-klon-n", "5"); self.assertIn("5", page.inner_text("#so-klon-go")); page.click("#so-klon-go")
             self.assertEqual(page.eval_on_selector_all("#so-innen .so-zeile >> nth=0 >> .so-blk", "e => e.length"), 5)
             # Startmarke, Umbenennen, Mute, Solo
             page.click("#so-innen .so-lz >> nth=2"); self.assertIn("Play song from bar 3", page.text_content("#so-play"))
-            page.click("#so-spuren .so-kopf2 >> nth=1 >> .so-name"); page.fill("#so-spuren input.so-name", "BASS"); page.keyboard.press("Enter")
-            self.assertEqual(page.inner_text("#so-spuren .so-kopf2 >> nth=1 >> .so-name"), "BASS")
-            page.click("#so-spuren .so-m >> nth=0"); self.assertEqual(page.get_attribute("#so-spuren .so-m >> nth=0", "aria-pressed"), "true")
-            page.click("#so-spuren .so-s >> nth=1"); self.assertEqual(page.get_attribute("#so-spuren .so-s >> nth=1", "aria-pressed"), "true")
+            page.click("#so-innen .so-tn >> nth=1"); page.click("#so-spuren .so-kopf2 >> nth=1 >> .so-name"); page.fill("#so-spuren input.so-name", "BASS"); page.keyboard.press("Enter")
+            self.assertEqual(page.inner_text("#so-spuren .so-kopf2 >> nth=1 >> .so-name"), "BASS"); self.assertEqual(page.inner_text("#so-innen .so-tn >> nth=1"), "BASS"); page.click("#so-innen .so-tn >> nth=1"); self.assertFalse(page.is_visible("#so-spuren"))   # Schublade wieder zu
+            page.click("#so-innen .so-tm >> nth=0"); self.assertEqual(page.get_attribute("#so-innen .so-tm >> nth=0", "aria-pressed"), "true")
+            page.click("#so-innen .so-ts >> nth=1"); self.assertEqual(page.get_attribute("#so-innen .so-ts >> nth=1", "aria-pressed"), "true")
             # Pattern P02 im Sequencer-Sinn wählen und in Spur 2 setzen
-            page.click("#so-pal .so-p >> nth=1"); page.locator("#so-innen .so-zeile >> nth=1").click(position={"x": 90, "y": 12}); self.assertIn("only audio clips", page.inner_text("#msg"))   # Patterns nur auf Spur 1
+            page.click("#so-pal .so-p >> nth=1"); page.locator("#so-innen .so-zeile >> nth=1").click(position={"x": 140, "y": 12}); self.assertIn("only audio clips", page.inner_text("#msg"))   # Patterns nur auf Spur 1
             self.assertEqual(page.eval_on_selector_all("#so-innen .so-zeile >> nth=1 >> .so-blk", "e => e.length"), 0)
-            page.locator("#so-innen .so-zeile >> nth=0").click(position={"x": 270, "y": 30})
+            page.locator("#so-innen .so-zeile >> nth=0").click(position={"x": 382, "y": 12})
             self.assertEqual(page.eval_on_selector_all("#so-innen .so-zeile >> nth=0 >> .so-blk", "e => e.map((x) => x.textContent)")[-1], "P02")
             # Song abspielen, endet von selbst, Kopf läuft
-            page.click("#so-spuren .so-m >> nth=0"); page.click("#so-spuren .so-s >> nth=1"); page.click("#so-innen .so-lz >> nth=0")
+            page.click("#so-innen .so-tm >> nth=0"); page.click("#so-innen .so-ts >> nth=1"); page.click("#so-innen .so-lz >> nth=0")
             page.click("#play"); page.wait_for_function("document.getElementById('so-play').classList.contains('lauf')", timeout=6000)
             page.wait_for_function("document.getElementById('so-kopf') && !document.getElementById('so-kopf').hidden", timeout=8000)
             page.click("#play"); page.wait_for_function("!document.getElementById('so-play').classList.contains('lauf')", timeout=6000)
@@ -690,15 +690,15 @@ for (const fk of [0.5, 2]) {
             page.evaluate("""() => { navigator.mediaDevices.getUserMedia = async () => { const c = new AudioContext(), o = c.createOscillator(), d = c.createMediaStreamDestination(); o.frequency.value = 220; o.connect(d); o.start(); return d.stream; }; }""")
             page.click("#ansicht [data-a='song']"); page.wait_for_selector("#so-innen .so-zeile")
             page.click("#so-innen .so-lz >> nth=1")   # Startmarke Takt 2
-            page.click("#so-spuren .so-r >> nth=2"); self.assertEqual(page.get_attribute("#so-spuren .so-r >> nth=2", "aria-pressed"), "true")
+            page.click("#so-innen .so-tr >> nth=2"); self.assertEqual(page.get_attribute("#so-innen .so-tr >> nth=2", "aria-pressed"), "true")
             self.assertIn("Record track 3 from bar 2", page.text_content("#so-play"))
             page.click("#play")
             page.wait_for_function("document.getElementById('so-info').textContent.includes('Recording track 3')", timeout=9000)
             page.wait_for_timeout(1500); page.click("#play")
             page.wait_for_function("document.querySelectorAll('#so-innen .so-zeile')[2].querySelectorAll('.so-blk').length === 1", timeout=9000)
             self.assertIn("recorded", page.inner_text("#msg"))
-            self.assertEqual(page.eval_on_selector("#so-innen .so-zeile >> nth=2 >> .so-blk", "e => e.style.left"), "41px")   # Takt 2 = 40 px + 1
-            self.assertEqual(page.get_attribute("#so-spuren .so-r >> nth=2", "aria-pressed"), "false")
+            self.assertEqual(page.eval_on_selector("#so-innen .so-zeile >> nth=2 >> .so-blk", "e => e.style.left"), "153px")   # Takt 2 = 40 px + 1
+            self.assertEqual(page.get_attribute("#so-innen .so-tr >> nth=2", "aria-pressed"), "false")
             self.assertGreaterEqual(page.eval_on_selector_all("#so-pal .so-cl", "e => e.length"), 1)
             # Brücke: Clip aus dem Looper in die erste freie Spur, Palette
             r = page.evaluate("""async () => {
@@ -707,7 +707,7 @@ for (const fk of [0.5, 2]) {
                 const a = await So.clipUebernehmen({ daten: d, rate: 44100, name: 'KI X', ki: true });
                 return { a, spuren: S.S.set.arr.spuren.map((x) => x.bloecke.length), clips: S.S.set.clips.length };
             }""")
-            self.assertEqual(r["a"], {"spur": 1, "takt": 2}); self.assertEqual(r["spuren"][0], 1); self.assertEqual(r["clips"], 2)
+            self.assertEqual(r["a"], {"spur": 2, "takt": 2}); self.assertEqual(r["spuren"][1], 1); self.assertEqual(r["clips"], 2)
             page.click("#ansicht [data-a='looper']"); self.assertTrue(page.is_disabled("#lo-t2-song"))
             # Clip löschen (zweimal tippen)
             page.click("#ansicht [data-a='song']"); page.click("#so-pal .so-cl >> nth=1"); page.click("#so-clipweg"); page.click("#so-clipweg")

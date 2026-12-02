@@ -1819,3 +1819,9 @@ Wunsch des Entwicklers: kleine Anleitungen für ihn selbst im Wiki-Format, durch
 - Spur 1 nimmt nur Patterns, Spur 2–8 nur Audio-Clips (Meldung bei falschem Typ). Palette in zwei Gruppen „Sequencer-Patterns“ / „Audio-Clips“.
 - „Song leeren“ (weiter zweimal tippen) sitzt klein unten neben „Clip löschen“ und „Workbench“; roter Balken oben entfällt.
 - Tests angepasst, 43 grün (simuliert). Hinweis: Das Bild 17908.png kam im Chat nicht an; umgesetzt nach der Beschreibung.
+
+### heinzPAD Song Querformat angeglichen (Strang AIUIheinz-Soundboard)
+- Querformat: dunkles Studio-Raster wie im Hochformat, feste Spur-Kopfspalte (TRK 1–8 voll lesbar, M, S mit gelber Solo-Hervorhebung, ●). Der Lautstärke-Regler der linken Spalte entfällt dort; Tippen auf den Spurnamen öffnet eine Schublade am unteren Rand (Fader, Loop, Sperre, Leeren, Pan, Filter, Umbenennen).
+- BPM-Feld breiter (120.3 passt), Klon-Leiste und Palette kompakt einzeilig, Aktionstasten (Klonen, Füllen, Entfernen, Song leeren, Bündel) im plastischen Hardware-Stil.
+- Fehler behoben: neue Clips landeten auf Spur 1 (Pattern-Spur); jetzt nur Spur 2–8, „Pattern in den Song“ nur auf Spur 1.
+- Tests angepasst, 43 grün (simuliert, nicht am Gerät).

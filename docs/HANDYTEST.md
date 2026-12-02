@@ -694,3 +694,5 @@ Voraussetzung: `git pull`, `bash start.sh`. Dateien aus `~/storage/downloads` na
 - WH6b: Mein Wiki → falls schon importiert, erst „Sammlung“ wählen und löschen (zweimal tippen). `git pull`, `cp ~/AIUIheinz/docs/meinwiki/heinz-handbuch.json ~/storage/downloads/`, Wiederherstellen. Erwartet: Auswahl „Sammlung“ erscheint; „Heinz Handbuch“ zeigt 48 Seiten, oben „Heinz Handbuch – Inhalt“, dann „A1 · …“, „A2 · …“. Inhalt → Kapitel antippen, unten „Weiter lesen“ funktioniert. „Sammlung löschen“ entfernt nur das Handbuch, eigene Seiten bleiben. (Nur simuliert getestet.)
 
 - HP1.47 Song-Zeitleiste: Spurnamen links fest mit M/S; ca. 6 Takte sichtbar, wischen scrollt; Pattern nur auf Spur 1, Clip nur auf Spur 2–8 (sonst Hinweis); „Song leeren“ unten, zweimal tippen.
+
+- HP1.48 Song Querformat: dunkles Raster, TRK 1–8 lesbar, M/S/● treffbar; Tippen auf Spurnamen öffnet Schublade (Fader, Loop, Pan …); BPM „120.3“ ganz sichtbar; Klon-Leiste und Pattern-Tasten nicht abgeschnitten.

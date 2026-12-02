@@ -35,9 +35,9 @@ function gebrauchteKlaenge() { const s = new Set(); arr().spuren.forEach((sp) =>
 
 /* ---- Raster zeichnen ---- */
 function raster() {
-    CB = hoch() ? 50 : 40; OFF = hoch() ? 84 : 0;
+    CB = hoch() ? 50 : 40; OFF = hoch() ? 84 : 112;
     const a = arr(), n = Math.min(ARR.takte, Math.max(32, laenge() + 16)), pats = S.set.patterns, cl = clips();
-    const links = $('so-spuren'), innen = $('so-innen'); links.textContent = ''; innen.textContent = ''; innen.style.width = OFF + n * CB + 'px';
+    const links = $('so-spuren'), innen = $('so-innen'); links.textContent = ''; innen.textContent = ''; links.classList.toggle('offen-an', offen.size > 0 && !hoch()); innen.style.width = OFF + n * CB + 'px';
     const mk = (txt, cls, label) => { const x = document.createElement('button'); x.type = 'button'; x.className = cls; x.textContent = txt; x.setAttribute('aria-label', label); x.title = label; return x; };
     const kopfL = document.createElement('div'); kopfL.className = 'so-lk'; kopfL.textContent = t('soTakt'); links.appendChild(kopfL);
     const lineal = document.createElement('div'); lineal.className = 'so-lineal';
@@ -90,10 +90,13 @@ function raster() {
         kopf.classList.toggle('offen', offen.has(i)); kopf.append(r1, r2, ex); links.appendChild(kopf);
         const z = document.createElement('div'); z.className = 'so-zeile ' + spurKlasse(i) + (sp.stumm || (solo && !sp.solo) ? ' stumm' : ''); z.dataset.spur = String(i); z.classList.toggle('offen', offen.has(i));
         if (OFF) {
-            const tg = document.createElement('div'); tg.className = 'so-tag'; const tn = document.createElement('b'); tn.textContent = sp.name.replace(/^TRACK /, 'TRK '); tg.appendChild(tn);
+            const tg = document.createElement('div'); tg.className = 'so-tag'; const tn = document.createElement('b'); tn.textContent = sp.name.replace(/^TRACK /, 'TRK ');
+            if (!hoch()) { tn.className = 'so-tn'; tn.setAttribute('role', 'button'); tn.addEventListener('click', (e) => { e.stopPropagation(); const w = offen.has(i); offen.clear(); if (!w) offen.add(i); raster(); }); } tg.appendChild(tn);
             const tm = mk('M', 'so-tm', t('muMute')); tm.setAttribute('aria-pressed', sp.stumm ? 'true' : 'false'); tm.addEventListener('click', (e) => { e.stopPropagation(); sp.stumm = !sp.stumm; sichern(); mischen(); raster(); });
             const ts = mk('S', 'so-ts', t('soSolo')); ts.setAttribute('aria-pressed', sp.solo ? 'true' : 'false'); ts.addEventListener('click', (e) => { e.stopPropagation(); sp.solo = !sp.solo; sichern(); mischen(); raster(); });
-            tg.append(tm, ts); z.appendChild(tg);
+            tg.append(tm, ts);
+            if (!hoch()) { const tr = mk('\u25CF', 'so-tr', t('soArm')); tr.setAttribute('aria-pressed', arm === i ? 'true' : 'false'); tr.addEventListener('click', (e) => { e.stopPropagation(); rc.click(); }); tg.appendChild(tr); }
+            z.appendChild(tg);
         }
         sp.bloecke.forEach((b) => {
             const len = bl(b), d = document.createElement('div'); d.className = 'so-blk' + (b.klang ? ' audio' : ''); d.style.left = OFF + b.ab * CB + 1 + 'px'; d.style.width = len * CB - 2 + 'px';
@@ -250,7 +253,7 @@ export async function clipUebernehmen({ daten, rate, name, ki = false }) {
     const nm = String(name || 'CLIP').slice(0, 24), blob = new Blob([wavVonInt16(int16, rate)], { type: 'audio/wav' }), meta = { name: nm, art: ki ? 'erzeugt' : 'aufnahme', ki, dauer, rate, kanaele: 1 };
     const id = await SP.klangLegen(blob, meta); S.klaenge.set(id, Object.assign({ id, kosten: null }, meta));
     cl.push({ klang: id, name: nm, dauer: Math.round(dauer * 100) / 100, ki, peaks: B.spitzen(daten, BAND.peaks) }); pin = { klang: id };
-    const a = arr(), i = a.spuren.findIndex((x) => !x.bloecke.length); let spur = 0;
+    const a = arr(), i = a.spuren.findIndex((x, k) => k > 0 && !x.sperre && !x.bloecke.length); let spur = 0;   // Clips nur auf Spur 2–8
     if (i >= 0 && arrSetzen(a.spuren[i], { ab: a.start, len: 1, klang: id }, bpm(), cl)) spur = i + 1;
     sichern(); if (!$('song').hidden) zeichnen();
     return { spur, takt: a.start + 1 };
@@ -277,7 +280,7 @@ export function init() {
     });
     document.addEventListener('hp-pattern-in-song', (e) => {   // Brücke aus dem Sequencer: Pattern als Block an die Startmarke der ersten freien Spur
         const a = arr(), p = e.detail.p, m = S.set.patterns[p], len = Math.max(1, Math.ceil(m.schritte / 16)); let ziel = -1;
-        for (let i = 0; i < a.spuren.length && ziel < 0; i++) { const sp = a.spuren[i]; if (!sp.sperre && !sp.bloecke.some((b) => b.ab < a.start + len && b.ab + bl(b) > a.start)) ziel = i; }
+        for (let i = 0; i < 1 && ziel < 0; i++) { const sp = a.spuren[i]; if (!sp.sperre && !sp.bloecke.some((b) => b.ab < a.start + len && b.ab + bl(b) > a.start)) ziel = i; }
         if (ziel < 0 || !arrSetzen(a.spuren[ziel], { ab: a.start, len, p }, bpm(), clips())) { msg(t('soInSongVoll'), 'warn'); return; }
         gew = { spur: ziel, ab: a.start }; pin = { p }; sichern(); msg(t('soInSongOk', { p: patternName(p), s: ziel + 1, b: a.start + 1 }), ''); if (!$('song').hidden) zeichnen();
     });
