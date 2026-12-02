@@ -1,12 +1,13 @@
 /* tools/wikiheinz/ui/serverimport.js – Reiter „Quellen“: Import auf dem Server (wissenserver.py). Der Server liest eine Datei aus data/wiki und baut die Datenbank im Hintergrund;
  * diese Seite zeigt nur Dateiliste, Fortschritt und Anhalten und darf jederzeit geschlossen werden (beim Öffnen wird ein laufender Import wiedergefunden). */
 import { $, t, S, on, esc, msg, quelleVon, ladeQuellen, zahl } from './state.js';
-import { neueQuelle, ausDatei, ART } from '../../../lib/wissen/quelle.js';
+import { neueQuelle, ausDatei, ART, DOMAENEN } from '../../../lib/wissen/quelle.js';
 
 let timer = null, zuletztLief = false;
 
-const meta = (name) => neueQuelle(ausDatei(name) || { id: name.replace(/\.(jsonl|json|txt)(\.gz)?$/i, ''), name, art: ART.IMPORT });
-const idVon = (name) => meta(name).id;
+const beschr = {};                  // Dateiname -> Beschreibung neben der Datei (<Datei>.meta von wikiholen.py) und die im Fenster gewählte Domäne
+const meta = (name) => neueQuelle({ ...(ausDatei(name) || { id: name.replace(/\.(jsonl|json|txt)(\.gz)?$/i, ''), name, art: ART.IMPORT }), ...(beschr[name] || {}) });
+const idVon = (name) => neueQuelle(ausDatei(name) || { id: name.replace(/\.(jsonl|json|txt)(\.gz)?$/i, ''), name, art: ART.IMPORT }).id;
 
 function zeige(st) {
     const panel = $('srv-panel'), imp0 = $('imp-panel'); if (!st) { panel.hidden = true; imp0.hidden = false; return; }
@@ -16,10 +17,12 @@ function zeige(st) {
     const box = $('srv-files'); box.innerHTML = '';
     if (!st.dateien.length) box.innerHTML = '<div class="help">' + esc(t('srvNoFiles')) + '</div>';
     for (const d of st.dateien) {
+        beschr[d.name] = { ...(d.meta || {}), ...(beschr[d.name] && beschr[d.name].domaene ? { domaene: beschr[d.name].domaene } : {}) };
         const q = quelleVon(idVon(d.name)), fertig = !!(q && q.fertig), teil = q && !q.fertig && q.gelesen;
         const row = document.createElement('div'); row.className = 'wh-src';
         row.innerHTML = '<b>' + esc(d.name) + '</b><small>' + esc(t('srvSize', { m: zahl(Math.round(d.size / 1e6)) }) + (fertig ? ' · ' + t('complete') : teil ? ' · ' + t('incomplete') : '')) + '</small>'
-            + (fertig ? '' : '<div class="wh-row"><button type="button" class="pill acc" data-srv="' + esc(d.name) + '"' + (laeuft ? ' disabled' : '') + '><svg class="i sm"><use href="../../lib/icons.svg#i-doc"/></svg><span>' + esc(t('srvImport')) + '</span></button></div>');
+            + (fertig ? '' : '<label class="fld wh-dom"><span>' + esc(t('domain')) + '</span><select class="sel" data-dom="' + esc(d.name) + '">' + DOMAENEN.map(x => '<option value="' + x + '"' + (meta(d.name).domaene === x ? ' selected' : '') + '>' + esc(t('dom_' + x)) + '</option>').join('') + '</select></label>'
+            + '<div class="wh-row"><button type="button" class="pill acc" data-srv="' + esc(d.name) + '"' + (laeuft ? ' disabled' : '') + '><svg class="i sm"><use href="../../lib/icons.svg#i-doc"/></svg><span>' + esc(t('srvImport')) + '</span></button></div>');
         box.appendChild(row);
     }
     $('srv-stop').hidden = !laeuft; $('srv-prog').hidden = !(laeuft || (imp && imp.size && Date.now() - zuletztFertig < 2500));
@@ -55,6 +58,7 @@ async function starten(name) {
 
 export function initServerImport() {
     if (!S.sp.server) return;
+    $('srv-files').addEventListener('change', (ev) => { const sel = ev.target.closest('[data-dom]'); if (sel) beschr[sel.dataset.dom] = { ...(beschr[sel.dataset.dom] || {}), domaene: sel.value }; });
     $('srv-files').addEventListener('click', (ev) => { const b = ev.target.closest('[data-srv]'); if (b && !b.disabled) starten(b.dataset.srv); });
     $('srv-stop').addEventListener('click', async () => { await S.sp.serverStopp(); aktualisiere(); });
     on('tabwechsel', (name) => { if (name === 'quellen') aktualisiere(); });

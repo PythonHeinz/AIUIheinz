@@ -1,7 +1,8 @@
 /* tools/wikiheinz/ui/wiki.js – Reiter „Mein Wiki“: Seitenliste, Editor, Export und Wiederherstellen, Merkzettel anderer Werkzeuge (Postfach, erst nach Rückfrage). Logik in ../../../lib/wissen/eigene.js. */
 import { HeinzStore, HeinzPostfach } from './base.js';
 import { $, t, S, on, emit, msg, jetzt, eigene, ladeQuellen, herunterladen } from './state.js';
-import { neueQuelle, ART, EIGEN_ID } from '../../../lib/wissen/quelle.js';
+import { neueQuelle, ART, EIGEN_ID, DOMAENEN } from '../../../lib/wissen/quelle.js';
+import { TYPEN } from '../../../lib/wissen/karte.js';
 import { speichere, haengeAn, zitatBlock, seiten, loescheSeite, exportJSON, exportDateien, wiederherstellen } from '../../../lib/wissen/eigene.js';
 import { volltext } from '../../../lib/wissen/suche.js';
 import { keyOf } from '../../../lib/wissen/schluessel.js';
@@ -33,27 +34,32 @@ export async function liste() {
     w.textContent = !ex ? t('warnNever') : t('warnOld', { d: String(ex).slice(0, 10) });
 }
 
-function editor(titel, text, istNeu) {
+function auswahlFuellen() {
+    const f = (id, liste, pre, leer) => { const sel = $(id), alt = sel.value; sel.innerHTML = (leer ? '<option value="">' + t(leer) + '</option>' : '') + liste.map(x => '<option value="' + x + '">' + t(pre + x) + '</option>').join(''); sel.value = alt || (leer ? '' : liste[0]); };
+    f('e-typ', TYPEN, 'typ_'); f('e-dom', DOMAENEN, 'dom_', 'noDomain');
+}
+function editor(titel, text, istNeu, e) {
     bearbeitet = istNeu ? null : titel;
     $('v-liste').hidden = true; $('v-edit').hidden = false;
+    auswahlFuellen(); $('e-typ').value = (e && e.typ) || 'begriff'; $('e-dom').value = (e && e.domaene) || '';
     $('e-titel').value = titel || ''; $('e-text').value = text || ''; $('b-del').hidden = istNeu;
     $('e-info').textContent = ''; window.scrollTo(0, 0);
 }
 // Entwurf (ui/entwurf.js): Stand des offenen Editors lesen und wieder setzen
-export function editorStand() { return $('v-edit').hidden ? null : { alt: bearbeitet, titel: $('e-titel').value, text: $('e-text').value }; }
-export function editorSetzen(d) { emit('tab', 'wiki'); editor(d.alt || '', '', !d.alt); $('e-titel').value = d.titel; $('e-text').value = d.text; }
+export function editorStand() { return $('v-edit').hidden ? null : { alt: bearbeitet, titel: $('e-titel').value, text: $('e-text').value, typ: $('e-typ').value, domaene: $('e-dom').value }; }
+export function editorSetzen(d) { emit('tab', 'wiki'); editor(d.alt || '', '', !d.alt); $('e-titel').value = d.titel; $('e-text').value = d.text; if (d.typ) $('e-typ').value = d.typ; if (d.domaene !== undefined) $('e-dom').value = d.domaene; }
 function schliesse() { $('v-edit').hidden = true; $('v-liste').hidden = false; bearbeitet = null; liste(); }
 
 async function start({ titel }) {
     emit('tab', 'wiki'); const q = await sicherStellen();
     const e = titel ? (await S.sp.hole(q.id, keyOf(titel))).find(x => x.t === titel) : null;
-    editor(titel || '', e ? e.x : '', !e);
+    editor(titel || '', e ? e.x : '', !e, e);
 }
 async function speicherKlick() {
     const titel = $('e-titel').value.trim(); if (!titel) { msg(t('needTitle'), 'err'); return; }
     const q = await sicherStellen();
     if (bearbeitet && bearbeitet !== titel) await loescheSeite(S.sp, q.id, bearbeitet);
-    await speichere(S.sp, q.id, { titel, text: $('e-text').value }, new Date().toISOString());
+    await speichere(S.sp, q.id, { titel, text: $('e-text').value, typ: $('e-typ').value, domaene: $('e-dom').value }, new Date().toISOString());
     await zaehle(true); msg(t('saved'), 'ok'); schliesse(); emit('geaendert');
 }
 async function loeschKlick() {
@@ -118,7 +124,7 @@ export function initWiki() {
         try { const q = await sicherStellen(), n = await wiederherstellen(S.sp, q.id, await f.text()); await zaehle(true); msg(t('restored', { n }), 'ok'); await liste(); emit('geaendert'); }
         catch (e) { msg(t('restoreFail', { why: e.message }), 'err'); }
     });
-    on('edit', start); on('quellen', liste); on('lang', () => { liste(); zettel(); });
+    on('edit', start); on('quellen', liste); on('lang', () => { liste(); zettel(); if (!$('v-edit').hidden) auswahlFuellen(); });
     liste();
     $('zettel').addEventListener('click', zettelKlick);
     HeinzPostfach.beiNeu('wikiheinz', () => { zettel(); const n = HeinzPostfach.offen('wikiheinz').length; if (n) msg(t('zettelWaiting', { n }), 'warn'); });

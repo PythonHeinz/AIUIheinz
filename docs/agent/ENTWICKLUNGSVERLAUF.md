@@ -1707,3 +1707,9 @@ Auf Hinweis des Entwicklers (Bedienung leicht geändert; Fokus Engine, Modelle, 
 - Fallstrick: i18n-Schlüssel vorher mit grep auf Duplikate prüfen; ein späterer gleichnamiger Eintrag überschreibt (`soSpurWeg*` gab es schon, neue heißen `soSpurL*`).
 - Tests: 42 grün. Nur simuliert.
 
+## 02.12.2026 – WikiHeinz Aufgabe 3, Etappe 1: Schema der strukturierten Seiten (Strang AIUIheinz-WikiHeinz)
+- Neu `lib/wissen/karte.js`: `karte(eintrag, quelle)` liefert die Seite im verbindlichen Schema (`id` = Präfix:Slug, `titel`, `typ`, `domaene`, `quelle`, `kennzahlen`, `inhalt`, `medien`, `tags`, `verweise`). Importierte Einträge speichern nichts davon, `id`/`typ`/`domaene` werden aus der Quelle abgeleitet (Standard: Typ `begriff`; Gebiet je Quelle). Mein Wiki speichert `typ`, `domaene`, `kennzahlen`, `medien` je Seite (`eigene.js`: Speichern, Anhängen behält sie, Export/Wiederherstellung/Markdown-Kopfzeile).
+- Gebiet je Quelle: `wikiholen.py --domaene/--name/--praefix` schreibt neben die Datei `<Datei>.meta`; `wissenserver.py` liest sie (`_meta`, Eintrag `meta` in `dateien()`, geprüft gegen die Liste, Rest verworfen) und legt Gebiet, Präfix und Adresse in der Quelle ab. Im Block „Import auf dem Server“ wählt man das Gebiet je Datei; Quellenkarte und Artikel zeigen „Typ · Gebiet · ID“; der Editor hat Auswahl für Typ und Gebiet.
+- Fehler beim Bau: Anführungszeichen im Importknopf (`data-srv=""`) – vom Test „Server liefert Bilder“ gefunden und behoben.
+- Tests: `tests/wissen/karte.test.mjs`, `eigene.test.mjs`, `test_wissenserver.py`, `test_wikiholen.py`, `test_wikiheinz.py`. Nur simuliert; am Handy offen (HANDYTEST WH3). Etappe 2 (Anzeige je Typ, Kennzahlen-Tabelle) und 3 (Fotos eigener Seiten auf dem Server) folgen.
+

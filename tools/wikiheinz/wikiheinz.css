@@ -71,3 +71,6 @@ header .ring.wh-status { border-color: var(--s, var(--blue)); background: color-
 .wh-art h4.wh-h { font-weight: 600; font-size: 1rem; margin: 14px 0 0; color: var(--sub); overflow-wrap: anywhere; }
 .wh-qf, .wh-auch { flex-wrap: wrap; align-items: center; gap: 6px; margin: 6px 0; }
 .wh-qf .pill, .wh-auch .pill { flex: 0 0 auto; min-height: 36px; font-size: .85rem; }
+.wh-ed2 { gap: 8px; }
+.wh-ed2 .fld { flex: 1 1 0; min-width: 0; }
+.wh-dom { margin: 6px 0 2px; }

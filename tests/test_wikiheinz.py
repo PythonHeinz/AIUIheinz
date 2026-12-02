@@ -331,6 +331,21 @@ class WikiUiTests(unittest.TestCase):
         finally:
             ctx.close()
 
+    def test_type_domain_and_id_of_my_pages_are_saved_and_shown(self):
+        ctx, page = self.open()
+        try:
+            page.click("#tabs [data-tab=wiki]"); page.click("#b-neu")
+            page.fill("#e-titel", "Zuheizer Umbau"); page.fill("#e-text", "Text")
+            self.assertEqual(page.input_value("#e-typ"), "begriff")
+            page.select_option("#e-typ", "anleitung"); page.select_option("#e-dom", "technik_kfz"); page.click("#b-save")
+            page.click(".wh-hit"); page.wait_for_selector("#v-art:not([hidden])")
+            q = page.inner_text("#a-quelle")
+            self.assertIn("meinwiki:zuheizer_umbau", q)
+            page.click("#b-edit")
+            self.assertEqual((page.input_value("#e-typ"), page.input_value("#e-dom")), ("anleitung", "technik_kfz"))
+        finally:
+            ctx.close()
+
     def test_new_link_target_opens_the_editor_with_that_title(self):
         ctx, page = self.open()
         try:

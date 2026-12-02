@@ -1,7 +1,8 @@
 """Server import of the Wikipedia extracts (wissenserver.py, /api/wissen), standard library only: python3 tests/test_wissenserver.py
 Checks: key and line format identical to the browser version (node), import in the background with resume, queries, delete, access rules.
 Not checked here: speed with the real file on the phone (docs/HANDYTEST.md, WS1 to WS4)."""
-import gzip, http.client, json, os, random, shutil, subprocess, sys, tempfile, time, unittest
+import gzip
+import json, http.client, json, os, random, shutil, subprocess, sys, tempfile, time, unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tests"))
 sys.path.insert(0, ROOT)
@@ -101,6 +102,23 @@ class DirektTest(unittest.TestCase):
             self.assertEqual([e["t"] for e in pre], ["Eintrag %03d" % i for i in range(10, 20)])
             self.assertEqual(len(self.w.praefix("wiki-" + name[0], "eintrag", 5)), 5)
             self.assertEqual(self.w.hole("andere", "koln"), [])
+
+    def test_source_description_next_to_the_file_and_domain_are_kept(self):
+        n = self.datei("t4.jsonl.gz", 12)
+        with open(os.path.join(self.w.ordner, n + ".meta"), "w", encoding="utf-8") as f:
+            json.dump({"name": "T4-Wiki", "url": "https://www.t4-wiki.de/", "stand": "2026-12-02", "domaene": "technik_kfz", "praefix": "t4wiki", "boese": "x", "lizenz": 5}, f)
+        d = next(x for x in self.w.dateien() if x["name"] == n)
+        self.assertEqual(d["meta"], {"name": "T4-Wiki", "url": "https://www.t4-wiki.de/", "stand": "2026-12-02", "domaene": "technik_kfz", "praefix": "t4wiki"})
+        self.assertEqual([x["name"] for x in self.w.dateien()], [n], "die .meta-Datei ist keine importierbare Datei")
+        q = {"id": "t4-wiki", "name": "T4-Wiki", "domaene": "technik_kfz", "praefix": "t4wiki", "url": "https://www.t4-wiki.de/"}
+        self.assertEqual(self.w.starte(n, q)[0], 200); self.fertig()
+        src = self.w.quelle("t4-wiki")
+        self.assertEqual((src["domaene"], src["praefix"], src["url"]), ("technik_kfz", "t4wiki", "https://www.t4-wiki.de/"))
+        self.assertEqual(self.w.starte(self.datei("c.jsonl", 3), {"id": "c", "domaene": "unsinn", "praefix": "Bad Prefix"})[0], 200); self.fertig()
+        self.assertEqual((self.w.quelle("c")["domaene"], self.w.quelle("c")["praefix"]), ("allgemein_lexikon", ""))
+        with open(os.path.join(self.w.ordner, "kaputt.jsonl.meta"), "w") as f:
+            f.write("{nicht json")
+        self.assertEqual(ws.Wissen._meta(os.path.join(self.w.ordner, "kaputt.jsonl")), {})
 
     def test_stop_and_resume_without_duplicates(self):
         n = self.datei("a.jsonl.gz", 25)

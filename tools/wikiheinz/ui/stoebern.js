@@ -6,6 +6,7 @@ import { suche, volltext } from '../../../lib/wissen/suche.js';
 import { angabe, linkZu } from '../../../lib/wissen/quelle.js';
 import { rueckverweise } from '../../../lib/wissen/eigene.js';
 import { keyOf } from '../../../lib/wissen/schluessel.js';
+import { karte } from '../../../lib/wissen/karte.js';
 
 const attr = (s) => esc(String(s)).replace(/"/g, '&quot;');
 const kurz = (x) => { const z = String(x || '').split('\n'), o = z.filter(l => !l.startsWith('Abbildung: ')); const s = (o.some(l => l.trim()) ? o.join('\n') : z.join('\n')).replace(/[#>*_`\[\]]+/g, ' ').replace(/\s+/g, ' ').trim(); return s.length > 140 ? s.slice(0, 137).replace(/\s+\S*$/, '') + ' …' : s; };
@@ -96,6 +97,8 @@ async function zeige() {
         teile.push(esc(q.stand ? t('extract', { name: q.name, stand: q.stand }) : t('extractNoStand', { name: q.name })), esc(angabe(q, e.t)));
         const l = linkZu(q, e.t); if (l) teile.push('<a href="' + attr(l) + '" target="_blank" rel="noopener noreferrer">' + esc(t('openWiki')) + '</a>');
     }
+    const k = karte(e, q);
+    teile.push(esc(t('type') + ': ' + t('typ_' + k.typ) + ' · ' + t('domain') + ': ' + (k.domaene ? t('dom_' + k.domaene) : t('noDomain')) + ' · ' + t('pageId') + ': ' + k.id));
     $('a-quelle').innerHTML = teile.join('<br>');
     zeigeVoll(cur); zeigeAuch(cur);
     const rb = mein ? await rueckverweise(S.sp, cur.q, e.t) : [];

@@ -31,6 +31,8 @@ ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,39}$")
 FILE_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9 _.\-]{0,95}\.(jsonl|json|txt)(\.gz)?$")
 STAPEL = 20000
 DB_NAME = "wissen.sqlite3"
+DOMAENEN = ("technik_kfz", "chemie_kosmetik", "it_elektronik", "outdoor_werkstatt", "allgemein_lexikon")      # Hauptgebiete, wie lib/wissen/quelle.js
+PRAEFIX_RE = re.compile(r"^[a-z0-9]{1,20}$")
 BILD_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,80}\.(jpg|png|gif|webp)$")
 BILD_TYPEN = {"jpg": "image/jpeg", "png": "image/png", "gif": "image/gif", "webp": "image/webp"}
 
@@ -123,7 +125,26 @@ class Wissen:
             for n in sorted(os.listdir(self.ordner)):
                 p = os.path.join(self.ordner, n)
                 if FILE_RE.match(n) and os.path.isfile(p):
-                    out.append({"name": n, "size": os.path.getsize(p)})
+                    out.append({"name": n, "size": os.path.getsize(p), "meta": self._meta(p)})
+        return out
+
+    @staticmethod
+    def _meta(pfad):
+        """Beschreibung der Quelle neben der Datei (<Datei>.meta, von wikiholen.py): name, url, stand, lizenz, domaene, praefix; nur bekannte Felder."""
+        try:
+            if not os.path.isfile(pfad + ".meta") or os.path.getsize(pfad + ".meta") > 10000:
+                return {}
+            with open(pfad + ".meta", "r", encoding="utf-8") as f:
+                d = json.load(f)
+        except (OSError, ValueError):
+            return {}
+        if not isinstance(d, dict):
+            return {}
+        out = {k: str(d[k])[:300] for k in ("name", "url", "stand", "lizenz") if isinstance(d.get(k), str)}
+        if d.get("domaene") in DOMAENEN:
+            out["domaene"] = d["domaene"]
+        if isinstance(d.get("praefix"), str) and PRAEFIX_RE.match(d["praefix"]):
+            out["praefix"] = d["praefix"]
         return out
 
     def hole(self, qid, k):
@@ -166,6 +187,8 @@ class Wissen:
                 return 409, {"error": "source exists"}
             q = {"id": quelle["id"], "name": str(quelle.get("name") or quelle["id"])[:200], "sprache": str(quelle.get("sprache") or "de")[:10], "lizenz": str(quelle.get("lizenz") or "")[:80],
                  "stand": str(quelle.get("stand") or "")[:20], "art": "import", "wikipedia": bool(quelle.get("wikipedia")),
+                 "domaene": quelle.get("domaene") if quelle.get("domaene") in DOMAENEN else "allgemein_lexikon",
+                 "praefix": quelle.get("praefix") if isinstance(quelle.get("praefix"), str) and PRAEFIX_RE.match(quelle["praefix"]) else "", "url": str(quelle.get("url") or "")[:300],
                  "anzahl": int((alt or {}).get("anzahl") or 0), "gelesen": int((alt or {}).get("gelesen") or 0), "fertig": False}
             self.job = Import(self, datei, q)
             self.job.start()

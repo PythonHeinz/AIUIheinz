@@ -3,6 +3,7 @@ export const D = {
     en: {
         sub: 'wikiheinz', title: 'WikiHeinz', draft: 'Draft restored: your input is back.',
         tabBrowse: 'Browse', tabAsk: 'Ask', tabWiki: 'My wiki', tabSources: 'Sources',
+        domain: 'Field', dom_technik_kfz: 'Vehicles & mechanics', dom_chemie_kosmetik: 'Chemistry & cosmetics', dom_it_elektronik: 'IT & electronics', dom_outdoor_werkstatt: 'Outdoor & workshop', dom_allgemein_lexikon: 'General encyclopedia', type: 'Page type', typ_begriff: 'Term', typ_komponente: 'Component', typ_anleitung: 'Instructions', typ_stoerung: 'Fault', pageId: 'ID', noDomain: 'not set',
         allSources: 'All sources', alsoIn: 'Also in:', search: 'Search', searchPh: 'Search a title …', back: 'Back', edit: 'Edit',
         none: 'No sources yet. Import a Wikipedia file under “Sources” or write your first page under “My wiki”.',
         noHit: 'Nothing found for “{q}”.', hits: '{n} hits', fulltext: 'in text', redirectFrom: 'Redirect from “{v}”', mine: 'My wiki',
@@ -41,6 +42,7 @@ export const D = {
     de: {
         sub: 'wikiheinz', title: 'WikiHeinz', draft: 'Entwurf wiederhergestellt: deine Eingabe ist zurück.',
         tabBrowse: 'Stöbern', tabAsk: 'Fragen', tabWiki: 'Mein Wiki', tabSources: 'Quellen',
+        domain: 'Gebiet', dom_technik_kfz: 'Technik & Kfz', dom_chemie_kosmetik: 'Chemie & Kosmetik', dom_it_elektronik: 'IT & Elektronik', dom_outdoor_werkstatt: 'Outdoor & Werkstatt', dom_allgemein_lexikon: 'Allgemeines Lexikon', type: 'Seitentyp', typ_begriff: 'Begriff', typ_komponente: 'Komponente', typ_anleitung: 'Anleitung', typ_stoerung: 'Störung', pageId: 'ID', noDomain: 'nicht gesetzt',
         allSources: 'Alle Quellen', alsoIn: 'Auch in:', search: 'Suche', searchPh: 'Titel suchen …', back: 'Zurück', edit: 'Bearbeiten',
         none: 'Noch keine Quellen. Importiere unter „Quellen“ eine Wikipedia-Datei oder schreibe unter „Mein Wiki“ deine erste Seite.',
         noHit: 'Nichts gefunden für „{q}“.', hits: '{n} Treffer', fulltext: 'im Text', redirectFrom: 'Weiterleitung von „{v}“', mine: 'Mein Wiki',

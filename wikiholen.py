@@ -8,6 +8,7 @@ Danach in WikiHeinz › Quellen bei der Datei auf „Import“ tippen; der Serve
 Das Skript nutzt die Schnittstelle api.php des Wikis (kein Spiegeln der Webseiten): es listet alle Seiten des Hauptnamensraums auf und holt je Seite den Text.
   --modus auto      Klartext-Auszug, wenn das Wiki ihn liefert (Erweiterung TextExtracts, eine Anfrage je Seite), sonst Wikitext in Stapeln, grob bereinigt
   --modus wikitext  immer Wikitext in Stapeln (schneller, Text weniger sauber)
+  --domaene, --name, --praefix   Beschreibung der Quelle für WikiHeinz (Hauptgebiet, Anzeigename, Kürzel der Seiten-IDs); stehen in <Ausgabe>.meta und werden beim Import vorbelegt
   --neu             Text von vorn holen (alte Datei wird zu <Datei>.alt; nötig, wenn sich das Textformat geändert hat, z. B. Überschriftsmarken)
   --bilder          auch die Bilder holen: Sie stehen als Zeile [[img:Dateiname|Beschriftung]] im Text (dafür wird Wikitext genommen) und liegen verkleinert (--bildbreite,
                     Standard 900 Pixel) in <Ordner der Ausgabe>/bilder/<Name der Quelle>/. Der Server liefert sie aus, WikiHeinz zeigt sie im Artikel an.
@@ -156,6 +157,16 @@ def wikitext_zu_text(t, bilder=False):
     return t.strip()
 
 
+def schreibe_meta(a, url):
+    """<Ausgabe>.meta: Beschreibung der Quelle für den Import in WikiHeinz (Name, Adresse, Stand, Hauptgebiet, Präfix); eine bestehende Datei wird überschrieben."""
+    host = urllib.parse.urlparse(a.wiki if "//" in a.wiki else "https://" + a.wiki).netloc.replace("www.", "")
+    d = {"name": a.name or host, "url": a.wiki if "//" in a.wiki else "https://" + a.wiki, "stand": time.strftime("%Y-%m-%d"), "domaene": a.domaene}
+    if re.match(r"^[a-z0-9]{1,20}$", a.praefix or ""):
+        d["praefix"] = a.praefix
+    with open(a.out + ".meta", "w", encoding="utf-8") as f:
+        json.dump(d, f, ensure_ascii=False, indent=1)
+
+
 def seite_extrakt(url, titel):
     d = api(url, {"action": "query", "prop": "extracts", "explaintext": "1", "exlimit": "1", "titles": titel})
     ps = (d.get("query") or {}).get("pages") or []
@@ -277,6 +288,10 @@ def main(argv=None):
     ap.add_argument("--limit", type=int, default=0, help="nur die ersten N Seiten (zum Ausprobieren)")
     ap.add_argument("--min", type=int, default=40, help="Seiten mit weniger Zeichen Text auslassen")
     ap.add_argument("--bilder", action="store_true", help="auch die Bilder holen (Text als Wikitext, Bilder verkleinert)")
+    ap.add_argument("--domaene", default="allgemein_lexikon", choices=("technik_kfz", "chemie_kosmetik", "it_elektronik", "outdoor_werkstatt", "allgemein_lexikon"),
+                    help="Hauptgebiet der Quelle in WikiHeinz (Standard allgemein_lexikon; z. B. technik_kfz für ein Fahrzeug-Wiki)")
+    ap.add_argument("--name", default="", help="Anzeigename der Quelle in WikiHeinz (Standard: Adresse des Wikis)")
+    ap.add_argument("--praefix", default="", help="Kürzel für die Seiten-IDs (a bis z und Ziffern, Standard: aus dem Dateinamen, z. B. t4wiki)")
     ap.add_argument("--neu", action="store_true", help="Text von vorn holen (die vorhandene Ausgabedatei wird zu <Datei>.alt, schon geladene Bilder bleiben)")
     ap.add_argument("--nur-bilder", action="store_true", help="nur fehlende Bilder zu einer vorhandenen Ausgabedatei nachladen")
     ap.add_argument("--bildbreite", type=int, default=900, help="Breite der geholten Bilder in Pixeln")
@@ -289,6 +304,7 @@ def main(argv=None):
         return 2
     print("Schnittstelle:", url)
     os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
+    schreibe_meta(a, url)
     if a.neu and os.path.isfile(a.out) and not a.nur_bilder:
         os.replace(a.out, a.out + ".alt")
         print("Alte Datei gesichert als", a.out + ".alt")

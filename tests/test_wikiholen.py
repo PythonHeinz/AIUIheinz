@@ -115,6 +115,15 @@ class Test(unittest.TestCase):
         self.assertEqual(t, "Einleitung\n[[h:Funktion]]\nText mit Anzeige.\n[[h3:Einbau hinten]]\nMehr.\n[[h:Titel]]")
         self.assertEqual(wh.kopf_marken("Eins\n== Aus dem Auszug ==\nZwei"), "Eins\n[[h:Aus dem Auszug]]\nZwei")
 
+    def test_meta_file_describes_the_source(self):
+        self.assertEqual(wh.main([self.url, "--out", self.out, "--pause", "0", "--limit", "1", "--domaene", "technik_kfz", "--name", "T4-Wiki", "--praefix", "t4wiki"]), 0)
+        with open(self.out + ".meta", encoding="utf-8") as f:
+            m = json.load(f)
+        self.assertEqual((m["name"], m["domaene"], m["praefix"]), ("T4-Wiki", "technik_kfz", "t4wiki")); self.assertRegex(m["stand"], r"^20\d\d-\d\d-\d\d$"); self.assertTrue(m["url"].startswith("http"))
+        self.assertEqual(wh.main([self.url, "--out", self.out, "--pause", "0", "--limit", "1"]), 0)
+        with open(self.out + ".meta", encoding="utf-8") as f:
+            self.assertEqual(json.load(f)["domaene"], "allgemein_lexikon")
+
     def test_neu_fetches_again_and_keeps_the_old_file(self):
         self.assertEqual(wh.main([self.url, "--out", self.out, "--pause", "0"]), 0)
         n = len(self.lies())

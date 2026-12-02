@@ -34,3 +34,18 @@ test('Export und Wiederherstellen: JSON verlustfrei, Dateien mit Kopf und eindeu
     const d = await W.exportDateien(sp, Q); assert.equal(new Set(d.map(f => f.name.toLowerCase())).size, 2); assert.ok(d.every(f => !/[\/:]/.test(f.name)));
     assert.match(d[0].text, /^---\ntitel: /); await assert.rejects(() => W.wiederherstellen(sp2, Q, '{"a":1}'), /WikiHeinz/);
 });
+
+test('Typ, Gebiet, Kennzahlen und Medien: speichern, beim Überschreiben behalten, Export und Wiederherstellen', async () => {
+    const sp = neuerSpeicher();
+    await W.speichere(sp, Q, { titel: 'Zuheizer Umbau', text: 'Text', typ: 'anleitung', domaene: 'technik_kfz', kennzahlen: 'Spannung: 12 V\nohne', medien: [{ datei: 'ab-x.jpg', caption: 'Bild' }, { datei: '../boese.exe' }] }, 'd1');
+    let e = (await W.seiten(sp, Q))[0];
+    assert.equal(e.typ, 'anleitung'); assert.equal(e.domaene, 'technik_kfz'); assert.deepEqual(e.kennzahlen, [{ key: 'Spannung', val: '12 V', einheit: '' }]); assert.deepEqual(e.medien, [{ datei: 'ab-x.jpg', caption: 'Bild' }]);
+    await W.haengeAn(sp, Q, 'Zuheizer Umbau', 'Mehr', null, 'd2');                       // Anhängen verliert nichts
+    e = (await W.seiten(sp, Q))[0]; assert.equal(e.typ, 'anleitung'); assert.equal(e.kennzahlen.length, 1); assert.equal(e.medien.length, 1);
+    await W.speichere(sp, Q, { titel: 'Nur Text', text: 'x', typ: 'quatsch', domaene: 'quatsch' }, 'd3');
+    const n = (await W.seiten(sp, Q)).find(x => x.t === 'Nur Text'); assert.equal(n.typ, 'begriff'); assert.equal(n.domaene, '');
+    const json = await W.exportJSON(sp, Q), sp2 = neuerSpeicher();
+    assert.equal(await W.wiederherstellen(sp2, Q, json), 2);
+    const r = (await W.seiten(sp2, Q)).find(x => x.t === 'Zuheizer Umbau'); assert.equal(r.typ, 'anleitung'); assert.equal(r.domaene, 'technik_kfz'); assert.equal(r.kennzahlen[0].key, 'Spannung'); assert.equal(r.medien[0].datei, 'ab-x.jpg');
+    assert.match((await W.exportDateien(sp, Q)).find(d => d.name.startsWith('Zuheizer')).text, /typ: anleitung\ndomaene: technik_kfz/);
+});

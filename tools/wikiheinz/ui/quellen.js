@@ -26,7 +26,7 @@ export function render() {
     for (const q of S.quellen) {
         const d = document.createElement('div'); d.className = 'wh-src';
         const z = [t('entries', { n: zahl(q.anzahl) }), q.art === ART.EIGEN ? t('writable') : t(q.fertig ? 'complete' : 'incomplete') + ' · ' + t('readOnly')];
-        if (q.lizenz) z.push(t('license', { l: q.lizenz })); if (q.stand) z.push(t('stand', { s: q.stand }));
+        if (q.art !== ART.EIGEN && q.domaene) z.push(t('domain') + ': ' + t('dom_' + q.domaene)); if (q.lizenz) z.push(t('license', { l: q.lizenz })); if (q.stand) z.push(t('stand', { s: q.stand }));
         d.innerHTML = '<b>' + esc(q.name) + '</b><small>' + esc(z.join(' · ')) + '</small>';
         if (q.art !== ART.EIGEN) { const r = document.createElement('div'); r.className = 'wh-row'; r.innerHTML = '<button type="button" class="pill danger" data-del="' + esc(q.id) + '"><svg class="i sm"><use href="../../lib/icons.svg#i-trash"/></svg><span></span></button>'; r.querySelector('span').textContent = t('delete'); d.appendChild(r); }
         box.appendChild(d);
