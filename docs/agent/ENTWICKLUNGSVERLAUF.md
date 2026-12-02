@@ -1749,3 +1749,6 @@ Wunsch des Entwicklers: kleine Anleitungen für ihn selbst im Wiki-Format, durch
 - Nur Modelle auf dem Gerät: bei Online-Engines erscheint ein Hinweis, der Rohtext verlässt das Gerät nie. Knöpfe „Mit KI sortieren“ (Standard), „Nach Regeln sortieren“, Stopp, Statuszeile je Zeilenstück, Modellzeile.
 - Tests: `tests/wissen/erfassen.test.mjs` (9, mit simuliertem Modell, auch Stopp, Antwortprüfung), `tests/test_wikiheinz.py` (24, simuliertes Ollama, keine Anfrage nach außen). Nur simuliert; ob ein echtes 3B-Modell die Zeilen brauchbar beschriftet, ist am Handy offen (HANDYTEST WH4).
 
+
+### 2026-12-02 – heinzPAD: Korrektur Design, Rand unten
+- Auf dem Handy (Gestenleiste, größere Systemschrift) war der Sequencer unten abgeschnitten. Jetzt: 44 px Luft unten, Meldung (`#msg`) ist ein Hinweis oben (quer unten) statt einer reservierten 38-px-Zeile; `test_meldestreifen_fest` prüft nur noch `position: fixed`.

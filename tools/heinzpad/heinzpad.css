@@ -633,3 +633,11 @@ body.hp-body .hp { padding-bottom: max(16px, env(safe-area-inset-bottom)); }
     #muster { overflow-y: auto; overscroll-behavior: contain; }
     #muster > .mu-matrix { flex: 1 0 auto; min-height: 150px; max-height: 46vh; }
 }
+
+/* Handy mit Rand unter der Gestenleiste und größerer Schrift: Meldung als Hinweis oben (keine reservierte Zeile), mehr Luft unten */
+body.hp-body #msg { position: fixed; left: 50%; top: 6px; transform: translateX(-50%); z-index: 90; width: auto; max-width: 92vw; height: auto; margin: 0; box-shadow: 0 2px 8px rgba(0,0,0,.4); }
+body.hp-body #msg:not(.an) { display: none; }
+@media (orientation: landscape) and (max-height: 560px) { body.hp-body #msg { top: auto; bottom: 6px; max-width: 70vw; } }
+body.hp-body .hp { padding-bottom: max(44px, calc(env(safe-area-inset-bottom) + 16px)); }
+body.hp-body .hp { padding-top: 6px; }
+@media (orientation: landscape) and (max-height: 560px) { body.hp-body .hp { padding-bottom: 12px; } }
