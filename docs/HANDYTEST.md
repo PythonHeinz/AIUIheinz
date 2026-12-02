@@ -687,3 +687,4 @@ Voraussetzung: `git pull`, `bash start.sh`. Dateien aus `~/storage/downloads` na
 - HP1.44: Looper im Deck-Design (hochkant und quer): alle drei Decks sichtbar ohne Scrollen, Fenster Deck 1 gelb, Aufnahme/Play/Takte bedienbar, Fader nicht zu fummelig?
 
 - WH5c: iFixit-Volltext einfügen, „Mit KI sortieren“ (Cloud-Modell): fünf Schritte erwartet. Bei Abweichung unter „Antworten des Modells“ nachsehen und die Antwort an Claude geben. (Nur simuliert getestet.)
+- HP1.45 Farbgebung: Editor, Looper, Song und Menü (☰) sind durchgehend creme/Blech statt grau; nur Displays, Matrix und Pads dunkel. Fällt noch etwas Graues auf?
