@@ -431,3 +431,7 @@ body[data-ansicht="song"] #modus { display: none; } body[data-ansicht="song"] .h
     .so-kopf2 button.so-m, .so-kopf2 button.so-s, .so-kopf2 button.so-r { flex-basis: 28px; min-height: 28px; }
 }
 
+/* Auswahlleiste (Klonen/Entfernen) bleibt am unteren Rand des Song-Bereichs sichtbar */
+#song > .so-klon { position: sticky; bottom: 0; z-index: 6; margin: 0; padding: 4px 6px; border: 1px solid var(--acc); border-radius: 6px; background: var(--hp-deck, var(--card)); }
+@media (orientation: landscape) and (max-height: 560px) { #song > .so-klon { gap: 4px; flex-wrap: nowrap; } #song > .so-klon .pill, #so-klon-n { min-height: 34px; height: 34px; } .so-klon-info { flex: 1 1 auto; font-size: .64rem; } #so-klon-n { width: 52px; } }
+

@@ -1697,3 +1697,7 @@ Auf Hinweis des Entwicklers (Bedienung leicht geändert; Fokus Engine, Modelle, 
 - Handytest (Entwickler, 02.12.2026, 05:50): Zwischenüberschriften erscheinen nicht. Ursache: `wikiholen.py` setzt eine vorhandene Ausgabedatei fort und überspringt bekannte Titel, das Neuholen mit demselben `--out` hat den Text nicht erneuert. Neu: Option `--neu` (alte Datei wird zu `<Datei>.alt`, Bilder bleiben); Test in `tests/test_wikiholen.py`. Neuholen: `python3 wikiholen.py https://www.t4-wiki.de/ --out data/wiki/t4-wiki.jsonl.gz --bilder --neu`, dann in WikiHeinz › Quellen die alte T4-Quelle löschen und die Datei neu importieren (sonst „source exists“).
 - Entscheidungen zu Aufgabe 3 (Schritte/Störungen als feste Überschriften, Standardwerte je Quelle, Fotos auf dem Server) in `WIKIHEINZ_ENTWURF.md` eingetragen.
 
+### 2026-12-02 – heinzPAD: Auswahlleiste im Song bleibt sichtbar
+- Rückmeldung: Löschen im Raster nicht auffindbar. Ursache: Block antippen wählt ihn aus, „Entfernen“ lag aber in der Leiste unter den Spuren (außerhalb des sichtbaren Bereichs, quer nur durch Scrollen erreichbar).
+- `#so-klon` (N×, Bis Ende füllen, Entfernen) ist jetzt direktes Kind von `#song` und klebt (`position: sticky; bottom: 0`) am unteren Rand, sobald ein Block gewählt ist; quer in einer Zeile mit 34-px-Knöpfen. Tests 41 grün, Layout nur per Screenshot (816 × 366) geprüft.
+
