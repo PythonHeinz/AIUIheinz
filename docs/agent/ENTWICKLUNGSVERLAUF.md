@@ -1825,3 +1825,10 @@ Wunsch des Entwicklers: kleine Anleitungen für ihn selbst im Wiki-Format, durch
 - BPM-Feld breiter (120.3 passt), Klon-Leiste und Palette kompakt einzeilig, Aktionstasten (Klonen, Füllen, Entfernen, Song leeren, Bündel) im plastischen Hardware-Stil.
 - Fehler behoben: neue Clips landeten auf Spur 1 (Pattern-Spur); jetzt nur Spur 2–8, „Pattern in den Song“ nur auf Spur 1.
 - Tests angepasst, 43 grün (simuliert, nicht am Gerät).
+
+### 2026-12-02 – WikiHeinz: Handbuch als eigene Quelle (statt Sammlung in Mein Wiki)
+- Handytest: Der Entwickler will das Handbuch wie die Wikipedia: eigene Quelle, durchsuchbar, nicht als 50 Einzelseiten, mit einem Tippen löschbar. Mein Wiki bleibt für selbst gesammelte, modulare Wissenseinheiten.
+- Neu: `ART.BUCH` (schreibgeschützt, löschbar unter Quellen), `importiereBuch(sp, json)` in `lib/wissen/eigene.js` (Export-Format wikiheinz-1 mit eigener Quellen-ID; gleiche ID ersetzt, Mein-Wiki-IDs werden abgelehnt). Quellen → „Datei importieren“ erkennt eine solche `.json`. Stöbern zeigt Quellen der Art Buch mit Modulen, Links, „neu“-Markierung und Rückverweisen, aber ohne Bearbeiten.
+- `make_handbuch_wiki.py` schreibt Quelle `heinz-handbuch` („Heinz Handbuch“). Die Sammlungsauswahl in Mein Wiki bleibt (nützlich beim Wiederherstellen).
+- Tests: Node 52 (wikiheinz), Playwright `test_wikiheinz` 29 (neu: Import als Quelle, stöbern, löschen), simuliert; nicht am Gerät geprüft. Älterer Test wegen Timing stabilisiert.
+

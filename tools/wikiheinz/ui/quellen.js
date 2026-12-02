@@ -1,6 +1,7 @@
 /* tools/wikiheinz/ui/quellen.js – Reiter „Quellen“: Liste, Import einer Wikipedia-Datei mit Fortschritt, Anhalten und Fortsetzen, Löschen in Stücken. Logik in ../../../lib/wissen/import.js. */
 import { $, t, S, on, esc, msg, quelleVon, ladeQuellen, zahl, zim } from './state.js';
 import { neueQuelle, ausDatei, ART } from '../../../lib/wissen/quelle.js';
+import { importiereBuch } from '../../../lib/wissen/eigene.js';
 import { importiere, zeilenAus, parseZeile } from '../../../lib/wissen/import.js';
 
 let ac = null, scharf = '';
@@ -25,8 +26,8 @@ export function render() {
     const box = $('quellen'); box.innerHTML = '';
     for (const q of S.quellen) {
         const d = document.createElement('div'); d.className = 'wh-src';
-        const z = [t('entries', { n: zahl(q.anzahl) }), q.art === ART.EIGEN ? t('writable') : t(q.fertig ? 'complete' : 'incomplete') + ' · ' + t('readOnly')];
-        if (q.art !== ART.EIGEN && q.domaene) z.push(t('domain') + ': ' + t('dom_' + q.domaene)); if (q.lizenz) z.push(t('license', { l: q.lizenz })); if (q.stand) z.push(t('stand', { s: q.stand }));
+        const z = [t('entries', { n: zahl(q.anzahl) }), q.art === ART.EIGEN ? t('writable') : t(q.fertig ? 'complete' : 'incomplete') + ' · ' + t('readOnly')]; if (q.art === ART.BUCH) z.push(t('bookTag'));
+        if (q.art === ART.IMPORT && q.domaene) z.push(t('domain') + ': ' + t('dom_' + q.domaene)); if (q.lizenz) z.push(t('license', { l: q.lizenz })); if (q.stand) z.push(t('stand', { s: q.stand }));
         d.innerHTML = '<b>' + esc(q.name) + '</b><small>' + esc(z.join(' · ')) + '</small>';
         if (q.art !== ART.EIGEN) { const r = document.createElement('div'); r.className = 'wh-row'; r.innerHTML = '<button type="button" class="pill danger" data-del="' + esc(q.id) + '"><svg class="i sm"><use href="../../lib/icons.svg#i-trash"/></svg><span></span></button>'; r.querySelector('span').textContent = t('delete'); d.appendChild(r); }
         box.appendChild(d);
@@ -42,8 +43,17 @@ async function speicherInfo() {
     $('speicherinfo').textContent = z + (S.sp.info().art === 'memory' ? ' ' + t('storeMem') : '');
 }
 
+async function buchImportieren(file) {                          // Handbuch-JSON (wikiheinz-1) -> eigene Quelle; false: keine solche Datei
+    let text; try { text = await file.text(); } catch (e) { return false; }
+    if (!/"format"\s*:\s*"wikiheinz-1"/.test(text.slice(0, 400))) return false;
+    S.laeuft = true;
+    try { const r = await importiereBuch(S.sp, text); msg(t(r.ersetzt ? 'bookUpdated' : 'bookDone', { n: zahl(r.n), name: r.quelle.name }), 'ok'); }
+    catch (e) { msg(t('restoreFail', { why: e.message }), 'err'); }
+    S.laeuft = false; await ladeQuellen(); speicherInfo(); return true;
+}
 async function importieren(file) {
     if (S.laeuft) return;
+    if (/\.json$/i.test(file.name) && await buchImportieren(file)) return;
     const meta = ausDatei(file.name) || { id: file.name.replace(/\.(jsonl|json|txt)(\.gz)?$/i, '').replace(/\.gz$/i, ''), name: file.name, art: ART.IMPORT };
     let q = quelleVon(neueQuelle(meta).id);
     if (q && q.fertig) { msg(t('exists'), 'err'); return; }

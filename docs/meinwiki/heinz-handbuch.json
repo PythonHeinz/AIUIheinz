@@ -1,9 +1,10 @@
 {
  "format": "wikiheinz-1",
  "quelle": {
-  "id": "mein-wiki",
-  "name": "Mein Wiki"
+  "id": "heinz-handbuch",
+  "name": "Heinz Handbuch"
  },
+ "stand": "2026-12-02",
  "seiten": [
   {
    "titel": "Heinz Handbuch – Inhalt",

@@ -79,3 +79,16 @@ test('Handbuch-Wiki (docs/meinwiki/heinz-handbuch.json) lässt sich wiederherste
     const start = s.find(x => x.t === 'Heinz Handbuch – Inhalt'); assert.ok(start && start.links.length === n - 1, 'Startseite verlinkt jedes Kapitel');
     assert.ok(s.filter(x => x !== start).every(x => x.links.includes('Heinz Handbuch – Inhalt')), 'jedes Kapitel führt zurück zum Inhalt');
 });
+
+test('Handbuch als eigene Quelle: schreibgeschützt, gegliedert, ersetzbar, Mein Wiki bleibt unberührt', async () => {
+    const { readFileSync } = await import('node:fs'), json = readFileSync(new URL('../../docs/meinwiki/heinz-handbuch.json', import.meta.url), 'utf8');
+    const sp = neuerSpeicher(); await W.speichere(sp, Q, { titel: 'Meine Notiz', text: 'x' }, '2026-12-02');
+    const r = await W.importiereBuch(sp, json);
+    assert.equal(r.quelle.id, 'heinz-handbuch'); assert.equal(r.quelle.art, 'buch'); assert.ok(r.n >= 40); assert.equal(r.ersetzt, false);
+    assert.equal((await sp.alle('heinz-handbuch')).length, r.n);
+    assert.equal((await W.seiten(sp, Q)).length, 1, 'Mein Wiki bekommt nichts');
+    const r2 = await W.importiereBuch(sp, json); assert.equal(r2.ersetzt, true); assert.equal((await sp.alle('heinz-handbuch')).length, r.n, 'zweiter Import ersetzt statt zu verdoppeln');
+    await sp.quelleLoeschen('heinz-handbuch'); assert.equal((await sp.alle('heinz-handbuch')).length, 0); assert.equal((await W.seiten(sp, Q)).length, 1);
+    await assert.rejects(() => W.importiereBuch(sp, '{"format":"wikiheinz-1","quelle":{"id":"mein-wiki"},"seiten":[]}'), /Mein Wiki/);
+    await assert.rejects(() => W.importiereBuch(sp, 'kein json'), /nicht lesbar/);
+});

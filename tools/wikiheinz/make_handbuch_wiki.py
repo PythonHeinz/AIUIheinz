@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Baut aus dem Handbuch (docs/benutzer/*.md, feste Kapitelvorlage) ein WikiHeinz-Wiki mit fertigen Modulen:
-docs/meinwiki/heinz-handbuch.json (Format "wikiheinz-1"; WikiHeinz > Mein Wiki > Wiederherstellen).
+docs/meinwiki/heinz-handbuch.json (Format "wikiheinz-1", eigene Quelle "heinz-handbuch"; WikiHeinz > Quellen > Datei importieren).
 Aufgabenkapitel werden Anleitungen (Ziel, Voraussetzungen, je Schritt ein Modul, Erfolgskontrolle, je Symptom ein Hinweis), Konzept- und Referenzkapitel Begriffe mit Textmodulen.
 Aufruf: python3 tools/wikiheinz/make_handbuch_wiki.py  (die Handbuchdateien werden nur gelesen)"""
 import glob, json, os, re
@@ -143,7 +143,7 @@ def verknuepfe(seiten):
 def build():
     files = [f for f in glob.glob(os.path.join(SRC, "*.md")) if not os.path.basename(f).startswith(("_", "README", "INDEX"))]
     seiten = verknuepfe([page(f) for f in sorted(files, key=natuerlich)])
-    return json.dumps({"format": "wikiheinz-1", "quelle": {"id": "mein-wiki", "name": "Mein Wiki"}, "seiten": seiten}, ensure_ascii=False, indent=1) + "\n"
+    return json.dumps({"format": "wikiheinz-1", "quelle": {"id": "heinz-handbuch", "name": SAMMLUNG}, "stand": DATE, "seiten": seiten}, ensure_ascii=False, indent=1) + "\n"
 
 
 if __name__ == "__main__":

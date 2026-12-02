@@ -82,10 +82,10 @@ async function zeigeAuch(c) {
 
 async function zeige() {
     if (!cur) return;
-    const { e, via } = cur, q = quelleVon(cur.q), mein = q && q.art === 'eigen';
+    const { e, via } = cur, q = quelleVon(cur.q), mein = q && q.art === 'eigen', buch = q && q.art === 'buch', reich = mein || buch;       // buch: fertig gegliederte Sammlung (Module, Links, Rückverweise), aber nicht änderbar
     $('v-suche').hidden = true; $('v-art').hidden = false;
     $('a-titel').textContent = e.t; $('a-via').textContent = via ? t('redirectFrom', { v: via }) : '';
-    $('a-text').innerHTML = mein ? (e.module && e.module.length ? rendereModule(e.module) : renderWiki(e.x)) : absaetze(e.x, cur.q);
+    $('a-text').innerHTML = reich ? (e.module && e.module.length ? rendereModule(e.module) : renderWiki(e.x)) : absaetze(e.x, cur.q);
     for (const im of $('a-text').querySelectorAll('.wh-fig img')) im.addEventListener('error', () => { const f = im.closest('figure'); if (f) f.remove(); });          // Bild nicht geladen (nicht auf dem Server): keine kaputte Fläche zeigen
     const gal = $('a-medien'), med = mein ? (e.medien || []) : []; gal.hidden = !med.length;
     gal.innerHTML = med.map(m => { const u = bildUrl(cur.q, m.datei); return '<figure><a href="' + attr(u) + '" target="_blank" rel="noopener"><img loading="lazy" src="' + attr(u) + '" alt="' + attr(m.caption || '') + '"></a></figure>'; }).join('');
@@ -106,10 +106,10 @@ async function zeige() {
     teile.push(esc(t('type') + ': ' + t('typ_' + k.typ) + ' · ' + t('domain') + ': ' + (k.domaene ? t('dom_' + k.domaene) : t('noDomain')) + ' · ' + t('pageId') + ': ' + k.id));
     $('a-quelle').innerHTML = teile.join('<br>');
     zeigeVoll(cur); zeigeAuch(cur);
-    const rb = mein ? await rueckverweise(S.sp, cur.q, e.t) : [];
+    const rb = reich ? await rueckverweise(S.sp, cur.q, e.t) : [];
     $('a-rueck').hidden = !rb.length;
     $('a-rueck').innerHTML = rb.length ? esc(t('backlinks', { l: '' })) + rb.map(x => '<a data-wh="' + attr(x.t) + '" class="wh-text"><u>' + esc(x.t) + '</u></a>').join(', ') : '';
-    if (mein) for (const a of $('a-text').querySelectorAll('a[data-wh]')) { const r = await suche(S.sp, a.dataset.wh, { limit: 1 }); if (!r[0] || !r[0].genau) a.classList.add('neu'); }
+    if (reich) for (const a of $('a-text').querySelectorAll('a[data-wh]')) { const r = await suche(S.sp, a.dataset.wh, { limit: 1 }); if (!r[0] || !r[0].genau) a.classList.add('neu'); }
 }
 
 async function folge(titel) {
