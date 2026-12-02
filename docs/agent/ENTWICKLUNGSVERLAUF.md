@@ -1740,3 +1740,5 @@ Wunsch des Entwicklers: kleine Anleitungen für ihn selbst im Wiki-Format, durch
 ### 2026-12-02 – heinzPAD: Korrektur Design (Handytest Sequencer)
 - Sequencer hochkant wurde unten abgeschnitten: Kopf-Panel im Hochformat flacher, unten Luft für die Gestenleiste, der Sequencer scrollt bei Platzmangel (Matrix höchstens 46 % der Höhe).
 - Transporttasten immer farbig: PLAY grün, STOP gelb, REC rot (laufend heller mit Leuchten). Anordnung bleibt: PLAY/STOP/REC in Breite des Displays (Tonband-Anmutung), Entwickler findet es gut.
+
+- WikiHeinz › Erfassen, Nachtrag 02.12.2026 (Rückmeldung vom Handy: „keine Ergebnisse“): In der Vorschau von „Erfassen“ war das Kennzahlenfeld riesig und das Textfeld mit den Schritten winzig, sodass das Ergebnis nicht zu sehen war. Kennzahlen jetzt klein (`.wh-kz`), Text groß (`.wh-body`); Test prüft die Höhen. Sortierung selbst war am Handy richtig (Titel, Anleitung, Kennzahlen, Quelle).

@@ -339,6 +339,7 @@ class WikiUiTests(unittest.TestCase):
             page.wait_for_selector("#c-vorschau:not([hidden])")
             self.assertEqual(page.input_value("#c-titel"), "Nintendo DS Rückabdeckung Austausch"); self.assertEqual(page.input_value("#c-typ2"), "anleitung")
             self.assertIn("Zeitaufwand: 5 Minuten", page.input_value("#c-kennz")); self.assertIn("### Schritt 1 – Akku", page.input_value("#c-text")); self.assertNotIn("Warenkorb", page.input_value("#c-text"))
+            self.assertGreater(page.locator("#c-text").bounding_box()["height"], 300); self.assertLess(page.locator("#c-kennz").bounding_box()["height"], 120)   # Text groß, Kennzahlen klein
             page.select_option("#c-dom", "it_elektronik"); page.click("#c-save")
             page.wait_for_selector("#c-eingabe:not([hidden])")
             page.click("#tabs [data-tab=wiki]"); page.click(".wh-hit"); page.wait_for_selector("#v-art:not([hidden])")
