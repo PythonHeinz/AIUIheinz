@@ -116,18 +116,38 @@ class EmbedBrowserTests(unittest.TestCase):
         pg = self.page()
         seen = []
         def lit(route):
-            seen.append(json.loads(route.request.post_data or "{}"))
-            route.fulfill(status=200, content_type="application/json", body=json.dumps({"data": [{"index": 1, "embedding": [0, 1]}, {"index": 0, "embedding": [1, 0]}]}))
+            if route.request.method == "GET":
+                return route.fulfill(status=200, content_type="application/json", body=json.dumps({"data": [{"id": "gemma4-e2b"}, {"id": "embeddinggemma2"}]}))
+            body = json.loads(route.request.post_data or "{}"); seen.append(body)
+            route.fulfill(status=200, content_type="application/json", body=json.dumps({"data": [{"index": 0, "embedding": [1, 0] if body["input"] == "a" else [0, 1]}]}))
         pg.route("**/127.0.0.1:9379/**", lit)
         r = pg.evaluate("""async () => { const { HeinzProviders: P } = await import('/lib/providers.js');
-            const x = await P.embed('litert', { model: 'embedding-gemma-v2.litertlm,gpu', input: ['a', 'b'] });
+            const x = await P.embed('litert', { model: 'embeddinggemma2', input: ['a', 'b'] });
+            const lm = await P.embedModels('litert');
             P.setEmbedModel('ollama', 'embeddinggemma'); const m = P.embedModel(); const names = await P.embedModels('ollama'); const chat = await P.models('ollama');
-            return { v: x.vectors, m, names, chat }; }""")
-        self.assertEqual(r["v"], [[1, 0], [0, 1]])                                       # sorted by index
-        self.assertEqual(seen[0]["model"], "embedding-gemma-v2.litertlm,gpu")
+            return { v: x.vectors, m, names, chat, lm }; }""")
+        self.assertEqual(r["v"], [[1, 0], [0, 1]])                                       # in input order
+        self.assertEqual([b["input"] for b in seen], ["a", "b"])                         # LiteRT-LM: one request per text, plain string
+        self.assertEqual(seen[0]["model"], "embeddinggemma2")
+        self.assertEqual(r["lm"], ["embeddinggemma2"])                                   # chat models are filtered out of the embedding list
         self.assertEqual(r["m"], {"provider": "ollama", "model": "embeddinggemma"})
         self.assertEqual(r["names"], ["nomic-embed-text:latest", "embeddinggemma:latest"])
         self.assertEqual(r["chat"], ["gemma2:2b"])                                        # embedding models never show up in the chat list
+
+    def test_anbieter_picks_engine_and_model_when_nothing_is_stored(self):
+        pg = self.page()
+        # Ollama has no embedding model installed, LiteRT-LM has one: the provider falls back to LiteRT-LM and embeds there.
+        pg.route("**/localhost:11434/**", lambda route: route.fulfill(status=200, content_type="application/json", body='{"models":[{"name":"gemma2:2b"}]}'))
+        def lit(route):
+            if route.request.method == "GET":
+                return route.fulfill(status=200, content_type="application/json", body=json.dumps({"data": [{"id": "gemma4-e2b"}, {"id": "embeddinggemma2"}]}))
+            route.fulfill(status=200, content_type="application/json", body=json.dumps({"data": [{"index": 0, "embedding": [0.5, 0.5]}]}))
+        pg.route("**/127.0.0.1:9379/**", lit)
+        r = pg.evaluate("""async () => { localStorage.removeItem('heinz_embed_model');
+            const { HeinzProviders: P } = await import('/lib/providers.js'); const { neuerAnbieter } = await import('/lib/embed/anbieter.js');
+            const a = neuerAnbieter(P); const modell = await a.modell(); const x = await a.embed(['t']); await a.freigeben();
+            return { modell, dim: x.dim, model: x.model }; }""")
+        self.assertEqual(r, {"modell": "embeddinggemma2", "dim": 2, "model": "embeddinggemma2"})
 
     def test_heinzembed_end_to_end_with_indexeddb(self):
         pg = self.page()
