@@ -77,3 +77,7 @@ Wikipedia-Auszüge (ein Themenkorb, zum Beispiel Fahrzeugtechnik) liegen zwische
 - **Aufbau:** `HeinzEmbed.aufbauen(quelle, { abbruch, onFortschritt })`, Rückruf mit `{ fertig, gesamt, sekunden }`.
 - **Fragenliste:** KIHilfe schreibt 30 Umschreibungsfragen (`tests/hilfe/fragen_umschreibung.json`) und einen lokalen Knopf „Nicht gefunden?“ (Liste zum Kopieren, kein Netz). Echte Handyfragen zählen beim Messtor mehr als die selbst geschriebenen. Auswertung (Wort / Bedeutung / Hybrid, gleiche Fragen) macht der Embedding-Strang.
 - **Dateien:** Der Embedding-Strang baut in `lib/embed/` und berührt `lib/hilfe/` nicht; Haken und Schalter baut KIHilfe, sobald die Schnittstelle bestätigt ist. Handbuch-Kapitel schreibt der Handbuch-Strang nach Notiz von KIHilfe.
+
+## 10. Entscheidungen des Entwicklers (02.12.2026, 17:23)
+
+Zu Abschnitt 6 wie vorgeschlagen: **A** pdf.js als Datei im Repo (`vendor/`, ohne Build; Import des PDF-Lehrbuchs in WikiHeinz, Scans später über das Lesen per Foto; Lizenz und Offline-Betrieb vor dem Einchecken prüfen). **C** Cloud-KI nur mit „Online erlauben“ (Standard aus) und mit Anzeige der gesendeten Stücke vor dem Senden; kein Cloud-Embedding für private Quellen. **D** Pipeline zuerst am Handbuch bauen und messen, S1 (PDF-Lehrbuch) gleich danach. Noch **nicht** freigegeben: Eingriff in `lib/providers.js` (`embed()`, Platz `embed.local`).
