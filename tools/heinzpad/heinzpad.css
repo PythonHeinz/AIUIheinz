@@ -665,3 +665,40 @@ body.hp-body .hp, body.hp-ed-offen.hp-body .hp { position: fixed; inset: 0; heig
     .mu-knoepfe .mu-lock, .mu-knoepfe .mu-mute, .mu-knoepfe .mu-mel { min-height: 0 !important; height: auto; padding: 0; font-size: .62rem; line-height: 1; }
     .mu-knoepfe { gap: 1px; } .mu-schritte { height: 38px; } .mu-spur { margin: 2px 0; }
 }
+
+/* ===== Design-Umbau Etappe 3: Looper als drei Tonband-Decks ===== */
+#looper { background: transparent; box-shadow: none; padding: 0; display: flex; flex-direction: column; gap: 8px; overflow-y: auto; overscroll-behavior: contain; }
+.lo-spur { margin: 0 !important; padding: 8px !important; border-radius: 10px !important; border: 1px solid #0d0e0f !important; color: #eee !important;
+    background: linear-gradient(#3a3d42, #26282c) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.14), 0 0 0 1px var(--hw-kante), 0 2px 0 1px #6f6853 !important; }
+.lo-kopf { color: #f0f0f0; } .lo-kopf b { color: #f0f0f0 !important; font: 700 .7rem var(--font); letter-spacing: .08em; text-transform: uppercase; display: inline-flex; align-items: center; gap: 7px; }
+.lo-kopf b::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--c, #999); box-shadow: 0 0 8px var(--c, #999); flex: none; }
+.lo-wave { border-radius: 5px; border: 1px solid #0a0b0c; box-shadow: inset 0 2px 6px rgba(0,0,0,.6); background: #0b100e !important; }
+#lo-t1-wave { background: linear-gradient(#ffd070, #e8981c) !important; box-shadow: inset 0 2px 6px rgba(120,60,0,.55), 0 0 14px rgba(255,170,40,.35); }
+#lo-t3-wave { background: #120c1c !important; }
+#looper .pill, #looper .seg2 button { border: 1px solid #0d0e0f; border-radius: 5px; background: linear-gradient(#b9b9b7, #a3a3a1) !important; color: #25251f !important; box-shadow: 0 2px 0 #5f5d57, inset 0 1px 0 rgba(255,255,255,.3); font-weight: 700; text-transform: uppercase; letter-spacing: .04em; font-size: .64rem; min-height: 34px; }
+#looper .pill:disabled { opacity: .45; }
+#looper .pill:active, #looper .seg2 button:active { transform: translateY(2px); box-shadow: none; }
+#looper .seg2 { background: none; border: 0; gap: 4px; padding: 0; overflow: visible; border-radius: 0; }
+#looper .seg2 button.on, #looper .pill[aria-pressed="true"] { background: linear-gradient(#ffd27a, #ffae2b) !important; color: #3c2400 !important; box-shadow: 0 2px 0 #8a5a00, 0 0 10px rgba(255,174,43,.8); }
+#looper .lo-play { background: linear-gradient(#7fdc96, #3fae5c) !important; color: #06240f !important; }
+#looper .lo-rec { background: linear-gradient(#ff6b5f, #d3281f) !important; color: #fff !important; border-color: #7d120c; box-shadow: 0 2px 0 #7d120c; }
+#looper .lo-gen { background: linear-gradient(#c9a4ff, #a855f7) !important; color: #1b0838 !important; box-shadow: 0 2px 0 #5b2b94; }
+#looper .danger { background: linear-gradient(#ff8a80, #d8322a) !important; color: #fff !important; }
+.lo-takteh, #looper .help, .lo-bars { color: #b9b49f !important; font-size: .62rem; }
+.lo-count { color: #ffd0cc; }
+#looper input[type=range] { -webkit-appearance: none; appearance: none; height: 26px; background: transparent; margin: 0; }
+#looper input[type=range]::-webkit-slider-runnable-track { height: 8px; border-radius: 4px; background: linear-gradient(#0c0d0e, #222427); box-shadow: inset 0 2px 3px #000, 0 1px 0 rgba(255,255,255,.12); }
+#looper input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 26px; margin-top: -9px; border-radius: 3px; border: 1px solid #1d1d1d; background: linear-gradient(90deg, #8d8d8d, #e0e0e0 45%, #8d8d8d); box-shadow: 0 2px 3px rgba(0,0,0,.5); }
+#looper .lo-lock { min-height: 30px; min-width: 38px; }
+#looper input[type=text], #looper .lo-vorschlag { background: #101214 !important; color: #e9e9e9 !important; border: 1px solid #000 !important; box-shadow: inset 0 2px 4px rgba(0,0,0,.7); text-transform: none; font-weight: 500; letter-spacing: 0; }
+#looper .lo-status { color: #5a533f; text-align: center; margin: 0; } #looper .lo-einst { color: #7a4a00; }
+.lo-ghost b { color: #ddd; }
+@media (orientation: landscape) and (max-height: 560px) {
+    #looper { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; align-items: start; }
+    #looper .lo-status { grid-column: 1 / -1; }
+    .lo-spur { padding: 5px !important; } .lo-ctrl, .lo-ki { flex-wrap: wrap; } #looper .pill, #looper .seg2 button { min-height: 28px; font-size: .56rem; padding: 0 4px; }
+    .lo-wave { height: 40px; }
+}
+.lo-ctrl { background: transparent !important; border: 0 !important; padding: 0 !important; box-shadow: none !important; }
+.lo-kopf b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .lo-kopf { min-width: 0; }
+@media (orientation: landscape) and (max-height: 560px) { #looper { align-items: stretch; } }

@@ -161,14 +161,14 @@ function schleifeAnimation() {
     if (pos !== null && !$('looper').hidden) {
         const rel = pos - (mb === null ? 0 : mb), ganz = Math.floor(Math.max(0, rel) / 16), bar = ganz % L.takte, beat = Math.floor((Math.max(0, rel) % 16) / 4);
         $('lo-t1-bars').textContent = t('loBars', { b: bar + 1, s: beat + 1, n: L.takte });
-        const c = $('lo-t1-wave'); malen(c, musterSpitzen(), farbe(0), (Math.max(0, rel) % (S.set.muster.schritte)) / S.set.muster.schritte);
+        const c = $('lo-t1-wave'); malen(c, musterSpitzen(), '#3a2100', (Math.max(0, rel) % (S.set.muster.schritte)) / S.set.muster.schritte);
         [['lo-t2-wave', L.t2, 1], ['lo-t3-wave', L.t3, 3]].forEach(([id, sp, f]) => {
             if (!sp) { if (id === 'lo-t2-wave') malen($(id), null, farbe(f), null); return; }
             const ctx = K.kontext(), p = sp.voice && sp.voice.laeuft() && ctx ? (((ctx.currentTime - sp.voice.start) % sp.voice.dauer) + sp.voice.dauer) % sp.voice.dauer / sp.voice.dauer : null;
             malen($(id), sp.peaks, sp.ghost ? 'rgba(160,180,200,.6)' : farbe(f), p !== null && ctx.currentTime >= sp.voice.start ? p : null);
         });
     } else if (!$('looper').hidden) {
-        $('lo-t1-bars').textContent = ''; malen($('lo-t1-wave'), musterSpitzen(), farbe(0), null);
+        $('lo-t1-bars').textContent = ''; malen($('lo-t1-wave'), musterSpitzen(), '#3a2100', null);
         [['lo-t2-wave', L.t2, 1], ['lo-t3-wave', L.t3, 3]].forEach(([id, sp, f]) => malen($(id), sp ? sp.peaks : null, sp && sp.ghost ? 'rgba(160,180,200,.6)' : farbe(f), null));
     }
     requestAnimationFrame(schleifeAnimation);

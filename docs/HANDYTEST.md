@@ -684,3 +684,4 @@ Voraussetzung: `git pull`, `bash start.sh`. Dateien aus `~/storage/downloads` na
 - WH6: Mein Wiki › Wiederherstellen › `docs/meinwiki/heinz-handbuch.json` (47 Seiten). Eine Aufgabenseite öffnen: Schritte nummeriert, Symptome als Hinweise. Suche nach einer Funktion (z. B. „Konfiguration“) liefert die Kapitel. (Nur simuliert getestet.)
 
 - WH5-Ergebnis (Handy, Foto/Screenshots, Vision-Modell): Anleitung wird relativ gut erkannt und in Module verteilt; Titel fehlte. WH5b: gleiche Fotos nochmal mit „Mit KI sortieren“: Titel wird vorgeschlagen und als Vorschlag gekennzeichnet (nur simuliert getestet).
+- HP1.44: Looper im Deck-Design (hochkant und quer): alle drei Decks sichtbar ohne Scrollen, Fenster Deck 1 gelb, Aufnahme/Play/Takte bedienbar, Fader nicht zu fummelig?
