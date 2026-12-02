@@ -8,6 +8,9 @@ import glob, json, os, re
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SRC, OUT = os.path.join(ROOT, "docs", "benutzer"), os.path.join(ROOT, "docs", "meinwiki", "heinz-handbuch.json")
 DATE = "2026-12-02"
+SAMMLUNG = "Heinz Handbuch"
+START = "Heinz Handbuch – Inhalt"
+GRUPPEN = {"A": "Verstehen", "B": "Einrichten und betreiben", "C": "Benutzen und Werkzeuge"}
 WARN = re.compile(r"^(Achtung|Warnung|Vorsicht)\s*:\s*", re.I)
 n = [0]
 
@@ -97,14 +100,50 @@ def page(path):
     kz = [{"key": "Kapitel", "val": head.get("id", ""), "einheit": ""}]
     if head.get("pfad") and head["pfad"] != "außerhalb der App":
         kz.append({"key": "Pfad in der App", "val": head["pfad"], "einheit": ""})
-    return {"titel": head["titel_de"], "text": body, "tags": tags, "links": [], "herkunft": None, "erstellt": DATE, "geaendert": DATE,
+    return {"titel": head["titel_de"], "text": body, "tags": tags, "links": [], "herkunft": {"sammlung": SAMMLUNG}, "erstellt": DATE, "geaendert": DATE,
             "typ": "anleitung" if aufgabe else "begriff", "domaene": "it_elektronik", "kennzahlen": kz, "medien": [],
             "module": modules(head, sections(body)), "roh": ""}
 
 
+def natuerlich(f):
+    m = re.match(r"([A-Z])(\d+)", os.path.basename(f))
+    return (m.group(1), int(m.group(2))) if m else ("~", 0)
+
+
+def kapitelNr(p):
+    return next((k["val"] for k in p["kennzahlen"] if k["key"] == "Kapitel"), "")
+
+
+def verknuepfe(seiten):
+    """Weiter/Zurück am Ende jeder Seite (im Modul „Weiter lesen“ und im Text, damit Rückverweise entstehen) plus Startseite mit dem Inhaltsverzeichnis."""
+    for i, p in enumerate(seiten):
+        z = ["Inhalt: [[%s]]" % START]
+        if i > 0:
+            z.insert(0, "← Zurück: [[%s|%s – %s]]" % (seiten[i - 1]["titel"], kapitelNr(seiten[i - 1]), seiten[i - 1]["titel"]))
+        if i + 1 < len(seiten):
+            z.insert(1 if i > 0 else 0, "Weiter: [[%s|%s – %s]] →" % (seiten[i + 1]["titel"], kapitelNr(seiten[i + 1]), seiten[i + 1]["titel"]))
+        n[0] += 1
+        p["module"].append({"id": "h%d" % n[0], "t": "text", "titel": "Weiter lesen", "text": "\n".join(z)})
+        p["text"] += "\n\n## Weiter lesen\n\n" + "\n\n".join(z)
+    mods, md = [], []
+    n[0] += 1
+    intro = "Das Handbuch zu Heinz UI, Kapitel für Kapitel. Tippe ein Kapitel an. Unten in jedem Kapitel führt „Weiter“ zum nächsten."
+    mods.append({"id": "h%d" % n[0], "t": "text", "titel": "Einleitung", "text": intro}); md.append(intro)
+    for g, name in GRUPPEN.items():
+        zeilen = ["[[%s|%s – %s]]" % (p["titel"], kapitelNr(p), p["titel"]) for p in seiten if kapitelNr(p).startswith(g)]
+        if zeilen:
+            n[0] += 1
+            mods.append({"id": "h%d" % n[0], "t": "liste", "titel": name, "text": "\n".join(zeilen)})
+            md.append("## %s\n\n%s" % (name, "\n".join("- " + z for z in zeilen)))
+    start = {"titel": START, "text": "\n\n".join(md), "tags": ["handbuch"], "links": [], "herkunft": {"sammlung": SAMMLUNG}, "erstellt": DATE, "geaendert": DATE,
+             "typ": "begriff", "domaene": "it_elektronik", "kennzahlen": [{"key": "Kapitel", "val": "0", "einheit": ""}], "medien": [], "module": mods, "roh": ""}
+    return [start] + seiten
+
+
 def build():
-    files = [f for f in sorted(glob.glob(os.path.join(SRC, "*.md"))) if not os.path.basename(f).startswith(("_", "README", "INDEX"))]
-    return json.dumps({"format": "wikiheinz-1", "quelle": {"id": "mein-wiki", "name": "Mein Wiki"}, "seiten": [page(f) for f in files]}, ensure_ascii=False, indent=1) + "\n"
+    files = [f for f in glob.glob(os.path.join(SRC, "*.md")) if not os.path.basename(f).startswith(("_", "README", "INDEX"))]
+    seiten = verknuepfe([page(f) for f in sorted(files, key=natuerlich)])
+    return json.dumps({"format": "wikiheinz-1", "quelle": {"id": "mein-wiki", "name": "Mein Wiki"}, "seiten": seiten}, ensure_ascii=False, indent=1) + "\n"
 
 
 if __name__ == "__main__":

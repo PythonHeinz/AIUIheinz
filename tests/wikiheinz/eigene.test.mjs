@@ -75,4 +75,7 @@ test('Handbuch-Wiki (docs/meinwiki/heinz-handbuch.json) lässt sich wiederherste
     const a = s.filter(x => x.typ === 'anleitung'); assert.ok(a.length > 20);
     for (const x of s) { assert.ok(x.module.length >= 2, x.t); assert.ok(x.x.length > 100, x.t); }
     assert.ok(a.every(x => x.module.some(m => m.t === 'schritt')), 'jede Anleitung hat Schrittmodule');
+    assert.ok(s.every(x => x.h && x.h.sammlung === 'Heinz Handbuch'), 'alle Seiten gehören zur Sammlung');
+    const start = s.find(x => x.t === 'Heinz Handbuch – Inhalt'); assert.ok(start && start.links.length === n - 1, 'Startseite verlinkt jedes Kapitel');
+    assert.ok(s.filter(x => x !== start).every(x => x.links.includes('Heinz Handbuch – Inhalt')), 'jedes Kapitel führt zurück zum Inhalt');
 });

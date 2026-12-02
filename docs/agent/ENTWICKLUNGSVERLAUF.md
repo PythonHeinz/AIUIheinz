@@ -1805,3 +1805,11 @@ Wunsch des Entwicklers: kleine Anleitungen für ihn selbst im Wiki-Format, durch
 - Fotos aus dem Erfassen-Tab werden beim Speichern abgelegt: `PUT /api/wissen/bild?q=mein-wiki&n=f<hash>.jpg` (neu in `server.py`/`wissenserver.py`, vom Entwickler freigegeben; Endung, Dateikopf, max. 4 MiB, Schreibschutz mit `X-Heinz`, nie überschreiben, dasselbe Foto nur einmal). Ablage `data/wiki/bilder/mein-wiki/`; die Seite trägt `medien`, Stöbern zeigt die Galerie (`#a-medien`). Die Fotos sind nicht Teil des Mein-Wiki-JSON-Exports.
 - Fehler beim Bau: Upload-Pfad war relativ (`api/…`) und ging von `/tools/wikiheinz/` aus ins Leere; jetzt absolut.
 - Tests: Node 84, `test_wikiheinz` 27, `test_wissenserver` 11 grün; nur simuliert, nicht am Gerät geprüft.
+
+### 2026-12-02 – WikiHeinz: Handbuch als Sammlung (Start-Seite, Reihenfolge, Weiter/Zurück, Sammlung löschen)
+- Handytest: Handbuch-Wiki landete als 47 lose Einzelseiten in Mein Wiki, ohne Reihenfolge und nur seitenweise löschbar.
+- Seiten tragen jetzt `herkunft.sammlung` („Heinz Handbuch“). Mein Wiki: Auswahl „Alle Seiten / Meine eigenen Seiten / <Sammlung>“ und Knopf „Sammlung löschen“ (zweimal tippen, löscht nur diese Sammlung). Eine Sammlung wird nach Kennzahl „Kapitel“ natürlich sortiert (Listeneintrag „A1 · Titel“); die Vorschau nimmt das erste Textmodul statt die verklebte Markdown-Fassung.
+- `make_handbuch_wiki.py`: Startseite „Heinz Handbuch – Inhalt“ (Gruppen Verstehen / Einrichten und betreiben / Benutzen und Werkzeuge, Kapitel als `[[Links]]`), je Kapitel Modul „Weiter lesen“ (Zurück, Weiter, Inhalt), Kapitel in A→B→C-Reihenfolge. 48 Seiten.
+- Module zeigen `[[Seite|Anzeige]]` jetzt als Link (`rendereModule`).
+- Tests: Node 51 (wikiheinz), Playwright `test_wikiheinz` 28 (neu: Sammlung sortieren, Link folgen, in einem Zug löschen), simuliert; nicht am Gerät geprüft.
+

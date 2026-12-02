@@ -331,6 +331,32 @@ class WikiUiTests(unittest.TestCase):
         finally:
             ctx.close()
 
+    def test_handbook_collection_is_sorted_linked_and_deletes_in_one_go(self):
+        ctx, page = self.open()
+        try:
+            page.click("#tabs [data-tab=wiki]")
+            page.click("#b-neu"); page.fill("#e-titel", "Meine Notiz"); page.fill("#e-text", "x"); page.click("#b-save")
+            page.set_input_files("#f-rest", os.path.join(ROOT, "docs", "meinwiki", "heinz-handbuch.json"))
+            page.wait_for_function("document.querySelectorAll('#seiten .wh-hit').length > 40")
+            page.select_option("#w-samml", "Heinz Handbuch")
+            page.wait_for_function("document.querySelectorAll('#seiten .wh-hit').length === 48")
+            first = page.locator("#seiten .wh-hit").first.inner_text()
+            self.assertIn("Inhalt", first)
+            self.assertIn("A1 · ", page.locator("#seiten .wh-hit").nth(1).inner_text())
+            page.click("#seiten .wh-hit >> nth=0"); page.wait_for_selector("#v-art:not([hidden])")
+            page.click("#a-text a[data-wh] >> nth=1")               # Link im Inhaltsverzeichnis -> Kapitel A1
+            page.wait_for_function("document.querySelector('#a-text a[data-wh]') && document.querySelector('#a-text').innerText.includes('Weiter lesen')")
+            page.click("#tabs [data-tab=wiki]")
+            page.select_option("#w-samml", "Heinz Handbuch")
+            page.click("#b-samml-del"); self.assertIn("?", page.inner_text("#msg"))
+            page.click("#b-samml-del")
+            page.wait_for_function("document.querySelectorAll('#seiten .wh-hit').length === 1")
+            self.assertEqual(page.inner_text("#seiten .wh-hit b"), "Meine Notiz")
+            self.assertTrue(page.locator("#w-sammlbox").is_hidden())
+            self.assertEqual(self.outside, [])
+        finally:
+            ctx.close()
+
     def test_capture_sorts_raw_text_checks_it_and_saves_to_my_wiki(self):
         raw = open(os.path.join(ROOT, "tests", "wissen", "ifixit-beispiel.txt"), encoding="utf-8").read()
         ctx, page = self.open("de")

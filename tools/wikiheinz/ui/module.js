@@ -2,15 +2,16 @@
 import { t, esc } from './state.js';
 import { ARTEN, KATALOG, schrittNr } from '../../../lib/wissen/module.js';
 
+const inl = (s) => esc(s).replace(/\[\[([^\[\]|]+?)(?:\|([^\[\]]*))?\]\]/g, (m, a, b) => '<a data-wh="' + a.trim() + '">' + (b || a).trim() + '</a>');      // [[Seite|Anzeige]] wird ein Link (Ziel und Anzeige sind schon maskiert)
 const zeilen = (s) => String(s || '').split('\n').map(x => x.trim()).filter(Boolean);
 export function rendereModule(module) {
     return (module || []).map((m, i) => {
         const z = zeilen(m.text), kopf = m.titel ? '<div class="wh-mt">' + esc(m.titel) + '</div>' : '';
-        if (m.t === 'schritt') return '<section class="wh-m wh-m-schritt"><div class="wh-mt"><span class="wh-nr">' + esc(t('art_schritt')) + ' ' + schrittNr(module, i) + '</span>' + esc(m.titel || '') + '</div><ul>' + z.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul></section>';
-        if (m.t === 'warnung') return '<section class="wh-m wh-m-warnung" role="note"><div class="wh-mt">⚠ ' + esc(m.titel || t('art_warnung')) + '</div>' + z.map(x => '<p>' + esc(x) + '</p>').join('') + '</section>';
-        if (m.t === 'hinweis') return '<section class="wh-m wh-m-hinweis">' + (m.titel ? '<div class="wh-mt">' + esc(m.titel) + '</div>' : '') + z.map(x => '<p>' + esc(x) + '</p>').join('') + '</section>';
-        if (m.t === 'liste') return '<section class="wh-m wh-m-liste">' + kopf + '<ul>' + z.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul></section>';
-        return '<section class="wh-m wh-m-text">' + (m.titel && m.titel !== 'Einleitung' && m.titel !== 'Quelle' ? kopf : '') + z.map(x => '<p' + (m.titel === 'Quelle' ? ' class="help"' : '') + '>' + esc(x) + '</p>').join('') + '</section>';
+        if (m.t === 'schritt') return '<section class="wh-m wh-m-schritt"><div class="wh-mt"><span class="wh-nr">' + esc(t('art_schritt')) + ' ' + schrittNr(module, i) + '</span>' + esc(m.titel || '') + '</div><ul>' + z.map(x => '<li>' + inl(x) + '</li>').join('') + '</ul></section>';
+        if (m.t === 'warnung') return '<section class="wh-m wh-m-warnung" role="note"><div class="wh-mt">⚠ ' + esc(m.titel || t('art_warnung')) + '</div>' + z.map(x => '<p>' + inl(x) + '</p>').join('') + '</section>';
+        if (m.t === 'hinweis') return '<section class="wh-m wh-m-hinweis">' + (m.titel ? '<div class="wh-mt">' + esc(m.titel) + '</div>' : '') + z.map(x => '<p>' + inl(x) + '</p>').join('') + '</section>';
+        if (m.t === 'liste') return '<section class="wh-m wh-m-liste">' + kopf + '<ul>' + z.map(x => '<li>' + inl(x) + '</li>').join('') + '</ul></section>';
+        return '<section class="wh-m wh-m-text">' + (m.titel && m.titel !== 'Einleitung' && m.titel !== 'Quelle' ? kopf : '') + z.map(x => '<p' + (m.titel === 'Quelle' ? ' class="help"' : '') + '>' + inl(x) + '</p>').join('') + '</section>';
     }).join('');
 }
 let zaehler = 0;

@@ -1,7 +1,7 @@
 /* tools/wikiheinz/ui/wiki.js – Reiter „Mein Wiki“: Seitenliste, Editor, Export und Wiederherstellen, Merkzettel anderer Werkzeuge (Postfach, erst nach Rückfrage). Logik in ../../../lib/wissen/eigene.js. */
 import { modulAusInhalt } from '../../../lib/wissen/module.js';
 import { HeinzStore, HeinzPostfach } from './base.js';
-import { $, t, S, on, emit, msg, jetzt, eigene, ladeQuellen, herunterladen } from './state.js';
+import { $, t, S, on, emit, msg, jetzt, esc, eigene, ladeQuellen, herunterladen } from './state.js';
 import { neueQuelle, ART, EIGEN_ID, DOMAENEN } from '../../../lib/wissen/quelle.js';
 import { TYPEN } from '../../../lib/wissen/karte.js';
 import { speichere, haengeAn, zitatBlock, seiten, loescheSeite, exportJSON, exportDateien, wiederherstellen } from '../../../lib/wissen/eigene.js';
@@ -18,13 +18,28 @@ async function sicherStellen() {
 }
 async function zaehle(g) { const q = eigene(); if (!q) return; q.anzahl = (await seiten(S.sp, q.id)).length; if (g) q.geaendert = new Date().toISOString(); await S.sp.quelleSetzen(q); await ladeQuellen(); }
 
-let listeSeq = 0;
+let listeSeq = 0, sammlung = '', sammScharf = 0;
+const sammlungVon = (e) => (e.h && e.h.sammlung) || '';
+const kapitelVon = (e) => { const k = (e.kennzahlen || []).find(x => x.key === 'Kapitel'); return k ? String(k.val) : ''; };
+const vorschau = (e) => { const m = (e.module || []).find(x => x.t === 'text' && x.titel !== 'Einleitung') || (e.module || [])[0]; return String(m ? m.text : e.x || '').replace(/\[\[([^\[\]|]+?)(?:\|([^\[\]]*))?\]\]/g, (a, b, c) => c || b).replace(/[#>*_`\[\]]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120); };
+async function sammlungenFuellen(alle) {
+    const namen = [...new Set(alle.map(sammlungVon).filter(Boolean))].sort(), sel = $('w-samml');
+    if (sammlung && !namen.includes(sammlung) && sammlung !== '-') sammlung = '';
+    sel.innerHTML = '<option value="">' + esc(t('sammAll')) + '</option><option value="-">' + esc(t('sammOwn')) + '</option>' + namen.map(n => '<option value="' + esc(n) + '">' + esc(n) + '</option>').join('');
+    sel.value = sammlung; $('w-sammlbox').hidden = !namen.length; $('b-samml-del').hidden = !sammlung || sammlung === '-';
+}
 export async function liste() {
     const id = ++listeSeq, q = eigene(), box = $('seiten'), f = $('wq').value.trim(), neu = document.createDocumentFragment();
-    let l = q ? (f && keyOf(f) ? await volltext(S.sp, q.id, f, 200) : (await seiten(S.sp, q.id)).map(e => ({ q: q.id, titel: e.t, text: e.x }))) : [];
+    const alle = q ? await seiten(S.sp, q.id) : [], passt = (e) => !sammlung || (sammlung === '-' ? !sammlungVon(e) : sammlungVon(e) === sammlung);
+    await sammlungenFuellen(alle);
+    let sicht = alle.filter(passt);
+    if (sammlung && sammlung !== '-') sicht.sort((a, b) => kapitelVon(a).localeCompare(kapitelVon(b), 'de', { numeric: true }));
+    let l;
+    if (q && f && keyOf(f)) { const treffer = new Set(sicht.map(e => e.t)); l = (await volltext(S.sp, q.id, f, 200)).filter(r => treffer.has(r.titel)).map(r => ({ titel: r.titel, text: r.text })); }
+    else l = sicht.map(e => ({ titel: e.t, text: vorschau(e), kap: sammlung && sammlung !== '-' ? kapitelVon(e) : '' }));
     for (const r of l) {
         const b = document.createElement('button'); b.type = 'button'; b.className = 'wh-hit'; b.dataset.t = r.titel;
-        b.innerHTML = '<b></b><small></small>'; b.firstChild.textContent = r.titel; b.lastChild.textContent = String(r.text || '').replace(/[#>*_`\[\]]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120);
+        b.innerHTML = '<b></b><small></small>'; b.firstChild.textContent = (r.kap && r.kap !== '0' ? r.kap + ' · ' : '') + r.titel; b.lastChild.textContent = f ? String(r.text || '').replace(/[#>*_`\[\]]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120) : r.text;
         neu.appendChild(b);
     }
     if (id !== listeSeq) return;                                  // nur die neueste Abfrage zeichnet (sonst erscheint die Liste doppelt)
@@ -33,6 +48,14 @@ export async function liste() {
     const n = q ? q.anzahl : 0, ex = einst().export, w = $('wikiwarn');
     w.hidden = !n || (ex && !(q.geaendert && q.geaendert > ex));
     w.textContent = !ex ? t('warnNever') : t('warnOld', { d: String(ex).slice(0, 10) });
+}
+async function sammlungLoeschen() {
+    const q = eigene(); if (!q || !sammlung || sammlung === '-') return;
+    const l = (await seiten(S.sp, q.id)).filter(e => sammlungVon(e) === sammlung);
+    if (!sammScharf) { sammScharf = setTimeout(() => { sammScharf = 0; }, 4000); msg(t('sammConfirm', { n: sammlung, m: l.length }), 'warn'); return; }
+    clearTimeout(sammScharf); sammScharf = 0;
+    for (const e of l) await loescheSeite(S.sp, q.id, e.t);
+    msg(t('sammDone', { n: sammlung, m: l.length }), 'ok'); sammlung = ''; await zaehle(true); await liste(); emit('geaendert');
 }
 
 function auswahlFuellen() {
@@ -114,6 +137,8 @@ export function initWiki() {
     $('seiten').addEventListener('click', (ev) => { const b = ev.target.closest('.wh-hit'); if (b) emit('open', { q: eigene().id, titel: b.dataset.t }); });
     $('b-neu').addEventListener('click', () => start({ titel: '' }));
     $('wq').addEventListener('input', () => liste());
+    $('w-samml').addEventListener('change', (ev) => { sammlung = ev.target.value; sammScharf = 0; liste(); });
+    $('b-samml-del').addEventListener('click', sammlungLoeschen);
     $('b-save').addEventListener('click', speicherKlick); $('b-cancel').addEventListener('click', schliesse); $('b-del').addEventListener('click', loeschKlick);
     $('b-exp-json').addEventListener('click', async () => { const q = eigene(); if (!q) return; herunterladen('mein-wiki-' + jetzt() + '.json', await exportJSON(S.sp, q.id), 'application/json'); await markiereExport(); });
     $('b-exp-zip').addEventListener('click', async () => {
