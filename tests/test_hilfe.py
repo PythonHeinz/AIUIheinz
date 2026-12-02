@@ -115,8 +115,9 @@ class HilfePageTests(unittest.TestCase):
         page = ctx.new_page(); self.errors = []; self.calls = []
         page.on("pageerror", lambda e: self.errors.append(str(e)))
         self.outside = []
-        page.on("request", lambda r: self.outside.append(r.url) if not r.url.startswith(self.server.base) and "11434" not in r.url and not r.url.startswith("data:") else None)
+        page.on("request", lambda r: self.outside.append(r.url) if not r.url.startswith(self.server.base) and "11434" not in r.url and "9379" not in r.url and not r.url.startswith("data:") else None)
         page.route("**/localhost:11434/**", ollama_routes(self, **kw))
+        page.route("**/127.0.0.1:9379/**", lambda route: route.abort())                    # LiteRT-LM not running
         page.goto(self.server.base + "/tools/hilfe/index.html"); page.wait_for_selector("html[data-hilfe=ready]")
         page.evaluate("window.Heinz.setLang('de')")
         return ctx, page
@@ -131,6 +132,7 @@ class HilfePageTests(unittest.TestCase):
         page.wait_for_selector("#sem-plan")
         self.assertIn("Speicher", page.inner_text("#sem-plan")); self.assertIn("Abschnitte", page.inner_text("#sem-plan"))
         self.assertEqual(self.embed_calls(), [])                                        # nothing is built before the confirmation
+        self.assertIn("embeddinggemma", page.inner_text("#sem-model"))                  # engine and model can be chosen
         page.click("#sem-cancel")
         self.assertFalse(page.is_checked("#sem-sw")); self.assertEqual(page.locator("#sem-plan").count(), 0)
         self.assertEqual(page.evaluate("localStorage.getItem('heinz_embed_on')"), "false")
