@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#121212">
+<link rel="manifest" href="/manifest.webmanifest">
+<title>AIUIheinz · Ask Heinz</title>
+<link rel="stylesheet" href="/lib/core.css">
+<link rel="stylesheet" href="hilfe.css">
+<script src="/lib/core.js"></script>
+</head>
+<body>
+<div id="app-header"></div>
+<main class="page">
+    <p class="help" id="intro"></p>
+    <form id="form" class="hl-form" autocomplete="off">
+        <input id="q" class="inp" type="search" enterkeyhint="search" maxlength="200">
+        <button class="pill acc" type="submit" id="go"></button>
+    </form>
+    <small class="help" id="msg"></small>
+    <section id="vorschlaege" class="hl-vs"></section>
+    <section id="treffer"></section>
+</main>
+<script type="module" src="hilfe.js"></script>
+</body>
+</html>

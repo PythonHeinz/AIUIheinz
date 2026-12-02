@@ -1,0 +1,15 @@
+{
+  "id": "hilfe",
+  "name": { "en": "Ask Heinz", "de": "Frag Heinz" },
+  "desc": {
+    "en": "Ask in your own words and get the matching chapters of the manual. Works without a model, on the device.",
+    "de": "Frag in eigenen Worten und finde die passenden Kapitel im Handbuch. Funktioniert ohne Modell, auf dem Gerät."
+  },
+  "icon": "•",
+  "entry": "tools/hilfe/index.html",
+  "color": "green",
+  "status": "beta",
+  "order": 41,
+  "area": "hub2",
+  "symbol": "i-help"
+}
