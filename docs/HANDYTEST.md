@@ -694,3 +694,23 @@ Voraussetzung: `git pull`, `bash start.sh`. Dateien aus `~/storage/downloads` na
 - EM2: `ollama pull embeddinggemma-2:270m` (falls vorhanden), dann dieselbe Messung mit `--modell embeddinggemma-2:270m`. Geht es auf dem Handy, Größe, Fehlermeldung wörtlich.
 - EM3: LiteRT-LM: `litert-lm serve --cors-origin http://localhost:3000`, dann `curl -s http://127.0.0.1:9379/v1/embeddings -H 'Content-Type: application/json' -d '{"model":"embedding-gemma-v2.litertlm,gpu","input":"Wie sichere ich meine Daten?"}'` (zuerst ohne `,gpu`). Geht es, Zeit, Vektorlänge, Fehlermeldung wörtlich.
 - EM-Messung Ergebnis (Entwickler, 02.12.2026, 19:50): `embeddinggemma` und `nomic-embed-text` gemessen, Zahlen in `docs/EMBEDDING_PHASE0.md` Abschnitt 10 (Aufbau Handbuch 19 min bzw. 4,3 min; Hybrid ändert das Handbuchergebnis kaum; Akku nicht erfasst, Handy „ein wenig warm“). Offen: EM2 (`embeddinggemma-2:270m`), EM3 (LiteRT-LM).
+
+
+### EM7 – Handbuch-Qualität mit LiteRT-LM (EmbeddingGemma 2)
+Voraussetzung: `litert-lm serve --cors-origin http://localhost:3000` läuft in einer zweiten Sitzung, Modell `embeddinggemma2` ist importiert (`litert-lm list`). Bricht `litert-lm import` mit `module 'os' has no attribute 'link'` ab, hilft dieser Aufruf (er ersetzt `os.link` durch eine Funktion, die `OSError` wirft, dann wird kopiert):
+```
+python - <<'EOF'
+import os, sys
+def _kein_link(*a, **k):
+    raise OSError("kein Hardlink")
+os.link = _kein_link
+from litert_lm_cli.main import main
+sys.argv = ['litert-lm', 'import', '--from-huggingface-repo', 'litert-community/embeddinggemma-2-740m-litert-lm', 'embeddinggemma-2-740m.litertlm', 'embeddinggemma2']
+main()
+EOF
+```
+Messung (baut den Handbuch-Index, vergleicht Wort, Bedeutung und beides):
+```
+cd ~/AIUIheinz && git pull && node tests/embed/messen.mjs --litert http://127.0.0.1:9379 --modell embeddinggemma2
+```
+Ich brauche die ganze Ausgabe (Aufbauzeit, Trefferzahlen, Kosinus-Werte).

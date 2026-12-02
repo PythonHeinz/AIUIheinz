@@ -192,6 +192,29 @@ class MessenSkriptTests(unittest.TestCase):
             self.assertIn(marker, r.stdout)
         self.assertIn("/api/embed", gesehen)
 
+    def test_messen_runs_against_fake_litert(self):
+        """--litert: OpenAI-artige Einzelanfragen an /v1/embeddings, Ollama wird nicht angesprochen."""
+        import http.server, threading, zlib
+        gesehen = []
+
+        class H(http.server.BaseHTTPRequestHandler):
+            def log_message(self, *a): pass
+            def do_POST(self):
+                n = int(self.headers.get("Content-Length", 0)); body = json.loads(self.rfile.read(n) or b"{}"); gesehen.append((self.path, body.get("model"), type(body.get("input")).__name__))
+                v = [0.0] * 64
+                for w in str(body["input"]).lower().split(): v[zlib.crc32(w.strip(".,?!:|").encode()) % 64] += 1
+                b = json.dumps({"object": "list", "data": [{"object": "embedding", "index": 0, "embedding": v}], "model": body.get("model")}).encode()
+                self.send_response(200); self.send_header("Content-Type", "application/json"); self.send_header("Content-Length", str(len(b))); self.end_headers(); self.wfile.write(b)
+        srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), H); threading.Thread(target=srv.serve_forever, daemon=True).start()
+        try:
+            r = subprocess.run([NODE, "tests/embed/messen.mjs", "--litert", "http://127.0.0.1:%d" % srv.server_port, "--modell", "embeddinggemma2", "--stapel", "8"], cwd=ROOT, capture_output=True, text=True, timeout=180)
+        finally:
+            srv.shutdown()
+        self.assertEqual(r.returncode, 0, r.stdout[-2000:] + r.stderr[-2000:])
+        for marker in ("EM1/EM5", "Aufbau", "Wortsuche", "Bedeutung", "Beides"):
+            self.assertIn(marker, r.stdout)
+        self.assertTrue(gesehen and all(g[0] == "/v1/embeddings" and g[2] == "str" for g in gesehen))
+
 
 if __name__ == "__main__":
     unittest.main()

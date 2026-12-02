@@ -130,3 +130,18 @@ Fehlt EM1 bis EM3, bleibt jede Aufbauzeit in diesem Bericht Annahme.
 - **Handbuch:** Embedding nicht ausliefern, bis die Umschreibungsfragen und echte Handyfragen das Messtor erreichen; der Baustein bleibt als abschaltbare Option.
 
 **Nachtrag 19:58:** Die LiteRT-LM-Doku nennt für EmbeddingGemma 2 andere Präfixe als Fassung 1: Dokument `task: search result | text: …`, Frage `task: search query | text: …`. `lib/embed/schema.js` unterscheidet jetzt beide (`embeddinggemma:latest` = Fassung 1 mit `title: … | text: …`). Der Ollama-Name `embeddinggemma-2:270m` wird als Fassung 2 behandelt (Annahme, am Gerät zu prüfen).
+
+## 11. EM3: LiteRT-LM, 02.12.2026 20:06 (Entwickler, Pixel 9 Pro, Termux)
+
+Modell: `litert-community/embeddinggemma-2-740m-litert-lm` (Datei `embeddinggemma-2-740m.litertlm`, 462 MB), als `embeddinggemma2` importiert. Aufruf `POST http://127.0.0.1:9379/v1/embeddings` mit `{"model","input":"<ein Text>"}`, Antwort im OpenAI-Format (`data[0].embedding`, `usage` mit 0 Tokens). Ein Stück von 1200 Zeichen, vier Läufe je Variante:
+
+| Variante | 1. Lauf (lädt) | 2. bis 4. Lauf | Vektor |
+|---|---|---|---|
+| `embeddinggemma2` (CPU) | 1,13 s | **0,16 s** | 768 |
+| `embeddinggemma2,gpu` | 1,34 s | **0,18 s** | 768 |
+
+**Lesart:**
+- Rund **95-mal schneller als Ollama** (`embeddinggemma`: etwa 15 s je Stück). Das sind etwa 7.500 Zeichen/s. Die GPU bringt nichts, die CPU genügt.
+- **Gerechnet, nicht gemessen:** Handbuch (179 Stücke) etwa 30 s; PDF-Lehrbuch mit 300 Seiten etwa 1,5 min; 100 MB Text etwa 4 h; die ganze deutsche Wikipedia bleibt außer Reichweite.
+- **Offen:** (a) ob das Modell lange Stücke still abschneidet (gleichbleibende Zeit könnte eine feste Eingabelänge bedeuten; prüfen über Trefferqualität und Stücke verschiedener Länge); (b) Trefferqualität mit den Präfixen von Fassung 2 gegen die Handbuchfragen (`messen.mjs --litert`, EM7 in `docs/HANDYTEST.md`); (c) Stapel in `/v1/embeddings` ist nicht belegt, das Skript sendet Einzelanfragen; (d) Arbeitsspeicher und Wärme nicht erfasst; (e) Zeiten bei laufendem Chatmodell.
+- **Import-Stolperstein:** `litert-lm import` bricht in Termux mit `AttributeError: module 'os' has no attribute 'link'` ab (Hardlink fehlt). Umgehung: `os.link` vor dem Aufruf durch eine Funktion ersetzen, die `OSError` wirft; dann wird kopiert (Block in `docs/HANDYTEST.md`, EM7).
