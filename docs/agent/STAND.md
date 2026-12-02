@@ -10,6 +10,7 @@ Aktuell:
 **Handytest-Bestätigungen 30.11.2026 (Entwickler, 19:32):** Bild (Z bis Z4), Fix-Zustand (Y35, App-Wechsel), Menü des Dashboards im jetzigen Zustand freigegeben (Y29 bis Y34; kann sich weiter ändern), Schalter „Wissen“ in Heinz Chat und Dashboard (Y26/Y27), Heller Modus (vom Designer überarbeitet), Seite Konfigurationen (V), docHeinz (alles Vorhandene bestätigt; Überarbeitungen kommen laufend). **Filter wird derzeit nicht weiterverfolgt.** Details je Test in `docs/HANDYTEST.md`.
 
 Stand: 30.11.2026, Commit siehe `git log -1`. Version 1.0 (`VERSION.txt`). Alles Folgende lief nur in simulierten Tests (Playwright, simuliertes Ollama), wenn nicht ausdrücklich „am Handy bestätigt“ steht.
+- 02.12.2026, AIUIheinz-KIHilfe (Schalter „Suche nach Bedeutung“, Abstimmung Embedding): `lib/hilfe/index.js` (`module()`, `stand()`, `quelle()`, `setzeBedeutung()`, `sucheHybrid()`), `tools/hilfe/` (Schalter, Aufbau mit Bestätigung, Knopf „Nicht gefunden?“), `tests/hilfe/`, `tests/test_hilfe.py`; liest nur `lib/embed/`, ändert es nicht.
 
 ## Reihenfolge (Beschluss `docs/KONZEPT.md` 22, nacheinander)
 1. ~~AIUIheinz-Aufraeumen~~ (fertig 12.11.2026; neue Projektanweisung liegt in `PROJEKTANWEISUNG.md`, der Entwickler setzt sie ein).
