@@ -641,3 +641,8 @@ body.hp-body #msg:not(.an) { display: none; }
 body.hp-body .hp { padding-bottom: max(44px, calc(env(safe-area-inset-bottom) + 16px)); }
 body.hp-body .hp { padding-top: 6px; }
 @media (orientation: landscape) and (max-height: 560px) { body.hp-body .hp { padding-bottom: 12px; } }
+
+/* Gehäuse füllt exakt den sichtbaren Bereich (gleiche Box wie die fixierten Schrauben); 100dvh war auf dem Pixel höher als der sichtbare Bereich */
+body.hp-body .hp, body.hp-ed-offen.hp-body .hp { position: fixed; inset: 0; height: auto !important; }
+.hp-grid { grid-template-rows: repeat(4, minmax(0, 1fr)); min-height: 0; }
+.hp-pad { min-height: 0; overflow: hidden; }
