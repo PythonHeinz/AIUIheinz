@@ -108,3 +108,15 @@ test('Buch mit Seiten: seite, kapitel und fester Schlüssel bleiben erhalten, le
     assert.equal(l[0].kapitel, '3 Mechanik'); assert.equal(l[1].t, 'Seite 43'); assert.equal(l[1].x, ''); assert.equal(l[2].t, '3 Mechanik');
     assert.equal((await sp.hole('lehrbuch', 'normale seite'))[0].seite, undefined);
 });
+
+test('PDF-Buch: eine Seite je Eintrag, feste Schlüssel, Scan-Seiten leer, erneutes Hinzufügen ersetzt', async () => {
+    const sp = neuerSpeicher();
+    const pdf = { titel: 'Physik Kompakt', seiten: 3, ohneText: 1, einheiten: [{ gruppe: 'x', abschnitt: 'Seite 1', text: 'Kraft ist Masse mal Beschleunigung.', ref: { seite: 1 } }, { gruppe: 'x', abschnitt: 'Seite 3', text: 'Impuls bleibt erhalten.', ref: { seite: 3 } }] };
+    const r = await W.speicherePdfBuch(sp, pdf, 'physik_kompakt.pdf');
+    assert.equal(r.n, 3); assert.equal(r.ohneText, 1); assert.equal(r.ersetzt, false); assert.equal(r.quelle.art, 'buch'); assert.equal(r.quelle.name, 'Physik Kompakt');
+    const l = await sp.praefix(r.quelle.id, 's00', 10);
+    assert.deepEqual(l.map(e => [e.k, e.seite, e.t, e.x === '']), [['s0001', 1, 'Seite 1', false], ['s0002', 2, 'Seite 2', true], ['s0003', 3, 'Seite 3', false]]);
+    assert.equal((await W.speicherePdfBuch(sp, pdf, 'physik_kompakt.pdf')).ersetzt, true);
+    assert.equal((await sp.alle(r.quelle.id)).length, 3);
+    await assert.rejects(() => W.speicherePdfBuch(sp, { seiten: 0 }, 'x.pdf'));
+});

@@ -1,7 +1,7 @@
 /* tools/wikiheinz/ui/quellen.js – Reiter „Quellen“: Liste, Import einer Wikipedia-Datei mit Fortschritt, Anhalten und Fortsetzen, Löschen in Stücken. Logik in ../../../lib/wissen/import.js. */
 import { $, t, S, on, esc, msg, quelleVon, ladeQuellen, zahl, zim } from './state.js';
 import { neueQuelle, ausDatei, ART } from '../../../lib/wissen/quelle.js';
-import { importiereBuch } from '../../../lib/wissen/eigene.js';
+import { importiereBuch, speicherePdfBuch } from '../../../lib/wissen/eigene.js';
 import { importiere, zeilenAus, parseZeile } from '../../../lib/wissen/import.js';
 
 let ac = null, scharf = '';
@@ -51,6 +51,18 @@ async function buchImportieren(file) {                          // Handbuch-JSON
     catch (e) { msg(t('restoreFail', { why: e.message }), 'err'); }
     S.laeuft = false; await ladeQuellen(); speicherInfo(); return true;
 }
+async function pdfHinzufuegen(file) {                           // PDF -> Buch mit einer Seite je Eintrag (lib/embed/pdf.js liest, lib/wissen/eigene.js speichert)
+    if (S.laeuft) return;
+    if (!/\.pdf$/i.test(file.name) && file.type !== 'application/pdf') { msg(t('notAPdf'), 'err'); return; }
+    S.laeuft = true;
+    try {
+        const { liesPdf } = await import('../../../lib/embed/pdf.js');       // pdf.js wird erst jetzt geladen
+        const pdf = await liesPdf(file, { id: file.name, onSeite: (o) => msg(t('pdfRead', { n: zahl(o.seite), m: zahl(o.seiten) }), 'ok') });
+        const r = await speicherePdfBuch(S.sp, pdf, file.name);
+        msg(r.ohneText ? t('pdfDoneScan', { name: r.quelle.name, n: zahl(r.n), s: zahl(r.ohneText) }) : t('pdfDone', { name: r.quelle.name, n: zahl(r.n) }), 'ok');
+    } catch (e) { msg(t('pdfFail', { why: e.message || String(e) }), 'err'); }
+    S.laeuft = false; await ladeQuellen(); speicherInfo();
+}
 async function importieren(file) {
     if (S.laeuft) return;
     if (/\.json$/i.test(file.name) && await buchImportieren(file)) return;
@@ -90,6 +102,7 @@ export function initQuellen() {
     on('tabwechsel', (name) => { if (name === 'quellen') renderZim(); });
     on('lang', renderZim); renderZim();
     $('f-buch').addEventListener('change', async (ev) => { const f = ev.target.files[0]; ev.target.value = ''; if (!f || S.laeuft) return; if (!(await buchImportieren(f))) msg(t('notABook'), 'err'); });
+    $('f-pdf').addEventListener('change', async (ev) => { const f = ev.target.files[0]; ev.target.value = ''; if (f) await pdfHinzufuegen(f); });
     $('f-import').addEventListener('change', (ev) => { const f = ev.target.files[0]; ev.target.value = ''; if (f) importieren(f); });
     $('b-stop').addEventListener('click', () => { if (ac) ac.abort(); });
     $('quellen').addEventListener('click', (ev) => { const b = ev.target.closest('[data-del]'); if (b) loeschen(b.dataset.del); });

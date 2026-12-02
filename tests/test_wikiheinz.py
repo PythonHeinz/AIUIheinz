@@ -380,6 +380,27 @@ class WikiUiTests(unittest.TestCase):
         finally:
             ctx.close()
 
+    def test_pdf_book_is_added_with_one_entry_per_page_and_is_searchable_and_deletable(self):
+        from test_embed import bau_pdf
+        pdf = bau_pdf([["Kraft ist Masse mal Beschleunigung, sagt das zweite Gesetz."], [], ["Der Impuls bleibt in einem geschlossenen System erhalten."]], titel="Physik Kompakt")
+        datei = os.path.join(self.tmp, "physik_kompakt.pdf")
+        with open(datei, "wb") as f: f.write(pdf)
+        ctx, page = self.open("de")
+        try:
+            page.click("#tabs [data-tab=quellen]")
+            page.set_input_files("#f-pdf", datei)
+            page.wait_for_selector("#quellen .wh-src:has-text('Physik Kompakt')", timeout=30000)
+            self.assertIn("3 Einträge", page.inner_text("#quellen .wh-src:has-text('Physik Kompakt') small"))
+            self.assertIn("ohne Text", page.inner_text("#msg"))
+            page.click("#tabs [data-tab=stoebern]"); page.fill("#q", "Impuls")
+            page.wait_for_selector(".wh-hit:has-text('Seite 3')")
+            page.click("#tabs [data-tab=quellen]")
+            page.click("#quellen .wh-src:has-text('Physik Kompakt') [data-del]"); page.click("#quellen .wh-src:has-text('Physik Kompakt') [data-del]")
+            page.wait_for_function("!document.querySelector('#quellen').innerText.includes('Physik Kompakt')")
+            self.assertEqual(self.outside, [])
+        finally:
+            ctx.close()
+
     def test_image_modules_of_a_wiki_file_are_shown_with_caption_and_a_missing_image_leaves_no_hole(self):
         # Testbild: docs/benutzer/bilder/test-1x1.png (ein Pixel; Testdatei, der Handbuch-Agent lässt sie unberührt)
         wiki = {"format": "wikiheinz-1", "quelle": {"id": "bildtest", "name": "Bildtest"}, "seiten": [{"titel": "Menue oeffnen", "text": "Schritt mit Bild", "typ": "anleitung", "module": [
