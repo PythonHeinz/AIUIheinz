@@ -1813,3 +1813,9 @@ Wunsch des Entwicklers: kleine Anleitungen für ihn selbst im Wiki-Format, durch
 - Module zeigen `[[Seite|Anzeige]]` jetzt als Link (`rendereModule`).
 - Tests: Node 51 (wikiheinz), Playwright `test_wikiheinz` 28 (neu: Sammlung sortieren, Link folgen, in einem Zug löschen), simuliert; nicht am Gerät geprüft.
 
+
+### heinzPAD Song: Spur-Kopfspalte, Typtrennung, kompaktes „Song leeren“ (Strang AIUIheinz-Soundboard)
+- Hochformat-Zeitleiste: feste linke Spur-Kopfspalte (Name, M, S, sticky), Takt-Zellen 50 px (rund 6 Takte sichtbar, waagerecht scrollbar über die ganze Songlänge).
+- Spur 1 nimmt nur Patterns, Spur 2–8 nur Audio-Clips (Meldung bei falschem Typ). Palette in zwei Gruppen „Sequencer-Patterns“ / „Audio-Clips“.
+- „Song leeren“ (weiter zweimal tippen) sitzt klein unten neben „Clip löschen“ und „Workbench“; roter Balken oben entfällt.
+- Tests angepasst, 43 grün (simuliert). Hinweis: Das Bild 17908.png kam im Chat nicht an; umgesetzt nach der Beschreibung.

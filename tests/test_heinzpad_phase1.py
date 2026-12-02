@@ -542,7 +542,7 @@ for (const fk of [0.5, 2]) {
                 await So.clipUebernehmen({ daten: new Float32Array(44100 * 2).map((_, i) => Math.sin(i / 9) * 0.5), rate: 44100, name: 'Frei', ki: false }); }""")
             page.evaluate("""async () => { const S = await import('/tools/heinzpad/ui/state.js'); S.S.set.arr.spuren[1].bloecke = []; }""")   # „Frei“ bleibt ohne Block
             page.click("#ansicht [data-a='song']"); page.wait_for_selector("#so-pal .so-cl")
-            page.click("#so-pal .so-p >> nth=0"); page.locator("#so-innen .so-zeile >> nth=3").click(position={"x": 20, "y": 30})   # Pattern P01 auf Spur 4
+            page.click("#so-pal .so-p >> nth=0"); page.locator("#so-innen .so-zeile >> nth=0").click(position={"x": 90, "y": 12})   # Pattern P01 auf Spur 1
             with page.expect_download(timeout=20000) as d:
                 page.click("#so-zip")
             pfad = tempfile.mkdtemp() + "/t.heinzsong.zip"; d.value.save_as(pfad); self.assertTrue(d.value.suggested_filename.endswith(".heinzsong.zip"))
@@ -650,8 +650,10 @@ for (const fk of [0.5, 2]) {
             page.click("#so-spuren .so-m >> nth=0"); self.assertEqual(page.get_attribute("#so-spuren .so-m >> nth=0", "aria-pressed"), "true")
             page.click("#so-spuren .so-s >> nth=1"); self.assertEqual(page.get_attribute("#so-spuren .so-s >> nth=1", "aria-pressed"), "true")
             # Pattern P02 im Sequencer-Sinn wählen und in Spur 2 setzen
-            page.click("#so-pal .so-p >> nth=1"); page.locator("#so-innen .so-zeile >> nth=1").click(position={"x": 20, "y": 30})
-            self.assertEqual(page.eval_on_selector_all("#so-innen .so-zeile >> nth=1 >> .so-blk", "e => e.map((x) => x.textContent)"), ["P02"])
+            page.click("#so-pal .so-p >> nth=1"); page.locator("#so-innen .so-zeile >> nth=1").click(position={"x": 90, "y": 12}); self.assertIn("only audio clips", page.inner_text("#msg"))   # Patterns nur auf Spur 1
+            self.assertEqual(page.eval_on_selector_all("#so-innen .so-zeile >> nth=1 >> .so-blk", "e => e.length"), 0)
+            page.locator("#so-innen .so-zeile >> nth=0").click(position={"x": 270, "y": 30})
+            self.assertEqual(page.eval_on_selector_all("#so-innen .so-zeile >> nth=0 >> .so-blk", "e => e.map((x) => x.textContent)")[-1], "P02")
             # Song abspielen, endet von selbst, Kopf läuft
             page.click("#so-spuren .so-m >> nth=0"); page.click("#so-spuren .so-s >> nth=1"); page.click("#so-innen .so-lz >> nth=0")
             page.click("#play"); page.wait_for_function("document.getElementById('so-play').classList.contains('lauf')", timeout=6000)

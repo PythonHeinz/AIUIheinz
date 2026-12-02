@@ -8,7 +8,8 @@ import * as B from '../mod/band.js';
 import { patternName, patternWaehlen } from './muster.js';
 
 const $ = (id) => document.getElementById(id);
-const CB = 40;   // Breite einer Takt-Spalte in px
+let CB = 40, OFF = 0;   // Breite einer Takt-Spalte in px; OFF = feste Spur-Kopfspalte (nur Hochformat)
+const hoch = () => window.matchMedia('(orientation: portrait)').matches;
 let spurFrage = { i: -1, zeit: 0 };
 const offen = new Set();   // Spuren mit aufgeklappten Reglern (Hochformat)
 let pin = null, gew = null, clearZeit = 0, clipWegZeit = 0, arm = -1, rec = null, laeuft = false, raf = 0, endSchritte = 0;
@@ -34,17 +35,19 @@ function gebrauchteKlaenge() { const s = new Set(); arr().spuren.forEach((sp) =>
 
 /* ---- Raster zeichnen ---- */
 function raster() {
+    CB = hoch() ? 50 : 40; OFF = hoch() ? 84 : 0;
     const a = arr(), n = Math.min(ARR.takte, Math.max(32, laenge() + 16)), pats = S.set.patterns, cl = clips();
-    const links = $('so-spuren'), innen = $('so-innen'); links.textContent = ''; innen.textContent = ''; innen.style.width = n * CB + 'px';
+    const links = $('so-spuren'), innen = $('so-innen'); links.textContent = ''; innen.textContent = ''; innen.style.width = OFF + n * CB + 'px';
     const mk = (txt, cls, label) => { const x = document.createElement('button'); x.type = 'button'; x.className = cls; x.textContent = txt; x.setAttribute('aria-label', label); x.title = label; return x; };
     const kopfL = document.createElement('div'); kopfL.className = 'so-lk'; kopfL.textContent = t('soTakt'); links.appendChild(kopfL);
     const lineal = document.createElement('div'); lineal.className = 'so-lineal';
     for (let i = 0; i < n; i++) {
-        const c = document.createElement('button'); c.type = 'button'; c.className = 'so-lz' + (i % 4 === 0 ? ' vier' : '') + (i === a.start ? ' start' : ''); c.style.left = i * CB + 'px'; c.dataset.takt = String(i);
+        const c = document.createElement('button'); c.type = 'button'; c.className = 'so-lz' + (i % 4 === 0 ? ' vier' : '') + (i === a.start ? ' start' : ''); c.style.left = OFF + i * CB + 'px'; c.dataset.takt = String(i);
         c.innerHTML = '<b>' + (i + 1) + '</b><small>' + (i % 4 === 0 ? zeit(nachSekunden(i)) : '') + '</small>'; c.setAttribute('aria-label', t('soStartAria', { n: i + 1 }));
         c.addEventListener('click', () => { if (rec || laeuft) return; a.start = i; sichern(); raster(); infoZeigen(); });
         lineal.appendChild(c);
     }
+    if (OFF) { const ec = document.createElement('div'); ec.className = 'so-tag so-ecke'; ec.textContent = t('soTakt'); lineal.appendChild(ec); }
     innen.appendChild(lineal);
     const solo = a.spuren.some((x) => x.solo);
     a.spuren.forEach((sp, i) => {
@@ -86,12 +89,18 @@ function raster() {
         const ex = document.createElement('div'); ex.className = 'so-extra'; ex.append(lp, lk, wg, reg('so-pan', t('soPan'), -100, 100, sp.pan, (v) => { sp.pan = v; }), reg('so-filter', t('soFilter'), 0, 100, sp.filter, (v) => { sp.filter = v; }));
         kopf.classList.toggle('offen', offen.has(i)); kopf.append(r1, r2, ex); links.appendChild(kopf);
         const z = document.createElement('div'); z.className = 'so-zeile ' + spurKlasse(i) + (sp.stumm || (solo && !sp.solo) ? ' stumm' : ''); z.dataset.spur = String(i); z.classList.toggle('offen', offen.has(i));
+        if (OFF) {
+            const tg = document.createElement('div'); tg.className = 'so-tag'; const tn = document.createElement('b'); tn.textContent = sp.name.replace(/^TRACK /, 'TRK '); tg.appendChild(tn);
+            const tm = mk('M', 'so-tm', t('muMute')); tm.setAttribute('aria-pressed', sp.stumm ? 'true' : 'false'); tm.addEventListener('click', (e) => { e.stopPropagation(); sp.stumm = !sp.stumm; sichern(); mischen(); raster(); });
+            const ts = mk('S', 'so-ts', t('soSolo')); ts.setAttribute('aria-pressed', sp.solo ? 'true' : 'false'); ts.addEventListener('click', (e) => { e.stopPropagation(); sp.solo = !sp.solo; sichern(); mischen(); raster(); });
+            tg.append(tm, ts); z.appendChild(tg);
+        }
         sp.bloecke.forEach((b) => {
-            const len = bl(b), d = document.createElement('div'); d.className = 'so-blk' + (b.klang ? ' audio' : ''); d.style.left = b.ab * CB + 1 + 'px'; d.style.width = len * CB - 2 + 'px';
+            const len = bl(b), d = document.createElement('div'); d.className = 'so-blk' + (b.klang ? ' audio' : ''); d.style.left = OFF + b.ab * CB + 1 + 'px'; d.style.width = len * CB - 2 + 'px';
             const c = b.klang ? cl.find((x) => x.klang === b.klang) : null;
             d.classList.toggle('gew', !!gew && gew.spur === i && gew.ab === b.ab); d.textContent = b.klang ? (c ? c.name : '?') : patternName(b.p); d.classList.toggle('leer', !b.klang && !patternBelegt(pats[b.p])); z.appendChild(d);
         });
-        z.addEventListener('click', (e) => { const x = e.clientX - z.getBoundingClientRect().left; platzieren(i, Math.floor(x / CB)); });
+        z.addEventListener('click', (e) => { const x = e.clientX - z.getBoundingClientRect().left - OFF; if (x < 0) return; platzieren(i, Math.floor(x / CB)); });
         innen.appendChild(z);
     });
     const kopf = document.createElement('div'); kopf.id = 'so-kopf'; kopf.className = 'so-kopf'; kopf.hidden = true; innen.appendChild(kopf);
@@ -103,6 +112,8 @@ function platzieren(spur, takt) {
     if (bi >= 0) { const b = sp.bloecke[bi]; gew = gew && gew.spur === spur && gew.ab === b.ab ? null : { spur, ab: b.ab }; raster(); klonLeiste(); return; }   // Block antippen = auswählen
     if (sp.sperre) { msg(t('soGesperrt', { n: spur + 1 }), 'warn'); return; }
     if (!pin) { msg(t('soWaehle'), 'warn'); return; }
+    if (spur === 0 && pin.klang) { msg(t('soNurPattern'), 'warn'); return; }
+    if (spur > 0 && pin.p !== undefined) { msg(t('soNurClip'), 'warn'); return; }
     let block;
     if (pin.p !== undefined) { const m = S.set.patterns[pin.p]; block = { ab: takt, len: Math.max(1, Math.ceil(m.schritte / 16)), p: pin.p }; }
     else block = { ab: takt, len: 1, klang: pin.klang };
@@ -124,12 +135,14 @@ function klonen(bis) {   // gewählten Block lückenlos wiederholen: `n` Blöcke
 
 function palette() {
     const pal = $('so-pal'); pal.textContent = ''; const pats = S.set.patterns, cl = clips();
+    const kopfz = (k) => { const h = document.createElement('div'); h.className = 'so-grp'; h.textContent = t(k); pal.appendChild(h); }; kopfz('soGrpPat');
     for (let i = 0; i < PATTERNS; i++) {
         const b = document.createElement('button'); b.type = 'button'; b.textContent = patternName(i);
         b.className = 'so-chip so-p' + (pin && pin.p === i ? ' on' : '') + (patternBelegt(pats[i]) ? ' belegt' : ''); b.setAttribute('aria-pressed', pin && pin.p === i ? 'true' : 'false'); b.setAttribute('aria-label', t('soPatAria', { p: patternName(i) }));
         b.addEventListener('click', () => { pin = { p: i }; patternWaehlen(i); zeichnen(); });
         pal.appendChild(b);
     }
+    kopfz('soGrpClips'); if (!cl.length) { const h = document.createElement('small'); h.className = 'so-grp-leer'; h.textContent = t('soGrpLeer'); pal.appendChild(h); }
     cl.forEach((c) => {
         const b = document.createElement('button'); b.type = 'button'; b.className = 'so-chip so-cl' + (c.ki ? ' ki' : '') + (pin && pin.klang === c.klang ? ' on' : '');
         b.textContent = (c.ki ? '✨ ' : '') + c.name + ' · ' + zeit(c.dauer); b.setAttribute('aria-pressed', pin && pin.klang === c.klang ? 'true' : 'false');
@@ -174,8 +187,8 @@ function kopfLoop(start) {
         if (kopf && !$('song').hidden && p !== null && b !== null) {
             const takte = start + Math.max(-1, (p - b) / 16);
             if (takte >= start) {
-                kopf.hidden = false; kopf.style.left = Math.round(takte * CB) + 'px'; kopf.style.height = $('so-innen').offsetHeight + 'px';
-                const m = $('so-matrix'), x = takte * CB; if (x < m.scrollLeft || x > m.scrollLeft + m.clientWidth - 30) m.scrollLeft = Math.max(0, x - 40);
+                kopf.hidden = false; kopf.style.left = Math.round(OFF + takte * CB) + 'px'; kopf.style.height = $('so-innen').offsetHeight + 'px';
+                const m = $('so-matrix'), x = OFF + takte * CB; if (x < m.scrollLeft || x > m.scrollLeft + m.clientWidth - 30) m.scrollLeft = Math.max(0, x - 40);
                 if (rec) $('so-info').textContent = t('soRecLaeuft', { n: rec.i + 1, s: Math.round(nachSekunden(takte - start)) });
             } else { kopf.hidden = true; if (rec) $('so-info').textContent = t('soEinzaehlen', { s: Math.ceil(-(takte - start) * bar()) }); }
         }
@@ -244,6 +257,7 @@ export async function clipUebernehmen({ daten, rate, name, ki = false }) {
 }
 
 export function init() {
+    window.matchMedia('(orientation: portrait)').addEventListener('change', () => { if (!$('song').hidden) zeichnen(); });
     K.setzeSong((rel) => {
         const a = arr(), abs = rel + a.start * 16;
         if (!rec && abs >= endSchritte) return null;
