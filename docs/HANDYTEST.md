@@ -697,3 +697,5 @@ Voraussetzung: `git pull`, `bash start.sh`. Dateien aus `~/storage/downloads` na
 
 - HP1.48 Song Querformat: dunkles Raster, TRK 1–8 lesbar, M/S/● treffbar; Tippen auf Spurnamen öffnet Schublade (Fader, Loop, Pan …); BPM „120.3“ ganz sichtbar; Klon-Leiste und Pattern-Tasten nicht abgeschnitten.
 - WH6c: Das Handbuch ist jetzt eine eigene Quelle, nicht mehr Teil von Mein Wiki. `git pull`, `bash start.sh`, JSON kopieren (`cp ~/AIUIheinz/docs/meinwiki/heinz-handbuch.json ~/storage/downloads/handbuch-quelle.json`), WikiHeinz → Quellen → Datei importieren. Erwartet: Quelle „Heinz Handbuch“ (48 Einträge, „Handbuch“); Mein Wiki bleibt unverändert; unter Stöbern/Fragen erscheinen Treffer aus dem Handbuch, ein Kapitel zeigt Schritt-Karten, Links und „Weiter lesen“. Löschen unter Quellen. (Nur simuliert getestet.)
+
+- HP1.49 Feinschliff: Fader im Sequencer und senkrecht im Song-Pult sind Metallkappen (gut greifbar?); Sequencer-Spurköpfe ohne weißen Grund; Song Querformat P01–P16 einzeilig; „120.3 BPM“ mit Label; Looper Querformat Titel nicht abgeschnitten.

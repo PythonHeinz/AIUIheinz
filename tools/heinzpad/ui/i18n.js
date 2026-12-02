@@ -1,6 +1,7 @@
 /* tools/heinzpad/ui/i18n.js – Texte der Oberfläche, EN und DE (Format wie Heinz.t: D[lang][key]). */
 export const D = {
     en: {
+        loKurzSet: 'SET', loKurzHits: '{n} hits', loKurzKein: 'NO PATTERN', loKurzBereit: 'READY', 
         soNurPattern: 'Track 1 takes only patterns (P01–P16). Pick an audio clip for tracks 2–8.', soNurClip: 'Tracks 2–8 take only audio clips. Patterns go on track 1.', soGrpPat: 'SEQUENCER PATTERNS', soGrpClips: 'AUDIO CLIPS', soGrpLeer: 'No clips yet. Record in the Looper or add a KI sound.', 
         muKiTitel: 'AI ASSISTANT',
         playAria: 'Play or start (depends on the view)', stopAria: 'Stop everything', menueZurueck: '\u2190 Back to hub', menueSprache: 'Switch language EN / DE',
@@ -72,6 +73,7 @@ export const D = {
         laden: 'Loading sounds …', ladenFehler: 'Some sounds could not be decoded.'
     },
     de: {
+        loKurzSet: 'SET', loKurzHits: '{n} Schläge', loKurzKein: 'KEIN MUSTER', loKurzBereit: 'BEREIT', 
         soNurPattern: 'Spur 1 nimmt nur Patterns (P01–P16). Für Spur 2–8 einen Audio-Clip wählen.', soNurClip: 'Spur 2–8 nehmen nur Audio-Clips. Patterns gehören auf Spur 1.', soGrpPat: 'SEQUENCER-PATTERNS', soGrpClips: 'AUDIO-CLIPS', soGrpLeer: 'Noch keine Clips. Im Looper aufnehmen oder KI-Klang hinzufügen.', 
         muKiTitel: 'KI-ASSISTENT',
         playAria: 'Abspielen oder starten (je nach Ansicht)', stopAria: 'Alles stoppen', menueZurueck: '\u2190 Zurück zum Hub', menueSprache: 'Sprache umschalten EN / DE',

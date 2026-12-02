@@ -46,13 +46,14 @@ function statusText() {
 
 export function zeichnen() {
     const m = S.set.muster, steps = m.spuren.reduce((n, sp) => n + sp.an.slice(0, m.schritte).filter(Boolean).length, 0);
-    $('lo-t1-titel').textContent = t('loT1', { n: S.set.name }) + ' · ' + (steps ? t('loSchritte', { n: steps }) : t('loKeinMuster'));
+    const kurz = window.matchMedia('(orientation: landscape) and (max-height: 560px)').matches;   // Querformat: kurze Status-Texte
+    $('lo-t1-titel').textContent = kurz ? t('loT1', { n: t('loKurzSet') }) + ' · ' + (steps ? t('loKurzHits', { n: steps }) : t('loKurzKein')) : t('loT1', { n: S.set.name }) + ' · ' + (steps ? t('loSchritte', { n: steps }) : t('loKeinMuster'));
     $('lo-t1-play').textContent = (K.musterLaeuft() ? '■ ' : '▶ ') + t('loBeat'); $('lo-t1-play').classList.toggle('lauf', K.musterLaeuft());
     $('lo-t1-mute').classList.toggle('on', L.t1.stumm); $('lo-t1-mute').setAttribute('aria-pressed', L.t1.stumm ? 'true' : 'false');
     $('lo-t1-lock').textContent = L.t1.lock ? '\u{1F512}' : '\u{1F513}'; $('lo-t1-lock').setAttribute('aria-pressed', L.t1.lock ? 'true' : 'false');
     $('lo-t2-lock').textContent = L.lock2 ? '\u{1F512}' : '\u{1F513}'; $('lo-t2-lock').setAttribute('aria-pressed', L.lock2 ? 'true' : 'false');
     const t2 = L.t2;
-    $('lo-t2-titel').textContent = t('loT2') + ' · ' + (t2 ? t('loEigene', { n: t2.takte }) : t('loNochNicht'));
+    $('lo-t2-titel').textContent = t('loT2') + ' · ' + (t2 ? t('loEigene', { n: t2.takte }) : t(kurz ? 'loKurzBereit' : 'loNochNicht'));
     $('lo-t2-rec').textContent = L.rec ? '■ ' + t('loAbbrechen') : '● ' + t('loAufnehmen'); $('lo-t2-rec').classList.toggle('danger', !!L.rec);
     $('rec').classList.toggle('lauf', !!L.rec); $('rec').setAttribute('aria-pressed', L.rec ? 'true' : 'false');
     $('lo-t2-weg').disabled = !t2 || L.lock2 || !!L.rec; $('lo-t2-play').disabled = !t2; $('lo-t2-pad').disabled = !t2 || !t2.klangId; $('lo-t2-song').disabled = !t2 || !t2.klangId;
@@ -212,3 +213,5 @@ export function init(oeffneMenue) {
     K.beiSchritt(() => { /* Beat-Knopf-Beschriftung folgt dem Muster */ if (!$('looper').hidden) { $('lo-t1-play').textContent = (K.musterLaeuft() ? '■ ' : '▶ ') + t('loBeat'); $('lo-t1-play').classList.toggle('lauf', K.musterLaeuft()); } });
     requestAnimationFrame(schleifeAnimation);
 }
+
+window.matchMedia('(orientation: landscape) and (max-height: 560px)').addEventListener('change', () => { const e = document.getElementById('looper'); if (e && !e.hidden) zeichnen(); });
