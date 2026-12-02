@@ -9,6 +9,7 @@
             f4: 'No network needed for playing; the network is used only when you press UPD for an update.',
             open: 'OPEN APP',
             apk: 'DOWNLOAD APP (APK)',
+            doc: 'READ: HOW THE RH-338 WORKS',
             hint: 'First install: open the download page, load the APK, allow installing from this source, install. Updates later come from inside the app (≡, then UPD).',
             net: 'The download button opens a web page on GitHub. Nothing is sent from AIUIheinz.'
         },
@@ -20,6 +21,7 @@
             f4: 'Zum Spielen ist kein Netz nötig; das Netz wird nur genutzt, wenn du für ein Update UPD drückst.',
             open: 'APP ÖFFNEN',
             apk: 'APP HERUNTERLADEN (APK)',
+            doc: 'LESEN: SO FUNKTIONIERT DER RH-338',
             hint: 'Erste Installation: Downloadseite öffnen, APK laden, Installieren aus dieser Quelle erlauben, installieren. Spätere Updates kommen in der App selbst (≡, dann UPD).',
             net: 'Der Download-Knopf öffnet eine Webseite bei GitHub. AIUIheinz sendet dabei nichts.'
         }

@@ -42,6 +42,7 @@ class ReheinzPageTests(unittest.TestCase):
         h = pg.get_attribute("#rh-open", "href")
         for part in ("package=de.heinz.reheinz338", "scheme=reheinz338", "S.browser_fallback_url="):
             self.assertIn(part, h)
+        self.assertIn("k=C38", pg.get_attribute("#rh-doc", "href"))
         en = pg.inner_text("#rh-open")
         pg.evaluate("Heinz.setLang ? Heinz.setLang('de') : null")
         pg.wait_for_timeout(200)

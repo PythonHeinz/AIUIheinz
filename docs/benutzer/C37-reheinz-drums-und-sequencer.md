@@ -59,6 +59,7 @@ Drumcomputer, Beat bauen, Schlagzeug, Acid, Groovebox, Step-Sequencer, RH-338
 ## Siehe auch
 
 - A3
+- C38 (wie die Groovebox funktioniert)
 - C36 (heinzPAD: Tasten mit Klängen)
 
 ## Stand und Status

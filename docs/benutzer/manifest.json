@@ -480,6 +480,16 @@
    "status": "beta",
    "stand": "2026-12-02 (Version 1.0)",
    "pfad": "Hub › Werkzeuge › ReHeinz"
+  },
+  {
+   "id": "C38",
+   "file": "C38-reheinz-rh338-verstehen.md",
+   "typ": "aufgabe",
+   "titel_de": "RH-338 verstehen: Aufbau, Signalweg und Bedienung",
+   "titel_en": "Understanding the RH-338: layout, signal path and controls",
+   "status": "beta",
+   "stand": "2026-12-02 (Version 1.0)",
+   "pfad": "Hub › Werkzeuge › ReHeinz"
   }
  ]
 }

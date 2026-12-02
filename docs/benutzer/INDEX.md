@@ -78,6 +78,7 @@ Einstieg für das Handbuch. Kapitel, die noch nicht geschrieben sind, stehen als
 | Prompt für Bild- oder Videomodell bauen | C35 |
 | Tasten mit Klängen belegen, aufnehmen, KI-Klang erzeugen, Sets teilen (heinzPAD) | C36 |
 | die Groovebox-App ReHeinz installieren und öffnen | C37 |
+| verstehen, wie die Groovebox RH-338 funktioniert (Bass, Drums, Effekte, Song, Export) | C38 |
 
 (Weitere Werkzeuge: Filter ist zurückgestellt, convert2, Sheet, Scan folgen.)
 | weitere Anwendungsfälle (C12, C14 bis C17, C20, C23 bis C25) | folgen |
