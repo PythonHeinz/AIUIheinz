@@ -3,7 +3,7 @@ import { rendereModule } from './module.js';
 import { HeinzMarkdown } from './base.js';
 import { zerlege, bildUrl } from '../../../lib/wissen/bild.js';
 import { $, t, S, on, emit, esc, quelleVon, eigene, zim } from './state.js';
-import { suche, volltext } from '../../../lib/wissen/suche.js';
+import { suche, volltextKlein } from '../../../lib/wissen/suche.js';
 import { angabe, linkZu } from '../../../lib/wissen/quelle.js';
 import { rueckverweise } from '../../../lib/wissen/eigene.js';
 import { keyOf } from '../../../lib/wissen/schluessel.js';
@@ -38,7 +38,7 @@ async function suchen() {
     if (!keyOf(q)) { if (id === seq) zeigeTreffer([], ''); return; }
     const qs = qf ? [qf] : undefined, r = await suche(S.sp, q, { limit: 30, quellen: qs }), e = eigene();
     zeigeFilter();
-    if (e && keyOf(q).length >= 3 && (!qf || qf === e.id)) for (const v of await volltext(S.sp, e.id, q, 10)) if (!r.some(x => x.q === v.q && x.titel === v.titel)) r.push({ ...v, voll: true });
+    if (keyOf(q).length >= 3) for (const v of await volltextKlein(S.sp, q, { quellen: qs, limit: 10 })) if (!r.some(x => x.q === v.q && x.titel === v.titel)) r.push({ ...v, voll: true });
     if (id === seq) zeigeTreffer(r, q);
 }
 

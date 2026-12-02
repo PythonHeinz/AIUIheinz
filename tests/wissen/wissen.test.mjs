@@ -120,3 +120,19 @@ test('suchbegriffe: genaue Titeltreffer vor Vorsilbentreffern anderer Begriffe; 
     r = await HeinzWissen.kontext('weißta', { begriffeVom: 'app' });
     assert.ok(r.verwendet.length >= 1 && r.verwendet.every(v => v.titel.startsWith('Weiß')), 'ohne genauen Treffer bleibt es bei der Vorsilbensuche');
 });
+
+test('kleine Quelle (T4-Wiki): Volltext findet „Vorwahluhr“ im Titel-Inneren und bekommt in Fragen einen Platz neben genauen Wikipedia-Treffern', async () => {
+    const sp = await aufbau(false);
+    await sp.add('wikipedia-de', [e('VW T4', 'Der VW T4 ist ein Transporter.'), e('Standheizung', 'Eine Standheizung wärmt ein Fahrzeug.'), e('Programmierung', 'Programmierung ist das Erstellen von Programmen.')]);
+    await sp.quelleSetzen(neueQuelle({ id: 't4-wiki', name: 'T4-Wiki', anzahl: 2 }));
+    await sp.add('t4-wiki', [e('Schalter E111 (Vorwahluhr)', 'Funktion\nAls Vorwahluhr wird die programmierbare Heizungsschaltuhr der Standheizung im T4 bezeichnet.\nTaste drücken, Zeit einstellen und Heizdauer programmieren.\n' + 'Anderes. '.repeat(200)), e('Kabelbaum', 'Nichts davon.')]);
+    const { suche: s0, volltextKlein } = await import('../../lib/wissen/suche.js');
+    assert.equal((await s0(sp, 'Vorwahluhr', { quellen: ['t4-wiki'] })).length, 0, 'Titelsuche allein findet es nicht');
+    assert.equal((await volltextKlein(sp, 'Vorwahluhr'))[0].titel, 'Schalter E111 (Vorwahluhr)');
+    const frage = 'Wie kann ich in meinem VW T4 die Standheizung programmieren?';
+    for (const mode of ['app', 'modell']) {
+        const k = await HeinzWissen.kontext(frage, { senden: async () => '{"begriffe":["VW T4","Standheizung","Programmierung"]}', begriffeVom: mode });
+        assert.ok(k.verwendet.some(q => q.q === 't4-wiki'), 'T4-Wiki vertreten (' + mode + ')');
+        assert.ok(/programmieren/.test(k.verwendet.find(q => q.q === 't4-wiki').auszug), 'passender Absatz statt Seitenanfang');
+    }
+});

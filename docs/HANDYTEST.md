@@ -700,4 +700,5 @@ Voraussetzung: `git pull`, `bash start.sh`. Dateien aus `~/storage/downloads` na
 
 - HP1.49 Feinschliff: Fader im Sequencer und senkrecht im Song-Pult sind Metallkappen (gut greifbar?); Sequencer-Spurköpfe ohne weißen Grund; Song Querformat P01–P16 einzeilig; „120.3 BPM“ mit Label; Looper Querformat Titel nicht abgeschnitten.
 - WH7: Bilder im Handbuch. Sobald das Handbuch Bilder enthält (Handbuch-Strang): `git pull`, Wiki-Datei neu importieren, ein Kapitel mit Screenshot öffnen. Erwartet: Bild unter dem Schritt mit Beschriftung, Antippen öffnet es groß, die Seite lädt zügig (Bilder erst beim Lesen). (Nur simuliert getestet.)
+- WH8: Volltext: `git pull`, Server neu starten. Stöbern „Vorwahluhr“ (alle Quellen oder nur T4-Wiki): erscheint „Schalter E111 (Vorwahluhr)“? Fragen „Wie kann ich in meinem VW T4 die Standheizung programmieren?“: steht das T4-Wiki unter den verwendeten Auszügen, mit passendem Absatz? Dauer der Stöbern-Suche bei 3788 Seiten notieren (soll unter 1 s bleiben).
 
