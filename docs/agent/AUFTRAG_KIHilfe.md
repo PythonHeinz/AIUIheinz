@@ -20,13 +20,13 @@ Nach jeder Phase Zwischenstand, Tests, Handytest, Abschnitt in `ENTWICKLUNGSVERL
 Lesen: `AUFTRAG_Handbuch.md`, `AUFTRAG_Wissen.md`, `lib/wissen/` (`index.js`, `frage.js`, `quelle.js`, `suche.js`, `volltext.js`), `tools/handbuch/` (wie die Kapitel zum Gerät kommen, `make_manifest.py`, `make_meinwiki.py`), `docs/benutzer/INDEX.md`. Klären: Kann `HeinzWissen` die Kapitel **fest als Quelle** nutzen, ohne dass der Benutzer die Wiki-Datei erst unter Quellen importiert? Was fehlt an Abschnittsgrenzen, Kapitelverweisen und Status? Ergebnis: kurzer Bericht mit Vorschlag, welche Teile in `lib/wissen/` fehlen (Fundament, fragen) und welche in der eigenen Insel bleiben.
 
 ### Phase 1: Suche ohne Modell
-Werkzeug `tools/hilfe/` (Insel, id `hilfe`, `tool.json`), erreichbar unter `Hub › Einrichten`. Eingabefeld, Treffer als Kapitelkarten mit Auszug, Status, Öffnen im Handbuch; Vorschläge „Ich möchte …“ aus `INDEX.md`. **Trefferqualität als Test:** Liste von rund 30 typischen Fragen mit erwartetem Kapitel in `tests/`; die Trefferquote wird gemessen und im Bericht genannt, nicht behauptet.
+Zuerst die Hilfe-Seite (Vollansicht, Insel `tools/hilfe/` oder Baustein, nach Phase 0), später der überall verfügbare Knopf (Beschluss 1). Eingabefeld, Treffer als Kapitelkarten mit Auszug, Status, Öffnen im Handbuch; Vorschläge „Ich möchte …“ aus `INDEX.md`. **Trefferqualität als Test:** Liste von rund 30 typischen Fragen mit erwartetem Kapitel in `tests/`; die Trefferquote wird gemessen und im Bericht genannt, nicht behauptet.
 
 ### Phase 2: Antwort mit Modell
 „Frag das Handbuch“: Auszüge → kurze Antwort mit Kapitelverweisen; Modellwahl wie im Dashboard (Funktionsplatz), Standard das gerade geladene Modell; Abbruch, Fehlermeldungen verständlich; Rückfall auf Phase 1, wenn kein Modell antwortet. Auch ein kleines Modell (zum Beispiel 3B) muss damit brauchbare Antworten geben; am Gerät prüfen, nicht annehmen.
 
 ### Phase 3: Hilfe mit Zustand (später, nur mit Freigabe)
-Der **Code prüft den Zustand** (läuft Ollama, ist ein Modell geladen, ist „Online erlauben“ an, wie viel Speicher ist frei) und gibt ihn der Hilfe mit; die Antwort verbindet Handbuch und Zustand („Ollama antwortet nicht, siehe B12“). Auch ein Knopf „Hilfe zu dieser Seite“ aus den Seiten heraus. Berührt das Fundament: vorher fragen.
+Der **Code prüft den Zustand** (läuft Ollama, ist ein Modell geladen, ist „Online erlauben“ an, wie viel Speicher ist frei) und gibt ihn der Hilfe mit; die Antwort verbindet Handbuch und Zustand („Ollama antwortet nicht, siehe B12“). Der Knopf „Hilfe zu dieser Seite“ in allen Werkzeugen und im Hub (Beschluss 1) kommt früher, sobald Phase 1 steht; er berührt das Fundament, vorher fragen.
 
 ## Nicht anfassen / Berührung
 Neu: `tools/hilfe/`, `tests/test_hilfe.py`, Handbuchkapitel. Lesend: `lib/wissen/`, `docs/benutzer/`, `HeinzProviders`. **Berührt das Fundament, deshalb vor dem Bau fragen:** Hub-Eintrag (`AREAS` in `index.html`, Bereich Einrichten), Änderungen an `lib/wissen/`. Kein Eingriff in `tools/handbuch/` (anderer Strang), `tools/setup/` (Assistent), `server.py`, `sw.js`.
@@ -35,8 +35,9 @@ Neu: `tools/hilfe/`, `tests/test_hilfe.py`, Handbuchkapitel. Lesend: `lib/wissen
 - **Handbuch:** Die Hilfe ist nur so gut wie die Kapitel. Teil A und C (C1 bis C13 und Werkzeugkapitel) existieren; Teil B (Inbetriebnahme) wartet auf das Protokoll der frischen Probe. Phase 0 und 1 können mit dem Vorhandenen beginnen.
 - **WikiHeinz/Wissensbaustein:** Der Strang WikiHeinz arbeitet noch an `lib/wissen/` (Aktive Arbeit, Etappe 3). Berührt die KI-Hilfe `lib/wissen/`, wartet sie, bis diese Zeile aus „Aktive Arbeit“ verschwunden ist.
 
-## Offene Fragen an den Entwickler
-1. **Platz und Name:** eigenes Werkzeug `tools/hilfe/` unter `Hub › Einrichten` (Vorschlag, eigene Insel, kein Konflikt mit dem Strang Handbuch) oder als Reiter „Fragen“ im Handbuch-Werkzeug? Name „Hilfe“ oder „Frag Heinz“?
-2. **Zugang aus den Seiten:** Soll es später in Heinz Chat und Dashboard einen Hilfe-Knopf geben (Phase 3), oder bleibt die Hilfe nur im Hub?
-3. **Englisch:** Handbuch zuerst nur Deutsch; soll die Hilfe bei englischer Oberfläche trotzdem auf Deutsch antworten, oder wartet sie auf die englische Fassung?
-4. **Cloud-Modell:** Soll die Hilfe bei gesetztem Haken auch ein Cloud-Modell nutzen dürfen (besser bei schwachem Gerät), oder bleibt sie immer lokal?
+## Beschlüsse des Entwicklers (02.12.2026, 14:28)
+1. **Überall verfügbar:** Die Hilfe ist in **jedem Werkzeug und im Heinz Hub** erreichbar, nicht nur unter Hub › Einrichten. Vorbild ist die **KI-Hilfe in INCIheinz**, die ebenfalls überall verfügbar ist. Phase 0 liest deren Umsetzung (`tools/inciheinz/`) und übernimmt, was sich bewährt hat. Folge: Die Hilfe wird **Baustein im Fundament** (gemeinsamer Hilfe-Knopf, vermutlich in der Kopfzeile oder als schwebender Knopf, plus Hilfe-Fenster, Ort wahrscheinlich `lib/`), das Hub-Werkzeug `tools/hilfe/` entfällt als einziger Zugang und wird höchstens zur Vollseite. Die Hilfe kennt die **aktuelle Seite** und bevorzugt deren Kapitel. **Das berührt Kopfzeile und alle Seiten: vor dem Bau Rückfrage im Root, nur ein Strang am Fundament zur Zeit, Einbau in die Werkzeuge nacheinander.** Werkzeuge mit eigener Optik (ReHeinz) bekommen den Knopf in ihrer Optik.
+2. **Sprache:** Solange das Handbuch nur Deutsch existiert, antwortet die Hilfe **auf Deutsch**. Die Endfassung wird mehrsprachig; deshalb Sprache der Quelle und Sprache der Antwort getrennt halten, Kapitel mit Sprachkennung.
+3. **Modell:** Die Hilfe darf **bei Bedarf ein Cloud-Modell** nutzen (nur mit Haken „Online erlauben“, nur Frage und kurze Auszüge). Erwartung des Entwicklers: **LiteRT-LM liefert hier die verlässlichsten Ergebnisse**; Phase 2 vergleicht LiteRT-LM, Ollama und Cloud am Gerät mit derselben Fragenliste, Standard folgt dem Messergebnis.
+4. **Name:** weiter offen („Hilfe“ oder „Frag Heinz“), Entwickler entscheidet bei der Gestaltung.
+
