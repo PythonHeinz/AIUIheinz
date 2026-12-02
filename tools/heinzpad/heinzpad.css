@@ -565,3 +565,51 @@ body.hp-body #modus button.on, body.hp-body[data-modus="bearbeiten"] #modus butt
     .hp-kvol { flex-direction: row; align-items: center; gap: 6px; } .hp-kvol input[type=range] { height: 22px; }
     .hp-pad { padding-top: 12px; } .hp-pad:not(.leer) span { font-size: .56rem; } .hp-pad.leer span { font-size: 1.1rem; }
 }
+
+/* ===== Design-Umbau Etappe 2: Sequencer als Hardware-Modul ===== */
+#muster { background: transparent; box-shadow: none; padding: 0; }
+#muster .pill, #muster .seg2 button, #muster select.sel { border: 1px solid var(--hw-kante); border-radius: 5px; background: linear-gradient(#b9b9b7, #a3a3a1) !important; color: #25251f !important; box-shadow: 0 2px 0 #5f5d57, inset 0 1px 0 rgba(255,255,255,.3); font-weight: 700; text-transform: uppercase; letter-spacing: .04em; font-size: .66rem; }
+#muster .pill:active, #muster .seg2 button:active { transform: translateY(2px); box-shadow: none; }
+#muster .seg2 { background: none; border: 0; gap: 6px; border-radius: 0; overflow: visible; padding: 0; }
+#muster .seg2 button + button { border-left: 1px solid var(--hw-kante); }
+#muster .seg2 button.on, #muster .pill.on, #muster .mu-vel .pill.on, #muster .mu-ki #mu-hum[aria-pressed="true"] { background: linear-gradient(#ffd27a, #ffae2b) !important; color: #3c2400 !important; border-color: #8a5a00; box-shadow: 0 2px 0 #8a5a00, 0 0 10px rgba(255,174,43,.8); outline: 0; }
+#muster .mu-patlabel { display: flex; align-items: center; gap: 6px; flex: 1; min-width: 0; font: 700 .58rem var(--font); letter-spacing: .1em; text-transform: uppercase; color: #5a533f; }
+#muster select.sel { flex: 1; min-width: 0; min-height: 34px; text-transform: none; font-size: .8rem; }
+.mu-etikett { font: 700 .58rem var(--font); letter-spacing: .1em; text-transform: uppercase; color: #5a533f; }
+#muster .mu-vel { margin: 0; } #muster .mu-vel .pill { flex: 1; }
+.mu-matrix { background: linear-gradient(#26292d, #1c1e21) !important; border: 1px solid #0d0e0f !important; border-radius: 8px; box-shadow: inset 0 3px 8px rgba(0,0,0,.7), 0 1px 0 var(--hw-licht); }
+.mu-nummern { color: #9a9a92; } .mu-nummern i.cur { color: #ffae2b; }
+.mu-spur .mu-name { background: linear-gradient(#3a3d42, #2a2c30) !important; border: 1px solid #0d0e0f !important; color: #e8e8e8 !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 0 0 1px color-mix(in srgb, var(--c) 55%, transparent) !important; }
+.mu-name b { color: #f0f0f0; } .mu-name small { color: var(--c); }
+.mu-s { border: 0 !important; border-radius: 4px; background: linear-gradient(#53565b, #3c3f44) !important; box-shadow: 0 2px 0 #121315, inset 0 1px 0 rgba(255,255,255,.14); }
+.mu-s.on { background: linear-gradient(color-mix(in srgb, var(--c) 100%, #fff 12%), var(--c)) !important; box-shadow: 0 2px 0 #121315, 0 0 8px color-mix(in srgb, var(--c) 70%, transparent), inset 0 1px 0 rgba(255,255,255,.4); opacity: 1; }
+.mu-s.on[data-v="2"] { background: linear-gradient(color-mix(in srgb, var(--c) 70%, #3a3d42), color-mix(in srgb, var(--c) 62%, #2a2c30)) !important; box-shadow: 0 2px 0 #121315, 0 0 4px color-mix(in srgb, var(--c) 40%, transparent); opacity: 1; }
+.mu-s.on[data-v="1"] { background: linear-gradient(color-mix(in srgb, var(--c) 42%, #4a4d52), color-mix(in srgb, var(--c) 34%, #34373b)) !important; box-shadow: 0 2px 0 #121315; opacity: 1; }
+.mu-s.cur { box-shadow: 0 2px 0 #121315, inset 0 0 0 2px #fff !important; }
+.mu-s.geist { background: transparent !important; border: 2px dashed var(--c) !important; box-shadow: none; }
+.mu-ki { flex-wrap: wrap; padding: 6px; border-radius: 8px; border: 1px solid var(--hw-kante); background: linear-gradient(#cdc4aa, #c0b69a); box-shadow: inset 0 1px 0 var(--hw-licht); }
+.mu-kititel { flex: 1 1 100%; font: 700 .58rem var(--font); letter-spacing: .14em; color: #5a533f; }
+#muster .mu-ki .pill { background: linear-gradient(#b9b9b7, #a3a3a1) !important; color: #25251f !important; }
+#muster .hp-ki-go { background: linear-gradient(#c9a4ff, #a855f7) !important; color: #1b0838 !important; border-color: #5b2b94; box-shadow: 0 2px 0 #5b2b94; }
+#muster .hp-blau { background: linear-gradient(#ffd27a, #ffae2b) !important; color: #3c2400 !important; box-shadow: 0 2px 0 #8a5a00; }
+#muster .danger { background: linear-gradient(#ff8a80, #d8322a) !important; color: #fff !important; }
+#muster .help, #muster .mu-status { color: #5a533f; }
+#muster .mu-lock, #muster .mu-mute, #muster .mu-mel { background: linear-gradient(#53565b, #3c3f44) !important; color: #ddd !important; border: 1px solid #0d0e0f !important; box-shadow: 0 1px 0 #121315; }
+#muster .mu-mute[aria-pressed="true"] { background: linear-gradient(#ff6a60, #d8322a) !important; color: #fff !important; }
+
+/* Sequencer quer: Bedienzeilen nebeneinander, die Matrix bekommt die Höhe. Meldung als Hinweis unten statt als feste Zeile. */
+@media (orientation: landscape) and (max-height: 560px) {
+    body.hp-body #msg { position: fixed; left: 50%; bottom: 6px; transform: translateX(-50%); z-index: 90; width: auto; max-width: 70vw; height: auto; margin: 0; box-shadow: 0 2px 8px rgba(0,0,0,.4); }
+    body.hp-body #msg:not(.an) { display: none; }
+    :root { --hp-msg: 0px; }
+    #muster { flex-direction: row; flex-wrap: wrap; align-content: flex-start; gap: 4px 6px; }
+    #muster > .mu-patzeile, #muster > .mu-kopfzeile, #muster > .mu-vel { order: 1; flex: 1 1 0; min-width: 0; margin: 0; flex-wrap: nowrap; }
+    #muster > .mu-kopfzeile { flex: 1.8 1 0; } #muster > .mu-patzeile { flex: 1.1 1 0; }
+    #muster > .mu-bar { order: 2; flex: 1 1 100%; } #muster > .mu-matrix { order: 3; flex: 1 1 100%; min-height: 0; }
+    #muster > .mu-aktionen, #muster > .mu-aktionen2, #muster > .mu-ki { order: 4; flex: 1 1 0; min-width: 0; margin: 0; flex-wrap: nowrap; padding: 3px 4px; }
+    #muster > .mu-status, #muster > #mu-scroll, #muster > .mu-ghostbar { order: 5; flex: 1 1 100%; }
+    #muster .pill, #muster .seg2 button, #muster select.sel { min-height: 30px !important; height: 30px; font-size: .52rem; padding: 0 3px; letter-spacing: 0; }
+    #muster .mu-patlabel span, .mu-etikett, .mu-kititel { display: none; }
+    .mu-laenge button { white-space: normal; line-height: 1; } .mu-clear { flex: 0 0 34px !important; }
+    #muster .mu-ki { flex-wrap: nowrap; } #muster .mu-ki .pill { min-height: 30px; }
+}

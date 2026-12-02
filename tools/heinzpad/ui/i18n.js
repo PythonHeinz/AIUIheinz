@@ -1,6 +1,7 @@
 /* tools/heinzpad/ui/i18n.js – Texte der Oberfläche, EN und DE (Format wie Heinz.t: D[lang][key]). */
 export const D = {
     en: {
+        muKiTitel: 'AI ASSISTANT',
         playAria: 'Play or start (depends on the view)', stopAria: 'Stop everything', menueZurueck: '\u2190 Back to hub', menueSprache: 'Switch language EN / DE',
         soSpurL: 'Clear this track (remove all its blocks)', soSpurLFrage: 'Remove all {b} blocks from track {n}? Tap the bin again to confirm.', soSpurLOk: 'Track {n} cleared. Its clips stay in the palette (Clean up removes unused ones).', soSpurLLeer: 'Track {n} is already empty.', loWeg: 'Delete this take', loWegOk: 'Take deleted.',
         soMehr: 'More controls: loop, lock, pan, filter',
@@ -70,6 +71,7 @@ export const D = {
         laden: 'Loading sounds …', ladenFehler: 'Some sounds could not be decoded.'
     },
     de: {
+        muKiTitel: 'KI-ASSISTENT',
         playAria: 'Abspielen oder starten (je nach Ansicht)', stopAria: 'Alles stoppen', menueZurueck: '\u2190 Zurück zum Hub', menueSprache: 'Sprache umschalten EN / DE',
         soSpurL: 'Spur leeren (alle Bl\u00F6cke entfernen)', soSpurLFrage: 'Alle {b} Bl\u00F6cke von Spur {n} entfernen? Zur Best\u00E4tigung den M\u00FClleimer noch mal tippen.', soSpurLOk: 'Spur {n} geleert. Die Clips bleiben in der Palette (Bereinigen entfernt unbenutzte).', soSpurLLeer: 'Spur {n} ist schon leer.', loWeg: 'Aufnahme l\u00F6schen', loWegOk: 'Aufnahme gel\u00F6scht.',
         soMehr: 'Mehr Regler: Loop, Sperre, Pan, Filter',

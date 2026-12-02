@@ -1721,3 +1721,8 @@ Auf Hinweis des Entwicklers (Bedienung leicht geändert; Fokus Engine, Modelle, 
 - Pads: Gummitasten in eingelassenen Gehäusen, LED-Streifen in der Farbe der Taste (leuchtet beim Spielen), zweizeilige Namen; unten Fader-Feld mit LAUTSTÄRKE, STUMM, PAD BEARBEITEN und dem Umschalter Perform/Edit (`#modus`, nur in Pads).
 - Quer (max. 560 px Höhe): Kopf-Panel wird eine flache Leiste (BPM, TAP, VU, PLAY/STOP/REC, Reiter, Bänke, ☰); Set-Zeile und SNAP sind dort nur im Menü. Seq, Looper, Song und Editor stehen bis zu ihrer Etappe auf dunklen eingelassenen Blenden. `#mu-play` bleibt im DOM, ist aber versteckt (PLAY oben bedient es); `#so-play` bleibt bis zur Song-Etappe sichtbar.
 - Tests: 43 grün (neu `test_kopf_panel_play_stop_vu_menue`). Nur simuliert, Layout per Screenshot (426 × 803 und 816 × 366).
+
+### 2026-12-02 – heinzPAD: Design-Umbau Etappe 2 (Sequencer)
+- Sequencer als Hardware-Modul auf dem Gehäuse: graue Tasten für Pattern (mit Kopieren), Taktlänge (1/2/4 Takte), Zoom und Anschlag (leise/mittel/laut, aktiv = Amber); eingelassene dunkle Matrix mit Spurstreifen (Name, Sperre, M, Melodie links) und 16 Gummi-Steptasten, deren Helligkeit die Velocity zeigt (aus, leise, mittel, laut); Modul KI-ASSISTENT (Variation, Humanize, Lücken füllen) mit Titel.
+- Quer: Bedienzeilen in einer Zeile, Matrix bekommt die Höhe; die Meldung steht dort als kurzer Hinweis unten (nicht mehr als feste Zeile, gilt für alle Ansichten quer).
+- Tests: 43 grün. Nur simuliert (Screenshots 426 × 803 und 816 × 366).
