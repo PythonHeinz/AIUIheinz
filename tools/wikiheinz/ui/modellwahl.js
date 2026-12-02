@@ -1,4 +1,4 @@
-/* tools/wikiheinz/ui/modellwahl.js – eigene Modellwahl für „Erfassen“ (getrennt von „Fragen“): Konfiguration aus dem Dashboard oder Engine und Modell einzeln; nur Engines auf dem Gerät.
+/* tools/wikiheinz/ui/modellwahl.js – eigene Modellwahl für „Erfassen“ (getrennt von „Fragen“): Konfiguration aus dem Dashboard oder Engine und Modell einzeln; Cloud-Engines nur mit „Online erlauben“.
  *   Beim ersten Mal ist die Wahl mit der unter „Fragen“ vorbelegt. Zugriff aufs Modell nur über HeinzProviders. */
 import { HeinzStore, HeinzProviders as PV, $ } from './base.js';
 import { t, on } from './state.js';
@@ -7,6 +7,7 @@ const KEY = 'heinz_wikiheinz_settings', DEF = { provider: 'ollama', model: 'qwen
 let cfg = { ...DEF }, seq = 0, geladen = false;
 const cfgObj = () => (cfg.config ? PV.configById(cfg.config) : null);
 const lokal = (id) => { const p = PV.get(id); return !!p && !!p.local; };
+const erlaubt = (id) => lokal(id) || PV.onlineAllowed();        // Cloud-Engines nur mit „Online erlauben“
 const speichern = () => { zeigeSumme(); const s = HeinzStore.get(KEY, {}) || {}; s.erfassen = { ...cfg }; return HeinzStore.set(KEY, s); };
 function zeigeSumme() { const p = PV.get(cfg.provider); $('c-par-sum').textContent = [p ? p.name : cfg.provider, cfg.model || '–'].join(' · '); }
 
@@ -27,8 +28,8 @@ export function kiFehler(e) {
 
 function fillProviders() {
     const sel = $('c-provider'); sel.textContent = '';
-    PV.list().filter(p => p.local).forEach(p => { const o = document.createElement('option'); o.value = p.id; o.textContent = p.name; sel.appendChild(o); });
-    if (!lokal(cfg.provider) && PV.get(cfg.provider)) { const o = document.createElement('option'); o.value = cfg.provider; o.textContent = PV.get(cfg.provider).name + ' ☁'; sel.appendChild(o); }
+    PV.list().filter(p => erlaubt(p.id)).forEach(p => { const o = document.createElement('option'); o.value = p.id; o.textContent = p.name + (p.local ? '' : ' ☁'); sel.appendChild(o); });
+    if (!erlaubt(cfg.provider) && PV.get(cfg.provider)) { const o = document.createElement('option'); o.value = cfg.provider; o.textContent = PV.get(cfg.provider).name + ' ☁'; sel.appendChild(o); }
     sel.value = cfg.provider;
 }
 async function fillModels() {
@@ -42,8 +43,8 @@ async function fillModels() {
 function fillConfigs() {
     const sel = $('c-cfgsel'); sel.replaceChildren();
     const a = document.createElement('option'); a.value = ''; a.textContent = t('cfgDefault'); sel.appendChild(a);
-    const liste = PV.configs().filter(f => lokal(f.provider));
-    liste.forEach(f => { const o = document.createElement('option'); o.value = f.id; o.textContent = f.name + ' · ' + f.model; sel.appendChild(o); });
+    const liste = PV.configs().filter(f => erlaubt(f.provider));
+    liste.forEach(f => { const o = document.createElement('option'); o.value = f.id; o.textContent = f.name + ' · ' + f.model + (lokal(f.provider) ? '' : ' ☁'); sel.appendChild(o); });
     sel.value = cfg.config && liste.some(f => f.id === cfg.config) ? cfg.config : '';
     $('c-cfghelp').textContent = liste.length ? '' : t('cfgNone');
 }
@@ -59,6 +60,6 @@ export function initModellwahl() {
     $('c-cfgsel').addEventListener('change', (e) => wendeKonfigAn(e.target.value));
     $('c-provider').addEventListener('change', (e) => { cfg = { provider: e.target.value, model: '', config: '' }; fillConfigs(); speichern(); fillModels().then(() => { const m = $('c-model'); if (!cfg.model && m.value) { cfg.model = m.value; speichern(); } }); });
     $('c-model').addEventListener('change', (e) => { cfg.model = e.target.value; cfg.config = ''; fillConfigs(); speichern(); PV.setActiveModel(cfg.provider, cfg.model); });
-    on('tabwechsel', (n) => { if (n === 'erfassen' && !geladen) { geladen = true; fillModels(); } });
+    on('tabwechsel', (n) => { if (n !== 'erfassen') return; fillProviders(); fillConfigs(); if (!geladen) { geladen = true; fillModels(); } });   // „Online erlauben“ wird im Dashboard-Menü geschaltet: Liste beim Öffnen des Reiters erneuern
     on('lang', () => { zeigeSumme(); fillProviders(); fillConfigs(); });
 }

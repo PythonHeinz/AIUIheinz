@@ -411,6 +411,24 @@ class WikiUiTests(unittest.TestCase):
         finally:
             ctx.close()
 
+    def test_capture_offers_cloud_engines_only_with_allow_online_and_asks_before_sending(self):
+        ctx, page, be = self.open_asking()
+        try:
+            page.click("#tabs [data-tab=erfassen]"); page.click("#c-params summary")
+            opts = page.eval_on_selector_all("#c-provider option", "els => els.map(e => e.value)")
+            self.assertNotIn("openrouter", opts, "ohne „Online erlauben“ keine Cloud-Engine")
+            page.evaluate("localStorage.setItem('heinz_online', 'true')")
+            page.click("#tabs [data-tab=stoebern]"); page.click("#tabs [data-tab=erfassen]")
+            self.assertIn("openrouter", page.eval_on_selector_all("#c-provider option", "els => els.map(e => e.value)"))
+            page.evaluate("localStorage.setItem('heinz_wikiheinz_settings', JSON.stringify({erfassen: {provider: 'openrouter', model: 'meta/modell', config: ''}}))")
+            page.reload(); page.wait_for_function("window.__wikiReady === true"); page.click("#tabs [data-tab=erfassen]")
+            page.fill("#c-roh", "Ein kurzer Text"); page.click("#c-ki")
+            page.wait_for_selector("#c-fehler button")                                                    # Rückfrage, noch nichts gesendet
+            self.assertIn("OpenRouter", page.inner_text("#c-fehler")); self.assertTrue(page.is_hidden("#c-vorschau"))
+            self.assertEqual([u for u in self.outside if "openrouter" in u], [], "vor der Bestätigung geht nichts raus")
+        finally:
+            ctx.close()
+
     def test_type_domain_and_id_of_my_pages_are_saved_and_shown(self):
         ctx, page = self.open()
         try:

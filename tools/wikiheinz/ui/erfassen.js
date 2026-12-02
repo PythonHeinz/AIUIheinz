@@ -22,14 +22,19 @@ function sortieren() {
     roh = $('c-roh').value; if (!roh.trim()) { msg(t('capEmpty'), 'err'); return; }
     vorschau(erfasse(roh, { typ: $('c-typ').value, quelle: $('c-quelle').value }));
 }
-let ac = null;
+let ac = null, onlineOk = '';
 const modellZeile = () => kiZugang();
 async function mitKi() {
     if (ac) return;
     roh = $('c-roh').value; if (!roh.trim()) { msg(t('capEmpty'), 'err'); return; }
-    const z = modellZeile(), fehler = $('c-fehler'); fehler.hidden = true;
+    const z = modellZeile(), fehler = $('c-fehler'); fehler.hidden = true; fehler.className = 'notice err';
     if (!z.model) { fehler.hidden = false; fehler.textContent = t('capNoModel'); return; }
-    if (z.zustand !== 'local') { fehler.hidden = false; fehler.textContent = t('capLocalOnly'); return; }       // der Rohtext verlässt das Gerät nie
+    if (z.zustand === 'blocked') { fehler.hidden = false; fehler.textContent = t('onlineOff'); return; }
+    if (z.zustand === 'online' && onlineOk !== z.provider) {                  // der Rohtext verlässt das Gerät: eigene Rückfrage je Engine
+        fehler.hidden = false; fehler.className = 'notice warn'; fehler.textContent = t('capOnlineAsk', { name: z.name }) + ' ';
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'pill'; b.textContent = t('onlineYes');
+        b.addEventListener('click', () => { onlineOk = z.provider; fehler.hidden = true; mitKi(); }); fehler.appendChild(b); return;
+    }
     ac = new AbortController(); $('c-ki').disabled = true; $('c-sortieren').disabled = true; $('c-stop').hidden = false;
     const status = (s) => { $('c-status').textContent = s.phase === 'typ' ? t('capTypeStatus') : t('capLinesStatus', { a: s.von, b: s.bis, n: s.von_gesamt }); };
     try {
