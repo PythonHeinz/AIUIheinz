@@ -5,6 +5,7 @@ Projekt „Heinz UI“: Weboberfläche für lokale Modelle (Ollama in Termux, Pi
 ## Aktive Arbeit
 Jeder Strang trägt vor der ersten Änderung eine Zeile ein (Datum, Strangname, Vorhaben, berührte Dateien), pusht sofort und löscht die Zeile nach dem Push. Zeilen älter als 24 Stunden gelten als verwaist; vor dem Entfernen den Entwickler fragen.
 Aktuell:
+- 02.12.2026, AIUIheinz-Handbuch (Wunsch des Entwicklers): persönliche Anleitungen im Wiki-Format `docs/meinwiki/` samt Importdatei für Mein Wiki; berührt nur `docs/meinwiki/`, `tools/handbuch/`, `tests/` (Handbuch).
 - 02.12.2026, AIUIheinz-WikiHeinz (Folgeauftrag Aufgabe 3, strukturierte Seiten; Freigabe des Entwicklers 02.12.2026 für `server.py` nur Foto-Upload eigener Seiten, Etappe 3): `lib/wissen/` (neu `karte.js`, `quelle.js`, `eigene.js`), `wissenserver.py`, `wikiholen.py`, `tools/wikiheinz/ui/*`, `tools/wikiheinz/wikiheinz.css`, `tests/*wiki*`, `tests/wissen/`; `server.py` erst in Etappe 3.
 - 01.12.2026, INCIheinz (Umzug Schritt 2/3 fertig, wartet auf Handytest des Entwicklers und Schritt 4; Branch `umzug/inciheinz-quelle`): `tools/inciheinz/` (js, index.html, sw.js, `src/`), `tests/inciheinz/`, `tests/test_rules.py` (Legacy-Ausnahme entfernt), `docs/MODULE.md`, `docs/inciheinz/`.
 
