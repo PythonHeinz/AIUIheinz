@@ -1831,6 +1831,7 @@ Wunsch des Entwicklers: kleine Anleitungen für ihn selbst im Wiki-Format, durch
 - Neu: `ART.BUCH` (schreibgeschützt, löschbar unter Quellen), `importiereBuch(sp, json)` in `lib/wissen/eigene.js` (Export-Format wikiheinz-1 mit eigener Quellen-ID; gleiche ID ersetzt, Mein-Wiki-IDs werden abgelehnt). Quellen → „Datei importieren“ erkennt eine solche `.json`. Stöbern zeigt Quellen der Art Buch mit Modulen, Links, „neu“-Markierung und Rückverweisen, aber ohne Bearbeiten.
 - `make_handbuch_wiki.py` schreibt Quelle `heinz-handbuch` („Heinz Handbuch“). Die Sammlungsauswahl in Mein Wiki bleibt (nützlich beim Wiederherstellen).
 - Tests: Node 52 (wikiheinz), Playwright `test_wikiheinz` 29 (neu: Import als Quelle, stöbern, löschen), simuliert; nicht am Gerät geprüft. Älterer Test wegen Timing stabilisiert.
+- Handytest: Die Handbuch-JSON erschien in der Android-Dateiauswahl des Quellen-Imports nicht (gemischte `accept`-Endungen). Das Feld hat jetzt keinen `accept`-Filter; der Inhalt wird beim Import geprüft. Nur simuliert getestet.
 
 ### heinzPAD Feinschliff Hardware-Look (Strang AIUIheinz-Soundboard)
 - 3D-Fader (Metallkappe mit Mittelrille, dunkler Schlitz) auch in den Sequencer-Spurköpfen und im Song-Mischpult (senkrecht) und in der Schublade; Fix: `lib/core.css` überschrieb die Kappe (Selektor mit `input.` erhöht).
