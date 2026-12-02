@@ -221,6 +221,24 @@ class HilfePageTests(unittest.TestCase):
         self.assertEqual(page.locator("#ai-go").count(), 1)                            # can be tried again
         ctx.close()
 
+    def test_choosing_litert_runs_the_answer_on_litert_and_says_so(self):
+        self.chats = []; posts = []
+        ctx, page = self.sem_page(tags=("gemma2:2b", "embeddinggemma:latest"))
+        def lit(route):
+            if route.request.method == "GET":
+                return route.fulfill(status=200, content_type="application/json", body=json.dumps({"data": [{"id": "gemma4-e2b"}, {"id": "embeddinggemma2"}]}))
+            posts.append(route.request.url)
+            route.fulfill(status=200, content_type="text/event-stream", body='data: {"choices":[{"delta":{"content":"LITERT-ANTWORT [C22]"}}]}\n\ndata: [DONE]\n\n')
+        page.unroute("**/127.0.0.1:9379/**"); page.route("**/127.0.0.1:9379/**", lit)
+        page.fill("#q", "Wie sichere ich alle meine Daten?"); page.click("#go"); page.wait_for_selector("#ai-model")
+        self.assertIn("Gefunden", page.inner_text("#antwort"))                         # German text, not the English fallback
+        self.assertNotIn("embeddinggemma2", page.inner_text("#antwort"))              # embedding models are no answer models
+        page.select_option("#ai-model", label="litert · gemma4-e2b"); page.click("#ai-go")
+        page.wait_for_function("document.querySelector('.hl-at') && document.querySelector('.hl-at').textContent.includes('LITERT-ANTWORT')", timeout=15000)
+        self.assertIn("litert · gemma4-e2b", page.inner_text("#antwort")); self.assertEqual(len(posts), 1)
+        self.assertEqual([c for c in self.calls if c[0] == "/api/chat"], [])          # nothing went to Ollama
+        ctx.close()
+
 
 if __name__ == "__main__":
     unittest.main()
