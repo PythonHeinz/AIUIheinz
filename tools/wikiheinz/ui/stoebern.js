@@ -1,4 +1,5 @@
 /* tools/wikiheinz/ui/stoebern.js – Reiter „Stöbern“: Suche, Trefferliste, Artikelansicht mit Quellenangabe. Logik in ../../../lib/wissen/. */
+import { rendereModule } from './module.js';
 import { HeinzMarkdown } from './base.js';
 import { zerlege, bildUrl } from '../../../lib/wissen/bild.js';
 import { $, t, S, on, emit, esc, quelleVon, eigene, zim } from './state.js';
@@ -84,7 +85,7 @@ async function zeige() {
     const { e, via } = cur, q = quelleVon(cur.q), mein = q && q.art === 'eigen';
     $('v-suche').hidden = true; $('v-art').hidden = false;
     $('a-titel').textContent = e.t; $('a-via').textContent = via ? t('redirectFrom', { v: via }) : '';
-    $('a-text').innerHTML = mein ? renderWiki(e.x) : absaetze(e.x, cur.q);
+    $('a-text').innerHTML = mein ? (e.module && e.module.length ? rendereModule(e.module) : renderWiki(e.x)) : absaetze(e.x, cur.q);
     for (const im of $('a-text').querySelectorAll('.wh-fig img')) im.addEventListener('error', () => { const f = im.closest('figure'); if (f) f.remove(); });          // Bild nicht geladen (nicht auf dem Server): keine kaputte Fläche zeigen
     $('a-tools').hidden = !mein;
     const teile = [];

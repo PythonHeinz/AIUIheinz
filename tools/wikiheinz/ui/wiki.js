@@ -1,4 +1,5 @@
 /* tools/wikiheinz/ui/wiki.js – Reiter „Mein Wiki“: Seitenliste, Editor, Export und Wiederherstellen, Merkzettel anderer Werkzeuge (Postfach, erst nach Rückfrage). Logik in ../../../lib/wissen/eigene.js. */
+import { modulAusInhalt } from '../../../lib/wissen/module.js';
 import { HeinzStore, HeinzPostfach } from './base.js';
 import { $, t, S, on, emit, msg, jetzt, eigene, ladeQuellen, herunterladen } from './state.js';
 import { neueQuelle, ART, EIGEN_ID, DOMAENEN } from '../../../lib/wissen/quelle.js';
@@ -53,13 +54,14 @@ function schliesse() { $('v-edit').hidden = true; $('v-liste').hidden = false; b
 async function start({ titel }) {
     emit('tab', 'wiki'); const q = await sicherStellen();
     const e = titel ? (await S.sp.hole(q.id, keyOf(titel))).find(x => x.t === titel) : null;
+    S.editHatModule = !!(e && e.module && e.module.length);
     editor(titel || '', e ? e.x : '', !e, e);
 }
 async function speicherKlick() {
     const titel = $('e-titel').value.trim(); if (!titel) { msg(t('needTitle'), 'err'); return; }
     const q = await sicherStellen();
     if (bearbeitet && bearbeitet !== titel) await loescheSeite(S.sp, q.id, bearbeitet);
-    await speichere(S.sp, q.id, { titel, text: $('e-text').value, typ: $('e-typ').value, domaene: $('e-dom').value }, new Date().toISOString());
+    await speichere(S.sp, q.id, { titel, text: $('e-text').value, typ: $('e-typ').value, domaene: $('e-dom').value, module: (S.editHatModule ? modulAusInhalt($('e-text').value, $('e-typ').value) : undefined) }, new Date().toISOString());
     await zaehle(true); msg(t('saved'), 'ok'); schliesse(); emit('geaendert');
 }
 async function loeschKlick() {

@@ -339,11 +339,14 @@ class WikiUiTests(unittest.TestCase):
             page.wait_for_selector("#c-vorschau:not([hidden])")
             self.assertEqual(page.input_value("#c-titel"), "Nintendo DS Rückabdeckung Austausch"); self.assertEqual(page.input_value("#c-typ2"), "anleitung")
             self.assertIn("Zeitaufwand: 5 Minuten", page.input_value("#c-kennz")); self.assertIn("### Schritt 1 – Akku", page.input_value("#c-text")); self.assertNotIn("Warenkorb", page.input_value("#c-text"))
-            self.assertGreater(page.locator("#c-text").bounding_box()["height"], 300); self.assertLess(page.locator("#c-kennz").bounding_box()["height"], 120)   # Text groß, Kennzahlen klein
+            self.assertGreaterEqual(page.locator("#c-module .wh-mk").count(), 5); self.assertEqual(page.locator("#c-module .wh-mk.wh-m-schritt").count(), 3)   # je Schritt ein Modul
+            page.click("#c-md summary"); self.assertGreater(page.locator("#c-text").bounding_box()["height"], 300); self.assertLess(page.locator("#c-kennz").bounding_box()["height"], 120)   # Text groß, Kennzahlen klein
+            page.fill("#c-module .wh-mk.wh-m-schritt >> nth=1 >> textarea", "Heble den Akku heraus.\nAkku nicht knicken."); page.select_option("#c-module .wh-mk >> nth=0 >> select", "text")
             page.select_option("#c-dom", "it_elektronik"); page.click("#c-save")
             page.wait_for_selector("#c-eingabe:not([hidden])")
             page.click("#tabs [data-tab=wiki]"); page.click(".wh-hit"); page.wait_for_selector("#v-art:not([hidden])")
             self.assertIn("Schritt 1", page.inner_text("#a-text")); self.assertIn("meinwiki:nintendo_ds_ruckabdeckung_austausch", page.inner_text("#a-quelle"))
+            self.assertEqual(page.locator("#a-text .wh-m-schritt").count(), 3)
             page.click("#tabs [data-tab=erfassen]"); page.fill("#c-roh", raw); page.click("#c-sortieren"); page.wait_for_selector("#c-vorschau:not([hidden])"); page.click("#c-save")
             page.wait_for_function("document.querySelector('#c-vorschau').hidden === false"); self.assertTrue(page.is_visible("#c-vorschau"), "doppelter Titel wird nicht überschrieben")
         finally:

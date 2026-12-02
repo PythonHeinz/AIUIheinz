@@ -108,3 +108,14 @@ test('Screenshots in falscher Reihenfolge: Statusleiste weg, Schritte nach Numme
     assert.ok(zeilenVon(t).some(z => z.startsWith('Entferne den Akkufachdeckel')), 'KI-Weg: „Probleme mit der Anleitung?“ mitten im Text schneidet nichts ab');
     assert.deepEqual(ordneSchritte([{ n: '2', name: '', z: ['Heble den Akku', 'Heble'] }, { n: '2', name: 'Akku', z: ['Heble den Akku'] }, { n: '1', name: '', z: ['A'] }]).map(s => s.n + s.name + s.z.join('|')), ['1A', '2AkkuHeble den Akku']);
 });
+
+test('Module: Schritt, Sicherheitshinweis und Hinweis werden eigene Module, Rundreise bleibt stabil', async () => {
+    const { modulAusInhalt, inhaltAusModule } = await import('../../lib/wissen/module.js');
+    const r = erfasse('Rührkuchen\nZutaten\n200 g Mehl\n100 g Butter\nZubereitung\nButter schmelzen.\nAchtung: Topf ist heiß.\nTipp: Butter vorher kühlen.\nMehl unterrühren.', { typ: 'rezept' });
+    assert.deepEqual(r.module.map(m => m.t), ['liste', 'schritt', 'warnung', 'hinweis', 'schritt']);
+    assert.equal(r.module[2].titel, 'Sicherheitshinweis'); assert.equal(r.module[2].text, 'Topf ist heiß.'); assert.equal(r.module[3].titel, 'Tipp');
+    const w = r.module.map(m => [m.t, m.titel, m.text]), md = inhaltAusModule(r.module);
+    assert.deepEqual(modulAusInhalt(md, 'rezept').map(m => [m.t, m.titel, m.text]), w);
+    const a = erfasse('Schritt 1 Akku\n• Heble den Akku heraus.\nWarnung Nicht knicken.\nSchritt 2\n• Fertig.', { typ: 'anleitung' });
+    assert.deepEqual(a.module.map(m => m.t), ['schritt', 'warnung', 'schritt']);
+});

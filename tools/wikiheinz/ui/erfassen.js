@@ -5,16 +5,19 @@ import { TYPEN, kennzahlenText } from '../../../lib/wissen/karte.js';
 import { erfasse, sortiereMitKi } from '../../../lib/wissen/erfassen.js';
 import { kiZugang, kiVorbereiten, kiSenden, kiSieht, kiFehler } from './modellwahl.js';
 import { speichere } from '../../../lib/wissen/eigene.js';
+import { modulAusInhalt, inhaltAusModule, normModule } from '../../../lib/wissen/module.js';
+import { modulEditor } from './module.js';
 import { keyOf } from '../../../lib/wissen/schluessel.js';
 
-let roh = '';
+let roh = '', mods = [], editor = null;
+const textAusModulen = (neuZeichnen) => { $('c-text').value = inhaltAusModule(mods); if (neuZeichnen && editor) editor.neu(); };
 function auswahl() {
     const f = (id, l, pre, leer) => { const sel = $(id), alt = sel.value; sel.innerHTML = (leer ? '<option value="">' + t(leer.k) + '</option>' : '') + l.map(x => '<option value="' + x + '">' + t(pre + x) + '</option>').join(''); sel.value = alt; if (sel.value !== alt) sel.value = ''; };
     f('c-typ', TYPEN, 'typ_', { k: 'capAuto' }); f('c-typ2', TYPEN, 'typ_'); f('c-dom', DOMAENEN, 'dom_', { k: 'noDomain' });
 }
 function zeige(vorschau) { $('c-eingabe').hidden = vorschau; $('c-vorschau').hidden = !vorschau; window.scrollTo(0, 0); }
 function vorschau(r) {
-    $('c-titel').value = r.titel; $('c-typ2').value = r.typ; $('c-dom').value = DOMAENEN.includes(r.domaene) ? r.domaene : ''; $('c-kennz').value = kennzahlenText(r.kennzahlen); $('c-text').value = r.inhalt;
+    $('c-titel').value = r.titel; $('c-typ2').value = r.typ; $('c-dom').value = DOMAENEN.includes(r.domaene) ? r.domaene : ''; $('c-kennz').value = kennzahlenText(r.kennzahlen); $('c-text').value = r.inhalt; mods = (r.module && r.module.length ? r.module : modulAusInhalt(r.inhalt, r.typ)).map(m => ({ ...m })); if (editor) editor.neu();
     const h = $('c-hinweis'); h.textContent = r.hinweise.map(k => t(k === 'noSteps' ? 'capNoSteps' : k === 'unlabeled' ? 'capUnlabeled' : 'capNoTitle')).join(' '); h.hidden = !r.hinweise.length;
     zeige(true);
 }
@@ -77,12 +80,15 @@ async function speichern() {
     if (!eigene()) { await S.sp.quelleSetzen(neueQuelle({ id: EIGEN_ID, name: 'Mein Wiki', art: ART.EIGEN, sprache: 'de' })); await ladeQuellen(); }
     const q = eigene();
     if ((await S.sp.hole(q.id, keyOf(titel))).some(e => e.t === titel)) { msg(t('capExists'), 'err'); return; }       // nie still überschreiben
-    await speichere(S.sp, q.id, { titel, text: $('c-text').value, typ: $('c-typ2').value, domaene: $('c-dom').value, kennzahlen: $('c-kennz').value, roh }, new Date().toISOString());
+    await speichere(S.sp, q.id, { titel, text: $('c-text').value, typ: $('c-typ2').value, domaene: $('c-dom').value, kennzahlen: $('c-kennz').value, roh, module: mods }, new Date().toISOString());
     q.anzahl = (await S.sp.alle(q.id)).filter(e => !e.v).length; q.geaendert = new Date().toISOString(); await S.sp.quelleSetzen(q); await ladeQuellen();
     msg(t('capSaved'), 'ok'); $('c-roh').value = ''; $('c-quelle').value = ''; roh = ''; zeige(false); emit('geaendert');
 }
 export function initErfassen() {
-    auswahl(); on('lang', auswahl);
+    auswahl();
+    editor = modulEditor($('c-module'), { liste: () => mods, setze: (l) => { mods = l; $('c-text').value = inhaltAusModule(mods); }, typ: () => $('c-typ2').value, geaendert: () => {} });
+    $('c-text').addEventListener('change', () => { mods = modulAusInhalt($('c-text').value, $('c-typ2').value); editor.neu(); });
+    $('c-typ2').addEventListener('change', () => editor.neu()); on('lang', auswahl);
     $('c-sortieren').addEventListener('click', sortieren); $('c-ki').addEventListener('click', mitKi); $('c-stop').addEventListener('click', () => { if (ac) ac.abort(); });
     $('c-foto').addEventListener('click', () => $('c-fotodatei').click());
     $('c-fotodatei').addEventListener('change', (e) => { const l = Array.from(e.target.files || []); e.target.value = ''; fotos(l); });

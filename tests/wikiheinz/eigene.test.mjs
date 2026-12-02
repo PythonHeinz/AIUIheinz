@@ -58,3 +58,12 @@ test('Rohtext bleibt an der Seite: speichern, anhängen, Export und Wiederherste
     const sp2 = neuerSpeicher(); await W.wiederherstellen(sp2, Q, await W.exportJSON(sp, Q));
     assert.equal((await W.seiten(sp2, Q))[0].roh, 'Originaltext der Webseite');
 });
+
+test('Module: Text entsteht aus den Modulen, Export/Wiederherstellen, Textbearbeitung leert sie', async () => {
+    const sp = neuerSpeicher(), mod = [{ id: 'a', t: 'warnung', titel: 'Sicherheitshinweis', text: 'Heiß' }, { id: 'b', t: 'schritt', titel: 'Start', text: 'Drücken' }, { id: 'c', t: 'kaputt', text: 'x' }];
+    const e = await W.speichere(sp, Q, { titel: 'Mit Modulen', module: mod }, 'd1');
+    assert.equal(e.module.length, 2); assert.match(e.x, /\*\*Sicherheitshinweis:\*\* Heiß/); assert.match(e.x, /### Schritt 1 – Start/);
+    const sp2 = neuerSpeicher(); await W.wiederherstellen(sp2, Q, await W.exportJSON(sp, Q));
+    assert.equal((await W.seiten(sp2, Q))[0].module.length, 2);
+    const e2 = await W.speichere(sp, Q, { titel: 'Mit Modulen', text: 'frei' }, 'd2'); assert.deepEqual(e2.module, []);
+});

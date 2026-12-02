@@ -678,3 +678,5 @@ Voraussetzung: `git pull`, `bash start.sh`. Dateien aus `~/storage/downloads` na
 - HP1.43: Sequencer im neuen Design (hochkant und quer): Tasten treffbar, Velocity-Helligkeit der Steps unterscheidbar, KI-ASSISTENT sichtbar, quer genug Höhe für 2–3 Spuren, Hinweis-Meldung unten lesbar?
 
 - WH4d: Mehrere Screenshots einer Anleitung (beliebige Reihenfolge) einlesen/einfügen → Erfassen: Schritte aufsteigend, keine Uhrzeit/Akku-Zeilen, doppelter Schritt zusammengeführt. (Nur simuliert getestet.)
+
+- WH5: Erfassen → Anleitung sortieren: Modul-Karten je Schritt, Warnungen als eigenes Modul; Art umstellen, verschieben, speichern; in Stöbern: Schritte nummeriert, Warnung roter Kasten. (Nur simuliert getestet.)

@@ -1767,3 +1767,8 @@ Wunsch des Entwicklers: kleine Anleitungen für ihn selbst im Wiki-Format, durch
 
 ### 2026-12-02 – heinzPAD: Sequencer hochkant auf einer Seite
 - Handytest: Unterkante passt jetzt; Sequencer musste noch scrollen. Tasten kompakter (32 px), Taktlängen-Tasten kurz („1 Takt“, „2 Takte“, „4 Takte“ statt mit Schrittzahl), Spuren flacher, Kopieren/Beat füllen/In Song und die KI-Tasten je in einer Zeile. Fünf Spuren passen bei 859 px Höhe ohne Scrollen; bei mehr Spuren scrollt nur die Matrix. Nur simuliert getestet.
+
+### 2026-12-02 – WikiHeinz Erfassen: Modul-Baukasten
+- Neu `lib/wissen/module.js`: Module wie im INCIheinz-Rezept (`{ id, t, titel, text, nr? }`), Arten schritt, warnung, hinweis, liste, text, notiz; `KATALOG` mit festen Modulnamen je Seitentyp (Anleitung: Werkzeug & Material, Sicherheitshinweis, Vorbereitung, Arbeitsschritt, Tipp, Abschluss; Rezept: Zutaten, Phase, Herstellung, Sicherheitshinweis, Haltbarkeit, Abfüllung & Verpackung, Anwendung; …). `modulAusInhalt`/`inhaltAusModule` (Rundreise Markdown ↔ Module).
+- Erfassen: jeder Schritt ein eigenes Modul, Warnungen (Regel „Achtung/Warnung/Vorsicht“, KI-Code B) und Tipps eigene Module. Erfassen-Tab zeigt Modul-Karten (Art, Name, Text, verschieben, löschen, + Modul); Text-Ansicht unter „Als Text bearbeiten“.
+- Mein Wiki speichert `module` je Seite (Export/Wiederherstellen), der Markdown-Text wird daraus erzeugt (Suche/Chat). Stöbern zeigt Module nach Art (Schritt nummeriert, Warnung roter Kasten, Hinweis eingerückt). Nur simuliert getestet.
