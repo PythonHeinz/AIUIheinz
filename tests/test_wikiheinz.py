@@ -349,6 +349,44 @@ class WikiUiTests(unittest.TestCase):
         finally:
             ctx.close()
 
+    def test_capture_with_ai_labels_lines_on_the_device_and_the_text_stays_the_raw_text(self):
+        import re
+        raw = open(os.path.join(ROOT, "tests", "wissen", "ifixit-beispiel.txt"), encoding="utf-8").read()
+        ctx, page, be = self.open_asking()
+        gesehen = []
+        def chat(route):
+            body = json.loads(route.request.post_data)
+            if (body.get("options") or {}).get("num_predict") == 1:
+                return route.fallback()
+            user = body["messages"][-1]["content"]; gesehen.append(user)
+            if "Word 1" in user:
+                text = "anleitung it_elektronik"
+            else:
+                out = []
+                for nr, z in re.findall(r"^(\d+) \| (.*)$", user, re.M):
+                    c = "X"
+                    if z.startswith("Nintendo DS R"): c = "T"
+                    elif re.match(r"(Zeitaufwand|Schwierigkeitsgrad|5 Minuten|Leicht)", z): c = "K"
+                    elif re.search(r"Öffnungswerkzeug|^Spudger|Tri-Point", z): c = "W"
+                    elif z.startswith("Der Austausch"): c = "E"
+                    elif re.match(r"Schritt \d", z): c = "H"
+                    elif re.match(r"(Entferne|Der Deckel|Heble)", z): c = "S"
+                    elif z.startswith("Um dein"): c = "A"
+                    out.append(nr + c)
+                text = " ".join(out)
+            lines = [json.dumps({"message": {"role": "assistant", "content": text}, "done": False}), json.dumps({"done": True, "eval_count": 5})]
+            return route.fulfill(status=200, content_type="application/x-ndjson", body="\n".join(lines) + "\n")
+        page.route("**/localhost:11434/api/chat", chat)
+        try:
+            page.click("#tabs [data-tab=erfassen]"); page.fill("#c-roh", raw); page.fill("#c-quelle", "iFixit"); page.click("#c-ki")
+            page.wait_for_selector("#c-vorschau:not([hidden])", timeout=20000)
+            self.assertEqual(page.input_value("#c-titel"), "Nintendo DS Rückabdeckung Austausch"); self.assertEqual(page.input_value("#c-typ2"), "anleitung"); self.assertEqual(page.input_value("#c-dom"), "it_elektronik")
+            self.assertIn("Zeitaufwand: 5 Minuten", page.input_value("#c-kennz")); self.assertIn("### Schritt 1 – Akku", page.input_value("#c-text")); self.assertIn("- Spudger", page.input_value("#c-text"))
+            self.assertTrue(any("Word 1" in u for u in gesehen) and any("Labels:" in u for u in gesehen))
+            self.assertEqual(self.outside, [], "nichts verlässt das Gerät")
+        finally:
+            ctx.close()
+
     def test_type_domain_and_id_of_my_pages_are_saved_and_shown(self):
         ctx, page = self.open()
         try:

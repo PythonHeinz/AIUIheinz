@@ -112,14 +112,20 @@
     <section id="p-erfassen" hidden>
         <div id="c-eingabe">
             <div class="help" data-i="capHelp"></div>
+            <div class="help" data-i="capKiHelp"></div>
             <label class="fld"><span data-i="capRaw"></span><textarea id="c-roh" class="wh-ta wh-ask" spellcheck="false" data-ph="capRawPh"></textarea></label>
             <div class="wh-row wh-ed2">
                 <label class="fld"><span data-i="capSource"></span><input id="c-quelle" class="inp" type="text" autocomplete="off" spellcheck="false" data-ph="capSourcePh"></label>
                 <label class="fld"><span data-i="type"></span><select id="c-typ" class="sel"></select></label>
             </div>
             <div class="wh-row">
-                <button type="button" class="pill acc" id="c-sortieren"><svg class="i sm"><use href="../../lib/icons.svg#i-sliders"/></svg><span data-i="capSort"></span></button>
+                <button type="button" class="pill acc" id="c-ki"><svg class="i sm"><use href="../../lib/icons.svg#i-sliders"/></svg><span data-i="capKi"></span></button>
+                <button type="button" class="pill" id="c-sortieren"><span data-i="capSort"></span></button>
+                <button type="button" class="pill" id="c-stop" hidden><svg class="i sm"><use href="../../lib/icons.svg#i-stop"/></svg><span data-i="stop"></span></button>
             </div>
+            <div class="notice warn" id="c-fehler" hidden></div>
+            <div class="help" id="c-status"></div>
+            <div class="help" id="c-modell"></div>
         </div>
         <div id="c-vorschau" hidden>
             <div class="help" data-i="capPreviewHelp"></div>

@@ -40,3 +40,50 @@ test('Anleitung ohne Schritte und leere Eingabe: Hinweis statt Absturz, Typ läs
     const r = erfasse('Etwas Text', { typ: 'anleitung' }); assert.ok(r.hinweise.includes('noSteps')); assert.equal(r.typ, 'anleitung');
     assert.equal(erfasse('').typ, 'notiz'); assert.equal(erfasse('Text', { typ: 'unsinn' }).typ, 'notiz');
 });
+
+import { baueTypAnfrage, pruefeTyp, baueZeilenAnfrage, pruefeZeilen, ordneZu, sortiereMitKi, zeilenVon } from '../../lib/wissen/erfassen.js';
+const DOM = ['technik_kfz', 'it_elektronik', 'allgemein_lexikon'];
+// ein „Modell“, das die Zeilen nach dem iFixit-Muster beschriftet (wie ein gutes kleines Modell), mit Gerede und fehlerhaften Nummern dazwischen
+function fakeModell() {
+    const aufrufe = [];
+    return { aufrufe, senden: async (a) => {
+        aufrufe.push(a);
+        if (/Word 1/.test(a.user)) return 'Anleitung: it_elektronik.';
+        const out = [];
+        for (const m of a.user.matchAll(/^(\d+) \| (.*)$/gm)) {
+            const z = m[2]; let c = 'X';
+            if (/^Nintendo DS Rückabdeckung Austausch$/.test(z)) c = 'T';
+            else if (/^(Zeitaufwand|Schwierigkeitsgrad)/.test(z) || /^(5 Minuten|Leicht)$/.test(z)) c = 'K';
+            else if (/Öffnungswerkzeug|^Spudger|Tri-Point/.test(z)) c = 'W';
+            else if (/^Der Austausch/.test(z)) c = 'E';
+            else if (/^Schritt \d/.test(z)) c = 'H';
+            else if (/^(Entferne|Der Deckel|Heble)/.test(z)) c = 'S';
+            else if (/^Um dein Gerät/.test(z)) c = 'A';
+            out.push(m[1] + c);
+        }
+        return 'Here are the labels: ' + out.join(' ') + ' 999Q 5Z';       // unbekannte Nummer und unerlaubter Buchstabe werden verworfen
+    } };
+}
+test('KI-Zuordnung: Typ und Gebiet aus der Antwort, Zeilen nach Buchstaben, Text nur aus dem Rohtext', async () => {
+    const m = fakeModell(), r = await sortiereMitKi({ text: ifixit, quelle: 'iFixit', senden: m.senden, domaenen: DOM, chunkGroesse: 12 });
+    assert.equal(r.ki, true); assert.equal(r.typ, 'anleitung'); assert.equal(r.domaene, 'it_elektronik'); assert.equal(r.titel, 'Nintendo DS Rückabdeckung Austausch');
+    assert.deepEqual(r.kennzahlen.map(k => k.key + '=' + k.val), ['Zeitaufwand=5 Minuten', 'Schwierigkeitsgrad=Leicht']);
+    assert.match(r.inhalt, /## Werkzeug & Material\n- iFixit Öffnungswerkzeug\n- Spudger\n- Tri-Point Y00 Schraubendreher/);
+    assert.equal((r.inhalt.match(/^### Schritt \d/gm) || []).length, 3); assert.match(r.inhalt, /### Schritt 1 – Akku\n- Entferne die Cartridge/); assert.match(r.inhalt, /## Abschluss\nUm dein Gerät/);
+    assert.ok(m.aufrufe.length > 2, 'Zeilen werden in Stücken gesendet'); assert.ok(m.aufrufe.every(a => a.maxTok > 0));
+    for (const z of r.inhalt.split('\n').filter(x => x.startsWith('- '))) assert.ok(ifixit.includes(z.slice(2)), 'nichts erfunden: ' + z);
+});
+test('KI-Zuordnung: vorgegebener Typ ruft das Modell nicht nach dem Typ; Stopp bricht ab; fehlende Zeilen erben das Feld davor', async () => {
+    const m = fakeModell(); await sortiereMitKi({ text: ifixit, typ: 'anleitung', senden: m.senden, domaenen: DOM });
+    assert.ok(!m.aufrufe.some(a => /Word 1/.test(a.user)));
+    const ac = new AbortController(); ac.abort(); await assert.rejects(sortiereMitKi({ text: ifixit, typ: 'anleitung', senden: m.senden, signal: ac.signal, domaenen: DOM }), /aborted/);
+    const z = ['Titel Eins', 'Zutat A', 'Zutat B', 'Mischen'], r = ordneZu(z, new Map([[1, 'T'], [2, 'W'], [4, 'Z']]), 'rezept', { text: '' });   // Zeile 3 ohne Buchstabe -> Zutat
+    assert.match(r.inhalt, /## Zutaten\n- Zutat A\n- Zutat B\n\n## Zubereitung\nMischen/); assert.ok(r.hinweise.includes('unlabeled'));
+});
+test('KI-Zuordnung: Prüfung der Antworten', () => {
+    assert.deepEqual(pruefeTyp('Rezept, allgemein_lexikon', DOM), { typ: 'rezept', domaene: 'allgemein_lexikon' }); assert.deepEqual(pruefeTyp('keine Ahnung', DOM), { typ: '', domaene: '' });
+    const chunk = [{ nr: 3, z: 'a' }, { nr: 4, z: 'b' }];
+    assert.deepEqual([...pruefeZeilen('3T 4: S 9X 3X 4Q', chunk, 'anleitung')], [[3, 'T'], [4, 'S']]);
+    assert.match(baueZeilenAnfrage(chunk, 'stoerung').user, /Y = symptom[\s\S]*3 \| a/); assert.match(baueTypAnfrage(['x'], DOM).user, /it_elektronik/);
+    assert.equal(zeilenVon('a\n\nIn den Warenkorb legen\nb').length, 2);
+});
