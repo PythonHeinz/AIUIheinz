@@ -16,7 +16,7 @@
 <main class="hp" id="hp">
     <small id="msg" role="status" aria-live="polite"></small>
 
-    <!-- Master Deck: bleibt oben stehen, auch wenn der Editor offen ist -->
+    <!-- Chassis: Kopf-Panel (Set, BPM-Display, VU, Transport), Reiter-Tasten und globale Bank-Tasten -->
     <section class="hp-deck" id="deck">
         <div class="hp-deckzeile">
             <button type="button" class="pill hp-setpill" id="set-pill" aria-haspopup="dialog"><span class="caps" data-i="set"></span> <b id="set-titel"></b> <span aria-hidden="true">▾</span></button>
@@ -24,23 +24,36 @@
             <span class="hp-padbadge" id="pad-badge" hidden></span>
             <button type="button" class="pill hp-menue" id="menue-btn" data-ia="menue" aria-haspopup="dialog">☰</button>
         </div>
-        <div class="hp-transport" id="transport">
-            <button type="button" class="pill hp-bpmb" id="bpm-minus" data-ia="bpmMinus">−</button>
-            <label class="hp-bpmwert"><input type="number" id="bpm-wert" min="40" max="240" step="0.1" inputmode="decimal" aria-label="BPM"><span>BPM</span></label>
-            <button type="button" class="pill hp-bpmb" id="bpm-plus" data-ia="bpmPlus">+</button>
-            <button type="button" class="pill hp-tap" id="tap" data-i="tap"></button>
-            <button type="button" class="pill hp-takt" id="takt" aria-pressed="false" data-ia="metroAria"><span class="hp-tl" data-i="takt"></span><span class="hp-dots"><i></i><i></i><i></i><i></i></span></button>
-            <button type="button" class="pill hp-rec" id="rec" aria-pressed="false" data-ia="recAria"><span aria-hidden="true">●</span> REC</button>
+        <div class="hp-panel" id="transport">
+            <div class="hp-lcdbox">
+                <div class="hp-lcdzeile">
+                    <button type="button" class="pill hp-bpmb" id="bpm-minus" data-ia="bpmMinus">−</button>
+                    <label class="hp-lcd hp-bpmwert"><input type="number" id="bpm-wert" min="40" max="240" step="0.1" inputmode="decimal" aria-label="BPM"><span>BPM</span></label>
+                    <button type="button" class="pill hp-bpmb" id="bpm-plus" data-ia="bpmPlus">+</button>
+                </div>
+                <div class="hp-tapzeile">
+                    <button type="button" class="pill hp-tap" id="tap" data-i="tap"></button>
+                    <button type="button" class="pill hp-takt" id="takt" aria-pressed="false" data-ia="metroAria"><span class="hp-tl" data-i="takt"></span><span class="hp-dots"><i></i><i></i><i></i><i></i></span></button>
+                </div>
+            </div>
+            <div class="hp-vu" id="vu" aria-hidden="true"></div>
+            <div class="hp-fahrt">
+                <button type="button" class="pill hp-play" id="play" data-ia="playAria"><span aria-hidden="true">▶</span> PLAY</button>
+                <button type="button" class="pill hp-stop" id="stop" data-ia="stopAria"><span aria-hidden="true">■</span> STOP</button>
+                <button type="button" class="pill hp-rec" id="rec" aria-pressed="false" data-ia="recAria"><i class="hp-led" aria-hidden="true"></i><span aria-hidden="true">●</span> REC</button>
+            </div>
+        </div>
+        <div class="hp-reiter">
+            <div class="seg2 hp-ansicht" id="ansicht" role="tablist"><button type="button" data-a="pads" data-i="ansichtPads"></button><button type="button" data-a="seq" data-i="ansichtSeq"></button><button type="button" data-a="looper" data-i="ansichtLooper"></button><button type="button" data-a="song" data-i="ansichtSong"></button></div>
+            <div class="seg2 hp-bank" id="banken" role="tablist" aria-label="Bank"></div>
         </div>
     </section>
 
     <!-- Hauptansicht -->
     <section class="hp-haupt" id="haupt">
-        <div class="seg2 hp-ansicht" id="ansicht" role="tablist"><button type="button" data-a="pads" data-i="ansichtPads"></button><button type="button" data-a="seq" data-i="ansichtSeq"></button><button type="button" data-a="looper" data-i="ansichtLooper"></button><button type="button" data-a="song" data-i="ansichtSong"></button></div>
-        <div class="hp-top"><div class="seg2 hp-bank" id="banken" role="tablist" aria-label="Bank"></div></div>
         <div class="hp-grid" id="grid"></div>
         <section id="muster" hidden>
-            <div class="hp-row mu-patzeile"><label class="mu-patlabel"><span data-i="muPat"></span><select id="mu-pat" class="sel" data-ia="muPatWahl"></select></label><button type="button" class="pill" id="mu-dup" data-i="muDup"></button></div>
+            <div class="hp-row mu-patzeile"><button type="button" class="pill hp-blau hp-muplay" id="mu-play" hidden></button><label class="mu-patlabel"><span data-i="muPat"></span><select id="mu-pat" class="sel" data-ia="muPatWahl"></select></label><button type="button" class="pill" id="mu-dup" data-i="muDup"></button></div>
             <div class="hp-row mu-kopfzeile">
                 <div class="seg2 mu-laenge" id="mu-laenge"><button type="button" data-s="16" data-i="mu16"></button><button type="button" data-s="32" data-i="mu32"></button><button type="button" data-s="64" data-i="mu64"></button></div>
                 <div class="seg2 mu-zoom" id="mu-zoom" role="group" data-ia="muZoom"><button type="button" data-z="1" class="on">1×</button><button type="button" data-z="2">2×</button><button type="button" data-z="3">3×</button></div>
@@ -48,7 +61,7 @@
             </div>
             <div class="seg2 mu-bar" id="mu-bar" hidden><button type="button" data-b="0" data-i="muBar1"></button><button type="button" data-b="1" data-i="muBar2"></button><button type="button" data-b="2" data-i="muBar3"></button><button type="button" data-b="3" data-i="muBar4"></button></div>
             <div class="hp-row mu-vel" id="mu-vel" role="group" data-ia="muVel"><small class="help" data-i="muVelText"></small><button type="button" class="pill" data-v="1" data-i="muVel1"></button><button type="button" class="pill" data-v="2" data-i="muVel2"></button><button type="button" class="pill" data-v="3" data-i="muVel3"></button></div>
-            <div class="mu-klavier" id="mu-klavier" hidden><div class="mu-tasten" id="mu-tasten" role="group" data-ia="muKlavier"></div><div class="hp-row"><button type="button" class="pill" id="mu-okt-minus" data-ia="muOktMinus">\u2212</button><b id="mu-okt"></b><button type="button" class="pill" id="mu-okt-plus" data-ia="muOktPlus">+</button><small class="help" data-i="muKlavierHilfe"></small></div></div>
+            <div class="mu-klavier" id="mu-klavier" hidden><div class="mu-tasten" id="mu-tasten" role="group" data-ia="muKlavier"></div><div class="hp-row"><button type="button" class="pill" id="mu-okt-minus" data-ia="muOktMinus">−</button><b id="mu-okt"></b><button type="button" class="pill" id="mu-okt-plus" data-ia="muOktPlus">+</button><small class="help" data-i="muKlavierHilfe"></small></div></div>
             <div class="mu-matrix" id="mu-matrix">
                 <div class="mu-innen" id="mu-innen">
                     <div class="mu-nummern" id="mu-nummern"></div>
@@ -114,8 +127,8 @@
         <div class="hp-kontext" id="kontext">
             <b id="k-name"></b>
             <label class="hp-kvol"><span id="k-voltext"></span><input type="range" id="k-vol" min="0" max="100" step="1"></label>
-            <button type="button" class="pill" id="k-mute" aria-pressed="false" data-i="kStumm"></button>
-            <button type="button" class="pill hp-kedit" id="k-edit" data-i="kEdit"></button>
+            <div class="hp-ktasten"><button type="button" class="pill" id="k-mute" aria-pressed="false" data-i="kStumm"></button><button type="button" class="pill hp-kedit" id="k-edit" data-i="kEdit"></button></div>
+            <div class="seg2 hp-modus" id="modus"><button type="button" data-m="spielen" data-i="spielen"></button><button type="button" data-m="bearbeiten" data-i="bearbeiten"></button></div>
         </div>
     </section>
 
@@ -179,16 +192,11 @@
     </section>
 </main>
 
-<footer class="hp-bar" id="fuss">
-    <button type="button" class="pill hp-blau hp-muplay" id="mu-play" hidden></button>
-    <button type="button" class="pill danger hp-stop" id="stop"><span data-i="stopAlles"></span></button>
-    <div class="seg2" id="modus"><button type="button" data-m="spielen" data-i="spielen"></button><button type="button" data-m="bearbeiten" data-i="bearbeiten"></button></div>
-</footer>
-
 <!-- Menü: Set-Einstellungen, Latenz, Export und Import -->
 <section class="hp-menue-blatt" id="menue" hidden role="dialog" aria-modal="true" aria-label="Set">
     <div class="hp-dkopf"><b data-i="menueTitel"></b><button type="button" class="pill hp-blau" id="menue-zu" data-i="fertig"></button></div>
     <div class="hp-menuekoerper">
+        <section class="hp-karte hp-k2 hp-appzeile"><a class="pill" id="menue-zurueck" href="/" data-i="menueZurueck"></a><button type="button" class="pill" id="menue-lang" data-ia="menueSprache">EN / DE</button></section>
         <details class="panel hp-set" id="setleiste" open>
             <summary hidden></summary>
             <section class="hp-karte hp-k1">

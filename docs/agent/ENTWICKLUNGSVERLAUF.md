@@ -1713,3 +1713,11 @@ Auf Hinweis des Entwicklers (Bedienung leicht geändert; Fokus Engine, Modelle, 
 - Fehler beim Bau: Anführungszeichen im Importknopf (`data-srv=""`) – vom Test „Server liefert Bilder“ gefunden und behoben.
 - Tests: `tests/wissen/karte.test.mjs`, `eigene.test.mjs`, `test_wissenserver.py`, `test_wikiholen.py`, `test_wikiheinz.py`. Nur simuliert; am Handy offen (HANDYTEST WH3). Etappe 2 (Anzeige je Typ, Kennzahlen-Tabelle) und 3 (Fotos eigener Seiten auf dem Server) folgen.
 
+
+
+### 2026-12-02 – heinzPAD: Design-Umbau Etappe 1 (Sampler-Gehäuse, Kopf-Panel, Pads)
+- Beschluss des Entwicklers: Umbau im Stil eines 80er-Studio-Samplers in Etappen (1 Gehäuse + Kopf-Panel + Pads, dann Sequencer, Looper, Song). Kopfzeile des Hubs nur in heinzPAD ausgeblendet (`body.hp-body #app-header`), „Zurück zum Hub“ und EN/DE stehen oben im ☰-Menü. Keine untere Leiste mehr.
+- Kopf-Panel: LCD mit BPM (− / +), TAP, Metronom, Stereo-VU (zwei Reihen mit 14 LEDs, −12 bis +1, live am Master über `ui/kopf.js`), PLAY (je nach Ansicht: Metronom, Muster, Looper-Beat oder Song), STOP (stoppt alles), REC (Looper). Darunter Reiter-Tasten Pads/Sequencer/Looper/Song (aktiv = Amber) und globale Bank-Tasten A–D.
+- Pads: Gummitasten in eingelassenen Gehäusen, LED-Streifen in der Farbe der Taste (leuchtet beim Spielen), zweizeilige Namen; unten Fader-Feld mit LAUTSTÄRKE, STUMM, PAD BEARBEITEN und dem Umschalter Perform/Edit (`#modus`, nur in Pads).
+- Quer (max. 560 px Höhe): Kopf-Panel wird eine flache Leiste (BPM, TAP, VU, PLAY/STOP/REC, Reiter, Bänke, ☰); Set-Zeile und SNAP sind dort nur im Menü. Seq, Looper, Song und Editor stehen bis zu ihrer Etappe auf dunklen eingelassenen Blenden. `#mu-play` bleibt im DOM, ist aber versteckt (PLAY oben bedient es); `#so-play` bleibt bis zur Song-Etappe sichtbar.
+- Tests: 43 grün (neu `test_kopf_panel_play_stop_vu_menue`). Nur simuliert, Layout per Screenshot (426 × 803 und 816 × 366).

@@ -1,6 +1,7 @@
 /* tools/heinzpad/ui/i18n.js – Texte der Oberfläche, EN und DE (Format wie Heinz.t: D[lang][key]). */
 export const D = {
     en: {
+        playAria: 'Play or start (depends on the view)', stopAria: 'Stop everything', menueZurueck: '\u2190 Back to hub', menueSprache: 'Switch language EN / DE',
         soSpurL: 'Clear this track (remove all its blocks)', soSpurLFrage: 'Remove all {b} blocks from track {n}? Tap the bin again to confirm.', soSpurLOk: 'Track {n} cleared. Its clips stay in the palette (Clean up removes unused ones).', soSpurLLeer: 'Track {n} is already empty.', loWeg: 'Delete this take', loWegOk: 'Take deleted.',
         soMehr: 'More controls: loop, lock, pan, filter',
         muVel: 'Velocity for new steps', muVelText: 'Velocity:', muVel1: '\u25D4 soft', muVel2: '\u25D1 mid', muVel3: '\u25CF loud',
@@ -29,7 +30,7 @@ export const D = {
         setAuswahl: 'Set selection', tempoRaster: 'Tempo & grid',
         set: 'Set', neu: 'New', dup: 'Copy', del: 'Delete', name: 'Name', quant: 'Snap to beat',
         quantHelp: 'With “Snap to beat” a tapped pad waits for the next grid point (see Snap grid). The grid starts with the “Beat” button at the bottom or, without it, with the first sound that plays.',
-        export: 'Export set', import: 'Import set', stopAlles: 'Stop all', spielen: 'Play', bearbeiten: 'Edit',
+        export: 'Export set', import: 'Import set', stopAlles: 'Stop all', spielen: 'Perform', bearbeiten: 'Edit',
                 stoppen: 'Stop',
         q_lib: 'Library', q_synth: 'Synth', syKit: 'Drum kit', syKitGo: '\uD83E\uDD41 Put kit on free pads', syBass: 'Bass', syBassGo: '\uD83C\uDFB8 12 notes on free pads', syHilfe: 'Built-in synthesizer: offline, free, instant. The sounds are made on this device and land on free pads of the current bank (kit: 8 pads, bass: 12 notes, one pad per note).', syZuWenig: 'Not enough free pads in this bank (need {n}). Clear pads or switch bank.', syFertig: '{n} sounds on pads {a} to {b}.', syLaeuft: 'Making sounds \u2026', libHinweis: 'All sounds saved on this device, newest first. “unused” sounds are not on any pad.', libLeer: 'No saved sounds yet.', libFrei: 'unused',
         entfernenFrage: 'Tap again to remove', entferntInfo: 'Sound removed from the pad. It stays in the Library.',
@@ -69,6 +70,7 @@ export const D = {
         laden: 'Loading sounds …', ladenFehler: 'Some sounds could not be decoded.'
     },
     de: {
+        playAria: 'Abspielen oder starten (je nach Ansicht)', stopAria: 'Alles stoppen', menueZurueck: '\u2190 Zurück zum Hub', menueSprache: 'Sprache umschalten EN / DE',
         soSpurL: 'Spur leeren (alle Bl\u00F6cke entfernen)', soSpurLFrage: 'Alle {b} Bl\u00F6cke von Spur {n} entfernen? Zur Best\u00E4tigung den M\u00FClleimer noch mal tippen.', soSpurLOk: 'Spur {n} geleert. Die Clips bleiben in der Palette (Bereinigen entfernt unbenutzte).', soSpurLLeer: 'Spur {n} ist schon leer.', loWeg: 'Aufnahme l\u00F6schen', loWegOk: 'Aufnahme gel\u00F6scht.',
         soMehr: 'Mehr Regler: Loop, Sperre, Pan, Filter',
         muVel: 'Anschlagst\u00E4rke f\u00FCr neue Schritte', muVelText: 'Anschlag:', muVel1: '\u25D4 leise', muVel2: '\u25D1 mittel', muVel3: '\u25CF laut',
@@ -86,7 +88,7 @@ export const D = {
         loAktiv: 'Looper bereit', loWartet: 'Warte auf Schlag 1 des nächsten Takts \u2026', loLaeuft: 'Aufnahme läuft \u2026', loLatenz: 'Latenz-Ausgleich: {ms} ms', loEinst: 'EINSTELLUNGEN \u2699',
         loFehler_MIC: 'Kein Zugriff auf das Mikrofon.', loFehler_LEISE: 'Es wurde nichts gehört. Mikrofon prüfen und lauter spielen.', loFehler_TAKT: 'Der Takt-Geber läuft nicht.',
         slice: 'Auto-Slice \u00B7 {n}', sliceZuWenig: 'Nicht genug leere Pads hinter diesem in der Bank ({f} von {n} frei).', sliceOk: 'In {n} Teile geschnitten, auf die nächsten Pads verteilt.',
-        tab1: 'Quelle & KI', tab2: 'Wellenform', tab3: 'Mix & Pitch', snap: 'SNAP', menue: 'Menü', menueTitel: 'Set & Einstellungen', kEdit: 'EDIT PAD', kLeer: 'Pad antippen', metroAria: 'Metronom',
+        tab1: 'Quelle & KI', tab2: 'Wellenform', tab3: 'Mix & Pitch', snap: 'SNAP', menue: 'Menü', menueTitel: 'Set & Einstellungen', kEdit: 'PAD BEARBEITEN', kLeer: 'Pad antippen', metroAria: 'Metronom',
         muBar1: 'Takt 1 (1\u201316)', muBar2: 'Takt 2 (17\u201332)', muMehr: '+ Weitere Bank-Pads einblenden ({n})', muWeniger: '\u2212 Weniger Pads zeigen', muSpur: 'Spur {n}',
         muStatus: 'Step: {n} | {s}', muSync: 'Pattern spielt synchron', muSteht: 'Pattern steht', muStartStopp: 'PATTERN START / STOP', muClearFrage: 'Papierkorb nochmal tippen, um alle Schritte zu löschen (Klänge bleiben auf den Pads).',
         muFuellen: 'Beat füllen', muFuellenKeine: 'Keine Drum-Pads in dieser Bank (nenne sie Kick, Snare, Hat oder gib ihnen die Farbe Drums).', muFuellenOk: 'Beat für {bpm} BPM gefüllt. Nochmal tippen für eine Variation.',

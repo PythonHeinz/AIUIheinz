@@ -136,7 +136,7 @@ class Oberflaeche(unittest.TestCase):
             self.assertIn("heinzPAD", page.title())
             self.assertEqual(page.locator(".hp-pad").count(), 16)
             self.assertEqual(page.locator("#banken button").count(), 4)
-            self.assertIn("Stop all", page.inner_text("#stop"))
+            self.assertIn("STOP", page.inner_text("#stop"))
             self.assertTrue(page.is_visible("#stop"))
             self.assertFalse(page.is_visible("#editor"))
             self.assertEqual(page.inner_text(".hp-pad >> nth=0").strip().replace("1\n", ""), "+")
@@ -149,8 +149,8 @@ class Oberflaeche(unittest.TestCase):
             ctx.close()
         ctx, page = self.seite("de")
         try:
-            self.assertIn("Alles stoppen", page.inner_text("#stop"))
-            self.assertIn("Spielen", page.inner_text("#modus"))
+            self.assertEqual(page.get_attribute("#stop", "aria-label"), "Alles stoppen")
+            self.assertIn("Spielen", page.text_content("#modus"))
         finally:
             ctx.close()
 
@@ -299,14 +299,14 @@ for (const fk of [0.5, 2]) {
                 page.wait_for_function("document.getElementById('ed-klang').textContent.includes('ping')", timeout=8000)
                 page.click("#ed-zu")
             page.click("#ansicht [data-a='seq']")
-            self.assertTrue(page.is_hidden("#grid")); self.assertTrue(page.is_visible("#muster")); self.assertTrue(page.is_visible("#mu-play")); self.assertTrue(page.is_hidden("#kontext"))
+            self.assertTrue(page.is_hidden("#grid")); self.assertTrue(page.is_visible("#muster")); self.assertTrue(page.is_visible("#play")); self.assertTrue(page.is_hidden("#mu-play")); self.assertTrue(page.is_hidden("#kontext"))
             self.assertEqual(page.eval_on_selector_all(".mu-spur", "e => e.length"), 2, "Spuren entstehen automatisch aus den Pads der Bank")
             page.click(".mu-spur .mu-s >> nth=0"); page.click(".mu-spur .mu-s >> nth=4")
             self.assertEqual(page.eval_on_selector_all(".mu-s.on", "e => e.length"), 2)
-            page.click("#mu-play")
+            page.click("#play")
             page.wait_for_function("document.querySelector('.mu-s.cur') !== null && document.getElementById('mu-play').classList.contains('lauf')", timeout=6000)
             self.assertIn("sync", page.inner_text("#mu-status"))
-            page.click("#mu-play")
+            page.click("#play")
             page.wait_for_function("document.querySelector('.mu-s.cur') === null", timeout=4000)
             self.assertTrue(page.is_hidden("#mu-bar"))
             page.click("#mu-laenge [data-s='32']")
@@ -735,13 +735,33 @@ for (const fk of [0.5, 2]) {
         finally:
             ctx.close()
 
+    def test_kopf_panel_play_stop_vu_menue(self):
+        ctx, page = self.seite()
+        try:
+            self.assertTrue(page.is_hidden("#app-header")); self.assertTrue(page.is_hidden("#fuss") if page.query_selector("#fuss") else True)
+            self.assertEqual(page.eval_on_selector_all("#vu .hp-vur i", "e => e.length"), 28)
+            page.click(".hp-pad >> nth=0"); page.fill("#ed-name", "Kick")
+            page.evaluate("""async () => { const f = %s; const dt = new DataTransfer(); dt.items.add(f); const i = document.getElementById('ed-datei'); i.files = dt.files; i.dispatchEvent(new Event('change')); }""" % self.WAV)
+            page.wait_for_function("document.getElementById('ed-klang').textContent.includes('ping')", timeout=8000); page.click("#ed-zu")
+            page.click("#play")
+            page.wait_for_function("document.getElementById('takt').classList.contains('lauf') && document.getElementById('play').classList.contains('lauf')", timeout=4000)
+            page.click("#stop")
+            page.wait_for_function("!document.getElementById('takt').classList.contains('lauf') && !document.getElementById('play').classList.contains('lauf')", timeout=4000)
+            page.click(".hp-pad >> nth=0")
+            page.wait_for_function("document.querySelectorAll('#vu .hp-vur i.an').length > 0", timeout=4000)
+            page.click("#menue-btn"); self.assertTrue(page.is_visible("#menue-zurueck")); self.assertEqual(page.get_attribute("#menue-zurueck", "href"), "/")
+            page.click("#menue-lang"); page.wait_for_function("document.documentElement.lang === 'de'", timeout=3000)
+            self.assertIn("Hub", page.text_content("#menue-zurueck"))
+            self.assertEqual(self.fehler, [])
+        finally:
+            ctx.close()
+
     def test_sequencer_unten_nicht_verdeckt(self):
         ctx, page = self.seite()
         try:
             page.click("#ansicht [data-a='seq']"); page.wait_for_timeout(150)
-            page.evaluate("() => { document.getElementById('fuss').style.paddingBottom = '40px'; }")
             page.wait_for_timeout(200)
-            r = page.evaluate("() => { const f = document.getElementById('fuss').getBoundingClientRect().top; return ['mu-beat','mu-var','mu-hum','mu-fuellen'].map((i) => document.getElementById(i).getBoundingClientRect().bottom <= f + 1); }")
+            r = page.evaluate("() => { const f = window.innerHeight; return ['mu-beat','mu-var','mu-hum','mu-fuellen'].map((i) => document.getElementById(i).getBoundingClientRect().bottom <= f + 1); }")
             self.assertEqual(r, [True, True, True, True])
             self.assertEqual(self.fehler, [])
         finally:
@@ -888,7 +908,7 @@ for (const fk of [0.5, 2]) {
             page.click("#ed-zu")
             page.fill("#bpm-wert", "97.5"); page.dispatch_event("#bpm-wert", "change"); self.assertEqual(page.input_value("#bpm-wert"), "97.5")
             page.click("#snap"); self.assertEqual(page.get_attribute("#snap", "aria-pressed"), "true")
-            page.click("#ansicht [data-a='seq']"); self.assertTrue(page.is_visible("#modus")); self.assertTrue(page.is_visible("#takt"))
+            page.click("#ansicht [data-a='seq']"); self.assertTrue(page.is_hidden("#modus")); self.assertTrue(page.is_visible("#takt")); self.assertTrue(page.is_visible("#play"))
             self.assertEqual(self.fehler, [])
         finally:
             ctx.close()

@@ -6,6 +6,7 @@ import { neuesSet, setBereinigen, exportBauen, importPruefen, RASTER } from '../
 import * as Muster from './muster.js';
 import * as Looper from './looper.js';
 import * as Song from './song.js';
+import * as Kopf from './kopf.js';
 import * as Werk from './werk.js';
 import * as Buendel from './buendel.js';
 import * as LAT from '../mod/latenz.js';
@@ -50,7 +51,7 @@ function modus() {
     const seq = S.ansicht === 'seq';
     document.body.dataset.modus = S.modus; document.body.dataset.ansicht = S.ansicht;
     const lo = S.ansicht === 'looper', so = S.ansicht === 'song';
-    $('muster').hidden = !seq; $('grid').hidden = seq || lo || so; $('mu-play').hidden = !seq; $('looper').hidden = !lo; $('song').hidden = !so; document.querySelector('.hp-top').hidden = lo || so;
+    $('muster').hidden = !seq; $('grid').hidden = seq || lo || so; $('mu-play').hidden = !seq; $('looper').hidden = !lo; $('song').hidden = !so;
     if (lo) Looper.zeichnen();
     if (so) Song.zeichnen();
     if (seq) Muster.zeichnen();
@@ -205,6 +206,7 @@ function leiste() {
     $('set-exp').addEventListener('click', exportieren);
     $('set-imp').addEventListener('click', () => $('set-imp-datei').click());
     $('set-imp-datei').addEventListener('change', () => { const f = $('set-imp-datei').files[0]; $('set-imp-datei').value = ''; importieren(f); });
+    $('menue-lang').addEventListener('click', () => Heinz.toggleLang());
     $('stop').addEventListener('click', () => { K.stoppAlles(); Looper.stoppAlles(); Song.stoppAlles(); K.taktStopp(); if (S.ansicht === 'seq') Muster.zeichnen(); if (S.ansicht === 'song') Song.zeichnen(); });
     document.querySelectorAll('#modus button').forEach((b) => b.addEventListener('click', () => { S.modus = b.dataset.m; if (S.modus !== 'bearbeiten') Editor.schliessen(); modus(); raster(); }));
     document.querySelectorAll('#ansicht button').forEach((b) => b.addEventListener('click', () => { S.ansicht = b.dataset.a; Editor.schliessen(); modus(); }));
@@ -278,7 +280,7 @@ function hoehenBeobachten() {
     if (!S.sets.length) { const s = neuesSet(t('setNeuName', { n: 1 })); await SP.setLegen(s); S.sets = [s]; }
     S.set = S.sets.find((s) => s.id === z.set) || S.sets[0];
     S.bank = Number.isInteger(z.bank) && z.bank >= 0 && z.bank < 4 ? z.bank : 0;
-    Editor.init(); Muster.init(); padEreignisse(); leiste(); Looper.init(() => oeffneMenue()); Song.init(); Werk.init(); Buendel.init(async (set) => { set.id = neuesSet().id; await klaengeLaden(); await SP.setLegen(set); await listeLaden(); await setWechseln(S.sets.find((x) => x.id === set.id)); }); zurueckEbenen();
+    Editor.init(); Muster.init(); padEreignisse(); leiste(); Looper.init(() => oeffneMenue()); Song.init(); Werk.init(); Kopf.init(); Buendel.init(async (set) => { set.id = neuesSet().id; await klaengeLaden(); await SP.setLegen(set); await listeLaden(); await setWechseln(S.sets.find((x) => x.id === set.id)); }); zurueckEbenen();
     document.addEventListener('hp-looper-zeigen', () => { Editor.schliessen(); S.ansicht = 'looper'; modus(); });
     K.beiZustand((nr, an) => { const el = $('grid').querySelector('[data-nr="' + nr + '"]'); if (el) el.classList.toggle('an', an); });
     beiAenderung(() => { raster(); setLeiste(); kontext(); if (S.ansicht === 'looper') Looper.zeichnen(); if (S.ansicht === 'song') Song.zeichnen(); });
