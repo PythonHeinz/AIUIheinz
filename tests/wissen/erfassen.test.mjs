@@ -41,7 +41,7 @@ test('Anleitung ohne Schritte und leere Eingabe: Hinweis statt Absturz, Typ läs
     assert.equal(erfasse('').typ, 'notiz'); assert.equal(erfasse('Text', { typ: 'unsinn' }).typ, 'notiz');
 });
 
-import { ordneSchritte, baueTypAnfrage, pruefeTyp, baueZeilenAnfrage, pruefeZeilen, ordneZu, sortiereMitKi, zeilenVon } from '../../lib/wissen/erfassen.js';
+import { fuegeUmbrueche, ordneSchritte, baueTypAnfrage, pruefeTyp, baueZeilenAnfrage, pruefeZeilen, ordneZu, sortiereMitKi, zeilenVon } from '../../lib/wissen/erfassen.js';
 const DOM = ['technik_kfz', 'it_elektronik', 'allgemein_lexikon'];
 // ein „Modell“, das die Zeilen nach dem iFixit-Muster beschriftet (wie ein gutes kleines Modell), mit Gerede und fehlerhaften Nummern dazwischen
 function fakeModell() {
@@ -130,4 +130,11 @@ test('Fehlender Titel (nur Schritte, z. B. Fotos): Modell schlägt einen vor, Hi
     };
     const r = await sortiereMitKi({ text, typ: 'anleitung', senden, domaenen: [] });
     assert.equal(titelFragen, 1); assert.equal(r.titel, 'Akku wechseln'); assert.ok(r.hinweise.includes('titleSuggested') && !r.hinweise.includes('noTitle'));
+});
+
+test('Zeilenumbrüche aus Fotos werden zusammengeführt, echte Einzelzeilen bleiben', () => {
+    assert.deepEqual(fuegeUmbrueche(['Entferne die Cartridge', 'Der Deckel ist mit einer', 'Kreuzschlitzschraube #00 gesichert.', 'Ziehe die Abdeckung mit den Händen', 'vom Gehäuse.', 'Fertig']),
+        ['Entferne die Cartridge', 'Der Deckel ist mit einer Kreuzschlitzschraube #00 gesichert.', 'Ziehe die Abdeckung mit den Händen vom Gehäuse.', 'Fertig']);
+    const r = erfasse(readFileSync(new URL('./screenshots-beispiel.txt', import.meta.url), 'utf8'), { typ: 'anleitung' });
+    assert.match(r.inhalt, /- Der Deckel zum Akkufach ist mit einer Kreuzschlitzschraube #00 gesichert\./); assert.match(r.inhalt, /- Ziehe die Rückabdeckung mit den Händen vom Gehäuse\./);
 });
