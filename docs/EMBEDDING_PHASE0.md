@@ -174,3 +174,19 @@ Modell: `litert-community/embeddinggemma-2-740m-litert-lm` (Datei `embeddinggemm
 - **Schwelle „nicht gefunden“ trägt weiter nicht:** kleinster Kosinus mit Antwort 0,745, größter ohne Antwort 0,825.
 - Aufbau 38,7 s, 0,15 s je Frage, RAM frei 2999 MB vorher, 2979 MB danach (kein Hinweis auf Speicherdruck).
 - Offene Treffer: Fragen nach dem Systemprompt (C7), dem Wechsel der Engines (C8), Datei aus dem Lesegerät (C18), Browser öffnet sich nicht (B12) fehlen auch der Mischung; sie zeigen Lücken in den Kapiteltexten oder Fragen, die ein Modell besser verstehen müsste (Hinweis an Frag Heinz).
+
+**EM7, Vergleichslauf Fassung 1 (Entwickler, 02.12.2026 21:16, `messen.mjs --modell embeddinggemma`, Ollama, dieselben 62 Fragen):**
+
+| 62 Fragen, unter den ersten 3 / Platz 1 | `embeddinggemma` (Ollama, Fassung 1) | `embeddinggemma2` (LiteRT-LM, Fassung 2) |
+|---|---|---|
+| Wortsuche | 63 % / 56 % | 63 % / 56 % |
+| Bedeutung allein | 85 % / 55 % | 77 % / 48 % |
+| Beides | 84 % / 65 % | 82 % / 63 % |
+| Aufbau Handbuch (179 Stücke) | 1191 s (6,7 s je Stück) | 38,7 s (0,22 s je Stück) |
+| Suchzeit je Frage | 1,28 s | 0,15 s |
+| RAM frei vorher / nachher | 2832 / 2411 MB | 2999 / 2979 MB |
+
+- **Beides ist in der Mischung gleich gut** (84 % gegen 82 %, ein bis zwei Fragen Unterschied, nicht belastbar). Fassung 1 ist allein etwas besser (Bedeutung 85 % gegen 77 %), aber rund 30-mal langsamer im Aufbau und 8-mal langsamer in der Suche; in Ollama muss zusätzlich das Chatmodell entladen werden.
+- **Schwelle „nicht gefunden“ trägt mit keinem Modell** (Fassung 1: kleinster Wert mit Antwort 0,23, größter ohne 0,565 bei 6 Fragen ohne Antwort; früher mit 4 Fragen hatte es noch getragen).
+- **Folge:** `lib/embed/anbieter.js` nimmt ohne gespeicherte Wahl zuerst LiteRT-LM, dann Ollama. Wer nur Ollama hat, bekommt Fassung 1 und kann den Aufbau über Nacht laufen lassen. EM2 (`embeddinggemma-2:270m` in Ollama) ist noch nicht gemessen.
+- Auf dem Handy wurde der Lauf mit dem Chatmodell im Hintergrund gestartet; Wärme und Akku wurden nicht erfasst.
