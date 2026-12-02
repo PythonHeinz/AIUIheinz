@@ -49,3 +49,12 @@ test('Typ, Gebiet, Kennzahlen und Medien: speichern, beim Überschreiben behalte
     const r = (await W.seiten(sp2, Q)).find(x => x.t === 'Zuheizer Umbau'); assert.equal(r.typ, 'anleitung'); assert.equal(r.domaene, 'technik_kfz'); assert.equal(r.kennzahlen[0].key, 'Spannung'); assert.equal(r.medien[0].datei, 'ab-x.jpg');
     assert.match((await W.exportDateien(sp, Q)).find(d => d.name.startsWith('Zuheizer')).text, /typ: anleitung\ndomaene: technik_kfz/);
 });
+
+test('Rohtext bleibt an der Seite: speichern, anhängen, Export und Wiederherstellen', async () => {
+    const sp = neuerSpeicher();
+    await W.speichere(sp, Q, { titel: 'Aus Rohtext', text: 'x', roh: 'Originaltext der Webseite' }, 'd1');
+    await W.haengeAn(sp, Q, 'Aus Rohtext', 'mehr', null, 'd2');
+    assert.equal((await W.seiten(sp, Q))[0].roh, 'Originaltext der Webseite');
+    const sp2 = neuerSpeicher(); await W.wiederherstellen(sp2, Q, await W.exportJSON(sp, Q));
+    assert.equal((await W.seiten(sp2, Q))[0].roh, 'Originaltext der Webseite');
+});

@@ -5,7 +5,7 @@ import { $, entwurfLesen, entwurfWaechter } from './base.js';
 import { editorSetzen, editorStand } from './wiki.js';
 import { emit, msg, t } from './state.js';
 
-const TABS = ['stoebern', 'fragen', 'wiki', 'quellen'];
+const TABS = ['stoebern', 'fragen', 'wiki', 'erfassen', 'quellen'];
 function sammle() {
     const frage = $('f-frage').value, filter = $('wq').value, ed = editorStand();
     const edLeer = !ed || (!ed.titel.trim() && !ed.text.trim());

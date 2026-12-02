@@ -5,6 +5,7 @@ import { S, t, on, emit, msg, ladeQuellen } from './state.js';
 import { oeffne } from '../../../lib/wissen/db.js';
 import { initStoebern } from './stoebern.js';
 import { initWiki } from './wiki.js';
+import { initErfassen } from './erfassen.js';
 import { initQuellen } from './quellen.js';
 import { initServerImport } from './serverimport.js';
 import { initFragen } from './fragen.js';
@@ -19,7 +20,7 @@ function applyI18n() {
 function tab(name) {
     S.tab = name;
     for (const b of document.querySelectorAll('#tabs button')) b.classList.toggle('on', b.dataset.tab === name);
-    for (const id of ['stoebern', 'fragen', 'wiki', 'quellen']) $('p-' + id).hidden = id !== name;
+    for (const id of ['stoebern', 'fragen', 'wiki', 'erfassen', 'quellen']) $('p-' + id).hidden = id !== name;
     emit('tabwechsel', name);
 }
 
@@ -31,7 +32,7 @@ function tab(name) {
     on('msg', msg); on('tab', tab);
     document.getElementById('tabs').addEventListener('click', (ev) => { const b = ev.target.closest('button[data-tab]'); if (b) tab(b.dataset.tab); });
     await ladeQuellen();
-    initStoebern(); initFragen(); initWiki(); initQuellen(); initServerImport();
+    initStoebern(); initFragen(); initWiki(); initErfassen(); initQuellen(); initServerImport();
     initEntwurf();   // Frage, Filter, offener Eintrag und Reiter überleben App-Wechsel (lib/shared/entwurf.js)
     if (S.sp.info().art === 'memory') msg(t('storeMem'), 'warn');
     Heinz.onLang(() => { applyI18n(); emit('lang'); });

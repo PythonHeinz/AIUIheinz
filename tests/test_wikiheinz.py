@@ -331,6 +331,23 @@ class WikiUiTests(unittest.TestCase):
         finally:
             ctx.close()
 
+    def test_capture_sorts_raw_text_checks_it_and_saves_to_my_wiki(self):
+        raw = open(os.path.join(ROOT, "tests", "wissen", "ifixit-beispiel.txt"), encoding="utf-8").read()
+        ctx, page = self.open("de")
+        try:
+            page.click("#tabs [data-tab=erfassen]"); page.fill("#c-roh", raw); page.fill("#c-quelle", "iFixit"); page.click("#c-sortieren")
+            page.wait_for_selector("#c-vorschau:not([hidden])")
+            self.assertEqual(page.input_value("#c-titel"), "Nintendo DS Rückabdeckung Austausch"); self.assertEqual(page.input_value("#c-typ2"), "anleitung")
+            self.assertIn("Zeitaufwand: 5 Minuten", page.input_value("#c-kennz")); self.assertIn("### Schritt 1 – Akku", page.input_value("#c-text")); self.assertNotIn("Warenkorb", page.input_value("#c-text"))
+            page.select_option("#c-dom", "it_elektronik"); page.click("#c-save")
+            page.wait_for_selector("#c-eingabe:not([hidden])")
+            page.click("#tabs [data-tab=wiki]"); page.click(".wh-hit"); page.wait_for_selector("#v-art:not([hidden])")
+            self.assertIn("Schritt 1", page.inner_text("#a-text")); self.assertIn("meinwiki:nintendo_ds_ruckabdeckung_austausch", page.inner_text("#a-quelle"))
+            page.click("#tabs [data-tab=erfassen]"); page.fill("#c-roh", raw); page.click("#c-sortieren"); page.wait_for_selector("#c-vorschau:not([hidden])"); page.click("#c-save")
+            page.wait_for_function("document.querySelector('#c-vorschau').hidden === false"); self.assertTrue(page.is_visible("#c-vorschau"), "doppelter Titel wird nicht überschrieben")
+        finally:
+            ctx.close()
+
     def test_type_domain_and_id_of_my_pages_are_saved_and_shown(self):
         ctx, page = self.open()
         try:

@@ -2,6 +2,11 @@
 export const D = {
     en: {
         sub: 'wikiheinz', title: 'WikiHeinz', draft: 'Draft restored: your input is back.',
+        tabCapture: 'Capture', typ_rezept: 'Recipe', typ_notiz: 'Note', typ_kommentar: 'Comment', kennz: 'Key figures (Name: value per line)', kennzPh: 'Time required: 5 minutes',
+        capHelp: 'Paste the raw text of instructions, a recipe, a fault description or a comment on a book or article. The app removes shop, menu and comment junk by fixed rules and sorts the rest into fixed fields. Nothing is invented; you check the result before it is saved to My wiki.',
+        capRaw: 'Raw text', capRawPh: 'Paste the text of the web page here …', capSource: 'Source (optional)', capSourcePh: 'e.g. iFixit', capSort: 'Sort', capPreviewHelp: 'Check and correct the fields. The raw text is kept with the page.',
+        capSave: 'Save to My wiki', capBack: 'Back', capEmpty: 'Paste some text first.', capExists: 'A page with this title already exists in My wiki. Change the title.', capSaved: 'Saved to My wiki.', capAuto: 'detect automatically',
+        capNoSteps: 'No steps (“Step 1 …”) found: the text is kept as a whole.', capNoTitle: 'No title found: please enter one.',
         tabBrowse: 'Browse', tabAsk: 'Ask', tabWiki: 'My wiki', tabSources: 'Sources',
         domain: 'Field', dom_technik_kfz: 'Vehicles & mechanics', dom_chemie_kosmetik: 'Chemistry & cosmetics', dom_it_elektronik: 'IT & electronics', dom_outdoor_werkstatt: 'Outdoor & workshop', dom_allgemein_lexikon: 'General encyclopedia', type: 'Page type', typ_begriff: 'Term', typ_komponente: 'Component', typ_anleitung: 'Instructions', typ_stoerung: 'Fault', pageId: 'ID', noDomain: 'not set',
         allSources: 'All sources', alsoIn: 'Also in:', search: 'Search', searchPh: 'Search a title …', back: 'Back', edit: 'Edit',
@@ -41,6 +46,11 @@ export const D = {
     },
     de: {
         sub: 'wikiheinz', title: 'WikiHeinz', draft: 'Entwurf wiederhergestellt: deine Eingabe ist zurück.',
+        tabCapture: 'Erfassen', typ_rezept: 'Rezept', typ_notiz: 'Notiz', typ_kommentar: 'Kommentar', kennz: 'Kennzahlen (Name: Wert je Zeile)', kennzPh: 'Zeitaufwand: 5 Minuten',
+        capHelp: 'Füge den Rohtext einer Anleitung, eines Rezepts, einer Störungsbeschreibung oder eines Kommentars zu Buch oder Artikel ein. Die App entfernt Shop-, Menü- und Kommentarreste nach festen Regeln und sortiert den Rest in feste Felder. Nichts wird erfunden; du prüfst das Ergebnis, bevor es in Mein Wiki gespeichert wird.',
+        capRaw: 'Rohtext', capRawPh: 'Text der Webseite hier einfügen …', capSource: 'Quelle (optional)', capSourcePh: 'z. B. iFixit', capSort: 'Sortieren', capPreviewHelp: 'Prüfe und korrigiere die Felder. Der Rohtext bleibt an der Seite gespeichert.',
+        capSave: 'In Mein Wiki speichern', capBack: 'Zurück', capEmpty: 'Füge zuerst einen Text ein.', capExists: 'Eine Seite mit diesem Titel gibt es in Mein Wiki schon. Ändere den Titel.', capSaved: 'In Mein Wiki gespeichert.', capAuto: 'automatisch erkennen',
+        capNoSteps: 'Keine Schritte („Schritt 1 …“) gefunden: der Text bleibt als Ganzes.', capNoTitle: 'Kein Titel gefunden: bitte einen eintragen.',
         tabBrowse: 'Stöbern', tabAsk: 'Fragen', tabWiki: 'Mein Wiki', tabSources: 'Quellen',
         domain: 'Gebiet', dom_technik_kfz: 'Technik & Kfz', dom_chemie_kosmetik: 'Chemie & Kosmetik', dom_it_elektronik: 'IT & Elektronik', dom_outdoor_werkstatt: 'Outdoor & Werkstatt', dom_allgemein_lexikon: 'Allgemeines Lexikon', type: 'Seitentyp', typ_begriff: 'Begriff', typ_komponente: 'Komponente', typ_anleitung: 'Anleitung', typ_stoerung: 'Störung', pageId: 'ID', noDomain: 'nicht gesetzt',
         allSources: 'Alle Quellen', alsoIn: 'Auch in:', search: 'Suche', searchPh: 'Titel suchen …', back: 'Zurück', edit: 'Bearbeiten',

@@ -17,6 +17,7 @@
         <button type="button" data-tab="stoebern" class="on" data-i="tabBrowse"></button>
         <button type="button" data-tab="fragen" data-i="tabAsk"></button>
         <button type="button" data-tab="wiki" data-i="tabWiki"></button>
+        <button type="button" data-tab="erfassen" data-i="tabCapture"></button>
         <button type="button" data-tab="quellen" data-i="tabSources"></button>
     </div>
 
@@ -104,6 +105,35 @@
                 <button type="button" class="pill acc" id="b-save"><svg class="i sm"><use href="../../lib/icons.svg#i-save"/></svg><span data-i="save"></span></button>
                 <button type="button" class="pill" id="b-cancel"><span data-i="cancel"></span></button>
                 <button type="button" class="pill danger" id="b-del"><svg class="i sm"><use href="../../lib/icons.svg#i-trash"/></svg><span data-i="del"></span></button>
+            </div>
+        </div>
+    </section>
+
+    <section id="p-erfassen" hidden>
+        <div id="c-eingabe">
+            <div class="help" data-i="capHelp"></div>
+            <label class="fld"><span data-i="capRaw"></span><textarea id="c-roh" class="wh-ta wh-ask" spellcheck="false" data-ph="capRawPh"></textarea></label>
+            <div class="wh-row wh-ed2">
+                <label class="fld"><span data-i="capSource"></span><input id="c-quelle" class="inp" type="text" autocomplete="off" spellcheck="false" data-ph="capSourcePh"></label>
+                <label class="fld"><span data-i="type"></span><select id="c-typ" class="sel"></select></label>
+            </div>
+            <div class="wh-row">
+                <button type="button" class="pill acc" id="c-sortieren"><svg class="i sm"><use href="../../lib/icons.svg#i-sliders"/></svg><span data-i="capSort"></span></button>
+            </div>
+        </div>
+        <div id="c-vorschau" hidden>
+            <div class="help" data-i="capPreviewHelp"></div>
+            <div class="notice warn" id="c-hinweis" hidden></div>
+            <label class="fld"><span data-i="title"></span><input id="c-titel" class="inp" type="text" autocomplete="off" spellcheck="false"></label>
+            <div class="wh-row wh-ed2">
+                <label class="fld"><span data-i="type"></span><select id="c-typ2" class="sel"></select></label>
+                <label class="fld"><span data-i="domain"></span><select id="c-dom" class="sel"></select></label>
+            </div>
+            <label class="fld"><span data-i="kennz"></span><textarea id="c-kennz" class="wh-ta" spellcheck="false" data-ph="kennzPh"></textarea></label>
+            <label class="fld"><span data-i="body"></span><textarea id="c-text" class="wh-ta wh-ask" spellcheck="false"></textarea></label>
+            <div class="wh-row">
+                <button type="button" class="pill acc" id="c-save"><svg class="i sm"><use href="../../lib/icons.svg#i-save"/></svg><span data-i="capSave"></span></button>
+                <button type="button" class="pill" id="c-zurueck"><span data-i="capBack"></span></button>
             </div>
         </div>
     </section>
