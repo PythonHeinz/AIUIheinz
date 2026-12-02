@@ -9,6 +9,7 @@ import { patternName, patternWaehlen } from './muster.js';
 
 const $ = (id) => document.getElementById(id);
 const CB = 40;   // Breite einer Takt-Spalte in px
+let spurFrage = { i: -1, zeit: 0 };
 const offen = new Set();   // Spuren mit aufgeklappten Reglern (Hochformat)
 let pin = null, gew = null, clearZeit = 0, clipWegZeit = 0, arm = -1, rec = null, laeuft = false, raf = 0, endSchritte = 0;
 const LEER = { schritte: 16, humanize: false, spuren: [] };
@@ -76,9 +77,15 @@ function raster() {
             const x = document.createElement('input'); x.type = 'range'; x.min = String(min); x.max = String(max); x.value = String(Math.round(wert * 100)); x.className = cls; x.setAttribute('aria-label', label);
             x.addEventListener('input', () => { set(+x.value / 100); mischen(); }); x.addEventListener('change', () => sichern()); w.append(sm, x); return w;
         };
-        const ex = document.createElement('div'); ex.className = 'so-extra'; ex.append(lp, lk, reg('so-pan', t('soPan'), -100, 100, sp.pan, (v) => { sp.pan = v; }), reg('so-filter', t('soFilter'), 0, 100, sp.filter, (v) => { sp.filter = v; }));
+        const wg = mk('\u{1F5D1}', 'so-weg', t('soSpurL'));   // Spur leeren: alle Blöcke dieser Spur entfernen (zweimal tippen)
+        wg.addEventListener('click', () => {
+            if (sp.sperre) { msg(t('soGesperrt', { n: i + 1 }), 'warn'); return; } if (!sp.bloecke.length) { msg(t('soSpurLLeer', { n: i + 1 }), ''); return; }
+            if (spurFrage.i !== i || Date.now() - spurFrage.zeit > 4000) { spurFrage = { i, zeit: Date.now() }; msg(t('soSpurLFrage', { n: i + 1, b: sp.bloecke.length }), 'warn'); return; }
+            spurFrage = { i: -1, zeit: 0 }; sp.bloecke = []; if (gew && gew.spur === i) gew = null; sichern(); mischen(); zeichnen(); msg(t('soSpurLOk', { n: i + 1 }), '');
+        });
+        const ex = document.createElement('div'); ex.className = 'so-extra'; ex.append(lp, lk, wg, reg('so-pan', t('soPan'), -100, 100, sp.pan, (v) => { sp.pan = v; }), reg('so-filter', t('soFilter'), 0, 100, sp.filter, (v) => { sp.filter = v; }));
         kopf.classList.toggle('offen', offen.has(i)); kopf.append(r1, r2, ex); links.appendChild(kopf);
-        const z = document.createElement('div'); z.className = 'so-zeile ' + spurKlasse(i) + (sp.stumm || (solo && !sp.solo) ? ' stumm' : ''); z.dataset.spur = String(i);
+        const z = document.createElement('div'); z.className = 'so-zeile ' + spurKlasse(i) + (sp.stumm || (solo && !sp.solo) ? ' stumm' : ''); z.dataset.spur = String(i); z.classList.toggle('offen', offen.has(i));
         sp.bloecke.forEach((b) => {
             const len = bl(b), d = document.createElement('div'); d.className = 'so-blk' + (b.klang ? ' audio' : ''); d.style.left = b.ab * CB + 1 + 'px'; d.style.width = len * CB - 2 + 'px';
             const c = b.klang ? cl.find((x) => x.klang === b.klang) : null;

@@ -1701,3 +1701,9 @@ Auf Hinweis des Entwicklers (Bedienung leicht geändert; Fokus Engine, Modelle, 
 - Rückmeldung: Löschen im Raster nicht auffindbar. Ursache: Block antippen wählt ihn aus, „Entfernen“ lag aber in der Leiste unter den Spuren (außerhalb des sichtbaren Bereichs, quer nur durch Scrollen erreichbar).
 - `#so-klon` (N×, Bis Ende füllen, Entfernen) ist jetzt direktes Kind von `#song` und klebt (`position: sticky; bottom: 0`) am unteren Rand, sobald ein Block gewählt ist; quer in einer Zeile mit 34-px-Knöpfen. Tests 41 grün, Layout nur per Screenshot (816 × 366) geprüft.
 
+### 2026-12-02 – heinzPAD: Spur leeren im Song, Aufnahme löschen im Looper
+- Song: Knopf 🗑 je Spur (in den aufklappbaren Reglern, jetzt auch quer über „⋯“; die Zeile wächst dann auf 100 px) entfernt alle Blöcke der Spur, zweimal tippen; gesperrte Spuren lassen das nicht zu. Die Clips bleiben in der Palette, „Bereinigen“ entfernt unbenutzte.
+- Looper: 🗑 neben „→ Song-Spur“ löscht die eigene Aufnahme (Spur 2); gesperrt oder während der Aufnahme nicht möglich. Die Klangdaten werden mitgelöscht, sofern kein Pad und kein Clip irgendeines Sets sie braucht.
+- Fallstrick: i18n-Schlüssel vorher mit grep auf Duplikate prüfen; ein späterer gleichnamiger Eintrag überschreibt (`soSpurWeg*` gab es schon, neue heißen `soSpurL*`).
+- Tests: 42 grün. Nur simuliert.
+

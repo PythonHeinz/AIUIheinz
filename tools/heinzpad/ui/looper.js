@@ -9,6 +9,7 @@ import { wavKodieren } from '../mod/wav.js';
 import * as LP from '../mod/looper.js';
 import * as ER from '../mod/erzeugen.js';
 import { clipUebernehmen } from './song.js';
+import { gebrauchteKlaenge } from '../mod/buendel.js';
 
 const $ = (id) => document.getElementById(id);
 const VOR = (() => { try { const v = +localStorage.getItem('hp-vorlauf'); return [0, 1, 2, 4].includes(v) && localStorage.getItem('hp-vorlauf') !== null ? v : 2; } catch (e) { return 2; } })();
@@ -54,7 +55,7 @@ export function zeichnen() {
     $('lo-t2-titel').textContent = t('loT2') + ' · ' + (t2 ? t('loEigene', { n: t2.takte }) : t('loNochNicht'));
     $('lo-t2-rec').textContent = L.rec ? '■ ' + t('loAbbrechen') : '● ' + t('loAufnehmen'); $('lo-t2-rec').classList.toggle('danger', !!L.rec);
     $('rec').classList.toggle('lauf', !!L.rec); $('rec').setAttribute('aria-pressed', L.rec ? 'true' : 'false');
-    $('lo-t2-play').disabled = !t2; $('lo-t2-pad').disabled = !t2 || !t2.klangId; $('lo-t2-song').disabled = !t2 || !t2.klangId;
+    $('lo-t2-weg').disabled = !t2 || L.lock2 || !!L.rec; $('lo-t2-play').disabled = !t2; $('lo-t2-pad').disabled = !t2 || !t2.klangId; $('lo-t2-song').disabled = !t2 || !t2.klangId;
     $('lo-t2-play').textContent = t2 && t2.voice && t2.voice.laeuft() && !t2.stumm ? '⏸' : '▶';
     document.querySelectorAll('#lo-takte button').forEach((b) => { b.classList.toggle('on', +b.dataset.b === L.takte); b.disabled = !!L.rec; });
     document.querySelectorAll('#lo-vor button').forEach((b) => { b.classList.toggle('on', +b.dataset.v === L.vor); b.disabled = !!L.rec; });
@@ -185,6 +186,11 @@ export function init(oeffneMenue) {
     $('lo-t1-mute').addEventListener('click', () => { L.t1.stumm = !L.t1.stumm; K.musterPegel(L.t1.stumm ? 0 : L.t1.vol); zeichnen(); });
     $('lo-t1-vol').addEventListener('input', () => { L.t1.vol = +$('lo-t1-vol').value / 100; if (!L.t1.stumm) K.musterPegel(L.t1.vol); });
     $('lo-t1-lock').addEventListener('click', () => { L.t1.lock = !L.t1.lock; zeichnen(); });
+    $('lo-t2-weg').addEventListener('click', async () => {   // Aufnahme löschen; die Klangdaten gehen nur weg, wenn sie kein Pad und kein Clip eines Sets braucht
+        const s = L.t2; if (!s || L.lock2 || L.rec) return; stimmeStoppen(s); L.t2 = null; zeichnen();
+        if (s.klangId) { const noch = new Set(); [S.set, ...S.sets.filter((x) => x.id !== S.set.id)].forEach((x) => gebrauchteKlaenge(x).forEach((id) => noch.add(id))); if (!noch.has(s.klangId)) { await SP.klangLoeschen(s.klangId); S.klaenge.delete(s.klangId); } }
+        msg(t('loWegOk'), '');
+    });
     $('lo-t2-lock').addEventListener('click', () => { L.lock2 = !L.lock2; zeichnen(); });
     $('lo-t2-play').addEventListener('click', async () => {
         const s = L.t2; if (!s) return; await K.starten();

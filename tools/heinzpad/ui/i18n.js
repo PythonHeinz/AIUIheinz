@@ -1,6 +1,7 @@
 /* tools/heinzpad/ui/i18n.js – Texte der Oberfläche, EN und DE (Format wie Heinz.t: D[lang][key]). */
 export const D = {
     en: {
+        soSpurL: 'Clear this track (remove all its blocks)', soSpurLFrage: 'Remove all {b} blocks from track {n}? Tap the bin again to confirm.', soSpurLOk: 'Track {n} cleared. Its clips stay in the palette (Clean up removes unused ones).', soSpurLLeer: 'Track {n} is already empty.', loWeg: 'Delete this take', loWegOk: 'Take deleted.',
         soMehr: 'More controls: loop, lock, pan, filter',
         muVel: 'Velocity for new steps', muVelText: 'Velocity:', muVel1: '\u25D4 soft', muVel2: '\u25D1 mid', muVel3: '\u25CF loud',
         soZip: '\uD83D\uDCE6 Save song bundle (.zip)', soZipLaden: 'Load bundle', soBereinigen: 'Clean up \u00B7 {n} clips \u00B7 {mb} MB', soBereinigenFrage: 'Remove {n} clips that are in no block ({mb} MB)? Tap again to confirm.', soBereinigtOk: '{n} clips removed, {mb} MB freed.', soZipLaeuft: 'Working \u2026', soZipOk: 'Bundle saved: {n} sounds, {mb} MB, with mixdown.wav.', soZipOhneMix: 'Bundle saved: {n} sounds, {mb} MB (no mixdown: nothing in the grid).', soZipFehler: 'The bundle could not be created.', soZipUngueltig: 'This file is not a heinzPAD song bundle.', soZipGeladen: 'Bundle loaded as a new set: {n} ({k} sounds).',
@@ -68,6 +69,7 @@ export const D = {
         laden: 'Loading sounds …', ladenFehler: 'Some sounds could not be decoded.'
     },
     de: {
+        soSpurL: 'Spur leeren (alle Bl\u00F6cke entfernen)', soSpurLFrage: 'Alle {b} Bl\u00F6cke von Spur {n} entfernen? Zur Best\u00E4tigung den M\u00FClleimer noch mal tippen.', soSpurLOk: 'Spur {n} geleert. Die Clips bleiben in der Palette (Bereinigen entfernt unbenutzte).', soSpurLLeer: 'Spur {n} ist schon leer.', loWeg: 'Aufnahme l\u00F6schen', loWegOk: 'Aufnahme gel\u00F6scht.',
         soMehr: 'Mehr Regler: Loop, Sperre, Pan, Filter',
         muVel: 'Anschlagst\u00E4rke f\u00FCr neue Schritte', muVelText: 'Anschlag:', muVel1: '\u25D4 leise', muVel2: '\u25D1 mittel', muVel3: '\u25CF laut',
         soZip: '\uD83D\uDCE6 Song-B\u00FCndel sichern (.zip)', soZipLaden: 'B\u00FCndel laden', soBereinigen: 'Bereinigen \u00B7 {n} Clips \u00B7 {mb} MB', soBereinigenFrage: '{n} Clips entfernen, die in keinem Block liegen ({mb} MB)? Zur Best\u00E4tigung noch mal tippen.', soBereinigtOk: '{n} Clips entfernt, {mb} MB frei.', soZipLaeuft: 'Einen Moment \u2026', soZipOk: 'B\u00FCndel gesichert: {n} Kl\u00E4nge, {mb} MB, mit mixdown.wav.', soZipOhneMix: 'B\u00FCndel gesichert: {n} Kl\u00E4nge, {mb} MB (kein Mixdown: im Raster liegt nichts).', soZipFehler: 'Das B\u00FCndel konnte nicht erstellt werden.', soZipUngueltig: 'Das ist kein heinzPAD-Song-B\u00FCndel.', soZipGeladen: 'B\u00FCndel als neues Set geladen: {n} ({k} Kl\u00E4nge).',

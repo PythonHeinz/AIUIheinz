@@ -431,7 +431,7 @@ for (const fk of [0.5, 2]) {
             r = page.evaluate("""async () => { const S = await import('/tools/heinzpad/ui/state.js'), sp = S.S.set.arr.spuren; return [sp[0].schleife, sp[1].sperre, sp[2].pan, sp[2].filter]; }""")
             self.assertEqual(r, [True, True, -0.5, 0.4])
             page.set_viewport_size({"width": 803, "height": 426})   # Querformat: Raster sichtbar, Mischpult-Zeile weg
-            self.assertTrue(page.is_visible("#so-matrix")); self.assertTrue(page.is_visible("#so-pal")); self.assertFalse(page.is_visible("#so-spuren .so-extra >> nth=0"))
+            self.assertTrue(page.is_visible("#so-matrix")); self.assertTrue(page.is_visible("#so-pal")); self.assertTrue(page.is_visible("#so-spuren .so-extra >> nth=0"))   # in Spur 1 aufgeklappt (Zustand bleibt beim Drehen)
             self.assertEqual(self.fehler, [])
         finally:
             ctx.close()
@@ -585,6 +585,20 @@ for (const fk of [0.5, 2]) {
             r = page.evaluate("""async () => { const S = await import('/tools/heinzpad/ui/state.js'); return S.S.set.muster.spuren[0].vel[10]; }""")
             self.assertEqual(r, 1); page.click("#mu-vel [data-v='3']"); page.click(sp % 10); self.assertEqual(page.get_attribute(sp % 10, "data-v"), "3")   # andere Stärke auf aktivem Schritt ändert nur die Stärke
             self.assertEqual(an()[10], "1"); self.assertEqual(self.fehler, [])
+        finally:
+            ctx.close()
+
+    def test_spur_und_aufnahme_loeschen(self):
+        ctx, page = self.seite(); page.set_viewport_size({"width":816,"height":366})
+        try:
+            page.evaluate("""async () => { const So = await import('/tools/heinzpad/ui/song.js'); for (const n of ['A', 'B']) await So.clipUebernehmen({ daten: new Float32Array(44100 * 2).map((_, i) => Math.sin(i / 15) * 0.5), rate: 44100, name: 'Clip ' + n, ki: false }); }""")
+            page.click("#ansicht [data-a='song']"); page.wait_for_selector("#so-innen .so-blk")
+            self.assertEqual(page.eval_on_selector_all(".so-blk", "e => e.length"), 2)
+            page.click("#so-spuren .so-mehr >> nth=0"); self.assertTrue(page.is_visible("#so-spuren .so-weg >> nth=0"))
+            page.click("#so-spuren .so-weg >> nth=0"); self.assertEqual(page.eval_on_selector_all(".so-blk", "e => e.length"), 2); self.assertIn("Tap the bin again", page.inner_text("#msg"))   # erst Rückfrage
+            page.click("#so-spuren .so-weg >> nth=0"); self.assertEqual(page.eval_on_selector_all(".so-blk", "e => e.length"), 1); self.assertEqual(page.eval_on_selector_all("#so-pal .so-cl", "e => e.length"), 2)   # Block weg, Clips bleiben
+            page.click("#ansicht [data-a='looper']"); self.assertTrue(page.is_disabled("#lo-t2-weg"))
+            self.assertEqual(self.fehler, [])
         finally:
             ctx.close()
 

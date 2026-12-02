@@ -435,3 +435,14 @@ body[data-ansicht="song"] #modus { display: none; } body[data-ansicht="song"] .h
 #song > .so-klon { position: sticky; bottom: 0; z-index: 6; margin: 0; padding: 4px 6px; border: 1px solid var(--acc); border-radius: 6px; background: var(--hp-deck, var(--card)); }
 @media (orientation: landscape) and (max-height: 560px) { #song > .so-klon { gap: 4px; flex-wrap: nowrap; } #song > .so-klon .pill, #so-klon-n { min-height: 34px; height: 34px; } .so-klon-info { flex: 1 1 auto; font-size: .64rem; } #so-klon-n { width: 52px; } }
 
+/* Spur leeren (🗑) und aufklappbare Regler auch im Querformat */
+.so-kopf2 .so-weg { border: 1px solid var(--hp-seg-kante, var(--ol)); border-radius: 4px; background: var(--hp-seg, var(--card)); color: #ef4444; font-size: .85rem; padding: 0; cursor: pointer; }
+@media (orientation: portrait) { .so-kopf2 .so-weg { flex: 0 0 52px; min-height: 36px; } }
+@media (orientation: landscape) {
+    .so-kopf2 button.so-mehr { display: block; flex: 0 0 26px; min-height: 28px; padding: 0; border: 1px solid var(--hp-seg-kante, var(--ol)); border-radius: 4px; background: var(--hp-seg, var(--card)); color: var(--sub); }
+    .so-kopf2.offen { height: 100px; flex-wrap: wrap; } .so-zeile.offen { height: 100px; }
+    .so-kopf2.offen .so-extra { display: flex; flex: 1 1 100%; flex-wrap: wrap; gap: 3px; align-items: center; }
+    .so-kopf2.offen .so-extra .so-lp, .so-kopf2.offen .so-extra .so-l, .so-kopf2.offen .so-extra .so-weg { flex: 1 1 0; min-height: 28px; height: 28px; font-size: .68rem; }
+    .so-kopf2.offen .so-reg { flex: 1 1 45%; min-width: 0; } .so-kopf2.offen .so-reg small { display: none; } .so-kopf2.offen .so-reg input { width: 100%; height: 26px; }
+}
+
