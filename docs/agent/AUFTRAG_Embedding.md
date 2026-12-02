@@ -16,17 +16,17 @@ Klären, **ob und wie** eine kleine Einbettungssuche („Embedding“, Suche nac
 ## Phase 0: Inventur und Messplan (nur lesen, rechnen, planen)
 - Stand lesen: oben genannte Dokumente, `lib/providers.js`, `lib/capabilities.json` (Einträge `embed`, `google-embedding`), `lib/wissen/` (Speicherform der Quellen, `volltext.js`).
 - **Prüfen und belegen:** Läuft `POST /v1/embeddings` bei `litert-lm serve` mit EmbeddingGemma (Modell holen, Größe, Vektorlänge, Tempo je Text)? Läuft `nomic-embed-text` in Ollama auf dem Handy? Wie viel Speicher braucht das neben einem geladenen Chatmodell?
-- **Entscheiden mit Zahlen:** Wo liegt der Index (IndexedDB je Quelle, Datei unter `data/`, oder vorab erzeugt und im Repo mitgeliefert)? Wie groß wird er für das Handbuch (Kapitelabschnitte, grob einige hundert), für „Mein Wiki“ und für eine große Wikipedia-Quelle (4,6 Mio. Einträge: Embedding aller Artikel ist sehr wahrscheinlich unrealistisch; Alternativen prüfen, zum Beispiel nur Einleitungen, nur Treffer der Titelsuche neu ordnen)? Brute-Force-Vergleich im Browser oder Index-Struktur?
+- **Entscheiden mit Zahlen:** Wie liegt der Index in den Browserdaten (Beschluss 3: lokal, nie im Repo; Aufbau der Datenbank, Sicherung)? Wie groß wird er für das Handbuch (Kapitelabschnitte, grob einige hundert), für „Mein Wiki“ und für eine große Wikipedia-Quelle (4,6 Mio. Einträge: Embedding aller Artikel ist sehr wahrscheinlich unrealistisch; Alternativen prüfen, zum Beispiel nur Einleitungen, nur Treffer der Titelsuche neu ordnen)? Brute-Force-Vergleich im Browser oder Index-Struktur?
 - **Messplan** für den Entwickler (am Gerät, mit Checkliste in `docs/HANDYTEST.md`): Tempo je Abschnitt, Gesamtzeit für den Aufbau, Speicher, Akku/Wärme bei Aufbau, Suchzeit je Frage.
 - **Ergebnis:** Bericht `docs/EMBEDDING_PHASE0.md` mit Empfehlung (bauen, nur für kleine Quellen bauen, oder lassen) und Auswahl des Modells. Dann Rückfrage im Root.
 
 ## Phase 1: Prototyp Handbuch (nur mit Freigabe nach Phase 0)
 - Vektoren für die Handbuchabschnitte; Frage → Vektor → ähnlichste Abschnitte, **kombiniert mit der Wortsuche** (beide Listen zusammenführen, doppelte entfernen), Ausgabe wie bei `kontext()` mit Kapitelverweis.
 - **Trefferquote messen:** dieselbe Fragenliste (rund 30 Fragen mit erwartetem Kapitel, aus Frag Heinz Phase 1) für Wortsuche allein, Embedding allein, beides. Die Zahlen gehören in den Bericht; das Ergebnis entscheidet, ob Embedding im Handbuch überhaupt gebraucht wird.
-- Index fürs Handbuch **vorab erzeugen** (Skript im Repo, ähnlich `make_manifest.py`), damit auf dem Gerät nur die Frage eingebettet werden muss.
+- Index fürs Handbuch **auf dem Gerät aufbauen** (Beschluss 3): Fortschritt, Abbruch, Wiederaufnahme; Aufbauzeit am Handy messen (bei wenigen hundert Abschnitten voraussichtlich Minuten).
 
 ## Phase 2: Eigene Quellen (später)
-„Mein Wiki“, Notizen, Bestände (INCIheinz): Index beim Import oder auf Knopfdruck aufbauen, mit Fortschritt, Abbruch und Wiederaufnahme; Aktualisierung bei Änderung einzelner Einträge. Bestandsfragen mit Mengen rechnet weiter der Code aus den strukturierten Daten (erst filtern, dann ähnlichste Einträge, siehe `GEPLANT.md`).
+„Mein Wiki“, Notizen, Bestände (INCIheinz): Index beim Import oder auf Knopfdruck aufbauen (wie beim Handbuch, nur lokal), mit Fortschritt, Abbruch und Wiederaufnahme; Aktualisierung bei Änderung einzelner Einträge. Bestandsfragen mit Mengen rechnet weiter der Code aus den strukturierten Daten (erst filtern, dann ähnlichste Einträge, siehe `GEPLANT.md`).
 
 ## Phase 3: Große Quellen (nur wenn Phase 0 es trägt)
 Wikipedia: Neuordnung der Treffer aus der Titelsuche, kein Voll-Index. Entscheidung später.
@@ -39,7 +39,7 @@ Neu: Embedding-Baustein (Vorschlag `lib/wissen/embed.js` oder `lib/embed/`), `te
 - **Handbuch:** Die Kapitel sind der Testbestand.
 - **Anbieter-Schicht:** `embed()` folgt dem Muster der anderen Aufrufe (Fehlerart, Zeitgrenze, Mauer `guard()`).
 
-## Offene Fragen an den Entwickler
-1. Welche Reihenfolge der Quellen ist dir wichtig (Handbuch zuerst, oder zuerst „Mein Wiki“/Bestände)?
-2. Wie viel Speicher darf der Index je Quelle höchstens belegen (Größenordnung genügt)?
-3. Darf ein Index zum Handbuch im Repo mitgeliefert werden (größere Dateien, einmal erzeugt), oder soll er auf dem Gerät entstehen?
+## Beschlüsse (Entwickler 02.12.2026, 16:54; Fragen 2 und 3 hat der Root beurteilt)
+1. **Reihenfolge:** Handbuch zuerst (größter Nutzen für den Benutzer, wenn es als Wissen vorliegt), danach „Mein Wiki“ und eigene Bestände.
+2. **Speicher (Root-Annahme, Phase 0 prüft nach):** Ein Vektor kostet je nach Modell etwa 1 bis 3 KB (768 Zahlen zu je 4 Byte, mit 16 Bit oder 8 Bit kleiner; Vektorlänge des Modells in Phase 0 belegen). Handbuch mit einigen hundert Abschnitten: rund 1 MB, also vernachlässigbar. Ein Wiki mit 10.000 Einträgen: grob 8 bis 30 MB. **Vorschlag als Obergrenze:** Handbuch bis 5 MB, eigene Quelle standardmäßig bis 50 MB; vor dem Aufbau zeigt die Oberfläche die geschätzte Größe und Dauer, der Benutzer bestätigt oder ändert die Grenze. Vektoren werden verkleinert gespeichert (16 oder 8 Bit), wenn die Trefferquote es erlaubt (messen).
+3. **Index immer lokal, nie im Repo:** Der Index entsteht **auf dem Gerät** (beim ersten Gebrauch oder per Knopf, mit Fortschritt) und liegt in den Browserdaten (eigene Datenbank je Quelle). Das gilt für das Handbuch genauso wie für fremde Quellen; so gibt es nur einen Weg. Er ist **Teil der Sicherung** der Browserdaten (Sicherungsformat ergänzen, mit Rückfrage), kann aber jederzeit aus der Quelle neu gebaut werden. Die „vorab erzeugte Datei im Repo“ aus Phase 1 entfällt; ein Skript darf Vektoren höchstens für Tests erzeugen (nicht eingecheckt). Modellname und -version stehen im Index; bei Wechsel wird neu gebaut.
