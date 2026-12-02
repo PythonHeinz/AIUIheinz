@@ -429,6 +429,29 @@ class WikiUiTests(unittest.TestCase):
         finally:
             ctx.close()
 
+    def test_capture_reads_a_photo_into_the_raw_text_with_the_chosen_model(self):
+        import base64
+        png = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==")
+        ctx, page, be = self.open_asking()
+        gesehen = []
+        def chat(route):
+            body = json.loads(route.request.post_data)
+            if (body.get("options") or {}).get("num_predict") == 1:
+                return route.fallback()
+            gesehen.append(body)
+            return route.fulfill(status=200, content_type="application/x-ndjson", body=json.dumps({"message": {"role": "assistant", "content": "Zutaten\n3 Eier"}, "done": False}) + "\n" + json.dumps({"done": True, "eval_count": 5}) + "\n")
+        page.route("**/localhost:11434/api/chat", chat)
+        try:
+            page.click("#tabs [data-tab=erfassen]")
+            page.set_input_files("#c-fotodatei", [{"name": "a.png", "mimeType": "image/png", "buffer": png}, {"name": "b.png", "mimeType": "image/png", "buffer": png}])
+            page.wait_for_function("document.querySelector('#c-roh').value.split('3 Eier').length === 3", timeout=20000)
+            self.assertEqual(len(gesehen), 2)
+            for b in gesehen:
+                m = b["messages"][-1]; self.assertEqual(len(m["images"]), 1); self.assertTrue(len(m["images"][0]) > 50)
+            self.assertEqual(self.outside, [])
+        finally:
+            ctx.close()
+
     def test_type_domain_and_id_of_my_pages_are_saved_and_shown(self):
         ctx, page = self.open()
         try:

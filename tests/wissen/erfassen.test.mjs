@@ -73,12 +73,12 @@ test('KI-Zuordnung: Typ und Gebiet aus der Antwort, Zeilen nach Buchstaben, Text
     assert.ok(m.aufrufe.length > 2, 'Zeilen werden in Stücken gesendet'); assert.ok(m.aufrufe.every(a => a.maxTok > 0));
     for (const z of r.inhalt.split('\n').filter(x => x.startsWith('- '))) assert.ok(ifixit.includes(z.slice(2)), 'nichts erfunden: ' + z);
 });
-test('KI-Zuordnung: vorgegebener Typ ruft das Modell nicht nach dem Typ; Stopp bricht ab; fehlende Zeilen erben das Feld davor', async () => {
+test('KI-Zuordnung: vorgegebener Typ ruft das Modell nicht nach dem Typ; Stopp bricht ab; unbeschriftete Zeilen fallen weg (Hinweis)', async () => {
     const m = fakeModell(); await sortiereMitKi({ text: ifixit, typ: 'anleitung', senden: m.senden, domaenen: DOM });
     assert.ok(!m.aufrufe.some(a => /Word 1/.test(a.user)));
     const ac = new AbortController(); ac.abort(); await assert.rejects(sortiereMitKi({ text: ifixit, typ: 'anleitung', senden: m.senden, signal: ac.signal, domaenen: DOM }), /aborted/);
-    const z = ['Titel Eins', 'Zutat A', 'Zutat B', 'Mischen'], r = ordneZu(z, new Map([[1, 'T'], [2, 'W'], [4, 'Z']]), 'rezept', { text: '' });   // Zeile 3 ohne Buchstabe -> Zutat
-    assert.match(r.inhalt, /## Zutaten\n- Zutat A\n- Zutat B\n\n## Zubereitung\nMischen/); assert.ok(r.hinweise.includes('unlabeled'));
+    const z = ['Titel Eins', 'Zutat A', 'Werbung', 'Mischen'], r = ordneZu(z, new Map([[1, 'T'], [2, 'W'], [4, 'Z']]), 'rezept', { text: '' });   // Zeile 3 ohne Buchstabe -> weg
+    assert.match(r.inhalt, /## Zutaten\n- Zutat A\n\n## Zubereitung\nMischen/); assert.ok(!r.inhalt.includes('Werbung')); assert.ok(r.hinweise.includes('unlabeled'));
 });
 test('KI-Zuordnung: Prüfung der Antworten', () => {
     assert.deepEqual(pruefeTyp('Rezept, allgemein_lexikon', DOM), { typ: 'rezept', domaene: 'allgemein_lexikon' }); assert.deepEqual(pruefeTyp('keine Ahnung', DOM), { typ: '', domaene: '' });
@@ -86,4 +86,15 @@ test('KI-Zuordnung: Prüfung der Antworten', () => {
     assert.deepEqual([...pruefeZeilen('3T 4: S 9X 3X 4Q', chunk, 'anleitung')], [[3, 'T'], [4, 'S']]);
     assert.match(baueZeilenAnfrage(chunk, 'stoerung').user, /Y = symptom[\s\S]*3 \| a/); assert.match(baueTypAnfrage(['x'], DOM).user, /it_elektronik/);
     assert.equal(zeilenVon('a\n\nIn den Warenkorb legen\nb').length, 2);
+});
+
+test('Seitenende (Danksagung, Autorenprofil, Kommentare) wird vor dem Modell abgeschnitten, der Abschlusssatz bleibt', () => {
+    const l = zeilenVon(ifixit + '\nGeschafft – Punkte geben!\n20 weitere Personen\nBesonderer Dank\nVauWeh\nWhere do I get a gamepak?');
+    assert.ok(l.some(z => z.startsWith('Um dein Gerät'))); assert.ok(!l.some(z => /Geschafft|VauWeh|gamepak/.test(z)));
+});
+test('KI-Zuordnung: ohne Titel- und Kennzahl-Beschriftung greifen die Regeln, fehlende Zeilen werden einmal nachgefragt', async () => {
+    let n = 0; const senden = async (a) => { n++; if (/Word 1/.test(a.user)) return 'anleitung'; const z = [...a.user.matchAll(/^(\d+) \| (.*)$/gm)];
+        return z.map(m => m[1] + (/^Schritt \d/.test(m[2]) ? 'H' : /^(Entferne|Der Deckel|Heble)/.test(m[2]) ? 'S' : /Spudger/.test(m[2]) ? 'W' : 'X')).filter((x, i) => n > 3 || i % 2 === 0).join(' '); };
+    const r = await sortiereMitKi({ text: ifixit, senden, domaenen: DOM, chunkGroesse: 100 });
+    assert.equal(r.titel, 'Nintendo DS Rückabdeckung Austausch'); assert.deepEqual(r.kennzahlen.map(k => k.key), ['Zeitaufwand', 'Schwierigkeitsgrad']); assert.ok(n >= 3, 'Nachfrage');
 });

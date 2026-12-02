@@ -12,10 +12,11 @@ const speichern = () => { zeigeSumme(); const s = HeinzStore.get(KEY, {}) || {};
 function zeigeSumme() { const p = PV.get(cfg.provider); $('c-par-sum').textContent = [p ? p.name : cfg.provider, cfg.model || '–'].join(' · '); }
 
 export function kiZugang() { const p = PV.get(cfg.provider); return { provider: cfg.provider, model: cfg.model, name: p ? p.name : cfg.provider, zustand: lokal(cfg.provider) ? 'local' : (PV.onlineAllowed() ? 'online' : 'blocked') }; }
+export async function kiSieht() { try { return await PV.vision(cfg.provider, cfg.model); } catch (e) { return 'unknown'; } }
 export async function kiVorbereiten() { try { await PV.prepare(cfg.provider, cfg.model); } catch (e) { /* die erste Anfrage meldet ein echtes Problem */ } }
 export async function kiSenden(a, signal) {
     const kf = cfgObj(), rt = PV.runtime(cfg.provider, cfg.model, undefined, kf && kf.runtime) || {};
-    const r = await PV.chat(cfg.provider, { model: cfg.model, system: a.system, messages: [{ role: 'user', content: a.user }], signal,
+    const r = await PV.chat(cfg.provider, { model: cfg.model, system: a.system, messages: [{ role: 'user', content: a.user, images: a.bilder }], signal,
         options: Object.assign({}, rt.options || {}, kf && kf.tone ? kf.tone : {}, kf && kf.stop && kf.stop.length ? { stop: kf.stop.slice() } : {}, { temperature: 0, num_predict: a.maxTok || 100 }), keepAlive: rt.keepAlive });
     return r.text;
 }
