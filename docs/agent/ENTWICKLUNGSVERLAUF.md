@@ -1839,3 +1839,5 @@ Wunsch des Entwicklers: kleine Anleitungen für ihn selbst im Wiki-Format, durch
 - Song Querformat: P01–P16 in einer Zeile, Gruppen-Überschriften eigene Zeile. Querformat-Tempoanzeige mit „BPM“-Label.
 - Looper Querformat: kurze Status-Texte (KEIN MUSTER / BEREIT), Umschalten beim Drehen.
 - Tests: 43 grün (simuliert).
+- Handytest: Mit Server-Import blendet die App den Browser-Datei-Import aus, der Handbuch-Import war dadurch nicht erreichbar. Eigener, immer sichtbarer Block „Handbuch oder Sammlung importieren“ (`#f-buch`) im Quellen-Reiter. Nur simuliert getestet.
+

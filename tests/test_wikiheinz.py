@@ -362,7 +362,7 @@ class WikiUiTests(unittest.TestCase):
         ctx, page = self.open()
         try:
             page.click("#tabs [data-tab=quellen]")
-            page.set_input_files("#f-import", os.path.join(ROOT, "docs", "meinwiki", "heinz-handbuch.json"))
+            page.set_input_files("#f-buch", os.path.join(ROOT, "docs", "meinwiki", "heinz-handbuch.json"))
             page.wait_for_selector("#quellen .wh-src:has-text('Heinz Handbuch')")
             self.assertIn("48 entries", page.inner_text("#quellen .wh-src:has-text('Heinz Handbuch') small"))
             page.click("#tabs [data-tab=wiki]")

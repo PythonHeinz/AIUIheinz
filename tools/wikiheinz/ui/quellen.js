@@ -89,6 +89,7 @@ export async function renderZim() {
 export function initQuellen() {
     on('tabwechsel', (name) => { if (name === 'quellen') renderZim(); });
     on('lang', renderZim); renderZim();
+    $('f-buch').addEventListener('change', async (ev) => { const f = ev.target.files[0]; ev.target.value = ''; if (!f || S.laeuft) return; if (!(await buchImportieren(f))) msg(t('notABook'), 'err'); });
     $('f-import').addEventListener('change', (ev) => { const f = ev.target.files[0]; ev.target.value = ''; if (f) importieren(f); });
     $('b-stop').addEventListener('click', () => { if (ac) ac.abort(); });
     $('quellen').addEventListener('click', (ev) => { const b = ev.target.closest('[data-del]'); if (b) loeschen(b.dataset.del); });
