@@ -475,10 +475,10 @@
    "id": "C37",
    "file": "C37-reheinz-drums-und-sequencer.md",
    "typ": "aufgabe",
-   "titel_de": "ReHeinz: Beat mit dem 16-Step-Sequencer bauen",
-   "titel_en": "ReHeinz: build a beat with the 16-step sequencer",
+   "titel_de": "ReHeinz: die Groovebox-App öffnen und installieren",
+   "titel_en": "ReHeinz: open and install the groovebox app",
    "status": "beta",
-   "stand": "2026-12-01 (Version 1.0)",
+   "stand": "2026-12-02 (Version 1.0)",
    "pfad": "Hub › Werkzeuge › ReHeinz"
   }
  ]

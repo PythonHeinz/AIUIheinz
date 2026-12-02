@@ -611,26 +611,12 @@ Nach `git pull` und `bash start.sh`: Hub › Werkzeuge › heinzPAD.
 - HP1.32: Song › Spuren 2–8: Spur 2 mit ● scharf schalten, „Spur aufnehmen“, Einzählen abwarten, ein paar Takte spielen (Kopfhörer), Stopp. Wellenform da? Beim Abspielen liegt die Aufnahme taktgenau zum Beat (Latenz 202 ms automatisch)? M, S, 🔒 und Pegelregler je Spur; Spur per Doppeltipp löschen. Zweite Spur dazu aufnehmen, während die erste mitläuft. Lange Aufnahme (einige Minuten): bleibt die App flüssig, gibt Stopp den Speicher frei?
 
 
-## RH ReHeinz, Stufe 0 und 1 (Strang AIUIheinz-ReHeinz, 01.12.2026, nur simuliert getestet; nichts am Gerät)
-Nach `git pull` und `bash start.sh`: Hub › Werkzeuge › ReHeinz (Kapitel C37). Der Prüfstand öffnet sich in ReHeinz unten über den Link „Prüfstand“ (Adresse: `http://localhost:3000/tools/reheinz/pruefstand.html`).
-**Stufe 0 (Prüfstand, zuerst):**
-- RH0.1: Prüfstand öffnen, „Takt messen“ (4 Läufe zu je 5 s, Handy nicht anfassen), „Bericht kopieren“ und im ReHeinz-Chat einfügen. Gefragt: Ist der Worker ruhig gleichmäßiger als der Hauptthread (Median, p95, max)? Gibt es Abstände über 50 ms?
-- RH0.2: Dasselbe einmal, während du im zweiten Lauf mit dem Finger über die Seite wischst oder kurz die App wechselst; Bericht einfügen.
-- RH0.3: „Kodierer testen“ (dauert etwa 25 s): welche Formate meldet das Gerät als `ja`, wie groß werden Opus und AAC gegenüber der WAV-Größe in der Zeile „Quelle“, ist „dekodiert“ nahe 8 s? Bericht einfügen. Aus den Werten entscheidet der Strang das Exportformat für Stufe 4.
-**Stufe 1 (Takt, Drums, 16-Step):**
-- [ ] RH1.1: Seite öffnet aus dem Hub, das runde Logo führt zurück; Hauptansicht im Hochformat ohne Scrollen, alle sechs Spuren und der Fuß sichtbar. Hell/Dunkel des Systems ändert die Seite nicht (feste dunkle Optik).
-- [ ] RH1.2: Vor der ersten Berührung kein Ton, der Hinweis „PLAY oder einen Spurnamen antippen“ steht da. Spurname antippen: Klang kommt, Hinweis verschwindet.
-- [ ] RH1.3: Jeder Spurname klingt anders; Kit 808-Stil und 909-Stil klingen hörbar verschieden (Kick, Snare, Hats). Offene Hat klingt länger; ein geschlossener Hat-Schritt direkt danach schneidet sie ab.
-- [ ] RH1.4: Beat setzen (Kick 1, 5, 9, 13; Snare 5, 13; Hat jeden zweiten): PLAY. Läuft der Takt gleichmäßig bei 60, 120 und 180 BPM je zwei Minuten, ohne Stolpern? Läuft der grüne Rahmen zum Ton (nicht davor oder dahinter)?
-- [ ] RH1.5: Tempo: auf der Anzeige nach oben und unten ziehen (grob und, ganz langsam, fein in Zehnteln), Doppeltipp setzt 120. Die Seite scrollt dabei nicht. TAP viermal im Takt: plausibles Tempo. `−` und `+` um 0,1.
-- [ ] RH1.6: Lautstärkeregler je Spur mit einem Finger nach oben und unten ziehen (Seite scrollt nicht), Doppeltipp setzt Standard; `M` und `S` wirken sofort, ohne Knacken, auch beim Spielen.
-- [ ] RH1.7: Schritte während des Spielens setzen und löschen: kein Knacken, keine Taktverschiebung. Treffbarkeit der Schritte mit dem Daumen (sie sind etwa 23 × 34 px).
-- [ ] RH1.8: App wechseln, Bildschirm sperren, zurückkehren: die Wiedergabe ist gestoppt, der Hinweis steht da, PLAY startet wieder, danach keine Aussetzer.
-- [ ] RH1.9: Seite neu laden und App ganz schließen: Schritte, Tempo, Kit und Pegel sind wieder da. LEEREN braucht zwei Tipps.
-- [ ] RH1.10: EN und DE umschalten: alle Beschriftungen vorhanden. Querformat drehen bricht nichts (die Seite darf dort scrollen).
+## RH ReHeinz (Strang AIUIheinz-ReHeinz, 02.12.2026, nur simuliert getestet; nichts am Gerät)
+Die Web-Fassung (RH0, RH1) ist entfernt. Die Kachel verweist auf die native App.
+- [ ] RH2.1: Hub › Werkzeuge › ReHeinz zeigt die Infoseite; EN und DE umschalten: alle Texte vorhanden.
+- [ ] RH2.2: „APP HERUNTERLADEN (APK)“ öffnet die GitHub-Downloadseite im Browser.
+- [ ] RH2.3: Ist die App installiert, startet „APP ÖFFNEN“ sie; ist sie nicht installiert, passiert nichts Schlimmes (Browser meldet, dass er nichts öffnen kann).
 **Ergebnis:** steht aus.
-
-- HP1.33: Looper › Gesang aufnehmen, „→ Song-Spur“ tippen: Meldung nennt die Spur. KI-Begleitung erzeugen, „Keep it“: landet in der nächsten Song-Spur. Song › Ketten P01/P02 anlegen, „Play song“: Gesang und KI-Riff wiederholen sich taktgenau über die ganze Kette? 🔁/1× je Spur umschalten (1× = nur einmal am Anfang). Gesperrte Spur 🔒 wird übersprungen.
 
 ## SI Sicherung der Browserdaten auf dem Server (Strang AIUIheinz-Portierung, 01.12.2026, nur simuliert getestet; nichts am Gerät)
 Vorher: `git pull`, `bash start.sh` (der Server muss neu starten, sonst fehlt `/api/speicher`). Beim ersten Start des Hubs wird der jetzige Browserstand einmal auf den Server gesichert.

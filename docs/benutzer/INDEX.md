@@ -77,7 +77,7 @@ Einstieg für das Handbuch. Kapitel, die noch nicht geschrieben sind, stehen als
 | mein eigenes Wiki führen, Merkzettel aufnehmen | C34 |
 | Prompt für Bild- oder Videomodell bauen | C35 |
 | Tasten mit Klängen belegen, aufnehmen, KI-Klang erzeugen, Sets teilen (heinzPAD) | C36 |
-| einen Drum-Beat mit 16 Schritten bauen und abspielen (ReHeinz) | C37 |
+| die Groovebox-App ReHeinz installieren und öffnen | C37 |
 
 (Weitere Werkzeuge: Filter ist zurückgestellt, convert2, Sheet, Scan folgen.)
 | weitere Anwendungsfälle (C12, C14 bis C17, C20, C23 bis C25) | folgen |

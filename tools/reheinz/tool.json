@@ -5,8 +5,8 @@
     "de": "ReHeinz"
   },
   "desc": {
-    "en": "Drum groovebox with a 16-step sequencer, synthesized offline. Acid bass follows.",
-    "de": "Drum-Groovebox mit 16-Step-Sequencer, offline synthetisiert. Acid-Bass folgt."
+    "en": "Native Android groovebox app (acid bass, drum machines, effects, song mode), runs offline. Open it or download the APK here.",
+    "de": "Native Android-Groovebox-App (Acid-Bass, Drumcomputer, Effekte, Song-Modus), läuft offline. Hier öffnen oder die APK laden."
   },
   "icon": "🎛",
   "entry": "tools/reheinz/index.html",

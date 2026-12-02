@@ -1889,3 +1889,9 @@ Wunsch des Entwicklers: kleine Anleitungen für ihn selbst im Wiki-Format, durch
 - **Belegt (Doku):** LiteRT-LM `/v1/embeddings` mit `embedding-gemma-v2.litertlm`, Ollama `/api/embed`, EmbeddingGemma 2 768 Dimensionen; `nomic-embed-text` 274 MB, schon auf dem Handy. **Unbekannt:** ob EmbeddingGemma 2 auf dem Pixel läuft, Tempo, RAM neben einem Chatmodell, Deutsch-Güte von `nomic-embed-text`.
 - **Empfehlung:** bauen, klein, mit Messtor; Handbuch nur als Testbett (Wortsuche liegt schon bei 97 % unter den ersten 3), eigentlicher Nutzen bei Mein Wiki, T4-Wiki, Beständen. Cloud-Embedding nicht bauen (Fragevektor und Index müssen vom selben Modell stammen). Rückfragen vor Phase 1: `lib/providers.js` (`embed()`), Sicherung, Hilfe-Seite.
 
+
+## 02.12.2026 – ReHeinz: Kachel auf die native App umgestellt (Strang AIUIheinz-ReHeinz)
+- Anlass: Die App ReHeinz338 (Android, eigenes Repo) ist fertig; Entwickler 02.12., 16:56: Web-Fassung entfernen, Kachel verlinkt die App. Fundament nicht berührt.
+- Entfernt: `tools/reheinz/mod/`, `ui/`, `main.js`, Prüfstand, altes `reheinz.css`, alter `tests/test_reheinz.py`.
+- Neu: `tools/reheinz/index.html` als Infoseite mit zwei Knöpfen: APP ÖFFNEN (`intent://#Intent;package=de.heinz.reheinz338;end`) und APK-Download (GitHub-Seite des Release-Tags `latest`; die App holt Updates selbst per `UPD`). Texte EN/DE in `reheinz.js`; `tool.json` neu beschrieben. Test `tests/test_reheinz.py` (Struktur, Links, Sprachwechsel, keine Anfrage nach außen beim Laden).
+- Doku: Kapitel C37 neu (Installieren und Öffnen), `INDEX.md`, `manifest.json`, `TECHNIK.md`, Handytest RH2 (Intent und Download am Gerät offen); RH0 und RH1 entfallen.
