@@ -53,3 +53,7 @@ Liefern: erst nach Handytest des Entwicklers (Hub, dann installierte App) als Pa
 ## Offene Entscheidungen für den Entwickler
 - Reihenfolge Entflechtung gegen 3b–3c (Fotos, neuer Speicher als Lesequelle): Vorschlag erst Entflechtung der Schichten 0 und 1, weil 3b–3c an Schicht 0 hängt.
 - Während der Entflechtung entstehende neue Funktionen kommen sofort als saubere Module mit echten Importen.
+
+## Stand 02.12.2026, Stufe 2 umgesetzt (Branch `entflechtung/stufe2`)
+`umverteilen.js` und `src/module.json` sind da; die App besteht aus 15 Modulen mit echten Importen und ohne Zyklus. Beschluss zur Aufteilung: erst die mechanische Umverteilung nach Gruppen (Sinkverfahren: ein Name wandert in die niedrigste Gruppe seiner Nutzer), danach schrittweise feinere Module. Reihenfolge der Gruppen (unten zuerst): `katalog`, `sprache`, `symbole`, `basis`, `fach`, `io`, `test`, `rez`, `ui`, `lager`, `ki`, `kern`. 573 Namen wandern dabei aus ihrer alten Datei nach unten. Messwerte vorher/nachher stehen in `ENTWICKLUNGSVERLAUF.md`. Offen: Ketten (Schritt 6), `NS` in der Quelle abbauen (die Quelle `src/proto/` nutzt den Namensraum weiter als Zwischenform), Aufteilung der großen Module (`basis`, `io`, `rez`).
+

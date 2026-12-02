@@ -31,19 +31,20 @@ head2=head2.replace('</head><body>',extra+'</head><body>',1)
 for sub in ('js','css'):
     shutil.rmtree(d+sub,ignore_errors=True);os.makedirs(d+sub)
 open(d+'css/app.css','w',encoding='utf-8',newline='').write(css)
-dateien=['js/ns.js']
-open(d+'js/ns.js','w',encoding='utf-8',newline='').write("/* Gemeinsamer Namensraum der Module (Zwischenstufe des Umzugs, siehe src/MODULUMBAU.md). Alle Dateien holen ihn mit: import {NS} from './ns.js'. */\nexport const NS={};\n")
+# Zwischenstufe mit Namensraum NS in js_ns/ schreiben, dann mit werkzeuge/umverteilen.js in Module mit echten Importen umsetzen (Entflechtung Stufe 2)
+shutil.rmtree(d+'js_ns',ignore_errors=True);os.makedirs(d+'js_ns')
+open(d+'js_ns/ns.js','w',encoding='utf-8',newline='').write("export const NS={};\n")
 for n,x in teile:
-    open(d+'js/%s.js'%n,'w',encoding='utf-8',newline='').write(x);dateien.append('js/%s.js'%n)
-main="""/* Einstieg der App: hier steht die Reihenfolge, in der die Module ausgewertet werden (sie ist die frühere Reihenfolge der Skripte). */
-import {NS} from './ns.js';
-"""+''.join("import './%s.js';\n"%n for n,x in teile)+"""
-/* Zugriff für Tests und Konsole: jeder Name des Namensraums NS ist auch als window.<Name> les- und schreibbar */
-for(const k of Object.keys(NS)){try{Object.defineProperty(window,k,{get:()=>NS[k],set:v=>{NS[k]=v},configurable:true})}catch(e){}}
-/* Service Worker (früher ein eingebettetes Skript am Ende der Seite) */
-if('serviceWorker' in navigator&&location.protocol.startsWith('http')){window.addEventListener('load',()=>{try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}})}
-"""
-open(d+'js/main.js','w',encoding='utf-8',newline='').write(main);dateien.append('js/main.js')
+    open(d+'js_ns/%s.js'%n,'w',encoding='utf-8',newline='').write(x)
+open(d+'js_ns/main.js','w',encoding='utf-8',newline='').write("import {NS} from './ns.js';\n"+''.join("import './%s.js';\n"%n for n,x in teile))
+import subprocess
+_src=os.environ['INCI_SRC']   # Ordner src/ des Repos (von build.sh gesetzt)
+_wz=os.path.join(_src,'proto','werkzeuge')
+_env=dict(os.environ);_env['NODE_PATH']=os.environ['INCI_NODE']
+_cfg=os.path.join(_src,'module.json')
+subprocess.run(['node',os.path.join(_wz,'umverteilen.js'),'--ein',d+'js_ns','--aus',d+'js','--konfig',os.path.abspath(_cfg),'--bericht',os.path.join(d,'umverteilen_bericht.json')],check=True,env=_env)
+shutil.rmtree(d+'js_ns',ignore_errors=True)
+dateien=['js/'+f for f in sorted(os.listdir(d+'js')) if f.endswith('.js')]
 skripte='<script type="module" src="js/main.js"></script>\n'
 body=head2+skripte+'</body></html>\n'
 open(d+'index.html','w',encoding='utf-8',newline='').write(body)

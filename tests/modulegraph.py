@@ -6,7 +6,7 @@ import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-FOLDERS = (("lib/dashboard", "Dashboard"), ("lib/chat", "Heinz Chat"))
+FOLDERS = (("lib/dashboard", "Dashboard"), ("lib/chat", "Heinz Chat"), ("tools/inciheinz/js", "INCIheinz"))
 BEGIN, END = "<!-- graph:begin -->", "<!-- graph:end -->"
 
 

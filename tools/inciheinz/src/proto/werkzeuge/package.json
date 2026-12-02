@@ -1,0 +1,1 @@
+{"name":"inciheinz-werkzeuge","private":true,"description":"Nur fuer den Build (umverteilen.js, namensgraph.js): npm install in diesem Ordner","dependencies":{"acorn":"8.14.0","eslint-scope":"8.2.0"}}

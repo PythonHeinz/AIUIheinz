@@ -201,6 +201,28 @@ class RuleTest(unittest.TestCase):
             self.assertEqual(self._cycles(graph), [], "cycle between files of " + folder + " (move the shared part down or use a hook, docs/MODULE.md)")
         self.assertEqual(self._cycles({"a": ["b"], "b": ["a"], "c": []}), [["a", "b"]], "the check itself finds a cycle")
 
+    def test_inciheinz_modules_have_real_imports_and_no_cycle_and_no_namespace(self):
+        # Entflechtung Stufe 2 (02.12.2026, docs/inciheinz/ENTFLECHTUNG_INVENTUR.md): the app is built from layers, imports go only downward;
+        # the old namespace NS is gone, shared state lives in zustand.js (Z), lower files reach upper ones only through haken.js (HK)
+        folder = "tools/inciheinz/js"
+        graph = self._import_graph(folder)
+        self.assertGreaterEqual(len(graph), 10)
+        self.assertEqual(self._cycles(graph), [], "cycle between files of " + folder)
+        problems = []
+        for f in sorted(glob.glob(os.path.join(ROOT, folder, "*.js"))):
+            name = os.path.basename(f)
+            with open(f, encoding="utf-8") as fh:
+                text = fh.read()
+            if re.search(r"\bNS\.|from '\./ns\.js'", text):
+                problems.append(name + ": uses the old namespace NS")
+            if re.search(r"^export let\b", text, re.M):
+                problems.append(name + ": export let (use the state object Z)")
+            for spec in re.findall(r"""^(?:import\s*|(?:import|export)\b[^'"\n]*\bfrom\s*)['"]([^'"]+)['"]""", text, re.M):
+                if not (spec.startswith("./") and spec.endswith(".js") and os.path.exists(os.path.join(ROOT, folder, spec[2:]))):
+                    problems.append("%s: import %s (relative, with .js, existing file)" % (name, spec))
+        self.assertEqual(problems, [])
+        self.assertFalse(os.path.exists(os.path.join(ROOT, folder, "ns.js")))
+
     def test_shared_files_know_neither_the_dashboard_nor_the_chat(self):
         # lib/shared/ holds what both pages use (Phase 2, 13.11.2026): it may import siblings and libraries, never lib/dashboard or lib/chat
         files = glob.glob(os.path.join(ROOT, "lib", "shared", "*.js"))

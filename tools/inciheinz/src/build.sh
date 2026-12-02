@@ -9,6 +9,10 @@ mkdir -p /mnt/user-data/outputs/netlify/lib && cp "$H"/lib/*.js /mnt/user-data/o
 cp "$H/katalog_master.json" /home/claude/work/
 # Katalog: einzige Quelle ist src/katalog_master.json (oben nach work kopiert); build_netlify.py bricht ohne sie ab.
 cp "$H"/proto/*.* /home/claude/work/proto/
+D=/home/claude/work/werkzeug-deps   # npm-Pakete nur fuer den Build, ausserhalb des Repos
+[ -d "$D/node_modules/acorn" ] || { mkdir -p "$D" && cp "$H/proto/werkzeuge/package.json" "$D/" && (cd "$D" && npm install --no-audit --no-fund >/dev/null); }
+export INCI_NODE="$D/node_modules"
+export INCI_SRC="$H"
 cd /home/claude/work/proto
 python3 patch7.py && python3 build_netlify.py
 for f in /mnt/user-data/outputs/netlify/js/*.js; do cp "$f" /tmp/pruef.mjs; node --check /tmp/pruef.mjs || { echo "Syntaxfehler in $f"; exit 1; }; done

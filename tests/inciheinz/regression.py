@@ -21,7 +21,7 @@ import argparse, concurrent.futures, json, os, re, subprocess, sys, time
 ZUFALL = {89, 90}
 GOLD = ''
 TESTS = os.path.dirname(os.path.abspath(__file__))
-APPDIR = os.path.abspath(os.path.join(TESTS, '..', '..', 'tools', 'inciheinz'))
+APPDIR = os.environ.get('INCI_APP') or os.path.abspath(os.path.join(TESTS, '..', '..', 'tools', 'inciheinz'))
 GOLDEN = os.path.join(TESTS, 'golden')
 
 

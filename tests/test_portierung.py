@@ -250,7 +250,7 @@ class PaketFlachTests(unittest.TestCase):
         with self.assertRaisesRegex(P.PaketError, "ausserhalb"):
             P.build("inciheinz", out, root=root)
         edit("index.html", lambda t: t.replace('<link rel="stylesheet" href="../../lib/core.css">', "", 1))
-        edit("js/kern-a.js", lambda t: "import '../../../lib/store.js';\n" + t)
+        edit("js/zustand.js", lambda t: "import '../../../lib/store.js';\n" + t)
         with self.assertRaisesRegex(P.PaketError, "ausserhalb"):
             P.build("inciheinz", out, root=root)
 
