@@ -15,6 +15,22 @@ WARN = re.compile(r"^(Achtung|Warnung|Vorsicht)\s*:\s*", re.I)
 n = [0]
 PLATZ = re.compile(r"\((?:noch|Phase)[^)]*\)|noch nicht geschrieben|noch aus der Probe|\bTODO\b|\bTBD\b", re.I)     # Platzhalter gehören nicht in die Online-Hilfe
 WARN_LISTE = []
+BILD = re.compile(r"^!\[([^\]]*)\]\((bilder/[A-Za-z0-9][A-Za-z0-9._-]{0,80}\.(?:png|webp|jpe?g))\)\s*$", re.I)
+BILD_ORDNER = os.path.join(SRC, "bilder")
+MAX_BILD_KB = 400
+
+
+def bild_modul(titel, alt, pfad):
+    """Bildmodul (Beschreibung = Alt-Text, Pfad relativ zu docs/benutzer/); prüft Datei, Größe und Beschreibung."""
+    f = os.path.join(SRC, pfad)
+    if not os.path.isfile(f):
+        WARN_LISTE.append("%s: Bild %s fehlt im Ordner bilder/" % (titel, pfad))
+    elif os.path.getsize(f) > MAX_BILD_KB * 1024:
+        WARN_LISTE.append("%s: Bild %s ist %d KB (höchstens %d KB)" % (titel, pfad, os.path.getsize(f) // 1024, MAX_BILD_KB))
+    if len(alt.strip()) < 15:
+        WARN_LISTE.append("%s: Bild %s hat keine aussagekräftige Beschreibung (Pflicht: was ist zu sehen?)" % (titel, pfad))
+    return mod("bild", alt.strip(), pfad)
+
 
 
 def ohne_platzhalter(titel, ms):
@@ -60,8 +76,12 @@ def tabelle(lines):
 
 
 def modules(head, secs):
-    out = []
+    out, nachher = [], []
     for h, ls in secs:
+        out.extend(nachher); nachher = []                 # Bilder eines Abschnitts stehen hinter dem Abschnitt
+        if h.lower() != "schritte":
+            nachher = [bild_modul(head["titel_de"], b.group(1), b.group(2)) for b in (BILD.match(l.strip()) for l in ls) if b]
+            ls = [l for l in ls if not BILD.match(l.strip())]
         low = h.lower()
         if low.startswith("stand und status") or low == "siehe auch":
             continue
@@ -72,8 +92,11 @@ def modules(head, secs):
         if low == "schritte":
             nr = 0
             for l in ls:
+                b = BILD.match(l.strip())
                 m = re.match(r"^\d+\.\s+(.*)$", l)
-                if m:
+                if b:
+                    out.append(bild_modul(head["titel_de"], b.group(1), b.group(2)))
+                elif m:
                     nr += 1; out.append(mod("schritt", "", clean(m.group(1)), nr))
                 elif out and out[-1]["t"] == "schritt" and l.strip():
                     out[-1]["text"] += "\n" + clean(re.sub(r"^\s*[-*]\s+", "", l))
@@ -98,8 +121,9 @@ def modules(head, secs):
                 out.append(mod("liste", h, "\n".join(zeilen)))
             else:
                 out.append(mod("text", h, "\n".join(zeilen)))
+    out.extend(nachher)
     for m in out:
-        if m["t"] != "warnung" and WARN.match(m["text"]):
+        if m["t"] not in ("warnung", "bild") and WARN.match(m["text"]):
             m["t"] = "warnung"; m["titel"] = "Sicherheitshinweis"; m["text"] = WARN.sub("", m["text"])
     return out
 

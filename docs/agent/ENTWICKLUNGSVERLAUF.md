@@ -1847,3 +1847,10 @@ Wunsch des Entwicklers: kleine Anleitungen für ihn selbst im Wiki-Format, durch
 - `make_handbuch_wiki.py` entfernt Platzhalter-Module („(noch aus der Probe zu füllen)“, „(Phase 2)“, leeres Ursache/Lösung), lässt Seiten ohne eigenen Inhalt weg und meldet überlange Module und Anleitungen ohne Schritte. Das Wiki hat dadurch 45 statt 48 Seiten. Tests lesen die Seitenzahl aus der Datei.
 - Noch offen: Bild-Modul (Anzeige, Ablage), Handbuch-Filter und Modul-Auszüge in der Hilfe (`lib/wissen/frage.js`, Fundament, braucht Freigabe), Hilfe-Knopf. Nur simuliert getestet.
 
+### 2026-12-02 – WikiHeinz: Bild-Modul (Screenshots des Handbuchs), Auftrag Hilfe
+- Neue Modulart `bild` (`lib/wissen/module.js`): Beschreibung als Titel, Pfad `bilder/<Name>.png` als Text; Markdown `![Beschreibung](bilder/…)` läuft in beide Richtungen, auch hinter einem Schritt. `normModule` lässt nur Pfade unter `bilder/` zu (keine Adressen, kein `..`). Die Anzeige (`rendereModule`) lädt das Bild aus `/docs/benutzer/bilder/` erst beim Lesen, zeigt die Beschriftung und lässt bei fehlender Datei keine Lücke.
+- `make_handbuch_wiki.py` macht aus Bildzeilen Module und meldet fehlende Dateien, Bilder über 400 KB und zu kurze Beschreibungen. Regeln für den Handbuch-Strang: `WIKI_VORGABE_Handbuch.md` Abschnitt 5, Kurzfassung `docs/benutzer/bilder/README.md` (mit Testbild `test-1x1.png`).
+- Playwright kann gleichartige Bilder über den Service Worker nicht per `page.route` abfangen; der Test nutzt deshalb eine echte Datei im Repo.
+- Regelwerk für Bilder im Handbuch (`WIKI_VORGABE_Handbuch.md`); KI-Hilfe-Auftrag liegt in `docs/agent/AUFTRAG_KIHilfe.md` (anderer Strang).
+- Tests: Node 53 (wissen und wikiheinz), `test_wikiheinz` 30, simuliert; nicht am Gerät geprüft.
+

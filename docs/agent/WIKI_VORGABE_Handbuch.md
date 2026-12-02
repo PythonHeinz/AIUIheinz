@@ -61,10 +61,12 @@ Jedes Kapitel hat einen Abschnitt „Typische Fragen“ mit drei bis fünf Frage
 - Stimmt eine Angabe nicht auf dem Gerät, gilt sie nicht als fertig. Unsicheres steht im Entwurf, nicht im Wiki.
 
 ## 5. Bilder und Screenshots
-- Ablage im Repo: `docs/benutzer/bilder/`, Name `<Kapitel>-<Nr>-<kurz>.png` (zum Beispiel `B6-1-litert-start.png`). PNG oder WebP, höchstens etwa 300 KB, Hochformat in Pixel-9-Größe.
-- Einbindung im Kapitel als `![Beschreibung](bilder/B6-1-litert-start.png)`, direkt hinter dem Schritt. Die **Beschreibung ist Pflicht**: Sie sagt, was zu sehen ist und worauf es ankommt („Das Chatmenü ist offen, der Punkt ‚Konfiguration‘ ist markiert“). Sie wird durchsucht und von der Hilfe gelesen. Das Modell kann das Bild selbst nicht lesen.
+- Ablage im Repo: `docs/benutzer/bilder/`, Name `<Kapitel>-<Nr>-<kurz>.png` (zum Beispiel `B6-1-litert-start.png`; Buchstaben, Ziffern, Punkt, Bindestrich, Unterstrich, nicht am Anfang). PNG oder WebP, **höchstens 400 KB**, Hochformat in Pixel-9-Größe. Eine Kurzfassung steht in `docs/benutzer/bilder/README.md`.
+- Einbindung im Kapitel als eigene Zeile `![Beschreibung](bilder/B6-1-litert-start.png)`, direkt hinter der Handlung des Schritts (bei Schritten) oder hinter dem Abschnitt. Das Bauskript macht daraus ein Modul „Bild“, die App zeigt es mit Beschriftung und lädt es erst beim Lesen. Fehlt die Datei, bleibt keine Lücke, das Skript meldet es.
+- Die **Beschreibung ist Pflicht** und mindestens ein ganzer Satz: Sie sagt, was zu sehen ist und worauf es ankommt („Das Chatmenü ist offen, der Punkt ‚Konfiguration‘ ist markiert“). Sie wird durchsucht und von der Hilfe gelesen. Das Modell kann das Bild selbst nicht lesen.
 - Ein Bild nur, wenn es etwas zeigt, das der Text nicht ersetzt: ein Menü, ein Knopf, ein Ergebnis. Der Schritt muss auch ohne Bild verständlich sein.
 - Keine persönlichen Daten auf Screenshots (Namen, Schlüssel, Adressen, Pfade mit Benutzername). Schwärzen oder Testdaten nutzen.
+- Nur Pfade `bilder/<Name>` werden akzeptiert. Fremde Adressen und `..` fallen beim Import weg.
 
 ## 6. Prüfen vor dem Commit
 1. `python3 tools/wikiheinz/make_handbuch_wiki.py` laufen lassen und die ausgegebenen Hinweise lesen: Platzhalter, überlange Module, Anleitungen ohne Schritte. Hinweise abarbeiten oder bewusst stehen lassen und im Verlauf begründen.

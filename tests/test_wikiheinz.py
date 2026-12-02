@@ -380,6 +380,26 @@ class WikiUiTests(unittest.TestCase):
         finally:
             ctx.close()
 
+    def test_image_modules_of_a_wiki_file_are_shown_with_caption_and_a_missing_image_leaves_no_hole(self):
+        # Testbild: docs/benutzer/bilder/test-1x1.png (ein Pixel; Testdatei, der Handbuch-Agent lässt sie unberührt)
+        wiki = {"format": "wikiheinz-1", "quelle": {"id": "bildtest", "name": "Bildtest"}, "seiten": [{"titel": "Menue oeffnen", "text": "Schritt mit Bild", "typ": "anleitung", "module": [
+            {"id": "a", "t": "schritt", "titel": "", "text": "Öffne das Chatmenü."},
+            {"id": "b", "t": "bild", "titel": "Das Chatmenü ist offen und Konfiguration ist markiert", "text": "bilder/test-1x1.png"},
+            {"id": "c", "t": "bild", "titel": "Dieses Bild gibt es nicht", "text": "bilder/fehlt.png"},
+            {"id": "d", "t": "bild", "titel": "Fremder Pfad", "text": "https://fremd.example/x.png"}]}]}
+        datei = os.path.join(self.tmp, "bildtest.json"); json.dump(wiki, open(datei, "w", encoding="utf-8"))
+        ctx, page = self.open()
+        try:
+            page.click("#tabs [data-tab=quellen]"); page.set_input_files("#f-buch", datei)
+            page.wait_for_selector("#quellen .wh-src:has-text('Bildtest')")
+            page.click("#tabs [data-tab=stoebern]"); page.fill("#q", "Menue oeffnen"); page.click(".wh-hit"); page.wait_for_selector("#v-art:not([hidden])")
+            page.wait_for_function("document.querySelectorAll('#a-text figure img').length === 1 && document.querySelector('#a-text figure img').complete && document.querySelector('#a-text figure img').naturalWidth > 0")
+            self.assertIn("Konfiguration ist markiert", page.inner_text("#a-text figcaption"))
+            self.assertEqual(page.locator("#a-text figure").count(), 1, "fehlendes Bild und fremder Pfad lassen keine Lücke")
+            self.assertEqual(self.outside, [])
+        finally:
+            ctx.close()
+
     def test_capture_sorts_raw_text_checks_it_and_saves_to_my_wiki(self):
         raw = open(os.path.join(ROOT, "tests", "wissen", "ifixit-beispiel.txt"), encoding="utf-8").read()
         ctx, page = self.open("de")

@@ -155,3 +155,14 @@ test('Volltext einer iFixit-Seite: Regelweg und KI-Weg mit schwachem Modell erge
     const r = await sortiereMitKi({ text, typ: 'anleitung', senden: async () => 'X', domaenen: [] });
     assert.equal(r.module.filter(m => m.t === 'schritt').length, 5); assert.ok(r.antworten.length >= 1);
 });
+
+test('Bild-Module: Markdown-Bildzeile <-> Modul, auch hinter einem Schritt; ungültige Pfade fallen weg', async () => {
+    const { modulAusInhalt, inhaltAusModule, normModule } = await import('../../lib/wissen/module.js');
+    const md = '## Schritte\n### Schritt 1 – Menü öffnen\n- Öffne das Chatmenü.\n![Das Chatmenü ist offen, Konfiguration ist markiert](bilder/B6-1-menue.png)\n### Schritt 2\n- Tippe auf „Konfiguration“.';
+    const m = modulAusInhalt(md, 'anleitung');
+    assert.deepEqual(m.map(x => x.t), ['schritt', 'bild', 'schritt']);
+    assert.equal(m[1].titel, 'Das Chatmenü ist offen, Konfiguration ist markiert'); assert.equal(m[1].text, 'bilder/B6-1-menue.png');
+    const zurueck = inhaltAusModule(m); assert.match(zurueck, /!\[Das Chatmenü ist offen[^\]]*\]\(bilder\/B6-1-menue\.png\)/);
+    assert.deepEqual(modulAusInhalt(zurueck, 'anleitung').map(x => x.t), ['schritt', 'bild', 'schritt'], 'Rundreise');
+    assert.equal(normModule([{ t: 'bild', titel: 'x', text: 'https://fremd.example/a.png' }, { t: 'bild', titel: 'x', text: '../geheim.png' }, { t: 'bild', titel: 'ok', text: 'bilder/a.webp' }]).length, 1, 'nur Pfade unter bilder/');
+});
