@@ -160,3 +160,17 @@ Modell: `litert-community/embeddinggemma-2-740m-litert-lm` (Datei `embeddinggemm
 - **Schwelle „nicht gefunden“ trägt mit Fassung 2 nicht**: kleinster Kosinus mit Antwort 0,761, größter ohne Antwort 0,805. Kosinus-Werte liegen insgesamt eng beisammen (EM6: gleiche Bedeutung Ø 0,81, ähnlich aussehend Ø 0,89).
 - **Kein stilles Abschneiden** (Handtest, Frage nach einem Satz am Ende eines Textes von 1255 Zeichen: Satz hinten 0,705, Satz vorn 0,759, ohne Satz 0,649; bei 681 Zeichen 0,723 / 0,762 / 0,651). Die schwächere Bedeutungssuche liegt am Modell (Fassung 2 mit deutschem Handbuchtext), nicht an der Stückgröße.
 - Folge: Für das **Handbuch** reicht die Wortsuche; Embedding bleibt abschaltbare Option. Der Nutzen der schnellen Engine liegt bei **großen eigenen Quellen** (PDF-Lehrbuch: Minuten statt Stunden). Fassung 1 (`embeddinggemma` in Ollama) bleibt für die Schwelle „nicht gefunden“ die bessere Wahl, ist aber 95-mal langsamer.
+
+**EM7 mit Umschreibungsfragen (Entwickler, 02.12.2026 21:45, `messen.mjs --litert --modell embeddinggemma2`, 62 Fragen mit Antwort = 32 wörtliche + 30 Umschreibungen von Frag Heinz, 6 ohne Antwort):**
+
+| | Platz 1 | unter den ersten 3 |
+|---|---|---|
+| Wortsuche | 35 (56 %) | 39 (63 %) |
+| Bedeutung allein | 30 (48 %) | 48 (77 %) |
+| Beides (RRF k=60) | 39 (63 %) | **51 (82 %)** |
+
+- **Messtor für das Handbuch erreicht:** Beides liegt unter den ersten 3 um 19 Punkte über der Wortsuche allein (12 Fragen mehr), auf Platz 1 um 7 Punkte. Mit den wörtlichen Fragen allein war es nicht erreicht (§11, EM7 erste Messung).
+- **Gerechnet (aus den früheren 32 wörtlichen Fragen: Wort 31, Bedeutung 27, Beides 32):** Auf den 30 Umschreibungen liegt die Wortsuche bei 8 Treffern (27 %), die Bedeutung bei 21 (70 %), Beides bei 19 (63 %). Die Mischung mit gleichem Gewicht verwässert die Bedeutung dort. Der Vorschlag, die Bedeutung doppelt zu gewichten, ist im Skript als zusätzliche Zeile eingebaut („Bedeutung doppelt gewichtet“), noch nicht gemessen.
+- **Schwelle „nicht gefunden“ trägt weiter nicht:** kleinster Kosinus mit Antwort 0,745, größter ohne Antwort 0,825.
+- Aufbau 38,7 s, 0,15 s je Frage, RAM frei 2999 MB vorher, 2979 MB danach (kein Hinweis auf Speicherdruck).
+- Offene Treffer: Fragen nach dem Systemprompt (C7), dem Wechsel der Engines (C8), Datei aus dem Lesegerät (C18), Browser öffnet sich nicht (B12) fehlen auch der Mischung; sie zeigen Lücken in den Kapiteltexten oder Fragen, die ein Modell besser verstehen müsste (Hinweis an Frag Heinz).

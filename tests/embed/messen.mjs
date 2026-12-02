@@ -48,7 +48,7 @@ const ANDERS = [['Wie sichere ich meine Daten?', 'Wie lösche ich meine Daten?']
     ['Das Modell antwortet langsam', 'Das Modell antwortet auf Englisch'], ['API-Schlüssel eintragen', 'API-Schlüssel widerrufen'], ['Neues Handy einrichten', 'Altes Handy verkaufen'], ['Heizung programmieren', 'Heizung entlüften'],
     ['Programm starten', 'Programm beenden'], ['Systemprompt ändern', 'Systemprompt exportieren']];
 
-const rrf = (listen, k = 60) => { const s = new Map(); for (const l of listen) l.forEach((id, i) => s.set(id, (s.get(id) || 0) + 1 / (k + i + 1))); return [...s.entries()].sort((a, b) => b[1] - a[1]).map(x => x[0]); };
+const rrf = (listen, k = 60, gew = []) => { const s = new Map(); listen.forEach((l, li) => l.forEach((id, i) => s.set(id, (s.get(id) || 0) + (gew[li] || 1) / (k + i + 1)))); return [...s.entries()].sort((a, b) => b[1] - a[1]).map(x => x[0]); };
 const einzigartig = (ids) => [...new Set(ids)];
 
 async function messeModell(model, fragen, hilfeIndex) {
@@ -82,19 +82,19 @@ async function messeModell(model, fragen, hilfeIndex) {
     aus.aufbau = { stuecke: plan.stuecke, sekunden: Math.round(b.sekunden * 10) / 10, sJeStueck: Math.round(b.sekunden / Math.max(1, b.neu) * 1000) / 1000, bytes: plan.bytes }; aus.ramNachAufbau = ram();
     console.log(`EM4      Aufbau fertig: ${aus.aufbau.sekunden} s gesamt, ${aus.aufbau.sJeStueck} s je Stück | RAM frei danach: ${aus.ramNachAufbau ? aus.ramNachAufbau.freiMB + ' MB' : 'unbekannt'} (Akku und Wärme bitte von Hand notieren)`);
     // Trefferquote: Wort / Bedeutung / beides (Rang-Mischung, RRF k = 60)
-    const z = { n: 0, wort: [0, 0], bed: [0, 0], hyb: [0, 0] }, fehl = { wort: [], bed: [], hyb: [] }, tZeit = [], topA = [], topL = [];
+    const z = { n: 0, wort: [0, 0], bed: [0, 0], hyb: [0, 0], hyb2: [0, 0] }, fehl = { wort: [], bed: [], hyb: [], hyb2: [] }, tZeit = [], topA = [], topL = [];
     for (const q of fragen) {
         const w = einzigartig(wortSuche(q.f, { index: hilfeIndex, max: 10 }).treffer.map(t => t.id));
         const t0 = performance.now(), r = await E.suche('handbuch', q.f, { max: 30 }); tZeit.push(performance.now() - t0);
         const bIds = einzigartig(r.treffer.map(t => t.id)); (q.leer ? topL : topA).push(r.treffer[0] ? r.treffer[0].punkte : 0);
         if (q.leer) continue;
-        const h = rrf([w, bIds]); z.n++;
-        for (const [k, ids] of [['wort', w], ['bed', bIds], ['hyb', h]]) { if (ids[0] && q.ok.includes(ids[0])) z[k][0]++; if (ids.slice(0, 3).some(i => q.ok.includes(i))) z[k][1]++; else fehl[k].push(q.f + ' (erwartet ' + q.ok[0] + ' → ' + ids.slice(0, 3).join(',') + ')'); }
+        const h = rrf([w, bIds]), h2 = rrf([w, bIds], 60, [1, 2]); z.n++;
+        for (const [k, ids] of [['wort', w], ['bed', bIds], ['hyb', h], ['hyb2', h2]]) { if (ids[0] && q.ok.includes(ids[0])) z[k][0]++; if (ids.slice(0, 3).some(i => q.ok.includes(i))) z[k][1]++; else fehl[k].push(q.f + ' (erwartet ' + q.ok[0] + ' → ' + ids.slice(0, 3).join(',') + ')'); }
     }
     const pr = (p) => p[0] + ' (' + Math.round(100 * p[0] / z.n) + ' %) / ' + p[1] + ' (' + Math.round(100 * p[1] / z.n) + ' %)';
     const ø = (x) => x.length ? Math.round(1000 * x.reduce((s, y) => s + y, 0) / x.length) / 1000 : 0, r3 = (v) => Math.round(1000 * v) / 1000;
-    aus.treffer = { fragen: z.n, wortPlatz1_Top3: pr(z.wort), bedeutungPlatz1_Top3: pr(z.bed), hybridPlatz1_Top3: pr(z.hyb), suchzeitMedianS: sek(med(tZeit)), kosinusPlatz1: { mitAntwort: ø(topA), ohneAntwort: ø(topL), mitAntwortMin: topA.length ? r3(Math.min(...topA)) : 0, ohneAntwortMax: topL.length ? r3(Math.max(...topL)) : 0 }, fehlgriffe: fehl };
-    console.log(`Treffer  ${z.n} Fragen mit Antwort; Platz 1 / unter den ersten 3:\n         Wortsuche  ${pr(z.wort)}\n         Bedeutung  ${pr(z.bed)}\n         Beides     ${pr(z.hyb)}\n         Suchzeit je Frage (Median) ${aus.treffer.suchzeitMedianS} s | Kosinus Platz 1: Fragen mit Antwort Ø ${ø(topA)} (kleinster ${aus.treffer.kosinusPlatz1.mitAntwortMin}), ohne Antwort Ø ${ø(topL)} (größter ${aus.treffer.kosinusPlatz1.ohneAntwortMax}) – liegt der kleinste „mit“ über dem größten „ohne“, trägt eine Schwelle`);
+    aus.treffer = { fragen: z.n, wortPlatz1_Top3: pr(z.wort), bedeutungPlatz1_Top3: pr(z.bed), hybridPlatz1_Top3: pr(z.hyb), hybridBedeutungDoppeltPlatz1_Top3: pr(z.hyb2), suchzeitMedianS: sek(med(tZeit)), kosinusPlatz1: { mitAntwort: ø(topA), ohneAntwort: ø(topL), mitAntwortMin: topA.length ? r3(Math.min(...topA)) : 0, ohneAntwortMax: topL.length ? r3(Math.max(...topL)) : 0 }, fehlgriffe: fehl };
+    console.log(`Treffer  ${z.n} Fragen mit Antwort; Platz 1 / unter den ersten 3:\n         Wortsuche  ${pr(z.wort)}\n         Bedeutung  ${pr(z.bed)}\n         Beides     ${pr(z.hyb)}\n         Beides, Bedeutung doppelt gewichtet  ${pr(z.hyb2)}\n         Suchzeit je Frage (Median) ${aus.treffer.suchzeitMedianS} s | Kosinus Platz 1: Fragen mit Antwort Ø ${ø(topA)} (kleinster ${aus.treffer.kosinusPlatz1.mitAntwortMin}), ohne Antwort Ø ${ø(topL)} (größter ${aus.treffer.kosinusPlatz1.ohneAntwortMax}) – liegt der kleinste „mit“ über dem größten „ohne“, trägt eine Schwelle`);
     for (const k of ['bed', 'hyb']) if (fehl[k].length) console.log('  ' + (k === 'bed' ? 'Bedeutung' : 'Beides') + ' ohne Treffer unter den ersten 3:\n    - ' + fehl[k].join('\n    - '));
     await anbieter.freigeben(); return aus;
 }
