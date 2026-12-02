@@ -1785,3 +1785,6 @@ Wunsch des Entwicklers: kleine Anleitungen für ihn selbst im Wiki-Format, durch
 ### 2026-12-02 – heinzPAD: Design-Umbau Etappe 3 (Looper als Tonband-Decks)
 - Konzept mit dem Entwickler abgestimmt: Looper = drei Decks (dunkles Metallpanel, Nummern-LED, Fenster, Tastenreihe, Metall-Fader). Deck 1 Beat mit gelb hinterleuchtetem Fenster (dunkle Wellenform), Deck 2 Aufnahme (dunkles Fenster, roter REC-Taster, grünes Play), Deck 3 KI (violetter Erzeugen-Taster, Eingabefeld). Quer stehen die drei Decks nebeneinander. Nächste Etappe: Song als Pult (8 senkrechte Fader) mit Mini-Zeitleiste.
 - Tests: 43 grün; nur simuliert (Screenshots).
+
+### 2026-12-02 – heinzPAD: einheitliche Hardware-Sprache (Korrektur Looper)
+- Handytest: Looper wirkte noch wie das alte Design, Beschriftung „Aufnehmen“ statt REC. Jetzt eine Bedienlogik für alle Ansichten: graue Tasten mit Fuge und kleiner LED oben (aktiv = LED an, Taste bleibt grau; Stumm/Sperre = rote LED), Transport farbig mit Symbol (PLAY grün, STOP gelb, REC rot, auch in den Looper-Decks: „REC“, „STOP“ statt Aufnehmen/Abbrechen), LOCK statt Schloss-Emoji, Fader mit Rillen-Kappe im Schlitz. Gilt für Reiter, Bänke, Sequencer, Pads-Fader-Feld und Looper. Song folgt mit derselben Sprache.

@@ -702,3 +702,49 @@ body.hp-body .hp, body.hp-ed-offen.hp-body .hp { position: fixed; inset: 0; heig
 .lo-ctrl { background: transparent !important; border: 0 !important; padding: 0 !important; box-shadow: none !important; }
 .lo-kopf b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .lo-kopf { min-width: 0; }
 @media (orientation: landscape) and (max-height: 560px) { #looper { align-items: stretch; } }
+
+/* ===== Einheitliche Hardware-Sprache: LED-Tasten, Fader mit Kappe, Transporttasten mit Fuge =====
+ * Gilt für Reiter, Bänke, Sequencer- und Looper-Tasten. Aktiv = kleine LED oben leuchtet (Taste bleibt grau). */
+body.hp-body .hp-ansicht button, body.hp-body .hp-bank button,
+body.hp-body #muster .pill, body.hp-body #muster .seg2 button, body.hp-body #muster .mu-vel .pill,
+body.hp-body #looper .pill:not(.lo-vorschlag), body.hp-body #looper .seg2 button,
+body.hp-body .hp-ktasten .pill, body.hp-body #modus button, body.hp-body .hp-snap, body.hp-body .hp-menue, body.hp-body .hp-setpill, body.hp-body .hp-bpmb, body.hp-body .hp-tap, body.hp-body .hp-takt {
+    position: relative; padding-top: 10px !important; border: 1px solid #3d3b34 !important; border-radius: 4px !important;
+    background: linear-gradient(#d6d6d1, #a4a49e 85%, #92928c) !important; color: #262520 !important;
+    box-shadow: 0 3px 0 #4b4a43, 0 5px 4px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.7), inset 0 -2px 3px rgba(0,0,0,.16) !important;
+    outline: 0 !important; text-shadow: 0 1px 0 rgba(255,255,255,.45); }
+body.hp-body .hp-ansicht button { background: linear-gradient(#f1ecda, #cfc7ad 85%, #bdb599) !important; }
+body.hp-body .hp-ansicht button::before, body.hp-body .hp-bank button::before, body.hp-body #muster .pill::before, body.hp-body #muster .seg2 button::before,
+body.hp-body #looper .pill:not(.lo-vorschlag)::before, body.hp-body #looper .seg2 button::before, body.hp-body .hp-ktasten .pill::before, body.hp-body #modus button::before,
+body.hp-body .hp-snap::before, body.hp-body .hp-menue::before, body.hp-body .hp-setpill::before, body.hp-body .hp-tap::before, body.hp-body .hp-takt::before {
+    content: ""; position: absolute; top: 3px; left: 50%; width: 16px; height: 4px; margin-left: -8px; border-radius: 1px; background: #3b2a1c; box-shadow: inset 0 1px 1px #000, 0 1px 0 rgba(255,255,255,.35); }
+body.hp-body .hp-ansicht button:active, body.hp-body .hp-bank button:active, body.hp-body #muster .pill:active, body.hp-body #muster .seg2 button:active,
+body.hp-body #looper .pill:active, body.hp-body #looper .seg2 button:active, body.hp-body .hp-ktasten .pill:active, body.hp-body .hp-bpmb:active, body.hp-body .hp-tap:active {
+    transform: translateY(3px); box-shadow: 0 0 0 #4b4a43, 0 1px 2px rgba(0,0,0,.4), inset 0 2px 4px rgba(0,0,0,.3) !important; }
+/* aktiv = LED an (Taste bleibt grau) */
+body.hp-body .hp-ansicht button.on::before, body.hp-body .hp-bank button.on::before, body.hp-body #muster .pill.on::before, body.hp-body #muster .seg2 button.on::before, body.hp-body #muster .pill[aria-pressed="true"]::before,
+body.hp-body #looper .seg2 button.on::before, body.hp-body #looper .pill[aria-pressed="true"]::before, body.hp-body #looper .pill.lauf::before, body.hp-body #modus button.on::before, body.hp-body .hp-ktasten .pill.on::before, body.hp-body .hp-snap.on::before,
+body.hp-body .hp-takt[aria-pressed="true"]::before { background: #ffb02e; box-shadow: 0 0 7px 2px rgba(255,160,20,.9), inset 0 0 2px #fff; }
+body.hp-body .hp-ansicht button.on, body.hp-body .hp-bank button.on, body.hp-body #muster .seg2 button.on, body.hp-body #muster .pill.on, body.hp-body #muster .mu-vel .pill.on,
+body.hp-body #looper .seg2 button.on, body.hp-body #looper .pill[aria-pressed="true"], body.hp-body #modus button.on, body.hp-body .hp-snap.on { color: #262520 !important; }
+body.hp-body .hp-ansicht button.on, body.hp-body .hp-bank button.on, body.hp-body #muster .seg2 button.on, body.hp-body #muster .pill.on, body.hp-body #muster .mu-vel .pill.on,
+body.hp-body #looper .seg2 button.on, body.hp-body #looper .pill[aria-pressed="true"], body.hp-body #modus button.on, body.hp-body .hp-snap.on {
+    background: linear-gradient(#cfcfca, #9d9d97 85%, #8c8c86) !important; }
+body.hp-body .hp-ansicht button.on { background: linear-gradient(#e9e3cc, #c8bfa3 85%, #b6ad90) !important; }
+/* rote LED für Stumm und Sperre */
+body.hp-body #k-mute.on::before, body.hp-body #lo-t1-mute[aria-pressed="true"]::before, body.hp-body .lo-lock[aria-pressed="true"]::before, body.hp-body #muster .mu-mute[aria-pressed="true"]::before { background: #ff3b30; box-shadow: 0 0 7px 2px rgba(255,50,40,.9); }
+body.hp-body #k-mute.on { background: linear-gradient(#d6d6d1, #a4a49e 85%, #92928c) !important; color: #262520 !important; }
+/* Transporttasten (Kopf und Decks): farbig, mit Symbol, REC mit LED */
+body.hp-body .hp-fahrt .pill, body.hp-body #looper .pill.lo-play, body.hp-body #looper .pill.lo-rec, body.hp-body #looper .pill#lo-t2-play { border-radius: 4px !important; border: 1px solid #2d2c27 !important; box-shadow: 0 3px 0 #3b3a33, 0 5px 4px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.5) !important; text-transform: uppercase; }
+body.hp-body #looper .pill.lo-play, body.hp-body #looper .pill#lo-t2-play:not(:disabled) { background: linear-gradient(#7fdc96, #3fae5c) !important; color: #06240f !important; }
+body.hp-body #looper .pill.lo-rec { background: linear-gradient(#ff6b5f, #d3281f) !important; color: #fff !important; text-shadow: 0 -1px 0 rgba(0,0,0,.35); }
+body.hp-body #looper .pill.lo-rec.danger { background: linear-gradient(#ffe27a, #f2b61c) !important; color: #3a2600 !important; }
+body.hp-body #looper .pill.lo-rec::before, body.hp-body #looper .pill.lo-play::before { display: none; }
+body.hp-body #looper .pill.lo-rec, body.hp-body #looper .pill.lo-play { padding-top: 0 !important; }
+body.hp-body #looper .pill.lo-gen { background: linear-gradient(#c9a4ff, #a855f7) !important; color: #1b0838 !important; padding-top: 0 !important; } body.hp-body #looper .pill.lo-gen::before { display: none; }
+body.hp-body #looper .pill.danger:not(.lo-rec):not(.lo-gen) { background: linear-gradient(#ff8a80, #d8322a) !important; color: #fff !important; }
+/* Sperre ohne Emoji: Beschriftung LOCK */
+.lo-lock { font-size: 0 !important; } .lo-lock::after { content: "LOCK"; font: 700 .58rem var(--font); letter-spacing: .06em; color: #262520; }
+/* Fader: Schlitz mit Skala, Kappe mit Rille */
+.hp-kvol input[type=range]::-webkit-slider-thumb, #looper input[type=range]::-webkit-slider-thumb { width: 18px; height: 28px; margin-top: -10px; border-radius: 3px; border: 1px solid #111;
+    background: linear-gradient(#0000 0 44%, #1a1a1a 44% 56%, #0000 56%), linear-gradient(90deg, #6f6f6f, #e4e4e4 40%, #b0b0b0 60%, #6a6a6a); box-shadow: 0 3px 4px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.5); }
