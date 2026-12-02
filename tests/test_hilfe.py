@@ -184,6 +184,43 @@ class HilfePageTests(unittest.TestCase):
         self.assertEqual(self.errors, []); self.assertEqual(self.outside, [])           # no network for this
         ctx.close()
 
+    def ai_page(self, chat):
+        ctx, page = self.sem_page(tags=("gemma2:2b", "embeddinggemma:latest"))
+        base = ollama_routes(self, tags=("gemma2:2b", "embeddinggemma:latest"))
+        def h(route):
+            if route.request.url.endswith("/api/chat"):
+                self.chats.append(json.loads(route.request.post_data or "{}")); return chat(route)
+            return base(route)
+        page.unroute("**/localhost:11434/**"); page.route("**/localhost:11434/**", h)
+        return ctx, page
+
+    def test_write_answer_with_button_streams_checks_chapters_and_falls_back(self):
+        self.chats = []
+        def ok(route):
+            lines = [{"message": {"content": "Tippe auf Exportieren [C22] "}, "done": False}, {"message": {"content": "und erfundene [C99] bleibt weg."}, "done": False}, {"done": True}]
+            route.fulfill(status=200, content_type="application/x-ndjson", body="\n".join(json.dumps(x) for x in lines) + "\n")
+        ctx, page = self.ai_page(ok)
+        page.fill("#q", "Wie sichere ich alle meine Daten?"); page.click("#go"); page.wait_for_selector(".hl-k")
+        self.assertEqual(self.chats, [])                                              # not before the button
+        page.wait_for_selector("#ai-go"); page.click("#ai-go")
+        page.wait_for_selector(".hl-at", timeout=15000)
+        page.wait_for_function("document.querySelector('.hl-at') && document.querySelector('.hl-at').textContent.includes('bleibt weg')", timeout=15000)
+        txt = page.inner_text(".hl-at"); self.assertIn("Exportieren", txt); self.assertNotIn("C99", txt)
+        self.assertIn("gemma2:2b", page.inner_text("#antwort")); self.assertIn("irren", page.inner_text("#antwort"))
+        body = self.chats[-1]; self.assertTrue(body["stream"]); self.assertIn("Auszüge aus dem Handbuch", json.dumps(body["messages"], ensure_ascii=False))
+        self.assertIn("Frage: Wie sichere", json.dumps(body["messages"], ensure_ascii=False))
+        self.assertEqual(page.locator(".hl-k").count() > 0, True)                      # the cards stay
+        self.assertEqual(self.errors, []); ctx.close()
+
+    def test_write_answer_failure_keeps_cards_and_explains(self):
+        self.chats = []
+        ctx, page = self.ai_page(lambda route: route.fulfill(status=500, body="boom"))
+        page.fill("#q", "Wie sichere ich alle meine Daten?"); page.click("#go"); page.wait_for_selector("#ai-go"); page.click("#ai-go")
+        page.wait_for_selector("#antwort .hl-n", timeout=15000)
+        self.assertIn("nicht geantwortet", page.inner_text("#antwort")); self.assertGreater(page.locator(".hl-k").count(), 0)
+        self.assertEqual(page.locator("#ai-go").count(), 1)                            # can be tried again
+        ctx.close()
+
 
 if __name__ == "__main__":
     unittest.main()

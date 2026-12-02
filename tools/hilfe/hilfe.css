@@ -29,3 +29,8 @@
 .hl-n small { display: inline-block; margin-right: 8px; font-size: .75rem; }
 .hl-sel { display: block; margin: 10px 0 0; font-size: .75rem; color: var(--sub); }
 .hl-sel select { display: block; width: 100%; margin-top: 4px; min-height: 40px; padding: 0 8px; border-radius: 10px; border: 1px solid var(--ol); background: var(--card); color: var(--txt); font: inherit; font-size: .85rem; }
+.hl-antwort { margin: 4px 0 12px; }
+.hl-antwort:empty { display: none; }
+.hl-ai { padding: 12px; margin: 0 0 8px; border-radius: 14px; background: var(--card); border: 1px solid var(--acc); }
+.hl-at { margin: 0 0 6px; font-size: .9rem; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+.hl-ai small { display: block; margin-top: 6px; font-size: .72rem; color: var(--sub); }

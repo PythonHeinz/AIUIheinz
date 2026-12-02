@@ -2,23 +2,27 @@
  * Treffer sind Kapitelkarten mit Auszug, Stand und Pfad; Tippen öffnet das Kapitel im Handbuch (/tools/handbuch/index.html?k=<id>).
  * Steht nichts im Handbuch, sagt die Seite das. Optional (Schalter, Standard aus): Suche nach Bedeutung über lib/embed/ (lokaler Index, nur nach Bestätigung aufgebaut). Es geht nichts nach außen. ES module, keine Kreise. */
 import { HeinzProviders as PV } from '/lib/providers.js';
-import { laden, sucheHybrid, setzeBedeutung, quelle, stand, vorschlaege } from '/lib/hilfe/index.js';
+import { beantworte } from '/lib/hilfe/antwort.js';
+import { laden, sucheHybrid, setzeBedeutung, quelle, stand, vorschlaege, module } from '/lib/hilfe/index.js';
 
 const Heinz = window.Heinz;
 const D = {
     en: { sub: 'ask heinz', intro: 'Ask in your own words. The answer comes from the manual on this device, no model needed. The manual is written in German so far.', ph: 'e.g. How do I attach a photo?', go: 'Search',
         loading: 'Loading the manual …', fail: 'The manual could not be loaded ({m}).', none: 'Nothing about this in the manual. Try other words, or open the manual.', open: 'Open manual', hint: 'Try asking', folgt: 'The chapter for this is not written yet: {t}.', ch: 'Chapter', more: 'Possibly related', ctx: 'Asked from {t}', ctxOff: 'Search everything',
         sem: 'Search by meaning', semOff: 'off', semOn: 'on', semBuild: 'Index is built on this device', semNeed: 'Building the index needs an embedding model on this device (about 274 MB to 1.3 GB, depending on the model) and about {s} of storage. The manual has {n} passages; on the Pixel 9 Pro this took about 40 seconds. Nothing leaves the device.', semGo: 'Build index', semCancel: 'Cancel', semStop: 'Stop', semProg: 'Building … {a} of {b}', semDone: 'Index is ready.', semStopped: 'Stopped. The index is incomplete and not used yet; switching on again resumes.', semNoModel: 'No embedding model found. Load one in Ollama or LiteRT-LM first (see Setup). Meaning search stays off.', semErr: 'Meaning search failed ({m}). Word search keeps working.', semDel: 'Delete index', semStale: 'The manual has changed; the index must be rebuilt.', semNoLib: 'Meaning search is not available in this version.', miss: 'Not found?', missDone: 'Saved on this device. Thanks.', missCopy: 'Copy list ({n})', missCopied: 'List copied.', byMeaning: 'also by meaning',
+        ai: 'Write an answer', aiBusy: 'Writing …', aiStop: 'Stop', aiWith: 'with {m}', aiNote: 'Written by a model from the passages above. It can be wrong; check the chapter.', aiNoModel: 'No model available. Start Ollama or LiteRT-LM, or switch on "Allow online".', aiErr: 'The model did not answer ({m}). The chapters above still apply.', aiStopped: 'Stopped.', aiModel: 'Model for the answer', aiRead: 'Chapters used',
         semModel: 'Engine and model for the index', semNoList: 'No embedding model found on Ollama or LiteRT-LM.', semResume: 'Continue building', semPart: 'Index incomplete ({a} of {b}).', semStart: 'Starting … the engine loads the model first.', semSec: '{s} s running', semWith: 'with {m}' },
     de: { sub: 'frag heinz', intro: 'Frag in eigenen Worten. Die Antwort kommt aus dem Handbuch auf diesem Gerät, ein Modell ist nicht nötig. Das Handbuch liegt bisher nur auf Deutsch vor.', ph: 'z. B. Wie hänge ich ein Foto an?', go: 'Suchen',
         loading: 'Handbuch wird geladen …', fail: 'Das Handbuch konnte nicht geladen werden ({m}).', none: 'Dazu steht nichts im Handbuch. Versuche andere Wörter oder öffne das Handbuch.', open: 'Handbuch öffnen', hint: 'Zum Beispiel fragen', folgt: 'Das Kapitel dazu ist noch nicht geschrieben: {t}.', ch: 'Kapitel', more: 'Vielleicht verwandt', ctx: 'Gefragt aus {t}', ctxOff: 'Überall suchen',
         sem: 'Suche nach Bedeutung', semOff: 'aus', semOn: 'an', semBuild: 'Der Index wird auf diesem Gerät gebaut', semNeed: 'Zum Aufbau des Index braucht es ein Einbettungsmodell auf diesem Gerät (rund 274 MB bis 1,3 GB, je nach Modell) und etwa {s} Speicher. Das Handbuch hat {n} Abschnitte; auf dem Pixel 9 Pro dauerte das etwa 40 Sekunden. Es verlässt nichts das Gerät.', semGo: 'Index aufbauen', semCancel: 'Abbrechen', semStop: 'Stoppen', semProg: 'Aufbau … {a} von {b}', semDone: 'Der Index ist bereit.', semStopped: 'Gestoppt. Der Index ist unvollständig und wird noch nicht genutzt; beim erneuten Einschalten geht es weiter.', semNoModel: 'Kein Einbettungsmodell gefunden. Lade zuerst eins in Ollama oder LiteRT-LM (siehe Einrichtung). Die Suche nach Bedeutung bleibt aus.', semErr: 'Die Suche nach Bedeutung ist fehlgeschlagen ({m}). Die Wortsuche funktioniert weiter.', semDel: 'Index löschen', semStale: 'Das Handbuch hat sich geändert; der Index muss neu gebaut werden.', semNoLib: 'Die Suche nach Bedeutung gibt es in dieser Version nicht.', miss: 'Nicht gefunden?', missDone: 'Auf diesem Gerät gemerkt. Danke.', missCopy: 'Liste kopieren ({n})', missCopied: 'Liste kopiert.', byMeaning: 'auch nach Bedeutung',
+        ai: 'Antwort formulieren', aiBusy: 'Schreibt …', aiStop: 'Stoppen', aiWith: 'mit {m}', aiNote: 'Von einem Modell aus den Abschnitten oben formuliert. Es kann sich irren; prüfe das Kapitel.', aiNoModel: 'Kein Modell erreichbar. Starte Ollama oder LiteRT-LM oder schalte „Online erlauben“ ein.', aiErr: 'Das Modell hat nicht geantwortet ({m}). Die Kapitel oben gelten weiter.', aiStopped: 'Gestoppt.', aiModel: 'Modell für die Antwort', aiRead: 'Verwendete Kapitel',
         semModel: 'Engine und Modell für den Index', semNoList: 'Weder Ollama noch LiteRT-LM meldet ein Einbettungsmodell.', semResume: 'Aufbau fortsetzen', semPart: 'Index unvollständig ({a} von {b}).', semStart: 'Startet … die Engine lädt zuerst das Modell.', semSec: '{s} s Laufzeit', semWith: 'mit {m}' }
 };
 const t = (k, v) => Heinz.t(D, k, v);
 const $ = (id) => document.getElementById(id);
 const esc = (s) => Heinz.esc(s);
-const state = { frage: '', ergebnis: null, bereit: false, fehler: '', von: '', vonName: null, vonEntry: '', sem: { modelle: [], wahl: 0, wahlText: '', teil: null, t0: 0, gesamt: 0, lib: null, anbieter: null, zustand: 'aus', plan: null, bau: null, meldung: '', fort: null, token: 0 }, nr: 0, vermisst: false, kopiert: false };
+const state = { frage: '', ergebnis: null, bereit: false, fehler: '', von: '', vonName: null, vonEntry: '', sem: { modelle: [], wahl: 0, wahlText: '', teil: null, t0: 0, gesamt: 0, lib: null, anbieter: null, zustand: 'aus', plan: null, bau: null, meldung: '', fort: null, token: 0 }, nr: 0, vermisst: false, kopiert: false,
+    ai: { modelle: null, wahl: 0, ac: null, text: '', ergebnis: null, fehler: '', laeuft: false, nr: 0 } };
 const VERMISST = 'heinz_hilfe_vermisst';
 const vermisstListe = () => { const l = Heinz.lsGet(VERMISST, []); return Array.isArray(l) ? l : []; };
 const VON_OK = /^[a-z0-9_-]{1,40}$/;   // werkzeug id from ?von=, never put into HTML unchecked
@@ -46,7 +50,7 @@ function render() {
         if (r.zustand === 'ok' && r.folgt.length) h += '<div class="hl-n">' + esc(t('folgt', { t: r.folgt.map(x => x.id + ' ' + x.titel).join(', ') })) + '</div>';
     }
     $('treffer').innerHTML = h;
-    renderSem(); renderVermisst();
+    renderSem(); renderVermisst(); renderAi();
 }
 
 const fmtMB = (b) => b >= 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB';
@@ -68,6 +72,43 @@ function renderSem() {
     if (m.meldung) h += '<div class="hl-n" id="sem-msg">' + esc(m.meldung) + '</div>';
     if (m.lib && !m.bau && !m.plan && (z === 'bereit' || z === 'veraltet' || z === 'aufbau')) h += '<div class="hl-btns"><button type="button" class="pill" id="sem-del">' + esc(t('semDel')) + '</button></div>';
     $('sem').innerHTML = h;
+}
+function renderAi() {
+    const a = state.ai, r = state.ergebnis, ok = r && r.treffer && r.treffer.length;
+    if (!ok) { $('antwort').innerHTML = ''; return; }
+    const w = a.modelle && a.modelle[a.wahl], wt = w ? w.provider + ' · ' + w.model : '';
+    let h = '';
+    if (a.laeuft) h += '<div class="hl-ai"><p class="hl-at">' + esc(a.text || t('aiBusy')) + '</p><div class="hl-btns"><button type="button" class="pill" id="ai-stop">' + esc(t('aiStop')) + '</button><small>' + esc(t('aiWith', { m: wt })) + '</small></div></div>';
+    else if (a.ergebnis && a.ergebnis.zustand === 'ok') h += '<div class="hl-ai"><p class="hl-at">' + esc(a.ergebnis.text) + '</p><div class="hl-btns">' + a.ergebnis.verweise.map(id => '<button type="button" class="pill" data-id="' + esc(id) + '">' + esc(id) + '</button>').join('') + '</div><small>' + esc(t('aiNote') + ' ' + t('aiWith', { m: wt })) + '</small></div>';
+    else if (a.fehler) h += '<div class="hl-n">' + esc(a.fehler) + '</div>';
+    if (!a.laeuft) h += '<div class="hl-btns"><button type="button" class="pill acc" id="ai-go"' + (a.modelle && !a.modelle.length ? ' disabled' : '') + '>' + esc(t('ai')) + '</button>' +
+        (a.modelle && a.modelle.length > 1 ? '<label class="hl-sel">' + esc(t('aiModel')) + '<select id="ai-model">' + a.modelle.map((x, i) => '<option value="' + i + '"' + (i === a.wahl ? ' selected' : '') + '>' + esc(x.provider + ' · ' + x.model) + '</option>').join('') + '</select></label>' : '') + '</div>';
+    $('antwort').innerHTML = h;
+}
+async function aiModelle() {
+    const a = state.ai; if (a.modelle) return;
+    const liste = [];
+    for (const p of PV.list()) {
+        if (!(p.local || PV.onlineAllowed())) continue;
+        try { const ms = await Promise.race([PV.models(p.id), new Promise((_, no) => setTimeout(() => no(new Error('zeit')), 2500))]); (ms || []).forEach(m => liste.push({ provider: p.id, model: typeof m === 'string' ? m : (m.id || m.name || '') })); } catch (e) { /* Engine nicht erreichbar */ }
+    }
+    a.modelle = liste.filter(x => x.model);
+    const gem = Heinz.lsGet('heinz_hilfe_modell', null) || PV.activeModel();
+    const i = gem ? a.modelle.findIndex(x => x.provider === gem.provider && x.model === gem.model) : -1;
+    a.wahl = i >= 0 ? i : 0;
+}
+async function aiStart() {
+    const a = state.ai, r = state.ergebnis; if (a.laeuft || !r) return;
+    await aiModelle();
+    const w = a.modelle[a.wahl]; if (!w) { a.fehler = t('aiNoModel'); renderAi(); return; }
+    Heinz.lsSet('heinz_hilfe_modell', w); a.ac = new AbortController(); a.laeuft = true; a.text = ''; a.ergebnis = null; a.fehler = ''; const nr = ++a.nr; renderAi();
+    const rt = PV.runtime(w.provider, w.model);
+    const ergebnis = await beantworte(state.frage, r.treffer, module(), { sprache: Heinz.lang === 'de' ? 'de' : 'en', signal: a.ac.signal, onDelta: (d, all) => { if (nr === a.nr) { a.text = all; renderAi(); } },
+        chat: async (req) => { await PV.prepare(w.provider, w.model); return PV.chat(w.provider, Object.assign({ model: w.model, options: rt.options, keepAlive: rt.keepAlive }, req, { options: rt.options })); } });
+    if (nr !== a.nr) return;
+    a.laeuft = false; a.ac = null;
+    if (ergebnis.zustand === 'ok') a.ergebnis = ergebnis; else if (ergebnis.zustand === 'abgebrochen') a.fehler = t('aiStopped'); else a.fehler = t('aiErr', { m: ergebnis.fehler ? ergebnis.fehler.kind + (ergebnis.fehler.message ? ': ' + ergebnis.fehler.message : '') : '' });
+    renderAi();
 }
 function renderVermisst() {
     const n = vermisstListe().length;
@@ -138,6 +179,7 @@ async function semLoesche() { const m = state.sem; if (!m.lib) return; try { awa
 
 async function frage(text) {
     state.frage = String(text || '').trim(); $('q').value = state.frage; state.vermisst = false;
+    if (state.ai.ac) state.ai.ac.abort(); Object.assign(state.ai, { laeuft: false, text: '', ergebnis: null, fehler: '' }); state.ai.nr++;
     const nr = ++state.nr;
     const o = { max: 4, sprache: Heinz.lang === 'de' ? 'de' : 'en', geprueft: geprueft(), bevorzuge: state.von ? ['werkzeug:' + state.von] : [] };
     let erg = null; if (state.frage) { try { erg = await sucheHybrid(state.frage, o); } catch (e) { erg = null; } }
@@ -159,6 +201,8 @@ async function main() {
     $('sem').addEventListener('change', function (e) { if (e.target.id !== 'sem-sw') return; if (e.target.checked) semAn(); else { semAus(false); renderSem(); if (state.frage) frage(state.frage); } });
     $('sem').addEventListener('click', function (e) { const id = (e.target.closest('button') || {}).id; if (id === 'sem-go') semBaue(); else if (id === 'sem-cancel') { const m = state.sem; m.plan = null; semAus(false); renderSem(); } else if (id === 'sem-stop') { if (state.sem.bau) state.sem.bau.abort(); } else if (id === 'sem-del') semLoesche(); else if (id === 'sem-resume') semPlan(); });
     $('sem').addEventListener('input', function (e) { if (e.target.id === 'sem-model') state.sem.wahl = +e.target.value; });
+    $('antwort').addEventListener('click', function (e) { const b = e.target.closest('button'); if (!b) return; if (b.id === 'ai-go') aiStart(); else if (b.id === 'ai-stop') { if (state.ai.ac) state.ai.ac.abort(); } else if (b.getAttribute('data-id')) location.href = '/tools/handbuch/index.html?k=' + encodeURIComponent(b.getAttribute('data-id')); });
+    $('antwort').addEventListener('input', function (e) { if (e.target.id === 'ai-model') state.ai.wahl = +e.target.value; });
     $('vermisst').addEventListener('click', function (e) { const id = (e.target.closest('button') || {}).id; if (id === 'miss') merkeVermisst(); else if (id === 'miss-copy') kopiereVermisst(); });
     Heinz.onLang(function () { if (state.frage) frage(state.frage); else render(); });
     const r = await laden(); state.bereit = r.zustand === 'bereit'; state.fehler = r.fehler || '';

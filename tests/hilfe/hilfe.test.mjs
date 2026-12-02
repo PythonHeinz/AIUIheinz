@@ -132,3 +132,34 @@ test('Hybrid: leer und „folgt“ entscheidet allein die Wortsuche, die Bedeutu
     r = await sucheHybrid('Wie lege ich Heinz UI als App auf den Startbildschirm?', { index: ix }); assert.equal(r.zustand, 'folgt'); assert.equal(r.treffer.length, 0);
     setzeBedeutung(null);
 });
+
+// ---- Phase 2: Antwort formulieren (lib/hilfe/antwort.js), Modell simuliert ----
+import { baueAufforderung, beantworte, verweiseIn } from '../../lib/hilfe/antwort.js';
+const trf = [{ id: 'C27', titel: 'Wissen nutzen', abschnitt: 'Schalter', auszug: 'kurz', pfad: 'Heinz Chat › Wissen' }, { id: 'C33', titel: 'Fragen', abschnitt: 'x', auszug: 'Auszug C33' }];
+const mod = [{ id: 'C27', abschnitt: 'Schalter', text: 'Der Schalter Wissen holt Auszüge vor dem Senden.' }, { id: 'C27', abschnitt: 'Anderes', text: 'nicht dieser' }];
+
+test('Antwort: Aufforderung enthält nur Auszüge, Frage und kurzen Systemtext', () => {
+    const a = baueAufforderung('Wie schalte ich Wissen ein?', trf, mod, { sprache: 'de' });
+    assert.deepEqual(a.quellen.map(q => q.id), ['C27', 'C33']);
+    const u = a.messages[0].content; assert.match(u, /\[C27\] Wissen nutzen/); assert.match(u, /holt Auszüge vor dem Senden/); assert.doesNotMatch(u, /nicht dieser/);
+    assert.match(u, /Auszug C33/); assert.match(u, /Frage: Wie schalte/); assert.match(a.system, /ausschließlich/); assert.ok(a.system.length < 500);
+    assert.match(baueAufforderung('q', trf, mod, { sprache: 'en' }).system, /only the manual excerpts/);
+});
+
+test('Antwort: Ablauf ok, erfundene Verweise fliegen raus, Streaming, Abbruch, Fehler, ohne Treffer kein Modell', async () => {
+    let gefragt = 0, deltas = '';
+    const modell = (antwort) => async (req) => { gefragt++; for (const w of antwort.split(' ')) req.onDelta(w + ' '); return {}; };
+    const r = await beantworte('Frage', trf, mod, { chat: modell('Schalte Wissen ein [C27] und lies [C99].'), onDelta: (d) => { deltas += d; } });
+    assert.equal(r.zustand, 'ok'); assert.deepEqual(r.verweise, ['C27']); assert.deepEqual(r.unbekannt, ['C99']); assert.doesNotMatch(r.text, /C99/); assert.match(deltas, /Schalte/);
+    const kein = await beantworte('Frage', trf, mod, { chat: modell('Ohne Verweis.') });
+    assert.deepEqual(kein.verweise, ['C27']);                                     // ohne Verweis: das erste gesendete Kapitel
+    const fehl = await beantworte('Frage', trf, mod, { chat: async () => { throw Object.assign(new Error('weg'), { kind: 'verbindung', code: 'NET' }); } });
+    assert.equal(fehl.zustand, 'fehler'); assert.equal(fehl.fehler.kind, 'verbindung');
+    const ac = new AbortController(); ac.abort();
+    const ab = await beantworte('Frage', trf, mod, { signal: ac.signal, chat: async () => { throw Object.assign(new Error('x'), { name: 'AbortError' }); } });
+    assert.equal(ab.zustand, 'abgebrochen');
+    const n = gefragt; const leer = await beantworte('Frage', [], mod, { chat: modell('x') });
+    assert.equal(leer.zustand, 'fehler'); assert.equal(gefragt, n);               // ohne Auszüge wird kein Modell gefragt
+    assert.equal((await beantworte('Frage', trf, mod, { chat: async () => ({}) })).fehler.kind, 'format');   // leere Antwort
+    assert.deepEqual(verweiseIn('[C1] [X] [C1] [D2]', ['C1']), { verweise: ['C1'], unbekannt: ['D2'] });
+});
