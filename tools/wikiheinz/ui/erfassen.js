@@ -74,6 +74,7 @@ async function fotos(dateien) {
         if (teile.length) { const f = $('c-roh'); f.value = (f.value.trim() ? f.value.trim() + '\n\n' : '') + teile.join('\n\n'); f.focus(); } else if (fehler.hidden) { fehler.hidden = false; fehler.textContent = t('capPhotoEmpty'); }
     } catch (e) { if (ac.signal.aborted) msg(t('capAborted'), 'warn'); else { fehler.hidden = false; fehler.textContent = kiFehler(e); } }
     ac = null; sperre(false);
+    if (teile.length) mitKi();                                                  // gelesenen Text gleich sortieren; „Zurück“ führt zum Rohtext zum Prüfen
 }
 async function speichern() {
     const titel = $('c-titel').value.trim(); if (!titel) { msg(t('needTitle'), 'err'); return; }

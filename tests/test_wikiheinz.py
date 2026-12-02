@@ -447,9 +447,9 @@ class WikiUiTests(unittest.TestCase):
         try:
             page.click("#tabs [data-tab=erfassen]")
             page.set_input_files("#c-fotodatei", [{"name": "a.png", "mimeType": "image/png", "buffer": png}, {"name": "b.png", "mimeType": "image/png", "buffer": png}])
-            page.wait_for_function("document.querySelector('#c-roh').value.split('3 Eier').length === 3", timeout=20000)
-            self.assertEqual(len(gesehen), 2)
-            for b in gesehen:
+            page.wait_for_selector("#c-vorschau:not([hidden])", timeout=20000)             # nach dem Lesen wird gleich sortiert
+            self.assertGreaterEqual(len(gesehen), 3)
+            for b in gesehen[:2]:
                 m = b["messages"][-1]; self.assertEqual(len(m["images"]), 1); self.assertTrue(len(m["images"][0]) > 50)
             self.assertEqual(self.outside, [])
         finally:

@@ -133,8 +133,8 @@ test('Fehlender Titel (nur Schritte, z. B. Fotos): Modell schlägt einen vor, Hi
 });
 
 test('Zeilenumbrüche aus Fotos werden zusammengeführt, echte Einzelzeilen bleiben', () => {
-    assert.deepEqual(fuegeUmbrueche(['Entferne die Cartridge', 'Der Deckel ist mit einer', 'Kreuzschlitzschraube #00 gesichert.', 'Ziehe die Abdeckung mit den Händen', 'vom Gehäuse.', 'Fertig']),
-        ['Entferne die Cartridge', 'Der Deckel ist mit einer Kreuzschlitzschraube #00 gesichert.', 'Ziehe die Abdeckung mit den Händen vom Gehäuse.', 'Fertig']);
+    assert.deepEqual(fuegeUmbrueche(['Entferne die Cartridge', 'Der Deckel ist mit einer', 'Kreuzschlitzschraube #00 gesichert.', 'Ziehe die Abdeckung mit den Händen', 'vom Gehäuse.', 'Ersatz für einen Kreuzschlitz-Schraubendreher', '#00 dienen soll.', 'Fertig']),
+        ['Entferne die Cartridge', 'Der Deckel ist mit einer Kreuzschlitzschraube #00 gesichert.', 'Ziehe die Abdeckung mit den Händen vom Gehäuse.', 'Ersatz für einen Kreuzschlitz-Schraubendreher #00 dienen soll.', 'Fertig']);
     const r = erfasse(readFileSync(new URL('./screenshots-beispiel.txt', import.meta.url), 'utf8'), { typ: 'anleitung' });
     assert.match(r.inhalt, /- Der Deckel zum Akkufach ist mit einer Kreuzschlitzschraube #00 gesichert\./); assert.match(r.inhalt, /- Ziehe die Rückabdeckung mit den Händen vom Gehäuse\./);
 });
