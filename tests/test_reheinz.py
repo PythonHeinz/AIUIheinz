@@ -40,7 +40,7 @@ class ReheinzPageTests(unittest.TestCase):
         pg.wait_for_selector("#rh-apk")
         self.assertEqual(pg.get_attribute("#rh-apk", "href"), APK)
         h = pg.get_attribute("#rh-open", "href")
-        for part in ("package=de.heinz.reheinz338", "action=android.intent.action.MAIN", "category=android.intent.category.LAUNCHER", "S.browser_fallback_url="):
+        for part in ("package=de.heinz.reheinz338", "scheme=reheinz338", "S.browser_fallback_url="):
             self.assertIn(part, h)
         en = pg.inner_text("#rh-open")
         pg.evaluate("Heinz.setLang ? Heinz.setLang('de') : null")

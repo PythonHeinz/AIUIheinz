@@ -615,7 +615,7 @@ Nach `git pull` und `bash start.sh`: Hub › Werkzeuge › heinzPAD.
 Die Web-Fassung (RH0, RH1) ist entfernt. Die Kachel verweist auf die native App.
 - [ ] RH2.1: Hub › Werkzeuge › ReHeinz zeigt die Infoseite; EN und DE umschalten: alle Texte vorhanden.
 - [ ] RH2.2: „APP HERUNTERLADEN (APK)“ öffnet die GitHub-Downloadseite im Browser.
-- [ ] RH2.3: Ist die App installiert, startet „APP ÖFFNEN“ sie; ist sie nicht installiert, landet man auf der GitHub-Downloadseite (kein Play Store).
+- [ ] RH2.3: Zuerst die App auf Build ab 02.12.2026 abends aktualisieren (neuer Aufruf `reheinz338://open`, ältere Builds kennen ihn nicht). Ist die App installiert, startet „APP ÖFFNEN“ sie; ist sie nicht installiert, landet man auf der GitHub-Downloadseite (kein Play Store).
 **Ergebnis:** steht aus.
 
 ## SI Sicherung der Browserdaten auf dem Server (Strang AIUIheinz-Portierung, 01.12.2026, nur simuliert getestet; nichts am Gerät)
