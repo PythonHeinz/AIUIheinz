@@ -4,8 +4,11 @@ Ziel: Die Dokumentation der App ist zugleich Wiki für WikiHeinz. Man liest sie 
 
 ## Ablauf
 1. Der Handbuch-Strang schreibt Kapitel in `docs/benutzer/` mit der festen Vorlage (`_vorlage.md`). Die Vorlage ist die Taxonomie, nichts erfinden.
-2. `python3 tools/wikiheinz/make_handbuch_wiki.py` baut daraus `docs/meinwiki/heinz-handbuch.json` (Format `wikiheinz-1`). Die Datei gehört zum Commit des Kapitels.
-3. Am Handy: WikiHeinz › Mein Wiki › Wiederherstellen. Danach in Stöbern suchen, im docHeinz-Knopf als Buch lesen, im Chat mit „Wissen“ fragen.
+2. Am Ende jedes Laufs (auch bei Korrekturen): `python3 tools/wikiheinz/make_handbuch_wiki.py`. Das Skript baut `docs/meinwiki/heinz-handbuch.json` (Format `wikiheinz-1`) mit allen Kapiteln als fertige Module, einer Startseite „Heinz Handbuch – Inhalt“ und Weiter/Zurück-Links. Die Datei gehört in denselben Commit wie das Kapitel. Das Skript liest die Kapitel nur, es ändert sie nicht.
+3. Neues Kapitel: Der Strang trägt es in `docs/benutzer/manifest.json` ein (die Reihenfolge ergibt sich aus Buchstabe und Nummer der Kapitel-ID). Fehlt eine Kopfzeile der Vorlage, bricht das Skript ab, dann ist das Kapitel noch nicht fertig.
+4. Am Handy: `git pull`, Datei nach Downloads kopieren, WikiHeinz › **Quellen** › Datei importieren. Das Handbuch ist eine eigene, schreibgeschützte Quelle „Heinz Handbuch“ (nicht Teil von Mein Wiki). Ein erneuter Import ersetzt die alte Fassung. Danach in Stöbern suchen, Kapitel mit Schritt-Karten lesen, im Chat mit „Wissen“ fragen. Löschen: Quellen › Quelle löschen.
+
+Mein Wiki ist für selbst gesammelte Wissenseinheiten. Das Handbuch gehört nicht dorthin.
 
 ## Abbildung Vorlage → Wiki
 | Kapitel (Kopfdaten) | Seite |
