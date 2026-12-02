@@ -93,3 +93,9 @@ header .ring.wh-status { border-color: var(--s, var(--blue)); background: color-
 .wh-m-hinweis { border-left: 4px solid var(--pri, #2f6fed); padding: 2px 10px; background: rgba(47, 111, 237, .06); }
 .wh-details > summary { cursor: pointer; padding: 6px 0; }
 .wh-pre { white-space: pre-wrap; word-break: break-word; font-size: .8rem; max-height: 40vh; overflow: auto; margin: 4px 0; padding: 8px; border: 1px solid var(--line, #d0d0d0); border-radius: 8px; }
+.wh-kzs { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 12px; }
+.wh-kzs > div { border: 1px solid var(--line, #d0d0d0); border-radius: 10px; padding: 4px 10px; }
+.wh-kzs dt { font-size: .75rem; opacity: .7; } .wh-kzs dd { margin: 0; font-weight: 600; }
+.wh-gal { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+.wh-gal figure { margin: 0; position: relative; } .wh-gal img { height: 110px; width: auto; max-width: 46vw; object-fit: cover; border-radius: 8px; display: block; }
+.wh-gal button { position: absolute; top: 4px; right: 4px; width: 28px; height: 28px; border-radius: 50%; border: 0; background: rgba(0,0,0,.65); color: #fff; }

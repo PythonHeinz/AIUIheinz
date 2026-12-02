@@ -1800,3 +1800,8 @@ Wunsch des Entwicklers: kleine Anleitungen für ihn selbst im Wiki-Format, durch
 ### heinzPAD Etappe 4: Song als Mischpult (Strang AIUIheinz-Soundboard)
 - Hochformat: 8 Kanalzüge nebeneinander (Farbstreifen, runde Metalltasten M/S/●, senkrechter Fader, ⋯ öffnet Schublade mit Loop/Sperre/Leeren/Pan/Filter, jeweils nur eine offen). Darüber Mini-Zeitleiste (Blöcke antippen/setzen, Startmarke, Wischen) und die Palette. Querformat unverändert (Arrangement-Raster).
 - Doppeltes PLAY im Song ausgeblendet (`#so-play` bleibt für das Kopf-Panel im DOM). Tests angepasst; 43 grün, nur simuliert.
+### 2026-12-02 – WikiHeinz: Kennzahlen in Stöbern, Fotos eigener Seiten auf dem Server
+- Stöbern zeigt die Kennzahlen einer eigenen Seite als Chips (`#a-kz`).
+- Fotos aus dem Erfassen-Tab werden beim Speichern abgelegt: `PUT /api/wissen/bild?q=mein-wiki&n=f<hash>.jpg` (neu in `server.py`/`wissenserver.py`, vom Entwickler freigegeben; Endung, Dateikopf, max. 4 MiB, Schreibschutz mit `X-Heinz`, nie überschreiben, dasselbe Foto nur einmal). Ablage `data/wiki/bilder/mein-wiki/`; die Seite trägt `medien`, Stöbern zeigt die Galerie (`#a-medien`). Die Fotos sind nicht Teil des Mein-Wiki-JSON-Exports.
+- Fehler beim Bau: Upload-Pfad war relativ (`api/…`) und ging von `/tools/wikiheinz/` aus ins Leere; jetzt absolut.
+- Tests: Node 84, `test_wikiheinz` 27, `test_wissenserver` 11 grün; nur simuliert, nicht am Gerät geprüft.

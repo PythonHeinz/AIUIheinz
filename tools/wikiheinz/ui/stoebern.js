@@ -87,6 +87,9 @@ async function zeige() {
     $('a-titel').textContent = e.t; $('a-via').textContent = via ? t('redirectFrom', { v: via }) : '';
     $('a-text').innerHTML = mein ? (e.module && e.module.length ? rendereModule(e.module) : renderWiki(e.x)) : absaetze(e.x, cur.q);
     for (const im of $('a-text').querySelectorAll('.wh-fig img')) im.addEventListener('error', () => { const f = im.closest('figure'); if (f) f.remove(); });          // Bild nicht geladen (nicht auf dem Server): keine kaputte Fläche zeigen
+    const gal = $('a-medien'), med = mein ? (e.medien || []) : []; gal.hidden = !med.length;
+    gal.innerHTML = med.map(m => { const u = bildUrl(cur.q, m.datei); return '<figure><a href="' + attr(u) + '" target="_blank" rel="noopener"><img loading="lazy" src="' + attr(u) + '" alt="' + attr(m.caption || '') + '"></a></figure>'; }).join('');
+    for (const im of gal.querySelectorAll('img')) im.addEventListener('error', () => { const f = im.closest('figure'); if (f) f.remove(); });
     $('a-tools').hidden = !mein;
     const teile = [];
     if (mein) {
@@ -99,6 +102,7 @@ async function zeige() {
         const l = linkZu(q, e.t); if (l) teile.push('<a href="' + attr(l) + '" target="_blank" rel="noopener noreferrer">' + esc(t('openWiki')) + '</a>');
     }
     const k = karte(e, q);
+    $('a-kz').hidden = !k.kennzahlen.length; $('a-kz').innerHTML = k.kennzahlen.map(z => '<div><dt>' + esc(z.key) + '</dt><dd>' + esc(z.val + (z.einheit && !String(z.val).includes(z.einheit) ? ' ' + z.einheit : '')) + '</dd></div>').join('');
     teile.push(esc(t('type') + ': ' + t('typ_' + k.typ) + ' · ' + t('domain') + ': ' + (k.domaene ? t('dom_' + k.domaene) : t('noDomain')) + ' · ' + t('pageId') + ': ' + k.id));
     $('a-quelle').innerHTML = teile.join('<br>');
     zeigeVoll(cur); zeigeAuch(cur);

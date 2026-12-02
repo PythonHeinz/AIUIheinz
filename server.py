@@ -623,6 +623,21 @@ class Handler(SimpleHTTPRequestHandler):
             if err:
                 return self._json(400 if err != "too large" else 413, {"error": err})
             return self._json(200, {"ok": True, "key": key, "size": length})
+        if path == "/api/wissen/bild" and not SPEICHER_AUS:
+            if not self._guard_write():
+                return
+            w = None if wissenserver is None else wissenserver.wissen_fuer(DATA_DIR)
+            if not w:
+                return self._json(503, {"error": "wissen off"})
+            qs = parse_qs(urlparse(self.path).query)
+            try:
+                length = int(self.headers.get("Content-Length", "0"))
+            except ValueError:
+                return self._json(400, {"error": "bad length"})
+            if length > w.MAX_BILD:
+                return self._json(413, {"error": "too large"})
+            code, res = w.bild_speichern((qs.get("q") or [""])[0], (qs.get("n") or [""])[0], self.rfile.read(length))
+            return self._json(code, res)
         if not path.startswith("/api/files/"):
             return self._json(404, {"error": "unknown endpoint"})
         if not self._guard_write():

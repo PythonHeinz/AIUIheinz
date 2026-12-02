@@ -690,3 +690,4 @@ Voraussetzung: `git pull`, `bash start.sh`. Dateien aus `~/storage/downloads` na
 - HP1.45 Farbgebung: Editor, Looper, Song und Menü (☰) sind durchgehend creme/Blech statt grau; nur Displays, Matrix und Pads dunkel. Fällt noch etwas Graues auf?
 
 - HP1.46 Song-Pult (Hochformat): Zeitleiste oben (Clip/Pattern wählen, Takt antippen, Block erscheint), 8 Kanalzüge: Fader senkrecht gut zu bedienen? M/S/● reagieren, ⋯ öffnet Schublade; PLAY im Kopf startet den Song.
+- WH5d: Erfassen → Fotos einer Anleitung lesen lassen, speichern, in Mein Wiki öffnen: Die Fotos erscheinen als Galerie unter dem Text, eine Kennzahl (z. B. Zeitaufwand) als Chip. Gleiches Foto zweimal: nur eine Datei. (Nur simuliert getestet.)

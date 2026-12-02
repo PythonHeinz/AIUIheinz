@@ -346,7 +346,7 @@ class WikiUiTests(unittest.TestCase):
             page.wait_for_selector("#c-eingabe:not([hidden])")
             page.click("#tabs [data-tab=wiki]"); page.click(".wh-hit"); page.wait_for_selector("#v-art:not([hidden])")
             self.assertIn("Schritt 1", page.inner_text("#a-text")); self.assertIn("meinwiki:nintendo_ds_ruckabdeckung_austausch", page.inner_text("#a-quelle"))
-            self.assertEqual(page.locator("#a-text .wh-m-schritt").count(), 3)
+            self.assertEqual(page.locator("#a-text .wh-m-schritt").count(), 3); self.assertIn("Zeitaufwand", page.inner_text("#a-kz"))
             page.click("#tabs [data-tab=erfassen]"); page.fill("#c-roh", raw); page.click("#c-sortieren"); page.wait_for_selector("#c-vorschau:not([hidden])"); page.click("#c-save")
             page.wait_for_function("document.querySelector('#c-vorschau').hidden === false"); self.assertTrue(page.is_visible("#c-vorschau"), "doppelter Titel wird nicht überschrieben")
         finally:
@@ -435,7 +435,8 @@ class WikiUiTests(unittest.TestCase):
     def test_capture_reads_a_photo_into_the_raw_text_with_the_chosen_model(self):
         import base64
         png = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==")
-        ctx, page, be = self.open_asking()
+        srv = Server(speicher=True).start()
+        ctx, page, be = self.open_asking(server=srv)
         gesehen = []
         def chat(route):
             body = json.loads(route.request.post_data)
@@ -451,9 +452,14 @@ class WikiUiTests(unittest.TestCase):
             self.assertGreaterEqual(len(gesehen), 3)
             for b in gesehen[:2]:
                 m = b["messages"][-1]; self.assertEqual(len(m["images"]), 1); self.assertTrue(len(m["images"][0]) > 50)
+            self.assertEqual(page.locator("#c-fotos img").count(), 2)
+            page.fill("#c-titel", "Seite mit Foto"); page.click("#c-save"); page.wait_for_selector("#c-eingabe:not([hidden])")
+            page.click("#tabs [data-tab=wiki]"); page.click(".wh-hit"); page.wait_for_selector("#v-art:not([hidden])")
+            page.wait_for_function("document.querySelectorAll('#a-medien img').length === 2 && [...document.querySelectorAll('#a-medien img')].every(i => i.complete && i.naturalWidth > 0)", timeout=10000)
             self.assertEqual(self.outside, [])
+            self.assertEqual(len(os.listdir(os.path.join(srv.data, "wiki", "bilder", "mein-wiki"))), 1, "dasselbe Foto wird nur einmal abgelegt")
         finally:
-            ctx.close()
+            ctx.close(); srv.stop()
 
     def test_type_domain_and_id_of_my_pages_are_saved_and_shown(self):
         ctx, page = self.open()
@@ -493,14 +499,15 @@ class WikiUiTests(unittest.TestCase):
             finally:
                 ctx.close()
 
-    def open_asking(self, **kw):
+    def open_asking(self, server=None, **kw):
+        base = (server or self.server).base
         ctx = self.browser.new_context(viewport={"width": 426, "height": 803})
         page = ctx.new_page()
         self.outside = []
-        page.on("request", lambda r: self.outside.append(r.url) if not (r.url.startswith(self.server.base) or "localhost:11434" in r.url or r.url.startswith("blob:") or r.url.startswith("data:")) else None)
+        page.on("request", lambda r: self.outside.append(r.url) if not (r.url.startswith(base) or "localhost:11434" in r.url or r.url.startswith("blob:") or r.url.startswith("data:")) else None)
         be = Modell(page, **kw)
         page.add_init_script("localStorage.setItem('heinz_settings', JSON.stringify({lang: 'en'}))")
-        page.goto(self.server.base + URL)
+        page.goto(base + URL)
         page.wait_for_function("window.__wikiReady === true")
         return ctx, page, be
 

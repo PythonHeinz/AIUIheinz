@@ -9,7 +9,24 @@ import { modulAusInhalt, inhaltAusModule, normModule } from '../../../lib/wissen
 import { modulEditor } from './module.js';
 import { keyOf } from '../../../lib/wissen/schluessel.js';
 
-let roh = '', mods = [], editor = null;
+let roh = '', mods = [], editor = null, fotoListe = [];
+function zeigeFotos() {
+    const b = $('c-fotos'); b.hidden = !fotoListe.length; b.replaceChildren();
+    fotoListe.forEach((f, i) => { const fg = document.createElement('figure'), im = document.createElement('img'), x = document.createElement('button'); im.src = 'data:' + f.mime + ';base64,' + f.data; im.alt = ''; x.type = 'button'; x.textContent = '✕'; x.setAttribute('aria-label', t('capPhotoDrop')); x.addEventListener('click', () => { fotoListe.splice(i, 1); zeigeFotos(); }); fg.append(im, x); b.appendChild(fg); });
+}
+async function fotoName(f) {                                              // Name aus dem Inhalt: dasselbe Foto ergibt denselben Namen
+    const buf = await crypto.subtle.digest('SHA-256', Uint8Array.from(atob(f.data), c => c.charCodeAt(0)));
+    return 'f' + Array.from(new Uint8Array(buf)).slice(0, 10).map(b => b.toString(16).padStart(2, '0')).join('') + '.jpg';
+}
+async function fotosSpeichern(qid) {                                       // -> medien [{ datei, caption }] | null bei Fehler
+    const out = [];
+    for (const f of fotoListe) {
+        const name = await fotoName(f), bytes = Uint8Array.from(atob(f.data), c => c.charCodeAt(0));
+        const r = await fetch('/api/wissen/bild?q=' + encodeURIComponent(qid) + '&n=' + name, { method: 'PUT', headers: { 'X-Heinz': '1' }, body: bytes }).catch(() => null);
+        if (!r || !r.ok) return null; out.push({ datei: name, caption: '' });
+    }
+    return out;
+}
 const textAusModulen = (neuZeichnen) => { $('c-text').value = inhaltAusModule(mods); if (neuZeichnen && editor) editor.neu(); };
 function auswahl() {
     const f = (id, l, pre, leer) => { const sel = $(id), alt = sel.value; sel.innerHTML = (leer ? '<option value="">' + t(leer.k) + '</option>' : '') + l.map(x => '<option value="' + x + '">' + t(pre + x) + '</option>').join(''); sel.value = alt; if (sel.value !== alt) sel.value = ''; };
@@ -69,9 +86,10 @@ async function fotos(dateien) {
         await kiVorbereiten();
         for (let i = 0; i < dateien.length; i++) {
             $('c-status').textContent = t('capPhotoStatus', { i: i + 1, n: dateien.length });
-            let bild; try { bild = await verkleinere(dateien[i]); } catch (e) { fehler.hidden = false; fehler.textContent = t('capPhotoBad'); continue; }
+            let bild; try { bild = await verkleinere(dateien[i]); fotoListe.push(bild); } catch (e) { fehler.hidden = false; fehler.textContent = t('capPhotoBad'); continue; }
             const text = (await kiSenden({ ...FOTO_ANFRAGE, bilder: [bild], maxTok: 1500 }, ac.signal)).trim(); if (text) teile.push(text);
         }
+        zeigeFotos();
         if (teile.length) { const f = $('c-roh'); f.value = (f.value.trim() ? f.value.trim() + '\n\n' : '') + teile.join('\n\n'); f.focus(); } else if (fehler.hidden) { fehler.hidden = false; fehler.textContent = t('capPhotoEmpty'); }
     } catch (e) { if (ac.signal.aborted) msg(t('capAborted'), 'warn'); else { fehler.hidden = false; fehler.textContent = kiFehler(e); } }
     ac = null; sperre(false);
@@ -82,7 +100,9 @@ async function speichern() {
     if (!eigene()) { await S.sp.quelleSetzen(neueQuelle({ id: EIGEN_ID, name: 'Mein Wiki', art: ART.EIGEN, sprache: 'de' })); await ladeQuellen(); }
     const q = eigene();
     if ((await S.sp.hole(q.id, keyOf(titel))).some(e => e.t === titel)) { msg(t('capExists'), 'err'); return; }       // nie still überschreiben
-    await speichere(S.sp, q.id, { titel, text: $('c-text').value, typ: $('c-typ2').value, domaene: $('c-dom').value, kennzahlen: $('c-kennz').value, roh, module: mods }, new Date().toISOString());
+    let medien; if (fotoListe.length) { medien = await fotosSpeichern(q.id); if (!medien) { msg(t('capPhotoNoSave'), 'warn'); medien = []; } }
+    await speichere(S.sp, q.id, { titel, text: $('c-text').value, typ: $('c-typ2').value, domaene: $('c-dom').value, kennzahlen: $('c-kennz').value, roh, module: mods, medien }, new Date().toISOString());
+    fotoListe = []; zeigeFotos();
     q.anzahl = (await S.sp.alle(q.id)).filter(e => !e.v).length; q.geaendert = new Date().toISOString(); await S.sp.quelleSetzen(q); await ladeQuellen();
     msg(t('capSaved'), 'ok'); $('c-roh').value = ''; $('c-quelle').value = ''; roh = ''; zeige(false); emit('geaendert');
 }

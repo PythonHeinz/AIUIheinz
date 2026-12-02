@@ -170,6 +170,28 @@ class Wissen:
         p = os.path.join(self.ordner, "bilder", qid, name)
         return (p, BILD_TYPEN[name.rsplit(".", 1)[1]]) if os.path.isfile(p) else None
 
+    MAX_BILD = 4 * 1024 * 1024
+    MAGIE = {"jpg": (b"\xff\xd8\xff",), "png": (b"\x89PNG\r\n\x1a\n",), "gif": (b"GIF87a", b"GIF89a"), "webp": (b"RIFF",)}
+
+    def bild_speichern(self, qid, name, daten):
+        """Eigenes Foto ablegen (nur Quelle mein-wiki): -> (Status, Antwort). Endung, Dateikopf und Größe werden geprüft; nie überschreiben."""
+        if qid != "mein-wiki" or not isinstance(name, str) or not BILD_RE.match(name):
+            return 400, {"error": "invalid name"}
+        if not daten or len(daten) > self.MAX_BILD:
+            return 413, {"error": "too large"}
+        endung = name.rsplit(".", 1)[1]
+        if not any(daten.startswith(m) for m in self.MAGIE[endung]) or (endung == "webp" and daten[8:12] != b"WEBP"):
+            return 400, {"error": "not an image"}
+        ziel = os.path.join(self.ordner, "bilder", qid); os.makedirs(ziel, exist_ok=True)
+        p = os.path.join(ziel, name)
+        if os.path.isfile(p):
+            return 200, {"ok": True, "name": name, "vorhanden": True}
+        tmp = p + ".tmp"
+        with open(tmp, "wb") as f:
+            f.write(daten)
+        os.replace(tmp, p)
+        return 200, {"ok": True, "name": name, "size": len(daten)}
+
     def status(self):
         j = self.job
         return {"aktiv": True, "quellen": self.quellen(), "dateien": self.dateien(), "import": j.zustand() if j else None}

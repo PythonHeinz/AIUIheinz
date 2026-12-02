@@ -212,6 +212,25 @@ class HttpTest(unittest.TestCase):
         self.assertEqual(self.req("DELETE", "/api/wissen/quelle/wikipedia-de", None, H)[0], 200)
         self.assertEqual(self.req("GET", "/api/wissen")[1]["quellen"], [])
 
+    def test_own_photo_upload_is_checked_and_served(self):
+        jpg = b"\xff\xd8\xff\xe0" + b"x" * 200
+        url = "/api/wissen/bild?q=mein-wiki&n=foto1.jpg"
+        self.assertEqual(self.req("PUT", url, jpg, {})[0], 403, "needs the X-Heinz header")
+        self.assertEqual(self.req("PUT", url, jpg, dict(H, Origin="http://evil.example"))[0], 403)
+        self.assertEqual(self.req("PUT", url, jpg, H)[0], 200)
+        self.assertEqual(self.req("PUT", url, jpg + b"y", H)[1].get("vorhanden"), True, "never overwritten")
+        st, data = self.req("GET", url)
+        self.assertEqual((st, data), (200, jpg))
+        self.assertEqual(self.req("PUT", "/api/wissen/bild?q=wikipedia-de&n=foto2.jpg", jpg, H)[0], 400, "only my wiki")
+        self.assertEqual(self.req("PUT", "/api/wissen/bild?q=mein-wiki&n=..%2Fa.jpg", jpg, H)[0], 400)
+        self.assertEqual(self.req("PUT", "/api/wissen/bild?q=mein-wiki&n=foto3.jpg", b"<html>not an image</html>", H)[0], 400)
+        self.assertEqual(self.req("PUT", "/api/wissen/bild?q=mein-wiki&n=foto4.png", jpg, H)[0], 400, "extension must match the file header")
+        try:
+            self.assertEqual(self.req("PUT", "/api/wissen/bild?q=mein-wiki&n=gross.jpg", jpg + b"0" * (5 * 1024 * 1024), H)[0], 413)
+        except (BrokenPipeError, ConnectionResetError):
+            pass                                                         # der Server lehnt vor dem Lesen ab und schließt die Verbindung
+        self.assertEqual(self.req("GET", "/api/wissen/bild?q=mein-wiki&n=gross.jpg")[0], 404)
+
     def test_source_files_are_not_served_and_off_switch(self):
         self.assertEqual(self.req("GET", "/wissenserver.py")[0], 404)
         self.assertEqual(self.req("GET", "/data/wiki/wissen.sqlite3")[0], 404)
