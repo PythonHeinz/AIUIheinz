@@ -888,3 +888,8 @@ input.mu-pegel { height: 18px; }
 #song .so-aktion .pill { border-radius: 4px; border: 1px solid #2d2c27; text-transform: uppercase; letter-spacing: .05em; font: 800 .66rem var(--font); color: #2c2a24; padding: 0 12px;
     background: linear-gradient(#f4efe0, #b9b09a); box-shadow: 0 3px 0 #3b3a33, 0 5px 4px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.6); }
 #song .so-aktion .pill:disabled { opacity: .45; }
+
+/* Etappe D: Duplizieren-Dialog (in der Klon-Leiste) und Kettenzeile */
+.so-dup { flex: 1 1 100%; display: flex; gap: 6px; margin: 0; align-items: center; } .so-dup[hidden] { display: none; }
+.so-kettezeile { margin: 0 0 6px; flex-wrap: nowrap; gap: 8px; align-items: center; } .so-kettezeile .pill { flex: 0 0 auto; min-height: 36px; font-size: .74rem; } #so-kette-info { flex: 1 1 auto; min-width: 0; font: 600 .7rem var(--mono); color: var(--sub); overflow-wrap: anywhere; }
+#song .so-kettezeile .pill { border-radius: 4px; border: 1px solid #2d2c28; background: linear-gradient(#bfbfbd, #a6a6a4); color: #25251f; font-weight: 800; box-shadow: 0 3px 0 #3b3a33; } #song .so-kettezeile .pill.on { background: linear-gradient(#ffd070, #e8981c); color: #3a2100; }

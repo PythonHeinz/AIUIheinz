@@ -652,6 +652,22 @@ for (const fk of [0.5, 2]) {
         finally:
             ctx.close()
 
+    def test_song_kette_anhaengen_und_info(self):   # Etappe D: Ketten-Modus hängt Patterns an Spur 1 an
+        ctx, page = self.seite()
+        try:
+            page.click("#ansicht [data-a='song']"); page.wait_for_selector("#so-pal .so-p")
+            page.click("#so-kette")
+            page.click("#so-pal .so-p >> nth=0"); page.click("#so-pal .so-p >> nth=0"); page.click("#so-pal .so-p >> nth=1")
+            self.assertEqual(page.eval_on_selector_all("#so-innen .so-zeile >> nth=0 >> .so-blk", "e => e.map((x) => x.textContent)"), ["P01", "P01", "P02"])
+            self.assertIn("P01\u00D72", page.inner_text("#so-kette-info")); self.assertIn("P02", page.inner_text("#so-kette-info"))
+            page.click("#so-kette"); page.click("#so-pal .so-p >> nth=2")   # Modus aus: nichts wird angehängt
+            self.assertEqual(page.eval_on_selector_all("#so-innen .so-zeile >> nth=0 >> .so-blk", "e => e.length"), 3)
+            # Duplizieren-Dialog erst nach Antippen von DUPLIZIEREN
+            page.locator("#so-innen .so-zeile >> nth=0").click(position={"x": 100 + 50 * 2 - 20, "y": 12})
+            self.assertTrue(page.is_hidden("#so-dup")); page.click("#so-dup-an"); self.assertTrue(page.is_visible("#so-dup"))
+        finally:
+            ctx.close()
+
     def test_sequencer_start_haelt_song_an(self):   # Etappe A: es klingt immer nur eine Quelle
         ctx, page = self.seite()
         page.set_viewport_size({"width": 803, "height": 426})
@@ -710,7 +726,7 @@ for (const fk of [0.5, 2]) {
             self.assertTrue(page.is_visible("#so-klon")); page.click("#so-blkweg")
             self.assertEqual(page.eval_on_selector_all("#so-innen .so-zeile >> nth=0 >> .so-blk", "e => e.length"), 1)
             # N× klonen: Block wählen, 5 Blöcke insgesamt
-            zk(132); page.fill("#so-klon-n", "5"); self.assertIn("5", page.inner_text("#so-klon-go")); page.click("#so-klon-go")
+            zk(132); page.click("#so-dup-an"); page.fill("#so-klon-n", "5"); self.assertIn("5", page.inner_text("#so-klon-go")); page.click("#so-klon-go")
             self.assertEqual(page.eval_on_selector_all("#so-innen .so-zeile >> nth=0 >> .so-blk", "e => e.length"), 5)
             # Startmarke, Umbenennen, Mute, Solo
             page.click("#so-innen .so-lz >> nth=2"); self.assertIn("Play song from bar 3", page.text_content("#so-play"))

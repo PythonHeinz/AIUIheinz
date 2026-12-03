@@ -13,7 +13,7 @@ const hoch = () => window.matchMedia('(orientation: portrait)').matches;
 let spurFrage = { i: -1, zeit: 0 };
 const offen = new Set();   // Spuren mit aufgeklappten Reglern (Hochformat)
 let sel = [], multi = false, ablage = [], einfuegen = false;   // Mehrfachauswahl (sel), Zwischenablage (Kopieren/Einfügen)
-let pin = null, gew = null, clearZeit = 0, clipWegZeit = 0, arm = -1, rec = null, laeuft = false, raf = 0, endSchritte = 0;
+let kette = false, dupOffen = false, pin = null, gew = null, clearZeit = 0, clipWegZeit = 0, arm = -1, rec = null, laeuft = false, raf = 0, endSchritte = 0;
 const LEER = { schritte: 16, humanize: false, spuren: [] };
 
 const arr = () => { if (!S.set.arr || !Array.isArray(S.set.arr.spuren)) S.set.arr = neuesArr(); return S.set.arr; };
@@ -155,13 +155,25 @@ function platzieren(spur, takt) {
 function gewaehlt() { if (!gew) return null; const sp = arr().spuren[gew.spur], b = sp && sp.bloecke.find((x) => x.ab === gew.ab); return b ? { sp, b } : null; }
 function klonLeiste() {
     const a = arr(); sel = sel.filter((q) => a.spuren[q.spur] && a.spuren[q.spur].bloecke.some((b) => b.ab === q.ab)); gew = sel.length ? sel[sel.length - 1] : null;
-    const g = gewaehlt(); $('so-klon').hidden = !g;
+    const g = gewaehlt(); $('so-klon').hidden = !g; $('so-dup').hidden = !g || !dupOffen || sel.length !== 1; $('so-dup-an').classList.toggle('on', dupOffen); $('so-dup-an').setAttribute('aria-pressed', dupOffen ? 'true' : 'false'); $('so-dup-an').disabled = sel.length !== 1;
+    $('so-kette').classList.toggle('on', kette); $('so-kette').setAttribute('aria-pressed', kette ? 'true' : 'false'); ketteInfo();
     $('so-multi').classList.toggle('on', multi); $('so-multi').setAttribute('aria-pressed', multi ? 'true' : 'false');
     $('so-kopieren').disabled = !sel.length; $('so-einfuegen').disabled = !ablage.length; $('so-einfuegen').classList.toggle('on', einfuegen); $('so-einfuegen').setAttribute('aria-pressed', einfuegen ? 'true' : 'false');
     $('so-sel-info').textContent = einfuegen ? t('soEinfuegenHinweis', { n: ablage.length }) : sel.length > 1 ? t('soAuswahlN', { n: sel.length }) : multi ? t('soMultiHinweis') : '';
     if (!g) return;
     const eins = sel.length === 1; $('so-klon-go').disabled = $('so-klon-ende').disabled = $('so-klon-n').disabled = !eins;
     $('so-klon-info').textContent = eins ? t('soKlonInfo', { n: bl(g.b), b: g.b.ab + 1 }) : t('soAuswahlN', { n: sel.length }); $('so-klon-go').textContent = t('soKlon', { n: Math.max(1, +$('so-klon-n').value || 1) });
+}
+function ketteInfo() {   // Spur 1 als lesbare Kette: P01×2 → P02 → P03
+    const a = arr(); if (!a) return; const teile = [];
+    a.spuren[0].bloecke.filter((b) => b.p !== undefined).forEach((b) => { const l = teile[teile.length - 1]; if (l && l.p === b.p) l.n++; else teile.push({ p: b.p, n: 1 }); });
+    $('so-kette-info').textContent = teile.length ? t('soKetteInfo') + ' ' + teile.map((x) => patternName(x.p) + (x.n > 1 ? '\u00D7' + x.n : '')).join(' \u2192 ') : (kette ? t('soKetteHinweis') : '');
+}
+function anhaengen(p) {   // Pattern ans Ende der Kette (Spur 1) setzen
+    const a = arr(), sp = a.spuren[0]; if (sp.sperre) { msg(t('soGesperrt', { n: 1 }), 'warn'); return; }
+    const m = S.set.patterns[p], ab = sp.bloecke.reduce((e, b) => Math.max(e, b.ab + bl(b)), 0);
+    if (!arrSetzen(sp, { ab, len: Math.max(1, Math.ceil(m.schritte / 16)), p }, bpm(), clips())) { msg(t('soPasstNicht'), 'warn'); return; }
+    sel = [{ spur: 0, ab }]; gew = sel[0]; sichern(); msg(t('soKetteOk', { p: patternName(p), b: ab + 1 }), '');
 }
 function klonen(bis) {   // gewählten Block lückenlos wiederholen: `n` Blöcke insgesamt oder bis Takt `bis`
     const g = gewaehlt(); if (!g) return; if (g.sp.sperre) { msg(t('soGesperrt', { n: gew.spur + 1 }), 'warn'); return; }
@@ -177,7 +189,7 @@ function palette() {
     for (let i = 0; i < PATTERNS; i++) {
         const b = document.createElement('button'); b.type = 'button'; b.textContent = patternName(i);
         b.className = 'so-chip so-p' + (pin && pin.p === i ? ' on' : '') + (patternBelegt(pats[i]) ? ' belegt' : ''); b.setAttribute('aria-pressed', pin && pin.p === i ? 'true' : 'false'); b.setAttribute('aria-label', t('soPatAria', { p: patternName(i) }));
-        b.addEventListener('click', () => { pin = { p: i }; patternWaehlen(i); zeichnen(); });
+        b.addEventListener('click', () => { pin = { p: i }; patternWaehlen(i); if (kette && !K.songLaeuft()) anhaengen(i); zeichnen(); });
         pal.appendChild(b);
     }
     kopfz('soGrpClips'); if (!cl.length) { const h = document.createElement('small'); h.className = 'so-grp-leer'; h.textContent = t('soGrpLeer'); pal.appendChild(h); }
@@ -319,6 +331,8 @@ export function init() {
         einfuegen = false; msg(t('soKopiert', { n: ablage.length }), ''); klonLeiste();
     });
     $('so-einfuegen').addEventListener('click', () => { if (!ablage.length) return; einfuegen = !einfuegen; if (einfuegen) msg(t('soEinfuegenHinweis', { n: ablage.length }), ''); klonLeiste(); });
+    $('so-kette').addEventListener('click', () => { kette = !kette; klonLeiste(); });
+    $('so-dup-an').addEventListener('click', () => { dupOffen = !dupOffen; klonLeiste(); });
     $('so-klon-go').addEventListener('click', () => klonen());
     $('so-klon-ende').addEventListener('click', () => {   // bis zum Ende der übrigen Spuren (mindestens 4 Wiederholungen)
         const a = arr(); let anderes = 0; a.spuren.forEach((x, i) => { if (!gew || i !== gew.spur) x.bloecke.forEach((b) => { anderes = Math.max(anderes, b.ab + bl(b)); }); }); klonen(anderes);
