@@ -625,6 +625,21 @@ for (const fk of [0.5, 2]) {
         finally:
             ctx.close()
 
+    def test_sequencer_start_haelt_song_an(self):   # Etappe A: es klingt immer nur eine Quelle
+        ctx, page = self.seite()
+        page.set_viewport_size({"width": 803, "height": 426})
+        try:
+            page.click("#ansicht [data-a='song']"); page.wait_for_selector("#so-innen .so-zeile")
+            page.click("#so-pal .so-p >> nth=0"); page.locator("#so-innen .so-zeile >> nth=0").click(position={"x": 132, "y": 12})
+            page.click("#play"); page.wait_for_function("document.getElementById('so-play').classList.contains('lauf')", timeout=6000)
+            page.click("#ansicht [data-a='seq']"); page.wait_for_selector("#muster", state="visible")
+            page.click("#play"); page.wait_for_function("document.getElementById('mu-play').classList.contains('lauf')", timeout=6000)
+            page.click("#ansicht [data-a='song']")
+            self.assertFalse(page.eval_on_selector("#so-play", "e => e.classList.contains('lauf')"))
+            page.click("#stop")
+        finally:
+            ctx.close()
+
     def test_song_mehrfachauswahl_kopieren_wisch_und_beat(self):
         ctx, page = self.seite()
         page.set_viewport_size({"width": 803, "height": 426})

@@ -103,7 +103,7 @@ function aufFreieTaste(klang, name, farbeNr, takte) {
 
 export async function aufnahme() {
     if (L.rec) { L.rec.abbrechen(); return; }
-    await K.starten(); taktSichern();
+    await K.starten(); document.dispatchEvent(new Event('hp-quelle-start')); taktSichern();
     const klickAlt = S.set.klick, zaehler = $('lo-count'), beatS = 60 / S.set.bpm;
     const zaehlerAus = () => { zaehler.hidden = true; zaehler.classList.remove('rec'); K.setzeTakt({ bpm: S.set.bpm, quant: S.set.quant, raster: S.set.raster, klick: klickAlt }); };
     try {
@@ -181,7 +181,7 @@ export function init(oeffneMenue) {
     $('lo-takte').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => { if (!L.rec) { L.takte = +b.dataset.b; zeichnen(); } }));
     $('lo-t1-play').addEventListener('click', async () => {
         await K.starten();
-        if (K.musterLaeuft()) K.musterStopp(); else { K.setzeTakt({ bpm: S.set.bpm, quant: S.set.quant, raster: S.set.raster, klick: S.set.klick }); K.musterStart(); K.musterPegel(L.t1.stumm ? 0 : L.t1.vol); }
+        if (K.musterLaeuft() && !K.songLaeuft()) K.musterStopp(); else { document.dispatchEvent(new Event('hp-quelle-start')); K.setzeTakt({ bpm: S.set.bpm, quant: S.set.quant, raster: S.set.raster, klick: S.set.klick }); K.musterStart(); K.musterPegel(L.t1.stumm ? 0 : L.t1.vol); }
         zeichnen();
     });
     $('lo-t1-mute').addEventListener('click', () => { L.t1.stumm = !L.t1.stumm; K.musterPegel(L.t1.stumm ? 0 : L.t1.vol); zeichnen(); });

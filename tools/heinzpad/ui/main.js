@@ -207,6 +207,7 @@ function leiste() {
     $('set-imp').addEventListener('click', () => $('set-imp-datei').click());
     $('set-imp-datei').addEventListener('change', () => { const f = $('set-imp-datei').files[0]; $('set-imp-datei').value = ''; importieren(f); });
     $('menue-lang').addEventListener('click', () => Heinz.toggleLang());
+    document.addEventListener('hp-quelle-start', () => { if (K.songLaeuft()) { Song.stoppAlles(); K.musterStopp(); if (S.ansicht === 'song') Song.zeichnen(); } });   // Sequencer oder Looper starten: Song hält an
     document.addEventListener('hp-song-start', () => { K.stoppAlles(); Looper.stoppAlles(); });   // Song spielt allein: nichts Altes klingt weiter
     $('stop').addEventListener('click', () => { K.stoppAlles(); Looper.stoppAlles(); Song.stoppAlles(); K.taktStopp(); if (S.ansicht === 'seq') Muster.zeichnen(); if (S.ansicht === 'song') Song.zeichnen(); });
     document.querySelectorAll('#modus button').forEach((b) => b.addEventListener('click', () => { S.modus = b.dataset.m; if (S.modus !== 'bearbeiten') Editor.schliessen(); modus(); raster(); }));

@@ -216,8 +216,9 @@ export function init() {
     $('mu-dup').addEventListener('click', () => { patternDuplizieren(); zeichnen(); });
     K.setzeMuster(() => (S.set ? spielMuster() : null), (nr) => { const p = pad(nr), b = p.klang ? K.gepuffert(p.klang) : null; return b ? { pad: p, buf: b } : null; });
     $('mu-play').addEventListener('click', () => {
-        if (K.musterLaeuft()) { K.musterStopp(); zeichnen(); return; }
-        K.starten(); K.setzeTakt({ bpm: S.set.bpm, quant: S.set.quant, raster: S.set.raster, klick: S.set.klick }); K.musterStart(); zeichnen();
+        if (K.musterLaeuft() && !K.songLaeuft()) { K.musterStopp(); zeichnen(); return; }   // läuft nur der Song, startet der Knopf das Pattern (Song hält an)
+        K.starten(); document.dispatchEvent(new Event('hp-quelle-start'));   // Song aus: es klingt immer nur eine Quelle
+        K.setzeTakt({ bpm: S.set.bpm, quant: S.set.quant, raster: S.set.raster, klick: S.set.klick }); K.musterStart(); zeichnen();
     });
     document.querySelectorAll('#mu-laenge button').forEach((b) => b.addEventListener('click', () => { aendern((mm) => { mm.schritte = +b.dataset.s; }); zeichnen(); }));
     document.querySelectorAll('#mu-bar button').forEach((b) => b.addEventListener('click', () => { seite = +b.dataset.b; zeichnen(); }));
