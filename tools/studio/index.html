@@ -1,29 +1,99 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" translate="no">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#121212">
+<meta name="google" content="notranslate">
 <link rel="manifest" href="/manifest.webmanifest">
 <title>AIUIheinz · Image studio</title>
-<link rel="stylesheet" href="/lib/core.css">
+<link rel="stylesheet" href="../../lib/core.css">
+<link rel="stylesheet" href="studio.css">
+<script src="../../lib/core.js"></script>
 </head>
 <body>
 <div id="app-header"></div>
-<main class="page">
-    <div class="panel"><h3 id="h"></h3><div id="p"></div></div>
+<main class="page st">
+    <div class="seg2 st-tabs" id="tabs" role="tablist">
+        <button type="button" role="tab" data-tab="bib" data-i="tabBib"></button>
+        <button type="button" role="tab" data-tab="bea" data-i="tabBea"></button>
+        <button type="button" role="tab" data-tab="rez" data-i="tabRez"></button>
+        <button type="button" role="tab" data-tab="ein" data-i="tabEin"></button>
+    </div>
+    <div class="notice" id="msg" role="status" hidden></div>
+
+    <!-- Bibliothek -->
+    <section id="sec-bib" data-sec="bib">
+        <div class="st-row">
+            <label class="pill acc"><svg class="i sm"><use href="../../lib/icons.svg#i-image"/></svg><span data-i="import"></span><input type="file" id="f-import" class="sr-only" accept="image/*" multiple></label>
+            <label class="pill"><svg class="i sm"><use href="../../lib/icons.svg#i-camera"/></svg><span data-i="camera"></span><input type="file" id="f-camera" class="sr-only" accept="image/*" capture="environment"></label>
+            <button type="button" class="pill" id="b-chat"><svg class="i sm"><use href="../../lib/icons.svg#i-chats"/></svg><span data-i="fromChat"></span></button>
+        </div>
+        <div class="help" id="bib-info"></div>
+        <div class="notice warn" id="mem-warn" hidden></div>
+        <div class="st-grid" id="grid"></div>
+        <div class="panel st-chat" id="chat-panel" hidden>
+            <div class="caps grp"><span data-i="fromChat"></span></div>
+            <div class="help" data-i="chatHelp"></div>
+            <div class="st-grid" id="chat-grid"></div>
+            <div class="help" id="chat-info"></div>
+        </div>
+    </section>
+
+    <!-- Bearbeiten (Phase 1a: Ansicht und Export) -->
+    <section id="sec-bea" data-sec="bea" hidden>
+        <div class="panel" id="bea-leer"><span data-i="beaLeer"></span></div>
+        <div id="bea-box" hidden>
+            <div class="st-prev"><img id="prev" alt=""></div>
+            <div class="help" id="bea-info"></div>
+            <div class="caps grp"><span data-i="export"></span></div>
+            <div class="seg2" id="seg-fmt"><button type="button" data-fmt="jpeg">JPEG</button><button type="button" data-fmt="png">PNG</button><button type="button" data-fmt="webp">WebP</button></div>
+            <label class="fld" id="row-q"><span><span data-i="quality"></span>: <b id="q-wert"></b></span><input id="q" type="range" min="40" max="100" step="1"></label>
+            <div class="seg2" id="seg-size"><button type="button" data-size="original" data-i="sizeOrig"></button><button type="button" data-size="langkante" data-i="sizeEdge"></button><button type="button" data-size="prozent" data-i="sizePct"></button></div>
+            <label class="fld" id="row-wert"><span id="l-wert"></span><input id="wert" class="inp" type="number" min="1" inputmode="numeric"></label>
+            <div class="help" id="ziel-info"></div>
+            <label class="fld"><span data-i="fileName"></span><input id="dname" class="inp" type="text" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+            <label class="chkrow"><input type="checkbox" id="in-bib"><span data-i="saveToLib"></span></label>
+            <div class="help" data-i="metaHelp"></div>
+            <div class="st-row">
+                <button type="button" class="pill acc" id="b-export"><svg class="i sm"><use href="../../lib/icons.svg#i-download"/></svg><span data-i="exportDo"></span></button>
+                <button type="button" class="pill danger" id="b-del"><svg class="i sm"><use href="../../lib/icons.svg#i-trash"/></svg><span id="t-del"></span></button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Rezepte (Phase 4) -->
+    <section id="sec-rez" data-sec="rez" hidden>
+        <div class="panel"><div class="caps grp"><span data-i="tabRez"></span></div><span data-i="rezSoon"></span></div>
+    </section>
+
+    <!-- Einstellungen -->
+    <section id="sec-ein" data-sec="ein" hidden>
+        <div class="panel">
+            <div class="caps grp"><span data-i="limits"></span></div>
+            <label class="fld"><span data-i="maxMP"></span><input id="maxmp" class="inp" type="number" min="1" max="200" step="1" inputmode="numeric"></label>
+            <div class="help" data-i="maxMPHelp"></div>
+            <label class="fld"><span data-i="costCap"></span><input id="cap" class="inp" type="number" min="0" step="0.5" inputmode="decimal"></label>
+            <div class="help" data-i="costCapHelp"></div>
+        </div>
+        <div class="panel">
+            <div class="caps grp"><span data-i="storage"></span></div>
+            <div class="help" id="sto-info"></div>
+            <div class="st-row">
+                <button type="button" class="pill" id="b-persist"><svg class="i sm"><use href="../../lib/icons.svg#i-lock"/></svg><span data-i="persist"></span></button>
+                <button type="button" class="pill danger" id="b-wipe"><svg class="i sm"><use href="../../lib/icons.svg#i-trash"/></svg><span id="t-wipe"></span></button>
+            </div>
+        </div>
+        <div class="panel">
+            <div class="caps grp"><span data-i="probe"></span></div>
+            <div class="help" data-i="probeHelp"></div>
+            <div class="st-row"><label class="pill"><svg class="i sm"><use href="../../lib/icons.svg#i-doc"/></svg><span data-i="probeFiles"></span><input type="file" id="f-probe" class="sr-only" accept="image/*,.heic,.heif,.dng,.tif,.tiff,.avif" multiple></label></div>
+            <div class="st-wrap"><table class="st-table" id="probe-tbl"></table></div>
+            <div class="caps grp st-sub"><span data-i="exportProbe"></span></div>
+            <div class="help" id="exp-probe"></div>
+        </div>
+    </section>
 </main>
-<script src="/lib/core.js"></script>
-<script type="module">
-(function () {
-    var D = {
-        en: { sub: 'image studio', h: 'Image studio (placeholder)', p: 'Planned: make and edit pictures with a model of your choice, with a gallery. Generated pictures are marked as AI-made.', old: '' },
-        de: { sub: 'bildstudio', h: 'Bildstudio (Platzhalter)', p: 'Geplant: Bilder erzeugen und bearbeiten mit einem Modell deiner Wahl, mit Galerie. Erzeugte Bilder werden als KI-erzeugt gekennzeichnet.', old: '' }
-    };
-    function render() { ['h', 'p'].forEach(function (k) { document.getElementById(k).textContent = Heinz.t(D, k); }); }
-    Heinz.header({ sub: { en: D.en.sub, de: D.de.sub }, back: '/' });
-    Heinz.onLang(render); render();
-})();
-</script>
+<script type="module" src="ui/main.js"></script>
 </body>
 </html>

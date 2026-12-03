@@ -271,6 +271,18 @@ Eigene Insel (Entscheidung A, 17.11.2026): Die Formatbausteine `zip.js`, `text.j
 
 Importgraph (nur abwärts, keine Kreise): `text`, `zip` → `markdown`, `html` → `epub-lesen`; `sauber` (allein); `cover` → `zip`; `buch` importiert `epub-lesen`, `markdown`, `text`, `sauber`; `db` und `bibliothek` (allein). Oberfläche: `tools/docheinz/ui/` (`main.js` Einstieg: Bibliothek, `leser.js` Leseansicht im Seitenmodus (Tippzonen, Overlay-Steuerung), `base.js` Brücke zu `window.Heinz` und `HeinzStore`, `i18n.js` EN/DE). Eigene Daten: IndexedDB `docheinz` (große Daten, **nicht** im Backup) und kleine Einstellungen `heinz_docheinz_…` (`size`, `theme`, `font`, `btns`, `sort`; im Backup). Tests: `bash tests/run_all.sh docheinz` (Node-Skripte, Browsertests der Module und der Oberfläche in `tests/test_docheinz.py`, Pixel-Viewport, keine Anfragen nach außen).
 
+## Werkzeug Bildstudio (`tools/studio/`, seit 03.12.2026)
+
+Eigene Insel (Auftrag `docs/agent/AUFTRAG_Studio.md`, Inventur `docs/agent/STUDIO_INVENTUR.md`). Eigene IndexedDB `heinz_studio`; der gemeinsame Medienspeicher (`heinz`/`media`) wird nur gelesen (`ui/base.js`, „Aus Chat“ kopiert). Die Module in `mod/` kennen die Oberfläche nicht.
+
+| Modul | Schnittstelle | Braucht | Tests |
+|---|---|---|---|
+| `formate.js` | `erkenneFormat` (Magic Bytes), `EXPORT_FORMATE`, `zielGroesse` (Original, lange Seite, Prozent, Megapixelgrenze), `exportName`, `mb`, `speicherMB` | nichts (Node und Browser) | Node (`tests/studio/formate.test.mjs`) |
+| `db.js` | `speichereBild`, `holeBild`, `listeMeta`, `loescheBild`, `loescheAlles`, `groesse`, `dbInfo` (Stores `bilder`, `meta`, `kv`; Rückfall Arbeitsspeicher) | `indexedDB` | Browser |
+| `bildio.js` | `dekodiere`, `vorschau`, `exportiere` (Canvas, Format, Qualität, Größe), `exportProbe` | `formate.js`, Canvas | Browser |
+
+Oberfläche: `ui/main.js` (Einstieg, Reiter) → `bibliothek.js`, `bearbeiten.js`, `einstellungen.js` → `state.js` (Zustand, Ereignisse, Einstellungen), `base.js` (Brücke zu `Heinz`, `HeinzStore`, `HeinzMedien`), `i18n.js`. `bearbeiten.js` und `einstellungen.js` importieren `bibliothek.js` (Liste neu laden, Bild übernehmen); keine Kreise.
+
 ## Werkzeug Filter (`tools/filter/`, seit 20.11.2026)
 
 Eigene Insel (Nachfolger des Data Lab, `docs/agent/AUFTRAG_Filter.md`). Die Module in `mod/` kennen die Oberfläche nicht und importieren nur Module ihres Ordners; Modellzugriff geschieht ausschließlich in `ui/ergebnis.js` über `HeinzProviders` (`prepare`, `runtime`, `chat` mit `format`), die Logik ruft eine übergebene Funktion `senden` auf.
