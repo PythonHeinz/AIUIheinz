@@ -25,7 +25,11 @@ Ziel: `google-ai-edge/LiteRT-LM`, im Ticket #2080 oder als neues Issue.
 
 Gerät: Pixel 9 Pro, `/data` 109 GB, belegt 102 GB, **frei 7,8 GB (93 %)**. `du`: `~/.litert-lm` 8,0 GB, `~/.ollama` 7,7 GB. Nichts wurde gelöscht; Entscheidung des Entwicklers steht aus, auch die Entscheidung zur Standard-Engine (Ollama bleibt Labor).
 
-**Auffälligkeit:** `~/.litert-lm` belegt 8,0 GB, die Modelle laut `litert-lm list` zusammen nur 2,9 GB (2,4 GB `gemma4-e2b` plus 462 MB `embeddinggemma2`). Rund 5 GB liegen offenbar in `cache` und `downloading` (nicht ausgewertet; nächster Schritt: `du` je Unterordner).
+**Auffälligkeit und Aufklärung (Entwickler, 22:04 bis 22:05):** `~/.litert-lm` belegt 8,0 GB, die Modelle laut `litert-lm list` nur 2,9 GB. `du` je Ordner: `models` 5,1 GB, `cache` 2,9 GB (alles unter `cache/huggingface`), `downloading` 3,5 KB. Aufschlüsselung (Ausgabe von `du -ah` und `ls -li`):
+- **Modelle** in `models/<id>/model.litertlm`: `gemma4-e2b` 2,59 GB, `embeddinggemma2` 485 MB.
+- **Zwischenspeicher neben den Modellen** (`*.xnnpack_cache`, `*_mldrift_weight_cache.bin`), von der Engine beim Laden angelegt: bei `gemma4-e2b` rund 1,8 GB (u. a. 748 MB `mldrift_weight_cache.bin`, 753 MB `xnnpack_cache`, 208 MB Vision, 88 MB Audio), bei `embeddinggemma2` rund 0,44 GB. Zusammen rund 2,2 GB. Vermutung (nicht geprüft): beschleunigen den nächsten Start; ohne sie wäre der erste Start danach langsamer. Konfigurationsschlüssel `cache` (`disk`, `memory`, `no`) steuert das laut Doku.
+- **Download-Originale** in `cache/huggingface/litert-community/…`: `gemma-4-E2B-it.litertlm` (2,59 GB, 09.11.) und `embeddinggemma-2-740m.litertlm` (485 MB, 02.12.). **Echte zweite Kopien**: andere Inode-Nummern, Verweiszähler 1, gleiche Größe wie die importierten Modelle. Rund **2,9 GB**, vom Betrieb vermutlich nicht gebraucht (nicht geprüft: ob ein späteres `litert-lm import` oder ein Update sie wieder braucht; ein Neuimport würde sie neu laden).
+- Die Gallery-App ist nicht die Ursache (Android trennt die Appspeicher; der Ordner gehört `litert-lm`).
 
 | Modell | Engine | Größe | Genutzt von (aus dem Repo) | Vorschlag |
 |---|---|---|---|---|
@@ -38,4 +42,4 @@ Gerät: Pixel 9 Pro, `/data` 109 GB, belegt 102 GB, **frei 7,8 GB (93 %)**. `du`
 | `gemma2:2b` | Ollama | 1,6 GB | `lib/personas.js`, `lib/data/modes.json`, `lib/dashboard/state.js`, `tools/design/index.html` | behalten, bis die Engine entschieden ist |
 | `qwen2.5:3b` | Ollama | 1,9 GB | Standardmodell `DEFAULT_CHAT_MODEL` (`lib/providers.js`), Modi, Personen, Dashboard | behalten |
 
-Summe der drei stärksten Kandidaten (Qwen abliterated, `gemma:2b`, `nomic-embed-text`): rund 4,1 GB. Löschbefehl je Modell: `ollama rm <Name>`; für LiteRT-LM ist der Befehl noch nicht belegt (`litert-lm --help`).
+Summe der drei stärksten Ollama-Kandidaten (Qwen abliterated, `gemma:2b`, `nomic-embed-text`): rund 4,1 GB. Die **Download-Originale** in `~/.litert-lm/cache/huggingface` (2,9 GB) sind der größte und risikoärmste Posten, weil sie nicht zu einem Modell gehören, das wir betreiben. Löschbefehl je Modell: `ollama rm <Name>`; für LiteRT-LM ist der Befehl noch nicht belegt (`litert-lm --help`).
