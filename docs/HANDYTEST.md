@@ -808,3 +808,7 @@ Voraussetzung: `git pull`, `bash start.sh`, Oberfläche `http://localhost:3000` 
 - [ ] TU14: Ukulele Low G: tiefes G3 wird erkannt; Bariton (D G H E): alle vier Saiten, B heißt auf Deutsch H.
 - [ ] TU15: Manuell bei der Ukulele: Mechanik C antippen, G anschlagen: kein Messwert; C anschlagen: Messwert. Vergleich mit einem Clip-Tuner: höchstens 2 bis 3 Cent.
 Nicht im Container testbar: echte Saiten, Handymikrofon, Gerätelatenz, Systemanzeige des Mikrofons.
+
+## LiteRT-LM: Regler und Token-Grenze (03.12.2026, Phase 1 Stufe 1)
+Nach `git pull` und `bash start.sh`: Dashboard, Engine LiteRT-LM, `gemma4-e2b`, Person Heinz, Temperatur 1,5 (Regler hoch), Top-K 40. Dieselbe Frage dreimal in neuen Unterhaltungen („Erfinde einen ungewöhnlichen Namen für ein Café“): die Antworten sollen **verschieden** sein. Dann Temperatur 0: die Antwort soll bei jeder Wiederholung gleich bleiben. Dann Schnellmodus an (Token-Grenze, Feld „Fast“): die Antwort soll nach der eingestellten Zahl von Token enden. Heinz Chat: Antwort darf bei gleicher Frage variieren (Standardton, Top-K 40).
+

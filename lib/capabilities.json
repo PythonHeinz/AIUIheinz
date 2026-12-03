@@ -1,5 +1,5 @@
 {
-  "version": 4,
+  "version": 5,
   "stand": "2026-11-30",
   "note": {
     "en": "Capabilities of engines and models as data. Written by the Models strand from vendor documentation; not verified on the device. Entries marked unknown stay adjustable and are flagged so they can be tried (probe).",
@@ -78,14 +78,14 @@
       "configKeys": ["backend", "audio_backend", "vision_backend", "cpu_thread_count", "gpu_decode_steps_per_sync", "cache", "max_num_tokens", "temperature", "top_p", "top_k", "seed", "speculative_decoding", "thinking", "thinking_budget", "activation_data_type"],
       "serveOptions": ["--config", "--host", "--port", "--cors-origin", "--verbose"],
       "params": {
-        "temperature": { "state": "unknown", "config": "temperature", "status": "unbekannt", "hint": { "en": "The server documents no request parameters; the configuration file sets it.", "de": "Der Server dokumentiert keine Anfrageparameter; die Konfigurationsdatei setzt den Wert." } },
-        "top_p": { "state": "unknown", "config": "top_p", "status": "unbekannt" },
-        "top_k": { "state": "unknown", "config": "top_k", "status": "unbekannt" },
+        "temperature": { "state": "on", "via": "temperature (needs top_k)", "status": "gemessen", "hint": { "en": "Works in the request when top_k goes along (the server fills a missing top_k with 1 = always the same text). The configuration file does not set it for serve.", "de": "Wirkt in der Anfrage, wenn top_k mitgeschickt wird (der Server ergänzt fehlendes top_k mit 1 = immer derselbe Text). Die Konfigurationsdatei setzt es für serve nicht." } },
+        "top_p": { "state": "on", "via": "top_p", "status": "belegt" },
+        "top_k": { "state": "on", "via": "top_k", "status": "gemessen", "hint": { "en": "Custom field of serve (not in the OpenAI specification). Must be above 1, otherwise the text is always the same.", "de": "Eigenes Feld von serve (nicht in der OpenAI-Spezifikation). Muss über 1 liegen, sonst kommt immer derselbe Text." } },
         "num_ctx": { "state": "config", "config": "max_num_tokens", "status": "belegt", "hint": { "en": "Covers prompt plus answer.", "de": "Gilt für Prompt plus Antwort." } },
         "num_thread": { "state": "config", "config": "cpu_thread_count", "status": "belegt" },
-        "max_tokens": { "state": "unknown", "status": "unbekannt" },
+        "max_tokens": { "state": "on", "via": "max_completion_tokens", "status": "gemessen", "hint": { "en": "serve reads max_completion_tokens only; max_tokens is ignored.", "de": "serve liest nur max_completion_tokens; max_tokens wird ignoriert." } },
         "stop": { "state": "unknown", "status": "unbekannt" },
-        "seed": { "state": "unknown", "config": "seed", "status": "unbekannt" },
+        "seed": { "state": "on", "via": "seed (needs top_k)", "status": "gemessen", "hint": { "en": "Same seed with the same request gives the same text (measured with top_k 40).", "de": "Gleicher Seed bei gleicher Anfrage gibt denselben Text (gemessen mit top_k 40)." } },
         "frequency_penalty": { "state": "unknown", "status": "unbekannt" },
         "presence_penalty": { "state": "unknown", "status": "unbekannt" },
         "thinking": { "state": "config", "config": "thinking, thinking_budget", "status": "belegt", "hint": { "en": "Switch and budget live in the configuration; whether the reasoning arrives in the HTTP answer is unknown.", "de": "Schalter und Budget stehen in der Konfiguration; ob die Denkausgabe in der HTTP-Antwort ankommt, ist unbekannt." } }

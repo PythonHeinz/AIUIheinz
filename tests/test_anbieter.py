@@ -80,6 +80,49 @@ class AnbieterTests(unittest.TestCase):
         self.call(pg, "groq", {})
         self.assertNotIn("response_format", self.bodies[-1])
 
+    # ---- LiteRT-LM serve: top_k always along with sampler values, max_completion_tokens (docs/SCHNITTSTELLEN.md 2.2) ----
+    def litert(self, options):
+        pg = self.page({"**/127.0.0.1:9379/**": lambda r: r.fulfill(status=200, content_type="text/event-stream", body=oai("Hi"))})
+        r = self.call(pg, "litert", {"model": "gemma4-e2b", "options": options})
+        self.assertTrue(r["ok"], r)
+        return self.bodies[-1]
+
+    def test_litert_sends_the_default_top_k_with_temperature_and_uses_max_completion_tokens(self):
+        b = self.litert({"temperature": 1.2, "num_predict": 60})
+        self.assertEqual(b["temperature"], 1.2)
+        self.assertEqual(b["top_k"], 40)                       # without top_k the server fills in 1 (always the same text)
+        self.assertEqual(b["max_completion_tokens"], 60)
+        self.assertNotIn("max_tokens", b)
+
+    def test_litert_chosen_top_k_and_seed_go_through(self):
+        b = self.litert({"temperature": 0.8, "top_k": 64, "seed": 7})
+        self.assertEqual((b["top_k"], b["seed"]), (64, 7))
+        b = self.litert({"top_p": 0.9})
+        self.assertEqual(b["top_k"], 40)                       # top_p alone is a sampler value as well
+        b = self.litert({"seed": 3})
+        self.assertEqual((b["top_k"], b["seed"]), (40, 3))
+
+    def test_litert_without_sampler_values_sends_none_of_them(self):
+        b = self.litert({})
+        for k in ("top_k", "temperature", "top_p", "seed", "max_tokens", "max_completion_tokens"):
+            self.assertNotIn(k, b)
+
+    def test_other_openai_style_engines_keep_max_tokens_and_get_no_top_k(self):
+        pg = self.page({"**/api.groq.com/**": lambda r: r.fulfill(status=200, content_type="text/event-stream", body=oai("Hi"))})
+        r = self.call(pg, "groq", {"options": {"temperature": 1.2, "top_k": 50, "seed": 5, "num_predict": 60}}, key="k")
+        self.assertTrue(r["ok"], r)
+        b = self.bodies[-1]
+        self.assertEqual(b["max_tokens"], 60)
+        for k in ("top_k", "seed", "max_completion_tokens"):
+            self.assertNotIn(k, b)
+
+    def test_litert_sampler_cells_are_on_in_the_data(self):
+        pg = self.page({})
+        cells = pg.evaluate("""async () => { const r = await fetch('/lib/capabilities.json'); const d = await r.json(); const p = d.engines.litert.params; return ['temperature','top_p','top_k','seed','max_tokens'].map(k => [k, p[k].state, p[k].via || '']); }""")
+        for k, state, via in cells:
+            self.assertEqual(state, "on", k)
+        self.assertIn("max_completion_tokens", dict((c[0], c[2]) for c in cells)["max_tokens"])
+
     def test_object_mode_from_the_data(self):
         # engine with mode "object": no schema on the wire, the schema goes into the system prompt
         pg = self.page({"**/api.groq.com/**": lambda r: r.fulfill(status=200, content_type="text/event-stream", body=oai("{\"name\":\"x\"}"))})
