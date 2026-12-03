@@ -44,7 +44,7 @@ Der Hub öffnet sich mit den Reitern Chat, Werkzeuge und Einrichten.
 
 ## Auch gesucht als
 
-Starten, Server starten, Update holen, Kurzbefehl heinz, Neustart, git pull
+Starten, Server starten, Update holen, Kurzbefehl heinz, Neustart, git pull, nach dem Neustart wieder starten
 
 ## Typische Fragen
 

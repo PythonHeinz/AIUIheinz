@@ -47,7 +47,7 @@ Unter der Antwort stehen Quellenchips; die Antwort stützt sich sichtbar auf die
 
 ## Auch gesucht als
 
-Wissensquelle, Nachschlagen, Quellen nutzen, Wikipedia im Heinz Chat, Wissen an
+Wissensquelle, Nachschlagen, Quellen nutzen, Wikipedia im Heinz Chat, Wissen an, im Wiki nachschlagen, Modell soll im Wiki nachschauen, Wissensquelle
 
 ## Typische Fragen
 

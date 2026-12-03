@@ -37,7 +37,7 @@ Die Teile der App und ihre Aufgaben in Heinz UI:
 
 ## Die Oberfläche
 
-- **Hub:** Startseite mit den Reitern **Chat**, **Werkzeuge** und **Einrichten**.
+- **Hub:** Startseite mit den Reitern **Chat**, **Werkzeuge** und **Einrichten** (dort auch Handbuch und Frag Heinz).
 - **Heinz Chat:** ruhige Leseseite. Er läuft mit genau einer Konfiguration (siehe A6) und kennt keine Reglerwand.
 - **Heinz Dashboard:** hier stellst du ein und probierst aus. Von hier aus legst du fest, welche Konfiguration der Heinz Chat benutzt.
 

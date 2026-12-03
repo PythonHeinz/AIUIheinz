@@ -2006,21 +2006,18 @@ Rückmeldung nach Handytest (Pixel, 03.12.):
 - **Tests:** `tests/studio/ki.test.mjs` (6) und 6 Browsertests in `tests/test_studio.py` mit simuliertem Google (grau ohne Online/Schlüssel, Erzeugen und Kennzeichnung, Ändern mit Originalbild, Grenze 0,05/0/0,1, Ablehnung). Nicht am Gerät getestet.
 - **Bewusst offen:** Hinweis „nicht mehr fragen“ (`heinz_bild_ok`) wird nicht benutzt, der Hinweis steht immer sichtbar über dem Knopf; Preis für OpenRouter-Bildmodelle bleibt „unbekannt“ (die Modelldaten liegen im Fundament-Cache); Referenzbild, Vergleich, Verlauf. Danach: Stapel.
 
-<<<<<<< HEAD
 ## 03.12.2026 – Bildstudio: Stapel mit KI (Strang AIUIheinz-Studio)
 - **Gebaut:** Blatt „Stapel mit KI“ (Bibliothek › Knopf; `tools/studio/ui/stapel.js`, Logik `mod/stapel.js`). Fotos der Bibliothek wählen, Aufgabe: beschreiben, Schlagwörter, mit eigenen Klassen einordnen (Klasse „none“ als Rest), Text lesen, zählen (das Modell listet, der Code zählt). Ein Foto je Anfrage (`HeinzProviders.chat` mit Bild, JSON-Schema, Temperatur 0, Foto auf 1024 px verkleinert, Ortsdaten entfallen). Gerät zuerst (LiteRT-LM, dann Ollama, dann eigene lokale Engines; Modelle, die Bilder nicht lesen, werden ausgeblendet), Cloud je Lauf zuschaltbar mit Hinweis „Foto verlässt das Gerät“, Schätzung vorab und der blockierenden Grenze der Einstellungen (Start gesperrt über der Grenze, Grenze 0 sperrt, unbekannter Preis zweiter Tipp, während des Laufs hält ein Foto an, das die Grenze überschritte).
 - **Lauf fortsetzbar:** Zustand nach jedem Foto in `kv` `stapel:letzter` (ein letzter Lauf), Pause, App schließen, „Fortsetzen (noch n)“ macht nur den Rest; Fehlgeschlagene werden beim Fortsetzen wiederholt; nach drei Fehlern in Folge hält der Lauf an. Ergebnis als Tabelle mit Auswertung (Verteilung, Häufigkeit, Summe, vom Code gezählt) und Export CSV (RFC 4180), JSON, Markdown, Kopieren. Keine Personenerkennung (Anweisung im Systemtext, Hinweis im Blatt).
 - **Tests:** `tests/studio/stapel.test.mjs` (7) und 5 Browsertests mit simuliertem Ollama (Einordnen mit Zählen und CSV, Pause und Fortsetzen nach Neuladen, drei Fehler, Parameter und Personenregel, Cloud-Sperre durch die Grenze). Nicht am Gerät getestet.
 - **Offen:** mehrere gespeicherte Läufe (heute nur der letzte), Stapel über die Metadaten (EXIF), Stapel-ZIP, Preis für OpenRouter, Messwerte lokaler Modelle (Dauer je Foto) nach ST3.
 
-=======
 
 ## 03.12.2026, AIUIheinz-Soundboard: Etappe E (Pattern live wechseln)
 - Im Sequencer wechselt die Pattern-Auswahl (`mu-pat`) während des Spielens live (`patternLive`): SNAP an = am Taktende (Auswahl blinkt, Status „P02 als Nächstes – wechselt am Taktende“), SNAP aus = ab dem nächsten Schritt. Das neue Pattern beginnt bei Schritt 1 (`neuAb` in `K.setzeMuster`, Engine setzt `musterAb` neu; `holen(rel)` bekommt den Schrittzähler). Im Song-Betrieb und im Stillstand gilt der alte Direktwechsel.
 - Fallstrick: Kommentare (`//`) nie mitten in eine Zeile mit weiterem Code setzen; `node --check` auf `.mjs`-Kopie prüft Module (auf `.js` meldet es nichts).
 - Tests: 48 grün, nur simuliert; ab und zu fällt in der Gesamt-Suite ein Test einmalig durch (nicht reproduzierbar, ca. 1 von 5 Läufen).
 - Gesamt-Suite: `test_modelle` war seit dem heinzPAD-Hardware-Umbau rot (Kopf `#app-header` ist dort ausgeblendet); Test wartet jetzt auf `state="attached"`. `test_wissen` (Strang Wissen/Frag Heinz) schlägt auch auf dem Stand vor dem heutigen heinzPAD-Strang fehl, nicht angefasst. `__pycache__`-Reste in `tools/` lassen `test_rules` im Container rot werden (vorher löschen).
->>>>>>> 9591466 (heinzPAD Etappe E: Pattern live wechseln (SNAP: Taktende, sonst sofort); test_modelle an ausgeblendeten Kopf angepasst; Doku)
 
 ## 03.12.2026 – Bildstudio: Drehen, Metadaten, ZIP, Freistellen-Vorgaben (Strang AIUIheinz-Studio)
 - **Drehen und Spiegeln** (`mod/lage.js`): Das Dokument trägt `lage` (Matrix vom Original in den Dokumentraum); Foto wird über `zeichneFoto` gezeichnet (Vorschau, Export, Farbpfad), Zuschnitt und alle Objekte werden bei jeder Operation umgerechnet (Text bleibt aufrecht). Knöpfe im Zuschneiden-Werkzeug, Rückgängig und Neuladen gehen; gespeicherte alte Dokumente ohne `lage` bleiben gültig (Einheitsmatrix).
@@ -2029,4 +2026,10 @@ Rückmeldung nach Handytest (Pixel, 03.12.):
 - **KI-Vorgaben:** im Modus „Offenes Bild ändern“ drei Vorgabetexte (Freistellen auf weißem Hintergrund, Objekt entfernen, Hintergrund ersetzen), keine Transparenz.
 - **Tests:** Node `lage`, `meta`, `zip` und 4 Browsertests (Drehen/Spiegeln mit Pixelprüfung und Neuladen, Metadaten-Panel, ZIP, Vorgabe). Nicht am Gerät getestet.
 - **Offen:** HEIC/TIFF/RAW erst nach der Formatprobe am Pixel; Beschreibung → Prompt → Bearbeitung als eigene Funktion; Metadaten ändern, IPTC/XMP; Farbprofil beim Export benennen.
+### 2026-12-03 – Handbuch: Nachführung auf den Hub-Stand (Strang AIUIheinz-Handbuch)
+- Neue Kapitel (beta, nur Texte, nichts am Gerät geprüft): C15 Sheet, C17 Convert2, C39 Bildstudio (Editor, Export, KI und Stapel als Gerüst), C40 Hilfe finden (Frag Heinz und Handbuch). INDEX, README, A1, A2 und A5 nennen jetzt die Werkzeuge und die Kacheln unter Einrichten (Einrichtung, Konfigurationen, Modelle, Handbuch, Frag Heinz).
+- **ReHeinz ist keine Handbuch-Sache** (Entwickler, 03.12.2026): aus INDEX und README genommen. Die Kapitel C37 und C38 liegen noch in `docs/benutzer/` (Besitz des ReHeinz-Strangs); das Werkzeug verlinkt auf C38, und `tests/test_reheinz.py` und `tests/hilfe/hilfe.test.mjs` nennen sie. Entscheidung offen: verschieben oder löschen mit dem ReHeinz-Strang.
+- C36 (heinzPAD) auf `in-arbeit`: die Oberfläche hat sich in den Etappen A bis E geändert, das Kapitel wird nach deren Abschluss neu geschrieben. Filter bleibt zurückgestellt, Einlesen ist Platzhalter, tunaHeinz steht noch nicht im Hub; dazu kommen später Kapitel.
+- **Befund für den Hilfe-Strang:** Die Trefferquote der Hilfe-Suche (`tests/hilfe/bericht.mjs`) reagiert schon auf ein einziges neues Kapitel (IDF-Verschiebung): Platz 1 fiel von 85 % auf 79 %, Platz 3 auf 88 %. Ich habe es über Titel und Synonyme der neuen Kapitel und Synonyme zu C7, C27 und B4 ausgeglichen (jetzt 91 % und 94 %). Jedes weitere Kapitel kann das wieder kippen; der Maßstab ist knapp.
+- Manifest und `docs/meinwiki/heinz-handbuch.json` neu gebaut. Tests: `test_handbuch`, `test_hilfe`, `test_meinwiki`, `test_handbuch_ui` grün.
 

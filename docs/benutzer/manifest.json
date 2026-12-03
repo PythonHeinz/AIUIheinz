@@ -8,7 +8,7 @@
    "titel_de": "Aufgabenindex",
    "titel_en": "Task index",
    "status": "beta",
-   "stand": "2026-11-30 (Version 1.0)",
+   "stand": "2026-12-03 (Version 1.0)",
    "pfad": "außerhalb der App"
   },
   {
@@ -322,6 +322,26 @@
    "pfad": "Heinz Dashboard › Menü › Modell & Person"
   },
   {
+   "id": "C15",
+   "file": "C15-sheet-tabelle-fragen.md",
+   "typ": "aufgabe",
+   "titel_de": "Sheet: Eine Tabelle führen und mit ihr sprechen",
+   "titel_en": "Sheet: keep a table and talk to it",
+   "status": "beta",
+   "stand": "2026-12-03 (Version 1.0)",
+   "pfad": "Hub › Werkzeuge › Sheet"
+  },
+  {
+   "id": "C17",
+   "file": "C17-convert2-umwandeln.md",
+   "typ": "aufgabe",
+   "titel_de": "Convert2: Text, Tabellen und Bücher umwandeln",
+   "titel_en": "Convert2: convert text, tables and books",
+   "status": "beta",
+   "stand": "2026-12-03 (Version 1.0)",
+   "pfad": "Hub › Werkzeuge › Convert2"
+  },
+  {
    "id": "C18",
    "file": "C18-docheinz-buecher-lesen.md",
    "typ": "aufgabe",
@@ -467,7 +487,7 @@
    "typ": "aufgabe",
    "titel_de": "heinzPAD: Tasten mit eigenen Klängen, Aufnahmen und KI-Klängen belegen",
    "titel_en": "heinzPAD: fill pads with your own sounds, recordings and AI sounds",
-   "status": "beta",
+   "status": "in-arbeit",
    "stand": "2026-12-01 (Version 1.0)",
    "pfad": "Hub › Werkzeuge › heinzPAD"
   },
@@ -490,6 +510,26 @@
    "status": "beta",
    "stand": "2026-12-03 (Version 1.1)",
    "pfad": "Hub › Werkzeuge › ReHeinz"
+  },
+  {
+   "id": "C39",
+   "file": "C39-bildstudio-bilder-bearbeiten.md",
+   "typ": "aufgabe",
+   "titel_de": "Bildstudio: zuschneiden, beschriften, anpassen und exportieren",
+   "titel_en": "Image studio: crop, annotate, adjust and export",
+   "status": "beta",
+   "stand": "2026-12-03 (Version 1.0)",
+   "pfad": "Hub › Werkzeuge › Bildstudio"
+  },
+  {
+   "id": "C40",
+   "file": "C40-frag-heinz-und-handbuch.md",
+   "typ": "aufgabe",
+   "titel_de": "Hilfe in der App finden: fragen und das Handbuch lesen",
+   "titel_en": "Ask Heinz and the manual: find help in the app",
+   "status": "beta",
+   "stand": "2026-12-03 (Version 1.0)",
+   "pfad": "Hub › Einrichten › Frag Heinz"
   }
  ]
 }

@@ -4,7 +4,7 @@ typ: aufgabe
 titel_de: heinzPAD: Tasten mit eigenen Klängen, Aufnahmen und KI-Klängen belegen
 titel_en: heinzPAD: fill pads with your own sounds, recordings and AI sounds
 stand: 2026-12-01 (Version 1.0)
-status: beta
+status: in-arbeit
 pfad: Hub › Werkzeuge › heinzPAD
 voraussetzungen: [A3]
 tags: [werkzeug:heinzpad, klang, pad, lyria]
@@ -70,6 +70,8 @@ Soundboard, Pads, Klänge aufnehmen, Looper, Gitarre aufnehmen, KI-Klang, Sample
 A3
 
 ## Stand und Status
+
+**Achtung, Nachführung offen (Handbuch-Strang, 03.12.2026):** Die Oberfläche von heinzPAD hat sich seit der Fassung dieses Kapitels (01.12.2026) in den Etappen A bis E geändert (gemeinsamer Transport, Taktkopie im Sequencer, Looper-Spur 1 als Mitschnitt, Ketten-Modus, Pattern live wechseln, Mehrfachauswahl im Song). Schritte und Beschriftungen unten können abweichen. Das Kapitel wird nach Abschluss der Etappen neu geschrieben; bis dahin steht es auf `in-arbeit`.
 
 Nur simuliert getestet, nicht am Gerät (Status `beta`). Ungeprüft am Pixel 9 Pro: wie klingen Wiedergabe und Schleifen, funktioniert die Aufnahme, was liefert Lyria und was kostet es wirklich (Handytest HP1 in docs/HANDYTEST.md). Der Ton läuft bewusst im Hintergrund und bei gesperrtem Bildschirm weiter; „Alles stoppen“ beendet ihn.
 

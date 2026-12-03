@@ -51,7 +51,7 @@ Die LEDs zeigen, was von der Vorgabe abweicht, und die Antworten klingen nach de
 
 ## Auch gesucht als
 
-Modell wählen, Temperatur, Kontext, Regler, Parameter, Einstellungen
+Modell wählen, Temperatur, Kontext, Regler, Parameter, Einstellungen, Systemprompt, Systemanweisung, Anweisung an das Modell ändern
 
 ## Typische Fragen
 

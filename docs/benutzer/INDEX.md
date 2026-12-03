@@ -3,7 +3,7 @@ id: INDEX
 typ: referenz
 titel_de: Aufgabenindex
 titel_en: Task index
-stand: 2026-11-30 (Version 1.0)
+stand: 2026-12-03 (Version 1.0)
 status: beta
 pfad: außerhalb der App
 voraussetzungen: []
@@ -61,6 +61,7 @@ Einstieg für das Handbuch. Kapitel, die noch nicht geschrieben sind, stehen als
 | Bilder erzeugen | C26 |
 | Wissen aus dem Gerät nutzen (Schalter „Wissen“) | C27 |
 | sichern, umziehen, zwischen App und Browsertab wechseln | C22 |
+| Hilfe finden: in eigenen Worten fragen, Handbuch lesen | C40 |
 
 ## Werkzeuge
 
@@ -77,8 +78,9 @@ Einstieg für das Handbuch. Kapitel, die noch nicht geschrieben sind, stehen als
 | mein eigenes Wiki führen, Merkzettel aufnehmen | C34 |
 | Prompt für Bild- oder Videomodell bauen | C35 |
 | Tasten mit Klängen belegen, aufnehmen, KI-Klang erzeugen, Sets teilen (heinzPAD) | C36 |
-| die Groovebox-App ReHeinz installieren und öffnen | C37 |
-| verstehen, wie die Groovebox RH-338 funktioniert (Bass, Drums, Effekte, Song, Export) | C38 |
+| Text, Tabellen und Bücher umwandeln (Markdown, CSV, JSON, EPUB, PDF) | C17 |
+| eine Tabelle führen und mit ihr sprechen (Sheet) | C15 |
+| Fotos bearbeiten, zuschneiden, beschriften, mit KI verändern (Bildstudio) | C39 |
 
-(Weitere Werkzeuge: Filter ist zurückgestellt, convert2, Sheet, Scan folgen.)
-| weitere Anwendungsfälle (C12, C14 bis C17, C20, C23 bis C25) | folgen |
+(Weitere Werkzeuge: Filter ist zurückgestellt, Einlesen ist ein Platzhalter. ReHeinz ist eine eigene App und steht nicht hier.)
+
