@@ -115,6 +115,22 @@ Schlüssel (alle optional, belegt): `backend` (`cpu`, `gpu`, `npu`), `audio_back
 - (d) `{"default":{"backend":"cpu","temperature":2,"top_k":100}}`, Neustart, drei Anfragen: drei wortgleiche Antworten wie in (a), je 67 Ausgabetoken.
 **Befund:** In 0.20.1 wirken `temperature` und `seed` weder aus der Anfrage noch (soweit gemessen) aus der Datei (`default.temperature` 2, `top_k` 100, `backend` `cpu`); die Datei selbst wird gelesen und beim Laden angewendet (`max_num_tokens`). Nicht geprüft: Schlüssel `seed`, `top_p` in der Datei, Eintrag `models.<id>` statt `default`, Temperatur 0 als Gegenstück zu 2. Der Test mit einer Datei ohne `backend` ergab ebenfalls dasselbe, ob das Backend wirklich auf CPU umschaltet, ist nicht belegt.
 
+**Messung 03.12.2026, 22:29 (Entwickler, `litert-lm` 0.20.1, `serve` ohne `config.json`, Modell `gemma4-e2b`, nicht streamend, `max_tokens` 60, Prompt „Zähle von eins bis dreißig auf Deutsch.“, Zeit mit `date` gemessen, enthält das Lesen des Prompts; je Modellname zwei Läufe hintereinander):**
+
+| Modellname | Lauf | `completion_tokens` | Zeit |
+|---|---|---|---|
+| `gemma4-e2b` | 1 | 224 | 13,2 s |
+| `gemma4-e2b` | 2 | 224 | 13,2 s |
+| `gemma4-e2b,cpu` | 1 | 224 | 19,8 s |
+| `gemma4-e2b,cpu` | 2 | 224 | 18,5 s |
+| `gemma4-e2b,gpu` | 1 | 233 | 21,5 s |
+| `gemma4-e2b,gpu` | 2 | 233 | 16,7 s |
+
+**Befunde (Einzelmessung, Streuung nicht untersucht):**
+- **`max_tokens` wirkt bei `serve` nicht:** Bei `max_tokens` 60 kommen 224 beziehungsweise 233 Ausgabetoken zurück (ob verdeckte Denktoken mitzählen, ist nicht geprüft; auch dann wäre die Grenze überschritten).
+- **Ohne Suffix und `,cpu` dieselbe Tokenzahl (224), `,gpu` eine andere (233):** Das Suffix `,gpu` schaltet offenbar wirklich um (andere Zahlen), der einfache Name entspricht der CPU (passt zur Doku „Engine-Standard CPU“). Damit ist `,gpu` nicht die Erklärung dafür, dass die Sampler-Werte nicht wirken: Der CPU-Pfad zeigt dasselbe.
+- **Tempo:** Die GPU ist hier nicht schneller (Dashboard-Messung 22:13 mit GPU 13,2 T/s, 22:25 mit CPU 13,0 T/s). Bei dieser Messung war der einfache Name schneller (13,2 s) als `,cpu` (18,5 s) und `,gpu` (16,7 s); Ursache unbekannt (mögliche Gründe: je Modellname eigene Engine und andere Voreinstellungen, Wärme, Prompt-Zwischenspeicher; nicht geprüft).
+
 **Unbekannt (Sonde):**
 - Ob `serve` `temperature`, `top_p`, `top_k`, `seed`, `max_tokens`, `stop` **aus der Anfrage** übernimmt oder nur aus der Konfiguration. Die Doku nennt keinen einzigen Anfrageparameter.
 - Systemrolle, `stream_options`/`usage` in der Antwort, Fehlerverhalten bei unbekannten Feldern.
