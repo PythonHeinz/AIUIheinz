@@ -26,7 +26,7 @@ test('EXIF-Felder, Ort und Ausrichtung werden gelesen', () => {
 });
 test('Datei ohne Metadaten: leer, kein Fehler', () => {
     const m = liesMeta(new Uint8Array([0xff, 0xd8, 0xff, 0xd9]));
-    assert.deepEqual(m, { felder: [], ort: null, profil: null, orientierung: null });
+    assert.deepEqual(m, { felder: [], ort: null, profil: null, orientierung: null, roh: {} });
     assert.deepEqual(liesMeta(new Uint8Array(10)).felder, []);
 });
 test('PNG: Farbprofil aus sRGB- und iCCP-Block', () => {

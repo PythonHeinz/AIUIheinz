@@ -33,7 +33,7 @@ const rund = (x, k) => Math.round(x * k) / k;
 function grad(r) { return Array.isArray(r) && r.length >= 3 ? r[0] + r[1] / 60 + r[2] / 3600 : null; }
 
 export function exifLesen(b, off) {
-    const out = { felder: [], ort: null, orientierung: null }, T = tiff(b, off); if (!T) return out;
+    const out = { felder: [], ort: null, orientierung: null, roh: {} }, T = tiff(b, off); if (!T) return out;
     const add = (id, wert) => { if (wert !== null && wert !== undefined && wert !== '' && !(Array.isArray(wert) && !wert.length)) out.felder.push({ id: id, wert: wert }); };
     const i0 = T.ifd(off + T.u32(off + 4)), s = (m, t) => (m.get(t) ? T.wert(m.get(t)) : null), z = (m, t) => { const v = s(m, t); return Array.isArray(v) ? v[0] : v; };
     add('make', s(i0, 0x010f)); add('model', s(i0, 0x0110)); add('software', s(i0, 0x0131));
@@ -42,9 +42,9 @@ export function exifLesen(b, off) {
     if (i0.get(0x8769)) {
         const ex = T.ifd(off + z(i0, 0x8769));
         datum = s(ex, 0x9003) || datum;
-        const t = z(ex, 0x829a); if (t) add('belichtung', t < 1 ? '1/' + Math.round(1 / t) + ' s' : rund(t, 10) + ' s');
-        const f = z(ex, 0x829d); if (f) add('blende', 'f/' + rund(f, 10));
-        add('iso', z(ex, 0x8827)); const fl = z(ex, 0x920a); if (fl) add('brennweite', rund(fl, 10) + ' mm'); add('lens', s(ex, 0xa434));
+        const t = z(ex, 0x829a); if (t) out.roh.belichtung = t; if (t) add('belichtung', t < 1 ? '1/' + Math.round(1 / t) + ' s' : rund(t, 10) + ' s');
+        const f = z(ex, 0x829d); if (f) out.roh.blende = f; if (f) add('blende', 'f/' + rund(f, 10));
+        add('iso', z(ex, 0x8827)); const fl = z(ex, 0x920a); if (fl) out.roh.brennweite = fl; if (fl) add('brennweite', rund(fl, 10) + ' mm'); add('lens', s(ex, 0xa434));
     }
     add('datum', datum);
     if (i0.get(0x8825)) {
@@ -72,13 +72,13 @@ function iccName(b, o, len) {   // Profilbeschreibung (Tag 'desc'; v2 ASCII, v4 
 }
 
 export function liesMeta(b) {
-    const r = { felder: [], ort: null, profil: null, orientierung: null };
+    const r = { felder: [], ort: null, profil: null, orientierung: null, roh: {} };
     if (b.length > 4 && b[0] === 0xff && b[1] === 0xd8) {   // JPEG
         const teile = []; let p = 2;
         while (p + 4 < b.length && b[p] === 0xff) {
             const m = b[p + 1]; if (m === 0xda || m === 0xd9) break;
             const len = (b[p + 2] << 8) | b[p + 3];
-            if (m === 0xe1 && b[p + 4] === 0x45 && b[p + 5] === 0x78 && b[p + 6] === 0x69 && b[p + 7] === 0x66) { const e = exifLesen(b, p + 10); r.felder = e.felder; r.ort = e.ort; r.orientierung = e.orientierung; }
+            if (m === 0xe1 && b[p + 4] === 0x45 && b[p + 5] === 0x78 && b[p + 6] === 0x69 && b[p + 7] === 0x66) { const e = exifLesen(b, p + 10); r.felder = e.felder; r.ort = e.ort; r.orientierung = e.orientierung; r.roh = e.roh; }
             if (m === 0xe2 && String.fromCharCode(...b.slice(p + 4, p + 15)) === 'ICC_PROFILE') teile.push({ s: b[p + 16], o: p + 18, l: len - 16 });
             p += 2 + len;
         }

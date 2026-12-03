@@ -736,6 +736,29 @@ class StudioTests(unittest.TestCase):
         finally:
             ctx.close()
 
+    def test_export_writes_edited_metadata_into_the_jpeg_only_on_request(self):
+        ctx, page = self.open()
+        try:
+            self.lib(page, "m.png", 40, 20)
+            page.click("#b-exp")
+            with page.expect_download() as d:
+                page.click("#b-export")
+            self.assertNotIn(b"Exif", open(d.value.path(), "rb").read())
+            page.click("#seg-mm [data-mm='bearbeiten']")
+            page.fill("#mm-make", "TestCam"); page.fill("#mm-kuenstler", "Heinz"); page.fill("#mm-datum", "2026-12-03 10:15")
+            page.check("#mm-ort"); page.fill("#mm-lat", "47,72"); page.fill("#mm-lon", "10.31")
+            with page.expect_download() as d:
+                page.click("#b-export")
+            b = open(d.value.path(), "rb").read()
+            self.assertEqual(b[:4], b"\xff\xd8\xff\xe1")
+            for x in (b"Exif\x00\x00", b"TestCam", b"Heinz", b"2026:12:03 10:15:00"):
+                self.assertIn(x, b)
+            page.click("#seg-fmt [data-fmt='png']")
+            self.assertIn("JPEG", page.inner_text("#mm-hint"))
+            self.assertEqual(self.errors, [])
+        finally:
+            ctx.close()
+
     def test_zip_export_packs_the_selection_with_edits_and_unique_names(self):
         import zipfile
         ctx, page, calls = self.stapel_page(lambda nr, body: "{}")

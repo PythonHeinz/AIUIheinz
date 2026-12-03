@@ -774,6 +774,13 @@ Ich brauche die ganze Ausgabe (Aufbauzeit, Trefferzahlen, Kosinus-Werte).
 
 - HP1.53 Etappe E: SEQ, PLAY läuft; anderes Pattern im Auswahlfeld wählen. SNAP an: Auswahl blinkt, Wechsel am Taktende; SNAP aus: sofort. Das neue Pattern beginnt vorn. Nur simuliert getestet.
 
+## ST5 Bildstudio, Metadaten schreiben (Strang AIUIheinz-Studio, 03.12.2026; nur simuliert getestet)
+1. `git pull`, `bash start.sh`, Bildstudio, Pixel-Foto öffnen › Export-Blatt › „Metadaten im Export“ (JPEG).
+2. **Keine** (Standard): exportiertes Foto hat keine Metadaten (z. B. in Galerie › Details oder `exiftool`).
+3. **Behalten:** Kamera, Zeit, Belichtung bleiben; Ort nur, wenn „Ort (GPS) schreiben“ angekreuzt ist. Zeigt die Galerie den Ort an der richtigen Stelle?
+4. **Ändern:** Beschreibung, Urheber, Copyright, Kamera, Zeit, Ort eintragen; das Ergebnis in Galerie/Dateimanager prüfen. Die Ausrichtung wird nie geschrieben (Pixel sind schon aufrecht): steht das Foto richtig?
+5. PNG/WebP: Hinweis „nur JPEG“. ZIP-Export bleibt ohne Metadaten.
+
 ## ST4 Bildstudio, Drehen, Metadaten, ZIP, Freistellen (Strang AIUIheinz-Studio, 03.12.2026; nur simuliert getestet)
 1. `git pull`, `bash start.sh`, Bildstudio. **Drehen/Spiegeln:** Werkzeug „Zuschneiden“: unter den Verhältnissen vier Knöpfe (links/rechts drehen, waagerecht/senkrecht spiegeln). Zuschnitt und Zeichnungen wandern mit, Text bleibt aufrecht; Rückgängig; nach Neuladen bleibt der Stand; Export hat die gedrehte Ausrichtung (auch mit Farbe).
 2. **Metadaten:** Export-Blatt › „Metadaten und Farbprofil anzeigen“ mit einem echten Handyfoto (Pixel): Kamera, Aufnahmezeit, Belichtung, Ort (mit Warnung), Farbprofil (z. B. Display P3 oder sRGB). JSON und CSV laden. Stimmt der Ort? Bei HEIC/AVIF/TIFF wird nur das Profil gesucht, EXIF nur bei JPEG.

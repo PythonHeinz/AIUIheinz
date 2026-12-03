@@ -159,6 +159,22 @@
         <label class="fld"><span data-i="fileName"></span><input id="dname" class="inp" type="text" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
         <label class="chkrow"><input type="checkbox" id="in-bib"><span data-i="saveToLib"></span></label>
         <div class="help" data-i="metaHelp"></div>
+        <div class="panel" id="mm-panel">
+            <div class="lbl" data-i="mmTitle"></div>
+            <div class="seg2 wrap" id="seg-mm"><button type="button" data-mm="keine" data-i="mmNone"></button><button type="button" data-mm="uebernehmen" data-i="mmKeep"></button><button type="button" data-mm="bearbeiten" data-i="mmEdit"></button></div>
+            <div class="help" id="mm-hint"></div>
+            <label class="chkrow" id="mm-ortrow" hidden><input type="checkbox" id="mm-ort"><span data-i="mmOrt"></span></label>
+            <div id="mm-form" hidden>
+                <label class="fld"><span data-i="mf_beschreibung"></span><input type="text" id="mm-beschreibung"></label>
+                <label class="fld"><span data-i="mf_kuenstler"></span><input type="text" id="mm-kuenstler"></label>
+                <label class="fld"><span data-i="mf_copyright"></span><input type="text" id="mm-copyright"></label>
+                <label class="fld"><span data-i="mf_make"></span><input type="text" id="mm-make"></label>
+                <label class="fld"><span data-i="mf_model"></span><input type="text" id="mm-model"></label>
+                <label class="fld"><span data-i="mf_software"></span><input type="text" id="mm-software"></label>
+                <label class="fld"><span data-i="mf_datum"></span><input type="text" id="mm-datum" placeholder="2026-12-03 10:15:00"></label>
+                <div id="mm-ortf" hidden><label class="fld"><span data-i="mf_ortlat"></span><input type="text" inputmode="decimal" id="mm-lat"></label><label class="fld"><span data-i="mf_ortlon"></span><input type="text" inputmode="decimal" id="mm-lon"></label></div>
+            </div>
+        </div>
         <div class="panel" id="meta-panel">
             <div class="st-row"><button type="button" class="pill" id="b-meta"><svg class="i sm"><use href="../../lib/icons.svg#i-doc"/></svg><span data-i="metaShow"></span></button></div>
             <div id="meta-out" hidden>

@@ -7,7 +7,7 @@ export { $ };
 export const DEFAULTS = { maxMP: 24, kostenGrenzeUsd: 5 };
 export const S = {
     tab: 'bib', cfg: Object.assign({}, DEFAULTS), liste: [], auswahl: null,
-    ex: { format: 'jpeg', qualitaet: 90, modus: 'original', wert: 1600 },
+    ex: { format: 'jpeg', qualitaet: 90, modus: 'original', wert: 1600, meta: { modus: 'keine', ort: false, f: {} } },
 };
 export async function ladeEinstellungen() { await HeinzStore.open(); S.cfg = Object.assign({}, DEFAULTS, HeinzStore.get('heinz_studio_settings', {}) || {}); }
 export const speichereEinstellungen = () => HeinzStore.set('heinz_studio_settings', S.cfg);

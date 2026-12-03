@@ -2040,3 +2040,9 @@ Rückmeldung nach Handytest (Pixel, 03.12.):
 - Oberfläche Quellen › „Suche nach Bedeutung“ (`tools/wikiheinz/ui/bedeutung.js`): Quelle wählen, Einschalten (`HeinzEmbed.setzeAn`, Standard aus), Größe prüfen, Modell wählen (LiteRT-LM und Ollama, `PV.embedModels`), Index bauen mit Fortschritt, Anhalten, Fortsetzen, Löschen. Reiter Fragen übergibt den Haken, wenn die Suche an ist.
 - Index liegt in der Ablage von `lib/embed/` (nicht im Backup, Neuaufbau aus der Quelle). Ändert sich die Quelle (Name, Anzahl, Anfang), meldet `HeinzEmbed` „veraltet“.
 - Tests: Node 91 grün (Einheiten, Rückabbildung, Mischen, aus = leer), `test_wikiheinz` 32 grün (Bedienfeld). **Nur simuliert; kein echtes Einbettungsmodell im Container.** Offen: Handytest mit echtem Modell (WH10), Anschluss in Heinz Chat und Frag Heinz (ihre Stränge: `HeinzWissen.konfiguriere({ zusatz })`).
+
+## 03.12.2026 – Bildstudio: Metadaten schreiben (Strang AIUIheinz-Studio)
+- `mod/exifschreiben.js`: baut einen EXIF-APP1-Block (IFD0: Beschreibung, Urheber, Copyright, Kamera, Software; Exif: Belichtung, Blende, ISO, Zeit, Brennweite, Objektiv; GPS nur auf Wunsch) und setzt ihn hinter SOI des exportierten JPEG (alter Block wird ersetzt). Ausrichtung wird nie geschrieben. `liesMeta` liefert zusätzlich `roh` (Zahlenwerte).
+- Export-Blatt: „Metadaten im Export“ Keine (Standard) / Behalten / Ändern; Formular aus dem Original vorbelegt; Ort nur mit Häkchen. Nur JPEG; ZIP bleibt ohne Metadaten.
+- Tests: Node `exifschreiben` (Rückleseprobe über `liesMeta`), Browsertest Export. Nicht am Gerät getestet (Handytest ST5).
+- Offen: IPTC/XMP, Metadaten im ZIP.

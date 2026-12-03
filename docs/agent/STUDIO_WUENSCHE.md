@@ -15,7 +15,7 @@ Zusammengestellt aus `AUFTRAG_Studio.md` (Root-Strang, 30.11.2026), den Beschlü
 | Export: Format, Qualität, Größe (Original, lange Seite, Prozent), Dateiname, Ergebnis in die Bibliothek | gebaut, bestätigt |
 | Farbprofil (sRGB, Display P3) nur anzeigen und beim Export benennen | Anzeige gebaut 03.12. (Export-Blatt); beim Export benennen offen |
 | Stapel-Export als ZIP (eigene Kopie des Zip-Schreibers in `tools/studio/mod/`) | gebaut 03.12. (Auswahl mit allen Änderungen), Handytest ST4 offen |
-| Metadaten (EXIF/IPTC/XMP) lesen, Ortsdaten markieren, entfernen, einzelne Felder ändern, Export JSON/CSV | lesen, Ortsdaten markieren, Export JSON/CSV gebaut 03.12. (nur EXIF aus JPEG, Profil aus JPEG/PNG/WebP); Felder ändern und IPTC/XMP offen (heute entfernt der Export alle Metadaten) |
+| Metadaten (EXIF/IPTC/XMP) lesen, Ortsdaten markieren, entfernen, einzelne Felder ändern, Export JSON/CSV | lesen, Ortsdaten markieren, Export JSON/CSV gebaut 03.12. (nur EXIF aus JPEG, Profil aus JPEG/PNG/WebP); Felder ändern/behalten beim JPEG-Export gebaut 03.12. (EXIF: Texte, Zeit, Ort auf Wunsch); IPTC/XMP und ZIP-Metadaten offen |
 | Formate HEIC, TIFF, RAW (DNG …) über lokale Dekoder | offen, erst nach der Formatprobe am Pixel |
 | Eigene Datenbank `heinz_studio`; Bilder aus dem Chat nur als Kopie | gebaut |
 | KI über Stapel eigener Fotos: beschreiben, Schlagwörter, klassifizieren, Text lesen, zählen; Ergebnis als Tabelle (CSV/JSON/Markdown); lokal zuerst, Cloud zuschaltbar; Kostenvorschau; Abbrechen und Fortsetzen | gebaut 03.12. (beschreiben, Schlagwörter, einordnen, Text lesen, zählen; lokal und Cloud, Pause/Fortsetzen, CSV/JSON/Markdown), nur simuliert getestet, Handytest ST3 offen |
