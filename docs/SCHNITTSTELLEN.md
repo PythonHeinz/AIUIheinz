@@ -98,6 +98,8 @@ Die Doku zur Konfiguration (`~/.litert-lm/config.json`, ab Version 0.15.0) sagt:
 
 Schlüssel (alle optional, belegt): `backend` (`cpu`, `gpu`, `npu`), `audio_backend`, `vision_backend`, `cpu_thread_count`, `gpu_decode_steps_per_sync`, `cache` (`disk`, `memory`, `no`), `max_num_tokens` (Prompt plus Ausgabe), `temperature`, `top_p`, `top_k` (ab 1), `seed`, `speculative_decoding` (Multi-Token-Prediction), `thinking` (Boolean), `thinking_budget` (-1 = unbegrenzt/Standard), `activation_data_type` (`fp32`, `fp16`, `int16`, `int8`). Rangfolge: Laufzeit-Argument vor Modelleintrag vor `default` vor Modell-Metadaten vor Engine-Standard (CPU). Die Doku warnt: Nicht unterstützte Backends können die Initialisierung scheitern lassen.
 
+**Messung 03.12.2026, 19:48 (Entwickler, Pixel 9 Pro, `litert-lm serve`, Modell `gemma4-e2b`, `max_tokens` 30, Prompt „Nenne ein ungewöhnliches Tier.“, Ausgabe mit `head -c 400` gekürzt):** Vier Anfragen mit `temperature` 0, 0, 1,5 und 1,5 lieferten dieselbe Antwort (Axolotl, gleicher Wortlaut im sichtbaren Teil). **Befund (nicht abgeschlossen):** Die Anfrage-Temperatur scheint nicht zu wirken; mögliche Ursachen: `serve` ignoriert sie, oder eine feste Seed in der Konfiguration. Gegenprobe offen (Temperatur 1,5 und ohne Seed in `~/.litert-lm/config.json`, `serve` neu starten, Schleife wiederholen; Datei vorher sichern).
+
 **Unbekannt (Sonde):**
 - Ob `serve` `temperature`, `top_p`, `top_k`, `seed`, `max_tokens`, `stop` **aus der Anfrage** übernimmt oder nur aus der Konfiguration. Die Doku nennt keinen einzigen Anfrageparameter.
 - Systemrolle, `stream_options`/`usage` in der Antwort, Fehlerverhalten bei unbekannten Feldern.
