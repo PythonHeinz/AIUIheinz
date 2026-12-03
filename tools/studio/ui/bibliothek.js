@@ -18,7 +18,7 @@ export async function nimmBild(blob, name, herkunft) {
     return speichereBild(blob, { name: name, mime: blob.type || f.mime, format: f.id, w: v.w, h: v.h, thumb: v.thumb, herkunft: herkunft || { art: 'import' } });
 }
 
-async function importiere(dateien) {
+export async function importiere(dateien) {
     const l = Array.from(dateien || []); if (!l.length) return;
     let ok = 0; const warum = [];
     for (let i = 0; i < l.length; i++) {
@@ -69,6 +69,8 @@ async function kopiereChat(id, knopf) {
         chatKopiert.add(id); knopf.classList.add('got'); await ladeListe(); msg(t('chatCopied'), 'ok');
     } catch (e) { msg(t('skipRead', { file: id }), 'warn'); }
 }
+
+export const importiereDateien = importiere;
 
 export function initBibliothek() {
     $('f-import').addEventListener('change', (ev) => { const f = ev.target.files; importiere(f).finally(() => { ev.target.value = ''; }); });

@@ -49,7 +49,7 @@ Vorhandenes in `lib/shared/bild.js`, `medien.js`, `erzeugen.js`, `kosten.js`, `H
 - **Bearbeiten:** Bild plus Anweisung (Hintergrund ändern, Objekt entfernen, Stil, Ausschnitt erweitern); nur Modelle, die es laut Anbieter können (`mediaCan`); sonst graue Fläche mit Grund.
 - **Kosten je Lauf und je Projekt**, Obergrenze einstellbar (blockiert den Aufruf).
 
-### Phase 4: Rezepte (Workflows auf einen Knopf)
+### Phase 4: Rezepte (Workflows auf einen Knopf) — **entfällt (Entwickler 03.12.2026: „Ich habe nicht vor, hier Rezepte einzulesen“); Stapel und Abläufe später nur, falls gewünscht**
 - Rezept = JSON im Format `heinz-recipe` (Version, Name EN/DE, Schritte, Parameter, Kosten-Hinweise): Schritte wie **lesen (lokal/Cloud) → beschreiben → Text für den Prompt bilden → erzeugen/bearbeiten (Cloud) → Format/Größe/Metadaten (Code) → Export**. Das Ergebnis eines Schritts ist Eingabe des nächsten; der Code reicht Daten durch, das Modell ersetzt keine Schrittsteuerung.
 - Vorinstalliert, zum Ausprobieren: (a) „Beschreiben und mit Schlagwörtern beschriften“, (b) „Zuschneiden und exportieren (Format, Größe)“, (c) „Beschreiben lokal, dann überarbeiten mit Cloud-Modell“, (d) „Objekte in einem Bild finden und freigestellt ausgeben“ (Erkennung und Freistellen: erst klären, ob lokal geht (kleines Segmentierungsmodell über WASM/ONNX, Größe und Rechenzeit am Handy messen) oder nur in der Cloud, Modelle mit Boxen/Masken-Ausgabe, **Annahme, zu prüfen**).
 - Eigene Rezepte anlegen, speichern, benennen, exportieren, importieren; **Knopf auf der Startseite** je Rezept; Vorschau der Kette mit Kosten und „lokal/Cloud“ je Schritt vor dem Start; jeder Lauf protokolliert (Eingabe, Schritte, Kosten).

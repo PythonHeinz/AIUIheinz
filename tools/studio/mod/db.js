@@ -6,6 +6,7 @@
  *   loescheBild(id)            -> Promise
  *   loescheAlles()             -> Promise
  *   groesse()                  -> Promise<{ anzahl, bytes }>
+ *   kvGet(key) / kvPut(key, wert) / kvDel(key)   kleine Werte (Arbeitsstand je Bild: 'doc:<id>')
  *   dbInfo()                   -> { mode: 'indexeddb' | 'memory' }   ohne IndexedDB (oder bei Fehler) nur Arbeitsspeicher: dann geht beim Neuladen alles verloren, die Oberfläche sagt es */
 const NAME = 'heinz_studio', STORES = ['bilder', 'meta', 'kv'];
 const mem = { bilder: new Map(), meta: new Map(), kv: new Map() };
@@ -55,6 +56,9 @@ export async function holeBild(id) {
 }
 export async function listeMeta() { return ((await lauf('meta', 'all')) || []).sort((a, b) => b.ts - a.ts); }
 export async function loescheBild(id) { await lauf('bilder', 'del', id); await lauf('meta', 'del', id); }
-export async function loescheAlles() { await lauf('bilder', 'clear'); await lauf('meta', 'clear'); }
+export async function loescheAlles() { await lauf('bilder', 'clear'); await lauf('meta', 'clear'); await lauf('kv', 'clear'); }
+export const kvGet = (k) => lauf('kv', 'get', k);
+export const kvPut = (k, v) => lauf('kv', 'put', k, v);
+export const kvDel = (k) => lauf('kv', 'del', k);
 export async function groesse() { const l = await listeMeta(); return { anzahl: l.length, bytes: l.reduce((n, m) => n + (m.bytes || 0), 0) }; }
 export const dbInfo = () => ({ mode: mode });

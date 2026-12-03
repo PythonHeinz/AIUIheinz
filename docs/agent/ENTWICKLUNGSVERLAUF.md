@@ -1952,6 +1952,13 @@ Wunsch des Entwicklers: kleine Anleitungen für ihn selbst im Wiki-Format, durch
 - **Tests:** `tests/test_studio.py` (9, davon Node-Test `tests/studio/formate.test.mjs`), in `run_all.sh`. Voller Lauf: im parallelen Lauf liefen zwei fremde Tests (`test_dictserver`, ein `test_pages`-Test) in Zeitüberschreitungen, einzeln grün; `test_rules` meldet nur lokale `__pycache__`-Dateien (nicht im Repo).
 - **Offen:** Handytest ST1 (Formatprobe, großes Foto, Export), danach 1b.
 
+## 03.12.2026 – Bildstudio: Umbau zum Editor (Strang AIUIheinz-Studio)
+- **Anlass (Entwickler):** Aussehen wie Mischung aus Heinz Chat und Dashboard, viel Schwarz und Platz für das Bild samt Zuschneiderahmen, unten Elementliste, Werkzeuge, KI; keine Rezepte; Ablauf A (Foto aus der Galerie bearbeiten) oder B (Bild mit KI erzeugen und weiterbearbeiten); Vektorformen, Text, Stift und Markierstift; ein Schritt zurück.
+- **Oberfläche:** Reiter entfallen. Bühne (Canvas, `touch-action: none`), Kopfleiste, Optionszeile, Werkzeugleiste mit runden Knöpfen; Bibliothek, Elemente, KI, Export und Einstellungen sind Blätter (`.sheet`). Symbole als Inline-SVG (`ui/symbole.js`), weil `lib/icons.svg` keine Werkzeugsymbole hat.
+- **Modell:** nicht zerstörendes Dokument (`mod/objekte.js`): Foto unverändert, darüber Zuschnitt und Objekte in Pixeln des Originals; Schnappschuss-Verlauf (`mod/verlauf.js`, 60 Schritte); Vorschau auf 2048 px verkleinert, Export zeichnet in voller Auflösung mit derselben Funktion (`mod/render.js`, `exportiereDokument`). Strich- und Textgrößen sind relativ zur Bildgröße. Arbeitsstand je Bild im Store `kv` (`doc:<id>`).
+- **Tests:** `tests/test_studio.py` neu (15, davon Node-Tests `objekte.test.mjs`, `formate.test.mjs`): Zeichnen, Rückgängig/Wiederholen, Verschieben, Elementliste, Zuschnitt 1:1 mit Export (Größe und roter Strich im Ergebnis geprüft), Neuladen, Export, Löschen, eigene Datenbank, Kopie aus dem Chat, Einstellungen, DE und kleiner Bildschirm. Nur simuliert, nichts am Gerät.
+- **Offen:** Handytest ST1 (Fingerbedienung, große Fotos, Formatprobe); Farbe/Helligkeit, Metadaten, Stapel-ZIP, KI (Erzeugen, Bearbeiten, Kostenvorschau mit blockierender Grenze), Freistellen über die Cloud.
+
 ### heinzPAD Song: Mehrfachauswahl, Kopieren/Einfügen, Wisch-Schutz, Beat-Mitnahme (Strang AIUIheinz-Soundboard)
 Rückmeldung nach Handytest (Pixel, 03.12.):
 - Song-Raster: neue Leiste MEHRFACH / KOPIEREN / EINFÜGEN. Mehrfach: Blöcke antippen wählt zu oder ab; Entfernen löscht alle gewählten; Kopieren legt sie in die Zwischenablage, EINFÜGEN + Takt antippen setzt sie mit gleichen Abständen (Spur verschiebt sich mit der angetippten Zeile, Pattern bleiben auf Spur 1, Clips auf Spur 2–8). Klonen nur bei genau einem Block.

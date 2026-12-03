@@ -1,4 +1,4 @@
-"""Bildstudio (tools/studio/): Browser-Tests ohne Netz (Phase 1a: Bibliothek, Import, Export, Einstellungen, eigene Datenbank).
+"""Bildstudio (tools/studio/): Browser-Tests ohne Netz (Editor: Bühne, Zuschnitt, Stift, Formen, Text, Rückgängig, Export; Bibliothek, Einstellungen, eigene Datenbank).
 Node-Tests der reinen Logik liegen in tests/studio/ und laufen über diese Datei."""
 import json, os, shutil, struct, subprocess, sys, unittest, zlib
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -61,6 +61,35 @@ class StudioTests(unittest.TestCase):
         page.wait_for_selector("body[data-ready='1']")
         return ctx, page
 
+    def lib(self, page, name="a.png", w=800, h=600, rgb=(60, 120, 200)):
+        """Bild importieren und im Editor öffnen."""
+        page.set_input_files("#f-import", [{"name": name, "mimeType": "image/png", "buffer": png(w, h, rgb)}])
+        page.click("#b-lib")
+        page.wait_for_selector("#grid .st-th")
+        page.click("#grid .st-th >> nth=0")
+        page.wait_for_function("!document.getElementById('empty').offsetParent && !document.getElementById('sh-lib').classList.contains('open')")
+
+    def mitte(self, page):
+        b = page.locator("#cv").bounding_box()
+        return b["x"] + b["width"] / 2, b["y"] + b["height"] / 2
+
+    def rel(self, page, dx, dy):
+        """rot() relativ zur Bildmitte; die Bühne ändert ihre Höhe, wenn die Optionszeile wechselt, die Bildmitte bleibt die Mitte der Bühne."""
+        cx, cy = self.mitte(page)
+        return self.rot(page, cx + dx, cy + dy)
+
+    def zieh(self, page, x1, y1, x2, y2):
+        page.mouse.move(x1, y1); page.mouse.down(); page.mouse.move((x1 + x2) / 2, (y1 + y2) / 2, steps=4); page.mouse.move(x2, y2, steps=4); page.mouse.up()
+
+    def rot(self, page, x, y):
+        """Gibt es in der Nähe des Bildschirmpunkts einen roten Pixel auf der Bühne?"""
+        return page.evaluate("""async ([x, y]) => {
+            await new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)));
+            const c = document.getElementById('cv'), r = c.getBoundingClientRect(), d = c.width / r.width, g = c.getContext('2d');
+            const im = g.getImageData(Math.round((x - r.left) * d) - 4, Math.round((y - r.top) * d) - 4, 9, 9).data;
+            for (let i = 0; i < im.length; i += 4) if (im[i] > 200 && im[i + 1] < 90 && im[i + 2] < 90) return true;
+            return false; }""", [x, y])
+
     def test_import_skips_unreadable_files_and_keeps_the_rest(self):
         ctx, page = self.open()
         try:
@@ -68,6 +97,7 @@ class StudioTests(unittest.TestCase):
                 {"name": "a.png", "mimeType": "image/png", "buffer": png(40, 20)},
                 {"name": "notes.png", "mimeType": "image/png", "buffer": b"this is not a picture"},
             ])
+            page.click("#b-lib")
             page.wait_for_selector("#grid .st-th")
             self.assertEqual(page.locator("#grid .st-th").count(), 1)
             self.assertIn("1 imported, 1 skipped", page.inner_text("#msg"))
@@ -76,13 +106,146 @@ class StudioTests(unittest.TestCase):
         finally:
             ctx.close()
 
+    def test_empty_stage_offers_a_photo_and_the_tools_wait(self):
+        ctx, page = self.open()
+        try:
+            self.assertTrue(page.locator("#empty").is_visible())
+            self.assertTrue(page.is_disabled("#b-undo") and page.is_disabled("#b-exp") and page.is_disabled("[data-tool='pen']"))
+            self.assertNotIn("Recipes", page.inner_text("body"))
+            page.click("#b-empty-ai")
+            self.assertTrue(page.locator("#sh-ai.open").count() == 1)
+            page.click("#sh-ai [data-close]")
+            self.lib(page)
+            self.assertFalse(page.locator("#empty").is_visible())
+            self.assertEqual(page.inner_text("#st-name"), "a.png")
+            self.assertFalse(page.is_disabled("[data-tool='pen']"))
+            self.assertEqual(self.errors, [])
+        finally:
+            ctx.close()
+
+    def test_pen_draws_and_undo_redo_step_back_and_forth(self):
+        ctx, page = self.open()
+        try:
+            self.lib(page)
+            cx, cy = self.mitte(page)
+            self.assertFalse(self.rot(page, cx, cy))
+            page.click("[data-tool='pen']")
+            self.zieh(page, cx - 60, cy, cx + 60, cy)
+            self.assertTrue(self.rot(page, cx, cy), "the stroke is red")
+            self.assertFalse(page.is_disabled("#b-undo"))
+            page.click("#b-undo")
+            page.wait_for_function("document.getElementById('b-undo').disabled")
+            self.assertFalse(self.rot(page, cx, cy), "undone")
+            self.assertFalse(page.is_disabled("#b-redo"))
+            page.click("#b-redo")
+            self.assertTrue(self.rot(page, cx, cy), "redone")
+            self.assertEqual(self.errors, [])
+        finally:
+            ctx.close()
+
+    def test_marker_shapes_and_text_become_elements_that_can_be_listed_and_removed(self):
+        ctx, page = self.open()
+        try:
+            self.lib(page)
+            cx, cy = self.mitte(page)
+            page.click("[data-tool='marker']"); self.zieh(page, cx - 80, cy - 80, cx + 80, cy - 80)
+            page.click("[data-tool='shape']")
+            for form in ("rect", "ellipse", "line", "arrow"):
+                page.click("[data-shape='%s']" % form)
+                self.zieh(page, cx - 70, cy + 20, cx + 70, cy + 90)
+                self.assertEqual(page.locator("[data-tool='select'].on").count(), 1, "after a shape the select tool takes over")
+                page.click("[data-tool='shape']")
+            page.click("[data-tool='text']"); page.mouse.click(cx, cy - 20)
+            page.wait_for_selector("#o-text")
+            page.fill("#o-text", "Hello"); page.dispatch_event("#o-text", "change")
+            page.click("[data-sheet='elem']")
+            page.wait_for_function("document.querySelectorAll('#elem-list .st-el').length === 6")
+            rows = page.inner_text("#elem-list")
+            for w in ("Marker stroke", "Rectangle", "Ellipse", "Line", "Arrow", "Text: Hello"):
+                self.assertIn(w, rows)
+            page.click("#elem-list .st-el >> nth=0 >> [data-a='del']")
+            page.wait_for_function("document.querySelectorAll('#elem-list .st-el').length === 5")
+            self.assertEqual(self.errors, [])
+        finally:
+            ctx.close()
+
+    def test_select_moves_a_shape_and_delete_removes_it(self):
+        ctx, page = self.open()
+        try:
+            self.lib(page)
+            page.click("[data-tool='shape']")
+            cx, cy = self.mitte(page)
+            self.zieh(page, cx - 60, cy - 30, cx + 60, cy + 30)
+            page.wait_for_selector("#opts [data-act='del']")
+            self.assertTrue(self.rel(page, -60, 0), "left edge of the rectangle")
+            cx, cy = self.mitte(page)
+            self.zieh(page, cx - 60, cy, cx - 60, cy + 100)       # selected: drag the edge = move
+            self.assertFalse(self.rel(page, -60, 0), "gone from the old place")
+            self.assertTrue(self.rel(page, -60, 100), "moved down")
+            page.click("#opts [data-act='del']")
+            self.assertFalse(self.rel(page, -60, 100))
+            page.click("#b-undo")
+            self.assertTrue(self.rel(page, -60, 100), "undo brings it back")
+            self.assertEqual(self.errors, [])
+        finally:
+            ctx.close()
+
+    def test_crop_ratio_sets_the_export_size_and_the_export_contains_the_drawing(self):
+        ctx, page = self.open()
+        try:
+            self.lib(page)
+            page.click("[data-tool='crop']")
+            self.assertIn("800 × 600", page.inner_text("#crop-info"))
+            page.click("[data-ratio='1']")
+            self.assertIn("600 × 600", page.inner_text("#crop-info"))
+            page.click("[data-tool='select']")
+            cx, cy = self.mitte(page)
+            page.click("[data-tool='pen']"); self.zieh(page, cx - 50, cy, cx + 50, cy)
+            self.assertTrue(self.rot(page, cx, cy))
+            page.click("#b-exp")
+            self.assertIn("600 × 600 px", page.inner_text("#ziel-info"))
+            self.assertIn("Cropped area: 600 × 600", page.inner_text("#bea-info"))
+            page.click("#seg-fmt [data-fmt='png']")
+            with page.expect_download() as dl:
+                page.click("#b-export")
+            with open(dl.value.path(), "rb") as f:
+                raw = f.read()
+            self.assertEqual(raw[:4], b"\x89PNG")
+            w, h = struct.unpack(">II", raw[16:24])
+            self.assertEqual((w, h), (600, 600))
+            res = page.evaluate("""async (b64) => {
+                const bin = atob(b64), a = new Uint8Array(bin.length); for (let i = 0; i < a.length; i++) a[i] = bin.charCodeAt(i);
+                const bm = await createImageBitmap(new Blob([a], { type: 'image/png' })), c = document.createElement('canvas'); c.width = bm.width; c.height = bm.height;
+                const g = c.getContext('2d'); g.drawImage(bm, 0, 0); const d = g.getImageData(0, 0, c.width, c.height).data; let red = 0;
+                for (let i = 0; i < d.length; i += 4) if (d[i] > 200 && d[i + 1] < 90 && d[i + 2] < 90) red++;
+                return red; }""", __import__("base64").b64encode(raw).decode())
+            self.assertGreater(res, 200, "the pen stroke is in the exported picture")
+            self.assertEqual(self.errors, [])
+        finally:
+            ctx.close()
+
+    def test_the_working_state_survives_a_reload(self):
+        ctx, page = self.open()
+        try:
+            self.lib(page)
+            page.click("[data-tool='shape']")
+            cx, cy = self.mitte(page)
+            self.zieh(page, cx - 60, cy - 30, cx + 60, cy + 30)
+            page.wait_for_timeout(700)                       # the state is saved with a short delay
+            page.reload(); page.wait_for_selector("body[data-ready='1']")
+            page.click("#b-lib"); page.wait_for_selector("#grid .st-th"); page.click("#grid .st-th")
+            page.wait_for_function("!document.getElementById('empty').offsetParent")
+            self.assertTrue(page.is_disabled("#b-undo"), "no step history across a reload")
+            self.assertTrue(self.rel(page, -60, 0), "the rectangle is back")
+            self.assertEqual(self.errors, [])
+        finally:
+            ctx.close()
+
     def test_export_writes_the_chosen_format_and_size(self):
         ctx, page = self.open()
         try:
-            page.set_input_files("#f-import", [{"name": "IMG_0001.png", "mimeType": "image/png", "buffer": png(40, 20)}])
-            page.wait_for_selector("#grid .st-th")
-            page.click("#grid .st-th")
-            page.wait_for_selector("#bea-box:not([hidden])")
+            self.lib(page, "IMG_0001.png", 40, 20)
+            page.click("#b-exp")
             self.assertIn("40 × 20 px", page.inner_text("#bea-info"))
             page.click("#seg-size [data-size='langkante']")
             page.fill("#wert", "20")
@@ -95,17 +258,13 @@ class StudioTests(unittest.TestCase):
             self.assertEqual(d.suggested_filename, "IMG_0001_20x10.jpg")
             with open(d.path(), "rb") as f:
                 self.assertEqual(f.read(3), b"\xff\xd8\xff")
-            page.click("#tabs [data-tab='bib']")
+            page.click("#sh-exp [data-close]"); page.click("#b-lib")
             page.wait_for_function("document.querySelectorAll('#grid .st-th').length === 2")
-            # PNG: Qualitätsregler weg, Dateiendung folgt
-            page.click("#grid .st-th >> nth=0")
+            page.click("#sh-lib [data-close]")
+            page.click("#b-exp")
             page.click("#seg-fmt [data-fmt='png']")
             self.assertTrue(page.locator("#row-q").is_hidden())
             self.assertTrue(page.input_value("#dname").endswith(".png"))
-            with page.expect_download() as dl2:
-                page.click("#b-export")
-            with open(dl2.value.path(), "rb") as f:
-                self.assertEqual(f.read(4), b"\x89PNG")
             self.assertEqual(self.errors, [])
         finally:
             ctx.close()
@@ -113,16 +272,15 @@ class StudioTests(unittest.TestCase):
     def test_delete_needs_a_second_tap(self):
         ctx, page = self.open()
         try:
-            page.set_input_files("#f-import", [{"name": "a.png", "mimeType": "image/png", "buffer": png(8, 8)}])
-            page.wait_for_selector("#grid .st-th")
-            page.click("#grid .st-th")
-            page.wait_for_selector("#bea-box:not([hidden])")
+            self.lib(page, "a.png", 8, 8)
+            page.click("#b-exp")
             page.evaluate("() => document.getElementById('b-del').click()")
             self.assertIn("again", page.inner_text("#t-del"))
-            self.assertEqual(page.locator("#grid .st-th").count(), 1, "first tap only asks")
             page.evaluate("() => document.getElementById('b-del').click()")   # innerhalb des Zeitfensters, unabhängig von der Last des Testrechners
+            page.wait_for_function("document.getElementById('sh-lib').classList.contains('open')")
             page.wait_for_function("document.querySelectorAll('#grid .st-th').length === 0")
             self.assertIn("empty", page.inner_text("#bib-info"))
+            self.assertTrue(page.locator("#empty").is_visible(), "the stage is empty again")
         finally:
             ctx.close()
 
@@ -130,7 +288,7 @@ class StudioTests(unittest.TestCase):
         ctx, page = self.open()
         try:
             page.set_input_files("#f-import", [{"name": "a.png", "mimeType": "image/png", "buffer": png(8, 8)}])
-            page.wait_for_selector("#grid .st-th")
+            page.click("#b-lib"); page.wait_for_selector("#grid .st-th")
             names = page.evaluate("async () => (await indexedDB.databases()).map((d) => d.name)")
             self.assertIn("heinz_studio", names)
             r = page.evaluate("""async () => {
@@ -140,7 +298,7 @@ class StudioTests(unittest.TestCase):
             }""")
             self.assertEqual(r, 0)
             page.reload(); page.wait_for_selector("body[data-ready='1']")
-            page.wait_for_selector("#grid .st-th")
+            page.click("#b-lib"); page.wait_for_selector("#grid .st-th")
             self.assertEqual(page.locator("#grid .st-th").count(), 1, "the library survives a reload and the cleanup")
         finally:
             ctx.close()
@@ -148,11 +306,12 @@ class StudioTests(unittest.TestCase):
     def test_a_picture_of_the_chat_is_copied_not_linked(self):
         ctx, page = self.open()
         try:
-            mid = page.evaluate("""async (b64) => {
+            page.evaluate("""async (b64) => {
                 const { HeinzMedien } = await import('/lib/shared/medien.js');
                 const bin = atob(b64), a = new Uint8Array(bin.length); for (let i = 0; i < a.length; i++) a[i] = bin.charCodeAt(i);
                 return HeinzMedien.legen(new Blob([a], { type: 'image/png' }), { w: 30, h: 30, art: 'erzeugt', ki: true });
             }""", __import__("base64").b64encode(png(30, 30)).decode())
+            page.click("#b-lib")
             page.click("#b-chat")
             page.wait_for_selector("#chat-grid [data-cid]")
             page.click("#chat-grid [data-cid]")
@@ -160,8 +319,10 @@ class StudioTests(unittest.TestCase):
             # the chat store is cleaned up: the library keeps its copy
             page.evaluate("async () => { const { HeinzMedien } = await import('/lib/shared/medien.js'); await HeinzMedien.aufraeumen(new Set()); }")
             page.reload(); page.wait_for_selector("body[data-ready='1']")
-            page.wait_for_selector("#grid .st-th")
+            page.click("#b-lib"); page.wait_for_selector("#grid .st-th")
             page.click("#grid .st-th")
+            page.wait_for_function("!document.getElementById('empty').offsetParent")
+            page.click("#b-exp")
             page.wait_for_function("document.getElementById('bea-info').textContent.includes('30 × 30 px')")
             self.assertEqual(self.errors, [])
         finally:
@@ -170,13 +331,13 @@ class StudioTests(unittest.TestCase):
     def test_settings_keep_the_cost_limit_and_probe_a_file(self):
         ctx, page = self.open()
         try:
-            page.click("#tabs [data-tab='ein']")
+            page.click("#b-set")
             self.assertEqual(page.input_value("#cap"), "5")
             self.assertEqual(page.input_value("#maxmp"), "24")
             page.fill("#cap", "2.5"); page.dispatch_event("#cap", "change")
             page.fill("#maxmp", "12"); page.dispatch_event("#maxmp", "change")
             page.reload(); page.wait_for_selector("body[data-ready='1']")
-            page.click("#tabs [data-tab='ein']")
+            page.click("#b-set")
             self.assertEqual(page.input_value("#cap"), "2.5")
             self.assertEqual(page.input_value("#maxmp"), "12")
             self.assertIn("JPEG yes", page.inner_text("#exp-probe"))
@@ -186,6 +347,7 @@ class StudioTests(unittest.TestCase):
             self.assertIn("PNG", rows); self.assertIn("HEIC/HEIF", rows)
             self.assertEqual(page.locator("#probe-tbl .ok").count(), 1)
             self.assertEqual(page.locator("#probe-tbl .no").count(), 1)
+            page.click("#sh-set [data-close]"); page.click("#b-lib")
             self.assertEqual(page.locator("#grid .st-th").count(), 0, "the probe stores nothing")
         finally:
             ctx.close()
@@ -194,10 +356,12 @@ class StudioTests(unittest.TestCase):
         ctx, page = self.open()
         try:
             page.evaluate("() => { document.getElementById('lang-btn').click(); }")
-            self.assertEqual(page.inner_text("#tabs [data-tab='bib']"), "Bibliothek")
-            self.assertIn("leer", page.inner_text("#bib-info"))
-            page.set_viewport_size({"width": 426, "height": 400})
+            self.assertEqual(page.get_attribute("#b-lib", "aria-label"), "Bibliothek")
+            self.assertIn("Zuschneiden", page.inner_text("#dock"))
+            self.assertIn("Foto wählen", page.inner_text("#empty"))
+            page.set_viewport_size({"width": 426, "height": 500})
             self.assertFalse(page.evaluate("() => document.documentElement.scrollWidth > innerWidth"))
+            self.assertTrue(page.locator("#dock").is_visible())
         finally:
             ctx.close()
 

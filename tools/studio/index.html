@@ -11,19 +11,46 @@
 <link rel="stylesheet" href="studio.css">
 <script src="../../lib/core.js"></script>
 </head>
-<body>
+<body class="st-body">
 <div id="app-header"></div>
-<main class="page st">
-    <div class="seg2 st-tabs" id="tabs" role="tablist">
-        <button type="button" role="tab" data-tab="bib" data-i="tabBib"></button>
-        <button type="button" role="tab" data-tab="bea" data-i="tabBea"></button>
-        <button type="button" role="tab" data-tab="rez" data-i="tabRez"></button>
-        <button type="button" role="tab" data-tab="ein" data-i="tabEin"></button>
+<main class="st">
+    <div class="st-bar">
+        <button type="button" class="ibtn" id="b-lib" data-ic="image" data-al="lib"></button>
+        <button type="button" class="ibtn" id="b-undo" data-ic="undo" data-al="undo" disabled></button>
+        <button type="button" class="ibtn" id="b-redo" data-ic="redo" data-al="redo" disabled></button>
+        <span class="st-name" id="st-name"></span>
+        <button type="button" class="ibtn" id="b-exp" data-ic="download" data-al="export" disabled></button>
+        <button type="button" class="ibtn" id="b-set" data-ic="sliders" data-al="settings"></button>
     </div>
     <div class="notice" id="msg" role="status" hidden></div>
+    <div class="st-stage" id="stage">
+        <canvas id="cv"></canvas>
+        <div class="st-empty" id="empty">
+            <p data-i="emptyTitle"></p>
+            <label class="pill acc"><svg class="i sm"><use href="../../lib/icons.svg#i-image"/></svg><span data-i="emptyPhoto"></span><input type="file" id="f-first" class="sr-only" accept="image/*" multiple></label>
+            <button type="button" class="pill" id="b-empty-ai"><svg class="i sm"><use href="../../lib/icons.svg#i-sparkle"/></svg><span data-i="emptyAi"></span></button>
+        </div>
+    </div>
+    <div class="st-opts" id="opts" hidden></div>
+    <div class="st-dock" id="dock" role="toolbar">
+        <button type="button" class="st-tool" data-tool="select" data-ic="select" data-i="toolSelect"></button>
+        <button type="button" class="st-tool" data-tool="crop" data-ic="crop" data-i="toolCrop"></button>
+        <button type="button" class="st-tool" data-tool="pen" data-ic="pen" data-i="toolPen"></button>
+        <button type="button" class="st-tool" data-tool="marker" data-ic="marker" data-i="toolMarker"></button>
+        <button type="button" class="st-tool" data-tool="shape" data-ic="shape" data-i="toolShape"></button>
+        <button type="button" class="st-tool" data-tool="text" data-ic="text" data-i="toolText"></button>
+        <button type="button" class="st-tool" data-sheet="elem" data-ic="layers" data-i="toolElements"></button>
+        <button type="button" class="st-tool" data-sheet="ai" data-ic="ai" data-i="toolAi"></button>
+    </div>
+</main>
 
-    <!-- Bibliothek -->
-    <section id="sec-bib" data-sec="bib">
+<div class="scrim" id="scrim"></div>
+
+<!-- Bibliothek -->
+<div class="sheet" id="sh-lib" role="dialog">
+    <div class="grab"></div>
+    <div class="sh-head"><h3 data-i="lib"></h3><button type="button" class="ibtn" data-close data-ic="x"></button></div>
+    <div class="sh-body">
         <div class="st-row">
             <label class="pill acc"><svg class="i sm"><use href="../../lib/icons.svg#i-image"/></svg><span data-i="import"></span><input type="file" id="f-import" class="sr-only" accept="image/*" multiple></label>
             <label class="pill"><svg class="i sm"><use href="../../lib/icons.svg#i-camera"/></svg><span data-i="camera"></span><input type="file" id="f-camera" class="sr-only" accept="image/*" capture="environment"></label>
@@ -38,37 +65,49 @@
             <div class="st-grid" id="chat-grid"></div>
             <div class="help" id="chat-info"></div>
         </div>
-    </section>
+    </div>
+</div>
 
-    <!-- Bearbeiten (Phase 1a: Ansicht und Export) -->
-    <section id="sec-bea" data-sec="bea" hidden>
-        <div class="panel" id="bea-leer"><span data-i="beaLeer"></span></div>
-        <div id="bea-box" hidden>
-            <div class="st-prev"><img id="prev" alt=""></div>
-            <div class="help" id="bea-info"></div>
-            <div class="caps grp"><span data-i="export"></span></div>
-            <div class="seg2" id="seg-fmt"><button type="button" data-fmt="jpeg">JPEG</button><button type="button" data-fmt="png">PNG</button><button type="button" data-fmt="webp">WebP</button></div>
-            <label class="fld" id="row-q"><span><span data-i="quality"></span>: <b id="q-wert"></b></span><input id="q" type="range" min="40" max="100" step="1"></label>
-            <div class="seg2" id="seg-size"><button type="button" data-size="original" data-i="sizeOrig"></button><button type="button" data-size="langkante" data-i="sizeEdge"></button><button type="button" data-size="prozent" data-i="sizePct"></button></div>
-            <label class="fld" id="row-wert"><span id="l-wert"></span><input id="wert" class="inp" type="number" min="1" inputmode="numeric"></label>
-            <div class="help" id="ziel-info"></div>
-            <label class="fld"><span data-i="fileName"></span><input id="dname" class="inp" type="text" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
-            <label class="chkrow"><input type="checkbox" id="in-bib"><span data-i="saveToLib"></span></label>
-            <div class="help" data-i="metaHelp"></div>
-            <div class="st-row">
-                <button type="button" class="pill acc" id="b-export"><svg class="i sm"><use href="../../lib/icons.svg#i-download"/></svg><span data-i="exportDo"></span></button>
-                <button type="button" class="pill danger" id="b-del"><svg class="i sm"><use href="../../lib/icons.svg#i-trash"/></svg><span id="t-del"></span></button>
-            </div>
+<!-- Elemente -->
+<div class="sheet" id="sh-elem" role="dialog">
+    <div class="grab"></div>
+    <div class="sh-head"><h3 data-i="elemTitle"></h3><button type="button" class="ibtn" data-close data-ic="x"></button></div>
+    <div class="sh-body"><div id="elem-list"></div></div>
+</div>
+
+<!-- KI -->
+<div class="sheet" id="sh-ai" role="dialog">
+    <div class="grab"></div>
+    <div class="sh-head"><h3 data-i="toolAi"></h3><button type="button" class="ibtn" data-close data-ic="x"></button></div>
+    <div class="sh-body"><div class="panel"><span data-i="aiInfo"></span></div></div>
+</div>
+
+<!-- Export -->
+<div class="sheet" id="sh-exp" role="dialog">
+    <div class="grab"></div>
+    <div class="sh-head"><h3 data-i="export"></h3><button type="button" class="ibtn" data-close data-ic="x"></button></div>
+    <div class="sh-body">
+        <div class="help" id="bea-info"></div>
+        <div class="seg2" id="seg-fmt"><button type="button" data-fmt="jpeg">JPEG</button><button type="button" data-fmt="png">PNG</button><button type="button" data-fmt="webp">WebP</button></div>
+        <label class="fld" id="row-q"><span><span data-i="quality"></span>: <b id="q-wert"></b></span><input id="q" type="range" min="40" max="100" step="1"></label>
+        <div class="seg2" id="seg-size"><button type="button" data-size="original" data-i="sizeOrig"></button><button type="button" data-size="langkante" data-i="sizeEdge"></button><button type="button" data-size="prozent" data-i="sizePct"></button></div>
+        <label class="fld" id="row-wert"><span id="l-wert"></span><input id="wert" class="inp" type="number" min="1" inputmode="numeric"></label>
+        <div class="help" id="ziel-info"></div>
+        <label class="fld"><span data-i="fileName"></span><input id="dname" class="inp" type="text" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+        <label class="chkrow"><input type="checkbox" id="in-bib"><span data-i="saveToLib"></span></label>
+        <div class="help" data-i="metaHelp"></div>
+        <div class="st-row">
+            <button type="button" class="pill acc" id="b-export"><svg class="i sm"><use href="../../lib/icons.svg#i-download"/></svg><span data-i="exportDo"></span></button>
+            <button type="button" class="pill danger" id="b-del"><svg class="i sm"><use href="../../lib/icons.svg#i-trash"/></svg><span id="t-del"></span></button>
         </div>
-    </section>
+    </div>
+</div>
 
-    <!-- Rezepte (Phase 4) -->
-    <section id="sec-rez" data-sec="rez" hidden>
-        <div class="panel"><div class="caps grp"><span data-i="tabRez"></span></div><span data-i="rezSoon"></span></div>
-    </section>
-
-    <!-- Einstellungen -->
-    <section id="sec-ein" data-sec="ein" hidden>
+<!-- Einstellungen -->
+<div class="sheet" id="sh-set" role="dialog">
+    <div class="grab"></div>
+    <div class="sh-head"><h3 data-i="settings"></h3><button type="button" class="ibtn" data-close data-ic="x"></button></div>
+    <div class="sh-body">
         <div class="panel">
             <div class="caps grp"><span data-i="limits"></span></div>
             <label class="fld"><span data-i="maxMP"></span><input id="maxmp" class="inp" type="number" min="1" max="200" step="1" inputmode="numeric"></label>
@@ -92,8 +131,8 @@
             <div class="caps grp st-sub"><span data-i="exportProbe"></span></div>
             <div class="help" id="exp-probe"></div>
         </div>
-    </section>
-</main>
+    </div>
+</div>
 <script type="module" src="ui/main.js"></script>
 </body>
 </html>

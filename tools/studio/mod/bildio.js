@@ -3,8 +3,10 @@
  *   dekodiere(blob)                          -> Promise<{ quelle, w, h, schliessen() }>   Drehung laut EXIF wird angewendet; wirft, wenn der Browser das Format nicht lesen kann
  *   vorschau(blob, kante)                    -> Promise<{ thumb: Blob, w, h }>            JPEG, längste Seite `kante` (Vorgabe 256); w, h = Maße des Originals
  *   exportiere(blob, { format, qualitaet, ziel, maxMP }) -> Promise<{ blob, w, h, begrenzt }>   format: jpeg | png | webp; wirft 'FORMAT', wenn der Browser still ein anderes Format lieferte
+ *   exportiereDokument(blob, dok, { format, qualitaet, ziel, maxMP }) -> wie exportiere, aber mit Zuschnitt und Objekten des Dokuments (volle Auflösung des Originals)
  *   exportProbe()                            -> Promise<{ jpeg, png, webp, avif: boolean }>   was canvas.toBlob in diesem Browser wirklich schreibt */
 import { EXPORT_FORMATE, zielGroesse } from './formate.js';
+import { zeichneDokument } from './render.js';
 
 function bildLaden(blob) {
     return new Promise((ok, nein) => {
@@ -41,6 +43,20 @@ export async function exportiere(blob, o) {
         g.imageSmoothingQuality = 'high'; g.drawImage(d.quelle, 0, 0, z.w, z.h);
         const out = await alsBlob(c, f.mime, f.qualitaet ? Math.min(1, Math.max(0.05, o.qualitaet || 0.9)) : undefined);
         if (!out || out.type !== f.mime) { const e = new Error('format not written'); e.code = 'FORMAT'; throw e; }   // Canvas zu groß oder Format unbekannt: der Browser liefert nichts oder PNG
+        return { blob: out, w: z.w, h: z.h, begrenzt: z.begrenzt };
+    } finally { d.schliessen(); }
+}
+
+export async function exportiereDokument(blob, dok, o) {
+    const f = EXPORT_FORMATE[o.format] || EXPORT_FORMATE.jpeg, d = await dekodiere(blob);
+    try {
+        const c0 = dok.crop, z = zielGroesse(c0.w, c0.h, o.ziel, o.maxMP), k = z.w / c0.w, c = leinwand(z.w, z.h), g = c.getContext('2d');
+        if (o.format === 'jpeg') { g.fillStyle = '#fff'; g.fillRect(0, 0, z.w, z.h); }
+        g.imageSmoothingQuality = 'high';
+        g.setTransform(k, 0, 0, z.h / c0.h, -c0.x * k, -c0.y * (z.h / c0.h));   // 1 Einheit = 1 Pixel des Originals
+        zeichneDokument(g, dok, d.quelle);
+        const out = await alsBlob(c, f.mime, f.qualitaet ? Math.min(1, Math.max(0.05, o.qualitaet || 0.9)) : undefined);
+        if (!out || out.type !== f.mime) { const e = new Error('format not written'); e.code = 'FORMAT'; throw e; }
         return { blob: out, w: z.w, h: z.h, begrenzt: z.begrenzt };
     } finally { d.schliessen(); }
 }

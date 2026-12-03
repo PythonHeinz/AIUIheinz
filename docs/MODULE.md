@@ -279,9 +279,14 @@ Eigene Insel (Auftrag `docs/agent/AUFTRAG_Studio.md`, Inventur `docs/agent/STUDI
 |---|---|---|---|
 | `formate.js` | `erkenneFormat` (Magic Bytes), `EXPORT_FORMATE`, `zielGroesse` (Original, lange Seite, Prozent, Megapixelgrenze), `exportName`, `mb`, `speicherMB` | nichts (Node und Browser) | Node (`tests/studio/formate.test.mjs`) |
 | `db.js` | `speichereBild`, `holeBild`, `listeMeta`, `loescheBild`, `loescheAlles`, `groesse`, `dbInfo` (Stores `bilder`, `meta`, `kv`; Rückfall Arbeitsspeicher) | `indexedDB` | Browser |
-| `bildio.js` | `dekodiere`, `vorschau`, `exportiere` (Canvas, Format, Qualität, Größe), `exportProbe` | `formate.js`, Canvas | Browser |
+| `bildio.js` | `dekodiere`, `vorschau`, `exportiere` (Canvas, Format, Qualität, Größe), `exportiereDokument` (Zuschnitt und Objekte in voller Auflösung des Originals), `exportProbe` | `formate.js`, `render.js`, Canvas | Browser |
+| `objekte.js` | Dokumentmodell `{ v, bild, w, h, crop, objekte, naechsteId }` (Pixel des nach EXIF gedrehten Originals), `neuesObjekt` (rect, ellipse, line, arrow, path für Stift und Markierstift, text), `bbox`, `trifft`, `verschiebe`, `setzeBox`, `kopie`, `mitCrop`, `cropAendern` (Griffe, Seitenverhältnis) | nichts (Node und Browser) | Node (`tests/studio/objekte.test.mjs`) |
+| `verlauf.js` | `neuerVerlauf(dok, max)`: `push`, `undo`, `redo`, `kannUndo`, `kannRedo` (Schnappschüsse, höchstens 60) | nichts | Node |
+| `render.js` | `zeichneDokument`, `zeichneObjekte`, `messeText` (Vorschau und Export benutzen dieselbe Funktion) | Canvas | Browser |
 
-Oberfläche: `ui/main.js` (Einstieg, Reiter) → `bibliothek.js`, `bearbeiten.js`, `einstellungen.js` → `state.js` (Zustand, Ereignisse, Einstellungen), `base.js` (Brücke zu `Heinz`, `HeinzStore`, `HeinzMedien`), `i18n.js`. `bearbeiten.js` und `einstellungen.js` importieren `bibliothek.js` (Liste neu laden, Bild übernehmen); keine Kreise.
+Das Foto bleibt unverändert; das Dokument ist eine Liste von Schritten darüber. Der Arbeitsstand je Bild liegt im Store `kv` (`doc:<bildId>`) und überlebt ein Neuladen; der Schrittverlauf (Rückgängig) nicht.
+
+Oberfläche (eine Bühne, keine Reiter): `ui/main.js` (Einstieg, Sprache) → `buehne.js` (Zeichenfläche, Zeigereingaben, Dokument, Verlauf), `dock.js` (Kopfleiste, Werkzeugleiste, Optionszeile, Blätter öffnen/schließen), `elemente.js` (Blatt Elemente), `bearbeiten.js` (Blatt Export), `bibliothek.js` (Blatt Bibliothek), `einstellungen.js` (Blatt Einstellungen) → `state.js`, `base.js` (Brücke zu `Heinz`, `HeinzStore`, `HeinzMedien`), `i18n.js`, `symbole.js` (Werkzeugsymbole als Inline-SVG). `dock.js` importiert `buehne.js`; `elemente.js` und `bearbeiten.js` importieren `buehne.js` und `dock.js`; keine Kreise.
 
 ## Werkzeug Filter (`tools/filter/`, seit 20.11.2026)
 
