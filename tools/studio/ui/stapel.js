@@ -9,6 +9,12 @@ import { pruefeKosten } from '../mod/ki.js';
 import { AUFGABEN, baueAnfrage, liesAntwort, klassenListe, neuerLauf, naechste, fortschritt, auswertung, zeilen, csv, markdown, jsonText, schaetzeLauf } from '../mod/stapel.js';
 import { preisFuer, kostenNachher } from '../../../lib/shared/kosten.js';
 import { oeffneBlatt } from './dock.js';
+import { exportiereDokument } from '../mod/bildio.js';
+import { exportName } from '../mod/formate.js';
+import { neuesDokument } from '../mod/objekte.js';
+import { quellGroesse } from '../mod/lage.js';
+import { farbeMit } from '../mod/farbe.js';
+import { schreibeZip } from '../mod/zip.js';
 
 const KV = 'stapel:letzter', KANTE = 1024, MAX_FEHLER_IN_FOLGE = 3;
 const B = { sel: new Set(), aufgabe: 'describe', klassen: '', was: '', wolke: false, engine: '', modell: '', modelle: {}, lade: false, lauf: null, fortsetzbar: false, laeuft: null, bestaetigt: false };
@@ -151,7 +157,31 @@ function laden(name, text, mime) {
     a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000);
 }
 
+let zipLaeuft = false;
+async function zipExport() {   // Auswahl mit allen Änderungen exportieren (Einstellungen des Export-Blatts) und als ZIP laden
+    if (zipLaeuft || B.laeuft) return;
+    const ids = S.liste.filter((m) => B.sel.has(m.id)).map((m) => m.id); if (!ids.length) { meldung(t('bNoPhotos'), 'warn'); return; }
+    zipLaeuft = true; $('b-zip').disabled = true;
+    const ein = [], benutzt = new Set(), ex = S.ex;
+    try {
+        for (let i = 0; i < ids.length; i++) {
+            meldung(t('zipProg', { i: i + 1, n: ids.length }));
+            const r = await holeBild(ids[i]); if (!r) continue;
+            let dok = null; try { const d = await kvGet('doc:' + ids[i]); if (d && d.v === 1 && Array.isArray(d.objekte) && quellGroesse(d).w === r.meta.w && quellGroesse(d).h === r.meta.h) dok = d; } catch (e) { dok = null; }
+            dok = dok || neuesDokument(ids[i], r.meta.w, r.meta.h); dok.farbe = farbeMit(dok.farbe);
+            const o = await exportiereDokument(r.blob, dok, { format: ex.format, qualitaet: ex.qualitaet / 100, ziel: { modus: ex.modus, wert: ex.wert }, maxMP: S.cfg.maxMP });
+            let n = exportName(r.meta.name, ex.format, o.w, o.h), k = 1; while (benutzt.has(n)) n = exportName(r.meta.name, ex.format, o.w, o.h).replace(/(\.[a-z0-9]+)$/i, '_' + (++k) + '$1');
+            benutzt.add(n); ein.push({ name: n, daten: new Uint8Array(await o.blob.arrayBuffer()) });
+        }
+        const z = schreibeZip(ein), a = document.createElement('a'), u = URL.createObjectURL(z);
+        a.href = u; a.download = 'studio-export-' + new Date().toISOString().slice(0, 10) + '.zip'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 30000);
+        meldung(t('zipDone', { n: ein.length }), 'ok');
+    } catch (e) { meldung(t('zipFail', { m: kurz(e) }), 'err'); }
+    finally { zipLaeuft = false; $('b-zip').disabled = false; }
+}
+
 export function initStapel() {
+    $('b-zip').addEventListener('click', zipExport);
     $('b-stapel').addEventListener('click', () => oeffneBlatt('batch'));
     $('b-grid').addEventListener('click', (ev) => { const b = ev.target.closest('[data-id]'); if (!b || B.laeuft) return; const id = b.dataset.id; if (B.sel.has(id)) B.sel.delete(id); else B.sel.add(id); geaendert(); zeichne(); });
     $('b-all').addEventListener('click', () => { if (B.laeuft) return; S.liste.forEach((m) => B.sel.add(m.id)); geaendert(); zeichne(); });

@@ -771,3 +771,10 @@ Ich brauche die ganze Ausgabe (Aufbauzeit, Trefferzahlen, Kosinus-Werte).
 7. Fehlerfall: Modell entladen oder Engine stoppen: nach drei Fehlern in Folge hält der Lauf an und meldet es.
 
 - HP1.53 Etappe E: SEQ, PLAY läuft; anderes Pattern im Auswahlfeld wählen. SNAP an: Auswahl blinkt, Wechsel am Taktende; SNAP aus: sofort. Das neue Pattern beginnt vorn. Nur simuliert getestet.
+
+## ST4 Bildstudio, Drehen, Metadaten, ZIP, Freistellen (Strang AIUIheinz-Studio, 03.12.2026; nur simuliert getestet)
+1. `git pull`, `bash start.sh`, Bildstudio. **Drehen/Spiegeln:** Werkzeug „Zuschneiden“: unter den Verhältnissen vier Knöpfe (links/rechts drehen, waagerecht/senkrecht spiegeln). Zuschnitt und Zeichnungen wandern mit, Text bleibt aufrecht; Rückgängig; nach Neuladen bleibt der Stand; Export hat die gedrehte Ausrichtung (auch mit Farbe).
+2. **Metadaten:** Export-Blatt › „Metadaten und Farbprofil anzeigen“ mit einem echten Handyfoto (Pixel): Kamera, Aufnahmezeit, Belichtung, Ort (mit Warnung), Farbprofil (z. B. Display P3 oder sRGB). JSON und CSV laden. Stimmt der Ort? Bei HEIC/AVIF/TIFF wird nur das Profil gesucht, EXIF nur bei JPEG.
+3. **ZIP:** Bibliothek › „Stapel mit KI“ › Fotos wählen › „Auswahl als ZIP exportieren“: Format, Qualität, Größe stammen aus dem Export-Blatt; Änderungen (Zuschnitt, Drehung, Farben, Zeichnungen) sind enthalten. Die ZIP-Datei öffnen: gleiche Namen werden durchnummeriert. Bei 20 Fotos mit 12 MP: Dauer und ob der Speicher reicht (bitte melden).
+4. **Freistellen u. a.:** KI-Blatt › „Offenes Bild ändern“ › „Freistellen“ (Vorgabetext), „Objekt entfernen“, „Hintergrund ersetzen“: mit echtem Google-Schlüssel. Das Ergebnis kommt als normales Bild (Freistellen auf weißem Hintergrund, nicht transparent). Wie gut ist es?
+

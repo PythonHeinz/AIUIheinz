@@ -482,6 +482,8 @@ class StudioTests(unittest.TestCase):
             page.wait_for_function("document.getElementById('ki-model').value.indexOf('flash-image') >= 0")
             page.click("#ki-modus [data-m='bearbeiten']")
             self.assertTrue(page.is_hidden("#row-aspect"))
+            page.click("#ki-presets [data-p='cut']")
+            self.assertIn("Cut out the main subject", page.input_value("#ki-prompt"))
             page.fill("#ki-prompt", "Make it green")
             page.wait_for_function("!document.getElementById('ki-go').disabled")
             page.click("#ki-go")
@@ -685,6 +687,72 @@ class StudioTests(unittest.TestCase):
             page.wait_for_function("document.getElementById('b-kosten').textContent.indexOf('Blocked') >= 0")
             self.assertTrue(page.is_disabled("#b-go"))
             self.assertEqual(calls, [])
+        finally:
+            ctx.close()
+
+    def test_rotate_and_flip_move_photo_crop_and_export_size(self):
+        import struct, zlib
+        w, h = 400, 200
+        raw = b"".join(b"\x00" + bytes((230, 30, 30)) * (w // 2) + bytes((30, 30, 200)) * (w // 2) for _ in range(h))
+        def chunk(t, d):
+            c = struct.pack(">I", len(d)) + t + d
+            return c + struct.pack(">I", zlib.crc32(t + d) & 0xFFFFFFFF)
+        bild = b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0)) + chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b"")
+        ctx, page = self.open()
+        try:
+            page.set_input_files("#f-import", [{"name": "lr.png", "mimeType": "image/png", "buffer": bild}])
+            page.click("#b-lib"); page.wait_for_selector("#grid .st-th"); page.click("#grid .st-th >> nth=0")
+            page.wait_for_function("!document.getElementById('empty').offsetParent && !document.getElementById('sh-lib').classList.contains('open')")
+            self.assertTrue(self.rel(page, -40, 0)); self.assertFalse(self.rel(page, 40, 0))
+            page.click("[data-tool='crop']")
+            page.click("[data-act='rot-r']")
+            page.click("[data-tool='select']"); page.wait_for_timeout(300)
+            self.assertTrue(self.rel(page, 0, -40), "left half is now on top"); self.assertFalse(self.rel(page, 0, 40))
+            page.click("#b-exp"); self.assertIn("200 × 400", page.inner_text("#ziel-info")); page.click("#sh-exp [data-close]")
+            page.click("#b-undo"); page.wait_for_timeout(300)
+            self.assertTrue(self.rel(page, -40, 0)); self.assertFalse(self.rel(page, 40, 0))
+            page.click("[data-tool='crop']"); page.click("[data-act='flip-h']"); page.click("[data-tool='select']"); page.wait_for_timeout(300)
+            self.assertFalse(self.rel(page, -40, 0)); self.assertTrue(self.rel(page, 40, 0))
+            page.reload(); page.wait_for_selector("body[data-ready='1']")
+            page.click("#b-lib"); page.click("#grid .st-th >> nth=0")
+            page.wait_for_function("!document.getElementById('empty').offsetParent && !document.getElementById('sh-lib').classList.contains('open')")
+            self.assertTrue(self.rel(page, 40, 0), "the mirrored state survives a reload")
+            self.assertEqual(self.errors, [])
+        finally:
+            ctx.close()
+
+    def test_metadata_panel_shows_the_colour_profile_and_offers_json(self):
+        ctx, page = self.open()
+        try:
+            self.lib(page, "m.png", 40, 20)
+            page.click("#b-exp"); page.click("#b-meta")
+            page.wait_for_selector("#meta-table table")
+            self.assertIn("Colour profile", page.inner_text("#meta-table"))
+            self.assertIn("not stated", page.inner_text("#meta-table"))
+            with page.expect_download() as d:
+                page.click("#meta-out [data-mx='json']")
+            self.assertTrue(d.value.suggested_filename.endswith("_meta.json"))
+            self.assertEqual(self.errors, [])
+        finally:
+            ctx.close()
+
+    def test_zip_export_packs_the_selection_with_edits_and_unique_names(self):
+        import zipfile
+        ctx, page, calls = self.stapel_page(lambda nr, body: "{}")
+        try:
+            page.set_input_files("#f-import", [{"name": "a.png", "mimeType": "image/png", "buffer": png(40, 20)}, {"name": "a.png", "mimeType": "image/png", "buffer": png(40, 20, (30, 30, 200))}])
+            page.wait_for_function("document.querySelectorAll('#grid .st-th').length === 2")
+            page.click("#b-lib"); page.click("#b-stapel"); page.click("#b-all")
+            with page.expect_download() as d:
+                page.click("#b-zip")
+            self.assertTrue(d.value.suggested_filename.endswith(".zip"))
+            z = zipfile.ZipFile(d.value.path())
+            self.assertIsNone(z.testzip())
+            namen = sorted(z.namelist())
+            self.assertEqual(len(namen), 2); self.assertEqual(len(set(namen)), 2)
+            self.assertTrue(all(n.endswith(".jpg") for n in namen))
+            self.assertEqual(z.read(namen[0])[:3], b"\xff\xd8\xff")
+            self.assertEqual(self.errors, [])
         finally:
             ctx.close()
 

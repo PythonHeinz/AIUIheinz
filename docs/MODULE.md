@@ -284,6 +284,9 @@ Eigene Insel (Auftrag `docs/agent/AUFTRAG_Studio.md`, Inventur `docs/agent/STUDI
 | `farbe.js` | `FARBE_STANDARD`, `farbeMit`, `istNeutral`, `wendeAn` (Helligkeit, Kontrast, Sättigung, Wärme je -100 bis 100; wirkt nur auf das Foto) | nichts | Node (`tests/studio/farbe.test.mjs`) |
 | `ki.js` | `pruefeKosten` (blockiert über der Grenze, Grenze 0 sperrt alles, unbekannter Preis = zweiter Tipp), `schaetzung`, `aufrufDaten`, `bearbeitenMoeglich` (nur Google), `inBlob`, `dateiname`, `herkunft` (KI-Kennzeichnung) | `lib/shared/kosten.js` (rechnet nur) | Node (`tests/studio/ki.test.mjs`) |
 | `stapel.js` | `baueAnfrage` (Aufgaben describe, keywords, classify, text, count mit JSON-Schema; Regel „keine Personen benennen“), `liesAntwort`, `auswertung` (Verteilung, Häufigkeit, Summe: zählt der Code), `neuerLauf`/`naechste`/`fortschritt` (fortsetzbar), `csv`/`markdown`/`jsonText`, `schaetzeLauf` | `lib/shared/kosten.js` (rechnet nur) | Node (`tests/studio/stapel.test.mjs`) |
+| `lage.js` | Drehen und Spiegeln des Fotos im Dokument (`dok.lage`, Matrix vom Original in den Dokumentraum): `dreheDok`, `spiegleDok` rechnen Zuschnitt und Objekte mit um (Text bleibt aufrecht), `zeichneFoto`, `quellGroesse` | nichts | Node (`tests/studio/lage.test.mjs`) |
+| `meta.js` | `liesMeta` (EXIF: Kamera, Zeit, Belichtung, Ort; Farbprofil aus JPEG/PNG/WebP; nur lesen), `metaJson`, `metaCsv` | nichts | Node (`tests/studio/meta.test.mjs`) |
+| `zip.js` | `schreibeZip` (nur Speichern, eigene Kopie), `crc32` | nichts | Node (`tests/studio/zip.test.mjs`) |
 | `verlauf.js` | `neuerVerlauf(dok, max)`: `push`, `undo`, `redo`, `kannUndo`, `kannRedo` (Schnappschüsse, höchstens 60) | nichts | Node |
 | `render.js` | `zeichneDokument`, `zeichneObjekte`, `messeText` (Vorschau und Export benutzen dieselbe Funktion) | Canvas | Browser |
 

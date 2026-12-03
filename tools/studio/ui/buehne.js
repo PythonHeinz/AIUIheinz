@@ -7,6 +7,7 @@ import { $ } from './base.js';
 import { S, t, on, emit, msg } from './state.js';
 import { holeBild, kvGet, kvPut, kvDel } from '../mod/db.js';
 import { dekodiere } from '../mod/bildio.js';
+import { dreheDok, spiegleDok, quellGroesse } from '../mod/lage.js';
 import { neuesDokument, neuesObjekt, bbox, trifft, verschiebe, setzeBox, kopie, mitCrop, cropAendern } from '../mod/objekte.js';
 import { neuerVerlauf } from '../mod/verlauf.js';
 import { zeichneDokument, zeichneObjekte, messeText } from '../mod/render.js';
@@ -184,6 +185,11 @@ function up() {
 }
 
 // ---------- Dokument ----------
+export function lageAendern(art) {   // 'links', 'rechts', 'h', 'v'
+    if (!E.dok) return;
+    if (art === 'links' || art === 'rechts') dreheDok(E.dok, art === 'rechts'); else spiegleDok(E.dok, art === 'h');
+    E.sel = null; layout(); commit();
+}
 export function commit() {
     E.v.push(E.dok); speichere(); emit('opts'); emit('verlauf'); zeichne();
 }
@@ -235,7 +241,7 @@ export async function oeffne(id) {
         c.width = Math.max(1, Math.round(d0.w * f)); c.height = Math.max(1, Math.round(d0.h * f));
         const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(d0.quelle, 0, 0, c.width, c.height);
         let dok = null;
-        try { const s = await kvGet('doc:' + id); if (s && s.v === 1 && s.w === d0.w && s.h === d0.h && Array.isArray(s.objekte)) dok = s; } catch (e) { dok = null; }
+        try { const s = await kvGet('doc:' + id); if (s && s.v === 1 && Array.isArray(s.objekte) && quellGroesse(s).w === d0.w && quellGroesse(s).h === d0.h) dok = s; } catch (e) { dok = null; }
         E.bild = r; E.bmp = c; E.dok = dok || neuesDokument(id, d0.w, d0.h); E.dok.farbe = farbeMit(E.dok.farbe); E.v = neuerVerlauf(E.dok);
         E.sel = null; E.ratio = 0; E.tool = 'select'; tmp = null; drag = null;
     } finally { d0.schliessen(); }

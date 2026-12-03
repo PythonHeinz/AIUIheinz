@@ -10,6 +10,7 @@ import { SEITEN, GROESSEN, pruefeKosten, schaetzung, aufrufDaten, bearbeitenMoeg
 import { oeffneBlatt } from './dock.js';
 
 const KEY = 'heinz_studio_ki';
+const VORGABEN = { cut: 'Cut out the main subject and place it on a plain white background. Keep the subject itself unchanged.', remove: 'Remove the following from the image and fill the area naturally, change nothing else: ', bg: 'Keep the main subject unchanged and replace the background with: ' };
 const K = { modus: 'erzeugen', engine: '', modell: '', aspect: '', size: '', n: 1, modelle: {}, lade: false, laeuft: null, ergebnisse: [], bestaetigt: false };
 const usd = (v) => formatUsd(v, Heinz.lang === 'de' ? 'de' : 'en');
 const engines = () => PV.list().filter((p) => !p.local);
@@ -65,6 +66,7 @@ async function zeichne() {
     optionen($('ki-size'), GROESSEN, K.size, (v) => v || t('kiAuto'));
     $('ki-n').value = String(K.n);
     $('row-aspect').hidden = K.modus === 'bearbeiten';
+    $('ki-presets').hidden = $('ki-presethelp').hidden = K.modus !== 'bearbeiten';
     $('ki-prompt').placeholder = '';
     // Mauer-Hinweis: was verlässt das Gerät
     const leave = $('ki-leave'); leave.hidden = !p || !PV.onlineAllowed();
@@ -148,6 +150,7 @@ export function initKi() {
     $('ki-aspect').addEventListener('change', (ev) => { K.aspect = ev.target.value; speichere(); zeichne(); });
     $('ki-size').addEventListener('change', (ev) => { K.size = ev.target.value; K.bestaetigt = false; speichere(); zeichne(); });
     $('ki-n').addEventListener('change', (ev) => { K.n = aufrufDaten({ anzahl: ev.target.value }).n; K.bestaetigt = false; speichere(); zeichne(); });
+    $('ki-presets').addEventListener('click', (ev) => { const b = ev.target.closest('[data-p]'); if (!b || !VORGABEN[b.dataset.p]) return; const f = $('ki-prompt'); f.value = VORGABEN[b.dataset.p]; K.bestaetigt = false; f.focus(); f.setSelectionRange(f.value.length, f.value.length); });
     $('ki-prompt').addEventListener('input', () => { K.bestaetigt = false; });
     $('ki-go').addEventListener('click', los);
     $('ki-stop').addEventListener('click', () => { if (K.laeuft) K.laeuft.abort(); });

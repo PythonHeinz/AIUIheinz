@@ -84,6 +84,8 @@
     <div class="sh-body">
         <div class="seg2" id="ki-modus"><button type="button" data-m="erzeugen" data-i="kiCreate"></button><button type="button" data-m="bearbeiten" data-i="kiEdit"></button></div>
         <div class="help" id="ki-modushelp"></div>
+        <div class="st-row" id="ki-presets" hidden><button type="button" class="pill" data-p="cut" data-i="pCut"></button><button type="button" class="pill" data-p="remove" data-i="pRemove"></button><button type="button" class="pill" data-p="bg" data-i="pBg"></button></div>
+        <div class="help" id="ki-presethelp" hidden data-i="pHelp"></div>
         <label class="fld"><span data-i="kiPrompt"></span><textarea id="ki-prompt" class="inp" rows="3" maxlength="2000" autocomplete="off" spellcheck="false"></textarea></label>
         <label class="fld"><span data-i="kiEngine"></span><select id="ki-engine" class="inp"></select></label>
         <label class="fld"><span data-i="kiModel"></span><select id="ki-model" class="inp"></select></label>
@@ -113,6 +115,8 @@
         <div class="caps grp"><span data-i="bPhotos"></span> <b id="b-count"></b></div>
         <div class="st-row"><button type="button" class="pill" id="b-all" data-i="bAll"></button><button type="button" class="pill" id="b-none" data-i="bNone"></button></div>
         <div class="st-grid" id="b-grid"></div>
+        <div class="st-row"><button type="button" class="pill" id="b-zip"><svg class="i sm"><use href="../../lib/icons.svg#i-download"/></svg><span data-i="zipBtn"></span></button></div>
+        <div class="help" id="b-zip-info" data-i="zipHelp"></div>
         <div class="caps grp"><span data-i="bTask"></span></div>
         <div class="seg2 wrap" id="b-task"><button type="button" data-a="describe" data-i="tDescribe"></button><button type="button" data-a="keywords" data-i="tKeywords"></button><button type="button" data-a="classify" data-i="tClassify"></button><button type="button" data-a="text" data-i="tText"></button><button type="button" data-a="count" data-i="tCount"></button></div>
         <label class="fld" id="b-row-klassen"><span data-i="bClasses"></span><input id="b-klassen" class="inp" type="text" autocomplete="off" spellcheck="false"></label>
@@ -155,6 +159,14 @@
         <label class="fld"><span data-i="fileName"></span><input id="dname" class="inp" type="text" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
         <label class="chkrow"><input type="checkbox" id="in-bib"><span data-i="saveToLib"></span></label>
         <div class="help" data-i="metaHelp"></div>
+        <div class="panel" id="meta-panel">
+            <div class="st-row"><button type="button" class="pill" id="b-meta"><svg class="i sm"><use href="../../lib/icons.svg#i-doc"/></svg><span data-i="metaShow"></span></button></div>
+            <div id="meta-out" hidden>
+                <div class="notice warn" id="meta-gps" hidden></div>
+                <div id="meta-table"></div>
+                <div class="st-row"><button type="button" class="pill" data-mx="json">JSON</button><button type="button" class="pill" data-mx="csv">CSV</button></div>
+            </div>
+        </div>
         <div class="st-row">
             <button type="button" class="pill acc" id="b-export"><svg class="i sm"><use href="../../lib/icons.svg#i-download"/></svg><span data-i="exportDo"></span></button>
             <button type="button" class="pill danger" id="b-del"><svg class="i sm"><use href="../../lib/icons.svg#i-trash"/></svg><span id="t-del"></span></button>

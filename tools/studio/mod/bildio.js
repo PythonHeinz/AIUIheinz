@@ -8,6 +8,7 @@
 import { EXPORT_FORMATE, zielGroesse } from './formate.js';
 import { zeichneDokument, zeichneObjekte } from './render.js';
 import { istNeutral, wendeAn } from './farbe.js';
+import { zeichneFoto } from './lage.js';
 
 function bildLaden(blob) {
     return new Promise((ok, nein) => {
@@ -58,7 +59,7 @@ export async function exportiereDokument(blob, dok, o) {
         if (istNeutral(dok.farbe)) zeichneDokument(g, dok, d.quelle);
         else {   // Farbe wirkt nur auf das Foto: zuerst den Zuschnitt in Zielgröße zeichnen und anpassen, danach die Objekte darüber
             const t = leinwand(z.w, z.h), tg = t.getContext('2d'); tg.imageSmoothingQuality = 'high';
-            tg.drawImage(d.quelle, c0.x, c0.y, c0.w, c0.h, 0, 0, z.w, z.h);
+            tg.setTransform(k, 0, 0, z.h / c0.h, -c0.x * k, -c0.y * (z.h / c0.h)); zeichneFoto(tg, d.quelle, dok); tg.setTransform(1, 0, 0, 1, 0, 0);
             const im = tg.getImageData(0, 0, z.w, z.h); wendeAn(im.data, dok.farbe); tg.putImageData(im, 0, 0);
             const m = g.getTransform(); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(t, 0, 0); g.setTransform(m);
             zeichneObjekte(g, dok.objekte);

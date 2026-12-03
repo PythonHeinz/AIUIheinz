@@ -7,6 +7,8 @@ import { zielGroesse, exportName, mb, speicherMB } from '../mod/formate.js';
 import { nimmBild, ladeListe } from './bibliothek.js';
 import { E, schliesse, vergiss } from './buehne.js';
 import { oeffneBlatt } from './dock.js';
+import { liesMeta, metaJson, metaCsv } from '../mod/meta.js';
+import { Heinz } from './base.js';
 
 let delPending = 0;
 function lade(blob, name) {
@@ -54,7 +56,21 @@ async function loesche() {
     await ladeListe(); msg(t('deleted'), 'ok'); oeffneBlatt('lib');
 }
 
+let meta = null;
+async function zeigeMeta() {
+    if (!E.bild) return;
+    const b = new Uint8Array(await E.bild.blob.slice(0, 512 * 1024).arrayBuffer()); meta = liesMeta(b);
+    const z = [], f = (id) => meta.felder.find((x) => x.id === id);
+    meta.felder.forEach((x) => z.push([t('mf_' + x.id), x.wert]));
+    z.push([t('metaProfile'), meta.profil || t('metaUnknown')]);
+    $('meta-table').innerHTML = (meta.felder.length ? '' : '<div class="help">' + Heinz.esc(t('metaNone')) + '</div>') + '<table class="st-tbl">' + z.map((r) => '<tr><td>' + Heinz.esc(r[0]) + '</td><td>' + Heinz.esc(String(r[1])) + '</td></tr>').join('') + '</table>';
+    const g = $('meta-gps'); g.hidden = !meta.ort; if (meta.ort) g.textContent = t('metaGps', { lat: meta.ort.lat, lon: meta.ort.lon });
+    $('meta-out').hidden = false; void f;
+}
 export function initBearbeiten() {
+    $('b-meta').addEventListener('click', zeigeMeta);
+    $('meta-out').addEventListener('click', (ev) => { const b = ev.target.closest('[data-mx]'); if (!b || !meta || !E.bild) return; const n = E.bild.meta.name; if (b.dataset.mx === 'json') lade(new Blob([metaJson(meta, n)], { type: 'application/json' }), n.replace(/\.[^.]+$/, '') + '_meta.json'); else lade(new Blob(['\ufeff' + metaCsv(meta, n)], { type: 'text/csv;charset=utf-8' }), n.replace(/\.[^.]+$/, '') + '_meta.csv'); });
+    on('blatt', (n) => { if (n === 'exp') { meta = null; $('meta-out').hidden = true; } });
     on('blatt', (n) => { if (n === 'exp') { $('dname').dataset.edit = ''; zeichneExport(); } });
     on('lang', zeichneExport); on('cfg', zeichneExport);
     $('seg-fmt').addEventListener('click', (ev) => { const b = ev.target.closest('[data-fmt]'); if (!b) return; S.ex.format = b.getAttribute('data-fmt'); $('dname').dataset.edit = ''; zeichneExport(); });

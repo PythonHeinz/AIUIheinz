@@ -3,7 +3,7 @@ import { Heinz, $ } from './base.js';
 import { S, t, on, emit } from './state.js';
 import { symbol } from './symbole.js';
 import { FARBEN } from '../mod/objekte.js';
-import { E, farbeAendern, farbeFest, farbeZuruecksetzen, auswahl, farbKey, setTool, undo, redo, aendere, commit, dupliziere, loescheAuswahl, setRatio, cropZuruecksetzen, swPx, tsPx, swUnit, tsUnit } from './buehne.js';
+import { E, farbeAendern, farbeFest, farbeZuruecksetzen, auswahl, farbKey, setTool, undo, redo, aendere, commit, dupliziere, loescheAuswahl, setRatio, cropZuruecksetzen, lageAendern, swPx, tsPx, swUnit, tsUnit } from './buehne.js';
 
 const BLAETTER = ['lib', 'elem', 'ai', 'batch', 'exp', 'set'];
 export function oeffneBlatt(n) {
@@ -26,7 +26,7 @@ function optionen() {
     let h = '';
     if (tool === 'crop') {
         h = '<div class="grp1">' + RATIOS.map((r) => chip('data-ratio', r[0], /^[a-z]/i.test(r[1]) && r[1].length > 4 ? t(r[1]) : r[1], Math.abs(E.ratio - r[0]) < 1e-6)).join('') + '</div>'
-            + aktion('cropreset', 'undo', t('cropReset')) + '<div class="help" id="crop-info"></div>';
+            + aktion('cropreset', 'undo', t('cropReset')) + '<div class="grp1">' + aktion('rot-l', 'rotl', t('rotL')) + aktion('rot-r', 'rotr', t('rotR')) + aktion('flip-h', 'fliph', t('flipH')) + aktion('flip-v', 'flipv', t('flipV')) + '</div>' + '<div class="help" id="crop-info"></div>';
     } else if (tool === 'farbe') {
         const f = d.farbe || {};
         h = [['h', 'fBright'], ['k', 'fContrast'], ['s', 'fSat'], ['w', 'fWarm']].map((x) => '<label class="grp1 st-fr"><span class="help">' + Heinz.esc(t(x[1])) + ': <b id="fv-' + x[0] + '">' + (f[x[0]] || 0) + '</b></span><input type="range" data-f="' + x[0] + '" min="-100" max="100" step="1" value="' + (f[x[0]] || 0) + '"></label>').join('')
@@ -97,7 +97,7 @@ export function initDock() {
         else if (q('[data-boldopt]')) { E.opt.bold = !E.opt.bold; optionen(); }
         else if (q('[data-fillsel]')) { aendere((o) => { o.fill = o.fill ? null : o.stroke; }, true); optionen(); }
         else if (q('[data-boldsel]')) { aendere((o) => { o.bold = !o.bold; }, true); optionen(); }
-        else if ((b = q('[data-act]'))) { const a = b.dataset.act; if (a === 'cropreset') cropZuruecksetzen(); else if (a === 'farbereset') { farbeZuruecksetzen(); optionen(); } else if (a === 'dup') dupliziere(); else if (a === 'del') loescheAuswahl(); }
+        else if ((b = q('[data-act]'))) { const a = b.dataset.act; if (a === 'cropreset') cropZuruecksetzen(); else if (a === 'rot-l') lageAendern('links'); else if (a === 'rot-r') lageAendern('rechts'); else if (a === 'flip-h') lageAendern('h'); else if (a === 'flip-v') lageAendern('v'); else if (a === 'farbereset') { farbeZuruecksetzen(); optionen(); } else if (a === 'dup') dupliziere(); else if (a === 'del') loescheAuswahl(); }
     });
     el.addEventListener('input', (ev) => {
         const id = ev.target.id, v = +ev.target.value;

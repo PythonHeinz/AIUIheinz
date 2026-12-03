@@ -3,6 +3,7 @@
  *   zeichneObjekte(ctx, objekte, opt)                  opt.messen = true: Textmaße in die Objekte schreiben
  *   zeichneDokument(ctx, dok, quelle, opt)             quelle: Bild/Canvas in beliebiger Auflösung, wird auf dok.w × dok.h gestreckt
  *   messeText(ctx, o)                                  setzt o.w, o.h nach Text, Größe, Schrift */
+import { zeichneFoto } from './lage.js';
 const schrift = (o) => (o.bold ? '700 ' : '400 ') + Math.round(o.size) + 'px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
 
 export function messeText(ctx, o) {
@@ -49,6 +50,6 @@ export function zeichneObjekte(ctx, objekte, opt) {
 }
 
 export function zeichneDokument(ctx, dok, quelle, opt) {
-    ctx.drawImage(quelle, 0, 0, dok.w, dok.h);
+    zeichneFoto(ctx, quelle, dok);
     zeichneObjekte(ctx, dok.objekte, opt);
 }

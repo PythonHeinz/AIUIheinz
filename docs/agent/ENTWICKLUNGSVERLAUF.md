@@ -2021,3 +2021,12 @@ Rückmeldung nach Handytest (Pixel, 03.12.):
 - Tests: 48 grün, nur simuliert; ab und zu fällt in der Gesamt-Suite ein Test einmalig durch (nicht reproduzierbar, ca. 1 von 5 Läufen).
 - Gesamt-Suite: `test_modelle` war seit dem heinzPAD-Hardware-Umbau rot (Kopf `#app-header` ist dort ausgeblendet); Test wartet jetzt auf `state="attached"`. `test_wissen` (Strang Wissen/Frag Heinz) schlägt auch auf dem Stand vor dem heutigen heinzPAD-Strang fehl, nicht angefasst. `__pycache__`-Reste in `tools/` lassen `test_rules` im Container rot werden (vorher löschen).
 >>>>>>> 9591466 (heinzPAD Etappe E: Pattern live wechseln (SNAP: Taktende, sonst sofort); test_modelle an ausgeblendeten Kopf angepasst; Doku)
+
+## 03.12.2026 – Bildstudio: Drehen, Metadaten, ZIP, Freistellen-Vorgaben (Strang AIUIheinz-Studio)
+- **Drehen und Spiegeln** (`mod/lage.js`): Das Dokument trägt `lage` (Matrix vom Original in den Dokumentraum); Foto wird über `zeichneFoto` gezeichnet (Vorschau, Export, Farbpfad), Zuschnitt und alle Objekte werden bei jeder Operation umgerechnet (Text bleibt aufrecht). Knöpfe im Zuschneiden-Werkzeug, Rückgängig und Neuladen gehen; gespeicherte alte Dokumente ohne `lage` bleiben gültig (Einheitsmatrix).
+- **Metadaten** (`mod/meta.js`, Export-Blatt): EXIF aus JPEG (Kamera, Zeit, Belichtung, Blende, ISO, Brennweite, Objektiv, Ort mit Warnung), Farbprofil aus JPEG (ICC), PNG (iCCP/sRGB) und WebP; nur lesen, Ausgabe JSON/CSV; der Export entfernt weiterhin alles.
+- **ZIP** (`mod/zip.js`, eigene Kopie, nur Speichern): Stapel-Blatt › „Auswahl als ZIP exportieren“ wendet für jedes gewählte Foto Dokument (Zuschnitt, Drehung, Farben, Zeichnungen) und Einstellungen des Export-Blatts an; gleiche Namen werden durchnummeriert.
+- **KI-Vorgaben:** im Modus „Offenes Bild ändern“ drei Vorgabetexte (Freistellen auf weißem Hintergrund, Objekt entfernen, Hintergrund ersetzen), keine Transparenz.
+- **Tests:** Node `lage`, `meta`, `zip` und 4 Browsertests (Drehen/Spiegeln mit Pixelprüfung und Neuladen, Metadaten-Panel, ZIP, Vorgabe). Nicht am Gerät getestet.
+- **Offen:** HEIC/TIFF/RAW erst nach der Formatprobe am Pixel; Beschreibung → Prompt → Bearbeitung als eigene Funktion; Metadaten ändern, IPTC/XMP; Farbprofil beim Export benennen.
+
