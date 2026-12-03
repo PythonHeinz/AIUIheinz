@@ -620,6 +620,7 @@ Nach `git pull` und `bash start.sh`: Hub › Werkzeuge › heinzPAD.
 - [ ] RH3.6: Speichern und Laden eines Songs behält die Automation.
 - [ ] RH3.7: `≡` › PATTERN EDIT: SHIFT ◀ ▶, RANDOM, ALTER, TRANSP., CUT/COPY/PASTE, UNDO wirken auf das gewählte Pattern; TRANSP. bei Drums meldet „nicht möglich“.
 - [ ] RH3.8: AUTO LÖSCHEN braucht zwei Tipper und entfernt alle Reglerbewegungen.
+- [ ] RH3.9: PATTERN EDIT › SHUFFLE aus für ein Rack: dessen ungerade Schritte kommen gerade, die anderen Racks schwingen weiter (globaler SHUFFLE-Regler hoch). SONG-Länge und LENGTH lassen sich bis 999 zählen; ein Song mit mehr als 64 Takten speichert und lädt.
 
 ## RH ReHeinz (Strang AIUIheinz-ReHeinz, 02.12.2026, nur simuliert getestet; nichts am Gerät)
 Die Web-Fassung (RH0, RH1) ist entfernt. Die Kachel verweist auf die native App.
