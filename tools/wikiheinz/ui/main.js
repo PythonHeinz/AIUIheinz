@@ -8,6 +8,7 @@ import { initWiki } from './wiki.js';
 import { initErfassen } from './erfassen.js';
 import { initModellwahl } from './modellwahl.js';
 import { initQuellen } from './quellen.js';
+import { initBedeutung } from './bedeutung.js';
 import { initServerImport } from './serverimport.js';
 import { initFragen } from './fragen.js';
 import { initEntwurf } from './entwurf.js';
@@ -33,7 +34,7 @@ function tab(name) {
     on('msg', msg); on('tab', tab);
     document.getElementById('tabs').addEventListener('click', (ev) => { const b = ev.target.closest('button[data-tab]'); if (b) tab(b.dataset.tab); });
     await ladeQuellen();
-    initStoebern(); initFragen(); initWiki(); initModellwahl(); initErfassen(); initQuellen(); initServerImport();
+    initStoebern(); initFragen(); initWiki(); initModellwahl(); initErfassen(); initQuellen(); initBedeutung(); initServerImport();
     initEntwurf();   // Frage, Filter, offener Eintrag und Reiter überleben App-Wechsel (lib/shared/entwurf.js)
     if (S.sp.info().art === 'memory') msg(t('storeMem'), 'warn');
     Heinz.onLang(() => { applyI18n(); emit('lang'); });

@@ -146,3 +146,25 @@ test('Volltext gewichtet seltene Wörter: „T4“ auf jeder Seite zählt kaum, 
     const r = await volltextFrage(sp, woerter('Wie kann ich in meinem VW T4 die Standheizung programmieren?'), { quellen: ['t4-wiki'] });
     assert.equal(r[0].titel, 'Vorwahluhr');
 });
+
+test('Suche nach Bedeutung: embedQuelle liefert Einheiten, zusatzFuer bildet Treffer auf Seiten ab, sammle mischt sie ein (jede Quelle behält einen Platz)', async () => {
+    const sp = await aufbau(false);
+    await sp.quelleSetzen(neueQuelle({ id: 'lehrbuch', name: 'Lehrbuch', art: ART.BUCH, anzahl: 3, gelesen: 3 }));
+    await sp.add('lehrbuch', [{ q: 'lehrbuch', k: 's0001', t: 'Seite 1', x: 'Einleitung.', v: '', seite: 1 }, { q: 'lehrbuch', k: 's0002', t: 'Seite 2', x: 'Ein Körper bleibt in Ruhe oder gleichförmiger Bewegung, solange keine Kraft wirkt.', v: '', seite: 2 }, { q: 'lehrbuch', k: 's0003', t: 'Seite 3', x: '', v: '', seite: 3 }]);
+    const { embedQuelle, zusatzFuer, bedeutungMoeglich } = await import('../../lib/wissen/bedeutung.js');
+    assert.equal(bedeutungMoeglich(await sp.quelle('wikipedia-de')), true, 'Testquelle ist klein');
+    assert.equal(bedeutungMoeglich({ fertig: true, anzahl: 4638122 }), false, 'die echte Wikipedia nicht');
+    const q = await embedQuelle(sp, 'lehrbuch');
+    assert.deepEqual(q.einheiten.map(u => [u.abschnitt, u.ref && u.ref.seite]), [['Seite 1', 1], ['Seite 2', 2]], 'leere Seiten tragen nichts bei');
+    assert.match(q.stand, /^3:/);
+    const gefragt = [];
+    const embed = { an: () => true, suche: async (qid, frage, o) => { gefragt.push([qid, o.stand]); return qid === 'lehrbuch' ? { zustand: 'bereit', treffer: [{ id: 's0002|Seite 2', abschnitt: 'Seite 2', ref: { seite: 2 }, punkte: 0.83 }, { id: 'gibtsnicht|X', punkte: 0.5 }] } : { zustand: 'kein-index', treffer: [] }; } };
+    const z = await zusatzFuer(embed, sp)('Warum bewegt sich etwas ohne Antrieb weiter?');
+    assert.equal(z.length, 1); assert.equal(z[0].q, 'lehrbuch'); assert.equal(z[0].seite, 2); assert.equal(z[0].titel, 'Seite 2'); assert.ok(gefragt.every(g => g[1]));
+    assert.deepEqual(await zusatzFuer({ an: () => false, suche: async () => { throw new Error('nie'); } }, sp)('x'), [], 'ausgeschaltet: leer');
+    HeinzWissen.konfiguriere({ speicher: sp, zusatz: zusatzFuer(embed, sp) });
+    const k = await HeinzWissen.kontext('Wer war Sokrates?', { senden: async () => '{"begriffe":["Sokrates"]}', begriffeVom: 'modell' });
+    assert.ok(k.verwendet.some(v => v.q === 'wikipedia-de' && v.titel === 'Sokrates'), 'Wortsuche bleibt');
+    assert.ok(k.verwendet.some(v => v.q === 'lehrbuch'), 'Bedeutungstreffer kommt dazu');
+    HeinzWissen.konfiguriere({ zusatz: null });
+});

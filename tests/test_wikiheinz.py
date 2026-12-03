@@ -401,6 +401,27 @@ class WikiUiTests(unittest.TestCase):
         finally:
             ctx.close()
 
+    def test_meaning_search_panel_lists_small_sources_switches_on_and_checks_the_build(self):
+        from test_embed import bau_pdf
+        pdf = bau_pdf([["Kraft ist Masse mal Beschleunigung, sagt das zweite Gesetz."], ["Der Impuls bleibt in einem geschlossenen System erhalten."]], titel="Physik Kompakt")
+        datei = os.path.join(self.tmp, "physik_kompakt.pdf")
+        with open(datei, "wb") as f: f.write(pdf)
+        ctx, page = self.open("de")
+        try:
+            page.click("#tabs [data-tab=quellen]")
+            page.wait_for_function("document.querySelector('#sem-status').innerText.includes('Noch keine passende Quelle')", timeout=10000)
+            page.set_input_files("#f-pdf", datei)
+            page.wait_for_selector("#sem-q option:has-text('Physik Kompakt')", state="attached", timeout=30000)
+            page.wait_for_function("document.querySelector('#sem-status').innerText.includes('ist aus')", timeout=10000)
+            page.click("#sem-an")
+            page.wait_for_function("document.querySelector('#sem-status').innerText.includes('noch keinen Index')")
+            page.click("#sem-go")
+            page.wait_for_selector("#sem-plan:not([hidden])")
+            self.assertTrue("Stücke" in page.inner_text("#sem-need") or "Kein Einbettungsmodell" in page.inner_text("#sem-need"))
+            self.assertEqual([u for u in self.outside if "127.0.0.1" not in u and "localhost" not in u], [], "nur die lokalen Engines werden gefragt")
+        finally:
+            ctx.close()
+
     def test_image_modules_of_a_wiki_file_are_shown_with_caption_and_a_missing_image_leaves_no_hole(self):
         # Testbild: docs/benutzer/bilder/test-1x1.png (ein Pixel; Testdatei, der Handbuch-Agent lässt sie unberührt)
         wiki = {"format": "wikiheinz-1", "quelle": {"id": "bildtest", "name": "Bildtest"}, "seiten": [{"titel": "Menue oeffnen", "text": "Schritt mit Bild", "typ": "anleitung", "module": [

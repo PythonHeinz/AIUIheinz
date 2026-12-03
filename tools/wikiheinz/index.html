@@ -185,6 +185,25 @@
                 <label class="pill acc" id="b-pdf"><svg class="i sm"><use href="../../lib/icons.svg#i-doc"/></svg><span data-i="pdfBtn"></span><input type="file" id="f-pdf" accept="application/pdf,.pdf" class="sr-only"></label>
             </div>
         </div>
+        <div class="panel" id="sem-panel">
+            <div class="caps grp"><span data-i="semTitle"></span></div>
+            <div class="help" data-i="semHelp"></div>
+            <div class="wh-row">
+                <label class="fld wh-full"><span data-i="semSource"></span><select id="sem-q" class="sel"></select></label>
+            </div>
+            <div class="help" id="sem-status"></div>
+            <div id="sem-plan" hidden>
+                <div class="help" id="sem-need"></div>
+                <label class="fld wh-full"><span data-i="semModel"></span><select id="sem-model" class="sel"></select></label>
+            </div>
+            <div class="prog" id="sem-prog" hidden><i id="sem-bar"></i></div>
+            <div class="wh-row">
+                <button type="button" class="pill acc" id="sem-an" hidden></button>
+                <button type="button" class="pill acc" id="sem-go" hidden></button>
+                <button type="button" class="pill" id="sem-stop" hidden><svg class="i sm"><use href="../../lib/icons.svg#i-stop"/></svg><span data-i="stop"></span></button>
+                <button type="button" class="pill" id="sem-del" hidden></button>
+            </div>
+        </div>
         <div class="panel" id="srv-panel" hidden>
             <div class="caps grp"><span data-i="srvTitle"></span></div>
             <div class="help" data-i="srvHelp"></div>

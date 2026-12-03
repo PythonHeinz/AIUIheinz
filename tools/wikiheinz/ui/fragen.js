@@ -2,6 +2,7 @@
 import { Heinz, HeinzStore, HeinzProviders as PV, $ } from './base.js';
 import { S, t, on, emit, msg, esc, zim } from './state.js';
 import { beantworte } from '../../../lib/wissen/frage.js';
+import { holeZusatz } from './bedeutung.js';
 
 const KEY = 'heinz_wikiheinz_settings', DEF = { provider: 'ollama', model: 'qwen2.5:3b', temp: 0.2, maxTok: 300, scope: '', config: '' };
 let cfg = { ...DEF }, ac = null, onlineOk = '', last = null, status = '', modelSeq = 0, modelleGeladen = false;
@@ -143,7 +144,7 @@ async function fragen() {
         return r.text;
     };
     try {
-        const zs = await zim.status(), r = await beantworte({ frage, sp: S.sp, artikel: zs.available ? (ti) => zim.artikel(ti) : undefined, quellen: cfg.scope ? [cfg.scope] : undefined, senden, signal: ac.signal, onStatus: phase, sprache: Heinz.lang });
+        const zs = await zim.status(), zusatz = await holeZusatz(), r = await beantworte({ frage, sp: S.sp, zusatz, artikel: zs.available ? (ti) => zim.artikel(ti) : undefined, quellen: cfg.scope ? [cfg.scope] : undefined, senden, signal: ac.signal, onStatus: phase, sprache: Heinz.lang });
         last = { ...r, engine: cfg.provider, model: cfg.model };
     } catch (e) { if (ac.signal.aborted) msg(t('aborted'), 'warn'); else msg(errText(e), 'err'); }
     ac = null; setLauf(null); $('b-ask').hidden = false; $('b-askstop').hidden = true; renderOnline(); zeigeAntwort();
