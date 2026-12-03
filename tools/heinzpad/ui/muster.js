@@ -6,7 +6,7 @@ import { HeinzProviders as PV } from '../../../lib/providers.js';
 import { rolleVon, luckenAuftrag, ghostPruefen, variieren, akzenteAus } from '../mod/kimuster.js';
 
 const $ = (id) => document.getElementById(id);
-let seite = 0, alle = false, variante = 0, clearZeit = 0;
+let ablageTakt = null, seite = 0, alle = false, variante = 0, clearZeit = 0;
 let letzter = {}, beatFrageZeit = 0;   // zuletzt erzeugter Beat je Pattern/Pad (Schutz vor Überschreiben eigener Schritte)
 let ghost = null, ac = null;   // ghost: { art: 'var'|'luecken', seed, spuren: { pad: bool[32] } }
 const SICHTBAR = 5;
@@ -114,7 +114,7 @@ export function zeichnen() {
     document.querySelectorAll('#mu-laenge button').forEach((b) => b.classList.toggle('on', +b.dataset.s === m.schritte));
     $('mu-bar').hidden = takte === 1 || quer; $('mu-kopie').hidden = takte === 1;
     document.querySelectorAll('#mu-bar button').forEach((b) => { b.hidden = +b.dataset.b >= takte; b.classList.toggle('on', +b.dataset.b === seite); });
-    $('mu-insong').textContent = t('muInSong', { n: takte });
+    $('mu-einfuegen').disabled = !ablageTakt;
     const nums = $('mu-nummern'); nums.textContent = ''; nums.style.gridTemplateColumns = 'repeat(' + anzahl + ', 1fr)';
     for (let i = 0; i < anzahl; i++) { const e = document.createElement('i'); e.textContent = String(von + i + 1); e.dataset.i = von + i; if (i % 4 === 0) e.className = 'g'; if (i % 16 === 0 && quer) e.classList.add('t'); nums.appendChild(e); }
     const pads = bankPads(), zeigen = alle ? pads : pads.slice(0, SICHTBAR);
@@ -226,7 +226,16 @@ export function init() {
     $('mu-kopie').addEventListener('click', () => {   // Takt 1 auf die übrigen Takte kopieren (alle Spuren)
         aendern((mm) => { mm.spuren.forEach((sp) => { for (let k = 1; k < mm.schritte / 16; k++) for (let i = 0; i < 16; i++) { sp.an[k * 16 + i] = !!sp.an[i]; if (sp.melodie && sp.ton) sp.ton[k * 16 + i] = sp.ton[i] || 0; if (sp.vel) sp.vel[k * 16 + i] = sp.vel[i] || 3; } }); ghost = null; }); zeichnen(); msg(t('muKopiert', { n: muster().schritte / 16 }), '');
     });
-    $('mu-insong').addEventListener('click', () => document.dispatchEvent(new CustomEvent('hp-pattern-in-song', { detail: { p: S.set.aktiv } })));
+    $('mu-kopieren').addEventListener('click', () => {   // der gezeigte Takt (alle Spuren) in die Ablage, wie KOPIEREN im Song
+        const m = muster(), von = seite * 16;
+        ablageTakt = m.spuren.map((sp) => ({ pad: sp.pad, an: sp.an.slice(von, von + 16).map(Boolean), ton: sp.ton ? sp.ton.slice(von, von + 16) : null, vel: sp.vel ? sp.vel.slice(von, von + 16) : null }));
+        $('mu-einfuegen').disabled = false; msg(t('muTaktKopiert', { n: seite + 1 }), '');
+    });
+    $('mu-einfuegen').addEventListener('click', () => {   // in den gerade gezeigten Takt einfügen (anderen Takt vorher wählen)
+        if (!ablageTakt) return; const von = seite * 16;
+        aendern((mm) => { ablageTakt.forEach((a) => { const sp = mm.spuren.find((x) => x.pad === a.pad); if (!sp) return; for (let i = 0; i < 16; i++) { sp.an[von + i] = a.an[i]; if (a.ton && sp.ton) sp.ton[von + i] = a.ton[i] || 0; if (a.vel && sp.vel) sp.vel[von + i] = a.vel[i] || 3; } }); ghost = null; });
+        zeichnen(); msg(t('muTaktEingefuegt', { n: seite + 1 }), '');
+    });
     window.matchMedia('(orientation: landscape)').addEventListener('change', () => { if (!$('muster').hidden) zeichnen(); });
     $('mu-aus').addEventListener('click', () => {   // zweimal tippen: ein Fehltipp löscht kein Muster
         if (Date.now() - clearZeit > 4000) { clearZeit = Date.now(); msg(t('muClearFrage'), 'warn'); return; }

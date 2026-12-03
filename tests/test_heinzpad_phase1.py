@@ -442,7 +442,7 @@ for (const fk of [0.5, 2]) {
             page.click("#ansicht [data-a='seq']"); page.wait_for_selector("#mu-laenge")
             page.click("#mu-laenge [data-s='64']")
             self.assertEqual(page.eval_on_selector_all("#mu-bar button:not([hidden])", "e => e.length"), 4); self.assertTrue(page.is_visible("#mu-kopie"))
-            self.assertIn("4", page.inner_text("#mu-insong")); self.assertEqual(page.eval_on_selector_all("#mu-nummern i", "e => e.length"), 16)   # Hochformat: ein Takt
+            self.assertTrue(page.is_disabled("#mu-einfuegen")); self.assertEqual(page.eval_on_selector_all("#mu-nummern i", "e => e.length"), 16)   # Hochformat: ein Takt
             page.click("#mu-bar [data-b='3']"); self.assertEqual(page.inner_text("#mu-nummern i >> nth=0"), "49")
             page.evaluate("""async () => { const S = await import('/tools/heinzpad/ui/state.js'); S.S.set.muster.spuren.push({ pad: 0, stumm: false, lock: false, vol: 1, an: [true, false, false, true].concat(new Array(60).fill(false)) }); }""")
             page.click("#mu-kopie")
@@ -451,9 +451,12 @@ for (const fk of [0.5, 2]) {
             page.set_viewport_size({"width": 803, "height": 426})   # Querformat: alle 64 Schritte, keine Reiter
             page.wait_for_function("document.querySelectorAll('#mu-nummern i').length === 64", timeout=4000); self.assertTrue(page.is_hidden("#mu-bar"))
             page.set_viewport_size({"width": 426, "height": 803})
-            page.click("#mu-insong")
-            r = page.evaluate("""async () => { const S = await import('/tools/heinzpad/ui/state.js'), b = S.S.set.arr.spuren[0].bloecke; return [b.length, b[0].len, b[0].ab]; }""")
-            self.assertEqual(r, [1, 4, 0]); self.assertIn("placed on track 1", page.inner_text("#msg"))
+            # Takt kopieren (Takt 4) und in Takt 2 einfügen
+            page.click("#mu-kopieren"); self.assertFalse(page.is_disabled("#mu-einfuegen"))
+            page.evaluate("""async () => { const S = await import('/tools/heinzpad/ui/state.js'); S.S.set.muster.spuren[0].an[19] = false; S.S.set.muster.spuren[0].an[20] = true; }""")
+            page.click("#mu-bar [data-b='1']"); page.click("#mu-einfuegen")
+            r = page.evaluate("""async () => { const S = await import('/tools/heinzpad/ui/state.js'), a = S.S.set.muster.spuren[0].an; return [a[16], a[19], a[20]]; }""")
+            self.assertEqual(r, [True, True, False]); self.assertIn("Pasted into bar 2", page.inner_text("#msg"))
             self.assertEqual(self.fehler, [])
         finally:
             ctx.close()

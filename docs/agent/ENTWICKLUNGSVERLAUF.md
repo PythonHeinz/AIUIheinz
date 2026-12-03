@@ -1985,3 +1985,8 @@ Rückmeldung nach Handytest (Pixel, 03.12.):
 - Entscheidungen des Entwicklers: Song-Spur 1 = Pattern-Kette, im Raster synchron über den Audio-Spuren; Pattern-Wechsel live über SNAP (an: Taktende, aus: sofort); Looper-Beat-Spur entfällt, dafür RESAMPLE. KI-Funktionen bleiben vollständig (Vorbilder nur für Bedienlogik).
 - Etappe C erhält zusätzlich den KI-Begleitspur-Workflow: BPM, Tonart und Taktanzahl (1/2/4/8) in den Prompt, danach Wellenform-Trimmer mit Start-/Endmarker (SNAP, Auto-Fit auf 1/2/4/8 Takte) und Tasten → AUF PAD LEGEN / → IN SONG-SPUR.
 - Etappe A: Ereignis `hp-quelle-start` (Sequencer-PLAY, Looper-Beat, Looper-Aufnahme) hält den Song an; Beat-/Pattern-Knopf toggelt nicht mehr, solange nur der Song läuft (`musterLaeuft` ist dort auch wahr). Zusammen mit `hp-song-start` klingt immer nur eine Quelle. Test `test_sequencer_start_haelt_song_an`; 45 Tests grün (nur simuliert).
+
+## 03.12.2026, AIUIheinz-Soundboard: Etappe B (Leiste SEQ, KI-Gruppe)
+- Sequencer bekommt KOPIEREN / EINFÜGEN wie der Song: kopiert den gezeigten Takt (alle Spuren), einfügen in den danach gewählten Takt (`ablageTakt`). MEHRFACH entfällt im Sequencer (keine Mehrfachauswahl nötig). „Takt 1 auf alle“ (`mu-kopie`) steht in derselben Zeile.
+- BEAT FÜLLEN wanderte in die KI-ASSISTENT-Gruppe (mit VARIATION, HUMANIZE, LÜCKEN FÜLLEN); `IN SONG (1T)` entfernt (Pattern kommt über die Palette im Song, ab Etappe D als Kette). Eine Zeile weniger im Sequencer.
+- Test angepasst (Takt kopieren/einfügen statt IN SONG); 45 Tests grün, nur simuliert. Offen aus B: 4× KLONEN / BIS ENDE FÜLLEN im Song → Duplizieren-Dialog (kommt mit Etappe D).
