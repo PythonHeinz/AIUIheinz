@@ -1938,3 +1938,8 @@ Wunsch des Entwicklers: kleine Anleitungen für ihn selbst im Wiki-Format, durch
 - Seite: Knopf „Antwort formulieren“ unter den Karten (nie automatisch), Modellwahl aus allen erreichbaren Engines (Cloud nur mit „Online erlauben“, Wahl in `heinz_hilfe_modell`, Standard das aktive Modell), `PV.prepare` und `PV.runtime` nach `docs/LOKALE_MODELLE.md`, Stoppen, Verweis-Knöpfe zu den Kapiteln, Hinweis „kann sich irren“. Fehler oder kein Modell: Karten bleiben, Meldung erklärt, erneut versuchen möglich.
 - Tests: Node (Aufforderung, Ablauf, Verweise, Abbruch, Fehler, ohne Treffer), Seite (Knopf erst auf Tipp, Streaming, Verweis-Filter, Fehlerfall). Nur simuliert; nichts am Gerät.
 - Offen: Messung LiteRT-LM gegen Ollama gegen Cloud am Gerät mit derselben Fragenliste (HI4), Prompt nachziehen nach den ersten echten Antworten.
+
+## 03.12.2026 – Bildstudio Phase 0: Inventur (Strang AIUIheinz-Studio, nur Dokument)
+- Neu `docs/agent/STUDIO_INVENTUR.md`: wiederverwendbar (`P.generate` mit `images` bearbeitet bereits bei Google, `P.chat` für Stapel, `kosten.js`, Plätze, `HeinzMedien` lesend, `lib/wissen/zip.js`), fehlt (EXIF-Parser, Export mit freiem Format, HEIC/TIFF/RAW-Dekoder unklar, echte Google-Kosten, Kostenobergrenze, Rezeptformat), Speicher-Entscheidungsvorlage, Gerätegrenzen als Annahmen, sechs Fragen.
+- Befund: „Aufräumen“ im Dashboard (`lib/dashboard/menu.js`) löscht jedes Medium in `heinz`/`media`, das keine Unterhaltung nennt; Studio-Ergebnisse gehören deshalb in eine eigene Datenbank `heinz_studio`. Chat-Anhänge sind schon auf 1280 px JPEG ohne EXIF verkleinert.
+- Kein Code, keine Tests geändert. Offen: Beschlüsse des Entwicklers (Abschnitt 6 der Inventur), danach Phase 1a.
