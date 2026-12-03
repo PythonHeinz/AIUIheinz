@@ -3,7 +3,7 @@ id: C37
 typ: aufgabe
 titel_de: ReHeinz: die Groovebox-App öffnen und installieren
 titel_en: ReHeinz: open and install the groovebox app
-stand: 2026-12-02 (Version 1.0)
+stand: 2026-12-03 (Version 1.1)
 status: beta
 pfad: Hub › Werkzeuge › ReHeinz
 voraussetzungen: [A3]
@@ -31,7 +31,7 @@ Für einen Rhythmus oder eine Bassline zum Üben, Skizzieren oder als Grundlage 
 2. Erste Installation: Tippe **APP HERUNTERLADEN (APK)**. Es öffnet sich die Downloadseite bei GitHub. Lade die APK, erlaube „Installieren aus dieser Quelle“ und installiere sie.
 3. Danach öffnet **APP ÖFFNEN** die installierte App direkt aus dem Hub.
 4. Updates holst du in der App selbst: Taste `≡` rechts neben dem Typenschild, dann `UPD`, „Nach Update suchen“. Nur dabei nutzt die App das Netz.
-5. Bedienung in der App: oben die Transportleiste (SHUFFLE, TEMPO, PATTERN/SONG MODE, Transporttasten, BAR, LOOP, START, LENGTH), links die Reiter BASS A, BASS B, DRUM 1, DRUM 2 und FX. Die Taste `≡` klappt zusätzlich SONG EDIT, SET / MODS, WAND und UPD auf.
+5. Bedienung in der App: oben die Transportleiste (SHUFFLE, TEMPO, PATTERN/SONG MODE, Transporttasten, BAR, LOOP, START, LENGTH), links die Reiter BASS A, BASS B, DRUM 1, DRUM 2 und FX. Die Taste `≡` klappt zusätzlich SONG EDIT, SET / MODS, WAND, UPD, WAV EXP und PATTERN EDIT auf.
 
 ## Woran du erkennst, dass es geklappt hat
 

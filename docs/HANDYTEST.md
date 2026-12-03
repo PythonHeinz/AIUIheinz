@@ -611,6 +611,16 @@ Nach `git pull` und `bash start.sh`: Hub › Werkzeuge › heinzPAD.
 - HP1.32: Song › Spuren 2–8: Spur 2 mit ● scharf schalten, „Spur aufnehmen“, Einzählen abwarten, ein paar Takte spielen (Kopfhörer), Stopp. Wellenform da? Beim Abspielen liegt die Aufnahme taktgenau zum Beat (Latenz 202 ms automatisch)? M, S, 🔒 und Pegelregler je Spur; Spur per Doppeltipp löschen. Zweite Spur dazu aufnehmen, während die erste mitläuft. Lange Aufnahme (einige Minuten): bleibt die App flüssig, gibt Stopp den Speicher frei?
 
 
+## RH3 ReHeinz Paket 3 (03.12.2026, nur Host-Test und CI; nichts am Gerät)
+- [ ] RH3.1: Ein Zähler (TEMPO, BAR, START, LENGTH) lässt sich durch Gedrückthalten von `-`/`+` hoch- und runterzählen; kurzes Tippen ändert genau um 1.
+- [ ] RH3.2: PATTERN MODE: REC antippen zeigt einen Hinweis, keine Aufnahme. SONG MODE: REC leuchtet rot, Stopp schaltet REC aus.
+- [ ] RH3.3: SONG MODE + REC + Play: Pattern eines Racks wechseln; ab nächstem Taktanfang gilt es und bleibt in den Folgetakten; die anderen Racks bleiben unverändert.
+- [ ] RH3.4: REC + Play, CUTOFF eines Basses bewegen; nach Stopp, Anfang und Play folgt der Klang der Bewegung (Regler auf dem Bildschirm laufen nicht mit).
+- [ ] RH3.5: Einstanzen: Bewegung beim zweiten Durchgang ersetzt nur den berührten Bereich.
+- [ ] RH3.6: Speichern und Laden eines Songs behält die Automation.
+- [ ] RH3.7: `≡` › PATTERN EDIT: SHIFT ◀ ▶, RANDOM, ALTER, TRANSP., CUT/COPY/PASTE, UNDO wirken auf das gewählte Pattern; TRANSP. bei Drums meldet „nicht möglich“.
+- [ ] RH3.8: AUTO LÖSCHEN braucht zwei Tipper und entfernt alle Reglerbewegungen.
+
 ## RH ReHeinz (Strang AIUIheinz-ReHeinz, 02.12.2026, nur simuliert getestet; nichts am Gerät)
 Die Web-Fassung (RH0, RH1) ist entfernt. Die Kachel verweist auf die native App.
 - [ ] RH2.1: Hub › Werkzeuge › ReHeinz zeigt die Infoseite; EN und DE umschalten: alle Texte vorhanden.

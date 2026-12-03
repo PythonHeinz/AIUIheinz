@@ -1974,3 +1974,10 @@ Rückmeldung nach Handytest (Pixel, 03.12.):
 - „Beat füllen“ überschreibt eigene Schritte nur noch nach zweitem Tippen (Rückfrage), eigene Schritte = nicht vom letzten Beat.
 - Offen/nicht reproduziert: „Sequencer lädt immer wieder den Standard“ (siehe Rückfrage an den Nutzer).
 - Tests: 44 grün (simuliert).
+
+## 03.12.2026 – ReHeinz: Pakete 1 bis 3 nach ReBirth-Handbuch (Strang AIUIheinz-ReHeinz)
+- **Anlass (Entwickler):** Handbuch der Vorlage RB-338 v2.01 als Referenz; Vergleich `docs/VERGLEICH_REBIRTH.md` (App-Repo) und Umsetzung in Paketen. Regel: Rack-Layout eingefroren; neue Funktionen nur in der ≡-Leiste oder in Dialogen. Fundament von AIUIheinz nicht berührt.
+- **Paket 1 und 2 (am Gerät bestätigt, 03.12. 16:12):** PITCH MODE nur Weiterrücken (Aus→Ein: Schritt 01), Rücklauf/Vorlauf ±10 Takte, Stopp mit drei Stufen, Tempo 20–500, Delay bis 32 Schritte, 54 PCF-Muster (selbst gebaut nach Textbeschreibung, Fader DEC statt MIX), PCF nur ein Rack, COMP nur ein Rack oder Master, WAV-Export als Taste WAV EXP in ≡.
+- **Paket 3 (Build grün, nicht am Gerät):** REC im Song-Modus nimmt Pattern-Wechsel (ab nächstem Taktanfang, gehalten) und Reglerbewegungen im 32tel-Raster auf, Einstanzen beim Berühren, Nachführen der Reglerwerte nach Sprüngen, Speichern im Projekt-JSON (`auto`); Mute nicht automatisiert (wie Vorlage). PATTERN EDIT (≡): SHIFT, RANDOM, ALTER, TRANSPOSE, CUT/COPY/PASTE, UNDO (eine Stufe), AUTO LÖSCHEN. Auto-Repeat bei gedrückten `-`/`+` der Zähler.
+- **Doku:** Handbuch C37/C38 aktualisiert; im Tool-Test keine Änderung nötig.
+- **Offen:** Handytest RH3 (REC, PATTERN EDIT, Auto-Repeat); Regler auf dem Bildschirm laufen bei Automation nicht mit; Shuffle je Rack; Songlänge 999.
