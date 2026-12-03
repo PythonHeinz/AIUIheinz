@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en" translate="no">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#3b2417">
+<meta name="google" content="notranslate">
+<link rel="manifest" href="/manifest.webmanifest">
+<title>AIUIheinz · tunaHeinz</title>
+<link rel="stylesheet" href="/lib/core.css">
+<link rel="stylesheet" href="tunaheinz.css">
+<script src="/lib/core.js"></script>
+</head>
+<body class="tn-body" data-tn="warm">
+<div id="app-header"></div>
+<main class="tn">
+    <section id="tn-display" data-ia="tuner.title" role="group"></section>
+    <p id="tn-status" class="tn-status" role="status" aria-live="polite"></p>
+
+    <div class="tn-row">
+        <button id="tn-run" class="tn-primary" type="button" data-i="tuner.start"></button>
+    </div>
+
+    <div class="tn-row" role="radiogroup" id="tn-mode" data-ia="mode.label">
+        <span class="tn-lbl" data-i="mode.label"></span>
+        <div class="tn-seg">
+            <button type="button" role="radio" data-mode="auto" data-i="mode.auto"></button>
+            <button type="button" role="radio" data-mode="manual" data-i="mode.manual"></button>
+        </div>
+    </div>
+
+    <div class="tn-row" id="tn-refrow">
+        <span class="tn-lbl" data-i="ref.label"></span>
+        <div class="tn-stepper">
+            <button id="tn-ref-down" type="button" data-ia="ref.down">−</button>
+            <output id="tn-ref-value" aria-live="off"></output>
+            <button id="tn-ref-up" type="button" data-ia="ref.up">+</button>
+        </div>
+    </div>
+
+    <div class="tn-row" id="tn-instrow" hidden>
+        <label class="tn-lbl" for="tn-inst" data-i="instrument.label"></label>
+        <select id="tn-inst"></select>
+    </div>
+</main>
+<script type="module" src="main.js"></script>
+</body>
+</html>

@@ -81,6 +81,7 @@ Einstieg für das Handbuch. Kapitel, die noch nicht geschrieben sind, stehen als
 | Text, Tabellen und Bücher umwandeln (Markdown, CSV, JSON, EPUB, PDF) | C17 |
 | eine Tabelle führen und mit ihr sprechen (Sheet) | C15 |
 | Fotos bearbeiten, zuschneiden, beschriften, mit KI verändern (Bildstudio) | C39 |
+| Gitarre oder Ukulele mit dem Handy stimmen (tunaHeinz), Bezugston ändern | C41 |
 
 (Weitere Werkzeuge: Filter ist zurückgestellt, Einlesen ist ein Platzhalter. ReHeinz ist eine eigene App und steht nicht hier.)
 

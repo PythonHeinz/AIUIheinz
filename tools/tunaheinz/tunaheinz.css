@@ -1,0 +1,143 @@
+/* tunaHeinz – Stil (übernommen aus Gitarren Heinz, Strang Design). Zwei eigene Themen über data-tn am <body>: „warm“ (Standard: Nussbaum-Foto,
+   leuchtende Skala) und „hell“; unabhängig vom Theme des Hubs (Beschluss Entwickler: Optik bleibt). Alle Klassen tragen das Präfix tn-, damit lib/core.css nicht stört. Beide mit Rackschrift (Archivo Narrow, offline in fonts/) und LED.
+   Farben und Schrift nur über die Variablen unten; Bausteine siehe docs/DESIGN.md. Keine externen Ressourcen. */
+@font-face { font-family: "Archivo Narrow"; font-weight: 600; font-display: swap; src: url(fonts/archivo-narrow-latin-600-normal.woff2) format("woff2"); }
+@font-face { font-family: "Archivo Narrow"; font-weight: 700; font-display: swap; src: url(fonts/archivo-narrow-latin-700-normal.woff2) format("woff2"); }
+
+body.tn-body {
+  --font: "Archivo Narrow", "Arial Narrow", "Roboto Condensed", sans-serif-condensed, Arial, sans-serif;
+  /* warm (Standard) */
+  --page: #3b2417 url(img/walnut-panel.jpg) center / cover no-repeat;
+  --page-shade: radial-gradient(ellipse 120% 70% at 50% 0%, rgba(255,215,160,.16), rgba(255,215,160,0) 60%), linear-gradient(180deg, rgba(0,0,0,0) 55%, rgba(0,0,0,.32));
+  --ink: #efe2c4; --sub: #d9c7a0; --dim: #8a7a60;
+  --title-shadow: 0 -1px 0 rgba(0,0,0,.55), 0 1px 0 rgba(255,220,170,.14);
+  --key: linear-gradient(180deg, #2c2620, #14100d); --key-ink: #efe2c4; --key-line: #070504;
+  --key-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 2px 0 rgba(0,0,0,.5), 0 3px 6px rgba(0,0,0,.35);
+  --recess: #120e0b; --recess-shadow: inset 0 2px 5px #000, 0 1px 0 rgba(255,220,170,.12);
+  --lit: #ffc65a; --lit-bg: linear-gradient(180deg, #2f261d, #1b1510); --lit-glow: 0 0 8px rgba(255,170,40,.7);
+  --go-on: linear-gradient(180deg, #ffd072, #e29a1f); --go-on-ink: #2a1600; --go-on-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 0 16px rgba(255,170,40,.5), 0 2px 0 rgba(0,0,0,.5);
+  --bezel: linear-gradient(180deg, #2b2621, #0f0c0a); --bezel-line: transparent; --bezel-pad: 9px;
+  --bezel-shadow: 0 2px 0 rgba(255,220,170,.10), 0 8px 18px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.08);
+  --glass: radial-gradient(ellipse 85% 120% at 50% 98%, #fff3b0 0%, #f9de78 38%, #e5b843 72%, #c48f26 100%);
+  --glass-shadow: inset 0 3px 8px rgba(70,35,0,.55), inset 0 -2px 5px rgba(255,240,160,.5);
+  --glass-gloss: linear-gradient(180deg, rgba(255,255,255,.22), rgba(255,255,255,0));
+  --tick: #2a1a0c; --zl: #3a240f; --zl-hit: #000; --zl-ok: #1b5a2d; --scaletxt: #5a3a14;
+  --needle: #17110c; --needle-shadow: drop-shadow(2px 2px 1.5px rgba(70,35,0,.45)); --hub: #17110c; --hubdot: #d9a840;
+  --band-bad: #b5352a; --band-mid: #c97a1a; --band-ok: #1f7a38;
+  --big: #ffd070; --big-shadow: 0 0 14px rgba(255,170,40,.55), 0 2px 0 rgba(0,0,0,.45); --big-dim: #7d6a50;
+  --st-bad: #ff9a8a; --st-mid: #ffd45a; --st-ok: #8be8a4;
+  --panel: linear-gradient(180deg, #1c1713, #120f0c); --panel-shadow: inset 0 2px 6px #000, 0 1px 0 rgba(255,220,170,.12); --panel-line: transparent;
+  --shaft: #9a948a; --nut: #efe2c4; --str: #f3ead0; --headbody: #2b2825;
+  --peg-ink: #231a12; --peg-line: #6f6a60; --peg-target-bg: #221a14; --peg-target-line: #ffb02e; --peg-target-ink: #ffc65a;
+  --peg-sel-bg: #ffc247; --peg-sel-line: #ffe08a; --peg-sel-ink: #2a1600; --peg-sel-glow: drop-shadow(0 0 7px rgba(255,170,40,.85));
+  --lang-bg: #17110d; --lang-line: #0b0705; --lang-shadow: inset 0 1px 3px #000, 0 1px 0 rgba(255,220,170,.12); --lang-ink: #a8977b;
+  --err: #ff9a8a;
+}
+body.tn-body[data-tn="hell"] {
+  --page: #e6e3dc; --page-shade: none;
+  --ink: #1f1d1a; --sub: #5f5a52; --dim: #8b867c;
+  --title-shadow: none;
+  --key: #f5f3ed; --key-ink: #1f1d1a; --key-line: #c9c4b8; --key-shadow: 0 1px 0 #fff inset, 0 1px 2px rgba(0,0,0,.06);
+  --recess: #f5f3ed; --recess-shadow: inset 0 0 0 1px #c9c4b8;
+  --lit: #e6e3dc; --lit-bg: #1f1d1a; --lit-glow: none;
+  --go-on: #e0561b; --go-on-ink: #fff; --go-on-shadow: 0 1px 0 rgba(255,255,255,.3) inset;
+  --bezel: #f5f3ed; --bezel-line: #c9c4b8; --bezel-pad: 10px; --bezel-shadow: inset 0 1px 0 #fff;
+  --glass: transparent; --glass-shadow: none; --glass-gloss: none;
+  --tick: #1f1d1a; --zl: #5f5a52; --zl-hit: #1f1d1a; --zl-ok: #2f7d45; --scaletxt: #8b867c;
+  --needle: #e0561b; --needle-shadow: none; --hub: #1f1d1a; --hubdot: #f5f3ed;
+  --band-bad: #c0584c; --band-mid: #d9a441; --band-ok: #2f7d45;
+  --big: #1f1d1a; --big-shadow: none; --big-dim: #aaa59a;
+  --st-bad: #b3261e; --st-mid: #8a5a00; --st-ok: #2f7d45;
+  --panel: transparent; --panel-shadow: none; --panel-line: transparent;
+  --shaft: #2b2825; --nut: #f5f3ed; --str: #e8e5de; --headbody: #2b2825;
+  --peg-ink: #1f1d1a; --peg-line: #c9c4b8; --peg-target-bg: #1f1d1a; --peg-target-line: #1f1d1a; --peg-target-ink: #fbfaf6;
+  --peg-sel-bg: #e0561b; --peg-sel-line: #e0561b; --peg-sel-ink: #fff; --peg-sel-glow: none;
+  --lang-bg: #f5f3ed; --lang-line: #c9c4b8; --lang-shadow: none; --lang-ink: #5f5a52;
+  --err: #b3261e;
+}
+
+* { -webkit-tap-highlight-color: transparent; }
+html { background: #3b2417; }
+body.tn-body { margin: 0; color: var(--ink); font-family: var(--font); background: var(--page-shade), var(--page); background-attachment: fixed; }
+body.tn-body[data-tn="hell"] { background: #e6e3dc; }
+.tn, .tn *, .tn *::before, .tn *::after { box-sizing: border-box; }
+.tn { max-width: 480px; margin: 0 auto; padding: 4px 16px calc(10px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 6px;
+  min-height: calc(100dvh - 64px); overscroll-behavior-y: none; }
+.tn-lbl { color: var(--sub); font-size: .9rem; text-transform: uppercase; letter-spacing: .09em; text-shadow: var(--title-shadow); }
+
+.tn button, .tn select { font: inherit; color: inherit; }
+.tn button { min-height: 48px; border: 1px solid var(--key-line); background: var(--key); color: var(--key-ink); border-radius: 14px; padding: 0 16px; cursor: pointer;
+  font-weight: 600; text-transform: uppercase; letter-spacing: .09em; box-shadow: var(--key-shadow); }
+.tn button:active { transform: translateY(1px); }
+.tn button:disabled { opacity: .4; cursor: default; }
+.tn button:focus-visible, .tn-peg:focus-visible { outline: 2px solid var(--lit); outline-offset: 2px; }
+.tn button.tn-primary { width: 100%; font-size: 1.12rem; letter-spacing: .16em; }
+body.tn-body[data-running="1"] .tn button.tn-primary { background: var(--go-on); border-color: transparent; color: var(--go-on-ink); box-shadow: var(--go-on-shadow); }
+.tn-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.tn-seg, .tn-stepper { display: flex; gap: 4px; align-items: center; }
+.tn-seg { padding: 3px; border-radius: 14px; background: var(--recess); box-shadow: var(--recess-shadow); gap: 0; }
+.tn .tn-seg button { min-height: 46px; min-width: 112px; border-radius: 11px; border-color: transparent; background: transparent; box-shadow: none; color: var(--lang-ink);
+  display: flex; align-items: center; justify-content: center; gap: 8px; }
+.tn .tn-seg button::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--dim); opacity: .5; }
+.tn .tn-seg button[aria-checked="true"] { background: var(--lit-bg); color: var(--lit); text-shadow: var(--lit-glow); }
+.tn .tn-seg button[aria-checked="true"]::before { background: var(--lit); opacity: 1; box-shadow: var(--lit-glow); }
+body.tn-body[data-tn="hell"] .tn .tn-seg button::before { display: none; }
+.tn .tn-stepper button { min-width: 52px; padding: 0; font-size: 1.4rem; }
+.tn .tn-stepper output { min-width: 100px; text-align: center; font-weight: 600; font-size: 1.05rem; padding: 12px 8px; border-radius: 8px; font-variant-numeric: tabular-nums;
+  background: var(--recess); box-shadow: var(--recess-shadow); color: var(--lit); text-shadow: var(--lit-glow); text-transform: uppercase; letter-spacing: .09em; }
+body.tn-body[data-tn="hell"] .tn .tn-stepper output { color: var(--ink); }
+.tn select { min-height: 48px; border: 1px solid var(--key-line); background: var(--key); border-radius: 12px; padding: 0 10px; color: var(--key-ink); }
+/* Statuszeile: nur Fehler sichtbar, sonst nur für Screenreader (Messwerte stehen in der Anzeige) */
+.tn-status { margin: 0; text-align: center; font-size: .9rem; text-transform: uppercase; letter-spacing: .09em;
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.tn-status.tn-err { position: static; width: auto; height: auto; clip: auto; white-space: normal; min-height: 1.4em; color: var(--err); }
+[hidden] { display: none !important; }
+
+/* ---------- Anzeige ---------- */
+#tn-display { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.tn-tuner { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.tn-dial { flex: none; position: relative; background: var(--bezel); border: 1px solid var(--bezel-line); border-radius: 16px; padding: var(--bezel-pad); margin-bottom: 8px; box-shadow: var(--bezel-shadow); }
+.tn-glass { position: relative; overflow: hidden; border-radius: 9px; padding: 6px 4px 0; background: var(--glass); box-shadow: var(--glass-shadow); }
+.tn-glass::after { content: ""; position: absolute; inset: 0 0 55% 0; background: var(--glass-gloss); pointer-events: none; }
+.tn-scale { display: block; width: 100%; height: auto; }
+.tn-scale .tn-arc, .tn-scale .tn-tick { stroke: var(--tick); }
+.tn-scale .tn-band.tn-bad { stroke: var(--band-bad); } .tn-scale .tn-band.tn-mid { stroke: var(--band-mid); } .tn-scale .tn-band.tn-ok { stroke: var(--band-ok); }
+.tn-zl { font-size: 24px; font-weight: 700; text-anchor: middle; fill: var(--zl); font-family: var(--font); }
+.tn-zl.tn-hit { fill: var(--zl-hit); } .tn-zl.tn-ok { fill: var(--zl-ok); }
+.tn-scaletxt { font-size: 13px; font-weight: 600; fill: var(--scaletxt); letter-spacing: .14em; font-family: var(--font); }
+.tn-needle { stroke: var(--needle); filter: var(--needle-shadow); }
+.tn-hub { fill: var(--hub); } .tn-hubdot { fill: var(--hubdot); }
+.tn-led { position: absolute; left: 50%; bottom: -17px; width: 34px; height: 34px; margin-left: -17px; border-radius: 50%; padding: 5px;
+  background: linear-gradient(145deg, #d8d3c8, #6f6a60 55%, #cfc9bd); box-shadow: 0 2px 4px rgba(0,0,0,.6), inset 0 1px 1px rgba(255,255,255,.7); }
+.tn-led i { display: block; width: 100%; height: 100%; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #5a2a24, #2a0e0b 70%); box-shadow: inset 0 1px 3px #000; transition: box-shadow .15s, background .15s; }
+.tn-led[data-led="red"] i { background: radial-gradient(circle at 35% 30%, #ffc9c0, #ff3b2a 38%, #a50f06 100%); box-shadow: 0 0 14px 4px rgba(255,50,30,.75), 0 0 34px 8px rgba(255,40,20,.35); }
+.tn-led[data-led="yellow"] i { background: radial-gradient(circle at 35% 30%, #fff8c2, #ffd21f 40%, #c98a00 100%); box-shadow: 0 0 14px 4px rgba(255,205,30,.75), 0 0 34px 8px rgba(255,190,20,.35); }
+.tn-led[data-led="green"] i { background: radial-gradient(circle at 35% 30%, #d9ffd0, #3ddc5f 40%, #0d8a2c 100%); box-shadow: 0 0 14px 4px rgba(60,230,100,.7), 0 0 34px 8px rgba(40,220,90,.3); }
+.tn-readout { position: relative; flex: none; text-align: center; padding: 4px 0 0; }
+.tn-big { font-size: 48px; line-height: 1; font-weight: 700; min-height: 48px; color: var(--big); text-shadow: var(--big-shadow); }
+.tn-big.tn-dim { color: var(--big-dim); text-shadow: none; }
+.tn-small { margin-top: 4px; font-size: 15px; min-height: 20px; color: var(--sub); text-transform: uppercase; letter-spacing: .09em; font-variant-numeric: tabular-nums; }
+.tn-state { margin-top: 2px; font-size: 16px; font-weight: 700; min-height: 22px; color: var(--ink); text-transform: uppercase; letter-spacing: .09em; }
+.tn-state.tn-bad { color: var(--st-bad); } .tn-state.tn-mid { color: var(--st-mid); } .tn-state.tn-ok { color: var(--st-ok); }
+.tn-themekey { position: absolute; right: 0; top: 8px; min-height: 48px; min-width: 64px; padding: 0 10px; font-size: .78rem; }
+.tn-head { flex: 1 1 0; min-height: 183px; margin-top: 8px; position: relative; background: var(--panel); border-radius: 14px; box-shadow: var(--panel-shadow); }
+.tn-head svg { position: absolute; inset: 4px; width: calc(100% - 8px); height: calc(100% - 8px); display: block; }
+.tn-shaft { stroke: var(--shaft); } .tn-str { stroke: var(--str); opacity: .6; } .tn-nut { fill: var(--nut); opacity: .85; }
+/* warm: Fill kommt als Attribut (Foto-Muster); hell: dunkle Fläche */
+body.tn-body[data-tn="hell"] .tn-headbody { fill: var(--headbody); }
+.tn-headlight { fill: #f2b56b; opacity: .14; pointer-events: none; }
+.tn-peg { cursor: pointer; outline: none; }
+.tn-peg .tn-hit { fill: transparent; }
+.tn-peg .tn-k { stroke: var(--peg-line); stroke-width: 2; }
+body.tn-body[data-tn="hell"] .tn-peg:not(.tn-target):not(.tn-sel) .tn-k { fill: #fbfaf6; }
+.tn-peg text { font: 700 27px var(--font); text-anchor: middle; dominant-baseline: central; fill: var(--peg-ink); pointer-events: none; }
+.tn-peg.tn-off { cursor: default; }
+.tn-peg.tn-target .tn-k { fill: var(--peg-target-bg); stroke: var(--peg-target-line); }
+.tn-peg.tn-target text { fill: var(--peg-target-ink); }
+.tn-peg.tn-sel .tn-k { fill: var(--peg-sel-bg); stroke: var(--peg-sel-line); }
+.tn-peg.tn-sel { filter: var(--peg-sel-glow); }
+.tn-peg.tn-sel text { fill: var(--peg-sel-ink); }
+
+/* Entwicklung: ?demo=1 */
+.tn-demo { position: fixed; left: 0; right: 0; bottom: 0; display: flex; gap: 8px; align-items: center; padding: 8px 12px; background: rgba(0,0,0,.75); color: #fff; z-index: 9; font-size: .9rem; }
+.tn-demo label { flex: 1; display: flex; gap: 8px; align-items: center; } .tn-demo input { flex: 1; } .tn-demo button { min-height: 40px; }

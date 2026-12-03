@@ -1,0 +1,18 @@
+{
+  "id": "tunaheinz",
+  "name": {
+    "en": "tunaHeinz",
+    "de": "tunaHeinz"
+  },
+  "desc": {
+    "en": "Guitar tuner with needle, LED and headstock. Listens through the microphone, nothing is recorded or sent. Works offline.",
+    "de": "Gitarrentuner mit Nadel, LED und Kopfplatte. Hört über das Mikrofon zu, nichts wird aufgenommen oder gesendet. Läuft offline."
+  },
+  "icon": "🎸",
+  "entry": "tools/tunaheinz/index.html",
+  "color": "orange",
+  "status": "beta",
+  "order": 29,
+  "area": "tools",
+  "symbol": "i-gauge"
+}

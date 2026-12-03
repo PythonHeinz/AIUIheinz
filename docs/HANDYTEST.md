@@ -789,3 +789,21 @@ Ich brauche die ganze Ausgabe (Aufbauzeit, Trefferzahlen, Kosinus-Werte).
 3. **ZIP:** Bibliothek › „Stapel mit KI“ › Fotos wählen › „Auswahl als ZIP exportieren“: Format, Qualität, Größe stammen aus dem Export-Blatt; Änderungen (Zuschnitt, Drehung, Farben, Zeichnungen) sind enthalten. Die ZIP-Datei öffnen: gleiche Namen werden durchnummeriert. Bei 20 Fotos mit 12 MP: Dauer und ob der Speicher reicht (bitte melden).
 4. **Freistellen u. a.:** KI-Blatt › „Offenes Bild ändern“ › „Freistellen“ (Vorgabetext), „Objekt entfernen“, „Hintergrund ersetzen“: mit echtem Google-Schlüssel. Das Ergebnis kommt als normales Bild (Freistellen auf weißem Hintergrund, nicht transparent). Wie gut ist es?
 
+## TU tunaHeinz (Strang AIUIheinz-Tuner, 03.12.2026; nur simuliert getestet, nichts am Gerät bestätigt)
+Voraussetzung: `git pull`, `bash start.sh`, Oberfläche `http://localhost:3000` (Mikrofon braucht localhost oder https). Ergebnisse als `[x]` mit Datum eintragen oder melden (Wert, Saite, Situation). Vergleich mit der alten App „Gitarren Heinz“ am selben Instrument.
+- [ ] TU1: Hub › Werkzeuge › tunaHeinz öffnet; Kopfzeile mit Pfeil zurück zum Hub und EN/DE-Schalter; Optik wie die alte App (Nussbaum, LED, Nadel).
+- [ ] TU2: START tippen, Mikrofon erlauben: Skala und Nadel reagieren; STOPP: das Mikrofon-Symbol des Systems verschwindet.
+- [ ] TU3: jede Saite einzeln leer anschlagen (Automatik): richtige Saite, Zahl ruhig nach ca. 0,3 s; E2 leise und laut: keine Oktavsprünge.
+- [ ] TU4: Saite langsam verstimmen: Nadel folgt, Vorzeichen stimmt (höher = positiv), LED rot/gelb/grün bei 20 und 5 Cent.
+- [ ] TU5: Manuell: Mechanik G antippen, A-Saite anschlagen: kein Messwert; G anschlagen: Messwert.
+- [ ] TU6: Bezugston ändern (442, 432): Abweichung ändert sich passend; Wert bleibt nach App-Neustart.
+- [ ] TU7: Vergleich mit der alten App oder einem Clip-Tuner an derselben Saite: Abweichung höchstens 2 bis 3 Cent.
+- [ ] TU8: Designtaste Holz/Hell, EN/DE (Saite B heißt auf Deutsch H): bleibt nach Neustart; Theme des Hubs ändert sich dadurch nicht.
+- [ ] TU9: App in den Hintergrund legen und zurückkehren: Mikrofon war freigegeben, START wieder nötig. Anderes Programm hält das Mikrofon: Meldung „von einer anderen App benutzt“.
+- [ ] TU10: Mikrofon in den Browser-Einstellungen verbieten: Meldung „verweigert“; nach Erlauben geht START wieder.
+- [ ] TU11: Flugmodus: läuft ohne Netz. Hochformat und Querformat, Tastatur nicht nötig.
+- [ ] TU12: Instrument wählen: Zeile „Instrument“ unten sichtbar, Seite läuft nicht über; Ukulele zeigt vier Mechaniken (G C E A), Auswahl bleibt nach Neustart.
+- [ ] TU13: Ukulele (G4 C4 E4 A4) jede Saite leer anschlagen (Automatik): richtige Saite, G wird als G4 erkannt und nicht als C oder A; Zahl ruhig, keine Oktavsprünge.
+- [ ] TU14: Ukulele Low G: tiefes G3 wird erkannt; Bariton (D G H E): alle vier Saiten, B heißt auf Deutsch H.
+- [ ] TU15: Manuell bei der Ukulele: Mechanik C antippen, G anschlagen: kein Messwert; C anschlagen: Messwert. Vergleich mit einem Clip-Tuner: höchstens 2 bis 3 Cent.
+Nicht im Container testbar: echte Saiten, Handymikrofon, Gerätelatenz, Systemanzeige des Mikrofons.

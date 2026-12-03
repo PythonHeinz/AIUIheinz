@@ -530,6 +530,16 @@
    "status": "beta",
    "stand": "2026-12-03 (Version 1.0)",
    "pfad": "Hub › Einrichten › Frag Heinz"
+  },
+  {
+   "id": "C41",
+   "file": "C41-tunaheinz-gitarre-stimmen.md",
+   "typ": "aufgabe",
+   "titel_de": "\"tunaHeinz: Gitarre und Ukulele stimmen\"",
+   "titel_en": "\"tunaHeinz: tune your guitar or ukulele\"",
+   "status": "beta",
+   "stand": "2026-12-03 (Version 1.0)",
+   "pfad": "Hub › Werkzeuge › tunaHeinz"
   }
  ]
 }

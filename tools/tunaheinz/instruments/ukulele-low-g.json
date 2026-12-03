@@ -1,0 +1,61 @@
+{
+  "id": "ukulele-low-g",
+  "name": {
+    "de": "Ukulele, Low G (G C E A)",
+    "en": "Ukulele, Low G (G C E A)"
+  },
+  "referenceNote": "A4",
+  "detect": {
+    "manualSpan": 2,
+    "autoSpan": 3
+  },
+  "strings": [
+    {
+      "id": "g3",
+      "note": "G3",
+      "semitones": -14,
+      "label": {
+        "de": "G",
+        "en": "G"
+      }
+    },
+    {
+      "id": "c4",
+      "note": "C4",
+      "semitones": -9,
+      "label": {
+        "de": "C",
+        "en": "C"
+      }
+    },
+    {
+      "id": "e4",
+      "note": "E4",
+      "semitones": -5,
+      "label": {
+        "de": "E",
+        "en": "E"
+      }
+    },
+    {
+      "id": "a4",
+      "note": "A4",
+      "semitones": 0,
+      "label": {
+        "de": "A",
+        "en": "A"
+      }
+    }
+  ],
+  "headstock": {
+    "layout": "2+2",
+    "left": [
+      "g3",
+      "c4"
+    ],
+    "right": [
+      "e4",
+      "a4"
+    ]
+  }
+}
