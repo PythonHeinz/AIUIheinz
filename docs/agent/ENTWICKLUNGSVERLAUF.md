@@ -1959,6 +1959,12 @@ Wunsch des Entwicklers: kleine Anleitungen für ihn selbst im Wiki-Format, durch
 - **Tests:** `tests/test_studio.py` neu (15, davon Node-Tests `objekte.test.mjs`, `formate.test.mjs`): Zeichnen, Rückgängig/Wiederholen, Verschieben, Elementliste, Zuschnitt 1:1 mit Export (Größe und roter Strich im Ergebnis geprüft), Neuladen, Export, Löschen, eigene Datenbank, Kopie aus dem Chat, Einstellungen, DE und kleiner Bildschirm. Nur simuliert, nichts am Gerät.
 - **Offen:** Handytest ST1 (Fingerbedienung, große Fotos, Formatprobe); Farbe/Helligkeit, Metadaten, Stapel-ZIP, KI (Erzeugen, Bearbeiten, Kostenvorschau mit blockierender Grenze), Freistellen über die Cloud.
 
+## 03.12.2026 – Bildstudio: Farbanpassung und Wunschliste (Strang AIUIheinz-Studio)
+- **Handytest ST1** (Entwickler 15:52): Layout und Funktionen am Pixel bestätigt, nach einer Korrektur der Bühnenhöhe (`position: fixed` statt `100dvh`, Dock war abgeschnitten).
+- **Farbe:** `mod/farbe.js` (rein, Node-Tests): Helligkeit, Kontrast, Sättigung, Wärme je -100 bis 100, im Dokument als `dok.farbe`; Vorschau rechnet das 2048-px-Bild einmal je Wert (zwischengespeichert), Export rechnet erst den Zuschnitt in Zielgröße, dann die Objekte darüber (Farbe wirkt nur aufs Foto). Werkzeug „Anpassen“ im Dock, ein Schritt im Verlauf je Reglerbewegung.
+- **Wunschliste:** `docs/agent/STUDIO_WUENSCHE.md` (aus Auftrag, Beschlüssen und Wünschen, mit Stand).
+- Tests: 16 Browser-Tests, 19 Node-Tests; nur simuliert. Offen: Handytest der Farbe, Drehen/Spiegeln, Metadaten, ZIP, KI.
+
 ### heinzPAD Song: Mehrfachauswahl, Kopieren/Einfügen, Wisch-Schutz, Beat-Mitnahme (Strang AIUIheinz-Soundboard)
 Rückmeldung nach Handytest (Pixel, 03.12.):
 - Song-Raster: neue Leiste MEHRFACH / KOPIEREN / EINFÜGEN. Mehrfach: Blöcke antippen wählt zu oder ab; Entfernen löscht alle gewählten; Kopieren legt sie in die Zwischenablage, EINFÜGEN + Takt antippen setzt sie mit gleichen Abständen (Spur verschiebt sich mit der angetippten Zeile, Pattern bleiben auf Spur 1, Clips auf Spur 2–8). Klonen nur bei genau einem Block.

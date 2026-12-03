@@ -224,6 +224,41 @@ class StudioTests(unittest.TestCase):
         finally:
             ctx.close()
 
+    def test_colour_adjustment_changes_preview_and_export_and_can_be_undone(self):
+        ctx, page = self.open()
+        try:
+            self.lib(page)
+            page.click("[data-tool='farbe']")
+            page.wait_for_selector("[data-f='h']")
+            def mitte_rgb():
+                cx, cy = self.mitte(page)
+                return page.evaluate("""async ([x, y]) => {
+                    await new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)));
+                    const c = document.getElementById('cv'), r = c.getBoundingClientRect(), d = c.width / r.width;
+                    return Array.from(c.getContext('2d').getImageData(Math.round((x - r.left) * d), Math.round((y - r.top) * d), 1, 1).data).slice(0, 3); }""", [cx, cy])
+            vorher = mitte_rgb()
+            self.assertTrue(abs(vorher[0] - 60) <= 2 and abs(vorher[2] - 200) <= 2, vorher)
+            page.evaluate("""() => { const e = document.querySelector("[data-f='h']"); e.value = 80; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); }""")
+            nachher = mitte_rgb()
+            self.assertGreater(nachher[0], vorher[0] + 60, "brighter")
+            self.assertEqual(page.inner_text("#fv-h"), "80")
+            page.click("#b-exp"); page.click("#seg-fmt [data-fmt='png']")
+            with page.expect_download() as dl:
+                page.click("#b-export")
+            with open(dl.value.path(), "rb") as f:
+                raw = f.read()
+            px = page.evaluate("""async (b64) => {
+                const bin = atob(b64), a = new Uint8Array(bin.length); for (let i = 0; i < a.length; i++) a[i] = bin.charCodeAt(i);
+                const bm = await createImageBitmap(new Blob([a], { type: 'image/png' })), c = document.createElement('canvas'); c.width = bm.width; c.height = bm.height;
+                const g = c.getContext('2d'); g.drawImage(bm, 0, 0); return Array.from(g.getImageData(10, 10, 1, 1).data).slice(0, 3); }""", __import__("base64").b64encode(raw).decode())
+            self.assertGreater(px[0], 150, "the export is brighter too: %s" % px)
+            page.click("#sh-exp [data-close]")
+            page.click("#b-undo")
+            self.assertTrue(abs(mitte_rgb()[0] - 60) <= 2, "undo restores the colours")
+            self.assertEqual(self.errors, [])
+        finally:
+            ctx.close()
+
     def test_the_working_state_survives_a_reload(self):
         ctx, page = self.open()
         try:

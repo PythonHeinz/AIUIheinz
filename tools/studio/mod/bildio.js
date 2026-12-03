@@ -3,10 +3,11 @@
  *   dekodiere(blob)                          -> Promise<{ quelle, w, h, schliessen() }>   Drehung laut EXIF wird angewendet; wirft, wenn der Browser das Format nicht lesen kann
  *   vorschau(blob, kante)                    -> Promise<{ thumb: Blob, w, h }>            JPEG, längste Seite `kante` (Vorgabe 256); w, h = Maße des Originals
  *   exportiere(blob, { format, qualitaet, ziel, maxMP }) -> Promise<{ blob, w, h, begrenzt }>   format: jpeg | png | webp; wirft 'FORMAT', wenn der Browser still ein anderes Format lieferte
- *   exportiereDokument(blob, dok, { format, qualitaet, ziel, maxMP }) -> wie exportiere, aber mit Zuschnitt und Objekten des Dokuments (volle Auflösung des Originals)
+ *   exportiereDokument(blob, dok, { format, qualitaet, ziel, maxMP }) -> wie exportiere, aber mit Zuschnitt, Farbe und Objekten des Dokuments (volle Auflösung des Originals)
  *   exportProbe()                            -> Promise<{ jpeg, png, webp, avif: boolean }>   was canvas.toBlob in diesem Browser wirklich schreibt */
 import { EXPORT_FORMATE, zielGroesse } from './formate.js';
-import { zeichneDokument } from './render.js';
+import { zeichneDokument, zeichneObjekte } from './render.js';
+import { istNeutral, wendeAn } from './farbe.js';
 
 function bildLaden(blob) {
     return new Promise((ok, nein) => {
@@ -54,7 +55,14 @@ export async function exportiereDokument(blob, dok, o) {
         if (o.format === 'jpeg') { g.fillStyle = '#fff'; g.fillRect(0, 0, z.w, z.h); }
         g.imageSmoothingQuality = 'high';
         g.setTransform(k, 0, 0, z.h / c0.h, -c0.x * k, -c0.y * (z.h / c0.h));   // 1 Einheit = 1 Pixel des Originals
-        zeichneDokument(g, dok, d.quelle);
+        if (istNeutral(dok.farbe)) zeichneDokument(g, dok, d.quelle);
+        else {   // Farbe wirkt nur auf das Foto: zuerst den Zuschnitt in Zielgröße zeichnen und anpassen, danach die Objekte darüber
+            const t = leinwand(z.w, z.h), tg = t.getContext('2d'); tg.imageSmoothingQuality = 'high';
+            tg.drawImage(d.quelle, c0.x, c0.y, c0.w, c0.h, 0, 0, z.w, z.h);
+            const im = tg.getImageData(0, 0, z.w, z.h); wendeAn(im.data, dok.farbe); tg.putImageData(im, 0, 0);
+            const m = g.getTransform(); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(t, 0, 0); g.setTransform(m);
+            zeichneObjekte(g, dok.objekte);
+        }
         const out = await alsBlob(c, f.mime, f.qualitaet ? Math.min(1, Math.max(0.05, o.qualitaet || 0.9)) : undefined);
         if (!out || out.type !== f.mime) { const e = new Error('format not written'); e.code = 'FORMAT'; throw e; }
         return { blob: out, w: z.w, h: z.h, begrenzt: z.begrenzt };

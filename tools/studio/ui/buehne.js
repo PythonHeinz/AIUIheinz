@@ -10,6 +10,7 @@ import { dekodiere } from '../mod/bildio.js';
 import { neuesDokument, neuesObjekt, bbox, trifft, verschiebe, setzeBox, kopie, mitCrop, cropAendern } from '../mod/objekte.js';
 import { neuerVerlauf } from '../mod/verlauf.js';
 import { zeichneDokument, zeichneObjekte, messeText } from '../mod/render.js';
+import { farbeMit, istNeutral, wendeAn } from '../mod/farbe.js';
 
 export const E = {
     bild: null, dok: null, bmp: null, v: null, tool: 'select', sel: null, ratio: 0,
@@ -43,6 +44,18 @@ const zuBuehne = (x, y) => ({ x: ox + x * k, y: oy + y * k });
 
 export function zeichne() { if (!raf) raf = requestAnimationFrame(() => { raf = 0; male(); }); }
 
+// Vorschau mit Farbanpassung: einmal je Werte berechnen und merken (2048-px-Bild, nur das Foto, nicht die Objekte)
+let adj = null;
+function angepasst() {
+    const f = E.dok.farbe; if (istNeutral(f)) return E.bmp;
+    const key = JSON.stringify(farbeMit(f));
+    if (adj && adj.key === key && adj.von === E.bmp) return adj.c;
+    const c = document.createElement('canvas'); c.width = E.bmp.width; c.height = E.bmp.height;
+    const g = c.getContext('2d'); g.drawImage(E.bmp, 0, 0);
+    const im = g.getImageData(0, 0, c.width, c.height); wendeAn(im.data, f); g.putImageData(im, 0, 0);
+    adj = { key: key, von: E.bmp, c: c }; return c;
+}
+
 function griffPunkte(b) {
     const x2 = b.x + b.w, y2 = b.y + b.h, mx = b.x + b.w / 2, my = b.y + b.h / 2;
     return { tl: [b.x, b.y], t: [mx, b.y], tr: [x2, b.y], r: [x2, my], br: [x2, y2], b: [mx, y2], bl: [b.x, y2], l: [b.x, my] };
@@ -53,7 +66,7 @@ function male() {
     const d = E.dok; if (!d || !E.bmp) return;
     ctx.save(); ctx.translate(ox, oy); ctx.scale(k, k); ctx.imageSmoothingQuality = 'high';
     if (E.tool !== 'crop') { ctx.beginPath(); ctx.rect(d.crop.x, d.crop.y, d.crop.w, d.crop.h); ctx.clip(); }
-    zeichneDokument(ctx, d, E.bmp, { messen: true });
+    zeichneDokument(ctx, d, angepasst(), { messen: true });
     if (tmp) zeichneObjekte(ctx, [tmp], { messen: true });
     ctx.restore();
     if (E.tool === 'crop') maleZuschnitt(); else maleAuswahl();
@@ -191,7 +204,7 @@ export function setTool(n) {
     if (!E.dok) return;
     E.tool = n; tmp = null; drag = null;
     if (n !== 'select' && n !== 'text') { /* Auswahl bleibt für die Optionen erhalten, wird aber nur im Auswählen-Werkzeug gezeichnet */ }
-    if (n === 'pen' || n === 'marker' || n === 'shape' || n === 'crop') E.sel = null;
+    if (n === 'pen' || n === 'marker' || n === 'shape' || n === 'crop' || n === 'farbe') E.sel = null;
     layout(); emit('opts'); emit('verlauf'); zeichne();
 }
 export function waehle(id) { E.sel = id; setTool('select'); }
@@ -207,6 +220,9 @@ export function setRatio(r) {
     if (rv > 0) { const c = mitCrop(E.dok.crop, E.dok.w, E.dok.h, rv), o = E.dok.crop; E.dok.crop = c; if (c.x !== o.x || c.y !== o.y || c.w !== o.w || c.h !== o.h) { commit(); return; } }
     emit('opts'); zeichne();
 }
+export function farbeAendern(n, v) { if (!E.dok) return; E.dok.farbe = farbeMit(Object.assign({}, E.dok.farbe, { [n]: v })); zeichne(); }
+export function farbeFest() { if (E.dok) commit(); }
+export function farbeZuruecksetzen() { if (E.dok && !istNeutral(E.dok.farbe)) { E.dok.farbe = farbeMit(null); commit(); } }
 export function cropZuruecksetzen() { const d = E.dok, c = d.crop; if (c.x === 0 && c.y === 0 && c.w === d.w && c.h === d.h) return; d.crop = { x: 0, y: 0, w: d.w, h: d.h }; E.ratio = 0; commit(); }
 // Eigenschaft ändern: an der Auswahl (falls vorhanden) und als Vorgabe für neue Objekte; fest=true: als eigener Schritt festhalten.
 export function aendere(fn, fest) { const o = auswahl(); if (o) { fn(o); if (o.typ === 'text') messeText(ctx, o); } if (fest && o) commit(); else zeichne(); }
@@ -220,7 +236,7 @@ export async function oeffne(id) {
         const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(d0.quelle, 0, 0, c.width, c.height);
         let dok = null;
         try { const s = await kvGet('doc:' + id); if (s && s.v === 1 && s.w === d0.w && s.h === d0.h && Array.isArray(s.objekte)) dok = s; } catch (e) { dok = null; }
-        E.bild = r; E.bmp = c; E.dok = dok || neuesDokument(id, d0.w, d0.h); E.v = neuerVerlauf(E.dok);
+        E.bild = r; E.bmp = c; E.dok = dok || neuesDokument(id, d0.w, d0.h); E.dok.farbe = farbeMit(E.dok.farbe); E.v = neuerVerlauf(E.dok);
         E.sel = null; E.ratio = 0; E.tool = 'select'; tmp = null; drag = null;
     } finally { d0.schliessen(); }
     layout(); emit('geoeffnet'); emit('opts'); emit('verlauf'); zeichne();

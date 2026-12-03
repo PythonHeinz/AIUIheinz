@@ -279,8 +279,9 @@ Eigene Insel (Auftrag `docs/agent/AUFTRAG_Studio.md`, Inventur `docs/agent/STUDI
 |---|---|---|---|
 | `formate.js` | `erkenneFormat` (Magic Bytes), `EXPORT_FORMATE`, `zielGroesse` (Original, lange Seite, Prozent, Megapixelgrenze), `exportName`, `mb`, `speicherMB` | nichts (Node und Browser) | Node (`tests/studio/formate.test.mjs`) |
 | `db.js` | `speichereBild`, `holeBild`, `listeMeta`, `loescheBild`, `loescheAlles`, `groesse`, `dbInfo` (Stores `bilder`, `meta`, `kv`; Rückfall Arbeitsspeicher) | `indexedDB` | Browser |
-| `bildio.js` | `dekodiere`, `vorschau`, `exportiere` (Canvas, Format, Qualität, Größe), `exportiereDokument` (Zuschnitt und Objekte in voller Auflösung des Originals), `exportProbe` | `formate.js`, `render.js`, Canvas | Browser |
+| `bildio.js` | `dekodiere`, `vorschau`, `exportiere` (Canvas, Format, Qualität, Größe), `exportiereDokument` (Zuschnitt, Farbe und Objekte in voller Auflösung des Originals), `exportProbe` | `formate.js`, `render.js`, Canvas | Browser |
 | `objekte.js` | Dokumentmodell `{ v, bild, w, h, crop, objekte, naechsteId }` (Pixel des nach EXIF gedrehten Originals), `neuesObjekt` (rect, ellipse, line, arrow, path für Stift und Markierstift, text), `bbox`, `trifft`, `verschiebe`, `setzeBox`, `kopie`, `mitCrop`, `cropAendern` (Griffe, Seitenverhältnis) | nichts (Node und Browser) | Node (`tests/studio/objekte.test.mjs`) |
+| `farbe.js` | `FARBE_STANDARD`, `farbeMit`, `istNeutral`, `wendeAn` (Helligkeit, Kontrast, Sättigung, Wärme je -100 bis 100; wirkt nur auf das Foto) | nichts | Node (`tests/studio/farbe.test.mjs`) |
 | `verlauf.js` | `neuerVerlauf(dok, max)`: `push`, `undo`, `redo`, `kannUndo`, `kannRedo` (Schnappschüsse, höchstens 60) | nichts | Node |
 | `render.js` | `zeichneDokument`, `zeichneObjekte`, `messeText` (Vorschau und Export benutzen dieselbe Funktion) | Canvas | Browser |
 

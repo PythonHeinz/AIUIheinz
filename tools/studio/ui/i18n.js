@@ -3,7 +3,7 @@ export const D = {
     en: {
         sub: 'image studio', title: 'Image studio',
         lib: 'Library', undo: 'Undo', redo: 'Redo', export: 'Export', settings: 'Settings',
-        toolSelect: 'Select', toolCrop: 'Crop', toolPen: 'Pen', toolMarker: 'Marker', toolShape: 'Shapes', toolText: 'Text', toolElements: 'Elements', toolAi: 'AI',
+        toolSelect: 'Select', toolAdjust: 'Adjust', fBright: 'Brightness', fContrast: 'Contrast', fSat: 'Saturation', fWarm: 'Warmth', fReset: 'Reset colours', toolCrop: 'Crop', toolPen: 'Pen', toolMarker: 'Marker', toolShape: 'Shapes', toolText: 'Text', toolElements: 'Elements', toolAi: 'AI',
         emptyTitle: 'Open a photo or create an image with AI.', emptyPhoto: 'Choose a photo', emptyAi: 'Create with AI',
         hintSelect: 'Tap an element to move or resize it, or pick a tool below.', hintText: 'Tap the picture where the text should go.',
         aiInfo: 'Creating and changing pictures with AI comes in the next step. The cost preview and the limit (Settings) are prepared.',
@@ -36,7 +36,7 @@ export const D = {
     de: {
         sub: 'bildstudio', title: 'Bildstudio',
         lib: 'Bibliothek', undo: 'Rückgängig', redo: 'Wiederholen', export: 'Export', settings: 'Einstellungen',
-        toolSelect: 'Auswählen', toolCrop: 'Zuschneiden', toolPen: 'Stift', toolMarker: 'Markierstift', toolShape: 'Formen', toolText: 'Text', toolElements: 'Elemente', toolAi: 'KI',
+        toolSelect: 'Auswählen', toolAdjust: 'Anpassen', fBright: 'Helligkeit', fContrast: 'Kontrast', fSat: 'Sättigung', fWarm: 'Wärme', fReset: 'Farben zurücksetzen', toolCrop: 'Zuschneiden', toolPen: 'Stift', toolMarker: 'Markierstift', toolShape: 'Formen', toolText: 'Text', toolElements: 'Elemente', toolAi: 'KI',
         emptyTitle: 'Öffne ein Foto oder erstelle ein Bild mit KI.', emptyPhoto: 'Foto wählen', emptyAi: 'Mit KI erstellen',
         hintSelect: 'Tippe ein Element an, um es zu verschieben oder in der Größe zu ändern, oder wähle unten ein Werkzeug.', hintText: 'Tippe auf das Bild, wo der Text stehen soll.',
         aiInfo: 'Bilder mit KI erstellen und verändern kommt im nächsten Schritt. Kostenvorschau und Grenze (Einstellungen) sind vorbereitet.',

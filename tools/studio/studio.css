@@ -49,3 +49,6 @@
 .st-el .ibtn .i { width: 18px; height: 18px; }
 .st .sheet input[type=range], .sheet input[type=range] { width: 100%; accent-color: var(--acc); margin-top: 8px; }
 .sheet .fld + .seg2, .sheet .help + .seg2 { margin-top: 10px; }
+.st-fr { flex: 1 1 44%; flex-direction: column; align-items: stretch; gap: 0; }
+.st-fr .help b { color: var(--txt); font-weight: 600; }
+.st-opts .st-fr input[type=range] { width: 100%; }

@@ -731,6 +731,7 @@ Ich brauche die ganze Ausgabe (Aufbauzeit, Trefferzahlen, Kosinus-Werte).
 7. **Export:** Format, Qualität, Größe; Zuschnitt und Zeichnung sind in der Datei, volle Auflösung des Originals. Prüfen: Metadaten sind weg (Ort!), Bild steht aufrecht. **Große Fotos:** ein 50-MP-Foto (falls vorhanden) öffnen, zeichnen und exportieren. Bitte melden: geht es, wie lange, „Export fehlgeschlagen“? Einstellungen › „Größtes Ergebnis“ (Vorgabe 24 MP) ändern. Das ist die Messung der Leinwandgrenze.
 8. **Formatprobe** (Einstellungen): mehrere echte Dateien, möglichst JPEG, PNG, WebP, AVIF, **HEIC**, **DNG**; Tabelle und Zeile „Was dieser Browser schreiben kann“ melden.
 9. „Aus Chat“ (Bibliothek): Antippen kopiert; danach im Dashboard Medien aufräumen: die Kopie bleibt. Bibliothek löschen (zweimal tippen). Kostengrenze 5 USD (wirkt erst mit KI).
-10. KI-Knopf: zeigt nur einen Hinweis (kommt als Nächstes). EN/DE, Hell/Dunkel, Tastatur offen (Höhe ca. 400 px).
+10. **Anpassen (Farbe):** Werkzeug „Anpassen“: Helligkeit, Kontrast, Sättigung, Wärme; Vorschau folgt dem Regler flüssig? Rückgängig, „Farben zurücksetzen“, Export enthält die Farbe (Datei in der Galerie ansehen). Bei 50-MP-Fotos: Dauer des Exports mit Farbe melden.
+11. KI-Knopf: zeigt nur einen Hinweis (kommt als Nächstes). EN/DE, Hell/Dunkel, Tastatur offen (Höhe ca. 400 px).
 
 - HP1.50 Song: MEHRFACH an, Blöcke antippen (mehrere gewählt), KOPIEREN, EINFÜGEN, Takt antippen; Entfernen löscht alle gewählten. Seitlich/senkrecht wischen im Raster setzt keine Blöcke mehr. Looper → Song-Spur: Beat landet auf Spur 1 mit. Song-PLAY: nur der Song klingt. BEAT FÜLLEN fragt vor dem Überschreiben eigener Schritte.
