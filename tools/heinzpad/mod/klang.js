@@ -88,6 +88,8 @@ export function taktStart() {
     tr = { anker: ctx.currentTime + 0.06, n: 0, klick: klickAn }; anker = tr.anker; tr.timer = setInterval(tick, 25); tick();
 }
 export const musterLaeuft = () => !!(tr && tr.muster);
+/** Uhrzeit, ab der das laufende Muster auf Schritt 1 steht (null, wenn keines läuft); für RESAMPLE. */
+export const musterZeit = () => (tr && tr.muster ? tr.anker + tr.musterAb * 15 / bpm : null);
 /** Muster ab dem nächsten Taktanfang spielen; startet den Takt-Geber, falls er nicht läuft (dann stoppt `musterStopp` ihn wieder). */
 export function musterStart(song) {
     if (!ctx) return;

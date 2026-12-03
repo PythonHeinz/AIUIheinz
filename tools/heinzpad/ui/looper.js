@@ -13,7 +13,7 @@ import { gebrauchteKlaenge } from '../mod/buendel.js';
 
 const $ = (id) => document.getElementById(id);
 const VOR = (() => { try { const v = +localStorage.getItem('hp-vorlauf'); return [0, 1, 2, 4].includes(v) && localStorage.getItem('hp-vorlauf') !== null ? v : 2; } catch (e) { return 2; } })();
-const L = { vor: VOR, takte: 4, t1: { stumm: false, vol: 1, lock: false }, t2: null, lock2: false, t3: null, rec: null, tonart: null, vi: 0, erzeugt: false, phase: null };
+const L = { vor: VOR, takte: 4, t1: null, lock1: false, t2: null, lock2: false, t3: null, rec: null, recArt: null, tonart: null, vi: 0, erzeugt: false, phase: null };
 const BEGLEITUNG = VORLAGEN.filter((v) => v.id.startsWith('back_'));
 const lang = () => (document.documentElement.lang === 'de' ? 'de' : 'en');
 const vorlage = () => BEGLEITUNG[L.vi % BEGLEITUNG.length];
@@ -32,11 +32,6 @@ function malen(c, sp, farbe, pos) {
 }
 const farbe = (i) => getComputedStyle(document.documentElement).getPropertyValue('--k' + i).trim() || '#999';
 
-function musterSpitzen() {   // Spur 1 zeigt das Muster als Säulen (Schritte aller Spuren), keine Wellenform
-    const m = S.set.muster, n = 32, o = new Float32Array(n);
-    m.spuren.forEach((sp) => { if (sp.stumm) return; for (let i = 0; i < n; i++) if (sp.an[i % m.schritte]) o[i] += 0.3; });
-    return o.map((v) => Math.min(1, v));
-}
 function statusText() {
     const l = latenzMs();
     let s = L.phase === 'wartet' ? t('loWartet') : L.phase === 'laeuft' ? t('loLaeuft') : t('loAktiv', { ms: l });
@@ -47,14 +42,16 @@ function statusText() {
 export function zeichnen() {
     const m = S.set.muster, steps = m.spuren.reduce((n, sp) => n + sp.an.slice(0, m.schritte).filter(Boolean).length, 0);
     const kurz = window.matchMedia('(orientation: landscape) and (max-height: 560px)').matches;   // Querformat: kurze Status-Texte
-    $('lo-t1-titel').textContent = kurz ? t('loT1', { n: t('loKurzSet') }) + ' · ' + (steps ? t('loKurzHits', { n: steps }) : t('loKurzKein')) : t('loT1', { n: S.set.name }) + ' · ' + (steps ? t('loSchritte', { n: steps }) : t('loKeinMuster'));
-    $('lo-t1-play').textContent = (K.musterLaeuft() ? '■ ' : '▶ ') + t('loBeat'); $('lo-t1-play').classList.toggle('lauf', K.musterLaeuft());
-    $('lo-t1-mute').classList.toggle('on', L.t1.stumm); $('lo-t1-mute').setAttribute('aria-pressed', L.t1.stumm ? 'true' : 'false');
-    $('lo-t1-lock').textContent = L.t1.lock ? '\u{1F512}' : '\u{1F513}'; $('lo-t1-lock').setAttribute('aria-pressed', L.t1.lock ? 'true' : 'false');
+    const t1 = L.t1;
+    $('lo-t1-titel').textContent = t('loT1') + ' \u00B7 ' + (t1 ? t('loEigene', { n: t1.takte }) : steps ? t('loKurzBereit') : t('loKurzKein'));
+    $('lo-t1-rs').textContent = L.rec && L.recArt === 't1' ? '\u25A0 ' + t('loAbbrechen') : '\u25CF ' + t('loRs'); $('lo-t1-rs').classList.toggle('danger', L.recArt === 't1' && !!L.rec); $('lo-t1-rs').disabled = (!L.rec && (!steps || L.lock1)) || (!!L.rec && L.recArt !== 't1');
+    $('lo-t1-lock').textContent = L.lock1 ? '\u{1F512}' : '\u{1F513}'; $('lo-t1-lock').setAttribute('aria-pressed', L.lock1 ? 'true' : 'false');
+    $('lo-t1-weg').disabled = !t1 || L.lock1 || !!L.rec; $('lo-t1-play').disabled = !t1; $('lo-t1-pad').disabled = !t1 || !t1.klangId; $('lo-t1-song').disabled = !t1 || !t1.klangId;
+    const l1 = !!(t1 && t1.voice && t1.voice.laeuft() && !t1.stumm); $('lo-t1-play').textContent = l1 ? '\u23F8' : '\u25B6'; $('lo-t1-play').classList.toggle('lauf', l1);
     $('lo-t2-lock').textContent = L.lock2 ? '\u{1F512}' : '\u{1F513}'; $('lo-t2-lock').setAttribute('aria-pressed', L.lock2 ? 'true' : 'false');
     const t2 = L.t2;
     $('lo-t2-titel').textContent = t('loT2') + ' · ' + (t2 ? t('loEigene', { n: t2.takte }) : t(kurz ? 'loKurzBereit' : 'loNochNicht'));
-    $('lo-t2-rec').textContent = L.rec ? '■ ' + t('loAbbrechen') : '● ' + t('loAufnehmen'); $('lo-t2-rec').classList.toggle('danger', !!L.rec);
+    $('lo-t2-rec').textContent = L.rec && L.recArt === 't2' ? '■ ' + t('loAbbrechen') : '● ' + t('loAufnehmen'); $('lo-t2-rec').classList.toggle('danger', L.recArt === 't2' && !!L.rec); $('lo-t2-rec').disabled = !!L.rec && L.recArt !== 't2';
     $('rec').classList.toggle('lauf', !!L.rec); $('rec').setAttribute('aria-pressed', L.rec ? 'true' : 'false');
     $('lo-t2-weg').disabled = !t2 || L.lock2 || !!L.rec; $('lo-t2-play').disabled = !t2; $('lo-t2-pad').disabled = !t2 || !t2.klangId; $('lo-t2-song').disabled = !t2 || !t2.klangId;
     $('lo-t2-play').textContent = t2 && t2.voice && t2.voice.laeuft() && !t2.stumm ? '⏸' : '▶';
@@ -72,7 +69,7 @@ export function zeichnen() {
 function stimmeStoppen(spur) { if (spur && spur.voice) { spur.voice.stopp(); spur.voice = null; } }
 export function stoppAlles() {
     if (L.rec) L.rec.abbrechen();
-    stimmeStoppen(L.t2); stimmeStoppen(L.t3);
+    stimmeStoppen(L.t1); stimmeStoppen(L.t2); stimmeStoppen(L.t3);
     zeichnen();
 }
 function taktSichern() {
@@ -102,7 +99,8 @@ function aufFreieTaste(klang, name, farbeNr, takte) {
 }
 
 export async function aufnahme() {
-    if (L.rec) { L.rec.abbrechen(); return; }
+    if (L.rec) { if (L.recArt === 't2') L.rec.abbrechen(); return; }
+    L.recArt = 't2';
     await K.starten(); document.dispatchEvent(new Event('hp-quelle-start')); taktSichern();
     const klickAlt = S.set.klick, zaehler = $('lo-count'), beatS = 60 / S.set.bpm;
     const zaehlerAus = () => { zaehler.hidden = true; zaehler.classList.remove('rec'); K.setzeTakt({ bpm: S.set.bpm, quant: S.set.quant, raster: S.set.raster, klick: klickAlt }); };
@@ -115,7 +113,7 @@ export async function aufnahme() {
             else { zaehler.classList.add('rec'); const b = Math.min(L.takte, Math.floor(p.pos * L.takte) + 1); zaehler.innerHTML = '\u25CF ' + t('loGo') + '<small>' + t('loAufnahmeLaeuft', { b, n: L.takte }) + '</small>'; }
         } });
         L.phase = 'wartet'; zeichnen();
-        const r = await L.rec.fertig; L.rec = null; L.phase = null; zaehlerAus();
+        const r = await L.rec.fertig; L.rec = null; L.recArt = null; L.phase = null; zaehlerAus();
         const ctx = K.kontext(), buf = ctx.createBuffer(1, r.daten.length, r.rate); buf.copyToChannel(r.daten, 0);
         stimmeStoppen(L.t2);
         S.aufnahme = { daten: r.daten, rate: r.rate, bpm: r.bpm };   // Anschläge für die KI im Sequencer
@@ -125,8 +123,46 @@ export async function aufnahme() {
         L.t2.klangId = await klangAblegen(L.t2, { name: t('loName'), art: 'aufnahme', ki: false });
         msg(t('loOk', { t: L.tonart ? tonartText(L.tonart.name) : '?' }), '');
     } catch (e) {
-        L.rec = null; L.phase = null; zaehlerAus();
+        L.rec = null; L.recArt = null; L.phase = null; zaehlerAus();
         const c = e && e.message; if (c !== 'ABBRUCH') msg(t(['MIC', 'LEISE', 'TAKT'].includes(c) ? 'loFehler_' + c : 'aufnahmeFehler', { e: c || 'error' }), 'warn');
+    }
+    zeichnen();
+}
+
+async function spurLoeschen(k) {   // Aufnahme löschen; die Klangdaten gehen nur weg, wenn sie kein Pad und kein Clip eines Sets braucht
+    const sp = L[k], gesperrt = k === 't1' ? L.lock1 : L.lock2; if (!sp || gesperrt || L.rec) return;
+    stimmeStoppen(sp); L[k] = null; zeichnen();
+    if (sp.klangId) { const noch = new Set(); [S.set, ...S.sets.filter((x) => x.id !== S.set.id)].forEach((x) => gebrauchteKlaenge(x).forEach((id) => noch.add(id))); if (!noch.has(sp.klangId)) { await SP.klangLoeschen(sp.klangId); S.klaenge.delete(sp.klangId); } }
+    msg(t('loWegOk'), '');
+}
+
+/** RESAMPLE: das Pattern läuft vom Anfang an und der Master-Ausgang wird takt-genau mitgeschnitten (ohne Klick); das Ergebnis ist eine normale Audio-Spur. */
+async function resample() {
+    if (L.rec) { if (L.recArt === 't1') L.rec.abbrechen(); return; }
+    if (L.lock1) return;
+    const m = S.set.muster; if (!m.spuren.some((sp) => !sp.stumm && sp.an.slice(0, m.schritte).some(Boolean))) { msg(t('loKeinMuster'), 'warn'); return; }
+    L.recArt = 't1'; await K.starten(); document.dispatchEvent(new Event('hp-quelle-start'));
+    const klickAlt = S.set.klick, zaehler = $('lo-count');
+    const aus = () => { zaehler.hidden = true; zaehler.classList.remove('rec'); K.setzeTakt({ bpm: S.set.bpm, quant: S.set.quant, raster: S.set.raster, klick: klickAlt }); };
+    try {
+        if (K.musterLaeuft()) K.musterStopp();
+        K.setzeTakt({ bpm: S.set.bpm, quant: S.set.quant, raster: S.set.raster, klick: false });   // der Klick gehört nicht in die Aufnahme
+        K.musterStart(); const wann = K.musterZeit();
+        L.rec = LP.mitschneiden({ takte: L.takte, bpm: S.set.bpm, wann, bei: (p) => {
+            zaehler.hidden = false; zaehler.classList.add('rec'); const b = Math.min(L.takte, Math.floor(p.pos * L.takte) + 1);
+            zaehler.innerHTML = '\u25CF RESAMPLE<small>' + t('loAufnahmeLaeuft', { b, n: L.takte }) + '</small>';
+        } });
+        zeichnen();
+        const r = await L.rec.fertig; L.rec = null; L.recArt = null; aus(); K.musterStopp();
+        const ctx = K.kontext(), buf = ctx.createBuffer(1, r.daten.length, r.rate); buf.copyToChannel(r.daten, 0);
+        stimmeStoppen(L.t1);
+        const alt = L.t1; L.t1 = { buf, daten: r.daten, rate: r.rate, takte: r.takte, bpm: r.bpm, stumm: false, vol: alt ? alt.vol : 1, name: t('loRsName'), peaks: spitzen(r.daten, 160), voice: null, klangId: null };
+        starteSchleife(L.t1, pegel(L.t1, L.t1.vol));
+        L.t1.klangId = await klangAblegen(L.t1, { name: t('loRsName'), art: 'resample', ki: false });
+        msg(t('loRsOk', { n: r.takte }), '');
+    } catch (e) {
+        L.rec = null; L.recArt = null; aus(); K.musterStopp();
+        const c = e && e.message; if (c !== 'ABBRUCH') msg(t(['LEISE', 'TAKT'].includes(c) ? 'loFehler_' + c : 'aufnahmeFehler', { e: c || 'error' }), 'warn');
     }
     zeichnen();
 }
@@ -158,19 +194,15 @@ async function uebernehmen() {
 function verwerfen() { stimmeStoppen(L.t3); L.t3 = null; zeichnen(); }
 
 function schleifeAnimation() {
-    const pos = K.position(), mb = K.musterBeginn();
+    const pos = K.position();
     if (pos !== null && !$('looper').hidden) {
-        const rel = pos - (mb === null ? 0 : mb), ganz = Math.floor(Math.max(0, rel) / 16), bar = ganz % L.takte, beat = Math.floor((Math.max(0, rel) % 16) / 4);
-        $('lo-t1-bars').textContent = t('loBars', { b: bar + 1, s: beat + 1, n: L.takte });
-        const c = $('lo-t1-wave'); malen(c, musterSpitzen(), '#3a2100', (Math.max(0, rel) % (S.set.muster.schritte)) / S.set.muster.schritte);
-        [['lo-t2-wave', L.t2, 1], ['lo-t3-wave', L.t3, 3]].forEach(([id, sp, f]) => {
-            if (!sp) { if (id === 'lo-t2-wave') malen($(id), null, farbe(f), null); return; }
+        [['lo-t1-wave', L.t1, 0], ['lo-t2-wave', L.t2, 1], ['lo-t3-wave', L.t3, 3]].forEach(([id, sp, f]) => {
+            if (!sp) { if (id !== 'lo-t3-wave') malen($(id), null, farbe(f), null); return; }
             const ctx = K.kontext(), p = sp.voice && sp.voice.laeuft() && ctx ? (((ctx.currentTime - sp.voice.start) % sp.voice.dauer) + sp.voice.dauer) % sp.voice.dauer / sp.voice.dauer : null;
-            malen($(id), sp.peaks, sp.ghost ? 'rgba(160,180,200,.6)' : farbe(f), p !== null && ctx.currentTime >= sp.voice.start ? p : null);
+            malen($(id), sp.peaks, sp.ghost ? 'rgba(160,180,200,.6)' : id === 'lo-t1-wave' ? '#3a2100' : farbe(f), p !== null && ctx.currentTime >= sp.voice.start ? p : null);
         });
     } else if (!$('looper').hidden) {
-        $('lo-t1-bars').textContent = ''; malen($('lo-t1-wave'), musterSpitzen(), '#3a2100', null);
-        [['lo-t2-wave', L.t2, 1], ['lo-t3-wave', L.t3, 3]].forEach(([id, sp, f]) => malen($(id), sp ? sp.peaks : null, sp && sp.ghost ? 'rgba(160,180,200,.6)' : farbe(f), null));
+        [['lo-t1-wave', L.t1, 0], ['lo-t2-wave', L.t2, 1], ['lo-t3-wave', L.t3, 3]].forEach(([id, sp, f]) => malen($(id), sp ? sp.peaks : null, sp && sp.ghost ? 'rgba(160,180,200,.6)' : id === 'lo-t1-wave' ? '#3a2100' : farbe(f), null));
     }
     requestAnimationFrame(schleifeAnimation);
 }
@@ -179,19 +211,22 @@ export function init(oeffneMenue) {
     $('lo-t2-rec').addEventListener('click', aufnahme);
     $('lo-vor').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => { if (!L.rec) { L.vor = +b.dataset.v; try { localStorage.setItem('hp-vorlauf', String(L.vor)); } catch (e) { /* ohne Speicher */ } zeichnen(); } }));
     $('lo-takte').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => { if (!L.rec) { L.takte = +b.dataset.b; zeichnen(); } }));
+    $('lo-t1-rs').addEventListener('click', resample);
+    $('lo-t1-lock').addEventListener('click', () => { L.lock1 = !L.lock1; zeichnen(); });
+    $('lo-t1-weg').addEventListener('click', () => spurLoeschen('t1'));
     $('lo-t1-play').addEventListener('click', async () => {
-        await K.starten();
-        if (K.musterLaeuft() && !K.songLaeuft()) K.musterStopp(); else { document.dispatchEvent(new Event('hp-quelle-start')); K.setzeTakt({ bpm: S.set.bpm, quant: S.set.quant, raster: S.set.raster, klick: S.set.klick }); K.musterStart(); K.musterPegel(L.t1.stumm ? 0 : L.t1.vol); }
+        const sp = L.t1; if (!sp) return; await K.starten();
+        if (sp.voice && sp.voice.laeuft()) stimmeStoppen(sp); else starteSchleife(sp, pegel(sp, sp.vol));
         zeichnen();
     });
-    $('lo-t1-mute').addEventListener('click', () => { L.t1.stumm = !L.t1.stumm; K.musterPegel(L.t1.stumm ? 0 : L.t1.vol); zeichnen(); });
-    $('lo-t1-vol').addEventListener('input', () => { L.t1.vol = +$('lo-t1-vol').value / 100; if (!L.t1.stumm) K.musterPegel(L.t1.vol); });
-    $('lo-t1-lock').addEventListener('click', () => { L.t1.lock = !L.t1.lock; zeichnen(); });
-    $('lo-t2-weg').addEventListener('click', async () => {   // Aufnahme löschen; die Klangdaten gehen nur weg, wenn sie kein Pad und kein Clip eines Sets braucht
-        const s = L.t2; if (!s || L.lock2 || L.rec) return; stimmeStoppen(s); L.t2 = null; zeichnen();
-        if (s.klangId) { const noch = new Set(); [S.set, ...S.sets.filter((x) => x.id !== S.set.id)].forEach((x) => gebrauchteKlaenge(x).forEach((id) => noch.add(id))); if (!noch.has(s.klangId)) { await SP.klangLoeschen(s.klangId); S.klaenge.delete(s.klangId); } }
-        msg(t('loWegOk'), '');
+    $('lo-t1-vol').addEventListener('input', () => { const sp = L.t1; if (sp) { sp.vol = +$('lo-t1-vol').value / 100; if (sp.voice) sp.voice.pegel(pegel(sp, sp.vol)); } });
+    $('lo-t1-pad').addEventListener('click', () => { const sp = L.t1; if (!sp || !sp.klangId) return; const nr = aufFreieTaste(sp.klangId, sp.name, 0, sp.takte); if (nr !== null) msg(t('loAufTaste', { n: nr + 1 }), ''); });
+    $('lo-t1-song').addEventListener('click', async () => {
+        const sp = L.t1; if (!sp || !sp.klangId) return;
+        const sn = await clipUebernehmen({ daten: sp.daten, rate: sp.rate, name: sp.name });
+        if (sn) msg((sn.spur ? t('loInSpur', { n: sn.spur, b: sn.takt }) : t('loInPalette')), '');
     });
+    $('lo-t2-weg').addEventListener('click', () => spurLoeschen('t2'));
     $('lo-t2-lock').addEventListener('click', () => { L.lock2 = !L.lock2; zeichnen(); });
     $('lo-t2-play').addEventListener('click', async () => {
         const s = L.t2; if (!s) return; await K.starten();
@@ -210,7 +245,6 @@ export function init(oeffneMenue) {
     $('lo-ok').addEventListener('click', uebernehmen); $('lo-nein').addEventListener('click', verwerfen);
     $('lo-einst').addEventListener('click', oeffneMenue);
     $('rec').addEventListener('click', () => { document.dispatchEvent(new CustomEvent('hp-looper-zeigen')); aufnahme(); });
-    K.beiSchritt(() => { /* Beat-Knopf-Beschriftung folgt dem Muster */ if (!$('looper').hidden) { $('lo-t1-play').textContent = (K.musterLaeuft() ? '■ ' : '▶ ') + t('loBeat'); $('lo-t1-play').classList.toggle('lauf', K.musterLaeuft()); } });
     requestAnimationFrame(schleifeAnimation);
 }
 

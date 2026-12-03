@@ -343,7 +343,7 @@ for (const fk of [0.5, 2]) {
             self.assertTrue(page.is_disabled("#lo-t2-play")); self.assertTrue(page.is_disabled("#lo-gen"))   # offline und ohne Schlüssel
             self.assertIn("Online is off", page.inner_text("#lo-ki-hinweis"))
             page.click("#lo-t1-lock"); self.assertEqual(page.get_attribute("#lo-t1-lock", "aria-pressed"), "true")
-            page.click("#lo-t1-mute"); self.assertEqual(page.get_attribute("#lo-t1-mute", "aria-pressed"), "true")
+            self.assertTrue(page.is_disabled("#lo-t1-rs"))   # kein Muster: nichts zum Einfrieren
             page.click("#lo-takte [data-b='8']"); self.assertIn("on", page.get_attribute("#lo-takte [data-b='8']", "class").split())
             v0 = page.inner_text("#lo-vorschlag"); page.click("#lo-vorschlag"); self.assertNotEqual(page.inner_text("#lo-vorschlag"), v0)
             # Vorlauf: Standard 2 Takte, wählbar, bleibt gespeichert
@@ -363,8 +363,15 @@ for (const fk of [0.5, 2]) {
             page.click("#lo-t2-rec")
             page.wait_for_function("document.getElementById('msg').textContent.includes('microphone')", timeout=6000)
             self.assertFalse(page.evaluate("document.getElementById('rec').classList.contains('lauf')"))
-            page.click("#lo-t1-play"); page.wait_for_function("document.getElementById('lo-t1-play').classList.contains('lauf')", timeout=4000)
-            page.click("#stop"); page.wait_for_function("!document.getElementById('lo-t1-play').classList.contains('lauf')", timeout=4000)
+            # RESAMPLE: Pattern mit einem Klang einfrieren (Master wird takt-genau mitgeschnitten)
+            page.evaluate("""async () => { const S = await import('/tools/heinzpad/ui/state.js'); await S.K.starten(); const c = S.K.kontext(), b = c.createBuffer(1, 22050, c.sampleRate); const d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.sin(i / 8) * 0.6 * (1 - i / d.length);
+                S.K.merke('t-rs', b); S.padSetzen(0, { klang: 't-rs', name: 'T', farbe: 0, modus: 'einmal', start: 0, ende: null }); const m = S.S.set.muster; m.spuren.push({ pad: 0, stumm: false, lock: false, vol: 1, an: [true, false, false, false, true, false, false, false].concat(new Array(56).fill(false)) }); }""")
+            page.click("#lo-t1-lock"); page.click("#lo-takte [data-b='1']"); page.click("#ansicht [data-a='seq']"); page.click("#ansicht [data-a='looper']")
+            page.wait_for_function("!document.getElementById('lo-t1-rs').disabled", timeout=4000)
+            page.click("#lo-t1-rs"); page.wait_for_function("!document.getElementById('lo-t1-play').disabled", timeout=15000)
+            self.assertIn("RESAMPLE", page.inner_text("#lo-t1-titel")); self.assertFalse(page.is_disabled("#lo-t1-song"))
+            page.click("#lo-t1-song"); self.assertTrue(page.inner_text("#msg").strip() != "")
+            page.click("#stop")
             self.assertEqual(self.fehler, []); self.assertEqual(self.extern, [])
         finally:
             ctx.close()
