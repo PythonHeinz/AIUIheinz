@@ -5,7 +5,7 @@ import { symbol } from './symbole.js';
 import { FARBEN } from '../mod/objekte.js';
 import { E, farbeAendern, farbeFest, farbeZuruecksetzen, auswahl, farbKey, setTool, undo, redo, aendere, commit, dupliziere, loescheAuswahl, setRatio, cropZuruecksetzen, swPx, tsPx, swUnit, tsUnit } from './buehne.js';
 
-const BLAETTER = ['lib', 'elem', 'ai', 'exp', 'set'];
+const BLAETTER = ['lib', 'elem', 'ai', 'batch', 'exp', 'set'];
 export function oeffneBlatt(n) {
     BLAETTER.forEach((b) => $('sh-' + b).classList.toggle('open', b === n));
     $('scrim').classList.toggle('open', !!n);

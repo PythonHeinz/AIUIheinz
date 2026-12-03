@@ -56,6 +56,7 @@
             <label class="pill acc"><svg class="i sm"><use href="../../lib/icons.svg#i-image"/></svg><span data-i="import"></span><input type="file" id="f-import" class="sr-only" accept="image/*" multiple></label>
             <label class="pill"><svg class="i sm"><use href="../../lib/icons.svg#i-camera"/></svg><span data-i="camera"></span><input type="file" id="f-camera" class="sr-only" accept="image/*" capture="environment"></label>
             <button type="button" class="pill" id="b-chat"><svg class="i sm"><use href="../../lib/icons.svg#i-chats"/></svg><span data-i="fromChat"></span></button>
+            <button type="button" class="pill" id="b-stapel"><svg class="i sm"><use href="../../lib/icons.svg#i-sparkle"/></svg><span data-i="batch"></span></button>
         </div>
         <div class="help" id="bib-info"></div>
         <div class="notice warn" id="mem-warn" hidden></div>
@@ -100,6 +101,43 @@
         <div id="ki-res" class="st-grid"></div>
         <div class="st-row" id="ki-take" hidden><button type="button" class="pill" id="ki-all" data-i="kiTakeAll"></button></div>
         <div class="help" data-i="kiLabelHelp"></div>
+    </div>
+</div>
+
+<!-- Stapel -->
+<div class="sheet" id="sh-batch" role="dialog">
+    <div class="grab"></div>
+    <div class="sh-head"><h3 data-i="batch"></h3><button type="button" class="ibtn" data-close data-ic="x"></button></div>
+    <div class="sh-body">
+        <div class="help" data-i="batchHelp"></div>
+        <div class="caps grp"><span data-i="bPhotos"></span> <b id="b-count"></b></div>
+        <div class="st-row"><button type="button" class="pill" id="b-all" data-i="bAll"></button><button type="button" class="pill" id="b-none" data-i="bNone"></button></div>
+        <div class="st-grid" id="b-grid"></div>
+        <div class="caps grp"><span data-i="bTask"></span></div>
+        <div class="seg2 wrap" id="b-task"><button type="button" data-a="describe" data-i="tDescribe"></button><button type="button" data-a="keywords" data-i="tKeywords"></button><button type="button" data-a="classify" data-i="tClassify"></button><button type="button" data-a="text" data-i="tText"></button><button type="button" data-a="count" data-i="tCount"></button></div>
+        <label class="fld" id="b-row-klassen"><span data-i="bClasses"></span><input id="b-klassen" class="inp" type="text" autocomplete="off" spellcheck="false"></label>
+        <label class="fld" id="b-row-was"><span data-i="bWhat"></span><input id="b-was" class="inp" type="text" autocomplete="off" spellcheck="false"></label>
+        <div class="caps grp"><span data-i="bWhere"></span></div>
+        <div class="seg2" id="b-wo"><button type="button" data-w="geraet" data-i="bDevice"></button><button type="button" data-w="wolke" data-i="bCloud"></button></div>
+        <label class="fld"><span data-i="kiEngine"></span><select id="b-engine" class="inp"></select></label>
+        <label class="fld"><span data-i="kiModel"></span><select id="b-model" class="inp"></select></label>
+        <div class="notice" id="b-leave" hidden></div>
+        <div class="panel" id="b-kosten"></div>
+        <div class="st-row">
+            <button type="button" class="pill acc" id="b-go"><svg class="i sm"><use href="../../lib/icons.svg#i-sparkle"/></svg><span id="b-go-t"></span></button>
+            <button type="button" class="pill" id="b-stop" hidden><span data-i="bPause"></span></button>
+        </div>
+        <div class="help" id="b-prog"></div>
+        <div class="notice" id="b-msg" hidden></div>
+        <div class="panel" id="b-res" hidden>
+            <div class="caps grp"><span data-i="bResult"></span></div>
+            <div id="b-sum"></div>
+            <div id="b-table"></div>
+            <div class="st-row">
+                <button type="button" class="pill" data-x="csv">CSV</button><button type="button" class="pill" data-x="json">JSON</button><button type="button" class="pill" data-x="md">Markdown</button><button type="button" class="pill" data-x="copy" data-i="bCopy"></button>
+            </div>
+        </div>
+        <div class="help" data-i="bNoFaces"></div>
     </div>
 </div>
 

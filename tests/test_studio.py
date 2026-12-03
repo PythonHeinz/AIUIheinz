@@ -546,6 +546,148 @@ class StudioTests(unittest.TestCase):
         finally:
             ctx.close()
 
+    # ---------- Stapel, Ollama simuliert ----------
+    def stapel_page(self, antworten, verzoegerung=0, cap=None, online=False, ctx_pre=None):
+        """Seite mit simuliertem Ollama. `antworten`: Funktion (nr, body) -> Text der Modellantwort oder None für HTTP-Fehler."""
+        ctx = self.browser.new_context(viewport={"width": 426, "height": 803}, accept_downloads=True)
+        init = []
+        if online:
+            init.append("localStorage.setItem('heinz_online','true'); localStorage.setItem('heinz_keys', JSON.stringify({google:'k'}));")
+        if cap is not None:
+            init.append("localStorage.setItem('heinz_studio_settings', JSON.stringify({maxMP:24,kostenGrenzeUsd:%s}));" % cap)
+        ctx.add_init_script(" ".join(init) or "0")
+        page = ctx.new_page()
+        self.errors = []
+        page.on("pageerror", lambda e: self.errors.append(str(e)))
+        calls = []
+
+        def tags(route):
+            route.fulfill(status=200, content_type="application/json", body=json.dumps({"models": [{"name": "gemma3:4b", "model": "gemma3:4b"}]}))
+
+        def chat(route):
+            body = json.loads(route.request.post_data)
+            calls.append(body)
+            if verzoegerung:
+                import time; time.sleep(verzoegerung)
+            txt = antworten(len(calls), body)
+            if txt is None:
+                route.fulfill(status=500, body="boom")
+                return
+            route.fulfill(status=200, content_type="application/x-ndjson", body=json.dumps({"message": {"content": txt}, "done": True, "eval_count": 5, "eval_duration": 1000000}) + "\n")
+        page.route("**/localhost:11434/api/tags", tags)
+        page.route("**/localhost:11434/api/chat", chat)
+        page.route("**/localhost:11434/api/show", lambda r: r.fulfill(status=200, content_type="application/json", body="{}"))
+        page.goto(self.server.base + URL)
+        page.wait_for_selector("body[data-ready='1']")
+        return ctx, page, calls
+
+    def stapel_fotos(self, page, n=3):
+        farben = [(200, 30, 30), (30, 30, 200), (30, 200, 30), (200, 200, 30)]
+        page.set_input_files("#f-import", [{"name": "p%d.png" % (i + 1), "mimeType": "image/png", "buffer": png(40 + i, 30, farben[i % 4])} for i in range(n)])
+        page.wait_for_function("document.querySelectorAll('#grid .st-th').length === %d" % n)
+
+    def stapel_offen(self, page):
+        page.click("#b-lib")
+        page.click("#b-stapel")
+        page.wait_for_function("document.getElementById('sh-batch').classList.contains('open') && document.getElementById('b-model').value !== ''")
+
+    def test_batch_classifies_all_photos_locally_and_the_code_counts(self):
+        klassen = ["red", "blue", "red"]
+        ctx, page, calls = self.stapel_page(lambda nr, body: json.dumps({"klasse": klassen[nr - 1]}))
+        try:
+            self.stapel_fotos(page, 3)
+            self.stapel_offen(page)
+            self.assertIn("Select photos", page.inner_text("#b-kosten"))
+            self.assertTrue(page.is_disabled("#b-go"), "no photos selected yet")
+            page.click("#b-all")
+            self.assertIn("no cost", page.inner_text("#b-kosten"))
+            page.click("#b-task [data-a='classify']")
+            page.fill("#b-klassen", "red, blue")
+            page.wait_for_function("!document.getElementById('b-go').disabled")
+            page.click("#b-go")
+            page.wait_for_function("document.getElementById('b-prog').textContent.indexOf('3 of 3') === 0")
+            self.assertEqual(len(calls), 3, "one request per photo")
+            for c in calls:
+                self.assertEqual(len(c["messages"][-1]["images"]), 1)
+                self.assertIn("red, blue, none", c["messages"][-1]["content"])
+                self.assertEqual(c["format"]["properties"]["klasse"]["enum"], ["red", "blue", "none"])
+            summe = page.inner_text("#b-sum")
+            self.assertIn("red: 2", summe); self.assertIn("blue: 1", summe)
+            with page.expect_download() as d:
+                page.click("#b-res [data-x='csv']")
+            inhalt = open(d.value.path(), encoding="utf-8").read()
+            self.assertIn("file,result,error", inhalt); self.assertIn("p1.png", inhalt)
+            self.assertEqual(self.errors, [])
+        finally:
+            ctx.close()
+
+    def test_batch_pause_saves_progress_and_resume_runs_only_the_rest(self):
+        ctx, page, calls = self.stapel_page(lambda nr, body: json.dumps({"beschreibung": "photo %d" % nr}), verzoegerung=0.6)
+        try:
+            self.stapel_fotos(page, 3)
+            self.stapel_offen(page)
+            page.click("#b-all")
+            page.click("#b-go")
+            page.wait_for_function("document.getElementById('b-prog').textContent.indexOf('1 of 3') === 0")
+            page.click("#b-stop")
+            page.wait_for_function("document.getElementById('b-stop').hidden")
+            self.assertIn("Paused", page.inner_text("#b-msg"))
+            fertig = len(calls)
+            self.assertLess(fertig, 3)
+            page.reload(); page.wait_for_selector("body[data-ready='1']")
+            page.click("#b-lib"); page.click("#b-stapel")
+            page.wait_for_function("document.getElementById('b-go-t').textContent.indexOf('Continue') === 0")
+            self.assertIn("1 of 3", page.inner_text("#b-prog"))
+            page.click("#b-go")
+            page.wait_for_function("document.getElementById('b-prog').textContent.indexOf('3 of 3') === 0", timeout=20000)
+            texte = page.inner_text("#b-table")
+            self.assertEqual(texte.count("photo"), 3, "every photo has exactly one result")
+        finally:
+            ctx.close()
+
+    def test_batch_stops_after_three_errors_in_a_row_and_reports_them(self):
+        ctx, page, calls = self.stapel_page(lambda nr, body: None)
+        try:
+            self.stapel_fotos(page, 4)
+            self.stapel_offen(page)
+            page.click("#b-all"); page.click("#b-go")
+            page.wait_for_function("document.getElementById('b-msg').textContent.indexOf('Stopped after several errors') === 0")
+            self.assertEqual(len(calls), 3)
+        finally:
+            ctx.close()
+
+    def test_batch_needs_the_task_parameters_and_never_names_people(self):
+        ctx, page, calls = self.stapel_page(lambda nr, body: json.dumps({"objekte": ["a", "b"]}))
+        try:
+            self.stapel_fotos(page, 1)
+            self.stapel_offen(page)
+            page.click("#b-all"); page.click("#b-task [data-a='count']")
+            self.assertIn("what to count", page.inner_text("#b-kosten").lower())
+            self.assertTrue(page.is_disabled("#b-go"))
+            page.fill("#b-was", "cars")
+            page.wait_for_function("!document.getElementById('b-go').disabled")
+            page.click("#b-go")
+            page.wait_for_function("document.getElementById('b-sum').textContent.indexOf('Total: 2') >= 0")
+            self.assertIn("Never identify", calls[0]["messages"][0]["content"])
+        finally:
+            ctx.close()
+
+    def test_batch_cloud_is_blocked_by_the_cost_limit_and_shows_the_leave_notice(self):
+        ctx, page, calls = self.stapel_page(lambda nr, body: "{}", cap=0, online=True)
+        try:
+            page.route("**/generativelanguage.googleapis.com/**", lambda r: r.fulfill(status=200, content_type="application/json", body=json.dumps({"models": [{"name": "models/gemini-2.5-flash", "supportedGenerationMethods": ["generateContent"]}]})))
+            self.stapel_fotos(page, 2)
+            self.stapel_offen(page)
+            page.click("#b-all")
+            page.click("#b-wo [data-w='wolke']")
+            page.wait_for_function("document.getElementById('b-model').value.indexOf('gemini-2.5-flash') >= 0")
+            self.assertIn("leaves the device", page.inner_text("#b-leave").replace("leave the device", "leaves the device"))
+            page.wait_for_function("document.getElementById('b-kosten').textContent.indexOf('Blocked') >= 0")
+            self.assertTrue(page.is_disabled("#b-go"))
+            self.assertEqual(calls, [])
+        finally:
+            ctx.close()
+
     def test_german_and_small_screen(self):
         ctx, page = self.open()
         try:

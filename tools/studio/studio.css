@@ -52,3 +52,8 @@
 .st-fr { flex: 1 1 44%; flex-direction: column; align-items: stretch; gap: 0; }
 .st-fr .help b { color: var(--txt); font-weight: 600; }
 .st-opts .st-fr input[type=range] { width: 100%; }
+.seg2.wrap { flex-wrap: wrap; border-radius: 16px; }
+.seg2.wrap button { flex: 1 1 30%; }
+.st-tbl { width: 100%; border-collapse: collapse; font-size: .82rem; margin: 8px 0; }
+.st-tbl td { padding: 6px 4px; border-bottom: 1px solid var(--ol); vertical-align: top; word-break: break-word; }
+.st-tbl td:first-child { color: var(--sub); width: 38%; }

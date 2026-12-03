@@ -758,3 +758,13 @@ Ich brauche die ganze Ausgabe (Aufbauzeit, Trefferzahlen, Kosinus-Werte).
 5. Andere Engine (OpenRouter) im Modus „Ändern“: grau mit Hinweis „nur Google“; im Modus „Erzeugen“ geht es, wenn der Preis bekannt ist (sonst zweiter Tipp „trotzdem“; die Kosten nach dem Aufruf kommen vom Anbieter).
 6. Lehnt der Anbieter ab (kein Bild): Meldung „Der Anbieter hat kein Bild geliefert“, nichts wird gespeichert, kein Umgehen. Abbrechen während des Laufs. EN/DE.
 7. Messwerte bitte melden: Dauer je Bild, tatsächlicher Preis, ob die Datei Wasserzeichen/Metadaten enthält (sie bleiben unverändert).
+
+## ST3 Bildstudio, Stapel mit KI (Strang AIUIheinz-Studio, 03.12.2026; nur simuliert getestet (Ollama simuliert), echte Modelle nur am Handy)
+1. `git pull`, `bash start.sh`; LiteRT-LM (`litert-lm serve --cors-origin http://localhost:3000`) oder Ollama mit einem Modell, das Bilder liest (z. B. Gemma 3). 10 bis 20 Fotos importieren. Bibliothek › „Stapel mit KI“.
+2. **Aufgaben:** „Alle“, Aufgabe „Beschreiben“, Start. Läuft ein Foto nach dem anderen? Wie lange je Foto (bitte melden, mit Modell und Engine)? Dann „Schlagwörter“, „Einordnen“ (Klassen z. B. „Auto, Haus, Tier“), „Text lesen“ (Fotos mit Schildern), „Zählen“ („Autos“). Stimmen Summe und Verteilung (die zählt die App)?
+3. **Pausieren:** während des Laufs „Pausieren“, die App schließen, neu öffnen: Stapel › „Fortsetzen (noch n)“ macht nur den Rest, nichts doppelt.
+4. **Export:** CSV, JSON, Markdown laden, „Kopieren“ (Markdown): Tabelle in eine Tabellenkalkulation oder Notiz einfügen.
+5. **Cloud:** „Cloud“ wählen (Online erlauben, Google-Schlüssel): Hinweis „Foto verlässt das Gerät“, Schätzung und Grenze sichtbar; Grenze auf 0,001 stellen: Start gesperrt. Mit 5 USD ein kleiner Lauf (3 Fotos): echter Preis gegen Schätzung?
+6. Personen: das Modell soll sie nur allgemein beschreiben (nicht benennen); bitte melden, wenn ein Modell es doch tut.
+7. Fehlerfall: Modell entladen oder Engine stoppen: nach drei Fehlern in Folge hält der Lauf an und meldet es.
+
