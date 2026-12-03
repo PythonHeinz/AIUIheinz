@@ -47,3 +47,17 @@ Summe der drei stärksten Ollama-Kandidaten (Qwen abliterated, `gemma:2b`, `nomi
 **Ausgeführt 03.12.2026, 22:07 (Freigabe des Entwicklers, Ausgabe von ihm):** `rm -r ~/.litert-lm/cache/huggingface`. Danach `df`: 99 GB belegt, **11 GB frei** (vorher 7,8 GB); `~/.litert-lm` 5,1 GB (vorher 8,0 GB). Anfrage „Sag Hallo.“ an `gemma4-e2b` über `serve` antwortet („Hallo! Wie kann ich dir heute helfen?“). Einbettung `embeddinggemma2` nach dem Löschen geprüft (22:08, Entwickler): `/v1/embeddings` liefert 768 Werte. Weiter offen: Ollama-Kandidaten (Tabelle oben), keine Freigabe.
 
 **Ausgeführt 03.12.2026, 22:09 (Freigabe des Entwicklers, Ausgabe von ihm):** `ollama rm gemma:2b`, `ollama rm nomic-embed-text`. Danach 12 GB frei (89 % belegt), `ollama list`: `embeddinggemma:latest`, `…Qwen2.5-3B-Instruct-abliterated…`, `qwen2.5:3b`, `gemma2:2b`. Die Qwen-Abliterated-Fassung bleibt vorerst (Person Heinz zeigt in `lib/personas.js` darauf). Nicht geändert: Rückfallliste `FALLBACK_MODELS` in `lib/dashboard/state.js` (nennt `gemma:2b`) und Schema `nomic` in `lib/embed/schema.js` (Fundament, bei Gelegenheit bereinigen; die App zeigt den Hinweis „Modell nicht installiert“).
+
+## 4 Tempo und Qualität, erste Vergleichsmessung (Entwickler, Dashboard, 03.12.2026, 22:13 bis 22:18)
+
+Aufbau: Dashboard, Person Heinz, ein Satz („Erkläre in fünf Sätzen, wie ein Kühlschrank funktioniert“), Werte aus der Anzeige unter der Antwort (In, Out, T/s, Start). Einzelmessungen, jeweils nach geladenem Modell (Gemma: zweiter Lauf, Angabe des Entwicklers).
+
+| Engine / Modell | Eingabe | Ausgabe | Tempo | Start |
+|---|---|---|---|---|
+| LiteRT-LM `gemma4-e2b` (Satz mit „Antwort auf Deutsch“) | 361 | 96 | 13,2 T/s | 3,6 s |
+| Ollama `qwen2.5:3b`, erster Lauf (lädt das Modell, Satz ohne „Antwort auf Deutsch“) | 364 | 112 | 3,3 T/s | 28,1 s |
+| Ollama `qwen2.5:3b`, zweiter Lauf (503 Eingabetoken: der erste Austausch steht im Verlauf) | 503 | 72 | 3,0 T/s | 10,5 s |
+
+- **Tempo:** Gemma auf LiteRT-LM rund das Vierfache von Qwen auf Ollama; der Start ist bei Gemma auch ohne Verlauf kürzer. Vergleichbarkeit eingeschränkt: zwei verschiedene Modelle, Einzelmessung, bei Qwen anderer Satz und im zweiten Lauf längerer Prompt. Backend von LiteRT-LM (CPU oder GPU) nicht belegt.
+- **Qualität (Urteil des Entwicklers: „hammermäßig gut“ für Gemma; Sichtung der Texte):** Gemma erklärt kurz den Kreislauf mit Kompressor, Kondensator und Verdampfer sachlich richtig und im Ton der Person Heinz, hält aber „fünf Sätze“ nicht ein (sieben). Qwen enthält sachliche Fehler („Magnetrohrkühlung für den Herd“, „Luft zu wärmen“). Ein Satz, ein Thema: noch kein Qualitätsvergleich im Sinne des Auftrags (Punkt 5, Handyliste), sondern ein erster Eindruck.
+- **Folgerung (vorläufig, nur aus dieser Messung):** Für kurze Erklärungen auf Deutsch ist `gemma4-e2b` über LiteRT-LM bei Tempo und Inhalt vorn; die Entscheidung zur Standard-Engine trifft der Entwickler nach Phase 0.
