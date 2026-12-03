@@ -10,7 +10,7 @@ Zielgruppe: Neulinge ohne Programmierkenntnisse, aber mit einem Android-Handy. S
 |---|---|---|
 | A Verstehen | Was die App ist, wie alles zusammenhängt, Datenschutz, Begriffe, Rundgang | A1 bis A7 |
 | B Inbetriebnahme | Termux, Ollama, Start, Alltag, Aktualisieren, Fehlersuche | B1 bis B12 |
-| C Anwendungsfälle | Aufgaben im Heinz Chat und im Heinz Dashboard | C1 bis C25 und C26, C27 (ergänzt 01.12.2026: Bilder erzeugen, Wissen-Schalter), C28 bis C34 (Werkzeuge docHeinz und WikiHeinz, mit C18 und C19), C35 (AVprompt), C36 (heinzPAD), C15 (Sheet), C17 (Convert2), C39 (Bildstudio), C40 (Frag Heinz und Handbuch), C41 (tunaHeinz). ReHeinz (C37, C38) ist eine eigene App mit eigenem Repo und gehört nicht zu dieser Dokumentation (Beschluss des Entwicklers, 03.12.2026) |
+| C Anwendungsfälle | Aufgaben im Heinz Chat und im Heinz Dashboard | C1 bis C25 und C26, C27 (ergänzt 01.12.2026: Bilder erzeugen, Wissen-Schalter), C28 bis C34 (Werkzeuge docHeinz und WikiHeinz, mit C18 und C19), C35 (AVprompt), C36 (heinzPAD), C42 (heinzPAD: vom Beat zum Song), C15 (Sheet), C17 (Convert2), C39 (Bildstudio), C40 (Frag Heinz und Handbuch), C41 (tunaHeinz). ReHeinz (C37, C38) ist eine eigene App mit eigenem Repo und gehört nicht zu dieser Dokumentation (Beschluss des Entwicklers, 03.12.2026) |
 | D Nachschlagen | Referenz (Kacheln, Parameter, Modelle, Glossar) | D1 bis D9 (zuletzt) |
 | E Hintergrund | Arbeitsprinzip, Grenzen, FAQ | E1 bis E4 (nach Bedarf) |
 

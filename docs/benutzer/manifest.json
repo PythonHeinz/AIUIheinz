@@ -540,6 +540,16 @@
    "status": "beta",
    "stand": "2026-12-03 (Version 1.0)",
    "pfad": "Hub › Werkzeuge › tunaHeinz"
+  },
+  {
+   "id": "C42",
+   "file": "C42-heinzpad-vom-beat-zum-song.md",
+   "typ": "aufgabe",
+   "titel_de": "heinzPAD: vom Beat zum Song (erste Inbetriebnahme, Band-Workflow und Gitarren-Jam)",
+   "titel_en": "heinzPAD: from beat to song (first start, band workflow and guitar jam)",
+   "status": "in-arbeit",
+   "stand": "2026-12-03 (Version 1.0)",
+   "pfad": "Hub › Werkzeuge › heinzPAD"
   }
  ]
 }

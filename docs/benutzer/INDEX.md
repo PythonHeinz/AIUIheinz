@@ -78,6 +78,7 @@ Einstieg für das Handbuch. Kapitel, die noch nicht geschrieben sind, stehen als
 | mein eigenes Wiki führen, Merkzettel aufnehmen | C34 |
 | Prompt für Bild- oder Videomodell bauen | C35 |
 | Tasten mit Klängen belegen, aufnehmen, KI-Klang erzeugen, Sets teilen (heinzPAD) | C36 |
+| Beat, Bass, Gitarre, Gesang und KI-Begleitung zum Song bauen; Gitarren-Jam im Looper (heinzPAD) | C42 |
 | Text, Tabellen und Bücher umwandeln (Markdown, CSV, JSON, EPUB, PDF) | C17 |
 | eine Tabelle führen und mit ihr sprechen (Sheet) | C15 |
 | Fotos bearbeiten, zuschneiden, beschriften, mit KI verändern (Bildstudio) | C39 |
