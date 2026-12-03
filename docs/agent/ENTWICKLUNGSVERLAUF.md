@@ -2096,3 +2096,7 @@ Rückmeldung nach Handytest (Pixel, 03.12.):
 - **Nicht am Gerät bestätigt:** Dashboard und Heinz Chat mit LiteRT-LM nach dem Eingriff (`HANDYTEST.md`, Abschnitt „LiteRT-LM: Regler und Token-Grenze“).
 - **Weiter in Phase 1 (nicht gebaut, je eigene Freigabe):** Standard-Engine und Rückfall (Stufe 2), Konfiguration über `server.py` (Stufe 3, laut Phase 0 nur für Engine-Werte sinnvoll, nicht für Sampling), Modellkatalog (4), Dashboard-Vergleich (5), Werkzeuge umstellen (6).
 
+## 04.12.2026 · AIUIheinz-Modelle · Auftrag Modelle LiteRT Auswahl, Punkt 1 (nur Dokumente)
+- `docs/MODELLQUELLEN.md` A2: Modelltabelle auf den Stand von Root (04.12.) gebracht (Qwen 3.5 4B und 0.8B, Gemma 4 12B mit Größe, Mindestversion und Widerspruch der Quellen, LFM, Ornith), Speicher-Hochrechnung ergänzt. Repository, Dateiname und Lizenz je Modell stehen als „nicht gelesen“: Hugging Face ist aus dem Container nicht erreichbar.
+- Nichts am Gerät geprüft; Tempo und Speicher von E4B und 12B sind Hochrechnungen.
+

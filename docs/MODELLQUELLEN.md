@@ -30,21 +30,27 @@ Gallery-Funktionen als Ideenquelle: Agent Skills (per URL ladbar, Community auf 
 
 **Beleg zum Modellfeld (`openai_server`, gelesen 03.12.2026):** Das Feld `model` hat das Format `model_id[,backend][,max_tokens]` (Beispiele `gemma4-12b,gpu` und `gemma4-12b,gpu,32768`). Damit sind **Backend (CPU, GPU, NPU) und Kontextlänge je Anfrage über das Modellfeld wählbar**, kein Neustart. Die frühere Vermutung in `SCHNITTSTELLEN.md` 2.1 („Suffix wählt offenbar das Backend“) ist damit durch die Doku belegt; die Doku nennt weiterhin keine Anfrageparameter wie Temperatur oder Stopp (Sonde bleibt offen).
 
-**Modelle für LiteRT-LM (Tabelle der Übersicht, Größe laut Google; Tempo-Zahlen dort stammen von anderen Geräten, nicht vom Pixel):**
-| Modell | Art | Größe | Anmerkung |
+**Modelle für LiteRT-LM (Stand 04.12.2026; Quellen: Google-Übersicht, Seite „Gemma 4“, Hugging-Face-Karten von `litert-community`, von Root gelesen; Größe laut Quelle; Tempo-Zahlen der Quellen stammen nicht vom Pixel; nichts am Gerät geprüft):**
+| Modell | Größe | Mindestversion `litert-lm` | Anmerkung |
 |---|---|---|---|
-| Gemma 4 E2B | Chat, multimodal | 2,6 GB | bei uns im Einsatz (`gemma4-e2b`) |
-| Gemma 4 E4B | Chat, multimodal | 3,7 GB | größer, langsamer |
-| Gemma 4 12B | Chat | in der Serverdoku als Beispiel (`gemma4-12b`), Größe nicht gelesen | Machbarkeit auf dem Pixel offen (Speicher) |
-| Gemma 3n E2B / E4B | Chat | 3,0 / 4,2 GB | Vorgänger |
-| Gemma 3 1B, Gemma 3 270M | Chat | 1,0 GB / klein | sehr klein |
-| Phi-4 mini | Chat | 3,9 GB | |
-| Qwen 2.5 1.5B / 0.5B, Qwen 3 0.6B, **Qwen 3 4B** | Chat | 1,6 / 0,5 / 0,6 GB, 4B ohne Größenangabe gelesen | Qwen 3 4B steht in der Sammlung Qwen Family |
-| DeepSeek R1 Distill Qwen 1.5B | Denkmodell | nicht gelesen | in der Sammlung GenAI |
-| MedGemma 2 E4B | Fachmodell Medizin | nicht gelesen | |
-| FunctionGemma 270M | Funktionsaufrufe | 0,3 GB | |
-| EmbeddingGemma 2 (740M, Text/Bild 440M, Text 270M) | Einbettung | 0,27 bis 0,74 GB | schon im Einsatz (Strang Embedding) |
-Nicht gefunden: Llama (nur Verweis in der Übersicht „Llama, Phi-4, Qwen and more“), SmolLM. Zusätzlich: **eigene Umwandlung** aus Hugging-Face-Modellen mit `litert-torch export_hf` nach `.litertlm` (Dokumentation „Convert PyTorch GenAI models“); ob das auf dem Handy oder nur am PC geht und wie gut Qwen- oder Llama-Modelle werden, ist nicht geprüft.
+| Gemma 4 E2B (`gemma4-e2b`) | 2,6 GB | läuft bei uns (0.20.1) | im Einsatz; am Pixel 13,2 T/s (GPU), 13,0 T/s (CPU) gemessen |
+| Gemma 4 E4B | 3,7 GB | laut Doku lauffähig | Doku-Benchmark (Galaxy S26 Ultra, GPU): E2B etwa 52, E4B etwa 22 T/s; **Hochrechnung** für den Pixel etwa 5 bis 6 T/s |
+| Gemma 4 12B (`gemma4-12b`) | rund 6,9 GB (Hauptdatei mit Bild und Audio) | 0.17 | **Widerspruch der Quellen:** die Hugging-Face-Karte nennt nur Desktop-GPUs und Macs als getestet; die Google-Seite „Gemma 4“ führt nur E2B und E4B (Größeres „bald“), die Serverdoku nennt 12B als Beispiel. Auf dem Pixel **zu prüfen**; Speicher siehe unten |
+| Qwen 3.5 4B | 4,1 GB (int8) | 0.15 | Umwandlung der Community; Karte nennt zwei 4B-spezifische Korrekturen |
+| Qwen 3.5 0.8B | 0,98 GB | 0.15 | sehr klein |
+| Qwen 3 4B | Größe nicht gelesen | nicht gelesen | Sammlung „Qwen Family“ |
+| Phi-4 mini | 3,9 GB | nicht gelesen | Google-Übersicht |
+| Gemma 3n E2B / E4B | 3,0 / 4,2 GB | nicht gelesen | Vorgänger |
+| Gemma 3 1B, Gemma 3 270M | 1,0 GB / klein | nicht gelesen | Rückfall für schwache Geräte Dritter |
+| Qwen 2.5 1.5B / 0.5B, Qwen 3 0.6B | 1,6 / 0,5 / 0,6 GB | nicht gelesen | klein |
+| FunctionGemma 270M | 0,3 GB | nicht gelesen | Funktionsaufrufe |
+| DeepSeek R1 Distill Qwen 1.5B | nicht gelesen | nicht gelesen | Denkmodell |
+| MedGemma 2 E4B | nicht gelesen | nicht gelesen | Fachmodell Medizin |
+| LFM 2.5 (Liquid, 230M bis 2,6B), Ornith 9B | je nach Datei | nicht gelesen | Community; Qualität auf Deutsch unbekannt, nachrangig |
+| EmbeddingGemma 2 (740M, Text/Bild 440M, Text 270M) | 0,27 bis 0,74 GB | nicht gelesen | schon im Einsatz (Strang Embedding) |
+**Noch zu klären je Modell (Auftrag „Modelle LiteRT Auswahl“ Punkt 1):** Repository und Dateiname für `litert-lm import --from-huggingface-repo …`, Lizenz. Beides ist hier **nicht gelesen** und wird erst eingetragen, wenn es an der Quelle steht (Hugging Face ist aus dem Container nicht erreichbar, der Entwickler oder Root liest es nach). Auf `huggingface.co/litert-community` liegen über 500 Einträge; **nicht jede Datei ist `.litertlm`** (ältere gehören zu anderen Laufzeiten): immer die Dateiendung prüfen. Nicht gefunden: Llama (nur Verweis in der Übersicht), SmolLM. Zusätzlich: **eigene Umwandlung** mit `litert-torch export_hf` nach `.litertlm`; ob das auf dem Handy oder nur am PC geht, ist nicht geprüft.
+
+**Speicher (Rechnung aus den Messwerten, `LITERT_STANDARD_PHASE0.md` Abschnitt 3):** Neben dem Modell legt die Engine Zwischenspeicher an, bei `gemma4-e2b` rund 1,8 GB zu 2,6 GB (etwa 70 %). **Hochrechnung** Gemma 4 12B: 6,9 plus rund 4,8 GB, zusammen etwa 11,7 GB, bei derzeit rund 11 bis 12 GB frei **nicht machbar** ohne weiteres Ausmisten; E4B etwa 6,3 GB.
 
 **Folgerung (vorläufig):** Qwen 2.5 3B (heutiger Standard auf Ollama) gibt es für LiteRT nicht als Fertigmodell; nächste Entsprechungen sind Qwen 3 4B und Qwen 2.5 1.5B oder Gemma 4 E2B/E4B. Welches Modell die Werkzeugaufgaben trägt, entscheidet ein Vergleich am Gerät.
 
