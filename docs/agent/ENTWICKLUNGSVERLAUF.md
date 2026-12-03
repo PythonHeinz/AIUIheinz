@@ -2075,3 +2075,7 @@ Rückmeldung nach Handytest (Pixel, 03.12.):
 - **Fallstrick wie in F:** Spuren innerhalb von `aendern()` je Spur frisch holen (`spur()` bereinigt bei jedem Aufruf).
 - **Tests:** neu `test_sequencer_auswahlrahmen_kopieren_schieben_tonhoehe`. Nur simuliert, nicht am Gerät getestet.
 
+## 03.12.2026 · AIUIheinz-Root (allgemeiner Chat) · Nachtrag zum Auftrag Modelle LiteRT
+- **Nur Dokumente.** `docs/agent/AUFTRAG_Modelle_LiteRT.md` um einen Nachtrag erweitert (Freigabe des Entwicklers 21:36): (A) installierte Version `litert-lm` **0.19.1**, laut Maintainerin im Issue #2080 wirken Sampler-Parameter ab **v0.20.0** (getestet mit C- und Android-Bibliothek, nicht mit `serve`), Update- und Retest-Schritte (erste Anfrage nach Neustart mit Temperatur 1,5), Modelle bleiben beim Update im Cache; (B) Speicher ausmisten nach der Entscheidung zur Standard-Engine (Bestandsaufnahme, Tabelle „genutzt von“, Löschen nur mit Freigabe).
+- **Hinweis:** Die Messungen in `SCHNITTSTELLEN.md` 2.2 tragen noch keine Versionsangabe; der Modelle-Strang trägt 0.19.1 nach. Der Kommentar des Entwicklers im Issue #2080 (PythonHeinz) wurde ohne Version gepostet; er ergänzt sie selbst.
+- Nichts am Gerät geprüft; die Angaben zum Thread stammen aus dem vom Entwickler eingefügten Text.

@@ -40,10 +40,50 @@ Reihenfolge nach Bedarf, jede Stufe einzeln, `bash tests/run_all.sh` grün, Hand
 - Eine native Android-App als Hülle (Dateizugriff, Wegfall von Termux) ist ein eigenes, späteres Thema und keine Voraussetzung. Beide Engines laufen weiter als Prozesse in Termux (`start.sh`).
 - Heinz-Ton und Persona bleiben Daten in `lib/personas.js`; nichts im Modell speichern.
 
+## Nachtrag 03.12.2026, 21:35 (Entwickler im Root-Chat, Freigabe zum Eintragen 21:36)
+Quelle für den Thread: Issue `google-ai-edge/LiteRT-LM` #2080 (vom Entwickler im Wortlaut eingefügt). Der Container erreicht das Handy nicht: alle Schritte am Gerät führt der Entwickler aus, du bereitest Befehle und Auswertung vor. Dieser Nachtrag ergänzt Phase 0 (Punkt 1 und 7 von Phase 1) und ersetzt die Aussage oben, der CPU-Pfad sei von dem Google-Ticket nicht betroffen: nach den späteren Berichten im Thread ist er es bei den älteren Versionen auch.
+
+### A Version prüfen, aktualisieren, Sampler neu messen (gehört zu Phase 0, Punkt 1 und 7)
+
+**Befund aus dem Thread (Issue #2080):**
+- Der Entwickler läuft mit **litert-lm 0.19.1** (Pixel 9 Pro, Termux). Die bisherigen Messungen in `SCHNITTSTELLEN.md` 2.2 (03.12., 19:48 und 21:10) haben **keine Versionsangabe**: nachtragen, ab jetzt jede Messung mit Version.
+- Die Maintainerin (nithyak0204, vor etwa einer Woche) nennt **v0.20.0** als Stand, in dem Sampler-Parameter einer Sitzung wirken: Sie werden beim Sitzungswechsel übernommen. Getestet hat sie mit der C-Bibliothek (macOS, CPU und GPU) und der Android-Bibliothek (Galaxy S24 Ultra, CPU und OpenCL-GPU), **nicht mit `litert-lm serve`**.
+- Ältere Versionen (0.14 bis 0.16) hielten den ersten Sampler fest, spätere Werte wurden ignoriert. Das erklärt unsere Messungen möglicherweise ganz (die erste Anfrage war Temperatur 0, also greedy).
+- Ein Fix für die NPU-Variante (#4563) ist im Thread erwähnt, sein Stand ist nicht bekannt.
+- Der Entwickler hat unter dem Account PythonHeinz einen Kommentar im Issue #2080 gepostet, **ohne Versionsangabe**. Er ergänzt 0.19.1 und meldet den Retest.
+
+**Schritte (Entwickler am Gerät, du lieferst die Befehle):**
+1. `litert-lm --version` (erwartet 0.19.1). Installationsweg klären: `pip show litert-lm`.
+2. Aktualisieren auf 0.20.0 oder neuer (pip: `pip install -U litert-lm`, uv: `uv tool upgrade litert-lm`; welcher Weg gilt, ist offen). Ob 0.20.0 für Termux (arm64) als Paket vorliegt, ist **nicht geprüft**.
+3. `pkill -f litert-lm`, mit `curl localhost:9379/v1/models` prüfen, dass der Server weg ist, dann `litert-lm serve --cors-origin http://localhost:3000` neu starten.
+4. Retest: **erste Anfrage nach dem Start** mit Temperatur 1,5, dann Seeds 1, 2, 3; danach eine Anfrage mit Temperatur 0 (greedy) und wieder Temperatur 1,5. Variieren die Antworten, wirken die Anfrage-Parameter über `serve`. Bleiben sie identisch, ist das ein neuer Befund zu `serve` (an Google zu melden, Text im Auftrag Punkt 7).
+5. Ergebnis mit Version und Datum in `SCHNITTSTELLEN.md` 2.2 und `lib/capabilities.json` nachtragen. Die Kennzeichnung „wirkt bei LiteRT-LM nicht“ erst nach dem Retest festlegen.
+
+**Modelle beim Update:**
+- Die Modelle liegen als Dateien im Cache (`~/.litert-lm/cache/huggingface/…`, siehe `TECHNIK.md`). Das Update ersetzt nur das Programm, **Gemma wird nicht neu installiert** (nicht selbst getestet: nach dem Update `curl localhost:9379/v1/models` prüfen; fehlt `gemma4-e2b`, neu importieren, `os.link`-Umgehung in `HANDYTEST.md` EM7).
+- Sicherung nur der kleinen `config.json` (Speicher ist knapp), nicht des Modellordners.
+
+### B Speicher ausmisten (neu, gilt nach der Entscheidung zur Standard-Engine)
+
+**Anlass:** Dem Entwickler wird der Speicherplatz am Handy knapp. Wenn die Standard-Engine wechselt, sollen nicht mehr benötigte Modelle deinstalliert werden.
+
+**Phase 0 (nur lesen, darf sofort starten):** Bestandsaufnahme als Befehle für den Entwickler:
+- freier Speicher (`df -h`), Größe von `~/.litert-lm` und des Ollama-Modellordners (`du -sh`);
+- `ollama list` (Name, Größe) und die Liste der LiteRT-LM-Modelle (`litert-lm list`, bitte in `litert-lm --help` bestätigen).
+
+**Auswertung (du, aus dem Repo):** Tabelle `Modell | Engine | Größe | genutzt von | Behalten oder Löschen`. Spalte „genutzt von“ aus dem Repo ermitteln: Standardkonfiguration und Zuordnung Modell zu Konfiguration (`STAND.md` 2r), Werkzeuge (Filter, Frag Heinz, Embedding, Bild lesen), Personas. Nichts davon aus dem Gedächtnis ergänzen.
+
+**Regeln:**
+- **Nichts löschen ohne ausdrückliche Freigabe des Entwicklers**, und nicht vor der Entscheidung zur Standard-Engine: Ollama bleibt das Labor.
+- Du lieferst nur die Löschbefehle (`ollama rm <modell>`; für LiteRT-LM den Befehl aus `litert-lm --help` belegen, sonst die Datei im Cache benennen). Der Entwickler führt sie am Handy aus.
+- Kandidaten prüfen, nicht annehmen: Ollama-Modelle mit Persona im Modelfile (`heinz-wilson`, `heinz-fakt`, laut `LOKALE_MODELLE.md` zu löschen), Einbettungsmodell `nomic-embed-text` (für Deutsch laut Messung ungeeignet), doppelte oder alte Quantisierungen, Modelle ohne Zuordnung.
+- Nach dem Löschen: Zuordnungen und Konfigurationen, die auf gelöschte Modelle zeigen, bereinigen (der Hinweis „Modell nicht installiert“ ist gebaut); Modellkatalog in `OLLAMA_UND_MODELLE.md` anpassen.
+- Berührt kein Fundament, solange nur Dokumente und Daten geändert werden.
+
 ## Offene Entscheidungen des Entwicklers (nach Phase 0)
 1. Soll LiteRT-LM Standard-Engine der Werkzeuge werden (global, oder je Werkzeug frei)?
 2. Reicht die LiteRT-Modellauswahl, oder bleibt Ollama für bestimmte Modelle Pflicht?
-3. Wie viele Modelle sollen fest installiert sein (Speicherplatz)?
+3. Wie viele Modelle sollen fest installiert sein (Speicherplatz; siehe Nachtrag B, Ausmisten)?
 4. Wie wichtig sind wirkende Regler bei LiteRT-LM (Heinz, Kreatives) gegenüber Tempo?
 
 ## Regeln
