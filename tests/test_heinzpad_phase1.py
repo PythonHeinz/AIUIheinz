@@ -625,6 +625,33 @@ for (const fk of [0.5, 2]) {
         finally:
             ctx.close()
 
+    def test_song_mehrfachauswahl_kopieren_wisch_und_beat(self):
+        ctx, page = self.seite()
+        page.set_viewport_size({"width": 803, "height": 426})
+        try:
+            page.click("#ansicht [data-a='song']"); page.wait_for_selector("#so-innen .so-zeile")
+            z0 = page.locator("#so-innen .so-zeile >> nth=0"); zk = lambda x: z0.click(position={"x": x, "y": 12}); blk = lambda: page.eval_on_selector_all("#so-innen .so-zeile >> nth=0 >> .so-blk", "e => e.length")
+            zk(132); zk(172); self.assertEqual(blk(), 2)
+            # Wisch (Finger zieht >8 px) setzt nichts
+            box = z0.bounding_box(); x0 = box["x"] + 112 + 40 * 9 + 10; y0 = box["y"] + 12
+            page.mouse.move(x0, y0); page.mouse.down(); page.mouse.move(x0 + 30, y0 + 2, steps=4); page.mouse.up(); self.assertEqual(blk(), 2)
+            # Mehrfachauswahl: beide Blöcke, kopieren, an Takt 6 einfügen
+            page.click("#so-multi"); zk(132); self.assertIn("2 blocks", page.inner_text("#so-sel-info"))
+            page.click("#so-kopieren"); page.click("#so-einfuegen"); zk(112 + 40 * 5 + 10); self.assertEqual(blk(), 4)
+            self.assertEqual(page.eval_on_selector_all("#so-innen .so-zeile >> nth=0 >> .so-blk", "e => e.map((x) => x.style.left)"), ["113px", "153px", "313px", "353px"])
+            page.click("#so-blkweg"); self.assertEqual(blk(), 2)   # alle gewählten (die eingefügten) entfernt
+            # Brücke: leere Spur 1 bekommt den Beat über die Clip-Länge
+            r = page.evaluate("""async () => {
+                const So = await import('/tools/heinzpad/ui/song.js'), S = await import('/tools/heinzpad/ui/state.js');
+                S.S.set.arr.spuren.forEach((x) => { x.bloecke = []; }); const m = S.S.set.patterns[S.S.set.aktiv]; m.spuren = [{ pad: 0, stumm: false, vol: 1, an: new Array(64).fill(false).map((_, i) => i % 4 === 0) }];
+                const d = new Float32Array(44100 * 4).map((_, i) => Math.sin(i / 20) * 0.5);
+                const a = await So.clipUebernehmen({ daten: d, rate: 44100, name: 'KI B', ki: true });
+                return { a, s1: S.S.set.arr.spuren[0].bloecke.length };
+            }""")
+            self.assertEqual(r["a"]["beat"], "P01"); self.assertGreaterEqual(r["s1"], 1)
+        finally:
+            ctx.close()
+
     def test_song_raster_ansicht(self):
         ctx, page = self.seite()
         page.set_viewport_size({"width": 803, "height": 426})   # Querformat = Arrangement-Studio
@@ -707,7 +734,7 @@ for (const fk of [0.5, 2]) {
                 const a = await So.clipUebernehmen({ daten: d, rate: 44100, name: 'KI X', ki: true });
                 return { a, spuren: S.S.set.arr.spuren.map((x) => x.bloecke.length), clips: S.S.set.clips.length };
             }""")
-            self.assertEqual(r["a"], {"spur": 2, "takt": 2}); self.assertEqual(r["spuren"][1], 1); self.assertEqual(r["clips"], 2)
+            self.assertEqual(r["a"], {"spur": 2, "takt": 2, "beat": None}); self.assertEqual(r["spuren"][1], 1); self.assertEqual(r["clips"], 2)
             page.click("#ansicht [data-a='looper']"); self.assertTrue(page.is_disabled("#lo-t2-song"))
             # Clip löschen (zweimal tippen)
             page.click("#ansicht [data-a='song']"); page.click("#so-pal .so-cl >> nth=1"); page.click("#so-clipweg"); page.click("#so-clipweg")

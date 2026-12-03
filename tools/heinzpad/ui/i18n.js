@@ -1,6 +1,8 @@
 /* tools/heinzpad/ui/i18n.js – Texte der Oberfläche, EN und DE (Format wie Heinz.t: D[lang][key]). */
 export const D = {
     en: {
+        muBeatFrage: 'FILL BEAT would replace your own steps. Tap again to confirm.',
+        soMulti: 'MULTI', soKopieren: 'COPY', soEinfuegen: 'PASTE', soAuswahlN: '{n} blocks selected', soMultiHinweis: 'Tap blocks to add or remove them.', soKopiert: '{n} block(s) copied. Tap PASTE, then a bar.', soEinfuegenHinweis: 'Tap a bar to paste {n} block(s) there.', soEingefuegt: '{n} block(s) pasted.', soBeatMit: 'Beat {p} was added to track 1.', 
         loKurzSet: 'SET', loKurzHits: '{n} hits', loKurzKein: 'NO PATTERN', loKurzBereit: 'READY', 
         soNurPattern: 'Track 1 takes only patterns (P01–P16). Pick an audio clip for tracks 2–8.', soNurClip: 'Tracks 2–8 take only audio clips. Patterns go on track 1.', soGrpPat: 'SEQUENCER PATTERNS', soGrpClips: 'AUDIO CLIPS', soGrpLeer: 'No clips yet. Record in the Looper or add a KI sound.', 
         muKiTitel: 'AI ASSISTANT',
@@ -73,6 +75,8 @@ export const D = {
         laden: 'Loading sounds …', ladenFehler: 'Some sounds could not be decoded.'
     },
     de: {
+        muBeatFrage: 'BEAT FÜLLEN würde deine eigenen Schritte ersetzen. Zum Bestätigen nochmal tippen.',
+        soMulti: 'MEHRFACH', soKopieren: 'KOPIEREN', soEinfuegen: 'EINFÜGEN', soAuswahlN: '{n} Blöcke gewählt', soMultiHinweis: 'Blöcke antippen, um sie zu- oder abzuwählen.', soKopiert: '{n} Block/Blöcke kopiert. EINFÜGEN tippen, dann einen Takt.', soEinfuegenHinweis: 'Takt antippen, um {n} Block/Blöcke dort einzufügen.', soEingefuegt: '{n} Block/Blöcke eingefügt.', soBeatMit: 'Beat {p} wurde auf Spur 1 mitgenommen.', 
         loKurzSet: 'SET', loKurzHits: '{n} Schläge', loKurzKein: 'KEIN MUSTER', loKurzBereit: 'BEREIT', 
         soNurPattern: 'Spur 1 nimmt nur Patterns (P01–P16). Für Spur 2–8 einen Audio-Clip wählen.', soNurClip: 'Spur 2–8 nehmen nur Audio-Clips. Patterns gehören auf Spur 1.', soGrpPat: 'SEQUENCER-PATTERNS', soGrpClips: 'AUDIO-CLIPS', soGrpLeer: 'Noch keine Clips. Im Looper aufnehmen oder KI-Klang hinzufügen.', 
         muKiTitel: 'KI-ASSISTENT',

@@ -730,3 +730,5 @@ Ich brauche die ganze Ausgabe (Aufbauzeit, Trefferzahlen, Kosinus-Werte).
 6. „Aus Chat“: Bilder aus Heinz Chat und Dashboard erscheinen; Antippen kopiert (Häkchen). Danach im Dashboard ☰ › Medien aufräumen: die Kopie im Studio bleibt.
 7. Einstellungen › Speicher: Größe, „Speicher dauerhaft anfordern“, „Ganze Bibliothek löschen“ (zweimal tippen). Kostengrenze 5 USD (wirkt erst, wenn das Studio Cloud-Modelle ruft).
 8. EN/DE, Hell/Dunkel, Tastatur offen (Höhe ca. 400 px).
+
+- HP1.50 Song: MEHRFACH an, Blöcke antippen (mehrere gewählt), KOPIEREN, EINFÜGEN, Takt antippen; Entfernen löscht alle gewählten. Seitlich/senkrecht wischen im Raster setzt keine Blöcke mehr. Looper → Song-Spur: Beat landet auf Spur 1 mit. Song-PLAY: nur der Song klingt. BEAT FÜLLEN fragt vor dem Überschreiben eigener Schritte.

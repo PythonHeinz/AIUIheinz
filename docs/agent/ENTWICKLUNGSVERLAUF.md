@@ -1951,3 +1951,13 @@ Wunsch des Entwicklers: kleine Anleitungen für ihn selbst im Wiki-Format, durch
 - Fundament nicht berührt (Hub: `studio` stand schon in `AREAS`). Handbuch-Kapitel folgt nach dem Handytest (`AUFTRAG_Studio.md`: erst nach Bestätigung am Handy).
 - **Tests:** `tests/test_studio.py` (9, davon Node-Test `tests/studio/formate.test.mjs`), in `run_all.sh`. Voller Lauf: im parallelen Lauf liefen zwei fremde Tests (`test_dictserver`, ein `test_pages`-Test) in Zeitüberschreitungen, einzeln grün; `test_rules` meldet nur lokale `__pycache__`-Dateien (nicht im Repo).
 - **Offen:** Handytest ST1 (Formatprobe, großes Foto, Export), danach 1b.
+
+### heinzPAD Song: Mehrfachauswahl, Kopieren/Einfügen, Wisch-Schutz, Beat-Mitnahme (Strang AIUIheinz-Soundboard)
+Rückmeldung nach Handytest (Pixel, 03.12.):
+- Song-Raster: neue Leiste MEHRFACH / KOPIEREN / EINFÜGEN. Mehrfach: Blöcke antippen wählt zu oder ab; Entfernen löscht alle gewählten; Kopieren legt sie in die Zwischenablage, EINFÜGEN + Takt antippen setzt sie mit gleichen Abständen (Spur verschiebt sich mit der angetippten Zeile, Pattern bleiben auf Spur 1, Clips auf Spur 2–8). Klonen nur bei genau einem Block.
+- Scrollen setzt nichts mehr: Tippen zählt nur, wenn der Finger <8 px wandert, <0,7 s dauert und nichts scrollt; `touch-action: pan-x pan-y` am Raster.
+- „Song übernehmen“ aus dem Looper nimmt jetzt den Sequencer-Beat (aktives Pattern, über die Clip-Länge wiederholt) auf Spur 1 mit, wenn Spur 1 leer und das Pattern belegt ist (vorher blieb er stumm, weil nie ein Pattern-Block im Song lag).
+- Song-PLAY stoppt vorher Beat, Looper-Spuren und Pad-Schleifen (Ursache für „es klingt etwas, obwohl der Song leer ist“: Looper-Beat/-Spur lief weiter).
+- „Beat füllen“ überschreibt eigene Schritte nur noch nach zweitem Tippen (Rückfrage), eigene Schritte = nicht vom letzten Beat.
+- Offen/nicht reproduziert: „Sequencer lädt immer wieder den Standard“ (siehe Rückfrage an den Nutzer).
+- Tests: 44 grün (simuliert).

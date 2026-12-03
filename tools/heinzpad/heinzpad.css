@@ -877,3 +877,14 @@ input.mu-pegel::-moz-range-thumb, #song .so-pegel::-moz-range-thumb { width: 14p
 }
 input.mu-pegel::-webkit-slider-thumb { width: 14px; height: 18px; margin-top: -5px; }
 input.mu-pegel { height: 18px; }
+
+/* Song: Auswahl-Leiste (Mehrfach, Kopieren, Einfügen) */
+.so-aktion { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 4px 0; }
+.so-aktion .pill { min-height: 34px; padding: 0 12px; }
+.so-sel-info { flex: 1 1 100%; font-size: .72rem; color: var(--sub); }
+.so-aktion .pill.on, .so-aktion .pill[aria-pressed="true"] { background: linear-gradient(#ffd27a, #e08a00) !important; color: #2c1a00 !important; }
+#so-matrix { touch-action: pan-x pan-y; }
+@media (orientation: landscape) { .so-sel-info { flex: 1 1 auto; } }
+#song .so-aktion .pill { border-radius: 4px; border: 1px solid #2d2c27; text-transform: uppercase; letter-spacing: .05em; font: 800 .66rem var(--font); color: #2c2a24; padding: 0 12px;
+    background: linear-gradient(#f4efe0, #b9b09a); box-shadow: 0 3px 0 #3b3a33, 0 5px 4px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.6); }
+#song .so-aktion .pill:disabled { opacity: .45; }

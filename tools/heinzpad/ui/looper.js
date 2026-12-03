@@ -203,7 +203,7 @@ export function init(oeffneMenue) {
     $('lo-t2-song').addEventListener('click', async () => {
         const s = L.t2; if (!s || !s.klangId) return;
         const sn = await clipUebernehmen({ daten: s.daten, rate: s.rate, name: s.name });
-        if (sn) msg(sn.spur ? t('loInSpur', { n: sn.spur, b: sn.takt }) : t('loInPalette'), '');
+        if (sn) msg((sn.spur ? t('loInSpur', { n: sn.spur, b: sn.takt }) : t('loInPalette')) + (sn.beat ? ' · ' + t('soBeatMit', { p: sn.beat }) : ''), '');
     });
     $('lo-vorschlag').addEventListener('click', () => { L.vi = (L.vi + 1) % BEGLEITUNG.length; zeichnen(); });
     $('lo-gen').addEventListener('click', generieren);

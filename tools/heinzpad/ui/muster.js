@@ -7,6 +7,7 @@ import { rolleVon, luckenAuftrag, ghostPruefen, variieren, akzenteAus } from '..
 
 const $ = (id) => document.getElementById(id);
 let seite = 0, alle = false, variante = 0, clearZeit = 0;
+let letzter = {}, beatFrageZeit = 0;   // zuletzt erzeugter Beat je Pattern/Pad (Schutz vor Überschreiben eigener Schritte)
 let ghost = null, ac = null;   // ghost: { art: 'var'|'luecken', seed, spuren: { pad: bool[32] } }
 const SICHTBAR = 5;
 const padName = (nr) => pad(nr).name || t('padNr', { n: nr + 1 });
@@ -233,8 +234,10 @@ export function init() {
     $('mu-beat').addEventListener('click', () => {
         const m = muster(), r = beatFuellen(bankPads().map((nr) => ({ nr, name: pad(nr).name, farbe: pad(nr).farbe })), m.schritte, variante);
         if (!Object.keys(r).length) { msg(t('muFuellenKeine'), 'warn'); return; }
-        variante++; ghost = null;
-        aendern(() => { Object.keys(r).forEach((nr) => { spur(+nr, true).an = r[nr]; }); }); zeichnen(); msg(t('muFuellenOk', { bpm: S.set.bpm }), '');
+        const eigene = Object.keys(r).some((nr) => { const sp = spur(+nr, false), alt = letzter[S.set.aktiv + ':' + nr]; return sp && sp.an.some(Boolean) && JSON.stringify(sp.an.slice(0, m.schritte)) !== alt; });   // Schritte, die nicht vom letzten Beat stammen
+        if (eigene && Date.now() - beatFrageZeit > 4000) { beatFrageZeit = Date.now(); msg(t('muBeatFrage'), 'warn'); return; }   // nichts Eigenes ohne Rückfrage überschreiben
+        beatFrageZeit = 0; variante++; ghost = null;
+        aendern(() => { Object.keys(r).forEach((nr) => { spur(+nr, true).an = r[nr]; letzter[S.set.aktiv + ':' + nr] = JSON.stringify(r[nr].slice(0, m.schritte)); }); }); zeichnen(); msg(t('muFuellenOk', { bpm: S.set.bpm }), '');
     });
     $('mu-var').addEventListener('click', () => variationBauen(++variante));
     $('mu-hum').addEventListener('click', () => { aendern((mm) => { mm.humanize = !mm.humanize; }); ghostLeiste(); msg(t(muster().humanize ? 'muHumAn' : 'muHumAus'), ''); });
