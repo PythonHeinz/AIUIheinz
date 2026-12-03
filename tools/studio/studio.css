@@ -1,12 +1,11 @@
 /* tools/studio/studio.css – nur was nur dieses Werkzeug braucht (Bühne, Dock, Raster, Tabelle). Alles Übrige kommt aus lib/core.css. Klassen mit Präfix st-. */
 .st-body { overflow: hidden; }
-.st { display: flex; flex-direction: column; height: calc(100dvh - 60px); max-width: 600px; margin: 0 auto; padding: 0 8px; }
+.st { position: fixed; top: 59px; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; max-width: 600px; margin: 0 auto; padding: 0 8px; box-sizing: border-box; }   /* fixed: füllt den sichtbaren Bereich; 100dvh war auf dem Pixel höher */
 .st [hidden], .sheet [hidden] { display: none !important; }   /* .fld, .pill und .st-row setzen display und würden das Attribut sonst überstimmen */
 .st-bar { display: flex; align-items: center; gap: 2px; flex: none; }
 .st-bar .ibtn:disabled { opacity: .3; }
 .st-bar .ibtn .i { width: 22px; height: 22px; }
 .st-name { flex: 1; min-width: 0; text-align: center; color: var(--sub); font-size: .8rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.st { position: relative; }
 .st .notice { position: absolute; left: 8px; right: 8px; top: 52px; z-index: 5; margin: 0; }
 .st-stage { position: relative; flex: 1; min-height: 120px; border-radius: 14px; background: #000; overflow: hidden; border: 1px solid var(--ol); }
 .st-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; display: block; }
@@ -23,7 +22,7 @@
 .st-chip { height: 32px; padding: 0 12px; border-radius: 99px; border: 1px solid var(--ol); background: var(--card); color: var(--txt); font-size: .78rem; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
 .st-chip.on { background: var(--acc); border-color: var(--acc); color: var(--onacc); }
 .st-chip .i { width: 16px; height: 16px; }
-.st-dock { flex: none; display: flex; gap: 4px; padding: 8px 0 max(10px, env(safe-area-inset-bottom)); overflow-x: auto; scrollbar-width: none; }
+.st-dock { flex: none; display: flex; gap: 4px; padding: 8px 0 max(22px, calc(env(safe-area-inset-bottom) + 16px)); overflow-x: auto; scrollbar-width: none; }
 .st-tool { flex: 1 0 44px; min-width: 44px; display: flex; flex-direction: column; align-items: center; gap: 2px; border: 0; background: none; color: var(--sub); font-size: .62rem; padding: 2px 0; cursor: pointer; }
 .st-tool .i { width: 44px; height: 44px; padding: 11px; border-radius: 50%; border: 1px solid var(--ol); background: var(--card); box-sizing: border-box; }
 .st-tool.on { color: var(--txt); }
