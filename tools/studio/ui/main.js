@@ -8,6 +8,7 @@ import { initEinstellungen, zeichneEinstellungen } from './einstellungen.js';
 import { initBuehne, oeffne } from './buehne.js';
 import { initDock, oeffneBlatt, schliesseBlaetter, beschrifte } from './dock.js';
 import { initElemente } from './elemente.js';
+import { initKi } from './ki.js';
 
 function applyI18n() {
     document.documentElement.lang = Heinz.lang;
@@ -19,7 +20,7 @@ function applyI18n() {
 (async function init() {
     Heinz.header({ sub: { en: D.en.sub, de: D.de.sub }, back: '/' });
     await ladeEinstellungen();
-    initBuehne(); initDock(); initBibliothek(); initBearbeiten(); initEinstellungen(); initElemente();
+    initBuehne(); initDock(); initBibliothek(); initBearbeiten(); initEinstellungen(); initElemente(); initKi();
     applyI18n();
     $('f-first').addEventListener('change', async (ev) => {
         const f = ev.target.files, { importiereDateien } = await import('./bibliothek.js');

@@ -5,7 +5,7 @@ Zusammengestellt aus `AUFTRAG_Studio.md` (Root-Strang, 30.11.2026), den Beschlü
 | Wunsch | Stand |
 |---|---|
 | Fotos aus der Galerie öffnen, bearbeiten, exportieren (Ablauf A) | gebaut, am Pixel bestätigt (03.12.) |
-| Bild gleich mit KI erzeugen und weiterbearbeiten (Ablauf B) | offen (KI-Etappe), Knopf zeigt Hinweis |
+| Bild gleich mit KI erzeugen und weiterbearbeiten (Ablauf B) | gebaut 03.12. (Blatt „KI“), nur simuliert getestet, Handytest ST2 offen |
 | Aussehen wie Heinz Chat/Dashboard, viel Schwarz, großes Bild mit Beschneidungsrahmen, unten Werkzeuge | gebaut, bestätigt |
 | Zuschneiden mit Seitenverhältnissen | gebaut, bestätigt |
 | Vektorformen (Rechteck, Ellipse, Linie, Pfeil), Text, Stift, Markierstift | gebaut, bestätigt |
@@ -20,8 +20,8 @@ Zusammengestellt aus `AUFTRAG_Studio.md` (Root-Strang, 30.11.2026), den Beschlü
 | Eigene Datenbank `heinz_studio`; Bilder aus dem Chat nur als Kopie | gebaut |
 | KI über Stapel eigener Fotos: beschreiben, Schlagwörter, klassifizieren, Text lesen, zählen; Ergebnis als Tabelle (CSV/JSON/Markdown); lokal zuerst, Cloud zuschaltbar; Kostenvorschau; Abbrechen und Fortsetzen | offen |
 | Metadaten mit KI (Titel, Schlagwörter, nach Ort und Datum gruppieren; Zählen und Gruppieren macht der Code) | offen |
-| Erzeugen und Bearbeiten mit KI (Bild plus Anweisung, nur Google; Format und Auflösung, Varianten, Wiederholen, Referenzbild, Vergleich, Verlauf, Galerie) | offen (nächste Etappe nach Farbe) |
-| Kosten je Lauf und Projekt sichtbar; Grenze je Lauf Standard 5 USD, blockierend, einstellbar | Grenze und Einstellung gebaut, Wirkung erst mit KI |
+| Erzeugen und Bearbeiten mit KI (Bild plus Anweisung, nur Google; Format und Auflösung, Varianten, Wiederholen, Referenzbild, Vergleich, Verlauf, Galerie) | Erzeugen, Ändern (nur Google), Format, Auflösung, Anzahl gebaut 03.12.; Referenzbild, Vergleich, Verlauf offen |
+| Kosten je Lauf und Projekt sichtbar; Grenze je Lauf Standard 5 USD, blockierend, einstellbar | gebaut 03.12. (Grenze blockiert; Summe je Projekt offen) |
 | Freistellen („alle Autos freigestellt“): zuerst Cloud, später Forschung zu lokalen Bildmodellen | offen |
 | Beschreibung der KI als Prompt für die KI (Objekte ersetzen, entfernen, freistellen) | offen, als einzelne KI-Funktion statt Rezept |
 | Rezepte (Workflows auf einen Knopf) | gestrichen (Entwickler 03.12.) |

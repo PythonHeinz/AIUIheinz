@@ -35,7 +35,7 @@ function zeichneListe() {
     const g = $('grid');
     g.innerHTML = S.liste.map((m) => {
         const u = m.thumb ? (urls.set(m.id, URL.createObjectURL(m.thumb)), urls.get(m.id)) : '';
-        return '<button type="button" class="st-th' + (m.id === S.auswahl ? ' on' : '') + '" data-id="' + Heinz.esc(m.id) + '" aria-label="' + Heinz.esc(m.name) + '"><img alt="" src="' + u + '"><span class="st-tag">' + Heinz.esc((m.format || '').toUpperCase()) + '</span></button>';
+        return '<button type="button" class="st-th' + (m.id === S.auswahl ? ' on' : '') + '" data-id="' + Heinz.esc(m.id) + '" aria-label="' + Heinz.esc(m.name) + '"><img alt="" src="' + u + '"><span class="st-tag">' + Heinz.esc((m.herkunft && m.herkunft.ki ? t('kiBadge') + ' · ' : '') + (m.format || '').toUpperCase()) + '</span></button>';
     }).join('');
     groesse().then((s) => {
         $('bib-info').textContent = s.anzahl ? t('bibInfo', { n: s.anzahl, mb: mb(s.bytes) }) : t('bibEmpty');

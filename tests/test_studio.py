@@ -387,6 +387,165 @@ class StudioTests(unittest.TestCase):
         finally:
             ctx.close()
 
+    # ---------- KI (Ablauf B), Anbieter simuliert ----------
+    MODEL = "models/gemini-3.1-flash-image"
+
+    def ki_page(self, online=True, key=True, antwort="bild", cap=None):
+        """Seite mit simuliertem Google (Modellliste und generateContent); liefert (ctx, page, aufrufe)."""
+        import base64
+        ctx = self.browser.new_context(viewport={"width": 426, "height": 803})
+        init = []
+        if online:
+            init.append("localStorage.setItem('heinz_online','true');")
+        if key:
+            init.append("localStorage.setItem('heinz_keys', JSON.stringify({google:'test-key'}));")
+        if cap is not None:
+            init.append("localStorage.setItem('heinz_studio_settings', JSON.stringify({maxMP:24,kostenGrenzeUsd:%s}));" % cap)
+        ctx.add_init_script(" ".join(init) if init else "0")
+        page = ctx.new_page()
+        self.errors = []
+        page.on("pageerror", lambda e: self.errors.append(str(e)))
+        aufrufe = []
+        bild = base64.b64encode(png(64, 48, (10, 200, 10))).decode()
+
+        def google(route):
+            req = route.request
+            if req.method == "GET":
+                route.fulfill(status=200, content_type="application/json", body=json.dumps({"models": [{"name": self.MODEL, "supportedGenerationMethods": ["generateContent"]}, {"name": "models/gemini-3-flash", "supportedGenerationMethods": ["generateContent"]}]}))
+                return
+            aufrufe.append(json.loads(req.post_data))
+            if antwort == "bild":
+                body = {"candidates": [{"content": {"parts": [{"text": "ok"}, {"inlineData": {"mimeType": "image/png", "data": bild}}]}}]}
+            else:
+                body = {"candidates": [{"content": {"parts": [{"text": "I cannot do that."}]}}]}
+            route.fulfill(status=200, content_type="application/json", body=json.dumps(body))
+        page.route("**/generativelanguage.googleapis.com/**", google)
+        page.goto(self.server.base + URL)
+        page.wait_for_selector("body[data-ready='1']")
+        return ctx, page, aufrufe
+
+    def ki_offen(self, page):
+        page.click("#b-empty-ai")
+        page.wait_for_function("document.getElementById('sh-ai').classList.contains('open')")
+        page.wait_for_function("document.getElementById('ki-model').value !== '' || document.getElementById('ki-kosten').textContent.length > 0")
+
+    def test_ai_is_grey_with_a_reason_without_online_or_key(self):
+        ctx, page, aufrufe = self.ki_page(online=False, key=False)
+        try:
+            self.ki_offen(page)
+            self.assertTrue(page.is_disabled("#ki-go"))
+            self.assertIn("Allow online", page.inner_text("#ki-kosten"))
+            ctx.close()
+            ctx, page, aufrufe = self.ki_page(online=True, key=False)
+            self.ki_offen(page)
+            self.assertTrue(page.is_disabled("#ki-go"))
+            self.assertIn("API key missing", page.inner_text("#ki-kosten"))
+            self.assertEqual(aufrufe, [])
+        finally:
+            ctx.close()
+
+    def test_ai_creates_an_image_labelled_and_saved_as_a_new_library_image(self):
+        ctx, page, aufrufe = self.ki_page()
+        try:
+            self.ki_offen(page)
+            page.wait_for_function("document.getElementById('ki-model').value.indexOf('flash-image') >= 0")
+            self.assertEqual(page.locator("#ki-model option").count(), 1, "only models that output images are offered")
+            page.fill("#ki-prompt", "A green square")
+            page.wait_for_function("!document.getElementById('ki-go').disabled")
+            self.assertIn("$0.0670", page.inner_text("#ki-kosten"))
+            self.assertIn("leaves this device", page.inner_text("#ki-leave"))
+            page.click("#ki-go")
+            page.wait_for_selector("#ki-res .st-th")
+            self.assertEqual(len(aufrufe), 1)
+            self.assertNotIn("inlineData", json.dumps(aufrufe[0]["contents"][0]["parts"]), "creating sends no picture")
+            self.assertIn("A green square", aufrufe[0]["contents"][0]["parts"][-1]["text"])
+            self.assertIn("Done", page.inner_text("#ki-msg"))
+            page.click("#ki-res .st-th")
+            page.wait_for_function("!document.getElementById('empty').offsetParent")
+            page.click("#b-lib")
+            self.assertEqual(page.locator("#grid .st-th").count(), 1)
+            self.assertIn("AI", page.inner_text("#grid .st-tag"))
+            meta = page.evaluate("""() => new Promise((ok) => { const r = indexedDB.open('heinz_studio'); r.onsuccess = () => { const q = r.result.transaction('meta').objectStore('meta').getAll(); q.onsuccess = () => ok(q.result); }; })""")
+            self.assertEqual(len(meta), 1)
+            self.assertTrue(meta[0]["herkunft"]["ki"])
+            self.assertEqual(meta[0]["herkunft"]["modell"], self.MODEL)
+            self.assertEqual(meta[0]["w"], 64)
+            self.assertEqual(self.errors, [])
+        finally:
+            ctx.close()
+
+    def test_ai_edits_the_open_image_and_keeps_the_original(self):
+        ctx, page, aufrufe = self.ki_page()
+        try:
+            self.lib(page)
+            page.click("[data-sheet='ai']")
+            page.wait_for_function("document.getElementById('ki-model').value.indexOf('flash-image') >= 0")
+            page.click("#ki-modus [data-m='bearbeiten']")
+            self.assertTrue(page.is_hidden("#row-aspect"))
+            page.fill("#ki-prompt", "Make it green")
+            page.wait_for_function("!document.getElementById('ki-go').disabled")
+            page.click("#ki-go")
+            page.wait_for_selector("#ki-res .st-th")
+            teile = aufrufe[0]["contents"][0]["parts"]
+            self.assertEqual(teile[0]["inlineData"]["mimeType"], "image/jpeg", "the open image goes out with the instruction")
+            self.assertEqual(teile[-1]["text"], "Make it green")
+            page.click("#ki-all")
+            page.wait_for_function("document.querySelectorAll('#ki-res .st-th.got').length === 1")
+            page.click("#sh-ai [data-close]"); page.click("#b-lib")
+            self.assertEqual(page.locator("#grid .st-th").count(), 2, "the result is a new image, the original stays")
+            self.assertEqual(self.errors, [])
+        finally:
+            ctx.close()
+
+    def test_ai_edit_needs_an_open_image_and_google(self):
+        ctx, page, aufrufe = self.ki_page()
+        try:
+            self.ki_offen(page)
+            page.click("#ki-modus [data-m='bearbeiten']")
+            self.assertIn("Open a picture first", page.inner_text("#ki-kosten"))
+            self.assertTrue(page.is_disabled("#ki-go"))
+            self.assertEqual(aufrufe, [])
+        finally:
+            ctx.close()
+
+    def test_ai_cost_limit_blocks_a_call_above_the_limit(self):
+        for cap, text in ((0.05, "above the limit"), (0, "limit is 0")):
+            ctx, page, aufrufe = self.ki_page(cap=cap)
+            try:
+                self.ki_offen(page)
+                page.wait_for_function("document.getElementById('ki-model').value.indexOf('flash-image') >= 0")
+                page.fill("#ki-prompt", "x")
+                page.wait_for_function("document.getElementById('ki-kosten').textContent.indexOf('Blocked') >= 0")
+                self.assertIn(text, page.inner_text("#ki-kosten"))
+                self.assertTrue(page.is_disabled("#ki-go"))
+                self.assertEqual(aufrufe, [])
+            finally:
+                ctx.close()
+        ctx, page, aufrufe = self.ki_page(cap=0.1)   # 2 Bilder zu 0,067 überschreiten 0,1, eines nicht
+        try:
+            self.ki_offen(page)
+            page.wait_for_function("document.getElementById('ki-model').value.indexOf('flash-image') >= 0")
+            page.select_option("#ki-n", "2")
+            page.wait_for_function("document.getElementById('ki-kosten').textContent.indexOf('Blocked') >= 0")
+            page.select_option("#ki-n", "1")
+            page.wait_for_function("!document.getElementById('ki-go').disabled")
+        finally:
+            ctx.close()
+
+    def test_ai_reports_a_refusal_without_a_picture(self):
+        ctx, page, aufrufe = self.ki_page(antwort="text")
+        try:
+            self.ki_offen(page)
+            page.wait_for_function("document.getElementById('ki-model').value.indexOf('flash-image') >= 0")
+            page.fill("#ki-prompt", "x")
+            page.wait_for_function("!document.getElementById('ki-go').disabled")
+            page.click("#ki-go")
+            page.wait_for_function("document.getElementById('ki-msg').textContent.length > 0")
+            self.assertIn("no image", page.inner_text("#ki-msg"))
+            self.assertEqual(page.locator("#ki-res .st-th").count(), 0)
+        finally:
+            ctx.close()
+
     def test_german_and_small_screen(self):
         ctx, page = self.open()
         try:
