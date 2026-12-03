@@ -252,6 +252,7 @@ function zurueckEbenen() {
     const mo = new MutationObserver(nachlauf);
     mo.observe($('menue'), { attributes: true, attributeFilter: ['hidden'] }); mo.observe($('editor'), { attributes: true, attributeFilter: ['hidden'] });
     document.querySelectorAll('#ansicht button').forEach((b) => b.addEventListener('click', () => setTimeout(nachlauf, 0)));
+    document.addEventListener('hp-pattern-oeffnen', (e) => { Muster.patternWaehlen(e.detail.p); Editor.schliessen(); S.ansicht = 'seq'; modus(); Muster.zeichnen(); });
     document.addEventListener('hp-looper-zeigen', () => setTimeout(nachlauf, 0));
 }
 

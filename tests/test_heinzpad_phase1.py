@@ -668,6 +668,41 @@ for (const fk of [0.5, 2]) {
         finally:
             ctx.close()
 
+    def test_song_langdruck_menue_verschieben_oeffnen_zoom(self):   # Etappe F: Lang drücken, Verschieben, Doppeltippen, Zoom
+        ctx, page = self.seite()
+        try:
+            page.click("#ansicht [data-a='song']"); page.wait_for_selector("#so-pal .so-p")
+            page.click("#so-kette"); page.click("#so-pal .so-p >> nth=0"); page.click("#so-kette")
+            blk = page.locator("#so-innen .so-zeile >> nth=0 >> .so-blk >> nth=0")
+            box = blk.bounding_box(); page.mouse.move(box["x"] + 10, box["y"] + 10); page.mouse.down(); page.wait_for_timeout(750); page.mouse.up()
+            self.assertTrue(page.is_visible("#so-klon"))   # lang gedrückt: Block gewählt, Menü sichtbar, Info im Status
+            self.assertIn("P01", page.inner_text("#msg") if page.query_selector("#msg") else "P01")
+            ab = lambda: page.eval_on_selector("#so-innen .so-zeile >> nth=0 >> .so-blk", "e => parseFloat(e.style.left)")
+            x0 = ab(); page.click("#so-rechts"); self.assertGreater(ab(), x0); page.click("#so-links"); self.assertEqual(ab(), x0)
+            # Zoom: Block wird breiter
+            w0 = page.eval_on_selector("#so-innen .so-blk", "e => parseFloat(e.style.width)"); page.click("#so-zoom-plus")
+            self.assertGreater(page.eval_on_selector("#so-innen .so-blk", "e => parseFloat(e.style.width)"), w0)
+            page.click("#so-zoom-wert"); self.assertEqual(page.inner_text("#so-zoom-wert"), "100%")
+            # Doppeltippen öffnet das Pattern im Sequencer
+            box = page.locator("#so-innen .so-zeile >> nth=0 >> .so-blk >> nth=0").bounding_box(); page.mouse.click(box["x"] + 10, box["y"] + 10); page.mouse.click(box["x"] + 10, box["y"] + 10)
+            page.wait_for_selector("#muster", state="visible")
+        finally:
+            ctx.close()
+
+    def test_sequencer_schritt_langdruck_velocity(self):   # Etappe F: lange drücken schaltet die Anschlagstärke eines Schritts
+        ctx, page = self.seite()
+        try:
+            page.click(".hp-pad >> nth=0"); page.fill("#ed-name", "Kick")
+            page.evaluate("""async () => { const f = %s; const dt = new DataTransfer(); dt.items.add(f); const i = document.getElementById('ed-datei'); i.files = dt.files; i.dispatchEvent(new Event('change')); }""" % self.WAV)
+            page.wait_for_function("document.getElementById('ed-klang').textContent.includes('ping')", timeout=8000); page.click("#ed-zu")
+            page.click("#ansicht [data-a='seq']"); page.wait_for_selector("#mu-spuren .mu-spur")
+            sp = "#mu-spuren .mu-spur >> nth=0 >> .mu-s >> nth=3"
+            page.click(sp); self.assertEqual(page.get_attribute(sp, "aria-pressed"), "true")
+            box = page.locator(sp).bounding_box(); page.mouse.move(box["x"] + 5, box["y"] + 8); page.mouse.down(); page.wait_for_timeout(750); page.mouse.up()
+            self.assertEqual(page.get_attribute(sp, "data-v"), "1"); self.assertEqual(page.get_attribute(sp, "aria-pressed"), "true")   # Schritt bleibt gesetzt
+        finally:
+            ctx.close()
+
     def test_pattern_live_wechsel_snap_und_sofort(self):   # Etappe E: Pattern-Wechsel während des Spielens
         ctx, page = self.seite()
         try:

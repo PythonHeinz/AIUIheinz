@@ -73,9 +73,21 @@ function wischenAnbinden() {
         const s0 = spur(+b.dataset.nr, false); if (s0 && s0.melodie) return;
         if (!malen.bewegt) { malen.bewegt = true; schrittSetzen(malen.start, malen.wert); } malen.zuletzt = b; schrittSetzen(b, malen.wert);
     });
+    // Lange drücken auf einen gesetzten Schritt: Anschlagstärke dieses Schritts weiterschalten (leise → mittel → laut)
+    let lang = null, langGemacht = false;
+    box.addEventListener('pointerdown', (e) => {
+        clearTimeout(lang); langGemacht = false; const b = e.target.closest && e.target.closest('.mu-s'); if (!b || !b.classList.contains('on')) return; const nr = +b.dataset.nr, idx = +b.dataset.i;
+        lang = setTimeout(() => {
+            if (!malen || malen.bewegt || malen.start !== b) return; const s0 = spur(nr, false); if (!s0 || s0.melodie) return;
+            const alt = s0.vel ? s0.vel[idx] || 3 : 3, neu = alt >= 3 ? 1 : alt + 1;
+            aendern(() => { const s2 = spur(nr, true); if (!s2.vel) s2.vel = new Array(64).fill(3); s2.vel[idx] = neu; }); gemaltZeit = performance.now(); langGemacht = true; malen = null; b.dataset.v = String(neu); zeichnen(); msg(t('muSchrittVel', { n: idx + 1, v: t('muVel' + neu) }), '');
+        }, 500);
+    });
+    ['pointerup', 'pointercancel'].forEach((n) => document.addEventListener(n, () => clearTimeout(lang)));
+    box.addEventListener('pointermove', () => { if (malen && malen.bewegt) clearTimeout(lang); });
     const ende = () => { if (malen && malen.bewegt) gemaltZeit = performance.now(); malen = null; };
     document.addEventListener('pointerup', ende); document.addEventListener('pointercancel', ende);
-    box.addEventListener('click', (e) => { if (performance.now() - gemaltZeit < 400) { e.stopPropagation(); e.preventDefault(); gemaltZeit = -1e9; } }, true);   // das Klick-Ereignis nach dem Wischen nicht noch mal umschalten
+    box.addEventListener('click', (e) => { if (langGemacht || performance.now() - gemaltZeit < 400) { e.stopPropagation(); e.preventDefault(); gemaltZeit = -1e9; langGemacht = false; } }, true);   // das Klick-Ereignis nach dem Wischen nicht noch mal umschalten
     document.querySelectorAll('#mu-vel [data-v]').forEach((e) => e.addEventListener('click', () => { velWahl = +e.dataset.v; velZeichnen(); }));
 }
 function bankPads() { const aus = []; for (let i = 0; i < GRENZEN.bank; i++) { const nr = padNr(i); if (pad(nr).klang) aus.push(nr); } return aus; }

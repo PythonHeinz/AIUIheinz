@@ -8,7 +8,7 @@ import * as B from '../mod/band.js';
 import { patternName, patternWaehlen } from './muster.js';
 
 const $ = (id) => document.getElementById(id);
-let CB = 40, OFF = 0;   // Breite einer Takt-Spalte in px; OFF = feste Spur-Kopfspalte (nur Hochformat)
+let CB = 40, OFF = 0, zoom = 1;   // Breite einer Takt-Spalte in px; OFF = feste Spur-Kopfspalte (nur Hochformat)
 const hoch = () => window.matchMedia('(orientation: portrait)').matches;
 let spurFrage = { i: -1, zeit: 0 };
 const offen = new Set();   // Spuren mit aufgeklappten Reglern (Hochformat)
@@ -36,7 +36,7 @@ function gebrauchteKlaenge() { const s = new Set(); arr().spuren.forEach((sp) =>
 
 /* ---- Raster zeichnen ---- */
 function raster() {
-    CB = hoch() ? 50 : 40; OFF = hoch() ? 84 : 112;
+    CB = (hoch() ? 50 : 40) * zoom; OFF = hoch() ? 84 : 112;
     const a = arr(), n = Math.min(ARR.takte, Math.max(32, laenge() + 16)), pats = S.set.patterns, cl = clips();
     const links = $('so-spuren'), innen = $('so-innen'); links.textContent = ''; innen.textContent = ''; links.classList.toggle('offen-an', offen.size > 0 && !hoch()); innen.style.width = OFF + n * CB + 'px';
     const mk = (txt, cls, label) => { const x = document.createElement('button'); x.type = 'button'; x.className = cls; x.textContent = txt; x.setAttribute('aria-label', label); x.title = label; return x; };
@@ -104,7 +104,7 @@ function raster() {
             const c = b.klang ? cl.find((x) => x.klang === b.klang) : null;
             d.classList.toggle('gew', sel.some((q) => q.spur === i && q.ab === b.ab)); d.textContent = b.klang ? (c ? c.name : '?') : patternName(b.p); d.classList.toggle('leer', !b.klang && !patternBelegt(pats[b.p])); z.appendChild(d);
         });
-        z.addEventListener('click', (e) => { if (bewegt()) return; const x = e.clientX - z.getBoundingClientRect().left - OFF; if (x < 0) return; platzieren(i, Math.floor(x / CB)); });
+        z.addEventListener('click', (e) => { if (performance.now() - langZeit < 600) { langZeit = -1e9; return; } if (bewegt()) return; const x = e.clientX - z.getBoundingClientRect().left - OFF; if (x < 0) return; platzieren(i, Math.floor(x / CB)); });
         innen.appendChild(z);
     });
     const kopf = document.createElement('div'); kopf.id = 'so-kopf'; kopf.className = 'so-kopf'; kopf.hidden = true; innen.appendChild(kopf);
@@ -120,6 +120,55 @@ function tippenAnbinden() {
     m.addEventListener('pointerdown', (e) => { tipp = { x: e.clientX, y: e.clientY, dx: 0, dy: 0, sl: m.scrollLeft, st: sc.scrollTop, t: performance.now() }; });
     m.addEventListener('pointermove', (e) => { if (tipp) { tipp.dx = e.clientX - tipp.x; tipp.dy = e.clientY - tipp.y; } });
     m.addEventListener('pointercancel', () => { tipp = { x: 0, y: 0, dx: 99, dy: 99, sl: 0, st: 0, t: 0 }; });
+    // Lange drücken auf einen Block: auswählen und das Block-Menü (◀ ▶ VERSCHIEBEN, DUPLIZIEREN, ENTFERNEN) zeigen
+    let lt = null;
+    m.addEventListener('pointerdown', (e) => {
+        clearTimeout(lt); const q = blockAn(e); if (!q || rec || laeuft || (e.pointerType === 'mouse' && e.button > 0)) return; const { spur, ab } = q;
+        lt = setTimeout(() => { if (bewegt() && performance.now() - tipp.t <= 700) return; langZeit = performance.now(); sel = [{ spur, ab }]; gew = sel[0]; raster(); klonLeiste(); blockInfo(); }, 500);
+    });
+    ['pointerup', 'pointercancel', 'pointermove'].forEach((n) => m.addEventListener(n, () => { if (n !== 'pointermove' || (tipp && (Math.abs(tipp.dx) > 8 || Math.abs(tipp.dy) > 8))) clearTimeout(lt); }));
+    // Doppeltippen auf einen Block: Pattern im Sequencer bzw. Clip im Werk-Editor öffnen
+    let letzter = { t: 0, spur: -1, ab: -1 };
+    m.addEventListener('click', (e) => {
+        const q = blockAn(e); if (!q || rec || laeuft) return; const { spur, ab } = q, jetzt = performance.now();
+        if (jetzt - letzter.t < 380 && letzter.spur === spur && letzter.ab === ab) { letzter.t = 0; blockOeffnen(spur, ab); } else letzter = { t: jetzt, spur, ab };
+    });
+    // Zwei-Finger-Zoom (Berührung); die Tasten − / + und Strg+Mausrad ergänzen es
+    let pinch = null; const dist = (ts) => Math.hypot(ts[0].clientX - ts[1].clientX, ts[0].clientY - ts[1].clientY);
+    m.addEventListener('touchstart', (e) => { if (e.touches.length === 2) pinch = { d: dist(e.touches), z: zoom }; }, { passive: true });
+    m.addEventListener('touchmove', (e) => { if (pinch && e.touches.length === 2) { e.preventDefault(); zoomSetzen(pinch.z * dist(e.touches) / pinch.d, true); } }, { passive: false });
+    m.addEventListener('touchend', () => { if (pinch) { pinch = null; langZeit = performance.now(); } });
+    m.addEventListener('wheel', (e) => { if (e.ctrlKey) { e.preventDefault(); zoomSetzen(zoom * (e.deltaY < 0 ? 1.15 : 1 / 1.15)); } }, { passive: false });
+}
+let langZeit = -1e9;
+function blockAn(e) {   // Block unter dem Finger (Zeile + Takt) oder null
+    const z = e.target.closest && e.target.closest('.so-zeile'); if (!z) return null; const x = e.clientX - z.getBoundingClientRect().left - OFF; if (x < 0) return null;
+    const spur = +z.dataset.spur, sp = arr().spuren[spur], i = sp ? arrBlockBei(sp, Math.floor(x / CB), bpm(), clips()) : -1; return i >= 0 ? { spur, ab: sp.bloecke[i].ab } : null;
+}
+function zoomSetzen(z, fein) {
+    const neu = Math.max(0.5, Math.min(3, Math.round(z * (fein ? 20 : 4)) / (fein ? 20 : 4))); if (neu === zoom) return;
+    const m = $('so-matrix'), mitte = (m.scrollLeft + m.clientWidth / 2 - OFF) / CB; zoom = neu; raster(); klonLeiste(); m.scrollLeft = Math.max(0, OFF + mitte * CB - m.clientWidth / 2);
+    $('so-zoom-wert').textContent = Math.round(zoom * 100) + '%';
+}
+function blockInfo() {   // Was steckt im gewählten Block? (z. B. warum P01 stumm bleibt)
+    const g = gewaehlt(); if (!g) return;
+    if (g.b.klang) { const c = clips().find((x) => x.klang === g.b.klang); msg(t('soBlkClip', { n: c ? c.name : '?', b: g.b.ab + 1, l: bl(g.b) }), ''); return; }
+    const m = S.set.patterns[g.b.p]; if (!m) return; let schlaege = 0, ohne = 0, stumm = 0;
+    m.spuren.forEach((sp) => { const h = (sp.an || []).slice(0, m.schritte).filter(Boolean).length; if (!h) return; schlaege += h; if (sp.stumm) stumm++; const pd = S.set.pads[String(sp.pad)]; if (!(pd && pd.klang)) ohne++; });
+    msg(t('soBlkPat', { p: patternName(g.b.p), b: g.b.ab + 1, h: schlaege }) + (ohne ? ' ' + t('soBlkOhne', { n: ohne }) : '') + (stumm ? ' ' + t('soBlkStumm', { n: stumm }) : '') + (!schlaege ? ' ' + t('soBlkLeer') : ''), ohne || stumm || !schlaege ? 'warn' : '');
+}
+function blockOeffnen(spur, ab) {
+    const b = arr().spuren[spur].bloecke.find((x) => x.ab === ab); if (!b) return;
+    if (b.p !== undefined) document.dispatchEvent(new CustomEvent('hp-pattern-oeffnen', { detail: { p: b.p } }));
+    else if (b.klang) { pin = { klang: b.klang }; zeichnen(); $('so-werk-auf').click(); }
+}
+function blockSchieben(d) {
+    const g = gewaehlt(); if (!g || sel.length !== 1 || rec || laeuft) return; if (g.sp.sperre) { msg(t('soGesperrt', { n: gew.spur + 1 }), 'warn'); return; }
+    const alt = g.sp.bloecke.slice(), neu = Object.assign({}, g.b, { ab: g.b.ab + d });
+    g.sp.bloecke = g.sp.bloecke.filter((x) => x !== g.b);
+    if (!arrSetzen(g.sp, neu, bpm(), clips())) { g.sp.bloecke = alt; msg(t('soPasstNicht'), 'warn'); return; }
+    gew = sel[0] = { spur: gew.spur, ab: neu.ab }; sichern(); zeichnen(); msg(t('soVerschoben', { b: neu.ab + 1 }), '');
+    const m = $('so-matrix'), x = OFF + neu.ab * CB; if (x < m.scrollLeft + OFF || x > m.scrollLeft + m.clientWidth - 2 * CB) m.scrollLeft = Math.max(0, x - OFF - CB);
 }
 function auswaehlen(spur, ab, zusatz) {
     const i = sel.findIndex((q) => q.spur === spur && q.ab === ab);
@@ -161,7 +210,7 @@ function klonLeiste() {
     $('so-kopieren').disabled = !sel.length; $('so-einfuegen').disabled = !ablage.length; $('so-einfuegen').classList.toggle('on', einfuegen); $('so-einfuegen').setAttribute('aria-pressed', einfuegen ? 'true' : 'false');
     $('so-sel-info').textContent = einfuegen ? t('soEinfuegenHinweis', { n: ablage.length }) : sel.length > 1 ? t('soAuswahlN', { n: sel.length }) : multi ? t('soMultiHinweis') : '';
     if (!g) return;
-    const eins = sel.length === 1; $('so-klon-go').disabled = $('so-klon-ende').disabled = $('so-klon-n').disabled = !eins;
+    const eins = sel.length === 1; $('so-klon-go').disabled = $('so-klon-ende').disabled = $('so-klon-n').disabled = $('so-links').disabled = $('so-rechts').disabled = !eins;
     $('so-klon-info').textContent = eins ? t('soKlonInfo', { n: bl(g.b), b: g.b.ab + 1 }) : t('soAuswahlN', { n: sel.length }); $('so-klon-go').textContent = t('soKlon', { n: Math.max(1, +$('so-klon-n').value || 1) });
 }
 function ketteInfo() {   // Spur 1 als lesbare Kette: P01×2 → P02 → P03
@@ -325,6 +374,8 @@ export function init() {
     $('so-klon-plus').addEventListener('click', () => { $('so-klon-n').value = String(Math.min(ARR.takte, (+$('so-klon-n').value || 1) + 1)); klonLeiste(); });
     $('so-klon-n').addEventListener('input', klonLeiste);
     tippenAnbinden();
+    $('so-links').addEventListener('click', () => blockSchieben(-1)); $('so-rechts').addEventListener('click', () => blockSchieben(1));
+    $('so-zoom-minus').addEventListener('click', () => zoomSetzen(zoom / 1.25)); $('so-zoom-plus').addEventListener('click', () => zoomSetzen(zoom * 1.25)); $('so-zoom-wert').addEventListener('click', () => zoomSetzen(1));
     $('so-multi').addEventListener('click', () => { multi = !multi; if (!multi && sel.length > 1) { sel = sel.slice(-1); gew = sel[0]; raster(); } klonLeiste(); });
     $('so-kopieren').addEventListener('click', () => {
         const a = arr(); ablage = sel.map((q) => { const b = a.spuren[q.spur].bloecke.find((x) => x.ab === q.ab); return b ? { spur: q.spur, ab: b.ab, klang: b.klang, blk: JSON.parse(JSON.stringify(b)) } : null; }).filter(Boolean);

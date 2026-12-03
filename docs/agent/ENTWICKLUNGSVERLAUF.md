@@ -2046,3 +2046,12 @@ Rückmeldung nach Handytest (Pixel, 03.12.):
 - Export-Blatt: „Metadaten im Export“ Keine (Standard) / Behalten / Ändern; Formular aus dem Original vorbelegt; Ort nur mit Häkchen. Nur JPEG; ZIP bleibt ohne Metadaten.
 - Tests: Node `exifschreiben` (Rückleseprobe über `liesMeta`), Browsertest Export. Nicht am Gerät getestet (Handytest ST5).
 - Offen: IPTC/XMP, Metadaten im ZIP.
+
+## 03.12.2026 · AIUIheinz-Soundboard · heinzPAD Etappe F (Gesten)
+- **Lange drücken auf einen Song-Block** (500 ms, ohne Wischen): wählt den Block, zeigt die Aktionsleiste mit **◀ ▶** (Block um einen Takt verschieben, überschreibt wie beim Setzen), DUPLIZIEREN, ENTFERNEN und eine **Infozeile** (Pattern, Takt, Schläge; Warnung bei Spuren ohne Klang, stummen Spuren oder leerem Pattern). Kein Ziehen zum Verschieben, weil es mit dem Scrollen kollidiert.
+- **Doppeltippen auf einen Block:** Pattern öffnet im SEQ (`hp-pattern-oeffnen`), Clip im Werk-Editor.
+- **Zoom im Song-Raster:** Tasten − / 100 % / + (Faktor 0,5 bis 3), Zwei-Finger-Zoom (Touch-Ereignisse, `touchmove` nicht passiv) und Strg+Mausrad; der Bildausschnitt bleibt mittig. Zoomen bleibt damit immer möglich (Festlegung des Entwicklers).
+- **SEQ-Schritt lange drücken:** schaltet die Anschlagstärke dieses Schritts weiter (leise → mittel → laut); danach folgt kein Umschalten per Klick (`langGemacht`).
+- **Fallstrick:** `muster()` bereinigt bei jedem Aufruf und liefert ein neues Objekt; Spuren darum innerhalb von `aendern()` neu holen, nie vorher zwischenspeichern. Blöcke haben kein Zeigerziel (`pointer-events`), der Block unter dem Finger wird aus Zeile und Takt berechnet (`blockAn`).
+- **Tests:** 2 neue Browsertests (Block-Menü, Verschieben, Zoom, Doppeltippen; Schritt-Langdruck), alle 50 grün. Nur simuliert, nicht am Gerät getestet. Offen: Auswahlrahmen im SEQ, Einzelschritt-Tonhöhe.
+

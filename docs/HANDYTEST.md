@@ -773,6 +773,8 @@ Ich brauche die ganze Ausgabe (Aufbauzeit, Trefferzahlen, Kosinus-Werte).
 7. Fehlerfall: Modell entladen oder Engine stoppen: nach drei Fehlern in Folge hält der Lauf an und meldet es.
 
 - HP1.53 Etappe E: SEQ, PLAY läuft; anderes Pattern im Auswahlfeld wählen. SNAP an: Auswahl blinkt, Wechsel am Taktende; SNAP aus: sofort. Das neue Pattern beginnt vorn. Nur simuliert getestet.
+- HP1.54 Etappe F: SONG, einen Block 0,5 s lang gedrückt halten (nicht wischen). Block ist gewählt, Infozeile nennt Pattern, Schläge und ggf. „Spur(en) ohne Klang“. ◀ ▶ verschiebt um einen Takt. Zweimal schnell tippen öffnet Pattern (SEQ) bzw. Clip (Werk-Editor). Nur simuliert getestet.
+- HP1.55 Etappe F: SONG zoomen mit − / + und mit zwei Fingern; Antippen und Scrollen funktionieren in jedem Zoom. SEQ: gesetzten Schritt lange drücken schaltet leise/mittel/laut. Nur simuliert getestet.
 
 ## ST5 Bildstudio, Metadaten schreiben (Strang AIUIheinz-Studio, 03.12.2026; nur simuliert getestet)
 1. `git pull`, `bash start.sh`, Bildstudio, Pixel-Foto öffnen › Export-Blatt › „Metadaten im Export“ (JPEG).

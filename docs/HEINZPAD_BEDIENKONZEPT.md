@@ -63,3 +63,6 @@ E. Pattern-Wechsel live (Pad-Reihe, Taktende).
 4. Auswahlrahmen im Sequencer (Schritte/Takte wählen, verschieben, kopieren).
 5. Doppeltippen auf Block: öffnet Pattern im SEQ bzw. Clip im Werk-Editor.
 6. Zwei-Finger-Zoom im Song-Raster.
+7. **Zoomen muss immer möglich bleiben** (Festlegung des Entwicklers, 03.12.2026): Song-Raster mit Tasten − / + und Zwei-Finger-Zoom, SEQ mit den vorhandenen Zoomtasten; kein Bedienelement darf Zoomen sperren.
+
+**Stand:** Punkte 1, 2, 3 (Anschlagstärke), 5, 6 und 7 umgesetzt (Etappe F); Punkt 4 und Tonhöhe je Einzelschritt offen.
