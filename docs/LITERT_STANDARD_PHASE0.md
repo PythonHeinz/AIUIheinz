@@ -4,22 +4,19 @@ Strang AIUIheinz-Modelle, Auftrag `agent/AUFTRAG_Modelle_LiteRT.md`. Messwerte s
 
 ## 1 Sampler (Temperatur, Seed, Top-K) bei `litert-lm serve`
 
-| Frage | Ergebnis (03.12.2026) |
+**Aufgelöst (03.12.2026, 22:36):** Die Regler wirken. Der Server ergänzt fehlende Sampler-Felder mit `top_k` 1 (greedy); wer `temperature` oder `seed` ohne `top_k` schickt, bekommt immer denselben Text. Mit `top_k` 40 variierten die Texte bei Temperatur 1,5, derselbe Seed gab denselben Text, Temperatur 0 den bekannten Greedy-Text. `max_tokens` wird nicht gelesen, nur `max_completion_tokens` (60 gesendet, 60 erhalten). Die Konfigurationsdatei gilt für `run`, nicht für das Sampling von `serve`. Belege und Quellen: `SCHNITTSTELLEN.md` 2.2 („KORREKTUR und Auflösung“). Die ersten Messungen und die Vermutung „`serve` reicht die Felder nicht weiter“ waren falsch.
+
+| Frage | Ergebnis |
 |---|---|
-| Wirken `temperature` und `seed` aus der Anfrage? | Nein, weder in 0.19.1 noch in 0.20.1 (je mehrere Anfragen, identische Texte). |
-| Wirken sie aus `~/.litert-lm/config.json` (`default`)? | Bisher nein (Temperatur 2, `top_k` 100, auch mit `backend` `cpu`; 0.20.1). |
-| Liest `serve` die Datei überhaupt? | Ja, beim Laden der Engine: `max_num_tokens` 60 führt zu HTTP 500 „Failed to allocate tensors“. |
-| Liest `serve` die Datei je Anfrage neu? | Nein; Änderung ohne Neustart blieb ohne Wirkung (die Engine ist nach der ersten Anfrage geladen). |
+| Wirken `temperature`, `top_p`, `top_k`, `seed` aus der Anfrage? | Ja, mit `top_k` > 1 in der Anfrage; ohne `top_k` ergänzt der Server 1. |
+| Gilt `max_tokens`? | Nein; `max_completion_tokens` gilt. |
+| Wirken die Sampler-Werte aus `config.json` bei `serve`? | Nein (nur bei `run`); Engine-Werte (Backend, `max_num_tokens`) werden gelesen, beim Laden der Engine. |
+| Gilt der Stand auch für 0.19.1? | Ja, gleicher Code; das Update war für diese Frage nicht nötig. |
+| Offen | `stop`, `response_format`, `system`-Rolle, Streaming (Quellcode lesen, danach Gegenprobe). |
 
-Offen: `seed` und `top_p` in der Datei, Eintrag `models.<id>`, ob `backend` `cpu` wirklich greift, Gegenprobe in der Gallery.
+## 2 Rückfrage an Google: entfällt
 
-## 2 Entwurf für die Rückfrage an Google (vom Entwickler einzustellen)
-
-Ziel: `google-ai-edge/LiteRT-LM`, im Ticket #2080 oder als neues Issue.
-
-> `litert-lm serve` (0.20.1, Android arm64 / Termux, Pixel 9 Pro, Modell gemma4-e2b): Sampler-Parameter haben keine Wirkung. Fünf Anfragen an `/v1/chat/completions` mit `temperature` 1,5 und 0 sowie `seed` 1 bis 4 liefern denselben Text. Auch mit `~/.litert-lm/config.json` (`{"default":{"backend":"cpu","temperature":2,"top_k":100}}`, Server neu gestartet) bleibt der Text gleich, obwohl die Datei gelesen wird (`max_num_tokens` 60 lässt das Laden der Engine scheitern). Erwartet: `temperature`, `top_p`, `top_k`, `seed` und `stop` aus der Anfrage oder wenigstens aus der Datei wirken. Frage: Werden die Werte an die Engine weitergereicht, und gilt der Fix aus 0.20.0 auch für `serve`?
-
-(Text vor dem Einstellen mit dem Entwickler prüfen.)
+Der Entwurf ist zurückgezogen, es liegt kein Fehler bei Google. Der Entwickler hat im Ticket #2080 unter PythonHeinz bereits einen Kommentar gepostet (Angabe der Version fehlte): dort ist eine kurze Richtigstellung sinnvoll („`serve` ergänzt fehlendes `top_k` mit 1; mit `top_k` in der Anfrage wirken Temperatur und Seed“).
 
 ## 3 Speicher: Bestandsaufnahme (Nachtrag B, Entwickler 03.12.2026, 22:02)
 
@@ -62,14 +59,14 @@ Aufbau: Dashboard, Person Heinz, ein Satz („Erkläre in fünf Sätzen, wie ein
 - **Qualität (Urteil des Entwicklers: „hammermäßig gut“ für Gemma; Sichtung der Texte):** Gemma erklärt kurz den Kreislauf mit Kompressor, Kondensator und Verdampfer sachlich richtig und im Ton der Person Heinz, hält aber „fünf Sätze“ nicht ein (sieben). Qwen enthält sachliche Fehler („Magnetrohrkühlung für den Herd“, „Luft zu wärmen“). Ein Satz, ein Thema: noch kein Qualitätsvergleich im Sinne des Auftrags (Punkt 5, Handyliste), sondern ein erster Eindruck.
 - **Folgerung (vorläufig, nur aus dieser Messung):** Für kurze Erklärungen auf Deutsch ist `gemma4-e2b` über LiteRT-LM bei Tempo und Inhalt vorn; die Entscheidung zur Standard-Engine trifft der Entwickler nach Phase 0.
 
-**Backend-Vergleich (Entwickler, 22:23 bis 22:29):** Dashboard mit Backend CPU (einfacher Modellname): 12,3 T/s (erster Lauf nach Umstellung, Start 9,9 s, Modell lädt) und **13,0 T/s, Start 1,1 s** (zweiter Lauf, 451 Eingabetoken, Antwort wortgleich mit dem ersten Lauf), gegenüber GPU 13,2 T/s, Start 3,6 s. Die Antwortsprache (Systemprompt „Antworte auf Deutsch.“ hinter englischem Persona-Text) hat `gemma4-e2b` bei einer deutschen Frage zweimal ignoriert („Dude, …“, Englisch); mit „Antwort auf Deutsch“ in der Nutzernachricht kam Deutsch („Digger, …“). Qwen 2.5 3B und Gemma 2 2B halten sich laut Entwickler an die Oberflächensprache (nicht gemessen). Direktmessung am Server mit den Namen `gemma4-e2b`, `,cpu`, `,gpu`: Einzelheiten und Befunde (u. a. `max_tokens` wirkt nicht, die GPU ist nicht schneller) in `SCHNITTSTELLEN.md` 2.2.
+**Backend-Vergleich (Entwickler, 22:23 bis 22:29):** Dashboard mit Backend CPU (einfacher Modellname): 12,3 T/s (erster Lauf nach Umstellung, Start 9,9 s, Modell lädt) und **13,0 T/s, Start 1,1 s** (zweiter Lauf, 451 Eingabetoken, Antwort wortgleich mit dem ersten Lauf), gegenüber GPU 13,2 T/s, Start 3,6 s. Die Antwortsprache (Systemprompt „Antworte auf Deutsch.“ hinter englischem Persona-Text) hat `gemma4-e2b` bei einer deutschen Frage zweimal ignoriert („Dude, …“, Englisch); mit „Antwort auf Deutsch“ in der Nutzernachricht kam Deutsch („Digger, …“). Qwen 2.5 3B und Gemma 2 2B halten sich laut Entwickler an die Oberflächensprache (nicht gemessen). Direktmessung am Server mit den Namen `gemma4-e2b`, `,cpu`, `,gpu`: Einzelheiten und Befunde (u. a. die GPU ist nicht schneller; „`max_tokens` wirkt nicht“ ist durch die falsche Feldbezeichnung erklärt, richtig ist `max_completion_tokens`, siehe Abschnitt 1) in `SCHNITTSTELLEN.md` 2.2.
 
 ## 5 Zwischenempfehlung und offene Punkte (Stand 03.12.2026, 22:31)
 
 Aus den Messungen dieses Abends (alle Einzelmessungen, Pixel 9 Pro) und dem Praxiseindruck des Entwicklers (er arbeitet seit Wochen mit dem Dashboard; sein Urteil: Gemma über LiteRT-LM „revolutionär“ gegenüber Ollama, deckt sich mit den Zahlen):
 
 - **Spricht für LiteRT-LM als Offline-Basis der Werkzeuge:** rund viermal so hohes Tempo wie Qwen 2.5 3B auf Ollama (13 gegen 3 T/s), kürzerer Start, bessere Antworten im Test (Abschnitt 4), kleiner Speicherbedarf (2,4 GB plus Einbettung 462 MB), Einbettung läuft (768 Werte), Bild lesen bestätigt (30.11.).
-- **Spricht dagegen oder braucht eine Lösung:** `temperature`, `seed` und `max_tokens` wirken bei `serve` nicht (Anfrage und, soweit gemessen, Datei); Regler müssen bei LiteRT-LM als „wirkt nicht“ gekennzeichnet werden (Phase 1, Fundament). Sprachvorgabe im Systemprompt wird von Gemma 4 E2B weniger beachtet (Maßnahme im Dashboard-Strang: Vorgabe in die Nutzernachricht). Ollama bleibt Labor (Regler, Modellauswahl).
+- **Spricht dagegen oder braucht eine Lösung:** **Korrektur 22:36:** `temperature`, `top_p`, `top_k`, `seed` und `max_completion_tokens` wirken bei `serve` aus der Anfrage (Bedingung: `top_k` mitsenden, `max_completion_tokens` statt `max_tokens`); `providers.js` muss dafür angepasst werden (Phase 1, Fundament, nur mit Freigabe). Regler müssen bei LiteRT-LM nicht als „wirkt nicht“ gekennzeichnet werden; die Konfigurationsdatei dient nicht dem Sampling. Sprachvorgabe im Systemprompt wird von Gemma 4 E2B weniger beachtet (Maßnahme im Dashboard-Strang: Vorgabe in die Nutzernachricht). Ollama bleibt Labor (Regler, Modellauswahl).
 - **Entscheidung beim Entwickler:** Standard-Engine der Werkzeuge (global oder je Werkzeug), Reihenfolge Phase 1. Die vier Fragen stehen in `agent/AUFTRAG_Modelle_LiteRT.md`.
 - **Noch nicht erledigt aus Phase 0:** Punkt 2 (weitere Anfragefelder `system`, `stop`, `response_format`, `stream` bei `serve`; `max_tokens` ist geklärt), Punkt 3 (Zeit bis zum ersten Zeichen, Speicher bei zwei Modellen, Wärme, Gemma E4B), Punkt 4 (Modellverfügbarkeit, Quellen prüfen), Punkt 5 als Handyliste (Frag Heinz, Filter, Bild lesen), Punkt 6 (Funktionsumfang: JSON, Bild, Audio, Denken, Funktionsaufruf). Vergleich mit `gemma2:2b` ausgelassen (Entscheidung des Entwickler 22:31, Praxiseindruck reicht).
-- **Zu erledigen vom Entwickler:** Rückfrage an Google (Entwurf in Abschnitt 2) einstellen, falls er will.
+- **Zu erledigen vom Entwickler:** Rückfrage an Google (entfällt, Abschnitt 2) einstellen, falls er will.
