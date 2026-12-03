@@ -893,3 +893,7 @@ input.mu-pegel { height: 18px; }
 .so-dup { flex: 1 1 100%; display: flex; gap: 6px; margin: 0; align-items: center; } .so-dup[hidden] { display: none; }
 .so-kettezeile { margin: 0 0 6px; flex-wrap: nowrap; gap: 8px; align-items: center; } .so-kettezeile .pill { flex: 0 0 auto; min-height: 36px; font-size: .74rem; } #so-kette-info { flex: 1 1 auto; min-width: 0; font: 600 .7rem var(--mono); color: var(--sub); overflow-wrap: anywhere; }
 #song .so-kettezeile .pill { border-radius: 4px; border: 1px solid #2d2c28; background: linear-gradient(#bfbfbd, #a6a6a4); color: #25251f; font-weight: 800; box-shadow: 0 3px 0 #3b3a33; } #song .so-kettezeile .pill.on { background: linear-gradient(#ffd070, #e8981c); color: #3a2100; }
+
+/* Etappe E: vorgewähltes Pattern blinkt bis zum Taktende */
+@keyframes hp-wartet { 50% { box-shadow: 0 0 0 3px #ffb000, 0 0 12px #ffb000; } }
+#mu-pat.wartet { animation: hp-wartet .7s steps(2, jump-none) infinite; }

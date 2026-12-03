@@ -6,7 +6,7 @@ import { HeinzProviders as PV } from '../../../lib/providers.js';
 import { rolleVon, luckenAuftrag, ghostPruefen, variieren, akzenteAus } from '../mod/kimuster.js';
 
 const $ = (id) => document.getElementById(id);
-let ablageTakt = null, seite = 0, alle = false, variante = 0, clearZeit = 0;
+let wartend = null, ablageTakt = null, seite = 0, alle = false, variante = 0, clearZeit = 0;
 let letzter = {}, beatFrageZeit = 0;   // zuletzt erzeugter Beat je Pattern/Pad (Schutz vor Überschreiben eigener Schritte)
 let ghost = null, ac = null;   // ghost: { art: 'var'|'luecken', seed, spuren: { pad: bool[32] } }
 const SICHTBAR = 5;
@@ -27,7 +27,7 @@ export function patternWaehlen(i) {
 function patternListe() {
     const sel = $('mu-pat'); muster();
     sel.textContent = ''; S.set.patterns.forEach((m, i) => { const o = document.createElement('option'); o.value = String(i); o.textContent = patternName(i) + (patternBelegt(m) ? ' \u25CF' : ''); sel.appendChild(o); });
-    sel.value = String(S.set.aktiv);
+    sel.value = String(wartend !== null ? wartend : S.set.aktiv);
 }
 function patternDuplizieren() {
     muster(); const frei = S.set.patterns.findIndex((m, i) => i !== S.set.aktiv && !patternBelegt(m));
@@ -36,11 +36,21 @@ function patternDuplizieren() {
     patternWaehlen(frei); msg(t('muPatKopiert', { p: patternName(frei) }), '');
 }
 /** Was der Takt-Geber spielt: das Muster, bei offener Vorschau mit den Ghost-Schritten (sie klingen live mit). */
-function spielMuster() {
-    const m = muster(); if (!ghost) return m;
+/** Pattern live wechseln: mit SNAP am Taktende (der Wunsch blinkt bis dahin), ohne SNAP sofort; läuft nichts, wird gleich umgeschaltet. */
+export function patternLive(i) {
+    if (!(i >= 0 && i < PATTERNS)) return;
+    if (!K.musterLaeuft() || K.songLaeuft() || i === S.set.aktiv) { wartend = null; patternWaehlen(i); return; }
+    wartend = i; liveAnzeige();
+}
+function liveAnzeige() { const sel = $('mu-pat'); if (sel) { sel.classList.toggle('wartet', wartend !== null); if (wartend !== null) $('mu-status').textContent = t('muLiveWartet', { p: patternName(wartend), w: S.set.quant ? t('muLiveTakt') : t('muLiveJetzt') }); } }
+function liveUmschalten() { const i = wartend; wartend = null; S.set.aktiv = i; ghost = null; muster(); sichern(); document.dispatchEvent(new Event('hp-pattern-gewechselt')); setTimeout(() => { if (!$('muster').hidden) zeichnen(); }, 0); }
+function spielMuster(rel) {
+    let neu = false;
+    if (wartend !== null && rel !== undefined && (!S.set.quant || rel % 16 === 0)) { liveUmschalten(); neu = true; }
+    const m = muster(); if (!ghost) return neu ? Object.assign({}, m, { neuAb: true }) : m;
     const spuren = m.spuren.map((s) => (ghost.spuren[s.pad] ? Object.assign({}, s, { an: ghost.spuren[s.pad] }) : s));
     Object.keys(ghost.spuren).forEach((k) => { if (!spuren.some((s) => s.pad === +k)) spuren.push({ pad: +k, stumm: false, an: ghost.spuren[k] }); });
-    return Object.assign({}, m, { spuren });
+    return Object.assign({}, m, { spuren }, neu ? { neuAb: true } : {});
 }
 function aendern(fn) { fn(muster()); sichern(); }
 let velWahl = 3, malen = null, gemaltZeit = -1e9;   // velWahl: Anschlagstärke für neu gesetzte Schritte (1 leise · 2 mittel · 3 laut)
@@ -212,9 +222,9 @@ export function init() {
     wischenAnbinden(); velZeichnen();
     $('mu-okt-minus').addEventListener('click', () => { tonWahl = Math.max(-12, tonWahl - 12); klavierZeichnen(); });
     $('mu-okt-plus').addEventListener('click', () => { tonWahl = Math.min(12, tonWahl + 12); klavierZeichnen(); });
-    $('mu-pat').addEventListener('change', () => { patternWaehlen(+$('mu-pat').value); zeichnen(); });
+    $('mu-pat').addEventListener('change', () => { patternLive(+$('mu-pat').value); zeichnen(); });
     $('mu-dup').addEventListener('click', () => { patternDuplizieren(); zeichnen(); });
-    K.setzeMuster(() => (S.set ? spielMuster() : null), (nr) => { const p = pad(nr), b = p.klang ? K.gepuffert(p.klang) : null; return b ? { pad: p, buf: b } : null; });
+    K.setzeMuster((rel) => (S.set ? spielMuster(rel) : null), (nr) => { const p = pad(nr), b = p.klang ? K.gepuffert(p.klang) : null; return b ? { pad: p, buf: b } : null; });
     $('mu-play').addEventListener('click', () => {
         if (K.musterLaeuft() && !K.songLaeuft()) { K.musterStopp(); zeichnen(); return; }   // läuft nur der Song, startet der Knopf das Pattern (Song hält an)
         K.starten(); document.dispatchEvent(new Event('hp-quelle-start'));   // Song aus: es klingt immer nur eine Quelle

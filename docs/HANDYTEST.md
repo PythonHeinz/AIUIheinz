@@ -770,3 +770,4 @@ Ich brauche die ganze Ausgabe (Aufbauzeit, Trefferzahlen, Kosinus-Werte).
 6. Personen: das Modell soll sie nur allgemein beschreiben (nicht benennen); bitte melden, wenn ein Modell es doch tut.
 7. Fehlerfall: Modell entladen oder Engine stoppen: nach drei Fehlern in Folge hält der Lauf an und meldet es.
 
+- HP1.53 Etappe E: SEQ, PLAY läuft; anderes Pattern im Auswahlfeld wählen. SNAP an: Auswahl blinkt, Wechsel am Taktende; SNAP aus: sofort. Das neue Pattern beginnt vorn. Nur simuliert getestet.

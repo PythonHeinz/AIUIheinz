@@ -54,7 +54,7 @@ function musterSchritt(s, t) {
         const r = songFn(s - tr.musterAb), mine0 = tr;
         if (!r) { setTimeout(() => { if (tr === mine0 && tr.song) musterStopp(); }, Math.max(0, (t - ctx.currentTime) * 1000)); return; }
         liste = r.liste || [{ muster: r.muster, idx: r.idx, vol: 1 }]; idx = liste.length ? liste[0].idx : 0; pos = r.pos;
-    } else { const m = musterFn && musterFn(); if (!m) return; idx = (s - tr.musterAb) % m.schritte; liste = [{ muster: m, idx, vol: 1 }]; }
+    } else { const m = musterFn && musterFn(s - tr.musterAb); if (!m) return; if (m.neuAb) tr.musterAb = s; idx = (s - tr.musterAb) % m.schritte; liste = [{ muster: m, idx, vol: 1 }]; }   // neuAb: anderes Pattern beginnt hier bei Schritt 1
     const mine = tr;
     liste.forEach(({ muster: m, idx: ix, spur }) => {
         if (m.spuren.length) m.spuren.forEach((sp) => {

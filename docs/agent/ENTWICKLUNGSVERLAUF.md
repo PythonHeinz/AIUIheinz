@@ -2006,9 +2006,18 @@ Rückmeldung nach Handytest (Pixel, 03.12.):
 - **Tests:** `tests/studio/ki.test.mjs` (6) und 6 Browsertests in `tests/test_studio.py` mit simuliertem Google (grau ohne Online/Schlüssel, Erzeugen und Kennzeichnung, Ändern mit Originalbild, Grenze 0,05/0/0,1, Ablehnung). Nicht am Gerät getestet.
 - **Bewusst offen:** Hinweis „nicht mehr fragen“ (`heinz_bild_ok`) wird nicht benutzt, der Hinweis steht immer sichtbar über dem Knopf; Preis für OpenRouter-Bildmodelle bleibt „unbekannt“ (die Modelldaten liegen im Fundament-Cache); Referenzbild, Vergleich, Verlauf. Danach: Stapel.
 
+<<<<<<< HEAD
 ## 03.12.2026 – Bildstudio: Stapel mit KI (Strang AIUIheinz-Studio)
 - **Gebaut:** Blatt „Stapel mit KI“ (Bibliothek › Knopf; `tools/studio/ui/stapel.js`, Logik `mod/stapel.js`). Fotos der Bibliothek wählen, Aufgabe: beschreiben, Schlagwörter, mit eigenen Klassen einordnen (Klasse „none“ als Rest), Text lesen, zählen (das Modell listet, der Code zählt). Ein Foto je Anfrage (`HeinzProviders.chat` mit Bild, JSON-Schema, Temperatur 0, Foto auf 1024 px verkleinert, Ortsdaten entfallen). Gerät zuerst (LiteRT-LM, dann Ollama, dann eigene lokale Engines; Modelle, die Bilder nicht lesen, werden ausgeblendet), Cloud je Lauf zuschaltbar mit Hinweis „Foto verlässt das Gerät“, Schätzung vorab und der blockierenden Grenze der Einstellungen (Start gesperrt über der Grenze, Grenze 0 sperrt, unbekannter Preis zweiter Tipp, während des Laufs hält ein Foto an, das die Grenze überschritte).
 - **Lauf fortsetzbar:** Zustand nach jedem Foto in `kv` `stapel:letzter` (ein letzter Lauf), Pause, App schließen, „Fortsetzen (noch n)“ macht nur den Rest; Fehlgeschlagene werden beim Fortsetzen wiederholt; nach drei Fehlern in Folge hält der Lauf an. Ergebnis als Tabelle mit Auswertung (Verteilung, Häufigkeit, Summe, vom Code gezählt) und Export CSV (RFC 4180), JSON, Markdown, Kopieren. Keine Personenerkennung (Anweisung im Systemtext, Hinweis im Blatt).
 - **Tests:** `tests/studio/stapel.test.mjs` (7) und 5 Browsertests mit simuliertem Ollama (Einordnen mit Zählen und CSV, Pause und Fortsetzen nach Neuladen, drei Fehler, Parameter und Personenregel, Cloud-Sperre durch die Grenze). Nicht am Gerät getestet.
 - **Offen:** mehrere gespeicherte Läufe (heute nur der letzte), Stapel über die Metadaten (EXIF), Stapel-ZIP, Preis für OpenRouter, Messwerte lokaler Modelle (Dauer je Foto) nach ST3.
 
+=======
+
+## 03.12.2026, AIUIheinz-Soundboard: Etappe E (Pattern live wechseln)
+- Im Sequencer wechselt die Pattern-Auswahl (`mu-pat`) während des Spielens live (`patternLive`): SNAP an = am Taktende (Auswahl blinkt, Status „P02 als Nächstes – wechselt am Taktende“), SNAP aus = ab dem nächsten Schritt. Das neue Pattern beginnt bei Schritt 1 (`neuAb` in `K.setzeMuster`, Engine setzt `musterAb` neu; `holen(rel)` bekommt den Schrittzähler). Im Song-Betrieb und im Stillstand gilt der alte Direktwechsel.
+- Fallstrick: Kommentare (`//`) nie mitten in eine Zeile mit weiterem Code setzen; `node --check` auf `.mjs`-Kopie prüft Module (auf `.js` meldet es nichts).
+- Tests: 48 grün, nur simuliert; ab und zu fällt in der Gesamt-Suite ein Test einmalig durch (nicht reproduzierbar, ca. 1 von 5 Läufen).
+- Gesamt-Suite: `test_modelle` war seit dem heinzPAD-Hardware-Umbau rot (Kopf `#app-header` ist dort ausgeblendet); Test wartet jetzt auf `state="attached"`. `test_wissen` (Strang Wissen/Frag Heinz) schlägt auch auf dem Stand vor dem heutigen heinzPAD-Strang fehl, nicht angefasst. `__pycache__`-Reste in `tools/` lassen `test_rules` im Container rot werden (vorher löschen).
+>>>>>>> 9591466 (heinzPAD Etappe E: Pattern live wechseln (SNAP: Taktende, sonst sofort); test_modelle an ausgeblendeten Kopf angepasst; Doku)

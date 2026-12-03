@@ -668,6 +668,30 @@ for (const fk of [0.5, 2]) {
         finally:
             ctx.close()
 
+    def test_pattern_live_wechsel_snap_und_sofort(self):   # Etappe E: Pattern-Wechsel während des Spielens
+        ctx, page = self.seite()
+        try:
+            page.click("#ansicht [data-a='seq']"); page.wait_for_selector("#muster", state="visible")
+            aktiv = lambda: page.evaluate("async () => (await import('/tools/heinzpad/ui/state.js')).S.set.aktiv")
+            page.click("#play"); page.wait_for_function("document.getElementById('mu-play').classList.contains('lauf')", timeout=6000)
+            page.evaluate("async () => { (await import('/tools/heinzpad/ui/state.js')).S.set.quant = true; }")
+            page.select_option("#mu-pat", "1")
+            self.assertEqual(aktiv(), 0)   # SNAP an: wartet bis zum Taktende
+            for _ in range(30):   # ein Takt bei 120 BPM = 2 s; großzügig warten
+                if aktiv() == 1: break
+                page.wait_for_timeout(200)
+            self.assertEqual(aktiv(), 1)
+            page.evaluate("async () => { (await import('/tools/heinzpad/ui/state.js')).S.set.quant = false; }")
+            page.select_option("#mu-pat", "2")   # ohne SNAP: sofort (nächster Schritt)
+            for _ in range(15):
+                if aktiv() == 2: break
+                page.wait_for_timeout(200)
+            self.assertEqual(aktiv(), 2)
+            page.click("#stop")
+            page.select_option("#mu-pat", "3"); self.assertEqual(aktiv(), 3)   # steht still: gleich umgeschaltet
+        finally:
+            ctx.close()
+
     def test_sequencer_start_haelt_song_an(self):   # Etappe A: es klingt immer nur eine Quelle
         ctx, page = self.seite()
         page.set_viewport_size({"width": 803, "height": 426})
