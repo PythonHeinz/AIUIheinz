@@ -25,6 +25,29 @@ Stand: 09.11.2026. Strang „AIUIheinz-Modelle“. Reine Recherche und Planungsg
 
 Gallery-Funktionen als Ideenquelle: Agent Skills (per URL ladbar, Community auf GitHub), Thinking Mode, Prompt Lab, Mobile Actions (FunctionGemma 270M), Audio Scribe, Ask Image, Benchmark. Die Gallery-App selbst lässt sich von unserer Seite nicht ansprechen; die Modelldateien und `litert-lm` schon.
 
+## A2 LiteRT-LM: Dokumentation und verfügbare Modelle (Stand 03.12.2026; Root, aus den Google-Seiten und der Hugging-Face-Übersicht gelesen, nichts am Gerät geprüft)
+**Dokumentation (Google, englisch):** Übersicht `developers.google.com/edge/litert-lm/overview` (Tabelle der unterstützten Modelle mit Tempo je Gerät), CLI: `…/cli` mit Unterseiten `installation`, `usage`, `configuration`, `model_management`, `openai_server`; API: `api_overview`, `python`, `android` (Kotlin), `swift`, `js`, `flutter`, `cpp`, `embedding_models`, `file_builder`; Modelle: `models/gemma-4`; Anleitung: `tutorials/convert-and-run` (eigene Modelle umwandeln); Umwandlung: `developers.google.com/edge/litert/conversion/pytorch/genai` (`litert-torch export_hf`). Quellcode und Build-Anleitung: GitHub `google-ai-edge/LiteRT-LM`. Modelle: `huggingface.co/litert-community`.
+
+**Beleg zum Modellfeld (`openai_server`, gelesen 03.12.2026):** Das Feld `model` hat das Format `model_id[,backend][,max_tokens]` (Beispiele `gemma4-12b,gpu` und `gemma4-12b,gpu,32768`). Damit sind **Backend (CPU, GPU, NPU) und Kontextlänge je Anfrage über das Modellfeld wählbar**, kein Neustart. Die frühere Vermutung in `SCHNITTSTELLEN.md` 2.1 („Suffix wählt offenbar das Backend“) ist damit durch die Doku belegt; die Doku nennt weiterhin keine Anfrageparameter wie Temperatur oder Stopp (Sonde bleibt offen).
+
+**Modelle für LiteRT-LM (Tabelle der Übersicht, Größe laut Google; Tempo-Zahlen dort stammen von anderen Geräten, nicht vom Pixel):**
+| Modell | Art | Größe | Anmerkung |
+|---|---|---|---|
+| Gemma 4 E2B | Chat, multimodal | 2,6 GB | bei uns im Einsatz (`gemma4-e2b`) |
+| Gemma 4 E4B | Chat, multimodal | 3,7 GB | größer, langsamer |
+| Gemma 4 12B | Chat | in der Serverdoku als Beispiel (`gemma4-12b`), Größe nicht gelesen | Machbarkeit auf dem Pixel offen (Speicher) |
+| Gemma 3n E2B / E4B | Chat | 3,0 / 4,2 GB | Vorgänger |
+| Gemma 3 1B, Gemma 3 270M | Chat | 1,0 GB / klein | sehr klein |
+| Phi-4 mini | Chat | 3,9 GB | |
+| Qwen 2.5 1.5B / 0.5B, Qwen 3 0.6B, **Qwen 3 4B** | Chat | 1,6 / 0,5 / 0,6 GB, 4B ohne Größenangabe gelesen | Qwen 3 4B steht in der Sammlung Qwen Family |
+| DeepSeek R1 Distill Qwen 1.5B | Denkmodell | nicht gelesen | in der Sammlung GenAI |
+| MedGemma 2 E4B | Fachmodell Medizin | nicht gelesen | |
+| FunctionGemma 270M | Funktionsaufrufe | 0,3 GB | |
+| EmbeddingGemma 2 (740M, Text/Bild 440M, Text 270M) | Einbettung | 0,27 bis 0,74 GB | schon im Einsatz (Strang Embedding) |
+Nicht gefunden: Llama (nur Verweis in der Übersicht „Llama, Phi-4, Qwen and more“), SmolLM. Zusätzlich: **eigene Umwandlung** aus Hugging-Face-Modellen mit `litert-torch export_hf` nach `.litertlm` (Dokumentation „Convert PyTorch GenAI models“); ob das auf dem Handy oder nur am PC geht und wie gut Qwen- oder Llama-Modelle werden, ist nicht geprüft.
+
+**Folgerung (vorläufig):** Qwen 2.5 3B (heutiger Standard auf Ollama) gibt es für LiteRT nicht als Fertigmodell; nächste Entsprechungen sind Qwen 3 4B und Qwen 2.5 1.5B oder Gemma 4 E2B/E4B. Welches Modell die Werkzeugaufgaben trägt, entscheidet ein Vergleich am Gerät.
+
 ## B Cloud, gratis, ohne Konto und ohne Key
 | Quelle | Zugang | Umfang | Schnittstelle | Datenschutz |
 |---|---|---|---|---|
