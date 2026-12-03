@@ -2,6 +2,8 @@
 
 Angelegt 03.12.2026 im Root-Strang, Entscheidung des Entwicklers (21:14: „Jetzt erstmal diese gesamte Konzeption an den Strang Modelle“). Startsatz: „AIUIheinz-Modelle: nach `docs/agent/AUFTRAG_Modelle_LiteRT.md`.“ Grundlage: `docs/KONZEPT.md` Abschnitt 24 (diese Konzeption), der Entwurf aus einem allgemeinen Chat (Stand 03.12.2026, Messwerte darin stammen vom Entwickler, nicht im Repo geprüft), `docs/SCHNITTSTELLEN.md` (2.1 bis 2.3, 3, Messungen 03.12.2026), `docs/MODELLQUELLEN.md` A2, `docs/LOKALE_MODELLE.md`, `docs/agent/AUFTRAG_Anbieter.md`.
 
+Folgeauftrag 04.12.2026: Modellauswahl, Stufen-Tests und Aufräumen der Ollama-Modelle in `docs/agent/AUFTRAG_Modelle_LiteRT_Auswahl.md`.
+
 ## Ziel
 Klären und belegen, ob **LiteRT-LM** die **Offline-Basis** für alle Werkzeuge werden soll (Frag Heinz, Filter, Einbettung, Bild lesen, später Studio und andere), während **Ollama** das **Labor** bleibt (große Modellauswahl, Regler, Experimente, Heinz mit Ton). Das Dashboard behält alle Engines. Erst nach der Messung entscheidet der Entwickler über die Standard-Engine.
 
