@@ -46,3 +46,20 @@ E. Pattern-Wechsel live (Pad-Reihe, Taktende).
 - Song Spur 1: reine Kette (MPC/SP) oder Kette **und** Timeline-Ansicht daneben?
 - Pattern-Wechsel live: sofort, am Taktende oder beides?
 - Looper-Beat-Spur entfernen (empfohlen) oder behalten?
+
+## Nachtrag 03.12.2026: Gesten und Bearbeitung aus den Manuals (Prüfung)
+
+**Gefunden in den Manuals (und bisher nicht übernommen):**
+- MPC (Touchscreen): Antippen wählt, Doppeltippen öffnet Einstellungen oder die Detailansicht; Ziehen über Noten wählt mehrere (Auswahlrahmen); gewählte Noten lassen sich mit NUDGE verschieben (mit/ohne Raster), TRANSPOSE, Start/Ende ändern; Radierer-Werkzeug; Zwei-Finger-Zoom; Marken in der Wellenform ziehen; Funktionen Duplicate, Double Length, Trim, Delete Bars, Erase (nach Spur/Pad).
+- Digitakt (Taster): kurz auf einen Trig = löschen, länger halten = Trig zum Bearbeiten wählen (Lange-Drücken-Geste); mehrere Trigs halten + RECORD = kopieren, anderen Trig halten + STOP = einfügen (relative Lage bleibt); Halten + Drehregler = Parameter-Lock pro Schritt; Halten + Pfeil = Mikro-Timing.
+- SP-404: Lange drücken nur für Systemfunktionen (REMAIN); Muster werden über Kopieren/Einfügen-Tasten bearbeitet.
+
+**Bei uns vorhanden:** Antippen setzt/wählt, Wischen malt Schritte, MEHRFACH/KOPIEREN/EINFÜGEN (Song), Takt kopieren/einfügen (SEQ), Marken ziehen (Editor, KI-Trimmer), DUPLIZIEREN-Dialog.
+
+**Bei uns fehlt (Vorschlag Etappe F):**
+1. Lange drücken auf einen Song-Block: kleines Menü VERSCHIEBEN · KOPIEREN · ENTFERNEN · DUPLIZIEREN.
+2. Block verschieben (ziehen oder NUDGE ◀ ▶ in Takten); bisher nur Kopieren, Einfügen, Entfernen.
+3. Lange drücken auf einen Sequencer-Schritt: Einzelschritt bearbeiten (Anschlag, Tonhöhe; später Wahrscheinlichkeit/Mikro-Timing).
+4. Auswahlrahmen im Sequencer (Schritte/Takte wählen, verschieben, kopieren).
+5. Doppeltippen auf Block: öffnet Pattern im SEQ bzw. Clip im Werk-Editor.
+6. Zwei-Finger-Zoom im Song-Raster.
