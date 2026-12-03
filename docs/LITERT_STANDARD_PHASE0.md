@@ -43,3 +43,5 @@ Gerät: Pixel 9 Pro, `/data` 109 GB, belegt 102 GB, **frei 7,8 GB (93 %)**. `du`
 | `qwen2.5:3b` | Ollama | 1,9 GB | Standardmodell `DEFAULT_CHAT_MODEL` (`lib/providers.js`), Modi, Personen, Dashboard | behalten |
 
 Summe der drei stärksten Ollama-Kandidaten (Qwen abliterated, `gemma:2b`, `nomic-embed-text`): rund 4,1 GB. Die **Download-Originale** in `~/.litert-lm/cache/huggingface` (2,9 GB) sind der größte und risikoärmste Posten, weil sie nicht zu einem Modell gehören, das wir betreiben. Löschbefehl je Modell: `ollama rm <Name>`; für LiteRT-LM ist der Befehl noch nicht belegt (`litert-lm --help`).
+
+**Ausgeführt 03.12.2026, 22:07 (Freigabe des Entwicklers, Ausgabe von ihm):** `rm -r ~/.litert-lm/cache/huggingface`. Danach `df`: 99 GB belegt, **11 GB frei** (vorher 7,8 GB); `~/.litert-lm` 5,1 GB (vorher 8,0 GB). Anfrage „Sag Hallo.“ an `gemma4-e2b` über `serve` antwortet („Hallo! Wie kann ich dir heute helfen?“). Nicht geprüft: `embeddinggemma2` nach dem Löschen (Einbettungsanfrage). Weiter offen: Ollama-Kandidaten (Tabelle oben), keine Freigabe.
