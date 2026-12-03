@@ -5,8 +5,8 @@
     "de": "ReHeinz"
   },
   "desc": {
-    "en": "Native Android groovebox app (acid bass, drum machines, effects, song mode), runs offline. Open it or download the APK here.",
-    "de": "Native Android-Groovebox-App (Acid-Bass, Drumcomputer, Effekte, Song-Modus), läuft offline. Hier öffnen oder die APK laden."
+    "en": "Native Android groovebox app (acid bass, drum machines, effects, song mode with automation, pattern tools), runs offline. Open it or download the APK here.",
+    "de": "Native Android-Groovebox-App (Acid-Bass, Drumcomputer, Effekte, Song-Modus mit Automation, Pattern-Werkzeuge), läuft offline. Hier öffnen oder die APK laden."
   },
   "icon": "🎛",
   "entry": "tools/reheinz/index.html",
