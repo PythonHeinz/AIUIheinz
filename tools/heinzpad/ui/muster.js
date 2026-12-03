@@ -62,13 +62,54 @@ function schrittSetzen(b, wert) {
     b.classList.remove('geist', 'weg'); b.classList.toggle('on', wert); b.setAttribute('aria-pressed', wert ? 'true' : 'false'); b.dataset.v = wert ? String(velWahl) : '3';
 }
 function velZeichnen() { document.querySelectorAll('#mu-vel [data-v]').forEach((e) => { const an = +e.dataset.v === velWahl; e.classList.toggle('on', an); e.setAttribute('aria-pressed', an ? 'true' : 'false'); }); }
+let wahl = false, wahlBer = null, anker = null, schrittAblage = null;   // Auswahlrahmen: Spuren (pad-Nummern) und Schrittbereich
+const zeilenNr = () => Array.from(document.querySelectorAll('#mu-spuren .mu-spur')).map((z) => { const b = z.querySelector('.mu-s'); return b ? +b.dataset.nr : -1; });
+function wahlStart(b) { const r = zeilenNr().indexOf(+b.dataset.nr); anker = { r, i: +b.dataset.i }; wahlBer = { r0: r, r1: r, i0: anker.i, i1: anker.i }; wahlMarken(); }
+function wahlZiehen(b) { const r = zeilenNr().indexOf(+b.dataset.nr), i = +b.dataset.i; wahlBer = { r0: Math.min(anker.r, r), r1: Math.max(anker.r, r), i0: Math.min(anker.i, i), i1: Math.max(anker.i, i) }; wahlMarken(); }
+function wahlNrs() { if (!wahlBer) return []; return zeilenNr().slice(wahlBer.r0, wahlBer.r1 + 1).filter((n) => n >= 0); }
+function wahlMarken() {
+    document.querySelectorAll('#mu-spuren .mu-s').forEach((b) => b.classList.remove('wahl'));
+    if (wahl && wahlBer) { const rows = Array.from(document.querySelectorAll('#mu-spuren .mu-spur')); rows.slice(wahlBer.r0, wahlBer.r1 + 1).forEach((z) => z.querySelectorAll('.mu-s').forEach((b) => { const i = +b.dataset.i; if (i >= wahlBer.i0 && i <= wahlBer.i1) b.classList.add('wahl'); })); }
+    $('mu-wahlzeile').hidden = !wahl; $('mu-wahl').classList.toggle('on', wahl); $('mu-wahl').setAttribute('aria-pressed', wahl ? 'true' : 'false'); $('mu-w-einfuegen').disabled = !schrittAblage;
+    const info = $('mu-w-info'); if (!wahl) { info.textContent = ''; return; } if (!wahlBer) { info.textContent = t('muWHinweis'); return; }
+    const n = (wahlBer.r1 - wahlBer.r0 + 1) * (wahlBer.i1 - wahlBer.i0 + 1);
+    if (n === 1) { const nr = wahlNrs()[0], s0 = spur(nr, false), ton = s0 && s0.ton && s0.an[wahlBer.i0] ? s0.ton[wahlBer.i0] : 0; info.textContent = t('muWEin', { s: padName(nr), i: wahlBer.i0 + 1, t: s0 && s0.an[wahlBer.i0] ? ' \u00B7 ' + (s0.melodie ? notenName(ton) : (ton > 0 ? '+' : '') + ton) : '' }); } else info.textContent = t('muWN', { n });
+}
+function wahlLesen() {   // Inhalt des gewählten Bereichs: je Spur an/vel/ton
+    const w = wahlBer; return { w: w.i1 - w.i0 + 1, zeilen: wahlNrs().map((nr) => { const s0 = spur(nr, false), z = { an: [], vel: [], ton: [] }; for (let i = w.i0; i <= w.i1; i++) { z.an.push(!!(s0 && s0.an[i])); z.vel.push(s0 && s0.vel ? s0.vel[i] || 3 : 3); z.ton.push(s0 && s0.ton ? s0.ton[i] || 0 : 0); } return z; }) };
+}
+function wahlSchreiben(nrs, ab, inhalt) {   // Inhalt ab Schritt `ab` auf die Spuren schreiben (innerhalb von aendern)
+    nrs.forEach((nr, k) => {
+        const z = inhalt.zeilen[k]; if (!z || nr < 0) return; const s = spur(nr, true);
+        z.an.forEach((a, j) => { const i = ab + j; if (i < 0 || i > 63) return; s.an[i] = a; if (a && (z.vel[j] < 3 || s.vel)) { if (!s.vel) s.vel = new Array(64).fill(3); s.vel[i] = z.vel[j]; } else if (!a && s.vel) s.vel[i] = 3; if (s.melodie || z.ton[j] || s.ton) { if (!s.ton) s.ton = new Array(64).fill(0); s.ton[i] = a ? z.ton[j] : 0; } });
+    });
+}
+function wahlAktion(art, d) {
+    if (!wahl || !wahlBer) return; const nrs = wahlNrs(), m0 = muster(), w = wahlBer;
+    if (art === 'kopieren') { schrittAblage = wahlLesen(); msg(t('muWKopiert', { n: schrittAblage.zeilen.length * schrittAblage.w }), ''); wahlMarken(); return; }
+    if (art === 'einfuegen') {
+        if (!schrittAblage) return; const alle = zeilenNr(), ziele = alle.slice(w.r0, w.r0 + schrittAblage.zeilen.length); if (w.i0 + schrittAblage.w > m0.schritte) { msg(t('muWRand'), 'warn'); return; }
+        aendern(() => wahlSchreiben(ziele, w.i0, schrittAblage)); wahlBer = { r0: w.r0, r1: w.r0 + ziele.length - 1, i0: w.i0, i1: w.i0 + schrittAblage.w - 1 }; zeichnen(); msg(t('muWEingefuegt', { n: ziele.length * schrittAblage.w }), ''); return;
+    }
+    if (art === 'weg') { const leer = { w: 0, zeilen: nrs.map(() => ({ an: new Array(w.i1 - w.i0 + 1).fill(false), vel: [], ton: new Array(w.i1 - w.i0 + 1).fill(0) })) }; aendern(() => wahlSchreiben(nrs, w.i0, leer)); zeichnen(); return; }
+    if (art === 'schieben') {
+        if (w.i0 + d < 0 || w.i1 + d >= m0.schritte) { msg(t('muWRand'), 'warn'); return; } const inh = wahlLesen(), leer = { zeilen: nrs.map(() => ({ an: new Array(inh.w).fill(false), vel: [], ton: new Array(inh.w).fill(0) })) };
+        aendern(() => { wahlSchreiben(nrs, w.i0, leer); wahlSchreiben(nrs, w.i0 + d, inh); }); wahlBer = Object.assign({}, w, { i0: w.i0 + d, i1: w.i1 + d }); zeichnen(); return;
+    }
+    if (art === 'ton') {
+        aendern(() => { nrs.forEach((nr) => { const s = spur(nr, false); if (!s) return; for (let i = w.i0; i <= w.i1; i++) { if (!s.an[i]) continue; if (!s.ton) s.ton = new Array(64).fill(0); s.ton[i] = Math.max(-24, Math.min(24, (s.ton[i] || 0) + d)); } }); });
+        zeichnen();
+    }
+}
 function wischenAnbinden() {
     const box = $('mu-spuren');
     box.addEventListener('pointerdown', (e) => {
-        const b = e.target.closest && e.target.closest('.mu-s'); if (!b || (e.pointerType === 'mouse' && e.button > 0)) return; const s0 = spur(+b.dataset.nr, false); if (s0 && s0.melodie) { malen = null; return; }
+        const b = e.target.closest && e.target.closest('.mu-s'); if (!b || (e.pointerType === 'mouse' && e.button > 0)) return;
+        if (wahl) { wahlStart(b); return; } const s0 = spur(+b.dataset.nr, false); if (s0 && s0.melodie) { malen = null; return; }
         const v0 = s0 && s0.vel ? s0.vel[+b.dataset.i] || 3 : 3; malen = { wert: !(b.classList.contains('on') && v0 === velWahl), start: b, zuletzt: b, bewegt: false };
     });
     box.addEventListener('pointermove', (e) => {
+        if (wahl) { if (anker) { const el = document.elementFromPoint(e.clientX, e.clientY), b = el && el.closest && el.closest('.mu-s'); if (b) wahlZiehen(b); } return; }
         if (!malen) return; const el = document.elementFromPoint(e.clientX, e.clientY), b = el && el.closest && el.closest('.mu-s'); if (!b || b === malen.zuletzt) return;
         const s0 = spur(+b.dataset.nr, false); if (s0 && s0.melodie) return;
         if (!malen.bewegt) { malen.bewegt = true; schrittSetzen(malen.start, malen.wert); } malen.zuletzt = b; schrittSetzen(b, malen.wert);
@@ -76,7 +117,7 @@ function wischenAnbinden() {
     // Lange drücken auf einen gesetzten Schritt: Anschlagstärke dieses Schritts weiterschalten (leise → mittel → laut)
     let lang = null, langGemacht = false;
     box.addEventListener('pointerdown', (e) => {
-        clearTimeout(lang); langGemacht = false; const b = e.target.closest && e.target.closest('.mu-s'); if (!b || !b.classList.contains('on')) return; const nr = +b.dataset.nr, idx = +b.dataset.i;
+        clearTimeout(lang); langGemacht = false; if (wahl) return; const b = e.target.closest && e.target.closest('.mu-s'); if (!b || !b.classList.contains('on')) return; const nr = +b.dataset.nr, idx = +b.dataset.i;
         lang = setTimeout(() => {
             if (!malen || malen.bewegt || malen.start !== b) return; const s0 = spur(nr, false); if (!s0 || s0.melodie) return;
             const alt = s0.vel ? s0.vel[idx] || 3 : 3, neu = alt >= 3 ? 1 : alt + 1;
@@ -85,10 +126,12 @@ function wischenAnbinden() {
     });
     ['pointerup', 'pointercancel'].forEach((n) => document.addEventListener(n, () => clearTimeout(lang)));
     box.addEventListener('pointermove', () => { if (malen && malen.bewegt) clearTimeout(lang); });
-    const ende = () => { if (malen && malen.bewegt) gemaltZeit = performance.now(); malen = null; };
+    const ende = () => { anker = null; if (malen && malen.bewegt) gemaltZeit = performance.now(); malen = null; };
     document.addEventListener('pointerup', ende); document.addEventListener('pointercancel', ende);
-    box.addEventListener('click', (e) => { if (langGemacht || performance.now() - gemaltZeit < 400) { e.stopPropagation(); e.preventDefault(); gemaltZeit = -1e9; langGemacht = false; } }, true);   // das Klick-Ereignis nach dem Wischen nicht noch mal umschalten
+    box.addEventListener('click', (e) => { if (wahl) { e.stopPropagation(); e.preventDefault(); return; } if (langGemacht || performance.now() - gemaltZeit < 400) { e.stopPropagation(); e.preventDefault(); gemaltZeit = -1e9; langGemacht = false; } }, true);   // das Klick-Ereignis nach dem Wischen nicht noch mal umschalten
     document.querySelectorAll('#mu-vel [data-v]').forEach((e) => e.addEventListener('click', () => { velWahl = +e.dataset.v; velZeichnen(); }));
+    $('mu-wahl').addEventListener('click', () => { wahl = !wahl; if (!wahl) wahlBer = null; wahlMarken(); });
+    [['kopieren', 'mu-w-kopieren', 0], ['einfuegen', 'mu-w-einfuegen', 0], ['weg', 'mu-w-weg', 0], ['schieben', 'mu-w-links', -1], ['schieben', 'mu-w-rechts', 1], ['ton', 'mu-w-ton-minus', -1], ['ton', 'mu-w-ton-plus', 1], ['ton', 'mu-w-okt-minus', -12], ['ton', 'mu-w-okt-plus', 12]].forEach(([a, id, d]) => $(id).addEventListener('click', () => wahlAktion(a, d)));
 }
 function bankPads() { const aus = []; for (let i = 0; i < GRENZEN.bank; i++) { const nr = padNr(i); if (pad(nr).klang) aus.push(nr); } return aus; }
 const NOTEN = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
@@ -172,6 +215,7 @@ export function zeichnen() {
             b.className = 'mu-s' + (an ? ' on' : '') + (gh && gh[idx] && !an ? ' geist' : '') + (gh && an && !gh[idx] ? ' weg' : '') + (i % 4 === 3 && i < anzahl - 1 ? (i % 16 === 15 ? ' gap2' : ' gap') : ''); b.dataset.i = idx; b.dataset.nr = nr; b.dataset.v = String(an && sp.vel ? sp.vel[idx] : 3);
             b.setAttribute('aria-label', t('muSchritt', { n: idx + 1 })); b.setAttribute('aria-pressed', an ? 'true' : 'false');
             if (sp && sp.melodie && an) b.textContent = notenName(sp.ton[idx] || 0);
+            else if (sp && sp.ton && an && sp.ton[idx]) b.textContent = (sp.ton[idx] > 0 ? '+' : '') + sp.ton[idx];
             b.addEventListener('click', () => {
                 const s0 = spur(nr, false);
                 if (s0 && s0.melodie) {   // Melodie-Spur: Schritt aus → an mit gewähltem Ton; an mit anderem Ton → Ton ändern; derselbe Ton → aus
@@ -186,6 +230,7 @@ export function zeichnen() {
         }
         zeile.appendChild(r); box.appendChild(zeile);
     });
+    wahlMarken();
 }
 
 function ghostLeiste() {

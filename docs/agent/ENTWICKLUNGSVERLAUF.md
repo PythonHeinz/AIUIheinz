@@ -2068,3 +2068,10 @@ Rückmeldung nach Handytest (Pixel, 03.12.):
 - **Tests Ukulele:** `test_dsp.mjs` (alle Instrumente, 3 Bezugstöne × 3 Verstimmungen × Automatik/manuell, größte Abweichung 0,07 Cent, keine falsche Saite; `detect` wird benutzt), 4 neue Browsertests (Wechsel Gitarre ↔ Ukulele ↔ Low G und Merken, H/B nach Sprache, vier Saiten in Holz/Hell bei 426 × 803 und 426 × 400, Fake-Mikrofon G4 −15 Cent in Automatik und manuell). Alles nur simuliert.
 - **Offen:** Handytest TU (TU1 bis TU15: echte Töne an Gitarre und Ukulele, Vergleich mit der alten App und einem Clip-Tuner); weitere Instrumente nur auf Wunsch.
 - **Hinweis:** `ENTWICKLUNGSVERLAUF.md` enthielt vor diesem Eintrag übrig gebliebene Konfliktmarkierungen eines anderen Strangs (Studio/Soundboard, vor 03.12.2026 Etappe E); nur die Markierungen sind entfernt, beide Stände bleiben.
+
+## 03.12.2026 · AIUIheinz-Soundboard · heinzPAD Etappe G (Auswahlrahmen, Tonhöhe je Schritt)
+- **AUSWAHL im SEQ** (`mu-wahl`): Im Auswahlmodus malt Ziehen nicht, sondern spannt einen Rahmen über Spuren und Schritte (Tippen = ein Schritt). Leiste: KOPIEREN, EINFÜGEN (ab dem Rahmenanfang, auf die gleichen relativen Spuren), ◀ ▶ (Rahmen samt Inhalt um einen Schritt, mit Randprüfung), LEEREN.
+- **Tonhöhe je Schritt:** Tasten −12 / −1 / +1 / +12 ändern die Halbtöne aller gesetzten Schritte im Rahmen (±24). Gilt auch für Drum-Spuren: `ton` je Schritt wird dort nur gespeichert, wenn ein Wert ≠ 0 vorkommt (`musterBereinigen`), der Schritt zeigt `+n`/`−n`, die Engine (`mod/klang.js`) spielt ihn über die Abspielrate wie bei Melodie-Spuren. Melodie-Spuren zeigen weiter den Notennamen.
+- **Fallstrick wie in F:** Spuren innerhalb von `aendern()` je Spur frisch holen (`spur()` bereinigt bei jedem Aufruf).
+- **Tests:** neu `test_sequencer_auswahlrahmen_kopieren_schieben_tonhoehe`. Nur simuliert, nicht am Gerät getestet.
+

@@ -703,6 +703,31 @@ for (const fk of [0.5, 2]) {
         finally:
             ctx.close()
 
+    def test_sequencer_auswahlrahmen_kopieren_schieben_tonhoehe(self):   # Etappe G: Auswahlrahmen, Tonhöhe je Schritt
+        ctx, page = self.seite()
+        try:
+            page.click(".hp-pad >> nth=0"); page.fill("#ed-name", "Kick")
+            page.evaluate("""async () => { const f = %s; const dt = new DataTransfer(); dt.items.add(f); const i = document.getElementById('ed-datei'); i.files = dt.files; i.dispatchEvent(new Event('change')); }""" % self.WAV)
+            page.wait_for_function("document.getElementById('ed-klang').textContent.includes('ping')", timeout=8000); page.click("#ed-zu")
+            page.click("#ansicht [data-a='seq']"); page.wait_for_selector("#mu-spuren .mu-spur")
+            sp = "#mu-spuren .mu-spur >> nth=0 >> .mu-s >> nth=%d"
+            an = lambda: page.evaluate("async () => { const s = (await import('/tools/heinzpad/ui/state.js')).S.set; const t = s.patterns[s.aktiv].spuren[0]; return t ? [t.an.slice(0, 16).map((x) => x ? 1 : 0).join(''), t.ton ? t.ton.slice(0, 16).join(',') : ''] : ['', '']; }")
+            page.click(sp % 0); page.click(sp % 2)
+            self.assertTrue(page.is_hidden("#mu-wahlzeile")); page.click("#mu-wahl"); self.assertTrue(page.is_visible("#mu-wahlzeile"))
+            def ziehen(a, b):
+                x0, y0, x1 = page.locator(sp % a).bounding_box(), page.locator(sp % a).bounding_box()["y"] + 8, page.locator(sp % b).bounding_box()
+                page.mouse.move(x0["x"] + 4, y0); page.mouse.down(); page.mouse.move(x1["x"] + 4, y0, steps=5); page.mouse.up()
+            ziehen(0, 3); self.assertEqual(page.eval_on_selector_all("#mu-spuren .mu-s.wahl", "e => e.length"), 4)
+            page.click("#mu-w-kopieren"); ziehen(8, 8); page.click("#mu-w-einfuegen")
+            self.assertEqual(an()[0][8:12], "1010")   # kopiert ab Schritt 9
+            ziehen(8, 11); page.click("#mu-w-rechts"); self.assertEqual(an()[0][8:13], "01010")   # um einen Schritt verschoben
+            ziehen(9, 9); page.click("#mu-w-ton-plus"); page.click("#mu-w-okt-plus")
+            self.assertEqual(an()[1].split(",")[9], "13"); self.assertEqual(page.inner_text(sp % 9), "+13")
+            ziehen(8, 12); page.click("#mu-w-weg"); self.assertEqual(an()[0][8:13], "00000")
+            page.click("#mu-wahl"); self.assertTrue(page.is_hidden("#mu-wahlzeile"))
+        finally:
+            ctx.close()
+
     def test_pattern_live_wechsel_snap_und_sofort(self):   # Etappe E: Pattern-Wechsel während des Spielens
         ctx, page = self.seite()
         try:

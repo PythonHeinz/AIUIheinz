@@ -61,7 +61,7 @@ function musterSchritt(s, t) {
             if (sp.stumm || !sp.an[ix]) return;
             const q = quelleFn && quelleFn(sp.pad); if (!q || !q.buf || q.pad.stumm) return;
             const h = m.humanize, pd = Object.assign({}, q.pad, { modus: 'einmal' }), sv = typeof sp.vol === 'number' ? sp.vol : 1;   // sv: Spurpegel des Sequencers, vol: Pegel der Song-Spur
-            if (sp.melodie && sp.ton) { pd.ton = Math.max(-24, Math.min(24, (q.pad.ton || 0) + (sp.ton[ix] || 0))); pd.tempo = false; }   // Melodie-Spur: Tonhöhe je Schritt über die Abspielrate
+            if (sp.ton && (sp.melodie || sp.ton[ix])) { pd.ton = Math.max(-24, Math.min(24, (q.pad.ton || 0) + (sp.ton[ix] || 0))); pd.tempo = false; }   // Melodie-Spur: Tonhöhe je Schritt über die Abspielrate
             pd.vol = (q.pad.vol === undefined ? 1 : q.pad.vol) * sv * velFaktor(sp, ix) * (h ? 0.7 + Math.random() * 0.3 : 1);
             abspielen(sp.pad, pd, q.buf, { wann: h ? Math.max(ctx.currentTime + 0.002, t + (Math.random() - 0.5) * 0.024) : t, bus: true, ziel: spur === undefined ? undefined : spurKette(spur).eingang });   // Humanize: Zeitversatz bis ±12 ms
         });

@@ -133,6 +133,7 @@ export function musterBereinigen(m) {
         const vol = Number(sp.vol), r = { pad: nr, stumm: sp.stumm === true, lock: sp.lock === true, vol: Number.isFinite(vol) ? Math.min(1, Math.max(0, vol)) : 1, an };
         if (Array.isArray(sp.vel) && sp.vel.some((v) => Math.round(+v) >= 1 && Math.round(+v) < 3)) { r.vel = []; for (let i = 0; i < 64; i++) r.vel.push(Math.round(zahl(sp.vel[i], 1, 3, 3))); }   // Anschlagstärke je Schritt 1 leise · 2 mittel · 3 laut (fehlt = überall laut)
         if (sp.melodie === true) { r.melodie = true; r.ton = []; for (let i = 0; i < 64; i++) r.ton.push(Math.round(zahl(sp.ton && sp.ton[i], -GRENZEN.tonMax, GRENZEN.tonMax, 0))); }   // Melodie-Spur: Halbtonschritt je Sechzehntel (0 = Originalton des Pads)
+        else if (Array.isArray(sp.ton) && sp.ton.some((v) => Math.round(+v) !== 0 && Number.isFinite(+v))) { r.ton = []; for (let i = 0; i < 64; i++) r.ton.push(Math.round(zahl(sp.ton[i], -GRENZEN.tonMax, GRENZEN.tonMax, 0))); }   // Drum-Spur mit Tonhöhe einzelner Schritte (Halbtöne)
         return r;
     }).filter(Boolean).slice(0, MUSTER.spuren);
     return { schritte: MUSTER.schritteListe.includes(m.schritte) ? m.schritte : 16, humanize: m.humanize === true, spuren };

@@ -65,4 +65,4 @@ E. Pattern-Wechsel live (Pad-Reihe, Taktende).
 6. Zwei-Finger-Zoom im Song-Raster.
 7. **Zoomen muss immer möglich bleiben** (Festlegung des Entwicklers, 03.12.2026): Song-Raster mit Tasten − / + und Zwei-Finger-Zoom, SEQ mit den vorhandenen Zoomtasten; kein Bedienelement darf Zoomen sperren.
 
-**Stand:** Punkte 1, 2, 3 (Anschlagstärke), 5, 6 und 7 umgesetzt (Etappe F); Punkt 4 und Tonhöhe je Einzelschritt offen.
+**Stand:** Punkte 1, 2, 3 (Anschlagstärke), 5, 6 und 7 umgesetzt (Etappe F); Punkt 4 (Auswahlrahmen) und Tonhöhe je Schritt in Etappe G umgesetzt; damit ist das Bedienkonzept vollständig.

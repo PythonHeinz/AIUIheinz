@@ -897,3 +897,8 @@ input.mu-pegel { height: 18px; }
 /* Etappe E: vorgewähltes Pattern blinkt bis zum Taktende */
 @keyframes hp-wartet { 50% { box-shadow: 0 0 0 3px #ffb000, 0 0 12px #ffb000; } }
 #mu-pat.wartet { animation: hp-wartet .7s steps(2, jump-none) infinite; }
+
+/* Etappe G: Auswahlrahmen im Sequencer */
+.mu-s.wahl { outline: 3px solid var(--txt); outline-offset: -3px; }
+.mu-wahlzeile { flex-wrap: wrap; gap: 6px; }
+#mu-wahl.on { background: var(--hp-blau, #2a5c9a); color: #fff; }
