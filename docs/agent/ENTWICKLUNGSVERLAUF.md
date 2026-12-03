@@ -1990,3 +1990,8 @@ Rückmeldung nach Handytest (Pixel, 03.12.):
 - Sequencer bekommt KOPIEREN / EINFÜGEN wie der Song: kopiert den gezeigten Takt (alle Spuren), einfügen in den danach gewählten Takt (`ablageTakt`). MEHRFACH entfällt im Sequencer (keine Mehrfachauswahl nötig). „Takt 1 auf alle“ (`mu-kopie`) steht in derselben Zeile.
 - BEAT FÜLLEN wanderte in die KI-ASSISTENT-Gruppe (mit VARIATION, HUMANIZE, LÜCKEN FÜLLEN); `IN SONG (1T)` entfernt (Pattern kommt über die Palette im Song, ab Etappe D als Kette). Eine Zeile weniger im Sequencer.
 - Test angepasst (Takt kopieren/einfügen statt IN SONG); 45 Tests grün, nur simuliert. Offen aus B: 4× KLONEN / BIS ENDE FÜLLEN im Song → Duplizieren-Dialog (kommt mit Etappe D).
+
+## 03.12.2026, AIUIheinz-Soundboard: Etappe C (Looper audio-only, RESAMPLE, KI-Trimmer)
+- Looper-Spur 1 ist keine Beat-Spur mehr, sondern RESAMPLE: `LP.mitschneiden` nimmt den Master-Ausgang ab Musteranfang (`K.musterZeit()`) für 1/2/4/8 Takte auf (Impuls-Marke wie bei der Mikrofonaufnahme, Klick aus), Ergebnis = Audio-Spur mit Play, → Pad, → Song-Spur, Löschen, Sperre. Takt-Wahl gibt es jetzt auch mit 1 Takt. Kopf-PLAY im Looper spielt Spur 1, sonst Spur 2.
+- KI-Begleitung (Spur 3): Prompt bekommt Tempo, Tonart und Taktzahl („exactly N bars loop“). Nach dem Erzeugen erscheint die Vorschau mit Trimmer (Start-/Endmarke per Ziehen, SNAP rastet auf Schläge), Auto-Fit 1/2/4/8 Takte bei Song-BPM, Tasten → AUF PAD LEGEN und → IN SONG-SPUR (derselbe Ausschnitt wird nur einmal abgelegt; Stereo bleibt erhalten). `kiAnbieten()` ist exportiert (Test).
+- Tests: 46 grün, nur simuliert (RESAMPLE mit echtem Web-Audio in Chromium headless, KI-Klang per `kiAnbieten`). Offen: Tail des letzten Schlags wird beim RESAMPLE hart abgeschnitten.

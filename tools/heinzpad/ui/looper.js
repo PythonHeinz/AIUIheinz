@@ -25,9 +25,10 @@ function spitzen(daten, n) {
     for (let i = 0; i < n; i++) { let m = 0; for (let j = i * schritt, e = Math.min(daten.length, j + schritt); j < e; j += Math.max(1, schritt >> 3)) m = Math.max(m, Math.abs(daten[j])); o[i] = m; }
     return o;
 }
-function malen(c, sp, farbe, pos) {
+function malen(c, sp, farbe, pos, mk) {
     const g = c.getContext('2d'), w = c.width, h = c.height; g.clearRect(0, 0, w, h);
     if (sp) { g.fillStyle = farbe; const bw = w / sp.length; for (let i = 0; i < sp.length; i++) { const bh = Math.max(2, sp[i] * h * 0.95); g.fillRect(i * bw, (h - bh) / 2, Math.max(1, bw - 1), bh); } }
+    if (mk) { g.fillStyle = 'rgba(0,0,0,.45)'; g.fillRect(0, 0, mk.a * w, h); g.fillRect(mk.b * w, 0, w - mk.b * w, h); g.fillStyle = '#ffb000'; g.fillRect(Math.round(mk.a * w), 0, 3, h); g.fillRect(Math.round(mk.b * w) - 3, 0, 3, h); }
     if (pos !== null && pos !== undefined) { g.fillStyle = '#fff'; g.fillRect(Math.round(pos * w), 0, 2, h); }
 }
 const farbe = (i) => getComputedStyle(document.documentElement).getPropertyValue('--k' + i).trim() || '#999';
@@ -59,10 +60,11 @@ export function zeichnen() {
     document.querySelectorAll('#lo-vor button').forEach((b) => { b.classList.toggle('on', +b.dataset.v === L.vor); b.disabled = !!L.rec; });
     const z = ER.zustand(), v = vorlage();
     $('lo-vorschlag').textContent = t('loVorschlag', { n: L.t2 ? t2.name : S.set.name, i: lang() === 'de' ? v.de : v.en });
-    $('lo-ki-hinweis').textContent = !z.online ? t('hinOnline') : !z.schluessel ? t('hinKey') : t('loHinweis', { i: lang() === 'de' ? v.de : v.en, k: tonartText(tonartName()), bpm: S.set.bpm });
+    $('lo-ki-hinweis').textContent = !z.online ? t('hinOnline') : !z.schluessel ? t('hinKey') : t('loHinweis', { i: lang() === 'de' ? v.de : v.en, k: tonartText(tonartName()), bpm: S.set.bpm, n: L.takte });
     $('lo-gen').disabled = !!L.erzeugt || !z.online || !z.schluessel;
     ER.preis(ER.MODELLE[0].id).then((p) => { $('lo-gen').textContent = '✨ ' + t('loGenerieren') + (p.usd === null ? '' : ' (~$' + usd(p.usd) + ')'); });
     $('lo-ghost').hidden = !(L.t3 && L.t3.ghost);
+    if (L.t3 && L.t3.ghost) $('lo-zeit').textContent = t('loZeit', { a: L.t3.start.toFixed(2), b: L.t3.ende.toFixed(2), d: (L.t3.ende - L.t3.start).toFixed(2) });
     statusText();
 }
 
@@ -168,27 +170,63 @@ async function resample() {
 }
 
 async function generieren() {
-    const v = vorlage(), text = vorlageText(v, S.set.bpm, tonartName()), z = ER.zustand();
+    const v = vorlage(), text = vorlageText(v, S.set.bpm, tonartName()).replace(/[\s.,]+$/, '') + ', exactly ' + L.takte + (L.takte === 1 ? ' bar' : ' bars') + ' loop', z = ER.zustand();   // Song-Kontext: Tempo, Tonart und Taktzahl im Prompt
+    const takteN = L.takte;
     if (!z.online || !z.schluessel) { zeichnen(); return; }
     L.erzeugt = true; $('lo-gen').disabled = true; $('lo-ki-hinweis').textContent = t('laeuft');
     try {
         const r = await ER.erzeugen({ modell: ER.MODELLE[0].id, text, ohneGesang: true });
         await K.starten(); const buf = await K.dekodieren(await r.blob.arrayBuffer());
         stimmeStoppen(L.t3);
-        L.t3 = { buf, blob: r.blob, r, ghost: true, takte: L.takte, stumm: false, vol: 1, name: (lang() === 'de' ? v.de : v.en).slice(0, 20), peaks: spitzen(buf.getChannelData(0), 160), voice: null, text };
-        starteSchleife(L.t3, 0.9);
+        kiAnbieten({ buf, blob: r.blob, r, takte: takteN, name: (lang() === 'de' ? v.de : v.en).slice(0, 20), text });
     } catch (e) {
         const c = e && /recit/i.test(String((e && e.message) || '')) ? 'RECITATION' : e && e.code; msg(['RECITATION', 'ONLINE_BLOCKED', 'NO_KEY', 'NO_AUDIO', 'SOUND_UNSUPPORTED', 'BAD_REQUEST'].includes(c) ? t('fehler_' + c) : t('fehler_x', { m: (e && e.message) || '?' }), 'warn');
     }
     L.erzeugt = false; zeichnen();
 }
-async function uebernehmen() {
+/** Zeigt einen erzeugten Klang als Vorschau mit Trimmer (Start-/Endmarke); Übernehmen geht erst danach (→ Pad, → Song-Spur). */
+export function kiAnbieten({ buf, blob, r, takte, name, text }) {
+    stimmeStoppen(L.t3);
+    const takt = 240 / S.set.bpm;
+    L.t3 = { buf, blob, r, ghost: true, takte, stumm: false, vol: 1, name, peaks: spitzen(buf.getChannelData(0), 160), voice: null, text, start: 0, ende: Math.min(buf.duration, takte * takt), id: null, idKey: '' };
+    vorschauNeu(); zeichnen();
+}
+function vorschauNeu() {   // Schleife über den gewählten Ausschnitt
+    const s = L.t3; if (!s) return; stimmeStoppen(s);
+    const tmp = { buf: kiAusschnitt(s).buf, takte: 0 }; tmp.takte = tmp.buf.duration * S.set.bpm / 240;
+    starteSchleife(tmp, 0.9); s.voice = tmp.voice;
+}
+function kiAusschnitt(s) {
+    const rate = s.buf.sampleRate, a = Math.max(0, Math.round(s.start * rate)), b = Math.min(s.buf.length, Math.max(a + 1, Math.round(s.ende * rate))), ch = [];
+    for (let c = 0; c < s.buf.numberOfChannels; c++) ch.push(s.buf.getChannelData(c).slice(a, b));
+    const buf = K.kontext().createBuffer(ch.length, b - a, rate); ch.forEach((d, c) => buf.copyToChannel(d, c));
+    return { buf, ch };
+}
+function kiMarke(clientX, an) {   // Marke am Zeiger verschieben; bei aktivem SNAP auf Schlaggrenzen
+    const s = L.t3; if (!s) return; const c = $('lo-t3-wave'), r = c.getBoundingClientRect();
+    let sek = Math.max(0, Math.min(1, (clientX - r.left) / r.width)) * s.buf.duration;
+    if (S.set.quant) { const beat = 60 / S.set.bpm; sek = Math.round(sek / beat) * beat; }
+    sek = Math.max(0, Math.min(s.buf.duration, sek));
+    const min = 0.1;
+    if (an === 'start') s.start = Math.min(sek, s.ende - min); else s.ende = Math.max(sek, s.start + min);
+}
+function kiFit(n) {
+    const s = L.t3; if (!s) return; const len = n * 240 / S.set.bpm;
+    if (s.start + len > s.buf.duration + 0.01) { s.start = Math.max(0, s.buf.duration - len); }
+    if (len > s.buf.duration + 0.01) { s.start = 0; s.ende = s.buf.duration; msg(t('loFitKurz', { n }), 'warn'); } else s.ende = s.start + len;
+    vorschauNeu(); zeichnen();
+}
+async function kiUebernehmen(ziel) {
     const s = L.t3; if (!s || !s.ghost) return;
-    const id = await SP.klangLegen(s.blob, { name: s.name, art: 'erzeugt', ki: true, modell: ER.MODELLE[0].id, prompt: s.r.prompt, kosten: s.r.usd === null ? null : s.r.usd, dauer: s.buf.duration, rate: s.buf.sampleRate, kanaele: s.buf.numberOfChannels });
-    K.merke(id, s.buf); S.klaenge.set(id, { id, name: s.name, art: 'erzeugt', ki: true, modell: ER.MODELLE[0].id, prompt: s.r.prompt, kosten: s.r.usd, dauer: s.buf.duration, rate: s.buf.sampleRate, kanaele: s.buf.numberOfChannels });
-    s.ghost = false; s.klangId = id; if (s.voice) s.voice.pegel(1);
-    const nr = aufFreieTaste(id, s.name, 3, s.takte), sn = await clipUebernehmen({ daten: s.buf.getChannelData(0).subarray(0, Math.min(s.buf.length, Math.round(s.takte * 240 / S.set.bpm * s.buf.sampleRate))), rate: s.buf.sampleRate, name: s.name, ki: true });
-    msg(t('loKeep', { t: sn ? (sn.spur ? t('loInSpur', { n: sn.spur, b: sn.takt }) : t('loInPalette')) : '', p: nr === null ? '' : t('loAufTaste', { n: nr + 1 }) }), '');
+    const key = s.start.toFixed(3) + '|' + s.ende.toFixed(3), a = kiAusschnitt(s), rate = a.buf.sampleRate;
+    if (s.idKey !== key) {   // gleicher Ausschnitt wird nur einmal abgelegt (Pad und Song-Spur teilen sich den Klang)
+        const meta = { name: s.name, art: 'erzeugt', ki: true, modell: ER.MODELLE[0].id, prompt: s.r.prompt, kosten: s.r.usd === null ? null : s.r.usd, dauer: a.buf.duration, rate, kanaele: a.ch.length };
+        const id = await SP.klangLegen(new Blob([wavKodieren(a.ch, rate)], { type: 'audio/wav' }), meta);
+        K.merke(id, a.buf); S.klaenge.set(id, Object.assign({ id }, meta)); s.id = id; s.idKey = key;
+    }
+    const takte = Math.max(1, Math.round(a.buf.duration / (240 / S.set.bpm)));
+    if (ziel === 'pad') { const nr = aufFreieTaste(s.id, s.name, 3, takte); if (nr !== null) msg(t('loAufTaste', { n: nr + 1 }), ''); }
+    else { const sn = await clipUebernehmen({ daten: a.ch[0], rate, name: s.name, ki: true }); if (sn) msg((sn.spur ? t('loInSpur', { n: sn.spur, b: sn.takt }) : t('loInPalette')) + (sn.beat ? ' \u00B7 ' + t('soBeatMit', { p: sn.beat }) : ''), ''); }
     zeichnen();
 }
 function verwerfen() { stimmeStoppen(L.t3); L.t3 = null; zeichnen(); }
@@ -199,7 +237,8 @@ function schleifeAnimation() {
         [['lo-t1-wave', L.t1, 0], ['lo-t2-wave', L.t2, 1], ['lo-t3-wave', L.t3, 3]].forEach(([id, sp, f]) => {
             if (!sp) { if (id !== 'lo-t3-wave') malen($(id), null, farbe(f), null); return; }
             const ctx = K.kontext(), p = sp.voice && sp.voice.laeuft() && ctx ? (((ctx.currentTime - sp.voice.start) % sp.voice.dauer) + sp.voice.dauer) % sp.voice.dauer / sp.voice.dauer : null;
-            malen($(id), sp.peaks, sp.ghost ? 'rgba(160,180,200,.6)' : id === 'lo-t1-wave' ? '#3a2100' : farbe(f), p !== null && ctx.currentTime >= sp.voice.start ? p : null);
+            const mk = id === 'lo-t3-wave' && sp.start !== undefined ? { a: sp.start / sp.buf.duration, b: sp.ende / sp.buf.duration } : null;
+            malen($(id), sp.peaks, sp.ghost ? 'rgba(160,180,200,.6)' : id === 'lo-t1-wave' ? '#3a2100' : farbe(f), p !== null && ctx.currentTime >= sp.voice.start ? (mk ? mk.a + p * (mk.b - mk.a) : p) : null, mk);
         });
     } else if (!$('looper').hidden) {
         [['lo-t1-wave', L.t1, 0], ['lo-t2-wave', L.t2, 1], ['lo-t3-wave', L.t3, 3]].forEach(([id, sp, f]) => malen($(id), sp ? sp.peaks : null, sp && sp.ghost ? 'rgba(160,180,200,.6)' : id === 'lo-t1-wave' ? '#3a2100' : farbe(f), null));
@@ -242,7 +281,15 @@ export function init(oeffneMenue) {
     });
     $('lo-vorschlag').addEventListener('click', () => { L.vi = (L.vi + 1) % BEGLEITUNG.length; zeichnen(); });
     $('lo-gen').addEventListener('click', generieren);
-    $('lo-ok').addEventListener('click', uebernehmen); $('lo-nein').addEventListener('click', verwerfen);
+    $('lo-pad').addEventListener('click', () => kiUebernehmen('pad')); $('lo-song').addEventListener('click', () => kiUebernehmen('song')); $('lo-nein').addEventListener('click', verwerfen);
+    $('lo-fit').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => kiFit(+b.dataset.n)));
+    (() => {   // Marken ziehen: die nähere Marke folgt dem Finger
+        const c = $('lo-t3-wave'); let an = null;
+        c.addEventListener('pointerdown', (e) => { const s = L.t3; if (!s) return; const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * s.buf.duration; an = Math.abs(x - s.start) <= Math.abs(x - s.ende) ? 'start' : 'ende'; c.setPointerCapture(e.pointerId); kiMarke(e.clientX, an); });
+        c.addEventListener('pointermove', (e) => { if (an) kiMarke(e.clientX, an); });
+        const ende = () => { if (an) { an = null; vorschauNeu(); zeichnen(); } };
+        c.addEventListener('pointerup', ende); c.addEventListener('pointercancel', ende);
+    })();
     $('lo-einst').addEventListener('click', oeffneMenue);
     $('rec').addEventListener('click', () => { document.dispatchEvent(new CustomEvent('hp-looper-zeigen')); aufnahme(); });
     requestAnimationFrame(schleifeAnimation);

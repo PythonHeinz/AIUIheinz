@@ -635,6 +635,23 @@ for (const fk of [0.5, 2]) {
         finally:
             ctx.close()
 
+    def test_looper_ki_trimmer_auto_fit_pad_und_song(self):   # Etappe C: KI-Klang mit Trimmer, Auto-Fit, → Pad / → Song-Spur
+        ctx, page = self.seite()
+        try:
+            page.click("#ansicht [data-a='looper']"); page.wait_for_selector("#looper", state="visible")
+            page.evaluate("""async () => { const S = await import('/tools/heinzpad/ui/state.js'), L = await import('/tools/heinzpad/ui/looper.js'); await S.K.starten(); const c = S.K.kontext(), b = c.createBuffer(1, Math.round(c.sampleRate * 9), c.sampleRate); const d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.sin(i / 20) * 0.5;
+                L.kiAnbieten({ buf: b, blob: new Blob([]), r: { prompt: 'x', usd: null }, takte: 4, name: 'KI T', text: 'x' }); }""")
+            page.wait_for_selector("#lo-ghost", state="visible"); self.assertIn("8.00", page.inner_text("#lo-zeit"))   # 4 Takte bei 120 BPM = 8 s
+            page.click("#lo-fit [data-n='2']"); self.assertIn("4.00", page.inner_text("#lo-zeit"))
+            page.click("#lo-fit [data-n='8']"); self.assertIn("9.00", page.inner_text("#lo-zeit")); self.assertIn("shorter", page.inner_text("#msg"))   # Klang nur 9 s: ganze Länge
+            page.click("#lo-fit [data-n='1']")
+            page.click("#lo-pad"); page.wait_for_function("document.getElementById('msg').textContent.includes('pad')", timeout=6000)
+            page.click("#lo-song"); page.wait_for_function("/track|bar|library/i.test(document.getElementById('msg').textContent)", timeout=6000)
+            n = page.evaluate("""async () => { const S = await import('/tools/heinzpad/ui/state.js'); let n = 0; for (let i = 0; i < 64; i++) { const p = S.pad(i); if (p && p.klang && p.name === 'KI T') n++; } return n; }""")
+            self.assertEqual(n, 1)
+        finally:
+            ctx.close()
+
     def test_sequencer_start_haelt_song_an(self):   # Etappe A: es klingt immer nur eine Quelle
         ctx, page = self.seite()
         page.set_viewport_size({"width": 803, "height": 426})
