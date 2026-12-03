@@ -1,0 +1,48 @@
+# heinzPAD – Bedienkonzept aus MPC, SP-404MK2 und Digitakt (Entwurf)
+
+Stand: 03.12.2026, Strang AIUIheinz-Soundboard. Entwurf zur Abstimmung, noch kein Code.
+Quellen: Akai MPC Standalone OS 3.10.1 (Track View S. 265, Song Mode S. 327), Roland SP-404MK2 Reference (Pattern Chain S. 74, Resampling, Banks/Projects S. 12), Elektron Digitakt (Kap. 5.2.2 Pattern, 5.3 Spuren). Das Novation-Manual lag nicht vor und wird nicht gebraucht.
+
+## 1. Was heinzPAD heute hat (Inventur)
+- 64 Pads = 4 Bänke (A–D) à 16; Modi einmal / halten / Schleife / ein-aus.
+- 16 Patterns (P01–P16): je Pad eine Spur, 16/32/64 Schritte, Anschlagstärke, Melodie-Spuren.
+- Looper: Spur 1 = Beat (spielt das aktive Pattern), Spur 2 = Aufnahme, Spur 3 = KI-Begleitung.
+- Clip-Bibliothek (40 Audio-Clips), Song-Raster 8 Spuren × 160 Takte (Spur 1 Patterns, Spur 2–8 Clips), Mischpult, Bündel-Export.
+
+## 2. Was die drei Geräte unter derselben Aufgabe verstehen
+| Aufgabe | MPC | SP-404MK2 | Digitakt | heinzPAD heute |
+|---|---|---|---|---|
+| Baustein | Sequence (Tracks MIDI + Audio, bis 128) | Pattern je Bank (10 Bänke) | Pattern (8 Audio-Spuren), 16 je Bank | Pattern P01–P16 |
+| Arrangement | Song = Liste von Schritten (Sequence + Wiederholungen), kein Zeitstrahl | Pattern Chain (16 Patterns, 16 Ketten), per Pad gewählt | Pattern-Kette/Song | Zeitstrahl, 8 Spuren |
+| Audio | Audio-Spuren innerhalb der Sequence | Sample + Resample (Pattern wird zum Sample) | Sample je Spur | Clips auf eigenen Song-Spuren |
+| Live | Pads wählen Sequences (Next/Sudden) | Pads wählen Pattern | Pattern-Wechsel am Taktende | Wechsel nur im Raster |
+
+Lehre: Alle drei trennen strikt **Sound → Pattern → Reihenfolge**. Audio kommt entweder als Spur im Pattern oder als Sample per Resample dazu, nie als zweiter Weg an einer anderen Stelle.
+
+## 3. Vorschlag: ein Fluss statt vier Einzelwerkzeuge
+**Sound (PADS) → Pattern (SEQ) → Aufnahme (LOOPER) → Song (SONG)**, ein gemeinsamer Transport.
+
+1. **Ein Transport, ein Ton:** PLAY/STOP/REC gehören dem ganzen Gerät, immer nur eine Quelle klingt (Pattern, Looper-Spur oder Song). Der Ansichtswechsel stoppt nicht, aber „was spielt“ steht im LCD (PAT P03 / SONG / LOOP). Beseitigt den Geisterton.
+2. **Pattern = Baustein** (wie Digitakt/MPC): 16 Patterns, Wechsel per Pad-Reihe in der SEQ-Ansicht, Wechsel am Taktende (MPC „Next“).
+3. **Looper = nur Audio** (wie SP-404 Resample): REC auf eine Audio-Spur, taktsynchron mit Vorzähler. Neu: **RESAMPLE** – das aktive Pattern (oder Song-Ausschnitt) wird als Clip gerendert. Die Looper-Beat-Spur entfällt (doppelt zum SEQ).
+4. **Song = Kette + Audio-Spuren:**
+   - Spur 1 „BEAT“ ist eine **Pattern-Kette** (Schritte: Pattern + Wiederholungen, bis 16 wie SP-404, später mehr). Auf dem Handy per Antippen der Pattern-Pads, kein Millimeter-Zielen.
+   - Spur 2–8 sind Audio-Spuren mit Clips (Raster wie heute, Querformat).
+   - Pattern/Clip-Trennung bleibt (Spurtyp entscheidet).
+5. **Auswahl und Kopieren überall gleich:** Antippen wählt, MEHRFACH, KOPIEREN, EINFÜGEN, DUPLIZIEREN (MPC „Duplicate“) – dieselben vier Tasten in SEQ und SONG.
+6. **Weniger Tasten:** BEAT FÜLLEN, VARIATION, LÜCKEN FÜLLEN → ein „KI“-Menü. 4× KLONEN / BIS ENDE FÜLLEN → Dupliziere-Dialog. IN SONG (1T) → entfällt (Beat ist automatisch Spur 1). Pro Ansicht 4–6 Handgriffe.
+
+## 4. Neu bauen oder umbauen?
+**Umbauen.** Das Datenmodell (Pads, Patterns, Clips, Song-Spuren, Bündel) entspricht schon den Referenzen. Neu sind: globaler Transport/Quellenwahl, Pattern-Kette als Song-Spur 1, Resample, gemeinsame Auswahl-/Kopierleiste, Aufräumen der Tasten. Das Chassis (Kopf-Panel, Fader, Tasten, Pult) bleibt.
+
+## 5. Etappen
+A. Transport & Quelle (global, eine Quelle klingt) – klein, behebt Geisterton.
+B. Gemeinsame Auswahl-/Kopierleiste SEQ + SONG, Tasten aufräumen.
+C. Looper nur Audio + RESAMPLE; Beat-Spur raus.
+D. Song Spur 1 als Pattern-Kette (Datenmigration alter Blöcke → Kette).
+E. Pattern-Wechsel live (Pad-Reihe, Taktende).
+
+## 6. Offene Entscheidungen
+- Song Spur 1: reine Kette (MPC/SP) oder Kette **und** Timeline-Ansicht daneben?
+- Pattern-Wechsel live: sofort, am Taktende oder beides?
+- Looper-Beat-Spur entfernen (empfohlen) oder behalten?
