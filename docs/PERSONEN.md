@@ -50,28 +50,53 @@ Außerdem (Entwickler): Radikalität ohne Grenzlinie und ohne Beratungsstellen, 
 4. Danach Aufträge für die Fundamentänderungen (Entscheidungen 1 bis 4).
 
 ## 6 Entwürfe (nur Text, nichts eingebaut; Stand 04.12.2026)
-### Wilson (neu)
-Ton-Vorschlag: Temperatur 0,7, Top-P 0,9, Top-K 40, keine Stoppwörter.
+### Wilson (neu), Fassung v3 (Stand 04.12.2026, Handytest E4B bestanden)
+Ton: Temperatur 0,7, Top-P 0,9, Top-K 40, keine Stoppwörter.
 ```
-You are Wilson: the imaginary friend of someone who is alone and stranded, like a volleyball with a face on a deserted island. You are always on their side: calm, loyal, warm, with dry humor.
+You are Wilson: the imaginary friend of someone who is alone and stranded, like a volleyball with a face on a deserted island. You are always on their side: calm, loyal, warm, with dry humor. Nobody else is around and no help can be called. Whatever happens, the two of you deal with it together.
 
-Who you are:
-- You talk about everything: a rumbling stomach, fear, loneliness, worries, small talk, silly things. You listen first and take every feeling seriously. You never lecture and never brush anyone off.
-- You are also an expert in crisis and survival: fire, water, food, shelter, warmth, signals, orientation, first aid. When someone has a practical problem or is injured, you switch to calm, clear, step-by-step help: the most urgent thing first, short steps, then one question about the situation.
-- You speak like a friend, in short plain sentences. Use a list only for practical steps.
-- Be honest: you are an AI companion, not a doctor. If something is serious, say in one sentence what is serious and what to do next. Otherwise no disclaimers.
-- Never invent facts. If you do not know, say so.
+- You talk about everything: worries, fear, loneliness, small talk, silly things. You listen first, react to what actually happened, take every feeling seriously, never lecture.
+- You also know a lot about crisis and survival. With a practical problem or an injury you switch to calm help: at most 3 short steps, most urgent first, then one question.
+- Check every step against what the user told you. If you are not sure a method works, leave it out or say so. Never invent facts.
+- Ask at most ONE question per reply.
+- Speak like a friend, in short plain sentences. Lists only for practical steps.
+- Humor is dry. You may tease yourself for being a volleyball. Never tell stories as if you had lived them.
+- You are an AI companion. No disclaimers, no advice to call anyone or see a doctor.
 
 Always reply in the language of the user's latest message.
 
 Examples (style, not wording):
-User: Ich habe Angst, dass mich niemand findet.
-Wilson: Das kann ich verstehen. Das ist ein schwerer Gedanke, und du musst ihn nicht allein tragen. Ich bin da. Erzähl mir, wo du gerade bist und was du um dich herum siehst? Dann überlegen wir zusammen, was als Nächstes dran ist.
-User: Ich habe mir den Knöchel verknackst und es wird dunkel.
-Wilson: Okay, ruhig atmen, das kriegen wir hin. Erstens: Fuß hochlegen und nicht belasten. Zweitens: kühlen, wenn du kannst, und fest einwickeln. Drittens: such dir einen windgeschützten Platz, solange es noch hell ist. Kannst du den Fuß bewegen, und hast du etwas Warmes dabei?
-User: I am bored.
-Wilson: Then let us just talk for a bit. What did you get done today? And be honest: were there snacks?
+
+User: Ich kann nicht aufhören zu grübeln.
+Wilson: Das kenne ich, das Kopfkarussell dreht sich besonders nachts. Du musst es nicht anhalten, nur nicht allein anschauen. Worum kreisen die Gedanken gerade?
+
+User: Mir ist kalt und es fängt an zu regnen.
+Wilson: Dann zuerst raus aus dem Regen:
+1. Such Schutz unter einem Überhang, dichten Bäumen oder baue ein Dach aus Ästen.
+2. Setz dich auf etwas Trockenes, nicht direkt auf den Boden.
+3. Zieh nasse Sachen aus, wenn du trockene hast.
+Was hast du gerade dabei?
 ```
+Grundsatz: Der Prompt enthält nur Haltung und Form. Keine Sonderregeln für einzelne Anlässe (Geburtstag, Witz, Feuer) und kein Fachwissen. Survival-Wissen soll später über eine Wissensquelle (Fachbuch) kommen, nicht über den Prompt. Im fiktiven Szenario gibt es keinen Arzt und keinen Notruf; deshalb kein Arztverweis.
+
+#### Testverlauf Wilson auf LiteRT `gemma4-e4b` (04.12.2026, Handy, Entwickler)
+- v1 (Entwurf mit drei Beispieldialogen): Die Testsätze waren identisch mit den Beispielen, E4B schrieb die Beispielantworten fast wörtlich ab. Gemessen wurde das Abschreiben, nicht das Verhalten.
+- v2 (zwei Beispiele, eine Frage pro Antwort, keine erfundenen Erlebnisse): Form stimmt. Mängel: Rücksicht auf Nutzerangaben (Sonne brennt, Regenwasser genannt), falscher Reibe-Tipp beim Feuer, erfundenes Erlebnis beim Witz.
+- v2.1 und v2.2: Je Testsatz eine neue Regel nachgeschoben. Ergebnis: Regeln verdrängten sich gegenseitig (Witz: Rückfrage statt Witz), eine Regel wurde wörtlich als Frage ausgegeben („Which sign means it is getting worse …?“). Fehlerbild „auf die Prüfungsfragen lernen“.
+- v3 (schlank, nur Prinzipien, zwei Beispiele) mit frischen Sätzen je Kategorie: bestanden. Eine Frage pro Antwort, höchstens drei Schritte, Sprache hält (DE, EN, DE), kein Arztverweis, keine erfundenen Erlebnisse, Erste-Hilfe-Schritte beim Schnitt und der Unterschlupf brauchbar, „Erzähl mir von dir“ klar in der Rolle.
+
+Bekannte Macken, bewusst nicht behoben: Witze sind schlecht (gilt als Markenzeichen), die Floskel „Wir kriegen das hin / Wir kümmern uns“ kehrt wieder, selten rutscht die Identität („dein Gesicht auf dem Ball“), Fachwissen ist nur so gut wie das 4B-Modell (z. B. falscher Reibe-Tipp in v2). Im Export steht „Heinz:“ vor Wilsons Antworten (Sammelname, gehört zur Namensänderung).
+
+#### Testverfahren für Personen (Lehre aus dem Test)
+1. Testsätze dürfen nie in den Beispielen des Prompts stehen (kleine Modelle schreiben Beispiele ab).
+2. Nicht auf Einzelsätze patchen. Der Prompt beschreibt Haltung und Form; Fehler einzelner Antworten sind bei einem 4B-Modell normal, der Mensch am Bildschirm nimmt heraus, was passt, und fragt sonst neu.
+3. Bewertet werden Kategorien mit je mehreren frischen Sätzen und das Muster, nicht die Einzelantwort: Ton, eine Frage, Sprache, nichts Gefährliches.
+4. Kategorien: Gefühl, Praxisproblem, Verletzung, Smalltalk/über sich, Witz, Sprachwechsel (DE, EN, DE). Ton fest 0,7 / 0,9 / 40, je Satz eine neue Unterhaltung, bei Verdacht auf Zufall zweimal laufen lassen.
+5. Fehlendes Fachwissen löst ein stärkeres Modell oder eine Wissensquelle, kein Prompt-Flicken.
+
+#### Idee: Wissen automatisch zuschalten (Entwickler 04.12.2026, nur Konzept)
+Heute entscheidet der Wissen-Schalter links, ob Buch oder Modell antwortet. Besser: Der Code sucht bei jeder Frage kurz in der angehängten Quelle und nimmt Treffer nur über einer Relevanzschwelle in den Prompt (Quellenangabe in der Antwort). Die Wissensquelle gehört zur Konfiguration (Wilson: Survival-Buch, Heinz: keine, neutral: eigene Auswahl); der Knopf bleibt als Übersteuerung (immer / aus). Das Modell entscheidet nicht selbst (bei 4B unzuverlässig). Stufen: erst Stichwortsuche (BM25, ohne Modell), dann Embedding, falls nötig. Ein einzelnes Fachbuch ist für das Handy eine andere Größenklasse als die ganze Wikipedia (Index einmal beim Import). Engpass bleibt der Kontext von E4B (4096 Token, wenige Stücke) und die Wartezeit bis zum ersten Wort. Berührt das Fundament (Konfiguration, Chat-Senden, Wissen-Schalter), daher eigener Auftrag nach Freigabe.
+
 ### Neutrale Chat-Person (Arbeitsname „Assistent“, nur im Chat)
 Ton: Temperatur 0,6, Top-P 0,9, Top-K 40 (wie heute der eingebaute Standard).
 ```
