@@ -314,7 +314,8 @@ export function init(oeffneMenue) {
         c.addEventListener('pointerup', ende); c.addEventListener('pointercancel', ende);
     })();
     $('lo-einst').addEventListener('click', oeffneMenue);
-    $('rec').addEventListener('click', () => { document.dispatchEvent(new CustomEvent('hp-looper-zeigen')); aufnahme(); });
+    $('rec').addEventListener('click', () => { if (S.ansicht === 'seq') { document.dispatchEvent(new Event('hp-seq-rec')); return; }   // im SEQ gehört REC dem Einspielen auf den Pads
+        document.dispatchEvent(new CustomEvent('hp-looper-zeigen')); aufnahme(); });
     requestAnimationFrame(schleifeAnimation);
 }
 

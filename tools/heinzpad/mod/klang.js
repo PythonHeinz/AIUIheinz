@@ -112,6 +112,16 @@ export function songStarten(vorlauf) {
     const vorher = tr.klick; if (v > 0) { tr.klickNach = eigen ? klickAn : vorher; tr.klick = true; } else if (eigen) tr.klick = false;
     return { zeit: tr.anker + ab * sd, ab };
 }
+/** Muster ab dem nächsten Taktanfang plus `vorlauf` Takte (Einzählen mit Klick) starten, ohne Song; zum Einspielen auf den Pads. */
+export function musterStartVorlauf(vorlauf) {
+    if (!ctx) return null;
+    const eigen = !tr; if (!tr) taktStart();
+    const sd = 15 / bpm, v = Math.max(0, Math.round(vorlauf || 0));
+    let ab = Math.ceil((ctx.currentTime + 0.5 - tr.anker) / sd / 16 - 1e-9) * 16 + v * 16; ab = Math.max(ab, Math.ceil((tr.n + 8) / 16) * 16);
+    tr.eigen = eigen; tr.muster = true; tr.song = false; tr.musterAb = ab;
+    const vorher = tr.klick; if (v > 0) { tr.klickNach = eigen ? klickAn : vorher; tr.klick = true; } else if (eigen) tr.klick = false;
+    return { zeit: tr.anker + ab * sd, ab };
+}
 export const songZeit = () => (tr && tr.muster ? tr.anker + tr.musterAb * (15 / bpm) : null);
 export function taktStopp() {
     if (!tr) return;

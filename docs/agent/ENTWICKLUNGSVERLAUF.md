@@ -2148,3 +2148,9 @@ Rückmeldung nach Handytest (Pixel, 03.12.):
 - Entwickler beschließt die Reihenfolge SEQ/Pads → Looper (eigenständig) → SONG (siehe HEINZPAD_BEDIENKONZEPT, Neuordnung). Referenzen gelesen: MPC Arrange und Looper, SP-404 Sampling/Count-in.
 - Fix: Der Modus BEARBEITEN fiel nicht zurück, weil die Editor-Schublade den Schalter verdeckt. Er springt jetzt beim Schließen des Editors auf SPIELEN (Test dazu). Nur simuliert getestet.
 - **KI-Blatt aufgeräumt:** Beschreibung, Kosten und Erzeugen oben; Engine, Modell, Format, Auflösung, Anzahl in `<details id="ki-more">` „Mehr Einstellungen“ mit Kurzzeile der Wahl. Eigene Seite wie AVprompt bewusst nicht gebaut (AVprompt übernimmt die Prompt-Hilfe, sonst doppelt).
+
+## 04.12.2026 · AIUIheinz-Soundboard · Phase H: Einspielen auf den Pads (SEQ)
+- Neu im SEQ: Taste **REC PADS** (und globales REC in der SEQ-Ansicht) zeigt die 16 Pads der Bank. Antippen klingt sofort (ohne Einrasten) und setzt bei laufendem Muster den nächsten Schritt (Rundung auf Sechzehntel, Anschlag nach SOFT/MID/LOUD). PLAY startet bei aktivem REC PADS mit Einzähler (`K.musterStartVorlauf(1)`, Klick im Vorlauf, Aufnahme erst ab Takt 1; im Vorlauf wird nichts gesetzt).
+- Berührte Dateien: `mod/klang.js`, `ui/muster.js`, `ui/looper.js` (REC im SEQ), `index.html`, `heinzpad.css`, `ui/i18n.js`, Test `test_sequencer_pads_einspielen`. Nur simuliert getestet (Playwright, Hoch- und Querformat).
+- Offen für Phase H: Rückgängig letzter Treffer, Tempo-Quantisierung 1/8 statt 1/16, Aufnahme von Bass auf Melodie-Spur mit Tonhöhe.
+

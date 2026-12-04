@@ -911,3 +911,15 @@ input.mu-pegel { height: 18px; }
     #muster > .mu-wahlblock { flex: 1 1 100%; order: 4; } #muster .mu-wahlzeile .pill { min-height: 30px !important; }
 }
 #mu-wahl.on, #mu-malen.on { background: var(--hp-blau, #2a5c9a); color: #fff; }
+
+/* Einspielen auf den Pads im SEQ */
+#mu-ein { flex: 0 0 auto; min-width: 104px; min-height: 40px; white-space: nowrap; padding: 0 12px; }
+#mu-ein.on { background: #c0392b; color: #fff; box-shadow: 0 0 0 2px #e74c3c; }
+#mu-pads { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 8px 6px 12px; box-sizing: border-box; touch-action: none; user-select: none; }
+#mu-pads[hidden] { display: none; }
+#mu-pads .mu-pd { min-height: 54px; border-radius: 9px; border: 0; padding: 4px; font-size: .62rem; line-height: 1.1; color: #ececec; background: linear-gradient(#585b60, #3c3f44); box-shadow: 0 0 0 3px #8a826c, 0 3px 0 4px #3b382c; touch-action: none; }
+#mu-pads .mu-pd:not(.leer) { background: linear-gradient(color-mix(in srgb, var(--c, #888) 55%, #3c3f44), #3c3f44); }
+#mu-pads .mu-pd.leer { opacity: .35; }
+#mu-pads .mu-pd.an { filter: brightness(1.6); }
+@media (orientation: landscape) { #muster > #mu-pads { flex: 1 1 100%; order: 3; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 8px; } #mu-pads .mu-pd { min-height: 34px; } }
+

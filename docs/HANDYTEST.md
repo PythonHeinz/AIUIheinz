@@ -821,3 +821,9 @@ Nicht im Container testbar: echte Saiten, Handymikrofon, Gerätelatenz, Systeman
 ## LiteRT-LM: Regler und Token-Grenze (03.12.2026, Phase 1 Stufe 1)
 Nach `git pull` und `bash start.sh`: Dashboard, Engine LiteRT-LM, `gemma4-e2b`, Person Heinz, Temperatur 1,5 (Regler hoch), Top-K 40. Dieselbe Frage dreimal in neuen Unterhaltungen („Erfinde einen ungewöhnlichen Namen für ein Café“): die Antworten sollen **verschieden** sein. Dann Temperatur 0: die Antwort soll bei jeder Wiederholung gleich bleiben. Dann Schnellmodus an (Token-Grenze, Feld „Fast“): die Antwort soll nach der eingestellten Zahl von Token enden. Heinz Chat: Antwort darf bei gleicher Frage variieren (Standardton, Top-K 40).
 
+## HP1.57 – Einspielen auf den Pads (Phase H, 04.12.2026)
+1. SEQUENCER öffnen, unten **REC PADS** tippen: 16 Pads erscheinen.
+2. PLAY drücken: es zählt ein bis zwei Takte ein (Klick), dann läuft das Muster.
+3. Pads im Takt antippen (Kick, Snare, Hi-Hat): die Schritte leuchten auf, im nächsten Durchlauf klingen sie mit.
+4. REC PADS nochmals tippen: Pads verschwinden. Hoch- und Querformat prüfen. Nur simuliert getestet.
+

@@ -62,7 +62,7 @@ function schrittSetzen(b, wert) {
     b.classList.remove('geist', 'weg'); b.classList.toggle('on', wert); b.setAttribute('aria-pressed', wert ? 'true' : 'false'); b.dataset.v = wert ? String(velWahl) : '3';
 }
 function velZeichnen() { document.querySelectorAll('#mu-vel [data-v]').forEach((e) => { const an = +e.dataset.v === velWahl; e.classList.toggle('on', an); e.setAttribute('aria-pressed', an ? 'true' : 'false'); }); }
-let malenModus = false, wahl = false, wahlBer = null, anker = null, schrittAblage = null;   // Auswahlrahmen: Spuren (pad-Nummern) und Schrittbereich
+let ein = false, malenModus = false, wahl = false, wahlBer = null, anker = null, schrittAblage = null;   // Auswahlrahmen: Spuren (pad-Nummern) und Schrittbereich
 const zeilenNr = () => Array.from(document.querySelectorAll('#mu-spuren .mu-spur')).map((z) => { const b = z.querySelector('.mu-s'); return b ? +b.dataset.nr : -1; });
 function wahlStart(b) { const r = zeilenNr().indexOf(+b.dataset.nr); anker = { r, i: +b.dataset.i }; wahlBer = { r0: r, r1: r, i0: anker.i, i1: anker.i }; wahlMarken(); }
 function wahlZiehen(b) { const r = zeilenNr().indexOf(+b.dataset.nr), i = +b.dataset.i; wahlBer = { r0: Math.min(anker.r, r), r1: Math.max(anker.r, r), i0: Math.min(anker.i, i), i1: Math.max(anker.i, i) }; wahlMarken(); }
@@ -300,10 +300,36 @@ export function init() {
     $('mu-pat').addEventListener('change', () => { patternLive(+$('mu-pat').value); zeichnen(); });
     $('mu-dup').addEventListener('click', () => { patternDuplizieren(); zeichnen(); });
     K.setzeMuster((rel) => (S.set ? spielMuster(rel) : null), (nr) => { const p = pad(nr), b = p.klang ? K.gepuffert(p.klang) : null; return b ? { pad: p, buf: b } : null; });
+    // Einspielen: REC PADS zeigt die Pads der Bank; Antippen klingt sofort und setzt (bei laufendem Muster) den nächsten Schritt
+    function padsZeichnen() {
+        const g = $('mu-pads'); g.textContent = ''; g.hidden = !ein; if (!ein) return;
+        for (let i = 0; i < GRENZEN.bank; i++) {
+            const nr = padNr(i), p = pad(nr), b = document.createElement('button'); b.type = 'button'; b.className = 'mu-pd hp-c' + (p.farbe || 0) + (p.klang ? '' : ' leer'); b.dataset.nr = String(nr); b.textContent = p.klang ? padName(nr) : '';
+            g.appendChild(b);
+        }
+    }
+    function padEin(nr) {
+        const p = pad(nr); if (!p.klang) return; K.starten();
+        const buf = K.gepuffert(p.klang), los = (bb) => { if (bb) K.druecken(nr, p, bb, { einrasten: false }); };
+        if (buf) los(buf); else laden(p.klang).then(los);
+        const pos = K.position(), ab = K.musterBeginn();
+        if (!ein || pos === null || ab === null || K.songLaeuft()) return;
+        const rel = pos - ab; if (rel < -0.6) return;   // im Einzähler nichts setzen (kurz davor zählt als Schritt 1)
+        const m = muster(), idx = ((Math.round(Math.max(0, rel)) % m.schritte) + m.schritte) % m.schritte;
+        aendern(() => { const s2 = spur(nr, true); s2.an[idx] = true; if (velWahl < 3 || s2.vel) { if (!s2.vel) s2.vel = new Array(64).fill(3); s2.vel[idx] = velWahl; } });
+        const b = document.querySelector('#mu-spuren .mu-s[data-nr="' + nr + '"][data-i="' + idx + '"]');
+        if (b) { b.classList.add('on'); b.setAttribute('aria-pressed', 'true'); } else if (!$('muster').hidden) zeichnen();
+    }
+    const einUmschalten = (an) => { ein = an === undefined ? !ein : an; $('mu-ein').classList.toggle('on', ein); $('mu-ein').setAttribute('aria-pressed', ein ? 'true' : 'false'); padsZeichnen(); msg(t(ein ? 'muEinAn' : 'muEinAus'), ''); };
+    $('mu-ein').addEventListener('click', () => einUmschalten());
+    document.addEventListener('hp-seq-rec', () => einUmschalten());
+    $('mu-pads').addEventListener('pointerdown', (e) => { const b = e.target.closest('.mu-pd'); if (!b) return; e.preventDefault(); b.classList.add('an'); padEin(+b.dataset.nr); });
+    const padAus = (e) => { const b = e.target.closest && e.target.closest('.mu-pd'); if (b) b.classList.remove('an'); };
+    $('mu-pads').addEventListener('pointerup', padAus); $('mu-pads').addEventListener('pointercancel', padAus); $('mu-pads').addEventListener('pointerleave', padAus, true);
     $('mu-play').addEventListener('click', () => {
         if (K.musterLaeuft() && !K.songLaeuft()) { K.musterStopp(); zeichnen(); return; }   // läuft nur der Song, startet der Knopf das Pattern (Song hält an)
         K.starten(); document.dispatchEvent(new Event('hp-quelle-start'));   // Song aus: es klingt immer nur eine Quelle
-        K.setzeTakt({ bpm: S.set.bpm, quant: S.set.quant, raster: S.set.raster, klick: S.set.klick }); K.musterStart(); zeichnen();
+        K.setzeTakt({ bpm: S.set.bpm, quant: S.set.quant, raster: S.set.raster, klick: S.set.klick }); if (ein) K.musterStartVorlauf(1); else K.musterStart(); zeichnen();
     });
     document.querySelectorAll('#mu-laenge button').forEach((b) => b.addEventListener('click', () => { aendern((mm) => { mm.schritte = +b.dataset.s; }); zeichnen(); }));
     document.querySelectorAll('#mu-bar button').forEach((b) => b.addEventListener('click', () => { seite = +b.dataset.b; zeichnen(); }));

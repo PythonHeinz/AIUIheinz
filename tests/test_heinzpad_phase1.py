@@ -759,6 +759,25 @@ for (const fk of [0.5, 2]) {
         finally:
             ctx.close()
 
+    def test_sequencer_pads_einspielen(self):   # REC PADS: Pads erscheinen, Antippen im laufenden Muster setzt einen Schritt
+        ctx, page = self.seite()
+        try:
+            page.set_viewport_size({"width": 426, "height": 859})
+            page.click(".hp-pad >> nth=0"); page.fill("#ed-name", "Kick")
+            page.evaluate("""async () => { const f = %s; const dt = new DataTransfer(); dt.items.add(f); const i = document.getElementById('ed-datei'); i.files = dt.files; i.dispatchEvent(new Event('change')); }""" % self.WAV)
+            page.wait_for_function("document.getElementById('ed-klang').textContent.includes('ping')", timeout=8000); page.click("#ed-zu")
+            page.click("#ansicht [data-a='seq']"); page.wait_for_selector("#mu-spuren .mu-spur")
+            self.assertTrue(page.is_hidden("#mu-pads"))
+            page.click("#mu-ein"); self.assertEqual(page.eval_on_selector_all("#mu-pads .mu-pd", "e => e.length"), 16)
+            page.click("#play")   # Einzähler: 1 Takt (bei 120 BPM 2 s), danach läuft das Muster
+            page.wait_for_timeout(4800)
+            page.dispatch_event("#mu-pads .mu-pd >> nth=0", "pointerdown", {"bubbles": True, "pointerId": 1})
+            page.wait_for_timeout(300)
+            self.assertGreaterEqual(page.eval_on_selector_all("#mu-spuren .mu-s.on", "e => e.length"), 1)
+            page.click("#mu-ein"); self.assertTrue(page.is_hidden("#mu-pads"))
+        finally:
+            ctx.close()
+
     def test_sequencer_hochformat_wischen_blaettert_takte(self):   # Hochformat: waagerecht wischen wechselt 1 Takt ↔ 2 Takt
         ctx, page = self.seite()
         try:
