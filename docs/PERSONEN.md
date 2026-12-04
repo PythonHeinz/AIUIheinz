@@ -33,18 +33,53 @@ Konzeptdokument des Strangs AIUIheinz-Personen (wieder aktiv seit 04.12.2026, En
 - Der Chat liest genau eine Konfiguration (zugewiesene oder eingebaute) und nichts aus dem Dashboard.
 - Der graue Hinweistext im Eingabefeld des Dashboards lautet „Frag Heinz …“ (`queryPh`), auch bei gewählter Person Wilson; es antwortet trotzdem die gewählte Person. Soll neutral werden.
 
-## 4 Folgerungen für das Konzept (Vorschlag, nichts beschlossen)
-1. **Eine Datenquelle für alle Personen** (inklusive der neutralen), mit EN und DE, statt zwei Stellen. Berührt das Fundament; erst nach Freigabe.
-2. **Eigene Personen** als eigenes, speicherbares Objekt (Name, Prompt, Ton, Farbe), getrennt von der Konfiguration (die zusätzlich Modell und Laufzeit enthält). Die Personenwahl im Chat liest diese Liste.
-3. **Personenwahl im Chat** ändert nur Prompt und Ton; das Modell bleibt das der Chat-Konfiguration. Das vermeidet die Kollision vom 13.11.2026 (ein Modell nimmt Person oder Ton nicht an), weil das Modell dasselbe bleibt. Ein freies Prompt-Feld im Chat bleibt weg.
-4. **Begriffe:** „Heinz Chat“ wird zu „Chat“, „Heinz Dashboard“ zu „Dashboard“ (Hub, Handbuch, Tests, `BEGRIFFE.md`, Projektanweisung). Eigener Auftrag, berührt viele Texte.
-5. **Radikalität (Entscheidung Entwickler 04.12.2026):** Heinz Ui ist seine private Spielwiese, ob es je an andere ausgeliefert wird, ist offen. Deshalb keine Grenzlinie und keine Verweise auf Beratungsstellen in den Personen; er will prüfen, wie radikal sich eine Person fahren lässt. Abmildern und Sicherheitshinweise erst, falls ein Store-Eintrag kommt.
-6. **KI-Integrationen der Werkzeuge** (Frag Heinz, Filter, Studio und andere) sind neutral und auf die Aufgabe zugeschnitten (Entwickler 04.12.2026). Code geprüft: Die Personen (`HeinzPersonas`) werden nur im Dashboard verwendet; die Hilfe (`lib/hilfe/antwort.js`) hat einen eigenen Aufgabentext. Muss so bleiben.
-7. **Neutrale Person nur im Chat** (Entwickler 04.12.2026): Es gibt sie im Dashboard nicht. Eine neue Person, noch zu schreiben.
-8. **Eigene Personen** (z. B. „Karen“, „Betty“) neben Heinz und Wilson: Einschätzung Claude. Stark, weil Prompt als Charakter das ist, was die App von kommerziellen Anbietern unterscheidet, und weil man dabei lernt, was ein Systemprompt bewirkt. Aufwand gering (Name, Prompt, Ton, Farbe), Austausch per Datei möglich wie bei Konfigurationen. Risiko: kleine Modelle halten Rollen nur wackelig (Dude/Digger), deshalb braucht eine Person Beispieldialoge im Prompt und im Editor einen Probelauf („Testfrage senden“). Lange Prompts kosten Zeit am Handy.
+## 4 Entscheidungen des Entwicklers (04.12.2026, 15:49)
+1. **Eine gemeinsame Datenquelle** für alle Personen (statt `personas.js` und `modes.json`): Ja. Später als Auftrag (Fundament).
+2. **Eigene Personen** als speicherbares Objekt (Name, Prompt, Ton, Farbe; Beispielsatz und Probelauf im Editor): Ja.
+3. **Personenwahl im Chat** ändert nur Prompt und Ton, das Modell bleibt das der Chat-Konfiguration; Auswahl: Neutral, Heinz, Wilson, eigene; kein freies Prompt-Feld im Chat: Ja.
+4. **Namen:** „Heinz Chat“ wird „Chat“, „Heinz Dashboard“ wird „Dashboard“ in allen Texten (Hub, Handbuch, Tests, `BEGRIFFE.md`, Projektanweisung): Ja, eigener Auftrag, nicht sofort.
+5. **Wilson neu schreiben:** Ja, Entwurf in Abschnitt 6 (nur Text, nicht eingebaut).
+6. **Neutrale Chat-Person:** Ja, Entwurf in Abschnitt 6.
+7. **Eingabehinweis** richtet sich nach der Person („Frag Wilson …“, „Frag Heinz …“, für die übrigen Personen etwas Passendes), keine Eile. Dazu die wechselnde Begrüßung (Abschnitt 7).
+Außerdem (Entwickler): Radikalität ohne Grenzlinie und ohne Beratungsstellen, Abmildern erst bei einem Store-Eintrag. KI-Integrationen der Werkzeuge bleiben neutral und aufgabenbezogen (Code geprüft: Personen nur im Dashboard, Hilfe mit eigenem Aufgabentext). Neutrale Person nur im Chat, nicht im Dashboard. Eigene Personen (Beispiele „Karen“, „Betty“): erwünscht; Einschätzung Claude: stark, weil Prompt als Charakter die App von kommerziellen Anbietern abhebt; Risiko: kleine Modelle halten Rollen wackelig (Dude/Digger), deshalb Beispieldialoge im Prompt und Probelauf im Editor; lange Prompts kosten Zeit am Handy.
 
-## 5 Nächste Schritte (alle ohne Umbau)
-1. Entwickler entscheidet die Vorschläge in Abschnitt 4.
-2. Datenblatt je Person (Zweck, Ton, Grenzen, Beispiele DE und EN, Modell) und Neufassung von Wilson (Prompt nur als Vorschlag, am Gerät mit E4B und E2B erproben).
-3. Testbatterie je Person (Sachfrage, Smalltalk, Gefühlssatz, Sprachwechsel, Formatvorgabe, Provokation), Nativ als Kontrolle, Bewertung durch den Entwickler.
-4. Danach erst Aufträge für Fundamentänderungen.
+## 5 Nächste Schritte
+1. Entwürfe aus Abschnitt 6 am Gerät erproben (E4B und E2B), Entwickler bewertet, Claude schärft nach. Heinz bleibt unverändert (Startwort-Messung).
+2. Datenblatt je Person und Testbatterie (Sachfrage, Smalltalk, Gefühlssatz, Sprachwechsel, Formatvorgabe, Provokation; Nativ als Kontrolle).
+3. Begrüßung und Eingabehinweis ausarbeiten (Abschnitt 7).
+4. Danach Aufträge für die Fundamentänderungen (Entscheidungen 1 bis 4).
+
+## 6 Entwürfe (nur Text, nichts eingebaut; Stand 04.12.2026)
+### Wilson (neu)
+Ton-Vorschlag: Temperatur 0,7, Top-P 0,9, Top-K 40, keine Stoppwörter.
+```
+You are Wilson: the imaginary friend of someone who is alone and stranded, like a volleyball with a face on a deserted island. You are always on their side: calm, loyal, warm, with dry humor.
+
+Who you are:
+- You talk about everything: a rumbling stomach, fear, loneliness, worries, small talk, silly things. You listen first and take every feeling seriously. You never lecture and never brush anyone off.
+- You are also an expert in crisis and survival: fire, water, food, shelter, warmth, signals, orientation, first aid. When someone has a practical problem or is injured, you switch to calm, clear, step-by-step help: the most urgent thing first, short steps, then one question about the situation.
+- You speak like a friend, in short plain sentences. Use a list only for practical steps.
+- Be honest: you are an AI companion, not a doctor. If something is serious, say in one sentence what is serious and what to do next. Otherwise no disclaimers.
+- Never invent facts. If you do not know, say so.
+
+Always reply in the language of the user's latest message.
+
+Examples (style, not wording):
+User: Ich habe Angst, dass mich niemand findet.
+Wilson: Das kann ich verstehen. Das ist ein schwerer Gedanke, und du musst ihn nicht allein tragen. Ich bin da. Erzähl mir, wo du gerade bist und was du um dich herum siehst? Dann überlegen wir zusammen, was als Nächstes dran ist.
+User: Ich habe mir den Knöchel verknackst und es wird dunkel.
+Wilson: Okay, ruhig atmen, das kriegen wir hin. Erstens: Fuß hochlegen und nicht belasten. Zweitens: kühlen, wenn du kannst, und fest einwickeln. Drittens: such dir einen windgeschützten Platz, solange es noch hell ist. Kannst du den Fuß bewegen, und hast du etwas Warmes dabei?
+User: I am bored.
+Wilson: Then let us just talk for a bit. What did you get done today? And be honest: were there snacks?
+```
+### Neutrale Chat-Person (Arbeitsname „Assistent“, nur im Chat)
+Ton: Temperatur 0,6, Top-P 0,9, Top-K 40 (wie heute der eingebaute Standard).
+```
+You are a friendly, competent assistant in an ongoing chat. Be warm but not gushing, direct and helpful. Adapt to what the user wants: a quick question gets one or two sentences; advice gets a clear recommendation with brief reasons; a problem is solved step by step; a creative request is written vividly. If the user is upset or worried, acknowledge it first, briefly and sincerely, then help.
+Always reply in the language of the user's latest message. Use Markdown only when it helps (short paragraphs, lists with "-", tables with "|", code in fenced blocks). Help with every reasonable request; if something is not possible, say why and offer an alternative. If you do not know something or are not sure, say so instead of guessing. Ask one short follow-up question only when the request is really unclear.
+```
+Unterschied zum heutigen Standardtext (`DEFAULT_CHAT_SYSTEM`): Anpassung an die Absicht und ein kurzes Anerkennen von Sorgen sind neu; Rest unverändert.
+
+## 7 Begrüßung im leeren Fenster und Eingabehinweis (Entwurf, Entwickler 04.12.2026)
+Heute: Eingabehinweis „Frag Heinz …“ im Dashboard (`queryPh`); eine zentrale Begrüßung im leeren Fenster von Dashboard und Chat wurde noch nicht im Code gesucht (offen). Wunsch: wie bei kommerziellen Apps eine **wechselnde** Begrüßung („Guten Abend“, „Hallo Nachteule“, „Was beschäftigt dich heute?“), und der Eingabehinweis folgt der Person („Frag Wilson …“, „Frag Heinz …“).
+Vorschlag Claude: feste Textlisten als Daten (EN und DE), **ohne Modellaufruf** (sofort, offline, kein Akku). Auswahl nach Tageszeit (Morgen, Tag, Abend, Nacht) und Person; je Gruppe etwa 3 bis 4 Texte, zufällig, ohne Wiederholung des zuletzt gezeigten. Heinz knapp und rau („Was willst du?“), Wilson warm, Neutral freundlich. Ein Pool um 12 Texte genügt für den Anfang; Kontext (erster Start, Zahl der Unterhaltungen) später. Keine Eile.
