@@ -655,6 +655,23 @@ for (const fk of [0.5, 2]) {
         finally:
             ctx.close()
 
+    def test_looper_ki_play_tonart_dehnen(self):   # KI-Vorschau: Play koppelt, Tonart wählbar, auf Takt dehnen
+        ctx, page = self.seite()
+        try:
+            page.click("#ansicht [data-a='looper']"); page.wait_for_selector("#looper", state="visible")
+            page.evaluate("""async () => { const S = await import('/tools/heinzpad/ui/state.js'), L = await import('/tools/heinzpad/ui/looper.js'); await S.K.starten(); const c = S.K.kontext(), b = c.createBuffer(1, Math.round(c.sampleRate * 4.4), c.sampleRate); const d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = 0.3 * Math.sin(i / 20);
+                L.kiAnbieten({ buf: b, blob: new Blob([]), r: { prompt: 'x', usd: null }, takte: 2, name: 'KI T', text: 'x' }); }""")
+            page.wait_for_selector("#lo-ghost", state="visible")
+            self.assertIn("lauf", page.get_attribute("#lo-g-play", "class") or "")   # Vorschau läuft nach dem Erzeugen
+            page.click("#lo-g-play"); self.assertNotIn("lauf", page.get_attribute("#lo-g-play", "class") or "")
+            page.click("#play"); page.wait_for_function("document.getElementById('lo-g-play').classList.contains('lauf')", timeout=4000)   # oberes PLAY startet die KI-Vorschau
+            self.assertIn("lauf", page.get_attribute("#mu-play", "class") or "")   # und den Sequencer mit
+            page.select_option("#lo-tonart", "D minor"); self.assertIn("D", page.inner_text("#lo-ki-hinweis") + page.inner_text("#lo-tonart"))
+            page.click("#lo-dehnen"); self.assertIn("4.00", page.inner_text("#lo-zeit"))   # 4,4 s werden auf 2 Takte = 4 s gedehnt
+            self.assertEqual(page.eval_on_selector("#lo-fit [data-n='2']", "e => e.classList.contains('on')"), True)
+        finally:
+            ctx.close()
+
     def test_song_kette_anhaengen_und_info(self):   # Etappe D: Ketten-Modus hängt Patterns an Spur 1 an
         ctx, page = self.seite()
         try:

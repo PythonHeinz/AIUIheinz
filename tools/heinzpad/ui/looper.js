@@ -3,7 +3,7 @@
  * Der Vorschlag für die Begleitung kommt aus Regeln (Tonart der Aufnahme per tonart.js, Vorlage, BPM), ohne lokales Sprachmodell; das folgt mit der KI-Steuerung im Sequencer. */
 import { S, K, SP, t, msg, pad, padSetzen, padNr, padLeer, GRENZEN, usd, latenzMs } from './state.js';
 import { LAENGEN } from '../mod/set.js';
-import { VORLAGEN, vorlageText } from '../mod/vorlagen.js';
+import { VORLAGEN, vorlageText, TONARTEN } from '../mod/vorlagen.js';
 import { tonartErkennen } from '../mod/tonart.js';
 import { wavKodieren } from '../mod/wav.js';
 import * as LP from '../mod/looper.js';
@@ -13,11 +13,11 @@ import { gebrauchteKlaenge } from '../mod/buendel.js';
 
 const $ = (id) => document.getElementById(id);
 const VOR = (() => { try { const v = +localStorage.getItem('hp-vorlauf'); return [0, 1, 2, 4].includes(v) && localStorage.getItem('hp-vorlauf') !== null ? v : 2; } catch (e) { return 2; } })();
-const L = { vor: VOR, takte: 4, t1: null, lock1: false, t2: null, lock2: false, t3: null, rec: null, recArt: null, tonart: null, vi: 0, erzeugt: false, phase: null };
+const L = { vor: VOR, takte: 4, t1: null, lock1: false, t2: null, lock2: false, t3: null, rec: null, recArt: null, tonart: null, manuell: null, vi: 0, erzeugt: false, phase: null };
 const BEGLEITUNG = VORLAGEN.filter((v) => v.id.startsWith('back_'));
 const lang = () => (document.documentElement.lang === 'de' ? 'de' : 'en');
 const vorlage = () => BEGLEITUNG[L.vi % BEGLEITUNG.length];
-const tonartName = () => (L.tonart && L.tonart.name) || 'A minor';
+const tonartName = () => L.manuell || (L.tonart && L.tonart.name) || 'A minor';
 const tonartText = (n) => n.replace(' major', ' ' + t('dur')).replace(' minor', ' ' + t('moll'));
 
 function spitzen(daten, n) {
@@ -64,6 +64,9 @@ export function zeichnen() {
     $('lo-gen').disabled = !!L.erzeugt || !z.online || !z.schluessel;
     ER.preis(ER.MODELLE[0].id).then((p) => { $('lo-gen').textContent = '✨ ' + t('loGenerieren') + (p.usd === null ? '' : ' (~$' + usd(p.usd) + ')'); });
     $('lo-ghost').hidden = !(L.t3 && L.t3.ghost);
+    { const g = L.t3 && L.t3.ghost ? L.t3 : null, an = !!(g && g.voice && g.voice.laeuft()); $('lo-g-play').textContent = an ? '⏸' : '▶'; $('lo-g-play').classList.toggle('lauf', an);
+      document.querySelectorAll('#lo-fit button').forEach((b) => b.classList.toggle('on', !!g && Math.abs((g.ende - g.start) - (+b.dataset.n) * 240 / S.set.bpm) < 0.03));
+      const ts = $('lo-tonart'); if (ts && ts.value !== (L.manuell || 'auto')) ts.value = L.manuell || 'auto'; }
     if (L.t3 && L.t3.ghost) $('lo-zeit').textContent = t('loZeit', { a: L.t3.start.toFixed(2), b: L.t3.ende.toFixed(2), d: (L.t3.ende - L.t3.start).toFixed(2) });
     statusText();
 }
@@ -185,6 +188,19 @@ async function generieren() {
     L.erzeugt = false; zeichnen();
 }
 /** Zeigt einen erzeugten Klang als Vorschau mit Trimmer (Start-/Endmarke); Übernehmen geht erst danach (→ Pad, → Song-Spur). */
+function kiVorschauToggle() {   // ▶ an der KI-Vorschau: läuft sie, anhalten; sonst Sequencer mitstarten und im Takt einsteigen
+    const s = L.t3; if (!s || !s.ghost) return;
+    if (s.voice && s.voice.laeuft()) { stimmeStoppen(s); zeichnen(); return; }
+    K.starten(); if (!K.musterLaeuft() && !K.songLaeuft() && $('mu-play')) $('mu-play').click();
+    vorschauNeu(); zeichnen();
+}
+function kiDehnen() {   // Ausschnitt auf eine ganze Taktzahl dehnen oder stauchen (Tonhöhe ändert sich mit)
+    const s = L.t3; if (!s || !s.ghost) return; const takt = 240 / S.set.bpm, aus = kiAusschnitt(s), len = aus.buf.duration, n = Math.max(1, Math.round(len / takt)), ziel = n * takt, f = ziel / len;
+    if (Math.abs(f - 1) > 0.25) { msg(t('loDehnZuviel', { p: Math.round((f - 1) * 100) }), 'warn'); return; }
+    const rate = aus.buf.sampleRate, nl = Math.round(ziel * rate), buf = K.kontext().createBuffer(aus.buf.numberOfChannels, nl, rate);
+    for (let c = 0; c < aus.buf.numberOfChannels; c++) { const q = aus.buf.getChannelData(c), z = new Float32Array(nl); for (let i = 0; i < nl; i++) { const x = i / f, i0 = Math.floor(x), fr = x - i0; z[i] = q[Math.min(q.length - 1, i0)] * (1 - fr) + q[Math.min(q.length - 1, i0 + 1)] * fr; } buf.copyToChannel(z, c); }
+    s.buf = buf; s.peaks = spitzen(buf.getChannelData(0), 160); s.start = 0; s.ende = buf.duration; s.idKey = ''; vorschauNeu(); zeichnen(); msg(t('loGedehnt', { n, p: Math.round((f - 1) * 100) }), '');
+}
 export function kiAnbieten({ buf, blob, r, takte, name, text }) {
     stimmeStoppen(L.t3);
     const takt = 240 / S.set.bpm;
@@ -282,6 +298,11 @@ export function init(oeffneMenue) {
     $('lo-vorschlag').addEventListener('click', () => { L.vi = (L.vi + 1) % BEGLEITUNG.length; zeichnen(); });
     $('lo-gen').addEventListener('click', generieren);
     $('lo-pad').addEventListener('click', () => kiUebernehmen('pad')); $('lo-song').addEventListener('click', () => kiUebernehmen('song')); $('lo-nein').addEventListener('click', verwerfen);
+    { const ts = $('lo-tonart'); ts.innerHTML = ''; const o0 = document.createElement('option'); o0.value = 'auto'; o0.dataset.auto = '1'; ts.appendChild(o0);
+      TONARTEN.forEach((k) => ['major', 'minor'].forEach((m) => { const o = document.createElement('option'); o.value = k + ' ' + m; o.dataset.k = k + ' ' + m; ts.appendChild(o); }));
+      const beschriften = () => { Array.from(ts.options).forEach((o) => { o.textContent = o.dataset.auto ? t('loTonartAuto', { k: L.tonart ? tonartText(L.tonart.name) : tonartText('A minor') }) : tonartText(o.dataset.k); }); };
+      beschriften(); ts.addEventListener('change', () => { L.manuell = ts.value === 'auto' ? null : ts.value; zeichnen(); }); document.addEventListener('hp-sprache', beschriften); ts.addEventListener('focus', beschriften); }
+    $('lo-g-play').addEventListener('click', kiVorschauToggle); $('lo-dehnen').addEventListener('click', kiDehnen);
     $('lo-fit').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => kiFit(+b.dataset.n)));
     (() => {   // Marken ziehen: die nähere Marke folgt dem Finger
         const c = $('lo-t3-wave'); let an = null;

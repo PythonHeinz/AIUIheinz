@@ -2127,3 +2127,9 @@ Rückmeldung nach Handytest (Pixel, 03.12.):
 - Fix: `kanten()` in `mod/looper.js` blendet das Ende 15 ms und den Anfang 2 ms mit Kosinus aus. Der nachklingende Rest wird nicht in den Anfang gemischt, weil der Mitschnitt hinter dem Loopende schon den nächsten Durchlauf des Sequencers (z. B. die Kick auf Schritt 1) enthält und sich doppeln würde.
 - Hinweis: „Takte“ im Looper sollte der Pattern-Länge entsprechen (2-Takt-Pattern: 2), sonst wiederholt sich der Loop in sich. Nur simuliert getestet, am Gerät offen.
 
+## 04.12.2026 · AIUIheinz-Soundboard · heinzPAD Fix: KI-Vorschau synchron, Tonart, Dehnen (Gerätetest-Meldung)
+- **Play:** In der Looper-Ansicht startet das obere PLAY bei Spur 1/2 ohne Inhalt jetzt die KI-Vorschau (neues ▶ `lo-g-play`); fehlt der Sequencer-Lauf, startet er mit, die Vorschau steigt im nächsten Takt ein.
+- **Tonart:** Auswahlfeld `lo-tonart` (Auto aus der Aufnahme von Spur 2, sonst A-Moll als Vorgabe, oder eine der 24 Tonarten). Der Auftrag an die KI nimmt sie.
+- **Länge/Tempo:** Länge-Tasten 1/2/4/8 zeigen die aktive Länge; neu „AUF TAKT DEHNEN“ (lineare Neuabtastung auf ganze Takte, höchstens ±25 %, Tonhöhe ändert sich mit).
+- **Test:** `test_looper_ki_play_tonart_dehnen`. Nur simuliert, am Gerät offen.
+

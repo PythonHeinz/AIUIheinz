@@ -44,7 +44,10 @@ function vuZeichnen() {
 
 /** Welche Taste „läuft“, hängt von der Ansicht ab. */
 const SPIEL = { pads: 'takt', seq: 'mu-play', looper: 'lo-t1-play', song: 'so-play' };
-const spielEl = () => (S.ansicht === 'looper' && $('lo-t1-play').disabled ? $('lo-t2-play') : $(SPIEL[S.ansicht] || 'takt'));
+const spielEl = () => {
+    if (S.ansicht === 'looper') { for (const id of ['lo-t1-play', 'lo-t2-play']) if (!$(id).disabled) return $(id); return !$('lo-ghost').hidden ? $('lo-g-play') : $('lo-t2-play'); }
+    return $(SPIEL[S.ansicht] || 'takt');
+};
 
 export function init() {
     vuBauen();
