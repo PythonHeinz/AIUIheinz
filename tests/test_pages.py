@@ -744,7 +744,7 @@ class PageTest(unittest.TestCase):
         page.wait_for_selector("html[data-heinz-chat=ready]", state="attached")
         d = page.evaluate("HeinzProviders.DEFAULT_CHAT_SYSTEM")
         self.assertTrue(d.startswith("You are a friendly, competent assistant"))
-        self.assertIn('address the user informally ("du", not "Sie")', d)
+        self.assertIn('address the user informally ("du")', d)
         self.assertIn("Always reply in the language of the user's latest message.", d)
 
     def test_preset_model_is_only_a_suggestion_for_a_missing_model(self):

@@ -2225,3 +2225,6 @@ Rückmeldung nach Handytest (Pixel, 03.12.):
 - **Fix (mit Zustimmung des Entwicklers, Fundament):** DELETE mit `keepalive`; gelöschte Schlüssel merkt sich der Tab 2 Minuten (`sessionStorage heinz_sync_del`), `Sync.start` stellt sie nicht wieder her und sendet das DELETE erneut. `lib/providers.js`: Bereinigung der Qwen-Wahl überschreibt jetzt mit dem Standard (Marke `heinz_chat_default_v3`, in `SYNC_DENY`, nicht gespiegelt).
 - Test `test_a_delete_right_before_a_page_switch_still_reaches_the_server_and_the_key_does_not_come_back` (schlug ohne Fix fehl). 365 Tests grün. Nur simuliert; Handy offen.
 - Hinweis: Hält der Server noch `heinz_chat_config` = Heinz offline, verschwindet es erst nach einem erfolgreichen Löschen (Standard-Kreis in Konfigurationen antippen).
+
+## 04.12.2026, AIUIheinz-Personen: Prompts gestrafft (Startzeit)
+- Heinz 3.245 auf 2.511, Wilson 2.063 auf 1.836, Neutral 1.754 auf 1.372 Zeichen; nur Doppeltes entfernt (Heinz: LANGUAGE RULE auf einen Satz). Wilson-Beispiel „Rollen übernimmt der Wind“ entfallen. Test des neutralen Prompts angepasst (`du` ohne `not "Sie"`). Handytest steht aus (Startzeit im neuen Chat, Verhalten der drei Personen); nur simuliert getestet.
