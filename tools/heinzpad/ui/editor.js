@@ -153,7 +153,7 @@ async function dateiWahl(f) {
     catch (e) { msg(e && e.lang ? t('dateiZuLang', { s: Math.round(e.lang), m: GRENZEN.loopSekunden }) : t('dateiFehler'), 'warn'); }
 }
 
-let mikTakte = (() => { try { const v = localStorage.getItem('hp-mik-takte'); return v !== null && [0, 1, 2, 4].includes(+v) ? +v : 4; } catch (e) { return 4; } })();
+let mikTakte = (() => { try { const v = localStorage.getItem('hp-mik-takte'); return v !== null && [0, 4, 8, 16].includes(+v) ? +v : 4; } catch (e) { return 4; } })();
 let mikVor = (() => { try { const v = localStorage.getItem('hp-vorlauf'); return v !== null && [0, 1, 2].includes(+v) ? +v : 1; } catch (e) { return 1; } })();
 function mikTakteMarken() { document.querySelectorAll('#ed-mik-vor button').forEach((b) => b.classList.toggle('on', +b.dataset.v === mikVor)); document.querySelectorAll('#ed-mik-takte button').forEach((b) => b.classList.toggle('on', +b.dataset.n === mikTakte)); }
 async function mikroTakt() {   // Looper-Aufnahme: startet auf dem nächsten Taktanfang, endet nach genau n Takten, danach spielt der Loop im Takt
