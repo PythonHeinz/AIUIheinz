@@ -85,3 +85,17 @@ Alles am Pixel 9 Pro gemessen (Ausgaben und Screenshots des Entwicklers), Frage 
 - **Folgerungen (Entwickler 04.12.2026, 02:30):** Qwen 3.5 4B ist für dieses Gerät zu groß (auf CPU zu langsam, auf GPU Absturz, dazu rund 13 GB Platzbedarf mit Zwischenspeicher). Es werden höchstens zwei lokale Modelle vorgehalten. Vorläufige Aufteilung: **Gemma 4 E2B** schnell für Workflows, **Gemma 4 E4B** für Chat und Deutsch. Ob E4B der Chat-Anforderung (Wilson, Prüfpersonen) genügt, ist nicht gemessen; es gab nur diese eine Frage.
 - **Offen:** `cpu_thread_count` (Schlüssel der Konfigurationsdatei von `litert-lm`, ob `serve` ihn nutzt, ungeprüft); `speculative_decoding` für E4B; Gemma 4 12B nicht versucht (Speicherrechnung laut Auftrag nicht gesichert); die Gerätefrage (mehr RAM, NPU-Dateien für Qualcomm und Tensor G5 existieren, für Tensor G4 nicht gesehen) nur als Marktrecherche, nichts gemessen.
 
+
+## 7 Chat-Vergleich Gemma 4 E2B gegen E4B (Entwickler, Dashboard, 04.12.2026, 14:26 bis 14:36)
+Testblatt `docs/MODELLTEST_E4B.md`, Pixel 9 Pro, Sprache oben rechts DE (Aufgaben 1, 3, 4, 6) und EN (Aufgabe 2). Der Backend-Wert (CPU oder GPU) wurde bei diesem Lauf nicht notiert; die Werte sind daher nicht mit Abschnitt 6 vergleichbar. Aufgabe 5 lief bei E2B mit DE und bei E4B mit EN, ist also nicht vergleichbar.
+| | E2B | E4B |
+|---|---|---|
+| Schreiben | 11,0 bis 14,6 T/s (Mittel ca. 12) | 7,5 bis 8,7 T/s (Mittel ca. 8) |
+| Start (warm) | 3,4 bis 4,5 s | 5,1 bis 8,1 s |
+| Start (erste Anfrage nach Laden) | 10,7 s | 66,1 s |
+| Antwort auf Deutsch bei DE (Aufgaben 1, 3, 4, 6; Aufgabe 1 zweimal) | 3 von 5 (Schraube einmal Englisch, Himmel Englisch) | 5 von 5 |
+| Englisch bei EN (Aufgabe 2) | ja, zweimal | ja |
+| Zwei Sätze (Aufgabe 6) | ja, aber Englisch | ja |
+| JSON (Aufgabe 5) | gültig | gültig (Wert „flour“ wegen EN) |
+- **Wilson (Aufgaben 3, 4):** beide antworten auf Deutsch, strukturiert, ähnlich lang. Eindruck des Entwicklers: auch E2B ist deutlich besser als das frühere Gemma 2 2B auf Ollama (dort bei Survival und Wildnis kaum brauchbar; Beobachtung des Entwicklers, nicht gemessen, die alten Antworten liegen dem Strang nicht vor).
+- **Folgerung (Entwickler 04.12.2026):** E4B bietet die beste Chat-Erfahrung und wird Standard für den Heinz Chat, E2B bleibt für Abläufe (JSON, Klassifizieren). Siehe `docs/agent/ANFRAGE_Standardmodell_E4B.md`.
