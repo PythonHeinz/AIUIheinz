@@ -782,6 +782,7 @@ Ich brauche die ganze Ausgabe (Aufbauzeit, Trefferzahlen, Kosinus-Werte).
 2. **Scrollen:** Bibliothek mit mehr Bildern als auf den Schirm passen und das Stapel-Blatt: lässt sich mit dem Finger bis zum Ende scrollen? (Im Emulator war das Fingerscrollen nicht eindeutig prüfbar; bitte melden, falls es weiter hakt.)
 3. Bibliothek › „Auswählen“: Bilder antippen, „Alle“, „Löschen (n)“ zweimal tippen. Auch das geöffnete Bild darf dabei gelöscht werden.
 5. **Zoom:** Bild im Editor mit zwei Fingern auseinanderziehen/zusammenschieben (bis 10×, Mitte der Finger bleibt stehen, zwei Finger verschieben die Ansicht). Zurück auf „einpassen“ durch Zusammenschieben; Werkzeugwechsel passt ebenfalls ein. Zeichnen und Verschieben bei Zoom: stimmen die Positionen? Ändert nur die Vorschau, nicht das Bild.
+6. **Zurück zur Bibliothek:** Bild öffnen › Knopf oben links trägt jetzt die Beschriftung „Bibliothek“; die Zurück-Geste des Handys öffnet ebenfalls die Bibliothek (ein offenes Blatt schließt sie zuerst).
 4. Stapel mit KI: Ergebnisliste zeigt zu jeder Zeile das Foto (Dateiname klein darunter).
 
 ## ST5 Bildstudio, Metadaten schreiben (Strang AIUIheinz-Studio, 03.12.2026; nur simuliert getestet)

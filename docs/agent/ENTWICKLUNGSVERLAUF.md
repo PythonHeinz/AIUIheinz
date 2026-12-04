@@ -2120,3 +2120,4 @@ Rückmeldung nach Handytest (Pixel, 03.12.):
 - Scrollen: im Emulator rechnerisch in Ordnung (`scrollHeight` größer, Rad scrollt); `touch-action: pan-y` am `.sh-body` ergänzt. Ursache am Gerät nicht gesichert – siehe HANDYTEST ST6.
 - **Zoom** (`ui/buehne.js`, Zustand `Z`): Zwei-Finger-Zoom und -Verschieben der Vorschau (1× bis 10×); ein angefangener Strich oder Zug wird verworfen, sobald der zweite Finger aufsetzt. Test per simulierten Pointer-Ereignissen.
 - Handytest: Scrollen in den Blättern funktioniert (Nutzer, 04.12.).
+- **Zurück zur Bibliothek:** Knopf oben links mit Text „Bibliothek“; `popstate` (Zurück-Geste) schließt ein Blatt oder öffnet die Bibliothek, wenn ein Bild offen ist (`ui/main.js`).

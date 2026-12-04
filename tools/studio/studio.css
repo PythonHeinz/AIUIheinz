@@ -65,3 +65,4 @@
 .sheet .sh-head button { touch-action: manipulation; }
 .sheet.drag { transition: none; }
 .sheet .grab { box-sizing: content-box; padding: 12px 40px; margin: 0 auto; background-clip: content-box; width: 40px; height: 4px; }
+#b-lib { width: auto; min-width: 44px; padding: 0 12px 0 10px; gap: 6px; display: inline-flex; align-items: center; font-size: .85rem; }

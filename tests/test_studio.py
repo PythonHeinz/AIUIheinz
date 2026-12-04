@@ -813,6 +813,17 @@ class StudioTests(unittest.TestCase):
         finally:
             ctx.close()
 
+    def test_back_gesture_returns_from_the_open_picture_to_the_library(self):
+        ctx, page = self.open()
+        try:
+            self.lib(page, "b.png", 80, 60)
+            self.assertIn("Library", page.inner_text("#b-lib"))
+            page.go_back()
+            page.wait_for_selector("#sh-lib.open")
+            self.assertEqual(self.errors, [])
+        finally:
+            ctx.close()
+
     def test_zip_export_packs_the_selection_with_edits_and_unique_names(self):
         import zipfile
         ctx, page, calls = self.stapel_page(lambda nr, body: "{}")
