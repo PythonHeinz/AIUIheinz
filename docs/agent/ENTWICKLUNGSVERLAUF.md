@@ -2159,3 +2159,8 @@ Rückmeldung nach Handytest (Pixel, 03.12.):
 - Logik unverändert, nur Anordnung; Tests öffnen Menü bzw. KI-Zeile über Helfer `menue()`/`ki()`. Raster im Hochformat mit Mindesthöhe 200 px. Nur simuliert getestet.
 - Leitlinie ab jetzt: je Bildschirm wenige Tasten, Seltenes im ⋯-Menü, Gesten vor Tasten (Usability bei jeder neuen Taste hinterfragen).
 
+
+## 04.12.2026, Strang AIUIheinz-Modelle: Löschen-Knopf der Hub-Seite „Modelle“
+- Der Knopf „Modell löschen“ (Verwalten, Ollama) sah wie roter Text aus. Jetzt Knopf mit rotem Rand und Tönung, Papierkorb-Symbol, Modellname auf dem Knopf, mindestens 44 px hoch; die Bestätigung durch zweites Tippen („Nochmal tippen: … löschen“, 4 s) blieb unverändert. Nur `tools/models/modelle.js` und `modelle.css`, keine neuen Texte.
+- Test: `tests/test_modelle.py` 14 grün (simuliert). Am Handy nicht geprüft.
+- Hinweis: Der Knopf wirkt weiter auf das im Auswahlfeld gewählte Modell und nur für Ollama; für LiteRT gibt es kein Löschen über die Oberfläche (Fundament, später).

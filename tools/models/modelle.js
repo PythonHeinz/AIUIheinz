@@ -164,7 +164,7 @@ function verwalten() {
     if (host.hidden) return;
     host.innerHTML = '<h4>' + esc(t('sManage')) + '</h4><div class="m-row"><div class="m-addrow"><input id="pull-name" class="m-meas-in" type="text" placeholder="' + esc(t('pullPh')) + '"><button type="button" id="pull-go" class="m-add"' + (ladeLaeuft ? ' disabled' : '') + '>' + esc(t('pullGo')) + '</button></div>'
         + '<div class="m-src">' + esc(t('pullWarn')) + '</div>'
-        + (a.model ? '<button type="button" id="del-go" class="m-delbtn' + (delArm ? ' sure' : '') + '">' + esc(t(delArm ? 'delSure' : 'delGo', { m: a.model })) + '</button>' : '')
+        + (a.model ? '<button type="button" id="del-go" class="m-delbtn' + (delArm ? ' sure' : '') + '"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 10v6M14 10v6"/></svg><span>' + esc(t(delArm ? 'delSure' : 'delGo', { m: a.model })) + '</span></button>' : '')
         + '<div id="verw-msg" class="m-src">' + esc(verwMsg) + '</div></div>';
 }
 function zeichne() { document.documentElement.lang = Heinz.lang === 'de' ? 'de' : 'en'; zeichneKopf(); verwalten(); tabelle(); }
