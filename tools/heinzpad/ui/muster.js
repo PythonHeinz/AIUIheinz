@@ -62,7 +62,7 @@ function schrittSetzen(b, wert) {
     b.classList.remove('geist', 'weg'); b.classList.toggle('on', wert); b.setAttribute('aria-pressed', wert ? 'true' : 'false'); b.dataset.v = wert ? String(velWahl) : '3';
 }
 function velZeichnen() { document.querySelectorAll('#mu-vel [data-v]').forEach((e) => { const an = +e.dataset.v === velWahl; e.classList.toggle('on', an); e.setAttribute('aria-pressed', an ? 'true' : 'false'); }); }
-let wahl = false, wahlBer = null, anker = null, schrittAblage = null;   // Auswahlrahmen: Spuren (pad-Nummern) und Schrittbereich
+let malenModus = false, wahl = false, wahlBer = null, anker = null, schrittAblage = null;   // Auswahlrahmen: Spuren (pad-Nummern) und Schrittbereich
 const zeilenNr = () => Array.from(document.querySelectorAll('#mu-spuren .mu-spur')).map((z) => { const b = z.querySelector('.mu-s'); return b ? +b.dataset.nr : -1; });
 function wahlStart(b) { const r = zeilenNr().indexOf(+b.dataset.nr); anker = { r, i: +b.dataset.i }; wahlBer = { r0: r, r1: r, i0: anker.i, i1: anker.i }; wahlMarken(); }
 function wahlZiehen(b) { const r = zeilenNr().indexOf(+b.dataset.nr), i = +b.dataset.i; wahlBer = { r0: Math.min(anker.r, r), r1: Math.max(anker.r, r), i0: Math.min(anker.i, i), i1: Math.max(anker.i, i) }; wahlMarken(); }
@@ -111,7 +111,7 @@ function wischenAnbinden() {
     });
     box.addEventListener('pointermove', (e) => {
         if (wahl) { if (anker) { const el = document.elementFromPoint(e.clientX, e.clientY), b = el && el.closest && el.closest('.mu-s'); if (b) wahlZiehen(b); } return; }
-        if (!malen || malen.nurWisch) return; if (!malen.bewegt && performance.now() - malen.t0 < 250) return;   // schnelle Wischbewegung blättert (siehe unten), erst nach kurzem Halten wird gemalt
+        if (!malen || malen.nurWisch || !malenModus) return;   // ohne MALEN-Taste malt Ziehen nicht, sondern blättert (siehe unten)
         const el = document.elementFromPoint(e.clientX, e.clientY), b = el && el.closest && el.closest('.mu-s'); if (!b || b === malen.zuletzt) return;
         const s0 = spur(+b.dataset.nr, false); if (s0 && s0.melodie) return;
         if (!malen.bewegt) { malen.bewegt = true; schrittSetzen(malen.start, malen.wert); } malen.zuletzt = b; schrittSetzen(b, malen.wert);
@@ -130,16 +130,25 @@ function wischenAnbinden() {
     box.addEventListener('pointermove', () => { if (malen && malen.bewegt) clearTimeout(lang); });
     const ende = () => { anker = null; if (malen && malen.bewegt) gemaltZeit = performance.now(); malen = null; };
     document.addEventListener('pointerup', (e) => {   // waagerechtes Wischen ohne Halten: Takt-Seite wechseln (Hochformat zeigt 16 Schritte)
-        if (malen && !malen.bewegt && !wahl && !window.matchMedia('(orientation: landscape)').matches) {
+        if (malen && !malen.bewegt && !wahl && e.pointerType === 'mouse' && !window.matchMedia('(orientation: landscape)').matches) {
             const dx = e.clientX - malen.x0, dy = e.clientY - malen.y0, n = Math.ceil(muster().schritte / 16);
             if (Math.abs(dx) > 40 && Math.abs(dx) > 1.5 * Math.abs(dy) && n > 1) { const neu = Math.max(0, Math.min(n - 1, seite + (dx < 0 ? 1 : -1))); gemaltZeit = performance.now(); if (neu !== seite) { seite = neu; zeichnen(); } }
         }
         ende();
     });
     document.addEventListener('pointercancel', ende);
+    // Berührung: waagerechtes Wischen blättert die Takte; die Richtung wird früh festgelegt, damit der Browser nicht senkrecht scrollt oder tippt
+    let tb = null; const hochformat = () => !window.matchMedia('(orientation: landscape)').matches && !wahl && !malenModus;
+    box.addEventListener('touchstart', (e) => { tb = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY, h: false } : null; }, { passive: true });
+    box.addEventListener('touchmove', (e) => { if (!tb || !hochformat()) return; const dx = e.touches[0].clientX - tb.x, dy = e.touches[0].clientY - tb.y; if (!tb.h && Math.abs(dx) > 12 && Math.abs(dx) > 1.2 * Math.abs(dy)) tb.h = true; if (tb.h && e.cancelable) e.preventDefault(); }, { passive: false });
+    box.addEventListener('touchend', (e) => {
+        if (!tb) return; const t0 = tb; tb = null; if (!t0.h || !hochformat()) return; const dx = (e.changedTouches[0] || {}).clientX - t0.x, n = Math.ceil(muster().schritte / 16);
+        gemaltZeit = performance.now(); if (Math.abs(dx) > 40 && n > 1) { const neu = Math.max(0, Math.min(n - 1, seite + (dx < 0 ? 1 : -1))); if (neu !== seite) { seite = neu; zeichnen(); } }
+    });
     box.addEventListener('click', (e) => { if (wahl) { e.stopPropagation(); e.preventDefault(); return; } if (langGemacht || performance.now() - gemaltZeit < 400) { e.stopPropagation(); e.preventDefault(); gemaltZeit = -1e9; langGemacht = false; } }, true);   // das Klick-Ereignis nach dem Wischen nicht noch mal umschalten
     document.querySelectorAll('#mu-vel [data-v]').forEach((e) => e.addEventListener('click', () => { velWahl = +e.dataset.v; velZeichnen(); }));
-    $('mu-wahl').addEventListener('click', () => { wahl = !wahl; if (!wahl) wahlBer = null; wahlMarken(); });
+    $('mu-wahl').addEventListener('click', () => { wahl = !wahl; if (wahl) malenModus = false; if (!wahl) wahlBer = null; wahlMarken(); $('mu-malen').classList.toggle('on', malenModus); $('mu-malen').setAttribute('aria-pressed', malenModus ? 'true' : 'false'); });
+    $('mu-malen').addEventListener('click', () => { malenModus = !malenModus; if (malenModus && wahl) { wahl = false; wahlBer = null; wahlMarken(); } $('mu-malen').classList.toggle('on', malenModus); $('mu-malen').setAttribute('aria-pressed', malenModus ? 'true' : 'false'); msg(t(malenModus ? 'muMalenAn' : 'muMalenAus'), ''); });
     [['kopieren', 'mu-w-kopieren', 0], ['einfuegen', 'mu-w-einfuegen', 0], ['weg', 'mu-w-weg', 0], ['schieben', 'mu-w-links', -1], ['schieben', 'mu-w-rechts', 1], ['ton', 'mu-w-ton-minus', -1], ['ton', 'mu-w-ton-plus', 1], ['ton', 'mu-w-okt-minus', -12], ['ton', 'mu-w-okt-plus', 12]].forEach(([a, id, d]) => $(id).addEventListener('click', () => wahlAktion(a, d)));
 }
 function bankPads() { const aus = []; for (let i = 0; i < GRENZEN.bank; i++) { const nr = padNr(i); if (pad(nr).klang) aus.push(nr); } return aus; }

@@ -2140,3 +2140,7 @@ Rückmeldung nach Handytest (Pixel, 03.12.):
 ## 04.12.2026 · AIUIheinz-Soundboard · heinzPAD: Instrumentenliste statt Durchtippen
 - Looper Spur 3: Der Knopf, der bei jedem Tippen das nächste Instrument zeigte, ist eine Auswahlliste (`lo-vorschlag`, 14 Begleitungen, EN/DE). Test angepasst.
 
+## 04.12.2026 · AIUIheinz-Soundboard · heinzPAD Fix: SEQ Hochformat Wischen (zweite Meldung)
+- Gerätetest: Beim Wischen wurde weiterhin gesetzt. Jetzt malt Ziehen nur noch bei eingeschalteter Taste **MALEN** (neben AUSWAHL); ohne sie blättert waagerechtes Wischen die Takte. Berührung läuft über Touch-Ereignisse mit früher Richtungsfestlegung (`touchmove` nicht passiv), Maus weiter über Pointer-Ereignisse.
+- Test: Touch-Wischen per synthetischen `TouchEvent`s, MALEN-Modus im Wischmal-Test. Nur simuliert, am Gerät offen.
+

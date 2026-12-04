@@ -34,7 +34,7 @@ Für Ideen, Skizzen und Übungsrunden auf dem Handy. Alles läuft auf dem Gerät
 
 **Workflow A: Band bauen**
 
-3. **Beat:** Oben „Sequencer“ tippen. Jede belegte Taste ist eine Zeile mit 16 Schritten. Tippe Schritte an oder wische über sie (Kick, Snare, Hat). Gedrückt halten schaltet die Anschlagstärke eines Schritts weiter. PLAY spielt den Takt.
+3. **Beat:** Oben „Sequencer“ tippen. Jede belegte Taste ist eine Zeile mit 16 Schritten. Tippe Schritte an oder wische über sie (Kick, Snare, Hat). Gedrückt halten schaltet die Anschlagstärke eines Schritts weiter. PLAY spielt den Takt. Im Hochformat blätterst du mit waagerechtem Wischen zwischen Takt 1 und 2. Möchtest du mehrere Schritte in einem Zug setzen, schalte MALEN ein und ziehe über die Schritte.
 4. **Bass:** Tippe bei der Bass-Taste auf ♪ (Melodie-Spur), wähle unten eine Note und setze sie auf die Schritte. Eine andere Note auf einem gesetzten Schritt ändert nur den Ton. Tonhöhen kannst du auch nachträglich ändern: „AUSWAHL“, Schritte wählen, dann −12 / −1 / +1 / +12.
 5. Mehrere Patterns (P01, P02 …): Auswahlfeld im Sequencer. Während PLAY läuft, wechselt es mit SNAP am Taktende (das Feld blinkt), ohne SNAP sofort.
 6. **Looper:** Oben „Looper“ tippen. Stelle „Takte“ (1, 2, 4, 8) und den Vorlauf ein. **Gitarre:** REC bei Spur 2 tippen, nach dem Vorlauf spielen. Die Spur schleift danach. Tippe „→ IN SONG-SPUR“ (oder „→ AUF PAD LEGEN“), das legt die Aufnahme als Clip ab.

@@ -590,7 +590,8 @@ for (const fk of [0.5, 2]) {
                 page.mouse.move(x0, y0); page.mouse.down(); page.wait_for_timeout(320); page.mouse.move((x0 + x1) / 2, y0, steps=6); page.mouse.move(x1, y0, steps=6); page.mouse.up()
             x0, y0 = box(2)["x"] + 4, box(2)["y"] + 8; page.mouse.move(x0, y0); page.mouse.down(); page.mouse.move(x0 + 60, y0, steps=4); page.mouse.up()   # schnelles Wischen malt nicht
             self.assertEqual(an(), "0000000000000000")
-            wischen(2, 6); self.assertEqual(an(), "0011111000000000")   # nach kurzem Halten setzt Darüberziehen durchgehend
+            page.click("#mu-malen")   # erst im MALEN-Modus malt Ziehen
+            wischen(2, 6); self.assertEqual(an(), "0011111000000000")   # Darüberziehen setzt durchgehend
             wischen(4, 8); self.assertEqual(an(), "0011000000000000")   # Start auf aktivem Schritt: Löschen bis Schritt 9
             page.click(sp % 14); self.assertEqual(an()[14], "1"); page.click(sp % 14); self.assertEqual(an()[14], "0")   # einfaches Tippen schaltet weiter um
             wischen(3, 5); self.assertEqual(an()[3:6], "000")   # Start auf aktivem Schritt: Löschen
@@ -767,6 +768,12 @@ for (const fk of [0.5, 2]) {
             b = page.locator("#mu-spuren .mu-s >> nth=2").bounding_box(); y = b["y"] + 8
             page.mouse.move(b["x"] - 20 if b["x"] > 100 else 60, y); page.mouse.down(); page.mouse.move(b["x"] + 160, y, steps=5); page.mouse.up()
             self.assertEqual(erst(), "0")
+            wisch = """([x0, x1]) => { const el = document.querySelectorAll('#mu-spuren .mu-s')[4], r = el.getBoundingClientRect(), y = r.top + 8;
+                const T = (x) => new Touch({ identifier: 1, target: el, clientX: x, clientY: y }), o = (list) => ({ bubbles: true, cancelable: true, touches: list, targetTouches: list, changedTouches: list });
+                el.dispatchEvent(new TouchEvent('touchstart', o([T(x0)]))); for (let k = 1; k <= 5; k++) el.dispatchEvent(new TouchEvent('touchmove', o([T(x0 + (x1 - x0) * k / 5)]))); el.dispatchEvent(new TouchEvent('touchend', { bubbles: true, cancelable: true, touches: [], targetTouches: [], changedTouches: [T(x1)] })); }"""
+            page.evaluate(wisch, [300, 100]); self.assertEqual(erst(), "16")   # Berührung: nach links gewischt = Takt 2, ohne Schritt zu setzen
+            self.assertEqual(page.eval_on_selector_all("#mu-spuren .mu-s.on", "e => e.length"), 0)
+            page.evaluate(wisch, [100, 300]); self.assertEqual(erst(), "0")
         finally:
             ctx.close()
 
