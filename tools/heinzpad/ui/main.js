@@ -194,15 +194,33 @@ function leiste() {
     });
     $('lat-ms').value = String(latenzMs());
     $('lat-ms').addEventListener('change', () => { const v = Math.min(1000, Math.max(0, parseInt($('lat-ms').value, 10) || 0)); $('lat-ms').value = String(v); HeinzStore.set(KEY.latenz, v); });
+    let tippLauf = null;   // läuft die Tipp-Messung, ist das hier die Funktion, die einen Tipp einträgt
+    $('lat-messen').addEventListener('pointerdown', (e) => { if (tippLauf) tippLauf(e.timeStamp); });
     $('lat-messen').addEventListener('click', async () => {
+        if (tippLauf) return;
         $('lat-messen').disabled = true; $('lat-status').textContent = t('latLaeuft');
+        let ergebnis = null;
         try {
             await K.starten(); K.stoppAlles();
-            const r = await LAT.messen(K.kontext());
-            HeinzStore.set(KEY.latenz, r.ms); $('lat-ms').value = String(r.ms); $('lat-status').textContent = t('latErgebnis', { ms: r.ms, s: r.streuung });
-        } catch (e) { $('lat-status').textContent = t(e && e.message === 'MIC' ? 'latMic' : 'latLeise'); }
+            ergebnis = await LAT.messen(K.kontext());
+        } catch (e) {
+            if (e && (e.message === 'LEISE' || e.message === 'MIC')) ergebnis = await tippMessen();   // Mikrofon hört den Lautsprecher nicht (z. B. Bluetooth-Kopfhörer): im Takt mittippen
+            else $('lat-status').textContent = t('latLeise');
+        }
+        if (ergebnis && ergebnis.tippen) { HeinzStore.set(KEY.latenz, ergebnis.ms); $('lat-ms').value = String(ergebnis.ms); $('lat-status').textContent = t('latTippErgebnis', { ms: ergebnis.ms, s: ergebnis.streuung }); }
+        else if (ergebnis) { HeinzStore.set(KEY.latenz, ergebnis.ms); $('lat-ms').value = String(ergebnis.ms); $('lat-status').textContent = t('latErgebnis', { ms: ergebnis.ms, s: ergebnis.streuung }); }
         $('lat-messen').disabled = false;
     });
+    async function tippMessen() {
+        $('lat-status').textContent = t('latTippen'); $('lat-messen').textContent = t('latTippKnopf'); $('lat-messen').disabled = false;
+        try {
+            await K.starten(); K.stoppAlles();
+            const m = LAT.tippen(K.kontext(), (f) => { tippLauf = f; });
+            const r = await m.fertig;
+            if (!r) $('lat-status').textContent = t('latTippUnruhig');
+            return r || null;
+        } finally { tippLauf = null; $('lat-messen').textContent = t('latMessen'); }
+    }
     $('set-exp').addEventListener('click', exportieren);
     $('set-imp').addEventListener('click', () => $('set-imp-datei').click());
     $('set-imp-datei').addEventListener('change', () => { const f = $('set-imp-datei').files[0]; $('set-imp-datei').value = ''; importieren(f); });

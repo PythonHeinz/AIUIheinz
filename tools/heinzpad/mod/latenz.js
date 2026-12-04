@@ -51,3 +51,30 @@ export async function messen(ctx) {
     r.basis = ctx.baseLatency || 0; r.ausgabe = ctx.outputLatency || 0; void t0;
     return r;
 }
+
+/* Messung per Tippen (für Bluetooth-Kopfhörer, bei denen der Lautsprecher-Test nichts hört): Klicks im festen Abstand, die Spielerin tippt im Takt mit.
+ * Der Abstand zwischen Klick (Uhr des Audio-Kontexts) und Tipp ist die Verzögerung der Ausgabe samt Bluetooth; dazu kommt ein fester Anteil für den Eingang des Mikrofons. Nur eine Näherung. */
+export const TIPP_ABSTAND = 0.75, TIPP_KLICKS = 9, TIPP_EINGANG_MS = 40;
+/** Reine Auswertung: `tipps` = Zeiten der Tipps (Kontext-Sekunden), `start` = Zeit des ersten Klicks. Liefert { ms, n, streuung } oder null (zu wenige oder zu unregelmäßige Tipps). */
+export function auswertenTippen(tipps, start, abstand = TIPP_ABSTAND) {
+    const w = [];
+    tipps.forEach((t) => { const k = Math.floor((t - start + 0.15) / abstand); if (k >= 2 && k < TIPP_KLICKS) w.push((t - (start + k * abstand)) * 1000); });   // die ersten beiden Klicks zählen nicht (Eingewöhnen)
+    if (w.length < 4) return null;
+    w.sort((a, b) => a - b);
+    const med = w[Math.floor(w.length / 2)], streu = w[w.length - 1] - w[0];
+    if (streu > 150) return null;
+    return { ms: Math.max(0, Math.round(med + TIPP_EINGANG_MS)), n: w.length, streuung: Math.round(streu), tippen: true };
+}
+/** Spielt die Klicks und sammelt die Tipps, die `tippFn(zeit)` ergeben; `beiTipp` registriert ein Tipp-Ereignis: ruft zurück mit einer Funktion f(zeitstempel). Gibt { start, fertig: Promise<Auswertung|null> } zurück. */
+export function tippen(ctx, beiBereit) {
+    const start = ctx.currentTime + 0.8, tipps = [];
+    for (let i = 0; i < TIPP_KLICKS; i++) {
+        const t = start + i * TIPP_ABSTAND, o = ctx.createOscillator(), g = ctx.createGain();
+        o.frequency.value = i % 4 === 0 ? 1500 : 1000; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.9, t + 0.002); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
+        o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + 0.06);
+    }
+    const tipp = (zeitstempel) => { tipps.push(ctx.currentTime - (typeof zeitstempel === 'number' ? Math.max(0, (performance.now() - zeitstempel) / 1000) : 0)); };
+    if (beiBereit) beiBereit(tipp);
+    const fertig = new Promise((ok) => setTimeout(() => ok(auswertenTippen(tipps, start)), (0.8 + TIPP_KLICKS * TIPP_ABSTAND + 0.4) * 1000));
+    return { start, tipp, fertig };
+}

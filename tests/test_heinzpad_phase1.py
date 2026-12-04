@@ -51,6 +51,10 @@ const LA = await import(new URL('../tools/heinzpad/mod/latenz.js', import.meta.u
 { const rate = 48000, n = rate * 4, dig = new Float32Array(n), mic = new Float32Array(n), v = Math.round(0.087 * rate), kl = [0, 1, 2, 3].map((i) => Math.round((0.6 + i * 0.6) * rate));
   kl.forEach((k) => { for (let j = 0; j < 400; j++) { const x = Math.sin(2 * Math.PI * 2000 * j / rate) * 0.9; dig[k + j] = x; mic[k + j + v] += x * 0.3; } });
   const r = LA.auswerten(mic, dig, rate, kl, 500); ok(r && r.ms === 87 && r.n === 4, 'Latenz 87 ms ' + JSON.stringify(r)); ok(LA.auswerten(new Float32Array(n), dig, rate, kl, 500) === null, 'Latenz ohne Mikro-Signal'); }
+{ const st = 10, tp = (k, ms) => st + k * 0.75 + ms / 1000, ok4 = [2, 3, 4, 5, 6, 7].map((k, i) => tp(k, 260 + (i & 1) * 20));
+  const r = LA.auswertenTippen(ok4, st); ok(r && r.n === 6 && r.ms >= 315 && r.ms <= 325 && r.tippen, 'Tipp-Messung ' + JSON.stringify(r));
+  ok(LA.auswertenTippen([tp(2, 260), tp(3, 260)], st) === null, 'Tipp-Messung zu wenige Tipps'); ok(LA.auswertenTippen([2, 3, 4, 5, 6].map((k, i) => tp(k, (i & 1) ? 50 : 400)), st) === null, 'Tipp-Messung zu unruhig');
+  ok(LA.auswertenTippen([2, 3, 4, 5].map((k) => tp(k, -40)), st).ms === 0, 'Tipp-Messung nie negativ'); }
 const LP = await import(new URL('../tools/heinzpad/mod/looper.js', import.meta.url));
 { const rate = 8000, n = rate * 3, dig = new Float32Array(n), mic = new Float32Array(n), d = 4000, lat = 87, dl = Math.round(lat * rate / 1000);
   for (let j = 0; j < 20; j++) dig[d + j] = 0.9;

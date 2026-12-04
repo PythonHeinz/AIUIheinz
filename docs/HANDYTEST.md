@@ -851,4 +851,5 @@ Am Handy bestätigt: Der Knopf „Modell löschen“ (Verwalten, Ollama) sieht j
 3. Zweites Pad öffnen, wieder AUFNEHMEN: Es wartet auf Takt 1 des laufenden Loops und nimmt wieder genau 4 Takte auf. Beide Pads gleichzeitig antippen: sie sollen im Takt zusammenpassen.
 4. Wenn ein Pad versetzt wirkt: bitte Latenzabgleich im Looper machen und sagen, um wie viel (Gefühl: früh/spät). Nur simuliert getestet.
 5. (HP1.59, Ergänzung) Einzähler wählbar (Ohne, 1, 2 Takte): der Aufnahme-Knopf zählt „Einzählen 4 … 3 … 2 … 1“ und wechselt dann auf „REC Takt 1 von 4“. Der Klick ist beim Einzählen immer zu hören.
+- HP1.60 (Versatz per Tippen): Mit Bluetooth-Headset Einstellungen › Aufnahme-Versatz › Messen. Es erscheint „Das Mikrofon hat nichts gehört“, der Knopf heißt TIPPEN: zu jedem der 9 Klicks im Takt tippen. Ergebnis eintragen lassen, dann Take 1 und Take 2 aufnehmen: Liegt der Schlag auf dem Oberschenkel in Take 2 auf Take 1? Sonst Wert von Hand ±.
 

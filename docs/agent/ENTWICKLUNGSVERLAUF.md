@@ -2217,6 +2217,7 @@ Rückmeldung nach Handytest (Pixel, 03.12.):
 - Pad-Aufnahme wie eine Loop-Maschine: Die Aufnahme läuft Take für Take (immer wieder die gewählten Takte), Tippen behält den letzten fertigen Take (vor dem ersten fertigen Take: beendet Take 1). Läuft schon ein Loop, entfällt der eigene Einzähler: der erste Take beginnt mit dem nächsten Durchlauf dieses Loops (`K.schleifenZyklus`), die folgenden im Abstand der Take-Länge. Höchstens rund 3 Minuten. Nur simuliert getestet.
 - Offen: Knarzen/Rauschen bei der zweiten Aufnahme (Bluetooth-Headset, Handy-Mikrofon?). Der Browser wählt das Mikrofon nicht selbst; Ursache auf dem Gerät noch zu klären.
 - Handytest Take 2: lag um etwa 0,25 s hinter Take 1. Erklärung: Der Aufnahme-Versatz wird per Lautsprecher gemessen; ein Bluetooth-Headset verzögert zusätzlich. Die Restverzögerung e verschiebt Take 1 um e und jeden Take darüber nochmals um e gegen den vorigen. Abhilfe: Aufnahme-Versatz von Hand um e erhöhen (Obergrenze jetzt 1000 ms, Hilfetext ergänzt). Automatische Messung mit Headset steht aus.
+- Aufnahme-Versatz per Tippen: Hört das Mikrofon beim „Messen“ nichts (Bluetooth-Kopfhörer), spielt die App 9 Klicks, der Knopf wird zu „TIPPEN“, die Tipps im Takt ergeben die Ausgabe-Verzögerung (Median ab Klick 3) plus 40 ms Eingang. Nur eine Näherung, bei Streuung über 150 ms Wiederholung. Reine Auswertung (`auswertenTippen`) getestet, die Messung selbst nur simuliert.
 
 
 ### 04.12.2026 – AIUIheinz-Modelle: Fix Serverkopie (Löschen ging verloren)
