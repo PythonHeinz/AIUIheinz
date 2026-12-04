@@ -12,6 +12,13 @@ class SpracheNodeTests(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
 
 
+@unittest.skipUnless(NODE, "node fehlt")
+class FormelTests(unittest.TestCase):
+    def test_latex_in_answers_becomes_plain_text(self):
+        r = subprocess.run([NODE, "--test", "tests/markdown/latex.test.mjs"], cwd=ROOT, capture_output=True, text=True, timeout=120)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
+
 class SpracheStructureTests(unittest.TestCase):
     def test_the_module_is_a_leaf(self):
         with open(os.path.join(ROOT, "lib", "sprache.js"), encoding="utf-8") as fh:

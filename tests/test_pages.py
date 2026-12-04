@@ -646,7 +646,7 @@ class PageTest(unittest.TestCase):
         self.assertNotIn("The user writes German", edited)
 
     def _chat_person_page(self, assign=None):
-        page = self.new_page(chat_model=None)
+        page = self.new_page()
         page.goto(self.srv.base + "/chat.html")
         page.wait_for_selector("html[data-heinz-chat=ready]", state="attached")
         return page
@@ -722,6 +722,20 @@ class PageTest(unittest.TestCase):
         page.wait_for_timeout(300)
         saved = page.evaluate("(function () { var l = HeinzStore.get('heinz_slim_chats', []); return l.length ? l[0].messages.filter(function (m) { return m.role === 'assistant'; }).pop().person : null; })()")
         self.assertEqual(saved, "wilson", "the answer remembers which person wrote it (export label)")
+
+    def test_the_input_is_emptied_even_if_the_keyboard_puts_the_text_back_while_the_answer_runs(self):
+        # Handytest 04.12.2026: the sent text stayed in the field while the model answered (Android keyboard re-inserts composing text)
+        page = self.new_page()
+        page.goto(self.srv.base + "/chat.html")
+        page.wait_for_selector("html[data-heinz-chat=ready]", state="attached")
+        page.evaluate("var of = window.fetch; window.fetch = function (u, o) { if (String(u).indexOf('/api/chat') >= 0) return new Promise(function (r) { setTimeout(function () { r(of(u, o)); }, 2500); }); return of(u, o); }")
+        text = "Was passiert, wenn ich Salzsäure auf Schwefelpulver gieße"
+        page.fill("#q", text)
+        page.evaluate("(t) => document.getElementById('send').addEventListener('click', function () { setTimeout(function () { document.getElementById('q').value = t; }, 20); })", text)
+        page.click("#send")
+        page.wait_for_timeout(1000)
+        self.assertEqual(page.input_value("#q"), "", "the text put back by the keyboard is removed again while the answer is running")
+        self.assertEqual(page.locator("#log .msg.u").count(), 1)
 
     def test_the_default_chat_prompt_is_the_neutral_person(self):
         page = self.new_page()
@@ -1575,8 +1589,8 @@ class PageTest(unittest.TestCase):
         page.wait_for_function("typeof HeinzProviders !== 'undefined'")
         c = page.evaluate("HeinzProviders.chatConfig()")
         self.assertTrue(c["builtin"])
-        # the built-in default is a working basis: Qwen offline, calm tone, 2 threads, 4096 context, the neutral person (docs/PERSONEN.md)
-        self.assertEqual((c["provider"], c["model"]), ("ollama", "qwen2.5:3b"))
+        # the built-in default is a working basis: Gemma 4 E4B on LiteRT-LM offline, calm tone, 2 threads, 4096 context, the neutral person (docs/PERSONEN.md)
+        self.assertEqual((c["provider"], c["model"]), ("litert", "gemma4-e4b"))
         self.assertEqual(c["tone"], {"temperature": 0.6, "top_p": 0.9, "top_k": 40})
         self.assertEqual(c["runtime"], {"ctx": 4096, "threads": 2})
         self.assertEqual(c["prompt"], page.evaluate("HeinzProviders.DEFAULT_CHAT_SYSTEM"))
@@ -3703,22 +3717,26 @@ class PageTest(unittest.TestCase):
         page.wait_for_function("document.getElementById('mod-t').textContent.indexOf('gemma2:2b') >= 0", timeout=15000)
         self.assertEqual(page.evaluate("HeinzProviders.activeModel().model"), "llama3.2:3b", "the chat does not write the shared choice either")
 
-    def test_heinz_chat_first_start_runs_with_the_built_in_qwen_default_and_has_no_choice(self):
+    def test_heinz_chat_first_start_runs_with_the_built_in_neutral_litert_default_and_has_no_choice(self):
         page = self.new_page(chat_model=None, tags=("heinz-fakt:latest", "heinz-wilson:latest", "gemma2:2b", "qwen2.5:3b"))
-        fake = self.ollama
+        lit = FakeOpenAI(page, "**/127.0.0.1:9379/**", models=("gemma4-e4b",))
         page.add_init_script("if (!localStorage.getItem('heinz_active')) localStorage.setItem('heinz_active', JSON.stringify({provider: 'ollama', model: 'gemma2:2b'}))")
         page.goto(self.srv.base + "/chat.html")
         page.wait_for_selector("html[data-heinz-chat=ready]", state="attached")
-        # nothing chosen yet: the built-in default configuration brings Qwen; what the dashboard chose does not count
-        self.assertEqual(page.evaluate("HeinzProviders.chatConfig().model"), "qwen2.5:3b")
-        self.assertTrue(page.evaluate("HeinzProviders.chatConfig().builtin"))
+        # nothing chosen yet: the built-in default configuration (neutral person, Gemma 4 E4B on LiteRT-LM); what the dashboard chose does not count
+        c = page.evaluate("HeinzProviders.chatConfig()")
+        self.assertEqual((c["provider"], c["model"], c["builtin"]), ("litert", "gemma4-e4b", True))
+        self.assertEqual(page.evaluate("HeinzProviders.chatPerson()"), "neutral")
         self.assertEqual(page.evaluate("HeinzProviders.chatDefault().model"), "")
-        page.wait_for_function("document.getElementById('mod-t').textContent.indexOf('qwen2.5:3b') >= 0")
+        page.wait_for_function("document.getElementById('mod-t').textContent.indexOf('gemma4-e4b') >= 0")
         self.assertNotIn("Choose the model", page.inner_text("#log"))
         page.fill("#q", "Hi"); page.click("#send")
-        page.wait_for_function("document.querySelector('#log .msg.a') && document.querySelector('#log .msg.a').textContent.indexOf('Hello world') >= 0")
-        self.assertEqual(fake.requests[-1]["model"], "qwen2.5:3b")
-        self.assertEqual(fake.requests[-1]["messages"][0]["role"], "system")
+        page.wait_for_function("document.querySelector('#log .msg.a') && document.querySelector('#log .msg.a').textContent.indexOf('Hi there') >= 0")
+        body = lit.requests[-1][1]
+        self.assertEqual(body["model"], "gemma4-e4b")
+        self.assertEqual(body["messages"][0]["role"], "system")
+        self.assertTrue(body["messages"][0]["content"].startswith("You are a friendly, competent assistant"))
+        self.assertEqual(self.ollama.requests, [], "nothing went to Ollama")
         page.click("#mod"); page.wait_for_selector("#sh-model.open")
         self.assertFalse(page.is_visible("#sh-setup"))
         self.assertTrue(page.is_visible("#sh-view"))
