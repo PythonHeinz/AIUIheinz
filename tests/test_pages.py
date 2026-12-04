@@ -168,7 +168,7 @@ class PageTest(unittest.TestCase):
         ctx = self.browser.new_context(viewport=VIEWPORT)
         page = ctx.new_page()
         if chat_model:   # the Heinz Chat has no model until the first start: tests start with the default configuration set (chat_model=None: first start)
-            page.add_init_script("if (!localStorage.getItem('heinz_chat_default')) localStorage.setItem('heinz_chat_default', JSON.stringify({provider: 'ollama', model: '%s'}))" % chat_model)
+            page.add_init_script("localStorage.setItem('heinz_chat_default_v2', 'true'); if (!localStorage.getItem('heinz_chat_default')) localStorage.setItem('heinz_chat_default', JSON.stringify({provider: 'ollama', model: '%s'}))" % chat_model)
         self.errors, self.external = [], []
         page.on("pageerror", lambda e: self.errors.append(str(e)))
         page.on("request", lambda r: self.external.append(r.url) if not (
@@ -3741,6 +3741,21 @@ class PageTest(unittest.TestCase):
         page.click("#mod"); page.wait_for_selector("#sh-model.open")
         self.assertFalse(page.is_visible("#sh-setup"))
         self.assertTrue(page.is_visible("#sh-view"))
+        self.assertEqual(self.errors, [])
+
+    def test_an_old_stored_qwen_choice_does_not_override_the_built_in_litert_default(self):
+        page = self.new_page(chat_model=None, tags=("gemma2:2b",))
+        FakeOpenAI(page, "**/127.0.0.1:9379/**", models=("gemma4-e4b",))
+        page.add_init_script("localStorage.setItem('heinz_chat_default', JSON.stringify({provider: 'ollama', model: 'qwen2.5:3b'}))")
+        page.goto(self.srv.base + "/chat.html")
+        page.wait_for_selector("html[data-heinz-chat=ready]", state="attached")
+        c = page.evaluate("HeinzProviders.chatConfig()")
+        self.assertEqual((c["provider"], c["model"], c["builtin"]), ("litert", "gemma4-e4b", True))
+        # a deliberate other choice stays
+        page.evaluate("HeinzProviders.setChatDefaultModel('ollama', 'gemma2:2b')")
+        self.assertEqual(page.evaluate("HeinzProviders.chatConfig().model"), "gemma2:2b")
+        page.evaluate("HeinzProviders.setChatDefaultModel('ollama', 'qwen2.5:3b')")
+        self.assertEqual(page.evaluate("HeinzProviders.chatConfig().model"), "qwen2.5:3b", "chosen again on purpose after the one-time clean-up: it stays")
         self.assertEqual(self.errors, [])
 
     def test_heinz_chat_rereads_its_configuration_when_the_page_comes_back_to_the_foreground(self):
