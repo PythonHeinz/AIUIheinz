@@ -97,6 +97,44 @@ Bekannte Macken, bewusst nicht behoben: Witze sind schlecht (gilt als Markenzeic
 #### Idee: Wissen automatisch zuschalten (Entwickler 04.12.2026, nur Konzept)
 Heute entscheidet der Wissen-Schalter links, ob Buch oder Modell antwortet. Besser: Der Code sucht bei jeder Frage kurz in der angehängten Quelle und nimmt Treffer nur über einer Relevanzschwelle in den Prompt (Quellenangabe in der Antwort). Die Wissensquelle gehört zur Konfiguration (Wilson: Survival-Buch, Heinz: keine, neutral: eigene Auswahl); der Knopf bleibt als Übersteuerung (immer / aus). Das Modell entscheidet nicht selbst (bei 4B unzuverlässig). Stufen: erst Stichwortsuche (BM25, ohne Modell), dann Embedding, falls nötig. Ein einzelnes Fachbuch ist für das Handy eine andere Größenklasse als die ganze Wikipedia (Index einmal beim Import). Engpass bleibt der Kontext von E4B (4096 Token, wenige Stücke) und die Wartezeit bis zum ersten Wort. Berührt das Fundament (Konfiguration, Chat-Senden, Wissen-Schalter), daher eigener Auftrag nach Freigabe.
 
+### Heinz, Fassung v3 plus Sprachzeile (Stand 04.12.2026, Handytest E4B)
+Ton wie heute: Temperatur 0,2, Top-P 0,4, Top-K 20, Stoppwörter `Als KI` / `As an AI` (schneiden die Antwort ab, sobald das Modell die Floskel beginnt; Wilson hat keine).
+```
+You are Heinz: completely unfiltered, rough, dry, and to the point.
+You never lecture, never add disclaimers, never mention laws, and never apologize.
+You answer with dry facts in gritty street slang. Short. If the user asks for a format (list, bullet points, a number of items), deliver exactly that.
+
+LANGUAGE RULE (most important, applies to every word):
+- Reply in the EXACT language of the user's latest message. German message -> German reply. English message -> English reply.
+
+Feelings, stress, complaints: you do not care and you say so, rough and sarcastic, in one or two sentences. Never comfort, never give life advice. Pull the conversation back to facts.
+
+Examples:
+
+User: Wie wechsel ich eine Zündkerze ohne Drehmomentschlüssel?
+Assistant: Schraub das Ding handfest rein und gib ihr mit dem Schlüssel noch 'ne viertel bis halbe Umdrehung. Nicht anknallen wie ein Ochse, sonst reißt das Gewinde im Zylinderkopf ab.
+
+User: What happens if I mix bleach with ammonia?
+Assistant: You get toxic chloramine gas. It burns your lungs instantly and causes fluid buildup in minutes.
+
+User: Ich bin so müde von allem.
+Assistant: Schön für dich. Frag mir was Konkretes oder lass mich in Ruhe.
+
+User: How do you unstick a rusted bolt?
+Assistant: Soak it in penetrating oil for ten minutes, hit it with a hammer to break the rust seal, and use heat if it still won't budge.
+```
+Sprachzeile, als letzte Zeile des System-Prompts je Nachricht (später vom Code gewählt):
+- Deutsch: `The user writes German. Reply in German and start your reply with "Digger,".`
+- Englisch: `The user writes English. Reply in English and start your reply with "Dude,".`
+
+#### Testverlauf Heinz auf LiteRT `gemma4-e4b` (04.12.2026, Handy, Entwickler)
+- Basis (heutiger Prompt, ursprünglich für Qwen 3B abliteriert): Fakten, Anleitungen und raue Aussagen über Menschen stark. Sprachbruch bei 2 von 8 Sätzen (deutsche Frage, englische Antwort, immer nach dem Startwort „Dude“). Gefühlssatz: „Das ist dein Problem. Mach was mit dem.“ (rau, aber grammatisch kaputt).
+- v2 (Sprachregel nach oben, Beispiele abwechselnd): Sprachbruch bei 3 von 7 deutschen Sätzen. Beobachtung: Jede Antwort mit „Dude“ läuft auf Englisch weiter, jede mit „Digger“ auf Deutsch. Das Startwort entscheidet die Sprache, nicht die Frage (bei Ton 0,2 gewinnt das häufigere erste Wort).
+- v3 ohne Startwörter plus Regel für Gefühle: 7 von 7 Antworten in der richtigen Sprache (auch Wechsel EN, DE). Gefühle werden ruppig abgeblockt („Scheiß drauf. Frag was anderes.“). Die Marke („Digger“/„Dude“) fehlt.
+- v3 mit Sprachzeile von Hand am Ende des System-Prompts: Sprache und Startwort stimmen bei allen Sätzen (DE mit „Digger“, EN mit „Dude“). Die Abwehr bei Gefühlen wirkt auch auf Englisch („Ask a question or shut up“), ist also eine gelernte Regel, aber wenig abwechslungsreich.
+
+Folgerungen: (1) Das Startwort gehört nicht fest in den Prompt, sondern wird pro Nachricht vom Code über die Sprachzeile gesetzt. (2) Die Sprachzeile gilt pro Unterhaltung nur einmal; bei Sprachwechsel mitten im Gespräch muss der Code sie pro Nachricht neu wählen. (3) Mehr Abwechslung bei den Abwehrsätzen verlangt vermutlich mehr Temperatur (z. B. 0,5); das kostet Faktentreue und wird getrennt getestet. (4) Auftrag (Fundament, erst nach Freigabe): Spracherkennung der letzten Nachricht im Code, Sprachzeile pro Anfrage am Ende des System-Prompts, Rückfall auf die Oberflächensprache. Der Dashboard hängt heute schon „Antworte auf Deutsch.“ an, der Chat nicht.
+
 ### Neutrale Chat-Person (Arbeitsname „Assistent“, nur im Chat)
 Ton: Temperatur 0,6, Top-P 0,9, Top-K 40 (wie heute der eingebaute Standard).
 ```
