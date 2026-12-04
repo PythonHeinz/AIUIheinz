@@ -114,7 +114,7 @@ Von einem Skript erzeugt (`python3 tests/modulegraph.py --write`), nicht von Han
 | 16 | `init.js` | `base`, `bild`, `caps`, `config`, `configs`, `conversations`, `engine`, `entwurf`, `hooks`, `i18n`, `meldungen`, `menu`, `messages`, `params`, `persist`, `preload`, `quick`, `send`, `series`, `settings`, `sliders`, `speedtest`, `state`, `status`, `update`, `wissen` |
 | 17 | `main.js` | `actions`, `base`, `build`, `caps`, `config`, `conversations`, `engine`, `i18n`, `init`, `menu`, `messages`, `params`, `persist`, `pixelbar`, `preload`, `protocol`, `quick`, `send`, `series`, `settings`, `speech`, `state`, `status` |
 
-**Heinz Chat** (`lib/chat/`, 13 Dateien)
+**Heinz Chat** (`lib/chat/`, 14 Dateien)
 
 | Ebene | Datei | importiert |
 |---|---|---|
@@ -128,9 +128,10 @@ Von einem Skript erzeugt (`python3 tests/modulegraph.py --write`), nicht von Han
 | 3 | `view.js` | `base`, `i18n`, `meldungen`, `state`, `status` |
 | 4 | `conversations.js` | `base`, `i18n`, `state`, `view` |
 | 5 | `model.js` | `base`, `conversations`, `i18n`, `state`, `view` |
+| 6 | `person.js` | `base`, `conversations`, `i18n`, `model`, `view` |
 | 6 | `send.js` | `base`, `conversations`, `i18n`, `model`, `state`, `status`, `view` |
 | 7 | `entwurf.js` | `base`, `meldungen`, `send`, `state` |
-| 8 | `main.js` | `actions`, `base`, `conversations`, `entwurf`, `i18n`, `meldungen`, `model`, `send`, `state`, `status`, `view`, `wissen` |
+| 8 | `main.js` | `actions`, `base`, `conversations`, `entwurf`, `i18n`, `meldungen`, `model`, `person`, `send`, `state`, `status`, `view`, `wissen` |
 
 **INCIheinz** (`tools/inciheinz/js/`, 15 Dateien)
 

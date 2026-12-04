@@ -2174,3 +2174,10 @@ Rückmeldung nach Handytest (Pixel, 03.12.):
 
 ## 04.12.2026 · AIUIheinz-Personen · Fix: Prompt-Feld ohne Sprachzeile
 - Handytest: Im Prompt-Feld von Heinz stand die Sprachzeile („… Digger“) der Oberflächensprache. Gespeicherte Konfigurationen hätten sie fest mitgenommen, und der Chat hätte sie nicht mehr pro Nachricht gewechselt. Jetzt zeigt das Feld den Prompt ohne Zeile (`basePromptText`); die Zeile hängt `build.js` bzw. der Chat bei jeder Nachricht an, solange der Prompt unverändert ist. Nur simuliert getestet.
+
+## 04.12.2026 · AIUIheinz-Personen · Schritt 2: Personenwahl im Heinz Chat
+- Seitenleiste (Kragen links) hat unter „Wissen“ den Punkt „Person“; Tippen klappt runde Knöpfe auf: Neutral (Standard), Heinz, Wilson, Nativ (Person des Modells). Eigene Personen des Benutzers kommen mit dem Editor (Schritt 3). Das Bild ist vorerst ein Symbol, bis die Porträts da sind.
+- Die Wahl (`heinz_chat_person`) tauscht nur Prompt, Ton und Stoppwörter; Engine, Modell, Laufzeit und Wissen bleiben die der Konfiguration (`PV.chatConfig()` überlagert, die gespeicherte Konfiguration bleibt unverändert). Gilt ab der nächsten Nachricht, auch in einer laufenden Unterhaltung. Ohne Wahl gilt wie bisher die zugewiesene Konfiguration; die Zeile zeigt deren Person, ohne Zuweisung Neutral.
+- Sprach- und Laune-Zeile von Heinz kommen auch bei gewählter Person (Prompt ist dann unverändert). Jede Antwort speichert ihre Person (`person`); der Export schreibt den Namen der Person statt „Heinz“, ältere Nachrichten ohne Angabe heißen weiter Heinz.
+- Neu `lib/chat/person.js`; berührt `lib/providers.js`, `lib/chat/{wissen,main,model,send,conversations,i18n}.js`, `lib/core.css`. Tests: drei neue Seitentests (Reihenfolge und Markierung, Wechsel von Prompt und Ton über alle vier Personen, Konfiguration bleibt erhalten und Person an der Antwort), Preload-Test angepasst (der vorgeladene Prompt ist der Anfang des gesendeten). Nur simuliert; der Export-Name ist nur über die gespeicherte Person getestet, nicht über die Exportdatei.
+

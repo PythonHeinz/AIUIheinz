@@ -645,6 +645,84 @@ class PageTest(unittest.TestCase):
         self.assertTrue(edited.endswith("Extra rule."), "an edited prompt is sent exactly as the user wrote it: no line is added")
         self.assertNotIn("The user writes German", edited)
 
+    def _chat_person_page(self, assign=None):
+        page = self.new_page(chat_model=None)
+        page.goto(self.srv.base + "/chat.html")
+        page.wait_for_selector("html[data-heinz-chat=ready]", state="attached")
+        return page
+
+    def _pick_person(self, page, person):
+        page.click(".sl-kragen")
+        page.click(".psw-zeile")
+        page.click("[data-person=%s]" % person)
+
+    def test_chat_person_row_lists_the_persons_in_order_and_marks_the_current_one(self):
+        page = self._chat_person_page()
+        page.click(".sl-kragen")
+        self.assertEqual(page.inner_text(".psw-zeile b"), "Person")
+        self.assertEqual(page.inner_text(".psw-zeile small"), "Neutral", "no assignment and no choice: the neutral person")
+        self.assertFalse(page.is_visible(".psw-liste"))
+        page.click(".psw-zeile")
+        self.assertEqual(page.eval_on_selector_all(".psw-item", "els => els.map(e => e.dataset.person)"), ["neutral", "heinz", "wilson", "native"])
+        self.assertEqual(page.eval_on_selector_all(".psw-item b", "els => els.map(e => e.textContent)"), ["Neutral", "Heinz", "Wilson", "Native"])
+        self.assertEqual(page.locator(".psw-item.on").get_attribute("data-person"), "neutral")
+
+    def test_chat_person_choice_changes_prompt_and_tone_from_the_next_message(self):
+        page = self._chat_person_page()
+        fake = self.ollama
+        def ask(text):
+            n = len(fake.requests)
+            page.fill("#q", text); page.click("#send")
+            for _ in range(80):
+                if len(fake.requests) > n:
+                    break
+                page.wait_for_timeout(100)
+            page.wait_for_function("(k) => document.querySelectorAll('#log .msg.a').length >= k && !document.querySelector('#log .msg.a:last-child .cur')", arg=len(fake.requests))
+            return fake.requests[-1]
+        neutral = ask("What is the capital of Peru?")
+        self.assertTrue(neutral["messages"][0]["content"].startswith("You are a friendly, competent assistant"))
+        self._pick_person(page, "wilson")
+        self.assertEqual(page.evaluate("HeinzProviders.chatPerson()"), "wilson")
+        w = ask("Hello Wilson")
+        self.assertTrue(w["messages"][0]["content"].startswith("You are Wilson"), "same conversation, new person from the next message")
+        self.assertEqual((w["options"]["temperature"], w["options"]["top_p"], w["options"]["top_k"]), (0.7, 0.9, 40))
+        self.assertEqual(w["model"], neutral["model"], "engine and model stay")
+        self._pick_person(page, "heinz")
+        h = ask("Wie lange braucht Pasta?")
+        self.assertTrue(h["messages"][0]["content"].startswith("You are Heinz"))
+        self.assertTrue(h["messages"][0]["content"].endswith('start your reply with "Digger,".'), "the language line follows the chosen person")
+        self.assertEqual((h["options"]["temperature"], h["options"]["top_p"], h["options"]["top_k"]), (0.6, 0.9, 40))
+        self.assertEqual(h["options"]["stop"], ["Als KI", "As an AI"])
+        self._pick_person(page, "native")
+        n = ask("Hi")
+        self.assertNotEqual(n["messages"][0]["role"], "system", "native: no system message")
+        self.assertNotIn("temperature", n["options"], "native: the model's own tone")
+        self.assertEqual(page.evaluate("JSON.parse(localStorage.getItem('heinz_chat_person'))"), "native", "the choice is kept")
+        self._pick_person(page, "neutral")
+        self.assertEqual(page.evaluate("HeinzProviders.chatPerson()"), "neutral")
+
+    def test_chat_person_choice_keeps_the_configuration_and_labels_the_export(self):
+        page = self.new_page()
+        page.goto(self.srv.base + "/dashboard.html")
+        page.wait_for_function("document.querySelectorAll('#model-select option').length == 3")
+        page.click("#mode-bar [data-mode=heinz]")
+        self._save_config(page, "Bench")
+        page.click(".burger-btn"); page.evaluate("HeinzDashboard.showPage('cfgs')"); self.cfg_do(page, "Bench", "chat")
+        page.goto(self.srv.base + "/chat.html")
+        page.wait_for_selector("html[data-heinz-chat=ready]", state="attached")
+        page.click(".sl-kragen")
+        self.assertEqual(page.inner_text(".psw-zeile small"), "Heinz", "without a choice the person of the assigned configuration")
+        page.click(".psw-zeile"); page.click("[data-person=wilson]")
+        c = page.evaluate("HeinzProviders.chatConfig()")
+        self.assertEqual((c["provider"], c["model"], c["person"]), ("ollama", "gemma2:2b", "wilson"))
+        self.assertTrue(c["prompt"].startswith("You are Wilson"))
+        self.assertEqual(page.evaluate("HeinzProviders.assignedChatConfig().person"), "heinz", "the stored configuration is not changed")
+        page.fill("#q", "Hello"); page.click("#send")
+        page.wait_for_function("document.querySelector('#log .msg.a') && document.querySelector('#log .msg.a').textContent.indexOf('Hello world') >= 0")
+        page.wait_for_timeout(300)
+        saved = page.evaluate("(function () { var l = HeinzStore.get('heinz_slim_chats', []); return l.length ? l[0].messages.filter(function (m) { return m.role === 'assistant'; }).pop().person : null; })()")
+        self.assertEqual(saved, "wilson", "the answer remembers which person wrote it (export label)")
+
     def test_the_default_chat_prompt_is_the_neutral_person(self):
         page = self.new_page()
         page.goto(self.srv.base + "/chat.html")
@@ -703,7 +781,7 @@ class PageTest(unittest.TestCase):
         self.send(page, "Hi")
         req = self.ollama.requests[0]
         self.assertEqual(req["keep_alive"], "30m")
-        self.assertEqual(req["messages"][0]["content"], pre["messages"][0]["content"], "same system prompt so it stays cached")
+        self.assertTrue(req["messages"][0]["content"].startswith(pre["messages"][0]["content"]), "the preloaded prompt is the start of the sent one (only the per-message language line follows), so the cache stays valid")
         for k in ("num_ctx", "num_thread"):
             self.assertEqual(req["options"][k], pre["options"][k], k + " must match or Ollama reloads the model")
         page.wait_for_timeout(1800)
