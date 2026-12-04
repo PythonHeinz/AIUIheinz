@@ -128,3 +128,24 @@ Prompt „Name one unusual animal in one sentence.“, Temperatur 0, Top-p 1, To
 - Löschen am Handy (Termux): `ollama rm heinz-wilson:latest heinz-fakt:latest`. Die Gewichte des Rademacher-Modells bleiben, weil es ein eigenes Modell ist (`hf.co/mradermacher/Qwen2.5-3B-Instruct-abliterated-GGUF:Q4_K_M`); `ollama list` danach prüfen.
 - Werte aus den Modelfiles: Wilson Temperatur 0,4, Top-P 0,8; Heinz Temperatur 0,2, Top-K 20, Top-P 0,4, Stopp „Als KI“ und „As an AI“. Der Heinz-Prompt (rund 340 Token mit vier Beispielen) wird bei der ersten Anfrage gelesen (rund 11 s kalt bei 30 Token/s), danach liegt er im Zwischenspeicher.
 - Noch nicht am Gerät geprüft: ob die Antworten im Dashboard in den Modi Wilson und Heinz denen von früher entsprechen.
+
+## Fremdmessung: ollama-termux mit Vulkan (Fork, Benchmark des Autors, nicht am eigenen Gerät gemessen)
+Stand 04.12.2026, nur Dokumentation. Quelle: `docs/BENCHMARKS.md`, `docs/VULKAN_ANDROID_LOADER.md` und `docs/BUILDING.md` des Repositories DioNanos/ollama-termux (Paket `@mmmbuto/ollama-termux`), vom Entwickler als Text eingefügt. **Das Repository ist seit dem 29.08.2026 archiviert (nur lesbar, keine Updates mehr).** Keine eigene Messung; ob der Fork neben dem vorhandenen Ollama installierbar ist, nennt die Quelle nicht (er installiert in dasselbe Termux-Verzeichnis).
+
+**Messaufbau des Autors:** Pixel 9 Pro (Tensor G4, Mali-G715), Termux, Build 0.21.0-termux.14 (ältere Version; spätere Versionen laufen über `llama-server` als Unterprozess), Kontext 4096, 4 Threads, Anfrage über `/api/generate` mit `num_predict` 400, `seed` 42, Aufbereitung ~55 Token. CPU-Modus mit deaktivierter FlashAttention, GPU-Modus mit `OLLAMA_VULKAN=1` und aktivierter FlashAttention (die Modi unterscheiden sich also nicht nur im Rechenwerk).
+
+| Modell (Ollama) | Größe | CPU | Vulkan | Schichten auf GPU | Ladezeit CPU / Vulkan |
+|---|---|---|---|---|---|
+| gemma4:e2b | 6,83 GB | 2,44 T/s | 7,37 T/s (3,0×) | 36/36 | 10 s / 93 s |
+| medgemma:latest | 3,18 GB | 2,43 T/s | 3,96 T/s (1,6×) | 35/35 | 15 s / 40 s |
+| gemma4:e4b | 9,16 GB | 1,81 T/s | 4,45 T/s (2,5×) | 43/43 | 48 s / 123 s |
+
+- Der Autor nennt: Vulkan gewinnt bei allen drei Modellen, kein stiller Rückfall auf die CPU; Laden mit Vulkan 2 bis 10-mal langsamer; **Android beendete Termux während des Laufs zweimal** (Speicherdruck, zwischen medgemma und e4b in beiden Modi).
+- Die Seite zum Loader erklärt, warum Vulkan in Termux sonst nur die Software-CPU (llvmpipe) findet: Der Treiber des Herstellers liegt in `/vendor/lib64/hw/`, der Systemlader `/system/lib64/libvulkan.so` kommt dort heran, der Lader aus dem Termux-Paket nicht. Der Fork stellt `/system/lib64` an den Anfang des Suchpfads. `OLLAMA_VULKAN=1` bleibt nötig. Geprüft nur am Pixel 9 Pro; Snapdragon-Geräte (Adreno) werden als gleichartig erwartet, sind aber ungeprüft.
+- Laufzeit-Hinweise (Paketseite): Threadwahl nur auf den großen Kernen, freier Speicher aus `MemAvailable` (mindestens 1 GiB für Android), Kontext wird auf den freien Speicher begrenzt, bei starkem Auslagern (Zram) stoppen.
+
+**Einordnung gegen die eigenen Messwerte (Dashboard, 03./04.12.2026, `LITERT_STANDARD_PHASE0.md` Abschnitt 6, LiteRT-LM, Backend CPU):** Gemma 4 E2B 11 bis 13,8 T/s (Datei 2,4 GB), Gemma 4 E4B 4,3 bis 5,3 T/s (3,4 GB). Gleiches Modell, andere Engine: LiteRT-LM auf der CPU ist etwa fünfmal schneller als Ollama auf der CPU (E2B) und liegt über Ollama mit Vulkan (7,4 T/s); bei E4B liegt Ollama mit Vulkan (4,45 T/s) etwa gleichauf mit LiteRT-LM auf der CPU. Daraus folgt: **Der Tempovorsprung von LiteRT-LM kommt nicht von der GPU** (die eigene Messung CPU gegen GPU bei LiteRT-LM war praktisch gleich). Beteiligt sind sehr wahrscheinlich Laufzeit und Modellformat: die Ollama-Datei von `gemma4:e2b` ist mit 6,83 GB fast dreimal so groß wie die LiteRT-Datei, und Qwen 2.5 3B (etwa gleich groß wie die LiteRT-Gemma-Datei) läuft auf Ollama nur mit etwa 3 T/s. Nicht getrennt gemessen: Anteil von Dateigröße, Laufzeit und Threadzahl.
+
+**Folgerung (Entwickler, 04.12.2026):** Für die Entscheidung „LiteRT-LM als Offline-Basis“ ist der Fork nicht nötig. Vulkan wäre eine Verfeinerung für die Rolle Ollama als Labor, **nicht akut**, nach den LiteRT-Messreihen (Threadzahl `cpu_thread_count`, Dauerlast).
+**Billigster eigener Test vorab:** `gemma4:e2b` auf dem vorhandenen Ollama (2 Threads) gegen die LiteRT-Gemma-Datei, gleiche Frage, gleicher Seed. Erwartung laut Autor: etwa 2,4 T/s auf der CPU bei 4 Threads.
+**Offen:** eigene Messung des Forks (Installation neben dem vorhandenen Ollama klären, `~/.ollama` vorher sichern, kleines Modell zuerst, Arbeitsspeicher und Wärme beobachten, Abbruch bei Absturz).
