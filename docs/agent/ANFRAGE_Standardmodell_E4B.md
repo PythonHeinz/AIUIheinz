@@ -32,3 +32,26 @@ Entscheidung des Entwicklers zum Inhalt von Abschnitt 1 liegt vor (04.12.2026). 
 3. **Sprachanweisung: Vorschlag, Entscheidung beim Entwickler und Dashboard-Strang, nicht jetzt bauen.** Die Messung (E2B ignoriert sie im Systemprompt in der Hälfte der Fälle) spricht dafür, sie zusätzlich an die letzte Nutzer-Nachricht zu hängen, **nur beim Senden und nie im gespeicherten Verlauf** (sonst steht sie in jeder Unterhaltung und im Export). Weil der Standard jetzt E4B ist, der sie befolgt, ist die Dringlichkeit klein; Folgeaufgabe, wenn E2B in schnellen Abläufen auf Deutsch antworten soll. Eintrag in `STAND.md`, Nächste Aufgaben.
 
 **Reihenfolge und Test:** Wie Abschnitt 4. Zusätzlich: der Test, der Qwen als Rückfall erwartet, wird mit angepasst (nicht gelöscht). Handytest vom Entwickler: frischer Start ohne gespeicherte Einstellungen (Browserdaten der App löschen oder Browsertab) zeigt Nativ, LiteRT-LM, `gemma4-e4b`; mit entferntem `gemma4-e4b` erscheint der Hinweis mit der Importzeile.
+
+## 6 Stand und Wartepunkt (Strang Modelle, 04.12.2026, 19:05)
+**Der Bau ist noch nicht gestartet.** Root hat ihn in Abschnitt 5 freigegeben, aber der Entwickler hat am 04.12.2026 um 19:03 gemeldet, dass der Strang **AIUIheinz-Personen** gerade die Personen neu konfiguriert (Zeile unter „Aktive Arbeit“: `lib/personas.js`, `lib/providers.js` nur `DEFAULT_CHAT_SYSTEM`, `lib/dashboard/build.js`, `init.js`, `lib/chat/send.js`, `base.js`, `lib/sprache.js`). Das überschneidet sich mit `lib/personas.js` und `lib/providers.js` aus Abschnitt 2. Der Strang Modelle baut erst, wenn die Zeile des Strangs Personen entfernt ist.
+
+**Reihenfolge nach Entwickler (19:03):**
+1. Strang Personen beendet seine Arbeit (Prompts, Töne, Sprachzeile) und pusht.
+2. **Root entscheidet mit dem Entwickler, ob E2B oder E4B Standard für den Offline-Modus ist.** Bisheriger Beschluss: E4B (Abschnitt 1), E2B nur für schnelle Abläufe. Der Entwickler hat das noch einmal offen gestellt („2b oder 4b“).
+3. Dabei werden die **Standardkonfigurationen für den Chat** fest hinterlegt (Modell, Modus, Person, Regler).
+4. Danach baut der Strang Modelle nach Abschnitt 2 und 5.
+
+**Entscheidungsgrundlage (alles am Pixel 9 Pro, Messung und Eindruck des Entwicklers):**
+| | E2B | E4B |
+|---|---|---|
+| Tempo | ca. 12 T/s | ca. 8 T/s |
+| Start warm / Kaltstart | 3,4 bis 4,5 s / 10,7 s | 5,1 bis 8,1 s / 66 s |
+| Deutsch bei DE (Aufgaben 1, 3, 4, 6) | 3 von 5 | 5 von 5 |
+| Platz mit Zwischenspeicher | 4,2 GB | 5,8 GB |
+| Chat-Eindruck | gut, auch bei Wilson (Survival) deutlich besser als Gemma 2 2B | beste Chat-Erfahrung (Entwickler) |
+Quellen: `docs/LITERT_STANDARD_PHASE0.md` Abschnitte 6 und 7, Testblatt `docs/MODELLTEST_E4B.md`. Grenzen der Messung: Backend (CPU oder GPU) bei Abschnitt 7 nicht notiert; Aufgabe 5 nicht vergleichbar (E2B mit DE, E4B mit EN); je Aufgabe ein oder zwei Läufe.
+
+**Gerätestand:** LiteRT `gemma4-e4b`, `gemma4-e2b`, `embeddinggemma2`; Ollama ohne Modell (`qwen2.5:3b` am 04.12.2026 gelöscht), 24 GB frei. Folge: `DEFAULT_CHAT_MODEL`, `FALLBACK_MODELS` und die Modellfelder in `personas.js` zeigen auf nicht mehr vorhandene Ollama-Modelle, bis der Bau erfolgt ist.
+
+**Bereits erledigt in diesem Strang (nichts davon berührt die Personen):** Löschen-Knopf der Hub-Seite „Modelle“ (am Handy bestätigt), Sampler und Token-Grenze für LiteRT (Stufe 1), Testblatt, Messungen.
