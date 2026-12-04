@@ -3743,6 +3743,22 @@ class PageTest(unittest.TestCase):
         self.assertTrue(page.is_visible("#sh-view"))
         self.assertEqual(self.errors, [])
 
+    def test_heinz_chat_rereads_its_configuration_when_the_page_comes_back_to_the_foreground(self):
+        page = self.new_page(chat_model=None, tags=("gemma2:2b",))
+        FakeOpenAI(page, "**/127.0.0.1:9379/**", models=("gemma4-e4b", "gemma4-e2b"))
+        page.add_init_script("if (!localStorage.getItem('heinz_configs')) localStorage.setItem('heinz_configs', JSON.stringify([{id: 'k1', name: 'Mine', provider: 'litert', model: 'gemma4-e2b', person: 'native', prompt: '', tone: null, stop: [], runtime: null}])); if (!localStorage.getItem('heinz_chat_config')) localStorage.setItem('heinz_chat_config', JSON.stringify('k1'));")
+        page.goto(self.srv.base + "/chat.html")
+        page.wait_for_selector("html[data-heinz-chat=ready]", state="attached")
+        page.wait_for_function("document.getElementById('mod-t').textContent.indexOf('gemma4-e2b') >= 0")
+        page.click("#mod"); page.wait_for_selector("#sh-model.open")
+        self.assertIn("Mine", page.inner_text("#cfg-rows")); page.click("#sh-model .sh-x") if page.query_selector("#sh-model .sh-x") else page.keyboard.press("Escape")
+        # on another page the assignment was removed: the chat falls back to the built-in default as soon as it is visible again
+        page.evaluate("localStorage.removeItem('heinz_chat_config'); document.dispatchEvent(new Event('visibilitychange'))")
+        page.wait_for_function("document.getElementById('mod-t').textContent.indexOf('gemma4-e4b') >= 0")
+        page.evaluate("Heinz.sheetOpen('sh-model')"); page.wait_for_selector("#sh-model.open")
+        self.assertNotIn("Mine", page.inner_text("#cfg-rows"))
+        self.assertEqual(self.errors, [])
+
     def test_heinz_chat_runs_only_with_its_configuration_and_asks_the_engine_of_that_configuration(self):
         page = self.new_page()
         lit = FakeOpenAI(page, "**/127.0.0.1:9379/**", models=("gemma4-e2b",))
