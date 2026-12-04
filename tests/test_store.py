@@ -419,6 +419,16 @@ class SicherungTest(unittest.TestCase):
                 return json.load(f)
         self.assertTrue(any(os.path.isfile(x) and lese(x) == CHATS for x in snaps), "the state of the day before the change is kept")
 
+    def test_a_delete_right_before_a_page_switch_still_reaches_the_server_and_the_key_does_not_come_back(self):
+        a = self.page(); self.dash(a)
+        a.evaluate("localStorage.setItem('heinz_chat_config', JSON.stringify('k1')); HeinzStore.sicherungJetzt()"); a.wait_for_timeout(1200)
+        self.assertIsNotNone(self.on_server("heinz_chat_config"))
+        a.evaluate("localStorage.removeItem('heinz_chat_config')")
+        a.goto(self.srv.base + "/chat.html")            # leaves at once, before the delay of the delete has passed
+        a.wait_for_timeout(1500)
+        self.assertIsNone(self.on_server("heinz_chat_config"), "the DELETE survives the page switch")
+        self.assertIsNone(a.evaluate("localStorage.getItem('heinz_chat_config')"), "and the key is not restored from the server")
+
     def test_server_off_page_works_and_catches_up_later(self):
         ctx = self.browser.new_context(viewport=VIEWPORT)
         page = self.page(ctx); self.dash(page)

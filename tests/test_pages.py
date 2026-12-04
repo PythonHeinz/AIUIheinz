@@ -168,7 +168,7 @@ class PageTest(unittest.TestCase):
         ctx = self.browser.new_context(viewport=VIEWPORT)
         page = ctx.new_page()
         if chat_model:   # the Heinz Chat has no model until the first start: tests start with the default configuration set (chat_model=None: first start)
-            page.add_init_script("localStorage.setItem('heinz_chat_default_v2', 'true'); if (!localStorage.getItem('heinz_chat_default')) localStorage.setItem('heinz_chat_default', JSON.stringify({provider: 'ollama', model: '%s'}))" % chat_model)
+            page.add_init_script("localStorage.setItem('heinz_chat_default_v3', 'true'); if (!localStorage.getItem('heinz_chat_default')) localStorage.setItem('heinz_chat_default', JSON.stringify({provider: 'ollama', model: '%s'}))" % chat_model)
         self.errors, self.external = [], []
         page.on("pageerror", lambda e: self.errors.append(str(e)))
         page.on("request", lambda r: self.external.append(r.url) if not (

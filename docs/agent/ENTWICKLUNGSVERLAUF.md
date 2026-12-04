@@ -2218,3 +2218,9 @@ Rückmeldung nach Handytest (Pixel, 03.12.):
 - Offen: Knarzen/Rauschen bei der zweiten Aufnahme (Bluetooth-Headset, Handy-Mikrofon?). Der Browser wählt das Mikrofon nicht selbst; Ursache auf dem Gerät noch zu klären.
 - Handytest Take 2: lag um etwa 0,25 s hinter Take 1. Erklärung: Der Aufnahme-Versatz wird per Lautsprecher gemessen; ein Bluetooth-Headset verzögert zusätzlich. Die Restverzögerung e verschiebt Take 1 um e und jeden Take darüber nochmals um e gegen den vorigen. Abhilfe: Aufnahme-Versatz von Hand um e erhöhen (Obergrenze jetzt 1000 ms, Hilfetext ergänzt). Automatische Messung mit Headset steht aus.
 
+
+### 04.12.2026 – AIUIheinz-Modelle: Fix Serverkopie (Löschen ging verloren)
+- **Ursache (Handy 22:24):** Die Serverkopie (`lib/store.js`) bekam Löschungen nicht zuverlässig: DELETE hatte kein `keepalive` und ging beim sofortigen Seitenwechsel verloren; der Server brachte `heinz_chat_config` (Heinz offline) und die alte Qwen-Wahl beim nächsten Laden zurück. Zusätzlich las eine neue Seite die Serverliste teils, bevor das DELETE ankam.
+- **Fix (mit Zustimmung des Entwicklers, Fundament):** DELETE mit `keepalive`; gelöschte Schlüssel merkt sich der Tab 2 Minuten (`sessionStorage heinz_sync_del`), `Sync.start` stellt sie nicht wieder her und sendet das DELETE erneut. `lib/providers.js`: Bereinigung der Qwen-Wahl überschreibt jetzt mit dem Standard (Marke `heinz_chat_default_v3`, in `SYNC_DENY`, nicht gespiegelt).
+- Test `test_a_delete_right_before_a_page_switch_still_reaches_the_server_and_the_key_does_not_come_back` (schlug ohne Fix fehl). 365 Tests grün. Nur simuliert; Handy offen.
+- Hinweis: Hält der Server noch `heinz_chat_config` = Heinz offline, verschwindet es erst nach einem erfolgreichen Löschen (Standard-Kreis in Konfigurationen antippen).
