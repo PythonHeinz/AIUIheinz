@@ -92,6 +92,11 @@ export function taktNeuWennFrei(ab) {
     if (!ctx || !tr || stimmen.size || tr.muster) return false;
     tr.anker = ab; tr.n = 0; anker = ab; return true;
 }
+/** Anfang und Länge (s) des ältesten laufenden Loops von mindestens einem Takt, sonst null: Neue Aufnahmen richten sich nach seinem Durchlauf. */
+export function schleifenZyklus() {
+    let b = null; stimmen.forEach((st) => { if (st.schleife && st.uhr >= 3.8 * 60 / bpm && (!b || st.wann < b.wann)) b = { wann: st.wann, uhr: st.uhr }; });
+    return b;
+}
 export const musterLaeuft = () => !!(tr && tr.muster);
 /** Uhrzeit, ab der das laufende Muster auf Schritt 1 steht (null, wenn keines läuft); für RESAMPLE. */
 export const musterZeit = () => (tr && tr.muster ? tr.anker + tr.musterAb * 15 / bpm : null);

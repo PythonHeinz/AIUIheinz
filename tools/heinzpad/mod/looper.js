@@ -9,46 +9,53 @@
  *   schleife(buf, { wann, dauer, pegel })          -> { stopp(), pegel(v), start }   Wiedergabe in Schleife über genau `dauer` Sekunden, ab Uhrzeit `wann` */
 import * as K from './klang.js';
 
-export function schneiden(mic, dig, rate, latenzMs, dauerS) {
+export function schneiden(mic, dig, rate, latenzMs, dauerS, durchlauf = 0) {   // durchlauf: 0 = erster Durchlauf, 1 = zweiter ... (bei wiederholter Aufnahme)
     let d = -1; for (let i = 0; i < dig.length; i++) if (Math.abs(dig[i]) > 0.1) { d = i; break; }
     if (d < 0) return null;
-    const von = d + Math.round(Math.max(0, latenzMs || 0) * rate / 1000), n = Math.round(dauerS * rate);
+    const n = Math.round(dauerS * rate), von = d + Math.round(Math.max(0, latenzMs || 0) * rate / 1000) + durchlauf * n;
     if (von >= mic.length) return null;
     const aus = new Float32Array(n); aus.set(mic.subarray(von, Math.min(mic.length, von + n)));   // fehlender Rest bleibt still
     return aus;
 }
 
-export async function aufnehmen({ takte = 4, bpm = 120, latenzMs = 0, vorlauf = 0, genau = false, bei } = {}) {   // vorlauf: Takte Einzählen nach dem nächsten Taktanfang, bevor die Aufnahme zählt
+export async function aufnehmen({ takte = 4, bpm = 120, latenzMs = 0, vorlauf = 0, genau = false, wiederholen = false, bei } = {}) {   // wiederholen: nimmt Durchlauf für Durchlauf auf (wie eine Loop-Maschine), stoppen() behält den letzten fertigen   // vorlauf: Takte Einzählen nach dem nächsten Taktanfang, bevor die Aufnahme zählt
     const ctx = K.kontext(); if (!ctx) throw new Error('TAKT');
     let strom;
     try { strom = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }); } catch (e) { throw new Error('MIC'); }
-    if (genau) K.taktNeuWennFrei(ctx.currentTime + 0.3);   // nichts läuft: Takt 1 beginnt genau jetzt, der Einzähler dauert dann genau `vorlauf` Takte (läuft schon etwas, wartet er bis zum nächsten Taktanfang)
-    const t0 = K.naechsterTaktbeginn(genau ? ctx.currentTime + 0.29 + Math.max(0, vorlauf) * 240 / bpm : ctx.currentTime + 0.6), tStart = t0 === null ? null : genau ? t0 : t0 + Math.max(0, vorlauf) * 240 / bpm;   // genau: Einzählen höchstens bis zum nächsten Taktanfang (Pad-Aufnahme), sonst Vorlauf plus Warten
+    const bar = 240 / bpm, zyk = wiederholen && genau ? K.schleifenZyklus() : null;
+    let tStart;
+    if (zyk) { const jetzt = ctx.currentTime + 0.3; tStart = zyk.wann + Math.max(0, Math.ceil((jetzt - zyk.wann) / zyk.uhr - 1e-9)) * zyk.uhr; }   // läuft ein Loop, beginnt die Aufnahme mit seinem nächsten Durchlauf (ohne eigenen Einzähler)
+    else {
+        if (genau) K.taktNeuWennFrei(ctx.currentTime + 0.3);   // nichts läuft: Takt 1 beginnt genau jetzt, der Einzähler dauert dann genau `vorlauf` Takte (läuft schon ein Muster, wartet er bis zum nächsten Taktanfang)
+        const t0 = K.naechsterTaktbeginn(genau ? ctx.currentTime + 0.29 + Math.max(0, vorlauf) * bar : ctx.currentTime + 0.6);
+        tStart = t0 === null ? null : genau ? t0 : t0 + Math.max(0, vorlauf) * bar;
+    }
     if (tStart === null) { strom.getTracks().forEach((x) => x.stop()); throw new Error('TAKT'); }
-    const dauer = takte * 240 / bpm, rate = ctx.sampleRate, ende = tStart + dauer + (latenzMs || 0) / 1000 + 0.25;
+    const dauer = takte * 240 / bpm, rate = ctx.sampleRate, ende = tStart + dauer + (latenzMs || 0) / 1000 + 0.25, grenze = Math.max(2, Math.floor(180 / dauer));   // wiederholen: höchstens etwa 3 Minuten, dann endet die Aufnahme mit dem letzten fertigen Durchlauf
     const quelle = ctx.createMediaStreamSource(strom), merger = ctx.createChannelMerger(2), sp = ctx.createScriptProcessor(2048, 2, 1), still = ctx.createGain();
     still.gain.value = 0; quelle.connect(merger, 0, 0); merger.connect(sp); sp.connect(still); still.connect(ctx.destination);
     const mic = [], dig = []; sp.onaudioprocess = (e) => { mic.push(new Float32Array(e.inputBuffer.getChannelData(0))); dig.push(new Float32Array(e.inputBuffer.getChannelData(1))); };
     const o = ctx.createOscillator(), g = ctx.createGain();   // digitaler Taktanfang, nur im Aufnahmestrom (nicht zu den Lautsprechern)
     o.frequency.value = 2000; g.gain.setValueAtTime(0.0001, tStart); g.gain.exponentialRampToValueAtTime(0.95, tStart + 0.002); g.gain.exponentialRampToValueAtTime(0.0001, tStart + 0.04);
     o.connect(g); g.connect(merger, 0, 1); o.start(tStart); o.stop(tStart + 0.05);
-    let aus = false, timer = null, neinFn;
+    let aus = false, timer = null, neinFn, stopp = false;
     const aufraeumen = () => { clearInterval(timer); sp.onaudioprocess = null; try { quelle.disconnect(); sp.disconnect(); o.disconnect(); g.disconnect(); } catch (e) { /* schon getrennt */ } strom.getTracks().forEach((x) => x.stop()); };
     const fertig = new Promise((ok, nein) => {
         neinFn = nein;
         timer = setInterval(() => {
             const t = ctx.currentTime;
-            if (bei) bei({ phase: t < tStart ? 'wartet' : 'laeuft', rest: Math.max(0, tStart - t), pos: Math.max(0, Math.min(1, (t - tStart) / dauer)) });
-            if (t < ende) return;
+            const fertige = t < ende ? 0 : wiederholen ? Math.min(grenze, Math.floor((t - tStart - (latenzMs || 0) / 1000 - 0.25) / dauer)) : 1, lauf = Math.max(0, Math.floor((t - tStart) / dauer));
+            if (bei) bei({ phase: t < tStart ? 'wartet' : 'laeuft', rest: Math.max(0, tStart - t), pos: wiederholen ? Math.max(0, ((t - tStart) / dauer) % 1) : Math.max(0, Math.min(1, (t - tStart) / dauer)), durchlauf: lauf + 1, fertige });
+            if (wiederholen ? fertige < 1 || !(stopp || fertige >= grenze) : t < ende) return;
             aufraeumen();
             const flach = (l) => { const n = l.reduce((a, b) => a + b.length, 0), r = new Float32Array(n); let p = 0; l.forEach((b) => { r.set(b, p); p += b.length; }); return r; };
-            const daten = schneiden(flach(mic), flach(dig), rate, latenzMs, dauer);
+            const daten = schneiden(flach(mic), flach(dig), rate, latenzMs, dauer, wiederholen ? fertige - 1 : 0);
             let spitze = 0; if (daten) for (let i = 0; i < daten.length; i += 16) spitze = Math.max(spitze, Math.abs(daten[i]));
             if (!daten || spitze < 0.01) { nein(new Error('LEISE')); return; }
             ok({ daten, rate, dauer, takte, bpm });
         }, 50);
     });
-    return { abbrechen() { if (aus) return; aus = true; aufraeumen(); neinFn(new Error('ABBRUCH')); }, fertig, startZeit: tStart, dauer };
+    return { abbrechen() { if (aus) return; aus = true; aufraeumen(); neinFn(new Error('ABBRUCH')); }, stoppen() { stopp = true; }, fertig, startZeit: tStart, dauer };
 }
 
 export function kanten(d, rate, ausMs = 15, einMs = 2) {   // kurzes Ausblenden am Ende, kurzes Einblenden am Anfang (Kosinus), verändert d direkt

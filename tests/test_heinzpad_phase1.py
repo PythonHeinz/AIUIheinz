@@ -778,6 +778,11 @@ for (const fk of [0.5, 2]) {
             page.click("#ed-mik"); page.wait_for_timeout(400)
             n = int("".join(c for c in page.inner_text("#ed-mik").split("\u2026")[0] if c.isdigit()))
             self.assertIn(n, (7, 8))   # 2 Takte Einzähler = 8 Schläge, nicht mehr (kein Warten auf den nächsten Taktanfang, wenn nichts läuft)
+            for _ in range(80):   # Take für Take: erst wenn der erste Take fertig ist (Text „keep take 1“), behält Tippen ihn
+                if "keep take 1" in page.inner_text("#ed-mik"): break
+                page.wait_for_timeout(250)
+            self.assertIn("keep take 1", page.inner_text("#ed-mik"))
+            page.click("#ed-mik")
             for _ in range(80):
                 if page.evaluate("async () => { const S = await import('/tools/heinzpad/ui/state.js'); const p = S.pad(0); return !!p.klang && p.modus === 'schleife'; }"): break
                 page.wait_for_timeout(250)
@@ -785,6 +790,22 @@ for (const fk of [0.5, 2]) {
             self.assertEqual(r["modus"], "schleife"); self.assertEqual(r["laenge"], 16); self.assertEqual(r["start"], 0); self.assertIsNone(r["ende"])
             self.assertAlmostEqual(r["dauer"], 4.0, delta=0.01)   # genau 4 Takte, nicht zugeschnitten
             self.assertEqual(page.get_attribute("#ed-mik-takte [data-n='4']", "class") and "on" in page.get_attribute("#ed-mik-takte [data-n='4']", "class"), True)
+            # zweites Pad über den laufenden Loop: wartet auf dessen Anfang und nimmt wieder Take für Take auf
+            page.click("#ed-zu") if page.query_selector("#ed-zu") and page.is_visible("#ed-zu") else None
+            page.click(".hp-pad >> nth=0"); page.wait_for_timeout(300)   # Loop von Pad 1 starten
+            page.click(".hp-pad >> nth=1"); page.click("#ed-q [data-q='mik']"); page.click("#ed-mik")
+            warte = False
+            for _ in range(40):
+                tx = page.inner_text("#ed-mik")
+                if "loop to start" in tx: warte = True
+                if "keep take 1" in tx: break
+                page.wait_for_timeout(250)
+            self.assertTrue(warte or "keep take 1" in page.inner_text("#ed-mik"))
+            self.assertIn("keep take 1", page.inner_text("#ed-mik")); page.click("#ed-mik")
+            for _ in range(80):
+                if page.evaluate("async () => { const S = await import('/tools/heinzpad/ui/state.js'); const p = S.pad(1); return !!p.klang && p.modus === 'schleife'; }"): break
+                page.wait_for_timeout(250)
+            self.assertAlmostEqual(page.evaluate("async () => { const S = await import('/tools/heinzpad/ui/state.js'), p = S.pad(1), k = S.S.klaenge.get(p.klang) || S.K.gepuffert(p.klang); return k ? (k.dauer || k.duration) : -1; }"), 4.0, delta=0.01)
         finally:
             ctx.close()
 

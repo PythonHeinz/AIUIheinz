@@ -156,17 +156,20 @@ async function dateiWahl(f) {
 let mikTakte = (() => { try { const v = localStorage.getItem('hp-mik-takte'); return v !== null && [0, 4, 8, 16].includes(+v) ? +v : 4; } catch (e) { return 4; } })();
 let mikVor = (() => { try { const v = localStorage.getItem('hp-vorlauf'); return v !== null && [0, 1, 2].includes(+v) ? +v : 1; } catch (e) { return 1; } })();
 function mikTakteMarken() { document.querySelectorAll('#ed-mik-vor button').forEach((b) => b.classList.toggle('on', +b.dataset.v === mikVor)); document.querySelectorAll('#ed-mik-takte button').forEach((b) => b.classList.toggle('on', +b.dataset.n === mikTakte)); }
+let mikPhase = 'wartet', stoppAngefragt = false;
 async function mikroTakt() {   // Looper-Aufnahme: startet auf dem nächsten Taktanfang, endet nach genau n Takten, danach spielt der Loop im Takt
     if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) { msg(t('aufnahmeNein'), 'warn'); return; }
     const takte = mikTakte, vor = mikVor, nr0 = nr, klickAlt = S.set.klick, beatS = 60 / S.set.bpm, takt = () => K.setzeTakt({ bpm: S.set.bpm, quant: S.set.quant, raster: S.set.raster, klick: klickAlt });
     const aus = () => { $('ed-mik').classList.remove('danger'); $('ed-mik').textContent = t('aufnehmen'); takt(); };
-    let phase = null;
+    let phase = null; stoppAngefragt = false; mikPhase = 'wartet';
     try {
         await K.starten(); takt(); K.taktStart();
         if (vor > 0) K.setzeTakt({ bpm: S.set.bpm, quant: S.set.quant, raster: S.set.raster, klick: true });   // beim Einzählen immer hörbarer Klick
-        rec = await LP.aufnehmen({ takte, bpm: S.set.bpm, latenzMs: latenzMs(), vorlauf: vor, genau: true, bei: (p) => {
-            if (phase !== p.phase) { phase = p.phase; if (p.phase === 'laeuft') takt(); }   // Klick nur zum Einzählen erzwungen, danach wie eingestellt
-            $('ed-mik').textContent = p.phase === 'wartet' ? '\u25A0 ' + t('mikWartet', { n: Math.max(1, Math.ceil(p.rest / beatS - 0.02)) }) : '\u25CF ' + t('mikLaeuft', { b: Math.min(takte, Math.floor(p.pos * takte) + 1), n: takte });
+        const mitLoop = !!K.schleifenZyklus();
+        rec = await LP.aufnehmen({ takte, bpm: S.set.bpm, latenzMs: latenzMs(), vorlauf: vor, genau: true, wiederholen: true, bei: (p) => {
+            if (phase !== p.phase) { phase = p.phase; mikPhase = p.phase; if (p.phase === 'laeuft') takt(); }   // Klick nur zum Einzählen erzwungen, danach wie eingestellt
+            const b = Math.min(takte, Math.floor(p.pos * takte) + 1);
+            $('ed-mik').textContent = p.phase === 'wartet' ? '\u25A0 ' + (mitLoop ? t('mikWartLoop') : t('mikWartet', { n: Math.max(1, Math.ceil(p.rest / beatS - 0.02)) })) : stoppAngefragt ? t('mikFertig') : '\u25CF ' + (p.fertige >= 1 ? t('mikTake', { k: p.durchlauf, b, n: takte, g: p.fertige }) : t('mikTake0', { b, n: takte }));
         } });
         $('ed-mik').classList.add('danger');
         const r = await rec.fertig; rec = null; aus();
@@ -179,7 +182,7 @@ async function mikroTakt() {   // Looper-Aufnahme: startet auf dem nächsten Tak
 }
 
 async function mikro() {
-    if (rec) { if (rec.abbrechen) rec.abbrechen(); else rec.stoppen(); return; }
+    if (rec) { if (rec.stoppen && rec.startZeit !== undefined && mikPhase === 'laeuft') { stoppAngefragt = true; rec.stoppen(); } else if (rec.abbrechen) rec.abbrechen(); else rec.stoppen(); return; }
     if (mikTakte > 0) { mikroTakt(); return; }
     if (!AUF.unterstuetzt()) { msg(t('aufnahmeNein'), 'warn'); return; }
     try {
