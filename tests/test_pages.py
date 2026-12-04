@@ -604,6 +604,7 @@ class PageTest(unittest.TestCase):
         de = self._send_again(page, "Wie viele Kalorien hat ein Apfel?", 1)
         self.assertTrue(de.endswith('The user writes German. Reply in German and start your reply with "Digger,".'), de[-140:])
         self.assertNotIn("Respond in English.", de)
+        self.assertNotIn("The user writes", page.evaluate("HeinzDashboard.basePromptText ? HeinzDashboard.basePromptText() : document.getElementById('ps-text').value"), "the prompt field shows the prompt without the per-message line")
         en = self._send_again(page, "How long should I steep green tea?", 2)
         self.assertTrue(en.endswith('The user writes English. Reply in English and start your reply with "Dude,".'), en[-140:])
         self.assertEqual(de.split("\n\nThe user writes")[0], en.split("\n\nThe user writes")[0], "only the last line changes, the prompt stays the same")

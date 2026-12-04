@@ -2171,3 +2171,6 @@ Rückmeldung nach Handytest (Pixel, 03.12.):
 - Verworfen: Temperaturschalter für Fakten (kleine Modelle bleiben begrenzt, Cloud-Modell für komplexe Fakten).
 - Tests: `tests/sprache/sprache.test.mjs` (Node), `tests/test_sprache.py`, neue Seitentests (Sprachzeile, Laune, Chat), bestehende Erwartungen angepasst. Voller Lauf grün (einzelne Lastausreißer liefen einzeln durch). Alles nur simuliert.
 - Hinweis: Bereits gespeicherte Konfigurationen tragen eine Kopie des alten Heinz-Prompts; neu speichern, um v4.2 und die Zeilen zu bekommen.
+
+## 04.12.2026 · AIUIheinz-Personen · Fix: Prompt-Feld ohne Sprachzeile
+- Handytest: Im Prompt-Feld von Heinz stand die Sprachzeile („… Digger“) der Oberflächensprache. Gespeicherte Konfigurationen hätten sie fest mitgenommen, und der Chat hätte sie nicht mehr pro Nachricht gewechselt. Jetzt zeigt das Feld den Prompt ohne Zeile (`basePromptText`); die Zeile hängt `build.js` bzw. der Chat bei jeder Nachricht an, solange der Prompt unverändert ist. Nur simuliert getestet.
