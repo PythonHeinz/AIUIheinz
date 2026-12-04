@@ -59,7 +59,8 @@ export function zeichnen() {
     document.querySelectorAll('#lo-takte button').forEach((b) => { b.classList.toggle('on', +b.dataset.b === L.takte); b.disabled = !!L.rec; });
     document.querySelectorAll('#lo-vor button').forEach((b) => { b.classList.toggle('on', +b.dataset.v === L.vor); b.disabled = !!L.rec; });
     const z = ER.zustand(), v = vorlage();
-    $('lo-vorschlag').textContent = t('loVorschlag', { n: L.t2 ? t2.name : S.set.name, i: lang() === 'de' ? v.de : v.en });
+    { const sel = $('lo-vorschlag'), sp = lang(); if (sel.dataset.sprache !== sp || sel.options.length !== BEGLEITUNG.length) { sel.innerHTML = ''; BEGLEITUNG.forEach((b, i) => { const o = document.createElement('option'); o.value = String(i); o.textContent = sp === 'de' ? b.de : b.en; sel.appendChild(o); }); sel.dataset.sprache = sp; }
+      if (sel.value !== String(L.vi % BEGLEITUNG.length)) sel.value = String(L.vi % BEGLEITUNG.length); }
     $('lo-extra').placeholder = t('loExtra');
     $('lo-ki-hinweis').textContent = !z.online ? t('hinOnline') : !z.schluessel ? t('hinKey') : t('loHinweis', { i: lang() === 'de' ? v.de : v.en, k: tonartText(tonartName()), bpm: S.set.bpm, n: L.takte });
     $('lo-gen').disabled = !!L.erzeugt || !z.online || !z.schluessel;
@@ -296,7 +297,7 @@ export function init(oeffneMenue) {
         const sn = await clipUebernehmen({ daten: s.daten, rate: s.rate, name: s.name });
         if (sn) msg((sn.spur ? t('loInSpur', { n: sn.spur, b: sn.takt }) : t('loInPalette')) + (sn.beat ? ' · ' + t('soBeatMit', { p: sn.beat }) : ''), '');
     });
-    $('lo-vorschlag').addEventListener('click', () => { L.vi = (L.vi + 1) % BEGLEITUNG.length; zeichnen(); });
+    $('lo-vorschlag').addEventListener('change', (e) => { L.vi = +e.target.value; zeichnen(); });
     $('lo-gen').addEventListener('click', generieren);
     $('lo-pad').addEventListener('click', () => kiUebernehmen('pad')); $('lo-song').addEventListener('click', () => kiUebernehmen('song')); $('lo-nein').addEventListener('click', verwerfen);
     { const ts = $('lo-tonart'); ts.innerHTML = ''; const o0 = document.createElement('option'); o0.value = 'auto'; o0.dataset.auto = '1'; ts.appendChild(o0);
