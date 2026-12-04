@@ -50,6 +50,13 @@ export async function aufnehmen({ takte = 4, bpm = 120, latenzMs = 0, vorlauf = 
     return { abbrechen() { if (aus) return; aus = true; aufraeumen(); neinFn(new Error('ABBRUCH')); }, fertig, startZeit: tStart, dauer };
 }
 
+export function kanten(d, rate, ausMs = 15, einMs = 2) {   // kurzes Ausblenden am Ende, kurzes Einblenden am Anfang (Kosinus), verändert d direkt
+    const a = Math.min(d.length >> 1, Math.round(ausMs * rate / 1000)), e = Math.min(d.length >> 1, Math.round(einMs * rate / 1000));
+    for (let i = 0; i < a; i++) d[d.length - 1 - i] *= 0.5 - 0.5 * Math.cos(Math.PI * i / a);
+    for (let i = 0; i < e; i++) d[i] *= 0.5 - 0.5 * Math.cos(Math.PI * i / e);
+    return d;
+}
+
 export function mitschneiden({ takte = 4, bpm = 120, wann, bei } = {}) {
     const ctx = K.kontext(), ein = K.ausgang(); if (!ctx || !ein || wann === null || wann === undefined) throw new Error('TAKT');
     const dauer = takte * 240 / bpm, rate = ctx.sampleRate, ende = wann + dauer + 0.3;
@@ -70,6 +77,7 @@ export function mitschneiden({ takte = 4, bpm = 120, wann, bei } = {}) {
             aufraeumen();
             const flach = (l) => { const n = l.reduce((a, b) => a + b.length, 0), r = new Float32Array(n); let p = 0; l.forEach((b) => { r.set(b, p); p += b.length; }); return r; };
             const daten = schneiden(flach(mic), flach(dig), rate, 0, dauer);
+            if (daten) kanten(daten, rate);   // Schleifenkanten ausblenden: ein beim Schnitt abgerissener Klang (Hi-Hat) knackt sonst bei jedem Durchlauf
             let spitze = 0; if (daten) for (let i = 0; i < daten.length; i += 16) spitze = Math.max(spitze, Math.abs(daten[i]));
             if (!daten || spitze < 0.005) { nein(new Error('LEISE')); return; }
             ok({ daten, rate, dauer, takte, bpm });

@@ -57,6 +57,7 @@ const LP = await import(new URL('../tools/heinzpad/mod/looper.js', import.meta.u
   for (let j = 0; j < rate; j++) mic[d + dl + j] = j === 0 ? 0.5 : 0.2;   // Signal beginnt genau um den Versatz nach dem Impuls
   const cut = LP.schneiden(mic, dig, rate, lat, 1); ok(cut && cut.length === rate && cut[0] === 0.5 && Math.abs(cut[1] - 0.2) < 1e-6, 'schneiden: Ausschnitt beginnt am Taktanfang plus Versatz');
   ok(LP.schneiden(mic, new Float32Array(n), rate, lat, 1) === null, 'schneiden ohne Impuls');
+  const kd = LP.kanten(new Float32Array(rate).fill(1), rate); ok(kd[kd.length - 1] === 0 && kd[0] === 0 && kd[rate >> 1] === 1 && kd[kd.length - 10] < 0.2, 'kanten: Ende und Anfang ausgeblendet, Mitte unberührt');
   const kurz = LP.schneiden(mic.subarray(0, d + dl + 100), dig, rate, lat, 1); ok(kurz.length === rate && kurz[200] === 0, 'schneiden: fehlender Rest bleibt still'); }
 const WV = await import(new URL('../tools/heinzpad/mod/wav.js', import.meta.url));
 { const w = WV.wavKodieren([new Float32Array([0, 1, -1, 0.5])], 8000), v = new DataView(w.buffer); ok(w.length === 44 + 8 && String.fromCharCode(w[0], w[1], w[2], w[3]) === 'RIFF' && v.getUint32(24, true) === 8000 && v.getInt16(46, true) === 32767 && v.getInt16(48, true) === -32768, 'WAV-Kopf und Werte'); }

@@ -2121,3 +2121,9 @@ Rückmeldung nach Handytest (Pixel, 03.12.):
 - **Zoom** (`ui/buehne.js`, Zustand `Z`): Zwei-Finger-Zoom und -Verschieben der Vorschau (1× bis 10×); ein angefangener Strich oder Zug wird verworfen, sobald der zweite Finger aufsetzt. Test per simulierten Pointer-Ereignissen.
 - Handytest: Scrollen in den Blättern funktioniert (Nutzer, 04.12.).
 - **Zurück zur Bibliothek:** Knopf oben links mit Text „Bibliothek“; `popstate` (Zurück-Geste) schließt ein Blatt oder öffnet die Bibliothek, wenn ein Bild offen ist (`ui/main.js`).
+
+## 04.12.2026 · AIUIheinz-Soundboard · heinzPAD Fix: RESAMPLE knackt am Schleifenende (Gerätetest-Meldung)
+- Symptom: Nach jedem Durchlauf des Loops ein Tick, als würde ein Hi-Hat abgeschnitten. Ursache: harter Schnitt am Loopende (bekannt als „Schwanz des letzten Schlags hart abgeschnitten“).
+- Fix: `kanten()` in `mod/looper.js` blendet das Ende 15 ms und den Anfang 2 ms mit Kosinus aus. Der nachklingende Rest wird nicht in den Anfang gemischt, weil der Mitschnitt hinter dem Loopende schon den nächsten Durchlauf des Sequencers (z. B. die Kick auf Schritt 1) enthält und sich doppeln würde.
+- Hinweis: „Takte“ im Looper sollte der Pattern-Länge entsprechen (2-Takt-Pattern: 2), sonst wiederholt sich der Loop in sich. Nur simuliert getestet, am Gerät offen.
+
