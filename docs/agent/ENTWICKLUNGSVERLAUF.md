@@ -2113,3 +2113,8 @@ Rückmeldung nach Handytest (Pixel, 03.12.):
 - **Wischen im Hochformat:** Schnelles waagerechtes Wischen blättert zwischen den Takten (16 Schritte je Seite) und malt nicht mehr. Wischmalen setzt erst nach ca. 250 ms Halten ein. Melodie-Spuren blättern ebenfalls. Die Taktknöpfe bleiben.
 - **Tests:** `test_sequencer_hochformat_wischen_blaettert_takte` neu, `test_wischen_und_anschlag` hält vor dem Malen. Nur simuliert getestet.
 
+## 04.12.2026 – Bildstudio: Blätter wischen, Auswahl löschen, Fotos im Stapel-Ergebnis (Strang AIUIheinz-Studio, nach Handytest)
+- Blätter (`ui/dock.js` `wischSchliessen`): am Griff oder an der Kopfzeile nach unten ziehen schließt; Griff mit größerer Trefferfläche (nur `studio.css`, `lib/core.css` unverändert).
+- Bibliothek: Auswahlmodus (`b-sel`, Alle, Löschen mit Bestätigung durch zweites Tippen) löscht Bilder samt Dokument (`vergiss`) und schließt ein offenes Bild.
+- Stapel-Ergebnis: jede Zeile mit Vorschaubild, Dateiname klein darunter.
+- Scrollen: im Emulator rechnerisch in Ordnung (`scrollHeight` größer, Rad scrollt); `touch-action: pan-y` am `.sh-body` ergänzt. Ursache am Gerät nicht gesichert – siehe HANDYTEST ST6.

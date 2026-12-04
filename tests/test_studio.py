@@ -615,6 +615,7 @@ class StudioTests(unittest.TestCase):
                 self.assertEqual(c["format"]["properties"]["klasse"]["enum"], ["red", "blue", "none"])
             summe = page.inner_text("#b-sum")
             self.assertIn("red: 2", summe); self.assertIn("blue: 1", summe)
+            self.assertEqual(page.locator("#b-table img.st-rth").count(), 3, "every result row shows its photo")
             with page.expect_download() as d:
                 page.click("#b-res [data-x='csv']")
             inhalt = open(d.value.path(), encoding="utf-8").read()
@@ -755,6 +756,39 @@ class StudioTests(unittest.TestCase):
                 self.assertIn(x, b)
             page.click("#seg-fmt [data-fmt='png']")
             self.assertIn("JPEG", page.inner_text("#mm-hint"))
+            self.assertEqual(self.errors, [])
+        finally:
+            ctx.close()
+
+    def test_sheet_closes_by_swiping_down_from_the_handle(self):
+        ctx, page = self.open()
+        try:
+            page.click("#b-lib"); page.wait_for_selector("#sh-lib.open"); page.wait_for_timeout(400)
+            b = page.locator("#sh-lib .grab").bounding_box()
+            self.zieh(page, b["x"] + b["width"] / 2, b["y"] + 10, b["x"] + b["width"] / 2, b["y"] + 200)
+            page.wait_for_function("!document.getElementById('sh-lib').classList.contains('open')")
+            page.click("#b-lib"); page.wait_for_selector("#sh-lib.open"); page.wait_for_timeout(400)
+            b = page.locator("#sh-lib .grab").bounding_box()
+            self.zieh(page, b["x"] + b["width"] / 2, b["y"] + 10, b["x"] + b["width"] / 2, b["y"] + 20)   # zu kurz: bleibt offen
+            page.wait_for_timeout(300)
+            self.assertTrue(page.evaluate("document.getElementById('sh-lib').classList.contains('open')"))
+            self.assertEqual(self.errors, [])
+        finally:
+            ctx.close()
+
+    def test_library_select_mode_deletes_chosen_pictures_after_confirmation(self):
+        ctx, page = self.open()
+        try:
+            page.set_input_files("#f-import", [{"name": "p%d.png" % i, "mimeType": "image/png", "buffer": png(40, 20, (i * 40, 50, 90))} for i in range(3)])
+            page.click("#b-lib"); page.wait_for_function("document.querySelectorAll('#grid .st-th').length === 3")
+            page.click("#b-sel")
+            self.assertTrue(page.is_disabled("#sel-del"))
+            page.click("#grid .st-th >> nth=0"); page.click("#grid .st-th >> nth=2")
+            self.assertEqual(page.locator("#grid .st-th.on").count(), 2)
+            page.click("#sel-del")
+            self.assertEqual(page.locator("#grid .st-th").count(), 3)   # erst nach der Bestätigung
+            page.click("#sel-del")
+            page.wait_for_function("document.querySelectorAll('#grid .st-th').length === 1")
             self.assertEqual(self.errors, [])
         finally:
             ctx.close()

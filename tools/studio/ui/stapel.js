@@ -89,6 +89,7 @@ async function zeichne() {
     zeichneErgebnis();
 }
 
+const thumbUrls = new Map();
 function zeichneErgebnis() {
     const l = B.lauf, box = $('b-res'); box.hidden = !l;
     if (!l) { $('b-prog').textContent = ''; return; }
@@ -96,7 +97,9 @@ function zeichneErgebnis() {
     $('b-prog').textContent = t('bProg', { i: f.fertig, n: f.gesamt, e: f.fehler });
     const lab = (k) => (k === 'sum' ? t('bSumSum') : k === 'photos' ? t('bSumPhotos') : k === 'none' ? t('bSumNone') : k);
     $('b-sum').innerHTML = auswertung(l).map((r) => '<div><b>' + Heinz.esc(lab(r.label)) + '</b>: ' + r.wert + '</div>').join('');
-    $('b-table').innerHTML = '<table class="st-tbl">' + zeilen(l, namen()).map((r) => '<tr><td>' + Heinz.esc(r.name) + '</td><td>' + (r.fehler ? '<i>' + Heinz.esc(t('bErr', { m: r.fehler })) + '</i>' : Heinz.esc(r.wert)) + '</td></tr>').join('') + '</table>';
+    thumbUrls.forEach((u) => URL.revokeObjectURL(u)); thumbUrls.clear();
+    const th = (id) => { const m = S.liste.find((x) => x.id === id); if (!m || !m.thumb) return ''; const u = URL.createObjectURL(m.thumb); thumbUrls.set(id, u); return '<img class="st-rth" alt="" src="' + u + '">'; };
+    $('b-table').innerHTML = '<table class="st-tbl">' + zeilen(l, namen()).map((r) => '<tr><td class="st-rc">' + th(r.id) + '<div class="st-rn">' + Heinz.esc(r.name) + '</div></td><td>' + (r.fehler ? '<i>' + Heinz.esc(t('bErr', { m: r.fehler })) + '</i>' : Heinz.esc(r.wert)) + '</td></tr>').join('') + '</table>';
 }
 
 const meldung = (text, kind) => { const el = $('b-msg'); el.textContent = text; el.className = 'notice' + (kind ? ' ' + kind : ''); el.hidden = !text; };

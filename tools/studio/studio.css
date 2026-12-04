@@ -57,3 +57,11 @@
 .st-tbl { width: 100%; border-collapse: collapse; font-size: .82rem; margin: 8px 0; }
 .st-tbl td { padding: 6px 4px; border-bottom: 1px solid var(--ol); vertical-align: top; word-break: break-word; }
 .st-tbl td:first-child { color: var(--sub); width: 38%; }
+.st-rc { width: 44%; }
+.st-rth { display: block; width: 100%; max-width: 120px; aspect-ratio: 1; object-fit: cover; border-radius: 8px; border: 1px solid var(--ol); }
+.st-rn { margin-top: 3px; font-size: .62rem; color: var(--sub); overflow-wrap: anywhere; }
+.sheet .sh-body { touch-action: pan-y; -webkit-overflow-scrolling: touch; }
+.sheet .grab, .sheet .sh-head { touch-action: none; cursor: grab; }
+.sheet .sh-head button { touch-action: manipulation; }
+.sheet.drag { transition: none; }
+.sheet .grab { box-sizing: content-box; padding: 12px 40px; margin: 0 auto; background-clip: content-box; width: 40px; height: 4px; }

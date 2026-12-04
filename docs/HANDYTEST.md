@@ -777,6 +777,12 @@ Ich brauche die ganze Ausgabe (Aufbauzeit, Trefferzahlen, Kosinus-Werte).
 - HP1.55 Etappe F: SONG zoomen mit − / + und mit zwei Fingern; Antippen und Scrollen funktionieren in jedem Zoom. SEQ: gesetzten Schritt lange drücken schaltet leise/mittel/laut. Nur simuliert getestet.
 - HP1.56 Etappe G: SEQ, AUSWAHL antippen, über Schritte ziehen (auch über mehrere Spuren), KOPIEREN, anderen Schritt wählen, EINFÜGEN; ◀ ▶ verschiebt, LEEREN löscht. Gesetzten Schritt wählen, +1 / +12: Schritt zeigt +n und klingt höher. Nur simuliert getestet.
 
+## ST6 Bildstudio, Bedienung der Blätter und Bibliothek (Strang AIUIheinz-Studio, 04.12.2026; nur simuliert getestet)
+1. Blatt (Bibliothek, Stapel, Export …) am Griff oder an der Kopfzeile nach unten wischen: schließt. Kurzes Wischen: bleibt offen. Inhalt scrollt weiterhin normal.
+2. **Scrollen:** Bibliothek mit mehr Bildern als auf den Schirm passen und das Stapel-Blatt: lässt sich mit dem Finger bis zum Ende scrollen? (Im Emulator war das Fingerscrollen nicht eindeutig prüfbar; bitte melden, falls es weiter hakt.)
+3. Bibliothek › „Auswählen“: Bilder antippen, „Alle“, „Löschen (n)“ zweimal tippen. Auch das geöffnete Bild darf dabei gelöscht werden.
+4. Stapel mit KI: Ergebnisliste zeigt zu jeder Zeile das Foto (Dateiname klein darunter).
+
 ## ST5 Bildstudio, Metadaten schreiben (Strang AIUIheinz-Studio, 03.12.2026; nur simuliert getestet)
 1. `git pull`, `bash start.sh`, Bildstudio, Pixel-Foto öffnen › Export-Blatt › „Metadaten im Export“ (JPEG).
 2. **Keine** (Standard): exportiertes Foto hat keine Metadaten (z. B. in Galerie › Details oder `exiftool`).

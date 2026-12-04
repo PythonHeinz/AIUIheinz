@@ -4,9 +4,12 @@ import { S, t, on, emit, msg } from './state.js';
 import { speichereBild, listeMeta, dbInfo, groesse } from '../mod/db.js';
 import { vorschau } from '../mod/bildio.js';
 import { erkenneFormat, mb } from '../mod/formate.js';
+import { loescheBild } from '../mod/db.js';
+import { E, schliesse, vergiss } from './buehne.js';
 
 const urls = new Map();   // id -> Object-URL des Vorschaubildes (wird beim Neuzeichnen freigegeben)
 let chatKopiert = new Set();
+const W = { an: false, sel: new Set(), sicher: 0 };   // Auswahlmodus der Bibliothek (zum Löschen)
 
 export async function ladeListe() { S.liste = await listeMeta(); emit('liste'); }
 
@@ -35,12 +38,30 @@ function zeichneListe() {
     const g = $('grid');
     g.innerHTML = S.liste.map((m) => {
         const u = m.thumb ? (urls.set(m.id, URL.createObjectURL(m.thumb)), urls.get(m.id)) : '';
-        return '<button type="button" class="st-th' + (m.id === S.auswahl ? ' on' : '') + '" data-id="' + Heinz.esc(m.id) + '" aria-label="' + Heinz.esc(m.name) + '"><img alt="" src="' + u + '"><span class="st-tag">' + Heinz.esc((m.herkunft && m.herkunft.ki ? t('kiBadge') + ' · ' : '') + (m.format || '').toUpperCase()) + '</span></button>';
+        return '<button type="button" class="st-th' + (W.an ? (W.sel.has(m.id) ? ' on got' : '') : (m.id === S.auswahl ? ' on' : '')) + '" data-id="' + Heinz.esc(m.id) + '" aria-label="' + Heinz.esc(m.name) + '"><img alt="" src="' + u + '"><span class="st-tag">' + Heinz.esc((m.herkunft && m.herkunft.ki ? t('kiBadge') + ' · ' : '') + (m.format || '').toUpperCase()) + '</span></button>';
     }).join('');
     groesse().then((s) => {
         $('bib-info').textContent = s.anzahl ? t('bibInfo', { n: s.anzahl, mb: mb(s.bytes) }) : t('bibEmpty');
     });
+    zeichneAuswahl();
     const w = $('mem-warn'); w.hidden = dbInfo().mode !== 'memory'; w.textContent = t('memOnly');
+}
+
+function zeichneAuswahl() {
+    $('b-sel-t').textContent = t(W.an ? 'selDone' : 'selMode'); $('b-sel').classList.toggle('on', W.an);
+    $('sel-bar').hidden = !W.an;
+    $('sel-del').disabled = !W.sel.size;
+    $('sel-del-t').textContent = W.sicher ? t('selSure', { n: W.sel.size }) : t('selDel', { n: W.sel.size });
+    $('sel-all').textContent = t(W.sel.size === S.liste.length && S.liste.length ? 'bNone' : 'bAll');
+}
+function auswahlModus(an) { W.an = an; W.sel.clear(); clearTimeout(W.sicher); W.sicher = 0; zeichneListe(); }
+async function loescheAuswahl() {
+    if (!W.sel.size) return;
+    if (!W.sicher) { W.sicher = setTimeout(() => { W.sicher = 0; zeichneAuswahl(); }, 4000); zeichneAuswahl(); return; }
+    clearTimeout(W.sicher); W.sicher = 0;
+    const ids = Array.from(W.sel);
+    for (const id of ids) { await loescheBild(id); await vergiss(id); if (E.bild && E.bild.meta.id === id) schliesse(); if (S.auswahl === id) S.auswahl = null; }
+    W.sel.clear(); await ladeListe(); msg(t('selDeleted', { n: ids.length }), 'ok');
 }
 
 async function zeigeChat() {
@@ -77,6 +98,10 @@ export function initBibliothek() {
     $('f-camera').addEventListener('change', (ev) => { const f = ev.target.files; importiere(f).finally(() => { ev.target.value = ''; }); });
     $('b-chat').addEventListener('click', zeigeChat);
     $('chat-grid').addEventListener('click', (ev) => { const b = ev.target.closest('[data-cid]'); if (b) kopiereChat(b.getAttribute('data-cid'), b); });
-    $('grid').addEventListener('click', (ev) => { const b = ev.target.closest('[data-id]'); if (b) { S.auswahl = b.getAttribute('data-id'); zeichneListe(); emit('open', S.auswahl); } });
+    $('b-sel').addEventListener('click', () => auswahlModus(!W.an));
+    $('sel-all').addEventListener('click', () => { if (W.sel.size === S.liste.length) W.sel.clear(); else S.liste.forEach((m) => W.sel.add(m.id)); clearTimeout(W.sicher); W.sicher = 0; zeichneListe(); });
+    $('sel-del').addEventListener('click', loescheAuswahl);
+    on('blatt', (n) => { if (n !== 'lib' && W.an) auswahlModus(false); });
+    $('grid').addEventListener('click', (ev) => { const b = ev.target.closest('[data-id]'); if (b && W.an) { const id = b.getAttribute('data-id'); if (W.sel.has(id)) W.sel.delete(id); else W.sel.add(id); clearTimeout(W.sicher); W.sicher = 0; zeichneListe(); return; } if (b) { S.auswahl = b.getAttribute('data-id'); zeichneListe(); emit('open', S.auswahl); } });
     on('liste', zeichneListe);
 }

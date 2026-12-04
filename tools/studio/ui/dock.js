@@ -13,6 +13,25 @@ export function oeffneBlatt(n) {
 }
 export const schliesseBlaetter = () => oeffneBlatt(null);
 
+// Blatt nach unten wischen schließt es (am Griff oder in der Kopfzeile; der Inhalt scrollt ganz normal)
+function wischSchliessen() {
+    BLAETTER.forEach((b) => {
+        const sh = $('sh-' + b); let y0 = null, dy = 0, t0 = 0;
+        const ende = (ev) => {
+            if (y0 === null) return; const schnell = dy / Math.max(1, Date.now() - t0) > 0.5;
+            y0 = null; sh.classList.remove('drag'); sh.style.transform = '';
+            if (dy > 90 || (dy > 30 && schnell)) schliesseBlaetter();
+            dy = 0; try { sh.releasePointerCapture(ev.pointerId); } catch (e) { /* schon frei */ }
+        };
+        sh.addEventListener('pointerdown', (ev) => {
+            if (!ev.target.closest('.grab, .sh-head') || ev.target.closest('button')) return;
+            y0 = ev.clientY; dy = 0; t0 = Date.now(); sh.classList.add('drag'); try { sh.setPointerCapture(ev.pointerId); } catch (e) { /* ohne Capture weiter */ }
+        });
+        sh.addEventListener('pointermove', (ev) => { if (y0 === null) return; dy = Math.max(0, ev.clientY - y0); sh.style.transform = 'translateY(' + dy + 'px)'; });
+        sh.addEventListener('pointerup', ende); sh.addEventListener('pointercancel', ende);
+    });
+}
+
 const RATIOS = [[0, 'ratioFree'], [-1, 'ratioOrig'], [1, '1:1'], [4 / 3, '4:3'], [3 / 4, '3:4'], [16 / 9, '16:9'], [9 / 16, '9:16']];
 const FORMEN = [['rect', 'shRect'], ['ellipse', 'shEllipse'], ['line', 'shLine'], ['arrow', 'shArrow']];
 const farben = (cur) => '<div class="grp1">' + FARBEN.map((c) => '<button type="button" class="st-sw' + (c === cur ? ' on' : '') + '" data-farbe="' + c + '" style="background:' + c + '" aria-label="' + c + '"></button>').join('') + '</div>';
@@ -70,7 +89,7 @@ export function beschrifte() {
 }
 
 export function initDock() {
-    symbole();
+    symbole(); wischSchliessen();
     $('b-lib').addEventListener('click', () => oeffneBlatt('lib'));
     $('b-exp').addEventListener('click', () => oeffneBlatt('exp'));
     $('b-set').addEventListener('click', () => oeffneBlatt('set'));
