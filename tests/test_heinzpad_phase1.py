@@ -44,7 +44,7 @@ const sl = S.sliceGrenzen(1, 3, 4); ok(sl.length === 4 && sl[0].start === 1 && s
 ok(S.setBereinigen({ bpm: 120.46 }).bpm === 120.5, 'BPM mit Zehnteln');
 ok(S.setBereinigen({ muster: { schritte: 32, spuren: [{ pad: 2, stumm: true }] } }).muster.schritte === 32 && S.setBereinigen({}).muster.spuren.length === 0, 'Muster im Set');
 const V = await import(new URL('../tools/heinzpad/mod/vorlagen.js', import.meta.url));
-ok(V.VORLAGEN.length === 14 && V.VORLAGEN.every((v) => v.id && v.prompt && v.en && v.de), 'Vorlagen vollständig');
+ok(V.VORLAGEN.length === 20 && V.VORLAGEN.every((v) => v.id && v.prompt && v.en && v.de), 'Vorlagen vollständig');
 ok(V.vorlageText(V.VORLAGEN[5], 93.4, 'A minor').includes('in A minor') && V.vorlageText(V.VORLAGEN[5], 93.4, 'A minor').includes('93 BPM') && !V.vorlageText(V.VORLAGEN[5], 90).includes('{'), 'Platzhalter ersetzt');
 ok(V.bpmEinfuegen('funky drum loop', 100) === 'funky drum loop, 100 BPM' && V.bpmEinfuegen('drum loop 90 BPM', 100) === 'drum loop 90 BPM' && V.bpmEinfuegen('a single kick', 100) === 'a single kick', 'BPM einfügen');
 const LA = await import(new URL('../tools/heinzpad/mod/latenz.js', import.meta.url));
@@ -1246,7 +1246,7 @@ for (const fk of [0.5, 2]) {
         ctx, page = self.seite()
         try:
             page.click(".hp-pad >> nth=0"); page.click("#ed-q [data-q='ki']")
-            self.assertEqual(page.eval_on_selector_all("#ki-chips .hp-chip", "o => o.length"), 14)
+            self.assertEqual(page.eval_on_selector_all("#ki-chips .hp-chip", "o => o.length"), 20)
             self.assertEqual(page.locator("#ki-modus").count(), 0)   # kein totes Umwandeln mehr
             self.assertNotIn("Hammond", page.inner_text("#ki-chips")); self.assertNotIn("->", page.inner_text("#ki-chips"))
             page.select_option("#cl-tonart", "A minor"); page.click("#ki-chips [data-id='back_walking_bass']")

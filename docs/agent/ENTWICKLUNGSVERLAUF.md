@@ -2133,3 +2133,7 @@ Rückmeldung nach Handytest (Pixel, 03.12.):
 - **Länge/Tempo:** Länge-Tasten 1/2/4/8 zeigen die aktive Länge; neu „AUF TAKT DEHNEN“ (lineare Neuabtastung auf ganze Takte, höchstens ±25 %, Tonhöhe ändert sich mit).
 - **Test:** `test_looper_ki_play_tonart_dehnen`. Nur simuliert, am Gerät offen.
 
+## 04.12.2026 · AIUIheinz-Soundboard · heinzPAD: mehr KI-Instrumente, Schlagzeug aus Begleitungen heraushalten
+- **Herkunft der Auswahl:** feste Vorlagen in `mod/vorlagen.js` (Prompt je Instrument, Tempo und Tonart werden eingesetzt). Neu sechs Vorlagen (Clean-Gitarre Arpeggio, Akustikgitarre, Klavier, Rhodes, Bläser, Flöte): jetzt 20 Vorlagen, 15 Begleitungen. Sie erscheinen auch im Pad-Editor.
+- **Schlagzeug im Sample:** Das Musikmodell hält „no drums“ nicht zuverlässig ein. Der Auftrag für die Looper-Spur 3 endet jetzt mit „isolated stem without any drums or percussion“, dazu ein Feld `lo-extra` für einen eigenen Zusatzwunsch. Garantie gibt es nicht; ein nachträgliches Entfernen von Schlagzeug aus dem Audio ist offline nicht möglich.
+

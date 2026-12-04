@@ -60,6 +60,7 @@ export function zeichnen() {
     document.querySelectorAll('#lo-vor button').forEach((b) => { b.classList.toggle('on', +b.dataset.v === L.vor); b.disabled = !!L.rec; });
     const z = ER.zustand(), v = vorlage();
     $('lo-vorschlag').textContent = t('loVorschlag', { n: L.t2 ? t2.name : S.set.name, i: lang() === 'de' ? v.de : v.en });
+    $('lo-extra').placeholder = t('loExtra');
     $('lo-ki-hinweis').textContent = !z.online ? t('hinOnline') : !z.schluessel ? t('hinKey') : t('loHinweis', { i: lang() === 'de' ? v.de : v.en, k: tonartText(tonartName()), bpm: S.set.bpm, n: L.takte });
     $('lo-gen').disabled = !!L.erzeugt || !z.online || !z.schluessel;
     ER.preis(ER.MODELLE[0].id).then((p) => { $('lo-gen').textContent = '✨ ' + t('loGenerieren') + (p.usd === null ? '' : ' (~$' + usd(p.usd) + ')'); });
@@ -173,7 +174,7 @@ async function resample() {
 }
 
 async function generieren() {
-    const v = vorlage(), text = vorlageText(v, S.set.bpm, tonartName()).replace(/[\s.,]+$/, '') + ', exactly ' + L.takte + (L.takte === 1 ? ' bar' : ' bars') + ' loop', z = ER.zustand();   // Song-Kontext: Tempo, Tonart und Taktzahl im Prompt
+    const v = vorlage(), text = vorlageText(v, S.set.bpm, tonartName()).replace(/[\s.,]+$/, '') + ', exactly ' + L.takte + (L.takte === 1 ? ' bar' : ' bars') + ' loop, isolated stem without any drums or percussion' + ($('lo-extra').value.trim() ? ', ' + $('lo-extra').value.trim() : ''), z = ER.zustand();   // Song-Kontext: Tempo, Tonart und Taktzahl im Prompt
     const takteN = L.takte;
     if (!z.online || !z.schluessel) { zeichnen(); return; }
     L.erzeugt = true; $('lo-gen').disabled = true; $('lo-ki-hinweis').textContent = t('laeuft');
