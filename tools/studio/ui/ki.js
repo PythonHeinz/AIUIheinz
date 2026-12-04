@@ -67,7 +67,8 @@ async function zeichne() {
     $('ki-n').value = String(K.n);
     $('row-aspect').hidden = K.modus === 'bearbeiten';
     $('ki-presets').hidden = $('ki-presethelp').hidden = K.modus !== 'bearbeiten';
-    $('ki-prompt').placeholder = '';
+    $('ki-prompt').placeholder = K.modus === 'erzeugen' ? t('kiPromptPh') : '';
+    $('ki-sum').textContent = [(PV.get(K.engine) || {}).name || K.engine, (K.modell || '').replace(/^models\//, ''), K.modus === 'erzeugen' && K.aspect ? K.aspect : '', K.size || '', K.n > 1 ? K.n + '×' : ''].filter(Boolean).join(' · ');
     // Mauer-Hinweis: was verlässt das Gerät
     const leave = $('ki-leave'); leave.hidden = !p || !PV.onlineAllowed();
     if (!leave.hidden) leave.textContent = t(K.modus === 'bearbeiten' ? 'kiLeave' : 'kiLeaveText', { e: p.name });

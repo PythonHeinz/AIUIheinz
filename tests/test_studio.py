@@ -428,6 +428,22 @@ class StudioTests(unittest.TestCase):
         page.click("#b-empty-ai")
         page.wait_for_function("document.getElementById('sh-ai').classList.contains('open')")
         page.wait_for_function("document.getElementById('ki-model').value !== '' || document.getElementById('ki-kosten').textContent.length > 0")
+        page.evaluate("document.getElementById('ki-more').open = true")   # Einstellungen sind standardmäßig eingeklappt
+
+    def test_ai_settings_are_folded_away_with_a_summary_and_a_prompt_hint(self):
+        ctx, page, calls = self.ki_page()
+        try:
+            page.click("#b-empty-ai")
+            page.wait_for_function("document.getElementById('sh-ai').classList.contains('open')")
+            self.assertFalse(page.evaluate("document.getElementById('ki-more').open"))
+            self.assertFalse(page.is_visible("#ki-engine"))
+            self.assertTrue(page.is_visible("#ki-prompt")); self.assertTrue(page.is_visible("#ki-go"))
+            self.assertTrue(page.get_attribute("#ki-prompt", "placeholder"))
+            page.click("#ki-more summary")
+            self.assertTrue(page.is_visible("#ki-engine"))
+            self.assertEqual(self.errors, [])
+        finally:
+            ctx.close()
 
     def test_ai_is_grey_with_a_reason_without_online_or_key(self):
         ctx, page, aufrufe = self.ki_page(online=False, key=False)

@@ -89,14 +89,16 @@
         <div class="st-row" id="ki-presets" hidden><button type="button" class="pill" data-p="cut" data-i="pCut"></button><button type="button" class="pill" data-p="remove" data-i="pRemove"></button><button type="button" class="pill" data-p="bg" data-i="pBg"></button></div>
         <div class="help" id="ki-presethelp" hidden data-i="pHelp"></div>
         <label class="fld"><span data-i="kiPrompt"></span><textarea id="ki-prompt" class="inp" rows="3" maxlength="2000" autocomplete="off" spellcheck="false"></textarea></label>
+        <div class="notice" id="ki-leave" hidden></div>
+        <div class="panel" id="ki-kosten"></div>
+        <details class="st-more" id="ki-more"><summary><span data-i="kiMore"></span><span class="help" id="ki-sum"></span></summary>
         <label class="fld"><span data-i="kiEngine"></span><select id="ki-engine" class="inp"></select></label>
         <label class="fld"><span data-i="kiModel"></span><select id="ki-model" class="inp"></select></label>
         <div class="help" id="ki-modelhelp"></div>
         <label class="fld" id="row-aspect"><span data-i="kiAspect"></span><select id="ki-aspect" class="inp"></select></label>
         <label class="fld"><span data-i="kiSize"></span><select id="ki-size" class="inp"></select></label>
         <label class="fld"><span data-i="kiCount"></span><select id="ki-n" class="inp"><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
-        <div class="notice" id="ki-leave" hidden></div>
-        <div class="panel" id="ki-kosten"></div>
+        </details>
         <div class="st-row">
             <button type="button" class="pill acc" id="ki-go"><svg class="i sm"><use href="../../lib/icons.svg#i-sparkle"/></svg><span id="ki-go-t"></span></button>
             <button type="button" class="pill" id="ki-stop" hidden><span data-i="kiStop"></span></button>

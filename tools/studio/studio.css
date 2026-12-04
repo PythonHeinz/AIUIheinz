@@ -66,3 +66,8 @@
 .sheet.drag { transition: none; }
 .sheet .grab { box-sizing: content-box; padding: 12px 40px; margin: 0 auto; background-clip: content-box; width: 40px; height: 4px; }
 #b-lib { width: auto; min-width: 44px; padding: 0 12px 0 10px; gap: 6px; display: inline-flex; align-items: center; font-size: .85rem; }
+.st-more { margin-top: 12px; border: 1px solid var(--ol); border-radius: 14px; padding: 0 12px; }
+.st-more > summary { list-style: none; cursor: pointer; min-height: 48px; display: flex; flex-direction: column; justify-content: center; font-weight: 600; font-size: .9rem; }
+.st-more > summary::-webkit-details-marker { display: none; }
+.st-more > summary .help { margin: 0; font-weight: 400; overflow-wrap: anywhere; }
+.st-more[open] { padding-bottom: 12px; }

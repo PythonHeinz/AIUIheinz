@@ -783,6 +783,7 @@ Ich brauche die ganze Ausgabe (Aufbauzeit, Trefferzahlen, Kosinus-Werte).
 3. Bibliothek › „Auswählen“: Bilder antippen, „Alle“, „Löschen (n)“ zweimal tippen. Auch das geöffnete Bild darf dabei gelöscht werden.
 5. **Zoom:** Bild im Editor mit zwei Fingern auseinanderziehen/zusammenschieben (bis 10×, Mitte der Finger bleibt stehen, zwei Finger verschieben die Ansicht). Zurück auf „einpassen“ durch Zusammenschieben; Werkzeugwechsel passt ebenfalls ein. Zeichnen und Verschieben bei Zoom: stimmen die Positionen? Ändert nur die Vorschau, nicht das Bild.
 6. **Zurück zur Bibliothek:** Bild öffnen › Knopf oben links trägt jetzt die Beschriftung „Bibliothek“; die Zurück-Geste des Handys öffnet ebenfalls die Bibliothek (ein offenes Blatt schließt sie zuerst).
+7. **KI-Blatt:** oben nur Beschreibung (mit Beispieltext), Kostenzeile und Knopf; Engine, Modell, Format, Auflösung, Anzahl stehen hinter „Mehr Einstellungen“ (Zeile darunter zeigt die aktuelle Wahl). Ist das übersichtlicher? Reicht das, oder fehlt etwas Wichtiges oben?
 4. Stapel mit KI: Ergebnisliste zeigt zu jeder Zeile das Foto (Dateiname klein darunter).
 
 ## ST5 Bildstudio, Metadaten schreiben (Strang AIUIheinz-Studio, 03.12.2026; nur simuliert getestet)
