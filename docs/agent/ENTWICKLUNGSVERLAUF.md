@@ -2228,3 +2228,6 @@ Rückmeldung nach Handytest (Pixel, 03.12.):
 
 ## 04.12.2026, AIUIheinz-Personen: Prompts gestrafft (Startzeit)
 - Heinz 3.245 auf 2.511, Wilson 2.063 auf 1.836, Neutral 1.754 auf 1.372 Zeichen; nur Doppeltes entfernt (Heinz: LANGUAGE RULE auf einen Satz). Wilson-Beispiel „Rollen übernimmt der Wind“ entfallen. Test des neutralen Prompts angepasst (`du` ohne `not "Sie"`). Handytest steht aus (Startzeit im neuen Chat, Verhalten der drei Personen); nur simuliert getestet.
+
+## 05.12.2026, AIUIheinz-Personen: Schritt 3 klein, eigene Personen
+- Neu: `heinz_personen` und `PV.ownPersons/saveOwnPerson/deleteOwnPerson/chatPersonIds/chatPersonName` (`lib/providers.js`); Block „Als eigene Person speichern“ mit Liste (Laden, Löschen) unter Konfigurationen im Dashboard (`lib/dashboard/configs.js`, `dashboard.html`, Texte EN und DE in `lib/data/dashboard.i18n.json`); Personenwahl im Chat zeigt eigene Personen mit Anfangsbuchstaben (`lib/chat/person.js`, `.psw-init` in `lib/core.css`); Antwort speichert Person-Name (`personName`, Export). 3 neue Seitentests. Gemeinsame Datenquelle, Farbe, Beispielsatz, Sprachzeile für eigene Personen: offen (`docs/PERSONEN.md`).

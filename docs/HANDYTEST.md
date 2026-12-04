@@ -853,3 +853,9 @@ Am Handy bestätigt: Der Knopf „Modell löschen“ (Verwalten, Ollama) sieht j
 5. (HP1.59, Ergänzung) Einzähler wählbar (Ohne, 1, 2 Takte): der Aufnahme-Knopf zählt „Einzählen 4 … 3 … 2 … 1“ und wechselt dann auf „REC Takt 1 von 4“. Der Klick ist beim Einzählen immer zu hören.
 - HP1.60 (Versatz per Tippen): Mit Bluetooth-Headset Einstellungen › Aufnahme-Versatz › Messen. Es erscheint „Das Mikrofon hat nichts gehört“, der Knopf heißt TIPPEN: zu jedem der 9 Klicks im Takt tippen. Ergebnis eintragen lassen, dann Take 1 und Take 2 aufnehmen: Liegt der Schlag auf dem Oberschenkel in Take 2 auf Take 1? Sonst Wert von Hand ±.
 
+## Eigene Personen (Strang Personen, 05.12.2026, Commit siehe `git log -1`)
+Vorbereitung: `git pull`, `bash start.sh`.
+- [ ] Dashboard, Person Wilson, Prompt ändern (z. B. „You are Karen, a very polite neighbour.“), Menü, Konfigurationen: Namen „Karen“ eingeben, „Als eigene Person speichern“. Erwartung: Karen steht in der Liste darunter, Meldung „Person „Karen“ gespeichert“.
+- [ ] Heinz Chat, Seitenleiste, Person: Karen steht zwischen Wilson und Nativ mit dem Buchstaben K. Wählen, eine Frage stellen: Karen antwortet im Ton des Prompts.
+- [ ] Export einer Unterhaltung mit Karen: Antworten tragen den Namen „Karen“.
+- [ ] Dashboard, Liste: „Laden“ setzt Prompt und Ton ins Dashboard; „Löschen“ (zweimal tippen) entfernt die Person; im Chat ist sie weg und die Wahl springt auf Neutral.

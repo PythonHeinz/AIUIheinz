@@ -66,6 +66,7 @@ body.sl-an .app > :is(.cwrap, #log, .comp) { margin-left: 24px; }   /* Eingabe, 
 .psw-item { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 54px; padding: 4px 10px 4px 4px; border: 0; border-radius: 28px; background: transparent; color: var(--txt); text-align: left; cursor: pointer; font: inherit; }
 .psw-item .sl-tile { overflow: hidden; } .psw-item .sl-tile img { width: 100%; height: 100%; object-fit: cover; }
 .psw-item b { font-weight: 600; font-size: .92rem; } .psw-item.on .sl-tile { background: var(--acc); border-color: var(--acc); color: var(--onacc); } .psw-item.on b { color: var(--acc); }
+.psw-init { font-weight: 700; font-size: 1.05rem; line-height: 1; }
 .psw-hint { margin: 2px 8px 8px; color: var(--sub); font-size: .74rem; line-height: 1.4; }
 .sl-mehr { flex: none; width: 36px; height: 36px; border-radius: 50%; border: 0; background: transparent; color: var(--sub); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
 .sl-mehr.open { background: var(--card); color: var(--txt); }
