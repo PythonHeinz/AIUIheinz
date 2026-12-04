@@ -774,7 +774,10 @@ for (const fk of [0.5, 2]) {
             page.evaluate("async () => { const S = (await import('/tools/heinzpad/ui/state.js')).S; S.set.bpm = 240; S.set.klick = false; }")   # 1 Takt = 1 s
             page.click(".hp-pad >> nth=0"); page.click("#ed-q [data-q='mik']")
             page.click("#ed-mik-takte [data-n='4']")
-            page.click("#ed-mik")
+            page.click("#ed-mik-vor [data-v='2']")
+            page.click("#ed-mik"); page.wait_for_timeout(400)
+            n = int("".join(c for c in page.inner_text("#ed-mik").split("\u2026")[0] if c.isdigit()))
+            self.assertIn(n, (7, 8))   # 2 Takte Einzähler = 8 Schläge, nicht mehr (kein Warten auf den nächsten Taktanfang, wenn nichts läuft)
             for _ in range(80):
                 if page.evaluate("async () => { const S = await import('/tools/heinzpad/ui/state.js'); const p = S.pad(0); return !!p.klang && p.modus === 'schleife'; }"): break
                 page.wait_for_timeout(250)

@@ -87,6 +87,11 @@ export function taktStart() {
     if (!ctx || tr) return;
     tr = { anker: ctx.currentTime + 0.06, n: 0, klick: klickAn }; anker = tr.anker; tr.timer = setInterval(tick, 25); tick();
 }
+/** Takt-Raster neu auf `ab` setzen, aber nur wenn nichts läuft (keine Stimme, kein Muster): so beginnt der erste Takt genau dort. Gibt zurück, ob verschoben wurde. */
+export function taktNeuWennFrei(ab) {
+    if (!ctx || !tr || stimmen.size || tr.muster) return false;
+    tr.anker = ab; tr.n = 0; anker = ab; return true;
+}
 export const musterLaeuft = () => !!(tr && tr.muster);
 /** Uhrzeit, ab der das laufende Muster auf Schritt 1 steht (null, wenn keines läuft); für RESAMPLE. */
 export const musterZeit = () => (tr && tr.muster ? tr.anker + tr.musterAb * 15 / bpm : null);

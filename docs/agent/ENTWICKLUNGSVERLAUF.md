@@ -2213,4 +2213,4 @@ Rückmeldung nach Handytest (Pixel, 03.12.):
 - Vorgabe des Nutzers: vor der Aufnahme muss er Einzähler und Länge (4, 8 oder 16 Takte) wählen können; Tasten werden später gemeinsam gestrichen, nicht vorab auf einen Knopf.
 - Länge im Mik-Fach: 4 / 8 / 16 Takte / FREI (vorher 1/2/4/FREI); Einzähler 0/1/2 Takte unverändert. Test `test_pad_aufnahme_im_takt` auf 4 Takte (4,0 s, 16 Schläge).
 - Nur simuliert getestet; Gerät (Latenz, Headset) offen.
-
+- Korrektur Einzähler: 2 Takte Einzähler zählten bis zu 12 statt 8 Schläge (Warten bis zum nächsten Taktanfang kam obendrauf). Läuft nichts, setzt `K.taktNeuWennFrei` das Raster auf „jetzt“, der Einzähler dauert genau n Takte. Läuft schon ein Pad oder Muster, wartet die Aufnahme weiter bis zum nächsten Taktanfang (nötig für den Gleichlauf, dann sind bis zu 4 Schläge mehr möglich).

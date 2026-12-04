@@ -22,7 +22,8 @@ export async function aufnehmen({ takte = 4, bpm = 120, latenzMs = 0, vorlauf = 
     const ctx = K.kontext(); if (!ctx) throw new Error('TAKT');
     let strom;
     try { strom = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }); } catch (e) { throw new Error('MIC'); }
-    const t0 = K.naechsterTaktbeginn(ctx.currentTime + (genau ? 0.3 + Math.max(0, vorlauf) * 240 / bpm : 0.6)), tStart = t0 === null ? null : genau ? t0 : t0 + Math.max(0, vorlauf) * 240 / bpm;   // genau: Einzählen höchstens bis zum nächsten Taktanfang (Pad-Aufnahme), sonst Vorlauf plus Warten
+    if (genau) K.taktNeuWennFrei(ctx.currentTime + 0.3);   // nichts läuft: Takt 1 beginnt genau jetzt, der Einzähler dauert dann genau `vorlauf` Takte (läuft schon etwas, wartet er bis zum nächsten Taktanfang)
+    const t0 = K.naechsterTaktbeginn(genau ? ctx.currentTime + 0.29 + Math.max(0, vorlauf) * 240 / bpm : ctx.currentTime + 0.6), tStart = t0 === null ? null : genau ? t0 : t0 + Math.max(0, vorlauf) * 240 / bpm;   // genau: Einzählen höchstens bis zum nächsten Taktanfang (Pad-Aufnahme), sonst Vorlauf plus Warten
     if (tStart === null) { strom.getTracks().forEach((x) => x.stop()); throw new Error('TAKT'); }
     const dauer = takte * 240 / bpm, rate = ctx.sampleRate, ende = tStart + dauer + (latenzMs || 0) / 1000 + 0.25;
     const quelle = ctx.createMediaStreamSource(strom), merger = ctx.createChannelMerger(2), sp = ctx.createScriptProcessor(2048, 2, 1), still = ctx.createGain();
