@@ -1,10 +1,11 @@
 /* tools/heinzpad/ui/editor.js – Editor einer Taste. Reihenfolge nach dem Arbeitsablauf (Vorbilder: Koala Sampler, Ableton Live, MPC, Roland SP):
  * Klang holen (Datei, Aufnahme, KI) → zuschneiden (Marken in der Wellenform ziehen, Stille automatisch abschneiden) → Länge in Schlägen (4/4) → Wiedergabeart → „Mehr“. */
 import { $, Heinz } from './base.js';
-import { S, t, msg, pad, padLeer, padSetzen, sichern, emit, beiAenderung, K, SP, GRENZEN, laden, usd } from './state.js';
+import { S, t, msg, pad, padLeer, padSetzen, sichern, emit, beiAenderung, K, SP, GRENZEN, laden, usd, latenzMs } from './state.js';
 import { MODI, FARBEN, LAENGEN, bpmAus, stilleGrenzen, sliceGrenzen } from '../mod/set.js';
 import { VORLAGEN, KAT, TONARTEN, vorlageText, bpmEinfuegen } from '../mod/vorlagen.js';
 import * as AUF from '../mod/aufnahme.js';
+import * as LP from '../mod/looper.js';
 import * as ER from '../mod/erzeugen.js';
 import * as SY from '../mod/synth.js';
 import { wavKodieren } from '../mod/wav.js';
@@ -138,7 +139,8 @@ async function klangSpeichern(blob, meta) {
     const id = await SP.klangLegen(blob, Object.assign({ dauer: buf.duration, rate: buf.sampleRate, kanaele: buf.numberOfChannels }, meta));
     K.merke(id, buf);
     S.klaenge.set(id, Object.assign({ id, dauer: buf.duration, rate: buf.sampleRate, kanaele: buf.numberOfChannels, kosten: null }, meta));
-    padSetzen(nr, Object.assign(katAus(meta, nr), { klang: id, name: pad(nr).name || (meta.name || '').slice(0, 24) }, meta.art === 'import' ? { start: 0, ende: null } : autoZuschnitt(buf)));
+    const beats = (meta.takte || 0) * 4, zu = meta.takte ? { start: 0, ende: null, modus: 'schleife', laenge: LAENGEN.includes(beats) ? beats : null } : meta.art === 'import' ? { start: 0, ende: null } : autoZuschnitt(buf);   // Takt-Aufnahme: nicht zuschneiden, genau n Takte als Schleife
+    padSetzen(nr, Object.assign(katAus(meta, nr), { klang: id, name: pad(nr).name || (meta.name || '').slice(0, 24) }, zu));
     reiter(2);
     if (buf.duration > GRENZEN.padSekunden) msg(t('dateiLang', { s: Math.round(buf.duration) }), 'warn'); else msg(t('gespeichert'), '');
     zeichnen();
@@ -151,8 +153,27 @@ async function dateiWahl(f) {
     catch (e) { msg(e && e.lang ? t('dateiZuLang', { s: Math.round(e.lang), m: GRENZEN.loopSekunden }) : t('dateiFehler'), 'warn'); }
 }
 
+let mikTakte = (() => { try { const v = localStorage.getItem('hp-mik-takte'); return v !== null && [0, 1, 2, 4].includes(+v) ? +v : 4; } catch (e) { return 4; } })();
+function mikTakteMarken() { document.querySelectorAll('#ed-mik-takte button').forEach((b) => b.classList.toggle('on', +b.dataset.n === mikTakte)); }
+async function mikroTakt() {   // Looper-Aufnahme: startet auf dem nächsten Taktanfang, endet nach genau n Takten, danach spielt der Loop im Takt
+    if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) { msg(t('aufnahmeNein'), 'warn'); return; }
+    const takte = mikTakte, nr0 = nr, aus = () => { $('ed-mik').classList.remove('danger'); $('ed-mik').textContent = t('aufnehmen'); };
+    try {
+        await K.starten(); K.setzeTakt({ bpm: S.set.bpm, quant: S.set.quant, raster: S.set.raster, klick: S.set.klick }); K.taktStart();
+        rec = await LP.aufnehmen({ takte, bpm: S.set.bpm, latenzMs: latenzMs(), vorlauf: 0, bei: (p) => { $('ed-mik').textContent = '\u25A0 ' + (p.phase === 'wartet' ? t('mikWartet') : t('mikLaeuft', { b: Math.min(takte, Math.floor(p.pos * takte) + 1), n: takte })); } });
+        $('ed-mik').classList.add('danger'); $('ed-mik').textContent = '\u25A0 ' + t('mikWartet');
+        const r = await rec.fertig; rec = null; aus();
+        await klangSpeichern(new Blob([wavKodieren([r.daten], r.rate)], { type: 'audio/wav' }), { name: t('klangAufnahme'), art: 'aufnahme', ki: false, takte });
+        const pd = pad(nr0), buf = K.gepuffert(pd.klang); if (buf && pd.modus === 'schleife') K.druecken(nr0, pd, buf, { einrasten: true });   // Loop-Gefühl: läuft gleich im Takt weiter
+    } catch (e) {
+        rec = null; aus(); const c = e && e.message; if (c === 'ABBRUCH') return;
+        msg(['MIC', 'LEISE', 'TAKT'].includes(c) ? t('loFehler_' + c) : t('aufnahmeFehler', { e: (e && e.name) || c || 'error' }), 'warn');
+    }
+}
+
 async function mikro() {
-    if (rec) { rec.stoppen(); return; }
+    if (rec) { if (rec.abbrechen) rec.abbrechen(); else rec.stoppen(); return; }
+    if (mikTakte > 0) { mikroTakt(); return; }
     if (!AUF.unterstuetzt()) { msg(t('aufnahmeNein'), 'warn'); return; }
     try {
         K.starten();
@@ -326,6 +347,8 @@ export function init() {
     $('ed-datei-btn').addEventListener('click', () => $('ed-datei').click());
     $('ed-datei').addEventListener('change', () => { const f = $('ed-datei').files[0]; $('ed-datei').value = ''; dateiWahl(f); });
     $('ed-mik').addEventListener('click', mikro);
+    document.querySelectorAll('#ed-mik-takte button').forEach((b) => b.addEventListener('click', () => { if (rec) return; mikTakte = +b.dataset.n; try { localStorage.setItem('hp-mik-takte', String(mikTakte)); } catch (e) { /* ohne Speicher */ } mikTakteMarken(); }));
+    mikTakteMarken();
     $('ed-leeren').addEventListener('click', () => { K.stoppPad(-1); delete S.set.pads[String(nr)]; sichern(); emit('pad'); reiter(1); quelleWahl('datei'); zeichnen(); msg(t('entferntInfo'), ''); });
     document.querySelectorAll('#ed-tabs button').forEach((b) => b.addEventListener('click', () => reiter(+b.dataset.t)));
     $('ed-slice-n').addEventListener('change', () => { $('ed-slice').textContent = t('slice', { n: $('ed-slice-n').value }); });

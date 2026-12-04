@@ -767,6 +767,24 @@ for (const fk of [0.5, 2]) {
         finally:
             ctx.close()
 
+    def test_pad_aufnahme_im_takt(self):   # Pad-Mikrofon: Start am Taktanfang, genau n Takte, danach Schleife im Takt
+        ctx, page = self.seite()
+        try:
+            page.evaluate("""() => { navigator.mediaDevices.getUserMedia = async () => { const c = new AudioContext(), o = c.createOscillator(), d = c.createMediaStreamDestination(); o.frequency.value = 220; o.connect(d); o.start(); return d.stream; }; }""")
+            page.evaluate("async () => { const S = (await import('/tools/heinzpad/ui/state.js')).S; S.set.bpm = 240; S.set.klick = false; }")   # 1 Takt = 1 s
+            page.click(".hp-pad >> nth=0"); page.click("#ed-q [data-q='mik']")
+            page.click("#ed-mik-takte [data-n='1']")
+            page.click("#ed-mik")
+            for _ in range(60):
+                if page.evaluate("async () => { const S = await import('/tools/heinzpad/ui/state.js'); const p = S.pad(0); return !!p.klang && p.modus === 'schleife'; }"): break
+                page.wait_for_timeout(250)
+            r = page.evaluate("async () => { const S = await import('/tools/heinzpad/ui/state.js'), p = S.pad(0), k = S.S.klaenge.get(p.klang) || S.K.gepuffert(p.klang); return { modus: p.modus, laenge: p.laenge, start: p.start, ende: p.ende, dauer: k ? (k.dauer || k.duration) : -1, id: String(p.klang), n: S.S.klaenge.size }; }")
+            self.assertEqual(r["modus"], "schleife"); self.assertEqual(r["laenge"], 4); self.assertEqual(r["start"], 0); self.assertIsNone(r["ende"])
+            self.assertAlmostEqual(r["dauer"], 1.0, delta=0.01)   # genau ein Takt, nicht zugeschnitten
+            self.assertEqual(page.get_attribute("#ed-mik-takte [data-n='1']", "class") and "on" in page.get_attribute("#ed-mik-takte [data-n='1']", "class"), True)
+        finally:
+            ctx.close()
+
     def test_sequencer_pads_einspielen(self):   # REC PADS: Pads erscheinen, Antippen im laufenden Muster setzt einen Schritt
         ctx, page = self.seite()
         try:

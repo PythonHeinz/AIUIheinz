@@ -843,3 +843,10 @@ Am Handy bestätigt: Der Knopf „Modell löschen“ (Verwalten, Ollama) sieht j
 2. Heinz Chat öffnen (frisch: App-Daten löschen oder Browsertab): Person neutral, LiteRT-LM, `gemma4-e4b`, Ring blau.
 3. Prüfung „Modell fehlt“: `gemma4-e4b` kurz aus LiteRT-LM entfernen oder `litert-lm serve` nur mit `gemma4-e2b` laufen lassen: unter der Kopfzeile erscheint der Hinweis, es wird nichts umgeschaltet. Danach das Modell wieder bereitstellen.
 4. Dashboard mit Engine Ollama: Modellliste leer, solange Ollama nichts hat; kein Absturz. Nur simuliert getestet.
+
+## HP1.59 – Pad-Aufnahme im Takt (04.12.2026)
+1. Pad im Bearbeiten-Modus öffnen, Quelle AUFNEHMEN, Länge **4 Takte** wählen, Aufnehmen tippen. Mit Headset arbeiten.
+2. Die Aufnahme beginnt am nächsten Taktanfang (Klick oder Metronom hören), singe nach Belieben; nach genau 4 Takten stoppt sie von selbst. Das Pad spielt als Schleife im Takt weiter.
+3. Zweites Pad öffnen, wieder AUFNEHMEN: Es wartet auf Takt 1 des laufenden Loops und nimmt wieder genau 4 Takte auf. Beide Pads gleichzeitig antippen: sie sollen im Takt zusammenpassen.
+4. Wenn ein Pad versetzt wirkt: bitte Latenzabgleich im Looper machen und sagen, um wie viel (Gefühl: früh/spät). Nur simuliert getestet.
+

@@ -230,7 +230,10 @@ function abspielen(nr, pad, buf, opt) {
     const p = plan(pad, buf.duration, bpm), t0 = ctx.currentTime, schleife = pad.modus === 'schleife';
     let wann = t0 + 0.005;
     if (opt && opt.wann) wann = opt.wann;
-    else if (opt && opt.einrasten && quant) {
+    else if (schleife && !(opt && opt.bus) && p.uhr >= 3.8 * 60 / bpm) {   // Schleifen ab etwa einem Takt Länge starten auf dem Taktanfang des Takt-Gebers, damit mehrere Loops und neue Aufnahmen im Takt liegen
+        if (!tr) taktStart();
+        const b = naechsterTaktbeginn(t0 + 0.02); if (b !== null) wann = Math.max(wann, b);
+    } else if (opt && opt.einrasten && quant) {
         if (anker === null) anker = t0;
         wann = Math.max(wann, naechsterSchlag(t0 + 0.005, anker, bpm, raster));
     }
