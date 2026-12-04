@@ -452,7 +452,7 @@ class PageTest(unittest.TestCase):
         self.assertTrue(body["stream"])
         self.assertEqual(body["messages"][0]["role"], "system")
         self.assertEqual(body["messages"][-1], {"role": "user", "content": "Hi there"})
-        self.assertIn("Respond in English.", body["messages"][0]["content"])
+        self.assertIn('start your reply with "Dude,"', body["messages"][0]["content"])
         self.assertEqual(self.errors, [])
 
     def test_language_switch_changes_system_prompt(self):
@@ -460,7 +460,7 @@ class PageTest(unittest.TestCase):
         page.goto(self.srv.base + "/dashboard.html")
         page.click("#lang-btn")
         self.send(page, "Hallo")
-        self.assertIn("Antworte auf Deutsch.", self.ollama.requests[0]["messages"][0]["content"])
+        self.assertIn('start your reply with "Digger,"', self.ollama.requests[0]["messages"][0]["content"])
 
     def pick_model(self, page, model):
         page.evaluate("(m) => { const s = document.getElementById('model-select'); s.value = m; s.dispatchEvent(new Event('change', {bubbles: true})); }", model)
@@ -534,10 +534,10 @@ class PageTest(unittest.TestCase):
         body = self.ollama.requests[0]
         self.assertEqual(body["model"], self.HF)
         self.assertEqual(body["options"]["stop"], ["Als KI", "As an AI"])
-        self.assertEqual((body["options"]["temperature"], body["options"]["top_p"], body["options"]["top_k"]), (0.2, 0.4, 20))
+        self.assertEqual((body["options"]["temperature"], body["options"]["top_p"], body["options"]["top_k"]), (0.6, 0.9, 40))
         self.assertEqual(body["messages"][0]["role"], "system")
         self.assertTrue(body["messages"][0]["content"].startswith("You are Heinz: completely unfiltered"), "persona text from lib/personas.js, sent with the request")
-        self.assertIn("Start strictly with 'Dude,'", body["messages"][0]["content"])
+        self.assertTrue(body["messages"][0]["content"].endswith('The user writes English. Reply in English and start your reply with "Dude,".'), "the language line of the message (short text: the language of the interface) is the last line")
 
     def test_changing_the_mode_keeps_the_chosen_model(self):
         page = self.new_page(tags=("gemma2:2b", "qwen2.5:3b", self.HF))
@@ -556,7 +556,7 @@ class PageTest(unittest.TestCase):
         page.wait_for_function("document.querySelectorAll('#model-select option').length == 3")
         self.send(page, "Hey")
         self.assertEqual(self.ollama.requests[0]["messages"][0]["role"], "system")
-        self.assertIn("Digger", self.ollama.requests[0]["messages"][0]["content"])
+        self.assertIn("You are Heinz", self.ollama.requests[0]["messages"][0]["content"])
         self.assertIn("num_ctx", self.ollama.requests[0]["options"], "the old default-values switch no longer drops the context")
         page.evaluate("HeinzDashboard.saveSettings()")
         stored = page.evaluate("JSON.parse(localStorage.getItem('heinz_settings'))")
@@ -572,8 +572,8 @@ class PageTest(unittest.TestCase):
         self.assertEqual(page.input_value("#model-select"), "gemma2:2b")
         self.send(page, "Hey")
         body = self.ollama.requests[0]
-        self.assertTrue(body["messages"][0]["content"].startswith("You are Wilson, an unfiltered"))
-        self.assertEqual((body["options"]["temperature"], body["options"]["top_p"]), (0.4, 0.8))
+        self.assertTrue(body["messages"][0]["content"].startswith("You are Wilson: the imaginary friend"))
+        self.assertEqual((body["options"]["temperature"], body["options"]["top_p"], body["options"]["top_k"]), (0.7, 0.9, 40))
 
     def test_personas_live_outside_the_models(self):
         page = self.new_page()
@@ -584,6 +584,74 @@ class PageTest(unittest.TestCase):
         self.assertEqual((p["model"], p["alt"], p["stop"]), (self.HF, ["qwen2.5:3b"], ["Als KI", "As an AI"]))
         page.evaluate("HeinzPersonas.get('heinz').system = 'changed'")
         self.assertTrue(page.evaluate("HeinzPersonas.get('heinz').system").startswith("You are Heinz"), "get returns a copy")
+
+    def _heinz_dashboard(self):
+        page = self.new_page()
+        page.goto(self.srv.base + "/dashboard.html")
+        page.wait_for_function("document.querySelectorAll('#model-select option').length == 3")
+        page.click("#mode-bar [data-mode=heinz]")
+        return page
+
+    def _send_again(self, page, text, n):
+        page.fill("#query", text)
+        page.click("#send-btn")
+        page.wait_for_function("(n) => document.querySelectorAll('.msg-assistant').length >= n && !document.querySelector('#send-btn').classList.contains('stopping')", arg=n)
+        return self.ollama.requests[-1]["messages"][0]["content"]
+
+    def test_heinz_language_line_follows_the_language_of_each_message(self):
+        # docs/PERSONEN.md: the start word (Digger / Dude) comes from the code per message, not from the fixed prompt
+        page = self._heinz_dashboard()
+        de = self._send_again(page, "Wie viele Kalorien hat ein Apfel?", 1)
+        self.assertTrue(de.endswith('The user writes German. Reply in German and start your reply with "Digger,".'), de[-140:])
+        self.assertNotIn("Respond in English.", de)
+        en = self._send_again(page, "How long should I steep green tea?", 2)
+        self.assertTrue(en.endswith('The user writes English. Reply in English and start your reply with "Dude,".'), en[-140:])
+        self.assertEqual(de.split("\n\nThe user writes")[0], en.split("\n\nThe user writes")[0], "only the last line changes, the prompt stays the same")
+
+    def test_heinz_mood_line_comes_rarely_and_never_twice_in_a_row(self):
+        page = self._heinz_dashboard()
+        first = self._send_again(page, "Wie viele Kalorien hat ein Apfel?", 1)
+        self.assertNotIn("unexpectedly warm and empathic", first, "the counter starts at zero: no mood in the first messages")
+        page.evaluate("HeinzSprache.zufall = function () { return 0; }; localStorage.setItem('heinz_laune', JSON.stringify({seit: 10}))")
+        mood = self._send_again(page, "Wie lange braucht Pasta?", 2)
+        self.assertTrue(mood.endswith("This time, for once, you are unexpectedly warm and empathic. One short reply, then back to normal."), mood[-160:])
+        self.assertIn('start your reply with "Digger,".', mood)
+        after = self._send_again(page, "Und Reis?", 3)
+        self.assertNotIn("unexpectedly warm and empathic", after, "never twice in a row")
+
+    def test_heinz_chat_adds_the_language_line_only_to_an_unchanged_heinz_configuration(self):
+        page = self.new_page(chat_model=None)
+        fake = FakeOllama(page)
+        page.goto(self.srv.base + "/chat.html")
+        page.wait_for_selector("html[data-heinz-chat=ready]", state="attached")
+        def ask(prompt_suffix):
+            page.evaluate("(suf) => { const p = HeinzPersonas.get('heinz'); localStorage.setItem('heinz_configs', JSON.stringify([{id: 'h1', name: 'H', provider: 'ollama', model: 'qwen2.5:3b', person: 'heinz', prompt: p.system + suf, tone: null, stop: [], runtime: null}])); localStorage.setItem('heinz_chat_config', JSON.stringify('h1')); }", prompt_suffix)
+            page.reload()
+            page.wait_for_selector("html[data-heinz-chat=ready]", state="attached")
+            page.wait_for_function("document.getElementById('mod-t').textContent.indexOf('qwen2.5:3b') >= 0")
+            n = len(fake.requests)
+            page.fill("#q", "Wie lange braucht Pasta?"); page.click("#send")
+            page.wait_for_function("document.querySelector('#log .msg.a') && document.querySelector('#log .msg.a').textContent.indexOf('Hello world') >= 0")
+            for _ in range(60):   # the saved conversation is shown after the reload: wait for the new request itself
+                if len(fake.requests) > n:
+                    break
+                page.wait_for_timeout(100)
+            self.assertGreater(len(fake.requests), n)
+            return fake.requests[-1]["messages"][0]["content"]
+        same = ask("")
+        self.assertTrue(same.endswith('The user writes German. Reply in German and start your reply with "Digger,".'), same[-140:])
+        edited = ask(" Extra rule.")
+        self.assertTrue(edited.endswith("Extra rule."), "an edited prompt is sent exactly as the user wrote it: no line is added")
+        self.assertNotIn("The user writes German", edited)
+
+    def test_the_default_chat_prompt_is_the_neutral_person(self):
+        page = self.new_page()
+        page.goto(self.srv.base + "/chat.html")
+        page.wait_for_selector("html[data-heinz-chat=ready]", state="attached")
+        d = page.evaluate("HeinzProviders.DEFAULT_CHAT_SYSTEM")
+        self.assertTrue(d.startswith("You are a friendly, competent assistant"))
+        self.assertIn('address the user informally ("du", not "Sie")', d)
+        self.assertIn("Always reply in the language of the user's latest message.", d)
 
     def test_preset_model_is_only_a_suggestion_for_a_missing_model(self):
         page = self.new_page()   # default tags: no abliterated model
@@ -957,7 +1025,7 @@ class PageTest(unittest.TestCase):
         self.assertFalse(page.evaluate("document.getElementById('pp-tab').classList.contains('chg')"))
         page.click("#mode-bar [data-mode=heinz]")
         page.click("#mode-bar [data-mode=wilson]")
-        self.assertEqual(page.input_value("#param-temp"), "0.4")
+        self.assertEqual(page.input_value("#param-temp"), "0.7")
         self.assertEqual(page.evaluate("HeinzDashboard.settings.params.ctx"), ctx, "the runtime is not touched by a person change")
         self.assertEqual(page.input_value("#param-threads"), "3")
 
@@ -991,7 +1059,7 @@ class PageTest(unittest.TestCase):
         page.evaluate("HeinzDashboard.closeAll()")
         page.click("#mode-bar [data-mode=wilson]")
         self.assertEqual(page.locator("#mode-bar .mode-pill.chg").count(), 0)
-        self.assertEqual(page.input_value("#param-temp"), "0.4")
+        self.assertEqual(page.input_value("#param-temp"), "0.7")
 
     def test_runtime_has_its_own_led_and_reset_independent_of_the_person(self):
         page = self.new_page()
@@ -1032,7 +1100,7 @@ class PageTest(unittest.TestCase):
         self.assertEqual(page.input_value("#param-temp"), "0.9")
         page.click("#mode-bar [data-mode=wilson]")   # tap on the active person: back to the preset, the stand is kept for the button
         self.assertEqual(page.locator("#mode-bar .mode-pill.chg").count(), 0, "back on the preset")
-        self.assertEqual(page.input_value("#param-temp"), "0.4")
+        self.assertEqual(page.input_value("#param-temp"), "0.7")
         page.click(".burger-btn"); page.evaluate("HeinzDashboard.showPage('person')")
         self.assertFalse(page.is_disabled("#last-load"))
         page.click("#last-load")
@@ -1428,13 +1496,13 @@ class PageTest(unittest.TestCase):
         page.wait_for_function("typeof HeinzProviders !== 'undefined'")
         c = page.evaluate("HeinzProviders.chatConfig()")
         self.assertTrue(c["builtin"])
-        # the built-in default is a working basis: Qwen offline, calm tone, 2 threads, 4096 context, a prompt for a fluent Markdown chat
+        # the built-in default is a working basis: Qwen offline, calm tone, 2 threads, 4096 context, the neutral person (docs/PERSONEN.md)
         self.assertEqual((c["provider"], c["model"]), ("ollama", "qwen2.5:3b"))
         self.assertEqual(c["tone"], {"temperature": 0.6, "top_p": 0.9, "top_k": 40})
         self.assertEqual(c["runtime"], {"ctx": 4096, "threads": 2})
         self.assertEqual(c["prompt"], page.evaluate("HeinzProviders.DEFAULT_CHAT_SYSTEM"))
-        for word in ("Markdown", "do not refuse", "say so openly"):
-            self.assertIn(word.lower(), c["prompt"].lower().replace("not refuse without", "not refuse"), word)
+        for word in ("friendly, competent", "never invent facts", "do not clearly recognize", "tables"):
+            self.assertIn(word, c["prompt"].lower(), word)
         # an assigned configuration replaces it; deleting the assigned one brings the default back
         page.evaluate("HeinzProviders.saveConfig({name: 'Nat', provider: 'ollama', model: 'gemma2:2b', person: 'native', prompt: '', tone: null, stop: []})")
         page.evaluate("HeinzProviders.setChatConfig(HeinzProviders.configs()[0].id)")
@@ -2809,10 +2877,10 @@ class PageTest(unittest.TestCase):
         page.click("#lang-btn")
         self.assertTrue(page.is_visible("#lang-btn"))
         self.send(page, "Hallo")
-        self.assertIn("Antworte auf Deutsch.", self.ollama.requests[-1]["messages"][0]["content"])
+        self.assertIn('start your reply with "Digger,"', self.ollama.requests[-1]["messages"][0]["content"])
         page.click("#lang-btn")
-        self.send(page, "Hallo")
-        self.assertIn("Respond in English.", self.ollama.requests[-1]["messages"][0]["content"])
+        self.send(page, "Hello there, how are you?")
+        self.assertIn('start your reply with "Dude,"', self.ollama.requests[-1]["messages"][0]["content"])
 
     def test_chat_drawer_opens_from_the_left_filters_and_deletes(self):
         page = self.new_page()
@@ -3692,7 +3760,7 @@ class PageTest(unittest.TestCase):
         page.wait_for_function("document.querySelector('#log .msg.a') && document.querySelector('#log .msg.a').textContent.indexOf('Hello world') >= 0")
         body = self.ollama.requests[-1]
         self.assertTrue(body["messages"][0]["content"].startswith("You are Heinz"))
-        self.assertEqual((body["options"]["temperature"], body["options"]["top_p"], body["options"]["top_k"]), (0.2, 0.4, 20))
+        self.assertEqual((body["options"]["temperature"], body["options"]["top_p"], body["options"]["top_k"]), (0.6, 0.9, 40))
         self.assertEqual(body["options"]["stop"], ["Als KI", "As an AI"])
         self.assertIn("num_ctx", body["options"])
 

@@ -17,7 +17,7 @@ LOG="$(mktemp -d)"
 pids=(); names=()
 start() { name="$1"; shift; ( "$@" > "$LOG/$name.log" 2>&1 ) & pids+=($!); names+=("$name"); }
 
-for f in test_server test_handbuch test_handbuch_ui test_hilfe test_embed test_meinwiki test_capabilities test_bild test_bild_erzeugen test_bild_slots test_rules test_store test_convert2 test_convert2_dom test_convert2_ui test_docheinz test_wikiheinz test_wissen test_meldungen test_modelle test_anbieter test_wikizim test_wissenserver test_wikiholen test_dictserver test_filter test_wiktionary_filter test_zim_woerterbuch test_avprompt test_avprompt_ui test_portierung test_inciheinz test_heinzpad test_heinzpad_klang test_heinzpad_phase1 test_reheinz test_tunaheinz test_tunaheinz_dsp test_studio; do start "$f" python3 "tests/$f.py"; done
+for f in test_server test_handbuch test_handbuch_ui test_hilfe test_embed test_meinwiki test_capabilities test_bild test_bild_erzeugen test_bild_slots test_rules test_store test_convert2 test_convert2_dom test_convert2_ui test_docheinz test_wikiheinz test_wissen test_meldungen test_modelle test_anbieter test_wikizim test_wissenserver test_wikiholen test_dictserver test_filter test_wiktionary_filter test_zim_woerterbuch test_avprompt test_avprompt_ui test_portierung test_inciheinz test_heinzpad test_heinzpad_klang test_heinzpad_phase1 test_reheinz test_tunaheinz test_tunaheinz_dsp test_studio test_sprache; do start "$f" python3 "tests/$f.py"; done
 for i in $(seq 0 $((SHARDS - 1))); do HEINZ_SHARD="$i/$SHARDS" start "test_pages-$((i + 1))-of-$SHARDS" python3 tests/test_pages.py; done
 
 fail=0

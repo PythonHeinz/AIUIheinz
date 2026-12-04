@@ -2164,3 +2164,10 @@ Rückmeldung nach Handytest (Pixel, 03.12.):
 - Der Knopf „Modell löschen“ (Verwalten, Ollama) sah wie roter Text aus. Jetzt Knopf mit rotem Rand und Tönung, Papierkorb-Symbol, Modellname auf dem Knopf, mindestens 44 px hoch; die Bestätigung durch zweites Tippen („Nochmal tippen: … löschen“, 4 s) blieb unverändert. Nur `tools/models/modelle.js` und `modelle.css`, keine neuen Texte.
 - Test: `tests/test_modelle.py` 14 grün (simuliert). Am Handy nicht geprüft.
 - Hinweis: Der Knopf wirkt weiter auf das im Auswahlfeld gewählte Modell und nur für Ollama; für LiteRT gibt es kein Löschen über die Oberfläche (Fundament, später).
+
+## 04.12.2026 · AIUIheinz-Personen · Schritt 1: neue Prompts, Sprachzeile, Laune-Zeile
+- Freigabe des Entwicklers für Fundamentänderungen. Neue Prompts aus den Handtests (`docs/PERSONEN.md`): Heinz v4.2 (Ton 0,6/0,9/40), Wilson v3 (0,7/0,9/40), neutraler Standardprompt v2.2 in `lib/providers.js` (`DEFAULT_CHAT_SYSTEM`, „du“).
+- Neu `lib/sprache.js` (Blatt, `HeinzSprache`): erkennt Deutsch/Englisch der letzten Nachricht, hängt am Ende des System-Prompts pro Nachricht die Sprachzeile (Heinz: Startwort „Digger,“/„Dude,“) und selten (ca. 4 %, Mindestabstand 10, nie zweimal hintereinander, Zähler `heinz_laune`) die Laune-Zeile an. Dashboard (`build.js`, `params.js`, `preload.js` ohne Nachricht) und Heinz Chat (`send.js`, nur bei unverändertem Prompt der zugewiesenen Konfiguration). Ein geänderter Prompt wird wie bisher exakt gesendet.
+- Verworfen: Temperaturschalter für Fakten (kleine Modelle bleiben begrenzt, Cloud-Modell für komplexe Fakten).
+- Tests: `tests/sprache/sprache.test.mjs` (Node), `tests/test_sprache.py`, neue Seitentests (Sprachzeile, Laune, Chat), bestehende Erwartungen angepasst. Voller Lauf grün (einzelne Lastausreißer liefen einzeln durch). Alles nur simuliert.
+- Hinweis: Bereits gespeicherte Konfigurationen tragen eine Kopie des alten Heinz-Prompts; neu speichern, um v4.2 und die Zeilen zu bekommen.
