@@ -623,6 +623,7 @@ Nach `git pull` und `bash start.sh`: Hub › Werkzeuge › heinzPAD.
 - [ ] RH3.8: AUTO LÖSCHEN braucht zwei Tipper und entfernt alle Reglerbewegungen.
 - [ ] RH3.10: SONG EDIT: INIT SONG fragt nach dem ersten Tippen „SICHER?“, nach dem zweiten spielt der Song im SONG MODUS wie der PATTERN MODUS (Patterns und Reglerstellungen), alte Aufnahmen sind weg. COPY TOUCHED ohne REC meldet „REC muss aktiv sein“; mit REC: Regler bewegen, Pattern wählen, COPY TOUCHED: der Wert gilt im ganzen Loop, danach wieder der alte.
 - [ ] RH3.12: TAP REC (Pattern-Modus, Play, Rack im Fokus) setzt Noten bzw. Drum-Schritte; im Song-Modus nur ein Hinweis. VINTAGE in PATTERN EDIT macht den Bass-Decay hörbar kürzer.
+- [ ] RH3.13: Eigenen Stand eingeben, App schließen und neu öffnen: Der Stand ist noch da (automatische Sicherung). `≡` › SET / MODS › DEMO LADEN lädt den Demo-Song „Acid Techno“ (138 BPM, Song-Modus); er läuft über 32 Takte mit Breakdown ab Takt 17 und Aufbau ab Takt 21.
 - [ ] RH3.11: LOOP an, INIT LOOP: die Takte im Loop spielen wie der PATTERN MODE, außerhalb bleibt alles; ohne Loop meldet die Taste „LOOP ist aus“. Alternativschalter (z. B. LC/LT) bei REC umschalten: im Song-Modus folgt der Klang der Aufnahme.
 - [ ] RH3.9: PATTERN EDIT › SHUFFLE aus für ein Rack: dessen ungerade Schritte kommen gerade, die anderen Racks schwingen weiter (globaler SHUFFLE-Regler hoch). SONG-Länge und LENGTH lassen sich bis 999 zählen; ein Song mit mehr als 64 Takten speichert und lädt.
 
