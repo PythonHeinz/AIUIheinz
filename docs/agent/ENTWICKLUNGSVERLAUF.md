@@ -2144,3 +2144,7 @@ Rückmeldung nach Handytest (Pixel, 03.12.):
 - Gerätetest: Beim Wischen wurde weiterhin gesetzt. Jetzt malt Ziehen nur noch bei eingeschalteter Taste **MALEN** (neben AUSWAHL); ohne sie blättert waagerechtes Wischen die Takte. Berührung läuft über Touch-Ereignisse mit früher Richtungsfestlegung (`touchmove` nicht passiv), Maus weiter über Pointer-Ereignisse.
 - Test: Touch-Wischen per synthetischen `TouchEvent`s, MALEN-Modus im Wischmal-Test. Nur simuliert, am Gerät offen.
 
+## 04.12.2026 · AIUIheinz-Soundboard · Neuordnung und Pad-Fix
+- Entwickler beschließt die Reihenfolge SEQ/Pads → Looper (eigenständig) → SONG (siehe HEINZPAD_BEDIENKONZEPT, Neuordnung). Referenzen gelesen: MPC Arrange und Looper, SP-404 Sampling/Count-in.
+- Fix: Der Modus BEARBEITEN fiel nicht zurück, weil die Editor-Schublade den Schalter verdeckt. Er springt jetzt beim Schließen des Editors auf SPIELEN (Test dazu). Nur simuliert getestet.
+

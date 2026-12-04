@@ -286,7 +286,7 @@ function hoehenBeobachten() {
     Editor.init(); Muster.init(); padEreignisse(); leiste(); Looper.init(() => oeffneMenue()); Song.init(); Werk.init(); Kopf.init(); Buendel.init(async (set) => { set.id = neuesSet().id; await klaengeLaden(); await SP.setLegen(set); await listeLaden(); await setWechseln(S.sets.find((x) => x.id === set.id)); }); zurueckEbenen();
     document.addEventListener('hp-looper-zeigen', () => { Editor.schliessen(); S.ansicht = 'looper'; modus(); });
     K.beiZustand((nr, an) => { const el = $('grid').querySelector('[data-nr="' + nr + '"]'); if (el) el.classList.toggle('an', an); });
-    beiAenderung(() => { raster(); setLeiste(); kontext(); if (S.ansicht === 'looper') Looper.zeichnen(); if (S.ansicht === 'song') Song.zeichnen(); });
+    beiAenderung(() => { document.querySelectorAll('#modus button').forEach((b) => b.classList.toggle('on', b.dataset.m === S.modus)); document.body.dataset.modus = S.modus; raster(); setLeiste(); kontext(); if (S.ansicht === 'looper') Looper.zeichnen(); if (S.ansicht === 'song') Song.zeichnen(); });
     document.addEventListener('hp-bank-gewechselt', () => { banken(); raster(); kontext(); });
     banken(); modus(); raster(); setLeiste();
     (function fortschrittSchleife() {

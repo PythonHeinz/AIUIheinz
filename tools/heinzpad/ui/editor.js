@@ -31,7 +31,7 @@ export function oeffnen(n, tab) {
     letzte = ''; reiter(tab || (pad(n).klang ? 2 : 1)); if (!pad(n).klang) quelleWahl('datei');
     zeichnen(); emit('sel');
 }
-export function schliessen() { if (rec) rec.stoppen(); K.stoppPad(-1); const war = nr !== null; nr = null; S.sel = null; $('editor').hidden = true; $('haupt').hidden = false; document.body.classList.remove('hp-ed-offen'); badge(null); if (war) emit('sel'); }
+export function schliessen() { if (rec) rec.stoppen(); K.stoppPad(-1); const war = nr !== null; nr = null; S.sel = null; $('editor').hidden = true; $('haupt').hidden = false; document.body.classList.remove('hp-ed-offen'); badge(null); if (war) { if (S.modus === 'bearbeiten') S.modus = 'spielen'; emit('sel'); } }   // Bearbeiten gilt nur für einen Editor-Besuch: nach „Fertig“ ist wieder SPIELEN aktiv
 
 function quelleWahl(q) {
     document.querySelectorAll('#ed-q button').forEach((b) => b.classList.toggle('on', b.dataset.q === q));

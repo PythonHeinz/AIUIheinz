@@ -66,3 +66,10 @@ E. Pattern-Wechsel live (Pad-Reihe, Taktende).
 7. **Zoomen muss immer möglich bleiben** (Festlegung des Entwicklers, 03.12.2026): Song-Raster mit Tasten − / + und Zwei-Finger-Zoom, SEQ mit den vorhandenen Zoomtasten; kein Bedienelement darf Zoomen sperren.
 
 **Stand:** Punkte 1, 2, 3 (Anschlagstärke), 5, 6 und 7 umgesetzt (Etappe F); Punkt 4 (Auswahlrahmen) und Tonhöhe je Schritt in Etappe G umgesetzt; damit ist das Bedienkonzept vollständig.
+
+## Neuordnung 04.12.2026 (Beschluss des Entwicklers, nach Vergleich mit MPC, SP-404mk2, Digitakt, Circuit Tracks)
+Reihenfolge nacheinander, jede Phase für sich nutzbar:
+1. **SEQ und Pads (Phase H):** Pads fehlerfrei als Quelle (Pad-Bearbeiten endet mit dem Editor – erledigt). Neu: **Einspielen auf den Pads** – REC im SEQ, Pads antippen (Schlagzeug, Bass), Einrasten aufs Raster (SNAP), Vorzähler vor Takt 1. Ergebnis: ein fehlerfreies Pattern/Loop (kein Tick am Loop-Ende, Resample bleibt).
+2. **LOOPER als eigenständige Loop-Maschine (Phase I):** ohne Studio nutzbar. Vorbild MPC-Looper und SP-404: Länge in Takten vorab, **ein** REC, Vorzähler vor Takt 1, Overdub/Ersetzen/Rückwärts/Löschen, Pad-Reihe als Loop-Slots (Herkunft und Länge auf dem Pad), Zusammenlegen mehrerer Pads, Metronom als ein Schalter, Count-in einstellbar (aus, 1, 2, warten auf Pegel).
+3. **SONG / Studio (Phase J, zuletzt):** Timeline arrangiert alles (Patterns, Loop-Pads, KI-Blöcke), Effekte, Fade-out. Bedienung nach MPC Arrange: Gesten (Tippen, Halten und Ziehen, Griff verlängert, Doppeltipp öffnet, Pinch zoomt) plus **eine** Aktionsleiste (Kopieren, Duplizieren, Einfügen, Löschen); die vielen Einzeltasten entfallen. KI-Lücke: Takte markieren, KI-Block erzeugen.
+

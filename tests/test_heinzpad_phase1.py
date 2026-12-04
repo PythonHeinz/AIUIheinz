@@ -749,6 +749,16 @@ for (const fk of [0.5, 2]) {
         finally:
             ctx.close()
 
+    def test_bearbeiten_endet_mit_dem_editor(self):
+        ctx, page = self.seite()
+        try:
+            page.click("#modus [data-m='bearbeiten']"); page.click(".hp-pad >> nth=3"); page.wait_for_selector("#editor:not([hidden])")
+            page.click("#ed-zu")   # Fertig
+            self.assertEqual(page.evaluate("document.body.dataset.modus"), "spielen")
+            self.assertTrue(page.evaluate("document.querySelector(\"#modus [data-m='spielen']\").classList.contains('on')"))
+        finally:
+            ctx.close()
+
     def test_sequencer_hochformat_wischen_blaettert_takte(self):   # Hochformat: waagerecht wischen wechselt 1 Takt ↔ 2 Takt
         ctx, page = self.seite()
         try:
