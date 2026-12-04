@@ -836,3 +836,10 @@ Nach `git pull` und `bash start.sh`: Dashboard, Engine LiteRT-LM, `gemma4-e2b`, 
 
 ## Hub „Modelle“: Löschen-Knopf (Entwickler, 04.12.2026, 15:43)
 Am Handy bestätigt: Der Knopf „Modell löschen“ (Verwalten, Ollama) sieht jetzt wie ein Knopf aus und funktioniert (Commit fbe8e96).
+
+
+## SW1 – Standardwechsel gemma4-e4b (04.12.2026)
+1. `git pull`, `bash start.sh`: Ollama startet nur, wenn Modelle installiert sind (ohne Modelle keine Zeile „Starting Ollama“; LiteRT-LM startet wie bisher). Auf dem Handy ist Ollama ohne Modell: erwartet keine Zeile.
+2. Heinz Chat öffnen (frisch: App-Daten löschen oder Browsertab): Person neutral, LiteRT-LM, `gemma4-e4b`, Ring blau.
+3. Prüfung „Modell fehlt“: `gemma4-e4b` kurz aus LiteRT-LM entfernen oder `litert-lm serve` nur mit `gemma4-e2b` laufen lassen: unter der Kopfzeile erscheint der Hinweis, es wird nichts umgeschaltet. Danach das Modell wieder bereitstellen.
+4. Dashboard mit Engine Ollama: Modellliste leer, solange Ollama nichts hat; kein Absturz. Nur simuliert getestet.

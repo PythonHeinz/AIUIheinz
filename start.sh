@@ -1,9 +1,11 @@
 #!/data/data/com.termux/files/usr/bin/bash
-# Heinz UI start script: keeps the phone awake, starts Ollama and LiteRT-LM if needed, then the page server.
+# Heinz UI start script: keeps the phone awake, starts LiteRT-LM (and Ollama only if models are installed), then the page server.
 cd "$(dirname "$0")" || exit 1
 export OLLAMA_MAX_LOADED_MODELS="${OLLAMA_MAX_LOADED_MODELS:-1}"   # one model in memory (phone RAM); override by setting it before the call
 command -v termux-wake-lock >/dev/null && termux-wake-lock
-if ! curl -s -m 2 http://localhost:11434/api/tags >/dev/null 2>&1; then
+# Ollama (optional, no required model since 04.12.2026): started only if installed, not already running, and at least one model is installed
+if command -v ollama >/dev/null 2>&1 && ! curl -s -m 2 http://localhost:11434/api/tags >/dev/null 2>&1 \
+   && [ -n "$(find "${OLLAMA_MODELS:-$HOME/.ollama/models}/manifests" -type f 2>/dev/null | head -n 1)" ]; then
   echo "Starting Ollama ..."
   nohup ollama serve >/dev/null 2>&1 &
   for i in 1 2 3 4 5 6 7 8 9 10; do

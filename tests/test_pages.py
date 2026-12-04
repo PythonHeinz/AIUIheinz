@@ -463,6 +463,7 @@ class PageTest(unittest.TestCase):
         self.assertIn('start your reply with "Digger,"', self.ollama.requests[0]["messages"][0]["content"])
 
     def pick_model(self, page, model):
+        page.wait_for_function("(m) => [...document.querySelectorAll('#model-select option')].some(o => o.value === m)", arg=model)   # the list comes from the engine (no fallback list since 04.12.2026)
         page.evaluate("(m) => { const s = document.getElementById('model-select'); s.value = m; s.dispatchEvent(new Event('change', {bubbles: true})); }", model)
 
     def test_mode_switch_sets_prompt_and_params_for_the_chosen_model(self):
@@ -581,7 +582,7 @@ class PageTest(unittest.TestCase):
         page.wait_for_function("typeof HeinzPersonas !== 'undefined'")
         self.assertEqual(page.evaluate("HeinzPersonas.list()"), ["wilson", "heinz"])
         p = page.evaluate("HeinzPersonas.get('heinz')")
-        self.assertEqual((p["model"], p["alt"], p["stop"]), (self.HF, ["qwen2.5:3b"], ["Als KI", "As an AI"]))
+        self.assertEqual((p["model"], p["alt"], p["stop"]), ("gemma4-e4b", ["gemma4-e2b"], ["Als KI", "As an AI"]))   # since 04.12.2026 every person runs on LiteRT gemma4-e4b (alt gemma4-e2b)
         page.evaluate("HeinzPersonas.get('heinz').system = 'changed'")
         self.assertTrue(page.evaluate("HeinzPersonas.get('heinz').system").startswith("You are Heinz"), "get returns a copy")
 
@@ -2809,7 +2810,7 @@ class PageTest(unittest.TestCase):
         self.assertNotIn("🧠", page.inner_text("#model-sheet"))
         self.assertNotIn("🧠", page.eval_on_selector_all("#model-select option", "els => els.map(e => e.textContent).join()"))
         self.assertEqual(page.locator("#model-list .mrow.on").count(), 1, "the current model is marked")
-        self.assertEqual(page.inner_text("#model-sheet .mrow.on b"), "gemma2")
+        self.assertEqual(page.inner_text("#model-sheet .mrow.on b"), "qwen2.5")   # the person's model (gemma4-e4b) is not an Ollama model: the first installed one is shown
         page.click('#model-list [data-model="qwen2.5:3b"]')
         self.assertFalse(page.evaluate("document.getElementById('model-sheet').classList.contains('open')"), "sheet closes after the choice")
         self.assertEqual(page.inner_text("#chip-model"), "qwen2.5:3b")
@@ -3824,6 +3825,26 @@ class PageTest(unittest.TestCase):
         self.assertEqual(self.ollama.requests, [], "no silent switch to Ollama")
         self.assertEqual(self.ollama.preloads, [])
         self.assertEqual(page.evaluate("HeinzProviders.chatConfig().provider"), "litert")
+
+    def test_default_configuration_says_the_model_is_missing_and_never_switches(self):
+        page = self.new_page(chat_model=None)   # fresh start: default configuration LiteRT-LM gemma4-e4b; LiteRT-LM is up but only knows gemma4-e2b
+        FakeOpenAI(page, "**/127.0.0.1:9379/**", models=("gemma4-e2b",))
+        page.goto(self.srv.base + "/chat.html")
+        page.wait_for_selector("html[data-heinz-chat=ready]", state="attached")
+        page.wait_for_selector("#eng-note:not([hidden])", timeout=15000)
+        note = page.inner_text("#eng-note")
+        self.assertIn("gemma4-e4b", note); self.assertIn("litert-lm", note)
+        self.assertEqual(page.evaluate("HeinzProviders.chatConfig().model"), "gemma4-e4b", "no silent switch to gemma4-e2b")
+        self.assertEqual(self.ollama.requests, [])
+
+    def test_default_configuration_shows_no_hint_when_the_model_is_installed(self):
+        page = self.new_page(chat_model=None)
+        FakeOpenAI(page, "**/127.0.0.1:9379/**", models=("gemma4-e4b", "gemma4-e2b"))
+        page.goto(self.srv.base + "/chat.html")
+        page.wait_for_selector("html[data-heinz-chat=ready]", state="attached")
+        page.wait_for_function("document.getElementById('ring').classList.contains('s-blue')", timeout=15000)
+        page.wait_for_timeout(500)
+        self.assertTrue(page.is_hidden("#eng-note"))
 
     def test_slim_chat_sends_the_default_system_prompt_and_nothing_else_edits_it(self):
         page = self.new_page()
