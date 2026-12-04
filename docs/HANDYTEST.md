@@ -833,3 +833,6 @@ Nach `git pull` und `bash start.sh`: Dashboard, Engine LiteRT-LM, `gemma4-e2b`, 
 3. KI tippen: Beat füllen, Variation, Humanize, Lücken füllen erscheinen; nochmal KI: weg.
 4. Fehlt dir ein Handgriff oder suchst du etwas, sag mir wo du gesucht hast. Nur simuliert getestet.
 
+
+## Hub „Modelle“: Löschen-Knopf (Entwickler, 04.12.2026, 15:43)
+Am Handy bestätigt: Der Knopf „Modell löschen“ (Verwalten, Ollama) sieht jetzt wie ein Knopf aus und funktioniert (Commit fbe8e96).
