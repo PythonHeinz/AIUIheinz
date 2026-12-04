@@ -2231,3 +2231,7 @@ Rückmeldung nach Handytest (Pixel, 03.12.):
 
 ## 05.12.2026, AIUIheinz-Personen: Schritt 3 klein, eigene Personen
 - Neu: `heinz_personen` und `PV.ownPersons/saveOwnPerson/deleteOwnPerson/chatPersonIds/chatPersonName` (`lib/providers.js`); Block „Als eigene Person speichern“ mit Liste (Laden, Löschen) unter Konfigurationen im Dashboard (`lib/dashboard/configs.js`, `dashboard.html`, Texte EN und DE in `lib/data/dashboard.i18n.json`); Personenwahl im Chat zeigt eigene Personen mit Anfangsbuchstaben (`lib/chat/person.js`, `.psw-init` in `lib/core.css`); Antwort speichert Person-Name (`personName`, Export). 3 neue Seitentests. Gemeinsame Datenquelle, Farbe, Beispielsatz, Sprachzeile für eigene Personen: offen (`docs/PERSONEN.md`).
+
+## 05.12.2026, AIUIheinz-Personen: Heinz v4.3 (Logik vor Ton)
+- `lib/personas.js` (nur `system` von Heinz): Kürze nur „so kurz, wie die Richtigkeit erlaubt“, Stolz auf Logik, falsche Annahmen zuerst benennen, mehrstufige Fragen erst in Schritten lösen, Verachtungsregel nur für Gefühlsfragen; 2.915 Zeichen. Begründung und Testfragen: `docs/PERSONEN.md`. Handytest offen.
+
