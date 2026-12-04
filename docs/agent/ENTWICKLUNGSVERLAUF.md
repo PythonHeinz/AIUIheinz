@@ -2100,3 +2100,10 @@ Rückmeldung nach Handytest (Pixel, 03.12.):
 - `docs/MODELLQUELLEN.md` A2: Modelltabelle auf den Stand von Root (04.12.) gebracht (Qwen 3.5 4B und 0.8B, Gemma 4 12B mit Größe, Mindestversion und Widerspruch der Quellen, LFM, Ornith), Speicher-Hochrechnung ergänzt. Repository, Dateiname und Lizenz je Modell stehen als „nicht gelesen“: Hugging Face ist aus dem Container nicht erreichbar.
 - Nichts am Gerät geprüft; Tempo und Speicher von E4B und 12B sind Hochrechnungen.
 
+## 04.12.2026 · AIUIheinz-Modelle · Auftrag Modelle LiteRT Auswahl, Stufe 1 (Messungen am Gerät, nur Dokumente)
+- Importiert und gemessen (Entwickler, CPU): Gemma 4 E4B, Qwen 3.5 4B, Qwen 3.5 2B gegen `gemma4-e2b` (Tabelle in `LITERT_STANDARD_PHASE0.md` Abschnitt 6). Qwen 3.5 4B: bester Inhalt, aber 0,4 T/s auf CPU, auf GPU zweimal Absturz von Termux. Gemma 4 E4B: 4,3 bis 5,3 T/s, Deutsch.
+- Import in Termux: der Download liegt zuerst in `~/.litert-lm/cache/huggingface` und wird dann nach `models` kopiert; die Dublette (gleiche Größe) sofort nach dem Import löschen, sonst läuft der Platz voll (am 04.12. einmal passiert, halber Import `gemma4-e4b`, behoben).
+- Ollama ausgemistet auf `qwen2.5:3b` (Vergleichsbasis); gelöscht: `gemma2:2b`, abliterated Qwen 2.5 3B, `embeddinggemma` (die Einbettung nutzt `embeddinggemma2` auf LiteRT-LM, `lib/embed/anbieter.js` bevorzugt es).
+- Beobachtung fürs Dashboard (Strang Dashboard, nicht geändert): Fehlermeldung „Keine Antwort von Ollama“ bei Engine LiteRT-LM nach Absturz; Statuszeile „Ollama Server offline“. Löschknopf der Seite Modelle sieht nicht wie ein Knopf aus (Strang Modelle, vom Entwickler für nach den Tests freigegeben).
+- Nichts davon an Code geändert. Noch offen laut Auftrag: Modellkatalog (3), `start.sh` mit Ollama nur bei Bedarf (4, Rückfrage), Erstinbetriebnahme Dritter (5), Empfehlung (6).
+

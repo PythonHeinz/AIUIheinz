@@ -70,3 +70,18 @@ Aus den Messungen dieses Abends (alle Einzelmessungen, Pixel 9 Pro) und dem Prax
 - **Entscheidung beim Entwickler:** Standard-Engine der Werkzeuge (global oder je Werkzeug), Reihenfolge Phase 1. Die vier Fragen stehen in `agent/AUFTRAG_Modelle_LiteRT.md`.
 - **Noch nicht erledigt aus Phase 0:** Punkt 2 (weitere Anfragefelder `system`, `stop`, `response_format`, `stream` bei `serve`; `max_tokens` ist geklärt), Punkt 3 (Zeit bis zum ersten Zeichen, Speicher bei zwei Modellen, Wärme, Gemma E4B), Punkt 4 (Modellverfügbarkeit, Quellen prüfen), Punkt 5 als Handyliste (Frag Heinz, Filter, Bild lesen), Punkt 6 (Funktionsumfang: JSON, Bild, Audio, Denken, Funktionsaufruf). Vergleich mit `gemma2:2b` ausgelassen (Entscheidung des Entwickler 22:31, Praxiseindruck reicht).
 - **Zu erledigen vom Entwickler:** Rückfrage an Google (entfällt, Abschnitt 2) einstellen, falls er will.
+
+## 6 Modellvergleich Gemma und Qwen am Gerät (Entwickler, Dashboard, 04.12.2026, 00:50 bis 02:30)
+Alles am Pixel 9 Pro gemessen (Ausgaben und Screenshots des Entwicklers), Frage „Erkläre in fünf Sätzen, wie ein Kühlschrank funktioniert“, Person Heinz, Ton T 0,2, Top-P 0,4, Top-K 20, **Backend CPU**, jeweils zweiter Lauf (der erste baut den Zwischenspeicher):
+| Modell (Datei) | Schreiben | Start | Sprache der Antwort | Inhalt (Eindruck des Entwicklers, kein Maß) |
+|---|---|---|---|---|
+| Gemma 4 E2B (2,4 GB) | 11 bis 13,8 T/s | 0,4 bis 1,3 s | Englisch | gut |
+| Qwen 3.5 2B (2,0 GB) | 6,6 T/s | 4,2 s | Englisch | dünn, ohne Kältemittel und Kreislauf |
+| Gemma 4 E4B (3,4 GB) | 4,3 bis 5,3 T/s | 12,6 s | Deutsch | gut; Ventil fehlt, „heiße Flüssigkeit“ missverständlich |
+| Qwen 3.5 4B int8 (4,1 GB) | 0,4 T/s | 21,5 s (erster Lauf 65,2 s) | Deutsch | sehr gut, fünf Sätze, Expansionsventil und Evaporator genannt |
+- **Qwen 3.5 4B auf GPU:** zweimal Absturz von Termux (Signal-9-Muster). Erster Versuch: Denkpause von etwa 3 Minuten bis zum ersten Token, danach Beendigung von Termux, das System meldete „reagiert nicht“, das Gerät war heiß. Zweiter Versuch (02:18 bis 02:26): Termux beendet, Gerät nicht so heiß, keine Systemmeldungen. Freier Platz vor dem zweiten Versuch 11 GB, danach 6,9 GB: **nicht der Plattenplatz**, vermutlich der Arbeitsspeicher (Schluss, nicht direkt gemessen). Zwischenspeicher von Qwen 4B (CPU und GPU) insgesamt rund 9 GB neben 4,1 GB Modell.
+- **Speicher je Modell mit Zwischenspeicher (`du`):** Gemma E2B 4,2 GB, Gemma E4B 5,8 GB, Qwen 2B 3,8 GB, Qwen 4B 13 GB.
+- **Sprache:** Beide Familien antworten beim kleineren Modell (2B) auf Englisch, beim größeren (4B) auf Deutsch, obwohl der Systemprompt „Antworte auf Deutsch.“ verlangt. Vier Messpunkte, keine gesicherte Regel; passt zur Beobachtung bei Gemma E2B. Lösungsidee (Anweisung in die Nutzer-Nachricht) gehört zum Dashboard, nicht zu diesem Strang.
+- **Folgerungen (Entwickler 04.12.2026, 02:30):** Qwen 3.5 4B ist für dieses Gerät zu groß (auf CPU zu langsam, auf GPU Absturz, dazu rund 13 GB Platzbedarf mit Zwischenspeicher). Es werden höchstens zwei lokale Modelle vorgehalten. Vorläufige Aufteilung: **Gemma 4 E2B** schnell für Workflows, **Gemma 4 E4B** für Chat und Deutsch. Ob E4B der Chat-Anforderung (Wilson, Prüfpersonen) genügt, ist nicht gemessen; es gab nur diese eine Frage.
+- **Offen:** `cpu_thread_count` (Schlüssel der Konfigurationsdatei von `litert-lm`, ob `serve` ihn nutzt, ungeprüft); `speculative_decoding` für E4B; Gemma 4 12B nicht versucht (Speicherrechnung laut Auftrag nicht gesichert); die Gerätefrage (mehr RAM, NPU-Dateien für Qualcomm und Tensor G5 existieren, für Tensor G4 nicht gesehen) nur als Marktrecherche, nichts gemessen.
+
