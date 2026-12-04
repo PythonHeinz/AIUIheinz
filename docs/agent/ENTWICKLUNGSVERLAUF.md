@@ -2107,3 +2107,9 @@ Rückmeldung nach Handytest (Pixel, 03.12.):
 - Beobachtung fürs Dashboard (Strang Dashboard, nicht geändert): Fehlermeldung „Keine Antwort von Ollama“ bei Engine LiteRT-LM nach Absturz; Statuszeile „Ollama Server offline“. Löschknopf der Seite Modelle sieht nicht wie ein Knopf aus (Strang Modelle, vom Entwickler für nach den Tests freigegeben).
 - Nichts davon an Code geändert. Noch offen laut Auftrag: Modellkatalog (3), `start.sh` mit Ollama nur bei Bedarf (4, Rückfrage), Erstinbetriebnahme Dritter (5), Empfehlung (6).
 
+## 04.12.2026 · AIUIheinz-Soundboard · heinzPAD Fix: SEQ im Hoch- und Querformat (Gerätetest-Meldung)
+- **Hochformat:** AUSWAHL-Taste und Auswahlleiste lagen in einer `.mu-aktionen`-Zeile und wurden abgeschnitten; jetzt eigener Block `.mu-wahlblock`.
+- **Querformat:** `#muster` war nicht scrollbar, die Zeilen unter den Spuren waren unerreichbar; jetzt `overflow-y:auto`, die Matrix nimmt ihre volle Höhe.
+- **Wischen im Hochformat:** Schnelles waagerechtes Wischen blättert zwischen den Takten (16 Schritte je Seite) und malt nicht mehr. Wischmalen setzt erst nach ca. 250 ms Halten ein. Melodie-Spuren blättern ebenfalls. Die Taktknöpfe bleiben.
+- **Tests:** `test_sequencer_hochformat_wischen_blaettert_takte` neu, `test_wischen_und_anschlag` hält vor dem Malen. Nur simuliert getestet.
+

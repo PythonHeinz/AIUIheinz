@@ -105,12 +105,14 @@ function wischenAnbinden() {
     const box = $('mu-spuren');
     box.addEventListener('pointerdown', (e) => {
         const b = e.target.closest && e.target.closest('.mu-s'); if (!b || (e.pointerType === 'mouse' && e.button > 0)) return;
-        if (wahl) { wahlStart(b); return; } const s0 = spur(+b.dataset.nr, false); if (s0 && s0.melodie) { malen = null; return; }
-        const v0 = s0 && s0.vel ? s0.vel[+b.dataset.i] || 3 : 3; malen = { wert: !(b.classList.contains('on') && v0 === velWahl), start: b, zuletzt: b, bewegt: false };
+        if (wahl) { wahlStart(b); return; } const s0 = spur(+b.dataset.nr, false); const t0 = performance.now();
+        if (s0 && s0.melodie) { malen = { nurWisch: true, start: b, zuletzt: b, bewegt: false, t0, x0: e.clientX, y0: e.clientY }; return; }
+        const v0 = s0 && s0.vel ? s0.vel[+b.dataset.i] || 3 : 3; malen = { wert: !(b.classList.contains('on') && v0 === velWahl), start: b, zuletzt: b, bewegt: false, t0, x0: e.clientX, y0: e.clientY };
     });
     box.addEventListener('pointermove', (e) => {
         if (wahl) { if (anker) { const el = document.elementFromPoint(e.clientX, e.clientY), b = el && el.closest && el.closest('.mu-s'); if (b) wahlZiehen(b); } return; }
-        if (!malen) return; const el = document.elementFromPoint(e.clientX, e.clientY), b = el && el.closest && el.closest('.mu-s'); if (!b || b === malen.zuletzt) return;
+        if (!malen || malen.nurWisch) return; if (!malen.bewegt && performance.now() - malen.t0 < 250) return;   // schnelle Wischbewegung blättert (siehe unten), erst nach kurzem Halten wird gemalt
+        const el = document.elementFromPoint(e.clientX, e.clientY), b = el && el.closest && el.closest('.mu-s'); if (!b || b === malen.zuletzt) return;
         const s0 = spur(+b.dataset.nr, false); if (s0 && s0.melodie) return;
         if (!malen.bewegt) { malen.bewegt = true; schrittSetzen(malen.start, malen.wert); } malen.zuletzt = b; schrittSetzen(b, malen.wert);
     });
@@ -127,7 +129,14 @@ function wischenAnbinden() {
     ['pointerup', 'pointercancel'].forEach((n) => document.addEventListener(n, () => clearTimeout(lang)));
     box.addEventListener('pointermove', () => { if (malen && malen.bewegt) clearTimeout(lang); });
     const ende = () => { anker = null; if (malen && malen.bewegt) gemaltZeit = performance.now(); malen = null; };
-    document.addEventListener('pointerup', ende); document.addEventListener('pointercancel', ende);
+    document.addEventListener('pointerup', (e) => {   // waagerechtes Wischen ohne Halten: Takt-Seite wechseln (Hochformat zeigt 16 Schritte)
+        if (malen && !malen.bewegt && !wahl && !window.matchMedia('(orientation: landscape)').matches) {
+            const dx = e.clientX - malen.x0, dy = e.clientY - malen.y0, n = Math.ceil(muster().schritte / 16);
+            if (Math.abs(dx) > 40 && Math.abs(dx) > 1.5 * Math.abs(dy) && n > 1) { const neu = Math.max(0, Math.min(n - 1, seite + (dx < 0 ? 1 : -1))); gemaltZeit = performance.now(); if (neu !== seite) { seite = neu; zeichnen(); } }
+        }
+        ende();
+    });
+    document.addEventListener('pointercancel', ende);
     box.addEventListener('click', (e) => { if (wahl) { e.stopPropagation(); e.preventDefault(); return; } if (langGemacht || performance.now() - gemaltZeit < 400) { e.stopPropagation(); e.preventDefault(); gemaltZeit = -1e9; langGemacht = false; } }, true);   // das Klick-Ereignis nach dem Wischen nicht noch mal umschalten
     document.querySelectorAll('#mu-vel [data-v]').forEach((e) => e.addEventListener('click', () => { velWahl = +e.dataset.v; velZeichnen(); }));
     $('mu-wahl').addEventListener('click', () => { wahl = !wahl; if (!wahl) wahlBer = null; wahlMarken(); });

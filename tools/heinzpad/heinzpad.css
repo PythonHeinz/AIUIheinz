@@ -900,5 +900,14 @@ input.mu-pegel { height: 18px; }
 
 /* Etappe G: Auswahlrahmen im Sequencer */
 .mu-s.wahl { outline: 3px solid var(--txt); outline-offset: -3px; }
-.mu-wahlzeile { flex-wrap: wrap; gap: 6px; }
+.mu-wahlblock { display: flex; flex-direction: column; gap: 6px; margin: 0; }
+.mu-wahlkopf { display: flex; align-items: center; gap: 8px; }
+#mu-wahl { flex: 0 0 auto; min-width: 104px; min-height: 40px; white-space: nowrap; padding: 0 12px; }
+.mu-wahlzeile { display: flex; flex-wrap: wrap; gap: 6px; } .mu-wahlzeile[hidden] { display: none; } .mu-wahlzeile .pill { flex: 1 1 0; min-width: 58px; min-height: 40px; white-space: nowrap; padding: 0 6px; }
+#muster > .mu-wahlblock { order: 4; }
+@media (orientation: landscape) and (max-height: 560px) {
+    #muster { overflow-y: auto; overscroll-behavior: contain; }
+    #muster > .mu-matrix { flex: 1 0 100%; min-height: 0; overflow: visible; }
+    #muster > .mu-wahlblock { flex: 1 1 100%; order: 4; } #muster .mu-wahlzeile .pill { min-height: 30px !important; }
+}
 #mu-wahl.on { background: var(--hp-blau, #2a5c9a); color: #fff; }

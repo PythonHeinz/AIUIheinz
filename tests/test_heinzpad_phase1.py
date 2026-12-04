@@ -586,8 +586,10 @@ for (const fk of [0.5, 2]) {
             def an(): return page.evaluate("""async () => { const S = await import('/tools/heinzpad/ui/state.js'); const s = S.S.set.muster.spuren[0]; return s ? s.an.slice(0, 16).map((x) => x ? 1 : 0).join('') : '0'.repeat(16); }""")
             def wischen(a, b):
                 x0, y0, x1 = box(a)["x"] + 4, box(a)["y"] + 8, box(b)["x"] + 4
-                page.mouse.move(x0, y0); page.mouse.down(); page.mouse.move((x0 + x1) / 2, y0, steps=6); page.mouse.move(x1, y0, steps=6); page.mouse.up()
-            wischen(2, 6); self.assertEqual(an(), "0011111000000000")   # Darüberziehen setzt durchgehend
+                page.mouse.move(x0, y0); page.mouse.down(); page.wait_for_timeout(320); page.mouse.move((x0 + x1) / 2, y0, steps=6); page.mouse.move(x1, y0, steps=6); page.mouse.up()
+            x0, y0 = box(2)["x"] + 4, box(2)["y"] + 8; page.mouse.move(x0, y0); page.mouse.down(); page.mouse.move(x0 + 60, y0, steps=4); page.mouse.up()   # schnelles Wischen malt nicht
+            self.assertEqual(an(), "0000000000000000")
+            wischen(2, 6); self.assertEqual(an(), "0011111000000000")   # nach kurzem Halten setzt Darüberziehen durchgehend
             wischen(4, 8); self.assertEqual(an(), "0011000000000000")   # Start auf aktivem Schritt: Löschen bis Schritt 9
             page.click(sp % 14); self.assertEqual(an()[14], "1"); page.click(sp % 14); self.assertEqual(an()[14], "0")   # einfaches Tippen schaltet weiter um
             wischen(3, 5); self.assertEqual(an()[3:6], "000")   # Start auf aktivem Schritt: Löschen
@@ -725,6 +727,28 @@ for (const fk of [0.5, 2]) {
             self.assertEqual(an()[1].split(",")[9], "13"); self.assertEqual(page.inner_text(sp % 9), "+13")
             ziehen(8, 12); page.click("#mu-w-weg"); self.assertEqual(an()[0][8:13], "00000")
             page.click("#mu-wahl"); self.assertTrue(page.is_hidden("#mu-wahlzeile"))
+        finally:
+            ctx.close()
+
+    def test_sequencer_hochformat_wischen_blaettert_takte(self):   # Hochformat: waagerecht wischen wechselt 1 Takt ↔ 2 Takt
+        ctx, page = self.seite()
+        try:
+            page.set_viewport_size({"width": 426, "height": 859})
+            page.click(".hp-pad >> nth=0"); page.fill("#ed-name", "Kick")
+            page.evaluate("""async () => { const f = %s; const dt = new DataTransfer(); dt.items.add(f); const i = document.getElementById('ed-datei'); i.files = dt.files; i.dispatchEvent(new Event('change')); }""" % self.WAV)
+            page.wait_for_function("document.getElementById('ed-klang').textContent.includes('ping')", timeout=8000); page.click("#ed-zu")
+            page.click("#ansicht [data-a='seq']"); page.wait_for_selector("#mu-spuren .mu-spur"); page.click("#mu-bar [data-b='1']") if False else None
+            page.click("#mu-takte [data-n='2']") if page.query_selector("#mu-takte [data-n='2']") else page.click("text=2 BARS")
+            page.wait_for_selector("#mu-bar button")
+            erst = lambda: page.eval_on_selector("#mu-spuren .mu-s", "e => e.dataset.i")
+            self.assertEqual(erst(), "0")
+            b = page.locator("#mu-spuren .mu-s >> nth=8").bounding_box(); y = b["y"] + 8
+            page.mouse.move(b["x"] + 200 if b["x"] + 200 < 420 else 400, y); page.mouse.down(); page.mouse.move(b["x"] - 80, y, steps=5); page.mouse.up()
+            self.assertEqual(erst(), "16")   # nach links gewischt: Takt 2
+            self.assertEqual(page.eval_on_selector_all("#mu-spuren .mu-s.on", "e => e.length"), 0)   # nichts gemalt
+            b = page.locator("#mu-spuren .mu-s >> nth=2").bounding_box(); y = b["y"] + 8
+            page.mouse.move(b["x"] - 20 if b["x"] > 100 else 60, y); page.mouse.down(); page.mouse.move(b["x"] + 160, y, steps=5); page.mouse.up()
+            self.assertEqual(erst(), "0")
         finally:
             ctx.close()
 
