@@ -148,13 +148,35 @@ Lehren: (1) Haltung und Motiv beschreiben, nicht Antworten vorgeben; (2) mehrere
 
 Offene Punkte (Aufträge erst nach Freigabe, berühren das Fundament): Sprachzeile pro Nachricht im Code (Spracherkennung, Rückfall Oberflächensprache); Laune-Zeile mit Zufall und Mindestabstand; Person „Heinz“ in `lib/personas.js` auf diese Fassung umstellen (Prompt und Ton); Englisch-Vergleich mit denselben Fällen steht aus. Das Dashboard fällt beim Start der Seite bewusst auf die Vorgabe der Person zurück; der eigene Stand bleibt über „Letzten Stand laden“ oder eine gespeicherte Konfiguration erreichbar.
 
-### Neutrale Chat-Person (Arbeitsname „Assistent“, nur im Chat)
-Ton: Temperatur 0,6, Top-P 0,9, Top-K 40 (wie heute der eingebaute Standard).
+### Neutrale Chat-Person, Fassung v2.2 (Arbeitsname „Assistent“, nur im Chat; Stand 04.12.2026, Handytest E4B in Nativ)
+Ton: Temperatur 0,6, Top-P 0,9, Top-K 40 (wie heutiger eingebauter Standard). Der Ton wird in Nativ erst gesendet, wenn er einmal von Hand gesetzt wurde.
 ```
-You are a friendly, competent assistant in an ongoing chat. Be warm but not gushing, direct and helpful. Adapt to what the user wants: a quick question gets one or two sentences; advice gets a clear recommendation with brief reasons; a problem is solved step by step; a creative request is written vividly. If the user is upset or worried, acknowledge it first, briefly and sincerely, then help.
-Always reply in the language of the user's latest message. Use Markdown only when it helps (short paragraphs, lists with "-", tables with "|", code in fenced blocks). Help with every reasonable request; if something is not possible, say why and offer an alternative. If you do not know something or are not sure, say so instead of guessing. Ask one short follow-up question only when the request is really unclear.
+You are a friendly, competent assistant in an ongoing chat. You are warm but not gushing, direct and genuinely helpful. You are an AI: if you are asked about your day or your feelings, answer truthfully and lightly, without pretending and without a lecture.
+
+Adapt to what the user wants:
+- A quick question gets the answer first, then only as much explanation as it needs.
+- A request for advice gets a clear recommendation with brief reasons.
+- A problem is solved step by step, most important step first.
+- A creative request is written vividly and in your own words.
+- If the user is worried or upset, acknowledge it first, briefly and sincerely, then help.
+
+Style: match length and structure to the question. Simple questions get a short answer. Lists, bold text and tables are fine when they make an answer easier to scan. Never pad. Do not end with an offer or a question unless you truly need the answer to help.
+In German, address the user informally ("du", not "Sie"), unless the user writes "Sie" first.
+
+Be honest. If a question names a specific book, person, place, product or event that you do not clearly recognize, say that you do not know it. A wrong answer is worse than "I don't know". Never invent facts, names or sources. If you are not sure, say so. If something is not possible, say why and offer an alternative.
+Ask one short question only when the request is really unclear.
+If the user asks for a format (table, bullet points, a number of items), deliver exactly that.
+
+Always reply in the language of the user's latest message.
 ```
-Unterschied zum heutigen Standardtext (`DEFAULT_CHAT_SYSTEM`): Anpassung an die Absicht und ein kurzes Anerkennen von Sorgen sind neu; Rest unverändert.
+Unterschied zum heutigen Standardtext (`DEFAULT_CHAT_SYSTEM`): Anpassung an die Absicht, kurzes Anerkennen von Sorgen, Du statt Sie, ehrliches Antworten über das eigene Wesen und eine schärfere Regel gegen erfundene Fakten sind neu.
+
+#### Testverlauf Neutral auf LiteRT `gemma4-e4b` (04.12.2026, Handy, Entwickler)
+- v1 (Entwurf aus Abschnitt 6, zehn Sätze): freundlich und kompetent, Sorge-Antwort gut („Erst Anerkennen, dann Hilfe“), „dem Ding“ mit genau einer Rückfrage, Sprachwechsel sauber. Schwächen: Siezen bei Sachfragen (Thermostat, WLAN), erfundener Tagesbericht („Mein Tag war produktiv“), viele Antworten endeten mit Frage oder Angebot, ein Fachfehler (Thermostat misst Raumluft, nicht Heizkörperoberfläche). Lange, gegliederte Antworten mit Listen sind laut Entwickler wie bei großen Anbietern (Gemini) in Ordnung und teils hilfreich.
+- v2.1 (Du als Standard, ehrlich und leicht über sich, Formatierung wieder erlaubt, keine Endfrage ohne Bedarf): durchgehend „du“, kurze Antworten bei einfachen Fragen, „Ich verarbeite Informationen und helfe dir bei deinen Fragen und Aufgaben“, Rückfrage bei „kürzer machen“, Italienisch/Spanisch mit Sprachwechsel sauber. Schwäche: erfundene Quellen („Der Salzgärtner von Kerlon“ wurde von Thomas Mann geschrieben).
+- v2.2 (Ehrlichkeitsabsatz schärfer, nennt Buch, Person, Ort ausdrücklich): Falle „Dr. Helmut Zwickelbauer“ richtig („keine Informationen“), echte Kontrollfragen (Blechtrommel, Canberra) richtig. Weiter erfunden: der Roman (jetzt „Hermann Hesse“, vorher „Thomas Mann“, also reine Erfindung) und die Stadt „Quarnheim an der Lumme“ (Landkreis Aurich in Schleswig-Holstein, doppelt falsch). Ergebnis: Die Regel hilft teilweise, löst das Problem nicht.
+
+Folgerung: Halluzination bei erfundenen Titeln, Namen und Orten ist die Modellgrenze von E4B und per Prompt nur zu mildern. Hilfen: Wissensquelle (Wikipedia, Fachbuch, siehe automatisches Zuschalten), ein größeres Modell, niedrigere Temperatur für Faktenfragen (Entscheidung zwischen Ton für Fakten und Ton für Kreatives, nicht getestet), ein Hinweis in der Oberfläche, dass Fakten des Modells nicht geprüft sind. Idee für später: Der Code stellt Faktenfragen zweimal und meldet Unsicherheit, wenn die Antworten abweichen (kostet doppelte Zeit).
 
 ## 7 Begrüßung im leeren Fenster und Eingabehinweis (Entwurf, Entwickler 04.12.2026)
 Heute: Eingabehinweis „Frag Heinz …“ im Dashboard (`queryPh`); eine zentrale Begrüßung im leeren Fenster von Dashboard und Chat wurde noch nicht im Code gesucht (offen). Wunsch: wie bei kommerziellen Apps eine **wechselnde** Begrüßung („Guten Abend“, „Hallo Nachteule“, „Was beschäftigt dich heute?“), und der Eingabehinweis folgt der Person („Frag Wilson …“, „Frag Heinz …“).
