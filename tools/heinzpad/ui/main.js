@@ -193,7 +193,7 @@ function leiste() {
         document.querySelectorAll('#takt .hp-dots i').forEach((d, i) => d.classList.toggle('on', lauf && i === b));
     });
     $('lat-ms').value = String(latenzMs());
-    $('lat-ms').addEventListener('change', () => { const v = Math.min(500, Math.max(0, parseInt($('lat-ms').value, 10) || 0)); $('lat-ms').value = String(v); HeinzStore.set(KEY.latenz, v); });
+    $('lat-ms').addEventListener('change', () => { const v = Math.min(1000, Math.max(0, parseInt($('lat-ms').value, 10) || 0)); $('lat-ms').value = String(v); HeinzStore.set(KEY.latenz, v); });
     $('lat-messen').addEventListener('click', async () => {
         $('lat-messen').disabled = true; $('lat-status').textContent = t('latLaeuft');
         try {
