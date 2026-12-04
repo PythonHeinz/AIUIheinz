@@ -937,4 +937,4 @@ input.mu-pegel { height: 18px; }
 .mu-menue #mu-mehr { flex: 1 1 100%; order: 9; min-height: 36px; white-space: nowrap; font-size: .74rem; }
 .mu-menue .pill { flex: 1 1 auto; min-width: 0; white-space: nowrap; }
 #ed-mik-takte { margin-bottom: 8px; } #ed-mik-takte button { flex: 1; min-height: 40px; }
-
+#ed-mik-vor { margin-bottom: 8px; } #ed-mik-vor button { flex: 1; min-height: 40px; font-size: .72rem; }

@@ -154,14 +154,21 @@ async function dateiWahl(f) {
 }
 
 let mikTakte = (() => { try { const v = localStorage.getItem('hp-mik-takte'); return v !== null && [0, 1, 2, 4].includes(+v) ? +v : 4; } catch (e) { return 4; } })();
-function mikTakteMarken() { document.querySelectorAll('#ed-mik-takte button').forEach((b) => b.classList.toggle('on', +b.dataset.n === mikTakte)); }
+let mikVor = (() => { try { const v = localStorage.getItem('hp-vorlauf'); return v !== null && [0, 1, 2].includes(+v) ? +v : 1; } catch (e) { return 1; } })();
+function mikTakteMarken() { document.querySelectorAll('#ed-mik-vor button').forEach((b) => b.classList.toggle('on', +b.dataset.v === mikVor)); document.querySelectorAll('#ed-mik-takte button').forEach((b) => b.classList.toggle('on', +b.dataset.n === mikTakte)); }
 async function mikroTakt() {   // Looper-Aufnahme: startet auf dem nächsten Taktanfang, endet nach genau n Takten, danach spielt der Loop im Takt
     if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) { msg(t('aufnahmeNein'), 'warn'); return; }
-    const takte = mikTakte, nr0 = nr, aus = () => { $('ed-mik').classList.remove('danger'); $('ed-mik').textContent = t('aufnehmen'); };
+    const takte = mikTakte, vor = mikVor, nr0 = nr, klickAlt = S.set.klick, beatS = 60 / S.set.bpm, takt = () => K.setzeTakt({ bpm: S.set.bpm, quant: S.set.quant, raster: S.set.raster, klick: klickAlt });
+    const aus = () => { $('ed-mik').classList.remove('danger'); $('ed-mik').textContent = t('aufnehmen'); takt(); };
+    let phase = null;
     try {
-        await K.starten(); K.setzeTakt({ bpm: S.set.bpm, quant: S.set.quant, raster: S.set.raster, klick: S.set.klick }); K.taktStart();
-        rec = await LP.aufnehmen({ takte, bpm: S.set.bpm, latenzMs: latenzMs(), vorlauf: 0, bei: (p) => { $('ed-mik').textContent = '\u25A0 ' + (p.phase === 'wartet' ? t('mikWartet') : t('mikLaeuft', { b: Math.min(takte, Math.floor(p.pos * takte) + 1), n: takte })); } });
-        $('ed-mik').classList.add('danger'); $('ed-mik').textContent = '\u25A0 ' + t('mikWartet');
+        await K.starten(); takt(); K.taktStart();
+        if (vor > 0) K.setzeTakt({ bpm: S.set.bpm, quant: S.set.quant, raster: S.set.raster, klick: true });   // beim Einzählen immer hörbarer Klick
+        rec = await LP.aufnehmen({ takte, bpm: S.set.bpm, latenzMs: latenzMs(), vorlauf: vor, genau: true, bei: (p) => {
+            if (phase !== p.phase) { phase = p.phase; if (p.phase === 'laeuft') takt(); }   // Klick nur zum Einzählen erzwungen, danach wie eingestellt
+            $('ed-mik').textContent = p.phase === 'wartet' ? '\u25A0 ' + t('mikWartet', { n: Math.max(1, Math.ceil(p.rest / beatS - 0.02)) }) : '\u25CF ' + t('mikLaeuft', { b: Math.min(takte, Math.floor(p.pos * takte) + 1), n: takte });
+        } });
+        $('ed-mik').classList.add('danger');
         const r = await rec.fertig; rec = null; aus();
         await klangSpeichern(new Blob([wavKodieren([r.daten], r.rate)], { type: 'audio/wav' }), { name: t('klangAufnahme'), art: 'aufnahme', ki: false, takte });
         const pd = pad(nr0), buf = K.gepuffert(pd.klang); if (buf && pd.modus === 'schleife') K.druecken(nr0, pd, buf, { einrasten: true });   // Loop-Gefühl: läuft gleich im Takt weiter
@@ -348,6 +355,7 @@ export function init() {
     $('ed-datei').addEventListener('change', () => { const f = $('ed-datei').files[0]; $('ed-datei').value = ''; dateiWahl(f); });
     $('ed-mik').addEventListener('click', mikro);
     document.querySelectorAll('#ed-mik-takte button').forEach((b) => b.addEventListener('click', () => { if (rec) return; mikTakte = +b.dataset.n; try { localStorage.setItem('hp-mik-takte', String(mikTakte)); } catch (e) { /* ohne Speicher */ } mikTakteMarken(); }));
+    document.querySelectorAll('#ed-mik-vor button').forEach((b) => b.addEventListener('click', () => { if (rec) return; mikVor = +b.dataset.v; try { localStorage.setItem('hp-vorlauf', String(mikVor)); } catch (e) { /* ohne Speicher */ } mikTakteMarken(); }));
     mikTakteMarken();
     $('ed-leeren').addEventListener('click', () => { K.stoppPad(-1); delete S.set.pads[String(nr)]; sichern(); emit('pad'); reiter(1); quelleWahl('datei'); zeichnen(); msg(t('entferntInfo'), ''); });
     document.querySelectorAll('#ed-tabs button').forEach((b) => b.addEventListener('click', () => reiter(+b.dataset.t)));

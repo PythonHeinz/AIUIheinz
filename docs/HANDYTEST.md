@@ -849,4 +849,5 @@ Am Handy bestätigt: Der Knopf „Modell löschen“ (Verwalten, Ollama) sieht j
 2. Die Aufnahme beginnt am nächsten Taktanfang (Klick oder Metronom hören), singe nach Belieben; nach genau 4 Takten stoppt sie von selbst. Das Pad spielt als Schleife im Takt weiter.
 3. Zweites Pad öffnen, wieder AUFNEHMEN: Es wartet auf Takt 1 des laufenden Loops und nimmt wieder genau 4 Takte auf. Beide Pads gleichzeitig antippen: sie sollen im Takt zusammenpassen.
 4. Wenn ein Pad versetzt wirkt: bitte Latenzabgleich im Looper machen und sagen, um wie viel (Gefühl: früh/spät). Nur simuliert getestet.
+5. (HP1.59, Ergänzung) Einzähler wählbar (Ohne, 1, 2 Takte): der Aufnahme-Knopf zählt „Einzählen 4 … 3 … 2 … 1“ und wechselt dann auf „REC Takt 1 von 4“. Der Klick ist beim Einzählen immer zu hören.
 
