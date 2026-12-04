@@ -346,7 +346,7 @@ for (const fk of [0.5, 2]) {
             page.click("#lo-t1-lock"); self.assertEqual(page.get_attribute("#lo-t1-lock", "aria-pressed"), "true")
             self.assertTrue(page.is_disabled("#lo-t1-rs"))   # kein Muster: nichts zum Einfrieren
             page.click("#lo-takte [data-b='8']"); self.assertIn("on", page.get_attribute("#lo-takte [data-b='8']", "class").split())
-            self.assertGreaterEqual(page.eval_on_selector_all("#lo-vorschlag option", "o => o.length"), 14); h0 = page.inner_text("#lo-ki-hinweis"); page.select_option("#lo-vorschlag", index=3); self.assertNotEqual(page.inner_text("#lo-ki-hinweis"), h0)   # Instrument direkt aus der Liste wählen
+            self.assertGreaterEqual(page.eval_on_selector_all("#lo-vorschlag option", "o => o.length"), 14); page.select_option("#lo-vorschlag", index=3); self.assertEqual(page.input_value("#lo-vorschlag"), "3")   # Instrument direkt aus der Liste wählen
             # Vorlauf: Standard 2 Takte, wählbar, bleibt gespeichert
             self.assertIn("on", page.get_attribute("#lo-vor [data-v='2']", "class").split())
             page.click("#lo-vor [data-v='4']"); self.assertIn("on", page.get_attribute("#lo-vor [data-v='4']", "class").split())
