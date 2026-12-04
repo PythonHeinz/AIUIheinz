@@ -37,8 +37,27 @@ function layout() {
     if (cv.width !== bw || cv.height !== bh) { cv.width = bw; cv.height = bh; }
     if (!E.dok) return;
     const v = ansicht(), m = E.tool === 'crop' ? 18 : 12;
-    k = Math.max(1e-6, Math.min((cw - 2 * m) / v.w, (ch - 2 * m) / v.h));
-    ox = (cw - v.w * k) / 2 - v.x * k; oy = (ch - v.h * k) / 2 - v.y * k;
+    if (Z.bild !== E.bild) { Z.bild = E.bild; Z.z = 1; }
+    const k0 = Math.max(1e-6, Math.min((cw - 2 * m) / v.w, (ch - 2 * m) / v.h));
+    k = k0 * Z.z;
+    if (Z.z <= 1) { Z.cx = v.x + v.w / 2; Z.cy = v.y + v.h / 2; }
+    Z.cx = Math.max(v.x, Math.min(v.x + v.w, Z.cx)); Z.cy = Math.max(v.y, Math.min(v.y + v.h, Z.cy));
+    ox = cw / 2 - Z.cx * k; oy = ch / 2 - Z.cy * k;
+}
+const Z = { bild: null, z: 1, cx: 0, cy: 0 };   // Zwei-Finger-Zoom der Ansicht (nur Vorschau, ändert das Dokument nicht); Z.z = 1 ist „einpassen“
+export const zoomWert = () => Z.z;
+const zeiger = new Map(); let pinch = null;
+function pinchStart() {
+    const l = Array.from(zeiger.values()), mx = (l[0].x + l[1].x) / 2, my = (l[0].y + l[1].y) / 2;
+    pinch = { d0: Math.max(10, Math.hypot(l[0].x - l[1].x, l[0].y - l[1].y)), z0: Z.z, bx: (mx - ox) / k, by: (my - oy) / k };
+    drag = null; tmp = null; zeichne();
+}
+function pinchMove() {
+    const l = Array.from(zeiger.values()), mx = (l[0].x + l[1].x) / 2, my = (l[0].y + l[1].y) / 2, d = Math.hypot(l[0].x - l[1].x, l[0].y - l[1].y);
+    Z.z = Math.max(1, Math.min(10, pinch.z0 * d / pinch.d0));
+    const v = ansicht(), m = E.tool === 'crop' ? 18 : 12, k0 = Math.max(1e-6, Math.min((cw - 2 * m) / v.w, (ch - 2 * m) / v.h)), kk = k0 * Z.z;
+    Z.cx = (cw / 2 - (mx - pinch.bx * kk)) / kk; Z.cy = (ch / 2 - (my - pinch.by * kk)) / kk;
+    layout(); zeichne();
 }
 const zuBild = (e) => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left - ox) / k, y: (e.clientY - r.top - oy) / k, sx: e.clientX - r.left, sy: e.clientY - r.top }; };
 const zuBuehne = (x, y) => ({ x: ox + x * k, y: oy + y * k });
@@ -124,7 +143,10 @@ function ersetze(o, c) { Object.keys(o).forEach((n) => { if (!(n in c)) delete o
 
 function ctxMess() { return ctx; }
 function down(e) {
-    if (!E.dok || drag) return;
+    if (!E.dok) return;
+    const r0 = cv.getBoundingClientRect(); zeiger.set(e.pointerId, { x: e.clientX - r0.left, y: e.clientY - r0.top });
+    if (zeiger.size === 2) { e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (x) { /* weiter */ } pinchStart(); return; }
+    if (zeiger.size > 2 || drag) return;
     e.preventDefault(); cv.setPointerCapture(e.pointerId);
     const p = zuBild(e), d = E.dok;
     if (E.tool === 'crop') { const g = griffAn(p); if (g) drag = { art: 'crop', g: g, c0: Object.assign({}, d.crop), p0: p }; return; }
@@ -154,6 +176,8 @@ function down(e) {
     }
 }
 function move(e) {
+    if (zeiger.has(e.pointerId)) { const r0 = cv.getBoundingClientRect(); zeiger.set(e.pointerId, { x: e.clientX - r0.left, y: e.clientY - r0.top }); }
+    if (pinch) { if (zeiger.size >= 2) pinchMove(); return; }
     if (!drag) return;
     const p = zuBild(e), d = E.dok, a = drag.art;
     if (a === 'crop') { d.crop = cropAendern(drag.c0, drag.g, p.x - drag.p0.x, p.y - drag.p0.y, d.w, d.h, ratioWert()); emit('crop'); }
@@ -171,7 +195,9 @@ function move(e) {
     else if (a === 'form') { if (tmp.typ === 'line' || tmp.typ === 'arrow') { tmp.x2 = p.x; tmp.y2 = p.y; } else { tmp.x = Math.min(drag.p0.x, p.x); tmp.y = Math.min(drag.p0.y, p.y); tmp.w = Math.abs(p.x - drag.p0.x); tmp.h = Math.abs(p.y - drag.p0.y); } }
     zeichne();
 }
-function up() {
+function up(e) {
+    if (e && e.pointerId !== undefined) zeiger.delete(e.pointerId);
+    if (pinch) { if (zeiger.size < 2) pinch = null; return; }
     if (!drag) return;
     const a = drag.art, d = E.dok;
     if (a === 'crop') { const c = drag.c0, n = d.crop; if (n.x !== c.x || n.y !== c.y || n.w !== c.w || n.h !== c.h) commit(); }
@@ -188,7 +214,7 @@ function up() {
 export function lageAendern(art) {   // 'links', 'rechts', 'h', 'v'
     if (!E.dok) return;
     if (art === 'links' || art === 'rechts') dreheDok(E.dok, art === 'rechts'); else spiegleDok(E.dok, art === 'h');
-    E.sel = null; layout(); commit();
+    E.sel = null; Z.z = 1; layout(); commit();
 }
 export function commit() {
     E.v.push(E.dok); speichere(); emit('opts'); emit('verlauf'); zeichne();
@@ -208,7 +234,7 @@ export const redo = () => { if (E.v && E.v.kannRedo()) zurueck(E.v.redo()); };
 
 export function setTool(n) {
     if (!E.dok) return;
-    E.tool = n; tmp = null; drag = null;
+    E.tool = n; tmp = null; drag = null; Z.z = 1;
     if (n !== 'select' && n !== 'text') { /* Auswahl bleibt für die Optionen erhalten, wird aber nur im Auswählen-Werkzeug gezeichnet */ }
     if (n === 'pen' || n === 'marker' || n === 'shape' || n === 'crop' || n === 'farbe') E.sel = null;
     layout(); emit('opts'); emit('verlauf'); zeichne();

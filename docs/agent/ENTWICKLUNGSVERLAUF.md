@@ -2118,3 +2118,5 @@ Rückmeldung nach Handytest (Pixel, 03.12.):
 - Bibliothek: Auswahlmodus (`b-sel`, Alle, Löschen mit Bestätigung durch zweites Tippen) löscht Bilder samt Dokument (`vergiss`) und schließt ein offenes Bild.
 - Stapel-Ergebnis: jede Zeile mit Vorschaubild, Dateiname klein darunter.
 - Scrollen: im Emulator rechnerisch in Ordnung (`scrollHeight` größer, Rad scrollt); `touch-action: pan-y` am `.sh-body` ergänzt. Ursache am Gerät nicht gesichert – siehe HANDYTEST ST6.
+- **Zoom** (`ui/buehne.js`, Zustand `Z`): Zwei-Finger-Zoom und -Verschieben der Vorschau (1× bis 10×); ein angefangener Strich oder Zug wird verworfen, sobald der zweite Finger aufsetzt. Test per simulierten Pointer-Ereignissen.
+- Handytest: Scrollen in den Blättern funktioniert (Nutzer, 04.12.).

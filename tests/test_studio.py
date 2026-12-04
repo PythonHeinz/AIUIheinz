@@ -793,6 +793,26 @@ class StudioTests(unittest.TestCase):
         finally:
             ctx.close()
 
+    def test_two_finger_pinch_zooms_the_view_and_pinching_back_fits_again(self):
+        ctx, page = self.open()
+        try:
+            self.lib(page, "z.png", 800, 600)
+            b = page.locator("#cv").bounding_box(); cx, cy = b["x"] + b["width"] / 2, b["y"] + b["height"] / 2
+            ev = """([t, id, x, y]) => { const c = document.getElementById('cv'); c.dispatchEvent(new PointerEvent(t, {pointerId: id, clientX: x, clientY: y, bubbles: true, pointerType: 'touch', isPrimary: id === 1})); }"""
+            zoom = "import('/tools/studio/ui/buehne.js').then((m) => m.zoomWert())"
+            self.assertEqual(page.evaluate(zoom), 1)
+            page.evaluate(ev, ["pointerdown", 1, cx - 30, cy]); page.evaluate(ev, ["pointerdown", 2, cx + 30, cy])
+            page.evaluate(ev, ["pointermove", 1, cx - 90, cy]); page.evaluate(ev, ["pointermove", 2, cx + 90, cy])
+            z = page.evaluate(zoom); self.assertGreater(z, 2.5)
+            page.evaluate(ev, ["pointerup", 1, cx - 90, cy]); page.evaluate(ev, ["pointerup", 2, cx + 90, cy])
+            self.assertAlmostEqual(page.evaluate(zoom), z, places=3)   # bleibt nach dem Loslassen
+            page.evaluate(ev, ["pointerdown", 1, cx - 90, cy]); page.evaluate(ev, ["pointerdown", 2, cx + 90, cy])
+            page.evaluate(ev, ["pointermove", 1, cx - 10, cy]); page.evaluate(ev, ["pointermove", 2, cx + 10, cy])
+            self.assertEqual(page.evaluate(zoom), 1)
+            self.assertEqual(self.errors, [])
+        finally:
+            ctx.close()
+
     def test_zip_export_packs_the_selection_with_edits_and_unique_names(self):
         import zipfile
         ctx, page, calls = self.stapel_page(lambda nr, body: "{}")
