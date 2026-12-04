@@ -62,7 +62,7 @@ function schrittSetzen(b, wert) {
     b.classList.remove('geist', 'weg'); b.classList.toggle('on', wert); b.setAttribute('aria-pressed', wert ? 'true' : 'false'); b.dataset.v = wert ? String(velWahl) : '3';
 }
 function velZeichnen() { document.querySelectorAll('#mu-vel [data-v]').forEach((e) => { const an = +e.dataset.v === velWahl; e.classList.toggle('on', an); e.setAttribute('aria-pressed', an ? 'true' : 'false'); }); }
-let ein = false, malenModus = false, wahl = false, wahlBer = null, anker = null, schrittAblage = null;   // Auswahlrahmen: Spuren (pad-Nummern) und Schrittbereich
+let kiOffen = false, ein = false, malenModus = false, wahl = false, wahlBer = null, anker = null, schrittAblage = null;   // Auswahlrahmen: Spuren (pad-Nummern) und Schrittbereich
 const zeilenNr = () => Array.from(document.querySelectorAll('#mu-spuren .mu-spur')).map((z) => { const b = z.querySelector('.mu-s'); return b ? +b.dataset.nr : -1; });
 function wahlStart(b) { const r = zeilenNr().indexOf(+b.dataset.nr); anker = { r, i: +b.dataset.i }; wahlBer = { r0: r, r1: r, i0: anker.i, i1: anker.i }; wahlMarken(); }
 function wahlZiehen(b) { const r = zeilenNr().indexOf(+b.dataset.nr), i = +b.dataset.i; wahlBer = { r0: Math.min(anker.r, r), r1: Math.max(anker.r, r), i0: Math.min(anker.i, i), i1: Math.max(anker.i, i) }; wahlMarken(); }
@@ -252,7 +252,7 @@ export function zeichnen() {
 }
 
 function ghostLeiste() {
-    const an = !!ghost; $('mu-ghostbar').hidden = !an; $('mu-ki').hidden = an;
+    const an = !!ghost; $('mu-ghostbar').hidden = !an; $('mu-ki').hidden = an || !kiOffen;
     if (an) { let n = 0; Object.keys(ghost.spuren).forEach((k) => { const sp = spur(+k, false); for (let i = 0; i < muster().schritte; i++) if (!!ghost.spuren[k][i] !== !!(sp && sp.an[i])) n++; }); $('mu-status').textContent = t('muGhostInfo', { n }); }
     $('mu-hum').setAttribute('aria-pressed', muster().humanize ? 'true' : 'false'); $('mu-hum').classList.toggle('on', !!muster().humanize);
 }
@@ -322,6 +322,8 @@ export function init() {
     }
     const einUmschalten = (an) => { ein = an === undefined ? !ein : an; $('mu-ein').classList.toggle('on', ein); $('mu-ein').setAttribute('aria-pressed', ein ? 'true' : 'false'); padsZeichnen(); msg(t(ein ? 'muEinAn' : 'muEinAus'), ''); };
     $('mu-ein').addEventListener('click', () => einUmschalten());
+    $('mu-menue-knopf').addEventListener('click', () => { const h = $('mu-menue').hidden; $('mu-menue').hidden = !h; $('mu-menue-knopf').classList.toggle('on', h); $('mu-menue-knopf').setAttribute('aria-expanded', h ? 'true' : 'false'); });
+    $('mu-ki-knopf').addEventListener('click', () => { kiOffen = !kiOffen; $('mu-ki-knopf').classList.toggle('on', kiOffen); $('mu-ki-knopf').setAttribute('aria-pressed', kiOffen ? 'true' : 'false'); $('mu-ki').hidden = !kiOffen || !!ghost; });
     document.addEventListener('hp-seq-rec', () => einUmschalten());
     $('mu-pads').addEventListener('pointerdown', (e) => { const b = e.target.closest('.mu-pd'); if (!b) return; e.preventDefault(); b.classList.add('an'); padEin(+b.dataset.nr); });
     const padAus = (e) => { const b = e.target.closest && e.target.closest('.mu-pd'); if (b) b.classList.remove('an'); };

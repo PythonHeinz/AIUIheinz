@@ -923,3 +923,17 @@ input.mu-pegel { height: 18px; }
 #mu-pads .mu-pd.an { filter: brightness(1.6); }
 @media (orientation: landscape) { #muster > #mu-pads { flex: 1 1 100%; order: 3; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 8px; } #mu-pads .mu-pd { min-height: 34px; } }
 
+/* SEQ entschlackt: Mehr-Menü und KI nur auf Wunsch */
+.mu-menue { margin: 0; gap: 6px; flex-wrap: wrap; padding: 6px; border-radius: 8px; border: 1px solid var(--hw-kante); background: linear-gradient(#cdc4aa, #c0b69a); }
+.mu-menue[hidden], #mu-ki[hidden] { display: none; }
+.mu-menue .pill, .mu-menue .seg2 button { min-height: 40px; }
+#mu-menue-knopf { flex: 0 0 auto; min-width: 52px; min-height: 40px; font-size: 1.2rem; line-height: 1; }
+#mu-ki-knopf { flex: 0 0 auto; min-width: 88px; min-height: 40px; white-space: nowrap; padding: 0 12px; }
+@media (orientation: landscape) { #muster > .mu-menue { order: 5; flex: 1 1 100%; } }
+@media (orientation: portrait) { #muster > .mu-matrix { flex: 0 0 auto; min-height: 200px; max-height: 52vh; } }
+.mu-wahlkopf { flex-wrap: nowrap; gap: 6px; }
+#mu-wahl, #mu-malen, #mu-ein, #mu-ki-knopf { flex: 1 1 0; min-width: 0; padding: 0 4px; font-size: .72rem; }
+.mu-wahlkopf .so-sel-info { flex: 0 1 auto; min-width: 0; }
+.mu-menue #mu-mehr { flex: 1 1 100%; order: 9; min-height: 36px; white-space: nowrap; font-size: .74rem; }
+.mu-menue .pill { flex: 1 1 auto; min-width: 0; white-space: nowrap; }
+

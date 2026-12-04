@@ -2154,3 +2154,8 @@ Rückmeldung nach Handytest (Pixel, 03.12.):
 - Berührte Dateien: `mod/klang.js`, `ui/muster.js`, `ui/looper.js` (REC im SEQ), `index.html`, `heinzpad.css`, `ui/i18n.js`, Test `test_sequencer_pads_einspielen`. Nur simuliert getestet (Playwright, Hoch- und Querformat).
 - Offen für Phase H: Rückgängig letzter Treffer, Tempo-Quantisierung 1/8 statt 1/16, Aufnahme von Bass auf Melodie-Spur mit Tonhöhe.
 
+## 04.12.2026 · AIUIheinz-Soundboard · SEQ-Oberfläche entschlackt (Hochformat und Querformat)
+- Anlass (Entwickler): zu viele Tasten, Raster fast verdrängt. Jetzt sichtbar: Pattern-Wahl, Länge (1/2/4 Takte), **⋯ (Mehr-Menü)**, Takt-Reiter, LEISE/MITTEL/LAUT, Raster, Pads (bei REC PADS), Modusleiste **AUSWAHL · MALEN · REC PADS · KI**. Im ⋯-Menü: Duplizieren, Zoom 1×/2×/3×, Takt kopieren/einfügen, Takt 1 auf alle, weitere Bank-Pads, Löschen. Die KI-Werkzeuge (Beat füllen, Variation, Humanize, Lücken füllen) erscheinen nur nach Tipp auf KI.
+- Logik unverändert, nur Anordnung; Tests öffnen Menü bzw. KI-Zeile über Helfer `menue()`/`ki()`. Raster im Hochformat mit Mindesthöhe 200 px. Nur simuliert getestet.
+- Leitlinie ab jetzt: je Bildschirm wenige Tasten, Seltenes im ⋯-Menü, Gesten vor Tasten (Usability bei jeder neuen Taste hinterfragen).
+

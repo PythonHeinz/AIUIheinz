@@ -116,6 +116,14 @@ class Oberflaeche(unittest.TestCase):
     def tearDownClass(cls):
         cls.browser.close(); cls.pw.stop(); cls.server.stop()
 
+    @staticmethod
+    def menue(page):   # SEQ: Mehr-Menü öffnen, falls zu
+        if page.is_hidden("#mu-menue"): page.click("#mu-menue-knopf")
+
+    @staticmethod
+    def ki(page):   # SEQ: KI-Zeile öffnen, falls zu
+        if page.is_hidden("#mu-ki"): page.click("#mu-ki-knopf")
+
     def seite(self, lang="en", ctx=None):
         ctx = ctx or self.browser.new_context(viewport={"width": 426, "height": 803}, has_touch=True)
         page = ctx.new_page()
@@ -316,11 +324,11 @@ for (const fk of [0.5, 2]) {
             self.assertEqual(page.inner_text("#mu-nummern i >> nth=0"), "17")
             self.assertEqual(page.eval_on_selector_all(".mu-spur:first-of-type .mu-s", "e => e.length"), 16)
             page.click("#mu-laenge [data-s='16']")
-            page.click("#mu-aus")   # erster Tipp fragt nur nach
+            self.menue(page); page.click("#mu-aus")   # erster Tipp fragt nur nach
             self.assertEqual(page.eval_on_selector_all(".mu-s.on", "e => e.length"), 2)
-            page.click("#mu-aus")
+            self.menue(page); page.click("#mu-aus")
             self.assertEqual(page.eval_on_selector_all(".mu-s.on", "e => e.length"), 0)
-            page.click("#mu-beat")   # Kick: 1, 9 (+Füllschlag), Snare: 5, 13
+            self.ki(page); page.click("#mu-beat")   # Kick: 1, 9 (+Füllschlag), Snare: 5, 13
             self.assertGreaterEqual(page.eval_on_selector_all(".mu-s.on", "e => e.length"), 4)
             self.assertTrue(page.eval_on_selector(".mu-spur .mu-s[data-i='0']", "e => e.classList.contains('on')"))
             n = page.eval_on_selector_all(".mu-s.on", "e => e.length")
@@ -401,13 +409,13 @@ for (const fk of [0.5, 2]) {
             page.click("#ansicht [data-a='seq']"); page.wait_for_selector(".mu-s")
             b1 = page.evaluate("document.querySelector('.mu-s').getBoundingClientRect().width")
             self.assertTrue(page.is_hidden("#mu-scroll"))
-            page.click("#mu-zoom [data-z='3']"); page.wait_for_timeout(100)
+            self.menue(page); page.click("#mu-zoom [data-z='3']"); page.wait_for_timeout(100)
             b3 = page.evaluate("document.querySelector('.mu-s').getBoundingClientRect().width")
             self.assertGreater(b3, b1 * 2.2); self.assertTrue(page.is_visible("#mu-scroll"))
             self.assertTrue(page.evaluate("document.getElementById('mu-matrix').scrollWidth > document.getElementById('mu-matrix').clientWidth + 10"))
             page.evaluate("() => { const s = document.getElementById('mu-scroll'); s.value = 1000; s.dispatchEvent(new Event('input')); }")
             self.assertGreater(page.evaluate("document.getElementById('mu-matrix').scrollLeft"), 50)
-            page.click("#mu-zoom [data-z='1']"); self.assertEqual(page.evaluate("document.getElementById('mu-matrix').scrollLeft"), 0)
+            self.menue(page); page.click("#mu-zoom [data-z='1']"); self.assertEqual(page.evaluate("document.getElementById('mu-matrix').scrollLeft"), 0)
             self.assertEqual(self.fehler, [])
         finally:
             ctx.close()
@@ -417,7 +425,7 @@ for (const fk of [0.5, 2]) {
         try:
             page.click("#ansicht [data-a='seq']"); page.wait_for_timeout(150)
             h0 = page.evaluate("document.getElementById('msg').getBoundingClientRect().height")
-            page.click("#mu-aus"); page.wait_for_function("document.getElementById('msg').classList.contains('an')", timeout=4000)
+            self.menue(page); page.click("#mu-aus"); page.wait_for_function("document.getElementById('msg').classList.contains('an')", timeout=4000)
             r = page.evaluate("() => { const m = document.getElementById('msg').getBoundingClientRect(); const o = (i) => { const b = document.getElementById(i).getBoundingClientRect(); return !(b.bottom <= m.top || b.top >= m.bottom || b.right <= m.left || b.left >= m.right); }; return { h: m.height, ueber: ['mu-beat','mu-var','mu-hum','mu-fuellen','mu-mehr','mu-aus'].filter(o), pos: getComputedStyle(document.getElementById('msg')).position }; }")
             self.assertEqual(r["pos"], "fixed")   # Meldung ist ein Hinweis oben, keine reservierte Zeile (Sampler-Design)
             page.click("#msg"); self.assertEqual(page.evaluate("document.getElementById('msg').textContent"), "")
@@ -449,20 +457,20 @@ for (const fk of [0.5, 2]) {
         try:
             page.click("#ansicht [data-a='seq']"); page.wait_for_selector("#mu-laenge")
             page.click("#mu-laenge [data-s='64']")
-            self.assertEqual(page.eval_on_selector_all("#mu-bar button:not([hidden])", "e => e.length"), 4); self.assertTrue(page.is_visible("#mu-kopie"))
+            self.menue(page); self.assertEqual(page.eval_on_selector_all("#mu-bar button:not([hidden])", "e => e.length"), 4); self.assertTrue(page.is_visible("#mu-kopie"))
             self.assertTrue(page.is_disabled("#mu-einfuegen")); self.assertEqual(page.eval_on_selector_all("#mu-nummern i", "e => e.length"), 16)   # Hochformat: ein Takt
             page.click("#mu-bar [data-b='3']"); self.assertEqual(page.inner_text("#mu-nummern i >> nth=0"), "49")
             page.evaluate("""async () => { const S = await import('/tools/heinzpad/ui/state.js'); S.S.set.muster.spuren.push({ pad: 0, stumm: false, lock: false, vol: 1, an: [true, false, false, true].concat(new Array(60).fill(false)) }); }""")
-            page.click("#mu-kopie")
+            self.menue(page); page.click("#mu-kopie")
             r = page.evaluate("""async () => { const S = await import('/tools/heinzpad/ui/state.js'), a = S.S.set.muster.spuren[0].an; return [a[16], a[19], a[32], a[48], a[51], a[17]]; }""")
             self.assertEqual(r, [True, True, True, True, True, False])
             page.set_viewport_size({"width": 803, "height": 426})   # Querformat: alle 64 Schritte, keine Reiter
             page.wait_for_function("document.querySelectorAll('#mu-nummern i').length === 64", timeout=4000); self.assertTrue(page.is_hidden("#mu-bar"))
             page.set_viewport_size({"width": 426, "height": 803})
             # Takt kopieren (Takt 4) und in Takt 2 einfügen
-            page.click("#mu-kopieren"); self.assertFalse(page.is_disabled("#mu-einfuegen"))
+            self.menue(page); page.click("#mu-kopieren"); self.assertFalse(page.is_disabled("#mu-einfuegen"))
             page.evaluate("""async () => { const S = await import('/tools/heinzpad/ui/state.js'); S.S.set.muster.spuren[0].an[19] = false; S.S.set.muster.spuren[0].an[20] = true; }""")
-            page.click("#mu-bar [data-b='1']"); page.click("#mu-einfuegen")
+            self.menue(page); page.click("#mu-bar [data-b='1']"); page.click("#mu-einfuegen")
             r = page.evaluate("""async () => { const S = await import('/tools/heinzpad/ui/state.js'), a = S.S.set.muster.spuren[0].an; return [a[16], a[19], a[20]]; }""")
             self.assertEqual(r, [True, True, False]); self.assertIn("Pasted into bar 2", page.inner_text("#msg"))
             self.assertEqual(self.fehler, [])
@@ -1023,19 +1031,19 @@ for (const fk of [0.5, 2]) {
                 page.click(".hp-pad >> nth=%d" % i); page.fill("#ed-name", nm)
                 page.evaluate("""async () => { const f = %s; const dt = new DataTransfer(); dt.items.add(f); const i = document.getElementById('ed-datei'); i.files = dt.files; i.dispatchEvent(new Event('change')); }""" % self.WAV)
                 page.wait_for_function("document.getElementById('ed-klang').textContent.includes('ping')", timeout=8000); page.click("#ed-zu")
-            page.click("#ansicht [data-a='seq']"); page.click("#mu-beat")
+            page.click("#ansicht [data-a='seq']"); self.ki(page); page.click("#mu-beat")
             n0 = page.eval_on_selector_all(".mu-s.on", "e => e.length")
             page.click(".mu-spur >> nth=0 >> .mu-lock")   # Kick sperren
             self.assertEqual(page.get_attribute(".mu-spur >> nth=0 >> .mu-lock", "aria-pressed"), "true")
-            page.click("#mu-var")
+            self.ki(page); page.click("#mu-var")
             self.assertTrue(page.is_visible("#mu-ghostbar")); self.assertTrue(page.is_hidden("#mu-ki"))
             self.assertEqual(page.eval_on_selector_all(".mu-spur >> nth=0 >> .mu-s.geist, .mu-spur >> nth=0 >> .mu-s.weg", "e => e.length"), 0)   # gesperrte Spur bleibt
             self.assertGreater(page.eval_on_selector_all(".mu-s.geist, .mu-s.weg", "e => e.length"), 0)
             page.click("#mu-g-nein"); self.assertTrue(page.is_hidden("#mu-ghostbar")); self.assertEqual(page.eval_on_selector_all(".mu-s.on", "e => e.length"), n0)
-            page.click("#mu-var"); page.click("#mu-g-neu"); self.assertTrue(page.is_visible("#mu-ghostbar"))
+            self.ki(page); page.click("#mu-var"); page.click("#mu-g-neu"); self.assertTrue(page.is_visible("#mu-ghostbar"))
             page.click("#mu-g-ok"); self.assertTrue(page.is_hidden("#mu-ghostbar")); self.assertEqual(page.eval_on_selector_all(".mu-s.geist, .mu-s.weg", "e => e.length"), 0)
-            page.click("#mu-hum"); self.assertEqual(page.get_attribute("#mu-hum", "aria-pressed"), "true")
-            page.click("#mu-fuellen")   # ohne gewähltes Modell: Hinweis, nichts geht raus
+            self.ki(page); page.click("#mu-hum"); self.assertEqual(page.get_attribute("#mu-hum", "aria-pressed"), "true")
+            self.ki(page); page.click("#mu-fuellen")   # ohne gewähltes Modell: Hinweis, nichts geht raus
             page.wait_for_function("document.getElementById('msg').textContent.includes('model')", timeout=4000)
             # Lücken füllen mit simuliertem lokalem Ollama
             page.evaluate("localStorage.setItem('heinz_chat_default', JSON.stringify({provider:'ollama', model:'qwen2.5:3b'}))")
@@ -1053,7 +1061,7 @@ for (const fk of [0.5, 2]) {
                 return route.fulfill(status=200, content_type="application/json", body="{}")
             page.route("**/localhost:11434/**", ollama)
             self.chatbody = None
-            page.click("#mu-fuellen"); page.wait_for_selector("#mu-ghostbar:not([hidden])", timeout=8000)
+            self.ki(page); page.click("#mu-fuellen"); page.wait_for_selector("#mu-ghostbar:not([hidden])", timeout=8000)
             user = json.loads([m for m in self.chatbody["messages"] if m["role"] == "user"][-1]["content"])
             self.assertEqual(user["task"], "fill_gaps"); self.assertEqual(user["steps"], 16)
             self.assertTrue(any(x["locked"] for x in user["tracks"]))
@@ -1109,7 +1117,7 @@ for (const fk of [0.5, 2]) {
             page.click(".hp-pad >> nth=9"); page.click("#ed-q [data-q='synth']"); page.click("#sy-bass-go")   # nur 8 Tasten frei: weicht auf Bank B aus
             page.wait_for_function("document.querySelector('#banken .on').textContent.trim() === 'B'", timeout=40000)
             self.assertEqual(page.eval_on_selector_all("#grid .hp-pad:not(.leer)", "e => e.length"), 12)
-            page.click("#ansicht [data-a='seq']"); page.click("#banken button >> nth=0"); page.click("#mu-beat")
+            page.click("#ansicht [data-a='seq']"); page.click("#banken button >> nth=0"); self.ki(page); page.click("#mu-beat")
             self.assertGreaterEqual(page.eval_on_selector_all(".mu-s.on", "e => e.length"), 4)   # „Beat füllen“ erkennt Kick, Snare, Hat
             self.assertEqual(self.fehler, [])
         finally:

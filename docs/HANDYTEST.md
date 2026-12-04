@@ -827,3 +827,9 @@ Nach `git pull` und `bash start.sh`: Dashboard, Engine LiteRT-LM, `gemma4-e2b`, 
 3. Pads im Takt antippen (Kick, Snare, Hi-Hat): die Schritte leuchten auf, im nächsten Durchlauf klingen sie mit.
 4. REC PADS nochmals tippen: Pads verschwinden. Hoch- und Querformat prüfen. Nur simuliert getestet.
 
+## HP1.58 – Aufgeräumter SEQ (04.12.2026)
+1. SEQUENCER öffnen: oben Pattern, Länge, **⋯**; darunter LEISE/MITTEL/LAUT, das Raster mit allen Spuren, unten vier Tasten AUSWAHL, MALEN, REC PADS, KI.
+2. ⋯ tippen: Duplizieren, Zoom, Kopieren/Einfügen, Takt auf alle, weitere Pads, Löschen. Nochmal ⋯: schließt.
+3. KI tippen: Beat füllen, Variation, Humanize, Lücken füllen erscheinen; nochmal KI: weg.
+4. Fehlt dir ein Handgriff oder suchst du etwas, sag mir wo du gesucht hast. Nur simuliert getestet.
+
