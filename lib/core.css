@@ -437,3 +437,9 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border: 0; bord
 
 :root[data-theme="lt"] { --finger-sh: 16%; }
 @media (prefers-color-scheme: light) { :root[data-theme="auto"] { --finger-sh: 16%; } }
+
+/* Wortvergleich der Person Lecture (lib/diffwort.js): Entferntes gedämpft rot und durchgestrichen, Neues grün */
+.msg.a .dif { margin: 0 0 4px; }
+.msg.a .dif-alt { color: light-dark(#a33, #e88); text-decoration: line-through; background: light-dark(#fbe9e9, #3a1f1f); border-radius: 3px; padding: 0 2px; }
+.msg.a .dif-neu { color: light-dark(#165a2a, #8fd9a0); text-decoration: none; background: light-dark(#e4f5e8, #1c3322); border-radius: 3px; padding: 0 2px; }
+.msg.a .dif-n { margin: 0; font-size: .8em; opacity: .7; }

@@ -705,6 +705,52 @@ class PageTest(unittest.TestCase):
         page.click("#lang-btn")
         self.assertIn(ph(), page.evaluate("%s.liste('code','hinweis','de')" % B))
 
+    def test_word_diff_marks_changed_words_counts_the_groups_and_keeps_the_spacing(self):
+        page = self._chat_person_page()
+        r = page.evaluate("HeinzDiff.vergleiche('Ich hab gestern den ganzen tag am computer gesessen und dabei viel zuviel kaffe getrunken, das war nich gut.', 'Ich habe gestern den ganzen Tag am Computer gesessen und dabei viel zu viel Kaffee getrunken, das war nicht gut.')")
+        self.assertEqual(r["anzahl"], 5)   # "zuviel kaffe" -> "zu viel Kaffee" is one group
+        self.assertEqual("".join(t["text"] for t in r["teile"] if t["art"] != "alt"), "Ich habe gestern den ganzen Tag am Computer gesessen und dabei viel zu viel Kaffee getrunken, das war nicht gut.")
+        self.assertEqual("".join(t["text"] for t in r["teile"] if t["art"] != "neu").split(), "Ich hab gestern den ganzen tag am computer gesessen und dabei viel zuviel kaffe getrunken, das war nich gut.".split())
+        self.assertEqual([t["text"] for t in r["teile"] if t["art"] == "alt"][:3], ["hab ", "tag ", "computer "])
+        # nothing to change, a single inserted mark, a deleted word, empty sides
+        self.assertEqual(page.evaluate("HeinzDiff.vergleiche('Heute scheint die Sonne.', 'Heute scheint die Sonne.')")["anzahl"], 0)
+        self.assertEqual(page.evaluate("HeinzDiff.vergleiche('Heute scheint die Sonne', 'Heute scheint die Sonne.')")["anzahl"], 1)
+        self.assertEqual(page.evaluate("HeinzDiff.vergleiche('a b c', 'a c')")["anzahl"], 1)
+        self.assertEqual(page.evaluate("HeinzDiff.vergleiche('', '')")["anzahl"], 0)
+        self.assertIsNone(page.evaluate("HeinzDiff.vergleiche('x '.repeat(2000), 'y')"), "very long texts are not compared")
+
+    def test_extra_persons_are_chat_only_with_their_own_prompt_tone_and_lecture_marks_the_changes(self):
+        page = self.new_page(chunks=("Ich habe gestern den ganzen Tag am Computer gesessen.",))
+        page.goto(self.srv.base + "/chat.html")
+        page.wait_for_selector("html[data-heinz-chat=ready]", state="attached")
+        page.click(".sl-kragen"); page.click(".psw-zeile")
+        self.assertEqual(page.eval_on_selector_all(".psw-item b", "els => els.map(e => e.textContent)"), ["Neutral", "Heinz", "Wilson", "Socrates", "Role Play", "Lecture", "Native"])
+        # prompt and tone come from lib/personas.js and replace those of the configuration
+        for pid, temp, start in (("socrates", 0.7, "You are Socrates"), ("roleplay", 0.8, "You are a role-play partner"), ("lecture", 0.2, "You are a copy editor")):
+            page.evaluate("HeinzProviders.setChatPerson('%s')" % pid)
+            d = page.evaluate("HeinzProviders.chatPersonData('%s')" % pid)
+            self.assertTrue(d["prompt"].startswith(start), pid)
+            self.assertEqual(d["tone"]["temperature"], temp)
+        self.assertEqual(page.evaluate("HeinzPersonas.extras()"), ["socrates", "roleplay", "lecture"])
+        self.assertNotIn("lecture", page.evaluate("HeinzPersonas.list()"), "the extra persons are not part of the dashboard list")
+        self.assertTrue(page.evaluate("HeinzPersonas.extra('roleplay').system.includes('judge only what the user said')"))
+        # Lecture: the answer is compared with the message before it
+        page.evaluate("HeinzProviders.setChatPerson('lecture')"); page.reload(); page.wait_for_selector("html[data-heinz-chat=ready]", state="attached")
+        self.assertEqual(page.get_attribute("#q", "placeholder"), "Ask Lecture …")
+        page.fill("#q", "Ich hab gestern den ganzen tag am computer gesessen."); page.click("#send")
+        page.wait_for_selector("#log .msg.a .dif-n")
+        self.assertEqual(page.eval_on_selector_all("#log .msg.a .dif-alt", "els => els.map(e => e.textContent)"), ["hab", "tag", "computer"])
+        self.assertEqual(page.eval_on_selector_all("#log .msg.a .dif-neu", "els => els.map(e => e.textContent)"), ["habe", "Tag", "Computer"])
+        self.assertEqual(page.inner_text("#log .msg.a .dif-n"), "3 changes")
+        self.assertEqual(self.ollama.requests[-1]["messages"][0]["content"].split(".")[0], "You are a copy editor")
+        # the sent text of the next message is untouched; the stored answer stays plain text (no markup in the data)
+        stored = page.evaluate("JSON.stringify(Object.values(localStorage).filter(v => v.includes('Computer gesessen')))")
+        self.assertNotIn("dif-neu", stored)
+        # another person: no marks
+        page.evaluate("HeinzProviders.setChatPerson('socrates')"); page.reload(); page.wait_for_selector("html[data-heinz-chat=ready]", state="attached")
+        self.assertEqual(page.get_attribute("#q", "placeholder"), "Ask Socrates …")
+        self.assertEqual(self.errors, [])
+
     def test_chat_person_row_lists_the_persons_in_order_and_marks_the_current_one(self):
         page = self._chat_person_page()
         page.click(".sl-kragen")
@@ -712,8 +758,8 @@ class PageTest(unittest.TestCase):
         self.assertEqual(page.inner_text(".psw-zeile small"), "Neutral", "no assignment and no choice: the neutral person")
         self.assertFalse(page.is_visible(".psw-liste"))
         page.click(".psw-zeile")
-        self.assertEqual(page.eval_on_selector_all(".psw-item", "els => els.map(e => e.dataset.person)"), ["neutral", "heinz", "wilson", "native"])
-        self.assertEqual(page.eval_on_selector_all(".psw-item b", "els => els.map(e => e.textContent)"), ["Neutral", "Heinz", "Wilson", "Native"])
+        self.assertEqual(page.eval_on_selector_all(".psw-item", "els => els.map(e => e.dataset.person)"), ["neutral", "heinz", "wilson", "socrates", "roleplay", "lecture", "native"])
+        self.assertEqual(page.eval_on_selector_all(".psw-item b", "els => els.map(e => e.textContent)"), ["Neutral", "Heinz", "Wilson", "Socrates", "Role Play", "Lecture", "Native"])
         self.assertEqual(page.locator(".psw-item.on").get_attribute("data-person"), "neutral")
 
     def test_chat_person_choice_changes_prompt_and_tone_from_the_next_message(self):
@@ -801,10 +847,10 @@ class PageTest(unittest.TestCase):
         page.wait_for_selector("html[data-heinz-chat=ready]", state="attached")
         page.click(".sl-kragen"); page.click(".psw-zeile")
         ids = page.eval_on_selector_all(".psw-item", "els => els.map(e => e.dataset.person)")
-        self.assertEqual(ids[:3], ["neutral", "heinz", "wilson"]); self.assertEqual(ids[-1], "native"); self.assertEqual(len(ids), 5)
-        own = ids[3]
+        self.assertEqual(ids[:6], ["neutral", "heinz", "wilson", "socrates", "roleplay", "lecture"]); self.assertEqual(ids[-1], "native"); self.assertEqual(len(ids), 8)   # the own person stands after the extra persons
+        own = ids[6]
         self.assertTrue(own.startswith("own-"))
-        self.assertEqual(page.eval_on_selector_all(".psw-item b", "els => els.map(e => e.textContent)")[3], "karen", "the name as typed last")
+        self.assertEqual(page.eval_on_selector_all(".psw-item b", "els => els.map(e => e.textContent)")[6], "karen", "the name as typed last")
         self.assertEqual(page.inner_text(".psw-item[data-person='%s'] .psw-init" % own), "K")
         page.click("[data-person='%s']" % own)
         self.assertEqual(page.inner_text(".psw-zeile small"), "karen")

@@ -865,3 +865,9 @@ Vorbereitung: `git pull`, `bash start.sh`.
 - Dashboard: Eingabehinweis folgt der Person (Heinz, Wilson, Audit, Code, Kreativ).
 - Eigene Person: Hinweis „Frag {Name} …“.
 
+## Zusatzpersonen im Chat (05.12.2026)
+- Personenwahl im Chat: Neutral, Heinz, Wilson, Sokrates, Role Play, Lecture, eigene Personen, Nativ. Im Dashboard keine neuen Tasten.
+- Eigene Personen „Sokrates“, „Role Play“, „Lecture“ vorher löschen (sonst doppelt in der Liste).
+- Lecture: Text mit Fehlern senden (zum Beispiel „Ich hab gestern den ganzen tag am computer gesessen und dabei viel zuviel kaffe getrunken, das war nich gut.“): geänderte Wörter alt durchgestrichen, neu grün, darunter „N Änderungen“; Kopierknopf kopiert den reinen Text; fehlerfreier Text: „Keine Änderungen“.
+- Role Play: „feedback“ beurteilt dich, nicht die Rolle des Gegenübers; Sokrates antwortet nur mit Fragen.
+
