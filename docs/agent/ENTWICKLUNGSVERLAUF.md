@@ -2235,3 +2235,6 @@ Rückmeldung nach Handytest (Pixel, 03.12.):
 ## 05.12.2026, AIUIheinz-Personen: Heinz v4.3 (Logik vor Ton)
 - `lib/personas.js` (nur `system` von Heinz): Kürze nur „so kurz, wie die Richtigkeit erlaubt“, Stolz auf Logik, falsche Annahmen zuerst benennen, mehrstufige Fragen erst in Schritten lösen, Verachtungsregel nur für Gefühlsfragen; 2.915 Zeichen. Begründung und Testfragen: `docs/PERSONEN.md`. Handytest offen.
 
+## 05.12.2026, AIUIheinz-Personen: Neutrale Person v3 (430 Zeichen)
+- `DEFAULT_CHAT_SYSTEM` in `lib/providers.js` auf fünf Sätze gekürzt (Entscheidung Entwickler: Standard im Chat = größtmögliche Qualität, möglichst wenig Systemprompt); Tests angepasst (Anfang „You are a helpful, knowledgeable assistant“). Handytest: dieselben drei Fragen (Seen, Diesel, Kisten) gegen Nativ vergleichen.
+

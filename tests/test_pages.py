@@ -681,7 +681,7 @@ class PageTest(unittest.TestCase):
             page.wait_for_function("(k) => document.querySelectorAll('#log .msg.a').length >= k && !document.querySelector('#log .msg.a:last-child .cur')", arg=len(fake.requests))
             return fake.requests[-1]
         neutral = ask("What is the capital of Peru?")
-        self.assertTrue(neutral["messages"][0]["content"].startswith("You are a friendly, competent assistant"))
+        self.assertTrue(neutral["messages"][0]["content"].startswith("You are a helpful, knowledgeable assistant"))
         self._pick_person(page, "wilson")
         self.assertEqual(page.evaluate("HeinzProviders.chatPerson()"), "wilson")
         w = ask("Hello Wilson")
@@ -826,7 +826,7 @@ class PageTest(unittest.TestCase):
         page.goto(self.srv.base + "/chat.html")
         page.wait_for_selector("html[data-heinz-chat=ready]", state="attached")
         d = page.evaluate("HeinzProviders.DEFAULT_CHAT_SYSTEM")
-        self.assertTrue(d.startswith("You are a friendly, competent assistant"))
+        self.assertTrue(d.startswith("You are a helpful, knowledgeable assistant"))
         self.assertIn('address the user informally ("du")', d)
         self.assertIn("Always reply in the language of the user's latest message.", d)
 
@@ -3819,7 +3819,7 @@ class PageTest(unittest.TestCase):
         body = lit.requests[-1][1]
         self.assertEqual(body["model"], "gemma4-e4b")
         self.assertEqual(body["messages"][0]["role"], "system")
-        self.assertTrue(body["messages"][0]["content"].startswith("You are a friendly, competent assistant"))
+        self.assertTrue(body["messages"][0]["content"].startswith("You are a helpful, knowledgeable assistant"))
         self.assertEqual(self.ollama.requests, [], "nothing went to Ollama")
         page.click("#mod"); page.wait_for_selector("#sh-model.open")
         self.assertFalse(page.is_visible("#sh-setup"))
