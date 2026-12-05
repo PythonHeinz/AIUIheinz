@@ -17,6 +17,13 @@ Stand 11.11.2026, Beschluss des Entwicklers. Hintergrund: Es hat mehrere Tage ge
 11. **Systemprompt, Ton und Modell des Heinz Chat (seit 13.11.2026, Strang Konfiguration).** Der Heinz Chat hat keine eigene Auswahl und liest weder das Dashboard noch `heinz_active`: Er läuft mit genau einer Konfiguration, der im Dashboard-Menü oder in der Hub-Kachel zugewiesenen, sonst mit der eingebauten Standardkonfiguration (`HeinzProviders.chatConfig()`; Prompt `HeinzProviders.DEFAULT_CHAT_SYSTEM`, Qwen `qwen2.5:3b`, Ton Temperatur 0,6, Top-P 0,9, Top-K 40, Kontext 4096, 2 Threads, Prompt für flüssigen Markdown-Chat ohne Verweigerung und mit offenem „weiß ich nicht“; Arbeitsgrundlage zum Nachjustieren; ein früher im Chat gewähltes Modell in `heinz_chat_default` hat Vorrang). Ein leerer Prompt heißt „keine System-Nachricht“ (Nativ). Die alten Schlüssel `heinz_chat_system` und `heinz_chat_options` werden nicht mehr gelesen (und nicht gelöscht). Threads und Kontext kommen aus der Konfiguration des Chat (`HeinzProviders.chatRuntime`), nicht aus den Arbeitswerten des Dashboards; ohne Laufzeit in der Konfiguration gelten die gespeicherten Arbeitswerte.
 12. **Diagnose:** Das Modellblatt im Heinz Chat zeigt, was Dashboard und Chat zuletzt an Ollama gesendet haben. Stehen dort unterschiedliche Threads oder Kontextwerte, ist das die Fehlerquelle. `ollama ps` am Handy zeigt, ob das Modell geladen bleibt (gleiche ID, Zeitanzeige „UNTIL“).
 
+## Grundsatz: Rolle kostet Wissen (Entwickler, 05.12.2026)
+Je umfangreicher der Systemprompt, der ein kleines Modell in eine Rolle zwingt, desto stärker die Tonalität und desto größer der Verlust an Wissen und Logik. Erfahrung des Entwicklers mit 1B- und 2B-Modellen, am 05.12.2026 mit E4B gemessen (Nativ löste Seen, Diesel und Kisten fehlerfrei, Heinz machte Fehler). Folgen:
+- **Standard im Chat (Neutral):** so wenig Prompt wie möglich, das Modell antwortet wie geliefert (Sprache, „du“, Ehrlichkeit, mehr nicht). Ziel: größtmögliche Qualität.
+- **Heinz, Wilson und eigene Personen:** dürfen ihre Eigenheiten und Fehler behalten, das ist didaktisch gewollt und zeigt den Unterschied. Nicht weiter für Logik verbiegen.
+- **Werkzeuge mit KI-Aufgaben** (Hilfe, Audit, Code): aufgabenbezogener, knapper Text, keine Charakter-Prompts.
+- Jeder Prompttext kostet zusätzlich Startzeit im neuen Chat (rund 65 Token pro Sekunde, Grundzeit 4,4 s; `docs/agent/STAND.md`).
+
 ## Neue Chat-Seite in fünf Zeilen
 ```js
 var PV = HeinzProviders, rt = PV.runtime(provider, model);
