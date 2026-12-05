@@ -19,7 +19,7 @@ Angelegt am 12.11.2026 im Strang AIUIheinz-Fundament (`docs/agent/AUFTRAG_Fundam
 
 | Ort | Inhalt | Art |
 |---|---|---|
-| `lib/*.js` | Bibliotheken (`providers` mit `HeinzCaps`, `store`, `markdown`, `pixel`, `dashboarddata`, `testreihe`, `personas`, `sprache`) | Module, Blätter (importieren nichts), exportieren ihr Objekt und setzen weiter `window.X` |
+| `lib/*.js` | Bibliotheken (`providers` mit `HeinzCaps`, `store`, `markdown`, `pixel`, `dashboarddata`, `testreihe`, `personas`, `sprache`, `begruessung`) | Module, Blätter (importieren nichts), exportieren ihr Objekt und setzen weiter `window.X` |
 | `lib/core.js` | Thema, Sprache, Kopfzeile, Blätter, Hilfen | klassisches Skript im `<head>` (Kopf-Block), `window.Heinz` |
 | `lib/dashboard/*.js` | Dashboard (`dashboard.html`) | Module; `main.js` ist der Einstieg, `failsafe.js` klassisch |
 | `lib/chat/*.js` | Chat (`chat.html`) | Module; `main.js` ist der Einstieg |
@@ -83,7 +83,7 @@ Von einem Skript erzeugt (`python3 tests/modulegraph.py --write`), nicht von Han
 | 0 | `failsafe.js` | – |
 | 0 | `hooks.js` | – |
 | 0 | `state.js` | – |
-| 1 | `i18n.js` | `hooks`, `state` |
+| 1 | `i18n.js` | `base`, `hooks`, `state` |
 | 1 | `sliders.js` | `base` |
 | 2 | `meldungen.js` | `base`, `i18n`, `state` |
 | 2 | `pixelbar.js` | `base`, `i18n`, `state` |
@@ -128,7 +128,7 @@ Von einem Skript erzeugt (`python3 tests/modulegraph.py --write`), nicht von Han
 | 3 | `view.js` | `base`, `i18n`, `meldungen`, `state`, `status` |
 | 4 | `conversations.js` | `base`, `i18n`, `state`, `view` |
 | 5 | `model.js` | `base`, `conversations`, `i18n`, `state`, `view` |
-| 6 | `person.js` | `base`, `conversations`, `i18n`, `model`, `view` |
+| 6 | `person.js` | `base`, `conversations`, `i18n`, `model`, `state`, `view` |
 | 6 | `send.js` | `base`, `conversations`, `i18n`, `model`, `state`, `status`, `view` |
 | 7 | `entwurf.js` | `base`, `meldungen`, `send`, `state` |
 | 8 | `main.js` | `actions`, `base`, `conversations`, `entwurf`, `i18n`, `meldungen`, `model`, `person`, `send`, `state`, `status`, `view`, `wissen` |

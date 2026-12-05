@@ -657,6 +657,54 @@ class PageTest(unittest.TestCase):
         page.click(".psw-zeile")
         page.click("[data-person=%s]" % person)
 
+    def test_greeting_and_input_hint_follow_the_person_in_both_languages_and_never_repeat_at_once(self):
+        page = self._chat_person_page()
+        B = "HeinzBegruessung"
+        for person in ("neutral", "heinz", "wilson"):
+            for ort in ("gruss", "hinweis"):
+                en = page.evaluate("%s.liste('%s','%s','en')" % (B, person, ort)); de = page.evaluate("%s.liste('%s','%s','de')" % (B, person, ort))
+                self.assertEqual((len(en), len(de)), (12, 12), person + ort)
+                self.assertEqual(len(set(en)), 12); self.assertEqual(len(set(de)), 12)
+        # a person without its own list (native, own persons) uses the neutral one; the small modes only have hints
+        self.assertEqual(page.evaluate("%s.liste('native','gruss','en')" % B), page.evaluate("%s.liste('neutral','gruss','en')" % B))
+        self.assertGreaterEqual(len(page.evaluate("%s.liste('code','hinweis','de')" % B)), 4)
+        # own persons: "Ask {name} …"
+        self.assertEqual(page.evaluate("%s.hinweis('own-x','en','Karen')" % B), "Ask Karen …")
+        self.assertEqual(page.evaluate("%s.hinweis('own-x','de','Karen')" % B), "Frag Karen …")
+        # never the same text twice in a row, even if the random source keeps returning the same index
+        seen = page.evaluate("(() => { %s.zufall = () => 0.5; const r = []; for (let i = 0; i < 6; i++) { %s.neu(); r.push(%s.gruss('heinz','en')); } return r; })()" % (B, B, B))
+        for a, b in zip(seen, seen[1:]):
+            self.assertNotEqual(a, b)
+        page.evaluate("%s.zufall = () => 0" % B); page.evaluate("%s.neu()" % B)
+        # the chat shows the greeting and hint of the chosen person; the text stays until the person or conversation changes
+        page.reload(); page.wait_for_selector("html[data-heinz-chat=ready]", state="attached")
+        neutral_g = page.evaluate("HeinzBegruessung.liste('neutral','gruss','en')"); neutral_h = page.evaluate("HeinzBegruessung.liste('neutral','hinweis','en')")
+        self.assertIn(page.inner_text("#log .empty b"), neutral_g)
+        self.assertIn(page.get_attribute("#q", "placeholder"), neutral_h)
+        page.evaluate("HeinzBegruessung.zufall = () => 0.99")
+        self._pick_person(page, "heinz")
+        self.assertIn(page.inner_text("#log .empty b"), page.evaluate("HeinzBegruessung.liste('heinz','gruss','en')"))
+        self.assertIn(page.get_attribute("#q", "placeholder"), page.evaluate("HeinzBegruessung.liste('heinz','hinweis','en')"))
+        before = page.inner_text("#log .empty b")
+        page.evaluate("Heinz.setLang('de')")   # German: another list
+        self.assertIn(page.inner_text("#log .empty b"), page.evaluate("HeinzBegruessung.liste('heinz','gruss','de')"))
+        self.assertIn(page.get_attribute("#q", "placeholder"), page.evaluate("HeinzBegruessung.liste('heinz','hinweis','de')"))
+        self.assertNotEqual(before, page.inner_text("#log .empty b"))
+
+    def test_dashboard_input_hint_follows_the_person_and_the_language(self):
+        page = self.new_page()
+        FakeOllama(page)
+        page.goto(self.srv.base + "/dashboard.html")
+        B = "HeinzBegruessung"
+        ph = lambda: page.get_attribute("#query", "placeholder")
+        self.assertIn(ph(), page.evaluate("%s.liste('heinz','hinweis','en')" % B))   # the app starts on Heinz
+        page.click("#mode-bar [data-mode=wilson]")
+        self.assertIn(ph(), page.evaluate("%s.liste('wilson','hinweis','en')" % B))
+        page.click("#mode-bar [data-mode=code]")
+        self.assertIn(ph(), page.evaluate("%s.liste('code','hinweis','en')" % B))
+        page.click("#lang-btn")
+        self.assertIn(ph(), page.evaluate("%s.liste('code','hinweis','de')" % B))
+
     def test_chat_person_row_lists_the_persons_in_order_and_marks_the_current_one(self):
         page = self._chat_person_page()
         page.click(".sl-kragen")
@@ -1678,7 +1726,7 @@ class PageTest(unittest.TestCase):
         self.assertEqual(c["tone"], {"temperature": 0.6, "top_p": 0.9, "top_k": 40})
         self.assertEqual(c["runtime"], {"ctx": 4096, "threads": 2})
         self.assertEqual(c["prompt"], page.evaluate("HeinzProviders.DEFAULT_CHAT_SYSTEM"))
-        for word in ("friendly, competent", "never invent facts", "do not clearly recognize", "tables"):
+        for word in ("helpful, knowledgeable", "never invent facts", "do not know something", "step by step"):
             self.assertIn(word, c["prompt"].lower(), word)
         # an assigned configuration replaces it; deleting the assigned one brings the default back
         page.evaluate("HeinzProviders.saveConfig({name: 'Nat', provider: 'ollama', model: 'gemma2:2b', person: 'native', prompt: '', tone: null, stop: []})")

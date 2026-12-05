@@ -859,3 +859,9 @@ Vorbereitung: `git pull`, `bash start.sh`.
 - [ ] Chat, Seitenleiste, Person: Karen steht zwischen Wilson und Nativ mit dem Buchstaben K. Wählen, eine Frage stellen: Karen antwortet im Ton des Prompts.
 - [ ] Export einer Unterhaltung mit Karen: Antworten tragen den Namen „Karen“.
 - [ ] Dashboard, Liste: „Laden“ setzt Prompt und Ton ins Dashboard; „Löschen“ (zweimal tippen) entfernt die Person; im Chat ist sie weg und die Wahl springt auf Neutral.
+
+## Begrüßung und Eingabehinweis (05.12.2026)
+- Chat: leeres Fenster zeigt eine Begrüßung, das Eingabefeld einen Hinweis. Person wechseln (Neutral, Heinz, Wilson, eigene): Texte passen zur Person. Neue Unterhaltung: neuer Text. EN/DE umschalten: Texte in der Sprache.
+- Dashboard: Eingabehinweis folgt der Person (Heinz, Wilson, Audit, Code, Kreativ).
+- Eigene Person: Hinweis „Frag {Name} …“.
+
