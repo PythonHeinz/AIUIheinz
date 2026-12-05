@@ -5,7 +5,7 @@ titel_de: Sichern, Umziehen und Speicher von App und Browsertab
 titel_en: Back up, move and the storage of app and browser tab
 stand: 2026-12-01 (Version 1.0)
 status: beta
-pfad: Heinz Dashboard › App › Info, Sicherung, Update
+pfad: Dashboard › App › Info, Sicherung, Update
 voraussetzungen: [A2, A3]
 tags: [sicherung, speicher, umzug]
 ---

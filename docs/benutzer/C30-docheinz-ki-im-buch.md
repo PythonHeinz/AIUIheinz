@@ -23,7 +23,7 @@ Wenn du eine schwere Stelle verstehen oder ein langes Kapitel kurz erfassen will
 ## Voraussetzungen
 
 - Ein Buch in docHeinz (C18).
-- Eine laufende Engine mit einem Modell (Ollama oder LiteRT-LM) und ein im Heinz Dashboard gewähltes Modell oder eine Konfiguration.
+- Eine laufende Engine mit einem Modell (Ollama oder LiteRT-LM) und ein im Dashboard gewähltes Modell oder eine Konfiguration.
 
 ## Schritte
 
@@ -41,7 +41,7 @@ Es erscheint eine Antwort in einem Blatt; bei einem Online-Modell steht darüber
 
 | Symptom | Ursache | Lösung |
 |---|---|---|
-| „Kein Modell gewählt“ | Im Dashboard ist nichts aktiv | im Heinz Dashboard ein Modell wählen (C8) |
+| „Kein Modell gewählt“ | Im Dashboard ist nichts aktiv | im Dashboard ein Modell wählen (C8) |
 | „Dieses Modell ist online und Online ist ausgeschaltet“ | Online-Modell ohne Freigabe | lokales Modell wählen oder „Online erlauben“ (C9) |
 | „Das Modell hat nicht geantwortet“ | Engine läuft nicht | Ollama oder LiteRT-LM starten (B12) |
 | „Der Abschnitt war lang; nur der erste Teil wurde verwendet“ | Stelle zu lang für den Kontext | kürzere Stelle markieren |

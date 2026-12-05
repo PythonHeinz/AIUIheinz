@@ -8,7 +8,7 @@ Die ganze Web-App läuft auf **ES-Modulen ohne Build** (`<script type="module">`
 ## Ausgangslage (Stand `4c47d71`, 12.11.2026, geprüft im Root-Strang)
 - Kein `type="module"`, kein `export`, kein `import` im ganzen Repo. Alle 28 JS-Dateien sind klassische Skripte mit Namensraum an `window` (`Heinz`, `HeinzStore`, `HeinzProviders`, `HeinzCaps`, `HeinzMarkdown`, `HeinzDashboardData`, `HeinzSeries`; `personas.js` hängt an `HeinzProviders`).
 - `dashboard.html`: 19 Dateien `lib/dashboard/*.js` (282 Namen auf oberster Ebene, **gemeinsam genutzter veränderlicher Zustand** wie `settings`, `chatHistory`, `generating`, `currentAbortController` in `state.js`), zwei Inline-Skripte, 0 Inline-Handler. Schritt 6 (Inline-Handler → `data-click`/`data-input`/`data-change` plus `ACTIONS` in `lib/dashboard/actions.js`) ist erledigt; die Fassade `HeinzDashboard` ist der feste Zugriff der Tests (132 Stellen in `tests/test_pages.py`).
-- `chat.html` (Heinz Chat): ein Inline-Skript (rund 26 KB, 73 Namen), 2 Inline-Handler, lädt `core`, `providers`, `store`.
+- `chat.html` (Chat): ein Inline-Skript (rund 26 KB, 73 Namen), 2 Inline-Handler, lädt `core`, `providers`, `store`.
 - `index.html` und `tools/*`: `lib/core.js` plus ein Inline-Skript, 0 bis 1 Inline-Handler. `hub.html` nur Inline.
 - `lab.html`, `sheet.html`, `vitals.html`: nur Inline-Skript, laden keine `lib/`-Dateien, 35 Inline-Handler, rufen Ollama direkt auf (Ausnahme in `tests/test_rules.py`).
 - `server.py` liefert `.js` als `text/javascript` (Pflicht für Module, ist gesetzt). `sw.js`: Netz zuerst, Cache als Rückfall; Module werden automatisch mitgecacht.
@@ -41,10 +41,10 @@ Ein Modul läuft **nach** dem Seitenaufbau und nach allen klassischen Skripten u
 4. Fassade `HeinzDashboard` und `ACTIONS` bleiben das feste Gegenstück für die Tests; `tests/test_pages.py` darf sich **nicht** ändern müssen (außer Wartezeit auf `HeinzDashboard.ready`). Wenn ein Test geändert werden muss, ist das ein Befund und gehört in den Verlauf.
 5. Test: neuer Regeltest in `tests/test_rules.py`: Seite lädt Einstiegsmodul, kein klassisches Skript unter `lib/dashboard/`, keine freien Globalnamen zwischen den Dateien (Prüfung zum Beispiel, indem jede Datei einzeln in einer leeren Seite importiert wird und sich ohne Fehler laden lässt, soweit ihre Importe es zulassen).
 
-### Schritt 2 – Heinz Chat: `chat.html` zum Modul
+### Schritt 2 – Chat: `chat.html` zum Modul
 1. Das Inline-Skript (26 KB) in `lib/chat/*.js` zerlegen (Vorschlag: `state`, `i18n`, `messages`, `conversations`, `send`, `model`, `main`), gleiche Regeln wie Schritt 1. Die zwei Inline-Handler durch `data-click` plus Tabelle ersetzen (wie im Dashboard).
 2. Schnittstellen zum Dashboard bleiben unverändert: `HeinzProviders` (`runtime`, `activeModel`, `chatSystemFor`, `chatSamplingFor`), die Schlüssel `heinz_active`, `heinz_chat_system`, `heinz_chat_options`, `heinz_slim_chats` (über `HeinzStore`), `data-heinz-chat=ready`.
-3. Wo Heinz Chat und Dashboard dasselbe tun (Markdown, Nachrichten zeichnen, Unterhaltungsliste, Modellblatt), prüfen, ob eine gemeinsame Datei unter `lib/` entsteht; **nur festhalten** (`docs/MODULE.md`, Abschnitt „Gemeinsames“), nicht in diesem Auftrag zusammenführen, wenn das Verhalten oder Aussehen berührt wird.
+3. Wo Chat und Dashboard dasselbe tun (Markdown, Nachrichten zeichnen, Unterhaltungsliste, Modellblatt), prüfen, ob eine gemeinsame Datei unter `lib/` entsteht; **nur festhalten** (`docs/MODULE.md`, Abschnitt „Gemeinsames“), nicht in diesem Auftrag zusammenführen, wenn das Verhalten oder Aussehen berührt wird.
 
 ### Schritt 3 – Hub und Tool-Seiten
 `index.html`, `hub.html`, `tools/setup`, `tools/models`, `tools/filter`, `tools/scan`, `tools/studio`, `tools/design/*`: Inline-Skript zu `type="module"` (bei kleinen Seiten reicht das, wenn sie keine Funktionen an `window` erwarten), den einen Inline-Handler in `tools/design/index.html` ersetzen. `tools/design/index.html` bleibt ein lebender Katalog; prüfen, dass er nach dem Umbau weiter alle Bausteine zeigt.
@@ -78,7 +78,7 @@ Reihenfolge nach dem Graphen, vermutlich: `lib/markdown.js`, `lib/pixel.js`, `li
 - Mutationstest je neuer Regel (Regel ausschalten oder Fehler einbauen, Test muss rot werden).
 
 ## Handytest (vom Entwickler, nach Schritt 1, 2 und 4 jeweils kurz; Anleitung am Ende des Strangs)
-Installierte App und normaler Browsertab, je nach hartem Neuladen: Dashboard öffnet, Modell laden und antworten, Regler, Unterhaltungen bleiben erhalten (Speicher), „In den Chat übernehmen“, Heinz Chat öffnet und antwortet, Hub-Kacheln, Update-Knopf. Die Zeit bis zur ersten Antwort darf nicht schlechter werden (4 bis 6 s auf beiden Seiten, Stand 11.11.2026).
+Installierte App und normaler Browsertab, je nach hartem Neuladen: Dashboard öffnet, Modell laden und antworten, Regler, Unterhaltungen bleiben erhalten (Speicher), „In den Chat übernehmen“, Chat öffnet und antwortet, Hub-Kacheln, Update-Knopf. Die Zeit bis zur ersten Antwort darf nicht schlechter werden (4 bis 6 s auf beiden Seiten, Stand 11.11.2026).
 
 ## Grenzen
 - Kein Umbau von Aussehen, Texten, Verhalten, Schlüsseln, `server.py` (Ausnahme: nichts nötig), `lib/capabilities.json`, Modellregeln.

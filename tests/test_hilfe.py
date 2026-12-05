@@ -62,7 +62,7 @@ class HilfePageTests(unittest.TestCase):
         page.wait_for_selector("html[data-hilfe=ready]")
         page.evaluate("window.Heinz.setLang('de')")
         self.assertGreaterEqual(page.locator("#vorschlaege .pill").count(), 4)
-        page.fill("#q", "Wie weise ich dem Heinz Chat eine Konfiguration zu?")
+        page.fill("#q", "Wie weise ich dem Chat eine Konfiguration zu?")
         page.click("#go")
         page.wait_for_selector(".hl-k.top")
         self.assertEqual(page.locator(".hl-k.top .hl-id").inner_text(), "C4")

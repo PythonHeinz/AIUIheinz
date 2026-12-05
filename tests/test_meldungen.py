@@ -138,7 +138,7 @@ ERLEDIGE_C = "(id) => import('/lib/chat/meldungen.js').then((m) => m.erledige(id
 
 
 class ChatBellTests(unittest.TestCase):
-    """Heinz Chat (Schritt 3, 01.12.2026): gleiche Glocke; Fragen und „Engine nicht erreichbar“ bleiben Band. Nur simuliert."""
+    """Chat (Schritt 3, 01.12.2026): gleiche Glocke; Fragen und „Engine nicht erreichbar“ bleiben Band. Nur simuliert."""
 
     @classmethod
     def setUpClass(cls):

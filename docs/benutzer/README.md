@@ -10,11 +10,11 @@ Zielgruppe: Neulinge ohne Programmierkenntnisse, aber mit einem Android-Handy. S
 |---|---|---|
 | A Verstehen | Was die App ist, wie alles zusammenhängt, Datenschutz, Begriffe, Rundgang | A1 bis A7 |
 | B Inbetriebnahme | Termux, Ollama, Start, Alltag, Aktualisieren, Fehlersuche | B1 bis B12 |
-| C Anwendungsfälle | Aufgaben im Heinz Chat und im Heinz Dashboard | C1 bis C25 und C26, C27 (ergänzt 01.12.2026: Bilder erzeugen, Wissen-Schalter), C28 bis C34 (Werkzeuge docHeinz und WikiHeinz, mit C18 und C19), C35 (AVprompt), C36 (heinzPAD), C42 (heinzPAD: vom Beat zum Song), C15 (Sheet), C17 (Convert2), C39 (Bildstudio), C40 (Frag Heinz und Handbuch), C41 (tunaHeinz). ReHeinz (C37, C38) ist eine eigene App mit eigenem Repo und gehört nicht zu dieser Dokumentation (Beschluss des Entwicklers, 03.12.2026) |
+| C Anwendungsfälle | Aufgaben im Chat und im Dashboard | C1 bis C25 und C26, C27 (ergänzt 01.12.2026: Bilder erzeugen, Wissen-Schalter), C28 bis C34 (Werkzeuge docHeinz und WikiHeinz, mit C18 und C19), C35 (AVprompt), C36 (heinzPAD), C42 (heinzPAD: vom Beat zum Song), C15 (Sheet), C17 (Convert2), C39 (Bildstudio), C40 (Frag Heinz und Handbuch), C41 (tunaHeinz). ReHeinz (C37, C38) ist eine eigene App mit eigenem Repo und gehört nicht zu dieser Dokumentation (Beschluss des Entwicklers, 03.12.2026) |
 | D Nachschlagen | Referenz (Kacheln, Parameter, Modelle, Glossar) | D1 bis D9 (zuletzt) |
 | E Hintergrund | Arbeitsprinzip, Grenzen, FAQ | E1 bis E4 (nach Bedarf) |
 
-Die erste Fassung konzentriert sich auf **Hub, Heinz Chat und Heinz Dashboard**.
+Die erste Fassung konzentriert sich auf **Hub, Chat und Dashboard**.
 
 ## Drei Themenarten
 
@@ -49,7 +49,7 @@ Dateiname: `<id>-<kurzname>.md`, zum Beispiel `A1-was-ist-heinz-ui.md`. Jede Dat
 2. Pfade in der App immer so: `Bereich › Ansicht › Element`, zum Beispiel `Hub › Einrichten › Konfigurationen`. Keine internen Dateinamen im Fließtext (die stehen in Teil D, Technik).
 3. Aufgaben haben nummerierte Schritte. Jeder Schritt hat **eine Handlung und das erwartete Ergebnis** („Du siehst …“).
 4. Fachwörter beim ersten Auftreten erklären; Glossar siehe D9.
-5. Begriffe wie im Projekt: „Heinz Chat“, „Heinz Dashboard“, „Unterhaltung“, „Chatmenü“. „Chat“ steht nie allein.
+5. Begriffe wie im Projekt: „Chat“, „Dashboard“, „Unterhaltung“, „Chatmenü“. „Chat“ steht nie allein.
 6. **Jedes Kapitel ist in sich abgeschlossen.** Keine Sätze, die nur im Zusammenhang des ganzen Handbuchs verständlich sind. Verweise nur über ids und `voraussetzungen`.
 7. Nichts Persönliches: keine Pfade mit Benutzernamen, keine Schlüssel, keine Namen Dritter.
 

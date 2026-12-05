@@ -10,8 +10,8 @@ IndexedDB einführen, wie in `docs/KONZEPT.md` 20 und `docs/SCHNITTSTELLEN.md` 1
 2. **Zuerst klären (Entwickler kurz fragen, 2 bis 3 Sätze Vorschlag):** welche Schlüssel nach IndexedDB wandern (`heinz_chats`, `heinz_series`, Prüfprotokolle; Schlüssel für Anbieter bleiben getrennt und nie in Exporten ohne Haken), Aufbau der Speicher (Objektspeicher je Art), Umgang mit Quote und `navigator.storage.persist()`.
 3. **Schicht bauen** (`lib/store.js` o. ä., asynchrone API): lesen, schreiben, löschen, Liste, Export, Import. Wenn IndexedDB nicht verfügbar ist (private Fenster, Fehler), **Rückfall auf `localStorage` mit sichtbarem Hinweis**, nicht stilles Verlieren.
 4. **Migration:** Beim ersten Start mit der neuen Version vorhandene `localStorage`-Daten kopieren, **erst nach erfolgreicher Prüfung** (Anzahl und Stichprobe) die alten Einträge markieren, nicht sofort löschen (Rückweg offen halten; endgültig löschen erst nach Freigabe in einer späteren Version).
-5. **Sicherung und Wiederherstellung** (bestehende Funktionen in `dashboard.html` und Heinz Chat) auf die neue Schicht umstellen; Export/Import bleiben kompatibel mit alten Sicherungsdateien.
-6. **Seiten umstellen:** Heinz Chat und Dashboard lesen und schreiben über die Schicht. Bedienung des Dashboards darf nicht spürbar langsamer werden (Wartezeiten messen, nur simuliert).
+5. **Sicherung und Wiederherstellung** (bestehende Funktionen in `dashboard.html` und Chat) auf die neue Schicht umstellen; Export/Import bleiben kompatibel mit alten Sicherungsdateien.
+6. **Seiten umstellen:** Chat und Dashboard lesen und schreiben über die Schicht. Bedienung des Dashboards darf nicht spürbar langsamer werden (Wartezeiten messen, nur simuliert).
 7. **Tests:** Playwright mit echtem IndexedDB (Chromium): Schreiben, Neuladen, Migration aus altem `localStorage`, Rückfall, Export und Import; Mutation (Migration ohne Kopie) wird erkannt.
 8. **Handytest** in `docs/HANDYTEST.md` eintragen: Daten bleiben nach Neustart von Termux und Browser erhalten; Quote und `persist` am Gerät prüfen (offene Annahme aus SCHNITTSTELLEN 16).
 

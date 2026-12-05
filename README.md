@@ -8,8 +8,8 @@ Arbeitsweise, Stand und Regeln für Entwicklung mit Claude-Strängen: `docs/agen
 | Datei | Zweck |
 |---|---|
 | `index.html` | Hub (Startseite der App: Chat, Werkzeuge, Einrichten, Ollama-Status, Version); `hub.html` leitet nur dorthin weiter |
-| `chat.html` | Heinz Chat: ruhige Seite für Gespräche mit dem gewählten Modell |
-| `dashboard.html` | Heinz Dashboard: Modi, alle Parameter manuell, Tempo-Test, Testreihen |
+| `chat.html` | Chat: ruhige Seite für Gespräche mit dem gewählten Modell |
+| `dashboard.html` | Dashboard: Modi, alle Parameter manuell, Tempo-Test, Testreihen |
 | `tools/filter/` | Filter: Einträge einzeln vom Modell nach Regel bewerten lassen (Nachfolger des Data Lab) |
 | `sheet.html` | Tabelle per Befehl: Modell übersetzt nur in JSON, Code zählt und ändert |
 | `vitals.html` | Akku, Temperatur, RAM, Verlauf, Ollama-Tempotest |

@@ -37,7 +37,7 @@ Konzeptdokument des Strangs AIUIheinz-Personen (wieder aktiv seit 04.12.2026, En
 1. **Eine gemeinsame Datenquelle** für alle Personen (statt `personas.js` und `modes.json`): Ja. Später als Auftrag (Fundament).
 2. **Eigene Personen** als speicherbares Objekt (Name, Prompt, Ton, Farbe; Beispielsatz und Probelauf im Editor): Ja.
 3. **Personenwahl im Chat** ändert nur Prompt und Ton, das Modell bleibt das der Chat-Konfiguration; Auswahl: Neutral, Heinz, Wilson, eigene; kein freies Prompt-Feld im Chat: Ja.
-4. **Namen:** „Heinz Chat“ wird „Chat“, „Heinz Dashboard“ wird „Dashboard“ in allen Texten (Hub, Handbuch, Tests, `BEGRIFFE.md`, Projektanweisung): Ja, eigener Auftrag, nicht sofort.
+4. **Namen:** „Heinz Chat“ wird „Chat“, „Heinz Dashboard“ wird „Dashboard“ in allen Texten (Hub, Handbuch, Tests, `BEGRIFFE.md`, Projektanweisung): Ja, eigener Auftrag, nicht sofort. **Gebaut 05.12.2026** (ohne Projektanweisung, die der Entwickler im Claude-Projekt selbst anpasst).
 5. **Wilson neu schreiben:** Ja, Entwurf in Abschnitt 6 (nur Text, nicht eingebaut).
 6. **Neutrale Chat-Person:** Ja, Entwurf in Abschnitt 6.
 7. **Eingabehinweis** richtet sich nach der Person („Frag Wilson …“, „Frag Heinz …“, für die übrigen Personen etwas Passendes), keine Eile. Dazu die wechselnde Begrüßung (Abschnitt 7).

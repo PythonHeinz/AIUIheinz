@@ -27,9 +27,9 @@ Zur Pflege deiner Konfigurationen.
 ## Schritte
 
 1. **Umbenennen:** Tippe auf den Namen der Konfiguration („Zum Umbenennen tippen“). Du siehst: ein Eingabefeld. Mit Enter speicherst du, mit Escape brichst du ab.
-2. **Inhalt ändern:** Tippe auf „Jetzt parametrieren“. Du siehst: das Heinz Dashboard mit dieser Konfiguration geladen. Ändere, was du willst (C7), und speichere mit „Speichern (überschreiben)“ (C3).
+2. **Inhalt ändern:** Tippe auf „Jetzt parametrieren“. Du siehst: das Dashboard mit dieser Konfiguration geladen. Ändere, was du willst (C7), und speichere mit „Speichern (überschreiben)“ (C3).
 3. **Löschen:** Tippe in der Karte auf das Löschen-Symbol. Du siehst: „Wirklich löschen?“. Tippe noch einmal. Die Konfiguration ist weg.
-4. **Standardkonfiguration:** Sie ist eingebaut und nicht löschbar („eingebaut, nicht löschbar“). Ändern geht nur über einen Umweg: parametrieren, unter neuem Namen speichern und diese dem Heinz Chat zuweisen (C4).
+4. **Standardkonfiguration:** Sie ist eingebaut und nicht löschbar („eingebaut, nicht löschbar“). Ändern geht nur über einen Umweg: parametrieren, unter neuem Namen speichern und diese dem Chat zuweisen (C4).
 
 ## Woran du erkennst, dass es geklappt hat
 
@@ -39,7 +39,7 @@ Die Liste zeigt den neuen Namen, die geänderten Werte oder die Konfiguration is
 
 | Symptom | Ursache | Lösung |
 |---|---|---|
-| Gelöscht, aber der Heinz Chat läuft noch damit | war zugewiesen | Nach dem Löschen gilt wieder die Standardkonfiguration (zu prüfen) |
+| Gelöscht, aber der Chat läuft noch damit | war zugewiesen | Nach dem Löschen gilt wieder die Standardkonfiguration (zu prüfen) |
 | „Diese Konfiguration gibt es nicht mehr.“ | gelöscht, während die Seite offen war | Seite neu laden |
 
 ## Auch gesucht als

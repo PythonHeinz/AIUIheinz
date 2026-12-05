@@ -8,7 +8,7 @@ Das lokale Wissen (Wikipedia aus der ZIM, „Mein Wiki“, später Bücher aus d
 ## Entscheidungen des Entwicklers (26.11.2026)
 1. **Module ziehen um, keine Fassade.** Die reinen Module von WikiHeinz (`tools/wikiheinz/mod/`: `db`, `eigene`, `frage`, `import`, `quelle`, `schluessel`, `speicher`, `suche`, `volltext`, `zip`) wandern nach **`lib/wissen/`**. WikiHeinz wird Nutzer davon (Importe angepasst, Tests laufen unverändert grün). Grund: Das Fundament darf nicht von einem Werkzeug abhängen, jede App soll einzeln exportierbar bleiben. **Die IndexedDB behält den Namen `heinz_wikiheinz`** (kein erneuter Import der 4,6 Mio. Einträge, am Handy ca. 1,5 Stunden); neue Quellen dürfen eigene Stores bekommen, Umbenennung nur mit Migration und Rückfrage.
 2. **Eigener Strang AIUIheinz-Wissen** (dieser), allein am Fundament. Chat-Strang ruht (es gibt keinen laufenden; `lib/chat` ist frei).
-3. **Der Haken „Wissen nutzen“ kommt nicht in den Heinz Chat**, sondern als **Feld der Konfiguration** (Dashboard setzt, Heinz Chat liest nur, wie bei Laufzeit und Person). Standard aus. Das Konfigurationsformat bekommt ein **optionales** Feld `wissen` (z. B. `{ an: true, quellen: [...], begriffe: 'app'|'modell' }`); ältere Dateien bleiben gültig (Format-Version nur anheben, wenn der Import ältere Dateien sonst ablehnt), Modelfile-Export und LM-Studio-Vorlage ignorieren das Feld.
+3. **Der Haken „Wissen nutzen“ kommt nicht in den Chat**, sondern als **Feld der Konfiguration** (Dashboard setzt, Chat liest nur, wie bei Laufzeit und Person). Standard aus. Das Konfigurationsformat bekommt ein **optionales** Feld `wissen` (z. B. `{ an: true, quellen: [...], begriffe: 'app'|'modell' }`); ältere Dateien bleiben gültig (Format-Version nur anheben, wenn der Import ältere Dateien sonst ablehnt), Modelfile-Export und LM-Studio-Vorlage ignorieren das Feld.
 4. **Suchbegriffe standardmäßig von der App (Code)**, nicht vom Modell (jeder Modellaufruf kostet am Handy 0,8 bis 1,9 Token/s mit Ollama). **Rückfall auf das Modell**, wenn die App keinen Treffer findet; „Modell“ als wählbare Option für Fremdsprache und Umschreibungen. Wie oft der Rückfall greift, misst der Entwickler am Handy (Handytest-Abschnitt, Messwert in den Entwurf).
 
 ## Aufgaben in dieser Reihenfolge (jede Stufe pushen und abnehmen lassen)
@@ -24,9 +24,9 @@ Das lokale Wissen (Wikipedia aus der ZIM, „Mein Wiki“, später Bücher aus d
 - Regel: Die empfangende App **fragt den Nutzer** („Ins Wiki aufnehmen?“), erst danach wird übernommen und der Eintrag gelöscht; nie automatisch schreiben.
 - Gemeinsamer Schlüssel in `HeinzStore` ist Fundament: Mini-Commit mit Test, vorher kurz melden.
 
-**Stufe 3: Konfiguration und Heinz Chat.**
+**Stufe 3: Konfiguration und Chat.**
 - Feld `wissen` in Konfiguration (Dashboard-Menü „Konfiguration“: Schalter „Wissen nutzen“, Quellenwahl, „Suchbegriffe: App / Modell“); Hub-Kachel „Konfigurationen“ zeigt es lesend; Export und Import erweitert; Test.
-- Heinz Chat: Hat die zugewiesene Konfiguration `wissen.an`, läuft vor dem Senden `kontext()`; die Auszüge gehen als nummerierter Zusatz in den Systemtext („nutze sie, zitiere [n]; ohne passenden Auszug sage das und antworte nur, wenn du sicher bist, und kennzeichne es als Einschätzung“), **Quellenchips** unter der Antwort (Titel, Link, Lizenz), in der Unterhaltung gespeichert. Statusring und Phasen („suche … lese … antworte“) wie in WikiHeinz. Der Chat bleibt ohne Auswahl und ohne eigene Schalter (Beschluss 13.11.).
+- Chat: Hat die zugewiesene Konfiguration `wissen.an`, läuft vor dem Senden `kontext()`; die Auszüge gehen als nummerierter Zusatz in den Systemtext („nutze sie, zitiere [n]; ohne passenden Auszug sage das und antworte nur, wenn du sicher bist, und kennzeichne es als Einschätzung“), **Quellenchips** unter der Antwort (Titel, Link, Lizenz), in der Unterhaltung gespeichert. Statusring und Phasen („suche … lese … antworte“) wie in WikiHeinz. Der Chat bleibt ohne Auswahl und ohne eigene Schalter (Beschluss 13.11.).
 - Tests: simulierter Ollama, mit und ohne Treffer, Konfiguration ohne `wissen` unverändert.
 
 **Stufe 4 (nur auf Zuruf, einzeln, andere Stränge oder Anschlussaufträge):**

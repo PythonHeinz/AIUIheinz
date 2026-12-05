@@ -2238,3 +2238,6 @@ Rückmeldung nach Handytest (Pixel, 03.12.):
 ## 05.12.2026, AIUIheinz-Personen: Neutrale Person v3 (430 Zeichen)
 - `DEFAULT_CHAT_SYSTEM` in `lib/providers.js` auf fünf Sätze gekürzt (Entscheidung Entwickler: Standard im Chat = größtmögliche Qualität, möglichst wenig Systemprompt); Tests angepasst (Anfang „You are a helpful, knowledgeable assistant“). Handytest: dieselben drei Fragen (Seen, Diesel, Kisten) gegen Nativ vergleichen.
 
+## 05.12.2026, AIUIheinz-Personen: Schritt 4, Umbenennung „Chat“ und „Dashboard“
+- „Heinz Chat“ heißt jetzt „Chat“ und „Heinz Dashboard“ „Dashboard“ in Oberfläche (EN und DE), Hub-Kacheln, Seitentiteln, Kommentaren, Tests, Handbuch, Hilfetexten und Dokumenten (925 Stellen in 138 Dateien, ein Skript mit festem Muster). Ausgenommen: Archiv, dieser Verlauf (Geschichte), `ANFRAGE_Namen_Chat_Dashboard.md`. „Heinz UI“ bleibt Marke, „Heinz“ bleibt Name der Person. Code-Namen (`heinz_chat_*`, `HeinzDashboard`) und Strangnamen (`AIUIheinz-Chat`) unverändert. `BEGRIFFE.md` von Hand. Die **Projektanweisung** im Claude-Projekt nennt die alten Namen noch; der Entwickler passt sie an.
+

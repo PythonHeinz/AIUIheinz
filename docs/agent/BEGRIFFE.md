@@ -7,8 +7,8 @@ Festgelegt am 12.11.2026 (Strang AIUIheinz-Aufraeumen, Wunsch des Entwicklers). 
 | Begriff | Bedeutung | Nicht mehr sagen |
 |---|---|---|
 | **Strang** (mit Namen: „AIUIheinz-Chat“, „AIUIheinz-Menu“ …) | Ein Agent-Chat im Claude-Projekt mit eigenem Auftrag. Das Register steht in `STAND.md`. Der Strang „Root“ (Name `AIUIheinz`) macht Konzept und Querprüfung. | „der Chat“, „Chat-Strang“ (stattdessen „Strang AIUIheinz-Chat“) |
-| **Heinz Chat** | Die schlanke Seite `chat.html` (ruhige Leseseite, Modell und Unterhaltungen im Schnellblatt). | „Chat-Seite“ |
-| **Heinz Dashboard** (kurz: Dashboard) | Die Seite `dashboard.html`: Modi, Regler, Tempo-Test, Testreihen; bisher „Heinz UI“ oder „Chat-Seite“ genannt. | „Chat-Seite“, „Chat“ |
+| **Chat** (Seite; bis 05.12.2026 „Heinz Chat“) | Die schlanke Seite `chat.html` (ruhige Leseseite, Modell und Unterhaltungen im Schnellblatt). „Heinz“ ist nur noch der Name der Person, nie der Seite. | „Heinz Chat“, „Chat-Seite“ |
+| **Dashboard** (Seite; bis 05.12.2026 „Heinz Dashboard“) | Die Seite `dashboard.html`: Personen, Regler, Tempo-Test, Testreihen, Konfigurationen, eigene Personen; früher „Heinz UI“, „Prüfstand“ oder „Chat-Seite“ genannt. | „Heinz Dashboard“, „Chat-Seite“, „Chat“ |
 | **Unterhaltung** | Ein gespeicherter Gesprächsverlauf in der App (früher „Chat“, „Chats“; Code: `heinz_chats`). | „Chat“, „Chatliste“ |
 | **Chatmenü** | Nur das Menü des Dashboards (Sheet mit Unterseiten). | „Chat-Menü“ für anderes |
 
@@ -28,11 +28,11 @@ Festgelegt am 12.11.2026 (Strang AIUIheinz-Aufraeumen, Wunsch des Entwicklers). 
 | **Kontextfenster** | Wie viel Text das Modell auf einmal behält (`num_ctx`, Regler unter „Laufzeit“). |
 | **Quelltext** | Das Zusatzfeld über dem Eingabefeld (Audit braucht ihn zwingend). Früher „Kontext“; das Wort „Kontext“ steht allein nirgends mehr. |
 | **Letzter Stand** (Arbeitsname) | Der zuletzt geänderte Prompt und Ton einer Person für ein Modell. Die App legt ihn selbst ab, sobald du zurücksetzt, Person oder Modell wechselst oder die App neu startest; es gibt immer nur einen je Person und Modell. Knopf „Letzten Stand laden“ holt ihn zurück. Nicht zu verwechseln mit **Konfiguration**. |
-| **Konfiguration** (seit 13.11.2026) | Vom Nutzer benannt gespeichert: Engine, Modell, Person als Ausgangspunkt, Prompt, Ton und Laufzeit (Abbild). Speichern und Laden im Dashboard (Menü „Konfiguration“), verwalten auf der Startseite unter Einrichten (Kachel „Konfigurationen“), eine davon dem Heinz Chat zuweisen. Keine Höchstzahl. **Export** = Konfiguration als Datei außerhalb der App (enthält den Modellnamen), **Import** = Datei wieder laden. |
+| **Konfiguration** (seit 13.11.2026) | Vom Nutzer benannt gespeichert: Engine, Modell, Person als Ausgangspunkt, Prompt, Ton und Laufzeit (Abbild). Speichern und Laden im Dashboard (Menü „Konfiguration“), verwalten auf der Startseite unter Einrichten (Kachel „Konfigurationen“), eine davon dem Chat zuweisen. Keine Höchstzahl. **Export** = Konfiguration als Datei außerhalb der App (enthält den Modellnamen), **Import** = Datei wieder laden. |
 | **Zuordnung** (seit 13.11.2026) | Verbindung Modell → Konfiguration, im Dashboard-Menü („Dem Modell zuordnen“). Das Modell lädt mit dieser Konfiguration (Person, Prompt, Ton, Laufzeit) bei jedem Laden, auch nach Neustart. Ohne Zuordnung lädt es mit seinem Standard. Nicht zu verwechseln mit **Zuweisung**. |
 | **Jetzt parametrieren** | Knopf an jeder Konfiguration der Hub-Kachel (auch der Standardkonfiguration): öffnet das Dashboard mit dieser Konfiguration (`?config=`). |
-| **Zuweisung** | Die dem Heinz Chat zugewiesene Konfiguration („Im Heinz Chat verwenden“). Der Heinz Chat läuft nur mit ihr; „Zuweisung lösen“ heißt zurück auf die Standardkonfiguration. |
-| **Standardkonfiguration** (Heinz Chat) | Eingebaute Konfiguration des Heinz Chat: immer vorhanden, nicht löschbar, Prompt Standardtext für flüssigen Markdown-Chat, Qwen `qwen2.5:3b`, Ton 0,6/0,9/40, Kontext 4096, 2 Threads (Arbeitsgrundlage zum Nachjustieren); ein früher gewähltes Modell (`heinz_chat_default`) hat Vorrang. |
+| **Zuweisung** | Die dem Chat zugewiesene Konfiguration („Im Chat verwenden“). Der Chat läuft nur mit ihr; „Zuweisung lösen“ heißt zurück auf die Standardkonfiguration. |
+| **Standardkonfiguration** (Chat) | Eingebaute Konfiguration des Chat: immer vorhanden, nicht löschbar, Prompt Standardtext für flüssigen Markdown-Chat, Qwen `qwen2.5:3b`, Ton 0,6/0,9/40, Kontext 4096, 2 Threads (Arbeitsgrundlage zum Nachjustieren); ein früher gewähltes Modell (`heinz_chat_default`) hat Vorrang. |
 | **LED (geändert)** | Orange LED am Reiter „Prompt“ bzw. „Ton“ und an der Überschrift „Laufzeit“ (dort weicht etwas von der Vorgabe bzw. von den Standardwerten ab; die Laufzeit meldet sich nicht am Personenknopf) und als kleine LED unten in der Mitte des Knopfes der gewählten Person (mindestens eines von beiden). Zwei getrennte Angaben, keine Sterne, kein gemerkter Stand. Reset im Reiter wirkt nur dort; Tipp auf die aktive Person setzt beides zurück (Nativ: auf die Werte des Modells). |
 | **Persona** | Rollenbeschreibung als Daten in `lib/personas.js`, wird mit der Anfrage gesendet. |
 | **Aktive Arbeit** | Abschnitt in `STAND.md`, in dem jeder Strang vor der ersten Änderung seine Zeile einträgt. |
@@ -41,7 +41,7 @@ Festgelegt am 12.11.2026 (Strang AIUIheinz-Aufraeumen, Wunsch des Entwicklers). 
 
 ## Regeln für Texte
 
-- „Chat“ steht allein nur noch in Namen: `AIUIheinz-Chat` (Strang), **Heinz Chat** (Seite), Menüpunkt „Chat“ im Hub, Dateinamen und Code (`dashboard.html`, `heinz_chats`).
+- „Chat“ steht allein nur noch in Namen: `AIUIheinz-Chat` (Strang), **Chat** (Seite), Menüpunkt „Chat“ im Hub, Dateinamen und Code (`dashboard.html`, `heinz_chats`).
 - Sonst den passenden Begriff aus der Tabelle verwenden.
 - Der Strangname gilt, nicht der Titel in der Chat-Liste der Claude-App (der weicht teils ab).
 

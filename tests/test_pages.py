@@ -167,7 +167,7 @@ class PageTest(unittest.TestCase):
     def new_page(self, chat_model="gemma2:2b", **fake):
         ctx = self.browser.new_context(viewport=VIEWPORT)
         page = ctx.new_page()
-        if chat_model:   # the Heinz Chat has no model until the first start: tests start with the default configuration set (chat_model=None: first start)
+        if chat_model:   # the Chat has no model until the first start: tests start with the default configuration set (chat_model=None: first start)
             page.add_init_script("localStorage.setItem('heinz_chat_default_v3', 'true'); if (!localStorage.getItem('heinz_chat_default')) localStorage.setItem('heinz_chat_default', JSON.stringify({provider: 'ollama', model: '%s'}))" % chat_model)
         self.errors, self.external = [], []
         page.on("pageerror", lambda e: self.errors.append(str(e)))
@@ -224,7 +224,7 @@ class PageTest(unittest.TestCase):
             page.evaluate("(p) => HeinzDashboard.showPage(p)", pg)       # Seiten der Seitenleiste und Unterseiten: der Test springt direkt (Seitenleiste: eigener Test)
 
     def chat_switch(self, page, model, provider="ollama"):
-        """the Heinz Chat has no model choice: put the model into its default configuration and reload (stands in for the first-start choice)"""
+        """the Chat has no model choice: put the model into its default configuration and reload (stands in for the first-start choice)"""
         page.evaluate("([p, m]) => HeinzProviders.setChatDefaultModel(p, m)", [provider, model])
         page.reload()
         page.wait_for_selector("html[data-heinz-chat=ready]", state="attached")
@@ -249,7 +249,7 @@ class PageTest(unittest.TestCase):
         page.click("#send-btn")
         page.wait_for_function("document.querySelectorAll('.msg-assistant').length > 0 && !document.querySelector('#send-btn').classList.contains('stopping')")
 
-    # ---------- Markdown shared by the Dashboard and the Heinz Chat (lib/shared/markdown.js, Phase 2, 13.11.2026) ----------
+    # ---------- Markdown shared by the Dashboard and the Chat (lib/shared/markdown.js, Phase 2, 13.11.2026) ----------
     MD_SAMPLE = "# Title\n\nSome **bold** and *it* and `code`.\n\n> quote\n\n- a\n- b\n\n| a | b |\n|---|---|\n| 1 | 2 |\n\n```python\nprint('x')\nfor i in range(3): pass\n```\n"
     MD_PICK = ("(root) => ['h1', 'p', 'blockquote', 'ul', 'table', '.code-wrap'].map(s => { const e = root.querySelector(s); return e ? e.outerHTML : s + ' missing'; }).join('\\n')")
     MD_STYLE = ("(root) => ['.code-wrap pre', '.code-wrap pre code', '.tok-k', '.md-table th', '.md-table td', 'blockquote', 'h1'].map(s => { const e = root.querySelector(s); if (!e) return s + ' missing'; const c = getComputedStyle(e); "
@@ -1435,10 +1435,10 @@ class PageTest(unittest.TestCase):
         page.wait_for_selector(".cfg")
         self.assertEqual(page.locator(".cfg").count(), 3, "the built-in default configuration is listed first")
         self.assertIn("gemma2:2b", page.inner_text(".cfg"))
-        # assign one to the Heinz Chat, the chat then uses its model, prompt and tone
+        # assign one to the Chat, the chat then uses its model, prompt and tone
         page.click(".cfg:not(#cfg-default) >> nth=0 >> [data-act=chat]")
         self.assertIsNotNone(page.evaluate("HeinzProviders.chatConfigId()"))
-        self.assertIn("In the Heinz Chat", page.inner_text("#list"))
+        self.assertIn("In the Chat", page.inner_text("#list"))
         # rename
         self.assertEqual(page.locator("input.nm").count(), 0, "the name is plain text until it is tapped")
         page.click(".cfg:not(#cfg-default) >> nth=0 >> [data-act=edit]")
@@ -1462,7 +1462,7 @@ class PageTest(unittest.TestCase):
         self.assertIsNone(page.evaluate("HeinzProviders.chatConfigId()"))
 
     def test_configuration_page_order_and_rename_on_tap(self):
-        """30.11.: default first, then the configuration used by the Heinz Chat, then the rest; the name becomes a field only when tapped."""
+        """30.11.: default first, then the configuration used by the Chat, then the rest; the name becomes a field only when tapped."""
         page = self.new_page()
         page.goto(self.srv.base + "/dashboard.html")
         page.wait_for_function("document.querySelectorAll('#model-select option').length == 3")
@@ -3223,7 +3223,7 @@ class PageTest(unittest.TestCase):
         self.assertEqual(self.errors, [])
 
     def test_no_element_with_the_hidden_attribute_is_visible_on_any_page_with_core_css(self):
-        # a class that sets display (.notice: flex) overrides [hidden]: an empty band stayed visible under the header of the Heinz Chat (13.11.2026)
+        # a class that sets display (.notice: flex) overrides [hidden]: an empty band stayed visible under the header of the Chat (13.11.2026)
         root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
         shown = {}
         for url in PAGES:
@@ -3414,7 +3414,7 @@ class PageTest(unittest.TestCase):
     def test_moved_blocks_work_in_the_test_bench_and_do_not_leak_into_other_pages(self):
         css = re.sub(r"/\*.*?\*/", "", self.core_css(), flags=re.S)   # comments may name the old class
         self.assertIsNone(re.search(r"(?<![\w-])\.chk(?![\w-])", css), ".chk belongs to the setup page (status text), the checkbox row is .chkrow")
-        self.assertIsNone(re.search(r"(?<![\w-])\.sel(?![\w-])", css), "a bare .sel would restyle .row.sel in the Heinz Chat; the field is select.sel")
+        self.assertIsNone(re.search(r"(?<![\w-])\.sel(?![\w-])", css), "a bare .sel would restyle .row.sel in the Chat; the field is select.sel")
         page = self.new_page()
         page.goto(self.srv.base + "/dashboard.html")
         page.wait_for_selector(".burger-btn")
@@ -3425,13 +3425,13 @@ class PageTest(unittest.TestCase):
         self.assertEqual(page.evaluate(style + ".height", "select.sel"), "46px")
         self.assertEqual(self.errors, [])
 
-    # ---- DR2 phase A: new hub, Heinz Chat, setup, mode slider ----
+    # ---- DR2 phase A: new hub, Chat, setup, mode slider ----
     def test_new_hub_groups_names_and_footer(self):
         page = self.new_page()
         page.goto(self.srv.base + "/")
         page.wait_for_selector("#main a, #main .row, #main button", timeout=5000)
         txt = page.inner_text("body")
-        self.assertIn("Heinz Chat", txt)
+        self.assertIn("Chat", txt)
         page.click("[data-area=tools]")
         self.assertIn("Filter", page.inner_text("#main"))
         self.assertNotIn("privacy", page.inner_text("body").lower().replace("private", ""))
@@ -3795,7 +3795,7 @@ class PageTest(unittest.TestCase):
         page.wait_for_function("document.getElementById('model-select').value === 'llama3.2:3b'", timeout=15000)
         page.wait_for_timeout(800)
         self.assertEqual(page.evaluate("HeinzProviders.activeModel().model"), "llama3.2:3b", "the shared choice is not overwritten")
-        # the Heinz Chat does not take over what the dashboard chose: it runs with its own configuration
+        # the Chat does not take over what the dashboard chose: it runs with its own configuration
         page.goto(self.srv.base + "/chat.html")
         page.wait_for_selector("html[data-heinz-chat=ready]", state="attached")
         page.wait_for_function("document.getElementById('mod-t').textContent.indexOf('gemma2:2b') >= 0", timeout=15000)
@@ -3899,7 +3899,7 @@ class PageTest(unittest.TestCase):
         page.wait_for_function("document.querySelector('#log .msg.a') && document.querySelector('#log .msg.a').textContent.indexOf('Hi there') >= 0")
         self.assertEqual(len(fake.requests), 1)
         self.assertNotEqual(page.evaluate("localStorage.getItem('heinz_online')"), "true", "the global switch stays off")
-        # the answer holds for the session (reload does not ask again) but only on the Heinz Chat page
+        # the answer holds for the session (reload does not ask again) but only on the Chat page
         page.reload(); page.wait_for_selector("html[data-heinz-chat=ready]", state="attached")
         page.wait_for_function("!document.getElementById('ring').classList.contains('s-red')", timeout=15000)
         self.assertTrue(page.is_hidden("#online-ask"))
@@ -4012,7 +4012,7 @@ class PageTest(unittest.TestCase):
         cid = page.evaluate("HeinzProviders.configs()[0].id")
         self.assertEqual(page.evaluate("HeinzProviders.modelConfigId('ollama', 'gemma2:2b')"), cid)
         self.assertIn("on", page.get_attribute(".cfg-do-model", "class"))
-        self.assertIsNone(page.evaluate("HeinzProviders.chatConfigId()"), "the model assignment is not the Heinz Chat assignment")
+        self.assertIsNone(page.evaluate("HeinzProviders.chatConfigId()"), "the model assignment is not the Chat assignment")
         # restart: the app starts on Heinz, the assigned configuration loads with the model (person, prompt, tone, runtime) and says so
         page.goto(self.srv.base + "/dashboard.html")
         page.wait_for_function("HeinzDashboard.settings.mode === 'wilson'", timeout=15000)

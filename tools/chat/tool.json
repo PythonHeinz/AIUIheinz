@@ -1,8 +1,8 @@
 {
   "id": "chat",
   "name": {
-    "en": "Heinz Chat",
-    "de": "Heinz Chat"
+    "en": "Chat",
+    "de": "Chat"
   },
   "desc": {
     "en": "Just talk: a calm chat with the model of your choice, local or online. No settings, no tests.",

@@ -302,7 +302,7 @@ class StoreTest(unittest.TestCase):
         page.evaluate("HeinzDashboard.showPage('update')")
         page.wait_for_function("document.getElementById('store-status').textContent.indexOf('IndexedDB') > -1")
 
-    # ---- Heinz Chat ----
+    # ---- Chat ----
     def test_heinz_chat_reads_old_conversations_moves_them_and_writes_changes_to_indexeddb(self):
         page = self.new_page()
         page.goto(self.srv.base + "/manifest.webmanifest")     # same origin, no store.js: seeds the old version's data before the first start

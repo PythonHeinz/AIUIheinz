@@ -92,7 +92,7 @@ class BildTest(unittest.TestCase):
         page.click("#send")
         page.wait_for_function("document.querySelectorAll('.msg.a').length > 0 && !document.querySelector('.msg.a .cur')")
 
-    # ---------- Heinz Chat, local engine ----------
+    # ---------- Chat, local engine ----------
     def test_chat_attach_shrinks_strips_exif_and_sends_the_image_to_ollama(self):
         page = self.new_page()
         self.ollama = VisionOllama(page)

@@ -69,6 +69,6 @@ curl -s http://localhost:11434/api/tags | head -c 200     # Ollama antwortet
 curl -s -o /dev/null -w "%{http_code}\n" http://localhost:3000    # 200
 ```
 
-Im Dashboard ein Modell wählen, „Hallo“ senden. Kommt eine Antwort, ist alles da. Danach das Dashboard-Menü, die Konfigurationen und die Zuweisung für den Heinz Chat ansehen (Teil der Sicherung).
+Im Dashboard ein Modell wählen, „Hallo“ senden. Kommt eine Antwort, ist alles da. Danach das Dashboard-Menü, die Konfigurationen und die Zuweisung für den Chat ansehen (Teil der Sicherung).
 
 #heinz #termux #neues-handy #sicherung

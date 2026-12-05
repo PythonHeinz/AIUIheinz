@@ -49,7 +49,7 @@
    "titel_en": "The terms",
    "status": "beta",
    "stand": "2026-11-30 (Version 1.0)",
-   "pfad": "Heinz Dashboard › Chatmenü"
+   "pfad": "Dashboard › Chatmenü"
   },
   {
    "id": "A5",
@@ -65,8 +65,8 @@
    "id": "A6",
    "file": "A6-chat-und-dashboard-wer-steuert-was.md",
    "typ": "konzept",
-   "titel_de": "Heinz Chat und Dashboard: wer steuert was",
-   "titel_en": "Heinz Chat and Dashboard: who controls what",
+   "titel_de": "Chat und Dashboard: wer steuert was",
+   "titel_en": "Chat and Dashboard: who controls what",
    "status": "beta",
    "stand": "2026-11-30 (Version 1.0)",
    "pfad": "Hub › Einrichten › Konfigurationen"
@@ -205,11 +205,11 @@
    "id": "C1",
    "file": "C1-erstes-gespraech.md",
    "typ": "aufgabe",
-   "titel_de": "Erstes Gespräch im Heinz Chat",
-   "titel_en": "First conversation in Heinz Chat",
+   "titel_de": "Erstes Gespräch im Chat",
+   "titel_en": "First conversation in Chat",
    "status": "beta",
    "stand": "2026-12-01 (Version 1.0)",
-   "pfad": "Hub › Chat › Heinz Chat"
+   "pfad": "Hub › Chat › Chat"
   },
   {
    "id": "C2",
@@ -219,7 +219,7 @@
    "titel_en": "Manage conversations",
    "status": "beta",
    "stand": "2026-12-01 (Version 1.0)",
-   "pfad": "Hub › Chat › Heinz Chat"
+   "pfad": "Hub › Chat › Chat"
   },
   {
    "id": "C3",
@@ -229,14 +229,14 @@
    "titel_en": "Create a configuration",
    "status": "beta",
    "stand": "2026-12-01 (Version 1.0)",
-   "pfad": "Heinz Dashboard › Konfigurationen"
+   "pfad": "Dashboard › Konfigurationen"
   },
   {
    "id": "C4",
    "file": "C4-konfiguration-zuweisen.md",
    "typ": "aufgabe",
-   "titel_de": "Konfiguration dem Heinz Chat zuweisen",
-   "titel_en": "Assign a configuration to Heinz Chat",
+   "titel_de": "Konfiguration dem Chat zuweisen",
+   "titel_en": "Assign a configuration to Chat",
    "status": "beta",
    "stand": "2026-12-01 (Version 1.0)",
    "pfad": "Hub › Einrichten › Konfigurationen"
@@ -269,7 +269,7 @@
    "titel_en": "Tune a model in the dashboard",
    "status": "beta",
    "stand": "2026-12-01 (Version 1.0)",
-   "pfad": "Heinz Dashboard › Menü › Modell & Person"
+   "pfad": "Dashboard › Menü › Modell & Person"
   },
   {
    "id": "C8",
@@ -279,7 +279,7 @@
    "titel_en": "Switch engine or model",
    "status": "beta",
    "stand": "2026-12-01 (Version 1.0)",
-   "pfad": "Heinz Dashboard › Menü › Modell & Person"
+   "pfad": "Dashboard › Menü › Modell & Person"
   },
   {
    "id": "C9",
@@ -289,7 +289,7 @@
    "titel_en": "Use online models (optional)",
    "status": "beta",
    "stand": "2026-12-01 (Version 1.0)",
-   "pfad": "Heinz Dashboard › Verbindung & Datenschutz"
+   "pfad": "Dashboard › Verbindung & Datenschutz"
   },
   {
    "id": "C10",
@@ -299,7 +299,7 @@
    "titel_en": "Measure speed",
    "status": "beta",
    "stand": "2026-12-01 (Version 1.0)",
-   "pfad": "Heinz Dashboard › Leistung › Tempo-Test"
+   "pfad": "Dashboard › Leistung › Tempo-Test"
   },
   {
    "id": "C11",
@@ -309,7 +309,7 @@
    "titel_en": "Test series",
    "status": "beta",
    "stand": "2026-12-01 (Version 1.0)",
-   "pfad": "Heinz Dashboard › Leistung › Testreihe"
+   "pfad": "Dashboard › Leistung › Testreihe"
   },
   {
    "id": "C13",
@@ -319,7 +319,7 @@
    "titel_en": "Find the right model",
    "status": "beta",
    "stand": "2026-12-01 (Version 1.0)",
-   "pfad": "Heinz Dashboard › Menü › Modell & Person"
+   "pfad": "Dashboard › Menü › Modell & Person"
   },
   {
    "id": "C15",
@@ -369,7 +369,7 @@
    "titel_en": "Attach and analyse images",
    "status": "beta",
    "stand": "2026-12-01 (Version 1.0)",
-   "pfad": "Heinz Chat › Eingabefeld › Plus"
+   "pfad": "Chat › Eingabefeld › Plus"
   },
   {
    "id": "C22",
@@ -379,7 +379,7 @@
    "titel_en": "Back up, move and the storage of app and browser tab",
    "status": "beta",
    "stand": "2026-12-01 (Version 1.0)",
-   "pfad": "Heinz Dashboard › App › Info, Sicherung, Update"
+   "pfad": "Dashboard › App › Info, Sicherung, Update"
   },
   {
    "id": "C26",
@@ -389,7 +389,7 @@
    "titel_en": "Create images",
    "status": "beta",
    "stand": "2026-12-01 (Version 1.0)",
-   "pfad": "Heinz Chat › Eingabefeld › Plus › Bild erzeugen"
+   "pfad": "Chat › Eingabefeld › Plus › Bild erzeugen"
   },
   {
    "id": "C27",
@@ -399,7 +399,7 @@
    "titel_en": "Use knowledge from the device",
    "status": "beta",
    "stand": "2026-12-01 (Version 1.0)",
-   "pfad": "Heinz Chat › Eingabefeld › Wissen"
+   "pfad": "Chat › Eingabefeld › Wissen"
   },
   {
    "id": "C28",

@@ -2,7 +2,7 @@
 
 Angelegt am 12.11.2026 im Strang AIUIheinz-Fundament (`docs/agent/AUFTRAG_Fundament.md`). Beschreibt, wie der Code der Web-App in Dateien gegliedert ist, welche Regeln für Module gelten und wer wen importiert. Fachliches steht in `docs/agent/TECHNIK.md` (Abschnitt „ES-Module“), das Verfahren in `docs/agent/UEBERGABE.md`.
 
-**Stand 12.11.2026:** Umgestellt sind das Dashboard (`dashboard.html` plus `lib/dashboard/*.js`) und Heinz Chat (`chat.html` plus `lib/chat/*.js`). Hub (`index.html`, `hub.html`) und Tool-Seiten (`tools/*/*.html`) haben ihr kleines Skript weiter inline, aber als `type="module"`; die Bibliotheken unter `lib/` sind Module (Schritt 4), nur `lib/core.js` bleibt als klassischer Kopf-Block.
+**Stand 12.11.2026:** Umgestellt sind das Dashboard (`dashboard.html` plus `lib/dashboard/*.js`) und Chat (`chat.html` plus `lib/chat/*.js`). Hub (`index.html`, `hub.html`) und Tool-Seiten (`tools/*/*.html`) haben ihr kleines Skript weiter inline, aber als `type="module"`; die Bibliotheken unter `lib/` sind Module (Schritt 4), nur `lib/core.js` bleibt als klassischer Kopf-Block.
 
 ## Regeln
 
@@ -22,8 +22,8 @@ Angelegt am 12.11.2026 im Strang AIUIheinz-Fundament (`docs/agent/AUFTRAG_Fundam
 | `lib/*.js` | Bibliotheken (`providers` mit `HeinzCaps`, `store`, `markdown`, `pixel`, `dashboarddata`, `testreihe`, `personas`, `sprache`) | Module, Blätter (importieren nichts), exportieren ihr Objekt und setzen weiter `window.X` |
 | `lib/core.js` | Thema, Sprache, Kopfzeile, Blätter, Hilfen | klassisches Skript im `<head>` (Kopf-Block), `window.Heinz` |
 | `lib/dashboard/*.js` | Dashboard (`dashboard.html`) | Module; `main.js` ist der Einstieg, `failsafe.js` klassisch |
-| `lib/chat/*.js` | Heinz Chat (`chat.html`) | Module; `main.js` ist der Einstieg |
-| `lib/shared/wissen-schalter.js` | Wissensabfrage zuschaltbar: Zustand `heinz_wissen` (localStorage, Standard aus; Voreinstellung aus dem Feld `wissen` der Konfiguration), Schalterzeile „Wissen ▾“, Zusatz für den Systemtext, Chip-Auswahl; Heinz Chat und Dashboard nutzen sie |
+| `lib/chat/*.js` | Chat (`chat.html`) | Module; `main.js` ist der Einstieg |
+| `lib/shared/wissen-schalter.js` | Wissensabfrage zuschaltbar: Zustand `heinz_wissen` (localStorage, Standard aus; Voreinstellung aus dem Feld `wissen` der Konfiguration), Schalterzeile „Wissen ▾“, Zusatz für den Systemtext, Chip-Auswahl; Chat und Dashboard nutzen sie |
 | `lib/shared/meldungen.js` | `neueMeldungen`: Meldungszentrale (Glocke, Verlauf im Arbeitsspeicher, Zähler, Blinken); die Zuordnung steht als Daten in `lib/data/meldungen.json`; importiert nichts | Modul (Ordner `lib/shared/`, reine Logik ohne Seitenzugriff; Auftrag `docs/agent/AUFTRAG_Meldungen.md`) |
 | `lib/shared/postfach.js` | `HeinzPostfach`: Briefkasten zwischen Werkzeugen (Merkzettel), Ablage in `HeinzStore` (`heinz_postfach`), BroadcastChannel für neue Einträge; importiert nur `../store.js` | Modul (Ordner `lib/shared/`, kennt weder Dashboard noch Chat); Werkzeuge holen es über ihre `base.js` |
 | `lib/wissen/*.js` | Wissensbaustein `HeinzWissen` (Wikipedia aus IndexedDB und ZIM, „Mein Wiki“); Einstieg `index.js`, die übrigen Dateien (`db`, `eigene`, `erfassen`, `karte`, `frage`, `import`, `quelle`, `schluessel`, `speicher`, `suche`, `volltext`, `zip`) sind die reinen Module, die bis 26.11.2026 unter `tools/wikiheinz/mod/` lagen | Module; importieren nur Dateien ihres Ordners (`./name.js`), nie ein Werkzeug, nie `lib/providers.js`; kein Modellaufruf, kein fremdes Netz (Test `tests/test_wissen.py`) |
@@ -114,7 +114,7 @@ Von einem Skript erzeugt (`python3 tests/modulegraph.py --write`), nicht von Han
 | 16 | `init.js` | `base`, `bild`, `caps`, `config`, `configs`, `conversations`, `engine`, `entwurf`, `hooks`, `i18n`, `meldungen`, `menu`, `messages`, `params`, `persist`, `preload`, `quick`, `send`, `series`, `settings`, `sliders`, `speedtest`, `state`, `status`, `update`, `wissen` |
 | 17 | `main.js` | `actions`, `base`, `build`, `caps`, `config`, `conversations`, `engine`, `i18n`, `init`, `menu`, `messages`, `params`, `persist`, `pixelbar`, `preload`, `protocol`, `quick`, `send`, `series`, `settings`, `speech`, `state`, `status` |
 
-**Heinz Chat** (`lib/chat/`, 14 Dateien)
+**Chat** (`lib/chat/`, 14 Dateien)
 
 | Ebene | Datei | importiert |
 |---|---|---|
@@ -171,11 +171,11 @@ Ein Hook ist ein benannter Rückruf: `hooks.call('renderQuick')` in einer untere
 4. Bedienelemente über `data-click`/`data-input`/`data-change` und einen Eintrag in `ACTIONS` (`actions.js`) anbinden (Regel in `TECHNIK.md`).
 5. Tests: `bash tests/run_all.sh rules` (statische Regeln) und `bash tests/run_all.sh first_module` (jede Datei einzeln als erstes Modul laden); Verhalten über die Fassade `HeinzDashboard`.
 
-## Dateien von Heinz Chat
+## Dateien von Chat
 
 Der Graph ist azyklisch. Blätter: `base.js` (Brücke zu `core.js`, `providers.js`, `store.js`, `$`), `state.js` (Objekt `state`: `S`, `chats`, `cur`, `msgs`, `gen`, `abort`, `modelsList`, `modelsFor`, `stLast`, `gotTok`, `preAbort`, `preKey`). Darüber: `i18n`, `markdown`, `status`, `view`, `conversations`, `model`, `send`. `actions.js` enthält die Tabelle `ACTIONS` (bisher: `sheetClose`) und einen Listener für `data-click`. Einstieg `main.js`: `initState()` füllt `state` nach `HeinzStore.open()`, `heinzChatMain()` verdrahtet die Seite wie vorher.
 
-## Gemeinsames von Heinz Chat und Dashboard (Inventur 13.11.2026, Phase 2 Schritt 2)
+## Gemeinsames von Chat und Dashboard (Inventur 13.11.2026, Phase 2 Schritt 2)
 
 Gemessen mit denselben Daten in beiden Seiten (Playwright, simuliert): Markup und berechnete Stile. „Gleich“ heißt gleiche Ausgabe bei gleicher Eingabe.
 
@@ -194,7 +194,7 @@ Gemessen mit denselben Daten in beiden Seiten (Playwright, simuliert): Markup un
 **Beschlüsse (Entwickler, 13.11.2026) und Umsetzung in Schritt 2:**
 - Markdown: das Dashboard-Verfahren gilt für beide Seiten (`lib/shared/markdown.js`, CSS in `lib/core.css`). Der Chat zeigt jetzt Überschriften, Tabellen, Zitate, Codeblöcke mit Färbung und Kopierknopf; `lib/chat/markdown.js` entfällt.
 - Unterhaltungsliste: gemeinsame Zeile `savedRow` (`lib/shared/conversations.js`); der Chat zeigt weiterhin nur Symbole auf den fünf Pillen (Entwickler 13.11.: spart Platz und Übersetzung; die Beschriftung steckt im Markup, `lib/core.css` blendet sie dort aus, sie dient als `title`), das Dashboard zeigt Symbol plus Text; das Mehr-Symbol des Chats ist jetzt `i sm`. Der Moduspunkt bleibt nur im Dashboard. Datenschlüssel und Datenform bleiben getrennt.
-- Schritt 2b (Entwickler nach Handytest, 13.11.): beide Listen gleich. Keine Punkte und keine drei Punkte; Tipp auf Titel oder Zeile darunter lädt den Chat; am rechten Rand liegt eine unsichtbare quadratische Tippfläche in Zeilenhöhe (`.more`, `data-more`) mit einem zarten, leicht plastischen Kreis dahinter (Durchmesser halbe Zeilenhöhe, `.sr::before`, hinter dem Text); sie zeigt oder versteckt die fünf Symbol-Pillen, die so breit wie der Eintrag sind. Markierung links, 6 px breit, ohne Platzbedarf: Dashboard = Balken in der Modusfarbe, angepinnt = gleicher Balken als Punktreihe ohne Füllung (im Dashboard in der Modusfarbe). Langes Drücken wählt mehrere (unten nur Löschen und X), auch im Heinz Chat (`lib/shared/selection.js`). Nur das Dashboard hat Suche, „Alle/Modus“, Neueste/A–Z; der Heinz Chat sortiert immer neueste zuerst (Sortierleiste entfernt).
+- Schritt 2b (Entwickler nach Handytest, 13.11.): beide Listen gleich. Keine Punkte und keine drei Punkte; Tipp auf Titel oder Zeile darunter lädt den Chat; am rechten Rand liegt eine unsichtbare quadratische Tippfläche in Zeilenhöhe (`.more`, `data-more`) mit einem zarten, leicht plastischen Kreis dahinter (Durchmesser halbe Zeilenhöhe, `.sr::before`, hinter dem Text); sie zeigt oder versteckt die fünf Symbol-Pillen, die so breit wie der Eintrag sind. Markierung links, 6 px breit, ohne Platzbedarf: Dashboard = Balken in der Modusfarbe, angepinnt = gleicher Balken als Punktreihe ohne Füllung (im Dashboard in der Modusfarbe). Langes Drücken wählt mehrere (unten nur Löschen und X), auch im Chat (`lib/shared/selection.js`). Nur das Dashboard hat Suche, „Alle/Modus“, Neueste/A–Z; der Chat sortiert immer neueste zuerst (Sortierleiste entfernt).
 - Nachrichten zeichnen und Modellblatt: bleiben getrennt; nach dem MVP neu bewerten.
 - Offen beobachten: Beim Streamen rendert der Chat nun das reichere Markdown je Token neu (Geschwindigkeit auf dem Handy prüfen). `esc` bleibt in zwei Varianten (Befund 1).
 

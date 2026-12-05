@@ -19,7 +19,7 @@ Format: `[ ] Prüfpunkt – Datum, Commit`
 - [x] Kacheln erreichbar, jede öffnet ihre Seite und führt zurück – bestätigt 19.11.2026 (Entwickler)
 - [ ] Kopfzeile (Logo, Titel, Sprache EN/DE) auf allen Seiten gleich
 
-## Heinz Chat (chat.html)
+## Chat (chat.html)
 
 - [ ] Modell wählen, Modellblatt öffnet und schließt (Tippen daneben)
 - [ ] Nachricht senden: erste Antwort nach 4–6 s, Text läuft, Cursor blinkt
@@ -30,7 +30,7 @@ Format: `[ ] Prüfpunkt – Datum, Commit`
 - [ ] Unterhaltung laden nach Neustart: Verlauf vollständig
 - [x] Sprache EN/DE umschalten: alle Texte wechseln – bestätigt 19.11.2026 (Entwickler)
 
-## Heinz Dashboard (dashboard.html)
+## Dashboard (dashboard.html)
 
 - [x] Engine Ollama: Modell laden, Antwort, Kennzahlen (Token/s, Zeit bis zur ersten Antwort) – bestätigt 19.11.2026 (Entwickler)
 - [x] Engine LiteRT-LM: dasselbe – bestätigt 19.11.2026 (Entwickler)
@@ -51,7 +51,7 @@ Format: `[ ] Prüfpunkt – Datum, Commit`
 
 Echte Modellantworten, Geschwindigkeit, Speicherdruck, Akku, Wake-Lock bei Serien, Zwischenablage-Rechte, Installation als App, Verhalten bei Hintergrund und Rückkehr.
 
-## Heinz Dashboard: Personenleiste, Prompt, Ton (Strang Personen, 13.11.2026)
+## Dashboard: Personenleiste, Prompt, Ton (Strang Personen, 13.11.2026)
 
 Du brauchst nichts vorher zu wissen. Jeder Schritt sagt, was du tippst und was du sehen sollst. Regel: Orange LED = „hier ist etwas anders als die Vorgabe“.
 
@@ -101,41 +101,41 @@ Du brauchst nichts vorher zu wissen. Jeder Schritt sagt, was du tippst und was d
 - [ ] Dashboard, Menü, Abschnitt „Konfiguration“: Stelle Person, Prompt, Ton ein. Schreibe einen Namen („Meine erste“) und tippe „Speichern“. Erwartung: Hinweis „Als … gespeichert“, die Konfiguration steht in der Auswahl daneben.
 - [ ] Ändere etwas (andere Person). Wähle die Konfiguration, tippe „Laden“. Erwartung: Person, Prompt, Ton und Kontextfenster wie beim Speichern, LEDs leuchten, wenn sie von der Vorgabe abweichen.
 - [ ] Startseite, Bereich „Einrichten“: neue Kachel „Konfigurationen“. Öffnen: deine Konfiguration steht mit Modell, Engine und Person da.
-- [ ] Tippe „Im Heinz Chat verwenden“ (geht auch im Dashboard-Menü unter der Auswahl; der Knopf zeigt dann „Im Heinz Chat“), dann Heinz Chat öffnen: Er startet mit dem Modell der Konfiguration und antwortet mit deinem Prompt und Ton. Zurück, nochmal tippen: der Chat nutzt wieder seine eigenen Einstellungen.
+- [ ] Tippe „Im Chat verwenden“ (geht auch im Dashboard-Menü unter der Auswahl; der Knopf zeigt dann „Im Chat“), dann Chat öffnen: Er startet mit dem Modell der Konfiguration und antwortet mit deinem Prompt und Ton. Zurück, nochmal tippen: der Chat nutzt wieder seine eigenen Einstellungen.
 - [ ] Umbenennen (Namen im Feld ändern), „Exportieren“ (Datei mit dem Modellnamen), „Aus Datei importieren“ (neuer Eintrag), „Löschen“ (zweiter Tipp nötig).
 
 ## Strang Konfiguration, Stufen (a) und (b) (13.11.2026; nur simuliert getestet)
 Vorbereitung: `git pull`, `bash start.sh`; LiteRT-LM bei Bedarf neu starten: `litert-lm serve --cors-origin http://localhost:3000`. Danach Version im Dashboard-Menü prüfen.
 
 **N. Zuordnung Modell → Konfiguration (Dashboard)**
-- [x] Dashboard: Modell `gemma2:2b` (oder ein anderes), Person Wilson, Kontextfenster verkleinern, Temperatur ändern. Menü, Konfiguration: Name „Test A“, Speichern, dann „Dem Modell zuordnen“. Erwartung: Knopf zeigt „Dem Modell zugeordnet (tippen zum Lösen)“; der Knopf „Im Heinz Chat verwenden“ bleibt unberührt. – bestätigt 19.11.2026 (Entwickler)
+- [x] Dashboard: Modell `gemma2:2b` (oder ein anderes), Person Wilson, Kontextfenster verkleinern, Temperatur ändern. Menü, Konfiguration: Name „Test A“, Speichern, dann „Dem Modell zuordnen“. Erwartung: Knopf zeigt „Dem Modell zugeordnet (tippen zum Lösen)“; der Knopf „Im Chat verwenden“ bleibt unberührt. – bestätigt 19.11.2026 (Entwickler)
 - [x] App komplett beenden und neu öffnen. Erwartung: Das Dashboard startet, das Modell lädt, danach schaltet es auf Wilson, Prompt, Ton und Kontextfenster der Konfiguration; ein Band nennt „… mit … geladen. Laufzeit gesetzt: Kontext …, Threads …“. Eine offene Unterhaltung einer anderen Person landet in der Liste (wie bisher). – bestätigt 19.11.2026 (Entwickler)
 - [x] Anderes Modell ohne Zuordnung wählen. Erwartung: Kontextfenster geht auf den Standard (8192) zurück. Zurück auf das erste Modell: Konfiguration lädt wieder mit. – bestätigt 19.11.2026 (Entwickler)
 - [x] Zuordnung lösen (zweiter Tipp), App neu starten. Erwartung: Dashboard startet auf Heinz mit dem Standard des Modells. – bestätigt 19.11.2026 (Entwickler)
 
-**O. Heinz Chat als eigenes Tool**
-- [x] Heinz Chat öffnen, Modellblatt (Tipp aufs Modell oben): Erwartung nur Anzeige (Konfiguration, Engine, Modell, Person, Prompt lesbar nicht änderbar, Ton, Laufzeit „Teil der Konfiguration“ (Threads 2, Kontext 4096), Status, „Zuletzt gesendet“, Link „Konfigurationen verwalten“). Keine Engine-Leiste, keine Modellliste, kein Schalter „Online erlauben“, kein „Auf Standard zurücksetzen“. – bestätigt 19.11.2026 (Entwickler)
-- [x] Dashboard auf ein Ollama-Modell stellen, Heinz Chat mit einer LiteRT-LM-Konfiguration zuweisen (Dashboard-Menü „Im Heinz Chat verwenden“) und öffnen. Erwartung: Der Chat fragt LiteRT-LM an (nicht Ollama), Modell in der Kopfzeile ist das der Konfiguration. **Offen am Gerät:** ob LiteRT-LM das Modell beim Öffnen vorladen kann; bisher lädt es beim ersten Senden (Ring dann blau). Bitte beobachten, wie lange die erste Antwort braucht. – bestätigt 19.11.2026 (Entwickler)
+**O. Chat als eigenes Tool**
+- [x] Chat öffnen, Modellblatt (Tipp aufs Modell oben): Erwartung nur Anzeige (Konfiguration, Engine, Modell, Person, Prompt lesbar nicht änderbar, Ton, Laufzeit „Teil der Konfiguration“ (Threads 2, Kontext 4096), Status, „Zuletzt gesendet“, Link „Konfigurationen verwalten“). Keine Engine-Leiste, keine Modellliste, kein Schalter „Online erlauben“, kein „Auf Standard zurücksetzen“. – bestätigt 19.11.2026 (Entwickler)
+- [x] Dashboard auf ein Ollama-Modell stellen, Chat mit einer LiteRT-LM-Konfiguration zuweisen (Dashboard-Menü „Im Chat verwenden“) und öffnen. Erwartung: Der Chat fragt LiteRT-LM an (nicht Ollama), Modell in der Kopfzeile ist das der Konfiguration. **Offen am Gerät:** ob LiteRT-LM das Modell beim Öffnen vorladen kann; bisher lädt es beim ersten Senden (Ring dann blau). Bitte beobachten, wie lange die erste Antwort braucht. – bestätigt 19.11.2026 (Entwickler)
 - [x] LiteRT-LM absichtlich nicht starten, Chat mit LiteRT-Konfiguration öffnen. Erwartung: roter Ring und Hinweis „Die Engine … ist nicht erreichbar“, Senden ergibt eine Fehlermeldung, **nie** eine Antwort von Ollama. – bestätigt 19.11.2026 (Entwickler)
 - [x] Zuweisung lösen (Dashboard-Menü, zweiter Tipp). Erwartung: Chat nutzt seine Standardkonfiguration (Markdown-Prompt, Ton 0,6/0,9/40, Threads 2, Kontext 4096, Qwen oder das früher gewählte Modell). – bestätigt 19.11.2026 (Entwickler)
 - [x] Standardkonfiguration (Zuweisung lösen, in der Entwicklerkonsole `localStorage.removeItem('heinz_chat_default')`, Seite neu laden): Der Chat startet ohne Modellwahl mit `qwen2.5:3b`, Ton 0,6/0,9/40, Threads 2, Kontext 4096 (Modellblatt). Prüfen: Antworten kommen in sauberem Markdown (Liste, Tabelle, Code), er verweigert nicht ohne Grund und sagt offen, wenn er etwas nicht weiß; Tempo etwa wie im Tempo-Test (2 Threads). – bestätigt 19.11.2026 (Entwickler)
 - [x] Dashboard, Menü Konfiguration: eine LiteRT-LM-Konfiguration laden, während Ollama aktiv ist. Erwartung: Das Dashboard wechselt auf LiteRT-LM, wählt das Modell, Hinweis „Engine auf … gewechselt“. – bestätigt 19.11.2026 (Entwickler)
-- [x] **B2-Probe (LiteRT-LM):** `litert-lm serve --cors-origin http://localhost:3000` neu starten. Dashboard, Person Audit, Quelltext senden (Modell `gemma4-e2b`). Dann Heinz Chat mit einer Nativ-Konfiguration auf `gemma4-e2b` (im Dashboard Person Nativ, Konfiguration speichern, „Im Heinz Chat verwenden“) und „Hallo“ senden. Erwartung: antwortet normal, nicht im Wortlaut des Audit-Prompts. Der Chat sendet bei Nativ keine System-Nachricht (simuliert geprüft). Zeigt der Server trotzdem die alte Anweisung, melden: dann muss der Chat bei LiteRT-LM einen leeren Systemprompt ausdrücklich senden. – bestätigt 19.11.2026 (Entwickler)
-- [x] Wechsel Dashboard (Modell A) → Heinz Chat (Modell B) → Dashboard: Ollama lädt jeweils neu (erwartet, kein Fehler); keine Fehlermeldung, die Antworten kommen. – bestätigt 19.11.2026 (Entwickler)
+- [x] **B2-Probe (LiteRT-LM):** `litert-lm serve --cors-origin http://localhost:3000` neu starten. Dashboard, Person Audit, Quelltext senden (Modell `gemma4-e2b`). Dann Chat mit einer Nativ-Konfiguration auf `gemma4-e2b` (im Dashboard Person Nativ, Konfiguration speichern, „Im Chat verwenden“) und „Hallo“ senden. Erwartung: antwortet normal, nicht im Wortlaut des Audit-Prompts. Der Chat sendet bei Nativ keine System-Nachricht (simuliert geprüft). Zeigt der Server trotzdem die alte Anweisung, melden: dann muss der Chat bei LiteRT-LM einen leeren Systemprompt ausdrücklich senden. – bestätigt 19.11.2026 (Entwickler)
+- [x] Wechsel Dashboard (Modell A) → Chat (Modell B) → Dashboard: Ollama lädt jeweils neu (erwartet, kein Fehler); keine Fehlermeldung, die Antworten kommen. – bestätigt 19.11.2026 (Entwickler)
 
 ## Strang Konfiguration, Stufen (c) und (d) (13.11.2026; nur simuliert getestet)
 Vorbereitung: `git pull`, `bash start.sh`.
 
 **P. Mauer Offline/Online**
-- [ ] Dashboard, Menü Konfiguration: eine Konfiguration mit Online-Engine (zum Beispiel Google AI Studio mit gespeichertem Schlüssel) speichern und dem Heinz Chat zuweisen. „Online erlauben“ bleibt aus. Heinz Chat öffnen. Erwartung: Rückfrage „Diese Konfiguration nutzt einen Cloud-Dienst. Online für diese Sitzung zulassen?“, Senden ist gesperrt.
+- [ ] Dashboard, Menü Konfiguration: eine Konfiguration mit Online-Engine (zum Beispiel Google AI Studio mit gespeichertem Schlüssel) speichern und dem Chat zuweisen. „Online erlauben“ bleibt aus. Chat öffnen. Erwartung: Rückfrage „Diese Konfiguration nutzt einen Cloud-Dienst. Online für diese Sitzung zulassen?“, Senden ist gesperrt.
 - [ ] „Nicht jetzt“: roter Ring und Hinweis, es geht nichts raus. „Für diese Sitzung zulassen“ (nach Neuladen): Ring wird blau, Antwort kommt.
-- [ ] Heinz Chat schließen und neu öffnen (App im Hintergrund, nicht beendet): keine neue Rückfrage. Danach Dashboard öffnen: der globale Haken „Online erlauben“ ist weiter aus.
+- [ ] Chat schließen und neu öffnen (App im Hintergrund, nicht beendet): keine neue Rückfrage. Danach Dashboard öffnen: der globale Haken „Online erlauben“ ist weiter aus.
 - [ ] Lokale Konfiguration zuweisen: nie eine Rückfrage.
 
 **Q. Hub-Kachel „Konfigurationen“**
-- [x] Erste Karte ist die Standardkonfiguration („eingebaut, nicht löschbar“, ohne Löschen). Ohne Zuweisung trägt sie die Markierung „Heinz Chat“, mit Zuweisung die zugewiesene Karte. – bestätigt 19.11.2026 (Entwickler)
+- [x] Erste Karte ist die Standardkonfiguration („eingebaut, nicht löschbar“, ohne Löschen). Ohne Zuweisung trägt sie die Markierung „Chat“, mit Zuweisung die zugewiesene Karte. – bestätigt 19.11.2026 (Entwickler)
 - [x] „Jetzt parametrieren“ an einer eigenen Konfiguration: Dashboard öffnet sich mit Person, Prompt, Ton, Kontext und Threads dieser Konfiguration (Hinweisband). Bei einer Konfiguration einer anderen Engine wechselt das Dashboard die Engine. – bestätigt 19.11.2026 (Entwickler)
-- [x] „Jetzt parametrieren“ an der Standardkonfiguration: Qwen-Werte (0,6 / 0,9 / 40, Kontext 4096, Threads 2) im Dashboard; ändern, unter neuem Namen speichern, im Heinz Chat verwenden. – bestätigt 19.11.2026 (Entwickler)
+- [x] „Jetzt parametrieren“ an der Standardkonfiguration: Qwen-Werte (0,6 / 0,9 / 40, Kontext 4096, Threads 2) im Dashboard; ändern, unter neuem Namen speichern, im Chat verwenden. – bestätigt 19.11.2026 (Entwickler)
 - [x] Hub, Knopf „Modelfile“ an der Standardkonfiguration: Datei lädt, enthält FROM, PARAMETER und SYSTEM. Optional in Termux: `ollama create heinz-test -f <Datei>`; danach `ollama rm heinz-test`. – bestätigt 19.11.2026 (Entwickler)
 
 ## Strang Design, MVP-Abschluss (17.11.2026; am Handy bestätigt vom Entwickler, 12:16: Start mit `heinz`, LED-Verhalten, Cursorfarbe, Modellblatt, Hub-Marken ohne Fehler; offen: Standard 2 Threads im Browsertab, Konfiguration einer anderen Person laden)
@@ -152,9 +152,9 @@ Vorbereitung: `heinz` in Termux (Alias aus der README: `git pull`, Ollama, LiteR
 - [x] Heller und dunkler Modus: Schlitz an und gedimmt gut erkennbar.
 
 **T. Eingabefelder, Modellblatt, Hub**
-- [x] Schreibcursor hat die Farbe der Person (Dashboard) beziehungsweise der Seite (Heinz Chat), hell und dunkel sichtbar.
+- [x] Schreibcursor hat die Farbe der Person (Dashboard) beziehungsweise der Seite (Chat), hell und dunkel sichtbar.
 - [x] Dashboard, Modellblatt (Engine ohne Modellliste): Label „Model name“ / „Modellname“, Hinweis steht als Platzhalter im Feld.
-- [x] Heinz Chat, Modellname oben antippen: Tabelle der Fakten, nichts sieht bedienbar aus, Prompt ohne Ziehgriff, „Konfigurationen verwalten“ oben sichtbar.
+- [x] Chat, Modellname oben antippen: Tabelle der Fakten, nichts sieht bedienbar aus, Prompt ohne Ziehgriff, „Konfigurationen verwalten“ oben sichtbar.
 - [x] Hub: Filter, Scan, Studio mit Marke „geplant“; Data Lab und Vitals mit „alt“; Sheet mit „Test“; beide Reiter, EN und DE.
 
 ## Strang convert2 (17.11.2026; nur im Container simuliert getestet, Playwright mit 426 × 803 und 426 × 400)
@@ -174,7 +174,7 @@ Vorher: `git pull`, `bash start.sh`, Seite `http://localhost:3000/tools/convert2
 
 ## Strang docHeinz, Phase 2c (18.11.2026; nur im Container simuliert getestet, echtes Modell nicht geprüft)
 
-Vorher: `git pull`, `bash start.sh`, docHeinz neu laden. Im Heinz Dashboard ein lokales Modell wählen (Ollama läuft in Termux). Ein längeres Buch bereithalten.
+Vorher: `git pull`, `bash start.sh`, docHeinz neu laden. Im Dashboard ein lokales Modell wählen (Ollama läuft in Termux). Ein längeres Buch bereithalten.
 
 **Y. docHeinz Markierungsleiste**
 - [ ] Wort lang drücken und markieren: oben am Bildschirm erscheint die Leiste „Suchen, Erklären, Zusammenfassen“ (steht die Markierung selbst ganz oben, sitzt sie unten über dem Chrome-Suchfeld); sie stört weder das Android-Menü noch die Griffe. Tippen im Text blendet sie wieder aus.
@@ -333,7 +333,7 @@ Messwerte (Tempo je Eintrag, Trefferquote an einem Testsatz) bitte an den Strang
 4. Haken wieder aus: kein Cloud-Knopf, keine Anfrage nach außen.
 
 ## U Heller Modus: Slider, Logo, LCD (24.11.2026; nur simuliert getestet) – am Handy bestätigt 30.11.2026 (Entwickler)
-- [ ] Hell: Heinz Chat, Logo mittig im Ring (vorher zu hoch), ebenso dunkel.
+- [ ] Hell: Chat, Logo mittig im Ring (vorher zu hoch), ebenso dunkel.
 - [ ] Hell: Logo ohne schwarze Platte, dunkle Schrift „HEINZ UI“, Ring bleibt in Statusfarbe.
 - [ ] Hell, Wilson: Einstellungen, Slider-Track hell wie bei Heinz, gefüllter Teil in Akzentfarbe, Daumen greifbar; Wert ändern und Person wechseln, Füllung folgt.
 - [ ] Hell: Modell-Anzeige und Gleichzeitig-Pille hellgrau mit dunkler Schrift, gut lesbar; Wechsel auf dunkel und zurück zeichnet beide neu.
@@ -435,7 +435,7 @@ Vorher: `git pull`, Server neu starten (oder im Dashboard ☰ „Nach Updates su
 2. **Neuer Quelltext:** den kopierten Text ins Kontextfeld einfügen (ersetzen oder anhängen): funktioniert, der Prompt bleibt.
 3. **Länger weg:** dieselbe Probe nach mehreren Minuten und nach Beenden der App durch Android (andere schwere App öffnen oder in der Aufgabenübersicht wegwischen und neu öffnen). Nach dem Wegwischen von Hand ist der Entwurf da, wenn die App vorher im Hintergrund war (Sichern beim Verlassen).
 4. **Ton und eigener Prompt:** vor dem Wechsel einen Regler (Temperatur) bewegen und im Prompt-Fenster einen eigenen Prompt schreiben: nach der Rückkehr stehen beide so da (nicht die Werte der dem Modell zugeordneten Konfiguration). Kontextfenster und Threads sind unverändert.
-5. **Hub → Werkzeug → zurück:** im Dashboard Eingabe tippen, über den Ring in den Hub, ein Werkzeug öffnen, zurück ins Dashboard: Eingabe, Quelltext und Person sind da. Dasselbe im Heinz Chat (angefangene Nachricht und Stelle in der Unterhaltung), in WikiHeinz (Frage, Filter in „Mein Wiki“, offener Eintrag, Reiter) und in docHeinz (Suchfeld der Bibliothek); Filter und Convert2 behalten ihre Eingabe wie bisher.
+5. **Hub → Werkzeug → zurück:** im Dashboard Eingabe tippen, über den Ring in den Hub, ein Werkzeug öffnen, zurück ins Dashboard: Eingabe, Quelltext und Person sind da. Dasselbe im Chat (angefangene Nachricht und Stelle in der Unterhaltung), in WikiHeinz (Frage, Filter in „Mein Wiki“, offener Eintrag, Reiter) und in docHeinz (Suchfeld der Bibliothek); Filter und Convert2 behalten ihre Eingabe wie bisher.
 6. **Senden leert:** Eingabe abschicken, App wechseln, zurück: die abgeschickte Eingabe kommt nicht wieder; ohne Quelltext verschwindet der Hinweis. (Mit Quelltext bleibt die offene Unterhaltung samt Person erhalten.)
 7. **Verwerfen:** „Verwerfen“ antippen: die Seite lädt neu wie bei einem kalten Start (Heinz, leere Felder, die zugeordnete Konfiguration lädt mit Band).
 8. **Kalter Start unverändert:** App am nächsten Tag öffnen (Entwurf älter als 12 Stunden) oder ohne Eingabe neu starten: Start mit Heinz wie bisher, kein Hinweis.
@@ -445,7 +445,7 @@ Vorher: `git pull`, Server neu starten (oder im Dashboard ☰ „Nach Updates su
 
 Vorbereitung: `git pull`, `bash start.sh`; für LiteRT-LM `litert-lm serve --cors-origin http://localhost:3000`.
 
-- [ ] Heinz Chat und Dashboard: Bildknopf öffnet ein Menü „Foto aufnehmen“ / „Aus Galerie wählen“; beide liefern ein Foto, Vorschau erscheint, Entfernen-Knopf löscht es
+- [ ] Chat und Dashboard: Bildknopf öffnet ein Menü „Foto aufnehmen“ / „Aus Galerie wählen“; beide liefern ein Foto, Vorschau erscheint, Entfernen-Knopf löscht es
 - [ ] Ollama mit bildfähigem Modell: Frage zum Foto wird beantwortet; mit Textmodell kommt der Hinweis „kann keine Bilder lesen“
 - [ ] LiteRT-LM mit bildfähigem Modell (z. B. Gemma): gleiche Probe
 - [ ] Online-Engine (Haken „Online erlauben“ an): Hinweis „Das Bild verlässt das Gerät“ einmal, „nicht mehr fragen“ wirkt; mit Haken aus wird nichts gesendet
@@ -455,10 +455,10 @@ Vorbereitung: `git pull`, `bash start.sh`; für LiteRT-LM `litert-lm serve --cor
 
 ## Z2 Bild erzeugen (Strang AIUIheinz-Bild, Schritt 3; bisher nur simuliert) – am Handy bestätigt 30.11.2026 (Entwickler)
 
-Voraussetzung: „Online erlauben“ an, Schlüssel für OpenRouter (Kosten je Bild kommen dort mit der Antwort) oder Google, kleine Beträge. Heinz Chat und Dashboard prüfen.
+Voraussetzung: „Online erlauben“ an, Schlüssel für OpenRouter (Kosten je Bild kommen dort mit der Antwort) oder Google, kleine Beträge. Chat und Dashboard prüfen.
 
 - [ ] Anhang-Knopf, Menüpunkt „Bild erzeugen“: Panel erscheint über der Eingabe, × schließt es; bei „Online erlauben“ aus ist es grau mit Grund
-- [ ] Dashboard: Engine und Modell für Bilder frei wählbar (auch eine frei einstellbare Engine, die auf Google zeigt); die Wahl gilt zugleich für den Heinz Chat, dort nur Anzeige, ohne Zuordnung ist das Panel grau
+- [ ] Dashboard: Engine und Modell für Bilder frei wählbar (auch eine frei einstellbare Engine, die auf Google zeigt); die Wahl gilt zugleich für den Chat, dort nur Anzeige, ohne Zuordnung ist das Panel grau
 - [ ] Engine OpenRouter: Modellliste zeigt nur Bildmodelle (keine Chatmodelle); Engine Google: nur Bildmodelle (Nano Banana); frei einstellbare Engine mit eigenem Bildserver: Modellname eintippen
 - [ ] Text eingeben, Senden: Bild erscheint in der Unterhaltung mit „KI-erzeugt · Modell“; Seitenverhältnis und Anzahl wirken
 - [ ] Kostenzeile: Schätzung vorher, danach tatsächliche Kosten (OpenRouter) oder „geschätzt“ (Google); Summe der Sitzung
@@ -467,18 +467,18 @@ Voraussetzung: „Online erlauben“ an, Schlüssel für OpenRouter (Kosten je B
 - [ ] Sonde: Geht der Browseraufruf an Google (`generateContent` mit Bildmodell) und OpenRouter (`/images`)? Fehlermeldung notieren, wenn nicht (CORS)
 - Z2 (Ergänzung): Im Dashboard-Panel „Bild erzeugen“ einen Preis je Bild eintragen (z. B. 0,05); die Schätzung zeigt „von dir eingetragen“, nach dem Erzeugen erscheint die Zeile mit diesem Betrag, falls der Anbieter keinen nennt.
 - Z3: Schalter „Chat | Bild“ prüfen: Bild wählen (Platzhalter, Funken-Symbol, Rahmen), Zeile antippen öffnet die Einstellungen, × schließt nur diese; zurück auf „Chat“ sendet wieder normal.
-- Z3 (ersetzt die frühere Fassung): Funken-Knopf antippen (Farbe der Eingabekapsel wechselt, Wissen/Thinking/Kontext dunkel); langer Druck öffnet die Einstellungen; × schließt nur diese; erneut antippen = zurück im Chat. Heinz Chat ohne zugeordnete Bild-Engine: Knopf grau, Tippen zeigt den Grund. Büroklammer: Menü Foto und Galerie.
-- Z4: Dashboard, Konfigurationsblatt: „Bild lesen“ wählen (z. B. LiteRT-LM mit Gemma oder ein Ollama-Modell mit Bild), „Bild erzeugen“ im Funken-Panel einstellen (Nano Banana), Konfiguration speichern, dem Heinz Chat zuordnen. Heinz Chat mit einem Chatmodell ohne Bildfähigkeit (z. B. Qwen): Foto anhängen und fragen. Erwartet: Hinweiszeile „Bild gelesen von …“, Antwort des Chatmodells aus der Beschreibung; zweite Frage zum selben Bild ohne neues Lesen. Ohne den Platz bleibt die Ablehnung. Funken-Knopf im Heinz Chat nimmt Engine, Modell, Format und Anzahl aus der Konfiguration.
+- Z3 (ersetzt die frühere Fassung): Funken-Knopf antippen (Farbe der Eingabekapsel wechselt, Wissen/Thinking/Kontext dunkel); langer Druck öffnet die Einstellungen; × schließt nur diese; erneut antippen = zurück im Chat. Chat ohne zugeordnete Bild-Engine: Knopf grau, Tippen zeigt den Grund. Büroklammer: Menü Foto und Galerie.
+- Z4: Dashboard, Konfigurationsblatt: „Bild lesen“ wählen (z. B. LiteRT-LM mit Gemma oder ein Ollama-Modell mit Bild), „Bild erzeugen“ im Funken-Panel einstellen (Nano Banana), Konfiguration speichern, dem Chat zuordnen. Chat mit einem Chatmodell ohne Bildfähigkeit (z. B. Qwen): Foto anhängen und fragen. Erwartet: Hinweiszeile „Bild gelesen von …“, Antwort des Chatmodells aus der Beschreibung; zweite Frage zum selben Bild ohne neues Lesen. Ohne den Platz bleibt die Ablehnung. Funken-Knopf im Chat nimmt Engine, Modell, Format und Anzahl aus der Konfiguration.
 - Z5: Heinz offline mit LiteRT-Gemma: Foto anhängen, kein Hinweis „nicht bestätigt“, Antwort liest das Bild. Konfiguration mit Cloud-Chat und Platz „Bild lesen“ = LiteRT-Gemma: das Foto wird lokal gelesen (Zeile „Bild gelesen von …“), das Cloud-Modell bekommt nur Text. Online aus: Zeile „Image creation“ im Konfigurationsblatt grau, Funken-Knopf grau.
-- Z6 (Versuch): Heinz Chat mit Online-Konfiguration und gesetztem „Bild lesen“-Platz (lokal), Bild anhängen: Symbol Chip/Wolke neben der Vorschau; Chip = Gerät liest, Wolke = Online-Chatmodell liest. Bei lokalem Chat erscheint es nicht.
+- Z6 (Versuch): Chat mit Online-Konfiguration und gesetztem „Bild lesen“-Platz (lokal), Bild anhängen: Symbol Chip/Wolke neben der Vorschau; Chip = Gerät liest, Wolke = Online-Chatmodell liest. Bei lokalem Chat erscheint es nicht.
 
 ## V Seite Konfigurationen (30.11.2026; nur simuliert getestet) – am Handy bestätigt 30.11.2026 (Entwickler)
-- [ ] Reihenfolge: Standard oben (flach, gestrichelt, Schloss), danach die im Heinz Chat benutzte Konfiguration in der Akzentfarbe, dann die übrigen.
+- [ ] Reihenfolge: Standard oben (flach, gestrichelt, Schloss), danach die im Chat benutzte Konfiguration in der Akzentfarbe, dann die übrigen.
 - [ ] Auswahlkreis: Tippen setzt oder löst die Zuweisung (Standard wird aktiv, wenn keine eigene gesetzt ist).
 - [ ] Namen antippen: Eingabefeld erscheint, Enter speichert, woanders tippen schließt ohne Änderung.
 - [ ] Symbolknöpfe: Parametrieren öffnet das Dashboard mit der Konfiguration, Export lädt die Datei, Modelfile nur bei Ollama, Löschen fragt zweimal.
 - [ ] Fragezeichen klappt die Einleitung auf; Import funktioniert; hell und dunkel sehen stimmig aus.- [ ] Karten zeigen „Bild lesen“ und „Bild erzeugen“ (gesetzt oder „nicht gesetzt“); Modelfile = Terminal-Symbol, Export = Pfeil-nach-unten, auch beim Standard.
-- Z7: Heinz Chat, Bild mit Bild-lesen-Platz gesendet: das Bild in der Nachricht antippen zeigt den gelesenen Text, nochmal tippen verbirgt ihn.
+- Z7: Chat, Bild mit Bild-lesen-Platz gesendet: das Bild in der Nachricht antippen zeigt den gelesenen Text, nochmal tippen verbirgt ihn.
 
 ## H Handbuch, Teil B und Teil A am Gerät prüfen (Strang AIUIheinz-Handbuch, 30.11.2026; noch nichts am Gerät geprüft)
 
@@ -493,14 +493,14 @@ Diese Schritte stehen im Handbuch (`docs/benutzer/`) als „zu prüfen“. Erst 
 - [ ] A5: Beschriftungen des Rundgangs gegen die App abgleichen (Statusring-Farben, Hub-Reiter, Menünamen im Dashboard).
 
 - Z8: Dashboard, Bildfenster, Engine OpenRouter ohne Schlüssel: Hinweis „Schlüssel fehlt. Antippen zum Eintragen.“ führt zur Engine-Seite.
-- Z9: Bild erzeugen, Bildmodus aus, Chatmodell fragen „Was hast du gerade erzeugt?“: es nennt den Auftrag und weiß, dass es das Bild nicht sieht. Im Heinz Chat: Funken-Knopf lang drücken öffnet Format und Anzahl.
+- Z9: Bild erzeugen, Bildmodus aus, Chatmodell fragen „Was hast du gerade erzeugt?“: es nennt den Auftrag und weiß, dass es das Bild nicht sieht. Im Chat: Funken-Knopf lang drücken öffnet Format und Anzahl.
 - Z10: Dashboard, Modellliste (Chip oben): Symbol rechts in jeder Zeile (blau = liest Bilder, durchgestrichen = nicht, gestrichelt = unbekannt); bei Ollama füllt es sich nach ein paar Sekunden. LiteRT-Gemma sollte blau sein.
 - Z11: Auf ein erzeugtes Bild in einer Nachricht tippen: Vollbild; Symbol Herunterladen legt die Datei in Downloads, Symbol Teilen öffnet das Teilen-Menü von Android; × oder Tipp daneben schließt. Foto mit gelesenem Text: Tipp zeigt weiter den Text.
-- Z12: Heinz Chat, Bildmodus an (Google-Bildmodell, z. B. Custom mit generativelanguage-Adresse), Foto mit Büroklammer anhängen, Auftrag „mach es schwarzweiß“ senden: Hinweis „verlässt das Gerät“ bestätigen; es kommt ein verändertes Bild. Mit OpenRouter als Bildengine erscheint die Meldung, dass Bearbeiten dort nicht geht.
+- Z12: Chat, Bildmodus an (Google-Bildmodell, z. B. Custom mit generativelanguage-Adresse), Foto mit Büroklammer anhängen, Auftrag „mach es schwarzweiß“ senden: Hinweis „verlässt das Gerät“ bestätigen; es kommt ein verändertes Bild. Mit OpenRouter als Bildengine erscheint die Meldung, dass Bearbeiten dort nicht geht.
 - Z13: Bildfenster mit Google-Bildmodell: Feld „Auflösung“ neben Seitenverhältnis und Anzahl; 2K oder 4K wählen, Bild erzeugen und die Pixelgröße der Datei prüfen (Vollbild, Herunterladen, Eigenschaften). Bei OpenRouter fehlt das Feld.
 
 ## M Glocke und Meldungsverlauf im Dashboard (Strang AIUIheinz-Meldungen, Schritt 2, 01.12.2026; am Handy bestätigt 30.11.2026, 23:35: Meldungen erscheinen wie geplant; Speicher-Auslösung M5 nur simuliert)
-Heinz Chat und Werkzeuge folgen in Schritt 3 und 4; dort stehen die Bänder noch. `git pull`, `bash start.sh`, App hart neu laden.
+Chat und Werkzeuge folgen in Schritt 3 und 4; dort stehen die Bänder noch. `git pull`, `bash start.sh`, App hart neu laden.
 - [ ] M1: Dashboard öffnen: Unter dem Logo sitzt die graue Glocke ohne Zahl, links der Statuszeile, mittig zum Logo. Über dem Chat steht kein Band mehr (Hell und Dunkel, EN und DE; Chat und Eingabezeile haben die Höhe der früheren Bänder gewonnen).
 - [ ] M2: Modell wechseln oder aus dem Hub „Jetzt parametrieren“ öffnen: Die Glocke blinkt blau und zeigt 1; nach einigen Sekunden beruhigt sie sich (Zähler bleibt). Antippen öffnet das Blatt („Heinz loaded …“ mit Uhrzeit), die Zahl verschwindet; Schließen entfernt die gelesene Meldung.
 - [ ] M3: App im Hintergrund lassen (oder Seite neu laden), mit angefangener Eingabe zurückkehren: „Entwurf wiederhergestellt“ steht in der Glocke mit Knopf „Verwerfen“ (setzt wie zuvor zurück). Die Meldung bleibt, bis du sie verwirfst.
@@ -509,8 +509,8 @@ Heinz Chat und Werkzeuge folgen in Schritt 3 und 4; dort stehen die Bänder noch
 - [ ] M6: „Mehr“ im Blatt zeigt bis zu zehn Meldungen mit Uhrzeit. Bewegung reduzieren (Android: Animationen entfernen) → statt Blinken ein ruhiger Punkt an der Glocke.
 - [ ] M7: Flugmodus an/aus, Hell/Dunkel: Glocke und Blatt bleiben lesbar; Position der Statuszeile und des Punkts links wie vorher.
 
-## N Glocke im Heinz Chat (Strang AIUIheinz-Meldungen, Schritt 3, 01.12.2026; am Handy bestätigt 30.11.2026, 23:35: Meldungen erscheinen wie geplant)
-`git pull`, `bash start.sh`, Heinz Chat öffnen.
+## N Glocke im Chat (Strang AIUIheinz-Meldungen, Schritt 3, 01.12.2026; am Handy bestätigt 30.11.2026, 23:35: Meldungen erscheinen wie geplant)
+`git pull`, `bash start.sh`, Chat öffnen.
 - [ ] N1: Die Glocke steht in der Kopfzeile zwischen Statusring und Modellname (grau, ohne Zahl). Über dem Chat steht kein Band mehr außer: Engine nicht erreichbar (rot) und die Fragen (Online erlauben, Bild verlässt das Gerät).
 - [ ] N2: Ohne gewähltes Modell senden → Warnung „Wähle zuerst ein Modell“ in der Glocke (orange); beim Senden mit gestoppter Engine: roter Fehler in der Glocke, Text bleibt im Eingabefeld. Zwei verschiedene Fehler nacheinander stehen als zwei Einträge im Verlauf; der nächste Sendeversuch räumt sie weg.
 - [ ] N3: Angefangene Nachricht, App verlassen, zurück: „Entwurf wiederhergestellt“ in der Glocke mit „Verwerfen“; nach dem Senden verschwindet der Eintrag.
@@ -537,8 +537,8 @@ Heinz Chat und Werkzeuge folgen in Schritt 3 und 4; dort stehen die Bänder noch
 5. Helligkeit im Buch ändern: gilt für alle Bücher (im Menü unter Farben steht derselbe Wert).
 6. Umblättertasten und Seitenlücke stehen nur noch im Menü unter „Bedienung“.
 - Z15: Ersatzmodell: im Bildfenster (Dashboard) unter „Modell“ ein „Ersatzmodell“ wählen (erscheint bei mehr als einem Bildmodell). Fällt das gewählte Modell bei Google aus der Liste (schwer zu erzwingen; am Handy nur der Normalfall prüfbar), tritt der Ersatz ein und die Glocke meldet „Bildmodell ersetzt: A durch B.“. Prüfen am Handy: Feld erscheint, Auswahl bleibt nach Neuladen.
-- Z16: Ersatz in den Plätzen der Konfiguration: Konfigurationen, „Bild lesen“ mit mehr als einem Lesemodell der Engine: darunter erscheint „Ersatzmodell“; wählen, Konfiguration speichern, laden: Feld bleibt gesetzt. „Bild erzeugen“: das Ersatzmodell aus dem Bildfenster steht mit in der Konfiguration. Im Heinz Chat mit dieser Konfiguration: fällt das Modell des Platzes weg (z. B. in Ollama gelöscht), liest oder erzeugt der Ersatz, und die Glocke sagt „Bildmodell ersetzt: A durch B.“
-- [ ] C1 bis C8 (Stand 01.12.2026, aus dem Code geschrieben): jeden Schritt mit dem Text am Gerät nachgehen und markieren, wo die Beschriftung oder der Weg abweicht. Besonders: Weg zur Liste der Unterhaltungen im Heinz Chat (C2), Weg zu „Konfigurationen“ und „Engine“ im Dashboard-Menü (C3, C8), Aussehen des Stopp-Knopfs (C1), Bedeutung der fünf Symbole am Eintrag (C2), Verhalten nach Löschen einer zugewiesenen Konfiguration (C5), Modelfile-Befehl in Termux (C6). C9, C10, C11, C13 (Stand 01.12.2026): Wege `Verbindung & Datenschutz`, `Leistung › Tempo-Test`, `Leistung › Testreihe` gegen die App abgleichen; Beschriftung des Start-Knopfs der Testreihe (C11); Aussagen zu Modellgrößen in C13.
+- Z16: Ersatz in den Plätzen der Konfiguration: Konfigurationen, „Bild lesen“ mit mehr als einem Lesemodell der Engine: darunter erscheint „Ersatzmodell“; wählen, Konfiguration speichern, laden: Feld bleibt gesetzt. „Bild erzeugen“: das Ersatzmodell aus dem Bildfenster steht mit in der Konfiguration. Im Chat mit dieser Konfiguration: fällt das Modell des Platzes weg (z. B. in Ollama gelöscht), liest oder erzeugt der Ersatz, und die Glocke sagt „Bildmodell ersetzt: A durch B.“
+- [ ] C1 bis C8 (Stand 01.12.2026, aus dem Code geschrieben): jeden Schritt mit dem Text am Gerät nachgehen und markieren, wo die Beschriftung oder der Weg abweicht. Besonders: Weg zur Liste der Unterhaltungen im Chat (C2), Weg zu „Konfigurationen“ und „Engine“ im Dashboard-Menü (C3, C8), Aussehen des Stopp-Knopfs (C1), Bedeutung der fünf Symbole am Eintrag (C2), Verhalten nach Löschen einer zugewiesenen Konfiguration (C5), Modelfile-Befehl in Termux (C6). C9, C10, C11, C13 (Stand 01.12.2026): Wege `Verbindung & Datenschutz`, `Leistung › Tempo-Test`, `Leistung › Testreihe` gegen die App abgleichen; Beschriftung des Start-Knopfs der Testreihe (C11); Aussagen zu Modellgrößen in C13.
 - Z17: Menüseite „Bilder“: drei Balken öffnen die Seitenleiste, dort neuer Punkt „Bilder“ (Zeile zeigt Lesen und Erzeugen). Die Seite nennt, ob das Chatmodell Bilder liest, hat „Bild lesen“ mit Ersatz und darunter dieselben Felder wie der Funken-Knopf (Engine, Modell, Ersatz, Preis, Format, Anzahl, Auflösung, Kosten). Änderungen dort gelten auch im Funken-Fenster; „Bild lesen“ steht nicht mehr unter Konfigurationen.
 - [ ] C21, C22, C26, C27 (Stand 01.12.2026, aus Beschriftungen und Handytest-Schritten geschrieben): Weg zum Büroklammer-Menü und zum Funken-Knopf, Ablageort der Sicherungsdatei (C22), Verhalten von „Wissen“ im Dashboard nachgehen und Abweichungen notieren.
 - [ ] C18, C19, C28 bis C34 (Werkzeuge docHeinz und WikiHeinz, Stand 01.12.2026, aus Beschriftungen und Code geschrieben): jeden Schritt am Gerät nachgehen. Besonders: Ort von „Kapitel zusammenfassen/erklären/Frage zum Kapitel“ und von „Vorlesen“ (C30, C18), weitere Auswahl beim Antippen einer Markierung (C28), Befehle zum Erzeugen der Wikipedia-Datei (C19; Teil B soll das ersetzen), Ablage der Exportdateien (C32, C34).
@@ -555,7 +555,7 @@ Heinz Chat und Werkzeuge folgen in Schritt 3 und 4; dort stehen die Bänder noch
 4. Eingabezeile: Plus links, Textfeld nimmt wieder den größten Teil, rechts Mikrofon und Senden. Plus öffnet Kamera, Galerie, Bild erzeugen, Bildeinstellungen. „Bild erzeugen“ schaltet den Bildmodus (Plus wird ein violettes X; Tippen auf das X beendet den Modus). „Bildeinstellungen“ öffnet die Seite Bilder.
 5. Denken (bei Modellen, die denken): Pille mit „Standard / Schnell / Tief“; Tippen öffnet das Popup, Auswahl schließt es; die gesendete Stufe steht daneben.
 6. Mehrzeiliger Text: das Plus wandert nach unten links in die Knopfzeile, Mikrofon und Senden bleiben rechts.
-- W7: Heinz Chat hat dasselbe Plus: Kamera, Galerie, Bild erzeugen, Bildeinstellungen (öffnet dort das Fenster). Bildmodus an: Plus wird ein violettes X. Ein fehlgeschlagener Bildauftrag: über „Bildeinstellungen“ das Modell wechseln können.
+- W7: Chat hat dasselbe Plus: Kamera, Galerie, Bild erzeugen, Bildeinstellungen (öffnet dort das Fenster). Bildmodus an: Plus wird ein violettes X. Ein fehlgeschlagener Bildauftrag: über „Bildeinstellungen“ das Modell wechseln können.
 - W8: Glocke sitzt mittig unter „Nativ“ und ist kleiner; Tippen auf die Statuszeile klappt die Meldung als Blase auf, Glocke und Equalizer bleiben dabei stehen; Tipp daneben schließt.
 - W9: Bedienpult. Dunkel: Strukturlackplatte mit vier Schrauben, Nut über den Tasten, Kunststofftasten wie vorher. Hell: weiße Platte mit Fasenkante und Messingschrauben, sechs Metall-Kippschalter; der gewählte steht oben mit farbigem Stein, Tippen legt um. Prüfen: Sitzen die Schrauben nicht im Weg (Logo, Burger-Menü, erste und letzte Taste)? Ist die Höhe im Hellmodus noch in Ordnung?
 - W10 (Stand 01.12.2026, nur simuliert getestet): Panel reicht weiter nach oben und zu den Seiten, obere Ecken stärker gerundet. Dunkel: die vier Schrauben sind schwarze Löcher mit feinem Rand. Chat-Leiste, Kennzahlen (In, Out, T/s, Start) und Eingabezeile sind genauso breit wie das Panel, links und rechts gleicher Abstand; nur der Chat-Text bleibt eingerückt.
@@ -563,7 +563,7 @@ Heinz Chat und Werkzeuge folgen in Schritt 3 und 4; dort stehen die Bänder noch
 - W13: Hellmodus: Eingabezeile und Quelltext-Kasten leicht grau mit dunkelgrauem Text (gut lesbar), Rand färbt sich beim Tippen in der Personenfarbe.
 - W15: Farben: Native ist dunkel weiß, hell graphit; Code ist Limone (Schalter-Ring, LED-Umgebung, Chat-Leiste, Eintragsbalken in der Chatliste). Prüfen, ob Schrift auf Limone (Sendepfeil, Plus) lesbar ist.
 - W12: Chatliste: die Mulde rechts an jeder Zeile (Anfasser für die Aktionen) ist hell dezent eingesenkt, dunkel als hellere Mulde gut sichtbar.
-- Z18: Bildauftrag mit Verlauf: im Heinz Chat eine ASCII-Grafik oder einen Text vom Modell schreiben lassen, Bildmodus an, „Ein Bild dieses Diagramms“ senden: das Bild zeigt das Diagramm aus dem Gespräch (nicht irgendein Beispiel). Gegenprobe: ein ganz neuer Auftrag („eine Katze“) mitten im Gespräch soll nicht vom Verlauf verdorben werden.
+- Z18: Bildauftrag mit Verlauf: im Chat eine ASCII-Grafik oder einen Text vom Modell schreiben lassen, Bildmodus an, „Ein Bild dieses Diagramms“ senden: das Bild zeigt das Diagramm aus dem Gespräch (nicht irgendein Beispiel). Gegenprobe: ein ganz neuer Auftrag („eine Katze“) mitten im Gespräch soll nicht vom Verlauf verdorben werden.
 
 ## AV AVprompt (Strang AIUIheinz-AVprompt, 01.12.2026, Umbau: zwei Spalten, eckig; nur simuliert getestet)
 1. `git pull`, `bash start.sh`, Hub › Werkzeuge › AVprompt öffnen (Status Beta).
@@ -601,7 +601,7 @@ Nach `git pull` und `bash start.sh`: Hub › Werkzeuge › heinzPAD.
 - HP1.21: Zurück-Geste: im Menü, im Editor, im Sequencer und im Looper jeweils von links wischen. Schließt sie zuerst diese Ebene und führt erst von den Tasten aus zum Hub?
 - HP1.22: Neue Optik: Tasten eckig, Segmentleisten bündig, KI-Vorlagen im 2-Spalten-Raster, Bibliothek als Zeilen, Menü in drei Farbkarten. Passt das Menü ohne Scrollen? Sind alle Tasten gut treffbar (mind. 36 px)?
 - HP1.23: Sequencer: Zoom 2x/3x, mit Balken und Wischen seitlich verschieben; sind die Schritte so gut treffbar? Läuft der Playhead beim Abspielen mit? Kopfzeile: Pfeil oben links führt zum Hub.
-- HP1.24: Sequencer-KI: Spur sperren (Schloss), „Variation“ und „Humanize“ ausprobieren; „Lücken füllen“ mit lokalem Modell (qwen2.5 oder gemma4, im Heinz Chat gewählt): kommt eine brauchbare Vorschau in wenigen Sekunden? Klingen die gestrichelten Schritte mit? Übernehmen, Neu, Verwerfen. Wie lange braucht das Modell?
+- HP1.24: Sequencer-KI: Spur sperren (Schloss), „Variation“ und „Humanize“ ausprobieren; „Lücken füllen“ mit lokalem Modell (qwen2.5 oder gemma4, im Chat gewählt): kommt eine brauchbare Vorschau in wenigen Sekunden? Klingen die gestrichelten Schritte mit? Übernehmen, Neu, Verwerfen. Wie lange braucht das Modell?
 - HP1.25: Pad-Editor, KI: „Passende Begleitung für dieses Set“ mit lokalem Modell: kommt ein brauchbarer Prompt? Looper: Fußleiste ohne Spielen/Bearbeiten. Nach einer Gitarren-Aufnahme „Lücken füllen“ im Sequencer: reagiert das Muster auf die Akzente?
 - HP1.26: Alle 14 KI-Vorlagen im Pad-Editor einmal erzeugen: welche enden mit Fehler? Bitte den genauen Fehlertext notieren (bei Recitation erscheint ein Hinweis mit Beispiel).
 - HP1.27: Pad-Editor › Synth: „Kit auf freie Tasten“ (808, Tight Pop, Akustik-Rock) und „12 Töne auf freie Tasten“ (Sub, Finger, Analog). Wie klingen die Kits und Bässe? Was fehlt oder stört (Länge, Härte, Tiefe)? „Beat füllen“ im Sequencer mit dem Kit, Bass im Sequencer als Spur.
@@ -636,7 +636,7 @@ Die Web-Fassung (RH0, RH1) ist entfernt. Die Kachel verweist auf die native App.
 
 ## SI Sicherung der Browserdaten auf dem Server (Strang AIUIheinz-Portierung, 01.12.2026, nur simuliert getestet; nichts am Gerät)
 Vorher: `git pull`, `bash start.sh` (der Server muss neu starten, sonst fehlt `/api/speicher`). Beim ersten Start des Hubs wird der jetzige Browserstand einmal auf den Server gesichert.
-- SI1: Hub öffnen, eine Einstellung ändern (zum Beispiel Sprache) und im Heinz Chat eine Unterhaltung führen. In Termux `ls ~/AIUIheinz/data/speicher/`: liegen dort `heinz_settings.json`, `heinz_chats.json` (oder `heinz_current.json`) und gegebenenfalls `heinz_engines.json`? `heinz_keys.json` darf **nicht** dort liegen.
+- SI1: Hub öffnen, eine Einstellung ändern (zum Beispiel Sprache) und im Chat eine Unterhaltung führen. In Termux `ls ~/AIUIheinz/data/speicher/`: liegen dort `heinz_settings.json`, `heinz_chats.json` (oder `heinz_current.json`) und gegebenenfalls `heinz_engines.json`? `heinz_keys.json` darf **nicht** dort liegen.
 - SI2: In Chrome unter Websiteeinstellungen die Daten von `localhost` löschen (nur zum Prüfen, jetzt ist alles gesichert), Hub neu öffnen. Kommen Einstellungen, Modelle/Zuweisungen und Unterhaltungen zurück (die Seite lädt dabei einmal von selbst neu)? Ausnahme: die API-Schlüssel müssen neu eingegeben werden.
 - SI3: Server mit `pkill -f server.py` beenden, im (noch geöffneten) Hub etwas ändern: erscheint nach einiger Zeit die orange Glocke „Die Kopie auf dem Server konnte nicht geschrieben werden“? Server wieder starten, Hub neu laden: liegt die Änderung danach in `data/speicher/`?
 - SI4: Eine Unterhaltung löschen. Ist `heinz_chats.json` danach aktuell, und liegt der vorherige Stand in `data/speicher/_alt/<Tag>/`?
@@ -651,7 +651,7 @@ Vorher: `git pull`, `bash start.sh` (der Server muss neu starten, sonst fehlt `/
 ## WS Wikipedia-Import im Hintergrund auf dem Server (Strang AIUIheinz-Portierung, 01.12.2026, nur simuliert getestet; nichts am Gerät)
 Vorher: `git pull`, `bash start.sh` (neuer Server nötig, sonst fehlt `/api/wissen`). Die Wikipedia-Datei (`wikipedia-de.jsonl.gz`) muss im Ordner `~/AIUIheinz/data/wiki/` liegen (kopieren oder verschieben, nicht importieren im Browser).
 - WS1: WikiHeinz › Quellen: erscheint der Block „Import auf dem Server“ mit der Datei und ihrer Größe? „Importieren“ drücken: läuft der Fortschritt in Prozent?
-- WS2: Während es läuft, den Hub verlassen (Zurück) und etwas anderes tun, zum Beispiel einen anderen Bereich öffnen oder im Heinz Chat schreiben. Danach WikiHeinz › Quellen wieder öffnen: ist der Import weitergelaufen (Prozent höher) oder fertig? Wie lange hat er insgesamt gedauert (Handy-Uhr), und wie groß ist `data/wiki/wissen.sqlite3` (`ls -lh ~/AIUIheinz/data/wiki/`)? Bitte beide Werte notieren.
+- WS2: Während es läuft, den Hub verlassen (Zurück) und etwas anderes tun, zum Beispiel einen anderen Bereich öffnen oder im Chat schreiben. Danach WikiHeinz › Quellen wieder öffnen: ist der Import weitergelaufen (Prozent höher) oder fertig? Wie lange hat er insgesamt gedauert (Handy-Uhr), und wie groß ist `data/wiki/wissen.sqlite3` (`ls -lh ~/AIUIheinz/data/wiki/`)? Bitte beide Werte notieren.
 - WS3: Wenn fertig: Stöbern › Suche nach einem Begriff (zum Beispiel „Sokrates“ oder „Köln“): kommt der Treffer schnell? Antwortet WikiHeinz › Fragen mit Quellenangabe? Wie fühlt sich die Suche im Vergleich zum Import im Browser an?
 - WS4: Abbruch und Fortsetzen: Neu starten (nur wenn du magst, mitten im Import): `pkill -f server.py`, `bash start.sh`, WikiHeinz › Quellen: Datei zeigt „unvollständig“; „Importieren“ setzt bei der gespeicherten Zeile fort. Danach Chrome-Websitedaten von `localhost` löschen: ist die Wikipedia danach noch da (Quelle „vollständig“, Suche funktioniert)?
 **Hinweise:** Die SQLite-Datei braucht etwa so viel Platz wie die entpackte Wikipedia-Datei. Das Löschen einer Quelle gibt den Platz nicht von selbst frei. Der Import im Browser („Datei wählen“) bleibt für den Fall ohne Server.
@@ -820,7 +820,7 @@ Voraussetzung: `git pull`, `bash start.sh`, Oberfläche `http://localhost:3000` 
 Nicht im Container testbar: echte Saiten, Handymikrofon, Gerätelatenz, Systemanzeige des Mikrofons.
 
 ## LiteRT-LM: Regler und Token-Grenze (03.12.2026, Phase 1 Stufe 1)
-Nach `git pull` und `bash start.sh`: Dashboard, Engine LiteRT-LM, `gemma4-e2b`, Person Heinz, Temperatur 1,5 (Regler hoch), Top-K 40. Dieselbe Frage dreimal in neuen Unterhaltungen („Erfinde einen ungewöhnlichen Namen für ein Café“): die Antworten sollen **verschieden** sein. Dann Temperatur 0: die Antwort soll bei jeder Wiederholung gleich bleiben. Dann Schnellmodus an (Token-Grenze, Feld „Fast“): die Antwort soll nach der eingestellten Zahl von Token enden. Heinz Chat: Antwort darf bei gleicher Frage variieren (Standardton, Top-K 40).
+Nach `git pull` und `bash start.sh`: Dashboard, Engine LiteRT-LM, `gemma4-e2b`, Person Heinz, Temperatur 1,5 (Regler hoch), Top-K 40. Dieselbe Frage dreimal in neuen Unterhaltungen („Erfinde einen ungewöhnlichen Namen für ein Café“): die Antworten sollen **verschieden** sein. Dann Temperatur 0: die Antwort soll bei jeder Wiederholung gleich bleiben. Dann Schnellmodus an (Token-Grenze, Feld „Fast“): die Antwort soll nach der eingestellten Zahl von Token enden. Chat: Antwort darf bei gleicher Frage variieren (Standardton, Top-K 40).
 
 ## HP1.57 – Einspielen auf den Pads (Phase H, 04.12.2026)
 1. SEQUENCER öffnen, unten **REC PADS** tippen: 16 Pads erscheinen.
@@ -841,7 +841,7 @@ Am Handy bestätigt: Der Knopf „Modell löschen“ (Verwalten, Ollama) sieht j
 
 ## SW1 – Standardwechsel gemma4-e4b (04.12.2026)
 1. `git pull`, `bash start.sh`: Ollama startet nur, wenn Modelle installiert sind (ohne Modelle keine Zeile „Starting Ollama“; LiteRT-LM startet wie bisher). Auf dem Handy ist Ollama ohne Modell: erwartet keine Zeile.
-2. Heinz Chat öffnen (frisch: App-Daten löschen oder Browsertab): Person neutral, LiteRT-LM, `gemma4-e4b`, Ring blau.
+2. Chat öffnen (frisch: App-Daten löschen oder Browsertab): Person neutral, LiteRT-LM, `gemma4-e4b`, Ring blau.
 3. Prüfung „Modell fehlt“: `gemma4-e4b` kurz aus LiteRT-LM entfernen oder `litert-lm serve` nur mit `gemma4-e2b` laufen lassen: unter der Kopfzeile erscheint der Hinweis, es wird nichts umgeschaltet. Danach das Modell wieder bereitstellen.
 4. Dashboard mit Engine Ollama: Modellliste leer, solange Ollama nichts hat; kein Absturz. Nur simuliert getestet.
 
@@ -856,6 +856,6 @@ Am Handy bestätigt: Der Knopf „Modell löschen“ (Verwalten, Ollama) sieht j
 ## Eigene Personen (Strang Personen, 05.12.2026, Commit siehe `git log -1`)
 Vorbereitung: `git pull`, `bash start.sh`.
 - [ ] Dashboard, Person Wilson, Prompt ändern (z. B. „You are Karen, a very polite neighbour.“), Menü, Konfigurationen: Namen „Karen“ eingeben, „Als eigene Person speichern“. Erwartung: Karen steht in der Liste darunter, Meldung „Person „Karen“ gespeichert“.
-- [ ] Heinz Chat, Seitenleiste, Person: Karen steht zwischen Wilson und Nativ mit dem Buchstaben K. Wählen, eine Frage stellen: Karen antwortet im Ton des Prompts.
+- [ ] Chat, Seitenleiste, Person: Karen steht zwischen Wilson und Nativ mit dem Buchstaben K. Wählen, eine Frage stellen: Karen antwortet im Ton des Prompts.
 - [ ] Export einer Unterhaltung mit Karen: Antworten tragen den Namen „Karen“.
 - [ ] Dashboard, Liste: „Laden“ setzt Prompt und Ton ins Dashboard; „Löschen“ (zweimal tippen) entfernt die Person; im Chat ist sie weg und die Wahl springt auf Neutral.

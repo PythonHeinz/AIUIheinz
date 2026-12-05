@@ -6,7 +6,7 @@
 1. **Ansehen.** Repo `PythonHeinz/AIUIheinz` klonen oder `git pull`, `bash start.sh`, dann `http://localhost:3000/tools/design/meldungen-vorschau.html` am Handy oder im Browser öffnen. Links Knöpfe drücken (alle sechs), die Glocke antippen, Hell/Dunkel, EN/DE und „Bewegung reduzieren“ umschalten.
 2. **Entscheiden.** Die sechs Fragen unten beantworten, jede mit ja/nein oder einem Maß. Wo Root's Vorschlag passt, genügt „so lassen“.
 3. **Bauen.** Die Optik in `lib/core.css` bauen (Klassen `.bell` mit `.info .warn .fehler .leer .blinkt`, Zeile und Blatt des Verlaufs). Dazu das Symbol `i-bell` in `lib/icons.svg` und ein Eintrag im Katalog `tools/design/index.html` (EN und DE). Vorher Zeile unter „Aktive Arbeit“ in `docs/agent/STAND.md` eintragen und pushen. Die Vorschau bleibt als Beispiel und nutzt danach die Klassen aus `core.css`.
-4. **Nicht bauen.** Die Funktion (Glocke in Kopfzeile von Dashboard und Heinz Chat, Anbindung der Meldungen) macht Root im Strang AIUIheinz-Meldungen. Nicht anfassen: `lib/shared/meldungen.js`, `lib/data/meldungen.json`, Dashboard, Heinz Chat.
+4. **Nicht bauen.** Die Funktion (Glocke in Kopfzeile von Dashboard und Chat, Anbindung der Meldungen) macht Root im Strang AIUIheinz-Meldungen. Nicht anfassen: `lib/shared/meldungen.js`, `lib/data/meldungen.json`, Dashboard, Chat.
 5. **Zurückmelden.** Im Strang kurz sagen, was geändert ist, und mit `bash tests/run_all.sh design` prüfen. Danach sagt der Entwickler im Strang AIUIheinz-Meldungen „Design fertig“; dort beginnt Schritt 2.
 
 Wenn dir etwas fehlt: Entwickler fragen, nicht raten.
@@ -14,13 +14,13 @@ Wenn dir etwas fehlt: Entwickler fragen, nicht raten.
 Stand 30.11.2026. Auftrag und Beschlüsse: `docs/agent/AUFTRAG_Meldungen.md`. Die Tabelle der 22 Anzeigen steht als Daten in `lib/data/meldungen.json`. Designregeln: `docs/DESIGN.md`, Bausteine `lib/core.css`, Katalog `tools/design/index.html`.
 
 ## Worum es geht
-Oben im Dashboard, im Heinz Chat und in den Werkzeugen stehen viele Hinweisbänder. Sie sind nützlich, nehmen aber dem Chat Platz. Künftig meldet sich fast alles über **eine Glocke** in der Kopfzeile. Ein Tipp öffnet einen kurzen **Verlauf**. Als Band bleiben nur Fragen mit Knopf („Das Bild verlässt das Gerät“, „Online für diese Sitzung?“) und der Fehler „Engine nicht erreichbar“.
+Oben im Dashboard, im Chat und in den Werkzeugen stehen viele Hinweisbänder. Sie sind nützlich, nehmen aber dem Chat Platz. Künftig meldet sich fast alles über **eine Glocke** in der Kopfzeile. Ein Tipp öffnet einen kurzen **Verlauf**. Als Band bleiben nur Fragen mit Knopf („Das Bild verlässt das Gerät“, „Online für diese Sitzung?“) und der Fehler „Engine nicht erreichbar“.
 
 ## Vorschau zum Ansehen
 `tools/design/meldungen-vorschau.html` (am Handy `http://localhost:3000/tools/design/meldungen-vorschau.html`, nicht im Hub). Das Verhalten dort ist die echte Meldungszentrale (`lib/shared/meldungen.js`), nur das Aussehen ist ein Entwurf von Root. Links Knöpfe zum Auslösen der Meldungen, Hell/Dunkel, EN/DE und „Bewegung reduzieren“. Rechts der Telefonrahmen 426 × 803 px.
 
 ## Vorgabe des Entwicklers (30.11.2026, mit Markierung im Screenshot)
-- **Platz:** als **Pille unter dem Statusring-Logo**, links neben der Statuszeile. Horizontal mittig zum Logo darüber, vertikal mittig zur Statuszeile daneben. Das ist die freie Fläche unter dem Logo. Im Heinz Chat entsprechend neben dem Statusring.
+- **Platz:** als **Pille unter dem Statusring-Logo**, links neben der Statuszeile. Horizontal mittig zum Logo darüber, vertikal mittig zur Statuszeile daneben. Das ist die freie Fläche unter dem Logo. Im Chat entsprechend neben dem Statusring.
 - **Inhalt der Pille:** Glocke und Zähler der ungelesenen Meldungen (Beispiel: orange Pille mit „11“).
 - **Blinken:** Die Glocke blinkt, wenn neue Mitteilungen da sind. Eine **orange blinkende** Glocke zeigt, dass der Speicher voll oder nicht verfügbar ist; sie blinkt, bis das Problem behoben oder ausdrücklich bestätigt ist.
 - **Verlauf:** Tipp auf die Glocke öffnet ein kleines Blatt mit den **letzten drei**, „Mehr“ zeigt **höchstens zehn** mit Uhrzeit (damit ein Screenshot zeigt, wann etwas passierte). Der Verlauf bleibt nach dem Neuladen **nicht** erhalten.
@@ -47,5 +47,5 @@ Die Pille zeigt immer die höchste Schwere (Fehler vor Warnung vor Info). Zähle
 
 ## Lieferung (Zusammenfassung von Schritt 3)
 - Klassen `.bell` (Pille, Zustände `.info .warn .fehler .leer .blinkt`) und die Zeilen/das Blatt des Verlaufs in `lib/core.css`, Symbol `i-bell` in `lib/icons.svg`, Eintrag im Katalog `tools/design/index.html` (EN und DE; Test `test_design_catalog_*` verlangt das).
-- Root baut die Funktion danach in Dashboard (Schritt 2) und Heinz Chat (Schritt 3) ein. `lib/core.css` und `lib/icons.svg` ändert nur der Designer-Strang; Dashboard und Heinz Chat bleiben bei Root.
+- Root baut die Funktion danach in Dashboard (Schritt 2) und Chat (Schritt 3) ein. `lib/core.css` und `lib/icons.svg` ändert nur der Designer-Strang; Dashboard und Chat bleiben bei Root.
 - Messen nach dem Einbau: Höhe, die der Chat von den Bändern zurückgewinnt (426 × 803 px, Hell und Dunkel, EN und DE).

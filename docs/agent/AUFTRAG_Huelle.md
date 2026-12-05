@@ -43,7 +43,7 @@ Empfehlung (vorläufig): A als Zehn-Minuten-Test, dann B. C nur, wenn Plugins (D
 1. Konzeptabnahme mit dem Entwickler (Fragen oben).
 2. Test A (PWA) am Handy: verschwindet das Chrome-Feld? Ergebnis in dieses Dokument.
 3. Minimal-App B: ein Fenster, lädt `localhost:3000`, Zurück-Taste, Vollbild, kein Auswahlmenü. Handytest.
-4. Auswahlmenü mit Brücke zur Seite (docHeinz zuerst, dann Heinz Chat und andere).
+4. Auswahlmenü mit Brücke zur Seite (docHeinz zuerst, dann Chat und andere).
 5. Gebündelte Seiten und Offline ohne Termux (nur wenn gewünscht).
 6. Dokumentation in `STAND.md`, `TECHNIK.md`; Hinweise für Handytest.
 

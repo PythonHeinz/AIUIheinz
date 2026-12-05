@@ -38,7 +38,7 @@ Mein Wiki ist für selbst gesammelte Wissenseinheiten. Das Handbuch gehört nich
 Die Hilfe in der App (Fragen und Schalter „Wissen“) arbeitet so: Ein kleines lokales Modell übersetzt die Frage in Suchbegriffe, der Code sucht in der Quelle „Heinz Handbuch“, nimmt die passenden **Module** (jeweils bis etwa 900 Zeichen, zusammen rund 3200 Zeichen) und das Modell antwortet nur aus diesen Auszügen. Es gibt keine Bilder-Erkennung und kein Hintergrundwissen. Was nicht als Text im Handbuch steht, kann die Hilfe nicht sagen. Deshalb gelten diese Regeln für jedes Kapitel.
 
 ## 1. Das Modul ist die Einheit
-- Jedes Modul versteht sich allein, wenn man es einzeln liest. Kein „wie oben“, „wie vorher“, „der Schalter“ ohne Namen. Nenne beim ersten Satz Gegenstand und Ort („Im Heinz Dashboard, Chatmenü …“).
+- Jedes Modul versteht sich allein, wenn man es einzeln liest. Kein „wie oben“, „wie vorher“, „der Schalter“ ohne Namen. Nenne beim ersten Satz Gegenstand und Ort („Im Dashboard, Chatmenü …“).
 - Richtwert höchstens 900 Zeichen je Modul, besser 300 bis 600. Längere Module teilen (das Bauskript meldet sie).
 - Ein Schritt ist eine Handlung. Eine Warnung ist ein eigenes Modul, kein Nebensatz im Schritt.
 
@@ -47,7 +47,7 @@ Die Hilfe in der App (Fragen und Schalter „Wissen“) arbeitet so: Ein kleines
 - Schreibe die Namen der Bedienelemente genau wie in der App, in Anführungszeichen („Online erlauben“, „Quelle löschen“). Beim ersten Vorkommen steht die englische Beschriftung dahinter, wenn die Oberfläche beide Sprachen hat.
 - Abschnitt „Auch gesucht als“: zwei bis fünf Synonyme und Alltagswörter („Update, neue Version, aktualisieren“). Das ist der größte Hebel für die Suche.
 - Fehlermeldungen **wörtlich** in „Wenn etwas nicht klappt“. Das Symptom in den Worten, mit denen jemand fragt („Es erscheint nichts“, „Datei nicht lesbar“), dann Ursache und Lösung.
-- Einheitliche Begriffe laut `BEGRIFFE.md` („Heinz Chat“, „Heinz Dashboard“, „Unterhaltung“, „Strang“). Ein Ding hat einen Namen.
+- Einheitliche Begriffe laut `BEGRIFFE.md` („Chat“, „Dashboard“, „Unterhaltung“, „Strang“). Ein Ding hat einen Namen.
 
 ## 2a. Typische Fragen
 Jedes Kapitel hat einen Abschnitt „Typische Fragen“ mit drei bis fünf Fragen, so wie jemand sie in die Hilfe tippt („Wie starte ich Heinz UI nach einem Neustart?“). Das Bauskript macht daraus eine Liste. Frageform findet die Hilfe am besten.

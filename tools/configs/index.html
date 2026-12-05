@@ -8,7 +8,7 @@
 <title>AIUIheinz · Configurations</title>
 <link rel="stylesheet" href="/lib/core.css">
 <style>
-    /* Page "Configurations": built-in default on a flat plate, own configurations as cards, the one used by the Heinz Chat in the accent colour (--acc). */
+    /* Page "Configurations": built-in default on a flat plate, own configurations as cards, the one used by the Chat in the accent colour (--acc). */
     .cfg-top { display: flex; align-items: center; gap: 8px; margin: 0 2px 10px; }
     .cfg-top .caps { flex: 1; }
     .cfg-top .pill { min-height: 34px; padding: 0 12px; font-size: .8rem; color: var(--pri); }
@@ -56,18 +56,18 @@
 import { HeinzProviders as PV } from '/lib/providers.js';
 (function () {
     var D = {
-        en: { sub: 'configurations', intro: 'A configuration is a named set for one model: engine, person, prompt, tone and a snapshot of the runtime. Save them in the Heinz Dashboard (menu, Configuration). Here you assign one to the Heinz Chat, rename, export or delete them.',
-              imp: 'Import', none: 'No configuration saved yet. Open the Heinz Dashboard, set up a model and save it under a name.',
-              chat: 'Heinz Chat', chatOn: 'In the Heinz Chat', chatOff: 'Use in Heinz Chat', exp: 'Export', del: 'Delete', del2: 'Really delete?',
+        en: { sub: 'configurations', intro: 'A configuration is a named set for one model: engine, person, prompt, tone and a snapshot of the runtime. Save them in the Dashboard (menu, Configuration). Here you assign one to the Chat, rename, export or delete them.',
+              imp: 'Import', none: 'No configuration saved yet. Open the Dashboard, set up a model and save it under a name.',
+              chat: 'Chat', chatOn: 'In the Chat', chatOff: 'Use in Chat', exp: 'Export', del: 'Delete', del2: 'Really delete?',
               tone: 'tone', noTone: 'model’s own tone', wis: 'knowledge', wisAll: 'all sources', wisApp: 'terms: app', wisMod: 'terms: model', noPrompt: 'no prompt', ctx: 'context window', thr: 'threads', person: 'person',
-              imported: 'Imported “{n}”.', badFile: 'This file is not a configuration of this app.', assigned: '“{n}” is now used by the Heinz Chat.', unassigned: 'The Heinz Chat uses its default configuration again.',
-              cloud: 'Online engine: only used when “Allow online” is on.', param: 'Configure now', mf: 'Modelfile', mfHint: 'Modelfile (Ollama): ollama create <name> -f <file>', slotR: 'Read image', slotM: 'Make image', slotNone: 'not set', hStd: 'Default', hMine: 'My configurations', ttl: 'Configurations', help: 'Help', rename: 'Tap to rename', paramT: 'Configure now', exp2: 'Export', mfT: 'Modelfile', delT: 'Delete', pick: 'Use in the Heinz Chat', dflt: 'Default configuration', lock: 'built in, cannot be deleted', dfltInfo: 'The Heinz Chat uses it as long as no configuration is assigned. To change it: configure it, save under a new name and assign that one.' },
-        de: { sub: 'konfigurationen', intro: 'Eine Konfiguration ist ein benannter Satz für ein Modell: Engine, Person, Prompt, Ton und ein Abbild der Laufzeit. Gespeichert wird im Heinz Dashboard (Menü, Konfiguration). Hier weist du eine dem Heinz Chat zu, benennst um, exportierst oder löschst.',
-              imp: 'Import', none: 'Noch keine Konfiguration gespeichert. Öffne das Heinz Dashboard, richte ein Modell ein und speichere es unter einem Namen.',
-              chat: 'Heinz Chat', chatOn: 'Im Heinz Chat', chatOff: 'Im Heinz Chat verwenden', exp: 'Exportieren', del: 'Löschen', del2: 'Wirklich löschen?',
+              imported: 'Imported “{n}”.', badFile: 'This file is not a configuration of this app.', assigned: '“{n}” is now used by the Chat.', unassigned: 'The Chat uses its default configuration again.',
+              cloud: 'Online engine: only used when “Allow online” is on.', param: 'Configure now', mf: 'Modelfile', mfHint: 'Modelfile (Ollama): ollama create <name> -f <file>', slotR: 'Read image', slotM: 'Make image', slotNone: 'not set', hStd: 'Default', hMine: 'My configurations', ttl: 'Configurations', help: 'Help', rename: 'Tap to rename', paramT: 'Configure now', exp2: 'Export', mfT: 'Modelfile', delT: 'Delete', pick: 'Use in the Chat', dflt: 'Default configuration', lock: 'built in, cannot be deleted', dfltInfo: 'The Chat uses it as long as no configuration is assigned. To change it: configure it, save under a new name and assign that one.' },
+        de: { sub: 'konfigurationen', intro: 'Eine Konfiguration ist ein benannter Satz für ein Modell: Engine, Person, Prompt, Ton und ein Abbild der Laufzeit. Gespeichert wird im Dashboard (Menü, Konfiguration). Hier weist du eine dem Chat zu, benennst um, exportierst oder löschst.',
+              imp: 'Import', none: 'Noch keine Konfiguration gespeichert. Öffne das Dashboard, richte ein Modell ein und speichere es unter einem Namen.',
+              chat: 'Chat', chatOn: 'Im Chat', chatOff: 'Im Chat verwenden', exp: 'Exportieren', del: 'Löschen', del2: 'Wirklich löschen?',
               tone: 'Ton', noTone: 'Ton des Modells', wis: 'Wissen', wisAll: 'alle Quellen', wisApp: 'Begriffe: App', wisMod: 'Begriffe: Modell', noPrompt: 'kein Prompt', ctx: 'Kontextfenster', thr: 'Threads', person: 'Person',
-              imported: '„{n}“ importiert.', badFile: 'Diese Datei ist keine Konfiguration dieser App.', assigned: '„{n}“ gilt jetzt im Heinz Chat.', unassigned: 'Der Heinz Chat nutzt wieder seine Standardkonfiguration.',
-              cloud: 'Online-Engine: wird nur genutzt, wenn „Online erlauben“ an ist.', param: 'Jetzt parametrieren', mf: 'Modelfile', mfHint: 'Modelfile (Ollama): ollama create <Name> -f <Datei>', slotR: 'Bild lesen', slotM: 'Bild erzeugen', slotNone: 'nicht gesetzt', hStd: 'Standard', hMine: 'Meine Konfigurationen', ttl: 'Konfigurationen', help: 'Hilfe', rename: 'Zum Umbenennen tippen', paramT: 'Jetzt parametrieren', exp2: 'Exportieren', mfT: 'Modelfile', delT: 'Löschen', pick: 'Im Heinz Chat verwenden', dflt: 'Standardkonfiguration', lock: 'eingebaut, nicht löschbar', dfltInfo: 'Der Heinz Chat nutzt sie, solange keine Konfiguration zugewiesen ist. Ändern: parametrieren, unter neuem Namen speichern und diese zuweisen.' }
+              imported: '„{n}“ importiert.', badFile: 'Diese Datei ist keine Konfiguration dieser App.', assigned: '„{n}“ gilt jetzt im Chat.', unassigned: 'Der Chat nutzt wieder seine Standardkonfiguration.',
+              cloud: 'Online-Engine: wird nur genutzt, wenn „Online erlauben“ an ist.', param: 'Jetzt parametrieren', mf: 'Modelfile', mfHint: 'Modelfile (Ollama): ollama create <Name> -f <Datei>', slotR: 'Bild lesen', slotM: 'Bild erzeugen', slotNone: 'nicht gesetzt', hStd: 'Standard', hMine: 'Meine Konfigurationen', ttl: 'Konfigurationen', help: 'Hilfe', rename: 'Zum Umbenennen tippen', paramT: 'Jetzt parametrieren', exp2: 'Exportieren', mfT: 'Modelfile', delT: 'Löschen', pick: 'Im Chat verwenden', dflt: 'Standardkonfiguration', lock: 'eingebaut, nicht löschbar', dfltInfo: 'Der Chat nutzt sie, solange keine Konfiguration zugewiesen ist. Ändern: parametrieren, unter neuem Namen speichern und diese zuweisen.' }
     };
     function t(k, v) { return Heinz.t(D, k, v); }
     var armed = null;
@@ -110,7 +110,7 @@ import { HeinzProviders as PV } from '/lib/providers.js';
             '<div class="cfg dflt' + (dOn ? ' on' : '') + '" data-id="' + PV.DEFAULT_CONFIG_ID + '" id="cfg-default">' + sel(dOn) +
             '<div><b class="nm-t" style="cursor:default">' + Heinz.esc(t('dflt')) + ic('lock') + '</b><small class="meta">' + meta(d) + '</small>' + slots(d) + '<small class="lk">' + Heinz.esc(t('lock')) + '</small></div>' +
             '<div class="row2"><span class="lbl">' + (dOn ? Heinz.esc(t('chatOn')) : '') + '</span>' + ib('param', 'sliders', t('paramT')) + ib('export', 'download', t('exp2')) + mfBtn(d) + '</div></div>';
-        var ordered = list.filter(function (c) { return c.id === act; }).concat(list.filter(function (c) { return c.id !== act; }));   // the one used by the Heinz Chat first
+        var ordered = list.filter(function (c) { return c.id === act; }).concat(list.filter(function (c) { return c.id !== act; }));   // the one used by the Chat first
         html += '<div class="caps cfg-h">' + Heinz.esc(t('hMine')) + (list.length ? ' · ' + list.length : '') + '</div>';
         if (!list.length) html += '<p class="help" id="none">' + Heinz.esc(t('none')) + '</p>';
         el.innerHTML = html + ordered.map(function (c) {

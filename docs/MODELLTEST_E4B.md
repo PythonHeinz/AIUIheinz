@@ -1,6 +1,6 @@
 # Testblatt: Gemma 4 E4B gegen E2B als Chat-Modell (Strang AIUIheinz-Modelle, 04.12.2026)
 
-Zweck: Entscheiden, ob E4B für Heinz Chat, Wilson und Prüfpersonen genügt (Auftrag „Modelle LiteRT Auswahl“, Stufe 1). Der Entwickler bewertet, der Strang wertet Zahlen aus.
+Zweck: Entscheiden, ob E4B für Chat, Wilson und Prüfpersonen genügt (Auftrag „Modelle LiteRT Auswahl“, Stufe 1). Der Entwickler bewertet, der Strang wertet Zahlen aus.
 
 **Einstellungen für alle Läufe:** Engine LiteRT-LM, Backend CPU, Ton wie gespeichert (nicht verstellen), je Aufgabe ein **neuer Chat**, Ollama aus. Reihenfolge: erst alle Aufgaben mit `gemma4-e2b`, dann mit `gemma4-e4b`. Der erste Lauf nach einem Modellwechsel baut den Zwischenspeicher und zählt nicht.
 

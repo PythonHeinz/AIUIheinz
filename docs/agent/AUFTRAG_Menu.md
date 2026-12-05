@@ -5,13 +5,13 @@
 Neuer Strang, angelegt 11.11.2026 im Strang AIUIheinz-Design (DR2 Phase B). Strangname: **AIUIheinz-Menu**.
 
 ## Ziel
-Das Einstellungsmenü das Dashboard-Seite (`dashboard.html`, heute Seitenblatt von rechts mit Hauptmenü, Engine, Tempo-Test, Testreihe, Aussehen, Update, Info) logisch neu ordnen und so umbauen, dass häufige Dinge im Daumenbereich liegen. Das Seitenblatt von rechts **bleibt nur im Dashboard (Heinz UI) der Standard**. Der Heinz Chat (`chat.html`) nutzt ein **Schnellblatt von unten** (`Heinz.sheetOpen`, `.bsheet`).
+Das Einstellungsmenü das Dashboard-Seite (`dashboard.html`, heute Seitenblatt von rechts mit Hauptmenü, Engine, Tempo-Test, Testreihe, Aussehen, Update, Info) logisch neu ordnen und so umbauen, dass häufige Dinge im Daumenbereich liegen. Das Seitenblatt von rechts **bleibt nur im Dashboard (Heinz UI) der Standard**. Der Chat (`chat.html`) nutzt ein **Schnellblatt von unten** (`Heinz.sheetOpen`, `.bsheet`).
 
 ## Vor dem Start lesen
 `docs/agent/STAND.md`, `docs/agent/UEBERGABE.md`, `docs/DESIGN.md`, `docs/DESIGN_DR2.md` (Zonen, Bausteine, Entscheidungen), `docs/agent/AUFTRAG_Modi.md`, `lib/core.css` (`.bsheet`, `.notice`, `.step`, `.cmd`).
 
 ## Phase 0: Bausteinkatalog (zuerst, Auftrag des Entwicklers 11.11.2026 13:25)
-Anlass: Immer mehr Seiten (Heinz Chat, Setup, Menü, später Scan und Studio) brauchen dieselben Schalter, Pillen, Felder und Blätter. Der Katalog soll die Arbeit beschleunigen und Designänderungen vermeiden. Das Menü braucht die meisten Bausteine und ist der erste Nutzer, daher gehört Phase 0 in diesen Strang (ein Strang im Fundament).
+Anlass: Immer mehr Seiten (Chat, Setup, Menü, später Scan und Studio) brauchen dieselben Schalter, Pillen, Felder und Blätter. Der Katalog soll die Arbeit beschleunigen und Designänderungen vermeiden. Das Menü braucht die meisten Bausteine und ist der erste Nutzer, daher gehört Phase 0 in diesen Strang (ein Strang im Fundament).
 1. **Katalogseite:** `tools/design/index.html` zeigt jeden Baustein aus `lib/core.css` (`.sw`, `.pill`, `.round`, `.ibtn`, `.row` mit `.tile`, `.slidercard`, `.notice`, `.step`, `.cmd`, `.bsheet`, `.sheet`, `.sel-pop`, `.status`/`.led`, `.caps`, `.card`, Eingabefeld) mit Klassenname, kurzer Verwendung und kopierbarem Beispiel, in beiden Themes, EN und DE. Alles, was in `dashboard.html` nur inline steht und wiederkehrt, wird zum benannten Baustein in `lib/core.css` (Verhalten der Seite bleibt gleich).
 2. **Verhalten nach `lib/`:** Wiederkehrende Teile als kleine Funktionen in `lib/core.js`, nicht in den Seiten: Schalter mit Speicherung, Blatt öffnen und schließen (`Heinz.sheetOpen` gibt es), Auswahlliste mit Filter, Regler mit Wertanzeige und Zustandsmarke (wirkt, ungeklärt, gesperrt, nur lokal; Legende). Zuerst prüfen, was schon da ist (`Heinz.sheetOpen`, `.sel-pop`), nichts doppelt bauen.
 3. **Regel für alle Seiten** in `docs/agent/UEBERGABE.md` (Designregeln) und `docs/DESIGN.md` 7: Erst im Katalog nachsehen; nur bei echter Lücke einen neuen Baustein anlegen und ihn im Katalog nachtragen. Eigene Varianten auf einer Seite sind zu vermeiden.

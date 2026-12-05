@@ -5,7 +5,7 @@ titel_de: Bilder anhängen und auswerten lassen
 titel_en: Attach and analyse images
 stand: 2026-12-01 (Version 1.0)
 status: beta
-pfad: Heinz Chat › Eingabefeld › Plus
+pfad: Chat › Eingabefeld › Plus
 voraussetzungen: [C1, C7]
 tags: [bilder, heinz-chat, dashboard]
 ---
@@ -26,12 +26,12 @@ Wenn du etwas fragen willst, das auf einem Foto zu sehen ist (Text abfotografier
 
 ## Schritte
 
-1. Tippe links neben dem Eingabefeld auf das **Plus**. Du siehst: ein Menü mit „Kamera“, „Galerie“, „Bild erzeugen“ und „Bildeinstellungen“. Für ein vorhandenes Foto sind „Kamera“ und „Galerie“ gemeint (die beiden anderen Einträge gehören zu C26). Das Plus gibt es im Heinz Chat und im Dashboard; es hieß früher Büroklammer.
+1. Tippe links neben dem Eingabefeld auf das **Plus**. Du siehst: ein Menü mit „Kamera“, „Galerie“, „Bild erzeugen“ und „Bildeinstellungen“. Für ein vorhandenes Foto sind „Kamera“ und „Galerie“ gemeint (die beiden anderen Einträge gehören zu C26). Das Plus gibt es im Chat und im Dashboard; es hieß früher Büroklammer.
 2. Wähle ein Foto. Du siehst: eine Vorschau über dem Eingabefeld; das Entfernen-Symbol löscht sie wieder.
 3. Schreibe deine Frage zum Foto und sende. Du siehst: die Antwort des Modells auf das Bild.
 4. Hat das Modell keine Bildfähigkeit, kommt der Hinweis „kann keine Bilder lesen“ (ohne „Bild lesen“-Platz, Schritt 6).
 5. In der Modellliste des Dashboards zeigt ein Symbol rechts jeder Zeile, ob das Modell Bilder liest: blau = ja, durchgestrichen = nein, gestrichelt = unbekannt.
-6. **Chatmodell ohne Bildfähigkeit trotzdem nutzen:** Öffne im Dashboard `Konfigurationen` und wähle bei „Bild lesen (wenn das Chatmodell es nicht kann)“ ein Modell, das Bilder liest; optional ein „Ersatzmodell“. Speichere die Konfiguration (C3) und weise sie dem Heinz Chat zu (C4). Du siehst: bei Bildfragen die Zeile „Bild gelesen von …“; das Chatmodell antwortet aus der Beschreibung. Ein Tipp auf das Bild in der Nachricht zeigt den gelesenen Text. Eine zweite Frage zum selben Bild liest es nicht noch einmal.
+6. **Chatmodell ohne Bildfähigkeit trotzdem nutzen:** Öffne im Dashboard `Konfigurationen` und wähle bei „Bild lesen (wenn das Chatmodell es nicht kann)“ ein Modell, das Bilder liest; optional ein „Ersatzmodell“. Speichere die Konfiguration (C3) und weise sie dem Chat zu (C4). Du siehst: bei Bildfragen die Zeile „Bild gelesen von …“; das Chatmodell antwortet aus der Beschreibung. Ein Tipp auf das Bild in der Nachricht zeigt den gelesenen Text. Eine zweite Frage zum selben Bild liest es nicht noch einmal.
 7. Die Einstellungen zu Bildern findest du im Dashboard unter `Bilder` (Seitenleiste); der Eintrag „Bildeinstellungen“ im Plus-Menü führt dorthin.
 
 ## Woran du erkennst, dass es geklappt hat
@@ -56,7 +56,7 @@ Foto, Kamera, Galerie, Bild hochladen, Bild beschreiben, Vision
 - Wie hänge ich ein Foto an?
 - Welche Modelle können Bilder lesen?
 - Warum erkennt das Modell mein Bild nicht?
-- Wie nutze ich die Kamera im Heinz Chat?
+- Wie nutze ich die Kamera im Chat?
 
 ## Siehe auch
 

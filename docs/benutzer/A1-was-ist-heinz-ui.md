@@ -22,9 +22,9 @@ Für Menschen, die private, lokale KI auf dem Handy ausprobieren und im Alltag n
 
 ## Was du bekommst
 
-- **Heinz Chat:** eine ruhige Seite zum Chatten mit dem Modell.
-- **Heinz Dashboard:** die Werkbank. Hier wählst du Modell und Engine, stellst Person, Prompt, Ton und Laufzeit ein, misst das Tempo und speicherst Einstellungen als Konfiguration.
-- **Hub:** die Startseite, von der aus du alles erreichst: Heinz Chat, Werkzeuge und Einrichten (zum Beispiel die Verwaltung der Konfigurationen).
+- **Chat:** eine ruhige Seite zum Chatten mit dem Modell.
+- **Dashboard:** die Werkbank. Hier wählst du Modell und Engine, stellst Person, Prompt, Ton und Laufzeit ein, misst das Tempo und speicherst Einstellungen als Konfiguration.
+- **Hub:** die Startseite, von der aus du alles erreichst: Chat, Werkzeuge und Einrichten (zum Beispiel die Verwaltung der Konfigurationen).
 - **Werkzeuge:** kleine Helfer, zum Beispiel ein eBook-Reader (docHeinz), ein Wissensnachschlagewerk (WikiHeinz), ein Konverter (Convert2), ein Bildstudio, eine Tabelle zum Fragen (Sheet), ein Prompt-Assistent (AVprompt) und ein Soundboard (heinzPAD). Jedes hat ein eigenes Kapitel im Teil „Werkzeuge“ des Aufgabenindex.
 
 ## Was du brauchst
@@ -53,4 +53,4 @@ Was ist das, Offline-KI, lokales Sprachmodell, Voraussetzungen, Handy-Anforderun
 
 ## Stand und Status
 
-Beschreibung auf Grundlage der Projektdokumente, Version 1.0. Am Pixel 9 Pro bestätigt sind Ollama und LiteRT-LM im Dashboard, der Heinz Chat und der Hub. Auf anderen Geräten ungeprüft.
+Beschreibung auf Grundlage der Projektdokumente, Version 1.0. Am Pixel 9 Pro bestätigt sind Ollama und LiteRT-LM im Dashboard, der Chat und der Hub. Auf anderen Geräten ungeprüft.

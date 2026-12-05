@@ -30,7 +30,7 @@ Wenn du neben Ollama eine zweite Engine nutzen willst.
 
 ## Woran du erkennst, dass es geklappt hat
 
-Im Heinz Dashboard erscheint LiteRT-LM als Engine.
+Im Dashboard erscheint LiteRT-LM als Engine.
 
 ## Wenn etwas nicht klappt
 

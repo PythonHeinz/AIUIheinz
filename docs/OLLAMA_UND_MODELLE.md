@@ -119,7 +119,7 @@ Prompt „Name one unusual animal in one sentence.“, Temperatur 0, Top-p 1, To
 - Tempo-Test `qwen2.5:3b` (12:31, Termux sichtbar, kalt, 32 Token, kurzer Prompt 52 Token): Erzeugen Lauf 2 bei 2 Threads 7,4 Token/s, bei 3 Threads 3,9, bei 4 Threads 2,2 (Lauf 1: 8,0 / 6,6 / 2,8). Bestätigt: 2 Threads am schnellsten, mehr Threads langsamer. Laden 4 bis 8 s, warm 0,4 bis 0,6 s.
 - Vergleich mit früheren Reihen (siehe oben): heinz-fakt 4,2 bis 8,9 Token/s bei 2 Threads, qwen2.5:3b 8,9. Die neuen Werte liegen im selben Bereich. Der große Sprung („20-mal schneller“) war der Wechsel vom Ollama-Standard (8 Threads, im Hintergrund 0,2 bis 0,3 Token/s) auf 2 Threads.
 
-## Seitenwechsel Heinz Chat und Dashboard (Handy, 11.11.2026)
+## Seitenwechsel Chat und Dashboard (Handy, 11.11.2026)
 - Mit gemeinsamer Modellwahl (`heinz_active`), gleichen Laufzeitwerten (Threads 2, Kontext 8192, Haltezeit 30 m) und ohne Vorladen bei schon geladenem Modell: Das Modell bleibt beim Wechsel im Speicher (`ollama ps`: gleiche ID), erste Antwort bei allen getesteten Modellen 4 bis 6 s, auf beiden Seiten gleich. Regeln: `docs/LOKALE_MODELLE.md`.
 - Vorher: Chat 24 bis über 60 s bis zum ersten Zeichen, Dashboard lud nach dem Wechsel neu (Qwen und `heinz-fakt`). Ursachen laut Code: getrennte Modellwahl je Seite und Vorlade-Anfragen, die Ollamas Zwischenspeicher ersetzen (Prompt-Verarbeitung rund 30 Token/s, langer Verlauf kostet dann Sekunden bis Minuten).
 

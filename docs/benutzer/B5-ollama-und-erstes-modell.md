@@ -31,7 +31,7 @@ Ohne Engine antwortet die App nicht.
 
 ## Woran du erkennst, dass es geklappt hat
 
-Im Heinz Chat antwortet das Modell.
+Im Chat antwortet das Modell.
 
 ## Wenn etwas nicht klappt
 

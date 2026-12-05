@@ -5,7 +5,7 @@ titel_de: Wissen aus dem Gerät nutzen (Schalter „Wissen“)
 titel_en: Use knowledge from the device
 stand: 2026-12-01 (Version 1.0)
 status: beta
-pfad: Heinz Chat › Eingabefeld › Wissen
+pfad: Chat › Eingabefeld › Wissen
 voraussetzungen: [C1, A3]
 tags: [wissen, heinz-chat, dashboard]
 ---
@@ -27,7 +27,7 @@ Wenn ein kleines Modell Fakten nachschlagen soll, statt sie zu erfinden (A7).
 
 ## Schritte
 
-1. Tippe über dem Eingabefeld auf „Wissen“. Du siehst: den Schalter mit „an“ oder „aus“; Standard ist aus. Das gilt im Heinz Chat und im Dashboard.
+1. Tippe über dem Eingabefeld auf „Wissen“. Du siehst: den Schalter mit „an“ oder „aus“; Standard ist aus. Das gilt im Chat und im Dashboard.
 2. Schalte auf „an“. Mit „Quellen und Suchbegriffe“ wählst du die Quelle („Alle verfügbaren Quellen“ oder eine) und die **Suchbegriffe**: „App“ ist schnell; bei „Modell“ macht das Modell erst Artikeltitel aus deiner Frage (besser bei Fremdsprachen, ein Modellaufruf mehr).
 3. Stelle deine Frage. Du siehst: Statusmeldungen wie „Suche im Wissen …“ und „Lese die Auszüge …“, dann die Antwort mit Quellenchips unter der Antwort.
 4. Mit „aus“ antwortet das Modell wieder allein.
@@ -47,7 +47,7 @@ Unter der Antwort stehen Quellenchips; die Antwort stützt sich sichtbar auf die
 
 ## Auch gesucht als
 
-Wissensquelle, Nachschlagen, Quellen nutzen, Wikipedia im Heinz Chat, Wissen an, im Wiki nachschlagen, Modell soll im Wiki nachschauen, Wissensquelle
+Wissensquelle, Nachschlagen, Quellen nutzen, Wikipedia im Chat, Wissen an, im Wiki nachschlagen, Modell soll im Wiki nachschauen, Wissensquelle
 
 ## Typische Fragen
 

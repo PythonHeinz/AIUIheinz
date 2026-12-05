@@ -153,7 +153,7 @@ CONFIG_JS = """(w) => {
 
 
 class WissenChatTests(unittest.TestCase):
-    """Stufe 3: the optional field `wissen` of a configuration and the Heinz Chat that uses it (simulated Ollama, real IndexedDB)."""
+    """Stufe 3: the optional field `wissen` of a configuration and the Chat that uses it (simulated Ollama, real IndexedDB)."""
     @classmethod
     def setUpClass(cls):
         cls.server = Server().start()

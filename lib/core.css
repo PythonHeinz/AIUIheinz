@@ -46,7 +46,7 @@ button { font-family: inherit; color: inherit; }
 /* Seitenleiste (lib/shared/seitenleiste.js): Kragen am linken Rand, Leiste mit runden Knöpfen */
 .sl-kragen { position: fixed; left: 0; top: 46%; z-index: 40; width: 28px; height: 64px; margin-top: -32px; padding: 0 0 0 8px; box-sizing: border-box; border: 1px solid var(--ol); border-left: 0; border-radius: 0 30px 30px 0; background: var(--card); color: var(--sub); display: flex; align-items: center; justify-content: center; cursor: pointer; opacity: .85; }
 .sl-kragen::after { content: ''; position: absolute; left: 0; top: -8px; bottom: -8px; width: 46px; }   /* größere Tippfläche; das Symbol liegt außerhalb der Randzone der Zurück-Geste */
-/* Seitenrand: nur der Textbereich rückt ein; Kopfzeilen bleiben an ihrer Stelle (Dashboard: .cwrap .. .ctx, Heinz Chat: #log, .comp) */
+/* Seitenrand: nur der Textbereich rückt ein; Kopfzeilen bleiben an ihrer Stelle (Dashboard: .cwrap .. .ctx, Chat: #log, .comp) */
 body.sl-an .app > :is(.cwrap, #log, .comp) { margin-left: 24px; }   /* Eingabe, Kennzahlen und Quelltext laufen über die ganze Breite wie das Panel */
 .sl-kragen.on { background: var(--acc); border-color: var(--acc); color: var(--onacc); opacity: 1; }
 .sl-kragen.open { visibility: hidden; }
@@ -60,7 +60,7 @@ body.sl-an .app > :is(.cwrap, #log, .comp) { margin-left: 24px; }   /* Eingabe, 
 .sl-tx { display: flex; flex-direction: column; min-width: 0; } .sl-tx b { font-weight: 600; font-size: .92rem; } .sl-tx small { color: var(--sub); font-size: .74rem; }
 .sl-zeile.on .sl-tile, .sl-punkt.on .sl-tile { background: var(--acc); border-color: var(--acc); color: var(--onacc); }
 .wsw-zeile { display: flex; align-items: center; }
-/* Personenwahl in der Seitenleiste (Heinz Chat): Zeile „Person“, darunter runde Knöpfe mit Bild und Name */
+/* Personenwahl in der Seitenleiste (Chat): Zeile „Person“, darunter runde Knöpfe mit Bild und Name */
 .psw-zeile .psw-pfeil { margin-left: auto; color: var(--sub); transition: transform .15s; } .psw-zeile.open .psw-pfeil { transform: rotate(180deg); }
 .psw-liste { display: flex; flex-direction: column; gap: 4px; margin: 2px 0 6px 6px; } .psw-liste[hidden] { display: none; }
 .psw-item { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 54px; padding: 4px 10px 4px 4px; border: 0; border-radius: 28px; background: transparent; color: var(--txt); text-align: left; cursor: pointer; font: inherit; }
@@ -249,7 +249,7 @@ select.sel, .inp { width: 100%; height: 46px; border-radius: 14px; background: v
 .prog { height: 4px; border-radius: 99px; background: var(--card); overflow: hidden; margin: 8px 0 14px; }
 .prog i { display: block; height: 100%; width: 0; background: var(--green); box-shadow: 0 0 8px var(--green); transition: width .4s; }
 
-/* Unterhaltungszeile (Dashboard-Liste und Heinz Chat): Titel mit Zeile darunter, zarter Kreis rechts (Tippfläche, zeigt die Pillen), fünf Symbol-Pillen so breit wie der Eintrag; Mehrfachauswahl per langem Drücken */
+/* Unterhaltungszeile (Dashboard-Liste und Chat): Titel mit Zeile darunter, zarter Kreis rechts (Tippfläche, zeigt die Pillen), fünf Symbol-Pillen so breit wie der Eintrag; Mehrfachauswahl per langem Drücken */
 .saved-item { border-top: 1px solid var(--line); position: relative; }
 /* Markierung links, 6 px breit, nimmt keinen Platz weg: Dashboard = Balken in der Modusfarbe, angepinnt = gleicher Balken nur als Punktreihe (ohne Füllung) */
 .saved-item[data-mode]::before { content: ""; position: absolute; left: 0; top: 7px; bottom: 7px; width: 6px; border-radius: 3px; background: var(--mc, var(--sub)); }
@@ -282,7 +282,7 @@ select.sel, .inp { width: 100%; height: 46px; border-radius: 14px; background: v
 .selbar span { flex: 1; font-size: .92rem; color: var(--txt); }
 
 /* Markdown output of answers (lib/shared/markdown.js): headings, quote, rule, code block with language label and copy button, table, syntax colours.
-   Used in the answer container of the Dashboard (.msg-assistant) and of the Heinz Chat (.msg.a); paragraphs, lists and inline code stay with the page. */
+   Used in the answer container of the Dashboard (.msg-assistant) and of the Chat (.msg.a); paragraphs, lists and inline code stay with the page. */
 :is(.msg-assistant, .msg.a) :is(h1, h2, h3, h4) { margin: 12px 0 5px; font-family: var(--serif); }
 :is(.msg-assistant, .msg.a) blockquote { margin: 8px 0; padding: 4px 10px; border-left: 3px solid var(--edge); color: var(--sub); }
 :is(.msg-assistant, .msg.a) hr { border: none; border-top: 1px solid var(--line); margin: 10px 0; }

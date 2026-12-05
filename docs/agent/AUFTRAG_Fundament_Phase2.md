@@ -7,7 +7,7 @@ Der Entwickler hat die Modulumstellung (Phase 1) am Handy geprüft und für gut 
 
 ## Ziel
 1. **Das Dashboard hat eine Hierarchie statt einer verschränkten Gruppe:** keine Kreise zwischen den Dateien von `lib/dashboard/`, so dass jede Datei einzeln gelesen, getestet und ersetzt werden kann (Bild: Stückliste mit Baugruppen statt flacher Teileliste ohne Verwendungsnachweis).
-2. **Was Heinz Chat und Dashboard doppelt haben, steht einmal** in gemeinsamen Dateien, so dass eine Design- oder Verhaltensänderung nur an einer Stelle gemacht wird.
+2. **Was Chat und Dashboard doppelt haben, steht einmal** in gemeinsamen Dateien, so dass eine Design- oder Verhaltensänderung nur an einer Stelle gemacht wird.
 3. **Nach dem MVP prüft der Entwickler nur noch am Handy** (Leitbild des Entwicklers, 12.11.2026): Jede Änderung ist durch Tests im Container abgesichert, und eine **Prüfliste für das Handy** (`docs/HANDYTEST.md`, bisher „nach Go des Entwicklers“; hiermit freigegeben) sagt je Modul, was am Gerät zu prüfen ist.
 
 Aussehen und Verhalten bleiben **unverändert**, außer der Entwickler hat eine sichtbare Änderung ausdrücklich beschlossen (siehe Schritt 2).
@@ -22,12 +22,12 @@ Aussehen und Verhalten bleiben **unverändert**, außer der Entwickler hat eine 
 ### Schritt 0 – Vorbereitung
 Sicherungsbranch `sicherung/vor-fundament-phase2-<datum>`; Zeile unter „Aktive Arbeit“ eintragen und pushen. Lesen: `docs/MODULE.md`, `TECHNIK.md` („ES-Module“), Verlauf Phase 1, `docs/DESIGN.md` 7. Berührt: `lib/dashboard/*`, `lib/chat/*`, neue Dateien unter `lib/`, `tests/`, `docs/MODULE.md`. Während Phase 2 ändern die Stränge Dashboard, Chat, Design und Modelle nichts an diesen Dateien.
 
-### Schritt 0a – Leerer orange Balken im Heinz Chat (kleiner Fix, aufgenommen am 13.11.2026)
-- **Beobachtung (Entwickler, Handy):** Unter der Kopfzeile des Heinz Chat steht ein leerer Balken mit orangem Punkt.
+### Schritt 0a – Leerer orange Balken im Chat (kleiner Fix, aufgenommen am 13.11.2026)
+- **Beobachtung (Entwickler, Handy):** Unter der Kopfzeile des Chat steht ein leerer Balken mit orangem Punkt.
 - **Ursache (im Root-Strang mit Playwright geprüft, simuliert):** `chat.html` hat `<div id="store-note" class="notice warn" role="status" hidden>`; `lib/core.css` setzt `.notice { display: flex; … }`, das überstimmt `hidden`, das leere Hinweisband bleibt sichtbar (37 px Höhe). Gilt auch für den Stand vor Phase 1 (`4c47d71`); das Dashboard ist nicht betroffen.
 - **Behebung:** In `lib/core.css` `.notice[hidden] { display: none; }` (wie `.selbar[hidden]`); prüfen, dass `#note` (Fehler, „kein Modell“) weiter erscheint.
-- **Tests (neu):** Auf jeder Seite, die `lib/core.css` einbindet, ist nach dem Start kein Element mit Attribut `hidden` sichtbar (berechnetes `display` ≠ `none` oder Höhe > 0 ist ein Fehler); bei einem simulierten Speicherproblem erscheint das Hinweisband im Heinz Chat mit Text; Mutation (Regel entfernen) macht den ersten Test rot. Eigener Commit, volle Tests, danach erst Schritt 1.
-- Nicht Teil: Übernahme von Engine, Modell, Parametern und Prompts zwischen Dashboard und Heinz Chat (B1) und der Befund zum Systemprompt (B2) sind vertagt (`STAND.md` „Offen“, `KONZEPT.md` 23 Punkt 6); nicht ändern.
+- **Tests (neu):** Auf jeder Seite, die `lib/core.css` einbindet, ist nach dem Start kein Element mit Attribut `hidden` sichtbar (berechnetes `display` ≠ `none` oder Höhe > 0 ist ein Fehler); bei einem simulierten Speicherproblem erscheint das Hinweisband im Chat mit Text; Mutation (Regel entfernen) macht den ersten Test rot. Eigener Commit, volle Tests, danach erst Schritt 1.
+- Nicht Teil: Übernahme von Engine, Modell, Parametern und Prompts zwischen Dashboard und Chat (B1) und der Befund zum Systemprompt (B2) sind vertagt (`STAND.md` „Offen“, `KONZEPT.md` 23 Punkt 6); nicht ändern.
 
 ### Schritt 1 – Kreise im Dashboard abbauen
 1. **Ebenen festlegen und in `docs/MODULE.md` zeichnen** (Abhängigkeit nur von oben nach unten). Vorschlag zur Prüfung: Ebene 0 `base`, `state`, neues `hooks` (Registrierung, siehe 3); Ebene 1 reine Hilfen ohne Rückgriff nach oben (`i18n` nur `t()`, `status`, `pixelbar`, `persist`, `update`); Ebene 2 Engine, Konfiguration, Einstellungen; Ebene 3 Nachrichten, Unterhaltungen, Senden, Tempo-Test, Testreihen; Ebene 4 Schnellblatt, Modellblatt, Menü, Vorladen; Ebene 5 `init`, `actions`, `main`. Die tatsächliche Einteilung ergibt sich aus der Messung, nicht aus diesem Vorschlag.
@@ -38,13 +38,13 @@ Sicherungsbranch `sicherung/vor-fundament-phase2-<datum>`; Zeile unter „Aktive
 
 ### Schritt 2 – Doppelte Teile prüfen (erst entscheiden lassen, dann bauen)
 1. **Inventur, noch ohne Bau:** Tabelle je Doppelung (Markdown, Nachrichten zeichnen, Unterhaltungsliste, Modellblatt, weitere, die beim Lesen auffallen): Funktion, Dateien, **gleich oder verschieden** (Zeile für Zeile verglichen, mit Ausgabe bei gleicher Eingabe), wenn verschieden: worin und ob sichtbar. Ablage `docs/MODULE.md`, Abschnitt „Gemeinsames“.
-2. **Entscheidungsvorlage an den Entwickler** für alles, was verschieden ist und sichtbar wäre (zum Beispiel: Heinz Chat zeigt Code ohne Syntaxfärbung, das Dashboard mit; Felder 46 gegen 44 px). Optionen je Punkt: (A) Verhalten des Dashboards, (B) Verhalten des Heinz Chat, (C) beides bleibt als Einstellung. **Ohne Beschluss nichts bauen, was sichtbar ändert.** Gleiche Teile werden ohne Rückfrage zusammengeführt.
-3. **Bauen:** gemeinsame Dateien unter `lib/shared/` (Vorschlag: `lib/shared/markdown.js`, `lib/shared/messages.js`, `lib/shared/conversations.js`, `lib/shared/modelsheet.js`; Namen im Strang festlegen). Sie sind **Blätter oder tiefe Ebene**, kennen weder `lib/dashboard/` noch `lib/chat/`; was seitenspezifisch ist (Zustand, Schlüssel, Rückrufe), kommt als Parameter oder über eine kleine Übergabe. Dashboard und Heinz Chat importieren sie. Bibliothek `lib/markdown.js` und `HeinzMarkdown` bleiben als Brücke, solange etwas darauf zugreift (`window.X`), dann entfernen und in `docs/MODULE.md` vermerken.
+2. **Entscheidungsvorlage an den Entwickler** für alles, was verschieden ist und sichtbar wäre (zum Beispiel: Chat zeigt Code ohne Syntaxfärbung, das Dashboard mit; Felder 46 gegen 44 px). Optionen je Punkt: (A) Verhalten des Dashboards, (B) Verhalten des Chat, (C) beides bleibt als Einstellung. **Ohne Beschluss nichts bauen, was sichtbar ändert.** Gleiche Teile werden ohne Rückfrage zusammengeführt.
+3. **Bauen:** gemeinsame Dateien unter `lib/shared/` (Vorschlag: `lib/shared/markdown.js`, `lib/shared/messages.js`, `lib/shared/conversations.js`, `lib/shared/modelsheet.js`; Namen im Strang festlegen). Sie sind **Blätter oder tiefe Ebene**, kennen weder `lib/dashboard/` noch `lib/chat/`; was seitenspezifisch ist (Zustand, Schlüssel, Rückrufe), kommt als Parameter oder über eine kleine Übergabe. Dashboard und Chat importieren sie. Bibliothek `lib/markdown.js` und `HeinzMarkdown` bleiben als Brücke, solange etwas darauf zugreift (`window.X`), dann entfernen und in `docs/MODULE.md` vermerken.
 4. Je zusammengeführtem Teil: Test, dass beide Seiten dieselbe Ausgabe liefern (gleiche Eingabe, gleiches Markup), Mutation geprüft.
-5. Schnittstellen zwischen Dashboard und Heinz Chat bleiben unverändert (`HeinzProviders`, Schlüssel `heinz_active`, `heinz_chat_system`, `heinz_chat_options`, `heinz_slim_chats`).
+5. Schnittstellen zwischen Dashboard und Chat bleiben unverändert (`HeinzProviders`, Schlüssel `heinz_active`, `heinz_chat_system`, `heinz_chat_options`, `heinz_slim_chats`).
 
 ### Schritt 3 – Prüfliste für das Handy und Testlücken
-1. **`docs/HANDYTEST.md`** anlegen: je Modul (Hub, Heinz Chat, Dashboard, Tool-Seiten) eine kurze Liste „was am Gerät prüfen“ (Start der installierten App, Browsertab, harte Aktualisierung, Modell laden, Antwort, Regler, Speicher nach Neustart, Update-Knopf, Zeit bis zur ersten Antwort 4 bis 6 s, usw.), ein Ankreuzfeld pro Punkt mit Datum und Stand des Commits. Auslöser: Der Entwickler will nach dem MVP **nur noch am Handy prüfen**.
+1. **`docs/HANDYTEST.md`** anlegen: je Modul (Hub, Chat, Dashboard, Tool-Seiten) eine kurze Liste „was am Gerät prüfen“ (Start der installierten App, Browsertab, harte Aktualisierung, Modell laden, Antwort, Regler, Speicher nach Neustart, Update-Knopf, Zeit bis zur ersten Antwort 4 bis 6 s, usw.), ein Ankreuzfeld pro Punkt mit Datum und Stand des Commits. Auslöser: Der Entwickler will nach dem MVP **nur noch am Handy prüfen**.
 2. **Testlücken festhalten, nicht alle schließen:** Liste der Module, die kein eigenes Verhalten testen (zum Beispiel nur über die Fassade erreichbar), in `docs/MODULE.md`. Die Kernpfade (Senden, Abbrechen, Speichern, Laden, Update) müssen im Container getestet sein, bevor der Entwickler am Handy prüft.
 
 ### Schritt 4 – Abschluss

@@ -5,7 +5,7 @@ titel_de: Testreihen
 titel_en: Test series
 stand: 2026-12-01 (Version 1.0)
 status: beta
-pfad: Heinz Dashboard › Leistung › Testreihe
+pfad: Dashboard › Leistung › Testreihe
 voraussetzungen: [C8, C10]
 tags: [testreihe, vergleich, export]
 ---

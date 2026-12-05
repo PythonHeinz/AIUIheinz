@@ -5,7 +5,7 @@ titel_de: Unterhaltungen verwalten
 titel_en: Manage conversations
 stand: 2026-12-01 (Version 1.0)
 status: beta
-pfad: Hub › Chat › Heinz Chat
+pfad: Hub › Chat › Chat
 voraussetzungen: [C1]
 tags: [unterhaltungen, heinz-chat, dashboard]
 ---
@@ -26,7 +26,7 @@ Wenn sich Gespräche häufen oder du eines weiterführen oder sichern willst.
 
 ## Schritte
 
-1. Öffne im Heinz Chat die Liste deiner Unterhaltungen. In der App heißt sie „Chats“; den Weg dorthin (Schnellblatt) bitte am Gerät prüfen (zu prüfen). Du siehst: deine Unterhaltungen mit Titel, Modell und Datum. Ohne gespeicherte Unterhaltung steht dort „Noch keine gespeicherten Chats.“
+1. Öffne im Chat die Liste deiner Unterhaltungen. In der App heißt sie „Chats“; den Weg dorthin (Schnellblatt) bitte am Gerät prüfen (zu prüfen). Du siehst: deine Unterhaltungen mit Titel, Modell und Datum. Ohne gespeicherte Unterhaltung steht dort „Noch keine gespeicherten Chats.“
 2. Sortiere mit „Neueste“ oder „A–Z“. Du siehst: die Reihenfolge ändert sich.
 3. Tippe auf den Titel oder die Zeile darunter. Du siehst: die Unterhaltung wird mit vollständigem Verlauf geladen.
 4. Tippe auf den kleinen Kreis rechts am Eintrag. Du siehst: fünf Symbole mit den Aktionen Umbenennen, Anpinnen bzw. Lösen, Exportieren, Löschen und Mehr (Bedeutung der Symbole: zu prüfen).

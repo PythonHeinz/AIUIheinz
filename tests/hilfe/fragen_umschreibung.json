@@ -1,7 +1,7 @@
 {
  "_": "Umschreibungsfragen (Strang KIHilfe, 02.12.2026): bewusst ohne die Schlüsselwörter der Kapitel formuliert, damit die Bedeutungssuche etwas zu zeigen hat. Vom selben Strang geschrieben wie fragen.json; echte Handyfragen zählen beim Messtor mehr. ok = akzeptierte Kapitel (das erste ist das erwartete).",
  "fragen": [
-  {"f": "Ich möchte, dass der Heinz Chat immer mit meinen Lieblingseinstellungen startet", "ok": ["C4", "C3"]},
+  {"f": "Ich möchte, dass der Chat immer mit meinen Lieblingseinstellungen startet", "ok": ["C4", "C3"]},
   {"f": "Das Handy ist kaputt gegangen, wie kriege ich alles auf das neue?", "ok": ["C22"]},
   {"f": "Meine Antworten dauern ewig, was kann ich einstellen?", "ok": ["C10", "A7"]},
   {"f": "Kann die App auch ins Internet, wenn ich das will?", "ok": ["C9", "A3"]},

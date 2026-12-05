@@ -1,16 +1,16 @@
 ---
 id: C1
 typ: aufgabe
-titel_de: Erstes Gespräch im Heinz Chat
-titel_en: First conversation in Heinz Chat
+titel_de: Erstes Gespräch im Chat
+titel_en: First conversation in Chat
 stand: 2026-12-01 (Version 1.0)
 status: beta
-pfad: Hub › Chat › Heinz Chat
+pfad: Hub › Chat › Chat
 voraussetzungen: [B4, A6]
 tags: [einstieg, heinz-chat]
 ---
 
-# Erstes Gespräch im Heinz Chat
+# Erstes Gespräch im Chat
 
 ## Ziel
 
@@ -27,8 +27,8 @@ Zum ersten Mal oder wenn du kurz etwas fragen willst. Für Einstellungen ist das
 
 ## Schritte
 
-1. Öffne `Hub › Chat` und tippe auf den Heinz Chat (genaue Bezeichnung des Eintrags: zu prüfen). Du siehst: die Begrüßung „Was beschäftigt dich?“ und unten das Feld „Nachricht schreiben“.
-2. Nur beim allerersten Start: Du siehst den Satz „Wähle das Modell für den Heinz Chat“ mit dem Knopf „Modell wählen“. Tippe darauf und wähle ein Modell. Du siehst: das Modell steht danach oben. Diese Wahl machst du nur einmal; sie wird in der Standardkonfiguration des Heinz Chat gespeichert.
+1. Öffne `Hub › Chat` und tippe auf den Chat (genaue Bezeichnung des Eintrags: zu prüfen). Du siehst: die Begrüßung „Was beschäftigt dich?“ und unten das Feld „Nachricht schreiben“.
+2. Nur beim allerersten Start: Du siehst den Satz „Wähle das Modell für den Chat“ mit dem Knopf „Modell wählen“. Tippe darauf und wähle ein Modell. Du siehst: das Modell steht danach oben. Diese Wahl machst du nur einmal; sie wird in der Standardkonfiguration des Chat gespeichert.
 3. Tippe in das Feld „Nachricht schreiben“, tippe deine Frage und sende sie ab. Du siehst: eine kurze Wartezeit (beim ersten Mal länger, weil das Modell geladen wird), dann läuft die Antwort Wort für Wort ein.
 4. Willst du abbrechen, tippe auf den Stopp-Knopf (Aussehen: zu prüfen). Du siehst: der bisherige Text bleibt stehen, dahinter „(gestoppt)“.
 5. Willst du ein anderes Thema beginnen, wähle „Neuer Chat“ (siehe C2).
@@ -42,7 +42,7 @@ Eine Antwort steht unter deiner Nachricht. Die erste Antwort kommt bei geladenem
 | Symptom | Ursache | Lösung |
 |---|---|---|
 | „Die Engine … ist nicht erreichbar. Starte sie und versuche es erneut“ | Ollama oder LiteRT-LM läuft nicht | In Termux die Engine starten (B10), dann noch einmal senden. Es wird nichts anderswohin gesendet. |
-| „Diese Konfiguration nutzt einen Online-Dienst, aber Online ist nicht erlaubt“ | dem Heinz Chat ist eine Online-Konfiguration zugewiesen | Online erlauben (A3) oder eine lokale Konfiguration zuweisen (C4) |
+| „Diese Konfiguration nutzt einen Online-Dienst, aber Online ist nicht erlaubt“ | dem Chat ist eine Online-Konfiguration zugewiesen | Online erlauben (A3) oder eine lokale Konfiguration zuweisen (C4) |
 | „Diese Konfiguration braucht einen API-Schlüssel“ | Online-Engine ohne Schlüssel | Schlüssel im Dashboard unter Engine eintragen (C8) |
 | Antwort kommt sehr langsam | langes Gespräch, Termux im Hintergrund, zweites Modell geladen | neuen Chat beginnen, Termux in den Vordergrund (B12) |
 
@@ -54,8 +54,8 @@ Chatten, Frage stellen, mit dem Modell reden, erste Nachricht, Antwort
 
 - Wie stelle ich dem Modell eine Frage?
 - Wie starte ich eine neue Unterhaltung?
-- Warum kommt keine Antwort im Heinz Chat?
-- Wie wähle ich ein Modell im Heinz Chat?
+- Warum kommt keine Antwort im Chat?
+- Wie wähle ich ein Modell im Chat?
 
 ## Siehe auch
 

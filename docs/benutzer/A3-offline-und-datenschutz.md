@@ -22,7 +22,7 @@ Es gibt zusätzlich Online-Engines (zum Beispiel Google AI Studio, OpenRouter, G
 
 - **Aus:** Es geht keine Anfrage nach außen. Online-Einträge erscheinen nicht. Eine einer Konfiguration zugewiesene Online-Engine bleibt wirkungslos. Das ist per automatischem Test abgesichert (simuliert).
 - **An:** Die Nachrichten der aktuellen Unterhaltung gehen an die von dir gewählte Engine. Sonst nichts. Der Chip der Engine zeigt dann „ONLINE“.
-- Der Heinz Chat fragt bei einer Online-Konfiguration zusätzlich nach und gilt nur für die laufende Sitzung. Der globale Haken bleibt dabei aus. Dieses Verhalten ist nur simuliert getestet.
+- Der Chat fragt bei einer Online-Konfiguration zusätzlich nach und gilt nur für die laufende Sitzung. Der globale Haken bleibt dabei aus. Dieses Verhalten ist nur simuliert getestet.
 
 ## Was wo gespeichert wird
 
@@ -57,4 +57,4 @@ A2, A6, C9 (Online-Modelle, Phase 2), C25 (Privatsphäre prüfen, Phase 2).
 
 ## Stand und Status
 
-Aus Projektdokumenten (Konzept, Bedienkonzept, Speicher-Strang). Am Handy bestätigt: Speicherung der Unterhaltungen. Nur simuliert getestet: keine Anfrage nach außen ohne Haken, Rückfrage im Heinz Chat.
+Aus Projektdokumenten (Konzept, Bedienkonzept, Speicher-Strang). Am Handy bestätigt: Speicherung der Unterhaltungen. Nur simuliert getestet: keine Anfrage nach außen ohne Haken, Rückfrage im Chat.

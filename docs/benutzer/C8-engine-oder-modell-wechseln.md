@@ -5,7 +5,7 @@ titel_de: Engine oder Modell wechseln
 titel_en: Switch engine or model
 stand: 2026-12-01 (Version 1.0)
 status: beta
-pfad: Heinz Dashboard › Menü › Modell & Person
+pfad: Dashboard › Menü › Modell & Person
 voraussetzungen: [C7]
 tags: [dashboard, engine, modell]
 ---
@@ -30,7 +30,7 @@ Wenn ein Modell zu langsam ist, nicht antwortet oder du Modelle vergleichen will
 2. Tippe ein Modell an. Du siehst: der Ring wird orange (das Modell lädt), dann blau; bei Bereitschaft meldet die App „Modell bereit“.
 3. Engine wechseln: Öffne `Verbindung & Datenschutz › Engine` (linke Seitenleiste) und wähle die Engine. Zur Wahl stehen Ollama, LiteRT-LM und, mit „Online erlauben“, die Online-Engines.
 4. Gibt es keine Modelle, steht „Keine Modelle gefunden. Modellnamen unten eintippen.“ Tippe den Namen von Hand ein.
-5. Der Heinz Chat wechselt dabei nicht mit: Er bleibt bei seiner zugewiesenen Konfiguration (A6).
+5. Der Chat wechselt dabei nicht mit: Er bleibt bei seiner zugewiesenen Konfiguration (A6).
 
 ## Woran du erkennst, dass es geklappt hat
 

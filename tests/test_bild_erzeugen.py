@@ -79,7 +79,7 @@ class ErzeugenTest(unittest.TestCase):
             page.dispatch_event(".gen-knopf", "click")
 
     def open_panel(self, page):
-        """Funken-Knopf antippen; öffnet das Overlay nicht von selbst (Heinz Chat, verfügbar), dann langer Druck."""
+        """Funken-Knopf antippen; öffnet das Overlay nicht von selbst (Chat, verfügbar), dann langer Druck."""
         self.tap_gen(page)
         if not page.locator(".gen-panel").is_visible():
             if page.locator(".gen-knopf").is_visible():
@@ -95,7 +95,7 @@ class ErzeugenTest(unittest.TestCase):
             page.click(".gen-x")   # das × schließt nur das Overlay, der Bildmodus bleibt
             page.wait_for_selector(".gen-panel", state="hidden")
 
-    # ---------- Heinz Chat ----------
+    # ---------- Chat ----------
     def test_chat_panel_is_grey_without_an_assignment_from_the_dashboard(self):
         page = self.go_chat(online=True)
         self.open_panel(page)
@@ -203,7 +203,7 @@ class ErzeugenTest(unittest.TestCase):
         page = self.go_chat(online=True)
         page.evaluate("localStorage.setItem('heinz_gen', JSON.stringify({ provider: 'openrouter', model: 'img/maker', aspect: '1:1', n: 1 }))")
         self.open_panel(page)
-        self.assertTrue(page.is_visible("#gen-aspect") and page.is_visible("#gen-n"), "format and count can be set in the Heinz Chat")
+        self.assertTrue(page.is_visible("#gen-aspect") and page.is_visible("#gen-n"), "format and count can be set in the Chat")
         page.select_option("#gen-aspect", "16:9")
         self.assertEqual(page.evaluate("JSON.parse(localStorage.getItem('heinz_gen')).aspect"), "1:1", "the dashboard value stays")
         self.assertEqual(self.errors, [])

@@ -5,7 +5,7 @@ titel_de: Bilder erzeugen
 titel_en: Create images
 stand: 2026-12-01 (Version 1.0)
 status: beta
-pfad: Heinz Chat › Eingabefeld › Plus › Bild erzeugen
+pfad: Chat › Eingabefeld › Plus › Bild erzeugen
 voraussetzungen: [C9, C21]
 tags: [bilder, online, erzeugen]
 ---
@@ -23,12 +23,12 @@ Wenn du ein Bild brauchst statt einer Textantwort. Erzeugen läuft über einen O
 ## Voraussetzungen
 
 - „Online erlauben“ ist an und für Google oder OpenRouter ist ein API-Schlüssel eingetragen (C9). Mit „Online erlauben“ aus ist die Funktion grau mit Angabe des Grundes.
-- Im Dashboard ist unter `Bilder` (oder über „Bildeinstellungen“ im Plus-Menü) eine Bild-Engine und ein Modell gewählt; das gilt zugleich für den Heinz Chat.
+- Im Dashboard ist unter `Bilder` (oder über „Bildeinstellungen“ im Plus-Menü) eine Bild-Engine und ein Modell gewählt; das gilt zugleich für den Chat.
 
 ## Schritte
 
 1. Tippe auf das **Plus** neben dem Eingabefeld und wähle „Bild erzeugen“. Du siehst: die Farbe der Eingabe wechselt (violett), das Plus wird zum **X**, die Funktion ist im Bildmodus. Tippen auf das X führt zurück zum normalen Gespräch.
-2. Plus › „Bildeinstellungen“ öffnet die Einstellungen: Format (Seitenverhältnis), Anzahl und bei Google-Modellen die Auflösung; im Dashboard auch ein eigener Preis je Bild. Im Heinz Chat erscheint dafür ein Fenster (mit × schließt du nur das Fenster), im Dashboard die Menüseite „Bilder“. Das lange Drücken auf den früheren Funken-Knopf gibt es nicht mehr.
+2. Plus › „Bildeinstellungen“ öffnet die Einstellungen: Format (Seitenverhältnis), Anzahl und bei Google-Modellen die Auflösung; im Dashboard auch ein eigener Preis je Bild. Im Chat erscheint dafür ein Fenster (mit × schließt du nur das Fenster), im Dashboard die Menüseite „Bilder“. Das lange Drücken auf den früheren Funken-Knopf gibt es nicht mehr.
 3. Schreibe deinen Auftrag und sende. Du siehst: eine Kostenschätzung vorher, dann das Bild in der Unterhaltung mit der Kennzeichnung „KI-erzeugt“ und dem Modell. Danach zeigt die Zeile die tatsächlichen Kosten oder „geschätzt“.
 4. Tippe auf das Bild. Du siehst: Vollbild mit Herunterladen und Teilen.
 5. **Bild bearbeiten:** Hänge über das Plus (Kamera oder Galerie) ein Foto an und schreibe zum Beispiel „mach es schwarzweiß“. Das Bild geht an den Dienst (Hinweis bestätigen). Mit OpenRouter als Bild-Engine geht Bearbeiten nicht; die App meldet das.

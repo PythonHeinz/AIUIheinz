@@ -26,7 +26,7 @@
     "bild-ask":        { "nr": 10, "ziel": "band", "wo": ["dashboard", "chat"], "alt": "Frage mit Knopf, bis zur Antwort" },
     "online-ask":      { "nr": 11, "ziel": "band", "wo": ["chat"], "alt": "Frage Ja/Nein, bis zur Antwort" },
     "eng-note":        { "nr": 12, "ziel": "band", "art": "fehler", "wo": ["chat"], "alt": "Fehler, solange der Statusring rot ist" },
-    "chat-note":       { "nr": 13, "ziel": "glocke", "art": "variabel", "wo": ["chat"], "alt": "Heinz-Chat-#note (Info, Warnung, Fehler); Fehler blinken rot bis erledigt" },
+    "chat-note":       { "nr": 13, "ziel": "glocke", "art": "variabel", "wo": ["chat"], "alt": "Chat-#note (Info, Warnung, Fehler); Fehler blinken rot bis erledigt" },
     "kostenzeile":     { "nr": 14, "ziel": "dauerhaft", "wo": ["dashboard", "chat"], "alt": "klein, nur bei Cloud" },
     "bildmodus-panel": { "nr": 15, "ziel": "dauerhaft", "wo": ["dashboard", "chat"], "alt": "Bedienung, kein Hinweis" },
     "person-led":      { "nr": 16, "ziel": "dauerhaft", "wo": ["dashboard"], "alt": "LED am Personenknopf, Design offen" },

@@ -26,26 +26,26 @@ Ein Blick auf das, was auf jeder Seite gleich ist, und auf die drei Seiten, die 
 
 Die Startseite mit drei Reitern:
 
-- **Chat:** der Weg zum Heinz Chat und zum Heinz Dashboard.
+- **Chat:** der Weg zum Chat und zum Dashboard.
 - **Werkzeuge:** kleine Helfer, als Kacheln: Convert2, docHeinz, WikiHeinz, Sheet, Filter, Einlesen, Bildstudio, AVprompt, heinzPAD und weitere. Manche tragen Marken wie „Test“, „geplant“ oder „alt“. Die Kapitel dazu stehen im Teil „Werkzeuge“ des Aufgabenindex.
 - **Einrichten:** die Kacheln **Einrichtung**, **Konfigurationen** (verwalten, zuweisen, exportieren, importieren), **Modelle**, **Handbuch** (alle Kapitel lesen) und **Frag Heinz** (Fragen in eigenen Worten, Antwort aus dem Handbuch, siehe C40), dazu die Einstellung „Online erlauben“.
 - Unten im Hub sitzt der **Update-Knopf** mit kleiner Anzeige (Version im Ruhezustand, Ergebnis nach dem Tippen).
 
-## Heinz Chat
+## Chat
 
 - Oben das **Modell**; Tippen darauf öffnet das **Modellblatt**. Es zeigt nur an (Konfiguration, Engine, Modell, Person, Prompt, Ton, Laufzeit, Status); bedienen kannst du dort nichts.
 - Darunter die Unterhaltung, unten das Eingabefeld mit dem **Plus** links (Kamera, Galerie, Bild erzeugen, Bildeinstellungen).
 - Über das Schnellblatt erreichst du deine **Unterhaltungen**: laden, suchen, anpinnen, mehrere markieren und löschen.
 
-## Heinz Dashboard: Kopf und Menü
+## Dashboard: Kopf und Menü
 
 - **Bedienpult oben:** Die Köpfe der Seite sitzen in einem Gehäuse wie ein altes Bedienpult (dunkel: schwarze Platte mit Schrauben; hell: weiße Platte mit Metall-Kippschaltern). Die **Personenleiste** mit Nativ, Heinz, Wilson, Audit, Code, Kreativ besteht aus Tasten (hell: Kippschalter); die gewählte Person ist eingedrückt und trägt ihre Farbe (Nativ weiß bzw. graphit, Code limonengrün). Bei geöffneter Tastatur klappt das Gehäuse weg.
 - **Glocke** mittig unter der ersten Taste: Sie öffnet den Verlauf der Meldungen; Statusmeldungen klappen als Blase über der Statuszeile auf.
 - **LEDs:** ein orangefarbener Punkt zeigt, dass Prompt, Ton oder Laufzeit von der Vorgabe abweichen. Der Personenknopf trägt eine Sammel-LED.
 - **Menü:** Das Zahnrad öffnet direkt „Modell & Person“ mit den Reitern Prompt und Ton und darunter der Laufzeit. In der linken Kerbe liegen Konfigurationen, Leistung, Verbindung & Datenschutz und App.
-## Heinz Dashboard: Modellblatt, Antwortzeile und Eingabe
+## Dashboard: Modellblatt, Antwortzeile und Eingabe
 
-Im Heinz Dashboard liegen außerdem:
+Im Dashboard liegen außerdem:
 
 - **Modellblatt:** Modelle suchen, laden, Favoriten, zuletzt benutzte.
 - **Antwortzeile:** Kennzahlen wie Token pro Sekunde und Zeit bis zur ersten Antwort.
@@ -58,10 +58,10 @@ Im Heinz Dashboard liegen außerdem:
 ## Typische Fragen
 
 - Was finde ich wo in Heinz UI?
-- Wie komme ich vom Hub zum Heinz Chat?
-- Wofür ist das Heinz Dashboard da?
+- Wie komme ich vom Hub zum Chat?
+- Wofür ist das Dashboard da?
 - Wo stelle ich Online und Offline ein?
 
 ## Stand und Status
 
-Aus Bedienkonzept, Entwicklungsverlauf und Handytests. Am Handy bestätigt: Hub, Heinz Chat, Dashboard-Menü (freigegeben am 30.11.2026, kann sich weiter ändern), Wissen-Schalter, Bildfunktionen, Hell-Modus. Das Dashboard-Menü ändert sich am häufigsten; vor einer Veröffentlichung jede Bezeichnung gegen die App prüfen (zu prüfen).
+Aus Bedienkonzept, Entwicklungsverlauf und Handytests. Am Handy bestätigt: Hub, Chat, Dashboard-Menü (freigegeben am 30.11.2026, kann sich weiter ändern), Wissen-Schalter, Bildfunktionen, Hell-Modus. Das Dashboard-Menü ändert sich am häufigsten; vor einer Veröffentlichung jede Bezeichnung gegen die App prüfen (zu prüfen).

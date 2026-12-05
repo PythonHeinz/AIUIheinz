@@ -1,7 +1,7 @@
 {
  "_": "Testfragen der Handbuch-Suche (Strang AIUIheinz-KIHilfe). Absichtlich anders formuliert als die „Typischen Fragen“ der Kapitel. ok = akzeptierte Kapitel (das erste ist das erwartete), leer = nichts darf passen, folgt = Gerüstkapitel, das genannt werden darf.",
  "fragen": [
-  {"f": "Wie weise ich dem Heinz Chat eine Konfiguration zu?", "ok": ["C4"]},
+  {"f": "Wie weise ich dem Chat eine Konfiguration zu?", "ok": ["C4"]},
   {"f": "Wie bekomme ich ein Foto in den Chat?", "ok": ["C21"]},
   {"f": "Warum ist das Modell so langsam?", "ok": ["C10", "A7", "C13"]},
   {"f": "Wie sichere ich alle meine Daten?", "ok": ["C22"]},
@@ -13,7 +13,7 @@
   {"f": "Wie importiere ich ein E-Book?", "ok": ["C18"]},
   {"f": "Wie markiere ich eine Stelle im Buch und mache eine Notiz?", "ok": ["C28"]},
   {"f": "Wie erzeuge ich ein Bild mit KI?", "ok": ["C26"]},
-  {"f": "Was ist der Unterschied zwischen Heinz Chat und Dashboard?", "ok": ["A6", "A5"]},
+  {"f": "Was ist der Unterschied zwischen Chat und Dashboard?", "ok": ["A6", "A5"]},
   {"f": "Welches Modell passt zu meinem Handy?", "ok": ["C13", "A7"]},
   {"f": "Wie finde ich die beste Thread-Zahl?", "ok": ["C10"]},
   {"f": "Wie wechsle ich von Ollama zu LiteRT-LM?", "ok": ["C8", "B6"]},

@@ -30,7 +30,7 @@ Wenn du beim Lesen Fremdwörter, Begriffe oder Namen nachschlagen willst.
 1. Wörterbuch hinzufügen: Reiter „Wörterbücher“ › „Wörterbuch-Datei hinzufügen“. Erlaubt sind Text mit Tabulator oder Semikolon (Wort, Erklärung), JSON oder JSONL, etwa ein Wiktionary-Auszug von kaikki.org (auch als .gz; nur deutsche und englische Einträge bleiben). Du siehst: „… Einträge hinzugefügt.“ Mit „Umbenennen“ gibst du dem Wörterbuch einen Namen, mit „Löschen“ entfernst du es.
 2. Öffne ein Buch, markiere ein Wort und tippe auf „Wörterbuch“. Du siehst: ein Blatt „Wörterbuch: <Wort>“ mit dem Eintrag. Findet sich das Wort nicht, versucht docHeinz die Grundform („… ist eine Form von …“).
 3. Ist in WikiHeinz eine Wissensquelle bereit (C19), zeigt das Blatt zusätzlich den Block „WikiHeinz (offline)“ mit Treffern; dazu steht die Suchzeit. Ohne bereite Quelle fehlt der Block.
-4. Optional online: `Menü › KI & Wissen` hat den Schalter „In Wikipedia nachschlagen (online)“. Er braucht zuerst „Online erlauben“ (Heinz Dashboard, Verbindung & Datenschutz). Es geht nur das markierte Wort nach außen; Treffer werden auf dem Gerät gemerkt.
+4. Optional online: `Menü › KI & Wissen` hat den Schalter „In Wikipedia nachschlagen (online)“. Er braucht zuerst „Online erlauben“ (Dashboard, Verbindung & Datenschutz). Es geht nur das markierte Wort nach außen; Treffer werden auf dem Gerät gemerkt.
 
 ## Woran du erkennst, dass es geklappt hat
 

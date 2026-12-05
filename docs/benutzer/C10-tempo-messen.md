@@ -5,7 +5,7 @@ titel_de: Tempo messen (Tempo-Test)
 titel_en: Measure speed
 stand: 2026-12-01 (Version 1.0)
 status: beta
-pfad: Heinz Dashboard › Leistung › Tempo-Test
+pfad: Dashboard › Leistung › Tempo-Test
 voraussetzungen: [C8]
 tags: [tempo, threads, leistung]
 ---

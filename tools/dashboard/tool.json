@@ -1,8 +1,8 @@
 {
   "id": "dashboard",
   "name": {
-    "en": "Heinz Dashboard",
-    "de": "Heinz Dashboard"
+    "en": "Dashboard",
+    "de": "Dashboard"
   },
   "desc": {
     "en": "Try models and settings: five modes, parameters, speed test, test series, engines.",

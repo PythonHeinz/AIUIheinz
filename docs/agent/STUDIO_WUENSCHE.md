@@ -6,7 +6,7 @@ Zusammengestellt aus `AUFTRAG_Studio.md` (Root-Strang, 30.11.2026), den Beschlü
 |---|---|
 | Fotos aus der Galerie öffnen, bearbeiten, exportieren (Ablauf A) | gebaut, am Pixel bestätigt (03.12.) |
 | Bild gleich mit KI erzeugen und weiterbearbeiten (Ablauf B) | gebaut 03.12. (Blatt „KI“), nur simuliert getestet, Handytest ST2 offen |
-| Aussehen wie Heinz Chat/Dashboard, viel Schwarz, großes Bild mit Beschneidungsrahmen, unten Werkzeuge | gebaut, bestätigt |
+| Aussehen wie Chat/Dashboard, viel Schwarz, großes Bild mit Beschneidungsrahmen, unten Werkzeuge | gebaut, bestätigt |
 | Zuschneiden mit Seitenverhältnissen | gebaut, bestätigt |
 | Vektorformen (Rechteck, Ellipse, Linie, Pfeil), Text, Stift, Markierstift | gebaut, bestätigt |
 | Einen Schritt zurück (Rückgängig/Wiederholen), Elementliste | gebaut, bestätigt |

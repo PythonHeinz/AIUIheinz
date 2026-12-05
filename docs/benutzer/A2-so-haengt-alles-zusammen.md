@@ -23,7 +23,7 @@ Handy
 │   ├─ LiteRT-LM     (zweite Engine)      Adresse 127.0.0.1:9379 (optional)
 │   └─ Seitenserver  (liefert die Seiten) Adresse localhost:3000
 └─ Browser oder installierte Web-App
-    └─ Hub  →  Heinz Chat · Heinz Dashboard · Werkzeuge · Einrichten
+    └─ Hub  →  Chat · Dashboard · Werkzeuge · Einrichten
 ```
 
 ## Die Teile im Einzelnen
@@ -38,12 +38,12 @@ Die Teile der App und ihre Aufgaben in Heinz UI:
 ## Die Oberfläche
 
 - **Hub:** Startseite mit den Reitern **Chat**, **Werkzeuge** und **Einrichten** (dort auch Handbuch und Frag Heinz).
-- **Heinz Chat:** ruhige Leseseite. Er läuft mit genau einer Konfiguration (siehe A6) und kennt keine Reglerwand.
-- **Heinz Dashboard:** hier stellst du ein und probierst aus. Von hier aus legst du fest, welche Konfiguration der Heinz Chat benutzt.
+- **Chat:** ruhige Leseseite. Er läuft mit genau einer Konfiguration (siehe A6) und kennt keine Reglerwand.
+- **Dashboard:** hier stellst du ein und probierst aus. Von hier aus legst du fest, welche Konfiguration der Chat benutzt.
 
 ## Was passiert beim Senden
 
-Du tippst eine Nachricht. Die Seite schickt sie an die Engine auf demselben Handy. Die Engine rechnet die Antwort Wort für Wort und die Seite zeigt sie sofort an. Beim Wechsel zwischen Heinz Chat und Dashboard bleibt das Modell im Speicher, damit die erste Antwort schnell kommt (am Pixel 9 Pro rund 4 bis 6 Sekunden bestätigt).
+Du tippst eine Nachricht. Die Seite schickt sie an die Engine auf demselben Handy. Die Engine rechnet die Antwort Wort für Wort und die Seite zeigt sie sofort an. Beim Wechsel zwischen Chat und Dashboard bleibt das Modell im Speicher, damit die erste Antwort schnell kommt (am Pixel 9 Pro rund 4 bis 6 Sekunden bestätigt).
 
 ## Wenn Termux beendet wird
 

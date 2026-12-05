@@ -5,7 +5,7 @@ titel_de: Das richtige Modell finden
 titel_en: Find the right model
 stand: 2026-12-01 (Version 1.0)
 status: beta
-pfad: Heinz Dashboard › Menü › Modell & Person
+pfad: Dashboard › Menü › Modell & Person
 voraussetzungen: [A7, C8, C10, C11]
 tags: [modelle, vergleich, auswahl]
 ---
@@ -33,7 +33,7 @@ Wenn du nicht weißt, welches der installierten oder verfügbaren Modelle du nut
 5. Willst du es genauer, lass dieselben Fragen als Testreihe laufen (C11) und vergleiche die Exporte.
 6. Willst du vorher nachlesen, was ein Modell kann: `Hub › Chat › Modelle` (Weg zu prüfen) zeigt je Modell ein Blatt (was es aufnimmt und liefert, welche Regler wirken, Preis), dazu „Vergleich X gegen Y“ und „Meine Notizen“ für eigene Messwerte. Es ist eine Anzeige; die Notizen bleiben nur auf dem Gerät und sind nicht im Backup (C22).
 7. Halte dich an das, was bisher gemessen wurde: Am Pixel 9 Pro laufen Modelle mit 2 bis 3 Milliarden Parametern (zum Beispiel `qwen2.5:3b` und `gemma2:2b`) flüssig; Modelle mit 7 bis 8 Milliarden Parametern liefen dort nicht flüssig. Für Bilder zeigt die Modellliste auf Wunsch nur Modelle, die Bilder lesen.
-8. Hast du dich entschieden: Speichere die Einstellung als Konfiguration (C3), ordne sie dem Modell zu und weise sie dem Heinz Chat zu (C4).
+8. Hast du dich entschieden: Speichere die Einstellung als Konfiguration (C3), ordne sie dem Modell zu und weise sie dem Chat zu (C4).
 
 ## Woran du erkennst, dass es geklappt hat
 

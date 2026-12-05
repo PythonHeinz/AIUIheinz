@@ -558,7 +558,7 @@
         "call": "chat",
         "chatList": true,
         "status": "gemessen",
-        "basis": "Heinz Chat with LiteRT-LM and gemma4-e2b read the text of an attached screenshot correctly (developer, 2026-11-30)"
+        "basis": "Chat with LiteRT-LM and gemma4-e2b read the text of an attached screenshot correctly (developer, 2026-11-30)"
       },
       {
         "id": "google-tts",

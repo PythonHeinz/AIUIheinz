@@ -2,15 +2,15 @@
 
 Root-Strang, 13.11.2026, nach Abschluss der Stränge Fundament, Personen und Konfiguration. Zielbild: `KONZEPT.md` 23 („erste Fassung für eine zweite Person“). Nur simuliert getestet gilt, wo nicht „am Handy bestätigt“ steht.
 
-**Stand 19.11.2026 (Entwickler am Handy bestätigt):** B2 erledigt; N, O (auch rote Anzeige, Zuweisung lösen) und Q bestanden; Design-Reste (2 Threads im Browsertab, Konfiguration einer anderen Person laden) bestanden; Grundliste Allgemein (App-Start, Neustart, Hell/Dunkel, Tastatur, Aktualisieren), Hub, Heinz Chat (Tabelle/Code, Sprache), Dashboard (Ollama, LiteRT-LM, Serie) bestanden; Update-Knopf im Hub (Y) und docHeinz Y2 bis Y5 bestanden. **Offen nur noch:** P (Mauer mit echter Cloud-Konfiguration, darf warten), Tool-Seiten der Grundliste, einzelne nicht erfragte Zeilen der Grundliste (z. B. Flugmodus, Kopfzeile auf allen Seiten, Unterhaltungsliste). Der MVP ist damit nach den eigenen Kriterien erreicht, sobald die Grundliste vollständig abgehakt und die zweite Person gefunden ist.
+**Stand 19.11.2026 (Entwickler am Handy bestätigt):** B2 erledigt; N, O (auch rote Anzeige, Zuweisung lösen) und Q bestanden; Design-Reste (2 Threads im Browsertab, Konfiguration einer anderen Person laden) bestanden; Grundliste Allgemein (App-Start, Neustart, Hell/Dunkel, Tastatur, Aktualisieren), Hub, Chat (Tabelle/Code, Sprache), Dashboard (Ollama, LiteRT-LM, Serie) bestanden; Update-Knopf im Hub (Y) und docHeinz Y2 bis Y5 bestanden. **Offen nur noch:** P (Mauer mit echter Cloud-Konfiguration, darf warten), Tool-Seiten der Grundliste, einzelne nicht erfragte Zeilen der Grundliste (z. B. Flugmodus, Kopfzeile auf allen Seiten, Unterhaltungsliste). Der MVP ist damit nach den eigenen Kriterien erreicht, sobald die Grundliste vollständig abgehakt und die zweite Person gefunden ist.
 
 **Stand 17.11.2026:** Strang Design fertig (Schritte 0 bis 2, Handytest R bis T bestätigt); Entwickler: alles ist einer zweiten Person verständlich zeigbar. Punkte 4 und 5 sind damit erfüllt, soweit simuliert und am Handy bestätigt. **Offen:** B2-Probe, Handytest N, O, Q und das Abhaken der Grundliste (siehe unten); Zeigen an die zweite Person. Danach: convert2 (`AUFTRAG_convert2.md`), dann Reader.
 
 ## MVP-Zeile (Vorschlag, der Entwickler entscheidet)
 **Der MVP ist erreicht, wenn:**
-1. Hub, Heinz Chat und Heinz Dashboard auf dem Pixel in der installierten App **und** im Browsertab ohne Fehler laufen und nach Neustart nichts verlieren. *(Speicher, Module: am Handy bestätigt; Rest der Grundliste siehe unten)*
+1. Hub, Chat und Dashboard auf dem Pixel in der installierten App **und** im Browsertab ohne Fehler laufen und nach Neustart nichts verlieren. *(Speicher, Module: am Handy bestätigt; Rest der Grundliste siehe unten)*
 2. Das Dashboard als Werkbank durchgängig bedienbar ist: Person, Prompt, Ton, Laufzeit mit LED und Reset, Konfigurationen. *(Handytest A bis M bestanden)*
-3. Der Heinz Chat als eigenes Tool mit einer Konfiguration arbeitet, ohne Auswahl, ohne stillen Engine-Wechsel, mit Mauer Offline/Online. *(Grundfunktion am Handy bestätigt; N, O, P, Q teils offen)*
+3. Der Chat als eigenes Tool mit einer Konfiguration arbeitet, ohne Auswahl, ohne stillen Engine-Wechsel, mit Mauer Offline/Online. *(Grundfunktion am Handy bestätigt; N, O, P, Q teils offen)*
 4. Die Oberfläche **zeigbar** ist: Design-Feinschliff erledigt (Cursorfarbe, Label „Model name“, Modellblatt und LED-Darstellung, DR2 nur soweit nötig). ○
 5. Eine **zweite Person es starten kann**: Prüfliste `docs/HANDYTEST.md` Bereiche Allgemein, Hub, Chat, Dashboard abgehakt mit Commit; Startanleitung (README: Termux, Ollama, `bash start.sh`, optional LiteRT-LM) stimmt mit dem Ist-Zustand und ist von einer frischen Installation aus nachvollziehbar. ○
 
@@ -28,7 +28,7 @@ Root-Strang, 13.11.2026, nach Abschluss der Stränge Fundament, Personen und Kon
 1. **O, Reste**: Chat öffnet mit seinem Modell, Ollama-Wechsel erwartet, rote Anzeige bei nicht gestartetem LiteRT-LM, Zuweisung lösen.
 2. **B2-Probe** (`HANDYTEST.md` O): LiteRT-LM neu starten, Audit im Dashboard, dann Chat mit Nativ. Entscheidet, ob B2 erledigt ist.
 3. **N** (Zuordnung Modell → Konfiguration, Autoladen nach Neustart) und **Q** (Hub-Kachel, „Jetzt parametrieren“, Modelfile).
-4. **Grundliste** (Allgemein, Hub, Heinz Chat, Dashboard): Haken setzen, was du ohnehin beim Benutzen gesehen hast, mit Datum und Commit. Viele Zeilen sind faktisch erledigt, aber nicht abgehakt.
+4. **Grundliste** (Allgemein, Hub, Chat, Dashboard): Haken setzen, was du ohnehin beim Benutzen gesehen hast, mit Datum und Commit. Viele Zeilen sind faktisch erledigt, aber nicht abgehakt.
 
 ## Darf warten (nach dem MVP oder bei Bedarf)
 - **P** (Mauer Offline/Online mit echter Cloud-Konfiguration; braucht einen Online-Schlüssel, die lokale Seite ist schon geprüft).

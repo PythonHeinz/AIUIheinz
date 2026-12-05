@@ -146,10 +146,10 @@ class ManualTest(unittest.TestCase):
             self.assertTrue(tool[k]["en"] and tool[k]["de"])
         self.assertIn("'handbuch'", read(os.path.join(ROOT, "index.html")))
 
-    def test_chat_is_never_alone(self):
-        # 'Chat' stands alone only in names: Heinz Chat, Hub tab 'Chat', 'Chatmenü', 'Chat und', 'Chat:'. Flag the old phrasing "im Chat".
+    def test_old_page_names_are_gone(self):
+        # Since the rename the pages are called Chat and Dashboard; the old names must not return in the manual.
         for name, f in chapters():
-            self.assertNotRegex(read(f), r"\bim Chat\b", name)
+            self.assertNotRegex(read(f), r"Heinz (Chat|Dashboard)\b", name)
 
 
 if __name__ == "__main__":

@@ -1,4 +1,4 @@
-"""Sprachzeile und Laune-Zeile (lib/sprache.js): Node-Tests der Spracherkennung und der Laune-Regel; die Seitentests (Dashboard, Heinz Chat) stehen in test_pages.py."""
+"""Sprachzeile und Laune-Zeile (lib/sprache.js): Node-Tests der Spracherkennung und der Laune-Regel; die Seitentests (Dashboard, Chat) stehen in test_pages.py."""
 import os, shutil, subprocess, sys, unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

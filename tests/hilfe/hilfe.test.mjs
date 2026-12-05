@@ -135,7 +135,7 @@ test('Hybrid: leer und „folgt“ entscheidet allein die Wortsuche, die Bedeutu
 
 // ---- Phase 2: Antwort formulieren (lib/hilfe/antwort.js), Modell simuliert ----
 import { baueAufforderung, beantworte, verweiseIn } from '../../lib/hilfe/antwort.js';
-const trf = [{ id: 'C27', titel: 'Wissen nutzen', abschnitt: 'Schalter', auszug: 'kurz', pfad: 'Heinz Chat › Wissen' }, { id: 'C33', titel: 'Fragen', abschnitt: 'x', auszug: 'Auszug C33' }];
+const trf = [{ id: 'C27', titel: 'Wissen nutzen', abschnitt: 'Schalter', auszug: 'kurz', pfad: 'Chat › Wissen' }, { id: 'C33', titel: 'Fragen', abschnitt: 'x', auszug: 'Auszug C33' }];
 const mod = [{ id: 'C27', abschnitt: 'Schalter', text: 'Der Schalter Wissen holt Auszüge vor dem Senden.' }, { id: 'C27', abschnitt: 'Anderes', text: 'nicht dieser' }];
 
 test('Antwort: Aufforderung enthält nur Auszüge, Frage und kurzen Systemtext', () => {

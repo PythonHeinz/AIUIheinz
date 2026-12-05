@@ -9,7 +9,7 @@
   2. **Anhang-Baustein und Bild-Eingabe** im Dashboard, **Medienspeicher** (IndexedDB, Unterhaltungen verweisen auf Medien-IDs, Export und Aufräumen). Wartet auf die erweiterten Fähigkeitendaten (Ein- und Ausgabearten) aus dem Strang Modelle.
   3. **Funktionsplätze** mit Wunschliste und Ersatzregel (20.1, 20.2), Datenformat aus dem Strang Modelle.
   4. Mehrere eigene OpenAI-kompatible Engines mit je Server und Schlüssel (Muss laut Entwickler), LiteRT-Konfiguration über `server.py` (19.4), später Bildausgabe im Dashboard mit Kennzeichnung (20.7), Sprache auf zwei Wegen (20.5).
-- Der Heinz Chat (schlanke Seite) als zweiter Hub-Eintrag (`docs/KONZEPT.md` 18.1) ist **nicht** Teil dieses Strangs; Zuständigkeit offen.
+- Der Chat (schlanke Seite) als zweiter Hub-Eintrag (`docs/KONZEPT.md` 18.1) ist **nicht** Teil dieses Strangs; Zuständigkeit offen.
 
 Angelegt 10.11.2026 (nachts) im Strang „AIUIheinz-Modelle“ auf Wunsch des Entwicklers. Der Strang AIUIheinz-Chat setzt um, was Modelle recherchiert hat, damit die Werte **auf dem Handy testbar** werden. Der Strang startet mit dem Strangnamen **AIUIheinz-Chat** und diesem Auftrag.
 

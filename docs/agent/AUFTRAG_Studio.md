@@ -3,7 +3,7 @@
 Angelegt 30.11.2026 im Root-Strang nach Beschreibung des Entwicklers (18:18). Startsatz: „AIUIheinz-Studio: nach `docs/agent/AUFTRAG_Studio.md`.“ Das Werkzeug heißt **Bildstudio**, id `studio`, Ordner `tools/studio/` (heute `status: placeholder`, 29 Zeilen). Regeln für Werkzeuge: `docs/agent/NEUES_WERKZEUG.md` (Insel, eigene IndexedDB `heinz_studio`, keine Importe aus anderen Werkzeugen). Konzept: `docs/KONZEPT.md` 20.3 (Bildstudio folgt, wenn die Unterhaltungsansicht nicht reicht), Auftrag `AUFTRAG_Bild.md` (Adapter, Kosten, Kennzeichnung, Plätze).
 
 ## Ziel (Entwickler)
-Das Bildstudio ist die **Werkbank für Bilder**, getrennt vom Gespräch: Bild lesen und erzeugen geht im Dashboard und im Heinz Chat schon; das Studio kann mehr und gezielter.
+Das Bildstudio ist die **Werkbank für Bilder**, getrennt vom Gespräch: Bild lesen und erzeugen geht im Dashboard und im Chat schon; das Studio kann mehr und gezielter.
 1. **KI über eigene Fotos** vom Handy laufen lassen (Stapel: beschreiben, Schlagwörter, Klassifizieren, auslesen).
 2. **Erweiterte Bilderzeugung und -bearbeitung** in einem eigenen Bearbeitungsfenster: Format und Auflösung konkret vorgeben, Varianten, Wiederholen, Bild plus Anweisung.
 3. **Bildformate und ihre Verarbeitung:** Import und Export möglichst vieler Formate, Einstellungen zu Farbe, RAW und Ähnlichem.
@@ -21,13 +21,13 @@ Das Bildstudio ist die **Werkbank für Bilder**, getrennt vom Gespräch: Bild le
 - Bibliotheken nur nach Rückfrage, lokal im Werkzeugordner mit Lizenz und Version (kein CDN, keine Anfrage nach außen).
 
 ## Voraussetzung im Fundament (nicht dieser Strang)
-**Bild bearbeiten (Bild plus Anweisung) fehlt in `lib/providers.js`** (`AUFTRAG_Bild.md`: „nicht gebaut“). Das ist ein Eingriff ins Fundament und gehört in den **Strang AIUIheinz-Bild als Schritt 3b** (`P.edit` für Google, OpenRouter, OpenAI-kompatibel; Kosten, Kennzeichnung, Mauer wie `P.generate`). Das Studio startet Phase 3 erst, wenn `P.edit` steht. Berührt das Studio sonst `lib/`, `server.py`, Hub, Dashboard oder Heinz Chat, meldet es das, baut nichts und fragt (Hub: nur `AREAS` und `tool.json`, wie bei jedem Werkzeug).
+**Bild bearbeiten (Bild plus Anweisung) fehlt in `lib/providers.js`** (`AUFTRAG_Bild.md`: „nicht gebaut“). Das ist ein Eingriff ins Fundament und gehört in den **Strang AIUIheinz-Bild als Schritt 3b** (`P.edit` für Google, OpenRouter, OpenAI-kompatibel; Kosten, Kennzeichnung, Mauer wie `P.generate`). Das Studio startet Phase 3 erst, wenn `P.edit` steht. Berührt das Studio sonst `lib/`, `server.py`, Hub, Dashboard oder Chat, meldet es das, baut nichts und fragt (Hub: nur `AREAS` und `tool.json`, wie bei jedem Werkzeug).
 
 ## Phasen
 Nach jeder Phase Zwischenstand und Handytest; nichts als am Gerät geprüft melden, was nur simuliert lief.
 
 ### Phase 0: Inventur (kein Bau)
-Vorhandenes in `lib/shared/bild.js`, `medien.js`, `erzeugen.js`, `kosten.js`, `HeinzProviders`, `capabilities.json` und im Dashboard/Heinz Chat lesen; Liste „wiederverwendbar / fehlt“; Entscheidungsvorlage zum **Speicher** (eigene Datenbank `heinz_studio` für Projekte und Ergebnisse, Bilder des Chats und Dashboards als **Verweis auf den gemeinsamen Medienspeicher** lesen; Fundamentgrenze klären, vorher fragen); Gerätegrenzen am Pixel 9 Pro (Größe der Bilder im Arbeitsspeicher, Canvas-Grenzen). Ergebnis in `docs/agent/STUDIO_INVENTUR.md`, danach Rückfrage an den Entwickler.
+Vorhandenes in `lib/shared/bild.js`, `medien.js`, `erzeugen.js`, `kosten.js`, `HeinzProviders`, `capabilities.json` und im Dashboard/Chat lesen; Liste „wiederverwendbar / fehlt“; Entscheidungsvorlage zum **Speicher** (eigene Datenbank `heinz_studio` für Projekte und Ergebnisse, Bilder des Chats und Dashboards als **Verweis auf den gemeinsamen Medienspeicher** lesen; Fundamentgrenze klären, vorher fragen); Gerätegrenzen am Pixel 9 Pro (Größe der Bilder im Arbeitsspeicher, Canvas-Grenzen). Ergebnis in `docs/agent/STUDIO_INVENTUR.md`, danach Rückfrage an den Entwickler.
 
 ### Phase 1: Gerüst, Bibliothek, Formate, Metadaten (ohne KI)
 - Hub-Eintrag aktivieren (`tool.json` Status `beta`, `AREAS`), Seitengerüst mit Reitern: **Bibliothek · Bearbeiten · Rezepte · Einstellungen**; EN und DE.
@@ -45,7 +45,7 @@ Vorhandenes in `lib/shared/bild.js`, `medien.js`, `erzeugen.js`, `kosten.js`, `H
 
 ### Phase 3: Erzeugen und Bearbeiten im Bearbeitungsfenster (braucht `P.edit`)
 - Eigenes Fenster: Prompt, optional **Referenzbild(er)**, Modell/Engine (Plätze aus der Konfiguration oder frei), **Format und Auflösung konkret** (soweit das Modell sie kennt; sonst Zielgröße als Nachbearbeitung durch den Code, mit Hinweis), Seitenverhältnis, Anzahl, Startwert (wenn der Anbieter einen kennt), Negativ-Prompt (wenn er ihn kennt).
-- **Varianten, Wiederholen mit anderem Startwert, Vergleich nebeneinander**, Verlauf je Projekt (Prompt, Modell, Kosten, Ergebnis), Favoriten, Galerie aller erzeugten Bilder (inklusive derer aus Dashboard und Heinz Chat, soweit Phase 0 es erlaubt).
+- **Varianten, Wiederholen mit anderem Startwert, Vergleich nebeneinander**, Verlauf je Projekt (Prompt, Modell, Kosten, Ergebnis), Favoriten, Galerie aller erzeugten Bilder (inklusive derer aus Dashboard und Chat, soweit Phase 0 es erlaubt).
 - **Bearbeiten:** Bild plus Anweisung (Hintergrund ändern, Objekt entfernen, Stil, Ausschnitt erweitern); nur Modelle, die es laut Anbieter können (`mediaCan`); sonst graue Fläche mit Grund.
 - **Kosten je Lauf und je Projekt**, Obergrenze einstellbar (blockiert den Aufruf).
 

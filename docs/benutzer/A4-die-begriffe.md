@@ -5,7 +5,7 @@ titel_de: Die Begriffe
 titel_en: The terms
 stand: 2026-11-30 (Version 1.0)
 status: beta
-pfad: Heinz Dashboard › Chatmenü
+pfad: Dashboard › Chatmenü
 voraussetzungen: [A2]
 tags: [begriffe, glossar]
 ---
@@ -19,8 +19,8 @@ Die Wörter, die du in der App und im Handbuch triffst. Das vollständige Glossa
 | Begriff | Bedeutung |
 |---|---|
 | **Hub** | Startseite der App mit den Reitern Chat, Werkzeuge und Einrichten. |
-| **Heinz Chat** | Die ruhige Seite zum Chatten. |
-| **Heinz Dashboard** | Die Werkbank zum Einstellen und Ausprobieren. |
+| **Chat** | Die ruhige Seite zum Chatten. |
+| **Dashboard** | Die Werkbank zum Einstellen und Ausprobieren. |
 | **Chatmenü** | Das Menü des Dashboards (Blatt mit Unterseiten). |
 | **Unterhaltung** | Ein gespeicherter Gesprächsverlauf in der App. |
 
@@ -50,8 +50,8 @@ Die Wörter, die du in der App und im Handbuch triffst. Das vollständige Glossa
 |---|---|
 | **Konfiguration** | Ein benannter, gespeicherter Satz aus Engine, Modell, Person, Prompt, Ton und Laufzeit. |
 | **Zuordnung** | Verbindet ein **Modell** mit einer Konfiguration: Das Modell lädt dann immer damit. |
-| **Zuweisung** | Legt fest, welche Konfiguration der **Heinz Chat** benutzt („Im Heinz Chat verwenden“). |
-| **Standardkonfiguration** | Die fest eingebaute Konfiguration des Heinz Chat, wenn keine zugewiesen ist. Nicht löschbar. |
+| **Zuweisung** | Legt fest, welche Konfiguration der **Chat** benutzt („Im Chat verwenden“). |
+| **Standardkonfiguration** | Die fest eingebaute Konfiguration des Chat, wenn keine zugewiesen ist. Nicht löschbar. |
 | **Letzter Stand** | Der zuletzt geänderte Prompt und Ton einer Person für ein Modell. Die App legt ihn selbst ab; „Letzten Stand laden“ holt ihn zurück. |
 | **LED** | Orange Punkt: Dieser Wert weicht von der Vorgabe ab. |
 | **Jetzt parametrieren** | Knopf an einer Konfiguration im Hub: öffnet das Dashboard mit genau dieser Konfiguration. |
@@ -64,7 +64,7 @@ Glossar, Wörterbuch, Fachwörter, Strang, Unterhaltung, Engine, Modell
 
 - Was ist eine Unterhaltung?
 - Was ist der Unterschied zwischen Engine und Modell?
-- Was ist das Heinz Dashboard?
+- Was ist das Dashboard?
 - Was bedeutet Konfiguration in Heinz UI?
 
 ## Stand und Status

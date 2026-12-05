@@ -55,4 +55,4 @@ Der Strang AIUIheinz-Chat baut den nativen Google-Adapter. Darauf folgen Bild un
 **Ausgeschlossen:** Video (Konzept 20.9).
 
 ## Nicht Teil dieses Auftrags
-Layout der Einstellungen (Design-Review 2), Modi und Prompts (Strang „AIUIheinz-Modi“), der Heinz Chat (schlanke Seite) und der Einrichtungsassistent (Konzept 18), Gemini- und Claude-eigene Anbieter-Oberflächen jenseits der Schnittstellenfrage.
+Layout der Einstellungen (Design-Review 2), Modi und Prompts (Strang „AIUIheinz-Modi“), der Chat (schlanke Seite) und der Einrichtungsassistent (Konzept 18), Gemini- und Claude-eigene Anbieter-Oberflächen jenseits der Schnittstellenfrage.

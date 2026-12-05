@@ -22,8 +22,8 @@ Einstieg für das Handbuch. Kapitel, die noch nicht geschrieben sind, stehen als
 | verstehen, wie Handy, Termux, Engine und Seiten zusammenhängen | A2 |
 | wissen, was auf dem Handy bleibt und was „Online erlauben“ bewirkt | A3 |
 | ein Wort nachschlagen (Engine, Person, Konfiguration …) | A4 |
-| einen schnellen Rundgang durch Hub, Heinz Chat und Dashboard | A5 |
-| verstehen, wer was steuert: Heinz Chat oder Dashboard | A6 |
+| einen schnellen Rundgang durch Hub, Chat und Dashboard | A5 |
+| verstehen, wer was steuert: Chat oder Dashboard | A6 |
 | wissen, was ein kleines Modell kann und was nicht | A7 |
 
 ## Einrichten und betreiben
@@ -45,10 +45,10 @@ Einstieg für das Handbuch. Kapitel, die noch nicht geschrieben sind, stehen als
 
 | Ich möchte … | Kapitel |
 |---|---|
-| mein erstes Gespräch im Heinz Chat führen | C1 |
+| mein erstes Gespräch im Chat führen | C1 |
 | Unterhaltungen verwalten (umbenennen, anpinnen, exportieren, löschen) | C2 |
 | eine Konfiguration anlegen | C3 |
-| dem Heinz Chat eine Konfiguration zuweisen | C4 |
+| dem Chat eine Konfiguration zuweisen | C4 |
 | eine Konfiguration bearbeiten, umbenennen oder löschen | C5 |
 | eine Konfiguration exportieren, importieren oder als Modelfile ausgeben | C6 |
 | im Dashboard ein Modell einstellen (Person, Prompt, Ton, Laufzeit) | C7 |

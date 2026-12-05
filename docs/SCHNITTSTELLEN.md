@@ -156,7 +156,7 @@ Aufstellung nach Doku (Gallery-Repo, App-Store-Beschreibung, Drittberichte). „
 | Funktion in der Gallery | Was dahintersteckt | Über `serve` erreichbar? |
 |---|---|---|
 | **Thinking Mode** (AI Chat) | Gemma 4 mit Denken | Konfiguration `thinking`, `thinking_budget` belegt; ob die Denkausgabe in der HTTP-Antwort ankommt, **unbekannt** |
-| **Ask Image** | Bildeingabe (Gemma 4 E2B/E4B sind multimodal) | **bestätigt am Handy 30.11.2026** (Heinz Chat, `gemma4-e2b` über `litert-lm serve` liest den Text eines Screenshots; CLI kann Bilder: `litert-lm run … --attachment bild.jpg --vision-backend gpu`) |
+| **Ask Image** | Bildeingabe (Gemma 4 E2B/E4B sind multimodal) | **bestätigt am Handy 30.11.2026** (Chat, `gemma4-e2b` über `litert-lm serve` liest den Text eines Screenshots; CLI kann Bilder: `litert-lm run … --attachment bild.jpg --vision-backend gpu`) |
 | **Audio Scribe** | Spracheingabe, Transkription und Übersetzung; laut Drittquelle Clips bis etwa 30 s | **unbekannt** (CLI kennt Audio-Anhänge, `--audio-backend`) |
 | **Mobile Actions** | Feinabstimmung von FunctionGemma 270M für Gerätebefehle, App-intern | nein als Fertigfunktion. Funktionsaufruf als Technik ist in der CLI über `--preset datei.py` (Python-Werkzeuge, Systemanweisung) belegt, über `serve` **unbekannt** |
 | **Agent Skills** | App-seitige Bausteine (Wikipedia, Karten, Erinnerungen, Kalender, MCP experimentell), Skills per URL ladbar, Community auf GitHub | nein: Funktion der App, kein Teil der Engine. Als Vorlage nützlich, nicht erreichbar |
@@ -675,5 +675,5 @@ Hintergrund und Belege: Abschnitt 2.2 („KORREKTUR und Auflösung“, Quellcode
 - **Fähigkeiten (`lib/capabilities.json`, Engine `litert`):** `temperature`, `top_p`, `top_k`, `seed` und `max_tokens` stehen auf `on` (`via` nennt das Feld, `status` `gemessen` für Temperatur, Top-K, Seed und Token-Grenze, `belegt` für Top-P: Quellcode, am Gerät nicht gesondert gemessen). `stop` bleibt `unknown`. Die Reglerschlüssel `config` sind für diese Felder entfernt, weil die Konfigurationsdatei für `serve` kein Sampling setzt.
 - **Dashboard:** keine Änderung nötig: `buildOptions` schickt `top_k` schon mit, wenn die Zelle nicht gesperrt ist; die Anbieter-Schicht reichte es bisher nur nicht weiter.
 - **Tests:** `tests/test_anbieter.py` (fünf Tests: Standard-`top_k` mit Temperatur und `max_completion_tokens`, gewählter `top_k` und Seed, keine Sampler-Felder ohne Regler, andere Wege unverändert, Fähigkeitszellen).
-- **Nicht am Gerät bestätigt (Stand der Eintragung):** das Dashboard und der Heinz Chat mit LiteRT-LM nach diesem Eingriff (Handytest siehe `HANDYTEST.md`).
+- **Nicht am Gerät bestätigt (Stand der Eintragung):** das Dashboard und der Chat mit LiteRT-LM nach diesem Eingriff (Handytest siehe `HANDYTEST.md`).
 - **Gleiche Beobachtung bei anderen Nutzern (Hinweis des Entwicklers 04.12.2026, 00:05, Inhalt der Seiten nicht geprüft):** https://github.com/DenisovAV/flutter_edge_ai/issues/572 und https://github.com/google-ai-edge/LiteRT-LM/issues/4781; der Entwickler hat die Ursache (`top_k` fehlt, Standard 1) dort genauer beschrieben.

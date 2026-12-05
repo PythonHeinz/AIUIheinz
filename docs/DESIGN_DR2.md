@@ -68,7 +68,7 @@ Regeln wie bisher: kein Umbau ohne Absprache, nur simuliert getestet bleibt geke
 5. Namen der Hub-Einträge und Funktionsplätze (offen in Konzept 18.4 und 20.10).
 
 ## Stand 11.11.2026, Phase A (Entscheidungen vom Entwickler, 05:10)
-- **Neuer Hub** `hub.html` (alter `index.html` bleibt bis zur Freigabe). Tabs: **Chat | Werkzeuge | Einrichten** (EN: Chat | Tools | Set up). Namen: **Heinz Chat** (schlanker Text, `chat.html`), **Heinz Dashboard / Heinz Dashboard** (bisherige Heinz UI, `dashboard.html`), **Einlesen / Read in** und **Bildstudio / Image studio** (Platzhalter), **Einrichtungsassistent / Setup guide** (`tools/setup/index.html`).
+- **Neuer Hub** `hub.html` (alter `index.html` bleibt bis zur Freigabe). Tabs: **Chat | Werkzeuge | Einrichten** (EN: Chat | Tools | Set up). Namen: **Chat** (schlanker Text, `chat.html`), **Dashboard / Dashboard** (bisherige Heinz UI, `dashboard.html`), **Einlesen / Read in** und **Bildstudio / Image studio** (Platzhalter), **Einrichtungsassistent / Setup guide** (`tools/setup/index.html`).
 - **Schnellblatt von unten** (`.bsheet`) für den neuen Chat (Modell, Chats); das Seitenblatt von rechts bleibt nur im Dashboard.
 - **Fußzeile des Hubs sachlich**, kein Datenschutzversprechen mit Bezug auf Richtlinien oder Verordnungen.
 - **Modus-Schieberegler**: bedienbares Mockup `tools/design/modus.html` (Kragen am linken Rand, senkrechte Leiste, Rahmen ziehen, Akzentfarbe live). Noch nicht im Dashboard.

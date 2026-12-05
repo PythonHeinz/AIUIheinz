@@ -5,7 +5,7 @@ titel_de: Online-Modelle nutzen (optional)
 titel_en: Use online models (optional)
 stand: 2026-12-01 (Version 1.0)
 status: beta
-pfad: Heinz Dashboard › Verbindung & Datenschutz
+pfad: Dashboard › Verbindung & Datenschutz
 voraussetzungen: [A3, C8]
 tags: [online, engine, schlüssel]
 ---
@@ -30,7 +30,7 @@ Wenn ein lokales Modell für eine Aufgabe nicht reicht. Dabei verlassen deine Na
 2. Schalte „Online erlauben“ ein. Du siehst: Der Zusatz wechselt, und Online-Engines erscheinen in der Auswahl. Der Chip des Dashboards zeigt später „ONLINE“.
 3. Öffne `Verbindung & Datenschutz › Engine` und wähle die Online-Engine. Trage bei „API-Schlüssel (bleibt in diesem Browser)“ deinen Schlüssel ein. Eine eigene Engine fügst du mit „Eigene Engine hinzufügen“ an; dort gibst du die „Adresse des Endpunkts (…/v1)“ an.
 4. Wähle ein Modell (C8) und sende eine Nachricht. Du siehst: die Antwort des Online-Dienstes. Nur die Nachrichten der aktuellen Unterhaltung gehen an den Dienst, nie andere Unterhaltungen oder Daten.
-5. Heinz Chat: Hat er eine Online-Konfiguration zugewiesen (C4), fragt er „Diese Konfiguration nutzt einen Cloud-Dienst. Online für diese Sitzung zulassen?“. Mit „Für diese Sitzung zulassen“ gilt es nur für die laufende Sitzung; der globale Schalter bleibt aus.
+5. Chat: Hat er eine Online-Konfiguration zugewiesen (C4), fragt er „Diese Konfiguration nutzt einen Cloud-Dienst. Online für diese Sitzung zulassen?“. Mit „Für diese Sitzung zulassen“ gilt es nur für die laufende Sitzung; der globale Schalter bleibt aus.
 6. Zurück zu rein lokal: „Online erlauben“ ausschalten. Du siehst: Online-Einträge sind gesperrt oder weg, und es geht nichts mehr nach außen.
 
 ## Woran du erkennst, dass es geklappt hat
