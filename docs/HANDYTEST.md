@@ -870,6 +870,7 @@ Vorbereitung: `git pull`, `bash start.sh`.
 - Eigene Personen „Sokrates“, „Role Play“, „Lecture“ vorher löschen (sonst doppelt in der Liste).
 - Lecture: Text mit Fehlern senden (zum Beispiel „Ich hab gestern den ganzen tag am computer gesessen und dabei viel zuviel kaffe getrunken, das war nich gut.“): geänderte Wörter alt durchgestrichen, neu grün, darunter „N Änderungen“; Kopierknopf kopiert den reinen Text; fehlerfreier Text: „Keine Änderungen“.
 - Role Play: „feedback“ beurteilt dich, nicht die Rolle des Gegenübers; Sokrates antwortet nur mit Fragen.
+- Auf dem Gerät bestätigt (05.12.2026): Chat mit Cloud-Konfiguration (Gemini) und Person Heinz antwortet im Heinz-Ton („Digger, …“), Eingabehinweis „Na? …“ passt zur Person. Die Person wirkt also auch über Cloud-Konfigurationen. Übrige Zusatzpersonen noch offen.
 ## Sicherung (Strang AIUIheinz-Sicherung, 05.12.2026, nur simuliert getestet)
 - SB1: Hub › Einrichten › Sicherung öffnen. Liste zeigt docHeinz, WikiHeinz, heinzPAD, Studio, Filter (soweit benutzt) mit Datensatzzahl; „Letzte Sicherung“ steht noch auf „Noch keine …“.
 - SB2: „Alles sichern“ tippen. Fortschritt, dann Meldung mit Dateiname `heinz-sicherung-<Datum>.heinzbak`; Datei liegt in Downloads; „Letzte Sicherung“ zeigt jetzt Datum und Uhrzeit. Dateigröße plausibel (eBooks eingerechnet).
