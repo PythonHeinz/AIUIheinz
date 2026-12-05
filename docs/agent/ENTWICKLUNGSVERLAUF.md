@@ -2270,3 +2270,6 @@ Rückmeldung nach Handytest (Pixel, 03.12.):
 - **Standard-Prompt:** `DEFAULT_CHAT_SYSTEM` (neutrale Person) bekommt zwei kurze Zeilen: kurze Antworten als Normalfall, keine Belehrungen oder Disclaimer außer bei ernster Gefahr (Eintrag in `docs/PERSONEN.md`). Gehört inhaltlich zum Strang Personen (Inhalt).
 - **Obere Leiste:** `chat.html` `.top::after`: 22 px Verlauf mit Unschärfe unter der Leiste, wie `.cwrap::before` im Dashboard; der Text läuft weich unter den Knöpfen aus.
 - Tests (simuliert): Nummerierung 1, 2, 3 über Unterpunkte, Unschärfe-Regel. Auf dem Handy offen: Wirkung des Prompts (Länge, Belehrungen) und die Optik der Leiste.
+
+## 05.12.2026 – Chat: erste Blase unter dem Verlauf der oberen Leiste (Strang AIUIheinz-Chat)
+- Handytest: Die erste Nutzerblase lag im 22-px-Verlauf unter der Leiste und verblasste. `#log` hat oben jetzt 26 px Abstand statt 8 px; beim Scrollen läuft der Text weiter weich unter der Leiste aus. Test: erste Blase mindestens 22 px unter der Leiste (simuliert, Handytest offen).

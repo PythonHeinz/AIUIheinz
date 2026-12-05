@@ -298,6 +298,17 @@ class PageTest(unittest.TestCase):
         starts = page.evaluate("[...document.querySelectorAll('#log .msg.a ol')].map(o => o.getAttribute('start'))")
         self.assertEqual(starts, [None, "2", "3", None], "interrupted list continues at 2 and 3, a new list starts at 1")
 
+    def test_first_message_starts_below_the_fade_of_the_top_bar(self):
+        page = self.new_page()
+        FakeOllama(page)
+        page.goto(self.srv.base + "/chat.html")
+        page.wait_for_selector("html[data-heinz-chat=ready]", state="attached")
+        page.wait_for_function("document.getElementById('mod-t').textContent.indexOf('gemma2:2b') >= 0")
+        page.fill("#q", "Hi"); page.click("#send")
+        page.wait_for_selector("#log .msg.u")
+        d = page.evaluate("(() => { const bar = document.querySelector('.top').getBoundingClientRect(), m = document.querySelector('#log .msg.u').getBoundingClientRect(); return m.top - bar.bottom; })()")
+        self.assertGreaterEqual(d, 22, "the first bubble is not inside the 22 px fade under the bar: %r" % d)
+
     def test_chat_top_bar_fades_the_text_out_softly_like_the_dashboard(self):
         page = self.new_page()
         FakeOllama(page)
