@@ -2274,3 +2274,8 @@ Rückmeldung nach Handytest (Pixel, 03.12.):
 ## 05.12.2026 – Chat: erste Blase unter dem Verlauf der oberen Leiste (Strang AIUIheinz-Chat)
 - Handytest: Die erste Nutzerblase lag im 22-px-Verlauf unter der Leiste und verblasste. `#log` hat oben jetzt 26 px Abstand statt 8 px; beim Scrollen läuft der Text weiter weich unter der Leiste aus. Test: erste Blase mindestens 22 px unter der Leiste (simuliert, Handytest offen).
 - Vibration am Handy bestätigt (05.12.2026, 10:43): zuerst keine Vibration, weil das Handy auf „Stumm“ stand; im Modus „Vibration“ spürbar. Kein Codefehler.
+
+## 05.12.2026 – Chat: Lesen während einer Antwort (Strang AIUIheinz-Chat)
+- Handytest: Während eine Antwort läuft, ließ sich nicht nach oben scrollen, die Ansicht sprang bei jedem Textstück zur laufenden Zeile. Ursache: `renderLog` (`lib/chat/view.js`) setzte am Ende immer `scrollTop = scrollHeight`, und `#log` hat `scroll-behavior: smooth` (jeder Schritt wurde animiert und kämpfte gegen die Hand).
+- Jetzt: Es wird nur mitgescrollt, solange man unten ist (weniger als 60 px vom Ende). Wer nach oben liest, behält seine Position, auch wenn die Antwort fertig wird. Der erste Aufruf einer Antwort und alle Aufrufe außerhalb einer Antwort (Unterhaltung öffnen, neuer Chat) springen wie bisher nach unten. Das Springen läuft mit `behavior: 'instant'`.
+- Test (simuliert): Position bleibt bei neuem Text und nach dem Ende der Antwort, Rückkehr nach unten folgt wieder; schlägt ohne die Änderung fehl. Handytest offen. Möglicher nächster Schritt, nicht gebaut: ein „nach unten“-Knopf, wenn man abseits ist.

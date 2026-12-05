@@ -286,6 +286,43 @@ class PageTest(unittest.TestCase):
             self.assertNotIn(" missing", v)
         self.assertEqual(out["chat"], out["dashboard"], "code block, table, colours and headings come from lib/core.css")
 
+    def test_reading_above_during_an_answer_is_not_pulled_down(self):
+        page = self.new_page()
+        FakeOllama(page)
+        page.goto(self.srv.base + "/chat.html")
+        page.wait_for_selector("html[data-heinz-chat=ready]", state="attached")
+        page.wait_for_function("document.getElementById('mod-t').textContent.indexOf('gemma2:2b') >= 0")
+        r = page.evaluate("""async () => {
+            const v = await import('/lib/chat/view.js'), s = await import('/lib/chat/state.js'), box = document.getElementById('log'), out = {};
+            const para = (n) => Array.from({ length: n }, (_, i) => 'Absatz ' + i + ' mit etwas Text, damit die Antwort lang wird.').join('\\n\\n');
+            s.state.msgs = [{ role: 'user', content: 'Frage' }, { role: 'assistant', content: para(40) }];
+            s.state.gen = true;
+            v.renderLog(true);
+            await new Promise(r => setTimeout(r, 50));
+            out.unten1 = box.scrollHeight - box.scrollTop - box.clientHeight;      // first answer render: at the bottom
+            box.scrollTo({ top: 200, behavior: 'instant' }); box.dispatchEvent(new Event('scroll'));            // the reader scrolls up
+            await new Promise(r => setTimeout(r, 50));
+            s.state.msgs[1].content += '\\n\\n' + para(10);                           // more text arrives
+            v.renderLog(true);
+            await new Promise(r => setTimeout(r, 50));
+            out.gehalten = box.scrollTop;
+            v.renderLog(false);                                                     // the answer is done
+            await new Promise(r => setTimeout(r, 50));
+            out.fertig = box.scrollTop;
+            box.scrollTo({ top: box.scrollHeight, behavior: 'instant' }); box.dispatchEvent(new Event('scroll'));   // back to the bottom: follows again
+            await new Promise(r => setTimeout(r, 50));
+            s.state.msgs[1].content += '\\n\\n' + para(10);
+            v.renderLog(true);
+            await new Promise(r => setTimeout(r, 50));
+            out.unten2 = box.scrollHeight - box.scrollTop - box.clientHeight;
+            s.state.gen = false;
+            return out;
+        }""")
+        self.assertLess(r["unten1"], 2, r)
+        self.assertEqual(r["gehalten"], 200, "reading position is kept while text arrives: %r" % r)
+        self.assertEqual(r["fertig"], 200, "and after the answer is done: %r" % r)
+        self.assertLess(r["unten2"], 2, "at the bottom the view follows the text again: %r" % r)
+
     def test_numbered_list_keeps_counting_after_sub_bullets(self):
         md = "1. **Eins**\n   * a\n2. **Zwei**\n   * b\n3. **Drei**\n\nNeu:\n\n1. Anfang\n2. Mitte"
         page = self.new_page()
