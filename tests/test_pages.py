@@ -286,6 +286,79 @@ class PageTest(unittest.TestCase):
             self.assertNotIn(" missing", v)
         self.assertEqual(out["chat"], out["dashboard"], "code block, table, colours and headings come from lib/core.css")
 
+    def test_chat_input_row_is_centered_also_with_the_side_margin_on(self):
+        page = self.new_page()
+        FakeOllama(page)
+        page.goto(self.srv.base + "/chat.html")
+        page.wait_for_selector("html[data-heinz-chat=ready]", state="attached")
+        page.evaluate("document.body.classList.add('sl-an')")   # side bar on: text moves in, the input row must not
+        r = page.evaluate("(() => { const b = document.querySelector('.comp').getBoundingClientRect(); return [b.left, innerWidth - b.right]; })()")
+        self.assertLess(abs(r[0] - r[1]), 1, "left and right distance of the input row to the screen edge are equal: %r" % r)
+        lg = page.evaluate("getComputedStyle(document.getElementById('log')).marginLeft")
+        self.assertEqual(lg, "24px", "the answer text still moves in")
+
+    HAPTIK_STUB = ("window.__vib = []; window.__wl = { req: 0, rel: 0 };"
+                   "Object.defineProperty(navigator, 'vibrate', { value: (p) => { window.__vib.push(p); return true; }, configurable: true });"
+                   "Object.defineProperty(navigator, 'wakeLock', { value: { request: () => { window.__wl.req++; return Promise.resolve({ release: () => { window.__wl.rel++; return Promise.resolve(); } }); } }, configurable: true });")
+
+    def test_chat_gives_one_short_tap_when_the_answer_is_done_and_keeps_the_screen_on_meanwhile(self):
+        page = self.new_page()
+        page.add_init_script(self.HAPTIK_STUB)
+        FakeOllama(page)
+        page.goto(self.srv.base + "/chat.html")
+        page.wait_for_selector("html[data-heinz-chat=ready]", state="attached")
+        page.wait_for_function("document.getElementById('mod-t').textContent.indexOf('gemma2:2b') >= 0")
+        self.assertEqual(page.evaluate("window.__vib"), [], "no tap before an answer")
+        page.fill("#q", "Hi"); page.click("#send")
+        page.wait_for_function("document.querySelector('#log .msg.a') && document.querySelector('#log .msg.a').textContent.indexOf('Hello world') >= 0")
+        page.wait_for_function("window.__vib.length === 1")
+        self.assertEqual(page.evaluate("window.__vib"), [30], "one short tap")
+        self.assertEqual(page.evaluate("window.__wl"), {"req": 1, "rel": 1}, "screen held during the answer, released after it")
+
+    def test_chat_does_not_vibrate_or_hold_the_screen_when_the_switch_is_off(self):
+        page = self.new_page()
+        page.add_init_script(self.HAPTIK_STUB)
+        page.add_init_script("localStorage.setItem('heinz_vibration', '0')")
+        FakeOllama(page)
+        page.goto(self.srv.base + "/chat.html")
+        page.wait_for_selector("html[data-heinz-chat=ready]", state="attached")
+        page.wait_for_function("document.getElementById('mod-t').textContent.indexOf('gemma2:2b') >= 0")
+        page.fill("#q", "Hi"); page.click("#send")
+        page.wait_for_function("document.querySelector('#log .msg.a') && document.querySelector('#log .msg.a').textContent.indexOf('Hello world') >= 0")
+        page.wait_for_timeout(500)
+        self.assertEqual(page.evaluate("window.__vib"), [])
+        self.assertEqual(page.evaluate("window.__wl"), {"req": 0, "rel": 0})
+
+    def test_chat_does_not_vibrate_when_the_answer_is_stopped(self):
+        page = self.new_page()
+        page.add_init_script(self.HAPTIK_STUB)
+        FakeOllama(page)
+        # the answer request hangs (never fulfilled); other requests fall back to the fake
+        page.route("**/localhost:11434/api/chat", lambda route: route.fallback() if (json.loads(route.request.post_data).get("options") or {}).get("num_predict") == 1 else None)
+        page.goto(self.srv.base + "/chat.html")
+        page.wait_for_selector("html[data-heinz-chat=ready]", state="attached")
+        page.wait_for_function("document.getElementById('mod-t').textContent.indexOf('gemma2:2b') >= 0")
+        page.fill("#q", "Hi"); page.click("#send")
+        page.wait_for_function("window.__wl.req === 1")
+        page.click("#send")   # the send button is the stop button while it answers
+        page.wait_for_function("window.__wl.rel === 1")
+        page.wait_for_timeout(400)
+        self.assertEqual(page.evaluate("window.__vib"), [], "stopped answer: no tap")
+
+    def test_dashboard_menu_has_the_vibration_switch_under_appearance_default_on(self):
+        page = self.new_page()
+        page.add_init_script(self.HAPTIK_STUB)
+        page.goto(self.srv.base + "/dashboard.html")
+        page.wait_for_function("document.querySelectorAll('#model-select option').length >= 1")
+        self.menu(page, "look")
+        self.assertTrue(page.is_checked("#vib-on"), "on by default")
+        page.click("label.row:has(#vib-on)")   # switch off
+        self.assertEqual(page.evaluate("localStorage.getItem('heinz_vibration')"), "0")
+        self.assertEqual(page.evaluate("window.__vib"), [])
+        page.click("label.row:has(#vib-on)")   # on again: a short tap as feedback
+        self.assertEqual(page.evaluate("localStorage.getItem('heinz_vibration')"), "1")
+        self.assertEqual(page.evaluate("window.__vib"), [30])
+
     def test_code_block_copy_button_works_in_the_chat(self):
         page = self.new_page()
         page.add_init_script("Object.defineProperty(navigator, 'clipboard', { value: { writeText: t => { window.__copied = t; return Promise.resolve(); } }, configurable: true })")

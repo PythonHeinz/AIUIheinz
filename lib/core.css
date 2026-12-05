@@ -46,8 +46,8 @@ button { font-family: inherit; color: inherit; }
 /* Seitenleiste (lib/shared/seitenleiste.js): Kragen am linken Rand, Leiste mit runden Knöpfen */
 .sl-kragen { position: fixed; left: 0; top: 46%; z-index: 40; width: 28px; height: 64px; margin-top: -32px; padding: 0 0 0 8px; box-sizing: border-box; border: 1px solid var(--ol); border-left: 0; border-radius: 0 30px 30px 0; background: var(--card); color: var(--sub); display: flex; align-items: center; justify-content: center; cursor: pointer; opacity: .85; }
 .sl-kragen::after { content: ''; position: absolute; left: 0; top: -8px; bottom: -8px; width: 46px; }   /* größere Tippfläche; das Symbol liegt außerhalb der Randzone der Zurück-Geste */
-/* Seitenrand: nur der Textbereich rückt ein; Kopfzeilen bleiben an ihrer Stelle (Dashboard: .cwrap .. .ctx, Chat: #log, .comp) */
-body.sl-an .app > :is(.cwrap, #log, .comp) { margin-left: 24px; }   /* Eingabe, Kennzahlen und Quelltext laufen über die ganze Breite wie das Panel */
+/* Seitenrand: nur der Textbereich rückt ein; Kopfzeilen bleiben an ihrer Stelle (Dashboard: .cwrap .. .ctx, Chat: #log). Die Eingabezeile des Chat (.comp) bleibt mittig: der Kragen liegt auf halber Höhe, nicht neben ihr (05.12.2026) */
+body.sl-an .app > :is(.cwrap, #log) { margin-left: 24px; }   /* Eingabe, Kennzahlen und Quelltext laufen über die ganze Breite wie das Panel */
 .sl-kragen.on { background: var(--acc); border-color: var(--acc); color: var(--onacc); opacity: 1; }
 .sl-kragen.open { visibility: hidden; }
 .sl-scrim { position: fixed; inset: 0; z-index: 41; display: none; background: rgba(0,0,0,.3); }
