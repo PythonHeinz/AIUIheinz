@@ -101,3 +101,10 @@ Testblatt `docs/MODELLTEST_E4B.md`, Pixel 9 Pro, Sprache oben rechts DE (Aufgabe
 - **Folgerung (Entwickler 04.12.2026):** E4B bietet die beste Chat-Erfahrung und wird Standard für den Chat, E2B bleibt für Abläufe (JSON, Klassifizieren). Siehe `docs/agent/ANFRAGE_Standardmodell_E4B.md`.
 - **Ollama ausgemistet (Entwickler, 04.12.2026, 18:56):** `qwen2.5:3b` über die Hub-Seite „Modelle“ gelöscht; `ollama list` ist leer, Ollama bleibt als Server installiert. Speicher danach 24 GB frei (109 GB gesamt, 85 GB belegt, 78 %). Auf dem Gerät liegen nur noch LiteRT `gemma4-e4b`, `gemma4-e2b`, `embeddinggemma2`.
 - **Folge:** Ohne Ollama-Modell zeigen `DEFAULT_CHAT_MODEL` (`qwen2.5:3b`), `FALLBACK_MODELS` und die Felder in `personas.js` ins Leere; das steht in `docs/agent/ANFRAGE_Standardmodell_E4B.md` und wartet auf Root.
+
+## 8 Multi-Token-Prediction (MTP) für E4B auf der CPU (Recherche Modelle, 05.12.2026; aus den Google-Seiten gelesen, am Gerät nicht geprüft)
+- **Quelle:** Google AI Edge, Seite „Gemma 4“ (ai.google.dev/edge/litert-lm/models/gemma-4) und CLI-Seite „Usage“. MTP beschleunigt das Erzeugen ohne Qualitätsverlust. Auf CPUs von Handys wird eine Beschleunigung bis etwa 1,5-fach genannt (GPU bis 2,2-fach).
+- **Empfehlung von Google:** MTP für alle Aufgaben auf GPU und **für Gemma4-E4B auf der CPU**. Für E2B auf der CPU nur gezielt (Umschreiben, Zusammenfassen, Code), weil freies Formulieren etwas langsamer werden kann.
+- **Schalter in der CLI:** `--enable-speculative-decoding=true` bei `litert-lm run`. Ob `litert-lm serve` denselben Schalter oder den Konfigurationsschlüssel `speculative_decoding` (siehe `docs/SCHNITTSTELLEN.md`) kennt, ist ungeprüft (`litert-lm serve --help`).
+- **Bedeutung:** Es beschleunigt nur das Erzeugen (derzeit rund 6 bis 8 Token pro Sekunde bei E4B), **nicht** das Einlesen des Prompts (die 17 Sekunden Start bei langem Personen-Prompt, siehe STAND.md).
+- **Quelle E4B:** Repository `litert-community/gemma-4-E4B-it-litert-lm` auf Hugging Face existiert (Apache 2.0, Modellgröße laut Google 3,65 GB). Der Dateiname `gemma-4-E4B-it.litertlm` ist aus dem Muster von E2B abgeleitet und die Dateiliste nicht gelesen.

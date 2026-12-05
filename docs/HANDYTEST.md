@@ -877,3 +877,4 @@ Vorbereitung: `git pull`, `bash start.sh`.
 - SB4: Teilauswahl: nur einen Haken lassen, einspielen; nur dieser Bestandteil ist zurück.
 - SB5: Eine auf die Hälfte gekürzte Datei (zum Beispiel per Terminal) wählen: Meldung „unvollständig“, nichts verändert.
 - Nicht in der Datei (so gewollt): Wikipedia, Wörterbücher, Bedeutungssuche-Index, INCIheinz, API-Schlüssel (ohne Haken).
+- MT1 (Modelle, MTP für E4B, nur wenn der Entwickler es testen will): In Termux `litert-lm serve --help` ausführen und prüfen, ob dort ein Schalter für Multi-Token-Prediction steht (Suche nach „speculative“). Ausgabe an den Strang Modelle schicken. Danach, falls vorhanden, Server mit dem Schalter starten und im Dashboard (CPU, gemma4-e4b) dieselbe Frage zweimal stellen (ohne und mit Schalter): T/s vergleichen. Erwartung laut Google bis etwa 1,5-fach auf der CPU.
