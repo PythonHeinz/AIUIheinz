@@ -2249,3 +2249,6 @@ Rückmeldung nach Handytest (Pixel, 03.12.):
 - Neu `lib/diffwort.js` (Blatt, Ebene 0); `lib/personas.js` um `extras()`/`extra(id)` (Sokrates, Role Play, Lecture, nur Chat); `lib/providers.js`: `P.EXTRA_PERSONS`, `isExtraPerson`, `chatPersonIds`/`chatPersonData` erweitert; `lib/chat/view.js` (`diffAntwort`, Eingabehinweis „Ask {Name} …“), `person.js` (Anfangsbuchstabe), `i18n.js` (Namen, `dif0/dif1/difN`), `lib/core.css` (`.dif-alt`, `.dif-neu`), `lib/begruessung.js` („Frag {Name} …“ für alle Personen ohne eigene Liste).
 - Tests: `test_word_diff_marks_changed_words_counts_the_groups_and_keeps_the_spacing`, `test_extra_persons_are_chat_only_with_their_own_prompt_tone_and_lecture_marks_the_changes`; Personenlisten in drei bestehenden Tests angepasst.
 
+## 05.12.2026, AIUIheinz-Personen: Personensymbole
+- `lib/icons.svg`: neu `i-p-neutral` (Sonne), `i-p-socrates` (Säule), `i-p-roleplay` (Theatermaske), `i-p-lecture` (Stift); `i-m-wilson` ist jetzt ein Volleyball (gilt auch für die Dashboard-Taste). `lib/chat/person.js` (`BILD`): Symbole statt Anfangsbuchstaben für die Zusatzpersonen, Neutral zeigt die Sonne. Vorgaben des Entwicklers, Zeichnung von mir; Feinschliff nach Ansicht auf dem Handy.
+

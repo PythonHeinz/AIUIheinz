@@ -107,3 +107,7 @@ Planung für Design-Review 2 (DR2, nicht v1.0; Modusleiste bleibt bis dahin unve
 
 
 DR2-Vorbereitung (Bedarf aus Konzept, Chat, Modelle, Tertius; Bausteine, Menügliederung, Ablauf): `docs/DESIGN_DR2.md`.
+
+### Personensymbole (05.12.2026, Entwickler)
+Chat-Personenwahl: Neutral `i-p-neutral` (Sonne), Heinz `i-m-heinz` (Brille), Wilson `i-m-wilson` (Volleyball), Sokrates `i-p-socrates` (Säule), Role Play `i-p-roleplay` (Theatermaske), Lecture `i-p-lecture` (Stift), Nativ `i-m-native` (zwei Kreise). Dashboard-Tasten: Nativ, Heinz, Audit, Code, Kreativ unverändert; Wilson zeigt jetzt ebenfalls den Volleyball (`i-m-wilson`, ersetzt das alte Dreieck). Eigene Personen zeigen den Anfangsbuchstaben.
+
