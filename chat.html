@@ -13,7 +13,9 @@
 html, body { height: 100%; overflow: hidden; }
 body { margin: 0; background: var(--bg); color: var(--txt); font-family: var(--font); }
 .app { height: var(--appH, 100dvh); display: flex; flex-direction: column; max-width: 680px; margin: 0 auto; padding: 0 12px; }
-.top { display: flex; align-items: center; gap: 4px; height: 56px; flex: none; }
+.top { position: relative; z-index: 3; display: flex; align-items: center; gap: 4px; height: 56px; flex: none; }
+/* Der Text läuft unter der oberen Leiste weich aus (wie im Dashboard, .cwrap::before): die Knöpfe schweben über dem Antworttext */
+.top::after { content: ""; position: absolute; top: 100%; left: 0; right: 0; height: 22px; pointer-events: none; background: linear-gradient(var(--bg), transparent); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); -webkit-mask-image: linear-gradient(#000 35%, transparent); mask-image: linear-gradient(#000 35%, transparent); }
 .top .mod { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 6px; height: 40px; border-radius: 99px; background: var(--card); border: 1px solid var(--ol); padding: 0 14px; font-size: .9rem; cursor: pointer; color: var(--txt); }
 .top .mod span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #note { flex: none; margin: 0 0 8px; }

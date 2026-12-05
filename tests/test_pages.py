@@ -286,6 +286,26 @@ class PageTest(unittest.TestCase):
             self.assertNotIn(" missing", v)
         self.assertEqual(out["chat"], out["dashboard"], "code block, table, colours and headings come from lib/core.css")
 
+    def test_numbered_list_keeps_counting_after_sub_bullets(self):
+        md = "1. **Eins**\n   * a\n2. **Zwei**\n   * b\n3. **Drei**\n\nNeu:\n\n1. Anfang\n2. Mitte"
+        page = self.new_page()
+        FakeOllama(page, chunks=(md,))
+        page.goto(self.srv.base + "/chat.html")
+        page.wait_for_selector("html[data-heinz-chat=ready]", state="attached")
+        page.wait_for_function("document.getElementById('mod-t').textContent.indexOf('gemma2:2b') >= 0")
+        page.fill("#q", "Hi"); page.click("#send")
+        page.wait_for_selector("#log .msg.a ol")
+        starts = page.evaluate("[...document.querySelectorAll('#log .msg.a ol')].map(o => o.getAttribute('start'))")
+        self.assertEqual(starts, [None, "2", "3", None], "interrupted list continues at 2 and 3, a new list starts at 1")
+
+    def test_chat_top_bar_fades_the_text_out_softly_like_the_dashboard(self):
+        page = self.new_page()
+        FakeOllama(page)
+        page.goto(self.srv.base + "/chat.html")
+        page.wait_for_selector("html[data-heinz-chat=ready]", state="attached")
+        s = page.evaluate("(() => { const c = getComputedStyle(document.querySelector('.top'), '::after'); return [c.height, c.position, c.backdropFilter || c.webkitBackdropFilter, c.pointerEvents]; })()")
+        self.assertEqual(s[0], "22px"); self.assertEqual(s[1], "absolute"); self.assertIn("blur", s[2]); self.assertEqual(s[3], "none")
+
     def test_chat_input_row_is_centered_also_with_the_side_margin_on(self):
         page = self.new_page()
         FakeOllama(page)
