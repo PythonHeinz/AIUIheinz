@@ -25,3 +25,6 @@ Nicht: Wikipedia-Import als Browserdatenbank (Variante B liest die ZIM auf dem S
 
 ## Regeln
 Fundament (`lib/store.js`, `server.py`, Hub): nur ein Strang zur Zeit, vorher mit dem Entwickler abstimmen. Ohne Haken „Online erlauben“ keine Anfrage nach außen (der Server liegt auf dem Gerät). Texte EN und DE. `data/` bleibt in `.gitignore`. Bei Änderungen an `HeinzStore` die Tests `test_store.py` und die Seitentests erweitern.
+
+## Nachtrag 05.12.2026 (Strang AIUIheinz-Sicherung)
+Der Entwickler will Chrome regelmäßig leeren und wünschte eine Gesamtsicherung (Variante A, Entscheidung 05.12.2026, 09:27): Werkzeug `tools/sicherung/` mit `lib/shared/sicherung.js` sichert alle Browserdatenbanken der Werkzeuge in eine Datei und spielt sie wieder ein. Es ergänzt die Serverablage aus Stufe 1 und ersetzt sie nicht; die Punkte 2 (eBooks als Serverdateien), 3 und 4 des Umfangs bleiben offen. Siehe `ENTWICKLUNGSVERLAUF.md` 05.12.2026.

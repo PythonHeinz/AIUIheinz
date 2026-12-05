@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#121212">
+<link rel="manifest" href="/manifest.webmanifest">
+<title>AIUIheinz · Backup</title>
+<link rel="stylesheet" href="/lib/core.css">
+<link rel="stylesheet" href="sicherung.css">
+<script src="/lib/core.js"></script>
+</head>
+<body>
+<div id="app-header"></div>
+<main class="page sk">
+    <div class="sk-top"><span class="caps" id="ttl"></span><button class="ibtn" type="button" id="help-btn" aria-expanded="false"><svg class="i"><use href="/lib/icons.svg#i-help"/></svg></button></div>
+    <p id="intro" class="help" hidden></p>
+    <div class="notice" id="msg" role="status" hidden></div>
+    <section class="panel" id="sec-save">
+        <h3 id="h-save"></h3>
+        <p class="help" id="last"></p>
+        <div id="list" class="sk-list"></div>
+        <label class="chkrow"><input type="checkbox" id="c-keys" checked><span id="t-keys"></span></label>
+        <label class="chkrow"><input type="checkbox" id="c-api"><span id="t-api"></span></label>
+        <p class="help" id="est"></p>
+        <button class="pill acc" type="button" id="b-save"></button>
+    </section>
+    <section class="panel" id="sec-load">
+        <h3 id="h-load"></h3>
+        <p class="help" id="load-help"></p>
+        <button class="pill" type="button" id="b-pick"></button><input type="file" id="f-pick" hidden>
+        <div id="load-info" hidden></div>
+    </section>
+</main>
+<script type="module" src="sicherung.js"></script>
+</body>
+</html>

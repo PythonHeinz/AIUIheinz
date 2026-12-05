@@ -378,8 +378,8 @@
    "titel_de": "Sichern, Umziehen und Speicher von App und Browsertab",
    "titel_en": "Back up, move and the storage of app and browser tab",
    "status": "beta",
-   "stand": "2026-12-01 (Version 1.0)",
-   "pfad": "Dashboard › App › Info, Sicherung, Update"
+   "stand": "2026-12-05 (Version 1.0)",
+   "pfad": "Hub › Einrichten › Sicherung; Dashboard › App › Info, Sicherung, Update"
   },
   {
    "id": "C26",

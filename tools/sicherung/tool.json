@@ -1,0 +1,18 @@
+{
+  "id": "sicherung",
+  "name": {
+    "en": "Backup",
+    "de": "Sicherung"
+  },
+  "desc": {
+    "en": "Save everything the browser holds (books, My Wiki, pads, images, settings) in one file and restore it. Clear Chrome whenever you like.",
+    "de": "Alles, was der Browser hält (Bücher, Mein Wiki, Pads, Bilder, Einstellungen), in eine Datei sichern und wieder einspielen. Chrome darf jederzeit geleert werden."
+  },
+  "icon": "•",
+  "entry": "tools/sicherung/index.html",
+  "color": "green",
+  "status": "beta",
+  "order": 35,
+  "area": "hub2",
+  "symbol": "i-save"
+}

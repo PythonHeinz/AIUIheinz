@@ -870,4 +870,10 @@ Vorbereitung: `git pull`, `bash start.sh`.
 - Eigene Personen „Sokrates“, „Role Play“, „Lecture“ vorher löschen (sonst doppelt in der Liste).
 - Lecture: Text mit Fehlern senden (zum Beispiel „Ich hab gestern den ganzen tag am computer gesessen und dabei viel zuviel kaffe getrunken, das war nich gut.“): geänderte Wörter alt durchgestrichen, neu grün, darunter „N Änderungen“; Kopierknopf kopiert den reinen Text; fehlerfreier Text: „Keine Änderungen“.
 - Role Play: „feedback“ beurteilt dich, nicht die Rolle des Gegenübers; Sokrates antwortet nur mit Fragen.
-
+## Sicherung (Strang AIUIheinz-Sicherung, 05.12.2026, nur simuliert getestet)
+- SB1: Hub › Einrichten › Sicherung öffnen. Liste zeigt docHeinz, WikiHeinz, heinzPAD, Studio, Filter (soweit benutzt) mit Datensatzzahl; „Letzte Sicherung“ steht noch auf „Noch keine …“.
+- SB2: „Alles sichern“ tippen. Fortschritt, dann Meldung mit Dateiname `heinz-sicherung-<Datum>.heinzbak`; Datei liegt in Downloads; „Letzte Sicherung“ zeigt jetzt Datum und Uhrzeit. Dateigröße plausibel (eBooks eingerechnet).
+- SB3: In Chrome nur zur Probe „Cookies und Websitedaten“ löschen (alle Zeiträume). Danach Hub › Einrichten › Sicherung › „Sicherungsdatei wählen“ › Datei › „Einspielen“ (zweimal tippen). Meldung „… eingespielt“. docHeinz zeigt die Bücher samt Leseposition, Mein Wiki die Seiten, heinzPAD die Klänge, Studio die Bilder, Einstellungen und Unterhaltungen sind da.
+- SB4: Teilauswahl: nur einen Haken lassen, einspielen; nur dieser Bestandteil ist zurück.
+- SB5: Eine auf die Hälfte gekürzte Datei (zum Beispiel per Terminal) wählen: Meldung „unvollständig“, nichts verändert.
+- Nicht in der Datei (so gewollt): Wikipedia, Wörterbücher, Bedeutungssuche-Index, INCIheinz, API-Schlüssel (ohne Haken).
