@@ -9,9 +9,12 @@ POST /api/update runs `git pull --ff-only` in this folder (needs X-Heinz header)
 GET /api/wiki/status and /api/wiki/artikel?titel=... read whole Wikipedia articles from a ZIM file (WikiHeinz, wikizim.py, read only):
 python server.py --zim file.zim, or the environment variable HEINZ_ZIM, or the first *.zim in data/wiki/. Newer ZIM files need: pip install zstandard
 Listens on 127.0.0.1 only by default, so other devices in the Wi-Fi cannot reach it.
+Other devices can use the models on this device only if you also switch on "share models" (hub: Set up, or --share-engines):
+the server then forwards /engine/ollama/... and /engine/litert/... to the local engines (they stay bound to localhost).
 Home network (e.g. for the e-ink tablet): python server.py --host 0.0.0.0   (or: bash start.sh --host 0.0.0.0). There is no password: use it only in a network where all devices are yours.
 """
 import argparse
+import http.client
 import json
 import os
 import re
@@ -413,6 +416,67 @@ def speicher_delete(key):
     return True
 
 
+# ---------- sharing the local engines with other devices (08.12.2026, AIUIheinz-EInk) ----------
+# Off by default. Needs --host 0.0.0.0 (otherwise no other device reaches the server). The engines themselves stay on localhost:
+# other devices talk to this server (/engine/ollama/..., /engine/litert/...), which forwards to them. Only the device itself may switch it.
+ENGINE_UP = {"ollama": "http://127.0.0.1:11434", "litert": "http://127.0.0.1:9379"}
+ENGINE_PREFIX = {"ollama": "/api/", "litert": "/v1/"}
+ENGINE_PATH = re.compile(r"^/engine/(ollama|litert)(/[^?#]*)(\?.*)?$")
+SHARE = {"on": False, "open": False}
+_clients = {}            # ip -> {first, last, active, requests}; active = answers being generated right now (POST requests in flight)
+_share_lock = threading.Lock()
+
+
+def _termux_notify(args):
+    exe = shutil.which(args[0])
+    if not exe:
+        return
+    def run():
+        try:
+            subprocess.run([exe] + args[1:], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=10)
+        except (OSError, subprocess.SubprocessError):
+            pass
+    threading.Thread(target=run, daemon=True).start()
+
+
+def share_begin(ip):
+    now = time.time()
+    with _share_lock:
+        c = _clients.setdefault(ip, {"first": now, "last": now, "active": 0, "requests": 0})
+        c["active"] += 1
+        c["requests"] += 1
+        c["last"] = now
+        total = sum(x["active"] for x in _clients.values())
+    if total == 1:
+        print("[share] %s is using your models" % ip, flush=True)
+        _termux_notify(["termux-notification", "--id", "heinz-share", "--title", "Heinz UI", "--content", "%s is using your AI models" % ip, "--ongoing"])
+
+
+def share_touch(ip):
+    with _share_lock:
+        if ip in _clients:
+            _clients[ip]["last"] = time.time()
+
+
+def share_end(ip):
+    with _share_lock:
+        c = _clients.get(ip)
+        if c:
+            c["active"] = max(0, c["active"] - 1)
+            c["last"] = time.time()
+        total = sum(x["active"] for x in _clients.values())
+    if total == 0:
+        _termux_notify(["termux-notification-remove", "heinz-share"])
+
+
+def share_state(own):
+    now = time.time()
+    with _share_lock:
+        cl = [{"ip": ip, "active": c["active"], "requests": c["requests"], "idle": int(now - c["last"]), "since": int(now - c["first"])} for ip, c in _clients.items()]
+    cl.sort(key=lambda c: (-c["active"], c["idle"]))
+    return {"on": SHARE["on"], "open": SHARE["open"], "mayChange": own, "clients": cl}
+
+
 class Handler(SimpleHTTPRequestHandler):
     server_version = "HeinzServer/" + VERSION
     extensions_map = {**SimpleHTTPRequestHandler.extensions_map, ".webmanifest": "application/manifest+json", ".js": "text/javascript"}
@@ -429,6 +493,70 @@ class Handler(SimpleHTTPRequestHandler):
         self.send_header("Cache-Control", "no-store")
         self.end_headers()
         self.wfile.write(body)
+
+    def _own_client(self):
+        """True if the request comes from this device itself (loopback or the device's own network address)."""
+        ip = self.client_address[0]
+        return ip in ("127.0.0.1", "::1") or ip == self.request.getsockname()[0]
+
+    def _engine_proxy(self):
+        m = ENGINE_PATH.match(self.path)
+        if not m or ".." in m.group(2) or not m.group(2).startswith(ENGINE_PREFIX[m.group(1)]):
+            return self._json(404, {"error": "unknown endpoint"})
+        own = self._own_client()
+        if not own and not SHARE["on"]:
+            return self._json(403, {"error": "sharing is off on the phone", "kind": "sharing_off"})
+        method = self.command
+        if method != "GET":
+            origin = self.headers.get("Origin")
+            if origin and urlparse(origin).netloc != self.headers.get("Host", ""):
+                return self._json(403, {"error": "foreign origin"})
+        body = None
+        if method in ("POST", "DELETE"):
+            try:
+                n = int(self.headers.get("Content-Length") or 0)
+            except ValueError:
+                n = -1
+            if n < 0 or n > 32 * 1024 * 1024:
+                return self._json(413, {"error": "body too large"})
+            body = self.rfile.read(n) if n else None
+        up = urlparse(ENGINE_UP[m.group(1)])
+        hdr = {k: self.headers[k] for k in ("Content-Type", "Accept") if self.headers.get(k)}
+        ip = self.client_address[0]
+        track = (not own) and method == "POST"
+        if track:
+            share_begin(ip)
+        conn = None
+        try:
+            conn = http.client.HTTPConnection(up.hostname, up.port, timeout=900)
+            try:
+                conn.request(method, m.group(2) + (m.group(3) or ""), body=body, headers=hdr)
+                resp = conn.getresponse()
+            except OSError:
+                return self._json(502, {"error": "engine not reachable"})
+            self.send_response(resp.status)
+            ct = resp.getheader("Content-Type")
+            if ct:
+                self.send_header("Content-Type", ct)
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Connection", "close")
+            self.end_headers()
+            self.close_connection = True
+            while True:
+                chunk = resp.read1(8192)
+                if not chunk:
+                    break
+                self.wfile.write(chunk)
+                self.wfile.flush()
+                if not own:
+                    share_touch(ip)
+        except OSError:
+            pass          # the other device went away: closing the upstream connection stops the engine
+        finally:
+            if conn:
+                conn.close()
+            if track:
+                share_end(ip)
 
     def _guard_write(self):
         """Writes must carry a custom header. A foreign web page cannot send it
@@ -483,6 +611,10 @@ class Handler(SimpleHTTPRequestHandler):
     # ---------- GET ----------
     def do_GET(self):
         path = urlparse(self.path).path
+        if path.startswith("/engine/"):
+            return self._engine_proxy()
+        if path == "/api/share":
+            return self._json(200, share_state(self._own_client()))
         if path == "/api/ping":
             return self._json(200, {"ok": True, "version": VERSION, "data": DATA_DIR, "app": app_version()})
         if path == "/api/tools":
@@ -661,6 +793,8 @@ class Handler(SimpleHTTPRequestHandler):
 
     def do_DELETE(self):
         path = urlparse(self.path).path
+        if path.startswith("/engine/"):
+            return self._engine_proxy()
         if path.startswith("/api/woerterbuch/") and not SPEICHER_AUS:
             if not self._guard_write():
                 return
@@ -702,6 +836,19 @@ class Handler(SimpleHTTPRequestHandler):
 
     def do_POST(self):
         path = urlparse(self.path).path
+        if path.startswith("/engine/"):
+            return self._engine_proxy()
+        if path == "/api/share":
+            if not self._guard_write():
+                return
+            if not self._own_client():
+                return self._json(403, {"error": "only the device itself can change this"})
+            o = self._body_json(limit=1024)
+            if not isinstance(o, dict) or not isinstance(o.get("on"), bool):
+                return self._json(400, {"error": "expected {\"on\": true|false}"})
+            SHARE["on"] = o["on"]
+            print("[share] models %s for other devices" % ("shared" if o["on"] else "not shared"), flush=True)
+            return self._json(200, share_state(True))
         if path == "/api/update":
             if not self._guard_write():
                 return
@@ -789,12 +936,19 @@ def main():
     global DATA_DIR, WIKI_ZIM, SPEICHER_AUS
     ap = argparse.ArgumentParser(description="Heinz UI server")
     ap.add_argument("--port", type=int, default=3000)
+    ap.add_argument("--share-engines", action="store_true", help="let other devices use the local models from the start (needs --host 0.0.0.0); otherwise switch it on in the hub (Set up)")
+    ap.add_argument("--ollama-url", default=ENGINE_UP["ollama"], help=argparse.SUPPRESS)
+    ap.add_argument("--litert-url", default=ENGINE_UP["litert"], help=argparse.SUPPRESS)
     ap.add_argument("--host", default="127.0.0.1", help="address to listen on; default 127.0.0.1 (this device only); 0.0.0.0 = every device in the same network can open the pages and read and write the data (no password)")
     ap.add_argument("--data", default=DATA_DIR, help="folder for saved tables")
     ap.add_argument("--vitals-interval", type=int, default=VITALS_INTERVAL, help="seconds between phone readings, 0 = off")
     ap.add_argument("--no-speicher", action="store_true", help="switch off the server copy of the browser data (/api/speicher)")
     ap.add_argument("--zim", default=os.environ.get("HEINZ_ZIM", ""), help="Wikipedia ZIM file for WikiHeinz (default: first *.zim in data/wiki/)")
     args = ap.parse_args()
+    ENGINE_UP["ollama"] = args.ollama_url.rstrip("/")
+    ENGINE_UP["litert"] = args.litert_url.rstrip("/")
+    SHARE["open"] = args.host not in ("127.0.0.1", "localhost", "::1")
+    SHARE["on"] = bool(args.share_engines) and SHARE["open"]
     DATA_DIR = os.path.abspath(args.data)
     WIKI_ZIM = os.path.abspath(args.zim) if args.zim else ""
     SPEICHER_AUS = bool(args.no_speicher)
@@ -814,6 +968,7 @@ def main():
     print("Heinz server running:  http://localhost:%d/" % args.port)
     if args.host not in ("127.0.0.1", "localhost", "::1"):
         print("WARNING: listening on %s, no password. Every device in this network can open the pages and read and write your data. Use only at home." % args.host)
+        print("Models for other devices: %s (hub, Set up, switches it)" % ("SHARED" if SHARE["on"] else "not shared"))
         lan = lan_address()
         if lan:
             print("From other devices:    http://%s:%d/" % (lan, args.port))

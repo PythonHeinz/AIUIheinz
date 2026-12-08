@@ -83,6 +83,9 @@ import { createUpdater, readVersion } from '/lib/shared/update.js';
             updRunning: 'Checking GitHub ...', updCurrent: 'Already up to date ({v}).', updDone: 'Updated {a} → {b} ({n} files). Reloading ...', updErr: 'Update failed: {m}',
             soon: 'planned', oldT: 'old', testT: 'test', first: 'No local model found yet. The setup guide takes you from a fresh phone to your first answer.', firstBtn: 'Start the setup guide',
             ollama: 'Ollama', litert: 'LiteRT-LM', up: 'running', down: 'not reachable', models: '{n} models',
+            shareH: 'Share models with other devices', shareD: 'Lets your tablet use the AI models on this phone. Home network only.', shareOnT: 'shared', shareOffT: 'off', shareBtnOn: 'SWITCH OFF', shareBtnOff: 'SWITCH ON',
+            shareClosed: 'The server only listens on this phone. Start it with: bash start.sh --host 0.0.0.0', shareOther: 'This can only be switched on the phone itself.', shareUse: '{ip} is using your AI',
+            shareRemoteOff: 'This phone does not share its models yet. Switch it on at the phone: Set up, Share models with other devices.', shareErr: 'Could not change: {m}',
             gDev: 'Development', gOld: 'Older versions', design: 'Design building blocks', designD: 'Everything the pages are built from.', modes: 'Mode slider (mockup)', modesD: 'Try the new mode switch.',
             foot: 'By default everything stays on this device. Only if you switch "Allow online" on, the messages of the current chat go to the engine you chose, and nothing else.' },
         de: { sub: 'Deine private KI, auf deinem Handy.', aChat: 'Chat', aTools: 'Werkzeuge', aSetup: 'Einrichten',
@@ -90,6 +93,9 @@ import { createUpdater, readVersion } from '/lib/shared/update.js';
             updRunning: 'Prüfe GitHub ...', updCurrent: 'Schon auf dem neuesten Stand ({v}).', updDone: 'Aktualisiert {a} → {b} ({n} Dateien). Lade neu ...', updErr: 'Update fehlgeschlagen: {m}',
             soon: 'geplant', oldT: 'alt', testT: 'Test', first: 'Noch kein lokales Modell gefunden. Die Einrichtung führt dich vom frischen Handy bis zur ersten Antwort.', firstBtn: 'Einrichtung starten',
             ollama: 'Ollama', litert: 'LiteRT-LM', up: 'läuft', down: 'nicht erreichbar', models: '{n} Modelle',
+            shareH: 'Modelle für andere Geräte freigeben', shareD: 'Erlaubt deinem Tablet, die KI-Modelle dieses Handys zu nutzen. Nur im Heimnetz.', shareOnT: 'freigegeben', shareOffT: 'aus', shareBtnOn: 'AUSSCHALTEN', shareBtnOff: 'EINSCHALTEN',
+            shareClosed: 'Der Server hört nur auf diesem Handy. Starte ihn mit: bash start.sh --host 0.0.0.0', shareOther: 'Das lässt sich nur am Handy selbst umschalten.', shareUse: '{ip} nutzt deine KI',
+            shareRemoteOff: 'Dieses Handy gibt seine Modelle noch nicht frei. Schalte es am Handy ein: Einrichten, Modelle für andere Geräte freigeben.', shareErr: 'Änderung nicht möglich: {m}',
             gDev: 'Entwicklung', gOld: 'Ältere Versionen', design: 'Design-Bausteine', designD: 'Alles, woraus die Seiten gebaut sind.', modes: 'Modus-Schieberegler (Mockup)', modesD: 'Den neuen Modus-Schalter ausprobieren.',
             foot: 'Standardmäßig bleibt alles auf diesem Gerät. Nur wenn du „Online erlauben" einschaltest, gehen die Nachrichten des aktuellen Chats an die gewählte Engine, sonst nichts.' }
     };
@@ -104,7 +110,7 @@ import { createUpdater, readVersion } from '/lib/shared/update.js';
     // Marks that tell a second person what to expect: planned (placeholder), old (legacy page), test (works, still being tried). Pure display, data stays in tool.json.
     var BADGES = { sheet: 'testT' };
     function badge(x) { return x.status === 'placeholder' ? t('soon') : x.legacy ? t('oldT') : BADGES[x.id] ? t(BADGES[x.id]) : ''; }
-    var tools = null, ollama = null, litert = null, area = 'chat';
+    var tools = null, ollama = null, litert = null, share = null, area = 'chat';
     try { var sv = Heinz.lsGet('heinz_hub2', {}).area; if (AREAS.some(function (a) { return a.id === sv; })) area = sv; } catch (e) {}
     function t(k, v) { return Heinz.t(D, k, v); }
     function byId(id) { return (tools || []).filter(function (x) { return x.id === id; })[0]; }
@@ -131,6 +137,12 @@ import { createUpdater, readVersion } from '/lib/shared/update.js';
         var A = AREAS.filter(function (a) { return a.id === area; })[0], h = '';
         if (tools) {
             if (A.main) h += pick(A.main).map(hero).join('');
+            if (A.id === 'setup' && share) {
+                var dis = !share.open || !share.mayChange;
+                h += '<div class="sec"><div class="row" id="share-row"><span class="tile"><svg class="i"><use href="/lib/icons.svg#i-sliders"/></svg></span><span class="tx"><b>' + t('shareH') + ' · ' + (share.on ? t('shareOnT') : t('shareOffT')) + '</b><small>' +
+                    (!share.open ? t('shareClosed') : !share.mayChange ? t('shareOther') : t('shareD')) + '</small></span>' +
+                    '<button class="pill" id="share-btn" type="button"' + (dis ? ' disabled' : '') + '>' + (share.on ? t('shareBtnOn') : t('shareBtnOff')) + '</button></div></div>';
+            }
             if (A.list) h += '<div class="sec">' + pick(A.list).map(row).join('') + '</div>';
             if (A.grid) h += '<div class="grid">' + pick(A.grid).map(app).join('') + '</div>';
             if (A.extra) h += '<div class="sec"><div class="caps">' + t('gDev') + '</div>' + A.extra.map(function (x) {
@@ -141,10 +153,12 @@ import { createUpdater, readVersion } from '/lib/shared/update.js';
         var st = '';
         st += '<span class="' + (ollama && ollama.up ? 'up' : '') + '"><i></i>Ollama ' + (ollama ? (ollama.up ? t('up') + ' · ' + t('models', { n: ollama.models.length }) : t('down')) : '…') + '</span>';
         st += '<span class="' + (litert && litert.up ? 'up' : '') + '"><i></i>LiteRT-LM ' + (litert ? (litert.up ? t('up') : t('down')) : '…') + '</span>';
+        if (share) share.clients.filter(function (c) { return c.active > 0; }).forEach(function (c) { st += '<span class="up"><i></i>' + Heinz.esc(t('shareUse', { ip: c.ip })) + '</span>'; });
         document.getElementById('stat').innerHTML = st;
         document.getElementById('ring').className = 'ring-btn metal ' + (ollama && ollama.up ? 's-blue' : 's-red');
         var f = document.getElementById('first');
         f.innerHTML = (ollama && !ollama.up && !(litert && litert.up)) ? '<div class="notice warn" id="first-n"><span>' + t('first') + '<br><a class="pill acc" href="/tools/setup/index.html">' + t('firstBtn') + '</a></span></div>' : '';
+        if (Heinz.remote && share && share.open && !share.on) f.innerHTML += '<div class="notice warn"><span>' + Heinz.esc(t('shareRemoteOff')) + '</span></div>';
         document.getElementById('foot').textContent = t('foot');
         document.title = 'AIUIheinz';
     }
@@ -153,6 +167,12 @@ import { createUpdater, readVersion } from '/lib/shared/update.js';
         area = b.dataset.area;
         try { var s = Heinz.lsGet('heinz_hub2', {}); s.area = area; Heinz.lsSet('heinz_hub2', s); } catch (er) {}
         render();
+    });
+    document.getElementById('main').addEventListener('click', function (e) {
+        var b = e.target.closest('#share-btn'); if (!b || !share) return;
+        fetch('/api/share', { method: 'POST', headers: { 'X-Heinz': '1', 'Content-Type': 'application/json' }, body: JSON.stringify({ on: !share.on }) })
+            .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || r.status); share = j; render(); }); })
+            .catch(function (er) { alert(t('shareErr', { m: er.message })); });
     });
     document.getElementById('theme').onclick = function () { Heinz.setTheme(Heinz.theme === 'auto' ? 'dk' : Heinz.theme === 'dk' ? 'lt' : 'auto'); };
     var lb = document.getElementById('lang-btn'); lb.onclick = Heinz.toggleLang;
@@ -170,7 +190,8 @@ import { createUpdater, readVersion } from '/lib/shared/update.js';
     updTexts(); Heinz.onLang(function () { updTexts(); up.setState(up.state.mode, up.state.f); });
     up.setState('idle');
     readVersion().then(function (v) { document.getElementById('ver').textContent = v; up.setVersion(v); });
-    poll(); setInterval(poll, 8000);
+    function pollShare() { if (document.hidden) return; fetch('/api/share', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) { share = j; render(); }).catch(function () {}); }
+    poll(); setInterval(poll, 8000); pollShare(); setInterval(pollShare, 3000);
 })();
 </script>
 </body>

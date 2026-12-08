@@ -226,6 +226,92 @@ class ServerTest(unittest.TestCase):
 
 
 
+class ShareTest(unittest.TestCase):
+    """Sharing the local engines with other devices (/engine/..., /api/share). Other devices are simulated with the source address 127.0.0.3
+    (the server listens on 0.0.0.0 and sees a client address that is neither 127.0.0.1 nor its own address); Linux only."""
+
+    @classmethod
+    def setUpClass(cls):
+        import http.server, threading
+
+        class Fake(http.server.BaseHTTPRequestHandler):
+            protocol_version = "HTTP/1.0"
+            def log_message(self, *a): pass
+            def do_GET(self):
+                body = b'{"models": [{"name": "fake:1b"}]}'
+                self.send_response(200); self.send_header("Content-Type", "application/json"); self.send_header("Content-Length", str(len(body))); self.end_headers(); self.wfile.write(body)
+            def do_POST(self):
+                n = int(self.headers.get("Content-Length") or 0); self.rfile.read(n)
+                self.send_response(200); self.send_header("Content-Type", "application/x-ndjson"); self.end_headers()
+                for i in range(3):
+                    self.wfile.write(b'{"i": %d}\n' % i); self.wfile.flush(); time.sleep(0.4)
+
+        cls.fake = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Fake)
+        threading.Thread(target=cls.fake.serve_forever, daemon=True).start()
+        cls.srv = Server(host="0.0.0.0", extra=["--ollama-url", "http://127.0.0.1:%d" % cls.fake.server_port, "--litert-url", "http://127.0.0.1:1"]).start()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.srv.stop(); cls.fake.shutdown()
+
+    def own(self, method, path, body=None, headers=None):
+        c = http.client.HTTPConnection("127.0.0.1", self.srv.port, timeout=5)
+        c.request(method, path, body=body, headers=headers or {}); r = c.getresponse(); d = r.read(); c.close()
+        return r.status, d
+
+    def other(self, method, path, body=None, headers=None, timeout=5):
+        c = http.client.HTTPConnection("127.0.0.2", self.srv.port, timeout=timeout, source_address=("127.0.0.3", 0))
+        c.request(method, path, body=body, headers=headers or {})
+        return c
+
+    def set_share(self, on):
+        st, d = self.own("POST", "/api/share", json.dumps({"on": on}).encode(), dict(H, **{"Content-Type": "application/json"}))
+        self.assertEqual(st, 200); self.assertEqual(json.loads(d)["on"], on)
+
+    def test_flow(self):
+        self.set_share(False)
+        st, d = self.own("GET", "/api/share"); j = json.loads(d)
+        self.assertTrue(j["open"]); self.assertFalse(j["on"]); self.assertTrue(j["mayChange"])
+        # off: another device is refused, the device itself still passes
+        c = self.other("GET", "/engine/ollama/api/tags"); r = c.getresponse()
+        self.assertEqual(r.status, 403); self.assertEqual(json.loads(r.read())["kind"], "sharing_off"); c.close()
+        self.assertEqual(self.own("GET", "/engine/ollama/api/tags")[0], 200)
+        # another device may neither switch it on nor read it as changeable
+        c = self.other("POST", "/api/share", json.dumps({"on": True}).encode(), dict(H, **{"Content-Type": "application/json"})); r = c.getresponse()
+        self.assertEqual(r.status, 403); r.read(); c.close()
+        c = self.other("GET", "/api/share"); self.assertFalse(json.loads(c.getresponse().read())["mayChange"]); c.close()
+        # on: the request is forwarded
+        self.set_share(True)
+        c = self.other("GET", "/engine/ollama/api/tags"); r = c.getresponse()
+        self.assertEqual(r.status, 200); self.assertEqual(json.loads(r.read())["models"][0]["name"], "fake:1b"); c.close()
+        # a streamed answer arrives piece by piece and shows as "in use" meanwhile
+        c = self.other("POST", "/engine/ollama/api/chat", b"{}", {"Content-Type": "application/json"}, timeout=10); r = c.getresponse()
+        first = r.readline(); self.assertIn(b'"i": 0', first)
+        st, d = self.own("GET", "/api/share"); cl = json.loads(d)["clients"]
+        self.assertEqual(cl[0]["ip"], "127.0.0.3"); self.assertEqual(cl[0]["active"], 1)
+        rest = r.read(); self.assertIn(b'"i": 2', rest); c.close()
+        time.sleep(0.3)
+        st, d = self.own("GET", "/api/share"); cl = json.loads(d)["clients"]
+        self.assertEqual(cl[0]["active"], 0); self.assertEqual(cl[0]["requests"], 1)
+        # guards: foreign page origin, paths outside the engine API, engine that is down
+        c = self.other("POST", "/engine/ollama/api/chat", b"{}", {"Origin": "http://evil.example"}); r = c.getresponse(); self.assertEqual(r.status, 403); r.read(); c.close()
+        for bad in ("/engine/ollama/etc/passwd", "/engine/ollama/api/../x", "/engine/other/api/tags"):
+            c = self.other("GET", bad); r = c.getresponse(); self.assertEqual(r.status, 404, bad); r.read(); c.close()
+        c = self.other("GET", "/engine/litert/v1/models"); r = c.getresponse(); self.assertEqual(r.status, 502); r.read(); c.close()
+        # off again: refused again
+        self.set_share(False)
+        c = self.other("GET", "/engine/ollama/api/tags"); r = c.getresponse(); self.assertEqual(r.status, 403); r.read(); c.close()
+
+    def test_not_open_without_host(self):
+        srv = Server().start()
+        try:
+            with urllib.request.urlopen(srv.base + "/api/share", timeout=3) as r:
+                j = json.loads(r.read())
+            self.assertFalse(j["open"]); self.assertFalse(j["on"])
+        finally:
+            srv.stop()
+
+
 GITENV = dict(os.environ, GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@t", GIT_COMMITTER_NAME="t", GIT_COMMITTER_EMAIL="t@t")
 SERVER_PY = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "server.py")
 
