@@ -20,9 +20,11 @@ class Fake(http.server.BaseHTTPRequestHandler):
             self.wfile.write(b'{"i": %d}\n' % i); self.wfile.flush(); time.sleep(0.2)
 
 
-def start_proxy(phone_url):
+def start_proxy(phone_url, extra=None, env=None):
     port = free_port()
-    proc = subprocess.Popen([sys.executable, os.path.join(ROOT, "phoneproxy.py"), "--phone", phone_url, "--port", str(port)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    args = ["--phone", phone_url] if phone_url else []
+    e = dict(os.environ, HEINZ_PHONE_FILE=os.path.join(ROOT, "data", "test_phone_%d.txt" % port)); e.update(env or {})
+    proc = subprocess.Popen([sys.executable, os.path.join(ROOT, "phoneproxy.py")] + args + ["--port", str(port)] + (extra or []), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env=e)
     for _ in range(50):
         try:
             c = http.client.HTTPConnection("127.0.0.1", port, timeout=1); c.request("GET", "/api/engines"); c.getresponse().read(); c.close()
@@ -63,12 +65,31 @@ class PhoneProxyTests(unittest.TestCase):
         self.assertFalse(json.loads(self.req("GET", "/api/engines", port=self.phone.port)[1])["via"])
         st, d = self.req("GET", "/engine/ollama/api/tags"); self.assertEqual(st, 200); self.assertEqual(json.loads(d)["models"][0]["name"], "fake:1b")
 
-    def test_writes_reach_the_phone_with_the_origin_of_the_page(self):
+    def test_backup_of_the_phone_stays_the_phones(self):
         o = "http://127.0.0.1:%d" % self.port
+        st, d = self.req("GET", "/api/speicher"); self.assertEqual(st, 200); self.assertTrue(json.loads(d)["aus"])      # the tablet browser sees the backup as switched off
         st, _ = self.req("PUT", "/api/speicher/heinz_proxytest", b'{"a": 1}', dict(H, Origin=o)); self.assertEqual(st, 200)
-        st, d = self.req("GET", "/api/speicher/heinz_proxytest", port=self.phone.port); self.assertEqual(st, 200); self.assertIn(b'"a"', d)
-        st, _ = self.req("PUT", "/api/speicher/heinz_proxytest", b'{"a": 2}', dict(H, Origin="http://evil.example")); self.assertEqual(st, 403)
-        self.req("DELETE", "/api/speicher/heinz_proxytest", None, dict(H, Origin=o))
+        st, _ = self.req("GET", "/api/speicher/heinz_proxytest", port=self.phone.port); self.assertEqual(st, 404)       # nothing arrived at the phone
+        self.assertEqual(self.req("GET", "/api/speicher/heinz_proxytest")[0], 404)
+
+    def test_only_reading_and_model_requests_pass(self):
+        o = dict(H, Origin="http://127.0.0.1:%d" % self.port)
+        for method, path in (("POST", "/api/update"), ("POST", "/api/share"), ("POST", "/api/wissen/import"), ("DELETE", "/api/wissen/quelle/x"),
+                             ("POST", "/api/woerterbuch/import"), ("PUT", "/api/files/x.txt"), ("DELETE", "/api/files/x.txt"),
+                             ("POST", "/engine/ollama/api/pull"), ("POST", "/engine/ollama/api/delete"), ("DELETE", "/engine/ollama/api/delete")):
+            st, d = self.req(method, path, b"{}" if method != "DELETE" else None, o)
+            self.assertEqual(st, 403, (method, path)); self.assertEqual(json.loads(d)["kind"], "tablet_blocked")
+        self.assertEqual(self.req("POST", "/api/share", b'{"on": true}', o, port=self.phone.port)[0], 403)    # and the phone itself still says no to a foreign origin
+        self.assertFalse(json.loads(self.req("GET", "/api/share", port=self.phone.port)[1])["on"])
+        self.assertEqual(self.req("GET", "/api/wissen")[0], 200)                                              # reading passes
+
+    def test_allow_writes_lifts_the_block(self):
+        proc, port = start_proxy(self.phone.base, ["--allow-writes"])
+        try:
+            st, d = self.req("POST", "/api/update", b"{}", dict(H, Origin="http://127.0.0.1:%d" % port), port=port)
+            self.assertNotEqual(json.loads(d).get("kind"), "tablet_blocked")
+        finally:
+            proc.terminate(); proc.wait(timeout=5)
 
     def test_streamed_answer_arrives_in_pieces(self):
         c = http.client.HTTPConnection("127.0.0.1", self.port, timeout=10)
@@ -79,7 +100,27 @@ class PhoneProxyTests(unittest.TestCase):
         proc, port = start_proxy("http://127.0.0.1:1")
         try:
             st, d = self.req("GET", "/", port=port)
-            self.assertEqual(st, 502); self.assertIn(b"not reachable", d)
+            self.assertEqual(st, 502); self.assertIn(b"not reachable", d); self.assertIn(b"Search the phone", d)
+        finally:
+            proc.terminate(); proc.wait(timeout=5)
+
+    def test_finds_the_phone_itself_and_remembers_it(self):
+        env = {"HEINZ_SCAN_PREFIX": "127.0.0", "HEINZ_SCAN_HOSTS": "127.0.0.1", "HEINZ_SCAN_PORT": str(self.phone.port)}
+        proc, port = start_proxy(None, env=env)                         # no --phone: found at start, exactly one candidate
+        try:
+            self.assertEqual(self.req("GET", "/api/ping", port=port)[0], 200)
+            f = os.path.join(ROOT, "data", "test_phone_%d.txt" % port)
+            self.assertIn(str(self.phone.port), open(f).read())
+        finally:
+            proc.terminate(); proc.wait(timeout=5)
+        proc, port = start_proxy(None, env=dict(env, HEINZ_SCAN_PREFIX="127.0.9", HEINZ_SCAN_HOSTS="127.0.9.1", HEINZ_SCAN_PORT="1"))      # nothing to find: the page offers buttons, a choice switches
+        try:
+            st, d = self.req("GET", "/", port=port); self.assertEqual(st, 502); self.assertIn(b"Search the phone", d)
+            o = {"Origin": "http://127.0.0.1:%d" % port, "Content-Type": "application/x-www-form-urlencoded"}
+            self.assertEqual(self.req("POST", "/_proxy/find", b"", dict(o, Origin="http://evil.example"), port=port)[0], 403)
+            st, d = self.req("POST", "/_proxy/use", b"addr=127.0.0.1:1", o, port=port); self.assertIn(b"does not answer", d)
+            st, d = self.req("POST", "/_proxy/use", ("addr=127.0.0.1:%d" % self.phone.port).encode(), o, port=port); self.assertEqual(st, 303)
+            self.assertEqual(self.req("GET", "/api/ping", port=port)[0], 200)
         finally:
             proc.terminate(); proc.wait(timeout=5)
 
