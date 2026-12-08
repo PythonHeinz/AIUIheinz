@@ -48,6 +48,23 @@ class ShareUiTests(unittest.TestCase):
         self.assertEqual(self.errors, [])
         ctx.close()
 
+    def test_own_copy_with_engines_from_shows_the_models_of_the_phone(self):
+        # the phone (self.server) shares; the "tablet" (second server at localhost) takes its models from it
+        req = urllib.request.Request(self.server.base + "/api/share", data=b'{"on": true}', headers={"X-Heinz": "1", "Content-Type": "application/json"}, method="POST")
+        urllib.request.urlopen(req, timeout=3).read()
+        tab = Server(extra=["--engines-from", self.server.base]).start()
+        try:
+            ctx, page = self.page()
+            page.goto(tab.base + "/")
+            page.wait_for_function("document.getElementById('stat').textContent.indexOf('1 models') >= 0", timeout=15000)
+            self.assertIn("Ollama running", page.inner_text("#stat"))
+            self.assertEqual(self.errors, [])
+            ctx.close()
+        finally:
+            tab.stop()
+            req = urllib.request.Request(self.server.base + "/api/share", data=b'{"on": false}', headers={"X-Heinz": "1", "Content-Type": "application/json"}, method="POST")
+            urllib.request.urlopen(req, timeout=3).read()
+
     def test_switch_in_setup(self):
         ctx, page = self.page()
         page.goto(self.server.base + "/")

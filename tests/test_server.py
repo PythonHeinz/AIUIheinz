@@ -1,5 +1,5 @@
 """Server tests, standard library only: python3 tests/test_server.py"""
-import http.client, json, os, shutil, subprocess, sys, tempfile, time, unittest, urllib.request
+import http.client, json, os, shutil, subprocess, sys, tempfile, time, unittest, urllib.error, urllib.request
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from helpers import Server
 
@@ -301,6 +301,20 @@ class ShareTest(unittest.TestCase):
         # off again: refused again
         self.set_share(False)
         c = self.other("GET", "/engine/ollama/api/tags"); r = c.getresponse(); self.assertEqual(r.status, 403); r.read(); c.close()
+
+    def test_engines_from_chains_to_another_server(self):
+        # a second server (the tablet's own copy) that takes its models from the first one (the phone, sharing is on there)
+        self.set_share(True)
+        srv2 = Server(extra=["--engines-from", self.srv.base]).start()
+        try:
+            with urllib.request.urlopen(srv2.base + "/api/engines", timeout=3) as r:
+                self.assertTrue(json.loads(r.read())["via"])
+            with urllib.request.urlopen(self.srv.base + "/api/engines", timeout=3) as r:
+                self.assertFalse(json.loads(r.read())["via"])
+            with urllib.request.urlopen(srv2.base + "/engine/ollama/api/tags", timeout=5) as r:
+                self.assertEqual(json.loads(r.read())["models"][0]["name"], "fake:1b")
+        finally:
+            srv2.stop()
 
     def test_not_open_without_host(self):
         srv = Server().start()

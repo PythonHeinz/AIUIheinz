@@ -11,6 +11,7 @@ python server.py --zim file.zim, or the environment variable HEINZ_ZIM, or the f
 Listens on 127.0.0.1 only by default, so other devices in the Wi-Fi cannot reach it.
 Other devices can use the models on this device only if you also switch on "share models" (hub: Set up, or --share-engines):
 the server then forwards /engine/ollama/... and /engine/litert/... to the local engines (they stay bound to localhost).
+Models of another device (the tablet's own copy uses the phone's models): python server.py --engines-from http://<phone>:3000
 Home network (e.g. for the e-ink tablet): python server.py --host 0.0.0.0   (or: bash start.sh --host 0.0.0.0). There is no password: use it only in a network where all devices are yours.
 """
 import argparse
@@ -423,6 +424,7 @@ ENGINE_UP = {"ollama": "http://127.0.0.1:11434", "litert": "http://127.0.0.1:937
 ENGINE_PREFIX = {"ollama": "/api/", "litert": "/v1/"}
 ENGINE_PATH = re.compile(r"^/engine/(ollama|litert)(/[^?#]*)(\?.*)?$")
 SHARE = {"on": False, "open": False}
+ENGINES_VIA = {"via": False}   # True: this server was started with --engines-from (models of another device, e.g. the phone); pages then use /engine/... even at localhost
 _clients = {}            # ip -> {first, last, active, requests}; active = answers being generated right now (POST requests in flight)
 _share_lock = threading.Lock()
 
@@ -521,6 +523,7 @@ class Handler(SimpleHTTPRequestHandler):
                 return self._json(413, {"error": "body too large"})
             body = self.rfile.read(n) if n else None
         up = urlparse(ENGINE_UP[m.group(1)])
+        upath = up.path.rstrip("/") + m.group(2) + (m.group(3) or "")
         hdr = {k: self.headers[k] for k in ("Content-Type", "Accept") if self.headers.get(k)}
         ip = self.client_address[0]
         track = (not own) and method == "POST"
@@ -530,7 +533,7 @@ class Handler(SimpleHTTPRequestHandler):
         try:
             conn = http.client.HTTPConnection(up.hostname, up.port, timeout=900)
             try:
-                conn.request(method, m.group(2) + (m.group(3) or ""), body=body, headers=hdr)
+                conn.request(method, upath, body=body, headers=hdr)
                 resp = conn.getresponse()
             except OSError:
                 return self._json(502, {"error": "engine not reachable"})
@@ -615,6 +618,8 @@ class Handler(SimpleHTTPRequestHandler):
             return self._engine_proxy()
         if path == "/api/share":
             return self._json(200, share_state(self._own_client()))
+        if path == "/api/engines":
+            return self._json(200, dict(ENGINES_VIA))
         if path == "/api/ping":
             return self._json(200, {"ok": True, "version": VERSION, "data": DATA_DIR, "app": app_version()})
         if path == "/api/tools":
@@ -937,6 +942,7 @@ def main():
     ap = argparse.ArgumentParser(description="Heinz UI server")
     ap.add_argument("--port", type=int, default=3000)
     ap.add_argument("--share-engines", action="store_true", help="let other devices use the local models from the start (needs --host 0.0.0.0); otherwise switch it on in the hub (Set up)")
+    ap.add_argument("--engines-from", default="", help="use the models of another Heinz server, e.g. the phone: --engines-from http://192.168.0.146:3000 (the phone must have \"share models\" switched on); pages here then call /engine/... of this server")
     ap.add_argument("--ollama-url", default=ENGINE_UP["ollama"], help=argparse.SUPPRESS)
     ap.add_argument("--litert-url", default=ENGINE_UP["litert"], help=argparse.SUPPRESS)
     ap.add_argument("--host", default="127.0.0.1", help="address to listen on; default 127.0.0.1 (this device only); 0.0.0.0 = every device in the same network can open the pages and read and write the data (no password)")
@@ -947,6 +953,11 @@ def main():
     args = ap.parse_args()
     ENGINE_UP["ollama"] = args.ollama_url.rstrip("/")
     ENGINE_UP["litert"] = args.litert_url.rstrip("/")
+    if args.engines_from:
+        base = args.engines_from.rstrip("/")
+        ENGINE_UP["ollama"] = base + "/engine/ollama"
+        ENGINE_UP["litert"] = base + "/engine/litert"
+        ENGINES_VIA["via"] = True
     SHARE["open"] = args.host not in ("127.0.0.1", "localhost", "::1")
     SHARE["on"] = bool(args.share_engines) and SHARE["open"]
     DATA_DIR = os.path.abspath(args.data)
@@ -972,6 +983,8 @@ def main():
         lan = lan_address()
         if lan:
             print("From other devices:    http://%s:%d/" % (lan, args.port))
+    if ENGINES_VIA["via"]:
+        print("Models from:           %s (the other device must have \"share models\" switched on)" % args.engines_from)
     print("Pages from:            %s" % APP_DIR)
     print("Tables saved in:       %s" % DATA_DIR)
     print("Stop with Ctrl+C")
