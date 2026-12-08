@@ -142,13 +142,36 @@ class PhoneProxyTests(unittest.TestCase):
 
     def test_short_commands_script_is_safe_to_repeat(self):
         import tempfile
-        home = tempfile.mkdtemp()
-        for _ in range(2):
-            subprocess.run(["bash", os.path.join(ROOT, "kurzbefehle.sh")], env=dict(os.environ, HOME=home), check=True, capture_output=True)
+        home = tempfile.mkdtemp(); env = dict(os.environ, HOME=home)
+        run = lambda *a: subprocess.run(["bash", os.path.join(ROOT, "kurzbefehle.sh")] + list(a), env=env, capture_output=True, text=True)
+        self.assertNotEqual(run().returncode, 0)                        # without pixel/tablet it explains and does nothing
+        for _ in range(2): self.assertEqual(run("pixel").returncode, 0)
         rc = open(os.path.join(home, ".bashrc")).read()
-        self.assertEqual(rc.count("alias heinzfreunde="), 1); self.assertEqual(rc.count("alias heinztablet="), 1)
-        self.assertIn("--host 0.0.0.0 --share-engines", rc); self.assertIn("phoneproxy.py", rc)
+        for a in ("heinzfreunde", "heinzstop", "heinzstatus", "tabletan", "tabletaus", "heinzstart"): self.assertEqual(rc.count("alias %s=" % a), 1)
+        self.assertNotIn("alias heinztablet=", rc)
+        sc = os.listdir(os.path.join(home, ".shortcuts")); self.assertEqual(sorted(sc), ["Heinz-Freunde", "Heinz-Start", "Heinz-Status", "Heinz-Stopp", "Tablet-An", "Tablet-Aus"])
+        self.assertIn("--warten", open(os.path.join(home, ".shortcuts", "Heinz-Status")).read())
+        self.assertNotIn("--warten", open(os.path.join(home, ".shortcuts", "Heinz-Freunde")).read())          # a server button must not wait for Enter
+        self.assertEqual(run("tablet").returncode, 0)                   # the tablet gets only its own buttons and loses the phone's
+        rc = open(os.path.join(home, ".bashrc")).read()
+        self.assertEqual(rc.count("alias heinztablet="), 1); self.assertNotIn("alias heinzfreunde=", rc)
+        self.assertEqual(sorted(os.listdir(os.path.join(home, ".shortcuts"))), ["Heinz-Tablet", "Heinz-Tablet-Stopp"])
         self.assertTrue(os.access(os.path.join(home, ".shortcuts", "Heinz-Tablet"), os.X_OK))
+
+    def test_control_script_status_and_switching_the_tablet_on_and_off(self):
+        env = dict(os.environ, HEINZ_URL=self.phone.base)
+        sh = lambda c: subprocess.run(["bash", os.path.join(ROOT, "heinzsteuer.sh"), c], env=env, capture_output=True, text=True, timeout=30).stdout
+        out = sh("status"); self.assertIn("Heinz-Server:   läuft", out); self.assertIn("Modelle teilen:", out)
+        try:
+            out = sh("tabletan"); self.assertIn("darf die Modelle nutzen", out); self.assertIn("Modelle teilen: AN", out)
+            self.assertTrue(json.loads(self.req("GET", "/api/share", port=self.phone.port)[1])["on"])
+            out = sh("tabletaus"); self.assertIn("abgeklemmt", out); self.assertIn("Modelle teilen: aus", out)
+            self.assertFalse(json.loads(self.req("GET", "/api/share", port=self.phone.port)[1])["on"])
+        finally:
+            sh("tabletaus")
+        env["HEINZ_URL"] = "http://127.0.0.1:1"                         # no server: says so instead of failing silently
+        self.assertIn("Heinz-Server:   aus", sh("status")); self.assertIn("läuft nicht", sh("tabletan"))
+        self.assertEqual(subprocess.run(["bash", "-n", os.path.join(ROOT, "heinzsteuer.sh")]).returncode, 0)
 
     def test_finds_the_phone_itself_and_remembers_it(self):
         env = {"HEINZ_SCAN_PREFIX": "127.0.0", "HEINZ_SCAN_HOSTS": "127.0.0.1", "HEINZ_SCAN_PORT": str(self.phone.port)}
