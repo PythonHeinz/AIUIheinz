@@ -13,11 +13,12 @@ def free_port():
 
 
 class Server:
-    def __init__(self, root=None, speicher=False):
+    def __init__(self, root=None, speicher=False, host=None):
         self.root = root or ROOT
         self.speicher = speicher      # False: server.py --no-speicher, so tests that share one server do not get the state of earlier tests back (server copy: SicherungTest, test_server)
         self.port = free_port()
         self.data = tempfile.mkdtemp(prefix="heinz-test-")
+        self.host = host              # None: default of server.py (127.0.0.1)
         self.proc = None
 
     @property
@@ -27,7 +28,7 @@ class Server:
     def start(self):
         self.proc = subprocess.Popen(
             [sys.executable, os.path.join(self.root, "server.py"),
-             "--port", str(self.port), "--data", self.data, "--vitals-interval", "0"] + ([] if self.speicher else ["--no-speicher"]),
+             "--port", str(self.port), "--data", self.data, "--vitals-interval", "0"] + ([] if self.speicher else ["--no-speicher"]) + (["--host", self.host] if self.host else []),
             cwd=self.root, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         for _ in range(50):
             try:

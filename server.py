@@ -8,7 +8,8 @@ Uses only the Python standard library (nothing to install).
 POST /api/update runs `git pull --ff-only` in this folder (needs X-Heinz header); if server.py changed, the server restarts itself.
 GET /api/wiki/status and /api/wiki/artikel?titel=... read whole Wikipedia articles from a ZIM file (WikiHeinz, wikizim.py, read only):
 python server.py --zim file.zim, or the environment variable HEINZ_ZIM, or the first *.zim in data/wiki/. Newer ZIM files need: pip install zstandard
-Listens on 127.0.0.1 only, so other devices in the Wi-Fi cannot reach it.
+Listens on 127.0.0.1 only by default, so other devices in the Wi-Fi cannot reach it.
+Home network (e.g. for the e-ink tablet): python server.py --host 0.0.0.0   (or: bash start.sh --host 0.0.0.0). There is no password: use it only in a network where all devices are yours.
 """
 import argparse
 import json
@@ -771,10 +772,24 @@ class Handler(SimpleHTTPRequestHandler):
         sys.stderr.write("%s  %s\n" % (time.strftime("%H:%M:%S"), line))
 
 
+def lan_address():
+    """Own address in the local network (UDP connect sends nothing); '' if there is none."""
+    import socket
+    try:
+        s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        s.connect(("8.8.8.8", 80))
+        a = s.getsockname()[0]
+        s.close()
+        return a
+    except OSError:
+        return ""
+
+
 def main():
     global DATA_DIR, WIKI_ZIM, SPEICHER_AUS
     ap = argparse.ArgumentParser(description="Heinz UI server")
     ap.add_argument("--port", type=int, default=3000)
+    ap.add_argument("--host", default="127.0.0.1", help="address to listen on; default 127.0.0.1 (this device only); 0.0.0.0 = every device in the same network can open the pages and read and write the data (no password)")
     ap.add_argument("--data", default=DATA_DIR, help="folder for saved tables")
     ap.add_argument("--vitals-interval", type=int, default=VITALS_INTERVAL, help="seconds between phone readings, 0 = off")
     ap.add_argument("--no-speicher", action="store_true", help="switch off the server copy of the browser data (/api/speicher)")
@@ -787,7 +802,7 @@ def main():
         print("Warning: ZIM file not found: %s (WikiHeinz works with the imported file only)" % WIKI_ZIM)
     os.makedirs(DATA_DIR, exist_ok=True)
     try:
-        httpd = ThreadingHTTPServer(("127.0.0.1", args.port), Handler)
+        httpd = ThreadingHTTPServer((args.host, args.port), Handler)
     except OSError as e:
         print("Cannot start on port %d: %s" % (args.port, e))
         print("Probably an old server is still running. Stop it with:")
@@ -797,6 +812,11 @@ def main():
         threading.Thread(target=vitals_loop, args=(args.vitals_interval,), daemon=True).start()
         print("Phone vitals logged every %d s" % args.vitals_interval)
     print("Heinz server running:  http://localhost:%d/" % args.port)
+    if args.host not in ("127.0.0.1", "localhost", "::1"):
+        print("WARNING: listening on %s, no password. Every device in this network can open the pages and read and write your data. Use only at home." % args.host)
+        lan = lan_address()
+        if lan:
+            print("From other devices:    http://%s:%d/" % (lan, args.port))
     print("Pages from:            %s" % APP_DIR)
     print("Tables saved in:       %s" % DATA_DIR)
     print("Stop with Ctrl+C")

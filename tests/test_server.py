@@ -186,6 +186,40 @@ class ServerTest(unittest.TestCase):
         finally:
             srv.stop()
 
+    def test_host_default_is_local_only(self):
+        # without --host the server listens on 127.0.0.1 only (not on 0.0.0.0)
+        import socket
+        lan = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        try:
+            lan.connect(("8.8.8.8", 80)); ip = lan.getsockname()[0]
+        except OSError:
+            self.skipTest("no network address besides loopback")
+        finally:
+            lan.close()
+        if ip.startswith("127."):
+            self.skipTest("no network address besides loopback")
+        with self.assertRaises(OSError):
+            http.client.HTTPConnection(ip, self.srv.port, timeout=2).request("GET", "/api/ping")
+
+    def test_host_option_opens_the_server(self):
+        import socket
+        lan = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        try:
+            lan.connect(("8.8.8.8", 80)); ip = lan.getsockname()[0]
+        except OSError:
+            self.skipTest("no network address besides loopback")
+        finally:
+            lan.close()
+        if ip.startswith("127."):
+            self.skipTest("no network address besides loopback")
+        srv = Server(host="0.0.0.0").start()
+        try:
+            c = http.client.HTTPConnection(ip, srv.port, timeout=5)
+            c.request("GET", "/api/ping"); r = c.getresponse()
+            self.assertEqual(r.status, 200); self.assertTrue(json.loads(r.read())["ok"]); c.close()
+        finally:
+            srv.stop()
+
     def test_post_not_allowed(self):
         st, _ = self.req("POST", "/api/files/a.csv", b"x", H)
         self.assertEqual(st, 405)
