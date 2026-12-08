@@ -15,7 +15,9 @@ Protection of the phone (the phone is the master, the tablet must never change i
 - answers the server backup (/api/speicher) itself as "switched off": the tablet browser neither restores from nor writes into the phone's copy,
 - lets only model requests through as POST (/engine/..., without pull, delete, create, copy, push of Ollama),
 - refuses every other write on /api (update, sharing switch, imports, deleting sources, files) with 403.
---allow-writes lifts the last two rules (not the backup rule). Test: tests/test_phoneproxy.py.
+The update button of the page does not touch the phone: this script answers POST /api/update itself with "git pull --ff-only" in its own folder
+(the tablet's copy of the repo, which holds only this script) and restarts itself when phoneproxy.py changed.
+--allow-writes lifts the last two rules (not the backup rule and not the update rule). Test: tests/test_phoneproxy.py.
 """
 import argparse
 import http.client
@@ -23,7 +25,9 @@ import json
 import os
 import re
 import socket
+import subprocess
 import sys
+import threading
 from concurrent.futures import ThreadPoolExecutor
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
@@ -82,6 +86,40 @@ def find_phones(prefix=None):
     with ThreadPoolExecutor(max_workers=64) as ex:
         res = list(ex.map(lambda h: is_heinz(h, SCAN_PORT, 0.4), hosts))
     return [h for h, ok in zip(hosts, res) if ok and h not in own]
+
+
+APP_DIR = os.path.dirname(os.path.abspath(__file__))
+
+
+def _git(args):
+    return subprocess.run(["git"] + args, cwd=APP_DIR, capture_output=True, text=True, timeout=90, env=dict(os.environ, GIT_TERMINAL_PROMPT="0"))
+
+
+def tablet_update():
+    """git pull --ff-only in the folder of this script (fixed command, no user input). Same answer shape as the phone's /api/update."""
+    if not os.path.isdir(os.path.join(APP_DIR, ".git")):
+        return 409, {"ok": False, "error": "not a git checkout"}
+    try:
+        old = _git(["rev-parse", "HEAD"]).stdout.strip()
+        pull = _git(["pull", "--ff-only"])
+        out = (pull.stdout + pull.stderr).strip()[-500:]
+        if pull.returncode != 0:
+            return 409, {"ok": False, "error": "git pull failed", "output": out}
+        new = _git(["rev-parse", "HEAD"]).stdout.strip()
+        files = [f for f in _git(["diff", "--name-only", old, new]).stdout.split("\n") if f] if new != old else []
+        short = lambda h: _git(["rev-parse", "--short", h]).stdout.strip() if h else ""
+        return 200, {"ok": True, "changed": new != old, "files": files, "restarting": "phoneproxy.py" in files, "output": out, "from": short(old), "to": short(new), "date": "", "version": "tablet"}
+    except FileNotFoundError:
+        return 500, {"ok": False, "error": "git is not installed"}
+    except subprocess.TimeoutExpired:
+        return 504, {"ok": False, "error": "git pull timed out (no internet?)"}
+
+
+def restart_self():
+    """Start the (possibly updated) script with the same options in this process."""
+    print("phoneproxy.py changed: restarting ...")
+    sys.stdout.flush()
+    os.execv(sys.executable, [sys.executable, os.path.join(APP_DIR, "phoneproxy.py")] + sys.argv[1:])
 
 
 def load_saved():
@@ -185,6 +223,16 @@ class Proxy(BaseHTTPRequestHandler):
             else:
                 self.rfile.read(int(self.headers.get("Content-Length") or 0))
                 self._send(200, b'{"ok": true, "aus": true}', "application/json; charset=utf-8")
+            return
+        if path == "/api/update" and self.command == "POST":
+            self.rfile.read(int(self.headers.get("Content-Length") or 0))
+            if not self.headers.get("X-Heinz") or not self._own_origin():
+                self._send(403, b'{"error": "forbidden"}', "application/json; charset=utf-8")
+                return
+            code, res = tablet_update()
+            self._send(code, json.dumps(res).encode(), "application/json; charset=utf-8")
+            if res.get("restarting"):
+                threading.Timer(0.7, restart_self).start()
             return
         why = self._blocked(path)
         if why:

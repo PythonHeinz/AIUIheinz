@@ -74,7 +74,7 @@ class PhoneProxyTests(unittest.TestCase):
 
     def test_only_reading_and_model_requests_pass(self):
         o = dict(H, Origin="http://127.0.0.1:%d" % self.port)
-        for method, path in (("POST", "/api/update"), ("POST", "/api/share"), ("POST", "/api/wissen/import"), ("DELETE", "/api/wissen/quelle/x"),
+        for method, path in (("POST", "/api/share"), ("POST", "/api/wissen/import"), ("DELETE", "/api/wissen/quelle/x"),
                              ("POST", "/api/woerterbuch/import"), ("PUT", "/api/files/x.txt"), ("DELETE", "/api/files/x.txt"),
                              ("POST", "/engine/ollama/api/pull"), ("POST", "/engine/ollama/api/delete"), ("DELETE", "/engine/ollama/api/delete")):
             st, d = self.req(method, path, b"{}" if method != "DELETE" else None, o)
@@ -86,8 +86,9 @@ class PhoneProxyTests(unittest.TestCase):
     def test_allow_writes_lifts_the_block(self):
         proc, port = start_proxy(self.phone.base, ["--allow-writes"])
         try:
-            st, d = self.req("POST", "/api/update", b"{}", dict(H, Origin="http://127.0.0.1:%d" % port), port=port)
-            self.assertNotEqual(json.loads(d).get("kind"), "tablet_blocked")
+            st, d = self.req("POST", "/api/share", b'{"on": true}', dict(H, Origin="http://127.0.0.1:%d" % port), port=port)
+            self.assertNotEqual(json.loads(d).get("kind"), "tablet_blocked")      # reaches the phone, which answers for itself
+            self.req("POST", "/api/share", b'{"on": false}', dict(H, Origin="http://127.0.0.1:%d" % port), port=port)      # leave the shared phone as it was
         finally:
             proc.terminate(); proc.wait(timeout=5)
 
@@ -103,6 +104,51 @@ class PhoneProxyTests(unittest.TestCase):
             self.assertEqual(st, 502); self.assertIn(b"not reachable", d); self.assertIn(b"Search the phone", d)
         finally:
             proc.terminate(); proc.wait(timeout=5)
+
+    def test_update_button_pulls_only_the_tablets_own_copy(self):
+        import shutil, tempfile
+        tmp = tempfile.mkdtemp(); env = dict(os.environ, GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@t", GIT_COMMITTER_NAME="t", GIT_COMMITTER_EMAIL="t@t")
+        def git(*a, cwd): subprocess.run(["git"] + list(a), cwd=cwd, env=env, check=True, capture_output=True)
+        bare, work, tab = os.path.join(tmp, "bare.git"), os.path.join(tmp, "work"), os.path.join(tmp, "tab")
+        git("init", "-q", "--bare", "-b", "main", bare, cwd=tmp); git("clone", "-q", bare, work, cwd=tmp)
+        shutil.copy(os.path.join(ROOT, "phoneproxy.py"), work); git("add", ".", cwd=work); git("commit", "-qm", "one", cwd=work); git("push", "-q", "origin", "HEAD:main", cwd=work)
+        git("clone", "-q", bare, tab, cwd=tmp)
+        port = free_port()
+        proc = subprocess.Popen([sys.executable, os.path.join(tab, "phoneproxy.py"), "--phone", self.phone.base, "--port", str(port)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        try:
+            for _ in range(50):
+                try: self.req("GET", "/api/engines", port=port); break
+                except OSError: time.sleep(0.1)
+            h = dict(H, Origin="http://127.0.0.1:%d" % port)
+            self.assertEqual(self.req("POST", "/api/update", b"{}", {"Origin": h["Origin"]}, port=port)[0], 403)         # without X-Heinz
+            st, d = self.req("POST", "/api/update", b"{}", h, port=port); j = json.loads(d)
+            self.assertEqual(st, 200); self.assertFalse(j["changed"])
+            open(os.path.join(work, "notes.txt"), "w").write("x"); git("add", ".", cwd=work); git("commit", "-qm", "two", cwd=work); git("push", "-q", "origin", "HEAD:main", cwd=work)
+            j = json.loads(self.req("POST", "/api/update", b"{}", h, port=port)[1])
+            self.assertTrue(j["changed"]); self.assertFalse(j["restarting"]); self.assertEqual(j["files"], ["notes.txt"])
+            self.assertTrue(os.path.isfile(os.path.join(tab, "notes.txt")))
+            with open(os.path.join(work, "phoneproxy.py"), "a") as f: f.write("\n# changed\n")
+            git("commit", "-qam", "three", cwd=work); git("push", "-q", "origin", "HEAD:main", cwd=work)
+            j = json.loads(self.req("POST", "/api/update", b"{}", h, port=port)[1]); self.assertTrue(j["restarting"])
+            for _ in range(60):                                          # restarts itself and answers again
+                time.sleep(0.2)
+                try:
+                    if self.req("GET", "/api/ping", port=port)[0] == 200: break
+                except OSError: pass
+            else: self.fail("proxy did not come back")
+            self.assertIn("# changed", open(os.path.join(tab, "phoneproxy.py")).read())
+        finally:
+            proc.terminate(); proc.wait(timeout=5); shutil.rmtree(tmp, ignore_errors=True)
+
+    def test_short_commands_script_is_safe_to_repeat(self):
+        import tempfile
+        home = tempfile.mkdtemp()
+        for _ in range(2):
+            subprocess.run(["bash", os.path.join(ROOT, "kurzbefehle.sh")], env=dict(os.environ, HOME=home), check=True, capture_output=True)
+        rc = open(os.path.join(home, ".bashrc")).read()
+        self.assertEqual(rc.count("alias heinzfreunde="), 1); self.assertEqual(rc.count("alias heinztablet="), 1)
+        self.assertIn("--host 0.0.0.0 --share-engines", rc); self.assertIn("phoneproxy.py", rc)
+        self.assertTrue(os.access(os.path.join(home, ".shortcuts", "Heinz-Tablet"), os.X_OK))
 
     def test_finds_the_phone_itself_and_remembers_it(self):
         env = {"HEINZ_SCAN_PREFIX": "127.0.0", "HEINZ_SCAN_HOSTS": "127.0.0.1", "HEINZ_SCAN_PORT": str(self.phone.port)}
