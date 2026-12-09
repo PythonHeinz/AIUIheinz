@@ -64,3 +64,6 @@ Die Stränge arbeiten im angehängten GitHub-Repo, getestet wird auf dem Handy:
 - PC: `%USERPROFILE%\Toolsbyclaude\AIUIheinz\repo` ist der Klon (nur lesen, per `git pull` aktualisieren, kein Push-Zugang); `%USERPROFILE%\Toolsbyclaude\INDEX.md` ist die Projektübersicht; `…\HeinzUI-Chat-Backup-2026-11-09` ist die Sicherung der alten Dashboard-Seite (nur lesen); `…\AIUIheinz\archiv_vor_2026-11-12` und `…\_Sicherung_vor_Aufraeumen_2026-11-12` enthalten die alten Steuerdateien; `…\AIUIheinz\TERTIUS_privat` (privat, nicht im Repo).
 - Sicherungsstand vor dem Aufräumen: Branch `sicherung/vor-aufraeumen-2026-11-12` (Commit `c20127f`).
 - Handy (Termux): `~/AIUIheinz` (Klon, nur lesen), Oberfläche `http://localhost:3000`, Ollama `http://localhost:11434`, LiteRT-LM `http://127.0.0.1:9379`. Der Strang-Container erreicht Termux nicht.
+
+## Autor der Commits (Beschluss des Entwicklers, 09.12.2026)
+Commits tragen als Autor **PythonHeinz** (`git config user.name "PythonHeinz"` und `git config user.email "PythonHeinz@users.noreply.github.com"` im Klon, vor dem ersten Commit setzen). Claude bleibt über die Zeile `Co-Authored-By: Claude …` genannt. Kein Klarname, keine private Mail-Adresse. Der bisherige Verlauf (Autor „Claude“) wird nicht umgeschrieben.
