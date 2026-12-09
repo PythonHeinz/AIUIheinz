@@ -879,10 +879,12 @@ Vorbereitung: `git pull`, `bash start.sh`.
 - SB5: Eine auf die Hälfte gekürzte Datei (zum Beispiel per Terminal) wählen: Meldung „unvollständig“, nichts verändert.
 - Nicht in der Datei (so gewollt): Wikipedia, Wörterbücher, Bedeutungssuche-Index, INCIheinz, API-Schlüssel (ohne Haken).
 - MT1 (Modelle, MTP für E4B, nur wenn der Entwickler es testen will): In Termux `litert-lm serve --help` ausführen und prüfen, ob dort ein Schalter für Multi-Token-Prediction steht (Suche nach „speculative“). Ausgabe an den Strang Modelle schicken. Danach, falls vorhanden, Server mit dem Schalter starten und im Dashboard (CPU, gemma4-e4b) dieselbe Frage zweimal stellen (ohne und mit Schalter): T/s vergleichen. Erwartung laut Google bis etwa 1,5-fach auf der CPU.
-## Picco (Strang Picco, 10.12.2026, Branch `picco-werkzeug`, nur simuliert getestet)
+## Picco (Strang AIUIheinz-Picco, 10.12.2026, nur simuliert getestet)
 - Voraussetzung: Picco mit der Firmware aus dem Branch `heinz-dashboard` (CrossPoint-Fork, Menüpunkt „Dashboard“). Mit der normalen CrossPoint 2.0.0 findet Chrome kein Gerät.
-- PC1: Am Handy `git fetch && git checkout picco-werkzeug`, `bash start.sh`. Hub › Werkzeuge › Picco öffnen. Ohne Hinweisband (sonst: Chrome statt anderem Browser, Adresse `http://localhost:3000`).
+- PC0 (ohne Picco): Update-Knopf, Hub › Werkzeuge › Picco. Reiter Einkaufsliste: „Milch, Brot, Käse“ eingeben, Enter: drei Einträge. Einen abhaken (durchgestrichen), App schließen und neu öffnen: Liste und Haken sind noch da. „Abgehakte entfernen“ und × gehen.
+- PC1: Hub › Werkzeuge › Picco öffnen. Ohne Hinweisband (sonst: Chrome statt anderem Browser, Adresse `http://localhost:3000`).
 - PC2: Am Picco „Dashboard“ öffnen. Am Handy „Verbinden“: Chrome zeigt die Geräteauswahl, „Picco-Heinz“ wählen. Zeile zeigt „Bluetooth: verbunden · bereit“.
-- PC3: Titel „Test“, Text mit Umlauten und mehreren Zeilen (über 200 Zeichen, damit mehrere Rahmen gehen), „An Picco senden“. Am Picco erscheinen Titel, Uhrzeit und Text vollständig, Umlaute richtig.
+- PC3a: Reiter Einkaufsliste, „An Picco senden“: Am Picco steht „Einkauf“, Uhrzeit, offene Einträge mit `[ ]`, abgehakte mit `[x]` darunter.
+- PC3: Reiter Text, Titel „Test“, Text mit Umlauten und mehreren Zeilen (über 200 Zeichen, damit mehrere Rahmen gehen), „An Picco senden“. Am Picco erscheinen Titel, Uhrzeit und Text vollständig, Umlaute richtig.
 - PC4: Picco-Dashboard schließen: Handy zeigt „nicht verbunden“; erneut öffnen und verbinden geht ohne neue Auswahl oder mit einer kurzen.
 - PC5: Seite verlassen und zurück: Titel und Text sind noch da (Entwurf).

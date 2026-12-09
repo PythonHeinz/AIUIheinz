@@ -19,10 +19,31 @@
         <span class="tx"><b id="pc-name" data-i="kein"></b><small id="pc-status" data-i="getrennt"></small></span>
         <button class="pill" id="pc-verbinden" type="button" data-i="verbinden"></button>
     </div>
-    <label class="caps" for="pc-titel" data-i="titelL"></label>
-    <input class="inp" id="pc-titel" maxlength="60" autocomplete="off">
-    <label class="caps" for="pc-text" data-i="textL"></label>
-    <textarea class="inp pc-text" id="pc-text" rows="9"></textarea>
+    <div class="pc-reiter" role="tablist">
+        <button type="button" role="tab" id="pc-r-liste" data-reiter="liste" data-i="rListe"></button>
+        <button type="button" role="tab" id="pc-r-text" data-reiter="text" data-i="rText"></button>
+    </div>
+
+    <section id="pc-liste">
+        <div class="pc-neu">
+            <input class="inp" id="pc-eintrag" maxlength="200" autocomplete="off" enterkeyhint="done">
+            <button class="pill" id="pc-hinzu" type="button" aria-label="+"><svg class="i"><use href="/lib/icons.svg#i-plus"/></svg></button>
+        </div>
+        <ul class="pc-eintraege" id="pc-eintraege"></ul>
+        <p class="pc-klein" id="pc-leer" data-i="leer"></p>
+        <div class="pc-zeile">
+            <label class="pc-haken"><input type="checkbox" id="pc-mit-erledigt" checked> <span data-i="mitErledigtL"></span></label>
+            <button class="pill pc-klein-knopf" id="pc-aufraeumen" type="button" data-i="aufraeumen"></button>
+        </div>
+    </section>
+
+    <section id="pc-textteil" hidden>
+        <label class="caps" for="pc-titel" data-i="titelL"></label>
+        <input class="inp" id="pc-titel" maxlength="60" autocomplete="off">
+        <label class="caps" for="pc-text" data-i="textL"></label>
+        <textarea class="inp pc-text" id="pc-text" rows="9"></textarea>
+    </section>
+
     <div class="pc-zeile"><small id="pc-groesse"></small><label class="pc-haken"><input type="checkbox" id="pc-zeit" checked> <span data-i="zeitL"></span></label></div>
     <button class="pill acc pc-senden" id="pc-senden" type="button" data-i="senden" disabled></button>
     <p class="pc-klein" id="pc-ergebnis" aria-live="polite"></p>
