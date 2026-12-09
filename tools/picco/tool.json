@@ -1,0 +1,16 @@
+{
+  "id": "picco",
+  "name": { "en": "Picco", "de": "Picco" },
+  "desc": {
+    "en": "Send text to the BOOX Picco over Bluetooth: to-dos, notes or an AI answer appear on its dashboard. No network, no PC.",
+    "de": "Text per Bluetooth an den BOOX Picco senden: To-dos, Notizen oder eine KI-Antwort erscheinen auf seinem Dashboard. Ohne Netz, ohne PC."
+  },
+  "icon": "▢",
+  "entry": "tools/picco/index.html",
+  "color": "blue",
+  "status": "beta",
+  "order": 29,
+  "area": "tools",
+  "symbol": "i-share",
+  "deps": ["lib/core.js", "lib/core.css", "lib/store.js", "lib/shared/entwurf.js"]
+}

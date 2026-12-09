@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en" translate="no">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="google" content="notranslate">
+<link rel="manifest" href="/manifest.webmanifest">
+<title>AIUIheinz · Picco</title>
+<link rel="stylesheet" href="/lib/core.css">
+<link rel="stylesheet" href="picco.css">
+<script src="/lib/core.js"></script>
+</head>
+<body>
+<div id="app-header"></div>
+<main class="pc">
+    <div class="notice warn" id="pc-hinweis" hidden></div>
+    <div class="row pc-geraet">
+        <span class="tile"><svg class="i"><use href="/lib/icons.svg#i-share"/></svg></span>
+        <span class="tx"><b id="pc-name" data-i="kein"></b><small id="pc-status" data-i="getrennt"></small></span>
+        <button class="pill" id="pc-verbinden" type="button" data-i="verbinden"></button>
+    </div>
+    <label class="caps" for="pc-titel" data-i="titelL"></label>
+    <input class="inp" id="pc-titel" maxlength="60" autocomplete="off">
+    <label class="caps" for="pc-text" data-i="textL"></label>
+    <textarea class="inp pc-text" id="pc-text" rows="9"></textarea>
+    <div class="pc-zeile"><small id="pc-groesse"></small><label class="pc-haken"><input type="checkbox" id="pc-zeit" checked> <span data-i="zeitL"></span></label></div>
+    <button class="pill acc pc-senden" id="pc-senden" type="button" data-i="senden" disabled></button>
+    <p class="pc-klein" id="pc-ergebnis" aria-live="polite"></p>
+    <p class="pc-klein" data-i="info"></p>
+</main>
+<script type="module" src="ui/main.js"></script>
+</body>
+</html>

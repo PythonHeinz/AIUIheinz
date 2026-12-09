@@ -1,0 +1,105 @@
+"""Picco (tools/picco/): Text per Web Bluetooth an den BOOX Picco. Datenformat (Rahmen), Seite, EN/DE, keine Anfrage nach außen, Senden mit simuliertem Bluetooth."""
+import json, os, sys, unittest
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from helpers import Server
+from playwright.sync_api import sync_playwright
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+# Simuliertes Web Bluetooth: ein Gerät „Picco-Heinz“, das alle geschriebenen Rahmen sammelt.
+FAKE_BT = """
+window.__rahmen = [];
+const statusChar = { readValue: async () => new TextEncoder().encode('bereit'), startNotifications: async () => {}, addEventListener() {} };
+const textChar = { writeValueWithResponse: async (v) => { window.__rahmen.push(Array.from(v)); } };
+const dienst = { getCharacteristic: async (u) => u.startsWith('7b3e1001') ? textChar : statusChar };
+const geraet = { name: 'Picco-Heinz', addEventListener() {}, gatt: { connected: false,
+    connect: async function () { this.connected = true; return { getPrimaryService: async () => dienst }; }, disconnect() { this.connected = false; } } };
+Object.defineProperty(navigator, 'bluetooth', { value: { requestDevice: async () => geraet } });
+"""
+
+
+class PiccoStructureTests(unittest.TestCase):
+    def test_tool_json(self):
+        with open(os.path.join(ROOT, "tools", "picco", "tool.json"), encoding="utf-8") as fh:
+            tj = json.load(fh)
+        self.assertEqual(tj["id"], "picco")
+        for k in ("en", "de"):
+            self.assertTrue(tj["name"][k] and tj["desc"][k])
+        self.assertTrue(os.path.isfile(os.path.join(ROOT, tj["entry"])))
+
+
+class PiccoPageTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.srv = Server(); cls.srv.start()
+        cls.pw = sync_playwright().start()
+        cls.br = cls.pw.chromium.launch()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.br.close(); cls.pw.stop(); cls.srv.stop()
+
+    def page(self, fake=True):
+        ctx = self.br.new_context(viewport={"width": 426, "height": 803})
+        if fake:
+            ctx.add_init_script(FAKE_BT)
+        pg = ctx.new_page()
+        pg.outside = []
+        pg.on("request", lambda r: pg.outside.append(r.url) if not r.url.startswith(self.srv.base) and not r.url.startswith("data:") else None)
+        pg.goto(self.srv.base + "/tools/picco/index.html")
+        pg.wait_for_function("window.HeinzPicco && HeinzPicco.ready")
+        return ctx, pg
+
+    def test_frames_roundtrip_with_umlauts(self):
+        ctx, pg = self.page()
+        r = pg.evaluate("""async () => {
+            const m = await import('/tools/picco/mod/rahmen.js');
+            const text = 'Größe ÄÖÜ ß € '.repeat(40);
+            const f = m.zerlege(text, 20);
+            const flags = f.map(x => x[0]);
+            const einzeln = m.zerlege('kurz');
+            let zuLang = ''; try { m.zerlege('x'.repeat(m.MAX_BYTES + 1)); } catch (e) { zuLang = e.code; }
+            return { gleich: m.setzeZusammen(f) === text, erster: flags[0], letzter: flags[flags.length - 1], mitte: flags.slice(1, -1).every(x => x === 0),
+                     max: Math.max(...f.map(x => x.length)), einzeln: einzeln.length === 1 && einzeln[0][0] === 3, zuLang,
+                     text: m.baueText({ titel: 'To-dos\\n', text: 'a\\r\\nb', zeit: '10.12. 08:00' }) };
+        }""")
+        self.assertTrue(r["gleich"]); self.assertEqual(r["erster"], 1); self.assertEqual(r["letzter"], 2); self.assertTrue(r["mitte"])
+        self.assertEqual(r["max"], 21); self.assertTrue(r["einzeln"]); self.assertEqual(r["zuLang"], "zu-lang")
+        self.assertEqual(r["text"], "# To-dos\n@ 10.12. 08:00\n\na\nb")
+        ctx.close()
+
+    def test_connect_send_texts_and_no_outside_request(self):
+        ctx, pg = self.page()
+        self.assertTrue(pg.is_disabled("#pc-senden"))
+        pg.click("#pc-verbinden")
+        pg.wait_for_function("HeinzPicco.zustand.verbunden")
+        self.assertIn("Picco-Heinz", pg.inner_text("#pc-name"))
+        self.assertIn("bereit", pg.inner_text("#pc-status"))
+        pg.fill("#pc-titel", "Einkauf")
+        pg.uncheck("#pc-zeit")
+        pg.fill("#pc-text", "Milch\nBrötchen " * 30)
+        pg.click("#pc-senden")
+        pg.wait_for_function("!HeinzPicco.zustand.beschaeftigt && window.__rahmen.length > 1")
+        got = pg.evaluate("new TextDecoder().decode(new Uint8Array(window.__rahmen.flatMap(r => r.slice(1))))")
+        self.assertEqual(got, "# Einkauf\n\n" + ("Milch\nBrötchen " * 30).strip())
+        self.assertTrue(pg.evaluate("window.__rahmen.every(r => r.length <= 181)"))
+        pg.evaluate("Heinz.setLang('de')"); pg.wait_for_timeout(150)
+        self.assertEqual(pg.inner_text("#pc-senden"), "An Picco senden")
+        texts = pg.evaluate("[...document.querySelectorAll('[data-i]')].map(e => e.textContent)")
+        self.assertTrue(all(t.strip() for t in texts))
+        self.assertEqual(pg.outside, [], pg.outside)
+        ctx.close()
+
+    def test_without_bluetooth_shows_hint(self):
+        ctx, pg = self.page(fake=False)
+        pg.evaluate("Object.defineProperty(navigator, 'bluetooth', { value: undefined, configurable: true })")
+        pg.reload(); pg.wait_for_function("window.HeinzPicco && HeinzPicco.ready")
+        if pg.evaluate("!!navigator.bluetooth"):
+            self.skipTest("Chromium bringt Web Bluetooth mit")
+        self.assertTrue(pg.is_visible("#pc-hinweis"))
+        self.assertTrue(pg.is_disabled("#pc-verbinden"))
+        ctx.close()
+
+
+if __name__ == "__main__":
+    unittest.main()

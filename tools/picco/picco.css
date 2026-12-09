@@ -1,0 +1,10 @@
+/* tools/picco/picco.css – Sendeseite zum BOOX Picco (Präfix pc-). Farben nur über Variablen aus lib/core.css. */
+html, body { overscroll-behavior-y: none; }
+.pc { max-width: 34rem; margin: 0 auto; padding: 10px 14px 28px; display: flex; flex-direction: column; gap: 6px; }
+.pc .caps { margin-top: 10px; }
+.pc-geraet { border-bottom: 1px solid var(--ol); }
+.pc-text { height: auto; min-height: 180px; padding: 10px 12px; line-height: 1.45; resize: vertical; }
+.pc-zeile { display: flex; justify-content: space-between; align-items: center; gap: 10px; color: var(--sub); font-size: .78rem; }
+.pc-haken { display: inline-flex; align-items: center; gap: 6px; }
+.pc-senden { margin-top: 10px; min-height: 48px; }
+.pc-klein { color: var(--sub); font-size: .78rem; margin: 4px 0; line-height: 1.45; }
