@@ -4,7 +4,7 @@ Ziel: Zu möglichst vielen Rohstoffen die Angaben unten recherchieren, neutral u
 
 ## Wo die Tabelle liegt
 - Maßgeblich: `katalog.json` in der Wurzel des Repos GitHub **PythonHeinz/INCIheinz-app** (Branch main). Identische Kopie: `src/katalog_master.json`. Beide immer gleich halten (die App baut aus `src/katalog_master.json`).
-- Auf dem PC: `C:\Users\Andreas\Toolsbyclaude\INCI-App-Projekt\repo\` (vor der Arbeit `git pull`).
+- Auf dem PC: `%USERPROFILE%\Toolsbyclaude\INCI-App-Projekt\repo\` (vor der Arbeit `git pull`).
 - `src/katalog_naturkosmetik.csv` ist veraltet (Stand 0.4) und wird nicht gepflegt.
 - Aufbau: `{"version":"1.1.2","date":"…","items":[{id,n,i,s,k,u,a,h, d,e0,e1,eq, b,v,f,bq}, …]}`, 1020 Einträge. `id` (z. B. K0448) ändert sich nie.
 - Katalog = Referenzdaten. Die Daten des Nutzers (Lager, eigene Texte) liegen getrennt auf seinem Gerät und werden von dir nie berührt.

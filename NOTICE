@@ -1,0 +1,66 @@
+AIUIheinz (Heinz UI)
+Copyright 2026 PythonHeinz (https://github.com/PythonHeinz/AIUIheinz)
+
+Der eigene Code dieses Repos steht unter der PolyForm Noncommercial License 1.0.0
+(Datei LICENSE). / The original code in this repository is licensed under the
+PolyForm Noncommercial License 1.0.0 (file LICENSE).
+
+---------------------------------------------------------------------------
+Name und Symbole / Name and icons
+---------------------------------------------------------------------------
+Die Namen "AIUIheinz", "Heinz UI", "Heinz" sowie die Namen der Werkzeuge
+(zum Beispiel INCIheinz, docHeinz, WikiHeinz, tunaHeinz, heinzPAD, ReHeinz)
+und die Symbole und Icons in `icons/` und `lib/icons.svg` sind nicht mit
+lizenziert. Die Lizenz gibt kein Recht, sie für eigene Produkte, Apps oder
+Store-Einträge zu verwenden.
+
+The names "AIUIheinz", "Heinz UI", "Heinz", the names of the tools (for
+example INCIheinz, docHeinz, WikiHeinz, tunaHeinz, heinzPAD, ReHeinz) and the
+symbols and icons in `icons/` and `lib/icons.svg` are not licensed. The
+license grants no right to use them for your own products, apps or store
+listings.
+
+---------------------------------------------------------------------------
+Fremdbestandteile mit eigener Lizenz / Third-party components, own licenses
+---------------------------------------------------------------------------
+Diese Teile gehören nicht zum eigenen Code und stehen unter ihren eigenen
+Lizenzen. Die Lizenztexte liegen neben den Dateien. / These parts are not
+original code and keep their own licenses; license texts sit next to the files.
+
+pdf.js (Mozilla), Apache-2.0
+  vendor/pdfjs/ (mit LICENSE)
+  tools/docheinz/vendor/ (LICENSE-pdfjs.txt)
+
+tesseract.js und tesseract.js-core, Apache-2.0; Tesseract-Sprachdaten
+(best_int), Apache-2.0
+  tools/docheinz/vendor/ocr/ (LICENSE-tesseract-core.txt)
+  tools/inciheinz/ocr/ (tesseract.min.js.LICENSE.txt, worker.min.js.LICENSE.txt;
+  darin enthalten: regenerator-runtime, MIT)
+
+Schriften, SIL Open Font License 1.1 / Fonts, SIL Open Font License 1.1
+  Inter, Lora, Literata, Atkinson Hyperlegible: tools/docheinz/fonts/ (OFL-*.txt)
+  Archivo Narrow: tools/tunaheinz/fonts/ (LICENSE-ArchivoNarrow.txt)
+
+---------------------------------------------------------------------------
+Modelle und Daten / Models and data
+---------------------------------------------------------------------------
+Sprachmodelle (zum Beispiel Gemma, Qwen) und Wikipedia-Inhalte sind nicht Teil
+dieses Repos. Sie werden vom Nutzer selbst geladen und haben eigene
+Bedingungen (Modelllizenz, Wikipedia: CC BY-SA). Bitte vor jeder Nutzung oder
+Weitergabe dort nachlesen.
+
+Language models (for example Gemma, Qwen) and Wikipedia content are not part of
+this repository. Users download them themselves; they have their own terms
+(model licenses, Wikipedia: CC BY-SA). Please check them before use or
+redistribution.
+
+---------------------------------------------------------------------------
+Kommerzielle Nutzung / Commercial use
+---------------------------------------------------------------------------
+Wer den Code kommerziell nutzen will (zum Beispiel in einer App im Store),
+braucht eine gesonderte Erlaubnis. Kontakt: über GitHub (Issue oder
+Discussion im Repo PythonHeinz/AIUIheinz).
+
+Anyone who wants to use the code commercially (for example in a store app)
+needs separate permission. Contact: via GitHub (issue or discussion in the repo
+PythonHeinz/AIUIheinz).

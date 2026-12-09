@@ -1,41 +1,103 @@
 # AIUIheinz (Heinz UI)
 
-Offline-Weboberfläche für kleine lokale Sprachmodelle: Ollama läuft in Termux auf dem Pixel 9 Pro, die Seiten sind reine HTML/JS-Dateien ohne Build-Schritt, ein kleiner Python-Server (nur Standardbibliothek) liefert sie aus und speichert Tabellen als Dateien. Alles läuft ohne Internet. Oberfläche Englisch, Deutsch per EN|DE-Schalter.
+**Your offline language model. Private, and like a Swiss army knife. / Dein Offline-Sprachmodell. Privat und wie ein Schweizer Taschenmesser.**
 
-Arbeitsweise, Stand und Regeln für Entwicklung mit Claude-Strängen: `docs/agent/` (Einstieg: `docs/agent/UEBERGABE.md`, Stand: `docs/agent/STAND.md`, Begriffe: `docs/agent/BEGRIFFE.md`).
+[English](#english) · [Deutsch](#deutsch) · [License / Lizenz](#license--lizenz)
 
-## Seiten
-| Datei | Zweck |
-|---|---|
-| `index.html` | Hub (Startseite der App: Chat, Werkzeuge, Einrichten, Ollama-Status, Version); `hub.html` leitet nur dorthin weiter |
-| `chat.html` | Chat: ruhige Seite für Gespräche mit dem gewählten Modell |
-| `dashboard.html` | Dashboard: Modi, alle Parameter manuell, Tempo-Test, Testreihen |
-| `tools/filter/` | Filter: Einträge einzeln vom Modell nach Regel bewerten lassen (Nachfolger des Data Lab) |
-| `sheet.html` | Tabelle per Befehl: Modell übersetzt nur in JSON, Code zählt und ändert |
-| `vitals.html` | Akku, Temperatur, RAM, Verlauf, Ollama-Tempotest |
-| `server.py` | Statische Seiten, Dateien in `data/`, Vitals-Logger, Update-Endpunkt |
-| `start.sh` | Termux-Start: Wake-Lock, Ollama und LiteRT-LM starten (falls nötig), Server starten |
+---
 
-Weitere Werkzeuge liegen unter `tools/` (Setup, Modelle, Filter, Scan, Studio, Design); gemeinsamer Code in `lib/`.
+## English
 
-## Start (Termux)
-Voraussetzungen: Termux mit `git` und `python` (`pkg install -y git python`), Ollama (`pkg install -y ollama`) und ein Modell (`ollama pull qwen2.5:3b`). Optional LiteRT-LM (`litert-lm`, Modelle wie `gemma4-e2b`). Wer vom frischen Handy startet, nimmt den Einrichtungsassistenten unter `tools/setup/` (kopierbare Befehle Schritt für Schritt).
+Hello, and thanks for stopping by.
 
-    git clone https://github.com/PythonHeinz/AIUIheinz.git ~/AIUIheinz     # einmalig
-    cd ~/AIUIheinz && bash start.sh      # dann http://localhost:3000
+AIUIheinz is a web app for small language models that run **on your own phone**, with no account, no subscription and no internet needed. It started on a Pixel 9 Pro (Termux) and grows into a small toolbox around the model: chat, organising your own lists and stock, converting text and tables, reading photos and PDFs, a local Wikipedia, and more.
 
-`start.sh` hält das Handy wach, startet Ollama und, falls installiert, `litert-lm serve --cors-origin http://localhost:3000` (jeweils nur wenn nicht schon laufend), setzt `OLLAMA_MAX_LOADED_MODELS=1` (ein Modell im Speicher; vor dem Aufruf überschreibbar) und startet dann den Seitenserver. Nach dem Beenden von Termux genügt derselbe Befehl erneut. Abkürzung, einmalig einrichten:
+**The idea:** most everyday questions do not need a cloud service, and most private lists do not belong in someone else's Docs or Sheets. Your data stays on the device. If you switch it on yourself ("Allow online", off by default), only small snippets go to a cloud model of your choice, never your whole database or all your chats.
 
-    echo "alias heinz='cd ~/AIUIheinz && git pull && bash start.sh'" >> ~/.bashrc && source ~/.bashrc
+### What is in here (early stage, one person, many parts still in progress)
 
-Danach startet `heinz` (klein geschrieben) aus jedem Ordner Aktualisierung und Server. Als App installieren: http://localhost:3000 im Browser öffnen, Menü „Zum Startbildschirm hinzufügen“; die App öffnet den Hub.
+- **Hub and Heinz Chat:** quiet chat with a local model; several personas (tone and rules per persona); English and German interface.
+- **Heinz Dashboard:** all model parameters adjustable by hand, speed test, test series, saved configurations.
+- **Tools** (some further along than others): table by command (the model only translates, the code counts), Convert2 (text, tables, EPUB), docHeinz (e-book reader), WikiHeinz (local reference), Read-in (photo and PDF to text), image studio, guitar tuner, backup, and more.
+- **Engines:** LiteRT-LM with Gemma 4 is the default; Ollama is optional. Online providers are optional and off by default.
 
-Aktualisieren: `heinz` oder `cd ~/AIUIheinz && git pull` und Server neu starten (oder im Dashboard ☰ → „Nach Updates suchen“). Der Ordner `data/` (Tabellen, Messwerte) ist nicht im Repo und bleibt beim Pull unberührt. Standard der Threads: 2 (im Dashboard je Modell einstellbar).
+Everything is plain HTML and JavaScript without a build step; a small Python server (standard library only) serves the pages on `localhost:3000`.
 
-## Tests
-Server und Seiten werden ohne Ollama getestet (Ollama wird simuliert). Einmalig `pip install playwright && playwright install chromium`, dann `bash tests/run_all.sh`. Echte Modelle laufen nur auf dem Handy.
+### Honest status
 
-## Dokumentation
-- `docs/agent/` Steuerdateien: `STAND.md` (Stand, aktive Arbeit, nächste Aufgaben), `UEBERGABE.md` (Prozess), `TECHNIK.md` (Architektur, Fallstricke, Tests), `BEGRIFFE.md`, `ENTWICKLUNGSVERLAUF.md` (Chronik der letzten Tage), `AUFTRAG_*.md` (Aufträge je Strang), `PROJEKTANWEISUNG.md`
-- `docs/KONZEPT.md` Zielbild und Beschlüsse; `docs/DESIGN.md` Designregeln; `docs/SCHNITTSTELLEN.md` Anbieterwissen; `docs/OLLAMA_UND_MODELLE.md` Modelle, Pfade, Ollama-Schnittstelle; `docs/LOKALE_MODELLE.md` Regeln für lokale Modelle; `docs/GEPLANT.md` Ideen
-- `docs/archiv/` Überholtes, unverändert (alter Konzeptentwurf, alter Verlauf, alter Stand)
+This is work in progress. Most checks so far run in simulated tests (Playwright with a fake model server); real models were tried only on one phone. Expect rough edges. Feedback, ideas and bug reports are welcome: please open an issue or a discussion.
+
+### Try it (Termux on Android)
+
+    pkg install -y git python
+    git clone https://github.com/PythonHeinz/AIUIheinz.git ~/AIUIheinz
+    cd ~/AIUIheinz && bash start.sh      # then open http://localhost:3000
+
+You need a model engine such as LiteRT-LM (`litert-lm`, model `gemma4-e4b`) or Ollama. The setup assistant under `tools/setup/` walks through it step by step with copyable commands. Update with `git pull`. Install as an app via the browser menu "Add to home screen".
+
+### Tests
+
+    pip install playwright && playwright install chromium
+    bash tests/run_all.sh
+
+### Documentation
+
+German, in `docs/`: `docs/KONZEPT.md` (target picture and decisions), `docs/DESIGN.md`, `docs/OLLAMA_UND_MODELLE.md`, `docs/LOKALE_MODELLE.md`, `docs/SCHNITTSTELLEN.md`. Working files of the development process: `docs/agent/` (start with `STAND.md`).
+
+### Built by
+
+PythonHeinz, with Claude (Anthropic) as coding assistant.
+
+---
+
+## Deutsch
+
+Hallo und danke fürs Vorbeischauen.
+
+AIUIheinz ist eine Web-App für kleine Sprachmodelle, die **auf deinem eigenen Handy** laufen: ohne Konto, ohne Abo, ohne Internet. Angefangen hat es auf dem Pixel 9 Pro (Termux). Daraus wird ein kleiner Werkzeugkasten rund um das Modell: Chat, eigene Listen und Bestände ordnen, Text und Tabellen umwandeln, Fotos und PDFs einlesen, eine lokale Wikipedia und mehr.
+
+**Die Idee:** Die meisten Alltagsfragen brauchen keinen Cloud-Dienst, und die meisten privaten Listen gehören nicht in fremde Docs und Sheets. Deine Daten bleiben auf dem Gerät. Wenn du es selbst einschaltest („Online erlauben“, Standard aus), gehen nur kleine Datenpakete an ein Cloud-Modell deiner Wahl, nie die ganze Datenbank und nie alle Unterhaltungen.
+
+### Was drin ist (früher Stand, eine Person, vieles noch in Arbeit)
+
+- **Hub und Heinz Chat:** ruhiger Chat mit einem lokalen Modell; mehrere Personen (Ton und Regeln je Person); Oberfläche Englisch, Deutsch per Umschalter.
+- **Heinz Dashboard:** alle Modellparameter von Hand einstellbar, Tempo-Test, Testreihen, gespeicherte Konfigurationen.
+- **Werkzeuge** (unterschiedlich weit): Tabelle per Befehl (das Modell übersetzt nur, der Code zählt und rechnet), Convert2 (Text, Tabellen, EPUB), docHeinz (E-Book-Leser), WikiHeinz (lokales Nachschlagewerk), Einlesen (Foto und PDF zu Text), Bildstudio, Gitarrentuner, Sicherung und mehr.
+- **Engines:** LiteRT-LM mit Gemma 4 ist der Standard, Ollama ist optional. Online-Anbieter sind optional und standardmäßig aus.
+
+Alles ist reines HTML und JavaScript ohne Build-Schritt; ein kleiner Python-Server (nur Standardbibliothek) liefert die Seiten unter `localhost:3000` aus.
+
+### Ehrlicher Stand
+
+Das Projekt ist in Arbeit. Die meisten Prüfungen laufen bisher in simulierten Tests (Playwright mit einem Schein-Modellserver); echte Modelle wurden nur auf einem Handy ausprobiert. Es gibt noch Ecken und Kanten. Rückmeldungen, Ideen und Fehlerberichte sind willkommen: bitte ein Issue oder eine Discussion eröffnen.
+
+### Ausprobieren (Termux auf Android)
+
+    pkg install -y git python
+    git clone https://github.com/PythonHeinz/AIUIheinz.git ~/AIUIheinz
+    cd ~/AIUIheinz && bash start.sh      # dann http://localhost:3000 öffnen
+
+Dazu brauchst du eine Modell-Engine, zum Beispiel LiteRT-LM (`litert-lm`, Modell `gemma4-e4b`) oder Ollama. Der Einrichtungsassistent unter `tools/setup/` führt Schritt für Schritt mit kopierbaren Befehlen. Aktualisieren mit `git pull`. Als App installieren über das Browsermenü „Zum Startbildschirm hinzufügen“.
+
+### Tests
+
+    pip install playwright && playwright install chromium
+    bash tests/run_all.sh
+
+### Dokumentation
+
+In `docs/`: `docs/KONZEPT.md` (Zielbild und Beschlüsse), `docs/DESIGN.md`, `docs/OLLAMA_UND_MODELLE.md`, `docs/LOKALE_MODELLE.md`, `docs/SCHNITTSTELLEN.md`. Arbeitsdateien des Entwicklungsprozesses: `docs/agent/` (Einstieg: `STAND.md`). Anleitungen für Nutzer: `docs/benutzer/`.
+
+### Gebaut von
+
+PythonHeinz, mit Claude (Anthropic) als Programmierassistent.
+
+---
+
+## License / Lizenz
+
+**English:** Source-available under the [PolyForm Noncommercial License 1.0.0](LICENSE). You may read, try, change and share the code for any noncommercial purpose (private use, learning, research, hobby projects, charities). Commercial use, for example publishing it as an app in a store, needs my written permission. This is not an OSI "open source" license. Names and icons are not licensed; third-party parts keep their own licenses, see [NOTICE](NOTICE).
+
+**Deutsch:** Quelltext einsehbar unter der [PolyForm Noncommercial License 1.0.0](LICENSE). Du darfst den Code für jeden nichtkommerziellen Zweck lesen, ausprobieren, ändern und weitergeben (privat, zum Lernen, für Forschung, Hobbyprojekte, gemeinnützige Zwecke). Kommerzielle Nutzung, etwa als App im Store, braucht meine schriftliche Erlaubnis. Das ist keine „Open Source“-Lizenz im Sinne der OSI. Namen und Icons sind nicht lizenziert; Fremdteile behalten ihre eigenen Lizenzen, siehe [NOTICE](NOTICE).
+
+Copyright 2026 PythonHeinz
