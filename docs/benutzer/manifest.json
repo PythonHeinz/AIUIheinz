@@ -482,36 +482,6 @@
    "pfad": "Hub › Werkzeuge › AVprompt"
   },
   {
-   "id": "C36",
-   "file": "C36-heinzpad-tasten-mit-klaengen.md",
-   "typ": "aufgabe",
-   "titel_de": "heinzPAD: Tasten mit eigenen Klängen, Aufnahmen und KI-Klängen belegen",
-   "titel_en": "heinzPAD: fill pads with your own sounds, recordings and AI sounds",
-   "status": "in-arbeit",
-   "stand": "2026-12-01 (Version 1.0)",
-   "pfad": "Hub › Werkzeuge › heinzPAD"
-  },
-  {
-   "id": "C37",
-   "file": "C37-reheinz-drums-und-sequencer.md",
-   "typ": "aufgabe",
-   "titel_de": "ReHeinz: die Groovebox-App öffnen und installieren",
-   "titel_en": "ReHeinz: open and install the groovebox app",
-   "status": "beta",
-   "stand": "2026-12-03 (Version 1.1)",
-   "pfad": "Hub › Werkzeuge › ReHeinz"
-  },
-  {
-   "id": "C38",
-   "file": "C38-reheinz-rh338-verstehen.md",
-   "typ": "aufgabe",
-   "titel_de": "RH-338 verstehen: Aufbau, Signalweg und Bedienung",
-   "titel_en": "Understanding the RH-338: layout, signal path and controls",
-   "status": "beta",
-   "stand": "2026-12-03 (Version 1.1)",
-   "pfad": "Hub › Werkzeuge › ReHeinz"
-  },
-  {
    "id": "C39",
    "file": "C39-bildstudio-bilder-bearbeiten.md",
    "typ": "aufgabe",
@@ -530,26 +500,6 @@
    "status": "beta",
    "stand": "2026-12-03 (Version 1.0)",
    "pfad": "Hub › Einrichten › Frag Heinz"
-  },
-  {
-   "id": "C41",
-   "file": "C41-tunaheinz-gitarre-stimmen.md",
-   "typ": "aufgabe",
-   "titel_de": "\"tunaHeinz: Gitarre und Ukulele stimmen\"",
-   "titel_en": "\"tunaHeinz: tune your guitar or ukulele\"",
-   "status": "beta",
-   "stand": "2026-12-03 (Version 1.0)",
-   "pfad": "Hub › Werkzeuge › tunaHeinz"
-  },
-  {
-   "id": "C42",
-   "file": "C42-heinzpad-vom-beat-zum-song.md",
-   "typ": "aufgabe",
-   "titel_de": "heinzPAD: vom Beat zum Song (erste Inbetriebnahme, Band-Workflow und Gitarren-Jam)",
-   "titel_en": "heinzPAD: from beat to song (first start, band workflow and guitar jam)",
-   "status": "in-arbeit",
-   "stand": "2026-12-03 (Version 1.0)",
-   "pfad": "Hub › Werkzeuge › heinzPAD"
   }
  ]
 }

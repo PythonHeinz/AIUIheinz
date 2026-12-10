@@ -3399,7 +3399,7 @@ class PageTest(unittest.TestCase):
         page.click("[data-area=tools]")
         ids = page.eval_on_selector_all("#main a.app[data-tool]", "els => els.map(e => e.dataset.tool)")
         self.assertEqual(set(ids), {"convert2", "docheinz", "wikiheinz", "filter", "studio", "avprompt", "inciheinz", "picco"})
-        self.assertEqual(len(ids), 8)   # Sheet, Einlesen (Entwickler 10.12.2026) und die Musik-Apps heinzPAD, ReHeinz, tunaHeinz (10.12.2026, 11:19, bis zur Auslagerung) ausgeblendet
+        self.assertEqual(len(ids), 8)   # Sheet und Einlesen (Entwickler 10.12.2026) ausgeblendet; die Musik-Apps sind aus main entfernt (10.12.2026)
         page.click("[data-area=setup]")
         ids = page.eval_on_selector_all("#main a.row[data-tool]", "els => els.map(e => e.dataset.tool)")
         self.assertEqual(ids[:3], ["setup", "configs", "models"])

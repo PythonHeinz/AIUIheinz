@@ -77,12 +77,9 @@ Einstieg für das Handbuch. Kapitel, die noch nicht geschrieben sind, stehen als
 | in WikiHeinz Fragen mit Quellen stellen | C33 |
 | mein eigenes Wiki führen, Merkzettel aufnehmen | C34 |
 | Prompt für Bild- oder Videomodell bauen | C35 |
-| Tasten mit Klängen belegen, aufnehmen, KI-Klang erzeugen, Sets teilen (heinzPAD) | C36 |
-| Beat, Bass, Gitarre, Gesang und KI-Begleitung zum Song bauen; Gitarren-Jam im Looper (heinzPAD) | C42 |
 | Text, Tabellen und Bücher umwandeln (Markdown, CSV, JSON, EPUB, PDF) | C17 |
 | eine Tabelle führen und mit ihr sprechen (Sheet) | C15 |
 | Fotos bearbeiten, zuschneiden, beschriften, mit KI verändern (Bildstudio) | C39 |
-| Gitarre oder Ukulele mit dem Handy stimmen (tunaHeinz), Bezugston ändern | C41 |
 
-(Weitere Werkzeuge: Filter ist zurückgestellt, Einlesen ist ein Platzhalter. ReHeinz ist eine eigene App und steht nicht hier.)
+(Weitere Werkzeuge: Filter ist zurückgestellt, Einlesen ist ein Platzhalter.)
 

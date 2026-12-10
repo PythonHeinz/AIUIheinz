@@ -543,7 +543,7 @@ Chat und Werkzeuge folgen in Schritt 3 und 4; dort stehen die Bänder noch. `git
 - [ ] C21, C22, C26, C27 (Stand 01.12.2026, aus Beschriftungen und Handytest-Schritten geschrieben): Weg zum Büroklammer-Menü und zum Funken-Knopf, Ablageort der Sicherungsdatei (C22), Verhalten von „Wissen“ im Dashboard nachgehen und Abweichungen notieren.
 - [ ] C18, C19, C28 bis C34 (Werkzeuge docHeinz und WikiHeinz, Stand 01.12.2026, aus Beschriftungen und Code geschrieben): jeden Schritt am Gerät nachgehen. Besonders: Ort von „Kapitel zusammenfassen/erklären/Frage zum Kapitel“ und von „Vorlesen“ (C30, C18), weitere Auswahl beim Antippen einer Markierung (C28), Befehle zum Erzeugen der Wikipedia-Datei (C19; Teil B soll das ersetzen), Ablage der Exportdateien (C32, C34).
 - [ ] Nachführung 01.12.2026 (Bedienung geändert): A5, C7, C21, C26 gegen das Gerät prüfen: Plus-Menü (Kamera, Galerie, Bild erzeugen, Bildeinstellungen) statt Büroklammer/Funken, X beendet den Bildmodus, Denken-Pille mit Popup, Bedienpult und Glocke, Personenfarben. C8 und C13: Weg `Hub › Chat › Modelle` und „Verwalten (Ollama)“ (Kachel liegt laut `tool.json` im Bereich Chat) bestätigen. B4, B10, B12: Kurzbefehl `heinz` (nach einem Absturz nur `heinz` eingeben) am Gerät bestätigen; Verhalten ohne Netz (`git pull` scheitert, dann startet nichts) prüfen.
-- [ ] Nachführung 03.12.2026 (Hub-Stand): neue Kapitel C15 (Sheet), C17 (Convert2), C39 (Bildstudio), C40 (Frag Heinz und Handbuch) gegen das Gerät lesen: stimmen Pfade, Knopfnamen und Meldungen? C36 (heinzPAD) steht auf `in-arbeit`, bis der Soundboard-Strang seine Etappen abschließt. A1, A2, A5 nennen jetzt die Werkzeuge und die Kacheln unter Einrichten.
+- [ ] Nachführung 03.12.2026 (Hub-Stand): neue Kapitel C15 (Sheet), C17 (Convert2), C39 (Bildstudio), C40 (Frag Heinz und Handbuch) gegen das Gerät lesen: stimmen Pfade, Knopfnamen und Meldungen? A1, A2, A5 nennen jetzt die Werkzeuge und die Kacheln unter Einrichten.
 - [ ] M1 (Mein Wiki, persönliche Anleitungen, 02.12.2026): `heinz-meinwiki.json` nach `~/storage/downloads` kopieren (siehe `docs/meinwiki/README.md`), WikiHeinz › Mein Wiki › Wiederherstellen: „6 Seiten wiederhergestellt.“ Seiten öffnen (Codeblöcke mit Kopieren-Knopf, Verweise anklickbar), unter Fragen „Wie starte ich den Server?“ stellen und prüfen, dass Mein Wiki als Quelle antwortet. Nur simuliert getestet (Node-Rundlauf).
 - [ ] H0: Handbuch in der App (nur simuliert getestet): Hub, Reiter „Einrichten“, Eintrag „Handbuch“. Du siehst: die Kapitel nach Teilen A, B, C mit Status. Tippe ein Kapitel: Text mit Tabellen lesbar, nichts ragt über den Rand. „Am Gerät geprüft“ markieren, Anmerkung schreiben, zurück zur Liste: Häkchen steht. App schließen und neu öffnen: Markierung und Anmerkung sind noch da. „Prüfliste kopieren“, in eine Nachricht einfügen: Liste der markierten Kapitel mit Anmerkungen. Nach `git pull` bei neuen Kapiteln erscheint die Liste ohne weitere Schritte (Manifest wird mitgeliefert).
 
@@ -574,79 +574,14 @@ Chat und Werkzeuge folgen in Schritt 3 und 4; dort stehen die Bänder noch. `git
 6. Kopieren in die Zwischenablage; Tastaturdiktat in „Deine Idee“ (Offline-Verhalten ungeprüft). Neu laden: Auswahl bleibt. Hell und dunkel; Tastatur offen (Höhe ca. 400 px).
 7. Lesbarkeit: rechte Spalte ist nur etwa 200 px breit (Monospace). Bitte melden, ob das lesbar genug ist.
 
-## HP1 heinzPAD, Tasten und Lyria (Strang AIUIheinz-Soundboard, Phase 1, 01.12.2026, nur simuliert getestet; nichts am Gerät)
-Nach `git pull` und `bash start.sh`: Hub › Werkzeuge › heinzPAD.
-- HP1.1: Taste 1 antippen, „Datei …“, eine kurze Audiodatei wählen. Name und Klang erscheinen; „Anhören“ klingt richtig.
-- HP1.2: Modus „Schleife“, „Fertig“, im Modus „Spielen“ tippen: Schleife läuft, erneutes Tippen beendet sie. „Alles stoppen“ beendet sofort. Modus „Halten“: Ton nur solange der Finger liegt.
-- HP1.3: Marken in der Wellenform ziehen, „Stille abschneiden“, Tonhöhe (+12 klingt eine Oktave höher, kürzer), Ein- und Ausblenden hörbar.
-- HP1.3b (neu 15:10): Länge wählen (zum Beispiel 1/4 bei 120 BPM): ist die Taste genau 0,5 s lang, ohne Knacken am Ende? Aufnahme von zwei Sekunden einer Silbe: „1 Takt“ antippen unter „Set-BPM so setzen“ – stimmt das BPM zum Gefühl? Zwei Tasten mit 1/4 und 1 Takt nacheinander tippen: wirkt es musikalisch?
-- HP1.4: BPM 100, „Auf Takt einrasten“ an, zwei Tasten im Takt tippen: starten sie auf dem Schlag? Fühlt sich die Wartezeit störend an?
-- HP1.5: „Aufnehmen“: Mikrofon erlauben, zwei Sekunden sprechen, „Stopp“, Taste spielt die Aufnahme.
-- HP1.6: Online erlauben an, Google-Schlüssel gespeichert: „KI-Klang“, Modell Lyria 3 Clip, „A single dry kick drum hit“ beschreiben, Preis auf dem Knopf notieren, „Erzeugen“. Notieren: Dauer bis zum Klang, wie lang ist er (soll 30 s sein), taugt er als Einzelklang (Zuschnitt), Vermerk „KI-erzeugt“, Kosten in der Google-Abrechnung.
-- HP1.7: Set benennen, exportieren, Seite neu laden, Set importieren (neue Kopie mit Klängen); Seite neu laden: alles noch da. Zwölf Klänge laden: Info „im Speicher“ plausibel?
-- HP1.9: Unten „Takt“ tippen: Klick und vier Punkte (erster orange) laufen im BPM des Sets; Takt stoppt mit erneutem Tippen und mit „Alles stoppen“. Einrastraster 1/4 und 1 Takt probieren: landen Tasten sauber auf dem Raster, und wie eng klingt der Klick zum Punkt (Versatz)?
-- HP1.10: Unter „Mehr“ bei Tonhöhe „Länge beim Umstimmen behalten“ an: Tonhöhe ±3, ±7, ±12 Halbtöne, einmal anhören. Bleibt die Dauer gleich, wie klingt es (Artefakte, Flattern)? Wie lange dauert das erste Antippen bei einem langen Klang?
-- HP1.11: Oben „Muster“: eine Spur je Taste anlegen, Schritte antippen (Sechzehntel), „Muster spielen“. Laufen die Schläge gleichmäßig im BPM des Sets, ohne Stolpern, auch mit 4 bis 8 Spuren? Startet es auf dem nächsten Takt? Änderungen während des Spielens, Stumm (M), 2 Takte, Tasten dazu spielen (Raster auf 1/16), Neuladen: bleibt das Muster erhalten? Ist der Schrittanzeiger (grüner Rahmen) im Takt mit dem Ton?
-- HP1.12: Obere Leiste: BPM mit − und +, Zahl direkt tippen, TAP viermal im Takt (stellt es das Tempo richtig ein?), „Metro“ startet Klick und Punkte. Reiter „Pads | Sequencer“. Taste im Spielen 0,5 s halten: erscheint die Kontextleiste mit Lautstärke und STUMM, und bleibt der Ton beim Halten nicht hängen? Farben: Drums orange, Bass/Loop grün, Stimme/Mikro gelb, KI violett (Aufnahme und KI-Klang färben sich selbst). Meldet Chrome beim Öffnen noch den Übersetzer?
-- HP1.13: KI-Reiter: Vorlage wählen (Schlagzeug, Walking Bass, Hammond, Synth, Streicher). Stimmen Tempo und Tonart im Text (BPM des Sets, gewählte Tonart)? Die fünf „Audio zu Audio“-Vorlagen sind grau und noch nicht nutzbar. Gelingt ein Klang aus einer Vorlage, trägt die Taste den Vorlagennamen und die passende Farbe? Pro Klang bitte Länge, Eignung als Einzelton oder Schleife und Kosten notieren (Lyria-Test).
-- HP1.14: Scrollen: Auf der Hauptseite über leere Tasten und im Bearbeiten über Tasten scrollen, ohne dass sich ein Editor öffnet. Im Spielen lösen gefüllte Tasten sofort aus (dort scrollt die Seite nicht, sondern ab Leiste oder Hinweistext). BPM − und + gedrückt halten wiederholt (nach 0,4 s, später in Fünferschritten).
-- HP1.15: Aufnahme-Versatz: Set-Einstellungen, „Messen“. Handy ca. 30 cm weg, Lautsprecher laut, keine Kopfhörer, ruhiger Raum. Wert in ms notieren, 3 Messungen hintereinander (Streuung?), einmal mit und einmal ohne Hülle. Meldet das Mikrofon „nicht gehört“, Lautstärke erhöhen. Der Wert wird gespeichert und später im Looper als Ausgleich der Aufnahme verwendet.
-- HP1.16: Taste auf Schleife: einmal tippen startet, noch einmal tippen stoppt (innerhalb etwa 0,3 s). Falls es nicht stoppt, bitte notieren: Länge, Ausblenden, „Auf Takt einrasten“, läuft ein Muster, Stopp-Tippen kurz oder lang? Unter „Tempo an diesen Klang anpassen“ zeigt die Zeile den Stand, die passende Länge ist markiert.
-- HP1.17 (neue Oberfläche): Hauptseite ohne Scrollen? Tasten antippen: Name groß, Fortschrittsbalken unten bei Loops, Kontextleiste unten zeigt die zuletzt angetippte Taste, EDIT PAD öffnet den Editor. Editor: drei Reiter, nichts scrollt, Master Deck bleibt oben (Nummer der Taste als Plakette). Welche Reiter wirken überladen oder zu eng?
-- HP1.18: Auto-Slice (Reiter Wellenform): Klang mit mehreren Schlägen, 4 oder 8 Teile; landen die Teile auf den nächsten leeren Tasten, klingen sie wie erwartet?
-- HP1.19: Sequencer: Spuren erscheinen von selbst, Schritte tippen, Pattern Start/Stop, Takt 1/2 bei 2 Takten, Playhead (▼) im Takt zum Klang? „Beat füllen“ mit Tasten namens Kick, Snare, Hat: klingt das brauchbar, Variation beim zweiten Tippen?
-- HP1.8: Ton läuft weiter, wenn die App im Hintergrund oder der Bildschirm gesperrt ist (wie HP0, jetzt mit Schleife).
-**Ergebnis:** steht aus.
-- HP1.20: Looper (REC im Deck): Track 2 aufnehmen (2/4/8 Takte) mit gespielter Gitarre bei laufendem Metronom: beginnt die Schleife exakt auf der Eins (mit eingetragener Latenz)? Wird die Tonart plausibel erkannt? Track 3 „Begleitung erzeugen“ (online erlaubt, Schlüssel): passt Tempo und Tonart, Übernehmen legt den Klang auf eine freie Taste? Hell/Dunkel: Schritte gut sichtbar, 2-Takt-Sequencer ohne Verdeckung?
-- HP1.21: Zurück-Geste: im Menü, im Editor, im Sequencer und im Looper jeweils von links wischen. Schließt sie zuerst diese Ebene und führt erst von den Tasten aus zum Hub?
-- HP1.22: Neue Optik: Tasten eckig, Segmentleisten bündig, KI-Vorlagen im 2-Spalten-Raster, Bibliothek als Zeilen, Menü in drei Farbkarten. Passt das Menü ohne Scrollen? Sind alle Tasten gut treffbar (mind. 36 px)?
-- HP1.23: Sequencer: Zoom 2x/3x, mit Balken und Wischen seitlich verschieben; sind die Schritte so gut treffbar? Läuft der Playhead beim Abspielen mit? Kopfzeile: Pfeil oben links führt zum Hub.
-- HP1.24: Sequencer-KI: Spur sperren (Schloss), „Variation“ und „Humanize“ ausprobieren; „Lücken füllen“ mit lokalem Modell (qwen2.5 oder gemma4, im Chat gewählt): kommt eine brauchbare Vorschau in wenigen Sekunden? Klingen die gestrichelten Schritte mit? Übernehmen, Neu, Verwerfen. Wie lange braucht das Modell?
-- HP1.25: Pad-Editor, KI: „Passende Begleitung für dieses Set“ mit lokalem Modell: kommt ein brauchbarer Prompt? Looper: Fußleiste ohne Spielen/Bearbeiten. Nach einer Gitarren-Aufnahme „Lücken füllen“ im Sequencer: reagiert das Muster auf die Akzente?
-- HP1.26: Alle 14 KI-Vorlagen im Pad-Editor einmal erzeugen: welche enden mit Fehler? Bitte den genauen Fehlertext notieren (bei Recitation erscheint ein Hinweis mit Beispiel).
-- HP1.27: Pad-Editor › Synth: „Kit auf freie Tasten“ (808, Tight Pop, Akustik-Rock) und „12 Töne auf freie Tasten“ (Sub, Finger, Analog). Wie klingen die Kits und Bässe? Was fehlt oder stört (Länge, Härte, Tiefe)? „Beat füllen“ im Sequencer mit dem Kit, Bass im Sequencer als Spur.
-- HP1.28: Looper, Vorlauf: Bei Spur 2 „Takte Vorlauf“ (0/1/2/4) wählen, Beat starten, Aufnehmen: Ist der Countdown groß genug und der Klick hörbar? Reicht die Zeit, um die Gitarre in die Hand zu nehmen? Danach „LOS“ mit Taktanzeige. Liegt die Aufnahme auf der Eins? Fußleiste im Sequencer: alle Tasten über der roten Leiste?
-- HP1.29: Meldungen: Erscheinen sie jetzt im festen Streifen unter der Kopfzeile, ohne Tasten zu verdecken (Sequencer, Pads, Looper, Menü)? Passen längere Meldungen in zwei Zeilen, und blendet Tippen sie aus?
-- HP1.30: Aufnahme mit Kopfhörern mit Kabel und Metro aus: Ist im Loop kein Ticken mehr zu hören? Sequencer: M am Spurkopf stummschalten und Pegelregler darunter (Ton hörbar leiser, beim Wechsel Pads/Sequencer erhalten)?
-- HP1.31: Patterns/Song: Im Sequencer Pattern P01 wählen, Beat füllen, „Kopieren“ (P02), dort „Variation“. Oben „Song“: P01, P02, P01, P02 anhängen, „Song abspielen“: Wechseln die Patterns auf dem Taktanfang ohne Lücke? Wandert die gelbe Markierung durch die Kette? Endet der Song von selbst? Blöcke verschieben, ersetzen, entfernen. Passt die vierte Ansicht („Song“) in die Leiste?
-- HP1.32: Song › Spuren 2–8: Spur 2 mit ● scharf schalten, „Spur aufnehmen“, Einzählen abwarten, ein paar Takte spielen (Kopfhörer), Stopp. Wellenform da? Beim Abspielen liegt die Aufnahme taktgenau zum Beat (Latenz 202 ms automatisch)? M, S, 🔒 und Pegelregler je Spur; Spur per Doppeltipp löschen. Zweite Spur dazu aufnehmen, während die erste mitläuft. Lange Aufnahme (einige Minuten): bleibt die App flüssig, gibt Stopp den Speicher frei?
-
-
-## RH3 ReHeinz Paket 3 (03.12.2026, nur Host-Test und CI; nichts am Gerät)
-- [ ] RH3.1: Ein Zähler (TEMPO, BAR, START, LENGTH) lässt sich durch Gedrückthalten von `-`/`+` hoch- und runterzählen; kurzes Tippen ändert genau um 1.
-- [ ] RH3.2: PATTERN MODE: REC antippen zeigt einen Hinweis, keine Aufnahme. SONG MODE: REC leuchtet rot, Stopp schaltet REC aus.
-- [ ] RH3.3: SONG MODE + REC + Play: Pattern eines Racks wechseln; ab nächstem Taktanfang gilt es und bleibt in den Folgetakten; die anderen Racks bleiben unverändert.
-- [ ] RH3.4: REC + Play, CUTOFF eines Basses bewegen; nach Stopp, Anfang und Play folgt der Klang der Bewegung (Regler auf dem Bildschirm laufen nicht mit).
-- [ ] RH3.5: Einstanzen: Bewegung beim zweiten Durchgang ersetzt nur den berührten Bereich.
-- [ ] RH3.6: Speichern und Laden eines Songs behält die Automation.
-- [ ] RH3.7: `≡` › PATTERN EDIT: SHIFT ◀ ▶, RANDOM, ALTER, TRANSP., CUT/COPY/PASTE, UNDO wirken auf das gewählte Pattern; TRANSP. bei Drums meldet „nicht möglich“.
-- [ ] RH3.8: AUTO LÖSCHEN braucht zwei Tipper und entfernt alle Reglerbewegungen.
-- [ ] RH3.10: SONG EDIT: INIT SONG fragt nach dem ersten Tippen „SICHER?“, nach dem zweiten spielt der Song im SONG MODUS wie der PATTERN MODUS (Patterns und Reglerstellungen), alte Aufnahmen sind weg. COPY TOUCHED ohne REC meldet „REC muss aktiv sein“; mit REC: Regler bewegen, Pattern wählen, COPY TOUCHED: der Wert gilt im ganzen Loop, danach wieder der alte.
-- [ ] RH3.12: TAP REC (Pattern-Modus, Play, Rack im Fokus) setzt Noten bzw. Drum-Schritte; im Song-Modus nur ein Hinweis. VINTAGE in PATTERN EDIT macht den Bass-Decay hörbar kürzer.
-- [ ] RH3.13: Eigenen Stand eingeben, App schließen und neu öffnen: Der Stand ist noch da (automatische Sicherung). `≡` › SET / MODS › DEMO LADEN lädt den Demo-Song „Acid Techno“ (138 BPM, Song-Modus); er läuft über 32 Takte mit Breakdown ab Takt 17 und Aufbau ab Takt 21. Beim Abspielen wechseln die Pattern-Tasten (A1, A2 …) mit dem Song, und Cutoff, Resonanz und Delay-Send auf dem Bildschirm laufen mit.
-- [ ] RH3.11: LOOP an, INIT LOOP: die Takte im Loop spielen wie der PATTERN MODE, außerhalb bleibt alles; ohne Loop meldet die Taste „LOOP ist aus“. Alternativschalter (z. B. LC/LT) bei REC umschalten: im Song-Modus folgt der Klang der Aufnahme.
-- [ ] RH3.9: PATTERN EDIT › SHUFFLE aus für ein Rack: dessen ungerade Schritte kommen gerade, die anderen Racks schwingen weiter (globaler SHUFFLE-Regler hoch). SONG-Länge und LENGTH lassen sich bis 999 zählen; ein Song mit mehr als 64 Takten speichert und lädt.
-
-## RH ReHeinz (Strang AIUIheinz-ReHeinz, 02.12.2026, nur simuliert getestet; nichts am Gerät)
-Die Web-Fassung (RH0, RH1) ist entfernt. Die Kachel verweist auf die native App.
-- [ ] RH2.1: Hub › Werkzeuge › ReHeinz zeigt die Infoseite; EN und DE umschalten: alle Texte vorhanden.
-- [ ] RH2.2: „APP HERUNTERLADEN (APK)“ öffnet die GitHub-Downloadseite im Browser.
-- [ ] RH2.3: Zuerst die App auf Build ab 02.12.2026 abends aktualisieren (neuer Aufruf `reheinz338://open`, ältere Builds kennen ihn nicht). Ist die App installiert, startet „APP ÖFFNEN“ sie; ist sie nicht installiert, landet man auf der GitHub-Downloadseite (kein Play Store).
-**Ergebnis:** steht aus.
-
 ## SI Sicherung der Browserdaten auf dem Server (Strang AIUIheinz-Portierung, 01.12.2026, nur simuliert getestet; nichts am Gerät)
 Vorher: `git pull`, `bash start.sh` (der Server muss neu starten, sonst fehlt `/api/speicher`). Beim ersten Start des Hubs wird der jetzige Browserstand einmal auf den Server gesichert.
 - SI1: Hub öffnen, eine Einstellung ändern (zum Beispiel Sprache) und im Chat eine Unterhaltung führen. In Termux `ls ~/AIUIheinz/data/speicher/`: liegen dort `heinz_settings.json`, `heinz_chats.json` (oder `heinz_current.json`) und gegebenenfalls `heinz_engines.json`? `heinz_keys.json` darf **nicht** dort liegen.
 - SI2: In Chrome unter Websiteeinstellungen die Daten von `localhost` löschen (nur zum Prüfen, jetzt ist alles gesichert), Hub neu öffnen. Kommen Einstellungen, Modelle/Zuweisungen und Unterhaltungen zurück (die Seite lädt dabei einmal von selbst neu)? Ausnahme: die API-Schlüssel müssen neu eingegeben werden.
 - SI3: Server mit `pkill -f server.py` beenden, im (noch geöffneten) Hub etwas ändern: erscheint nach einiger Zeit die orange Glocke „Die Kopie auf dem Server konnte nicht geschrieben werden“? Server wieder starten, Hub neu laden: liegt die Änderung danach in `data/speicher/`?
 - SI4: Eine Unterhaltung löschen. Ist `heinz_chats.json` danach aktuell, und liegt der vorherige Stand in `data/speicher/_alt/<Tag>/`?
-**Noch nicht gesichert:** eBooks und Dateien (docHeinz), Eigenes aus WikiHeinz, heinzPAD (eigene Datenbanken; Stufe 2).
+**Noch nicht gesichert:** eBooks und Dateien (docHeinz), Eigenes aus WikiHeinz (eigene Datenbanken; Stufe 2).
 **Ergebnis:** steht aus.
-- HP1.34: Song-Raster. P01 vorgewählt, in Spur „DRUMS“ Takt 1 bis 4 antippen: Blöcke erscheinen, Block antippen = weg. „Bis Ende füllen“, dann Takt antippen. Startmarke im Lineal setzen, „Song ab Takt n“: Einstieg und Kopf stimmen? Spur umbenennen, M, S, Fader. Bass-Pattern P02 in Spur 2 ab Takt 5. Aufnahme: Spur 5 mit ● scharf, Startmarke Takt 9, aufnehmen: Clip belegt danach genau die Takte, die du gesungen hast, und liegt auf dem Beat? Looper: „→ Song-Spur“ und „Keep it": Clip landet an der Startmarke einer freien Spur. Passen acht Spuren (Scrollen) und das horizontale Wischen im Raster bei 426 px?
-- HP1.35: Song im Hochformat: Mischpult mit acht Kanalzügen (Fader, Pegelanzeige beim Abspielen, M, S, ●, 🔁/1×, 🔒, Pan, Filter). Pan nach links/rechts und Filter zudrehen: hörbar bei Pattern- und Audio-Spur? 🔁 Loop: Blockgruppe wiederholt sich bis Songende. 🔒: Blöcke und Aufnahme gesperrt. Handy quer halten: Arrangement-Raster erscheint; reicht die Höhe oder ist die Kopfzeile im Weg?
-- HP1.36: Sequencer auf 64 Schritte stellen: Reiter T1–T4 im Hochformat, quer alle 64 Schritte? „Takt 1 → 2–4 kopieren“ kopiert das Muster? „→ In Song“: Pattern landet als 4-Takt-Block an der Startmarke auf der ersten freien Spur. Im Song Block antippen = auswählen; „N×“ (z. B. 20×) und „Bis Ende füllen“ wiederholen lückenlos; „Entfernen“ löscht. Klingt der Übergang zwischen den Blöcken ohne Lücke?
-- HP1.37: Song quer, Clip in der Palette wählen, „Workbench“. 4 Beats wählen, Hochpass hochdrehen (Bässe weg), Tiefpass, Drive, Delay, Hall: „Anhören“ klingt wie erwartet, Wellenform/Spektrum ändern sich? Modulation (Filter-Sweep/Tremolo, Zyklus 1/4–4 Beats) läuft im Tempo? „→ Song-Spur“: neuer Clip „… FX“ liegt auf freier Spur, im Loop ohne Knacken/Überhang? Wie lange braucht das Rendern bei 32 Beats mit Hall? Reicht die Höhe im Querformat?
-- HP1.38: Sequencer, bei einer Spur ♪ antippen: Klaviertasten erscheinen. Taste C–B wählen, Schritte antippen: Notenname im Schritt, Hörprobe klingt in der Tonhöhe? Oktave −/+ ändert die Lage. Gleiche Taste auf aktivem Schritt schaltet ihn aus. Beim Abspielen und im Song folgen die Töne der Melodie? Längere Töne (Bass) schneiden sich bei Folgenoten sauber ab? „Takt 1 → 2–4 kopieren“ übernimmt die Töne?
 
 ## WS Wikipedia-Import im Hintergrund auf dem Server (Strang AIUIheinz-Portierung, 01.12.2026, nur simuliert getestet; nichts am Gerät)
 Vorher: `git pull`, `bash start.sh` (neuer Server nötig, sonst fehlt `/api/wissen`). Die Wikipedia-Datei (`wikipedia-de.jsonl.gz`) muss im Ordner `~/AIUIheinz/data/wiki/` liegen (kopieren oder verschieben, nicht importieren im Browser).
@@ -665,7 +600,6 @@ Voraussetzung: `git pull`, `bash start.sh`. Dateien aus `~/storage/downloads` na
 - WB4: Erst wenn WB2 klappt: Chrome-Websitedaten von `localhost` löschen. Wörterbücher noch da, Nachschlagen geht ohne neuen Import? Alte Browser-Wörterbücher vorher löschen (sonst doppelte Treffer).
 
 
-- HP1.39: Song quer: „Song-Bündel sichern (.zip)“: Datei landet im Download-Ordner? Entpacken (am PC): project.json, audio/, mixdown.wav; klingt mixdown.wav wie der Song (Pegel, Pan, Filter, Melodie-Töne, Loops)? Danach auf dem Handy „Bündel laden“: neues Set mit gleichen Klängen, Clips und Blöcken, spielt identisch? „Bereinigen“ zeigt Clips und MB der Clips ohne Block; zweimal tippen entfernt sie. Wie lange dauert Sichern bei einem langen Song (Mixdown)?
 - WB5: Browser-Wörterbuch sichern: docHeinz › Wörterbücher › Wolken-Symbol neben dem Wörterbuch (z. B. Deutsch, rund 1 Mio. Einträge). Fortschrittszahl läuft hoch; danach steht eine zweite Zeile „… · auf dem Server“. Notiere die Dauer. Erst dann die Browser-Zeile (ohne „auf dem Server“) mit dem Papierkorb löschen; Nachschlagen im Buch muss weiter Treffer liefern (jetzt vom Server).
 
 ### Wiki aus dem Netz holen (wikiholen.py, 02.12.2026)
@@ -674,10 +608,6 @@ Voraussetzung: `git pull`, `bash start.sh`. Dateien aus `~/storage/downloads` na
 - WH2: Bilder: Nach dem Probelauf liegen Dateien in `data/wiki/bilder/t4-wiki/` (`ls ~/AIUIheinz/data/wiki/bilder/t4-wiki | head`, `du -sh` für die Größe). WikiHeinz › Quellen › Import, dann Stöbern › Seite mit Bildern öffnen: Bilder erscheinen im Text, Antippen öffnet sie groß. Fehlt eines, wird es ausgeblendet. Der Server muss nach `git pull` neu gestartet sein (`pkill -f server.py; bash start.sh`), sonst fehlen die Bilder. Probelauf: `--limit 60` zeigt 0 Bilder (die ersten Titel sind Teilenummern); für den Test mindestens `--limit 1500`. Notiere Größe je 100 Seiten (Platzbedarf des ganzen Wikis; T4-Wiki gesamt 445 MB) und ob Schaltpläne bei 900 Pixel lesbar sind (sonst `--bildbreite 1400`).
 - WH3: Typ und Gebiet: `git pull`, Server neu starten. Quellen › Import auf dem Server: je Datei „Gebiet“ wählen (T4-Wiki: Technik/KFZ), importieren; die Quellenkarte zeigt das Gebiet. Ohne Neuholen: `python3 wikiholen.py https://www.t4-wiki.de/ --out data/wiki/t4-wiki.jsonl.gz --limit 1 --domaene technik_kfz --name T4-Wiki --praefix t4wiki` legt nur die `.meta`-Datei an (die Quelle zuvor löschen, dann neu importieren). Stöbern: im Artikel steht „Typ · Gebiet · ID“ (z. B. `t4wiki:zuheizer`). Mein Wiki: neue Seite mit Typ „Anleitung“ und Gebiet speichern, wieder öffnen, Export und Wiederherstellung behalten beides.
 - WH4: Erfassen: `git pull`, Server neu starten, WikiHeinz › Erfassen. Den Text einer Anleitungsseite (z. B. iFixit, ganze Seite markieren und kopieren) einfügen, Quelle „iFixit“, Sortieren. Die Vorschau zeigt Titel, Typ „Anleitung“, Kennzahlen, Werkzeug & Material und Schritte ohne Shop-Reste; Gebiet wählen, in Mein Wiki speichern, dann in Stöbern öffnen. Notiere, welche Zeilen falsch sortiert oder übrig sind (andere Webseiten, Rezepte). Zweimal speichern mit gleichem Titel überschreibt nicht. **Mit KI (WH4b):** in Erfassen „Modell zum Sortieren“ aufklappen (Konfiguration aus dem Dashboard oder Engine und Modell einzeln; beim ersten Mal wie unter „Fragen“), dann „Mit KI sortieren“. Das gewählte Modell ändert „Fragen“ nicht. Notiere Modell, Dauer (die Statuszeile zeigt die Zeilenstücke) und wie viele Zeilen falsch beschriftet sind; mit „Online erlauben“ (Dashboard-Menü) erscheinen Cloud-Engines (☁); vor dem Senden kommt die Rückfrage „Rohtext an … senden?“, ohne „Online erlauben“ sind sie nicht wählbar. Einen echten Cloud-Lauf bitte einmal prüfen (Schlüssel nötig). **Foto (WH4c):** in Erfassen „Foto lesen“, ein oder mehrere Fotos (Kamera oder Galerie) wählen; das Modell muss Bilder lesen können (z. B. gemma4-e2b über LiteRT-LM oder ein Ollama-Bildmodell), sonst erscheint ein Hinweis. Der abgeschriebene Text steht im Rohtext-Feld; notiere Modell, Dauer und Fehler (Zahlen, Umlaute, Reihenfolge).
-- HP1.40: Sequencer: mit dem Finger waagerecht über Schritte ziehen setzt sie durchgehend, Start auf aktivem Schritt löscht. Scrollt senkrechtes Wischen die Seite weiter, auch quer auf den Schritten? Kein versehentliches Umschalten beim Loslassen? „Anschlag“ leise/mittel/laut wählen, Schritte setzen: Deckkraft und Lautstärke abgestuft, hörbar im Sequencer und im Song?
-- HP1.41: Song hochkant: alle 8 Spuren einzeilig, „⋯“ öffnet Loop/Sperre/Pan/Filter? Senkrechtes Wischen über Fader/Regler scrollt ohne Wert zu ändern? Bündel-Knöpfe unter den Spuren zu finden? Song quer: wie viele Spuren sichtbar (Ziel: 5), Matrix gut bedienbar, Play-Zeile und „Alles stoppen“ erreichbar?
-- HP1.42: Design-Umbau Etappe 1: Pads-Ansicht hochkant und quer: Gehäuse, Kopf-Panel, VU-Meter (schlägt bei Pad-Anschlag aus), PLAY startet/stoppt je Ansicht (Pads = Metronom, Sequencer, Looper, Song), STOP beendet alles, REC im Looper. ☰-Menü enthält „Zurück zum Hub“ und EN/DE. Quer: Leiste passt in eine Zeile, Pads groß genug zum Treffen? Lesbarkeit der Beschriftungen auf den Tasten, Fader bedienbar?
-- HP1.43: Sequencer im neuen Design (hochkant und quer): Tasten treffbar, Velocity-Helligkeit der Steps unterscheidbar, KI-ASSISTENT sichtbar, quer genug Höhe für 2–3 Spuren, Hinweis-Meldung unten lesbar?
 
 - WH4d: Mehrere Screenshots einer Anleitung (beliebige Reihenfolge) einlesen/einfügen → Erfassen: Schritte aufsteigend, keine Uhrzeit/Akku-Zeilen, doppelter Schritt zusammengeführt. (Nur simuliert getestet.)
 
@@ -686,21 +616,15 @@ Voraussetzung: `git pull`, `bash start.sh`. Dateien aus `~/storage/downloads` na
 - WH6: Mein Wiki › Wiederherstellen › `docs/meinwiki/heinz-handbuch.json` (47 Seiten). Eine Aufgabenseite öffnen: Schritte nummeriert, Symptome als Hinweise. Suche nach einer Funktion (z. B. „Konfiguration“) liefert die Kapitel. (Nur simuliert getestet.)
 
 - WH5-Ergebnis (Handy, Foto/Screenshots, Vision-Modell): Anleitung wird relativ gut erkannt und in Module verteilt; Titel fehlte. WH5b: gleiche Fotos nochmal mit „Mit KI sortieren“: Titel wird vorgeschlagen und als Vorschlag gekennzeichnet (nur simuliert getestet).
-- HP1.44: Looper im Deck-Design (hochkant und quer): alle drei Decks sichtbar ohne Scrollen, Fenster Deck 1 gelb, Aufnahme/Play/Takte bedienbar, Fader nicht zu fummelig?
 
 - WH5c: iFixit-Volltext einfügen, „Mit KI sortieren“ (Cloud-Modell): fünf Schritte erwartet. Bei Abweichung unter „Antworten des Modells“ nachsehen und die Antwort an Claude geben. (Nur simuliert getestet.)
-- HP1.45 Farbgebung: Editor, Looper, Song und Menü (☰) sind durchgehend creme/Blech statt grau; nur Displays, Matrix und Pads dunkel. Fällt noch etwas Graues auf?
 
-- HP1.46 Song-Pult (Hochformat): Zeitleiste oben (Clip/Pattern wählen, Takt antippen, Block erscheint), 8 Kanalzüge: Fader senkrecht gut zu bedienen? M/S/● reagieren, ⋯ öffnet Schublade; PLAY im Kopf startet den Song.
 - WH5d: Erfassen → Fotos einer Anleitung lesen lassen, speichern, in Mein Wiki öffnen: Die Fotos erscheinen als Galerie unter dem Text, eine Kennzahl (z. B. Zeitaufwand) als Chip. Gleiches Foto zweimal: nur eine Datei. (Nur simuliert getestet.)
 - WH6b: Mein Wiki → falls schon importiert, erst „Sammlung“ wählen und löschen (zweimal tippen). `git pull`, `cp ~/AIUIheinz/docs/meinwiki/heinz-handbuch.json ~/storage/downloads/`, Wiederherstellen. Erwartet: Auswahl „Sammlung“ erscheint; „Heinz Handbuch“ zeigt 48 Seiten, oben „Heinz Handbuch – Inhalt“, dann „A1 · …“, „A2 · …“. Inhalt → Kapitel antippen, unten „Weiter lesen“ funktioniert. „Sammlung löschen“ entfernt nur das Handbuch, eigene Seiten bleiben. (Nur simuliert getestet.)
 
-- HP1.47 Song-Zeitleiste: Spurnamen links fest mit M/S; ca. 6 Takte sichtbar, wischen scrollt; Pattern nur auf Spur 1, Clip nur auf Spur 2–8 (sonst Hinweis); „Song leeren“ unten, zweimal tippen.
 
-- HP1.48 Song Querformat: dunkles Raster, TRK 1–8 lesbar, M/S/● treffbar; Tippen auf Spurnamen öffnet Schublade (Fader, Loop, Pan …); BPM „120.3“ ganz sichtbar; Klon-Leiste und Pattern-Tasten nicht abgeschnitten.
 - WH6c: Das Handbuch ist jetzt eine eigene Quelle, nicht mehr Teil von Mein Wiki. `git pull`, `bash start.sh`, JSON kopieren (`cp ~/AIUIheinz/docs/meinwiki/heinz-handbuch.json ~/storage/downloads/handbuch-quelle.json`), WikiHeinz → Quellen → ganz nach unten zum Block „Wiki-Datei importieren“ → „Wiki-Datei wählen". Erwartet: Quelle „Heinz Handbuch“ (48 Einträge, „Handbuch“); Mein Wiki bleibt unverändert; unter Stöbern/Fragen erscheinen Treffer aus dem Handbuch, ein Kapitel zeigt Schritt-Karten, Links und „Weiter lesen“. Löschen unter Quellen. (Nur simuliert getestet.)
 
-- HP1.49 Feinschliff: Fader im Sequencer und senkrecht im Song-Pult sind Metallkappen (gut greifbar?); Sequencer-Spurköpfe ohne weißen Grund; Song Querformat P01–P16 einzeilig; „120.3 BPM“ mit Label; Looper Querformat Titel nicht abgeschnitten.
 - WH7: Bilder im Handbuch. Sobald das Handbuch Bilder enthält (Handbuch-Strang): `git pull`, Wiki-Datei neu importieren, ein Kapitel mit Screenshot öffnen. Erwartet: Bild unter dem Schritt mit Beschriftung, Antippen öffnet es groß, die Seite lädt zügig (Bilder erst beim Lesen). (Nur simuliert getestet.)
 - WH8: Volltext: `git pull`, Server neu starten. Stöbern „Vorwahluhr“ (alle Quellen oder nur T4-Wiki): erscheint „Schalter E111 (Vorwahluhr)“? Fragen „Wie kann ich in meinem VW T4 die Standheizung programmieren?“: steht das T4-Wiki unter den verwendeten Auszügen, mit passendem Absatz? Dauer der Stöbern-Suche bei 3788 Seiten notieren (soll unter 1 s bleiben).
 - WH9: PDF-Buch: `git pull`, Server neu starten. Quellen › „PDF-Buch hinzufügen“: ein kleines PDF mit Text wählen (zuerst ca. 20 Seiten, dann ein dickes Lehrbuch). Läuft die Anzeige „Seite n von m“ mit, wie lange dauert es pro 100 Seiten? Erscheint das Buch unter Quellen (Eintragszahl = Seitenzahl), findet Stöbern ein Wort aus dem Text als „Seite N“? Ein gescanntes PDF: Meldung mit „ohne Text“? Quelle löschen, Neuaufbau durch erneutes Hinzufügen. Dauer und Seitenzahl notieren.
@@ -751,9 +675,6 @@ Ich brauche die ganze Ausgabe (Aufbauzeit, Trefferzahlen, Kosinus-Werte).
 10. **Anpassen (Farbe):** Werkzeug „Anpassen“: Helligkeit, Kontrast, Sättigung, Wärme; Vorschau folgt dem Regler flüssig? Rückgängig, „Farben zurücksetzen“, Export enthält die Farbe (Datei in der Galerie ansehen). Bei 50-MP-Fotos: Dauer des Exports mit Farbe melden.
 11. KI-Knopf: öffnet das Blatt „KI“ (siehe ST2). EN/DE, Hell/Dunkel, Tastatur offen (Höhe ca. 400 px).
 
-- HP1.50 Song: MEHRFACH an, Blöcke antippen (mehrere gewählt), KOPIEREN, EINFÜGEN, Takt antippen; Entfernen löscht alle gewählten. Seitlich/senkrecht wischen im Raster setzt keine Blöcke mehr. Looper → Song-Spur: Beat landet auf Spur 1 mit. Song-PLAY: nur der Song klingt. BEAT FÜLLEN fragt vor dem Überschreiben eigener Schritte.
-- HP1.51 Etappe A–C: Song läuft, im SEQ PLAY drücken: nur das Pattern klingt. SEQ: KOPIEREN (Takt), anderen Takt wählen, EINFÜGEN; KI-ASSISTENT-Gruppe enthält BEAT FÜLLEN. Looper Spur 1 = RESAMPLE: Pattern mit Klängen anlegen, Takte (1/2/4/8) wählen, RESAMPLE tippen: Pattern wird ohne Klick aufgenommen und als Loop abgelegt; → PAD, → SONG-SPUR, Löschen. KI-Begleitung (online): Prompt enthält Tempo, Tonart und Takte; nach dem Erzeugen Marken ziehen (mit SNAP rasten sie auf Schläge), Auto-Fit 1/2/4/8, → AUF PAD LEGEN, → IN SONG-SPUR. Nur simuliert getestet.
-- HP1.52 Etappe D: SONG: KETTE antippen, dann Patterns in der Palette antippen: sie hängen an Spur 1 an, die Zeile zeigt „Kette: P01×2 → P02“. Block wählen, DUPLIZIEREN öffnet Zähler, 4× KLONEN und BIS ENDE FÜLLEN. Nur simuliert getestet.
 
 ## ST2 Bildstudio, KI Ablauf B (Strang AIUIheinz-Studio, 03.12.2026; nur simuliert getestet, echter Google-Schlüssel am Handy nötig)
 1. `git pull`, `bash start.sh`, Hub › Werkzeuge › Bildstudio. **Ohne** „Online erlauben“ (Hub-Einstellung): Blatt „KI“ (Funken-Knopf unten oder „Mit KI erzeugen“ im leeren Studio): Knopf grau, Grund steht da. Dann „Online erlauben“ an und Google-Schlüssel eingetragen (Dashboard/Konfiguration).
@@ -773,10 +694,6 @@ Ich brauche die ganze Ausgabe (Aufbauzeit, Trefferzahlen, Kosinus-Werte).
 6. Personen: das Modell soll sie nur allgemein beschreiben (nicht benennen); bitte melden, wenn ein Modell es doch tut.
 7. Fehlerfall: Modell entladen oder Engine stoppen: nach drei Fehlern in Folge hält der Lauf an und meldet es.
 
-- HP1.53 Etappe E: SEQ, PLAY läuft; anderes Pattern im Auswahlfeld wählen. SNAP an: Auswahl blinkt, Wechsel am Taktende; SNAP aus: sofort. Das neue Pattern beginnt vorn. Nur simuliert getestet.
-- HP1.54 Etappe F: SONG, einen Block 0,5 s lang gedrückt halten (nicht wischen). Block ist gewählt, Infozeile nennt Pattern, Schläge und ggf. „Spur(en) ohne Klang“. ◀ ▶ verschiebt um einen Takt. Zweimal schnell tippen öffnet Pattern (SEQ) bzw. Clip (Werk-Editor). Nur simuliert getestet.
-- HP1.55 Etappe F: SONG zoomen mit − / + und mit zwei Fingern; Antippen und Scrollen funktionieren in jedem Zoom. SEQ: gesetzten Schritt lange drücken schaltet leise/mittel/laut. Nur simuliert getestet.
-- HP1.56 Etappe G: SEQ, AUSWAHL antippen, über Schritte ziehen (auch über mehrere Spuren), KOPIEREN, anderen Schritt wählen, EINFÜGEN; ◀ ▶ verschiebt, LEEREN löscht. Gesetzten Schritt wählen, +1 / +12: Schritt zeigt +n und klingt höher. Nur simuliert getestet.
 
 ## ST6 Bildstudio, Bedienung der Blätter und Bibliothek (Strang AIUIheinz-Studio, 04.12.2026; nur simuliert getestet)
 1. Blatt (Bibliothek, Stapel, Export …) am Griff oder an der Kopfzeile nach unten wischen: schließt. Kurzes Wischen: bleibt offen. Inhalt scrollt weiterhin normal.
@@ -800,40 +717,8 @@ Ich brauche die ganze Ausgabe (Aufbauzeit, Trefferzahlen, Kosinus-Werte).
 3. **ZIP:** Bibliothek › „Stapel mit KI“ › Fotos wählen › „Auswahl als ZIP exportieren“: Format, Qualität, Größe stammen aus dem Export-Blatt; Änderungen (Zuschnitt, Drehung, Farben, Zeichnungen) sind enthalten. Die ZIP-Datei öffnen: gleiche Namen werden durchnummeriert. Bei 20 Fotos mit 12 MP: Dauer und ob der Speicher reicht (bitte melden).
 4. **Freistellen u. a.:** KI-Blatt › „Offenes Bild ändern“ › „Freistellen“ (Vorgabetext), „Objekt entfernen“, „Hintergrund ersetzen“: mit echtem Google-Schlüssel. Das Ergebnis kommt als normales Bild (Freistellen auf weißem Hintergrund, nicht transparent). Wie gut ist es?
 
-## TU tunaHeinz (Strang AIUIheinz-Tuner, 03.12.2026; nur simuliert getestet, nichts am Gerät bestätigt)
-Voraussetzung: `git pull`, `bash start.sh`, Oberfläche `http://localhost:3000` (Mikrofon braucht localhost oder https). Ergebnisse als `[x]` mit Datum eintragen oder melden (Wert, Saite, Situation). Vergleich mit der alten App „Gitarren Heinz“ am selben Instrument.
-- [ ] TU1: Hub › Werkzeuge › tunaHeinz öffnet; Kopfzeile mit Pfeil zurück zum Hub und EN/DE-Schalter; Optik wie die alte App (Nussbaum, LED, Nadel).
-- [ ] TU2: START tippen, Mikrofon erlauben: Skala und Nadel reagieren; STOPP: das Mikrofon-Symbol des Systems verschwindet.
-- [ ] TU3: jede Saite einzeln leer anschlagen (Automatik): richtige Saite, Zahl ruhig nach ca. 0,3 s; E2 leise und laut: keine Oktavsprünge.
-- [ ] TU4: Saite langsam verstimmen: Nadel folgt, Vorzeichen stimmt (höher = positiv), LED rot/gelb/grün bei 20 und 5 Cent.
-- [ ] TU5: Manuell: Mechanik G antippen, A-Saite anschlagen: kein Messwert; G anschlagen: Messwert.
-- [ ] TU6: Bezugston ändern (442, 432): Abweichung ändert sich passend; Wert bleibt nach App-Neustart.
-- [ ] TU7: Vergleich mit der alten App oder einem Clip-Tuner an derselben Saite: Abweichung höchstens 2 bis 3 Cent.
-- [ ] TU8: Designtaste Holz/Hell, EN/DE (Saite B heißt auf Deutsch H): bleibt nach Neustart; Theme des Hubs ändert sich dadurch nicht.
-- [ ] TU9: App in den Hintergrund legen und zurückkehren: Mikrofon war freigegeben, START wieder nötig. Anderes Programm hält das Mikrofon: Meldung „von einer anderen App benutzt“.
-- [ ] TU10: Mikrofon in den Browser-Einstellungen verbieten: Meldung „verweigert“; nach Erlauben geht START wieder.
-- [ ] TU11: Flugmodus: läuft ohne Netz. Hochformat und Querformat, Tastatur nicht nötig.
-- [ ] TU12: Instrument wählen: Zeile „Instrument“ unten sichtbar, Seite läuft nicht über; Ukulele zeigt vier Mechaniken (G C E A), Auswahl bleibt nach Neustart.
-- [ ] TU13: Ukulele (G4 C4 E4 A4) jede Saite leer anschlagen (Automatik): richtige Saite, G wird als G4 erkannt und nicht als C oder A; Zahl ruhig, keine Oktavsprünge.
-- [ ] TU14: Ukulele Low G: tiefes G3 wird erkannt; Bariton (D G H E): alle vier Saiten, B heißt auf Deutsch H.
-- [ ] TU15: Manuell bei der Ukulele: Mechanik C antippen, G anschlagen: kein Messwert; C anschlagen: Messwert. Vergleich mit einem Clip-Tuner: höchstens 2 bis 3 Cent.
-Nicht im Container testbar: echte Saiten, Handymikrofon, Gerätelatenz, Systemanzeige des Mikrofons.
-
 ## LiteRT-LM: Regler und Token-Grenze (03.12.2026, Phase 1 Stufe 1)
 Nach `git pull` und `bash start.sh`: Dashboard, Engine LiteRT-LM, `gemma4-e2b`, Person Heinz, Temperatur 1,5 (Regler hoch), Top-K 40. Dieselbe Frage dreimal in neuen Unterhaltungen („Erfinde einen ungewöhnlichen Namen für ein Café“): die Antworten sollen **verschieden** sein. Dann Temperatur 0: die Antwort soll bei jeder Wiederholung gleich bleiben. Dann Schnellmodus an (Token-Grenze, Feld „Fast“): die Antwort soll nach der eingestellten Zahl von Token enden. Chat: Antwort darf bei gleicher Frage variieren (Standardton, Top-K 40).
-
-## HP1.57 – Einspielen auf den Pads (Phase H, 04.12.2026)
-1. SEQUENCER öffnen, unten **REC PADS** tippen: 16 Pads erscheinen.
-2. PLAY drücken: es zählt ein bis zwei Takte ein (Klick), dann läuft das Muster.
-3. Pads im Takt antippen (Kick, Snare, Hi-Hat): die Schritte leuchten auf, im nächsten Durchlauf klingen sie mit.
-4. REC PADS nochmals tippen: Pads verschwinden. Hoch- und Querformat prüfen. Nur simuliert getestet.
-
-## HP1.58 – Aufgeräumter SEQ (04.12.2026)
-1. SEQUENCER öffnen: oben Pattern, Länge, **⋯**; darunter LEISE/MITTEL/LAUT, das Raster mit allen Spuren, unten vier Tasten AUSWAHL, MALEN, REC PADS, KI.
-2. ⋯ tippen: Duplizieren, Zoom, Kopieren/Einfügen, Takt auf alle, weitere Pads, Löschen. Nochmal ⋯: schließt.
-3. KI tippen: Beat füllen, Variation, Humanize, Lücken füllen erscheinen; nochmal KI: weg.
-4. Fehlt dir ein Handgriff oder suchst du etwas, sag mir wo du gesucht hast. Nur simuliert getestet.
-
 
 ## Hub „Modelle“: Löschen-Knopf (Entwickler, 04.12.2026, 15:43)
 Am Handy bestätigt: Der Knopf „Modell löschen“ (Verwalten, Ollama) sieht jetzt wie ein Knopf aus und funktioniert (Commit fbe8e96).
@@ -844,14 +729,6 @@ Am Handy bestätigt: Der Knopf „Modell löschen“ (Verwalten, Ollama) sieht j
 2. Chat öffnen (frisch: App-Daten löschen oder Browsertab): Person neutral, LiteRT-LM, `gemma4-e4b`, Ring blau.
 3. Prüfung „Modell fehlt“: `gemma4-e4b` kurz aus LiteRT-LM entfernen oder `litert-lm serve` nur mit `gemma4-e2b` laufen lassen: unter der Kopfzeile erscheint der Hinweis, es wird nichts umgeschaltet. Danach das Modell wieder bereitstellen.
 4. Dashboard mit Engine Ollama: Modellliste leer, solange Ollama nichts hat; kein Absturz. Nur simuliert getestet.
-
-## HP1.59 – Pad-Aufnahme im Takt (04.12.2026)
-1. Pad im Bearbeiten-Modus öffnen, Quelle AUFNEHMEN, Länge **4 Takte** wählen, Aufnehmen tippen. Mit Headset arbeiten.
-2. Die Aufnahme beginnt am nächsten Taktanfang (Klick oder Metronom hören), singe nach Belieben; nach genau 4 Takten stoppt sie von selbst. Das Pad spielt als Schleife im Takt weiter.
-3. Zweites Pad öffnen, wieder AUFNEHMEN: Es wartet auf Takt 1 des laufenden Loops und nimmt wieder genau 4 Takte auf. Beide Pads gleichzeitig antippen: sie sollen im Takt zusammenpassen.
-4. Wenn ein Pad versetzt wirkt: bitte Latenzabgleich im Looper machen und sagen, um wie viel (Gefühl: früh/spät). Nur simuliert getestet.
-5. (HP1.59, Ergänzung) Einzähler wählbar (Ohne, 1, 2 Takte): der Aufnahme-Knopf zählt „Einzählen 4 … 3 … 2 … 1“ und wechselt dann auf „REC Takt 1 von 4“. Der Klick ist beim Einzählen immer zu hören.
-- HP1.60 (Versatz per Tippen): Mit Bluetooth-Headset Einstellungen › Aufnahme-Versatz › Messen. Es erscheint „Das Mikrofon hat nichts gehört“, der Knopf heißt TIPPEN: zu jedem der 9 Klicks im Takt tippen. Ergebnis eintragen lassen, dann Take 1 und Take 2 aufnehmen: Liegt der Schlag auf dem Oberschenkel in Take 2 auf Take 1? Sonst Wert von Hand ±.
 
 ## Eigene Personen (Strang Personen, 05.12.2026, Commit siehe `git log -1`)
 Vorbereitung: `git pull`, `bash start.sh`.
@@ -872,9 +749,9 @@ Vorbereitung: `git pull`, `bash start.sh`.
 - Role Play: „feedback“ beurteilt dich, nicht die Rolle des Gegenübers; Sokrates antwortet nur mit Fragen.
 - Auf dem Gerät bestätigt (05.12.2026): Chat mit Cloud-Konfiguration (Gemini) und Person Heinz antwortet im Heinz-Ton („Digger, …“), Eingabehinweis „Na? …“ passt zur Person. Die Person wirkt also auch über Cloud-Konfigurationen. Übrige Zusatzpersonen noch offen.
 ## Sicherung (Strang AIUIheinz-Sicherung, 05.12.2026, nur simuliert getestet)
-- SB1: Hub › Einrichten › Sicherung öffnen. Liste zeigt docHeinz, WikiHeinz, heinzPAD, Studio, Filter (soweit benutzt) mit Datensatzzahl; „Letzte Sicherung“ steht noch auf „Noch keine …“.
+- SB1: Hub › Einrichten › Sicherung öffnen. Liste zeigt docHeinz, WikiHeinz, Studio, Filter (soweit benutzt) mit Datensatzzahl; „Letzte Sicherung“ steht noch auf „Noch keine …“.
 - SB2: „Alles sichern“ tippen. Fortschritt, dann Meldung mit Dateiname `heinz-sicherung-<Datum>.heinzbak`; Datei liegt in Downloads; „Letzte Sicherung“ zeigt jetzt Datum und Uhrzeit. Dateigröße plausibel (eBooks eingerechnet).
-- SB3: In Chrome nur zur Probe „Cookies und Websitedaten“ löschen (alle Zeiträume). Danach Hub › Einrichten › Sicherung › „Sicherungsdatei wählen“ › Datei › „Einspielen“ (zweimal tippen). Meldung „… eingespielt“. docHeinz zeigt die Bücher samt Leseposition, Mein Wiki die Seiten, heinzPAD die Klänge, Studio die Bilder, Einstellungen und Unterhaltungen sind da.
+- SB3: In Chrome nur zur Probe „Cookies und Websitedaten“ löschen (alle Zeiträume). Danach Hub › Einrichten › Sicherung › „Sicherungsdatei wählen“ › Datei › „Einspielen“ (zweimal tippen). Meldung „… eingespielt“. docHeinz zeigt die Bücher samt Leseposition, Mein Wiki die Seiten, Studio die Bilder, Einstellungen und Unterhaltungen sind da.
 - SB4: Teilauswahl: nur einen Haken lassen, einspielen; nur dieser Bestandteil ist zurück.
 - SB5: Eine auf die Hälfte gekürzte Datei (zum Beispiel per Terminal) wählen: Meldung „unvollständig“, nichts verändert.
 - Nicht in der Datei (so gewollt): Wikipedia, Wörterbücher, Bedeutungssuche-Index, INCIheinz, API-Schlüssel (ohne Haken).

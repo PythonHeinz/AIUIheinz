@@ -1,9 +1,0 @@
-{
-  "default": "gitarre-klassisch",
-  "instruments": [
-    "gitarre-klassisch",
-    "ukulele-standard",
-    "ukulele-low-g",
-    "bariton"
-  ]
-}

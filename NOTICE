@@ -9,13 +9,13 @@ PolyForm Noncommercial License 1.0.0 (file LICENSE).
 Name und Symbole / Name and icons
 ---------------------------------------------------------------------------
 Die Namen "AIUIheinz", "Heinz UI", "Heinz" sowie die Namen der Werkzeuge
-(zum Beispiel INCIheinz, docHeinz, WikiHeinz, tunaHeinz, heinzPAD, ReHeinz)
+(zum Beispiel INCIheinz, docHeinz, WikiHeinz)
 und die Symbole und Icons in `icons/` und `lib/icons.svg` sind nicht mit
 lizenziert. Die Lizenz gibt kein Recht, sie für eigene Produkte, Apps oder
 Store-Einträge zu verwenden.
 
 The names "AIUIheinz", "Heinz UI", "Heinz", the names of the tools (for
-example INCIheinz, docHeinz, WikiHeinz, tunaHeinz, heinzPAD, ReHeinz) and the
+example INCIheinz, docHeinz, WikiHeinz) and the
 symbols and icons in `icons/` and `lib/icons.svg` are not licensed. The
 license grants no right to use them for your own products, apps or store
 listings.
@@ -39,7 +39,6 @@ tesseract.js und tesseract.js-core, Apache-2.0; Tesseract-Sprachdaten
 
 Schriften, SIL Open Font License 1.1 / Fonts, SIL Open Font License 1.1
   Inter, Lora, Literata, Atkinson Hyperlegible: tools/docheinz/fonts/ (OFL-*.txt)
-  Archivo Narrow: tools/tunaheinz/fonts/ (LICENSE-ArchivoNarrow.txt)
 
 ---------------------------------------------------------------------------
 Modelle und Daten / Models and data

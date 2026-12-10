@@ -80,15 +80,15 @@ class HandbuchUiTests(unittest.TestCase):
 
     def test_back_from_a_linked_chapter_returns_to_the_page_before(self):
         ctx, page = self.page()
-        page.goto(self.server.base + "/tools/reheinz/index.html")
-        page.wait_for_selector("#rh-doc")
-        page.click("#rh-doc")
+        page.goto(self.server.base + "/tools/avprompt/index.html")
+        page.wait_for_selector("#app-header header", state="attached")
+        page.evaluate("location.href = '/tools/handbuch/index.html?k=A3'")   # a link from another tool page into one chapter
         page.wait_for_selector("#doc h1")
         page.go_back()
-        page.wait_for_selector("#rh-doc")
-        self.assertIn("/tools/reheinz/", page.url)
+        page.wait_for_selector("#app-header header", state="attached")
+        self.assertIn("/tools/avprompt/", page.url)
         # the "List" button still leads to the chapter list
-        page.click("#rh-doc"); page.wait_for_selector("#doc h1")
+        page.evaluate("location.href = '/tools/handbuch/index.html?k=A3'"); page.wait_for_selector("#doc h1")
         page.click("#back-btn"); page.wait_for_selector(".hb-row")
         self.assertTrue(page.is_visible(".hb-row"))
         # a chapter opened from the list returns to the list with the back key

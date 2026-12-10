@@ -161,8 +161,8 @@ class ModelsPageTests(unittest.TestCase):
         pg.close()
 
     def test_every_tool_page_with_the_shared_header_blocks_the_translation_offer(self):
-        for url in ("/tools/heinzpad/index.html", "/tools/avprompt/index.html", "/tools/handbuch/index.html", "/tools/filter/index.html"):
-            pg = self.page(); pg.goto(self.srv.base + url); pg.wait_for_selector("#app-header header", state="attached")   # heinzPAD blendet den Kopf aus (Hardware-Panel), er ist aber da
+        for url in ("/tools/avprompt/index.html", "/tools/handbuch/index.html", "/tools/filter/index.html"):
+            pg = self.page(); pg.goto(self.srv.base + url); pg.wait_for_selector("#app-header header", state="attached")
             self.assertEqual(pg.get_attribute("html", "translate"), "no", url)
             self.assertEqual(pg.get_attribute("meta[name=google]", "content"), "notranslate", url)
             pg.close()

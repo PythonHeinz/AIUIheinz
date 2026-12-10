@@ -17,8 +17,6 @@
   {"f": "Was ist dieses Ding, das die Modelle ausführt?", "ok": ["A4"]},
   {"f": "Sieht jemand anderes, was ich schreibe?", "ok": ["A3"]},
   {"f": "Ein Gespräch von gestern anders betiteln", "ok": ["C2"]},
-  {"f": "Schlagzeug und Bass zu einem Takt zusammensetzen", "ok": ["C37"]},
-  {"f": "Mit dem Mikrofon etwas einsingen und auf eine Pad-Fläche legen", "ok": ["C36"]},
   {"f": "Wie beschreibe ich der KI, was auf dem Bild sein soll?", "ok": ["C35"]},
   {"f": "Die Seite im Browser öffnet sich nicht", "ok": ["B12", "B10", "B4"]},
   {"f": "Es gibt eine neuere Fassung, wie bekomme ich sie?", "ok": ["B11"]},

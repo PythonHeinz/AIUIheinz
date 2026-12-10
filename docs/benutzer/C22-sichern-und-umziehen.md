@@ -28,7 +28,7 @@ Vor dem Leeren von Chrome („Cookies und Websitedaten“ löscht die Daten **al
 
 ### Alles sichern und einspielen (Hub › Einrichten › Sicherung)
 
-1. Öffne im Hub `Einrichten › Sicherung`. Du siehst: den Block „Sichern“ mit einer Liste dessen, was der Browser hält (zum Beispiel „docHeinz: Bücher, Leseposition, Notizen“, „WikiHeinz: Mein Wiki …“, „heinzPAD …“, „Studio …“) mit der Anzahl der Datensätze, und den Block „Einspielen“.
+1. Öffne im Hub `Einrichten › Sicherung`. Du siehst: den Block „Sichern“ mit einer Liste dessen, was der Browser hält (zum Beispiel „docHeinz: Bücher, Leseposition, Notizen“, „WikiHeinz: Mein Wiki …“, „Studio …“) mit der Anzahl der Datensätze, und den Block „Einspielen“.
 2. Lass die Haken stehen oder nimm ab, was du nicht brauchst. „Einstellungen, Modelle, Unterhaltungen und Ergebnisse“ ist vorgewählt. „API-Schlüssel mitsichern“ ist aus; schalte es nur ein, wenn du die Datei sicher aufbewahrst.
 3. Tippe „Alles sichern“. Du siehst einen Fortschrittsbalken und danach „{n} Datensätze gesichert … Die Datei liegt im Ordner Downloads als heinz-sicherung-<Datum>.heinzbak.“ Darüber steht „Letzte Sicherung: <Datum>“.
 4. Jetzt kannst du Chrome leeren. **Vorher** prüfen: Die Datei muss im Ordner Downloads liegen; kopiere sie bei Bedarf an den PC.

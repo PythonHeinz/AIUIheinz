@@ -14,7 +14,7 @@ Die Umbenennung steht in keiner Steuerdatei als Beschluss und wurde deshalb nich
 | Hub-Kacheln und Werkzeugdaten | `tools/chat/tool.json`, `tools/dashboard/tool.json`, `tools/configs/tool.json`, `tools/configs/index.html`, `tools/setup/index.html` |
 | Seitentitel | `chat.html` (`<title>`), `dashboard.html` (Hilfetexte, z. B. `cfgHelpShort`) |
 | Gemeinsame Texte (Fundament) | `lib/shared/glocke.js`, `meldungen.js`, `seitenleiste.js`, `conversations.js`, `markdown.js`, `selection.js`, `erzeugen.js`, `bild.js`, `wissen-schalter.js`; `lib/chat/model.js`, `base.js`, `actions.js`, `state.js`, `send.js`; `lib/providers.js`, `lib/capabilities.json` |
-| Andere Werkzeuge | `tools/docheinz/ui/i18n.js`, `tools/studio/ui/i18n.js`, `tools/heinzpad/ui/i18n.js`, `tools/design/index.html` (Katalog), `tools/design/meldungen-vorschau.html` |
+| Andere Werkzeuge | `tools/docheinz/ui/i18n.js`, `tools/studio/ui/i18n.js`, `tools/design/index.html` (Katalog), `tools/design/meldungen-vorschau.html` |
 | Dokumente | `README.md`, Handbuch und Hilfetexte (Strang Handbuch, Strang Hilfe), `docs/agent/BEGRIFFE.md` (Begriffe „Heinz Chat“, „Heinz Dashboard“), Projektanweisung des Claude-Projekts (nennt beide Namen) |
 Nicht gesucht: Kommentare im Code und Tests; Test-Erwartungen mit dem alten Text müssen mitgezogen werden.
 

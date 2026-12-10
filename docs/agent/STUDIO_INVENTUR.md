@@ -1,6 +1,6 @@
 # STUDIO_INVENTUR – Bildstudio, Phase 0 (kein Bau)
 
-Strang AIUIheinz-Studio, 03.12.2026. Grundlage: `AUFTRAG_Studio.md`, `NEUES_WERKZEUG.md`, gelesen wurden `lib/shared/bild.js`, `medien.js`, `erzeugen.js`, `kosten.js`, `entwurf.js`, `lib/providers.js` (Bildteil, Plätze), `lib/capabilities.json` (`mediaPrices`, `media`), `lib/wissen/zip.js`, die Muster in `tools/heinzpad/` und `tools/filter/`. Nichts davon wurde geändert und nichts am Gerät gemessen. **Was ich nur aus dem Code weiß, steht als Befund; was ich vermute, steht als „Annahme, am Pixel zu messen“.**
+Strang AIUIheinz-Studio, 03.12.2026. Grundlage: `AUFTRAG_Studio.md`, `NEUES_WERKZEUG.md`, gelesen wurden `lib/shared/bild.js`, `medien.js`, `erzeugen.js`, `kosten.js`, `entwurf.js`, `lib/providers.js` (Bildteil, Plätze), `lib/capabilities.json` (`mediaPrices`, `media`), `lib/wissen/zip.js`, die Muster in `tools/filter/`. Nichts davon wurde geändert und nichts am Gerät gemessen. **Was ich nur aus dem Code weiß, steht als Befund; was ich vermute, steht als „Annahme, am Pixel zu messen“.**
 
 ## 1. Wiederverwendbar
 
@@ -14,7 +14,7 @@ Strang AIUIheinz-Studio, 03.12.2026. Grundlage: `AUFTRAG_Studio.md`, `NEUES_WERK
 | `lib/shared/erzeugen.js` | `kiText`, `kiMarkdown` (Kennzeichnung), Muster für Wahl, Preisanzeige und Aufruf. Die Funktion `baueErzeugen` hängt an Dashboard-Elementen (Eingabe, Sendeknopf) und passt **nicht** als Ganzes. | Nur `kiText` und `kiMarkdown`; Panel im Studio eigen. |
 | `lib/shared/bild.js` | `bildMarke`, `zeigeBilder`. `verkleinern` macht **immer JPEG, längste Seite 1280, ohne Metadaten**: für Senden gedacht. | Für Export und Bearbeiten unbrauchbar (Format und Größe nicht frei); Studio braucht eigene Canvas-Logik. Das Verkleinern für die Cloud-Vorschau (Phase 2/3) kann es mitbenutzen. |
 | `lib/shared/medien.js` (`HeinzMedien`) | Medienspeicher von Dashboard und Chat (IndexedDB `heinz`, Store `media`): `liste`, `holen`, `url`, `base64`, `legen`, `exportieren`. | Nur **lesen** (siehe 3). |
-| `lib/wissen/zip.js` (`zip([{ name, bytes }])`, ohne Kompression) | ZIP schreiben. JPEG/PNG/WebP sind schon komprimiert, ohne Kompression reicht. heinzPAD und docHeinz halten je eine eigene Kopie. | Stapelexport. Entweder Import aus `lib/wissen/` (Fundament lesend) oder, wie bei den anderen Werkzeugen, eine Kopie in `tools/studio/mod/`: **Frage an dich (Abschnitt 6, Punkt 3).** |
+| `lib/wissen/zip.js` (`zip([{ name, bytes }])`, ohne Kompression) | ZIP schreiben. JPEG/PNG/WebP sind schon komprimiert, ohne Kompression reicht. docHeinz hält eine eigene Kopie. | Stapelexport. Entweder Import aus `lib/wissen/` (Fundament lesend) oder, wie bei den anderen Werkzeugen, eine Kopie in `tools/studio/mod/`: **Frage an dich (Abschnitt 6, Punkt 3).** |
 | `lib/shared/entwurf.js` | Formularstand 12 Stunden, nur JSON, in `HeinzStore`. | Nur für Formularfelder. **Nicht** für Stapelläufe (Blobs, länger als 12 Stunden). |
 | `tools/filter/` (Lauf mit Abbruch, Fortsetzen) | Muster für Stapel mit Fortschritt. | Muster für Phase 2, Zustand dort in einer eigenen DB. |
 | Hub | `studio` steht bereits in `AREAS` (`index.html`, Zeile 99). | Nur `tool.json` von `placeholder` auf `beta`; **kein Eingriff ins Fundament nötig**. |
@@ -61,7 +61,7 @@ Phase 1 (Gerüst, Bibliothek, Formatprobe, Export, Farbe, Metadaten) und Phase 2
 
 1. **Speicher:** Variante B (eigene DB, gemeinsamer Speicher nur lesend, Kopie beim Übernehmen)? Und: Originale kopieren (Empfehlung)?
 2. **Formate:** Reichen für Phase 1a die Browserformate (JPEG, PNG, WebP, GIF, BMP, SVG, AVIF je nach Gerät), plus die **Formatprobe** am Pixel, bevor wir über HEIC, TIFF oder RAW (WASM-Bibliotheken) entscheiden?
-3. **ZIP:** Import aus `lib/wissen/zip.js` oder, wie heinzPAD und docHeinz, eine Kopie im Studio?
+3. **ZIP:** Import aus `lib/wissen/zip.js` oder, wie docHeinz, eine Kopie im Studio?
 4. **Freistellen/Objekte (Phase 4):** erst Cloud, oder zuerst ein lokales Modell messen? (Erst später fällig.)
 5. **Gestaltung:** Soll der Designer-Strang die Oberfläche (Reiter, Galerie, Bearbeitungsfenster) vor dem Bau von 1a entwerfen? Sonst baue ich 1a schlicht aus den Bausteinen des Design-Katalogs und der Designer überarbeitet es danach.
 6. **Obergrenze der Kosten je Lauf/Projekt:** Soll sie den Aufruf blockieren (laut Auftrag Pflicht im Studio)? Standardwert?

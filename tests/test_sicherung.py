@@ -30,9 +30,7 @@ SEED = """async () => {
   tx.objectStore('quellen').put({ id: 'mein-wiki', name: 'Mein Wiki', art: 'eigen' }); tx.objectStore('quellen').put({ id: 'wikipedia-de', name: 'Wikipedia', art: 'import' });
   tx.objectStore('eintraege').put({ q: 'mein-wiki', k: 'rezept', t: 'Rezept', text: 'Brot' }); tx.objectStore('eintraege').put({ q: 'wikipedia-de', k: 'berg', t: 'Berg', text: 'Fels' });
   await done(tx); db.close();
-  // heinzPAD, Studio (out-of-line keys), Filter
-  db = await open('heinz_heinzpad', 1, (d) => { d.createObjectStore('klaenge', { keyPath: 'id' }); d.createObjectStore('sets', { keyPath: 'id' }); });
-  tx = db.transaction(['klaenge', 'sets'], 'readwrite'); tx.objectStore('klaenge').put({ id: 'k1', blob: new Blob([new Uint8Array([1, 2, 3, 250])]), name: 'Kick' }); tx.objectStore('sets').put({ id: 's1', pads: ['k1', null] }); await done(tx); db.close();
+  // Studio (out-of-line keys), Filter
   db = await open('heinz_studio', 1, (d) => { ['bilder', 'meta', 'kv'].forEach((n) => d.createObjectStore(n)); });
   tx = db.transaction(['bilder', 'meta', 'kv'], 'readwrite'); tx.objectStore('bilder').put({ blob: new Blob(['PNG']) }, 'i1'); tx.objectStore('meta').put({ id: 'i1', thumb: new Blob(['T'], { type: 'image/png' }) }, 'i1'); tx.objectStore('kv').put({ $ref: 1, n: NaN }, 'doc:i1'); await done(tx); db.close();
   db = await open('heinz_filter', 1, (d) => d.createObjectStore('kv')); tx = db.transaction('kv', 'readwrite'); tx.objectStore('kv').put({ liste: ['a', 'b'], f32: new Float32Array([1.5, 2.5]), m: new Map([[1, 'x']]), s: new Set([1, 2]), u: undefined, d: new Date(5) }, ['k', 1]); await done(tx); db.close();
@@ -53,7 +51,6 @@ READ = """async () => {
   let db = await open('docheinz'); out.docStores = [...db.objectStoreNames].sort(); const b = await all(db, 'books'), f = await all(db, 'files'); out.book = b[0]; out.bookDateOk = b[0].added instanceof Date && b[0].added.getTime() === 1700000000000;
   out.file = await f[0].blob.text(); out.fileType = f[0].blob.type; out.texts = (await all(db, 'texts'))[0]; db.close();
   db = await open('heinz_wikiheinz'); out.quellen = (await all(db, 'quellen')).map((x) => x.id); out.eintraege = (await all(db, 'eintraege')).map((x) => x.t); db.close();
-  db = await open('heinz_heinzpad'); const k = (await all(db, 'klaenge'))[0]; out.klang = [...new Uint8Array(await k.blob.arrayBuffer())]; out.set = (await all(db, 'sets'))[0]; db.close();
   db = await open('heinz_studio'); out.bild = await (await all(db, 'bilder'))[0].blob.text(); const kv = await all(db, 'kv'); out.kv = { ref: kv[0].$ref, nan: Number.isNaN(kv[0].n) }; out.thumb = (await all(db, 'meta'))[0].thumb.type; db.close();
   db = await open('heinz_filter'); const v = (await all(db, 'kv'))[0];
   out.filter = { liste: v.liste, f32: Array.from(v.f32), f32cls: v.f32.constructor.name, m: Array.from(v.m), s: Array.from(v.s), hasU: 'u' in v, u: v.u === undefined, d: v.d.getTime() }; db.close();
@@ -146,7 +143,6 @@ class SicherungTest(unittest.TestCase):
         self.assertEqual(r["texts"]["chapters"], ["eins", "zwei"])
         self.assertEqual(r["docStores"], ["books", "files", "texts"])      # no dictionary stores
         self.assertEqual(r["quellen"], ["mein-wiki"]); self.assertEqual(r["eintraege"], ["Rezept"])
-        self.assertEqual(r["klang"], [1, 2, 3, 250]); self.assertEqual(r["set"]["pads"], ["k1", None])
         self.assertEqual(r["bild"], "PNG"); self.assertEqual(r["thumb"], "image/png")
         self.assertEqual(r["kv"], {"ref": 1, "nan": True})                 # key `$ref` and NaN survive
         f = r["filter"]

@@ -13,7 +13,7 @@ const D = {
         hLoad: 'Restore', loadHelp: 'Pick a backup file. What is in it is added to what is here: entries with the same name are overwritten, nothing is deleted.', pick: 'Choose backup file',
         info: 'Backup of {d}', restore: 'Restore', sure: 'Really restore?', loading: 'Restoring …', restored: 'Restored {n} records{k}. Open the tools again to see them.', plusKeys: ' and {k} settings', bad: 'This file is not a backup of this app.', cut: 'This backup is incomplete (the file was cut off). Nothing was changed.',
         full: 'The browser storage is full. Free some space and try again.', skipped: 'Skipped: {l}',
-        n_heinz: 'Images from Chat and Dashboard', n_docheinz: 'docHeinz: books, reading positions, notes', n_heinz_wikiheinz: 'WikiHeinz: My Wiki and imported manuals', n_heinz_heinzpad: 'heinzPAD: sounds and pad sets', n_heinz_studio: 'Studio: images and work states', n_heinz_filter: 'Filter: inputs and results',
+        n_heinz: 'Images from Chat and Dashboard', n_docheinz: 'docHeinz: books, reading positions, notes', n_heinz_wikiheinz: 'WikiHeinz: My Wiki and imported manuals', n_heinz_studio: 'Studio: images and work states', n_heinz_filter: 'Filter: inputs and results',
         rec: '{n} records', help: 'Help' },
     de: { sub: 'sicherung', ttl: 'Sicherung',
         intro: 'Chrome löscht die Daten aller lokalen Seiten, wenn du „Cookies und Websitedaten“ leerst. Diese Seite packt alles, was die Werkzeuge im Browser halten (Bücher, Mein Wiki, Pads, Bilder, Einstellungen, Unterhaltungen), in eine Datei und spielt sie wieder ein. Lass die Datei auf dem Handy oder kopiere sie an den PC. Mit einer Sicherung kannst du Chrome jederzeit leeren.',
@@ -22,7 +22,7 @@ const D = {
         hLoad: 'Einspielen', loadHelp: 'Wähle eine Sicherungsdatei. Der Inhalt kommt zu dem dazu, was hier schon liegt: Einträge mit gleichem Namen werden überschrieben, nichts wird gelöscht.', pick: 'Sicherungsdatei wählen',
         info: 'Sicherung vom {d}', restore: 'Einspielen', sure: 'Wirklich einspielen?', loading: 'Spiele ein …', restored: '{n} Datensätze eingespielt{k}. Öffne die Werkzeuge neu, dann sind sie da.', plusKeys: ' und {k} Einstellungen', bad: 'Diese Datei ist keine Sicherung dieser App.', cut: 'Diese Sicherung ist unvollständig (die Datei wurde abgeschnitten). Es wurde nichts verändert.',
         full: 'Der Browserspeicher ist voll. Schaffe Platz und versuche es erneut.', skipped: 'Übersprungen: {l}',
-        n_heinz: 'Bilder aus Chat und Dashboard', n_docheinz: 'docHeinz: Bücher, Leseposition, Notizen', n_heinz_wikiheinz: 'WikiHeinz: Mein Wiki und importierte Handbücher', n_heinz_heinzpad: 'heinzPAD: Klänge und Pad-Sets', n_heinz_studio: 'Studio: Bilder und Arbeitsstände', n_heinz_filter: 'Filter: Eingaben und Ergebnisse',
+        n_heinz: 'Bilder aus Chat und Dashboard', n_docheinz: 'docHeinz: Bücher, Leseposition, Notizen', n_heinz_wikiheinz: 'WikiHeinz: Mein Wiki und importierte Handbücher', n_heinz_studio: 'Studio: Bilder und Arbeitsstände', n_heinz_filter: 'Filter: Eingaben und Ergebnisse',
         rec: '{n} Datensätze', help: 'Hilfe' }
 };
 const t = (k, v) => Heinz.t(D, k, v);

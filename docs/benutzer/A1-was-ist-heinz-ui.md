@@ -25,7 +25,7 @@ Für Menschen, die private, lokale KI auf dem Handy ausprobieren und im Alltag n
 - **Chat:** eine ruhige Seite zum Chatten mit dem Modell.
 - **Dashboard:** die Werkbank. Hier wählst du Modell und Engine, stellst Person, Prompt, Ton und Laufzeit ein, misst das Tempo und speicherst Einstellungen als Konfiguration.
 - **Hub:** die Startseite, von der aus du alles erreichst: Chat, Werkzeuge und Einrichten (zum Beispiel die Verwaltung der Konfigurationen).
-- **Werkzeuge:** kleine Helfer, zum Beispiel ein eBook-Reader (docHeinz), ein Wissensnachschlagewerk (WikiHeinz), ein Konverter (Convert2), ein Bildstudio, eine Tabelle zum Fragen (Sheet), ein Prompt-Assistent (AVprompt) und ein Soundboard (heinzPAD). Jedes hat ein eigenes Kapitel im Teil „Werkzeuge“ des Aufgabenindex.
+- **Werkzeuge:** kleine Helfer, zum Beispiel ein eBook-Reader (docHeinz), ein Wissensnachschlagewerk (WikiHeinz), ein Konverter (Convert2), ein Bildstudio, eine Tabelle zum Fragen (Sheet) und ein Prompt-Assistent (AVprompt). Jedes hat ein eigenes Kapitel im Teil „Werkzeuge“ des Aufgabenindex.
 
 ## Was du brauchst
 

@@ -12,7 +12,7 @@ INCIheinz (eigenständige App, Pages-Adresse) bleibt beim Browserspeicher; dort 
 1. **Modelle und Zuweisungen:** Auswahl je Modus/Werkzeug, eigene Engines (`heinz_engines`, Schlüssel getrennt und nur auf dem Gerät), Einstellungen (`heinz_settings`), Presets, Wissensschalter.
 2. **eBooks (docHeinz):** Bibliothek, Dateien, Leseposition, Notizen, Lesezeichen; die Bücher selbst als Dateien unter `data/` (nicht als Blob im Browser), der Browser holt sie über den Server.
 3. **Unterhaltungen, Ergebnisse, Postfach:** wie bisher aus `HeinzStore`, aber mit dem Server als Hauptablage.
-4. **Eigenes aus WikiHeinz („Mein Wiki“), heinzPAD (Pads, Muster), Sheet-Listen.**
+4. **Eigenes aus WikiHeinz („Mein Wiki“), Sheet-Listen.**
 Nicht: Wikipedia-Import als Browserdatenbank (Variante B liest die ZIM auf dem Server; Variante A ist neu erzeugbar), API-Schlüssel in Sicherungsdateien (Datenschutz).
 
 ## Schritte

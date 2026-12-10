@@ -3,7 +3,7 @@
 Angelegt 10.12.2026 im Root-Strang nach Wunsch des Entwicklers (11:12). Startsatz: „AIUIheinz-Tests: nach `docs/agent/AUFTRAG_Testaufteilung.md`.“ **Berührt das Fundament** (`tests/run_all.sh`, Regeln in `UEBERGABE.md`): läuft allein, kein anderer Strang gleichzeitig am Fundament; **nach** `AUFTRAG_Musik_Entfernen.md` starten (die Musik-Apps sind dann schon aus den Tests).
 
 ## Anlass
-Wer an Modellen oder Konfigurationen arbeitet, lässt mit `bash tests/run_all.sh` auch die Tests aller Werkzeuge laufen (zum Beispiel INCIheinz, docHeinz, Studio; bis 10.12.2026 auch heinzPAD, ReHeinz, tunaHeinz). Das kostet Zeit und prüft nichts, was die Änderung berühren kann.
+Wer an Modellen oder Konfigurationen arbeitet, lässt mit `bash tests/run_all.sh` auch die Tests aller Werkzeuge laufen (zum Beispiel INCIheinz, docHeinz, Studio). Das kostet Zeit und prüft nichts, was die Änderung berühren kann.
 
 ## Ziel
 Drei Läufe:

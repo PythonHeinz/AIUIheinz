@@ -335,22 +335,6 @@ Importgraph: keine Kreise; Module anderer Werkzeuge werden nicht importiert (Ins
 **Server-Seite von WikiHeinz (Variante B, seit 26.11.2026):** `wikizim.py` (Projektstamm, nur Standardbibliothek, bei zstd-ZIM zusätzlich `zstandard`) liest die ZIM-Datei nur lesend (mmap): `Zim` (Kopf, Binärsuche nach Adresse, Weiterleitungen, Cluster unkomprimiert/xz/zstd, kleiner Cluster-Zwischenspeicher), `zerlege(titel, html)` und `artikel(zim, titel)` → `{titel, intro, abschnitte: [{h, text}], infobox: [[Name, Wert]], zeichen}`, `finde_zim`. `server.py` nutzt es lazy: `GET /api/wiki/status` und `GET /api/wiki/artikel?titel=…` (Titel höchstens 200 Zeichen, kein Pfad vom Client; Datei: `--zim`, `HEINZ_ZIM` oder die erste `*.zim` in `data/wiki/`); `/wikizim.py` wird nicht ausgeliefert. Tests: `tests/test_wikizim.py` (Zerlegen, Leser, Endpunkte mit Mini-ZIM aus `tests/zimbau.py`).
 
 
-## Werkzeug tunaHeinz (`tools/tunaheinz/`, seit 03.12.2026)
-
-Gitarrentuner, Insel nach `docs/agent/NEUES_WERKZEUG.md`; Beschreibung `docs/TUNAHEINZ.md`. Seite `index.html` lädt `main.js` als einziges Modul. Flach im Werkzeugordner, Importe nur nach unten, keine Kreise; nur `base.js` greift auf das Fundament zu (`window.Heinz`, `../../lib/store.js`).
-
-| Datei | Inhalt | Importiert |
-|---|---|---|
-| `base.js` | Brücke: `Heinz`, `HeinzStore`, `$` | `../../lib/store.js` |
-| `dsp.js` | Rechenteil der Tonerkennung (YIN, Detector, Zonen), kein Browser, Node-testbar | nichts |
-| `i18n.js` | Texte EN/DE (`D`, `t`, `pick`) | `base.js` |
-| `instruments.js` | Instrumentendaten laden, prüfen, Frequenzen und Beschriftung | `i18n.js` |
-| `audio.js` | Mikrofon und Takt (`Audio.start/stop/configure/onReading/onState`) | `dsp.js` |
-| `display.js` | Anzeige (Skala, Nadel, LED, Kopfplatte, Themen) | `base.js`, `i18n.js`, `dsp.js`, `instruments.js` |
-| `main.js` | Einstieg: Zustand, Einstellungen (`heinz_tunaheinz_*`), Verdrahtung | alle |
-
-Daten: `instruments/*.json`, Schriften `fonts/`, Holzfoto `img/`, Stil `tunaheinz.css` (Klassen `tn-*`).
-
 ## Werkzeug AVprompt (`tools/avprompt/`, seit 01.12.2026)
 
 Eigene Insel (Auftrag `docs/agent/AUFTRAG_AVprompt.md`, Bericht `docs/AVPROMPT_QUELLEN.md`). `mod/bauen.js` kennt die Oberfläche nicht, `ui/` importiert nur Dateien des eigenen Ordners. Daten in `data/` (Katalog, Quellen, Profile), geprüft von `pruefen.py`. Kein Netz, kein Sprachmodell. Speicher: HeinzStore `heinz_avprompt_zustand`, `_looks`, `_eigene`.
