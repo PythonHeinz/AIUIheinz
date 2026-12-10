@@ -12,15 +12,22 @@ ReHeinz ist eine **native Android-App** mit eigenem Repo `PythonHeinz/ReHeinz338
 3. Erwähnungen in `README.md`, `NOTICE`, `STAND.md` (Zeile AIUIheinz-ReHeinz „ausgelagert“).
 
 ## Teil 2: heinzPAD
-heinzPAD (576 KB) hat **eine Verbindung zum Hub**, die die Auslagerung berührt:
-- **KI-Klänge** (`tools/heinzpad/mod/erzeugen.js`): Erzeugen über einen Cloud-Anbieter mit Google-Schlüssel, nur mit „Online erlauben“, Preis vorab (`lib/providers.js`, `lib/shared/kosten.js`). Das ist kein lokales Modell. In der eigenen App braucht es eine **eigene, kleine Anbieterschicht** (nur diese Funktion), keinen Import aus diesem Repo. **Entscheidung des Entwicklers:** KI-Klänge in der eigenen App behalten (eigener Schlüssel in der App, Online-Haken dort) oder zunächst weglassen?
-- **Sicherung** (`tools/sicherung/`): sichert die Datenbank `heinz_heinzpad` (Klänge, Sets). Die PWA hat einen anderen Ursprung; ihre Daten (Klänge, Aufnahmen, Sets) wandern nicht von selbst. **Export und Import** (Datei) in der Hub-Fassung und in der neuen App vorsehen, **bevor** die Hub-Fassung entfällt, sonst gehen deine Klänge verloren. Hier prüfen, dass `tests/test_sicherung.py` danach ohne heinzPAD grün ist.
-- Weitere Verweise: `tests/test_modelle.py` (Seitenliste), `tests/test_heinzpad*.py`, `docs/HEINZPAD_*.md`, `docs/benutzer/C36`, `C42`, `docs/agent/AUFTRAG_Soundboard.md`.
+Entscheidungen des Entwicklers (10.12.2026, 11:18): **Erst auslagern, dann weiter.** In der ausgelagerten App gibt es vorerst **keine KI-Klänge**; Klänge und Sets in der Hub-Fassung sind Testdaten und dürfen verloren gehen (**kein Export und Import nötig**). Die App funktioniert nach seinen Worten noch nicht gut; die Auslagerung ändert die Funktion nicht, sie verschiebt sie nur.
+- **KI-Klänge entfernen** (`tools/heinzpad/mod/erzeugen.js` und die Stellen in `ui/muster.js`, `ui/editor.js`, die `lib/providers.js` und `lib/shared/kosten.js` einbinden): in der neuen App den Knopf und den Code dafür **weglassen**, nicht umbauen. Kein Import aus diesem Repo; die App hat keine Anbieterschicht und macht keine Netzanfrage. Das Nachrüsten steht als eigene Aufgabe unten.
+- **Sicherung** (`tools/sicherung/`): sichert die Datenbank `heinz_heinzpad`; nach dem Entfernen die Einträge dafür aus Sicherung und `tests/test_sicherung.py` nehmen (Test bleibt grün ohne heinzPAD).
+- Weitere Verweise: `tests/test_modelle.py` (Seitenliste), `tests/test_heinzpad*.py`, `docs/HEINZPAD_*.md`, `docs/benutzer/C36`, `C42`, `docs/agent/AUFTRAG_Soundboard.md`, `docs/SCHNITTSTELLEN.md` (Abschnitt zu Klang-Anbietern, falls vorhanden: nach `docs/archiv/` oder in das neue Repo).
 
-Arbeitsschritte wie `AUFTRAG_Auslagern_Tuner.md` (Vergleich, Lösen vom Hub, PWA, Einstellungen und Daten übernehmen, hier entfernen nach Freigabe, Hilfe-Index, Tests, Doku), dazu: **neues Repo** `PythonHeinz/heinzPAD` anlegen lässt der Entwickler (oder gibt dem Strang Zugriff); Lizenz und Name des Repos legt er fest.
+Arbeitsschritte wie `AUFTRAG_Auslagern_Tuner.md` (Vergleich, Lösen vom Hub, PWA, hier entfernen nach Freigabe, Hilfe-Index, Tests, Doku). **Neues Repo** `PythonHeinz/heinzPAD` legt der Entwickler an (oder gibt dem Strang Zugriff); Lizenz und Name legt er fest.
+
+## Später: eigene Aufgabe „KI-Klänge in heinzPAD wieder anbinden“ (nicht Teil dieses Auftrags)
+Wunsch des Entwicklers (10.12.2026): In der **eigenständigen** heinzPAD-App ein Menüpunkt, in dem man den **API-Schlüssel eines Cloud-Modells** eingibt, damit KI-Klänge wieder erzeugt werden können. Eckpunkte für den späteren Auftrag, im neuen Repo und mit eigener kleiner Anbieterschicht:
+- Schlüssel nur auf dem Gerät speichern (nie ins Repo, nie in eine Sicherung), Eingabe und Löschen im Menü.
+- Vor jeder Erzeugung Preis oder Kostenrahmen anzeigen und bestätigen lassen; ohne Schlüssel kein Knopf „KI-Klang“.
+- Der bisherige Ablauf (`mod/erzeugen.js`, Google-Anbieter, Kostenanzeige) in `AUFTRAG_Soundboard.md` und `docs/HEINZPAD_PHASE0.md` als Vorlage lesen; Anbieterdoku vorher prüfen (Preise, Formate).
+- Wird in der Strangtabelle von `STAND.md` als offene Aufgabe geführt, Start erst nach der Auslagerung.
 
 ## Handytest (nur der Entwickler)
-ReHeinz-Release öffnen (unverändert). heinzPAD: Daten aus der Hub-Fassung exportieren, in der PWA importieren, Klänge abspielen, offline öffnen, Update einspielen; KI-Klang nur mit eigenem Schlüssel und Haken.
+ReHeinz-Release öffnen (unverändert). heinzPAD: PWA installieren, eigene Klänge importieren und abspielen, offline öffnen, Update einspielen. Kein KI-Knopf mehr (bewusst).
 
 ## Nicht tun
-Nichts entfernen, bevor Export, Import und eigene App laufen und der Entwickler freigibt. `lib/providers.js` nicht ändern. Keine externen Verweise im Hub.
+Nichts entfernen, bevor die eigene App läuft und der Entwickler freigibt. `lib/providers.js` nicht ändern. Keine externen Verweise im Hub.
