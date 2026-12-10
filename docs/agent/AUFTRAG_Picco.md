@@ -19,7 +19,7 @@ Der BOOX Picco (E-Ink-Reader, ESP32-S3, 480 × 800 Touch, BLE 5) wird zum **Dash
 
 ## Stand 10.12.2026
 - Am Gerät bestätigt: v0 (Text, Liste, Umlaute), v0.2 (Seiten je Titel, Löschen, Symbol vor „Dashboard“), v0.3 (Abhaken per Touch, Rückmeldung an die App), v0.3.1 geflasht (Absturz beim Zurück: NimBLE löschte einen internen Timer, jetzt nur gestoppt).
-- In Arbeit: Firmware v0.4 nach Wünschen des Entwicklers: Dashboard zeigt zuerst eine Übersicht (Einkaufsliste, darunter die Notizen nach Titel, Zurück führt zur Übersicht), Scrollen statt buchartigem Blättern, deutlich größere Kästchen und Schrift auf der Liste (ganze Zeile tippbar), Hinweis „Bluetooth aus, tippen zum Verbinden“ wird wirklich gezeichnet.
+- Firmware v0.4 geflasht 10.12.2026 02:30 (lokaler Commit `0f9b00ec`), am Gerät noch nicht getestet: Übersicht zuerst (Einkauf oben, darunter Notizen mit Empfangszeit; Zurück → Übersicht, zweites Zurück → Menü), Scrollen um etwa zwei Drittel Bildschirm mit Balken rechts statt Seitenanzeige, Einkaufsliste 18 pt mit großen Kästchen (ganze Zeile tippbar), Hinweis „Bluetooth: off (tap here to connect)“ wird gezeichnet und schaltet per Tipp wieder ein. Schriftgröße und Scrollweite sind leicht anpassbar.
 - App: mehrere Notizen und „Alles senden“ gebaut, nur simuliert getestet.
 
 ## Regeln für den Strang
