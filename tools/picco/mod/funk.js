@@ -1,12 +1,15 @@
 /* tools/picco/mod/funk.js – Web Bluetooth zum Picco. Nur Chrome (Android, Desktop) in sicherem Kontext (localhost zählt).
  * Kein Netz: Bluetooth geht direkt vom Handy zum Picco. Die Geräteauswahl öffnet Chrome; sie braucht einen Tipp des Nutzers.
  *   verfuegbar()                 -> 'ok' | 'kein-bluetooth' | 'unsicher'
- *   verbinde(beiStatus, beiTrennung, beiHaken) -> Promise<{ name }>   beiHaken(text) ab Firmware v0.3 (am Picco abgehakte Artikel)
+ *   verbinde(beiStatus, beiTrennung, beiHaken, beiAktion) -> Promise<{ name, abgleich }>   beiHaken(text) ab Firmware v0.3 (am Picco abgehakte Artikel),
+ *                                beiAktion(text) ab v0.5 (Tipp am Picco); abgleich = true, wenn der Picco Inhalt und Steuerung kennt (v0.5)
  *   sende(rahmenListe, beiFortschritt) -> Promise
+ *   inhalt() -> Promise<string|null>   Inhaltsliste des Picco (v0.5), null bei älterer Firmware
+ *   steuere(bytes) -> Promise<boolean> Befehl schreiben (v0.5), false bei älterer Firmware
  *   trenne() */
-import { DIENST, TEXT, STATUS, HAKEN } from './rahmen.js';
+import { DIENST, TEXT, STATUS, HAKEN, STEUER, INHALT, AKTION } from './rahmen.js';
 
-let geraet = null, textChar = null;
+let geraet = null, textChar = null, steuerChar = null, inhaltChar = null;
 
 export function verfuegbar() {
     if (!globalThis.isSecureContext) return 'unsicher';
@@ -14,10 +17,10 @@ export function verfuegbar() {
 }
 export function verbunden() { return !!(geraet && geraet.gatt && geraet.gatt.connected && textChar); }
 
-export async function verbinde(beiStatus, beiTrennung, beiHaken) {
+export async function verbinde(beiStatus, beiTrennung, beiHaken, beiAktion) {
     if (!geraet) {
         geraet = await navigator.bluetooth.requestDevice({ filters: [{ services: [DIENST] }, { namePrefix: 'Picco' }], optionalServices: [DIENST] });
-        geraet.addEventListener('gattserverdisconnected', () => { textChar = null; if (beiTrennung) beiTrennung(); });
+        geraet.addEventListener('gattserverdisconnected', () => { textChar = steuerChar = inhaltChar = null; if (beiTrennung) beiTrennung(); });
     }
     const server = await geraet.gatt.connect();
     const dienst = await server.getPrimaryService(DIENST);
@@ -39,7 +42,16 @@ export async function verbinde(beiStatus, beiTrennung, beiHaken) {
             h.addEventListener('characteristicvaluechanged', () => { lies().catch(() => {}); });
         } catch (e) { /* ältere Firmware ohne Haken */ }
     }
-    return { name: geraet.name || 'Picco' };
+    try { steuerChar = await dienst.getCharacteristic(STEUER); inhaltChar = await dienst.getCharacteristic(INHALT); }
+    catch (e) { steuerChar = inhaltChar = null; /* Firmware vor v0.5: kein Abgleich */ }
+    if (beiAktion) {
+        try {
+            const a = await dienst.getCharacteristic(AKTION);
+            await a.startNotifications();
+            a.addEventListener('characteristicvaluechanged', (e) => beiAktion(new TextDecoder().decode(e.target.value)));
+        } catch (e) { /* Firmware vor v0.5 */ }
+    }
+    return { name: geraet.name || 'Picco', abgleich: !!(steuerChar && inhaltChar) };
 }
 
 export async function sende(rahmenListe, beiFortschritt) {
@@ -50,5 +62,15 @@ export async function sende(rahmenListe, beiFortschritt) {
     }
 }
 
-export function trenne() { if (geraet && geraet.gatt && geraet.gatt.connected) geraet.gatt.disconnect(); textChar = null; }
+export async function inhalt() {
+    if (!verbunden() || !inhaltChar) return null;
+    return new TextDecoder().decode(await inhaltChar.readValue());
+}
+export async function steuere(bytes) {
+    if (!verbunden() || !steuerChar) return false;
+    await steuerChar.writeValueWithResponse(bytes);
+    return true;
+}
+
+export function trenne() { if (geraet && geraet.gatt && geraet.gatt.connected) geraet.gatt.disconnect(); textChar = steuerChar = inhaltChar = null; }
 export function vergiss() { trenne(); geraet = null; }

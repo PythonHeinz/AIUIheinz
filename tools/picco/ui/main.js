@@ -1,7 +1,7 @@
 /* tools/picco/ui/main.js – Einstieg der Sendeseite: Texte EN/DE, Gerät verbinden, Text als Rahmen senden, Entwurf sichern. */
 import { HeinzStore } from '../../../lib/store.js';
 import { entwurfLesen, entwurfLoeschen } from '../../../lib/shared/entwurf.js';
-import { baueText, zerlege, zeitText, leseStatus, MAX_BYTES } from '../mod/rahmen.js';
+import { baueText, zerlege, zeitText, leseStatus, MAX_BYTES, leseInhalt, abgleich, uhrBefehl, leseAktion, titelVon, idFuerTitel } from '../mod/rahmen.js';
 import * as funk from '../mod/funk.js';
 import * as L from '../mod/liste.js';
 import * as N from '../mod/notizen.js';
@@ -20,7 +20,8 @@ const D = {
         rNotizen: 'Notes', notizName: 'Note', neueNotiz: 'New note', keineNotiz: 'No notes yet. Each note becomes its own page on the Picco.', zurueck: '‹ All notes',
         ohneText: '(empty)', maxNotizen: 'At most {n} notes fit on the Picco.', entfernen: 'Remove note from the phone', entfernenSicher: 'Tap again to remove “{t}”',
         fLeer: 'The note needs a title.', fReserviert: '“{t}” is the shopping list page on the Picco. Choose another title.', fDoppelt: 'Another note already has this title. On the Picco each title is one page.',
-        alles: 'Send everything (list + {n} notes)', notizLoeschen: 'Delete “{t}”', loeschenKurz: 'Delete', notizWeg: 'Note “{t}” deleted.', notizWegPicco: 'Note “{t}” deleted, also on the Picco.', langTipp: 'Tap a note to edit it, press and hold to delete it.', allesSendet: 'Sending page {n} of {m}…', allesFertig: '{n} pages sent at {t}.'
+        alles: 'Send everything (list + {n} notes)', notizLoeschen: 'Delete “{t}”', loeschenKurz: 'Delete', notizWeg: 'Note “{t}” deleted.', notizWegPicco: 'Note “{t}” deleted, also on the Picco.', langTipp: 'Tap a note to edit it, press and hold to delete it.', allesSendet: 'Sending page {n} of {m}…', allesFertig: '{n} pages sent at {t}.',
+        abgleicht: 'Syncing: page {n} of {m}…', abgleichFertig: 'Synced at {t}: {n} page(s) sent, {m} deleted.', aktuell: 'Picco is up to date ({t}).', stUhr: 'clock set'
     },
     de: {
         sub: 'Picco', kein: 'Picco nicht verbunden', getrennt: 'Bluetooth: nicht verbunden', verbindet: 'Verbinde…', verbunden: 'Bluetooth: verbunden',
@@ -35,18 +36,19 @@ const D = {
         rNotizen: 'Notizen', notizName: 'Notiz', neueNotiz: 'Neue Notiz', keineNotiz: 'Noch keine Notizen. Jede Notiz wird am Picco eine eigene Seite.', zurueck: '‹ Alle Notizen',
         ohneText: '(leer)', maxNotizen: 'Mehr als {n} Notizen passen nicht auf den Picco.', entfernen: 'Notiz am Handy entfernen', entfernenSicher: 'Nochmal tippen: „{t}“ entfernen',
         fLeer: 'Die Notiz braucht einen Titel.', fReserviert: '„{t}“ ist am Picco die Seite der Einkaufsliste. Bitte anderen Titel wählen.', fDoppelt: 'Eine andere Notiz hat schon diesen Titel. Am Picco ist jeder Titel eine Seite.',
-        alles: 'Alles senden (Liste + {n} Notizen)', notizLoeschen: '„{t}“ löschen', loeschenKurz: 'Löschen', notizWeg: 'Notiz „{t}“ gelöscht.', notizWegPicco: 'Notiz „{t}“ gelöscht, auch am Picco.', langTipp: 'Notiz antippen zum Bearbeiten, lange drücken zum Löschen.', allesSendet: 'Sende Seite {n} von {m}…', allesFertig: '{n} Seiten gesendet um {t}.'
+        alles: 'Alles senden (Liste + {n} Notizen)', notizLoeschen: '„{t}“ löschen', loeschenKurz: 'Löschen', notizWeg: 'Notiz „{t}“ gelöscht.', notizWegPicco: 'Notiz „{t}“ gelöscht, auch am Picco.', langTipp: 'Notiz antippen zum Bearbeiten, lange drücken zum Löschen.', allesSendet: 'Sende Seite {n} von {m}…', allesFertig: '{n} Seiten gesendet um {t}.',
+        abgleicht: 'Abgleich: Seite {n} von {m}…', abgleichFertig: 'Abgeglichen um {t}: {n} Seite(n) gesendet, {m} gelöscht.', aktuell: 'Picco ist aktuell ({t}).', stUhr: 'Uhr gestellt'
     }
 };
 const $ = (id) => document.getElementById(id);
-const S = { menue: null, scharf: false, wegScharf: false, name: '', status: '', verbunden: false, beschaeftigt: false, ergebnis: null, reiter: 'liste', liste: [], notizen: [], offen: null };
-const LISTE = 'heinz_picco_liste', REITER = 'heinz_picco_reiter', NOTIZEN = 'heinz_picco_notizen';
+const S = { abgleich: false, gesendet: [], menue: null, scharf: false, wegScharf: false, name: '', status: '', verbunden: false, beschaeftigt: false, ergebnis: null, reiter: 'liste', liste: [], notizen: [], offen: null };
+const LISTE = 'heinz_picco_liste', REITER = 'heinz_picco_reiter', NOTIZEN = 'heinz_picco_notizen', GESENDET = 'heinz_picco_gesendet';
 const RESERVIERT = [D.en.listeTitel, D.de.listeTitel];
 const t = (k, v) => Heinz.t(D, k, v);
 
 function statusText() {
     if (!S.status) return '';
-    const st = leseStatus(S.status), z = { bereit: t('stBereit'), empfangen: t('stEmpfangen'), geloescht: t('stGeloescht') }[st.zustand] || st.zustand;
+    const st = leseStatus(S.status), z = { bereit: t('stBereit'), empfangen: t('stEmpfangen'), geloescht: t('stGeloescht'), 'uhr-gestellt': t('stUhr') }[st.zustand] || st.zustand;
     return [z, st.akku === null ? '' : t('akku', { a: st.akku })].filter(Boolean).join(' · ');
 }
 const offeneNotiz = () => S.reiter === 'text' ? S.notizen.find((n) => n.id === S.offen) || null : null;
@@ -58,7 +60,7 @@ async function loeschen() {
     if (!titel) { S.ergebnis = { k: 'ohneTitel' }; return zeige(); }
     if (!S.scharf) { S.scharf = true; zeige(); setTimeout(() => { S.scharf = false; zeige(); }, 4000); return; }
     S.scharf = false; S.beschaeftigt = 'sende'; zeige();
-    try { await funk.sende(zerlege(baueText({ titel, text: '', zeit: '' }))); S.ergebnis = { k: 'geloescht', v: { t: titel } }; }
+    try { await funk.sende(zerlege(baueText({ titel, text: '', zeit: '' }))); merke(titel, true); S.ergebnis = { k: 'geloescht', v: { t: titel } }; }
     catch (e) { S.ergebnis = { k: 'fehler', v: { e: (e && e.message) || String(e) } }; }
     S.beschaeftigt = false; zeige();
 }
@@ -112,7 +114,7 @@ async function notizLoeschen(id) {
     S.ergebnis = { k: 'notizWeg', v: { t: n.titel.trim() || '–' } }; zeige();
     if (!amPicco) return;
     S.beschaeftigt = 'sende'; zeige();
-    try { await funk.sende(zerlege(baueText({ titel: n.titel, text: '', zeit: '' }))); S.ergebnis = { k: 'notizWegPicco', v: { t: n.titel.trim() } }; }
+    try { await funk.sende(zerlege(baueText({ titel: n.titel, text: '', zeit: '' }))); merke(n.titel, true); S.ergebnis = { k: 'notizWegPicco', v: { t: n.titel.trim() } }; }
     catch (e) { S.ergebnis = { k: 'fehler', v: { e: (e && e.message) || String(e) } }; }
     S.beschaeftigt = false; zeige();
 }
@@ -139,13 +141,37 @@ function entfernen() {
     if (!S.wegScharf) { S.wegScharf = true; zeige(); setTimeout(() => { S.wegScharf = false; zeige(); }, 4000); return; }
     speichereNotizen(N.entferne(S.notizen, n.id)); zurNotizliste();
 }
+/* Titel, die die App an den Picco geschickt hat: nur solche löscht der Abgleich dort wieder. */
+function merke(titel, weg = false) {
+    const id = idFuerTitel(titel), ohne = S.gesendet.filter((x) => idFuerTitel(x) !== id);
+    S.gesendet = weg ? ohne : ohne.concat([String(titel).trim()]);
+    HeinzStore.set(GESENDET, S.gesendet);
+}
+/* Abgleich (Firmware ab v0.5): nur Neues und Geändertes senden, von der App früher gesendete und hier gelöschte Seiten am Picco löschen. */
+async function abgleichen() {
+    if (!S.verbunden || !S.abgleich || S.beschaeftigt) return;
+    S.beschaeftigt = 'sende'; zeige();
+    try {
+        const r = abgleich(allePaket(), leseInhalt(await funk.inhalt()), S.gesendet);
+        const auftraege = r.senden.map((n) => ({ titel: titelVon(n), rahmen: zerlege(n), weg: false }))
+            .concat(r.loeschen.map((x) => ({ titel: x, rahmen: zerlege(baueText({ titel: x, text: '', zeit: '' })), weg: true })));
+        for (let i = 0; i < auftraege.length; i++) {
+            S.ergebnis = { k: 'abgleicht', v: { n: i + 1, m: auftraege.length } }; zeige();
+            await funk.sende(auftraege[i].rahmen);
+            merke(auftraege[i].titel, auftraege[i].weg);
+        }
+        const uhr = zeitText(new Date()).split(' ')[1];
+        S.ergebnis = auftraege.length ? { k: 'abgleichFertig', v: { t: uhr, n: r.senden.length, m: r.loeschen.length } } : { k: 'aktuell', v: { t: uhr } };
+    } catch (e) { S.ergebnis = { k: 'fehler', v: { e: (e && e.message) || String(e) } }; }
+    S.beschaeftigt = false; zeige();
+}
 async function allesSenden() {
     const seiten = allePaket(); if (!seiten.length) return;
     let pakete;
     try { pakete = seiten.map((x) => zerlege(x)); } catch (e) { S.ergebnis = { k: 'zuLang', v: { b: e.bytes, max: MAX_BYTES } }; return zeige(); }
     S.beschaeftigt = 'sende'; zeige();
     try {
-        for (let i = 0; i < pakete.length; i++) { S.ergebnis = { k: 'allesSendet', v: { n: i + 1, m: pakete.length } }; zeige(); await funk.sende(pakete[i]); }
+        for (let i = 0; i < pakete.length; i++) { S.ergebnis = { k: 'allesSendet', v: { n: i + 1, m: pakete.length } }; zeige(); await funk.sende(pakete[i]); merke(titelVon(seiten[i])); }
         S.ergebnis = { k: 'allesFertig', v: { n: pakete.length, t: zeitText(new Date()).split(' ')[1] } };
     } catch (e) { S.ergebnis = { k: 'fehler', v: { e: (e && e.message) || String(e) } }; }
     S.beschaeftigt = false; zeige();
@@ -204,14 +230,15 @@ function zeige() {
 }
 
 async function verbinden() {
-    if (S.verbunden) { funk.vergiss(); S.verbunden = false; S.status = ''; return zeige(); }
+    if (S.verbunden) { funk.vergiss(); S.verbunden = false; S.abgleich = false; S.status = ''; return zeige(); }
     S.beschaeftigt = 'verbinde'; S.ergebnis = null; zeige();
     try {
         const g = await funk.verbinde((st) => { S.status = st; zeige(); }, () => { S.verbunden = false; S.status = ''; zeige(); }, (namen) => {
             const r = L.hakenVomPicco(S.liste, namen);
             if (r.neu) { S.ergebnis = { k: 'hakenNeu', v: { n: r.neu } }; speichereListe(r.liste); }
-        });
-        S.name = g.name; S.verbunden = true;
+        }, (roh) => { if (leseAktion(roh).aktion === 'abgleich') abgleichen(); });
+        S.name = g.name; S.verbunden = true; S.abgleich = !!g.abgleich;
+        if (S.abgleich) { try { await funk.steuere(uhrBefehl()); } catch (e) { /* Uhr ist eine Zugabe */ } S.beschaeftigt = false; await abgleichen(); }
     } catch (e) {
         S.ergebnis = e && e.name === 'NotFoundError' ? { k: 'abgebrochen' } : { k: 'fehler', v: { e: (e && e.message) || String(e) } };
         funk.vergiss();
@@ -225,6 +252,7 @@ async function senden() {
     S.beschaeftigt = 'sende'; zeige();
     try {
         await funk.sende(rahmen, (n, m) => { S.ergebnis = { k: 'sendet', v: { n, m } }; zeige(); });
+        if (seitenTitel()) merke(seitenTitel());
         S.ergebnis = { k: 'gesendet', v: { t: zeitText(new Date()).split(' ')[1], b: bytes() } };
     } catch (e) { S.ergebnis = { k: 'fehler', v: { e: (e && e.message) || String(e) } }; }
     S.beschaeftigt = false; zeige();
@@ -237,6 +265,8 @@ async function start() {
         await HeinzStore.open();
         S.liste = L.pruefe(HeinzStore.get(LISTE, []));
         S.notizen = N.pruefe(HeinzStore.get(NOTIZEN, []));
+        const gs = HeinzStore.get(GESENDET, []);
+        S.gesendet = Array.isArray(gs) ? gs.filter((x) => typeof x === 'string') : [];
         /* Übernahme: der frühere einzelne Text (Entwurf) wird zur ersten Notiz. */
         const e = entwurfLesen('picco');
         if (e && !S.notizen.length && ((e.titel || '').trim() || (e.text || '').trim())) {
@@ -265,6 +295,6 @@ async function start() {
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') menueZu(); });
     zeigeNotizen();
     zeige();
-    window.HeinzPicco = { ready: true, texte: D, inhalt, zustand: S, reiter, allePaket };
+    window.HeinzPicco = { ready: true, texte: D, inhalt, zustand: S, reiter, allePaket, abgleichen };
 }
 start();

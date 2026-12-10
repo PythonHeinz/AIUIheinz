@@ -15,6 +15,7 @@ Der BOOX Picco (E-Ink-Reader, ESP32-S3, 480 × 800 Touch, BLE 5) wird zum **Dash
 - Inhalt: `# Titel`, optional `@ Zeit`, Leerzeile, Text. **Eine Seite je Titel**, höchstens 20 Seiten, gespeichert auf SD. Leerer Text löscht die Seite. `Einkauf` (EN `Shopping`) ist die Einkaufsliste mit Zeilen `[ ] Artikel` / `[x] Artikel`.
 - `…1002…` Status (lesen, notify): `bereit;akku=NN`, `empfangen`, `geloescht`.
 - `…1003…` Haken (lesen, notify, höchstens 512 Bytes): am Picco abgehakte Artikel der Einkaufsliste, einer pro Zeile. Die App setzt nur Haken, nimmt nie welche weg.
+- Ab Firmware v0.5 (Abgleich): `…1004…` Steuerung (schreiben): ein Befehl je Schreibvorgang, `uhr=<UTC-Sekunden>` stellt die Uhr (Status danach `uhr-gestellt`). `…1005…` Inhalt (lesen, höchstens 512 Bytes): je Seite eine Zeile `<ID-Hash><Inhalts-Hash>`, je 8 Hex-Ziffern, FNV-1a 32 Bit; ID wie `idFuerTitel` in `mod/rahmen.js`, Inhalts-Hash über die Nachricht ohne `@`-Zeilen. `…1006…` Aktion (lesen, notify): `<Zähler>;<Aktion>`, bisher nur `abgleich` (Tipp am Picco auf die Bluetooth-Zeile). Kopfzeilen `! schluessel=wert` nach dem Titel sind erlaubt (Seitenoptionen, noch ohne Wirkung). Die App gleicht beim Verbinden ab und löscht am Picco nur Seiten, die sie selbst einmal gesendet hat (`heinz_picco_gesendet`).
 - Bluetooth am Picco läuft nur, solange das Dashboard offen ist (ab v0.3: aus nach 2 Minuten ohne Handy). Chrome trennt, wenn die App in den Hintergrund geht (Grenze von Web Bluetooth).
 
 ## Stand 10.12.2026

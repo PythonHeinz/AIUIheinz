@@ -13,7 +13,21 @@ const statusChar = { readValue: async () => new TextEncoder().encode('bereit;akk
 const textChar = { writeValueWithResponse: async (v) => { window.__rahmen.push(Array.from(v)); } };
 window.__haken = '';
 const hakenChar = { readValue: async () => new TextEncoder().encode(window.__haken), startNotifications: async () => {}, addEventListener(t, f) { window.__hakenMeldung = f; } };
-const dienst = { getCharacteristic: async (u) => u.startsWith('7b3e1001') ? textChar : u.startsWith('7b3e1003') ? hakenChar : statusChar };
+// Ab Firmware v0.5 (window.__v05 = true): Steuerung, Inhaltsliste und Aktionen. Ohne den Schalter verhält sich der Picco wie v0.4.
+window.__v05 = false; window.__steuer = []; window.__inhalt = '';
+const steuerChar = { writeValueWithResponse: async (v) => { window.__steuer.push(new TextDecoder().decode(v)); } };
+const inhaltChar = { readValue: async () => new TextEncoder().encode(window.__inhalt) };
+const aktionChar = { startNotifications: async () => {}, addEventListener(t, f) { window.__aktionMeldung = (txt) => f({ target: { value: new TextEncoder().encode(txt) } }); } };
+const dienst = { getCharacteristic: async (u) => {
+    const k = u.slice(0, 8);
+    if (k === '7b3e1001') return textChar;
+    if (k === '7b3e1002') return statusChar;
+    if (k === '7b3e1003') return hakenChar;
+    if (window.__v05 && k === '7b3e1004') return steuerChar;
+    if (window.__v05 && k === '7b3e1005') return inhaltChar;
+    if (window.__v05 && k === '7b3e1006') return aktionChar;
+    throw new Error('NotFoundError: no characteristic ' + u);
+} };
 const geraet = { name: 'Picco-Heinz', addEventListener() {}, gatt: { connected: false,
     connect: async function () { this.connected = true; return { getPrimaryService: async () => dienst }; }, disconnect() { this.connected = false; } } };
 Object.defineProperty(navigator, 'bluetooth', { value: { requestDevice: async () => geraet } });
@@ -222,6 +236,57 @@ class PiccoPageTests(unittest.TestCase):
         pg.wait_for_timeout(200)
         pg.reload(); pg.wait_for_function("window.HeinzPicco && HeinzPicco.ready")
         self.assertEqual(pg.evaluate("HeinzPicco.zustand.notizen.map(n => n.titel + ':' + n.text)"), ["Alt:alter Text"])
+        ctx.close()
+
+    def test_sync_ids_and_hashes_match_firmware_rules(self):
+        ctx, pg = self.page()
+        r = pg.evaluate("""async () => {
+            const m = await import('/tools/picco/mod/rahmen.js');
+            const a = m.baueText({ titel: 'Einkauf', text: '[ ] Milch', zeit: '10.12. 08:00' }), b = m.baueText({ titel: 'Einkauf', text: '[ ] Milch', zeit: '' });
+            return { ids: ['Einkauf', 'Größe & Maß!', '', '  --Hallo Welt--  ', 'x'.repeat(50)].map(m.idFuerTitel),
+                     ohneZeit: m.inhaltsHash(a) === m.inhaltsHash(b), roh: m.inhaltsHash(b) === m.fnv1a(new TextEncoder().encode(b)),
+                     leer: m.fnv1a(new Uint8Array(0)), abc: m.fnv1a(new TextEncoder().encode('a')),
+                     aktion: m.leseAktion('3;abgleich'), uhr: new TextDecoder().decode(m.uhrBefehl(new Date(Date.UTC(2026, 11, 10, 21, 0, 0)))) };
+        }""")
+        self.assertEqual(r["ids"], ["einkauf", "groesse-mass", "ohne-titel", "hallo-welt", "x" * 40])
+        self.assertTrue(r["ohneZeit"]); self.assertTrue(r["roh"])
+        self.assertEqual(r["leer"], 0x811c9dc5); self.assertEqual(r["abc"], 0xe40c292c)  # FNV-1a-Prüfwerte
+        self.assertEqual(r["aktion"], {"nr": 3, "aktion": "abgleich"})
+        self.assertEqual(r["uhr"], "uhr=1796936400")
+        ctx.close()
+
+    def test_connect_v05_sets_clock_and_sends_only_changes(self):
+        ctx, pg = self.page()
+        pg.evaluate("Heinz.setLang('de')"); pg.wait_for_timeout(100)
+        pg.uncheck("#pc-zeit")
+        pg.fill("#pc-eintrag", "Milch"); pg.press("#pc-eintrag", "Enter")
+        pg.click("[data-reiter=text]")
+        pg.click("#pc-neu-notiz"); pg.fill("#pc-titel", "To-dos"); pg.fill("#pc-text", "Zahnarzt"); pg.click("#pc-zurueck")
+        # Am Picco: Einkauf unverändert, „Alt“ (früher von der App gesendet, hier gelöscht), „Fremd“ (nie von der App gesendet).
+        pg.evaluate("""async () => {
+            const m = await import('/tools/picco/mod/rahmen.js'), h8 = (n) => n.toString(16).padStart(8, '0');
+            const zeile = (titel, text) => h8(m.fnv1a(new TextEncoder().encode(m.idFuerTitel(titel)))) + h8(m.inhaltsHash(m.baueText({ titel, text, zeit: '' })));
+            window.__inhalt = [zeile('Einkauf', '[ ] Milch'), zeile('Alt', 'weg'), zeile('Fremd', 'bleibt')].join('\\n') + '\\n';
+            window.__v05 = true; HeinzPicco.zustand.gesendet = ['Alt'];
+        }""")
+        pg.click("#pc-verbinden")
+        pg.wait_for_function("HeinzPicco.zustand.verbunden && !HeinzPicco.zustand.beschaeftigt && window.__rahmen.length === 2")
+        self.assertEqual(len(pg.evaluate("window.__steuer")), 1)
+        self.assertRegex(pg.evaluate("window.__steuer[0]"), r"^uhr=\d{10}$")
+        seiten = pg.evaluate("window.__rahmen.map(r => new TextDecoder().decode(new Uint8Array(r.slice(1))))")
+        self.assertEqual(seiten, ["# To-dos\n\nZahnarzt", "# Alt\n\n"])
+        self.assertIn("1 Seite(n) gesendet, 1 gelöscht", pg.inner_text("#pc-ergebnis"))
+        self.assertEqual(pg.evaluate("HeinzPicco.zustand.gesendet"), ["To-dos"])
+        # Tipp am Picco: alles ist aktuell, nichts wird gesendet.
+        pg.evaluate("""async () => {
+            const m = await import('/tools/picco/mod/rahmen.js'), h8 = (n) => n.toString(16).padStart(8, '0');
+            const zeile = (titel, text) => h8(m.fnv1a(new TextEncoder().encode(m.idFuerTitel(titel)))) + h8(m.inhaltsHash(m.baueText({ titel, text, zeit: '' })));
+            window.__inhalt = [zeile('To-dos', 'Zahnarzt'), zeile('Einkauf', '[ ] Milch'), zeile('Fremd', 'bleibt')].join('\\n');
+            window.__rahmen = []; window.__aktionMeldung('2;abgleich');
+        }""")
+        pg.wait_for_function("document.querySelector('#pc-ergebnis').textContent.includes('aktuell')")
+        self.assertEqual(pg.evaluate("window.__rahmen.length"), 0)
+        self.assertEqual(pg.outside, [], pg.outside)
         ctx.close()
 
     def test_without_bluetooth_shows_hint(self):
