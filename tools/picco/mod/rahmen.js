@@ -41,3 +41,10 @@ export function setzeZusammen(rahmenListe) {
     let o = 0; for (const t of teile) { alle.set(t, o); o += t.length; }
     return new TextDecoder().decode(alle);
 }
+
+/* Status des Picco lesen: „bereit;akku=87“ -> { zustand: 'bereit', akku: 87 }. Unbekanntes bleibt als Text in zustand. */
+export function leseStatus(roh) {
+    const teile = String(roh || '').trim().split(';'), out = { zustand: teile[0] || '', akku: null };
+    for (const t of teile.slice(1)) { const m = /^akku=(\d{1,3})$/.exec(t.trim()); if (m) out.akku = Math.min(100, +m[1]); }
+    return out;
+}

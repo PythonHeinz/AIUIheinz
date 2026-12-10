@@ -1,7 +1,7 @@
 /* tools/picco/ui/main.js – Einstieg der Sendeseite: Texte EN/DE, Gerät verbinden, Text als Rahmen senden, Entwurf sichern. */
 import { HeinzStore } from '../../../lib/store.js';
 import { entwurfLesen, entwurfWaechter } from '../../../lib/shared/entwurf.js';
-import { baueText, zerlege, zeitText, MAX_BYTES } from '../mod/rahmen.js';
+import { baueText, zerlege, zeitText, leseStatus, MAX_BYTES } from '../mod/rahmen.js';
 import * as funk from '../mod/funk.js';
 import * as L from '../mod/liste.js';
 
@@ -10,7 +10,7 @@ const D = {
         sub: 'Picco', kein: 'Picco not connected', getrennt: 'Bluetooth: not connected', verbindet: 'Connecting…', verbunden: 'Bluetooth: connected',
         verbinden: 'Connect', trennen: 'Disconnect', titelL: 'Title', textL: 'Text', zeitL: 'add time', senden: 'Send to Picco',
         sendet: 'Sending {n} of {m}…', gesendet: 'Sent at {t} ({b} bytes).', fehler: 'Not sent: {e}', zuLang: 'Too long: {b} of {max} bytes.',
-        groesse: '{b} bytes', abgebrochen: 'No device chosen.',
+        groesse: '{b} bytes', abgebrochen: 'No device chosen.', stBereit: 'ready', stEmpfangen: 'received', akku: 'battery {a} %',
         nobt: 'This browser has no Web Bluetooth. Use Chrome on Android and open Heinz UI via localhost.',
         unsicher: 'Bluetooth needs a secure address. Open Heinz UI via http://localhost:3000.',
         info: 'On the Picco, open Dashboard first so it is visible over Bluetooth. Nothing goes over the internet.',
@@ -21,7 +21,7 @@ const D = {
         sub: 'Picco', kein: 'Picco nicht verbunden', getrennt: 'Bluetooth: nicht verbunden', verbindet: 'Verbinde…', verbunden: 'Bluetooth: verbunden',
         verbinden: 'Verbinden', trennen: 'Trennen', titelL: 'Titel', textL: 'Text', zeitL: 'Uhrzeit anfügen', senden: 'An Picco senden',
         sendet: 'Sende {n} von {m}…', gesendet: 'Gesendet um {t} ({b} Bytes).', fehler: 'Nicht gesendet: {e}', zuLang: 'Zu lang: {b} von {max} Bytes.',
-        groesse: '{b} Bytes', abgebrochen: 'Kein Gerät gewählt.',
+        groesse: '{b} Bytes', abgebrochen: 'Kein Gerät gewählt.', stBereit: 'bereit', stEmpfangen: 'empfangen', akku: 'Akku {a} %',
         nobt: 'Dieser Browser hat kein Web Bluetooth. Nimm Chrome auf Android und öffne Heinz UI über localhost.',
         unsicher: 'Bluetooth braucht eine sichere Adresse. Öffne Heinz UI über http://localhost:3000.',
         info: 'Am Picco zuerst „Dashboard“ öffnen, dann ist er per Bluetooth sichtbar. Nichts geht übers Internet.',
@@ -34,6 +34,11 @@ const S = { name: '', status: '', verbunden: false, beschaeftigt: false, ergebni
 const LISTE = 'heinz_picco_liste', REITER = 'heinz_picco_reiter';
 const t = (k, v) => Heinz.t(D, k, v);
 
+function statusText() {
+    if (!S.status) return '';
+    const st = leseStatus(S.status), z = { bereit: t('stBereit'), empfangen: t('stEmpfangen') }[st.zustand] || st.zustand;
+    return [z, st.akku === null ? '' : t('akku', { a: st.akku })].filter(Boolean).join(' · ');
+}
 function inhalt() {
     const zeit = $('pc-zeit').checked ? zeitText(new Date()) : '';
     if (S.reiter === 'liste') return baueText({ titel: t('listeTitel'), text: L.alsText(S.liste, { mitErledigten: $('pc-mit-erledigt').checked }), zeit });
@@ -62,7 +67,7 @@ function zeige() {
     document.documentElement.lang = Heinz.lang;
     document.querySelectorAll('[data-i]').forEach((e) => { e.textContent = t(e.getAttribute('data-i')); });
     $('pc-name').textContent = S.verbunden ? S.name : t('kein');
-    $('pc-status').textContent = S.verbunden ? t('verbunden') + (S.status ? ' · ' + S.status : '') : S.beschaeftigt === 'verbinde' ? t('verbindet') : t('getrennt');
+    $('pc-status').textContent = S.verbunden ? t('verbunden') + (statusText() ? ' · ' + statusText() : '') : S.beschaeftigt === 'verbinde' ? t('verbindet') : t('getrennt');
     $('pc-verbinden').textContent = S.verbunden ? t('trennen') : t('verbinden');
     const v = funk.verfuegbar(), h = $('pc-hinweis');
     h.hidden = v === 'ok'; h.textContent = v === 'unsicher' ? t('unsicher') : v === 'kein-bluetooth' ? t('nobt') : '';

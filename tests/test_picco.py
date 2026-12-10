@@ -9,7 +9,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # Simuliertes Web Bluetooth: ein Gerät „Picco-Heinz“, das alle geschriebenen Rahmen sammelt.
 FAKE_BT = """
 window.__rahmen = [];
-const statusChar = { readValue: async () => new TextEncoder().encode('bereit'), startNotifications: async () => {}, addEventListener() {} };
+const statusChar = { readValue: async () => new TextEncoder().encode('bereit;akku=87'), startNotifications: async () => {}, addEventListener() {} };
 const textChar = { writeValueWithResponse: async (v) => { window.__rahmen.push(Array.from(v)); } };
 const dienst = { getCharacteristic: async (u) => u.startsWith('7b3e1001') ? textChar : statusChar };
 const geraet = { name: 'Picco-Heinz', addEventListener() {}, gatt: { connected: false,
@@ -74,7 +74,7 @@ class PiccoPageTests(unittest.TestCase):
         pg.click("#pc-verbinden")
         pg.wait_for_function("HeinzPicco.zustand.verbunden")
         self.assertIn("Picco-Heinz", pg.inner_text("#pc-name"))
-        self.assertIn("bereit", pg.inner_text("#pc-status"))
+        self.assertIn("ready · battery 87 %", pg.inner_text("#pc-status"))
         pg.click("[data-reiter=text]")
         pg.fill("#pc-titel", "Einkauf")
         pg.uncheck("#pc-zeit")
