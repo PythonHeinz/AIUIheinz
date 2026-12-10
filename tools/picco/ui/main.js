@@ -95,7 +95,8 @@ function zeigeNotizen() {
         b.append(ti, vs); li.append(b);
         if (S.menue === n.id) {
             const m = document.createElement('div'), del = document.createElement('button');
-            m.className = 'pc-menue'; del.type = 'button'; del.className = 'pill pc-menue-loeschen'; del.textContent = t('notizLoeschen', { t: n.titel.trim() || '–' });
+            m.className = 'pc-menue'; del.type = 'button'; del.className = 'pill pc-menue-loeschen'; const tx = document.createElement('span'); tx.textContent = t('notizLoeschen', { t: n.titel.trim() || '–' });
+            del.innerHTML = '<svg class="i sm"><use href="/lib/icons.svg#i-trash"/></svg>'; del.append(tx);
             del.addEventListener('click', () => notizLoeschen(n.id));
             m.append(del); li.append(m); li.classList.add('offen');
         }
