@@ -888,3 +888,4 @@ Vorbereitung: `git pull`, `bash start.sh`.
 - PC3: Reiter Text, Titel „Test“, Text mit Umlauten und mehreren Zeilen (über 200 Zeichen, damit mehrere Rahmen gehen), „An Picco senden“. Am Picco erscheinen Titel, Uhrzeit und Text vollständig, Umlaute richtig.
 - PC4: Picco-Dashboard schließen: Handy zeigt „nicht verbunden“; erneut öffnen und verbinden geht ohne neue Auswahl oder mit einer kurzen.
 - PC5: Seite verlassen und zurück: Titel und Text sind noch da (Entwurf).
+- PC6 (ab Picco-Firmware v0.2): Seite mit Titel senden, dann „Diese Seite am Picco löschen“ zweimal tippen (erster Tipp macht den Knopf rot). Am Picco verschwindet die Seite; Statuszeile „gelöscht · Akku …“.

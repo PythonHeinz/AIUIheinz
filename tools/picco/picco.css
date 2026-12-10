@@ -21,3 +21,5 @@ html, body { overscroll-behavior-y: none; }
 .pc-eintraege li.fertig label span { color: var(--muted); text-decoration: line-through; }
 .pc-eintraege .pc-weg { background: none; border: 0; color: var(--muted); width: 40px; height: 40px; cursor: pointer; }
 .pc-klein-knopf { min-height: 34px; font-size: .8rem; }
+.pc-loeschen { align-self: center; margin-top: 4px; }
+.pc-loeschen.scharf { background: var(--red); border-color: var(--red); color: #fff; }
