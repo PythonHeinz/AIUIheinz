@@ -188,6 +188,33 @@ class PiccoPageTests(unittest.TestCase):
         self.assertEqual(pg.outside, [], pg.outside)
         ctx.close()
 
+    def test_long_press_on_note_offers_only_delete(self):
+        ctx, pg = self.page()
+        pg.evaluate("Heinz.setLang('de')"); pg.wait_for_timeout(100)
+        pg.click("[data-reiter=text]")
+        for titel in ("Eins", "Zwei"):
+            pg.click("#pc-neu-notiz"); pg.fill("#pc-titel", titel); pg.fill("#pc-text", "Text " + titel); pg.click("#pc-zurueck")
+        pg.click("#pc-verbinden"); pg.wait_for_function("HeinzPicco.zustand.verbunden")
+        pg.evaluate("window.__rahmen = []")
+        knopf = pg.locator("#pc-notizliste li:nth-child(1) > button")
+        box = knopf.bounding_box()
+        pg.mouse.move(box["x"] + 20, box["y"] + 20); pg.mouse.down(); pg.wait_for_timeout(800); pg.mouse.up()
+        self.assertTrue(pg.is_hidden("#pc-textteil"))
+        self.assertEqual(pg.locator(".pc-menue button").count(), 1)
+        self.assertIn("„Eins“ löschen", pg.inner_text(".pc-menue button"))
+        pg.click(".pc-menue button")
+        pg.wait_for_function("window.__rahmen.length === 1 && !HeinzPicco.zustand.beschaeftigt")
+        self.assertEqual(pg.evaluate("new TextDecoder().decode(new Uint8Array(window.__rahmen[0].slice(1)))"), "# Eins\n\n")
+        self.assertIn("auch am Picco", pg.inner_text("#pc-ergebnis"))
+        self.assertEqual(pg.evaluate("HeinzPicco.zustand.notizen.map(n => n.titel)"), ["Zwei"])
+        pg.click("#pc-notizliste li:nth-child(1) > button", button="right")
+        self.assertEqual(pg.locator(".pc-menue").count(), 1)
+        pg.click("#pc-lang-tipp")
+        self.assertEqual(pg.locator(".pc-menue").count(), 0)
+        pg.click("#pc-notizliste li:nth-child(1) > button")
+        self.assertEqual(pg.input_value("#pc-titel"), "Zwei")
+        ctx.close()
+
     def test_old_single_text_becomes_first_note(self):
         ctx, pg = self.page()
         pg.evaluate("""async () => { const m = await import('/lib/shared/entwurf.js'); await m.entwurfSchreiben('picco', { titel: 'Alt', text: 'alter Text' }); }""")

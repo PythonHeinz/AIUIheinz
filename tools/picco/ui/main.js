@@ -20,7 +20,7 @@ const D = {
         rNotizen: 'Notes', notizName: 'Note', neueNotiz: 'New note', keineNotiz: 'No notes yet. Each note becomes its own page on the Picco.', zurueck: '‹ All notes',
         ohneText: '(empty)', maxNotizen: 'At most {n} notes fit on the Picco.', entfernen: 'Remove note from the phone', entfernenSicher: 'Tap again to remove “{t}”',
         fLeer: 'The note needs a title.', fReserviert: '“{t}” is the shopping list page on the Picco. Choose another title.', fDoppelt: 'Another note already has this title. On the Picco each title is one page.',
-        alles: 'Send everything (list + {n} notes)', allesSendet: 'Sending page {n} of {m}…', allesFertig: '{n} pages sent at {t}.'
+        alles: 'Send everything (list + {n} notes)', notizLoeschen: 'Delete “{t}”', notizWeg: 'Note “{t}” deleted.', notizWegPicco: 'Note “{t}” deleted, also on the Picco.', langTipp: 'Tap a note to edit it, press and hold to delete it.', allesSendet: 'Sending page {n} of {m}…', allesFertig: '{n} pages sent at {t}.'
     },
     de: {
         sub: 'Picco', kein: 'Picco nicht verbunden', getrennt: 'Bluetooth: nicht verbunden', verbindet: 'Verbinde…', verbunden: 'Bluetooth: verbunden',
@@ -35,11 +35,11 @@ const D = {
         rNotizen: 'Notizen', notizName: 'Notiz', neueNotiz: 'Neue Notiz', keineNotiz: 'Noch keine Notizen. Jede Notiz wird am Picco eine eigene Seite.', zurueck: '‹ Alle Notizen',
         ohneText: '(leer)', maxNotizen: 'Mehr als {n} Notizen passen nicht auf den Picco.', entfernen: 'Notiz am Handy entfernen', entfernenSicher: 'Nochmal tippen: „{t}“ entfernen',
         fLeer: 'Die Notiz braucht einen Titel.', fReserviert: '„{t}“ ist am Picco die Seite der Einkaufsliste. Bitte anderen Titel wählen.', fDoppelt: 'Eine andere Notiz hat schon diesen Titel. Am Picco ist jeder Titel eine Seite.',
-        alles: 'Alles senden (Liste + {n} Notizen)', allesSendet: 'Sende Seite {n} von {m}…', allesFertig: '{n} Seiten gesendet um {t}.'
+        alles: 'Alles senden (Liste + {n} Notizen)', notizLoeschen: '„{t}“ löschen', notizWeg: 'Notiz „{t}“ gelöscht.', notizWegPicco: 'Notiz „{t}“ gelöscht, auch am Picco.', langTipp: 'Notiz antippen zum Bearbeiten, lange drücken zum Löschen.', allesSendet: 'Sende Seite {n} von {m}…', allesFertig: '{n} Seiten gesendet um {t}.'
     }
 };
 const $ = (id) => document.getElementById(id);
-const S = { scharf: false, wegScharf: false, name: '', status: '', verbunden: false, beschaeftigt: false, ergebnis: null, reiter: 'liste', liste: [], notizen: [], offen: null };
+const S = { menue: null, scharf: false, wegScharf: false, name: '', status: '', verbunden: false, beschaeftigt: false, ergebnis: null, reiter: 'liste', liste: [], notizen: [], offen: null };
 const LISTE = 'heinz_picco_liste', REITER = 'heinz_picco_reiter', NOTIZEN = 'heinz_picco_notizen';
 const RESERVIERT = [D.en.listeTitel, D.de.listeTitel];
 const t = (k, v) => Heinz.t(D, k, v);
@@ -78,17 +78,48 @@ function allePaket() {
     return out;
 }
 function speichereNotizen(neu) { S.notizen = neu; HeinzStore.set(NOTIZEN, neu); }
+/* Übersicht der Notizen: Tippen öffnet zum Bearbeiten, lange tippen (oder Rechtsklick) zeigt nur „Löschen“ (Wunsch des Entwicklers 10.12.2026). */
+const LANG_MS = 550;
 function zeigeNotizen() {
     const ul = $('pc-notizliste'), frag = document.createDocumentFragment();
     S.notizen.forEach((n) => {
         const li = document.createElement('li'), b = document.createElement('button'), ti = document.createElement('b'), vs = document.createElement('small');
         b.type = 'button'; b.dataset.id = n.id; ti.textContent = n.titel.trim() || '–'; vs.textContent = N.vorschau(n) || t('ohneText');
-        b.append(ti, vs); b.addEventListener('click', () => oeffne(n.id)); li.append(b); frag.append(li);
+        let uhr = null, lang = false, x0 = 0, y0 = 0;
+        const halt = () => { clearTimeout(uhr); uhr = null; };
+        b.addEventListener('pointerdown', (e) => { lang = false; x0 = e.clientX; y0 = e.clientY; halt(); uhr = setTimeout(() => { lang = true; menue(n.id); }, LANG_MS); });
+        b.addEventListener('pointermove', (e) => { if (uhr && Math.hypot(e.clientX - x0, e.clientY - y0) > 10) halt(); });
+        ['pointerup', 'pointercancel', 'pointerleave'].forEach((ev) => b.addEventListener(ev, halt));
+        b.addEventListener('contextmenu', (e) => { e.preventDefault(); halt(); lang = true; menue(n.id); });
+        b.addEventListener('click', (e) => { if (lang) { e.preventDefault(); lang = false; return; } oeffne(n.id); });
+        b.append(ti, vs); li.append(b);
+        if (S.menue === n.id) {
+            const m = document.createElement('div'), del = document.createElement('button');
+            m.className = 'pc-menue'; del.type = 'button'; del.className = 'pill pc-menue-loeschen'; del.textContent = t('notizLoeschen', { t: n.titel.trim() || '–' });
+            del.addEventListener('click', () => notizLoeschen(n.id));
+            m.append(del); li.append(m); li.classList.add('offen');
+        }
+        frag.append(li);
     });
     ul.replaceChildren(frag);
 }
+/* Notiz am Handy löschen; ist der Picco verbunden, auch dort (Titel mit leerem Text löscht die Seite). */
+async function notizLoeschen(id) {
+    const n = S.notizen.find((x) => x.id === id); S.menue = null; if (!n) return;
+    const amPicco = S.verbunden && !S.beschaeftigt && !N.titelFehler(S.notizen, id, RESERVIERT);
+    speichereNotizen(N.entferne(S.notizen, id)); zeigeNotizen();
+    S.ergebnis = { k: 'notizWeg', v: { t: n.titel.trim() || '–' } }; zeige();
+    if (!amPicco) return;
+    S.beschaeftigt = 'sende'; zeige();
+    try { await funk.sende(zerlege(baueText({ titel: n.titel, text: '', zeit: '' }))); S.ergebnis = { k: 'notizWegPicco', v: { t: n.titel.trim() } }; }
+    catch (e) { S.ergebnis = { k: 'fehler', v: { e: (e && e.message) || String(e) } }; }
+    S.beschaeftigt = false; zeige();
+}
+function menue(id) { S.menue = id; zeigeNotizen(); const d = document.querySelector('.pc-menue-loeschen'); if (d) d.focus(); }
+function menueZu() { if (S.menue) { S.menue = null; zeigeNotizen(); } }
 function oeffne(id) {
     const n = S.notizen.find((x) => x.id === id); if (!n) return;
+    S.menue = null;
     S.offen = id; S.wegScharf = false; S.scharf = false; S.ergebnis = null; $('pc-ergebnis').textContent = '';
     $('pc-titel').value = n.titel; $('pc-text').value = n.text; zeige();
 }
@@ -133,7 +164,7 @@ function zeigeListe() {
     ul.replaceChildren(frag);
 }
 function hinzu() { const i = $('pc-eintrag'); if (!i.value.trim()) return; speichereListe(L.hinzu(S.liste, i.value)); i.value = ''; i.focus(); }
-function reiter(r) { S.reiter = r === 'text' ? 'text' : 'liste'; Heinz.lsSet(REITER, S.reiter); S.offen = null; S.scharf = false; S.ergebnis = null; $('pc-ergebnis').textContent = ''; zeigeNotizen(); zeige(); }
+function reiter(r) { S.menue = null; S.reiter = r === 'text' ? 'text' : 'liste'; Heinz.lsSet(REITER, S.reiter); S.offen = null; S.scharf = false; S.ergebnis = null; $('pc-ergebnis').textContent = ''; zeigeNotizen(); zeige(); }
 function bytes() { return new TextEncoder().encode(inhalt()).length; }
 
 function zeige() {
@@ -149,7 +180,7 @@ function zeige() {
     const notiz = offeneNotiz();
     $('pc-liste').hidden = S.reiter !== 'liste'; $('pc-notizen').hidden = S.reiter !== 'text' || !!notiz; $('pc-textteil').hidden = !notiz;
     $('pc-sendeteil').hidden = !sendbar();
-    $('pc-keine-notiz').hidden = S.notizen.length > 0;
+    $('pc-keine-notiz').hidden = S.notizen.length > 0; $('pc-lang-tipp').hidden = !S.notizen.length;
     $('pc-neu-notiz').disabled = S.notizen.length >= N.MAX_NOTIZEN;
     const tf = titelFehler(), fe = $('pc-titel-fehler');
     fe.hidden = !tf; fe.textContent = tf ? t({ leer: 'fLeer', reserviert: 'fReserviert', doppelt: 'fDoppelt' }[tf], { t: notiz ? notiz.titel.trim() : '' }) : '';
@@ -229,6 +260,8 @@ async function start() {
     $('pc-zurueck').addEventListener('click', zurNotizliste);
     $('pc-entfernen').addEventListener('click', entfernen);
     $('pc-alles').addEventListener('click', allesSenden);
+    document.addEventListener('pointerdown', (e) => { if (S.menue && !e.target.closest('.pc-notizliste li.offen')) menueZu(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') menueZu(); });
     zeigeNotizen();
     zeige();
     window.HeinzPicco = { ready: true, texte: D, inhalt, zustand: S, reiter, allePaket };
