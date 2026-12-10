@@ -20,7 +20,7 @@ const D = {
         rNotizen: 'Notes', notizName: 'Note', neueNotiz: 'New note', keineNotiz: 'No notes yet. Each note becomes its own page on the Picco.', zurueck: '‹ All notes',
         ohneText: '(empty)', maxNotizen: 'At most {n} notes fit on the Picco.', entfernen: 'Remove note from the phone', entfernenSicher: 'Tap again to remove “{t}”',
         fLeer: 'The note needs a title.', fReserviert: '“{t}” is the shopping list page on the Picco. Choose another title.', fDoppelt: 'Another note already has this title. On the Picco each title is one page.',
-        alles: 'Send everything (list + {n} notes)', notizLoeschen: 'Delete “{t}”', notizWeg: 'Note “{t}” deleted.', notizWegPicco: 'Note “{t}” deleted, also on the Picco.', langTipp: 'Tap a note to edit it, press and hold to delete it.', allesSendet: 'Sending page {n} of {m}…', allesFertig: '{n} pages sent at {t}.'
+        alles: 'Send everything (list + {n} notes)', notizLoeschen: 'Delete “{t}”', loeschenKurz: 'Delete', notizWeg: 'Note “{t}” deleted.', notizWegPicco: 'Note “{t}” deleted, also on the Picco.', langTipp: 'Tap a note to edit it, press and hold to delete it.', allesSendet: 'Sending page {n} of {m}…', allesFertig: '{n} pages sent at {t}.'
     },
     de: {
         sub: 'Picco', kein: 'Picco nicht verbunden', getrennt: 'Bluetooth: nicht verbunden', verbindet: 'Verbinde…', verbunden: 'Bluetooth: verbunden',
@@ -35,7 +35,7 @@ const D = {
         rNotizen: 'Notizen', notizName: 'Notiz', neueNotiz: 'Neue Notiz', keineNotiz: 'Noch keine Notizen. Jede Notiz wird am Picco eine eigene Seite.', zurueck: '‹ Alle Notizen',
         ohneText: '(leer)', maxNotizen: 'Mehr als {n} Notizen passen nicht auf den Picco.', entfernen: 'Notiz am Handy entfernen', entfernenSicher: 'Nochmal tippen: „{t}“ entfernen',
         fLeer: 'Die Notiz braucht einen Titel.', fReserviert: '„{t}“ ist am Picco die Seite der Einkaufsliste. Bitte anderen Titel wählen.', fDoppelt: 'Eine andere Notiz hat schon diesen Titel. Am Picco ist jeder Titel eine Seite.',
-        alles: 'Alles senden (Liste + {n} Notizen)', notizLoeschen: '„{t}“ löschen', notizWeg: 'Notiz „{t}“ gelöscht.', notizWegPicco: 'Notiz „{t}“ gelöscht, auch am Picco.', langTipp: 'Notiz antippen zum Bearbeiten, lange drücken zum Löschen.', allesSendet: 'Sende Seite {n} von {m}…', allesFertig: '{n} Seiten gesendet um {t}.'
+        alles: 'Alles senden (Liste + {n} Notizen)', notizLoeschen: '„{t}“ löschen', loeschenKurz: 'Löschen', notizWeg: 'Notiz „{t}“ gelöscht.', notizWegPicco: 'Notiz „{t}“ gelöscht, auch am Picco.', langTipp: 'Notiz antippen zum Bearbeiten, lange drücken zum Löschen.', allesSendet: 'Sende Seite {n} von {m}…', allesFertig: '{n} Seiten gesendet um {t}.'
     }
 };
 const $ = (id) => document.getElementById(id);
@@ -95,7 +95,7 @@ function zeigeNotizen() {
         b.append(ti, vs); li.append(b);
         if (S.menue === n.id) {
             const m = document.createElement('div'), del = document.createElement('button');
-            m.className = 'pc-menue'; del.type = 'button'; del.className = 'pill pc-menue-loeschen'; const tx = document.createElement('span'); tx.textContent = t('notizLoeschen', { t: n.titel.trim() || '–' });
+            m.className = 'pc-menue'; del.type = 'button'; del.className = 'pill pc-menue-loeschen'; const tx = document.createElement('span'); tx.textContent = t('loeschenKurz'); del.setAttribute('aria-label', t('notizLoeschen', { t: n.titel.trim() || '–' }));
             del.innerHTML = '<svg class="i sm"><use href="/lib/icons.svg#i-trash"/></svg>'; del.append(tx);
             del.addEventListener('click', () => notizLoeschen(n.id));
             m.append(del); li.append(m); li.classList.add('offen');
