@@ -889,3 +889,4 @@ Vorbereitung: `git pull`, `bash start.sh`.
 - PC4: Picco-Dashboard schließen: Handy zeigt „nicht verbunden“; erneut öffnen und verbinden geht ohne neue Auswahl oder mit einer kurzen.
 - PC5: Seite verlassen und zurück: Titel und Text sind noch da (Entwurf).
 - PC6 (ab Picco-Firmware v0.2): Seite mit Titel senden, dann „Diese Seite am Picco löschen“ zweimal tippen (erster Tipp macht den Knopf rot). Am Picco verschwindet die Seite; Statuszeile „gelöscht · Akku …“.
+- PC7 (ab Picco-Firmware v0.3): Liste senden, App trennen, am Picco zwei Artikel antippen (durchgestrichen). App wieder verbinden: Meldung „2 am Picco abgehakte Artikel übernommen“, die Artikel sind in der App abgehakt.

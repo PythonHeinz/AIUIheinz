@@ -1,10 +1,10 @@
 /* tools/picco/mod/funk.js – Web Bluetooth zum Picco. Nur Chrome (Android, Desktop) in sicherem Kontext (localhost zählt).
  * Kein Netz: Bluetooth geht direkt vom Handy zum Picco. Die Geräteauswahl öffnet Chrome; sie braucht einen Tipp des Nutzers.
  *   verfuegbar()                 -> 'ok' | 'kein-bluetooth' | 'unsicher'
- *   verbinde(beiStatus, beiTrennung) -> Promise<{ name }>
+ *   verbinde(beiStatus, beiTrennung, beiHaken) -> Promise<{ name }>   beiHaken(text) ab Firmware v0.3 (am Picco abgehakte Artikel)
  *   sende(rahmenListe, beiFortschritt) -> Promise
  *   trenne() */
-import { DIENST, TEXT, STATUS } from './rahmen.js';
+import { DIENST, TEXT, STATUS, HAKEN } from './rahmen.js';
 
 let geraet = null, textChar = null;
 
@@ -14,7 +14,7 @@ export function verfuegbar() {
 }
 export function verbunden() { return !!(geraet && geraet.gatt && geraet.gatt.connected && textChar); }
 
-export async function verbinde(beiStatus, beiTrennung) {
+export async function verbinde(beiStatus, beiTrennung, beiHaken) {
     if (!geraet) {
         geraet = await navigator.bluetooth.requestDevice({ filters: [{ services: [DIENST] }, { namePrefix: 'Picco' }], optionalServices: [DIENST] });
         geraet.addEventListener('gattserverdisconnected', () => { textChar = null; if (beiTrennung) beiTrennung(); });
@@ -29,6 +29,16 @@ export async function verbinde(beiStatus, beiTrennung) {
         await st.startNotifications();
         st.addEventListener('characteristicvaluechanged', (e) => lies(e.target.value));
     } catch (e) { /* Status ist eine Zugabe */ }
+    if (beiHaken) {
+        try {
+            const h = await dienst.getCharacteristic(HAKEN);
+            // Notify trägt nur MTU-3 Bytes: bei jeder Meldung den ganzen Wert neu lesen
+            const lies = async () => beiHaken(new TextDecoder().decode(await h.readValue()));
+            await lies();
+            await h.startNotifications();
+            h.addEventListener('characteristicvaluechanged', () => { lies().catch(() => {}); });
+        } catch (e) { /* ältere Firmware ohne Haken */ }
+    }
     return { name: geraet.name || 'Picco' };
 }
 

@@ -10,7 +10,7 @@ const D = {
         sub: 'Picco', kein: 'Picco not connected', getrennt: 'Bluetooth: not connected', verbindet: 'Connecting…', verbunden: 'Bluetooth: connected',
         verbinden: 'Connect', trennen: 'Disconnect', titelL: 'Title', textL: 'Text', zeitL: 'add time', senden: 'Send to Picco',
         sendet: 'Sending {n} of {m}…', gesendet: 'Sent at {t} ({b} bytes).', fehler: 'Not sent: {e}', zuLang: 'Too long: {b} of {max} bytes.',
-        groesse: '{b} bytes', abgebrochen: 'No device chosen.', stBereit: 'ready', stEmpfangen: 'received', stGeloescht: 'deleted', loeschen: 'Delete this page on the Picco', loeschenSicher: 'Tap again to delete “{t}”', geloescht: 'Page “{t}” deleted on the Picco.', ohneTitel: 'A page needs a title to be deleted.', akku: 'battery {a} %',
+        groesse: '{b} bytes', abgebrochen: 'No device chosen.', stBereit: 'ready', stEmpfangen: 'received', stGeloescht: 'deleted', hakenNeu: '{n} item(s) ticked on the Picco taken over.', loeschen: 'Delete this page on the Picco', loeschenSicher: 'Tap again to delete “{t}”', geloescht: 'Page “{t}” deleted on the Picco.', ohneTitel: 'A page needs a title to be deleted.', akku: 'battery {a} %',
         nobt: 'This browser has no Web Bluetooth. Use Chrome on Android and open Heinz UI via localhost.',
         unsicher: 'Bluetooth needs a secure address. Open Heinz UI via http://localhost:3000.',
         info: 'On the Picco, open Dashboard first so it is visible over Bluetooth. Nothing goes over the internet.',
@@ -21,7 +21,7 @@ const D = {
         sub: 'Picco', kein: 'Picco nicht verbunden', getrennt: 'Bluetooth: nicht verbunden', verbindet: 'Verbinde…', verbunden: 'Bluetooth: verbunden',
         verbinden: 'Verbinden', trennen: 'Trennen', titelL: 'Titel', textL: 'Text', zeitL: 'Uhrzeit anfügen', senden: 'An Picco senden',
         sendet: 'Sende {n} von {m}…', gesendet: 'Gesendet um {t} ({b} Bytes).', fehler: 'Nicht gesendet: {e}', zuLang: 'Zu lang: {b} von {max} Bytes.',
-        groesse: '{b} Bytes', abgebrochen: 'Kein Gerät gewählt.', stBereit: 'bereit', stEmpfangen: 'empfangen', stGeloescht: 'gelöscht', loeschen: 'Diese Seite am Picco löschen', loeschenSicher: 'Nochmal tippen: „{t}“ löschen', geloescht: 'Seite „{t}“ am Picco gelöscht.', ohneTitel: 'Zum Löschen braucht die Seite einen Titel.', akku: 'Akku {a} %',
+        groesse: '{b} Bytes', abgebrochen: 'Kein Gerät gewählt.', stBereit: 'bereit', stEmpfangen: 'empfangen', stGeloescht: 'gelöscht', hakenNeu: '{n} am Picco abgehakte Artikel übernommen.', loeschen: 'Diese Seite am Picco löschen', loeschenSicher: 'Nochmal tippen: „{t}“ löschen', geloescht: 'Seite „{t}“ am Picco gelöscht.', ohneTitel: 'Zum Löschen braucht die Seite einen Titel.', akku: 'Akku {a} %',
         nobt: 'Dieser Browser hat kein Web Bluetooth. Nimm Chrome auf Android und öffne Heinz UI über localhost.',
         unsicher: 'Bluetooth braucht eine sichere Adresse. Öffne Heinz UI über http://localhost:3000.',
         info: 'Am Picco zuerst „Dashboard“ öffnen, dann ist er per Bluetooth sichtbar. Nichts geht übers Internet.',
@@ -102,7 +102,10 @@ async function verbinden() {
     if (S.verbunden) { funk.vergiss(); S.verbunden = false; S.status = ''; return zeige(); }
     S.beschaeftigt = 'verbinde'; S.ergebnis = null; zeige();
     try {
-        const g = await funk.verbinde((st) => { S.status = st; zeige(); }, () => { S.verbunden = false; S.status = ''; zeige(); });
+        const g = await funk.verbinde((st) => { S.status = st; zeige(); }, () => { S.verbunden = false; S.status = ''; zeige(); }, (namen) => {
+            const r = L.hakenVomPicco(S.liste, namen);
+            if (r.neu) { S.ergebnis = { k: 'hakenNeu', v: { n: r.neu } }; speichereListe(r.liste); }
+        });
         S.name = g.name; S.verbunden = true;
     } catch (e) {
         S.ergebnis = e && e.name === 'NotFoundError' ? { k: 'abgebrochen' } : { k: 'fehler', v: { e: (e && e.message) || String(e) } };

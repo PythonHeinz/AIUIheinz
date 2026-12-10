@@ -9,6 +9,7 @@
 export const DIENST = '7b3e1000-6c1a-4e4b-9f6d-2a5c8e1d4b01';
 export const TEXT = '7b3e1001-6c1a-4e4b-9f6d-2a5c8e1d4b01';
 export const STATUS = '7b3e1002-6c1a-4e4b-9f6d-2a5c8e1d4b01';
+export const HAKEN = '7b3e1003-6c1a-4e4b-9f6d-2a5c8e1d4b01';   // ab Firmware v0.3: am Picco abgehakte Artikel der Seite „Einkauf“, einer pro Zeile (lesen, notify; höchstens 512 Bytes)
 export const NUTZLAST = 180;          // Bytes je Rahmen ohne Flag; passt auch ohne vergrößerte MTU sicher in einen Schreibvorgang mit Antwort
 export const MAX_BYTES = 16 * 1024;   // Obergrenze je Sendung (Dashboard, kein Buch)
 export const FLAG = { MITTE: 0, ERSTER: 1, LETZTER: 2, EINZELN: 3 };

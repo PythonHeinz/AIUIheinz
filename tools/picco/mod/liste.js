@@ -29,3 +29,12 @@ export function alsText(liste, { mitErledigten = true } = {}) {
     const fertig = mitErledigten ? liste.filter((e) => e.erledigt).map((e) => '[x] ' + e.text) : [];
     return offen.concat(fertig).join('\n');
 }
+
+/* Haken vom Picco übernehmen: `namen` = am Picco abgehakte Artikel (Text, eine Zeile je Artikel). Zuordnung über den Namen (ohne Groß/Klein),
+ * nur Haken setzen, nie entfernen (ein fehlender Name kann auch nach dem Senden am Handy abgehakt worden sein). Liefert { liste, neu }. */
+export function hakenVomPicco(liste, namen) {
+    const set = new Set(String(namen || '').split('\n').map((n) => sauber(n).toLowerCase()).filter(Boolean));
+    let neu = 0;
+    const out = liste.map((e) => { if (!e.erledigt && set.has(e.text.toLowerCase())) { neu++; return { ...e, erledigt: true }; } return e; });
+    return { liste: out, neu };
+}

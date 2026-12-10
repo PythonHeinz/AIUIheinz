@@ -11,7 +11,9 @@ FAKE_BT = """
 window.__rahmen = [];
 const statusChar = { readValue: async () => new TextEncoder().encode('bereit;akku=87'), startNotifications: async () => {}, addEventListener() {} };
 const textChar = { writeValueWithResponse: async (v) => { window.__rahmen.push(Array.from(v)); } };
-const dienst = { getCharacteristic: async (u) => u.startsWith('7b3e1001') ? textChar : statusChar };
+window.__haken = '';
+const hakenChar = { readValue: async () => new TextEncoder().encode(window.__haken), startNotifications: async () => {}, addEventListener(t, f) { window.__hakenMeldung = f; } };
+const dienst = { getCharacteristic: async (u) => u.startsWith('7b3e1001') ? textChar : u.startsWith('7b3e1003') ? hakenChar : statusChar };
 const geraet = { name: 'Picco-Heinz', addEventListener() {}, gatt: { connected: false,
     connect: async function () { this.connected = true; return { getPrimaryService: async () => dienst }; }, disconnect() { this.connected = false; } } };
 Object.defineProperty(navigator, 'bluetooth', { value: { requestDevice: async () => geraet } });
@@ -128,6 +130,19 @@ class PiccoPageTests(unittest.TestCase):
         pg.click("#pc-eintraege li:first-child .pc-weg")
         self.assertEqual(pg.evaluate("HeinzPicco.zustand.liste.map(e => e.text)"), ["Käse"])
         self.assertEqual(pg.outside, [], pg.outside)
+        ctx.close()
+
+    def test_ticks_from_picco_are_taken_over_by_name(self):
+        ctx, pg = self.page()
+        pg.fill("#pc-eintrag", "Milch, Brot, Käse"); pg.press("#pc-eintrag", "Enter")
+        pg.evaluate("window.__haken = 'käse\\nGibtsNicht'")
+        pg.click("#pc-verbinden"); pg.wait_for_function("HeinzPicco.zustand.verbunden")
+        pg.wait_for_function("HeinzPicco.zustand.liste.some(e => e.erledigt)")
+        self.assertEqual(pg.evaluate("HeinzPicco.zustand.liste.map(e => e.text + (e.erledigt ? '+' : ''))"), ["Milch", "Brot", "Käse+"])
+        pg.evaluate("window.__haken = 'Käse\\nMilch'; window.__hakenMeldung()")
+        pg.wait_for_function("HeinzPicco.zustand.liste[0].erledigt")
+        self.assertIn("1", pg.inner_text("#pc-ergebnis"))
+        self.assertFalse(pg.evaluate("HeinzPicco.zustand.liste[1].erledigt"))
         ctx.close()
 
     def test_without_bluetooth_shows_hint(self):
