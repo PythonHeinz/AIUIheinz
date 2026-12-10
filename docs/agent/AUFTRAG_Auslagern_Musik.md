@@ -5,6 +5,8 @@ Angelegt 10.12.2026 im Root-Strang nach Beschluss des Entwicklers (11:10 bis 11:
 ## Beschluss
 Siehe `AUFTRAG_Auslagern_Tuner.md`: Die Musik-Apps werden eigenständige installierbare Web-Apps in eigenen Repos. Hier zwei Teile, ReHeinz zuerst (einfach), dann heinzPAD.
 
+**Schon erledigt (Root, 10.12.2026, 11:19, auf Wunsch des Entwicklers):** Die Kachel ist im Hub **ausgeblendet** (`index.html`, Liste `AREAS`, und `tests/test_pages.py` angepasst), die Dateien bleiben bis zur Auslagerung unverändert und sind über die Adresse noch erreichbar. Beim Entfernen bleibt noch: `tool.json`, Testlisten, Sicherung, Doku, Verweise (siehe Schritte).
+
 ## Teil 1: ReHeinz
 ReHeinz ist eine **native Android-App** mit eigenem Repo `PythonHeinz/ReHeinz338` (Release `latest`). Im Hub liegt nur die Kachel `tools/reheinz/` (Seite mit Download-Knopf, 20 KB). Es gibt nichts auszulagern außer dem Entfernen:
 1. Kachel, `tools/reheinz/`, `tests/test_reheinz.py`, Einträge in `index.html`, `tests/test_pages.py`, `tests/test_server.py`, `tests/test_handbuch_ui.py` (prüft die Seite), `tests/run_all.sh`.

@@ -7,6 +7,8 @@ Die drei Musik-Apps (tunaHeinz, heinzPAD, ReHeinz) passen thematisch nicht zu He
 
 Das kehrt den Beschluss vom 03.12.2026 um („Hub-Fassung ist die Hauptfassung“, `AUFTRAG_Tuner.md`): Die Hauptfassung wird wieder das eigene Repo `PythonHeinz/Gitarrentuner` (öffentlich, GitHub Pages).
 
+**Schon erledigt (Root, 10.12.2026, 11:19, auf Wunsch des Entwicklers):** Die Kachel ist im Hub **ausgeblendet** (`index.html`, Liste `AREAS`, und `tests/test_pages.py` angepasst), die Dateien bleiben bis zur Auslagerung unverändert und sind über die Adresse noch erreichbar. Beim Entfernen bleibt noch: `tool.json`, Testlisten, Sicherung, Doku, Verweise (siehe Schritte).
+
 ## Ziel
 1. Das Repo `PythonHeinz/Gitarrentuner` enthält den **heutigen Stand der Hub-Fassung** (Instrumente Gitarre, Ukulele Standard, Low G und Bariton, Anzeige, Tonerkennung), läuft eigenständig, ist installierbar (Manifest, Service Worker, Offline) und aktualisiert sich selbst, wenn es online geöffnet wird.
 2. `tools/tunaheinz/` verschwindet aus diesem Repo, samt Hub-Kachel, Tests, Testlisten und Verweisen.
