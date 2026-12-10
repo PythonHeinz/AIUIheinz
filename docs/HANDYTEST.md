@@ -890,3 +890,5 @@ Vorbereitung: `git pull`, `bash start.sh`.
 - PC5: Seite verlassen und zurück: Titel und Text sind noch da (Entwurf).
 - PC6 (ab Picco-Firmware v0.2): Seite mit Titel senden, dann „Diese Seite am Picco löschen“ zweimal tippen (erster Tipp macht den Knopf rot). Am Picco verschwindet die Seite; Statuszeile „gelöscht · Akku …“.
 - PC7 (ab Picco-Firmware v0.3): Liste senden, App trennen, am Picco zwei Artikel antippen (durchgestrichen). App wieder verbinden: Meldung „2 am Picco abgehakte Artikel übernommen“, die Artikel sind in der App abgehakt.
+- PC8 (Notizen): Reiter Notizen, zwei Notizen anlegen (Titel ändern, Text schreiben), „‹ Alle Notizen“: beide mit erster Zeile in der Übersicht. Titel „Einkauf“ oder ein doppelter Titel: roter Hinweis, Senden gesperrt. App neu öffnen: Notizen sind noch da. Verbinden, „Alles senden“: am Picco erscheinen Einkaufsliste und beide Notizen als eigene Seiten.
+- PC9 (Hub): Werkzeuge zeigen keine Kacheln Sheet und Einlesen mehr, 11 Kacheln in vier Reihen.

@@ -23,3 +23,14 @@ html, body { overscroll-behavior-y: none; }
 .pc-klein-knopf { min-height: 34px; font-size: .8rem; }
 .pc-loeschen { align-self: center; margin-top: 4px; }
 .pc-loeschen.scharf { background: var(--red); border-color: var(--red); color: #fff; }
+#pc-sendeteil { display: flex; flex-direction: column; gap: 6px; }
+#pc-sendeteil[hidden] { display: none; }
+.pc-notizliste { list-style: none; margin: 8px 0 0; padding: 0; }
+.pc-notizliste li { border-bottom: 1px solid var(--ol); }
+.pc-notizliste button { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; min-height: 56px; padding: 8px 2px; background: none; border: 0; color: var(--txt); font: inherit; text-align: left; cursor: pointer; }
+.pc-notizliste small { color: var(--sub); font-size: .8rem; overflow-wrap: anywhere; }
+.pc-neu-notiz { align-self: flex-start; margin-top: 10px; display: inline-flex; align-items: center; gap: 6px; }
+.pc-zurueck { display: block; background: none; border: 0; color: var(--pri); font: inherit; padding: 6px 0; cursor: pointer; }
+.pc-warn { color: var(--red); }
+.pc-entfernen, .pc-alles { align-self: center; margin-top: 4px; }
+.pc-entfernen.scharf { background: var(--red); border-color: var(--red); color: #fff; }

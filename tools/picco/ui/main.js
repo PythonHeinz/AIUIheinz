@@ -1,9 +1,10 @@
 /* tools/picco/ui/main.js – Einstieg der Sendeseite: Texte EN/DE, Gerät verbinden, Text als Rahmen senden, Entwurf sichern. */
 import { HeinzStore } from '../../../lib/store.js';
-import { entwurfLesen, entwurfWaechter } from '../../../lib/shared/entwurf.js';
+import { entwurfLesen, entwurfLoeschen } from '../../../lib/shared/entwurf.js';
 import { baueText, zerlege, zeitText, leseStatus, MAX_BYTES } from '../mod/rahmen.js';
 import * as funk from '../mod/funk.js';
 import * as L from '../mod/liste.js';
+import * as N from '../mod/notizen.js';
 
 const D = {
     en: {
@@ -14,8 +15,12 @@ const D = {
         nobt: 'This browser has no Web Bluetooth. Use Chrome on Android and open Heinz UI via localhost.',
         unsicher: 'Bluetooth needs a secure address. Open Heinz UI via http://localhost:3000.',
         info: 'On the Picco, open Dashboard first so it is visible over Bluetooth. Nothing goes over the internet.',
-        rListe: 'Shopping list', rText: 'Text', listeTitel: 'Shopping', leer: 'The list is empty. Add items above, several at once with commas.',
-        eintragPh: 'Milk, bread, …', mitErledigtL: 'send ticked items too', aufraeumen: 'Remove ticked', weg: 'Remove'
+        rListe: 'Shopping list', rText: 'Notes', listeTitel: 'Shopping', leer: 'The list is empty. Add items above, several at once with commas.',
+        eintragPh: 'Milk, bread, …', mitErledigtL: 'send ticked items too', aufraeumen: 'Remove ticked', weg: 'Remove',
+        rNotizen: 'Notes', notizName: 'Note', neueNotiz: 'New note', keineNotiz: 'No notes yet. Each note becomes its own page on the Picco.', zurueck: '‹ All notes',
+        ohneText: '(empty)', maxNotizen: 'At most {n} notes fit on the Picco.', entfernen: 'Remove note from the phone', entfernenSicher: 'Tap again to remove “{t}”',
+        fLeer: 'The note needs a title.', fReserviert: '“{t}” is the shopping list page on the Picco. Choose another title.', fDoppelt: 'Another note already has this title. On the Picco each title is one page.',
+        alles: 'Send everything (list + {n} notes)', allesSendet: 'Sending page {n} of {m}…', allesFertig: '{n} pages sent at {t}.'
     },
     de: {
         sub: 'Picco', kein: 'Picco nicht verbunden', getrennt: 'Bluetooth: nicht verbunden', verbindet: 'Verbinde…', verbunden: 'Bluetooth: verbunden',
@@ -25,13 +30,18 @@ const D = {
         nobt: 'Dieser Browser hat kein Web Bluetooth. Nimm Chrome auf Android und öffne Heinz UI über localhost.',
         unsicher: 'Bluetooth braucht eine sichere Adresse. Öffne Heinz UI über http://localhost:3000.',
         info: 'Am Picco zuerst „Dashboard“ öffnen, dann ist er per Bluetooth sichtbar. Nichts geht übers Internet.',
-        rListe: 'Einkaufsliste', rText: 'Text', listeTitel: 'Einkauf', leer: 'Die Liste ist leer. Oben Einträge hinzufügen, mehrere auf einmal mit Komma.',
-        eintragPh: 'Milch, Brot, …', mitErledigtL: 'Abgehakte mitsenden', aufraeumen: 'Abgehakte entfernen', weg: 'Entfernen'
+        rListe: 'Einkaufsliste', rText: 'Notizen', listeTitel: 'Einkauf', leer: 'Die Liste ist leer. Oben Einträge hinzufügen, mehrere auf einmal mit Komma.',
+        eintragPh: 'Milch, Brot, …', mitErledigtL: 'Abgehakte mitsenden', aufraeumen: 'Abgehakte entfernen', weg: 'Entfernen',
+        rNotizen: 'Notizen', notizName: 'Notiz', neueNotiz: 'Neue Notiz', keineNotiz: 'Noch keine Notizen. Jede Notiz wird am Picco eine eigene Seite.', zurueck: '‹ Alle Notizen',
+        ohneText: '(leer)', maxNotizen: 'Mehr als {n} Notizen passen nicht auf den Picco.', entfernen: 'Notiz am Handy entfernen', entfernenSicher: 'Nochmal tippen: „{t}“ entfernen',
+        fLeer: 'Die Notiz braucht einen Titel.', fReserviert: '„{t}“ ist am Picco die Seite der Einkaufsliste. Bitte anderen Titel wählen.', fDoppelt: 'Eine andere Notiz hat schon diesen Titel. Am Picco ist jeder Titel eine Seite.',
+        alles: 'Alles senden (Liste + {n} Notizen)', allesSendet: 'Sende Seite {n} von {m}…', allesFertig: '{n} Seiten gesendet um {t}.'
     }
 };
 const $ = (id) => document.getElementById(id);
-const S = { scharf: false, name: '', status: '', verbunden: false, beschaeftigt: false, ergebnis: null, reiter: 'liste', liste: [] };
-const LISTE = 'heinz_picco_liste', REITER = 'heinz_picco_reiter';
+const S = { scharf: false, wegScharf: false, name: '', status: '', verbunden: false, beschaeftigt: false, ergebnis: null, reiter: 'liste', liste: [], notizen: [], offen: null };
+const LISTE = 'heinz_picco_liste', REITER = 'heinz_picco_reiter', NOTIZEN = 'heinz_picco_notizen';
+const RESERVIERT = [D.en.listeTitel, D.de.listeTitel];
 const t = (k, v) => Heinz.t(D, k, v);
 
 function statusText() {
@@ -39,7 +49,10 @@ function statusText() {
     const st = leseStatus(S.status), z = { bereit: t('stBereit'), empfangen: t('stEmpfangen'), geloescht: t('stGeloescht') }[st.zustand] || st.zustand;
     return [z, st.akku === null ? '' : t('akku', { a: st.akku })].filter(Boolean).join(' · ');
 }
-function seitenTitel() { return S.reiter === 'liste' ? t('listeTitel') : $('pc-titel').value.replace(/[\r\n]+/g, ' ').trim(); }
+const offeneNotiz = () => S.reiter === 'text' ? S.notizen.find((n) => n.id === S.offen) || null : null;
+function seitenTitel() { const n = offeneNotiz(); return S.reiter === 'liste' ? t('listeTitel') : n ? n.titel.trim() : ''; }
+function sendbar() { return S.reiter === 'liste' || !!offeneNotiz(); }
+function titelFehler() { const n = offeneNotiz(); return n ? N.titelFehler(S.notizen, n.id, RESERVIERT) : ''; }
 async function loeschen() {
     const titel = seitenTitel();
     if (!titel) { S.ergebnis = { k: 'ohneTitel' }; return zeige(); }
@@ -52,9 +65,59 @@ async function loeschen() {
 function inhalt() {
     const zeit = $('pc-zeit').checked ? zeitText(new Date()) : '';
     if (S.reiter === 'liste') return baueText({ titel: t('listeTitel'), text: L.alsText(S.liste, { mitErledigten: $('pc-mit-erledigt').checked }), zeit });
-    return baueText({ titel: $('pc-titel').value, text: $('pc-text').value, zeit });
+    const n = offeneNotiz();
+    return n ? baueText({ titel: n.titel, text: n.text, zeit }) : '';
 }
-function leer() { return S.reiter === 'liste' ? !L.alsText(S.liste, { mitErledigten: $('pc-mit-erledigt').checked }) : !$('pc-text').value.trim() && !$('pc-titel').value.trim(); }
+function leer() { const n = offeneNotiz(); return S.reiter === 'liste' ? !L.alsText(S.liste, { mitErledigten: $('pc-mit-erledigt').checked }) : !n || !n.text.trim(); }
+/* Alle Seiten auf einmal: Einkaufsliste (falls nicht leer) und jede Notiz mit Text und gültigem Titel. */
+function allePaket() {
+    const zeit = $('pc-zeit').checked ? zeitText(new Date()) : '', out = [];
+    const lt = L.alsText(S.liste, { mitErledigten: $('pc-mit-erledigt').checked });
+    if (lt) out.push(baueText({ titel: t('listeTitel'), text: lt, zeit }));
+    S.notizen.forEach((n) => { if (n.text.trim() && !N.titelFehler(S.notizen, n.id, RESERVIERT)) out.push(baueText({ titel: n.titel, text: n.text, zeit })); });
+    return out;
+}
+function speichereNotizen(neu) { S.notizen = neu; HeinzStore.set(NOTIZEN, neu); }
+function zeigeNotizen() {
+    const ul = $('pc-notizliste'), frag = document.createDocumentFragment();
+    S.notizen.forEach((n) => {
+        const li = document.createElement('li'), b = document.createElement('button'), ti = document.createElement('b'), vs = document.createElement('small');
+        b.type = 'button'; b.dataset.id = n.id; ti.textContent = n.titel.trim() || '–'; vs.textContent = N.vorschau(n) || t('ohneText');
+        b.append(ti, vs); b.addEventListener('click', () => oeffne(n.id)); li.append(b); frag.append(li);
+    });
+    ul.replaceChildren(frag);
+}
+function oeffne(id) {
+    const n = S.notizen.find((x) => x.id === id); if (!n) return;
+    S.offen = id; S.wegScharf = false; S.scharf = false; S.ergebnis = null; $('pc-ergebnis').textContent = '';
+    $('pc-titel').value = n.titel; $('pc-text').value = n.text; zeige();
+}
+function zurNotizliste() { S.offen = null; S.wegScharf = false; S.scharf = false; zeigeNotizen(); zeige(); }
+function neueNotiz() {
+    const r = N.neu(S.notizen, t('notizName'));
+    if (!r) { S.ergebnis = { k: 'maxNotizen', v: { n: N.MAX_NOTIZEN } }; return zeige(); }
+    speichereNotizen(r.notizen); oeffne(r.id); $('pc-text').focus();
+}
+function notizEingabe() {
+    const n = offeneNotiz(); if (!n) return;
+    speichereNotizen(N.aendere(S.notizen, n.id, { titel: $('pc-titel').value, text: $('pc-text').value })); zeige();
+}
+function entfernen() {
+    const n = offeneNotiz(); if (!n) return;
+    if (!S.wegScharf) { S.wegScharf = true; zeige(); setTimeout(() => { S.wegScharf = false; zeige(); }, 4000); return; }
+    speichereNotizen(N.entferne(S.notizen, n.id)); zurNotizliste();
+}
+async function allesSenden() {
+    const seiten = allePaket(); if (!seiten.length) return;
+    let pakete;
+    try { pakete = seiten.map((x) => zerlege(x)); } catch (e) { S.ergebnis = { k: 'zuLang', v: { b: e.bytes, max: MAX_BYTES } }; return zeige(); }
+    S.beschaeftigt = 'sende'; zeige();
+    try {
+        for (let i = 0; i < pakete.length; i++) { S.ergebnis = { k: 'allesSendet', v: { n: i + 1, m: pakete.length } }; zeige(); await funk.sende(pakete[i]); }
+        S.ergebnis = { k: 'allesFertig', v: { n: pakete.length, t: zeitText(new Date()).split(' ')[1] } };
+    } catch (e) { S.ergebnis = { k: 'fehler', v: { e: (e && e.message) || String(e) } }; }
+    S.beschaeftigt = false; zeige();
+}
 function speichereListe(neu) { S.liste = neu; HeinzStore.set(LISTE, neu); zeigeListe(); zeige(); }
 function zeigeListe() {
     const ul = $('pc-eintraege'), frag = document.createDocumentFragment();
@@ -70,7 +133,7 @@ function zeigeListe() {
     ul.replaceChildren(frag);
 }
 function hinzu() { const i = $('pc-eintrag'); if (!i.value.trim()) return; speichereListe(L.hinzu(S.liste, i.value)); i.value = ''; i.focus(); }
-function reiter(r) { S.reiter = r === 'text' ? 'text' : 'liste'; Heinz.lsSet(REITER, S.reiter); S.ergebnis = null; $('pc-ergebnis').textContent = ''; zeige(); }
+function reiter(r) { S.reiter = r === 'text' ? 'text' : 'liste'; Heinz.lsSet(REITER, S.reiter); S.offen = null; S.scharf = false; S.ergebnis = null; $('pc-ergebnis').textContent = ''; zeigeNotizen(); zeige(); }
 function bytes() { return new TextEncoder().encode(inhalt()).length; }
 
 function zeige() {
@@ -83,16 +146,26 @@ function zeige() {
     h.hidden = v === 'ok'; h.textContent = v === 'unsicher' ? t('unsicher') : v === 'kein-bluetooth' ? t('nobt') : '';
     $('pc-verbinden').disabled = v !== 'ok' || !!S.beschaeftigt;
     document.querySelectorAll('[data-reiter]').forEach((b) => { const an = b.dataset.reiter === S.reiter; b.classList.toggle('on', an); b.setAttribute('aria-selected', an); });
-    $('pc-liste').hidden = S.reiter !== 'liste'; $('pc-textteil').hidden = S.reiter !== 'text';
+    const notiz = offeneNotiz();
+    $('pc-liste').hidden = S.reiter !== 'liste'; $('pc-notizen').hidden = S.reiter !== 'text' || !!notiz; $('pc-textteil').hidden = !notiz;
+    $('pc-sendeteil').hidden = !sendbar();
+    $('pc-keine-notiz').hidden = S.notizen.length > 0;
+    $('pc-neu-notiz').disabled = S.notizen.length >= N.MAX_NOTIZEN;
+    const tf = titelFehler(), fe = $('pc-titel-fehler');
+    fe.hidden = !tf; fe.textContent = tf ? t({ leer: 'fLeer', reserviert: 'fReserviert', doppelt: 'fDoppelt' }[tf], { t: notiz ? notiz.titel.trim() : '' }) : '';
+    $('pc-entfernen').classList.toggle('scharf', S.wegScharf);
+    $('pc-entfernen').textContent = S.wegScharf && notiz ? t('entfernenSicher', { t: notiz.titel.trim() || '–' }) : t('entfernen');
+    const alle = allePaket().length, ab = $('pc-alles');
+    ab.textContent = t('alles', { n: S.notizen.filter((n) => n.text.trim()).length }); ab.disabled = !S.verbunden || !!S.beschaeftigt || !alle;
     $('pc-eintrag').placeholder = t('eintragPh');
     $('pc-leer').hidden = S.liste.length > 0;
     $('pc-aufraeumen').disabled = !S.liste.some((e) => e.erledigt);
     document.querySelectorAll('.pc-weg').forEach((x) => x.setAttribute('aria-label', t('weg')));
     const b = bytes(), nichts = leer();
     $('pc-groesse').textContent = b > MAX_BYTES ? t('zuLang', { b, max: MAX_BYTES }) : t('groesse', { b });
-    $('pc-senden').disabled = !S.verbunden || !!S.beschaeftigt || nichts || b > MAX_BYTES;
+    $('pc-senden').disabled = !S.verbunden || !!S.beschaeftigt || nichts || b > MAX_BYTES || !!tf;
     const lb = $('pc-loeschen');
-    lb.disabled = !S.verbunden || !!S.beschaeftigt || !seitenTitel();
+    lb.disabled = !S.verbunden || !!S.beschaeftigt || !seitenTitel() || !!tf;
     lb.classList.toggle('scharf', S.scharf);
     lb.textContent = S.scharf ? t('loeschenSicher', { t: seitenTitel() }) : t('loeschen');
     if (S.ergebnis) $('pc-ergebnis').textContent = t(S.ergebnis.k, S.ergebnis.v);
@@ -131,9 +204,14 @@ async function start() {
     try {
         await HeinzStore.open();
         S.liste = L.pruefe(HeinzStore.get(LISTE, []));
+        S.notizen = N.pruefe(HeinzStore.get(NOTIZEN, []));
+        /* Übernahme: der frühere einzelne Text (Entwurf) wird zur ersten Notiz. */
         const e = entwurfLesen('picco');
-        if (e) { $('pc-titel').value = e.titel || ''; $('pc-text').value = e.text || ''; }
-        entwurfWaechter({ seite: 'picco', sammle: () => ($('pc-titel').value || $('pc-text').value) ? { titel: $('pc-titel').value, text: $('pc-text').value } : null });
+        if (e && !S.notizen.length && ((e.titel || '').trim() || (e.text || '').trim())) {
+            const r = N.neu([], t('notizName'));
+            speichereNotizen(N.aendere(r.notizen, r.id, { titel: (e.titel || '').trim() || r.notizen[0].titel, text: e.text || '' }));
+            entwurfLoeschen('picco');
+        }
     } catch (err) { /* Entwurf ist eine Zugabe */ }
     $('pc-verbinden').addEventListener('click', verbinden);
     $('pc-senden').addEventListener('click', senden);
@@ -145,8 +223,14 @@ async function start() {
     $('pc-aufraeumen').addEventListener('click', () => speichereListe(L.ohneErledigte(S.liste)));
     $('pc-mit-erledigt').addEventListener('change', zeige);
     zeigeListe();
-    ['pc-titel', 'pc-text', 'pc-zeit'].forEach((id) => $(id).addEventListener('input', zeige));
+    ['pc-titel', 'pc-text'].forEach((id) => $(id).addEventListener('input', notizEingabe));
+    $('pc-zeit').addEventListener('input', zeige);
+    $('pc-neu-notiz').addEventListener('click', neueNotiz);
+    $('pc-zurueck').addEventListener('click', zurNotizliste);
+    $('pc-entfernen').addEventListener('click', entfernen);
+    $('pc-alles').addEventListener('click', allesSenden);
+    zeigeNotizen();
     zeige();
-    window.HeinzPicco = { ready: true, texte: D, inhalt, zustand: S, reiter };
+    window.HeinzPicco = { ready: true, texte: D, inhalt, zustand: S, reiter, allePaket };
 }
 start();

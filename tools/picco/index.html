@@ -37,16 +37,28 @@
         </div>
     </section>
 
-    <section id="pc-textteil" hidden>
-        <label class="caps" for="pc-titel" data-i="titelL"></label>
-        <input class="inp" id="pc-titel" maxlength="60" autocomplete="off">
-        <label class="caps" for="pc-text" data-i="textL"></label>
-        <textarea class="inp pc-text" id="pc-text" rows="9"></textarea>
+    <section id="pc-notizen" hidden>
+        <ul class="pc-notizliste" id="pc-notizliste"></ul>
+        <p class="pc-klein" id="pc-keine-notiz" data-i="keineNotiz"></p>
+        <button class="pill pc-neu-notiz" id="pc-neu-notiz" type="button"><svg class="i"><use href="/lib/icons.svg#i-plus"/></svg> <span data-i="neueNotiz"></span></button>
     </section>
 
+    <section id="pc-textteil" hidden>
+        <button class="pc-zurueck" id="pc-zurueck" type="button" data-i="zurueck"></button>
+        <label class="caps" for="pc-titel" data-i="titelL"></label>
+        <input class="inp" id="pc-titel" maxlength="60" autocomplete="off">
+        <p class="pc-klein pc-warn" id="pc-titel-fehler" hidden></p>
+        <label class="caps" for="pc-text" data-i="textL"></label>
+        <textarea class="inp pc-text" id="pc-text" rows="9"></textarea>
+        <button class="pill pc-klein-knopf pc-entfernen" id="pc-entfernen" type="button"></button>
+    </section>
+
+    <div id="pc-sendeteil">
     <div class="pc-zeile"><small id="pc-groesse"></small><label class="pc-haken"><input type="checkbox" id="pc-zeit" checked> <span data-i="zeitL"></span></label></div>
     <button class="pill acc pc-senden" id="pc-senden" type="button" data-i="senden" disabled></button>
     <button class="pill pc-klein-knopf pc-loeschen" id="pc-loeschen" type="button" data-i="loeschen" disabled></button>
+    </div>
+    <button class="pill pc-klein-knopf pc-alles" id="pc-alles" type="button" disabled></button>
     <p class="pc-klein" id="pc-ergebnis" aria-live="polite"></p>
     <p class="pc-klein" data-i="info"></p>
 </main>

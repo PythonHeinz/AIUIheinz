@@ -3398,7 +3398,8 @@ class PageTest(unittest.TestCase):
         self.assertEqual(ids, ["chat", "dashboard", "vitals"])
         page.click("[data-area=tools]")
         ids = page.eval_on_selector_all("#main a.app[data-tool]", "els => els.map(e => e.dataset.tool)")
-        self.assertEqual(set(ids), {"convert2", "docheinz", "wikiheinz", "sheet", "filter", "scan", "studio", "avprompt", "heinzpad", "reheinz", "tunaheinz", "inciheinz", "picco"})
+        self.assertEqual(set(ids), {"convert2", "docheinz", "wikiheinz", "filter", "studio", "avprompt", "heinzpad", "reheinz", "tunaheinz", "inciheinz", "picco"})
+        self.assertEqual(len(ids), 11)   # Sheet und Einlesen ausgeblendet (Entwickler 10.12.2026): wieder vier Reihen
         page.click("[data-area=setup]")
         ids = page.eval_on_selector_all("#main a.row[data-tool]", "els => els.map(e => e.dataset.tool)")
         self.assertEqual(ids[:3], ["setup", "configs", "models"])
@@ -3406,7 +3407,7 @@ class PageTest(unittest.TestCase):
         page.reload()
         page.wait_for_selector("a.app[data-tool]")
         self.assertEqual(page.get_attribute("[data-area=tools]", "class"), "on")
-        self.assertEqual(page.locator("#main a.app[data-tool=sheet]").count(), 1)
+        self.assertEqual(page.locator("#main a.app[data-tool=picco]").count(), 1)
         self.assertEqual(self.errors, [])
 
     def test_hub_opens_convert2_from_the_tools_area(self):
