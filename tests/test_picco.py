@@ -211,8 +211,8 @@ class PiccoPageTests(unittest.TestCase):
         self.assertEqual(pg.input_value("#pc-titel"), "_kacheln")
         text = pg.input_value("#pc-text")
         self.assertIn("dashboard | Dashboard | raster", text)
-        self.assertIn("seite:Einkauf | Einkauf | haken", text)
-        self.assertEqual(len([z for z in text.split("\n") if z and not z.startswith("//")]), 8)
+        self.assertNotIn("seite:Einkauf", text)  # the list lives under Dashboard
+        self.assertEqual(len([z for z in text.split("\n") if z and not z.startswith("//")]), 7)
         pg.fill("#pc-text", text + "\nmenue | CrossPoint")
         pg.click("#pc-zurueck")
         pg.click("#pc-kacheln")  # opens the same note, keeps the change

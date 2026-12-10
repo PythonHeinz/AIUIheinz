@@ -40,7 +40,6 @@ export const KACHELN_TEXT = [
     '// Aktionen: dashboard, seite:<Titel>, bibliothek, dateien, uebertragung, einstellungen, apps, menue',
     '// Symbole: raster, haken, notiz, kalender, uhr, buch, bibliothek, ordner, wlan, zahnrad, apps, bluetooth, herunterladen, handy, sonne, mond',
     'dashboard | Dashboard | raster',
-    'seite:Einkauf | Einkauf | haken',
     'seite:Kalender | Kalender | kalender',
     'bibliothek | Bibliothek | bibliothek',
     'dateien | Dateien | ordner',

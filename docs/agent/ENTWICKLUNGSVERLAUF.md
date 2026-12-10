@@ -2375,5 +2375,5 @@ Rückmeldung nach Handytest (Pixel, 03.12.):
 
 ## 11.12.2026 – Picco: Knopf „Kacheln der Startseite“ (Strang AIUIheinz-Picco; `tools/picco/`, `tests/test_picco.py`)
 
-- Firmware v0.9 liest die Kacheln ihrer Startseite aus der Seite „_kacheln“ (eine Zeile je Kachel: `aktion | Beschriftung | Symbol`; Seiten mit `_` am Anfang zeigt der Picco nicht in seiner Liste). Der neue Knopf im Reiter Notizen legt diese Notiz mit den acht Standardkacheln an oder öffnet sie (`N.kacheln`, `N.KACHELN_TEXT` in `mod/notizen.js`). Gesendet wird sie wie jede Notiz, auch beim Abgleich.
+- Firmware v0.9 liest die Kacheln ihrer Startseite aus der Seite „_kacheln“ (eine Zeile je Kachel: `aktion | Beschriftung | Symbol`; Seiten mit `_` am Anfang zeigt der Picco nicht in seiner Liste). Der neue Knopf im Reiter Notizen legt diese Notiz mit den sieben Standardkacheln (Einkauf liegt unter Dashboard) an oder öffnet sie (`N.kacheln`, `N.KACHELN_TEXT` in `mod/notizen.js`). Gesendet wird sie wie jede Notiz, auch beim Abgleich.
 - Test: `test_tiles_button_creates_the_tiles_note_once`; `tests.test_picco` grün (12, 1 übersprungen) am Notebook des Entwicklers. Handytest PC12. Nur simuliert getestet.
