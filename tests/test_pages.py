@@ -4698,14 +4698,21 @@ def load_tests(loader, tests, pattern):
     """HEINZ_SHARD=<i>/<n>: run only every n-th test (counted by name), so run_all.sh can run the page tests in parallel processes.
     Each process starts its own server on its own port; the tests do not share state."""
     shard = os.environ.get("HEINZ_SHARD")
-    if not shard:
+    gruppe = os.environ.get("HEINZ_GRUPPE", "all")   # kern | <werkzeug-id> | all (Zuordnung: tests/gruppen.json)
+    if not shard and gruppe == "all":
         return tests
-    i, n = (int(x) for x in shard.split("/"))
+    i, n = (int(x) for x in shard.split("/")) if shard else (0, 1)
     flat = []
     def walk(s):
         for t in s:
             walk(t) if isinstance(t, unittest.TestSuite) else flat.append(t)
     walk(tests)
+    if gruppe != "all":
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import gruppen
+        g = gruppen.laden()
+        eigene = set(gruppen.alle_seitentests(g)) if gruppe == "kern" else set(gruppen.seitentests(gruppe, g))
+        flat = [t for t in flat if ((t.id().rsplit(".", 1)[-1] in eigene) != (gruppe == "kern"))]
     suite = unittest.TestSuite()
     for k, t in enumerate(sorted(flat, key=lambda t: t.id())):
         if k % n == i:

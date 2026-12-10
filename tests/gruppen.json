@@ -1,0 +1,19 @@
+{
+  "_hinweis": "Einzige Stelle der Testzuordnung (Strang AIUIheinz-Tests, 10.12.2026). kern = Standardlauf von run_all.sh; werkzeuge.<id> = bash tests/run_all.sh tool <id>; all = alles. Neue Testdatei, neuer Ordner unter tests/ oder neues Werkzeug hier eintragen; test_rules meldet Unzugeordnetes. dateien = tests/<name>.py (ohne .py), ordner = Ordner unter tests/ (Node-Tests laufen ueber die Dateien der Gruppe), seitentests = Methoden aus test_pages.py, die zu einem Werkzeug gehoeren (alle anderen gehoeren zum Kern).",
+  "kern": {
+    "dateien": ["test_server", "test_share_ui", "test_phoneproxy", "test_sicherung", "test_handbuch", "test_handbuch_ui", "test_hilfe", "test_embed", "test_meinwiki", "test_capabilities", "test_bild", "test_bild_erzeugen", "test_bild_slots", "test_rules", "test_store", "test_wissen", "test_wissenserver", "test_meldungen", "test_modelle", "test_anbieter", "test_portierung", "test_sprache", "test_pages"],
+    "ordner": ["embed", "hilfe", "markdown", "meldungen", "modelle", "sprache", "wissen"]
+  },
+  "werkzeuge": {
+    "avprompt": {"dateien": ["test_avprompt", "test_avprompt_ui"], "ordner": ["avprompt"]},
+    "convert2": {"dateien": ["test_convert2", "test_convert2_dom", "test_convert2_ui"], "ordner": ["convert2"],
+                 "seitentests": ["test_hub_opens_convert2_from_the_tools_area"]},
+    "docheinz": {"dateien": ["test_docheinz", "test_dictserver", "test_wiktionary_filter", "test_zim_woerterbuch"], "ordner": ["docheinz"],
+                 "seitentests": ["test_hub_opens_docheinz_from_the_tools_area"]},
+    "filter": {"dateien": ["test_filter"], "ordner": ["filter"]},
+    "inciheinz": {"dateien": ["test_inciheinz"], "ordner": ["inciheinz"]},
+    "picco": {"dateien": ["test_picco"], "ordner": []},
+    "studio": {"dateien": ["test_studio"], "ordner": ["studio"]},
+    "wikiheinz": {"dateien": ["test_wikiheinz", "test_wikizim", "test_wikiholen"], "ordner": ["wikiheinz"]}
+  }
+}

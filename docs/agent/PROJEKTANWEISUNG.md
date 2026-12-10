@@ -21,7 +21,7 @@ Arbeit in mehreren Strängen:
 
 Routine (siehe docs/agent/UEBERGABE.md):
 1. Vor der ersten Änderung: git pull --rebase; „Aktive Arbeit“ in docs/agent/STAND.md lesen (Zeile eines anderen Strangs unter 24 Stunden oder berührtes Fremdmodul: erst fragen); eigene Zeile (Datum, Strangname, Vorhaben, berührte Dateien) eintragen und sofort pushen.
-2. Arbeiten; bash tests/run_all.sh muss grün sein, neue Funktionen bekommen Tests.
+2. Arbeiten; vor dem Push muss grün sein: bash tests/run_all.sh (Kern) und bash tests/run_all.sh tool <id> für jedes berührte Werkzeug; berührt die Änderung das Fundament: bash tests/run_all.sh all. Neue Funktionen bekommen Tests (Zuordnung nur in tests/gruppen.json).
 3. Am Ende: git pull --rebase; ENTWICKLUNGSVERLAUF.md und STAND.md im Repo ergänzen (Zeile unter „Aktive Arbeit“ entfernen, Stand je Modul, Stränge, Nächste Aufgaben), bei neuen Fallstricken TECHNIK.md; nach main pushen. Konflikte in STAND.md nie überschreiben, beide Stände behalten.
 4. Sag mir, was ich auf dem Handy prüfen soll (git pull, bash start.sh, ggf. litert-lm serve --cors-origin http://localhost:3000) und was nur simuliert getestet ist.
 Kein PC-Abgleich, kein cmp, keine Steuerdateien im PC-Ordner.

@@ -21,6 +21,6 @@ Große Daten (Dateien, Medien) in **einer eigenen IndexedDB** des Werkzeugs (`he
 - Keine Bibliotheken ohne Rückfrage (Regel: reines HTML, CSS, JavaScript, ohne Build). Muss eine Bibliothek sein, liegt sie lokal im Werkzeugordner mit Lizenz und Version und wird dem Entwickler vorgelegt.
 
 ## 5 Tests und Doku
-- Eigene Tests in `tests/` (Playwright, simulierte Daten), `bash tests/run_all.sh` bleibt grün; Test, dass `tool.json` gültig ist und das Werkzeug im Hub erscheint.
+- Eigene Tests in `tests/` (Playwright, simulierte Daten), die Testdateien des Werkzeugs in `tests/gruppen.json` unter `werkzeuge.<id>` eintragen (`bash tests/run_all.sh tool <id>` und `bash tests/run_all.sh` bleiben grün; `test_rules` meldet Unzugeordnetes); Test, dass `tool.json` gültig ist und das Werkzeug im Hub erscheint.
 - Vor der ersten Änderung Zeile unter „Aktive Arbeit“ (`STAND.md`) mit den berührten Dateien, sofort pushen; am Ende `ENTWICKLUNGSVERLAUF.md` und `STAND.md` (Modultabelle), `docs/MODULE.md` (Modulgraph), `docs/HANDYTEST.md` (neuer Abschnitt). Sagen, was nur simuliert getestet ist.
 - Ein Strang je Werkzeug, Name `AIUIheinz-<Werkzeug>`; Werkzeuge dürfen parallel zu Fundament-Strängen laufen, solange sie diese Liste einhalten.

@@ -279,5 +279,28 @@ class RuleTest(unittest.TestCase):
             self.assertIn("docs/LOKALE_MODELLE.md", fh.read())
 
 
+    def test_every_test_file_and_test_folder_belongs_to_exactly_one_group(self):
+        # tests/gruppen.json is the only assignment (core run, tool <id>, all); an unlisted test file would never run in the default run (10.12.2026)
+        sys.path.insert(0, os.path.join(ROOT, "tests"))
+        import gruppen
+        g = gruppen.laden()
+        listed = gruppen.dateien("all", g)
+        self.assertEqual(sorted(set(f for f in listed if listed.count(f) > 1)), [], "These test files are listed in more than one group")
+        on_disk = sorted(f[:-3] for f in os.listdir(os.path.join(ROOT, "tests")) if f.startswith("test_") and f.endswith(".py"))
+        self.assertEqual(sorted(set(on_disk) - set(listed)), [], "These test files are in no group: add them to tests/gruppen.json")
+        self.assertEqual(sorted(set(listed) - set(on_disk)), [], "These entries in tests/gruppen.json have no test file")
+        folders = [d for d in os.listdir(os.path.join(ROOT, "tests")) if os.path.isdir(os.path.join(ROOT, "tests", d)) and d != "__pycache__"]
+        listed_f = list(g["kern"]["ordner"]) + [o for w in g["werkzeuge"].values() for o in w["ordner"]]
+        self.assertEqual(sorted(set(folders) - set(listed_f)), [], "These folders under tests/ are in no group: add them to tests/gruppen.json")
+        self.assertEqual(sorted(set(listed_f) - set(folders)), [], "These folders in tests/gruppen.json do not exist")
+        self.assertEqual(sorted(set(f for f in listed_f if listed_f.count(f) > 1)), [], "These folders are listed in more than one group")
+        with open(os.path.join(ROOT, "tests", "test_pages.py"), encoding="utf-8") as fh:
+            pages = fh.read()
+        for name in gruppen.alle_seitentests(g):
+            self.assertIn("def " + name + "(", pages, "page test in tests/gruppen.json does not exist: " + name)
+        tools = sorted(d for d in os.listdir(os.path.join(ROOT, "tools")) if os.path.exists(os.path.join(ROOT, "tools", d, "tool.json")))
+        self.assertEqual(sorted(set(g["werkzeuge"]) - set(tools)), [], "Group without a tool folder (tools/<id>/tool.json)")
+
+
 if __name__ == "__main__":
     unittest.main()
