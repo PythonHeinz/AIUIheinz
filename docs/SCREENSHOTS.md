@@ -10,9 +10,9 @@ Erst nach den Aufnahmen im README einbinden, etwa als Zeile unter dem Einleitung
 | `02-chat.png` | Heinz Chat mit einer kurzen Unterhaltung (harmloses Beispiel) | Kern der App |
 | `03-offline.png` | Chat oder Hub mit sichtbarem Offline-Status (Flugmodus an) | Beleg „läuft ohne Internet“ |
 | `04-dashboard.png` | Dashboard mit Reglern und Tempo-Messung | für Technikinteressierte |
-| `05-tabelle.png` | Tabelle per Befehl mit Ergebnis | „Modell übersetzt, Code rechnet“ |
+| `05-picco.png` | Werkzeug Picco mit Einkaufsliste und Verbindungsstatus | „Handy und E-Ink-Reader per Bluetooth“ |
 | `06-convert2.png` | Convert2: Tabelle oder Text eingefügt und umgewandelt | greifbarer Alltagsnutzen |
-| `07-einlesen.png` | Foto von Text/Code und der erkannte Text | Alltagsnutzen |
+| `07-inciheinz.png` | INCIheinz mit einer kleinen Bestandsliste (Beispieldaten) | Alltagsnutzen |
 | `08-wiki.png` | WikiHeinz mit einem Artikel | „Wikipedia auf dem Handy“ |
 
 Reihenfolge der Wichtigkeit: 01, 02, 03 zuerst; der Rest nach Belieben. Für den späteren Store zusätzlich ein Bild im Hellmodus.

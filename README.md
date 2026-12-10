@@ -18,7 +18,7 @@ AIUIheinz is a web app for small language models that run **on your own phone**,
 
 - **Hub and Heinz Chat:** quiet chat with a local model; several personas (tone and rules per persona); English and German interface.
 - **Heinz Dashboard:** all model parameters adjustable by hand, speed test, test series, saved configurations.
-- **Tools** (some further along than others): table by command (the model only translates, the code counts), Convert2 (text, tables, EPUB), docHeinz (e-book reader), WikiHeinz (local reference), Read-in (photo and PDF to text), image studio, guitar tuner, backup, and more.
+- **Tools** (some further along than others): Convert2 (text, tables, EPUB), docHeinz (e-book reader), WikiHeinz (local reference), Picco (send to-dos and notes over Bluetooth to a BOOX Picco e-ink reader), INCIheinz (stock keeping), image studio, backup, and more. The model only translates or classifies; the code counts and calculates.
 - **Engines:** LiteRT-LM with Gemma 4 is the default; Ollama is optional. Online providers are optional and off by default.
 
 Everything is plain HTML and JavaScript without a build step; a small Python server (standard library only) serves the pages on `localhost:3000`.
@@ -62,7 +62,7 @@ AIUIheinz ist eine Web-App für kleine Sprachmodelle, die **auf deinem eigenen H
 
 - **Hub und Heinz Chat:** ruhiger Chat mit einem lokalen Modell; mehrere Personen (Ton und Regeln je Person); Oberfläche Englisch, Deutsch per Umschalter.
 - **Heinz Dashboard:** alle Modellparameter von Hand einstellbar, Tempo-Test, Testreihen, gespeicherte Konfigurationen.
-- **Werkzeuge** (unterschiedlich weit): Tabelle per Befehl (das Modell übersetzt nur, der Code zählt und rechnet), Convert2 (Text, Tabellen, EPUB), docHeinz (E-Book-Leser), WikiHeinz (lokales Nachschlagewerk), Einlesen (Foto und PDF zu Text), Bildstudio, Gitarrentuner, Sicherung und mehr.
+- **Werkzeuge** (unterschiedlich weit): Convert2 (Text, Tabellen, EPUB), docHeinz (E-Book-Leser), WikiHeinz (lokales Nachschlagewerk), Picco (To-dos und Notizen per Bluetooth an einen BOOX Picco E-Ink-Reader senden), INCIheinz (Bestandsverwaltung), Bildstudio, Sicherung und mehr. Das Modell übersetzt oder klassifiziert nur; Zählen und Rechnen macht der Code.
 - **Engines:** LiteRT-LM mit Gemma 4 ist der Standard, Ollama ist optional. Online-Anbieter sind optional und standardmäßig aus.
 
 Alles ist reines HTML und JavaScript ohne Build-Schritt; ein kleiner Python-Server (nur Standardbibliothek) liefert die Seiten unter `localhost:3000` aus.
