@@ -202,6 +202,24 @@ class PiccoPageTests(unittest.TestCase):
         self.assertEqual(pg.outside, [], pg.outside)
         ctx.close()
 
+    def test_tiles_button_creates_the_tiles_note_once(self):
+        ctx, pg = self.page()
+        pg.evaluate("Heinz.setLang('de')"); pg.wait_for_timeout(100)
+        pg.click("[data-reiter=text]")
+        self.assertEqual(pg.inner_text("#pc-kacheln"), "Kacheln der Startseite")
+        pg.click("#pc-kacheln")
+        self.assertEqual(pg.input_value("#pc-titel"), "_kacheln")
+        text = pg.input_value("#pc-text")
+        self.assertIn("dashboard | Dashboard | raster", text)
+        self.assertIn("seite:Einkauf | Einkauf | haken", text)
+        self.assertEqual(len([z for z in text.split("\n") if z and not z.startswith("//")]), 8)
+        pg.fill("#pc-text", text + "\nmenue | CrossPoint")
+        pg.click("#pc-zurueck")
+        pg.click("#pc-kacheln")  # opens the same note, keeps the change
+        self.assertIn("menue | CrossPoint", pg.input_value("#pc-text"))
+        self.assertEqual(pg.evaluate("HeinzPicco.zustand.notizen.length"), 1)
+        ctx.close()
+
     def test_long_press_on_note_offers_only_delete(self):
         ctx, pg = self.page()
         pg.evaluate("Heinz.setLang('de')"); pg.wait_for_timeout(100)

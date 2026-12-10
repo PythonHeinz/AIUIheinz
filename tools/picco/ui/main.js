@@ -17,7 +17,7 @@ const D = {
         info: 'On the Picco, open Dashboard first so it is visible over Bluetooth. Nothing goes over the internet.',
         rListe: 'Shopping list', rText: 'Notes', listeTitel: 'Shopping', leer: 'The list is empty. Add items above, several at once with commas.',
         eintragPh: 'Milk, bread, …', mitErledigtL: 'send ticked items too', aufraeumen: 'Remove ticked', weg: 'Remove',
-        rNotizen: 'Notes', notizName: 'Note', neueNotiz: 'New note', keineNotiz: 'No notes yet. Each note becomes its own page on the Picco.', zurueck: '‹ All notes',
+        rNotizen: 'Notes', kacheln: 'Start page tiles', notizName: 'Note', neueNotiz: 'New note', keineNotiz: 'No notes yet. Each note becomes its own page on the Picco.', zurueck: '‹ All notes',
         ohneText: '(empty)', maxNotizen: 'At most {n} notes fit on the Picco.', entfernen: 'Remove note from the phone', entfernenSicher: 'Tap again to remove “{t}”',
         fLeer: 'The note needs a title.', fReserviert: '“{t}” is the shopping list page on the Picco. Choose another title.', fDoppelt: 'Another note already has this title. On the Picco each title is one page.',
         alles: 'Send everything (list + {n} notes)', notizLoeschen: 'Delete “{t}”', loeschenKurz: 'Delete', notizWeg: 'Note “{t}” deleted.', notizWegPicco: 'Note “{t}” deleted, also on the Picco.', langTipp: 'Tap a note to edit it, press and hold to delete it.', allesSendet: 'Sending page {n} of {m}…', allesFertig: '{n} pages sent at {t}.',
@@ -33,7 +33,7 @@ const D = {
         info: 'Am Picco zuerst „Dashboard“ öffnen, dann ist er per Bluetooth sichtbar. Nichts geht übers Internet.',
         rListe: 'Einkaufsliste', rText: 'Notizen', listeTitel: 'Einkauf', leer: 'Die Liste ist leer. Oben Einträge hinzufügen, mehrere auf einmal mit Komma.',
         eintragPh: 'Milch, Brot, …', mitErledigtL: 'Abgehakte mitsenden', aufraeumen: 'Abgehakte entfernen', weg: 'Entfernen',
-        rNotizen: 'Notizen', notizName: 'Notiz', neueNotiz: 'Neue Notiz', keineNotiz: 'Noch keine Notizen. Jede Notiz wird am Picco eine eigene Seite.', zurueck: '‹ Alle Notizen',
+        rNotizen: 'Notizen', kacheln: 'Kacheln der Startseite', notizName: 'Notiz', neueNotiz: 'Neue Notiz', keineNotiz: 'Noch keine Notizen. Jede Notiz wird am Picco eine eigene Seite.', zurueck: '‹ Alle Notizen',
         ohneText: '(leer)', maxNotizen: 'Mehr als {n} Notizen passen nicht auf den Picco.', entfernen: 'Notiz am Handy entfernen', entfernenSicher: 'Nochmal tippen: „{t}“ entfernen',
         fLeer: 'Die Notiz braucht einen Titel.', fReserviert: '„{t}“ ist am Picco die Seite der Einkaufsliste. Bitte anderen Titel wählen.', fDoppelt: 'Eine andere Notiz hat schon diesen Titel. Am Picco ist jeder Titel eine Seite.',
         alles: 'Alles senden (Liste + {n} Notizen)', notizLoeschen: '„{t}“ löschen', loeschenKurz: 'Löschen', notizWeg: 'Notiz „{t}“ gelöscht.', notizWegPicco: 'Notiz „{t}“ gelöscht, auch am Picco.', langTipp: 'Notiz antippen zum Bearbeiten, lange drücken zum Löschen.', allesSendet: 'Sende Seite {n} von {m}…', allesFertig: '{n} Seiten gesendet um {t}.',
@@ -131,6 +131,13 @@ function neueNotiz() {
     const r = N.neu(S.notizen, t('notizName'));
     if (!r) { S.ergebnis = { k: 'maxNotizen', v: { n: N.MAX_NOTIZEN } }; return zeige(); }
     speichereNotizen(r.notizen); oeffne(r.id); $('pc-text').focus();
+}
+/* Öffnet die Notiz „_kacheln“ und legt sie mit den acht Standardkacheln an, wenn es sie noch nicht gibt. */
+function kachelnOeffnen() {
+    const r = N.kacheln(S.notizen);
+    if (!r) { S.ergebnis = { k: 'maxNotizen', v: { n: N.MAX_NOTIZEN } }; return zeige(); }
+    if (r.notizen !== S.notizen) speichereNotizen(r.notizen);
+    oeffne(r.id);
 }
 function notizEingabe() {
     const n = offeneNotiz(); if (!n) return;
@@ -288,6 +295,7 @@ async function start() {
     ['pc-titel', 'pc-text'].forEach((id) => $(id).addEventListener('input', notizEingabe));
     $('pc-zeit').addEventListener('input', zeige);
     $('pc-neu-notiz').addEventListener('click', neueNotiz);
+    $('pc-kacheln').addEventListener('click', kachelnOeffnen);
     $('pc-zurueck').addEventListener('click', zurNotizliste);
     $('pc-entfernen').addEventListener('click', entfernen);
     $('pc-alles').addEventListener('click', allesSenden);

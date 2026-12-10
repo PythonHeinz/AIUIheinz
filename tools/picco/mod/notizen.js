@@ -32,5 +32,29 @@ export function titelFehler(notizen, id, reserviert = []) {
     if (notizen.some((x) => x.id !== id && x.titel.trim().toLowerCase() === t)) return 'doppelt';
     return '';
 }
+/* Die Notiz „_kacheln“ legt die Kacheln der Picco-Startseite fest (Firmware ab v0.9): eine Zeile je Kachel,
+ * „aktion | Beschriftung | Symbol“. Seiten mit „_“ am Anfang zeigt der Picco nicht in seiner Liste. */
+export const KACHELN = '_kacheln';
+export const KACHELN_TEXT = [
+    '// Eine Zeile je Kachel: aktion | Beschriftung | Symbol (höchstens 15)',
+    '// Aktionen: dashboard, seite:<Titel>, bibliothek, dateien, uebertragung, einstellungen, apps, menue',
+    '// Symbole: raster, haken, notiz, kalender, uhr, buch, bibliothek, ordner, wlan, zahnrad, apps, bluetooth, herunterladen, handy, sonne, mond',
+    'dashboard | Dashboard | raster',
+    'seite:Einkauf | Einkauf | haken',
+    'seite:Kalender | Kalender | kalender',
+    'bibliothek | Bibliothek | bibliothek',
+    'dateien | Dateien | ordner',
+    'uebertragung | Übertragung | wlan',
+    'einstellungen | Einstellungen | zahnrad',
+    'apps | Apps | apps'
+].join('\n');
+/* Legt die Kachel-Notiz an, wenn es sie noch nicht gibt. Liefert { notizen, id } (id der vorhandenen oder neuen) oder null, wenn kein Platz ist. */
+export function kacheln(notizen, jetzt = Date.now()) {
+    const da = notizen.find((n) => n.titel.trim().toLowerCase() === KACHELN);
+    if (da) return { notizen, id: da.id };
+    if (notizen.length >= MAX_NOTIZEN) return null;
+    const n = { id: neueId(), titel: KACHELN, text: KACHELN_TEXT, geaendert: jetzt };
+    return { notizen: notizen.concat(n), id: n.id };
+}
 /* Erste Textzeile als Vorschau in der Übersicht. */
 export const vorschau = (n, max = 60) => { const z = String(n.text || '').split('\n').map((s) => s.trim()).find(Boolean) || ''; return z.length > max ? z.slice(0, max - 1) + '…' : z; };

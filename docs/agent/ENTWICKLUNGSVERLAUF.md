@@ -2373,3 +2373,7 @@ Rückmeldung nach Handytest (Pixel, 03.12.):
 - Reine Logik in `mod/rahmen.js` (`idFuerTitel`, `fnv1a`, `inhaltsHash`, `leseInhalt`, `abgleich`, `uhrBefehl`, `leseAktion`), Bluetooth in `mod/funk.js` (`inhalt`, `steuere`, Aktion), Ablauf in `ui/main.js`. Neuer Speicherschlüssel `heinz_picco_gesendet` (Titel, die die App gesendet hat).
 - Tests: `tests/test_picco.py` mit simuliertem Picco v0.4 (unbekannte Merkmale fehlen) und v0.5 (`test_sync_ids_and_hashes_match_firmware_rules`, `test_connect_v05_sets_clock_and_sends_only_changes`); `tests.test_picco` grün (11 Tests, 1 übersprungen) am Notebook des Entwicklers unter Windows. Der Kernlauf dort zeigt Fehler in Tests ohne Bezug zu Picco (Windows-Pfade `C:\C:\…`, Kodierung cp1252, Shell-Skripte); im Linux-Container nicht nachgeprüft. Am Gerät noch nicht getestet (Firmware v0.5 wartet auf Freigabe zum Flashen).
 
+## 11.12.2026 – Picco: Knopf „Kacheln der Startseite“ (Strang AIUIheinz-Picco; `tools/picco/`, `tests/test_picco.py`)
+
+- Firmware v0.9 liest die Kacheln ihrer Startseite aus der Seite „_kacheln“ (eine Zeile je Kachel: `aktion | Beschriftung | Symbol`; Seiten mit `_` am Anfang zeigt der Picco nicht in seiner Liste). Der neue Knopf im Reiter Notizen legt diese Notiz mit den acht Standardkacheln an oder öffnet sie (`N.kacheln`, `N.KACHELN_TEXT` in `mod/notizen.js`). Gesendet wird sie wie jede Notiz, auch beim Abgleich.
+- Test: `test_tiles_button_creates_the_tiles_note_once`; `tests.test_picco` grün (12, 1 übersprungen) am Notebook des Entwicklers. Handytest PC12. Nur simuliert getestet.
