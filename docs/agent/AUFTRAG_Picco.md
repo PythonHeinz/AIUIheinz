@@ -32,3 +32,7 @@ EPUBs aus dem Hub direkt auf den Picco: Texte aus `convert2` (als EPUB) und Foto
 - App-Änderungen auf `main` (Wunsch des Entwicklers: kommt per Update-Knopf), sonst Regeln aus `PROJEKTANWEISUNG.md`.
 - Das Format oben nur zusammen mit der Firmware ändern; ältere Firmware muss mit neuer App weiter funktionieren (fehlende Characteristic = still ohne die Funktion).
 - Firmware-Arbeit braucht das Notebook des Entwicklers (Build, Flash über USB, COM-Port).
+
+## Kalender (11.12.2026, Strang AIUIheinz-Picco-Kalender)
+Die Seiten „Kalender“ und „Gleich“ (`! prio=1`) baut `tools/picco/mod/kalender.js` aus Heinz' Google-Kalender (geheime iCal-Adresse, Abruf über `POST /api/kalender`, siehe `ENTWICKLUNGSVERLAUF.md` 11.12.2026). Sie gehen wie Notizen in die Sendeliste (`allePaket()`), der Abgleich beim Verbinden sendet sie nur bei geändertem Inhalt. Am Format in `mod/rahmen.js` und an der Firmware ändert das nichts. Die Titel „Kalender“, „Calendar“ und „Gleich“ sind für Notizen reserviert.
+

@@ -39,3 +39,5 @@ html, body { overscroll-behavior-y: none; }
 .pc-notizliste li.offen > button { flex: 1; min-width: 0; }
 .pc-menue { flex: none; padding-right: 6px; }
 .pc-notizliste .pc-menue-loeschen { background: var(--red); border-color: var(--red); color: #fff; min-height: 32px; padding: 0 12px; font-size: .8rem; display: inline-flex; align-items: center; gap: 5px; }
+.pc-kal-vorschau { margin: 4px 0 0; padding: 10px 12px; background: var(--surf); border: 1px solid var(--ol); border-radius: 10px; font: inherit; font-size: .85rem; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--txt); }
+#pc-kalender .pc-zeile { justify-content: flex-start; margin: 6px 0; }

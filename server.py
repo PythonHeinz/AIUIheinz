@@ -35,11 +35,15 @@ try:
     import dictserver
 except ImportError:        # an older checkout without the file: the dictionary server import stays off
     dictserver = None
+try:
+    import kalenderabruf
+except ImportError:        # an older checkout without the file: the Picco calendar fetch stays off
+    kalenderabruf = None
 
 VERSION = "1"
 MAX_BYTES = 5 * 1024 * 1024
 NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9 _.\-]{0,63}\.(csv|json|txt)$")
-BLOCKED_STATIC = ("/data", "/server.py", "/start.sh", "/wikizim.py", "/wissenserver.py", "/dictserver.py", "/wikiholen.py")
+BLOCKED_STATIC = ("/data", "/server.py", "/start.sh", "/wikizim.py", "/wissenserver.py", "/dictserver.py", "/kalenderabruf.py", "/wikiholen.py")
 
 VITALS_COLS = ["ts", "batt", "status", "plugged", "batt_temp", "cpu_temp", "mem_avail_mb", "mem_total_mb", "load1", "pressure"]
 VITALS_INTERVAL = 60
@@ -142,7 +146,7 @@ def update_from_git():
             files = [f for f in _git(["diff", "--name-only", old, new]).stdout.split("\n") if f]
         ver = app_version(refresh=True) or {}
         old_short = _git(["rev-parse", "--short", old]).stdout.strip() if old else ""
-        return 200, {"ok": True, "changed": new != old, "files": files, "restarting": "server.py" in files or "wikizim.py" in files or "wissenserver.py" in files or "dictserver.py" in files, "output": out,
+        return 200, {"ok": True, "changed": new != old, "files": files, "restarting": "server.py" in files or "wikizim.py" in files or "wissenserver.py" in files or "dictserver.py" in files or "kalenderabruf.py" in files, "output": out,
                      "from": old_short, "to": ver.get("commit", ""), "date": ver.get("date", ""), "version": ver.get("version", "")}
     except FileNotFoundError:
         return 500, {"ok": False, "error": "git is not installed"}
@@ -854,6 +858,18 @@ class Handler(SimpleHTTPRequestHandler):
             SHARE["on"] = o["on"]
             print("[share] models %s for other devices" % ("shared" if o["on"] else "not shared"), flush=True)
             return self._json(200, share_state(True))
+        if path == "/api/kalender":
+            # Picco calendar: fetches the secret iCal address of a Google calendar (read only, Google hosts only, see kalenderabruf.py).
+            # POST so that the address stays out of the URL and the log.
+            if not self._guard_write():
+                return
+            if kalenderabruf is None:
+                return self._json(404, {"error": "unknown endpoint"})
+            o = self._body_json(limit=4096)
+            if o is None:
+                return
+            code, res = kalenderabruf.hole(o.get("url"))
+            return self._json(code, res)
         if path == "/api/update":
             if not self._guard_write():
                 return

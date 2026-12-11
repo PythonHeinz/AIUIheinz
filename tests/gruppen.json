@@ -12,7 +12,7 @@
                  "seitentests": ["test_hub_opens_docheinz_from_the_tools_area"]},
     "filter": {"dateien": ["test_filter"], "ordner": ["filter"]},
     "inciheinz": {"dateien": ["test_inciheinz"], "ordner": ["inciheinz"]},
-    "picco": {"dateien": ["test_picco"], "ordner": []},
+    "picco": {"dateien": ["test_picco"], "ordner": ["picco"]},
     "studio": {"dateien": ["test_studio"], "ordner": ["studio"]},
     "wikiheinz": {"dateien": ["test_wikiheinz", "test_wikizim", "test_wikiholen"], "ordner": ["wikiheinz"]}
   }

@@ -5,6 +5,7 @@ import { baueText, zerlege, zeitText, leseStatus, MAX_BYTES, leseInhalt, abgleic
 import * as funk from '../mod/funk.js';
 import * as L from '../mod/liste.js';
 import * as N from '../mod/notizen.js';
+import * as K from '../mod/kalender.js';
 
 const D = {
     en: {
@@ -14,13 +15,19 @@ const D = {
         groesse: '{b} bytes', abgebrochen: 'No device chosen.', stBereit: 'ready', stEmpfangen: 'received', stGeloescht: 'deleted', hakenNeu: '{n} item(s) ticked on the Picco taken over.', loeschen: 'Delete this page on the Picco', loeschenSicher: 'Tap again to delete “{t}”', geloescht: 'Page “{t}” deleted on the Picco.', ohneTitel: 'A page needs a title to be deleted.', akku: 'battery {a} %',
         nobt: 'This browser has no Web Bluetooth. Use Chrome on Android and open Heinz UI via localhost.',
         unsicher: 'Bluetooth needs a secure address. Open Heinz UI via http://localhost:3000.',
-        info: 'On the Picco, open Dashboard first so it is visible over Bluetooth. Nothing goes over the internet.',
+        info: 'On the Picco, open Dashboard first so it is visible over Bluetooth. Your texts never go over the internet; only the calendar, if you set it up, is read from Google.',
         rListe: 'Shopping list', rText: 'Notes', listeTitel: 'Shopping', leer: 'The list is empty. Add items above, several at once with commas.',
         eintragPh: 'Milk, bread, …', mitErledigtL: 'send ticked items too', aufraeumen: 'Remove ticked', weg: 'Remove',
         rNotizen: 'Notes', kacheln: 'Start page tiles', notizName: 'Note', neueNotiz: 'New note', keineNotiz: 'No notes yet. Each note becomes its own page on the Picco.', zurueck: '‹ All notes',
         ohneText: '(empty)', maxNotizen: 'At most {n} notes fit on the Picco.', entfernen: 'Remove note from the phone', entfernenSicher: 'Tap again to remove “{t}”',
-        fLeer: 'The note needs a title.', fReserviert: '“{t}” is the shopping list page on the Picco. Choose another title.', fDoppelt: 'Another note already has this title. On the Picco each title is one page.',
+        fLeer: 'The note needs a title.', fReserviert: '“{t}” is a page the app fills itself (shopping list or calendar). Choose another title.', fDoppelt: 'Another note already has this title. On the Picco each title is one page.',
         alles: 'Send everything (list + {n} notes)', notizLoeschen: 'Delete “{t}”', loeschenKurz: 'Delete', notizWeg: 'Note “{t}” deleted.', notizWegPicco: 'Note “{t}” deleted, also on the Picco.', langTipp: 'Tap a note to edit it, press and hold to delete it.', allesSendet: 'Sending page {n} of {m}…', allesFertig: '{n} pages sent at {t}.',
+        rKal: 'Calendar', kalLinkL: 'Secret iCal address of your Google Calendar', kalLinkPh: 'https://calendar.google.com/calendar/ical/…/basic.ics',
+        kalHilfe: 'Google Calendar › Settings › your calendar › “Secret address in iCal format”, copy it here. Anyone who has this address can read the calendar, so it stays in this browser only: not in backups, not on the server copy, not in the repo. The Picco gets today and the next 7 days without attendees and descriptions. The calendar is read from Google over the internet, so “Allow online” must be on.',
+        kalAnL: 'Send the calendar to the Picco (page “Kalender”)', kalAbrufKnopf: 'Fetch now', kalWeg: 'Remove address', kalVorschauL: 'What the Picco gets', kalLeer: 'Nothing fetched yet.', kalSenden: 'Fetch and send calendar',
+        kalFormat: 'This does not look like an iCal address (https://… ending in .ics).', kalHolt: 'Fetching calendar…', kalHolOk: 'Fetched at {t}: {n} dates in the next 7 days.', kalStand: 'Last fetch: {t}.',
+        kalAdresse: 'The address is missing or is not a Google iCal address.', kalOffline: 'Switch on “Allow online” in the Hub first: the calendar is fetched from Google.', kalAbrufFehler: 'Google did not answer.', kalGross: 'The calendar is larger than 4 MB.', kalKein: 'That address did not return a calendar.',
+        kalGesendet: 'Calendar sent at {t}.', kalSyncFehler: 'Calendar not updated ({e}); the Picco keeps the last one{w}.', kalVon: ' from {t}', kalNichtAn: 'Tick “Send the calendar to the Picco” first.',
         abgleicht: 'Syncing: page {n} of {m}…', abgleichFertig: 'Synced at {t}: {n} page(s) sent, {m} deleted.', aktuell: 'Picco is up to date ({t}).', stUhr: 'clock set'
     },
     de: {
@@ -30,20 +37,27 @@ const D = {
         groesse: '{b} Bytes', abgebrochen: 'Kein Gerät gewählt.', stBereit: 'bereit', stEmpfangen: 'empfangen', stGeloescht: 'gelöscht', hakenNeu: '{n} am Picco abgehakte Artikel übernommen.', loeschen: 'Diese Seite am Picco löschen', loeschenSicher: 'Nochmal tippen: „{t}“ löschen', geloescht: 'Seite „{t}“ am Picco gelöscht.', ohneTitel: 'Zum Löschen braucht die Seite einen Titel.', akku: 'Akku {a} %',
         nobt: 'Dieser Browser hat kein Web Bluetooth. Nimm Chrome auf Android und öffne Heinz UI über localhost.',
         unsicher: 'Bluetooth braucht eine sichere Adresse. Öffne Heinz UI über http://localhost:3000.',
-        info: 'Am Picco zuerst „Dashboard“ öffnen, dann ist er per Bluetooth sichtbar. Nichts geht übers Internet.',
+        info: 'Am Picco zuerst „Dashboard“ öffnen, dann ist er per Bluetooth sichtbar. Deine Texte gehen nie übers Internet; nur der Kalender wird, wenn du ihn einrichtest, bei Google gelesen.',
         rListe: 'Einkaufsliste', rText: 'Notizen', listeTitel: 'Einkauf', leer: 'Die Liste ist leer. Oben Einträge hinzufügen, mehrere auf einmal mit Komma.',
         eintragPh: 'Milch, Brot, …', mitErledigtL: 'Abgehakte mitsenden', aufraeumen: 'Abgehakte entfernen', weg: 'Entfernen',
         rNotizen: 'Notizen', kacheln: 'Kacheln der Startseite', notizName: 'Notiz', neueNotiz: 'Neue Notiz', keineNotiz: 'Noch keine Notizen. Jede Notiz wird am Picco eine eigene Seite.', zurueck: '‹ Alle Notizen',
         ohneText: '(leer)', maxNotizen: 'Mehr als {n} Notizen passen nicht auf den Picco.', entfernen: 'Notiz am Handy entfernen', entfernenSicher: 'Nochmal tippen: „{t}“ entfernen',
-        fLeer: 'Die Notiz braucht einen Titel.', fReserviert: '„{t}“ ist am Picco die Seite der Einkaufsliste. Bitte anderen Titel wählen.', fDoppelt: 'Eine andere Notiz hat schon diesen Titel. Am Picco ist jeder Titel eine Seite.',
+        fLeer: 'Die Notiz braucht einen Titel.', fReserviert: '„{t}“ ist eine Seite, die die App selbst füllt (Einkaufsliste oder Kalender). Bitte anderen Titel wählen.', fDoppelt: 'Eine andere Notiz hat schon diesen Titel. Am Picco ist jeder Titel eine Seite.',
         alles: 'Alles senden (Liste + {n} Notizen)', notizLoeschen: '„{t}“ löschen', loeschenKurz: 'Löschen', notizWeg: 'Notiz „{t}“ gelöscht.', notizWegPicco: 'Notiz „{t}“ gelöscht, auch am Picco.', langTipp: 'Notiz antippen zum Bearbeiten, lange drücken zum Löschen.', allesSendet: 'Sende Seite {n} von {m}…', allesFertig: '{n} Seiten gesendet um {t}.',
+        rKal: 'Kalender', kalLinkL: 'Geheime iCal-Adresse deines Google Kalenders', kalLinkPh: 'https://calendar.google.com/calendar/ical/…/basic.ics',
+        kalHilfe: 'Google Kalender › Einstellungen › dein Kalender › „Geheime Adresse im iCal-Format“, hier einfügen. Wer die Adresse kennt, kann den Kalender lesen. Sie bleibt deshalb nur in diesem Browser: nicht in Sicherungen, nicht in der Serverkopie, nicht im Repo. Der Picco bekommt heute und die nächsten 7 Tage, ohne Teilnehmer und Beschreibungen. Der Kalender wird über das Internet von Google gelesen, „Online erlauben“ muss also an sein.',
+        kalAnL: 'Kalender an den Picco senden (Seite „Kalender“)', kalAbrufKnopf: 'Jetzt abrufen', kalWeg: 'Adresse entfernen', kalVorschauL: 'Das bekommt der Picco', kalLeer: 'Noch nichts abgerufen.', kalSenden: 'Kalender abrufen und senden',
+        kalFormat: 'Das sieht nicht nach einer iCal-Adresse aus (https://… mit Endung .ics).', kalHolt: 'Rufe Kalender ab…', kalHolOk: 'Abgerufen um {t}: {n} Termine in den nächsten 7 Tagen.', kalStand: 'Letzter Abruf: {t}.',
+        kalAdresse: 'Die Adresse fehlt oder ist keine iCal-Adresse von Google.', kalOffline: 'Schalte im Hub zuerst „Online erlauben“ ein: der Kalender wird bei Google abgerufen.', kalAbrufFehler: 'Google hat nicht geantwortet.', kalGross: 'Der Kalender ist größer als 4 MB.', kalKein: 'Unter dieser Adresse liegt kein Kalender.',
+        kalGesendet: 'Kalender gesendet um {t}.', kalSyncFehler: 'Kalender nicht aktualisiert ({e}); der Picco behält den letzten{w}.', kalVon: ' von {t}', kalNichtAn: 'Hake zuerst „Kalender an den Picco senden“ an.',
         abgleicht: 'Abgleich: Seite {n} von {m}…', abgleichFertig: 'Abgeglichen um {t}: {n} Seite(n) gesendet, {m} gelöscht.', aktuell: 'Picco ist aktuell ({t}).', stUhr: 'Uhr gestellt'
     }
 };
 const $ = (id) => document.getElementById(id);
-const S = { abgleich: false, gesendet: [], menue: null, scharf: false, wegScharf: false, name: '', status: '', verbunden: false, beschaeftigt: false, ergebnis: null, reiter: 'liste', liste: [], notizen: [], offen: null };
+const S = { kal: { link: '', an: false, termine: null, abruf: 0, holt: false, meldung: null, sync: null }, abgleich: false, gesendet: [], menue: null, scharf: false, wegScharf: false, name: '', status: '', verbunden: false, beschaeftigt: false, ergebnis: null, reiter: 'liste', liste: [], notizen: [], offen: null };
 const LISTE = 'heinz_picco_liste', REITER = 'heinz_picco_reiter', NOTIZEN = 'heinz_picco_notizen', GESENDET = 'heinz_picco_gesendet';
-const RESERVIERT = [D.en.listeTitel, D.de.listeTitel];
+const RESERVIERT = [D.en.listeTitel, D.de.listeTitel, K.SEITE, 'Calendar', K.SEITE_BALD];   // Seiten, die die App selbst füllt
+const KAL = 'picco_kalender', KAL_T = 'picco_kalender_termine';   // bewusst ohne „heinz“: die geheime Adresse gehört in keine Sicherung und nicht auf den Server
 const t = (k, v) => Heinz.t(D, k, v);
 
 function statusText() {
@@ -77,7 +91,64 @@ function allePaket() {
     const lt = L.alsText(S.liste, { mitErledigten: $('pc-mit-erledigt').checked });
     if (lt) out.push(baueText({ titel: t('listeTitel'), text: lt, zeit }));
     S.notizen.forEach((n) => { if (n.text.trim() && !N.titelFehler(S.notizen, n.id, RESERVIERT)) out.push(baueText({ titel: n.titel, text: n.text, zeit })); });
+    const ks = kalSeiten(); if (ks) { out.push(ks.kalender); if (ks.gleich) out.push(ks.gleich); }
     return out;
+}
+/* ---- Kalender (Google Kalender per geheimer iCal-Adresse, nur lesen; Auswertung in mod/kalender.js) ---- */
+const online = () => Heinz.lsGet('heinz_online', false) === true;
+function kalSpeichern() { Heinz.lsSet(KAL, { link: S.kal.link, an: S.kal.an }); }
+/* Die Seiten aus dem zuletzt abgerufenen Stand, frisch auf „jetzt“ gerechnet (Heute/Morgen stimmen auch bei altem Abruf). Null, wenn aus oder nichts abgerufen. */
+function kalSeiten() { return S.kal.an && S.kal.termine ? K.seiten(S.kal.termine, new Date(), Heinz.lang, new Date(S.kal.abruf)) : null; }
+const kalUhr = () => zeitText(new Date(S.kal.abruf));
+/* Abruf über den Server (POST /api/kalender; Google erlaubt den Abruf aus dem Browser nicht). -> { ok, k, v } */
+async function kalHolen() {
+    if (!S.kal.link || K.adresseFehler(S.kal.link)) return { ok: false, k: 'kalAdresse' };
+    if (!online()) return { ok: false, k: 'kalOffline' };
+    S.kal.holt = true; S.kal.meldung = { k: 'kalHolt' }; zeige();
+    try {
+        const r = await fetch('/api/kalender', { method: 'POST', cache: 'no-store', headers: { 'X-Heinz': '1', 'Content-Type': 'application/json' }, body: JSON.stringify({ url: S.kal.link }) });
+        const o = await r.json().catch(() => ({}));
+        if (!r.ok || typeof o.ics !== 'string') return { ok: false, k: { adresse: 'kalAdresse', 'zu-gross': 'kalGross', 'kein-kalender': 'kalKein' }[o.kind] || 'kalAbrufFehler' };
+        const jetzt = new Date(), liste = K.termine(o.ics, jetzt);
+        S.kal.termine = liste; S.kal.abruf = jetzt.getTime(); Heinz.lsSet(KAL_T, { abruf: S.kal.abruf, termine: liste });
+        return { ok: true, k: 'kalHolOk', v: { t: kalUhr().split(' ')[1], n: K.seiten(liste, jetzt, Heinz.lang).anzahl } };
+    } catch (e) { return { ok: false, k: 'kalAbrufFehler' }; }
+    finally { S.kal.holt = false; }
+}
+/* Abruf mit Meldung im Reiter; beim Abgleich zusätzlich eine Warnzeile, wenn der alte Stand bleibt. */
+async function kalAbrufen(beiAbgleich = false) {
+    const r = await kalHolen();
+    S.kal.meldung = { k: r.k, v: r.v };
+    S.kal.sync = beiAbgleich && !r.ok ? { e: t(r.k), w: S.kal.termine ? t('kalVon', { t: kalUhr() }) : '' } : null;
+    zeige(); return r;
+}
+async function kalSenden() {
+    if (!S.kal.an) { S.kal.meldung = { k: 'kalNichtAn' }; return zeige(); }
+    if (S.abgleich) { await kalAbrufen(); return abgleichen({ ohneAbruf: true }); }
+    const r = await kalAbrufen(); const ks = kalSeiten(); if (!ks) return;
+    S.beschaeftigt = 'sende'; zeige();
+    try { await funk.sende(zerlege(ks.kalender)); merke(K.SEITE); S.ergebnis = { k: 'kalGesendet', v: { t: zeitText(new Date()).split(' ')[1] } }; }
+    catch (e) { S.ergebnis = { k: 'fehler', v: { e: (e && e.message) || String(e) } }; }
+    S.beschaeftigt = false; zeige(); return r;
+}
+function kalLinkEingabe() {
+    S.kal.link = $('pc-kal-link').value.trim(); kalSpeichern();
+    if (!S.kal.link) S.kal.meldung = null;
+    zeige();
+}
+function kalWeg() { S.kal = { ...S.kal, link: '', an: false, termine: null, abruf: 0, meldung: null, sync: null }; Heinz.lsSet(KAL, { link: '', an: false }); try { localStorage.removeItem(KAL_T); } catch (e) { /* nichts zu entfernen */ } $('pc-kal-link').value = ''; zeige(); }
+function zeigeKalender() {
+    const ks = kalSeiten() || (S.kal.termine ? K.seiten(S.kal.termine, new Date(), Heinz.lang, new Date(S.kal.abruf)) : null);
+    $('pc-kal-an').checked = S.kal.an;
+    const fe = S.kal.link ? K.adresseFehler(S.kal.link) : '';
+    $('pc-kal-fehler').hidden = !fe; $('pc-kal-fehler').textContent = fe ? t('kalFormat') : '';
+    $('pc-kal-vorschau').textContent = ks ? ks.kalender + (ks.gleich ? '\n\n' + ks.gleich : '') : t('kalLeer');
+    const m = S.kal.meldung;
+    $('pc-kal-stand').textContent = m ? t(m.k, m.v) : S.kal.termine ? t('kalStand', { t: kalUhr() }) : '';
+    $('pc-kal-abruf').disabled = S.kal.holt || !S.kal.link || !!fe;
+    $('pc-kal-weg').disabled = !S.kal.link && !S.kal.termine;
+    $('pc-kal-senden').disabled = !S.verbunden || !!S.beschaeftigt || S.kal.holt || !S.kal.link || !!fe || !S.kal.an;
+    const sw = $('pc-kal-sync'); sw.hidden = !S.kal.sync; sw.textContent = S.kal.sync ? t('kalSyncFehler', S.kal.sync) : '';
 }
 function speichereNotizen(neu) { S.notizen = neu; HeinzStore.set(NOTIZEN, neu); }
 /* Übersicht der Notizen: Tippen öffnet zum Bearbeiten, lange tippen (oder Rechtsklick) zeigt nur „Löschen“ (Wunsch des Entwicklers 10.12.2026). */
@@ -155,10 +226,11 @@ function merke(titel, weg = false) {
     HeinzStore.set(GESENDET, S.gesendet);
 }
 /* Abgleich (Firmware ab v0.5): nur Neues und Geändertes senden, von der App früher gesendete und hier gelöschte Seiten am Picco löschen. */
-async function abgleichen() {
+async function abgleichen(opt = {}) {
     if (!S.verbunden || !S.abgleich || S.beschaeftigt) return;
     S.beschaeftigt = 'sende'; zeige();
     try {
+        if (S.kal.an && !opt.ohneAbruf) await kalAbrufen(true);    // schlägt der Abruf fehl, bleibt der letzte Stand (die Seite am Picco wird nicht gelöscht)
         const r = abgleich(allePaket(), leseInhalt(await funk.inhalt()), S.gesendet);
         const auftraege = r.senden.map((n) => ({ titel: titelVon(n), rahmen: zerlege(n), weg: false }))
             .concat(r.loeschen.map((x) => ({ titel: x, rahmen: zerlege(baueText({ titel: x, text: '', zeit: '' })), weg: true })));
@@ -173,6 +245,7 @@ async function abgleichen() {
     S.beschaeftigt = false; zeige();
 }
 async function allesSenden() {
+    if (S.kal.an) await kalAbrufen(true);
     const seiten = allePaket(); if (!seiten.length) return;
     let pakete;
     try { pakete = seiten.map((x) => zerlege(x)); } catch (e) { S.ergebnis = { k: 'zuLang', v: { b: e.bytes, max: MAX_BYTES } }; return zeige(); }
@@ -198,7 +271,7 @@ function zeigeListe() {
     ul.replaceChildren(frag);
 }
 function hinzu() { const i = $('pc-eintrag'); if (!i.value.trim()) return; speichereListe(L.hinzu(S.liste, i.value)); i.value = ''; i.focus(); }
-function reiter(r) { S.menue = null; S.reiter = r === 'text' ? 'text' : 'liste'; Heinz.lsSet(REITER, S.reiter); S.offen = null; S.scharf = false; S.ergebnis = null; $('pc-ergebnis').textContent = ''; zeigeNotizen(); zeige(); }
+function reiter(r) { S.menue = null; S.reiter = r === 'text' || r === 'kal' ? r : 'liste'; Heinz.lsSet(REITER, S.reiter); S.offen = null; S.scharf = false; S.ergebnis = null; $('pc-ergebnis').textContent = ''; zeigeNotizen(); zeige(); }
 function bytes() { return new TextEncoder().encode(inhalt()).length; }
 
 function zeige() {
@@ -212,7 +285,7 @@ function zeige() {
     $('pc-verbinden').disabled = v !== 'ok' || !!S.beschaeftigt;
     document.querySelectorAll('[data-reiter]').forEach((b) => { const an = b.dataset.reiter === S.reiter; b.classList.toggle('on', an); b.setAttribute('aria-selected', an); });
     const notiz = offeneNotiz();
-    $('pc-liste').hidden = S.reiter !== 'liste'; $('pc-notizen').hidden = S.reiter !== 'text' || !!notiz; $('pc-textteil').hidden = !notiz;
+    $('pc-liste').hidden = S.reiter !== 'liste'; $('pc-notizen').hidden = S.reiter !== 'text' || !!notiz; $('pc-textteil').hidden = !notiz; $('pc-kalender').hidden = S.reiter !== 'kal';
     $('pc-sendeteil').hidden = !sendbar();
     $('pc-keine-notiz').hidden = S.notizen.length > 0; $('pc-lang-tipp').hidden = !S.notizen.length;
     $('pc-neu-notiz').disabled = S.notizen.length >= N.MAX_NOTIZEN;
@@ -223,6 +296,7 @@ function zeige() {
     const alle = allePaket().length, ab = $('pc-alles');
     ab.textContent = t('alles', { n: S.notizen.filter((n) => n.text.trim()).length }); ab.disabled = !S.verbunden || !!S.beschaeftigt || !alle;
     $('pc-eintrag').placeholder = t('eintragPh');
+    document.querySelectorAll('[data-ph]').forEach((e) => { e.placeholder = t(e.getAttribute('data-ph')); });
     $('pc-leer').hidden = S.liste.length > 0;
     $('pc-aufraeumen').disabled = !S.liste.some((e) => e.erledigt);
     document.querySelectorAll('.pc-weg').forEach((x) => x.setAttribute('aria-label', t('weg')));
@@ -233,6 +307,7 @@ function zeige() {
     lb.disabled = !S.verbunden || !!S.beschaeftigt || !seitenTitel() || !!tf;
     lb.classList.toggle('scharf', S.scharf);
     lb.textContent = S.scharf ? t('loeschenSicher', { t: seitenTitel() }) : t('loeschen');
+    zeigeKalender();
     if (S.ergebnis) $('pc-ergebnis').textContent = t(S.ergebnis.k, S.ergebnis.v);
 }
 
@@ -272,6 +347,9 @@ async function start() {
         await HeinzStore.open();
         S.liste = L.pruefe(HeinzStore.get(LISTE, []));
         S.notizen = N.pruefe(HeinzStore.get(NOTIZEN, []));
+        const k = Heinz.lsGet(KAL, {}) || {}, kt = Heinz.lsGet(KAL_T, null);
+        S.kal.link = typeof k.link === 'string' ? k.link : ''; S.kal.an = k.an === true;
+        if (kt && Array.isArray(kt.termine) && Number.isFinite(kt.abruf)) { S.kal.termine = kt.termine.filter((x) => x && typeof x.titel === 'string' && Number.isFinite(x.von) && Number.isFinite(x.bis)); S.kal.abruf = kt.abruf; }
         const gs = HeinzStore.get(GESENDET, []);
         S.gesendet = Array.isArray(gs) ? gs.filter((x) => typeof x === 'string') : [];
         /* Übernahme: der frühere einzelne Text (Entwurf) wird zur ersten Notiz. */
@@ -285,7 +363,7 @@ async function start() {
     $('pc-verbinden').addEventListener('click', verbinden);
     $('pc-senden').addEventListener('click', senden);
     $('pc-loeschen').addEventListener('click', loeschen);
-    S.reiter = Heinz.lsGet(REITER, 'liste') === 'text' ? 'text' : 'liste';
+    { const r = Heinz.lsGet(REITER, 'liste'); S.reiter = r === 'text' || r === 'kal' ? r : 'liste'; }
     document.querySelectorAll('[data-reiter]').forEach((b) => b.addEventListener('click', () => reiter(b.dataset.reiter)));
     $('pc-hinzu').addEventListener('click', hinzu);
     $('pc-eintrag').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); hinzu(); } });
@@ -299,10 +377,16 @@ async function start() {
     $('pc-zurueck').addEventListener('click', zurNotizliste);
     $('pc-entfernen').addEventListener('click', entfernen);
     $('pc-alles').addEventListener('click', allesSenden);
+    $('pc-kal-link').value = S.kal.link;
+    $('pc-kal-link').addEventListener('input', kalLinkEingabe);
+    $('pc-kal-an').addEventListener('change', () => { S.kal.an = $('pc-kal-an').checked; kalSpeichern(); zeige(); });
+    $('pc-kal-abruf').addEventListener('click', () => kalAbrufen());
+    $('pc-kal-weg').addEventListener('click', kalWeg);
+    $('pc-kal-senden').addEventListener('click', kalSenden);
     document.addEventListener('pointerdown', (e) => { if (S.menue && !e.target.closest('.pc-notizliste li.offen')) menueZu(); });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') menueZu(); });
     zeigeNotizen();
     zeige();
-    window.HeinzPicco = { ready: true, texte: D, inhalt, zustand: S, reiter, allePaket, abgleichen };
+    window.HeinzPicco = { ready: true, texte: D, inhalt, zustand: S, reiter, allePaket, abgleichen, kalAbrufen };
 }
 start();
