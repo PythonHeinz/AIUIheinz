@@ -23,6 +23,7 @@
         <button type="button" role="tab" id="pc-r-liste" data-reiter="liste" data-i="rListe"></button>
         <button type="button" role="tab" id="pc-r-text" data-reiter="text" data-i="rText"></button>
         <button type="button" role="tab" id="pc-r-kal" data-reiter="kal" data-i="rKal"></button>
+        <button type="button" role="tab" id="pc-r-buch" data-reiter="buch" data-i="rBuch"></button>
     </div>
 
     <section id="pc-liste">
@@ -59,6 +60,14 @@
         <span class="caps" data-i="kalVorschauL"></span>
         <pre class="pc-kal-vorschau" id="pc-kal-vorschau"></pre>
         <button class="pill acc pc-senden" id="pc-kal-senden" type="button" data-i="kalSenden" disabled></button>
+    </section>
+
+    <section id="pc-buecher" hidden>
+        <label class="caps" for="pc-buch-datei" data-i="buchL"></label>
+        <input class="inp" id="pc-buch-datei" type="file" accept=".epub,application/epub+zip">
+        <p class="pc-klein" data-i="buchHilfe"></p>
+        <button class="pill acc pc-senden" id="pc-buch-senden" type="button" data-i="buchSenden" disabled></button>
+        <p class="pc-klein" id="pc-buch-stand" aria-live="polite"></p>
     </section>
 
     <section id="pc-textteil" hidden>

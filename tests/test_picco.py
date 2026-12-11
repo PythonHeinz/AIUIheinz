@@ -11,13 +11,17 @@ sys.path.insert(0, ROOT)
 # Simuliertes Web Bluetooth: ein Gerät „Picco-Heinz“, das alle geschriebenen Rahmen sammelt.
 FAKE_BT = """
 window.__rahmen = [];
-const statusChar = { readValue: async () => new TextEncoder().encode('bereit;akku=87'), startNotifications: async () => {}, addEventListener() {} };
+const statusChar = { readValue: async () => new TextEncoder().encode('bereit;akku=87'), startNotifications: async () => {},
+    addEventListener(t, f) { window.__statusMeldung = (txt) => f({ target: { value: new TextEncoder().encode(txt) } }); } };
+// Ab Firmware v0.14: auf „wlan=an“ meldet der Picco window.__wlanAntwort (z. B. 'wlan=192.168.43.7' oder 'wlan-fehler') im Status.
 const textChar = { writeValueWithResponse: async (v) => { window.__rahmen.push(Array.from(v)); } };
 window.__haken = '';
 const hakenChar = { readValue: async () => new TextEncoder().encode(window.__haken), startNotifications: async () => {}, addEventListener(t, f) { window.__hakenMeldung = f; } };
 // Ab Firmware v0.5 (window.__v05 = true): Steuerung, Inhaltsliste und Aktionen. Ohne den Schalter verhält sich der Picco wie v0.4.
 window.__v05 = false; window.__steuer = []; window.__inhalt = '';
-const steuerChar = { writeValueWithResponse: async (v) => { window.__steuer.push(new TextDecoder().decode(v)); } };
+window.__wlanAntwort = '';
+const steuerChar = { writeValueWithResponse: async (v) => { const c = new TextDecoder().decode(v); window.__steuer.push(c);
+    if (c === 'wlan=an' && window.__wlanAntwort) setTimeout(() => window.__statusMeldung && window.__statusMeldung(window.__wlanAntwort + ';akku=80'), 50); } };
 const inhaltChar = { readValue: async () => new TextEncoder().encode(window.__inhalt) };
 const aktionChar = { startNotifications: async () => {}, addEventListener(t, f) { window.__aktionMeldung = (txt) => f({ target: { value: new TextEncoder().encode(txt) } }); } };
 const dienst = { getCharacteristic: async (u) => {
@@ -202,6 +206,46 @@ class PiccoPageTests(unittest.TestCase):
         self.assertEqual(seiten, ["# Einkauf\n\n[ ] Milch", "# To-dos\n\nZahnarzt\nSteuer"])
         self.assertIn("2 Seiten", pg.inner_text("#pc-ergebnis"))
         self.assertEqual(pg.outside, [], pg.outside)
+        ctx.close()
+
+    def test_book_module_parses_status_and_guards_addresses(self):
+        ctx, pg = self.page()
+        r = pg.evaluate("""async () => {
+            const b = await import('/tools/picco/mod/buch.js');
+            return { bereit: b.wlanStand('wlan=192.168.43.7'), fehler: b.wlanStand('wlan-fehler').stand, oeffentlich: b.wlanStand('wlan=8.8.8.8').stand,
+                     url: b.uploadAdresse('10.0.0.5', '/'), keineUrl: b.uploadAdresse('example.com'),
+                     epub: b.buchFehler({ name: 'a.EPUB', size: 10 }), pdf: b.buchFehler({ name: 'a.pdf', size: 10 }), gross: b.buchFehler({ name: 'a.epub', size: b.MAX_BUCH + 1 }) };
+        }""")
+        self.assertEqual(r["bereit"], {"stand": "bereit", "ip": "192.168.43.7"})
+        self.assertEqual(r["fehler"], "fehler"); self.assertEqual(r["oeffentlich"], "")
+        self.assertEqual(r["url"], "http://10.0.0.5/upload?path=%2F"); self.assertEqual(r["keineUrl"], "")
+        self.assertEqual((r["epub"], r["pdf"], r["gross"]), ("", "kein-epub", "zu-gross"))
+        ctx.close()
+
+    def test_book_goes_over_wifi_and_wifi_is_switched_off(self):
+        ctx, pg = self.page()
+        got = []
+        def picco(route):
+            got.append((route.request.url, len(route.request.post_data_buffer or b"")))
+            route.fulfill(status=200, body="File uploaded successfully: Testbuch.epub", headers={"Access-Control-Allow-Origin": "*"})
+        pg.route("http://192.168.43.7/**", picco)
+        pg.evaluate("Heinz.setLang('de'); window.__v05 = true; window.__wlanAntwort = 'wlan=192.168.43.7'"); pg.wait_for_timeout(100)
+        pg.click("[data-reiter=buch]")
+        self.assertTrue(pg.is_visible("#pc-buecher")); self.assertFalse(pg.is_visible("#pc-sendeteil"))
+        pg.set_input_files("#pc-buch-datei", files=[{"name": "Testbuch.epub", "mimeType": "application/epub+zip", "buffer": b"PK" + b"x" * 5000}])
+        self.assertTrue(pg.is_disabled("#pc-buch-senden"))
+        pg.click("#pc-verbinden"); pg.wait_for_function("HeinzPicco.zustand.verbunden && !HeinzPicco.zustand.beschaeftigt")
+        pg.click("#pc-buch-senden")
+        pg.wait_for_function("!HeinzPicco.zustand.beschaeftigt && HeinzPicco.zustand.buch.meldung && HeinzPicco.zustand.buch.meldung.k !== 'buchWlan'")
+        self.assertIn("ist auf dem Picco", pg.inner_text("#pc-buch-stand"))
+        self.assertEqual(len(got), 1); self.assertEqual(got[0][0], "http://192.168.43.7/upload?path=%2F"); self.assertGreater(got[0][1], 5000)
+        self.assertEqual(pg.evaluate("window.__steuer.filter(c => c.startsWith('wlan'))"), ["wlan=an", "wlan=aus"])
+        # No saved Wi-Fi: a clear message, Wi-Fi off again, nothing uploaded
+        pg.evaluate("window.__wlanAntwort = 'wlan-fehler'")
+        pg.click("#pc-buch-senden")
+        pg.wait_for_function("!HeinzPicco.zustand.beschaeftigt && HeinzPicco.zustand.buch.meldung.k === 'buchKeinWlan'")
+        self.assertIn("kein gespeichertes WLAN", pg.inner_text("#pc-buch-stand"))
+        self.assertEqual(len(got), 1)
         ctx.close()
 
     def test_long_press_on_note_offers_only_delete(self):

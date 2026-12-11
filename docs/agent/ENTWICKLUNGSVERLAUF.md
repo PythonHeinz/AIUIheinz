@@ -2391,3 +2391,10 @@ Rückmeldung nach Handytest (Pixel, 03.12.):
 ## 11.12.2026 – Picco: Knopf „Kacheln der Startseite“ wieder entfernt (Strang AIUIheinz-Picco; `tools/picco/`, `tests/test_picco.py`)
 
 - Entscheidung des Entwicklers: Die Kacheln der Picco-Startseite sind fest in der Firmware (ab v0.13), nicht über eine Notiz einstellbar, weil eine Notiz zu leicht gelöscht oder verändert wird. `N.kacheln`, `N.KACHELN_TEXT`, der Knopf `#pc-kacheln` und sein Test sind entfernt. Eine vorhandene Notiz „_kacheln“ bleibt eine gewöhnliche Notiz; der Picco zeigt Seiten mit `_` am Anfang weiterhin nicht in seiner Liste.
+
+## 11.12.2026 – Picco: Bücher per WLAN (Strang AIUIheinz-Picco, Stufe 2; `tools/picco/`, `tests/test_picco.py`)
+
+- Reiter „Bücher“: EPUB wählen, „Buch an Picco senden“. Ablauf (`mod/buch.js`): Befehl `wlan=an` über Bluetooth (Steuer-Merkmal), der Picco (Firmware ab v0.14) tritt einem gespeicherten WLAN bei (Heim-WLAN oder Handy-Hotspot, Entscheidung des Entwicklers 10.12.: Bücher per WLAN, nicht per Bluetooth) und meldet `wlan=<IP>` oder `wlan-fehler` im Status. Die App lädt mit `POST http://<IP>/upload?path=/` hoch (XHR mit Fortschritt; die Dateiübertragung des Picco hat CORS an) und schickt danach `wlan=aus`; der Picco schaltet sonst nach 3 Minuten selbst ab.
+- Hochgeladen wird nur an private IPv4-Adressen (10/8, 172.16/12, 192.168/16). Höchstens 64 MB je Buch.
+- Tests: `test_book_module_parses_status_and_guards_addresses`, `test_book_goes_over_wifi_and_wifi_is_switched_off` (simuliertes Bluetooth, simulierter Picco-Webserver per Route). `tests.test_picco` grün (26, 1 übersprungen). Handytest PC17. Nur simuliert getestet.
+- Offen: Bücher direkt aus convert2 und docHeinz anbieten statt Dateiauswahl.

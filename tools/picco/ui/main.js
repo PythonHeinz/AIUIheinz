@@ -6,6 +6,7 @@ import * as funk from '../mod/funk.js';
 import * as L from '../mod/liste.js';
 import * as N from '../mod/notizen.js';
 import * as K from '../mod/kalender.js';
+import * as B from '../mod/buch.js';
 
 const D = {
     en: {
@@ -28,7 +29,11 @@ const D = {
         kalFormat: 'This does not look like an iCal address (https://… ending in .ics).', kalHolt: 'Fetching calendar…', kalHolOk: 'Fetched at {t}: {n} dates in the next 7 days.', kalStand: 'Last fetch: {t}.',
         kalAdresse: 'The address is missing or is not a Google iCal address.', kalOffline: 'Switch on “Allow online” in the Hub first: the calendar is fetched from Google.', kalAbrufFehler: 'Google did not answer.', kalGross: 'The calendar is larger than 4 MB.', kalKein: 'That address did not return a calendar.',
         kalGesendet: 'Calendar sent at {t}.', kalSyncFehler: 'Calendar not updated ({e}); the Picco keeps the last one{w}.', kalVon: ' from {t}', kalNichtAn: 'Tick “Send the calendar to the Picco” first.',
-        abgleicht: 'Syncing: page {n} of {m}…', abgleichFertig: 'Synced at {t}: {n} page(s) sent, {m} deleted.', aktuell: 'Picco is up to date ({t}).', stUhr: 'clock set'
+        abgleicht: 'Syncing: page {n} of {m}…', abgleichFertig: 'Synced at {t}: {n} page(s) sent, {m} deleted.', aktuell: 'Picco is up to date ({t}).', stUhr: 'clock set',
+        rBuch: 'Books', buchL: 'Book (EPUB) for the Picco', buchSenden: 'Send book to Picco',
+        buchHilfe: 'Goes over Wi-Fi: the Picco joins a network it knows (at home or your phone\'s hotspot), takes the book and switches Wi-Fi off again. Save the hotspot once on the Picco under Transfer.',
+        buchWlan: 'Picco is joining Wi-Fi…', buchLaedt: 'Sending “{n}”: {p} %…', buchOk: '“{n}” is on the Picco (library).', buchKeinWlan: 'The Picco reached no saved Wi-Fi. Switch on your hotspot, or save a network once on the Picco under Transfer.',
+        buchUploadFehler: 'Sending failed: {e}', buchKeinEpub: 'Only EPUB files.', buchZuGross: 'The book is larger than {m} MB.', buchAlt: 'The Picco needs firmware v0.14 or newer for books.', buchZeit: 'The Picco did not answer in time.', buchNichtVerbunden: 'Connect the Picco first.',
     },
     de: {
         sub: 'Picco', kein: 'Picco nicht verbunden', getrennt: 'Bluetooth: nicht verbunden', verbindet: 'Verbinde…', verbunden: 'Bluetooth: verbunden',
@@ -50,11 +55,15 @@ const D = {
         kalFormat: 'Das sieht nicht nach einer iCal-Adresse aus (https://… mit Endung .ics).', kalHolt: 'Rufe Kalender ab…', kalHolOk: 'Abgerufen um {t}: {n} Termine in den nächsten 7 Tagen.', kalStand: 'Letzter Abruf: {t}.',
         kalAdresse: 'Die Adresse fehlt oder ist keine iCal-Adresse von Google.', kalOffline: 'Schalte im Hub zuerst „Online erlauben“ ein: der Kalender wird bei Google abgerufen.', kalAbrufFehler: 'Google hat nicht geantwortet.', kalGross: 'Der Kalender ist größer als 4 MB.', kalKein: 'Unter dieser Adresse liegt kein Kalender.',
         kalGesendet: 'Kalender gesendet um {t}.', kalSyncFehler: 'Kalender nicht aktualisiert ({e}); der Picco behält den letzten{w}.', kalVon: ' von {t}', kalNichtAn: 'Hake zuerst „Kalender an den Picco senden“ an.',
-        abgleicht: 'Abgleich: Seite {n} von {m}…', abgleichFertig: 'Abgeglichen um {t}: {n} Seite(n) gesendet, {m} gelöscht.', aktuell: 'Picco ist aktuell ({t}).', stUhr: 'Uhr gestellt'
+        abgleicht: 'Abgleich: Seite {n} von {m}…', abgleichFertig: 'Abgeglichen um {t}: {n} Seite(n) gesendet, {m} gelöscht.', aktuell: 'Picco ist aktuell ({t}).', stUhr: 'Uhr gestellt',
+        rBuch: 'Bücher', buchL: 'Buch (EPUB) für den Picco', buchSenden: 'Buch an Picco senden',
+        buchHilfe: 'Geht über WLAN: Der Picco tritt einem bekannten Netz bei (zu Hause oder dein Handy-Hotspot), nimmt das Buch und schaltet das WLAN wieder ab. Den Hotspot einmal am Picco unter Übertragung speichern.',
+        buchWlan: 'Picco verbindet sich mit dem WLAN…', buchLaedt: 'Sende „{n}“: {p} %…', buchOk: '„{n}“ ist auf dem Picco (Bibliothek).', buchKeinWlan: 'Der Picco hat kein gespeichertes WLAN erreicht. Hotspot einschalten oder einmal am Picco unter Übertragung ein Netz speichern.',
+        buchUploadFehler: 'Senden fehlgeschlagen: {e}', buchKeinEpub: 'Nur EPUB-Dateien.', buchZuGross: 'Das Buch ist größer als {m} MB.', buchAlt: 'Für Bücher braucht der Picco Firmware v0.14 oder neuer.', buchZeit: 'Der Picco hat nicht rechtzeitig geantwortet.', buchNichtVerbunden: 'Erst den Picco verbinden.',
     }
 };
 const $ = (id) => document.getElementById(id);
-const S = { kal: { link: '', an: false, termine: null, abruf: 0, holt: false, meldung: null, sync: null }, abgleich: false, gesendet: [], menue: null, scharf: false, wegScharf: false, name: '', status: '', verbunden: false, beschaeftigt: false, ergebnis: null, reiter: 'liste', liste: [], notizen: [], offen: null };
+const S = { buch: { datei: null, meldung: null }, kal: { link: '', an: false, termine: null, abruf: 0, holt: false, meldung: null, sync: null }, abgleich: false, gesendet: [], menue: null, scharf: false, wegScharf: false, name: '', status: '', verbunden: false, beschaeftigt: false, ergebnis: null, reiter: 'liste', liste: [], notizen: [], offen: null };
 const LISTE = 'heinz_picco_liste', REITER = 'heinz_picco_reiter', NOTIZEN = 'heinz_picco_notizen', GESENDET = 'heinz_picco_gesendet';
 const RESERVIERT = [D.en.listeTitel, D.de.listeTitel, K.SEITE, 'Calendar', K.SEITE_BALD];   // Seiten, die die App selbst füllt
 const KAL = 'picco_kalender', KAL_T = 'picco_kalender_termine';   // bewusst ohne „heinz“: die geheime Adresse gehört in keine Sicherung und nicht auf den Server
@@ -264,7 +273,7 @@ function zeigeListe() {
     ul.replaceChildren(frag);
 }
 function hinzu() { const i = $('pc-eintrag'); if (!i.value.trim()) return; speichereListe(L.hinzu(S.liste, i.value)); i.value = ''; i.focus(); }
-function reiter(r) { S.menue = null; S.reiter = r === 'text' || r === 'kal' ? r : 'liste'; Heinz.lsSet(REITER, S.reiter); S.offen = null; S.scharf = false; S.ergebnis = null; $('pc-ergebnis').textContent = ''; zeigeNotizen(); zeige(); }
+function reiter(r) { S.menue = null; S.reiter = ['text', 'kal', 'buch'].includes(r) ? r : 'liste'; Heinz.lsSet(REITER, S.reiter); S.offen = null; S.scharf = false; S.ergebnis = null; $('pc-ergebnis').textContent = ''; zeigeNotizen(); zeige(); }
 function bytes() { return new TextEncoder().encode(inhalt()).length; }
 
 function zeige() {
@@ -278,7 +287,7 @@ function zeige() {
     $('pc-verbinden').disabled = v !== 'ok' || !!S.beschaeftigt;
     document.querySelectorAll('[data-reiter]').forEach((b) => { const an = b.dataset.reiter === S.reiter; b.classList.toggle('on', an); b.setAttribute('aria-selected', an); });
     const notiz = offeneNotiz();
-    $('pc-liste').hidden = S.reiter !== 'liste'; $('pc-notizen').hidden = S.reiter !== 'text' || !!notiz; $('pc-textteil').hidden = !notiz; $('pc-kalender').hidden = S.reiter !== 'kal';
+    $('pc-liste').hidden = S.reiter !== 'liste'; $('pc-notizen').hidden = S.reiter !== 'text' || !!notiz; $('pc-textteil').hidden = !notiz; $('pc-kalender').hidden = S.reiter !== 'kal'; $('pc-buecher').hidden = S.reiter !== 'buch';
     $('pc-sendeteil').hidden = !sendbar();
     $('pc-keine-notiz').hidden = S.notizen.length > 0; $('pc-lang-tipp').hidden = !S.notizen.length;
     $('pc-neu-notiz').disabled = S.notizen.length >= N.MAX_NOTIZEN;
@@ -301,14 +310,59 @@ function zeige() {
     lb.classList.toggle('scharf', S.scharf);
     lb.textContent = S.scharf ? t('loeschenSicher', { t: seitenTitel() }) : t('loeschen');
     zeigeKalender();
+    zeigeBuch();
     if (S.ergebnis) $('pc-ergebnis').textContent = t(S.ergebnis.k, S.ergebnis.v);
+}
+
+/* ---- Bücher per WLAN (ab Firmware v0.14; Ablauf in mod/buch.js) ---- */
+let wlanWarten = null;   // wartet auf „wlan=<IP>“ oder „wlan-fehler“ im Status
+function buchStatus(st) {
+    const w = B.wlanStand(leseStatus(st).zustand);
+    if (wlanWarten && (w.stand === 'bereit' || w.stand === 'fehler')) { const f = wlanWarten; wlanWarten = null; f(w); }
+}
+function buchHochladen(adresse, datei) {
+    return new Promise((ok, fehler) => {
+        const x = new XMLHttpRequest(), fd = new FormData();
+        fd.append('file', datei, datei.name);
+        x.open('POST', adresse);
+        x.upload.onprogress = (e) => { if (e.lengthComputable) { S.buch.meldung = { k: 'buchLaedt', v: { n: datei.name, p: Math.floor((100 * e.loaded) / e.total) } }; zeige(); } };
+        x.onload = () => (x.status >= 200 && x.status < 300 ? ok() : fehler(new Error((x.responseText || '').trim() || 'HTTP ' + x.status)));
+        x.onerror = () => fehler(new Error(t('buchZeit')));
+        x.ontimeout = () => fehler(new Error(t('buchZeit')));
+        x.timeout = 10 * 60 * 1000;
+        x.send(fd);
+    });
+}
+async function buchSenden() {
+    const datei = S.buch.datei, bf = B.buchFehler(datei);
+    if (bf) { S.buch.meldung = { k: bf === 'zu-gross' ? 'buchZuGross' : 'buchKeinEpub', v: { m: B.MAX_BUCH / 1048576 } }; return zeige(); }
+    if (!S.verbunden) { S.buch.meldung = { k: 'buchNichtVerbunden' }; return zeige(); }
+    S.beschaeftigt = 'buch'; S.buch.meldung = { k: 'buchWlan' }; zeige();
+    let an = false;
+    try {
+        const warte = new Promise((ok) => { wlanWarten = ok; setTimeout(() => { if (wlanWarten === ok) { wlanWarten = null; ok({ stand: 'zeit', ip: '' }); } }, 90000); });
+        an = await funk.steuere(B.WLAN_AN);
+        if (!an) { wlanWarten = null; S.buch.meldung = { k: 'buchAlt' }; return; }
+        const w = await warte;
+        if (w.stand !== 'bereit') { S.buch.meldung = { k: w.stand === 'fehler' ? 'buchKeinWlan' : 'buchZeit' }; return; }
+        await buchHochladen(B.uploadAdresse(w.ip, '/'), datei);
+        S.buch.meldung = { k: 'buchOk', v: { n: datei.name } };
+    } catch (e) { S.buch.meldung = { k: 'buchUploadFehler', v: { e: (e && e.message) || String(e) } }; }
+    finally {
+        if (an) { try { await funk.steuere(B.WLAN_AUS); } catch (e) { /* der Picco schaltet nach 3 Minuten selbst ab */ } }
+        S.beschaeftigt = false; zeige();
+    }
+}
+function zeigeBuch() {
+    $('pc-buch-senden').disabled = !S.verbunden || !!S.beschaeftigt || !S.buch.datei;
+    $('pc-buch-stand').textContent = S.buch.meldung ? t(S.buch.meldung.k, S.buch.meldung.v) : '';
 }
 
 async function verbinden() {
     if (S.verbunden) { funk.vergiss(); S.verbunden = false; S.abgleich = false; S.status = ''; return zeige(); }
     S.beschaeftigt = 'verbinde'; S.ergebnis = null; zeige();
     try {
-        const g = await funk.verbinde((st) => { S.status = st; zeige(); }, () => { S.verbunden = false; S.status = ''; zeige(); }, (namen) => {
+        const g = await funk.verbinde((st) => { S.status = st; buchStatus(st); zeige(); }, () => { S.verbunden = false; S.status = ''; zeige(); }, (namen) => {
             const r = L.hakenVomPicco(S.liste, namen);
             if (r.neu) { S.ergebnis = { k: 'hakenNeu', v: { n: r.neu } }; speichereListe(r.liste); }
         }, (roh) => { if (leseAktion(roh).aktion === 'abgleich') abgleichen(); });
@@ -356,7 +410,7 @@ async function start() {
     $('pc-verbinden').addEventListener('click', verbinden);
     $('pc-senden').addEventListener('click', senden);
     $('pc-loeschen').addEventListener('click', loeschen);
-    { const r = Heinz.lsGet(REITER, 'liste'); S.reiter = r === 'text' || r === 'kal' ? r : 'liste'; }
+    { const r = Heinz.lsGet(REITER, 'liste'); S.reiter = ['text', 'kal', 'buch'].includes(r) ? r : 'liste'; }
     document.querySelectorAll('[data-reiter]').forEach((b) => b.addEventListener('click', () => reiter(b.dataset.reiter)));
     $('pc-hinzu').addEventListener('click', hinzu);
     $('pc-eintrag').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); hinzu(); } });
@@ -375,10 +429,12 @@ async function start() {
     $('pc-kal-abruf').addEventListener('click', () => kalAbrufen());
     $('pc-kal-weg').addEventListener('click', kalWeg);
     $('pc-kal-senden').addEventListener('click', kalSenden);
+    $('pc-buch-datei').addEventListener('change', () => { S.buch.datei = $('pc-buch-datei').files[0] || null; S.buch.meldung = null; zeige(); });
+    $('pc-buch-senden').addEventListener('click', buchSenden);
     document.addEventListener('pointerdown', (e) => { if (S.menue && !e.target.closest('.pc-notizliste li.offen')) menueZu(); });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') menueZu(); });
     zeigeNotizen();
     zeige();
-    window.HeinzPicco = { ready: true, texte: D, inhalt, zustand: S, reiter, allePaket, abgleichen, kalAbrufen };
+    window.HeinzPicco = { ready: true, texte: D, inhalt, zustand: S, reiter, allePaket, abgleichen, kalAbrufen, buchSenden };
 }
 start();

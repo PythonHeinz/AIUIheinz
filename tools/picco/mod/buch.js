@@ -1,0 +1,42 @@
+/* tools/picco/mod/buch.js – Bücher per WLAN an den Picco (ab Firmware v0.14). Reine Funktionen, kein DOM, kein Netz.
+ * Ablauf: Befehl „wlan=an“ über Bluetooth; der Picco tritt einem gespeicherten WLAN bei (zu Hause oder Handy-Hotspot) und meldet
+ * im Status „wlan=<IP>“ oder „wlan-fehler“; dann lädt die App das EPUB mit POST http://<IP>/upload?path=/ hoch; danach „wlan=aus“.
+ *   WLAN_AN, WLAN_AUS               Befehle (Uint8Array) für funk.steuere
+ *   wlanStand(statusWort)           -> { stand: 'verbinde'|'bereit'|'fehler'|'aus'|'', ip }
+ *   uploadAdresse(ip, ordner='/')   -> 'http://<ip>/upload?path=%2F' (nur private IPv4, sonst '')
+ *   buchFehler(datei)               -> '' | 'kein-epub' | 'zu-gross' | 'leer'
+ *   MAX_BUCH                        Obergrenze je Buch in Bytes */
+export const WLAN_AN = new TextEncoder().encode('wlan=an');
+export const WLAN_AUS = new TextEncoder().encode('wlan=aus');
+export const MAX_BUCH = 64 * 1024 * 1024;
+
+/* Private IPv4 (10/8, 172.16/12, 192.168/16): nur dorthin lädt die App hoch. */
+export function privateIp(ip) {
+    const m = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(String(ip || ''));
+    if (!m) return false;
+    const b = m.slice(1).map(Number);
+    if (b.some((x) => x > 255)) return false;
+    return b[0] === 10 || (b[0] === 172 && b[1] >= 16 && b[1] <= 31) || (b[0] === 192 && b[1] === 168);
+}
+
+export function wlanStand(wort) {
+    const w = String(wort || '').trim();
+    if (w === 'wlan-verbinde') return { stand: 'verbinde', ip: '' };
+    if (w === 'wlan-fehler') return { stand: 'fehler', ip: '' };
+    if (w === 'wlan-aus') return { stand: 'aus', ip: '' };
+    const m = /^wlan=(.+)$/.exec(w);
+    if (m && privateIp(m[1])) return { stand: 'bereit', ip: m[1] };
+    return { stand: '', ip: '' };
+}
+
+export function uploadAdresse(ip, ordner = '/') {
+    return privateIp(ip) ? 'http://' + ip + '/upload?path=' + encodeURIComponent(ordner || '/') : '';
+}
+
+export function buchFehler(datei) {
+    if (!datei) return 'leer';
+    if (!/\.epub$/i.test(datei.name || '')) return 'kein-epub';
+    if (!datei.size) return 'leer';
+    if (datei.size > MAX_BUCH) return 'zu-gross';
+    return '';
+}

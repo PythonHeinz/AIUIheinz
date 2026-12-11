@@ -2,8 +2,8 @@
   "id": "picco",
   "name": { "en": "Picco", "de": "Picco" },
   "desc": {
-    "en": "Send text to the BOOX Picco over Bluetooth: to-dos, notes or an AI answer appear on its dashboard. No network, no PC.",
-    "de": "Text per Bluetooth an den BOOX Picco senden: To-dos, Notizen oder eine KI-Antwort erscheinen auf seinem Dashboard. Ohne Netz, ohne PC."
+    "en": "Send text to the BOOX Picco over Bluetooth: to-dos, notes, calendar or an AI answer appear on its dashboard. Books go over Wi-Fi. No PC.",
+    "de": "Text per Bluetooth an den BOOX Picco senden: To-dos, Notizen, Kalender oder eine KI-Antwort erscheinen auf seinem Dashboard. Bücher gehen per WLAN. Ohne PC."
   },
   "icon": "▢",
   "entry": "tools/picco/index.html",
