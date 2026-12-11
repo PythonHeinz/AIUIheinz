@@ -2404,3 +2404,10 @@ Rückmeldung nach Handytest (Pixel, 03.12.):
 - Wunsch des Entwicklers: den Kalender am Picco als Monatsblatt zum Blättern. Die App schickt dafür zusätzlich die versteckte Seite „_termine“: eine Zeile je Termin und Tag, `JJJJMMTT HH:MM Titel`, ganztägig `JJJJMMTT - Titel`, von 31 Tagen zurück bis 92 Tage voraus (`K.abrufFenster`, `K.termineText`). Passt nicht alles in eine Sendung (16 KB), fallen die von heute am weitesten entfernten Termine weg. Titel höchstens 40 Zeichen.
 - Die Seite geht mit „Kalender“ und „Gleich“ in die Sendeliste, wird beim Ausschalten mit gelöscht und ist als Notiztitel reserviert. Die Firmware (ab v0.14) zeigt sie nicht in der Liste, sondern liest sie für die Kachel „Kalender“.
 - Test `test_month_view_dates_cover_window_and_fit_one_send`, angepasste Kalendertests. `tests.test_picco` grün (27, 1 übersprungen). Handytest PC18.
+
+## 11.12.2026 – Picco: Buch mit einem Tipp (Strang AIUIheinz-Picco; `tools/picco/mod/buch.js`, `ui/main.js`, `tests/test_picco.py`)
+
+- Rückmeldung des Entwicklers nach dem ersten Gerätetest: Der Weg über CrossPoints „File Transfer“ (QR-Code, Adresse, eigene Webseite) war verschachtelt und missverständlich, dort ist auch Bluetooth aus. Wunsch: schlanker Ablauf und keine CrossPoint-Menüs mehr, nur eigene.
+- „Buch an Picco senden“ geht jetzt ohne vorheriges Verbinden: der Tipp baut die Bluetooth-Verbindung selbst auf. Davor schickt die App `buch=<Titel>` (Titel aus dem Dateinamen, höchstens 60 Byte), danach `buch=fertig` oder `buch=fehler`; die Firmware ab v0.15 zeigt dazu einen eigenen Bildschirm („Buch kommt“, „Wird übertragen“, „Buch ist da“, „Nicht angekommen“). Ältere Firmware übergeht die Befehle.
+- Tests angepasst (Senden ohne Verbinden, Befehlsfolge `buch=…`, `wlan=an`, `wlan=aus`, `buch=fertig`; Fehlerfall `buch=fehler`; Titel und Kürzung). `tests.test_picco` grün (27, 1 übersprungen). Handytest PC19.
+- Nächste Schritte laut Entwickler: eigene Kachel „WLAN“ (Netze speichern, ohne CrossPoint-Menü), danach Einstellungen, Dateien und Bibliothek als eigene Menüs.

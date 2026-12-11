@@ -233,12 +233,14 @@ class PiccoPageTests(unittest.TestCase):
             const b = await import('/tools/picco/mod/buch.js');
             return { bereit: b.wlanStand('wlan=192.168.43.7'), fehler: b.wlanStand('wlan-fehler').stand, oeffentlich: b.wlanStand('wlan=8.8.8.8').stand,
                      url: b.uploadAdresse('10.0.0.5', '/'), keineUrl: b.uploadAdresse('example.com'),
-                     epub: b.buchFehler({ name: 'a.EPUB', size: 10 }), pdf: b.buchFehler({ name: 'a.pdf', size: 10 }), gross: b.buchFehler({ name: 'a.epub', size: b.MAX_BUCH + 1 }) };
+                     titel: b.buchTitel('Das_Tal_der_tausend_Schleusen.epub'), lang: new TextDecoder().decode(b.buchBefehl('Ä'.repeat(50) + '.epub')), epub: b.buchFehler({ name: 'a.EPUB', size: 10 }), pdf: b.buchFehler({ name: 'a.pdf', size: 10 }), gross: b.buchFehler({ name: 'a.epub', size: b.MAX_BUCH + 1 }) };
         }""")
         self.assertEqual(r["bereit"], {"stand": "bereit", "ip": "192.168.43.7"})
         self.assertEqual(r["fehler"], "fehler"); self.assertEqual(r["oeffentlich"], "")
         self.assertEqual(r["url"], "http://10.0.0.5/upload?path=%2F"); self.assertEqual(r["keineUrl"], "")
         self.assertEqual((r["epub"], r["pdf"], r["gross"]), ("", "kein-epub", "zu-gross"))
+        self.assertEqual(r["titel"], "Das Tal der tausend Schleusen")
+        self.assertEqual(r["lang"], "buch=" + "Ä" * 30)  # 60 Byte, nie mitten im Zeichen
         ctx.close()
 
     def test_book_goes_over_wifi_and_wifi_is_switched_off(self):
@@ -252,19 +254,23 @@ class PiccoPageTests(unittest.TestCase):
         pg.click("[data-reiter=buch]")
         self.assertTrue(pg.is_visible("#pc-buecher")); self.assertFalse(pg.is_visible("#pc-sendeteil"))
         pg.set_input_files("#pc-buch-datei", files=[{"name": "Testbuch.epub", "mimeType": "application/epub+zip", "buffer": b"PK" + b"x" * 5000}])
-        self.assertTrue(pg.is_disabled("#pc-buch-senden"))
-        pg.click("#pc-verbinden"); pg.wait_for_function("HeinzPicco.zustand.verbunden && !HeinzPicco.zustand.beschaeftigt")
+        # One tap: not connected yet, sending connects by itself
+        self.assertFalse(pg.is_disabled("#pc-buch-senden"))
+        self.assertFalse(pg.evaluate("HeinzPicco.zustand.verbunden"))
         pg.click("#pc-buch-senden")
         pg.wait_for_function("!HeinzPicco.zustand.beschaeftigt && HeinzPicco.zustand.buch.meldung && HeinzPicco.zustand.buch.meldung.k !== 'buchWlan'")
         self.assertIn("ist auf dem Picco", pg.inner_text("#pc-buch-stand"))
         self.assertEqual(len(got), 1); self.assertEqual(got[0][0], "http://192.168.43.7/upload?path=%2F"); self.assertGreater(got[0][1], 5000)
-        self.assertEqual(pg.evaluate("window.__steuer.filter(c => c.startsWith('wlan'))"), ["wlan=an", "wlan=aus"])
+        self.assertTrue(pg.evaluate("HeinzPicco.zustand.verbunden"))
+        self.assertEqual(pg.evaluate("window.__steuer.filter(c => c.startsWith('wlan') || c.startsWith('buch'))"),
+                         ["buch=Testbuch", "wlan=an", "wlan=aus", "buch=fertig"])
         # No saved Wi-Fi: a clear message, Wi-Fi off again, nothing uploaded
         pg.evaluate("window.__wlanAntwort = 'wlan-fehler'")
         pg.click("#pc-buch-senden")
         pg.wait_for_function("!HeinzPicco.zustand.beschaeftigt && HeinzPicco.zustand.buch.meldung.k === 'buchKeinWlan'")
         self.assertIn("kein gespeichertes WLAN", pg.inner_text("#pc-buch-stand"))
         self.assertEqual(len(got), 1)
+        self.assertEqual(pg.evaluate("window.__steuer.slice(-1)[0]"), "buch=fehler")
         ctx.close()
 
     def test_long_press_on_note_offers_only_delete(self):

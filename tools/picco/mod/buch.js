@@ -8,6 +8,21 @@
  *   MAX_BUCH                        Obergrenze je Buch in Bytes */
 export const WLAN_AN = new TextEncoder().encode('wlan=an');
 export const WLAN_AUS = new TextEncoder().encode('wlan=aus');
+/* Bildschirm am Picco (Firmware ab v0.15): „buch=<Titel>“ zeigt „Buch kommt“, danach „buch=fertig“ oder „buch=fehler“. Ältere Firmware übergeht die Befehle. */
+export const BUCH_FERTIG = new TextEncoder().encode('buch=fertig');
+export const BUCH_FEHLER = new TextEncoder().encode('buch=fehler');
+export const MAX_TITEL_BYTES = 60;
+/* Lesbarer Titel aus dem Dateinamen: ohne „.epub“, Unterstriche als Leerzeichen. */
+export function buchTitel(name) {
+    const t = String(name || '').replace(/\.epub$/i, '').replace(/_+/g, ' ').replace(/\s+/g, ' ').trim();
+    return t || 'Buch';
+}
+/* Befehl „buch=<Titel>“, höchstens MAX_TITEL_BYTES Byte Titel, nie mitten in einem Zeichen gekürzt. */
+export function buchBefehl(name) {
+    const enc = new TextEncoder(); let t = buchTitel(name);
+    while (enc.encode(t).length > MAX_TITEL_BYTES) t = Array.from(t).slice(0, -1).join('');
+    return enc.encode('buch=' + t);
+}
 export const MAX_BUCH = 64 * 1024 * 1024;
 
 /* Private IPv4 (10/8, 172.16/12, 192.168/16): nur dorthin lädt die App hoch. */

@@ -44,3 +44,7 @@ Die Seiten „Kalender“ und „Gleich“ (`! prio=1`) baut `tools/picco/mod/ka
 ## Monatskalender (11.12.2026)
 
 - Versteckte Seite „_termine“ (`kalender.js`: `SEITE_TERMINE`, `termineText`), Format je Zeile `JJJJMMTT HH:MM Titel` bzw. `JJJJMMTT - Titel`, Fenster 31 Tage zurück bis 92 voraus. Die Firmware ab v0.14 öffnet mit der Kachel „Kalender“ ein Monatsblatt daraus.
+
+## Buch mit einem Tipp (11.12.2026)
+
+- Steuerbefehle für den Bildschirm am Picco (Firmware ab v0.15): `buch=<Titel>`, `buch=fertig`, `buch=fehler`. Senden verbindet selbst per Bluetooth. Entscheidung des Entwicklers: keine CrossPoint-Menüs mehr zeigen, alles eigene Menüs; Reihenfolge: WLAN-Kachel, dann Einstellungen, Dateien, Bibliothek.

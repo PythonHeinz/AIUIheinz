@@ -31,9 +31,9 @@ const D = {
         kalGesendet: 'Calendar sent at {t}.', kalSyncFehler: 'Calendar not updated ({e}); the Picco keeps the last one{w}.', kalVon: ' from {t}', kalNichtAn: 'Tick “Send the calendar to the Picco” first.',
         abgleicht: 'Syncing: page {n} of {m}…', abgleichFertig: 'Synced at {t}: {n} page(s) sent, {m} deleted.', aktuell: 'Picco is up to date ({t}).', stUhr: 'clock set',
         rBuch: 'Books', buchL: 'Book (EPUB) for the Picco', buchSenden: 'Send book to Picco',
-        buchHilfe: 'Goes over Wi-Fi: the Picco joins a network it knows (at home or your phone\'s hotspot), takes the book and switches Wi-Fi off again. Save the hotspot once on the Picco under Transfer.',
+        buchHilfe: 'On the Picco just keep the Dashboard open. One tap does the rest: connect, switch on the Picco\'s Wi-Fi (home network or your hotspot), send the book, switch Wi-Fi off.',
         buchWlan: 'Picco is joining Wi-Fi…', buchLaedt: 'Sending “{n}”: {p} %…', buchOk: '“{n}” is on the Picco (library).', buchKeinWlan: 'The Picco reached no saved Wi-Fi. Switch on your hotspot, or save a network once on the Picco under Transfer.',
-        buchUploadFehler: 'Sending failed: {e}', buchKeinEpub: 'Only EPUB files.', buchZuGross: 'The book is larger than {m} MB.', buchAlt: 'The Picco needs firmware v0.14 or newer for books.', buchZeit: 'The Picco did not answer in time.', buchNichtVerbunden: 'Connect the Picco first.',
+        buchUploadFehler: 'Sending failed: {e}', buchKeinEpub: 'Only EPUB files.', buchZuGross: 'The book is larger than {m} MB.', buchAlt: 'The Picco needs firmware v0.14 or newer for books.', buchZeit: 'The Picco did not answer in time.', buchNichtVerbunden: 'No Bluetooth connection. Is the Dashboard open on the Picco?', buchVerbinde: 'Connecting to the Picco…',
     },
     de: {
         sub: 'Picco', kein: 'Picco nicht verbunden', getrennt: 'Bluetooth: nicht verbunden', verbindet: 'Verbinde…', verbunden: 'Bluetooth: verbunden',
@@ -57,9 +57,9 @@ const D = {
         kalGesendet: 'Kalender gesendet um {t}.', kalSyncFehler: 'Kalender nicht aktualisiert ({e}); der Picco behält den letzten{w}.', kalVon: ' von {t}', kalNichtAn: 'Hake zuerst „Kalender an den Picco senden“ an.',
         abgleicht: 'Abgleich: Seite {n} von {m}…', abgleichFertig: 'Abgeglichen um {t}: {n} Seite(n) gesendet, {m} gelöscht.', aktuell: 'Picco ist aktuell ({t}).', stUhr: 'Uhr gestellt',
         rBuch: 'Bücher', buchL: 'Buch (EPUB) für den Picco', buchSenden: 'Buch an Picco senden',
-        buchHilfe: 'Geht über WLAN: Der Picco tritt einem bekannten Netz bei (zu Hause oder dein Handy-Hotspot), nimmt das Buch und schaltet das WLAN wieder ab. Den Hotspot einmal am Picco unter Übertragung speichern.',
+        buchHilfe: 'Am Picco nur das Dashboard offen lassen. Ein Tipp erledigt den Rest: verbinden, WLAN am Picco einschalten (Heim-WLAN oder dein Hotspot), Buch senden, WLAN wieder aus.',
         buchWlan: 'Picco verbindet sich mit dem WLAN…', buchLaedt: 'Sende „{n}“: {p} %…', buchOk: '„{n}“ ist auf dem Picco (Bibliothek).', buchKeinWlan: 'Der Picco hat kein gespeichertes WLAN erreicht. Hotspot einschalten oder einmal am Picco unter Übertragung ein Netz speichern.',
-        buchUploadFehler: 'Senden fehlgeschlagen: {e}', buchKeinEpub: 'Nur EPUB-Dateien.', buchZuGross: 'Das Buch ist größer als {m} MB.', buchAlt: 'Für Bücher braucht der Picco Firmware v0.14 oder neuer.', buchZeit: 'Der Picco hat nicht rechtzeitig geantwortet.', buchNichtVerbunden: 'Erst den Picco verbinden.',
+        buchUploadFehler: 'Senden fehlgeschlagen: {e}', buchKeinEpub: 'Nur EPUB-Dateien.', buchZuGross: 'Das Buch ist größer als {m} MB.', buchAlt: 'Für Bücher braucht der Picco Firmware v0.14 oder neuer.', buchZeit: 'Der Picco hat nicht rechtzeitig geantwortet.', buchNichtVerbunden: 'Keine Bluetooth-Verbindung. Ist am Picco das Dashboard offen?', buchVerbinde: 'Verbinde mit dem Picco…',
     }
 };
 const $ = (id) => document.getElementById(id);
@@ -336,25 +336,32 @@ function buchHochladen(adresse, datei) {
 async function buchSenden() {
     const datei = S.buch.datei, bf = B.buchFehler(datei);
     if (bf) { S.buch.meldung = { k: bf === 'zu-gross' ? 'buchZuGross' : 'buchKeinEpub', v: { m: B.MAX_BUCH / 1048576 } }; return zeige(); }
-    if (!S.verbunden) { S.buch.meldung = { k: 'buchNichtVerbunden' }; return zeige(); }
+    if (!S.verbunden) {
+        // Der Tipp auf „Senden“ darf die Bluetooth-Verbindung selbst aufbauen.
+        S.buch.meldung = { k: 'buchVerbinde' }; zeige();
+        await verbinden();
+        if (!S.verbunden) { S.buch.meldung = { k: 'buchNichtVerbunden' }; return zeige(); }
+    }
     S.beschaeftigt = 'buch'; S.buch.meldung = { k: 'buchWlan' }; zeige();
-    let an = false;
+    let an = false, ok = false;
     try {
+        try { await funk.steuere(B.buchBefehl(datei.name)); } catch (e) { /* nur der Bildschirm am Picco */ }
         const warte = new Promise((ok) => { wlanWarten = ok; setTimeout(() => { if (wlanWarten === ok) { wlanWarten = null; ok({ stand: 'zeit', ip: '' }); } }, 90000); });
         an = await funk.steuere(B.WLAN_AN);
         if (!an) { wlanWarten = null; S.buch.meldung = { k: 'buchAlt' }; return; }
         const w = await warte;
         if (w.stand !== 'bereit') { S.buch.meldung = { k: w.stand === 'fehler' ? 'buchKeinWlan' : 'buchZeit' }; return; }
         await buchHochladen(B.uploadAdresse(w.ip, '/'), datei);
-        S.buch.meldung = { k: 'buchOk', v: { n: datei.name } };
+        S.buch.meldung = { k: 'buchOk', v: { n: datei.name } }; ok = true;
     } catch (e) { S.buch.meldung = { k: 'buchUploadFehler', v: { e: (e && e.message) || String(e) } }; }
     finally {
         if (an) { try { await funk.steuere(B.WLAN_AUS); } catch (e) { /* der Picco schaltet nach 3 Minuten selbst ab */ } }
+        try { await funk.steuere(ok ? B.BUCH_FERTIG : B.BUCH_FEHLER); } catch (e) { /* nur der Bildschirm am Picco */ }
         S.beschaeftigt = false; zeige();
     }
 }
 function zeigeBuch() {
-    $('pc-buch-senden').disabled = !S.verbunden || !!S.beschaeftigt || !S.buch.datei;
+    $('pc-buch-senden').disabled = !!S.beschaeftigt || !S.buch.datei;
     $('pc-buch-stand').textContent = S.buch.meldung ? t(S.buch.meldung.k, S.buch.meldung.v) : '';
 }
 
