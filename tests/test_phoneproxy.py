@@ -1,9 +1,10 @@
 """phoneproxy.py: the tablet as a thin window on the phone (AIUIheinz-EInk). The "phone" is a real server.py with a fake Ollama behind it."""
-import http.client, http.server, json, os, subprocess, sys, threading, time, unittest, urllib.request
+import http.client, http.server, json, os, subprocess, sys, tempfile, threading, time, unittest, urllib.request
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from helpers import Server, free_port, ROOT
 from playwright.sync_api import sync_playwright
 
+TMP = tempfile.mkdtemp(prefix="heinz-phoneproxy-")      # the saved address goes here (data/ does not exist in a fresh clone)
 H = {"X-Heinz": "1", "Content-Type": "application/json"}
 
 
@@ -23,7 +24,7 @@ class Fake(http.server.BaseHTTPRequestHandler):
 def start_proxy(phone_url, extra=None, env=None):
     port = free_port()
     args = ["--phone", phone_url] if phone_url else []
-    e = dict(os.environ, HEINZ_PHONE_FILE=os.path.join(ROOT, "data", "test_phone_%d.txt" % port)); e.update(env or {})
+    e = dict(os.environ, HEINZ_PHONE_FILE=os.path.join(TMP, "test_phone_%d.txt" % port)); e.update(env or {})
     proc = subprocess.Popen([sys.executable, os.path.join(ROOT, "phoneproxy.py")] + args + ["--port", str(port)] + (extra or []), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env=e)
     for _ in range(50):
         try:
@@ -178,7 +179,7 @@ class PhoneProxyTests(unittest.TestCase):
         proc, port = start_proxy(None, env=env)                         # no --phone: found at start, exactly one candidate
         try:
             self.assertEqual(self.req("GET", "/api/ping", port=port)[0], 200)
-            f = os.path.join(ROOT, "data", "test_phone_%d.txt" % port)
+            f = os.path.join(TMP, "test_phone_%d.txt" % port)
             self.assertIn(str(self.phone.port), open(f).read())
         finally:
             proc.terminate(); proc.wait(timeout=5)
