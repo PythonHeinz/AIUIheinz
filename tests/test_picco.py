@@ -237,7 +237,7 @@ class PiccoPageTests(unittest.TestCase):
         }""")
         self.assertEqual(r["bereit"], {"stand": "bereit", "ip": "192.168.43.7"})
         self.assertEqual(r["fehler"], "fehler"); self.assertEqual(r["oeffentlich"], "")
-        self.assertEqual(r["url"], "http://10.0.0.5/upload?path=%2F"); self.assertEqual(r["keineUrl"], "")
+        self.assertEqual(r["url"], "http://10.0.0.5/upload?path=%2F&overwrite=1"); self.assertEqual(r["keineUrl"], "")
         self.assertEqual((r["epub"], r["pdf"], r["gross"]), ("", "kein-epub", "zu-gross"))
         self.assertEqual(r["titel"], "Das Tal der tausend Schleusen")
         self.assertEqual(r["lang"], "buch=" + "Ä" * 30)  # 60 Byte, nie mitten im Zeichen
@@ -260,7 +260,7 @@ class PiccoPageTests(unittest.TestCase):
         pg.click("#pc-buch-senden")
         pg.wait_for_function("!HeinzPicco.zustand.beschaeftigt && HeinzPicco.zustand.buch.meldung && HeinzPicco.zustand.buch.meldung.k !== 'buchWlan'")
         self.assertIn("ist auf dem Picco", pg.inner_text("#pc-buch-stand"))
-        self.assertEqual(len(got), 1); self.assertEqual(got[0][0], "http://192.168.43.7/upload?path=%2F"); self.assertGreater(got[0][1], 5000)
+        self.assertEqual(len(got), 1); self.assertEqual(got[0][0], "http://192.168.43.7/upload?path=%2F&overwrite=1"); self.assertGreater(got[0][1], 5000)
         self.assertTrue(pg.evaluate("HeinzPicco.zustand.verbunden"))
         self.assertEqual(pg.evaluate("window.__steuer.filter(c => c.startsWith('wlan') || c.startsWith('buch'))"),
                          ["buch=Testbuch", "wlan=an", "wlan=aus", "buch=fertig"])

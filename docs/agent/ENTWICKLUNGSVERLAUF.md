@@ -2411,3 +2411,7 @@ Rückmeldung nach Handytest (Pixel, 03.12.):
 - „Buch an Picco senden“ geht jetzt ohne vorheriges Verbinden: der Tipp baut die Bluetooth-Verbindung selbst auf. Davor schickt die App `buch=<Titel>` (Titel aus dem Dateinamen, höchstens 60 Byte), danach `buch=fertig` oder `buch=fehler`; die Firmware ab v0.15 zeigt dazu einen eigenen Bildschirm („Buch kommt“, „Wird übertragen“, „Buch ist da“, „Nicht angekommen“). Ältere Firmware übergeht die Befehle.
 - Tests angepasst (Senden ohne Verbinden, Befehlsfolge `buch=…`, `wlan=an`, `wlan=aus`, `buch=fertig`; Fehlerfall `buch=fehler`; Titel und Kürzung). `tests.test_picco` grün (27, 1 übersprungen). Handytest PC19.
 - Nächste Schritte laut Entwickler: eigene Kachel „WLAN“ (Netze speichern, ohne CrossPoint-Menü), danach Einstellungen, Dateien und Bibliothek als eigene Menüs.
+
+## 11.12.2026 – Picco: Buch noch einmal senden ersetzt es (Strang AIUIheinz-Picco; `tools/picco/mod/buch.js`)
+
+- Gerätetest: Ein zweites Senden desselben Buchs scheiterte mit „File already exists“, weil CrossPoints Upload ohne `overwrite=1` nicht ersetzt. Die Upload-Adresse hängt jetzt `&overwrite=1` an. Tests angepasst, `tests.test_picco` grün.

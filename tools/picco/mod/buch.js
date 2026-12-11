@@ -45,7 +45,7 @@ export function wlanStand(wort) {
 }
 
 export function uploadAdresse(ip, ordner = '/') {
-    return privateIp(ip) ? 'http://' + ip + '/upload?path=' + encodeURIComponent(ordner || '/') : '';
+    return privateIp(ip) ? 'http://' + ip + '/upload?path=' + encodeURIComponent(ordner || '/') + '&overwrite=1' : '';   // gleiches Buch noch einmal: ersetzen
 }
 
 export function buchFehler(datei) {
