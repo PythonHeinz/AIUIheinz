@@ -6,6 +6,8 @@ html, body { overscroll-behavior-y: none; }
 .pc-text { height: auto; min-height: 180px; padding: 10px 12px; line-height: 1.45; resize: vertical; }
 .pc-zeile { display: flex; justify-content: space-between; align-items: center; gap: 10px; color: var(--sub); font-size: .78rem; }
 .pc-haken { display: inline-flex; align-items: center; gap: 6px; }
+.pc-alle { margin: 8px 0 2px; color: var(--sub); font-size: .85rem; }
+.pc-alle[hidden] { display: none; }
 .pc-senden { margin-top: 10px; min-height: 48px; }
 .pc-klein { color: var(--sub); font-size: .78rem; margin: 4px 0; line-height: 1.45; }
 .pc-reiter { display: flex; gap: 6px; margin: 10px 0 4px; border-bottom: 1px solid var(--ol); }

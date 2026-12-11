@@ -23,6 +23,8 @@ export function hinzu(liste, eingabe) {
 export const umschalten = (liste, id) => liste.map((e) => e.id === id ? { ...e, erledigt: !e.erledigt } : e);
 export const entferne = (liste, id) => liste.filter((e) => e.id !== id);
 export const ohneErledigte = (liste) => liste.filter((e) => !e.erledigt);
+/* „Alle auswählen“: alle Einträge abhaken oder alle wieder frei. */
+export const alleSetzen = (liste, erledigt) => liste.map((e) => (e.erledigt === erledigt ? e : { ...e, erledigt }));
 /* Text für den Picco: offene zuerst, erledigte danach; nur ASCII-Zeichen für die Haken (Schrift des Picco). */
 export function alsText(liste, { mitErledigten = true } = {}) {
     const offen = liste.filter((e) => !e.erledigt).map((e) => '[ ] ' + e.text);

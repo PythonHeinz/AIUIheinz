@@ -117,6 +117,22 @@ class PiccoPageTests(unittest.TestCase):
         self.assertEqual(pg.outside, [], pg.outside)
         ctx.close()
 
+    def test_shopping_list_select_all_then_remove(self):
+        ctx, pg = self.page()
+        self.assertFalse(pg.is_visible("#pc-alle"))  # empty list: no box
+        pg.fill("#pc-eintrag", "Milch, Brot, Käse"); pg.press("#pc-eintrag", "Enter")
+        self.assertTrue(pg.is_visible("#pc-alle")); self.assertFalse(pg.is_checked("#pc-alle"))
+        pg.click("#pc-eintraege li:nth-child(1) input")
+        self.assertTrue(pg.evaluate("document.getElementById('pc-alle').indeterminate"))
+        pg.check("#pc-alle")
+        self.assertEqual(pg.evaluate("HeinzPicco.zustand.liste.filter(e => e.erledigt).length"), 3)
+        pg.uncheck("#pc-alle")
+        self.assertEqual(pg.evaluate("HeinzPicco.zustand.liste.filter(e => e.erledigt).length"), 0)
+        pg.check("#pc-alle"); pg.click("#pc-aufraeumen")
+        self.assertEqual(pg.evaluate("HeinzPicco.zustand.liste.length"), 0)
+        self.assertFalse(pg.is_visible("#pc-alle"))
+        ctx.close()
+
     def test_shopping_list_add_tick_persist_and_send(self):
         ctx, pg = self.page()
         self.assertTrue(pg.is_visible("#pc-liste"))

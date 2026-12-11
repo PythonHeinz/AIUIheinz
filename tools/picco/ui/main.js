@@ -18,7 +18,7 @@ const D = {
         unsicher: 'Bluetooth needs a secure address. Open Heinz UI via http://localhost:3000.',
         info: 'On the Picco, open Dashboard first so it is visible over Bluetooth. Your texts never go over the internet; only the calendar, if you set it up, is read from Google.',
         rListe: 'Shopping list', rText: 'Notes', listeTitel: 'Shopping', leer: 'The list is empty. Add items above, several at once with commas.',
-        eintragPh: 'Milk, bread, …', mitErledigtL: 'send ticked items too', aufraeumen: 'Remove ticked', weg: 'Remove',
+        eintragPh: 'Milk, bread, …', mitErledigtL: 'send ticked items too', aufraeumen: 'Remove ticked', alleL: 'Select all', weg: 'Remove',
         rNotizen: 'Notes', notizName: 'Note', neueNotiz: 'New note', keineNotiz: 'No notes yet. Each note becomes its own page on the Picco.', zurueck: '‹ All notes',
         ohneText: '(empty)', maxNotizen: 'At most {n} notes fit on the Picco.', entfernen: 'Remove note from the phone', entfernenSicher: 'Tap again to remove “{t}”',
         fLeer: 'The note needs a title.', fReserviert: '“{t}” is a page the app fills itself (shopping list or calendar). Choose another title.', fDoppelt: 'Another note already has this title. On the Picco each title is one page.',
@@ -44,7 +44,7 @@ const D = {
         unsicher: 'Bluetooth braucht eine sichere Adresse. Öffne Heinz UI über http://localhost:3000.',
         info: 'Am Picco zuerst „Dashboard“ öffnen, dann ist er per Bluetooth sichtbar. Deine Texte gehen nie übers Internet; nur der Kalender wird, wenn du ihn einrichtest, bei Google gelesen.',
         rListe: 'Einkaufsliste', rText: 'Notizen', listeTitel: 'Einkauf', leer: 'Die Liste ist leer. Oben Einträge hinzufügen, mehrere auf einmal mit Komma.',
-        eintragPh: 'Milch, Brot, …', mitErledigtL: 'Abgehakte mitsenden', aufraeumen: 'Abgehakte entfernen', weg: 'Entfernen',
+        eintragPh: 'Milch, Brot, …', mitErledigtL: 'Abgehakte mitsenden', aufraeumen: 'Abgehakte entfernen', alleL: 'Alle auswählen', weg: 'Entfernen',
         rNotizen: 'Notizen', notizName: 'Notiz', neueNotiz: 'Neue Notiz', keineNotiz: 'Noch keine Notizen. Jede Notiz wird am Picco eine eigene Seite.', zurueck: '‹ Alle Notizen',
         ohneText: '(leer)', maxNotizen: 'Mehr als {n} Notizen passen nicht auf den Picco.', entfernen: 'Notiz am Handy entfernen', entfernenSicher: 'Nochmal tippen: „{t}“ entfernen',
         fLeer: 'Die Notiz braucht einen Titel.', fReserviert: '„{t}“ ist eine Seite, die die App selbst füllt (Einkaufsliste oder Kalender). Bitte anderen Titel wählen.', fDoppelt: 'Eine andere Notiz hat schon diesen Titel. Am Picco ist jeder Titel eine Seite.',
@@ -301,6 +301,9 @@ function zeige() {
     document.querySelectorAll('[data-ph]').forEach((e) => { e.placeholder = t(e.getAttribute('data-ph')); });
     $('pc-leer').hidden = S.liste.length > 0;
     $('pc-aufraeumen').disabled = !S.liste.some((e) => e.erledigt);
+    const alleBox = $('pc-alle'), nAb = S.liste.filter((e) => e.erledigt).length;
+    $('pc-alle-zeile').hidden = !S.liste.length;
+    alleBox.checked = !!S.liste.length && nAb === S.liste.length; alleBox.indeterminate = nAb > 0 && nAb < S.liste.length;
     document.querySelectorAll('.pc-weg').forEach((x) => x.setAttribute('aria-label', t('weg')));
     const b = bytes(), nichts = leer();
     $('pc-groesse').textContent = b > MAX_BYTES ? t('zuLang', { b, max: MAX_BYTES }) : t('groesse', { b });
@@ -442,6 +445,7 @@ async function start() {
     $('pc-hinzu').addEventListener('click', hinzu);
     $('pc-eintrag').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); hinzu(); } });
     $('pc-aufraeumen').addEventListener('click', () => speichereListe(L.ohneErledigte(S.liste)));
+    $('pc-alle').addEventListener('change', (e) => speichereListe(L.alleSetzen(S.liste, e.target.checked)));
     $('pc-mit-erledigt').addEventListener('change', zeige);
     zeigeListe();
     ['pc-titel', 'pc-text'].forEach((id) => $(id).addEventListener('input', notizEingabe));

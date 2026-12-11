@@ -2419,3 +2419,6 @@ Rückmeldung nach Handytest (Pixel, 03.12.):
 ## 11.12.2026 – Picco: Buch über den Heinz-Server (Strang AIUIheinz-Picco; `server.py`, `tools/picco/ui/main.js`, Tests)
 - Befund am Gerät: Upload aus der App scheitert nach 0,6 s ohne gesendetes Byte; der PC erreicht den Picco im selben WLAN. Vermutung: Chrome lässt die Seite nicht ins Heimnetz (nicht belegt, die Ursache in Chrome ist unbekannt).
 - Neu: `POST /api/picco/buch` (nur private IPv4, Name ohne Pfad, höchstens 64 MB) reicht das Buch an den Picco weiter; die Seite nimmt den Weg, wenn der direkte Versuch ohne gesendetes Byte scheitert. Fehlermeldung des direkten Wegs nennt jetzt Adresse, Zeit und gesendete KB. Tests: `tests/test_picco_buch_server.py` (4), neuer Fall in `tests/test_picco.py`. Am Handy noch nicht geprüft (PC20).
+
+## 11.12.2026 – Picco: Einkaufsliste „Alle auswählen“ (Strang AIUIheinz-Picco; `tools/picco/`, `tests/test_picco.py`)
+- Wunsch des Entwicklers: Kästchen über der Liste hakt alle Einträge ab oder nimmt alle Haken weg (`liste.js` `alleSetzen`); halb abgehakt zeigt es einen Strich. Zusammen mit „Abgehakte entfernen“ lässt sich die Liste leeren. Test `test_shopping_list_select_all_then_remove`. Am Handy noch nicht geprüft (PC21).
