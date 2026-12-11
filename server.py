@@ -483,6 +483,60 @@ def share_state(own):
     return {"on": SHARE["on"], "open": SHARE["open"], "mayChange": own, "clients": cl}
 
 
+PICCO_MAX_BUCH = 64 * 1024 * 1024
+_PICCO_IP = re.compile(r"^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$")
+
+
+def picco_ip_ok(ip):
+    """Only private IPv4 addresses (10/8, 172.16/12, 192.168/16): the proxy never reaches the internet."""
+    m = _PICCO_IP.match(ip or "")
+    if not m:
+        return False
+    b = [int(x) for x in m.groups()]
+    if any(x > 255 for x in b):
+        return False
+    return b[0] == 10 or (b[0] == 172 and 16 <= b[1] <= 31) or (b[0] == 192 and b[1] == 168)
+
+
+def picco_buch_weiter(ip, name, length, rfile, port=80):
+    """Passes an EPUB from the page on to the Picco's upload endpoint. Returns (code, json)."""
+    if not picco_ip_ok(ip):
+        return 400, {"error": "address not in the home network"}
+    if not name or "/" in name or "\\" in name or name in (".", "..") or len(name.encode("utf-8")) > 200 or '"' in name:
+        return 400, {"error": "invalid file name"}
+    if length <= 0 or length > PICCO_MAX_BUCH:
+        return 413, {"error": "too large"}
+    grenze = "heinzbuch%d" % int(time.time() * 1000)
+    kopf = ('--%s\r\nContent-Disposition: form-data; name="file"; filename="%s"\r\n'
+            "Content-Type: application/epub+zip\r\n\r\n" % (grenze, name)).encode("utf-8")
+    fuss = ("\r\n--%s--\r\n" % grenze).encode("ascii")
+    try:
+        c = http.client.HTTPConnection(ip, port, timeout=60)
+        c.putrequest("POST", "/upload?path=%2F&overwrite=1")
+        c.putheader("Content-Type", "multipart/form-data; boundary=" + grenze)
+        c.putheader("Content-Length", str(len(kopf) + length + len(fuss)))
+        c.endheaders()
+        c.send(kopf)
+        rest = length
+        while rest > 0:
+            teil = rfile.read(min(65536, rest))
+            if not teil:
+                return 400, {"error": "upload cut off"}
+            c.send(teil)
+            rest -= len(teil)
+        c.send(fuss)
+        r = c.getresponse()
+        text = r.read(2000).decode("utf-8", "replace").strip()
+        c.close()
+    except OSError as e:
+        print("[picco] book to %s failed: %s" % (ip, e), flush=True)
+        return 502, {"error": "Picco not reachable (%s)" % e.__class__.__name__}
+    print("[picco] book %s to %s: HTTP %d" % (name, ip, r.status), flush=True)
+    if 200 <= r.status < 300:
+        return 200, {"ok": True}
+    return 502, {"error": text or "HTTP %d" % r.status}
+
+
 class Handler(SimpleHTTPRequestHandler):
     server_version = "HeinzServer/" + VERSION
     extensions_map = {**SimpleHTTPRequestHandler.extensions_map, ".webmanifest": "application/manifest+json", ".js": "text/javascript"}
@@ -869,6 +923,17 @@ class Handler(SimpleHTTPRequestHandler):
             if o is None:
                 return
             code, res = kalenderabruf.hole(o.get("url"))
+            return self._json(code, res)
+        if path == "/api/picco/buch":
+            # Picco books: Chrome may refuse the phone page a direct upload into the home network; this server passes the book on.
+            if not self._guard_write():
+                return
+            qs = parse_qs(urlparse(self.path).query)
+            try:
+                length = int(self.headers.get("Content-Length", "0"))
+            except ValueError:
+                return self._json(400, {"error": "bad length"})
+            code, res = picco_buch_weiter((qs.get("ip") or [""])[0], (qs.get("name") or [""])[0], length, self.rfile)
             return self._json(code, res)
         if path == "/api/update":
             if not self._guard_write():

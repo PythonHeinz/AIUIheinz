@@ -2415,3 +2415,7 @@ Rückmeldung nach Handytest (Pixel, 03.12.):
 ## 11.12.2026 – Picco: Buch noch einmal senden ersetzt es (Strang AIUIheinz-Picco; `tools/picco/mod/buch.js`)
 
 - Gerätetest: Ein zweites Senden desselben Buchs scheiterte mit „File already exists“, weil CrossPoints Upload ohne `overwrite=1` nicht ersetzt. Die Upload-Adresse hängt jetzt `&overwrite=1` an. Tests angepasst, `tests.test_picco` grün.
+
+## 11.12.2026 – Picco: Buch über den Heinz-Server (Strang AIUIheinz-Picco; `server.py`, `tools/picco/ui/main.js`, Tests)
+- Befund am Gerät: Upload aus der App scheitert nach 0,6 s ohne gesendetes Byte; der PC erreicht den Picco im selben WLAN. Vermutung: Chrome lässt die Seite nicht ins Heimnetz (nicht belegt, die Ursache in Chrome ist unbekannt).
+- Neu: `POST /api/picco/buch` (nur private IPv4, Name ohne Pfad, höchstens 64 MB) reicht das Buch an den Picco weiter; die Seite nimmt den Weg, wenn der direkte Versuch ohne gesendetes Byte scheitert. Fehlermeldung des direkten Wegs nennt jetzt Adresse, Zeit und gesendete KB. Tests: `tests/test_picco_buch_server.py` (4), neuer Fall in `tests/test_picco.py`. Am Handy noch nicht geprüft (PC20).

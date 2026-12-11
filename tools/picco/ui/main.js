@@ -33,7 +33,7 @@ const D = {
         rBuch: 'Books', buchL: 'Book (EPUB) for the Picco', buchSenden: 'Send book to Picco',
         buchHilfe: 'On the Picco just keep the Dashboard open. One tap does the rest: connect, switch on the Picco\'s Wi-Fi (home network or your hotspot), send the book, switch Wi-Fi off.',
         buchWlan: 'Picco is joining Wi-Fi…', buchLaedt: 'Sending “{n}”: {p} %…', buchOk: '“{n}” is on the Picco (library).', buchKeinWlan: 'The Picco reached no saved Wi-Fi. Switch on your hotspot, or save a network once on the Picco under Transfer.',
-        buchUploadFehler: 'Sending failed: {e}', buchKeinEpub: 'Only EPUB files.', buchZuGross: 'The book is larger than {m} MB.', buchAlt: 'The Picco needs firmware v0.14 or newer for books.', buchZeit: 'The Picco did not answer in time.', buchNichtVerbunden: 'No Bluetooth connection. Is the Dashboard open on the Picco?', buchVerbinde: 'Connecting to the Picco…', buchNetz: 'No connection to {a} ({art} after {s} s, {k} of {g} KB sent). Is the phone in the same Wi-Fi as the Picco?',
+        buchUploadFehler: 'Sending failed: {e}', buchKeinEpub: 'Only EPUB files.', buchZuGross: 'The book is larger than {m} MB.', buchAlt: 'The Picco needs firmware v0.14 or newer for books.', buchZeit: 'The Picco did not answer in time.', buchNichtVerbunden: 'No Bluetooth connection. Is the Dashboard open on the Picco?', buchVerbinde: 'Connecting to the Picco…', buchUmweg: 'Sending “{n}” through the Heinz server…', buchUmwegFehler: 'The Heinz server could not reach the Picco: {e}', buchNetz: 'No connection to {a} ({art} after {s} s, {k} of {g} KB sent). Is the phone in the same Wi-Fi as the Picco?',
     },
     de: {
         sub: 'Picco', kein: 'Picco nicht verbunden', getrennt: 'Bluetooth: nicht verbunden', verbindet: 'Verbinde…', verbunden: 'Bluetooth: verbunden',
@@ -59,7 +59,7 @@ const D = {
         rBuch: 'Bücher', buchL: 'Buch (EPUB) für den Picco', buchSenden: 'Buch an Picco senden',
         buchHilfe: 'Am Picco nur das Dashboard offen lassen. Ein Tipp erledigt den Rest: verbinden, WLAN am Picco einschalten (Heim-WLAN oder dein Hotspot), Buch senden, WLAN wieder aus.',
         buchWlan: 'Picco verbindet sich mit dem WLAN…', buchLaedt: 'Sende „{n}“: {p} %…', buchOk: '„{n}“ ist auf dem Picco (Bibliothek).', buchKeinWlan: 'Der Picco hat kein gespeichertes WLAN erreicht. Hotspot einschalten oder einmal am Picco unter Übertragung ein Netz speichern.',
-        buchUploadFehler: 'Senden fehlgeschlagen: {e}', buchKeinEpub: 'Nur EPUB-Dateien.', buchZuGross: 'Das Buch ist größer als {m} MB.', buchAlt: 'Für Bücher braucht der Picco Firmware v0.14 oder neuer.', buchZeit: 'Der Picco hat nicht rechtzeitig geantwortet.', buchNichtVerbunden: 'Keine Bluetooth-Verbindung. Ist am Picco das Dashboard offen?', buchVerbinde: 'Verbinde mit dem Picco…', buchNetz: 'Keine Verbindung zu {a} ({art} nach {s} s, {k} von {g} KB gesendet). Ist das Handy im selben WLAN wie der Picco?',
+        buchUploadFehler: 'Senden fehlgeschlagen: {e}', buchKeinEpub: 'Nur EPUB-Dateien.', buchZuGross: 'Das Buch ist größer als {m} MB.', buchAlt: 'Für Bücher braucht der Picco Firmware v0.14 oder neuer.', buchZeit: 'Der Picco hat nicht rechtzeitig geantwortet.', buchNichtVerbunden: 'Keine Bluetooth-Verbindung. Ist am Picco das Dashboard offen?', buchVerbinde: 'Verbinde mit dem Picco…', buchUmweg: 'Sende „{n}“ über den Heinz-Server…', buchUmwegFehler: 'Der Heinz-Server erreicht den Picco nicht: {e}', buchNetz: 'Keine Verbindung zu {a} ({art} nach {s} s, {k} von {g} KB gesendet). Ist das Handy im selben WLAN wie der Picco?',
     }
 };
 const $ = (id) => document.getElementById(id);
@@ -331,11 +331,22 @@ function buchHochladen(adresse, datei) {
         const t0 = Date.now(); let gesendet = 0;
         x.upload.addEventListener('progress', (e) => { gesendet = e.loaded; });
         const genau = (art) => new Error(t('buchNetz', { a: adresse.replace(/\?.*$/, ''), s: ((Date.now() - t0) / 1000).toFixed(1), k: Math.round(gesendet / 1024), g: Math.round(datei.size / 1024), art }));
-        x.onerror = () => fehler(genau('error'));
+        x.onerror = () => { const f = genau('error'); f.direkt = gesendet === 0; fehler(f); };
         x.ontimeout = () => fehler(genau('timeout'));
         x.timeout = 10 * 60 * 1000;
         x.send(fd);
     });
+}
+async function buchUeberServer(ip, datei, direktFehler) {
+    S.buch.meldung = { k: 'buchUmweg', v: { n: datei.name } }; zeige();
+    let r;
+    try {
+        r = await fetch('/api/picco/buch?ip=' + encodeURIComponent(ip) + '&name=' + encodeURIComponent(datei.name),
+            { method: 'POST', cache: 'no-store', headers: { 'X-Heinz': '1', 'Content-Type': 'application/octet-stream' }, body: datei });
+    } catch (e) { throw direktFehler; }
+    if (r.status === 404) throw direktFehler;   // älterer Heinz-Server ohne Weiterleitung
+    const o = await r.json().catch(() => ({}));
+    if (!r.ok || !o.ok) throw new Error(t('buchUmwegFehler', { e: o.error || 'HTTP ' + r.status }));
 }
 async function buchSenden() {
     const datei = S.buch.datei, bf = B.buchFehler(datei);
@@ -355,7 +366,12 @@ async function buchSenden() {
         if (!an) { wlanWarten = null; S.buch.meldung = { k: 'buchAlt' }; return; }
         const w = await warte;
         if (w.stand !== 'bereit') { S.buch.meldung = { k: w.stand === 'fehler' ? 'buchKeinWlan' : 'buchZeit' }; return; }
-        await buchHochladen(B.uploadAdresse(w.ip, '/'), datei);
+        try { await buchHochladen(B.uploadAdresse(w.ip, '/'), datei); }
+        catch (e) {
+            // Chrome darf der Seite den Weg ins Heimnetz verwehren: dann reicht der Heinz-Server das Buch weiter.
+            if (!e || !e.direkt) throw e;
+            await buchUeberServer(w.ip, datei, e);
+        }
         S.buch.meldung = { k: 'buchOk', v: { n: datei.name } }; ok = true;
     } catch (e) { S.buch.meldung = { k: 'buchUploadFehler', v: { e: (e && e.message) || String(e) } }; }
     finally {

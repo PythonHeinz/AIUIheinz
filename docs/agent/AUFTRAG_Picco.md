@@ -48,3 +48,7 @@ Die Seiten „Kalender“ und „Gleich“ (`! prio=1`) baut `tools/picco/mod/ka
 ## Buch mit einem Tipp (11.12.2026)
 
 - Steuerbefehle für den Bildschirm am Picco (Firmware ab v0.15): `buch=<Titel>`, `buch=fertig`, `buch=fehler`. Senden verbindet selbst per Bluetooth. Entscheidung des Entwicklers: keine CrossPoint-Menüs mehr zeigen, alles eigene Menüs; Reihenfolge: WLAN-Kachel, dann Einstellungen, Dateien, Bibliothek.
+
+## Buch über den Heinz-Server (11.12.2026)
+
+- Am Handy kam der direkte Upload aus der App nicht beim Picco an (Abbruch nach 0,6 s, 0 Byte), obwohl der Picco im WLAN vom PC aus erreichbar war. Neu: `POST /api/picco/buch?ip=&name=` in `server.py` reicht das EPUB an `http://<ip>/upload?path=/&overwrite=1` weiter (nur private IPv4, höchstens 64 MB). Die Seite nimmt diesen Weg, wenn der direkte Versuch ohne gesendetes Byte scheitert.

@@ -243,6 +243,25 @@ class PiccoPageTests(unittest.TestCase):
         self.assertEqual(r["lang"], "buch=" + "Ä" * 30)  # 60 Byte, nie mitten im Zeichen
         ctx.close()
 
+    def test_book_goes_through_heinz_server_when_chrome_blocks_the_home_network(self):
+        ctx, pg = self.page()
+        via = []
+        pg.route("http://192.168.43.7/**", lambda route: route.abort("accessdenied"))
+        def server(route):
+            via.append((route.request.url, len(route.request.post_data_buffer or b""), route.request.headers.get("x-heinz")))
+            route.fulfill(status=200, body='{"ok": true}', headers={"Content-Type": "application/json"})
+        pg.route("**/api/picco/buch?**", server)
+        pg.evaluate("Heinz.setLang('de'); window.__v05 = true; window.__wlanAntwort = 'wlan=192.168.43.7'"); pg.wait_for_timeout(100)
+        pg.click("[data-reiter=buch]")
+        pg.set_input_files("#pc-buch-datei", files=[{"name": "Liebe - Precht, R.epub", "mimeType": "application/epub+zip", "buffer": b"PK" + b"x" * 5000}])
+        pg.click("#pc-buch-senden")
+        pg.wait_for_function("!HeinzPicco.zustand.beschaeftigt && HeinzPicco.zustand.buch.meldung && HeinzPicco.zustand.buch.meldung.k !== 'buchWlan'")
+        self.assertIn("ist auf dem Picco", pg.inner_text("#pc-buch-stand"))
+        self.assertEqual(len(via), 1)
+        self.assertIn("/api/picco/buch?ip=192.168.43.7&name=Liebe%20-%20Precht%2C%20R.epub", via[0][0])
+        self.assertGreater(via[0][1], 5000); self.assertEqual(via[0][2], "1")
+        ctx.close()
+
     def test_book_goes_over_wifi_and_wifi_is_switched_off(self):
         ctx, pg = self.page()
         got = []
