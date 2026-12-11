@@ -33,7 +33,7 @@ const D = {
         rBuch: 'Books', buchL: 'Book (EPUB) for the Picco', buchSenden: 'Send book to Picco',
         buchHilfe: 'On the Picco just keep the Dashboard open. One tap does the rest: connect, switch on the Picco\'s Wi-Fi (home network or your hotspot), send the book, switch Wi-Fi off.',
         buchWlan: 'Picco is joining Wi-Fi…', buchLaedt: 'Sending “{n}”: {p} %…', buchOk: '“{n}” is on the Picco (library).', buchKeinWlan: 'The Picco reached no saved Wi-Fi. Switch on your hotspot, or save a network once on the Picco under Transfer.',
-        buchUploadFehler: 'Sending failed: {e}', buchKeinEpub: 'Only EPUB files.', buchZuGross: 'The book is larger than {m} MB.', buchAlt: 'The Picco needs firmware v0.14 or newer for books.', buchZeit: 'The Picco did not answer in time.', buchNichtVerbunden: 'No Bluetooth connection. Is the Dashboard open on the Picco?', buchVerbinde: 'Connecting to the Picco…',
+        buchUploadFehler: 'Sending failed: {e}', buchKeinEpub: 'Only EPUB files.', buchZuGross: 'The book is larger than {m} MB.', buchAlt: 'The Picco needs firmware v0.14 or newer for books.', buchZeit: 'The Picco did not answer in time.', buchNichtVerbunden: 'No Bluetooth connection. Is the Dashboard open on the Picco?', buchVerbinde: 'Connecting to the Picco…', buchNetz: 'No connection to {a} ({art} after {s} s, {k} of {g} KB sent). Is the phone in the same Wi-Fi as the Picco?',
     },
     de: {
         sub: 'Picco', kein: 'Picco nicht verbunden', getrennt: 'Bluetooth: nicht verbunden', verbindet: 'Verbinde…', verbunden: 'Bluetooth: verbunden',
@@ -59,7 +59,7 @@ const D = {
         rBuch: 'Bücher', buchL: 'Buch (EPUB) für den Picco', buchSenden: 'Buch an Picco senden',
         buchHilfe: 'Am Picco nur das Dashboard offen lassen. Ein Tipp erledigt den Rest: verbinden, WLAN am Picco einschalten (Heim-WLAN oder dein Hotspot), Buch senden, WLAN wieder aus.',
         buchWlan: 'Picco verbindet sich mit dem WLAN…', buchLaedt: 'Sende „{n}“: {p} %…', buchOk: '„{n}“ ist auf dem Picco (Bibliothek).', buchKeinWlan: 'Der Picco hat kein gespeichertes WLAN erreicht. Hotspot einschalten oder einmal am Picco unter Übertragung ein Netz speichern.',
-        buchUploadFehler: 'Senden fehlgeschlagen: {e}', buchKeinEpub: 'Nur EPUB-Dateien.', buchZuGross: 'Das Buch ist größer als {m} MB.', buchAlt: 'Für Bücher braucht der Picco Firmware v0.14 oder neuer.', buchZeit: 'Der Picco hat nicht rechtzeitig geantwortet.', buchNichtVerbunden: 'Keine Bluetooth-Verbindung. Ist am Picco das Dashboard offen?', buchVerbinde: 'Verbinde mit dem Picco…',
+        buchUploadFehler: 'Senden fehlgeschlagen: {e}', buchKeinEpub: 'Nur EPUB-Dateien.', buchZuGross: 'Das Buch ist größer als {m} MB.', buchAlt: 'Für Bücher braucht der Picco Firmware v0.14 oder neuer.', buchZeit: 'Der Picco hat nicht rechtzeitig geantwortet.', buchNichtVerbunden: 'Keine Bluetooth-Verbindung. Ist am Picco das Dashboard offen?', buchVerbinde: 'Verbinde mit dem Picco…', buchNetz: 'Keine Verbindung zu {a} ({art} nach {s} s, {k} von {g} KB gesendet). Ist das Handy im selben WLAN wie der Picco?',
     }
 };
 const $ = (id) => document.getElementById(id);
@@ -327,8 +327,12 @@ function buchHochladen(adresse, datei) {
         x.open('POST', adresse);
         x.upload.onprogress = (e) => { if (e.lengthComputable) { S.buch.meldung = { k: 'buchLaedt', v: { n: datei.name, p: Math.floor((100 * e.loaded) / e.total) } }; zeige(); } };
         x.onload = () => (x.status >= 200 && x.status < 300 ? ok() : fehler(new Error((x.responseText || '').trim() || 'HTTP ' + x.status)));
-        x.onerror = () => fehler(new Error(t('buchZeit')));
-        x.ontimeout = () => fehler(new Error(t('buchZeit')));
+        // Netzfehler: mit Einzelheiten, damit sich am Gerät sehen lässt, wo es hakt (Adresse, Zeit, gesendete Bytes).
+        const t0 = Date.now(); let gesendet = 0;
+        x.upload.addEventListener('progress', (e) => { gesendet = e.loaded; });
+        const genau = (art) => new Error(t('buchNetz', { a: adresse.replace(/\?.*$/, ''), s: ((Date.now() - t0) / 1000).toFixed(1), k: Math.round(gesendet / 1024), g: Math.round(datei.size / 1024), art }));
+        x.onerror = () => fehler(genau('error'));
+        x.ontimeout = () => fehler(genau('timeout'));
         x.timeout = 10 * 60 * 1000;
         x.send(fd);
     });
