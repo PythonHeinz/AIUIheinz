@@ -2398,3 +2398,9 @@ Rückmeldung nach Handytest (Pixel, 03.12.):
 - Hochgeladen wird nur an private IPv4-Adressen (10/8, 172.16/12, 192.168/16). Höchstens 64 MB je Buch.
 - Tests: `test_book_module_parses_status_and_guards_addresses`, `test_book_goes_over_wifi_and_wifi_is_switched_off` (simuliertes Bluetooth, simulierter Picco-Webserver per Route). `tests.test_picco` grün (26, 1 übersprungen). Handytest PC17. Nur simuliert getestet.
 - Offen: Bücher direkt aus convert2 und docHeinz anbieten statt Dateiauswahl.
+
+## 11.12.2026 – Picco: Monatskalender (Strang AIUIheinz-Picco; `tools/picco/mod/kalender.js`, `ui/main.js`, `tests/test_picco.py`)
+
+- Wunsch des Entwicklers: den Kalender am Picco als Monatsblatt zum Blättern. Die App schickt dafür zusätzlich die versteckte Seite „_termine“: eine Zeile je Termin und Tag, `JJJJMMTT HH:MM Titel`, ganztägig `JJJJMMTT - Titel`, von 31 Tagen zurück bis 92 Tage voraus (`K.abrufFenster`, `K.termineText`). Passt nicht alles in eine Sendung (16 KB), fallen die von heute am weitesten entfernten Termine weg. Titel höchstens 40 Zeichen.
+- Die Seite geht mit „Kalender“ und „Gleich“ in die Sendeliste, wird beim Ausschalten mit gelöscht und ist als Notiztitel reserviert. Die Firmware (ab v0.14) zeigt sie nicht in der Liste, sondern liest sie für die Kachel „Kalender“.
+- Test `test_month_view_dates_cover_window_and_fit_one_send`, angepasste Kalendertests. `tests.test_picco` grün (27, 1 übersprungen). Handytest PC18.

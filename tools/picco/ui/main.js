@@ -65,7 +65,7 @@ const D = {
 const $ = (id) => document.getElementById(id);
 const S = { buch: { datei: null, meldung: null }, kal: { link: '', an: false, termine: null, abruf: 0, holt: false, meldung: null, sync: null }, abgleich: false, gesendet: [], menue: null, scharf: false, wegScharf: false, name: '', status: '', verbunden: false, beschaeftigt: false, ergebnis: null, reiter: 'liste', liste: [], notizen: [], offen: null };
 const LISTE = 'heinz_picco_liste', REITER = 'heinz_picco_reiter', NOTIZEN = 'heinz_picco_notizen', GESENDET = 'heinz_picco_gesendet';
-const RESERVIERT = [D.en.listeTitel, D.de.listeTitel, K.SEITE, 'Calendar', K.SEITE_BALD];   // Seiten, die die App selbst füllt
+const RESERVIERT = [D.en.listeTitel, D.de.listeTitel, K.SEITE, 'Calendar', K.SEITE_BALD, K.SEITE_TERMINE];   // Seiten, die die App selbst füllt
 const KAL = 'picco_kalender', KAL_T = 'picco_kalender_termine';   // bewusst ohne „heinz“: die geheime Adresse gehört in keine Sicherung und nicht auf den Server
 const t = (k, v) => Heinz.t(D, k, v);
 
@@ -100,7 +100,7 @@ function allePaket() {
     const lt = L.alsText(S.liste, { mitErledigten: $('pc-mit-erledigt').checked });
     if (lt) out.push(baueText({ titel: t('listeTitel'), text: lt, zeit }));
     S.notizen.forEach((n) => { if (n.text.trim() && !N.titelFehler(S.notizen, n.id, RESERVIERT)) out.push(baueText({ titel: n.titel, text: n.text, zeit })); });
-    const ks = kalSeiten(); if (ks) { out.push(ks.kalender); if (ks.gleich) out.push(ks.gleich); }
+    const ks = kalSeiten(); if (ks) { out.push(ks.kalender); if (ks.gleich) out.push(ks.gleich); out.push(ks.termine); }
     return out;
 }
 /* ---- Kalender (Google Kalender per geheimer iCal-Adresse, nur lesen; Auswertung in mod/kalender.js) ---- */
@@ -118,7 +118,7 @@ async function kalHolen() {
         const r = await fetch('/api/kalender', { method: 'POST', cache: 'no-store', headers: { 'X-Heinz': '1', 'Content-Type': 'application/json' }, body: JSON.stringify({ url: S.kal.link }) });
         const o = await r.json().catch(() => ({}));
         if (!r.ok || typeof o.ics !== 'string') return { ok: false, k: { adresse: 'kalAdresse', 'zu-gross': 'kalGross', 'kein-kalender': 'kalKein' }[o.kind] || 'kalAbrufFehler' };
-        const jetzt = new Date(), liste = K.termine(o.ics, jetzt);
+        const jetzt = new Date(), fenster = K.abrufFenster(jetzt), liste = K.termine(o.ics, fenster.start, fenster.tage);
         S.kal.termine = liste; S.kal.abruf = jetzt.getTime(); Heinz.lsSet(KAL_T, { abruf: S.kal.abruf, termine: liste });
         return { ok: true, k: 'kalHolOk', v: { t: kalUhr().split(' ')[1], n: K.seiten(liste, jetzt, Heinz.lang).anzahl } };
     } catch (e) { return { ok: false, k: 'kalAbrufFehler' }; }
@@ -136,7 +136,7 @@ async function kalSenden() {
     if (S.abgleich) { await kalAbrufen(); return abgleichen({ ohneAbruf: true }); }
     const r = await kalAbrufen(); const ks = kalSeiten(); if (!ks) return;
     S.beschaeftigt = 'sende'; zeige();
-    try { await funk.sende(zerlege(ks.kalender)); merke(K.SEITE); S.ergebnis = { k: 'kalGesendet', v: { t: zeitText(new Date()).split(' ')[1] } }; }
+    try { await funk.sende(zerlege(ks.kalender)); merke(K.SEITE); await funk.sende(zerlege(ks.termine)); merke(K.SEITE_TERMINE); S.ergebnis = { k: 'kalGesendet', v: { t: zeitText(new Date()).split(' ')[1] } }; }
     catch (e) { S.ergebnis = { k: 'fehler', v: { e: (e && e.message) || String(e) } }; }
     S.beschaeftigt = false; zeige(); return r;
 }

@@ -10,9 +10,12 @@
  * Seitenformat wie alle Picco-Seiten (mod/rahmen.js, hier nur benutzt, nicht geändert):
  *   # Kalender / @ <Zeit des Abrufs> / Leerzeile / „Heute, Fr 11.12.“ / „09:00 Zahnarzt“ / „ganztägig Geburtstag Anna“ …
  * Heute und die nächsten 7 Tage, höchstens etwa 2 KB. Ein Termin in der nächsten Stunde kommt zusätzlich als Seite „Gleich“ mit „! prio=1“. */
-import { baueText, zeitText } from './rahmen.js';
+import { baueText, zeitText, MAX_BYTES } from './rahmen.js';
 
 export const SEITE = 'Kalender', SEITE_BALD = 'Gleich';
+/* Monatsansicht am Picco (Firmware ab v0.14): versteckte Seite mit allen Terminen von VOR_TAGE zurück bis NACH_TAGE voraus,
+ * eine Zeile je Termin und Tag: „JJJJMMTT HH:MM Titel“, ganztägig „JJJJMMTT - Titel“. */
+export const SEITE_TERMINE = '_termine', VOR_TAGE = 31, NACH_TAGE = 92, MAX_TERMIN_TITEL = 40;
 export const TAGE = 8, MAX_SEITE_BYTES = 2000, BALD_MINUTEN = 60, MAX_TITEL = 60;
 const TAG = 864e5, MAX_SCHRITTE = 60000;
 const zwei = (n) => String(n).padStart(2, '0');
@@ -250,7 +253,31 @@ export function seiten(liste, jetzt = new Date(), lang = 'de', abruf = jetzt) {
     const kalender = baueText({ titel: SEITE, zeit, text: seitenText(tageListe, jetzt, lang) });
     const nah = bald(liste, jetzt);
     const gleich = nah.length ? mitKopfzeile(baueText({ titel: SEITE_BALD, zeit, text: nah.map((n) => n.zeit + ' ' + kuerze(n.titel)).join('\n') }), '! prio=1') : null;
-    return { kalender, gleich, anzahl: tageListe.reduce((s, t) => s + t.eintraege.length, 0) };
+    const termine = baueText({ titel: SEITE_TERMINE, zeit, text: termineText(liste, jetzt) });
+    return { kalender, gleich, termine, anzahl: tageListe.reduce((s, t) => s + t.eintraege.length, 0) };
+}
+
+/* Beginn und Länge des Abruffensters für die Monatsansicht (in Tagen). */
+export function abrufFenster(jetzt = new Date()) {
+    return { start: new Date(jetzt.getFullYear(), jetzt.getMonth(), jetzt.getDate() - VOR_TAGE), tage: VOR_TAGE + NACH_TAGE + 1 };
+}
+/* Text der Seite „_termine“. Passt nicht alles in eine Sendung, fallen die Termine weg, die am weitesten von heute entfernt sind. */
+export function termineText(liste, jetzt = new Date()) {
+    const heute = tagNr(jetzt.getFullYear(), jetzt.getMonth() + 1, jetzt.getDate()), von = heute - VOR_TAGE, bis = heute + NACH_TAGE + 1;
+    const ymd = (nr) => { const a = tagVon(nr); return String(a.y) + zwei(a.m) + zwei(a.d); };
+    const out = [];
+    for (const t of liste) {
+        const titel = kuerze(t.titel, MAX_TERMIN_TITEL).replace(/[\r\n]+/g, ' ');
+        if (t.ganztags) { for (let nr = Math.max(t.von, von); nr < Math.min(t.bis, bis); nr++) out.push({ nr, ms: 0, z: ymd(nr) + ' - ' + titel }); continue; }
+        const s = new Date(t.von), nr = tagNr(s.getFullYear(), s.getMonth() + 1, s.getDate());
+        if (nr >= von && nr < bis) out.push({ nr, ms: t.von, z: ymd(nr) + ' ' + uhrzeit(t.von) + ' ' + titel });
+    }
+    const enc = new TextEncoder(), platz = MAX_BYTES - 200;
+    let bytes = 0; const behalten = [];
+    for (const e of out.slice().sort((a, b) => Math.abs(a.nr - heute) - Math.abs(b.nr - heute) || a.ms - b.ms)) {
+        const n = enc.encode(e.z).length + 1; if (bytes + n > platz) break; bytes += n; behalten.push(e);
+    }
+    return behalten.sort((a, b) => a.nr - b.nr || a.ms - b.ms).map((e) => e.z).join('\n');
 }
 
 /* Adresse grob prüfen (die eigentliche Prüfung macht der Server): '' = in Ordnung, sonst 'leer' | 'form'. */

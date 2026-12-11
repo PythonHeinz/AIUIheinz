@@ -40,3 +40,7 @@ Die Seiten „Kalender“ und „Gleich“ (`! prio=1`) baut `tools/picco/mod/ka
 
 - Reiter „Bücher“ in `tools/picco`, Logik in `mod/buch.js`. Schnittstelle: Steuerbefehle `wlan=an` / `wlan=aus`, Statuswörter `wlan-verbinde`, `wlan=<IP>`, `wlan-fehler`, `wlan-aus` (Firmware ab v0.14). Upload `POST http://<IP>/upload?path=/`, Multipart-Feld `file`.
 - Nächster Schritt: Bücher aus convert2 und docHeinz direkt anbieten.
+
+## Monatskalender (11.12.2026)
+
+- Versteckte Seite „_termine“ (`kalender.js`: `SEITE_TERMINE`, `termineText`), Format je Zeile `JJJJMMTT HH:MM Titel` bzw. `JJJJMMTT - Titel`, Fenster 31 Tage zurück bis 92 voraus. Die Firmware ab v0.14 öffnet mit der Kachel „Kalender“ ein Monatsblatt daraus.

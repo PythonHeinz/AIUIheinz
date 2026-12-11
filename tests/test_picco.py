@@ -208,6 +208,25 @@ class PiccoPageTests(unittest.TestCase):
         self.assertEqual(pg.outside, [], pg.outside)
         ctx.close()
 
+    def test_month_view_dates_cover_window_and_fit_one_send(self):
+        ctx, pg = self.page()
+        r = pg.evaluate("""async () => {
+            const K = await import('/tools/picco/mod/kalender.js'), r = await import('/tools/picco/mod/rahmen.js');
+            const j = new Date(2026, 11, 11, 9, 0), t = (y, m, d, h, titel) => ({ ganztags: false, von: new Date(y, m, d, h).getTime(), bis: 0, titel });
+            const liste = [t(2026, 11, 11, 14, 'Zahnarzt'), t(2027, 0, 20, 8, 'Januar'), t(2026, 9, 1, 8, 'zu alt'), t(2027, 5, 1, 8, 'zu weit'),
+                           { ganztags: true, von: 0, bis: 0, titel: 'x' }];
+            const tag = (y, m, d) => Math.round(Date.UTC(y, m - 1, d) / 864e5);
+            liste[4] = { ganztags: true, von: tag(2026, 12, 24), bis: tag(2026, 12, 26), titel: 'Ferien' };
+            const viele = Array.from({ length: 400 }, (_, i) => t(2026, 11, 11 + (i % 90), 10, 'Termin mit langem Titel Nummer ' + i));
+            const f = K.abrufFenster(j);
+            return { text: K.termineText(liste, j), gross: new TextEncoder().encode(K.termineText(viele, j)).length, max: r.MAX_BYTES,
+                     start: f.start.getDate() + '.' + (f.start.getMonth() + 1), tage: f.tage };
+        }""")
+        self.assertEqual(r["text"].split("\n"), ["20261211 14:00 Zahnarzt", "20261224 - Ferien", "20261225 - Ferien", "20270120 08:00 Januar"])
+        self.assertLess(r["gross"], r["max"])
+        self.assertEqual((r["start"], r["tage"]), ("10.11", 124))
+        ctx.close()
+
     def test_book_module_parses_status_and_guards_addresses(self):
         ctx, pg = self.page()
         r = pg.evaluate("""async () => {
@@ -409,7 +428,7 @@ class PiccoPageTests(unittest.TestCase):
         gleich = seiten[titel.index("# Gleich")]
         self.assertRegex(gleich, r"^# Gleich\n@ [^\n]+\n! prio=1\n\n\d\d:\d\d Zahnarzt$")
         self.assertEqual(pg.anfragen, [LINK])                # beim Verbinden einmal abgerufen
-        self.assertEqual(sorted(pg.evaluate("HeinzPicco.zustand.gesendet")), ["Gleich", "Kalender"])
+        self.assertEqual(sorted(pg.evaluate("HeinzPicco.zustand.gesendet")), ["Gleich", "Kalender", "_termine"])
         # Tipp am Picco: alles aktuell -> nichts gesendet, aber neu abgerufen
         stand = pg.evaluate("""async (seiten) => { const m = await import('/tools/picco/mod/rahmen.js'), h8 = (n) => n.toString(16).padStart(8, '0');
             return seiten.map((x) => h8(m.fnv1a(new TextEncoder().encode(m.idFuerTitel(m.titelVon(x))))) + h8(m.inhaltsHash(x))).join('\\n'); }""", seiten)
@@ -428,7 +447,7 @@ class PiccoPageTests(unittest.TestCase):
         pg.evaluate("window.__rahmen = []; window.__aktionMeldung('3;abgleich')")
         pg.wait_for_function("window.__rahmen.length >= 2 && !HeinzPicco.zustand.beschaeftigt")
         weg = pg.evaluate(self.SEITEN_JS)
-        self.assertEqual(sorted(weg), ["# Gleich\n\n", "# Kalender\n\n"])
+        self.assertEqual(sorted(weg), ["# Gleich\n\n", "# Kalender\n\n", "# _termine\n\n"])
         self.assertEqual(pg.evaluate("HeinzPicco.zustand.gesendet"), [])
         self.assertEqual(pg.outside, [], pg.outside)
         ctx.close()
@@ -437,7 +456,7 @@ class PiccoPageTests(unittest.TestCase):
         ctx, pg = self.kalender_seite()
         pg.fill("#pc-kal-link", LINK); pg.check("#pc-kal-an"); pg.click("#pc-kal-abruf")
         pg.wait_for_function("HeinzPicco.allePaket().length >= 2")
-        self.assertEqual(sorted(x.split("\n")[0] for x in pg.evaluate("HeinzPicco.allePaket()")), ["# Gleich", "# Kalender"])
+        self.assertEqual(sorted(x.split("\n")[0] for x in pg.evaluate("HeinzPicco.allePaket()")), ["# Gleich", "# Kalender", "# _termine"])
         pg.uncheck("#pc-kal-an")
         self.assertEqual(pg.evaluate("HeinzPicco.allePaket().length"), 0)
         pg.click("[data-reiter=text]"); pg.click("#pc-neu-notiz"); pg.fill("#pc-titel", "Kalender"); pg.fill("#pc-text", "x")
