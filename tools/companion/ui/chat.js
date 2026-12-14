@@ -128,6 +128,9 @@ function male() {
     }
     anhang.aktualisiere();
     maleVerlauf();
+    $('cp-verbergen').checked = !!d.verbergen;
+    $('cp-verbergen-l').textContent = t('verbergen');
+    $('cp-verbergen-h').textContent = t('verbergenH');
     $('cp-schutz').textContent = t('schutz');
     $('cp-neustart').textContent = t('neuStart'); delete $('cp-neustart').dataset.sicher;
     $('cp-neustart').disabled = !c || !M.verlauf(c.id).length;
@@ -181,6 +184,7 @@ $('cp-modell').addEventListener('change', async (e) => {
     await M.aendern((d) => { M.finde(d, c.id).modell = e.target.value; });
     male();
 });
+$('cp-verbergen').addEventListener('change', async (e) => { const an = e.target.checked; await M.aendern((d) => { d.verbergen = an; }); male(); });
 $('cp-text').addEventListener('input', () => { hoehe(); merke(); });
 function passe() { if (window.visualViewport) document.documentElement.style.setProperty('--appH', Math.round(visualViewport.height * visualViewport.scale) + 'px'); }
 if (window.visualViewport) { visualViewport.addEventListener('resize', passe); visualViewport.addEventListener('scroll', passe); } passe();

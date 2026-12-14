@@ -231,6 +231,30 @@ class CompanionPageTests(unittest.TestCase):
         self.assertFalse(pg.is_checked('[data-pfad="schalter.bleibt"]'))
         self.check(ctx)
 
+    def test_archive_leaves_the_bar_and_can_be_hidden_in_the_chat(self):
+        ctx, pg = self.page('/tools/companion/admin.html')
+        leiste = "a => a.map(x => x.dataset.id)"
+        for wer in ('ich', 'figur1'):
+            pg.click('#ad-leiste [data-id=%s]' % wer); pg.click('#ad-ablegen'); pg.wait_for_selector('#ad-leiste [data-id=%s]' % wer, state='detached')
+        self.assertIn('All companions are in the archive', pg.inner_text('#ad-inhalt'))
+        pg.click('#ad-archiv')
+        self.assertEqual(pg.eval_on_selector_all('#ad-leiste [data-id]', leiste), ['ich', 'figur1'])
+        pg.click('#ad-leiste [data-id=figur1]'); self.assertFalse(pg.is_checked('[data-pfad=imChat]'))
+        pg.click('[data-pfad=imChat]'); pg.click('#ad-chat'); pg.wait_for_selector('#cp-leiste [data-id=figur1]')
+        pg.click('#cp-menu'); pg.click('#cp-verbergen'); pg.wait_for_selector('.cp-leer')
+        self.assertEqual(pg.locator('#cp-leiste [data-id]').count(), 0)
+        self.assertNotIn('Companion', pg.inner_text('#cp-blatt-titel'))
+        pg.reload(); pg.wait_for_selector('.cp-leer'); self.assertTrue(pg.is_checked('#cp-verbergen'))
+        pg.goto(self.srv.base + '/tools/companion/admin.html#figur1'); pg.wait_for_selector('#ad-archiv')
+        self.assertEqual(pg.locator('#ad-leiste [data-id]').count(), 0, 'a hidden person is not opened by its address')
+        pg.goto(self.srv.base + '/tools/companion/index.html'); pg.click('#cp-menu'); pg.click('#cp-verbergen')
+        pg.wait_for_selector('#cp-leiste [data-id=figur1]')
+        pg.goto(self.srv.base + '/tools/companion/admin.html'); pg.wait_for_selector('#ad-archiv')
+        self.assertEqual(pg.locator('#ad-leiste [data-id]').count(), 0, 'from the hub the board never opens in the archive')
+        pg.click('#ad-archiv'); pg.click('#ad-leiste [data-id=ich]'); pg.click('#ad-ablegen'); pg.wait_for_selector('#ad-neu')
+        self.assertEqual(pg.eval_on_selector_all('#ad-leiste [data-id]', leiste), ['ich'])
+        self.check(ctx)
+
     def test_person_from_pasted_json(self):
         ctx, pg = self.page('/tools/companion/admin.html#figur1')
         pg.wait_for_selector('#ad-json')

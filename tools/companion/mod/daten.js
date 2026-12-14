@@ -55,7 +55,10 @@ export function angleichen(d) {
     });
     return JSON.stringify(d) !== vorher;
 }
-export const imChat = (d) => d.liste.filter((c) => c.imChat);
+/* Archiv: c.archiv nimmt die Person aus der Personenleiste des Admin-Boards. d.verbergen (Schalter im Menü der Chatseite) blendet archivierte
+ * Personen auch im Chat aus, ohne ihre Einstellung „Im Chat zeigen“ zu ändern. Nur ein Sichtschutz, keine Verschlüsselung. */
+export const imChat = (d) => d.liste.filter((c) => c.imChat && !(d.verbergen && c.archiv));
+export const belegt = (d) => d.liste.filter((c) => c.imChat).length;      // Plätze zählen auch, solange verborgen
 
 /* Verlauf: je Companion eine fortlaufende Unterhaltung unter eigenem Schlüssel. */
 const verlaufKey = (id) => KEY + '_chat_' + id;

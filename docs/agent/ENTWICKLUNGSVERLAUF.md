@@ -2464,3 +2464,8 @@ Rückmeldung nach Handytest (Pixel, 03.12.):
 - Admin-Board: Texte stehen als Lesekarten da (Wischen öffnet keine Tastatur); Antippen öffnet ein Bearbeitungsblatt mit Speichern und Abbrechen, danach „Gespeichert ✓“ an der Karte. Schalter, Auswahlen und Regler speichern weiter sofort.
 - Regler: Füllung zeigte nach dem Laden immer die Mitte (Seite rief `Heinz.syncRanges` nach dem Neuzeichnen nicht auf). Dazu Marke bei Stufe 3 und Hinweis „Standard 3“ bei Abweichung.
 - Neuer Schalter je Companion `schalter.bleibt` (Standard an): höchstens einmal auf die Uhrzeit hinweisen, erst nach dem Gegenüber verabschieden. Die Wirkung auf das Modell ist nicht am Gerät geprüft.
+
+## 14.12.2026 – AIUIheinz-Companion: Archiv (Rückmeldung 22:48 bis 22:52)
+- Admin-Board: „Ins Archiv“ (Reiter Persönlichkeit) nimmt eine Person aus Leiste und Chat; „Archiv“ am Ende der Leiste. Aus dem Archiv heraus „Im Chat zeigen“. Gilt auch für „Me“.
+- Chatmenü der Companion-Seite: Schalter „Archiv verbergen“ (bleibt gespeichert, keine Automatik) blendet archivierte Personen im Chat aus, ohne „Im Chat zeigen“ zu ändern. Aufruf aus dem Hub öffnet nie das Archiv.
+- Nur Sichtschutz, keine Verschlüsselung; Passwort für das Archiv später möglich (Entwickler).

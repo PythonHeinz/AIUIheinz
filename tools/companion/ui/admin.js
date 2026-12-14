@@ -8,12 +8,23 @@ import * as V from '../mod/vorlage.js';
 const $ = (id) => document.getElementById(id);
 const esc = (s) => Heinz.esc(String(s === undefined || s === null ? '' : s));
 const REITER = ['tPers', 'tLeben', 'tWissen', 'tLeute', 'tMem', 'tVerh', 'tModell'];
-let reiter = 'tPers', id = '';
+let reiter = 'tPers', id = '', archivSicht = false;
 
 Heinz.header({ sub: { en: 'Admin board', de: 'Admin-Board' }, back: '/' });
 await M.start();
-{ const d = M.lesen(), [von, blatt] = location.hash.slice(1).split('/'); id = M.finde(d, von || d.aktiv).id; if (REITER.includes(blatt)) reiter = blatt; }
-
+/* Ohne Ziel in der Adresse (Aufruf aus dem Hub) nie im Archiv landen; der Verweis aus dem Chat nennt die Person. */
+const sichtbare = (d, archiv) => d.liste.filter((c) => !!c.archiv === archiv).sort((a, b) => (b.id === M.ICH) - (a.id === M.ICH));
+function waehle(wunsch) {
+    const d = M.lesen(), liste = sichtbare(d, archivSicht);
+    id = (liste.find((c) => c.id === wunsch) || liste.find((c) => c.id === d.aktiv) || liste[0] || { id: '' }).id;
+}
+function start() {
+    const d = M.lesen(), [von, blatt] = location.hash.slice(1).split('/'), ziel = d.liste.find((c) => c.id === von);
+    archivSicht = !!(ziel && ziel.archiv && !d.verbergen);
+    if (REITER.includes(blatt)) reiter = blatt;
+    waehle(von);
+}
+start();
 const person = () => M.finde(M.lesen(), id);
 const holen = (o, pfad) => pfad.split('.').reduce((x, k) => (x === undefined ? x : x[k]), o);
 function setzen(o, pfad, wert) { const k = pfad.split('.'), letzter = k.pop(); k.reduce((x, s) => x[s], o)[letzter] = wert; }
@@ -40,10 +51,11 @@ function regler(c, r, i) {
 }
 
 const SEITEN = {
-    tPers: (c) => (c.id === M.ICH ? '<div class="notice"><span>' + t('ichH') + '</span></div>' : '') + zeile(c, 'name', t('name')) + schalter(c, 'imChat', t('imChat')) + '<small class="help" id="ad-voll">' + t('imChatH', { n: M.imChat(M.lesen()).length }) + '</small>' +
+    tPers: (c) => (c.id === M.ICH ? '<div class="notice"><span>' + t('ichH') + '</span></div>' : '') + zeile(c, 'name', t('name')) + schalter(c, 'imChat', t('imChat')) + '<small class="help" id="ad-voll">' + t('imChatH', { n: M.belegt(M.lesen()) }) + '</small>' +
         '<h3 class="caps">' + t('einf') + '</h3><small class="help">' + t('einfH') + '</small><button class="pill cp-klein" type="button" id="ad-anweisung">' + t('einfKopie') + '</button><textarea class="inp cp-satz" rows="3" id="ad-json" aria-label="' + t('einfFeld') + '" placeholder="' + t('einfFeld') + '"></textarea><button class="pill cp-klein" type="button" id="ad-ablage">' + t('einfAblage') + '</button> <button class="pill cp-klein" type="button" id="ad-uebernehmen">' + t('einfOk') + '</button><small class="help" id="ad-einf-stand"></small>' +
         wahl(c, 'sprache', t('spracheL'), [['native', t('spNative')], ['de', 'Deutsch'], ['en', 'English']]) +
         M.PERSOENLICHKEIT.map((k) => (k === 'stopp' ? zeile : feld)(c, 'felder.' + k, t(k), t(k + 'H'))).join('') +
+        '<button class="pill cp-plus" type="button" id="ad-ablegen">' + t(c.archiv ? 'archivHolen' : 'insArchiv') + '</button><small class="help">' + t(c.archiv ? 'archivHolenH' : 'insArchivH') + '</small>' +
         '<button class="pill cp-plus" type="button" id="ad-vergessen">' + t('vergessen') + '</button><small class="help">' + t('vergessenH') + '</small>' +
         (c.id === M.ICH ? '' : '<button class="pill danger cp-plus" type="button" id="ad-loeschen">' + t('wegPerson') + '</button>'),
     tLeben: (c) => '<h3 class="caps">' + t('wochenplan') + '</h3><small class="help">' + t('wochenplanH') + '</small>' + M.TAGE.map((d) => feld(c, 'woche.' + d, t('tag_' + d))).join('') + feld(c, 'wochenplan', t('immerPlan')) + '<h3 class="caps">' + t('boegen') + '</h3><small class="help">' + t('boegenH') + '</small>' +
@@ -69,14 +81,17 @@ function taste(d, x) {
     return '<button type="button" role="tab" class="cp-taste' + (x.id === id ? ' an' : '') + (x.id === M.ICH ? ' ich' : '') + (x.imChat ? '' : ' versteckt') + '" aria-selected="' + (x.id === id) + '" data-id="' + esc(x.id) + '" style="--mc:' + M.farbe(d, x) + '"><span class="kappe">' + esc((x.name || '?').trim().charAt(0).toUpperCase() || '?') + '</span><span class="nm">' + esc(x.name) + '</span></button>';
 }
 function leiste() {
-    const d = M.lesen();
-    $('ad-leiste').innerHTML = taste(d, M.finde(d, M.ICH)) + '<i class="cp-trenner"></i>' + d.liste.filter((x) => x.id !== M.ICH).map((x) => taste(d, x)).join('') +
-        '<button type="button" class="cp-taste neu" id="ad-neu"><span class="kappe">+</span><span class="nm">' + t('neu') + '</span></button>';
+    const d = M.lesen(), liste = sichtbare(d, archivSicht), ich = liste.find((x) => x.id === M.ICH), rest = liste.filter((x) => x.id !== M.ICH);
+    const knopf = (kennung, zeichen, name) => '<button type="button" class="cp-taste neu" id="' + kennung + '"><span class="kappe">' + zeichen + '</span><span class="nm">' + name + '</span></button>';
+    const symbol = (s) => '<svg class="i sm"><use href="/lib/icons.svg#i-' + s + '"/></svg>';
+    $('ad-leiste').innerHTML = (archivSicht ? knopf('ad-zurueck', symbol('arrow-l'), t('zurueckL')) : '') + (ich ? taste(d, ich) : '') + (ich && rest.length ? '<i class="cp-trenner"></i>' : '') + rest.map((x) => taste(d, x)).join('') +
+        (archivSicht ? '' : knopf('ad-neu', '+', t('neu')) + knopf('ad-archiv', symbol('layers'), t('archiv')));
 }
 function male() {
     leiste();
+    $('ad-reiter').hidden = !id;
     $('ad-reiter').innerHTML = REITER.map((r) => '<button type="button" role="tab" aria-selected="' + (r === reiter) + '" class="' + (r === reiter ? 'an' : '') + '" data-reiter="' + r + '">' + t(r) + '</button>').join('');
-    $('ad-inhalt').innerHTML = SEITEN[reiter](person());
+    $('ad-inhalt').innerHTML = id ? SEITEN[reiter](person()) : '<p class="help">' + t(archivSicht ? 'archivLeer' : 'alleArchiviert') + '</p>';
     Heinz.syncRanges($('ad-inhalt'));
     $('ad-stand').textContent = t('gespeichert');
     $('ad-chat').textContent = t('chat');
@@ -121,6 +136,14 @@ document.querySelector('.cp').addEventListener('click', async (e) => {
     if (b.dataset.edit) oeffnen(b);
     else if (b.dataset.id) { id = b.dataset.id; history.replaceState(null, '', '#' + id); await M.aendern((d) => { d.aktiv = id; }); male(); }
     else if (b.dataset.reiter) { reiter = b.dataset.reiter; male(); }
+    else if (b.id === 'ad-archiv' || b.id === 'ad-zurueck') { archivSicht = b.id === 'ad-archiv'; waehle(''); reiter = 'tPers'; history.replaceState(null, '', location.pathname); male(); }
+    else if (b.id === 'ad-ablegen') {
+        const wer = id, hinein = !person().archiv;
+        // beim Archivieren verlässt die Person den Chat; zurück kommt sie nur über „Im Chat zeigen“
+        await M.aendern((d) => { const c = M.finde(d, wer); c.archiv = hinein; if (hinein) c.imChat = false; });
+        if (!hinein) archivSicht = false;
+        waehle(hinein ? '' : wer); history.replaceState(null, '', location.pathname); male(); window.scrollTo(0, 0);
+    }
     else if (b.id === 'ad-neu') { const c = M.neu('figur', 'Companion'); await M.aendern((d) => { d.liste.push(c); d.aktiv = c.id; }); id = c.id; reiter = 'tPers'; history.replaceState(null, '', '#' + id); male(); }
     else if (b.id === 'ad-anweisung') { await Heinz.copy(V.ANWEISUNG); b.textContent = t('einfKopiert'); }
     else if (b.id === 'ad-ablage') {
@@ -141,8 +164,8 @@ document.querySelector('.cp').addEventListener('click', async (e) => {
     else if (b.id === 'ad-loeschen') {
         if (!sicher(b, t('wegPersonSicher', { n: person().name }))) return;
         await M.verlaufLoeschen(id);
-        await M.aendern((d) => { d.liste = d.liste.filter((x) => x.id !== id); d.aktiv = d.liste[0].id; });
-        id = M.lesen().aktiv; history.replaceState(null, '', '#' + id); male();
+        await M.aendern((d) => { d.liste = d.liste.filter((x) => x.id !== id); });
+        waehle(''); history.replaceState(null, '', location.pathname); male();
     } else if (b.dataset.neu === 'regler') {
         const name = $('ad-regler-name').value.trim();
         if (!name) { $('ad-regler-name').focus(); return; }
@@ -160,9 +183,9 @@ $('ad-inhalt').addEventListener('input', async (e) => {
     if (el.id === 'ad-json') return neuerText();
     if (!pfad) return;
     const wert = el.type === 'checkbox' ? el.checked : el.type === 'range' ? Number(el.value) : el.value;
-    if (pfad === 'imChat' && wert && M.imChat(M.lesen()).length >= M.MAX_IM_CHAT) { el.checked = false; $('ad-voll').textContent = t('imChatVoll'); return; }
+    if (pfad === 'imChat' && wert && M.belegt(M.lesen()) >= M.MAX_IM_CHAT) { el.checked = false; $('ad-voll').textContent = t('imChatVoll'); return; }
     await M.aendern((d) => { setzen(M.finde(d, id), pfad, wert); });
-    if (pfad === 'imChat') { $('ad-voll').textContent = t('imChatH', { n: M.imChat(M.lesen()).length }); leiste(); return; }
+    if (pfad === 'imChat') { $('ad-voll').textContent = t('imChatH', { n: M.belegt(M.lesen()) }); leiste(); return; }
     if (el.type === 'range') {      // nur die Karte nachziehen, der Regler bleibt unter dem Finger
         const i = Number(pfad.split('.')[1]), karteEl = el.closest('.slidercard'), satz = karteEl.querySelector('.cp-lese'), neuPfad = 'regler.' + i + '.saetze.' + (wert - 1);
         karteEl.querySelector('output').textContent = stufenText(wert);
@@ -170,4 +193,6 @@ $('ad-inhalt').addEventListener('input', async (e) => {
     }
 });
 Heinz.onLang(male);
+// aus dem Zurück-Speicher des Browsers: neu lesen, damit der Schalter „Archiv verbergen“ gilt
+window.addEventListener('pageshow', (e) => { if (e.persisted) { start(); male(); } });
 male();
