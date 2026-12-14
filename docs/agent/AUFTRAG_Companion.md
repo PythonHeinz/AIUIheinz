@@ -57,3 +57,9 @@ Gibt es mit ZDR keinen Anbieter, **fragt die Seite nach** (nie still ohne ZDR se
 
 **Rückmeldung 14.12.2026, 20:23:** siehe `ENTWICKLUNGSVERLAUF.md`. Vorschlag des Strangs für das Senden (noch nicht bestätigt): je Gesprächspartner **eine fortlaufende Unterhaltung** ohne Chatliste; alles bleibt auf dem Gerät, ans Modell gehen nur Gedächtnis und die letzten rund 20 Nachrichten. Jeder Gesprächspartner behält seinen eigenen Verlauf beim Umschalten.
 
+
+## Später, vor einer Weitergabe oder Portierung (Entwickler 14.12.2026)
+- Angaben zum Bediener („Über dich“): beim ersten Start Anrede, Geschlecht, Alter; jederzeit änderbar, nur auf dem Gerät; gehen beim Senden an jeden Companion mit.
+- Companions, die auch intim werden können, nur für Volljährige; ein Altersfeld allein prüft das nicht (für eine Store-App vorher klären).
+- Mitgelieferte Companions sprechen den Bediener neutral an und haben je Person eine eigene Orientierung.
+- Nichts Privates ausliefern: keine eigenen Personen und Unterhaltungen; andere starten leer oder mit neutralen Beispielen.
