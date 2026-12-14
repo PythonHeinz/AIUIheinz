@@ -44,7 +44,7 @@ class CompanionPageTests(unittest.TestCase):
 
     def test_admin_keeps_input_and_chat_shows_it(self):
         ctx, pg = self.page('/tools/companion/admin.html')
-        pg.fill('[data-pfad=name]', 'Testfigur')
+        pg.click('#ad-leiste [data-id=figur1]'); pg.fill('[data-pfad=name]', 'Testfigur')
         pg.fill('[data-pfad="felder.kern"]', 'Platzhalter')
         pg.click('[data-reiter=tVerh]')
         satz = '[data-pfad="regler.0.saetze.4"]'
@@ -56,11 +56,34 @@ class CompanionPageTests(unittest.TestCase):
         self.assertEqual(pg.input_value(satz), 'Stufe fuenf')
         pg.click('[data-reiter=tLeute]'); pg.click('[data-neu=personen]')
         pg.fill('[data-pfad="personen.0.name"]', 'Person X')
-        pg.reload(); pg.click('[data-reiter=tLeute]')
+        pg.reload(); pg.click('#ad-leiste [data-id=figur1]'); pg.click('[data-reiter=tLeute]')
         self.assertEqual(pg.input_value('[data-pfad="personen.0.name"]'), 'Person X')
         pg.click('#ad-chat'); pg.wait_for_selector('#cp-leiste .cp-taste')
         self.assertIn('Testfigur', pg.inner_text('#cp-leiste'))
         self.assertEqual(pg.locator('#cp-leiste .cp-taste').count(), 2)
+        self.check(ctx)
+
+    def test_me_can_be_hidden_and_only_five_are_in_the_chat(self):
+        ctx, pg = self.page('/tools/companion/admin.html')
+        pg.click('#ad-leiste [data-id=ich]')
+        self.assertEqual(pg.locator('#ad-loeschen').count(), 0)
+        pg.click('[data-pfad=imChat]'); pg.wait_for_selector('#ad-leiste [data-id=ich].versteckt')
+        for i in range(5):
+            pg.click('#ad-neu'); pg.wait_for_function('(n) => document.querySelectorAll("#ad-leiste [data-id]").length === n', arg=3 + i)
+            pg.click('[data-pfad=imChat]')
+        self.assertFalse(pg.is_checked('[data-pfad=imChat]'), 'the sixth place is refused')
+        pg.click('#ad-chat'); pg.wait_for_selector('#cp-leiste .cp-taste')
+        self.assertEqual(pg.locator('#cp-leiste .cp-taste').count(), 5)
+        self.assertEqual(pg.locator('#cp-leiste [data-id=ich]').count(), 0)
+        self.check(ctx)
+
+    def test_week_has_seven_fields_and_me_never_invents(self):
+        ctx, pg = self.page('/tools/companion/admin.html#ich/tLeben'); pg.wait_for_selector('[data-pfad="woche.so"]')
+        self.assertEqual(pg.locator('[data-pfad^="woche."]').count(), 7)
+        pg.click('[data-reiter=tVerh]'); self.assertEqual(pg.locator('[data-pfad="schalter.erfinden"]').count(), 0)
+        pg.click('[data-reiter=tMem]'); pg.click('[data-neu="gedaechtnis.eintraege"]')
+        weg = '[data-weg="gedaechtnis.eintraege"]'
+        pg.click(weg); pg.click(weg); pg.wait_for_function("!document.querySelector('[data-weg]')")
         self.check(ctx)
 
     def test_add_and_delete_needs_two_taps(self):
@@ -75,7 +98,7 @@ class CompanionPageTests(unittest.TestCase):
         pg.wait_for_selector('#cp-zdr.an')
         anfrage = "async () => { const m = await import('/tools/companion/mod/daten.js'); const d = m.lesen(); return m.anfrage(Object.assign(m.finde(d, d.aktiv), { modell: 'x/y' })); }"
         self.assertEqual(pg.evaluate(anfrage), {'model': 'x/y', 'provider': {'zdr': True}})
-        pg.click('#cp-zdr a'); pg.wait_for_selector('[data-pfad=zdr]', state='attached')
+        pg.click('#cp-menu'); pg.click('#cp-infos a'); pg.wait_for_selector('[data-pfad=zdr]', state='attached')
         pg.click('[data-pfad=zdr]'); pg.click('#ad-chat'); pg.wait_for_selector('#cp-zdr.aus')
         self.assertEqual(pg.evaluate(anfrage), {'model': 'x/y'})
         pg.click('#cp-leiste [data-id=ich]'); pg.wait_for_selector('#cp-zdr.an')
@@ -85,9 +108,9 @@ class CompanionPageTests(unittest.TestCase):
         ctx, pg = self.page('/tools/companion/index.html')
         pg.wait_for_selector('#cp-online')
         self.assertTrue(pg.is_disabled('#cp-laden')); self.assertTrue(pg.is_disabled('#cp-senden'))
-        pg.fill('#cp-key-feld', 'test-key'); pg.click('#cp-key-ok')
+        pg.click('#cp-menu'); pg.fill('#cp-key-feld', 'test-key'); pg.click('#cp-key-ok')
         self.assertEqual(pg.locator('#cp-key').count(), 0)
-        pg.click('#lang-btn')
+        pg.click('#cp-zu'); pg.click('#lang-btn')
         pg.wait_for_function("document.querySelector('#cp-admin').textContent === 'Admin-Board'")
         self.check(ctx)
 

@@ -6,6 +6,9 @@ export const KEY = 'heinz_companion';
 export const FARBEN = ['#e91e63', '#00acc1', '#d2b56a', '#b184ec', '#b4d630'];
 export const PERSOENLICHKEIT = ['kern', 'vorgeschichte', 'wesen', 'sprechweise', 'beziehung', 'regeln', 'wuensche', 'tabus', 'stopp'];
 export const SCHALTER = ['erfinden', 'vergisst', 'meldet', 'schmollt'];
+export const TAGE = ['mo', 'di', 'mi', 'do', 'fr', 'sa', 'so'];
+export const ICH = 'ich';          // der eigene Companion: fest, nicht löschbar, erfindet nie
+export const MAX_IM_CHAT = 5;
 // Vorgegebene Regler (nur Namen und Endpunkte); die Sätze je Stufe schreibt der Benutzer im Admin-Board.
 const REGLER = [
     ['wesen', 'zurueck'], ['wesen', 'frech'], ['wesen', 'albern'], ['wesen', 'eigen'], ['wesen', 'schmollen'],
@@ -18,7 +21,7 @@ export function neu(typ, name) {
     const selbst = typ === 'selbst';
     return {
         id: neueId(), typ: selbst ? 'selbst' : 'figur', name: name,
-        felder: {}, wochenplan: '', boegen: [], wissen: [{ titel: '', text: '', immer: true }], personen: [],
+        felder: {}, sprache: 'native', imChat: false, woche: { mo: '', di: '', mi: '', do: '', fr: '', sa: '', so: '' }, wochenplan: '', boegen: [], wissen: [{ titel: '', text: '', immer: true }], personen: [],
         gedaechtnis: { zusammenfassung: '', eintraege: [] },
         regler: REGLER.map(([gruppe, key]) => ({ gruppe, key, stufe: 3, saetze: ['', '', '', '', ''] })),
         schalter: { erfinden: !selbst, vergisst: !selbst, meldet: !selbst, schmollt: false },
@@ -34,6 +37,24 @@ export function anfrage(c) {
     return a;
 }
 
+/* Ältere Stände ergänzen; „Ich“ ist immer genau der Eintrag mit der Kennung ich. Gibt true zurück, wenn sich etwas geändert hat. */
+export function angleichen(d) {
+    const vorher = JSON.stringify(d);
+    if (!d.liste.some((c) => c.id === ICH)) { const b = neu('selbst', 'Me'); b.id = ICH; d.liste.push(b); }
+    const offen = d.liste.every((c) => c.imChat === undefined);
+    let frei = MAX_IM_CHAT - (offen ? 1 : 0);
+    d.liste.forEach((c) => {
+        const ich = c.id === ICH;
+        c.typ = ich ? 'selbst' : 'figur';
+        if (ich) c.schalter.erfinden = false;
+        if (c.imChat === undefined) c.imChat = offen ? ich || frei-- > 0 : false;
+        if (!c.woche) c.woche = Object.fromEntries(TAGE.map((t) => [t, '']));
+        if (!c.sprache) c.sprache = 'native';
+    });
+    return JSON.stringify(d) !== vorher;
+}
+export const imChat = (d) => d.liste.filter((c) => c.imChat);
+
 export function lesen() {
     const d = HeinzStore.get(KEY, null);
     if (d && Array.isArray(d.liste) && d.liste.length) return d;
@@ -46,10 +67,10 @@ export async function start() {
     let d = lesen();
     if (!d) {
         const a = neu('figur', 'Companion'), b = neu('selbst', 'Me');
-        a.id = 'figur1'; b.id = 'ich';
-        d = { v: 1, aktiv: a.id, liste: [a, b] };
+        a.id = 'figur1'; b.id = ICH; a.imChat = b.imChat = true;
+        d = { v: 1, aktiv: a.id, liste: [b, a] };
         await HeinzStore.set(KEY, d);
-    }
+    } else if (angleichen(d)) await HeinzStore.set(KEY, d);
     return d;
 }
 
@@ -61,4 +82,4 @@ export function aendern(fn) {
     return HeinzStore.set(KEY, d);
 }
 export const finde = (d, id) => d.liste.find((c) => c.id === id) || d.liste[0];
-export const farbe = (d, c) => FARBEN[Math.max(0, d.liste.indexOf(c)) % FARBEN.length];
+export const farbe = (d, c) => c.id === ICH ? 'var(--pri)' : FARBEN[Math.max(0, d.liste.filter((x) => x.id !== ICH).indexOf(c)) % FARBEN.length];

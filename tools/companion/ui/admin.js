@@ -33,10 +33,11 @@ function regler(c, r, i) {
 }
 
 const SEITEN = {
-    tPers: (c) => zeile(c, 'name', t('name')) + wahl(c, 'typ', t('typ'), [['figur', t('typFigur')], ['selbst', t('typSelbst')]]) +
+    tPers: (c) => (c.id === M.ICH ? '<div class="notice"><span>' + t('ichH') + '</span></div>' : '') + zeile(c, 'name', t('name')) + schalter(c, 'imChat', t('imChat')) + '<small class="help" id="ad-voll">' + t('imChatH', { n: M.imChat(M.lesen()).length }) + '</small>' +
+        wahl(c, 'sprache', t('spracheL'), [['native', t('spNative')], ['de', 'Deutsch'], ['en', 'English']]) +
         M.PERSOENLICHKEIT.map((k) => (k === 'stopp' ? zeile : feld)(c, 'felder.' + k, t(k), t(k + 'H'))).join('') +
-        '<button class="pill danger cp-plus" type="button" id="ad-loeschen"' + (M.lesen().liste.length < 2 ? ' disabled' : '') + '>' + t('wegPerson') + '</button>',
-    tLeben: (c) => feld(c, 'wochenplan', t('wochenplan'), t('wochenplanH')) + '<h3 class="caps">' + t('boegen') + '</h3><small class="help">' + t('boegenH') + '</small>' +
+        (c.id === M.ICH ? '' : '<button class="pill danger cp-plus" type="button" id="ad-loeschen">' + t('wegPerson') + '</button>'),
+    tLeben: (c) => '<h3 class="caps">' + t('wochenplan') + '</h3><small class="help">' + t('wochenplanH') + '</small>' + M.TAGE.map((d) => '<label class="fld">' + kopf(t('tag_' + d)) + '<textarea class="inp cp-satz" rows="2" data-pfad="woche.' + d + '">' + esc(c.woche[d]) + '</textarea></label>').join('') + feld(c, 'wochenplan', t('immerPlan')) + '<h3 class="caps">' + t('boegen') + '</h3><small class="help">' + t('boegenH') + '</small>' +
         c.boegen.map((b, i) => karte(zeile(c, 'boegen.' + i + '.titel', t('titel')) + feld(c, 'boegen.' + i + '.stand', t('stand')) + feld(c, 'boegen.' + i + '.weiter', t('weiter')), 'boegen', i)).join('') + plus('boegen', t('bogenNeu')),
     tWissen: (c) => '<small class="help">' + t('wissenH') + '</small>' +
         c.wissen.map((w, i) => karte(zeile(c, 'wissen.' + i + '.titel', t('titel')) + feld(c, 'wissen.' + i + '.text', t('text')) + schalter(c, 'wissen.' + i + '.immer', t('immer')), 'wissen', i)).join('') + plus('wissen', t('wissenNeu')),
@@ -44,7 +45,7 @@ const SEITEN = {
         c.personen.map((p, i) => karte(zeile(c, 'personen.' + i + '.name', t('name')) + zeile(c, 'personen.' + i + '.rolle', t('rolle')) + feld(c, 'personen.' + i + '.notiz', t('notiz')), 'personen', i)).join('') + plus('personen', t('leuteNeu')),
     tMem: (c) => feld(c, 'gedaechtnis.zusammenfassung', t('zus'), t('zusH')) + '<small class="help">' + t('memH') + '</small>' +
         c.gedaechtnis.eintraege.map((m, i) => { const p = 'gedaechtnis.eintraege.' + i + '.'; return karte(wahl(c, p + 'art', t('art'), [['fakt', t('fakt')], ['album', t('album')]]) + zeile(c, p + 'datum', t('datum')) + feld(c, p + 'text', t('text')) + zeile(c, p + 'stich', t('stich')) + zeile(c, p + 'gewicht', t('gewicht')) + schalter(c, p + 'frei', t('frei')), 'gedaechtnis.eintraege', i); }).join('') + plus('gedaechtnis.eintraege', t('memNeu')),
-    tVerh: (c) => M.SCHALTER.map((k) => schalter(c, 'schalter.' + k, t(k))).join('') + '<small class="help">' + t('satzH') + '</small>' +
+    tVerh: (c) => M.SCHALTER.filter((k) => !(c.id === M.ICH && k === 'erfinden')).map((k) => schalter(c, 'schalter.' + k, t(k))).join('') + '<small class="help">' + t('satzH') + '</small>' +
         ['wesen', 'verhalten', 'eigen'].map((g) => '<h3 class="caps">' + t(g === 'wesen' ? 'gWesen' : g === 'verhalten' ? 'gVerhalten' : 'gEigen') + '</h3>' + c.regler.map((r, i) => (r.gruppe === g ? regler(c, r, i) : '')).join('')).join('') +
         '<label class="fld">' + t('reglerName') + '<input class="inp" id="ad-regler-name" autocomplete="off"></label>' + plus('regler', t('reglerNeu')),
     tModell: (c) => zeile(c, 'modell', t('modellHand')) + schalter(c, 'zdr', t('zdr')) + '<small class="help">' + t('zdrH') + '</small>' + zeile(c, 'stimme', t('stimme'), t('stimmeH'))
@@ -55,9 +56,12 @@ const NEU = {
     'gedaechtnis.eintraege': () => ({ art: 'fakt', datum: new Date().toISOString().slice(0, 10), text: '', stich: '', gewicht: '3', frei: false })
 };
 
+function taste(d, x) {
+    return '<button type="button" role="tab" class="cp-taste' + (x.id === id ? ' an' : '') + (x.id === M.ICH ? ' ich' : '') + (x.imChat ? '' : ' versteckt') + '" aria-selected="' + (x.id === id) + '" data-id="' + esc(x.id) + '" style="--mc:' + M.farbe(d, x) + '"><span class="kappe">' + esc((x.name || '?').trim().charAt(0).toUpperCase() || '?') + '</span><span class="nm">' + esc(x.name) + '</span></button>';
+}
 function leiste() {
     const d = M.lesen();
-    $('ad-leiste').innerHTML = d.liste.map((x) => '<button type="button" role="tab" class="cp-taste' + (x.id === id ? ' an' : '') + '" aria-selected="' + (x.id === id) + '" data-id="' + esc(x.id) + '" style="--mc:' + M.farbe(d, x) + '"><span class="kappe">' + esc((x.name || '?').trim().charAt(0).toUpperCase() || '?') + '</span><span class="nm">' + esc(x.name) + '</span></button>').join('') +
+    $('ad-leiste').innerHTML = taste(d, M.finde(d, M.ICH)) + '<i class="cp-trenner"></i>' + d.liste.filter((x) => x.id !== M.ICH).map((x) => taste(d, x)).join('') +
         '<button type="button" class="cp-taste neu" id="ad-neu"><span class="kappe">+</span><span class="nm">' + t('neu') + '</span></button>';
 }
 function male() {
@@ -95,7 +99,9 @@ $('ad-inhalt').addEventListener('input', async (e) => {
     const el = e.target, pfad = el.dataset.pfad;
     if (!pfad) return;
     const wert = el.type === 'checkbox' ? el.checked : el.type === 'range' ? Number(el.value) : el.value;
+    if (pfad === 'imChat' && wert && M.imChat(M.lesen()).length >= M.MAX_IM_CHAT) { el.checked = false; $('ad-voll').textContent = t('imChatVoll'); return; }
     await M.aendern((d) => { setzen(M.finde(d, id), pfad, wert); });
+    if (pfad === 'imChat') { $('ad-voll').textContent = t('imChatH', { n: M.imChat(M.lesen()).length }); leiste(); return; }
     if (el.type === 'range') {      // nur die Karte nachziehen, der Regler bleibt unter dem Finger
         const i = Number(pfad.split('.')[1]), karteEl = el.closest('.slidercard'), satz = karteEl.querySelector('textarea');
         karteEl.querySelector('output').textContent = t('stufe', { n: wert });

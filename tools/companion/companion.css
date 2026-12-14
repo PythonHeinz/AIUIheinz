@@ -28,10 +28,22 @@
 .cp-klein { margin-top: 12px; min-height: 36px; }
 .cp-plus { margin-top: 14px; }
 .cp > .help { margin-top: 16px; }
-.cp-status { display: grid; grid-template-columns: auto 1fr; gap: 3px 12px; margin: 10px 0 0; padding: 10px 14px; border: 1px solid var(--line); border-radius: 14px; font-size: .8rem; }
-.cp-status dt { color: var(--sub); }
-.cp-status dd { margin: 0; overflow-wrap: anywhere; }
-.cp-status dd.an { color: var(--green); }
-.cp-status dd.aus { color: var(--orange); }
-.cp-status a { color: var(--pri); }
-.cp-verlauf { min-height: 24vh; }
+/* Chatseite: die Fläche gehört dem Gespräch; Modell, Schlüssel und Admin liegen im Menüblatt */
+.cp-chat { display: flex; flex-direction: column; min-height: calc(100dvh - 70px); padding-bottom: 10px; box-sizing: border-box; }
+.cp-chat .cp-leiste { margin-bottom: 2px; }
+.cp-chat .cp-leiste[hidden] { display: none; }
+.cp-zeile-status { display: flex; align-items: center; gap: 4px; }
+.cp-status { flex: 1; min-width: 0; display: flex; gap: 8px; align-items: baseline; border: 0; background: none; padding: 4px 6px; color: var(--sub); font: inherit; font-size: .76rem; cursor: pointer; text-align: left; }
+.cp-status b { flex: 1; min-width: 0; font-weight: 500; color: var(--txt); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cp-status em { font-style: normal; white-space: nowrap; }
+.cp-status em.an { color: var(--green); }
+.cp-status em.aus { color: var(--orange); }
+.cp-chat .cp-verlauf { flex: 1; min-height: 0; text-align: center; padding: 0 12px; }
+.cp-infos { display: grid; grid-template-columns: auto 1fr; gap: 3px 12px; margin: 14px 0 0; font-size: .8rem; }
+.cp-infos dt { color: var(--sub); }
+.cp-infos dd { margin: 0; }
+.cp-infos a { color: var(--pri); }
+.cp-trenner { flex: none; width: 1px; align-self: stretch; background: var(--edge); margin: 4px 3px; }
+.cp-taste.ich .kappe { border: 1px solid color-mix(in srgb, var(--pri) 55%, transparent); border-radius: 18px; }
+.cp-taste.versteckt { opacity: .55; }
+.cp .cp-eingabe textarea.inp { min-height: 44px; height: 44px; resize: none; padding-top: 11px; }

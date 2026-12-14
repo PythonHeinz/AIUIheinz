@@ -12,23 +12,32 @@
 </head>
 <body>
 <div id="app-header"></div>
-<main class="cp">
+<main class="cp cp-chat">
     <div class="cp-leiste" id="cp-leiste" role="tablist"></div>
-    <div id="cp-hinweise"></div>
-    <div class="cp-modell">
-        <label class="caps" for="cp-modell" id="cp-modell-l"></label>
-        <div class="cp-zeile"><select class="sel" id="cp-modell"></select><button class="pill" id="cp-laden" type="button"></button></div>
-        <small class="help" id="cp-fehler" hidden></small>
+    <div class="cp-zeile-status">
+        <button type="button" class="cp-status" id="cp-status"></button>
+        <button type="button" class="ibtn" id="cp-menu"><svg class="i"><use href="/lib/icons.svg#i-menu"/></svg></button>
     </div>
-    <dl class="cp-status" id="cp-status"></dl>
+    <div id="cp-hinweise"></div>
     <div class="cp-verlauf" id="cp-verlauf"></div>
     <div class="cp-eingabe">
         <textarea class="inp" id="cp-text" rows="1" disabled></textarea>
         <button class="round cp-senden" id="cp-senden" type="button" disabled aria-label="Send"><svg class="i"><use href="/lib/icons.svg#i-send"/></svg></button>
     </div>
-    <small class="help" id="cp-bald"></small>
-    <a class="pill cp-admin" id="cp-admin" href="admin.html"></a>
 </main>
+<div class="scrim" id="cp-scrim"></div>
+<section class="sheet" id="cp-blatt" role="dialog">
+    <div class="grab"></div>
+    <div class="sh-head"><h3 id="cp-blatt-titel"></h3><button type="button" class="pill" id="cp-zu"></button></div>
+    <div class="sh-body cp">
+        <label class="caps" for="cp-modell" id="cp-modell-l"></label>
+        <div class="cp-zeile"><select class="sel" id="cp-modell"></select><button class="pill" id="cp-laden" type="button"></button></div>
+        <small class="help" id="cp-fehler" hidden></small>
+        <div id="cp-schluessel"></div>
+        <dl class="cp-infos" id="cp-infos"></dl>
+        <a class="pill cp-admin" id="cp-admin" href="admin.html"></a>
+    </div>
+</section>
 <script type="module" src="ui/chat.js"></script>
 </body>
 </html>

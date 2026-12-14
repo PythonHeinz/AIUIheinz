@@ -2434,3 +2434,8 @@ Rückmeldung nach Handytest (Pixel, 03.12.):
 - Admin-Board: sieben Reiter je Companion, leere Felder, Regler mit bearbeitbarem Satz je Stufe, eigene Regler. Gespeichert wird sofort unter `heinz_companion` (damit auch Serverkopie `data/speicher/` und Sicherung).
 - Neues Symbol `i-masks` (zwei Theatermasken, Wunsch des Entwicklers). Test `tests/test_companion.py`; nur simuliert, am Handy noch nicht geprüft.
 - Nachtrag 20:00: ZDR-Schalter je Companion (Standard an) und Statuszeile Modell/Anbieter/ZDR; `provider.zdr` laut OpenRouter-Doku. Kein Senden, daher noch nicht gegen OpenRouter erprobt.
+
+## 14.12.2026 – Companions: Rückmeldung vom Handy (Strang AIUIheinz-Companion; `tools/companion/`)
+- Handytest (20:23): Gerüst läuft, keine Fehler gemeldet. Gewünscht und gebaut: eigener Companion abgesetzt statt Auswahl „Art“ (nicht löschbar, erfindet nie, im Chat ausblendbar), höchstens fünf im Chat (sonst beliebig viele), Sprache je Person (Native, Deutsch, Englisch), ein Feld je Wochentag, Chatseite mit freier Fläche, kleiner Zeile Engine/Modell/ZDR und Menüblatt (Modell, Schlüssel, Admin-Board).
+- Nur simuliert getestet (`tests/test_companion.py`).
+

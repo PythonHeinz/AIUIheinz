@@ -54,3 +54,6 @@ Modul 1 und 2 stehen als Gerüst; Speichern auf dem Gerät (`heinz_companion`) i
 **ZDR (Entwickler 14.12.2026, 20:00):** abschaltbarer Schalter je Companion (Standard an), je Anfrage gesetzt (`provider.zdr`, `mod/daten.js` `anfrage`), sichtbare Anzeige von Modell, Anbieter und ZDR-Status auf der Chatseite. **Kein stiller Wechsel:** keine Ersatzmodelle, kein erneutes Senden ohne ZDR. Beim Senden den antwortenden Unteranbieter anzeigen (Feld der Antwort an der Anbieterdoku prüfen; `HeinzProviders.chat` kann den Zusatzparameter eventuell noch nicht, Änderung dort ist Fundament).
 
 Gibt es mit ZDR keinen Anbieter, **fragt die Seite nach** (nie still ohne ZDR senden). Im OpenRouter-Konto ZDR nicht global erzwingen, sonst wirkt das Abschalten je Gesprächspartner nicht.
+
+**Rückmeldung 14.12.2026, 20:23:** siehe `ENTWICKLUNGSVERLAUF.md`. Vorschlag des Strangs für das Senden (noch nicht bestätigt): je Gesprächspartner **eine fortlaufende Unterhaltung** ohne Chatliste; alles bleibt auf dem Gerät, ans Modell gehen nur Gedächtnis und die letzten rund 20 Nachrichten. Jeder Gesprächspartner behält seinen eigenen Verlauf beim Umschalten.
+
