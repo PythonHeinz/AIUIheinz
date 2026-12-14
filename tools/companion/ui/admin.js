@@ -75,7 +75,7 @@ const SEITEN = {
     tVerh: (c) => M.SCHALTER.filter((k) => !(c.id === M.ICH && k === 'erfinden')).map((k) => schalter(c, 'schalter.' + k, t(k)) + (k === 'bleibt' ? '<small class="help">' + t('bleibtH') + '</small>' : '')).join('') + '<small class="help">' + t('satzH') + '</small>' +
         ['wesen', 'verhalten', 'eigen'].map((g) => '<h3 class="caps">' + t(g === 'wesen' ? 'gWesen' : g === 'verhalten' ? 'gVerhalten' : 'gEigen') + '</h3>' + c.regler.map((r, i) => (r.gruppe === g ? regler(c, r, i) : '')).join('')).join('') +
         '<label class="fld">' + t('reglerName') + '<input class="inp" id="ad-regler-name" autocomplete="off"></label>' + plus('regler', t('reglerNeu')),
-    tModell: (c) => zeile(c, 'modell', t('modellHand')) + schalter(c, 'zdr', t('zdr')) + '<small class="help">' + t('zdrH') + '</small>' + zeile(c, 'stimme', t('stimme'), t('stimmeH'))
+    tModell: (c) => zeile(c, 'modell', t('modellHand')) + schalter(c, 'zdr', t('zdr')) + '<small class="help">' + t('zdrH') + '</small>' + zeile(c, 'temperatur', t('temp'), t('tempH')) + wahl(c, 'nachdenken', t('denken'), [['', t('denkenStd')], ['aus', t('denkenAus')]]) + '<small class="help">' + t('denkenH') + '</small>' + zeile(c, 'stimme', t('stimme'), t('stimmeH'))
 };
 
 const NEU = {

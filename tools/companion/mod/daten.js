@@ -26,8 +26,15 @@ export function neu(typ, name) {
         gedaechtnis: { zusammenfassung: '', eintraege: [] },
         regler: REGLER.map(([gruppe, key]) => ({ gruppe, key, stufe: 3, saetze: ['', '', '', '', ''] })),
         schalter: { erfinden: !selbst, vergisst: !selbst, meldet: !selbst, schmollt: false, bleibt: true },
-        modell: '', zdr: true, stimme: ''
+        modell: '', zdr: true, temperatur: '', nachdenken: '', stimme: ''
     };
+}
+
+/* Temperatur als Text aus dem Feld (Komma erlaubt): Zahl von 0 bis 2, sonst null = nicht mitschicken. */
+export function temperatur(wert) {
+    const s = String(wert === undefined ? '' : wert).trim().replace(',', '.');
+    const n = Number(s);
+    return s && n >= 0 && n <= 2 ? n : null;
 }
 
 /* Modellteil einer Anfrage an OpenRouter. ZDR wird je Anfrage gesetzt (provider.zdr). Es gibt genau ein Modell und keine Ersatzliste:
@@ -35,6 +42,9 @@ export function neu(typ, name) {
 export function anfrage(c) {
     const a = { model: c.modell };
     if (c.zdr !== false) a.provider = { zdr: true };
+    const temp = temperatur(c.temperatur);
+    if (temp !== null) a.temperature = temp;
+    if (c.nachdenken === 'aus') a.reasoning = { effort: 'none' };
     return a;
 }
 
@@ -52,6 +62,8 @@ export function angleichen(d) {
         if (c.imChat === undefined) c.imChat = offen ? ich || frei-- > 0 : false;
         if (!c.woche) c.woche = Object.fromEntries(TAGE.map((t) => [t, '']));
         if (!c.sprache) c.sprache = 'native';
+        if (c.temperatur === undefined) c.temperatur = '';
+        if (c.nachdenken === undefined) c.nachdenken = '';
     });
     return JSON.stringify(d) !== vorher;
 }

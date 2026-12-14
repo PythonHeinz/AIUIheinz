@@ -303,6 +303,19 @@ class CompanionPageTests(unittest.TestCase):
         self.assertEqual(neu['modell'], '')
         self.check(ctx)
 
+    def test_temperature_and_thinking_are_sent_only_when_set(self):
+        ctx, pg = self.page('/tools/companion/admin.html'); pg.wait_for_selector('.cp-taste')
+        anfrage = "async()=>{const m=await import('/tools/companion/mod/daten.js'); return m.anfrage(Object.assign({}, m.finde(m.lesen(),'figur1'), {modell:'x/y'}))}"
+        self.assertEqual(pg.evaluate(anfrage), {'model': 'x/y', 'provider': {'zdr': True}})
+        pg.click('#ad-leiste [data-id=figur1]'); pg.click('[data-reiter=tModell]')
+        self.edit(pg, 'temperatur', '1,3')
+        pg.select_option('[data-pfad=nachdenken]', 'aus')
+        pg.wait_for_function("async()=>{const m=await import('/tools/companion/mod/daten.js'); return m.finde(m.lesen(),'figur1').nachdenken==='aus'}")
+        self.assertEqual(pg.evaluate(anfrage), {'model': 'x/y', 'provider': {'zdr': True}, 'temperature': 1.3, 'reasoning': {'effort': 'none'}})
+        werte = pg.evaluate("async()=>{const m=await import('/tools/companion/mod/daten.js'); return ['', '0', '2', '2.5', '-1', 'warm'].map(m.temperatur)}")
+        self.assertEqual(werte, [None, 0, 2, None, None, None])
+        self.check(ctx)
+
     def test_person_from_pasted_json(self):
         ctx, pg = self.page('/tools/companion/admin.html#figur1')
         pg.wait_for_selector('#ad-json')
