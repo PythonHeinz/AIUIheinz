@@ -2,6 +2,7 @@
  * Felder tragen data-pfad (Weg im Objekt des Companions), Listen data-neu / data-weg. */
 import { t } from './i18n.js';
 import * as M from '../mod/daten.js';
+import * as V from '../mod/vorlage.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => Heinz.esc(String(s === undefined || s === null ? '' : s));
@@ -34,6 +35,7 @@ function regler(c, r, i) {
 
 const SEITEN = {
     tPers: (c) => (c.id === M.ICH ? '<div class="notice"><span>' + t('ichH') + '</span></div>' : '') + zeile(c, 'name', t('name')) + schalter(c, 'imChat', t('imChat')) + '<small class="help" id="ad-voll">' + t('imChatH', { n: M.imChat(M.lesen()).length }) + '</small>' +
+        '<h3 class="caps">' + t('einf') + '</h3><small class="help">' + t('einfH') + '</small><button class="pill cp-klein" type="button" id="ad-anweisung">' + t('einfKopie') + '</button><textarea class="inp cp-satz" rows="3" id="ad-json" aria-label="' + t('einfFeld') + '" placeholder="' + t('einfFeld') + '"></textarea><button class="pill cp-klein" type="button" id="ad-uebernehmen">' + t('einfOk') + '</button><small class="help" id="ad-einf-stand"></small>' +
         wahl(c, 'sprache', t('spracheL'), [['native', t('spNative')], ['de', 'Deutsch'], ['en', 'English']]) +
         M.PERSOENLICHKEIT.map((k) => (k === 'stopp' ? zeile : feld)(c, 'felder.' + k, t(k), t(k + 'H'))).join('') +
         '<button class="pill cp-plus" type="button" id="ad-vergessen">' + t('vergessen') + '</button><small class="help">' + t('vergessenH') + '</small>' +
@@ -82,6 +84,13 @@ document.querySelector('.cp').addEventListener('click', async (e) => {
     if (b.dataset.id) { id = b.dataset.id; history.replaceState(null, '', '#' + id); await M.aendern((d) => { d.aktiv = id; }); male(); }
     else if (b.dataset.reiter) { reiter = b.dataset.reiter; male(); }
     else if (b.id === 'ad-neu') { const c = M.neu('figur', 'Companion'); await M.aendern((d) => { d.liste.push(c); d.aktiv = c.id; }); id = c.id; reiter = 'tPers'; history.replaceState(null, '', '#' + id); male(); }
+    else if (b.id === 'ad-anweisung') { await Heinz.copy(V.ANWEISUNG); b.textContent = t('einfKopiert'); }
+    else if (b.id === 'ad-uebernehmen') {
+        const j = V.lese($('ad-json').value);
+        if (!j) { $('ad-einf-stand').textContent = t('einfFehler'); return; }
+        if (!b.dataset.sicher) { b.dataset.sicher = '1'; b.textContent = t('einfSicher', { n: person().name }); return; }
+        await M.aendern((d) => { V.uebernehmen(M.finde(d, id), j); }); male(); $('ad-stand').textContent = t('einfFertig');
+    }
     else if (b.id === 'ad-vergessen') {
         if (!sicher(b, t('vergessenSicher', { n: person().name }))) return;
         await M.vergessen(id); male(); $('ad-stand').textContent = t('vergessenFertig');

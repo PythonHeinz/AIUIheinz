@@ -1,0 +1,96 @@
+/* tools/companion/mod/vorlage.js – Person aus Text einfügen (ohne DOM): die Anweisung für ein fremdes Modell und das Übernehmen seiner JSON-Antwort.
+ * Übernommen wird nur, was gefüllt ist; Modell, ZDR, Stimme, „Im Chat zeigen“ und die Kennung bleiben unberührt. */
+import { streichen } from './schutz.js';
+
+export const ANWEISUNG = `Du hilfst mir, eine Person für eine Chat-App anzulegen. Ich erzähle dir frei und ungeordnet von ihr, vielleicht in mehreren Nachrichten. Du sortierst jede Information selbst in das passende Feld.
+
+So arbeitest du:
+- Höre zuerst zu und antworte nur kurz. Stelle höchstens zwei Rückfragen auf einmal.
+- Wenn ich „fertig“ sage, gibst du genau einen Codeblock mit JSON aus, ohne Text davor oder danach.
+- Halte Namen und Reihenfolge der Schlüssel genau ein. Alle Texte auf Deutsch.
+- Was ich nicht gesagt habe, darfst du für eine erfundene Person stimmig ergänzen. Sage ich „nichts ergänzen“ oder geht es um mich selbst, bleibt das Feld leer.
+- Keine Passwörter, PINs, Kontonummern, Telefonnummern oder Anschriften.
+- Alle Personen sind erwachsen.
+
+Die Felder:
+- name: Rufname.
+- sprache: "de", "en" oder "native" (ohne Vorgabe).
+- felder.kern: Wer ist das, in wenigen Sätzen. felder.vorgeschichte: das Leben bisher. felder.wesen: Gemüt, Stärken, Eigenheiten. felder.sprechweise: Wörter, Satzlänge, Dialekt. felder.beziehung: wie die Person und ich zueinander stehen. felder.regeln: was immer gilt. felder.wuensche: was ich mir im Umgang wünsche. felder.tabus: was nie vorkommen darf. felder.stopp: ein einzelnes Stoppwort.
+- woche.mo bis woche.so: was die Person an diesem Wochentag tut. wochenplan: was an allen Tagen gilt.
+- boegen: kleine Geschichten im Leben der Person; titel, stand (schon erzählt), weiter (nächste Wendung).
+- wissen: Themen, die die Person kennt; titel (Stichwörter mit Komma getrennt), text, immer (true: geht immer mit; false: nur wenn ein Stichwort in meiner Nachricht steht).
+- personen: Menschen, die die Person kennt; name, rolle, notiz.
+- gedaechtnis.zusammenfassung: was zwischen uns bisher war. gedaechtnis.eintraege: einzelne Erinnerungen; art ("fakt" oder "album"), datum (JJJJ-MM-TT oder leer), text, stich (Stichwörter; ein Album wird nur bei Stichwort genutzt), gewicht ("1" bis "5"), frei (true, damit es genutzt wird).
+- schalter: erfinden (darf Einzelheiten erfinden), schmollt, vergisst, meldet (je true oder false).
+- regler: je Regler eine stufe von 1 bis 5 und genau fünf saetze, einen je Stufe von 1 bis 5. Jeder Satz ist eine klare Verhaltensanweisung in der Du-Form. Regler: zurueck (1 zurückhaltend, 5 anhimmelnd), frech (1 sanft, 5 frech), albern (1 ernst, 5 albern), eigen (1 nachgiebig, 5 eigensinnig), schmollen (1 gelassen, 5 schmollend), laenge (1 kurze, 5 lange Nachrichten), haeufig (1 meldet sich selten, 5 oft), vergesslich (1 merkt sich alles, 5 vergisst), emojis (1 keine, 5 viele), dialekt (1 Hochdeutsch, 5 starker Dialekt).
+- eigene_regler: nur wenn mir etwas Zusätzliches wichtig ist; name, stufe, saetze (fünf).
+
+Das Format:
+\`\`\`json
+{
+  "name": "", "sprache": "de",
+  "felder": { "kern": "", "vorgeschichte": "", "wesen": "", "sprechweise": "", "beziehung": "", "regeln": "", "wuensche": "", "tabus": "", "stopp": "" },
+  "woche": { "mo": "", "di": "", "mi": "", "do": "", "fr": "", "sa": "", "so": "" },
+  "wochenplan": "",
+  "boegen": [ { "titel": "", "stand": "", "weiter": "" } ],
+  "wissen": [ { "titel": "", "text": "", "immer": false } ],
+  "personen": [ { "name": "", "rolle": "", "notiz": "" } ],
+  "gedaechtnis": { "zusammenfassung": "", "eintraege": [ { "art": "fakt", "datum": "", "text": "", "stich": "", "gewicht": "3", "frei": true } ] },
+  "schalter": { "erfinden": true, "schmollt": false, "vergisst": false, "meldet": false },
+  "regler": {
+    "zurueck": { "stufe": 3, "saetze": ["", "", "", "", ""] },
+    "frech": { "stufe": 3, "saetze": ["", "", "", "", ""] },
+    "albern": { "stufe": 3, "saetze": ["", "", "", "", ""] },
+    "eigen": { "stufe": 3, "saetze": ["", "", "", "", ""] },
+    "schmollen": { "stufe": 3, "saetze": ["", "", "", "", ""] },
+    "laenge": { "stufe": 3, "saetze": ["", "", "", "", ""] },
+    "haeufig": { "stufe": 3, "saetze": ["", "", "", "", ""] },
+    "vergesslich": { "stufe": 3, "saetze": ["", "", "", "", ""] },
+    "emojis": { "stufe": 3, "saetze": ["", "", "", "", ""] },
+    "dialekt": { "stufe": 3, "saetze": ["", "", "", "", ""] }
+  },
+  "eigene_regler": []
+}
+\`\`\`
+
+Begrüße mich kurz und frage, von wem ich dir erzählen möchte.`;
+
+const obj = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
+const txt = (v) => (typeof v === 'string' || typeof v === 'number' ? streichen(String(v).trim()) : '');
+const stufe = (v) => Math.min(5, Math.max(1, Math.round(Number(v)) || 3));
+const liste = (v, felder, voll) => (Array.isArray(v) ? v : []).map(obj).map((e) => Object.fromEntries(felder.map((k) => [k, k === 'immer' || k === 'frei' ? e[k] === true : txt(e[k])]))).filter((e) => txt(e[voll]));
+
+/* JSON aus der Antwort lesen; Codezaun und Text drumherum stören nicht. */
+export function lese(text) {
+    const s = String(text || ''), a = s.indexOf('{'), b = s.lastIndexOf('}');
+    if (a < 0 || b <= a) return null;
+    try { const j = JSON.parse(s.slice(a, b + 1)); return j && typeof j === 'object' && (j.felder || j.name || j.regler) ? j : null; } catch (e) { return null; }
+}
+
+function setzeRegler(r, q) {
+    if (q.stufe !== undefined) r.stufe = stufe(q.stufe);
+    (Array.isArray(q.saetze) ? q.saetze : []).slice(0, 5).forEach((s, i) => { if (txt(s)) r.saetze[i] = txt(s); });
+}
+
+export function uebernehmen(c, j) {
+    if (txt(j.name)) c.name = txt(j.name);
+    if (['de', 'en', 'native'].includes(j.sprache)) c.sprache = j.sprache;
+    Object.entries(obj(j.felder)).forEach(([k, v]) => { if (txt(v)) c.felder[k] = txt(v); });
+    Object.keys(c.woche).forEach((d) => { if (txt(obj(j.woche)[d])) c.woche[d] = txt(obj(j.woche)[d]); });
+    if (txt(j.wochenplan)) c.wochenplan = txt(j.wochenplan);
+    const g = obj(j.gedaechtnis);
+    [['boegen', ['titel', 'stand', 'weiter'], 'titel'], ['wissen', ['titel', 'text', 'immer'], 'text'], ['personen', ['name', 'rolle', 'notiz'], 'name']].forEach(([k, f, voll]) => { const l = liste(j[k], f, voll); if (l.length) c[k] = l; });
+    const eintraege = liste(g.eintraege, ['art', 'datum', 'text', 'stich', 'gewicht', 'frei'], 'text').map((e) => Object.assign(e, { art: e.art === 'album' ? 'album' : 'fakt', gewicht: String(stufe(e.gewicht)) }));
+    if (eintraege.length) c.gedaechtnis.eintraege = eintraege;
+    if (txt(g.zusammenfassung)) c.gedaechtnis.zusammenfassung = txt(g.zusammenfassung);
+    Object.keys(c.schalter).forEach((k) => { if (typeof obj(j.schalter)[k] === 'boolean') c.schalter[k] = j.schalter[k]; });
+    if (c.typ === 'selbst') c.schalter.erfinden = false;
+    c.regler.forEach((r) => { if (r.key && obj(j.regler)[r.key]) setzeRegler(r, obj(j.regler[r.key])); });
+    (Array.isArray(j.eigene_regler) ? j.eigene_regler : []).map(obj).forEach((q) => {
+        const name = txt(q.name);
+        if (!name) return;
+        let r = c.regler.find((x) => x.gruppe === 'eigen' && x.name === name);
+        if (!r) c.regler.push(r = { gruppe: 'eigen', name, stufe: 3, saetze: ['', '', '', '', ''] });
+        setzeRegler(r, q);
+    });
+}

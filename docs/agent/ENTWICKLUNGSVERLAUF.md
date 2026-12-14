@@ -2452,3 +2452,6 @@ Rückmeldung nach Handytest (Pixel, 03.12.):
 - Plus-Menü (Kamera, Galerie) über `lib/shared/bild.js`, unverändert; dessen relative Symbolpfade biegt die Seite um. „Bild erzeugen“ noch nicht (Modul 8).
 - Gesendete Bilder liegen in eigener IndexedDB (`tools/companion/mod/bilder.js`): „Medien aufräumen“ im Dashboard und die Sicherung erfassen sie nicht. „Neu beginnen“, „Alles vergessen“ und Löschen entfernen sie.
 - Bilder gehen unverändert im Inhalt an OpenRouter (verkleinert, ohne Metadaten), mit Nachfrage vorher; Namen in Bildern werden nicht ersetzt. Nur simuliert getestet.
+
+## 14.12.2026 – AIUIheinz-Companion: Person aus Text einfügen
+- Admin-Board, Reiter Persönlichkeit: „Anweisung kopieren“ (für ein anderes Modell) und Feld für dessen JSON-Antwort (`tools/companion/mod/vorlage.js`). Gefüllte Werte ersetzen die vorhandenen; Modell, ZDR, Stimme und „Im Chat zeigen“ bleiben.

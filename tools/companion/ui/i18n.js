@@ -2,6 +2,7 @@
 export const D = {
     en: {
         sub: 'Companions', admin: 'Admin board', adminSub: 'Admin board', personen: 'Companions', neu: 'New', chat: 'Open chat',
+        einf: 'Fill from text', einfH: 'Copy the instruction into a chat with another model, tell it about the person and paste its answer here. Filled values replace existing ones. The other model sees what you tell it as it is.', einfKopie: 'Copy instruction', einfKopiert: 'Copied', einfFeld: 'Paste the answer with JSON', einfOk: 'Apply', einfSicher: 'Tap again: overwrite “{n}”', einfFehler: 'No readable JSON found. Ask the model to print the whole code block again.', einfFertig: 'Applied.',
         modell: 'Model', modellWahl: 'choose a model', modellLaden: 'Load model list', modellHand: 'Model ID (OpenRouter)', modellFehler: 'Model list not loaded: {e}',
         keyL: 'OpenRouter API key', keyH: 'Same key as in the Dashboard. It stays in this browser only.', keySpeichern: 'Save key', keyDa: 'API key is stored.',
         online: 'Companions use cloud models only. “Allow online” is off, so nothing is sent.', onlineAn: 'Allow online', onlineH: 'The switch applies to the whole app.',
@@ -31,6 +32,7 @@ export const D = {
     },
     de: {
         sub: 'Companions', admin: 'Admin-Board', adminSub: 'Admin-Board', personen: 'Companions', neu: 'Neu', chat: 'Zum Chat',
+        einf: 'Aus Text einfügen', einfH: 'Kopiere die Anweisung in einen Chat mit einem anderen Modell, erzähle ihm von der Person und füge seine Antwort hier ein. Gefüllte Angaben ersetzen die vorhandenen. Was du dort erzählst, sieht das andere Modell unverändert.', einfKopie: 'Anweisung kopieren', einfKopiert: 'Kopiert', einfFeld: 'Antwort mit JSON einfügen', einfOk: 'Übernehmen', einfSicher: 'Nochmal tippen: „{n}“ überschreiben', einfFehler: 'Kein lesbares JSON gefunden. Lass das Modell den ganzen Codeblock erneut ausgeben.', einfFertig: 'Übernommen.',
         modell: 'Modell', modellWahl: 'Modell wählen', modellLaden: 'Modellliste laden', modellHand: 'Modell-ID (OpenRouter)', modellFehler: 'Modellliste nicht geladen: {e}',
         keyL: 'OpenRouter API-Schlüssel', keyH: 'Derselbe wie im Dashboard. Er bleibt nur in diesem Browser.', keySpeichern: 'Schlüssel speichern', keyDa: 'API-Schlüssel ist hinterlegt.',
         online: 'Companions nutzen nur Cloud-Modelle. „Online erlauben“ ist aus, es wird nichts gesendet.', onlineAn: 'Online erlauben', onlineH: 'Der Schalter gilt für die ganze App.',

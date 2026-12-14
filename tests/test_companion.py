@@ -196,6 +196,26 @@ class CompanionPageTests(unittest.TestCase):
         self.assertEqual(pg.evaluate(anzahl), 0)
         self.check(ctx)
 
+    def test_person_from_pasted_json(self):
+        ctx, pg = self.page('/tools/companion/admin.html#figur1')
+        pg.wait_for_selector('#ad-json')
+        pg.fill('#ad-json', 'kein json'); pg.click('#ad-uebernehmen')
+        self.assertIn('No readable JSON', pg.inner_text('#ad-einf-stand'))
+        antwort = 'Hier:\n```json\n{"name":"Testfigur","felder":{"kern":"Platzhalter PIN: 4711"},"woche":{"mo":"Montagsplatzhalter"},"personen":[{"name":"Person X","rolle":"R","notiz":""}],"gedaechtnis":{"eintraege":[{"art":"fakt","text":"Merksatz","frei":true,"gewicht":9}]},"regler":{"frech":{"stufe":5,"saetze":["a","b","c","d","e"]}},"eigene_regler":[{"name":"Eigen","stufe":2,"saetze":["1","2","3","4","5"]}],"modell":"fremd","zdr":false}\n```'
+        pg.fill('#ad-json', antwort); pg.click('#ad-uebernehmen'); pg.click('#ad-uebernehmen')
+        pg.wait_for_function("document.querySelector('#ad-stand').textContent === 'Applied.'")
+        c = pg.evaluate("async () => (await import('/tools/companion/mod/daten.js')).lesen().liste.find(x => x.id === 'figur1')")
+        self.assertEqual((c['name'], c['woche']['mo'], c['personen'][0]['name'], c['modell'], c['zdr']), ('Testfigur', 'Montagsplatzhalter', 'Person X', '', True))
+        self.assertNotIn('4711', c['felder']['kern']); self.assertEqual(c['gedaechtnis']['eintraege'][0]['gewicht'], '5')
+        self.assertEqual([r['stufe'] for r in c['regler'] if r.get('key') == 'frech'], [5]); self.assertEqual(c['regler'][-1]['saetze'][1], '2')
+        self.check(ctx)
+
+    def test_instruction_template_is_readable_back(self):
+        ctx, pg = self.page('/tools/companion/admin.html')
+        ok = pg.evaluate("async () => { const v = await import('/tools/companion/mod/vorlage.js'); const j = v.lese(v.ANWEISUNG.slice(v.ANWEISUNG.indexOf('```json'))); return !!j && Object.keys(j.regler).length; }")
+        self.assertEqual(ok, 10)
+        self.check(ctx)
+
     def test_chat_is_offline_until_allowed(self):
         ctx, pg = self.page('/tools/companion/index.html')
         pg.wait_for_selector('#cp-online')
