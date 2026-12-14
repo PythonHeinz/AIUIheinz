@@ -2445,3 +2445,10 @@ Rückmeldung nach Handytest (Pixel, 03.12.):
 - Grenzen: Namen außerhalb der Personenlisten werden nicht erkannt; der Verlauf liegt je Companion in `heinz_companion_chat_<id>` (localStorage, gespiegelt nach `data/speicher/`), bei sehr langen Verläufen nach IndexedDB ziehen (`lib/store.js`, Fundament). Kein Gedächtnis-Lauf.
 - Nur mit simuliertem OpenRouter getestet; Anbieterfeld und ZDR-Fehlertext sind am echten Dienst nicht geprüft.
 
+
+## 14.12.2026 – AIUIheinz-Companion: Chatseite im Design des Heinz Chat (Rückmeldung 20:38 bis 20:40)
+- Große Kopfzeile entfernt: Logo-Knopf (zum Hub), Modell und ZDR-Stand als reiner Text, Menü-Knopf. Nur der Knopf öffnet das Menü. Sprachumschalter wie im Heinz Chat nicht auf der Seite.
+- Eingabeleiste wie im Heinz Chat, Höhe folgt `visualViewport` (vorher unten abgeschnitten).
+- Plus-Menü (Kamera, Galerie) über `lib/shared/bild.js`, unverändert; dessen relative Symbolpfade biegt die Seite um. „Bild erzeugen“ noch nicht (Modul 8).
+- Gesendete Bilder liegen in eigener IndexedDB (`tools/companion/mod/bilder.js`): „Medien aufräumen“ im Dashboard und die Sicherung erfassen sie nicht. „Neu beginnen“, „Alles vergessen“ und Löschen entfernen sie.
+- Bilder gehen unverändert im Inhalt an OpenRouter (verkleinert, ohne Metadaten), mit Nachfrage vorher; Namen in Bildern werden nicht ersetzt. Nur simuliert getestet.

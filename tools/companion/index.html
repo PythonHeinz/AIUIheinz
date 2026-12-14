@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" translate="no">
+<html lang="en" translate="no" class="cp-seite">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -11,18 +11,21 @@
 <script src="/lib/core.js"></script>
 </head>
 <body>
-<div id="app-header"></div>
 <main class="cp cp-chat">
-    <div class="cp-leiste" id="cp-leiste" role="tablist"></div>
-    <div class="cp-zeile-status">
-        <button type="button" class="cp-status" id="cp-status"></button>
+    <div class="cp-kopf">
+        <a class="ring-btn metal s-blue" href="/" id="cp-ring" aria-label="Hub"><span class="rt"><svg id="cp-logo" aria-hidden="true" viewBox="0 0 34 22" width="34" height="22"></svg></span></a>
+        <div class="cp-status" id="cp-status"></div>
         <button type="button" class="ibtn" id="cp-menu"><svg class="i"><use href="/lib/icons.svg#i-menu"/></svg></button>
     </div>
+    <div class="cp-leiste" id="cp-leiste" role="tablist"></div>
     <div id="cp-hinweise"></div>
     <div class="cp-verlauf" id="cp-verlauf"></div>
-    <div class="cp-eingabe">
-        <textarea class="inp" id="cp-text" rows="1"></textarea>
-        <button class="round cp-senden" id="cp-senden" type="button"><svg class="i"><use href="/lib/icons.svg#i-send"/></svg></button>
+    <div id="cp-bildfrage" class="notice" role="alert" hidden></div>
+    <div id="cp-thumbs" class="thumbs" hidden></div>
+    <div class="cp-comp">
+        <button class="round attach-btn" id="cp-plus" type="button"><svg class="i"><use href="/lib/icons.svg#i-plus"/></svg></button>
+        <textarea id="cp-text" rows="1" autocomplete="off"></textarea>
+        <button class="round acc cp-senden" id="cp-senden" type="button"><svg class="i"><use href="/lib/icons.svg#i-send"/></svg></button>
     </div>
 </main>
 <div class="scrim" id="cp-scrim"></div>

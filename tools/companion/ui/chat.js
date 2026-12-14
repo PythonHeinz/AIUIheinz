@@ -1,21 +1,39 @@
-/* tools/companion/ui/chat.js – Chatseite (Gerüst): Personenleiste, Modellwahl, API-Schlüssel, „Online erlauben“. Noch kein Senden. */
+/* tools/companion/ui/chat.js – Chatseite (Gerüst): schlanke Kopfzeile und Eingabeleiste wie im Heinz Chat, Personenleiste, Modellwahl, Senden mit Bildern. */
 import { HeinzProviders as P } from '../../../lib/providers.js';
 import { t } from './i18n.js';
 import * as M from '../mod/daten.js';
 import { system, VERLAUF } from '../mod/prompt.js';
 import { tarnung, streichen } from '../mod/schutz.js';
 import { senden } from '../mod/senden.js';
+import { baueAnhang } from '../../../lib/shared/bild.js';
+import * as B from '../mod/bilder.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => Heinz.esc(s);
 let modelle = [];
 const laufend = {};      // je Companion eine offene Anfrage: { text, ab }
 const offen = {};        // je Companion die letzte Störung: { art, meldung }
-const entwurf = {};      // je Companion der noch nicht gesendete Text
+const ENTWURF = 'heinz_companion_entwurf';
+let entwurf = {};        // je Companion der noch nicht gesendete Text (nur für diese Browser-Sitzung)
+try { entwurf = JSON.parse(sessionStorage.getItem(ENTWURF)) || {}; } catch (e) { /* ohne Entwurf */ }
+const merke = () => { if (gezeigt) entwurf[gezeigt] = $('cp-text').value; try { sessionStorage.setItem(ENTWURF, JSON.stringify(entwurf)); } catch (e) { /* nur Komfort */ } };
+const angehaengt = {};   // je Companion die noch nicht gesendeten Bilder
+let wechsel = Promise.resolve();
 let gezeigt = '';
 
-Heinz.header({ sub: { en: 'Companions', de: 'Companions' }, back: '/' });
+Heinz.ringLogo($('cp-logo'));
 await M.start();
+const anhang = baueAnhang({
+    PV: P, sprache: () => Heinz.lang, knopf: $('cp-plus'), leiste: $('cp-thumbs'), hinweis: $('cp-bildfrage'),
+    wohin: () => { const c = aktiv()[1]; return { provider: 'openrouter', model: (c && c.modell) || '', zeichen: $('cp-text').value.length }; }
+});
+// das Menü des Bausteins verweist relativ auf die Symbole (Seiten im Wurzelverzeichnis); hier liegt die Seite zwei Ebenen tiefer
+$('cp-plus').addEventListener('click', () => document.querySelectorAll('.attach-menu use').forEach((u) => { const h = u.getAttribute('href'); if (h.indexOf('lib/') === 0) u.setAttribute('href', '/' + h); }));
+
+function hoehe() { const q = $('cp-text'); q.style.height = 'auto'; q.style.height = (q.value ? Math.min(q.scrollHeight, innerHeight * .34) : 44) + 'px'; }
+function zeigeBilder(box) {
+    box.querySelectorAll('img[data-bild]').forEach(async (im) => { im.src = await B.dataUrl(im.dataset.bild); im.onload = () => { box.scrollTop = box.scrollHeight; }; });
+}
 
 /* Gewählt ist nur, wer im Chat eingeblendet ist; ein ausgeblendeter Companion erscheint nirgends auf dieser Seite. */
 function aktiv() { const d = M.lesen(), sichtbar = M.imChat(d); return [d, sichtbar.find((c) => c.id === d.aktiv) || sichtbar[0] || null, sichtbar]; }
@@ -25,13 +43,14 @@ function meta(m) { return [m.modell, m.anbieter, m.zdr ? t('zdrKurz') : t('ohneZ
 function maleVerlauf() {
     const [, c] = aktiv(), box = $('cp-verlauf'), knopf = $('cp-senden');
     const liste = c ? M.verlauf(c.id) : [], l = c && laufend[c.id], f = c && offen[c.id];
-    let h = liste.map((m) => '<div class="cp-blase ' + (m.rolle === 'user' ? 'ich' : 'du') + '">' + esc(m.text) + (m.rolle === 'user' ? '' : '<small>' + meta(m) + '</small>') + '</div>').join('');
+    let h = liste.map((m) => '<div class="cp-blase ' + (m.rolle === 'user' ? 'ich' : 'du') + '">' + (m.bilder || []).map((id) => '<img class="cp-bild" alt="" data-bild="' + esc(id) + '">').join('') + esc(m.text) + (m.rolle === 'user' ? '' : '<small>' + meta(m) + '</small>') + '</div>').join('');
     // Seite verlassen, bevor die Antwort kam: die eigene Nachricht steht noch offen
     if (!l && !f && liste.length && liste[liste.length - 1].rolle === 'user') h += '<button type="button" class="pill cp-nochmal" id="cp-erneut">' + t('erneut') + '</button>';
     if (l) h += '<div class="cp-blase du laeuft">' + esc(l.text || t('tippt')) + '</div>';
     if (f) h += '<div class="notice warn" id="cp-stoerung"><span>' + esc(f.meldung) + '<br>' + (f.art === 'zdr' ? '<button type="button" class="pill" id="cp-ohne">' + t('einmalOhne') + '</button> <button type="button" class="pill" id="cp-egal">' + t('abbrechen') + '</button>' : '<button type="button" class="pill" id="cp-erneut">' + t('erneut') + '</button>') + '</span></div>';
     box.innerHTML = h || '<p class="cp-leer">' + (c ? t('leer') : t('niemand')) + '</p>';
     box.scrollTop = box.scrollHeight;
+    zeigeBilder(box);
     knopf.disabled = !c;
     knopf.setAttribute('aria-label', t(l ? 'stoppen' : 'senden'));
     knopf.classList.toggle('stopp', !!l);
@@ -45,10 +64,18 @@ async function antworten(id, ohneZdr) {
     delete offen[id];
     const tarn = tarnung(d.liste.flatMap((x) => x.personen.map((p) => p.name)));
     const teil = M.anfrage(ohneZdr ? Object.assign({}, c, { zdr: false }) : c);
-    const messages = [{ role: 'system', content: tarn.verbergen(system(c, liste[liste.length - 1].text, new Date(), Heinz.lang)) }]
-        .concat(liste.slice(-VERLAUF).map((m) => ({ role: m.rolle, content: tarn.verbergen(m.text) })));
+    const messages = [{ role: 'system', content: tarn.verbergen(system(c, liste[liste.length - 1].text, new Date(), Heinz.lang)) }];
+        
     const l = laufend[id] = { text: '', ab: new AbortController() };
     maleVerlauf();
+    for (const m of liste.slice(-VERLAUF)) {
+        let content = tarn.verbergen(m.text);
+        if (m.bilder && m.bilder.length) {
+            const urls = (await Promise.all(m.bilder.map(B.dataUrl))).filter(Boolean);
+            content = (content ? [{ type: 'text', text: content }] : []).concat(urls.map((url) => ({ type: 'image_url', image_url: { url } })));
+        }
+        messages.push({ role: m.rolle, content });
+    }
     const fertig = (text, anbieter) => M.verlaufSetzen(id, M.verlauf(id).concat({ rolle: 'assistant', text, zeit: Date.now(), modell: teil.model, anbieter, zdr: !!teil.provider }));
     try {
         const r = await senden(P, teil, messages, (text) => { l.text = tarn.zeigen(text); if (gezeigt === id) maleVerlauf(); }, l.ab.signal);
@@ -69,12 +96,19 @@ async function abschicken() {
     const [, c] = aktiv();
     if (!c) return;
     if (laufend[c.id]) { laufend[c.id].ab.abort(); return; }
-    const text = streichen($('cp-text').value.trim());
-    if (!text) return;
-    $('cp-text').value = '';
-    const liste = M.verlauf(c.id);
-    await M.verlaufSetzen(c.id, liste.concat({ rolle: 'user', text, zeit: Date.now() }));
-    await antworten(c.id);
+    const text = streichen($('cp-text').value.trim()), id = c.id;
+    if (!text && !anhang.ids().length) return;
+    if (anhang.ids().length) {
+        const p = await anhang.pruefen();
+        if (!p.ok) { offen[id] = { art: 'bild', meldung: p.grund }; maleVerlauf(); return; }
+        if (!(await anhang.fragen()) || gezeigt !== id) return;
+    }
+    const bilder = await B.uebernehmen(anhang.ids());
+    anhang.leeren();
+    delete offen[id];
+    $('cp-text').value = ''; hoehe(); merke();
+    await M.verlaufSetzen(id, M.verlauf(id).concat(Object.assign({ rolle: 'user', text, zeit: Date.now() }, bilder.length ? { bilder } : {})));
+    await antworten(id);
 }
 
 function male() {
@@ -82,10 +116,17 @@ function male() {
     $('cp-leiste').innerHTML = sichtbar.map((x) => '<button type="button" role="tab" class="cp-taste' + (x === c ? ' an' : '') + '" aria-selected="' + (x === c) + '" data-id="' + esc(x.id) + '" style="--mc:' + M.farbe(d, x) + '"><span class="kappe">' + esc((x.name || '?').trim().charAt(0).toUpperCase() || '?') + '</span><span class="nm">' + esc(x.name) + '</span></button>').join('');
     $('cp-leiste').hidden = !c;
     const zdr = c && c.zdr !== false;
-    $('cp-status').innerHTML = c ? '<span>' + t('engine') + '</span><b>' + esc(c.modell || t('stKein')) + '</b><em id="cp-zdr" class="' + (zdr ? 'an' : 'aus') + '">' + t(zdr ? 'zdrAnK' : 'zdrAusK') + '</em>' : '';
+    $('cp-status').innerHTML = c ? '<b>' + esc(c.modell || t('stKein')) + '</b><em id="cp-zdr" class="' + (zdr ? 'an' : 'aus') + '">' + t(zdr ? 'zdrAnK' : 'zdrAusK') + '</em>' : '';
     $('cp-hinweise').innerHTML = P.onlineAllowed() ? '' : '<div class="notice warn" id="cp-online"><span>' + t('online') + ' <small>' + t('onlineH') + '</small><br><button class="pill acc" type="button" id="cp-online-an">' + t('onlineAn') + '</button></span></div>';
     const jetzt = c ? c.id : '';
-    if (jetzt !== gezeigt) { if (gezeigt) entwurf[gezeigt] = $('cp-text').value; $('cp-text').value = entwurf[jetzt] || ''; gezeigt = jetzt; }
+    if (jetzt !== gezeigt) {
+        const vorher = gezeigt;
+        merke();
+        $('cp-text').value = entwurf[jetzt] || ''; gezeigt = jetzt; hoehe();
+        // Anhänge gehören zu ihrem Companion: beim Wechsel weglegen und die des neuen holen
+        wechsel = wechsel.then(async () => { if (vorher) angehaengt[vorher] = anhang.ids(); anhang.leeren(); await anhang.setze(angehaengt[jetzt]); });
+    }
+    anhang.aktualisiere();
     maleVerlauf();
     $('cp-schutz').textContent = t('schutz');
     $('cp-neustart').textContent = t('neuStart'); delete $('cp-neustart').dataset.sicher;
@@ -112,7 +153,7 @@ document.body.addEventListener('click', async (e) => {
     const b = e.target.closest('button');
     if (!b) return;
     if (b.dataset.id) { await M.aendern((d) => { d.aktiv = b.dataset.id; }); male(); }
-    else if (b.id === 'cp-menu' || b.id === 'cp-status') blatt(true);
+    else if (b.id === 'cp-menu') blatt(true);
     else if (b.id === 'cp-zu') blatt(false);
     else if (b.id === 'cp-senden') await abschicken();
     else if (b.id === 'cp-erneut') await antworten(gezeigt);
@@ -140,6 +181,9 @@ $('cp-modell').addEventListener('change', async (e) => {
     await M.aendern((d) => { M.finde(d, c.id).modell = e.target.value; });
     male();
 });
+$('cp-text').addEventListener('input', () => { hoehe(); merke(); });
+function passe() { if (window.visualViewport) document.documentElement.style.setProperty('--appH', Math.round(visualViewport.height * visualViewport.scale) + 'px'); }
+if (window.visualViewport) { visualViewport.addEventListener('resize', passe); visualViewport.addEventListener('scroll', passe); } passe();
 Heinz.onLang(male);
 window.addEventListener('pageshow', male);
 male();

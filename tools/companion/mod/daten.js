@@ -1,6 +1,7 @@
 /* tools/companion/mod/daten.js – Datenmodell der Companions (ohne DOM). Alles liegt nur auf dem Gerät: HeinzStore-Schlüssel heinz_companion
  * (mit server.py gespiegelt nach data/speicher/). Die Seiten lesen vor jeder Änderung neu, damit sich Chatseite und Admin-Board nicht überschreiben. */
 import { HeinzStore } from '../../../lib/store.js';
+import { loeschen as bilderLoeschen } from './bilder.js';
 
 export const KEY = 'heinz_companion';
 export const FARBEN = ['#e91e63', '#00acc1', '#d2b56a', '#b184ec', '#b4d630'];
@@ -59,7 +60,10 @@ export const imChat = (d) => d.liste.filter((c) => c.imChat);
 const verlaufKey = (id) => KEY + '_chat_' + id;
 export const verlauf = (id) => HeinzStore.get(verlaufKey(id), []);
 export const verlaufSetzen = (id, liste) => HeinzStore.set(verlaufKey(id), liste);
-export const verlaufLoeschen = (id) => HeinzStore.remove(verlaufKey(id));
+export async function verlaufLoeschen(id) {
+    await bilderLoeschen(verlauf(id).flatMap((m) => m.bilder || []));
+    await HeinzStore.remove(verlaufKey(id));
+}
 /* Alles vergessen: Verlauf, Zusammenfassung, Erinnerungen. Persönlichkeit, Wissen, Personen und Regler bleiben. */
 export async function vergessen(id) {
     await verlaufLoeschen(id);

@@ -162,6 +162,40 @@ class CompanionPageTests(unittest.TestCase):
         pg.click('#cp-leiste [data-id=ich]'); pg.wait_for_selector('#cp-zdr.an')
         self.check(ctx)
 
+    def test_slim_header_and_input_bar_stay_on_screen(self):
+        ctx, pg = self.page('/tools/companion/index.html')
+        pg.wait_for_selector('#cp-leiste .cp-taste')
+        self.assertEqual(pg.locator('#app-header').count(), 0)
+        self.assertEqual(pg.get_attribute('#cp-ring', 'href'), '/')
+        box = pg.locator('.cp-comp').bounding_box()
+        self.assertLessEqual(box['y'] + box['height'], 803); self.assertGreater(box['y'], 700)
+        self.assertEqual(pg.evaluate('document.scrollingElement.scrollHeight'), 803)
+        pg.click('#cp-status'); self.assertEqual(pg.locator('#cp-blatt.open').count(), 0, 'only the menu button opens the menu')
+        pg.click('#cp-plus'); self.assertEqual(pg.locator('.attach-menu button').count(), 2)
+        self.assertEqual([h.split('#')[0] for h in pg.eval_on_selector_all('.attach-menu use', 'a => a.map(u => u.getAttribute("href"))')], ['/lib/icons.svg'] * 2)
+        self.check(ctx)
+
+    def test_picture_is_sent_asked_first_kept_apart_and_deleted(self):
+        import base64
+        png = base64.b64decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhWmjmwAAAABJRU5ErkJggg==')
+        ctx, pg = self.chat_with_fake([(200, 'Ein Punkt.')])
+        anzahl = "() => new Promise(ok => { const r = indexedDB.open('heinz_companion_bilder'); r.onsuccess = () => { const q = r.result.transaction('bilder').objectStore('bilder').count(); q.onsuccess = () => { r.result.close(); ok(q.result); }; }; })"
+        pg.set_input_files('input[data-bild-input]', files=[{'name': 'p.png', 'mimeType': 'image/png', 'buffer': png}])
+        pg.wait_for_selector('#cp-thumbs .thumb')
+        pg.click('#cp-leiste [data-id=ich]'); pg.wait_for_selector('#cp-thumbs', state='hidden')
+        pg.click('#cp-leiste [data-id=figur1]'); pg.wait_for_selector('#cp-thumbs .thumb')
+        pg.click('#cp-senden'); pg.wait_for_selector('[data-bild-ja]')
+        self.assertEqual(len(self.bodies), 0)
+        pg.click('[data-bild-ja]'); pg.wait_for_selector('.cp-blase.du:not(.laeuft)')
+        teil = self.bodies[0]['messages'][-1]['content']
+        self.assertEqual([x['type'] for x in teil], ['image_url']); self.assertTrue(teil[0]['image_url']['url'].startswith('data:image/jpeg;base64,'))
+        pg.wait_for_function("document.querySelector('.cp-bild').naturalWidth > 0")
+        self.assertEqual(pg.evaluate(anzahl), 1)
+        self.assertEqual(pg.evaluate("async () => (await (await import('/lib/shared/medien.js')).HeinzMedien.liste()).length"), 0)
+        pg.click('#cp-menu'); pg.click('#cp-neustart'); pg.click('#cp-neustart'); pg.wait_for_selector('.cp-leer')
+        self.assertEqual(pg.evaluate(anzahl), 0)
+        self.check(ctx)
+
     def test_chat_is_offline_until_allowed(self):
         ctx, pg = self.page('/tools/companion/index.html')
         pg.wait_for_selector('#cp-online')
@@ -169,7 +203,7 @@ class CompanionPageTests(unittest.TestCase):
         pg.fill('#cp-text', 'Hallo'); pg.click('#cp-senden'); pg.wait_for_selector('#cp-stoerung')
         pg.click('#cp-menu'); pg.fill('#cp-key-feld', 'test-key'); pg.click('#cp-key-ok')
         self.assertEqual(pg.locator('#cp-key').count(), 0)
-        pg.click('#cp-zu'); pg.click('#lang-btn')
+        pg.click('#cp-zu'); pg.evaluate("localStorage.setItem('heinz_settings', JSON.stringify({ lang: 'de' }))"); pg.reload()
         pg.wait_for_function("document.querySelector('#cp-admin').textContent === 'Admin-Board'")
         self.check(ctx)
 
