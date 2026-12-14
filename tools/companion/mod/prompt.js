@@ -1,0 +1,46 @@
+/* tools/companion/mod/prompt.js – baut aus den Angaben des Admin-Boards den Systemprompt (ohne DOM, Uhrzeit kommt als Parameter).
+ * Zählen und Auswählen macht der Code: Wochentag, Stichworttreffer, die letzten VERLAUF Nachrichten. */
+export const VERLAUF = 20;
+const TAGE = ['so', 'mo', 'di', 'mi', 'do', 'fr', 'sa'];
+const T = {
+    de: {
+        figur: 'Du bist {n}. Antworte als diese Person, in der Ich-Form, wie in einem Messenger.', selbst: 'Du antwortest als {n}, in der Ich-Form und so, wie diese Person selbst schreibt.',
+        erfinden: 'Fehlende Einzelheiten deines Lebens darfst du passend erfinden und bleibst dann dabei.', nicht: 'Erfinde nichts. Wenn du etwas nicht weißt, sag, dass du es nicht weißt.',
+        erwachsen: 'Alle Personen sind erwachsen.', platz: 'Platzhalter in eckigen Klammern wie [P1] übernimmst du unverändert.',
+        kern: 'Kern', vorgeschichte: 'Vorgeschichte', wesen: 'Wesen', sprechweise: 'Sprechweise', beziehung: 'Beziehung', regeln: 'Regeln', wuensche: 'Wünsche', tabus: 'Tabus (nie ansprechen)',
+        verhalten: 'So verhältst du dich', schmollt: 'Du darfst auch einmal schmollen.', heute: 'Heute', immer: 'An allen Tagen', boegen: 'Laufende Geschichten', erzaehlt: 'schon erzählt', weiter: 'als Nächstes',
+        wissen: 'Wissen', personen: 'Menschen, die du kennst', bisher: 'Was bisher war', merken: 'Erinnerungen', jetzt: 'Jetzt ist', sprache: 'Antworte auf Deutsch.', stopp: 'Das Stoppwort ist gefallen: Beende die laufende Szene oder das Thema sofort und wechsle ruhig zu etwas anderem.'
+    },
+    en: {
+        figur: 'You are {n}. Answer as this person, in the first person, as in a messenger.', selbst: 'You answer as {n}, in the first person and the way this person writes.',
+        erfinden: 'You may invent fitting details of your life and then stick to them.', nicht: 'Invent nothing. If you do not know something, say that you do not know.',
+        erwachsen: 'All persons are adults.', platz: 'Keep placeholders in square brackets such as [P1] unchanged.',
+        kern: 'Core', vorgeschichte: 'Background', wesen: 'Nature', sprechweise: 'Way of speaking', beziehung: 'Relationship', regeln: 'Rules', wuensche: 'Wishes', tabus: 'Taboos (never bring up)',
+        verhalten: 'How you behave', schmollt: 'You may sulk now and then.', heute: 'Today', immer: 'On all days', boegen: 'Ongoing stories', erzaehlt: 'told so far', weiter: 'next',
+        wissen: 'Knowledge', personen: 'People you know', bisher: 'What happened so far', merken: 'Memories', jetzt: 'It is now', sprache: 'Answer in English.', stopp: 'The stop word was used: end the current scene or topic at once and calmly move to something else.'
+    }
+};
+const treffer = (stich, text) => String(stich || '').split(/[,;]/).map((s) => s.trim().toLowerCase()).some((s) => s.length > 2 && text.includes(s));
+
+export function system(c, letzte, jetzt, uiSprache) {
+    const L = T[c.sprache === 'de' || c.sprache === 'en' ? c.sprache : uiSprache === 'de' ? 'de' : 'en'];
+    const ich = c.typ === 'selbst', text = String(letzte || '').toLowerCase(), aus = [];
+    const teil = (titel, inhalt) => { if (String(inhalt || '').trim()) aus.push(titel + ':\n' + String(inhalt).trim()); };
+    aus.push(L[ich ? 'selbst' : 'figur'].replace('{n}', c.name) + ' ' + (!ich && c.schalter.erfinden ? L.erfinden : L.nicht) + ' ' + L.erwachsen + ' ' + L.platz);
+    ['kern', 'vorgeschichte', 'wesen', 'sprechweise', 'beziehung', 'regeln', 'wuensche', 'tabus'].forEach((k) => teil(L[k], c.felder[k]));
+    const saetze = c.regler.map((r) => (r.saetze[r.stufe - 1] || '').trim()).filter(Boolean);
+    if (c.schalter.schmollt) saetze.push(L.schmollt);
+    teil(L.verhalten, saetze.join('\n'));
+    teil(L.heute, c.woche[TAGE[jetzt.getDay()]]);
+    teil(L.immer, c.wochenplan);
+    teil(L.boegen, c.boegen.filter((b) => b.titel || b.stand || b.weiter).map((b) => '- ' + b.titel + (b.stand ? ' (' + L.erzaehlt + ': ' + b.stand + ')' : '') + (b.weiter ? ' ' + L.weiter + ': ' + b.weiter : '')).join('\n'));
+    teil(L.wissen, c.wissen.filter((w) => w.text && (w.immer || treffer(w.titel, text))).map((w) => (w.titel ? w.titel + ': ' : '') + w.text).join('\n'));
+    teil(L.personen, c.personen.filter((p) => p.name).map((p) => '- ' + p.name + (p.rolle ? ' (' + p.rolle + ')' : '') + (p.notiz ? ': ' + p.notiz : '')).join('\n'));
+    teil(L.bisher, c.gedaechtnis.zusammenfassung);
+    teil(L.merken, c.gedaechtnis.eintraege.filter((m) => m.frei && m.text && (m.art !== 'album' || treffer(m.stich, text))).map((m) => '- ' + (m.datum ? m.datum + ': ' : '') + m.text).join('\n'));
+    aus.push(L.jetzt + ' ' + jetzt.toLocaleString(L === T.de ? 'de-DE' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }) + '.');
+    if (c.sprache === 'de' || c.sprache === 'en') aus.push(L.sprache);
+    const wort = String((c.felder && c.felder.stopp) || '').trim().toLowerCase();
+    if (wort && text.includes(wort)) aus.push(L.stopp);
+    return aus.join('\n\n');
+}

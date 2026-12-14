@@ -55,6 +55,17 @@ export function angleichen(d) {
 }
 export const imChat = (d) => d.liste.filter((c) => c.imChat);
 
+/* Verlauf: je Companion eine fortlaufende Unterhaltung unter eigenem Schlüssel. */
+const verlaufKey = (id) => KEY + '_chat_' + id;
+export const verlauf = (id) => HeinzStore.get(verlaufKey(id), []);
+export const verlaufSetzen = (id, liste) => HeinzStore.set(verlaufKey(id), liste);
+export const verlaufLoeschen = (id) => HeinzStore.remove(verlaufKey(id));
+/* Alles vergessen: Verlauf, Zusammenfassung, Erinnerungen. Persönlichkeit, Wissen, Personen und Regler bleiben. */
+export async function vergessen(id) {
+    await verlaufLoeschen(id);
+    await aendern((d) => { finde(d, id).gedaechtnis = { zusammenfassung: '', eintraege: [] }; });
+}
+
 export function lesen() {
     const d = HeinzStore.get(KEY, null);
     if (d && Array.isArray(d.liste) && d.liste.length) return d;

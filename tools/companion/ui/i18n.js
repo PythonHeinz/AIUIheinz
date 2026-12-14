@@ -5,7 +5,7 @@ export const D = {
         modell: 'Model', modellWahl: 'choose a model', modellLaden: 'Load model list', modellHand: 'Model ID (OpenRouter)', modellFehler: 'Model list not loaded: {e}',
         keyL: 'OpenRouter API key', keyH: 'Same key as in the Dashboard. It stays in this browser only.', keySpeichern: 'Save key', keyDa: 'API key is stored.',
         online: 'Companions use cloud models only. “Allow online” is off, so nothing is sent.', onlineAn: 'Allow online', onlineH: 'The switch applies to the whole app.',
-        leer: 'No messages yet.', eingabe: 'Message', bald: 'Sending comes with the next step. This version sets up the page and the admin board.',
+        leer: 'No messages yet.', eingabe: 'Message',
         tPers: 'Character', tLeben: 'Life', tWissen: 'Knowledge', tLeute: 'People', tMem: 'Memory', tVerh: 'Behaviour', tModell: 'Model and voice',
         name: 'Name', typ: 'Kind', typFigur: 'Character (may invent)', typSelbst: 'Myself (answers like me)',
         kern: 'Core', kernH: 'Who is this, in a few sentences.', vorgeschichte: 'Background', vorgeschichteH: 'Life so far.', wesen: 'Nature', wesenH: 'Temper, strengths, quirks.',
@@ -22,7 +22,11 @@ export const D = {
         r_laenge: 'short ↔ long messages', r_haeufig: 'rarely ↔ often writes first', r_vergesslich: 'remembers ↔ forgets', r_emojis: 'no ↔ many emojis', r_dialekt: 'standard ↔ dialect',
         zdr: 'Zero Data Retention (ZDR)', zdrH: 'Sent with every request: only providers that do not store data may answer. If none offers this model, the page asks you; nothing is switched silently. Off does not override a ZDR setting in your OpenRouter account.', stModell: 'Model', stAnbieter: 'Provider', stAnbieterW: 'OpenRouter; the provider behind it is shown after an answer', stZdrAn: 'on, required with every request', stZdrAus: 'off (not required by this companion)', stKein: 'none chosen', aendern: 'Change', ichH: 'This is you. This companion answers like you, never invents and cannot be deleted.', imChat: 'Show in chat', imChatH: '{n} of 5 places in the chat are taken.', imChatVoll: 'Five are already in the chat. Hide one first.',
         spracheL: 'Language', spNative: 'Native (no instruction)', immerPlan: 'Applies on all days', tag_mo: 'Monday', tag_di: 'Tuesday', tag_mi: 'Wednesday', tag_do: 'Thursday', tag_fr: 'Friday', tag_sa: 'Saturday', tag_so: 'Sunday',
-        menu: 'Settings', engine: 'OpenRouter', zdrAnK: 'ZDR on', zdrAusK: 'ZDR off', niemand: 'No companion is shown in the chat. Choose one in the admin board.', schliessen: 'Close', stimme: 'Voice', stimmeH: 'Speech output comes later.',
+        menu: 'Settings', engine: 'OpenRouter', zdrAnK: 'ZDR on', zdrAusK: 'ZDR off', niemand: 'No companion is shown in the chat. Choose one in the admin board.', schliessen: 'Close', vergessen: 'Forget everything', vergessenH: 'Deletes the conversation, the summary and all memories. Character, knowledge, people and sliders stay.', vergessenSicher: 'Tap again: “{n}” forgets everything', vergessenFertig: 'Forgotten.',
+        neuStart: 'Start over', neuStartH: 'Deletes this conversation. Memory and settings stay.', neuStartSicher: 'Tap again: delete the conversation', stoppen: 'Stop', senden: 'Send', tippt: '…', erneut: 'Send again', abbrechen: 'Cancel',
+        ohneZdr: 'No provider offers this model with ZDR. Nothing was sent to a provider without it.', einmalOhne: 'Send once without ZDR', zdrKurz: 'ZDR', ohneZdrKurz: 'without ZDR',
+        eOnline: 'Switch on “Allow online” first.', eKey: 'The API key is missing or was refused. See the menu.', eModell: 'Choose a model in the menu first.', eLeer: 'The model returned no text.', eDienst: 'Not sent: {e}', eNetz: 'No connection to OpenRouter.',
+        schutz: 'Before sending, names from the people lists, phone numbers, e-mail and addresses are replaced; passwords, PINs and account numbers are removed. Names that are in no list are not recognised.', stimme: 'Voice', stimmeH: 'Speech output comes later.',
         weg: 'Remove', sicher: 'Tap again to remove', wegPerson: 'Delete this companion', wegPersonSicher: 'Tap again: delete “{n}” and everything in it', gespeichert: 'Saved on this device.'
     },
     de: {
@@ -30,7 +34,7 @@ export const D = {
         modell: 'Modell', modellWahl: 'Modell wählen', modellLaden: 'Modellliste laden', modellHand: 'Modell-ID (OpenRouter)', modellFehler: 'Modellliste nicht geladen: {e}',
         keyL: 'OpenRouter API-Schlüssel', keyH: 'Derselbe wie im Dashboard. Er bleibt nur in diesem Browser.', keySpeichern: 'Schlüssel speichern', keyDa: 'API-Schlüssel ist hinterlegt.',
         online: 'Companions nutzen nur Cloud-Modelle. „Online erlauben“ ist aus, es wird nichts gesendet.', onlineAn: 'Online erlauben', onlineH: 'Der Schalter gilt für die ganze App.',
-        leer: 'Noch keine Nachrichten.', eingabe: 'Nachricht', bald: 'Das Senden kommt mit dem nächsten Schritt. Diese Fassung richtet Seite und Admin-Board ein.',
+        leer: 'Noch keine Nachrichten.', eingabe: 'Nachricht',
         tPers: 'Persönlichkeit', tLeben: 'Leben', tWissen: 'Wissen', tLeute: 'Personen', tMem: 'Gedächtnis', tVerh: 'Verhalten', tModell: 'Modell und Stimme',
         name: 'Name', typ: 'Art', typFigur: 'Figur (darf erfinden)', typSelbst: 'Ich selbst (antwortet wie ich)',
         kern: 'Kern', kernH: 'Wer ist das, in wenigen Sätzen.', vorgeschichte: 'Vorgeschichte', vorgeschichteH: 'Das Leben bisher.', wesen: 'Wesen', wesenH: 'Gemüt, Stärken, Eigenheiten.',
@@ -47,7 +51,11 @@ export const D = {
         r_laenge: 'kurze ↔ lange Nachrichten', r_haeufig: 'selten ↔ oft von selbst', r_vergesslich: 'merkt sich ↔ vergisst', r_emojis: 'keine ↔ viele Emojis', r_dialekt: 'Hochdeutsch ↔ Dialekt',
         zdr: 'Zero Data Retention (ZDR)', zdrH: 'Geht mit jeder Anfrage mit: nur Anbieter, die nichts speichern, dürfen antworten. Bietet keiner das Modell so an, fragt die Seite nach; still gewechselt wird nichts. „Aus“ hebt eine ZDR-Vorgabe in deinem OpenRouter-Konto nicht auf.', stModell: 'Modell', stAnbieter: 'Anbieter', stAnbieterW: 'OpenRouter; wer dahinter antwortet, steht nach einer Antwort hier', stZdrAn: 'an, wird mit jeder Anfrage verlangt', stZdrAus: 'aus (von diesem Companion nicht verlangt)', stKein: 'keins gewählt', aendern: 'Ändern', ichH: 'Das bist du. Dieser Companion antwortet wie du, erfindet nichts und ist nicht löschbar.', imChat: 'Im Chat zeigen', imChatH: '{n} von 5 Plätzen im Chat sind belegt.', imChatVoll: 'Im Chat sind schon fünf. Blende zuerst einen aus.',
         spracheL: 'Sprache', spNative: 'Native (ohne Vorgabe)', immerPlan: 'Gilt an allen Tagen', tag_mo: 'Montag', tag_di: 'Dienstag', tag_mi: 'Mittwoch', tag_do: 'Donnerstag', tag_fr: 'Freitag', tag_sa: 'Samstag', tag_so: 'Sonntag',
-        menu: 'Einstellungen', engine: 'OpenRouter', zdrAnK: 'ZDR an', zdrAusK: 'ZDR aus', niemand: 'Im Chat ist niemand eingeblendet. Wähle im Admin-Board jemanden aus.', schliessen: 'Schließen', stimme: 'Stimme', stimmeH: 'Die Sprachausgabe kommt später.',
+        menu: 'Einstellungen', engine: 'OpenRouter', zdrAnK: 'ZDR an', zdrAusK: 'ZDR aus', niemand: 'Im Chat ist niemand eingeblendet. Wähle im Admin-Board jemanden aus.', schliessen: 'Schließen', vergessen: 'Alles vergessen', vergessenH: 'Löscht Verlauf, Zusammenfassung und alle Erinnerungen. Persönlichkeit, Wissen, Personen und Regler bleiben.', vergessenSicher: 'Nochmal tippen: „{n}“ vergisst alles', vergessenFertig: 'Vergessen.',
+        neuStart: 'Neu beginnen', neuStartH: 'Löscht diese Unterhaltung. Gedächtnis und Einstellungen bleiben.', neuStartSicher: 'Nochmal tippen: Unterhaltung löschen', stoppen: 'Stopp', senden: 'Senden', tippt: '…', erneut: 'Erneut senden', abbrechen: 'Abbrechen',
+        ohneZdr: 'Kein Anbieter hat dieses Modell mit ZDR. An einen Anbieter ohne ZDR ging nichts.', einmalOhne: 'Einmal ohne ZDR senden', zdrKurz: 'ZDR', ohneZdrKurz: 'ohne ZDR',
+        eOnline: 'Schalte zuerst „Online erlauben“ ein.', eKey: 'Der API-Schlüssel fehlt oder wurde abgelehnt. Siehe Menü.', eModell: 'Wähle zuerst im Menü ein Modell.', eLeer: 'Das Modell hat keinen Text geliefert.', eDienst: 'Nicht gesendet: {e}', eNetz: 'Keine Verbindung zu OpenRouter.',
+        schutz: 'Vor dem Senden werden Namen aus den Personenlisten, Telefonnummern, E-Mail und Anschriften ersetzt; Passwörter, PINs und Kontonummern werden gestrichen. Namen, die in keiner Liste stehen, werden nicht erkannt.', stimme: 'Stimme', stimmeH: 'Die Sprachausgabe kommt später.',
         weg: 'Entfernen', sicher: 'Nochmal tippen zum Entfernen', wegPerson: 'Diesen Companion löschen', wegPersonSicher: 'Nochmal tippen: „{n}“ mit allem löschen', gespeichert: 'Auf diesem Gerät gespeichert.'
     }
 };

@@ -21,7 +21,7 @@ class CompanionPageTests(unittest.TestCase):
         pg = ctx.new_page()
         self.errors, self.outside = [], []
         pg.on('pageerror', lambda e: self.errors.append(str(e)))
-        pg.on('request', lambda r: None if r.url.startswith((self.srv.base, 'data:', 'http://localhost:', 'http://127.0.0.1:')) else self.outside.append(r.url))
+        pg.on('request', lambda r: None if r.url.startswith((self.srv.base, 'data:', 'https://openrouter.ai/api/v1/chat/completions', 'http://localhost:', 'http://127.0.0.1:')) else self.outside.append(r.url))
         pg.goto(self.srv.base + path)
         return ctx, pg
 
@@ -61,6 +61,64 @@ class CompanionPageTests(unittest.TestCase):
         pg.click('#ad-chat'); pg.wait_for_selector('#cp-leiste .cp-taste')
         self.assertIn('Testfigur', pg.inner_text('#cp-leiste'))
         self.assertEqual(pg.locator('#cp-leiste .cp-taste').count(), 2)
+        self.check(ctx)
+
+    def chat_with_fake(self, answers):
+        import json
+        ctx, pg = self.page('/tools/companion/index.html')
+        self.bodies = []
+        def fake(route):
+            self.bodies.append(json.loads(route.request.post_data))
+            status, text = answers.pop(0)
+            if status != 200:
+                return route.fulfill(status=status, body=text, headers={'Access-Control-Allow-Origin': '*'})
+            sse = 'data: ' + json.dumps({'provider': 'Anbieter-X', 'choices': [{'delta': {'content': text}}]}) + '\n\ndata: [DONE]\n\n'
+            route.fulfill(status=200, body=sse, content_type='text/event-stream', headers={'Access-Control-Allow-Origin': '*'})
+        pg.route('https://openrouter.ai/**', fake)
+        pg.wait_for_selector('.cp-taste')
+        pg.evaluate("""async () => { const m = await import('/tools/companion/mod/daten.js');
+            localStorage.setItem('heinz_online', 'true'); localStorage.setItem('heinz_keys', JSON.stringify({ openrouter: 'test-key' }));
+            await m.aendern((d) => { const c = m.finde(d, 'figur1'); c.modell = 'x/y'; c.felder.kern = 'Platzhalterkern'; c.personen.push({ name: 'Erika Mustermann', rolle: 'Nachbarin', notiz: '' }); d.aktiv = c.id; }); }""")
+        pg.reload(); pg.wait_for_selector('.cp-taste')
+        return ctx, pg
+
+    def test_sending_hides_names_and_secrets_and_keeps_one_conversation(self):
+        ctx, pg = self.chat_with_fake([(200, 'Gruss an [P1].')])
+        pg.fill('#cp-text', 'Erika kommt. PIN: 4711, Mail a@beispiel.de'); pg.click('#cp-senden')
+        pg.wait_for_selector('.cp-blase.du:not(.laeuft)')
+        body = self.bodies[0]
+        sent = ' '.join(m['content'] for m in body['messages'])
+        for geheim in ('Erika', 'Mustermann', '4711', 'a@beispiel.de'):
+            self.assertNotIn(geheim, sent)
+        self.assertIn('Platzhalterkern', sent)
+        self.assertEqual(body['provider'], {'zdr': True}); self.assertEqual(body['model'], 'x/y'); self.assertNotIn('models', body)
+        antwort = pg.inner_text('.cp-blase.du')
+        self.assertIn('Gruss an Erika', antwort); self.assertIn('Anbieter-X', antwort)
+        pg.click('#cp-leiste [data-id=ich]'); self.assertEqual(pg.locator('.cp-blase').count(), 0)
+        pg.click('#cp-leiste [data-id=figur1]'); pg.reload(); pg.wait_for_selector('.cp-blase.du')
+        self.assertEqual(pg.locator('.cp-blase').count(), 2)
+        self.assertNotIn('4711', pg.inner_text('#cp-verlauf'))
+        pg.click('#cp-menu'); pg.click('#cp-neustart'); self.assertEqual(pg.locator('.cp-blase').count(), 2)
+        pg.click('#cp-neustart'); pg.wait_for_selector('.cp-leer')
+        self.check(ctx)
+
+    def test_without_zdr_endpoint_the_page_asks_first(self):
+        ctx, pg = self.chat_with_fake([(404, '{"error":{"message":"No endpoints found matching your data policy (Zero data retention)"}}'), (200, 'Ja.')])
+        pg.fill('#cp-text', 'Hallo'); pg.click('#cp-senden'); pg.wait_for_selector('#cp-ohne')
+        self.assertEqual(len(self.bodies), 1)
+        pg.click('#cp-ohne'); pg.wait_for_selector('.cp-blase.du:not(.laeuft)')
+        self.assertNotIn('provider', self.bodies[1])
+        self.assertIn('ZDR', pg.inner_text('.cp-blase.du small'))
+        self.assertIn('ZDR on', pg.inner_text('#cp-status'))
+        self.check(ctx)
+
+    def test_forget_everything_keeps_the_character(self):
+        ctx, pg = self.chat_with_fake([(200, 'Ja.')])
+        pg.fill('#cp-text', 'Hallo'); pg.click('#cp-senden'); pg.wait_for_selector('.cp-blase.du:not(.laeuft)')
+        pg.goto(self.srv.base + '/tools/companion/admin.html#figur1'); pg.wait_for_selector('#ad-vergessen')
+        pg.click('#ad-vergessen'); pg.click('#ad-vergessen'); pg.wait_for_function("document.querySelector('#ad-stand').textContent === 'Forgotten.'")
+        self.assertEqual(pg.input_value('[data-pfad="felder.kern"]'), 'Platzhalterkern')
+        pg.click('#ad-chat'); pg.wait_for_selector('.cp-leer')
         self.check(ctx)
 
     def test_me_can_be_hidden_and_only_five_are_in_the_chat(self):
@@ -104,10 +162,11 @@ class CompanionPageTests(unittest.TestCase):
         pg.click('#cp-leiste [data-id=ich]'); pg.wait_for_selector('#cp-zdr.an')
         self.check(ctx)
 
-    def test_chat_is_offline_until_allowed_and_cannot_send(self):
+    def test_chat_is_offline_until_allowed(self):
         ctx, pg = self.page('/tools/companion/index.html')
         pg.wait_for_selector('#cp-online')
-        self.assertTrue(pg.is_disabled('#cp-laden')); self.assertTrue(pg.is_disabled('#cp-senden'))
+        self.assertTrue(pg.is_disabled('#cp-laden'))
+        pg.fill('#cp-text', 'Hallo'); pg.click('#cp-senden'); pg.wait_for_selector('#cp-stoerung')
         pg.click('#cp-menu'); pg.fill('#cp-key-feld', 'test-key'); pg.click('#cp-key-ok')
         self.assertEqual(pg.locator('#cp-key').count(), 0)
         pg.click('#cp-zu'); pg.click('#lang-btn')

@@ -36,6 +36,7 @@ const SEITEN = {
     tPers: (c) => (c.id === M.ICH ? '<div class="notice"><span>' + t('ichH') + '</span></div>' : '') + zeile(c, 'name', t('name')) + schalter(c, 'imChat', t('imChat')) + '<small class="help" id="ad-voll">' + t('imChatH', { n: M.imChat(M.lesen()).length }) + '</small>' +
         wahl(c, 'sprache', t('spracheL'), [['native', t('spNative')], ['de', 'Deutsch'], ['en', 'English']]) +
         M.PERSOENLICHKEIT.map((k) => (k === 'stopp' ? zeile : feld)(c, 'felder.' + k, t(k), t(k + 'H'))).join('') +
+        '<button class="pill cp-plus" type="button" id="ad-vergessen">' + t('vergessen') + '</button><small class="help">' + t('vergessenH') + '</small>' +
         (c.id === M.ICH ? '' : '<button class="pill danger cp-plus" type="button" id="ad-loeschen">' + t('wegPerson') + '</button>'),
     tLeben: (c) => '<h3 class="caps">' + t('wochenplan') + '</h3><small class="help">' + t('wochenplanH') + '</small>' + M.TAGE.map((d) => '<label class="fld">' + kopf(t('tag_' + d)) + '<textarea class="inp cp-satz" rows="2" data-pfad="woche.' + d + '">' + esc(c.woche[d]) + '</textarea></label>').join('') + feld(c, 'wochenplan', t('immerPlan')) + '<h3 class="caps">' + t('boegen') + '</h3><small class="help">' + t('boegenH') + '</small>' +
         c.boegen.map((b, i) => karte(zeile(c, 'boegen.' + i + '.titel', t('titel')) + feld(c, 'boegen.' + i + '.stand', t('stand')) + feld(c, 'boegen.' + i + '.weiter', t('weiter')), 'boegen', i)).join('') + plus('boegen', t('bogenNeu')),
@@ -81,8 +82,13 @@ document.querySelector('.cp').addEventListener('click', async (e) => {
     if (b.dataset.id) { id = b.dataset.id; history.replaceState(null, '', '#' + id); await M.aendern((d) => { d.aktiv = id; }); male(); }
     else if (b.dataset.reiter) { reiter = b.dataset.reiter; male(); }
     else if (b.id === 'ad-neu') { const c = M.neu('figur', 'Companion'); await M.aendern((d) => { d.liste.push(c); d.aktiv = c.id; }); id = c.id; reiter = 'tPers'; history.replaceState(null, '', '#' + id); male(); }
+    else if (b.id === 'ad-vergessen') {
+        if (!sicher(b, t('vergessenSicher', { n: person().name }))) return;
+        await M.vergessen(id); male(); $('ad-stand').textContent = t('vergessenFertig');
+    }
     else if (b.id === 'ad-loeschen') {
         if (!sicher(b, t('wegPersonSicher', { n: person().name }))) return;
+        await M.verlaufLoeschen(id);
         await M.aendern((d) => { d.liste = d.liste.filter((x) => x.id !== id); d.aktiv = d.liste[0].id; });
         id = M.lesen().aktiv; history.replaceState(null, '', '#' + id); male();
     } else if (b.dataset.neu === 'regler') {

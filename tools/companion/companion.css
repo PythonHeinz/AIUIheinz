@@ -29,7 +29,7 @@
 .cp-plus { margin-top: 14px; }
 .cp > .help { margin-top: 16px; }
 /* Chatseite: die Fläche gehört dem Gespräch; Modell, Schlüssel und Admin liegen im Menüblatt */
-.cp-chat { display: flex; flex-direction: column; min-height: calc(100dvh - 70px); padding-bottom: 10px; box-sizing: border-box; }
+.cp-chat { display: flex; flex-direction: column; height: calc(100dvh - 70px); padding-bottom: 10px; box-sizing: border-box; }
 .cp-chat .cp-leiste { margin-bottom: 2px; }
 .cp-chat .cp-leiste[hidden] { display: none; }
 .cp-zeile-status { display: flex; align-items: center; gap: 4px; }
@@ -38,7 +38,15 @@
 .cp-status em { font-style: normal; white-space: nowrap; }
 .cp-status em.an { color: var(--green); }
 .cp-status em.aus { color: var(--orange); }
-.cp-chat .cp-verlauf { flex: 1; min-height: 0; text-align: center; padding: 0 12px; }
+.cp-chat .cp-verlauf { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; gap: 8px; padding: 8px 0; color: var(--txt); }
+.cp-leer { margin: auto; color: var(--muted); font-size: .88rem; text-align: center; }
+.cp-blase { max-width: 86%; padding: 9px 13px; border-radius: 18px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: .95rem; line-height: 1.45; flex: none; }
+.cp-blase.ich { align-self: flex-end; background: var(--card); border: 1px solid var(--ol); border-bottom-right-radius: 6px; }
+.cp-blase.du { align-self: flex-start; background: var(--surf); border: 1px solid var(--line); border-bottom-left-radius: 6px; }
+.cp-blase small { display: block; margin-top: 5px; font-size: .66rem; color: var(--muted); }
+.cp-verlauf .notice { flex: none; }
+.cp-senden.stopp { color: var(--red); }
+.sheet .cp-neustart { margin-top: 18px; }
 .cp-infos { display: grid; grid-template-columns: auto 1fr; gap: 3px 12px; margin: 14px 0 0; font-size: .8rem; }
 .cp-infos dt { color: var(--sub); }
 .cp-infos dd { margin: 0; }
@@ -47,3 +55,4 @@
 .cp-taste.ich .kappe { border: 1px solid color-mix(in srgb, var(--pri) 55%, transparent); border-radius: 18px; }
 .cp-taste.versteckt { opacity: .55; }
 .cp .cp-eingabe textarea.inp { min-height: 44px; height: 44px; resize: none; padding-top: 11px; }
+.cp-verlauf .cp-nochmal { align-self: flex-end; flex: none; }

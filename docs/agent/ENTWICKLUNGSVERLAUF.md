@@ -2439,3 +2439,9 @@ Rückmeldung nach Handytest (Pixel, 03.12.):
 - Handytest (20:23): Gerüst läuft, keine Fehler gemeldet. Gewünscht und gebaut: eigener Companion abgesetzt statt Auswahl „Art“ (nicht löschbar, erfindet nie, im Chat ausblendbar), höchstens fünf im Chat (sonst beliebig viele), Sprache je Person (Native, Deutsch, Englisch), ein Feld je Wochentag, Chatseite mit freier Fläche, kleiner Zeile Engine/Modell/ZDR und Menüblatt (Modell, Schlüssel, Admin-Board).
 - Nur simuliert getestet (`tests/test_companion.py`).
 
+## 14.12.2026 – Companions: Senden (Modul 4) (Strang AIUIheinz-Companion; `tools/companion/`)
+- Auftrag (20:28) nach Vorschlag: eine fortlaufende Unterhaltung je Companion; „Neu beginnen“ im Menü des Chats (nur Verlauf), „Alles vergessen“ im Admin-Board.
+- `mod/prompt.js` (Systemprompt aus dem Admin-Board, letzte 20 Nachrichten), `mod/schutz.js` (Platzhalter für Namen aus den Personenlisten, Nummern, E-Mail, Anschriften; Kennwörter, PINs, Kontonummern gestrichen), `mod/senden.js` (eigener Aufruf an OpenRouter wegen `provider.zdr` und Anbieterfeld; `lib/providers.js` unverändert). Ohne ZDR-Anbieter fragt die Seite nach.
+- Grenzen: Namen außerhalb der Personenlisten werden nicht erkannt; der Verlauf liegt je Companion in `heinz_companion_chat_<id>` (localStorage, gespiegelt nach `data/speicher/`), bei sehr langen Verläufen nach IndexedDB ziehen (`lib/store.js`, Fundament). Kein Gedächtnis-Lauf.
+- Nur mit simuliertem OpenRouter getestet; Anbieterfeld und ZDR-Fehlertext sind am echten Dienst nicht geprüft.
+
