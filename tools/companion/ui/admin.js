@@ -35,7 +35,7 @@ function regler(c, r, i) {
 
 const SEITEN = {
     tPers: (c) => (c.id === M.ICH ? '<div class="notice"><span>' + t('ichH') + '</span></div>' : '') + zeile(c, 'name', t('name')) + schalter(c, 'imChat', t('imChat')) + '<small class="help" id="ad-voll">' + t('imChatH', { n: M.imChat(M.lesen()).length }) + '</small>' +
-        '<h3 class="caps">' + t('einf') + '</h3><small class="help">' + t('einfH') + '</small><button class="pill cp-klein" type="button" id="ad-anweisung">' + t('einfKopie') + '</button><textarea class="inp cp-satz" rows="3" id="ad-json" aria-label="' + t('einfFeld') + '" placeholder="' + t('einfFeld') + '"></textarea><button class="pill cp-klein" type="button" id="ad-uebernehmen">' + t('einfOk') + '</button><small class="help" id="ad-einf-stand"></small>' +
+        '<h3 class="caps">' + t('einf') + '</h3><small class="help">' + t('einfH') + '</small><button class="pill cp-klein" type="button" id="ad-anweisung">' + t('einfKopie') + '</button><textarea class="inp cp-satz" rows="3" id="ad-json" aria-label="' + t('einfFeld') + '" placeholder="' + t('einfFeld') + '"></textarea><label class="pill cp-klein">' + t('einfDatei') + '<input type="file" id="ad-datei" accept=".json,.txt,.md,application/json,text/plain" hidden></label> <button class="pill cp-klein" type="button" id="ad-uebernehmen">' + t('einfOk') + '</button><small class="help" id="ad-einf-stand"></small>' +
         wahl(c, 'sprache', t('spracheL'), [['native', t('spNative')], ['de', 'Deutsch'], ['en', 'English']]) +
         M.PERSOENLICHKEIT.map((k) => (k === 'stopp' ? zeile : feld)(c, 'felder.' + k, t(k), t(k + 'H'))).join('') +
         '<button class="pill cp-plus" type="button" id="ad-vergessen">' + t('vergessen') + '</button><small class="help">' + t('vergessenH') + '</small>' +
@@ -90,6 +90,7 @@ document.querySelector('.cp').addEventListener('click', async (e) => {
         if (!j) { $('ad-einf-stand').textContent = t('einfFehler'); return; }
         if (!b.dataset.sicher) { b.dataset.sicher = '1'; b.textContent = t('einfSicher', { n: person().name }); return; }
         await M.aendern((d) => { V.uebernehmen(M.finde(d, id), j); }); male(); $('ad-stand').textContent = t('einfFertig');
+        if (j.unvollstaendig) $('ad-einf-stand').textContent = t('einfTeil');
     }
     else if (b.id === 'ad-vergessen') {
         if (!sicher(b, t('vergessenSicher', { n: person().name }))) return;
@@ -110,8 +111,16 @@ document.querySelector('.cp').addEventListener('click', async (e) => {
         await M.aendern((d) => { holen(M.finde(d, id), b.dataset.weg).splice(Number(b.dataset.i), 1); }); male();
     }
 });
+// neuer Text im Einfügefeld: alte Meldung und angefangene Bestätigung zurücksetzen
+function neuerText() { const b = $('ad-uebernehmen'); delete b.dataset.sicher; b.textContent = t('einfOk'); $('ad-einf-stand').textContent = ''; }
+$('ad-inhalt').addEventListener('change', async (e) => {
+    const datei = e.target.id === 'ad-datei' && e.target.files[0];
+    if (!datei) return;
+    $('ad-json').value = await datei.text(); e.target.value = ''; neuerText();
+});
 $('ad-inhalt').addEventListener('input', async (e) => {
     const el = e.target, pfad = el.dataset.pfad;
+    if (el.id === 'ad-json') return neuerText();
     if (!pfad) return;
     const wert = el.type === 'checkbox' ? el.checked : el.type === 'range' ? Number(el.value) : el.value;
     if (pfad === 'imChat' && wert && M.imChat(M.lesen()).length >= M.MAX_IM_CHAT) { el.checked = false; $('ad-voll').textContent = t('imChatVoll'); return; }

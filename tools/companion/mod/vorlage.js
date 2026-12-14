@@ -8,6 +8,8 @@ So arbeitest du:
 - Höre zuerst zu und antworte nur kurz. Stelle höchstens zwei Rückfragen auf einmal.
 - Wenn ich „fertig“ sage, gibst du genau einen Codeblock mit JSON aus, ohne Text davor oder danach.
 - Halte Namen und Reihenfolge der Schlüssel genau ein. Alle Texte auf Deutsch.
+- Gib das JSON kompakt aus, ohne Einrückungen: Zu langer Text wird beim Kopieren am Handy abgeschnitten.
+- Schreibe alle Texte in der Du-Form an die Person („du“ ist die Person, „ich“ bin ich).
 - Was ich nicht gesagt habe, darfst du für eine erfundene Person stimmig ergänzen. Sage ich „nichts ergänzen“ oder geht es um mich selbst, bleibt das Feld leer.
 - Keine Passwörter, PINs, Kontonummern, Telefonnummern oder Anschriften.
 - Alle Personen sind erwachsen.
@@ -60,11 +62,37 @@ const txt = (v) => (typeof v === 'string' || typeof v === 'number' ? streichen(S
 const stufe = (v) => Math.min(5, Math.max(1, Math.round(Number(v)) || 3));
 const liste = (v, felder, voll) => (Array.isArray(v) ? v : []).map(obj).map((e) => Object.fromEntries(felder.map((k) => [k, k === 'immer' || k === 'frei' ? e[k] === true : txt(e[k])]))).filter((e) => txt(e[voll]));
 
-/* JSON aus der Antwort lesen; Codezaun und Text drumherum stören nicht. */
+/* JSON aus der Antwort lesen; Codezaun, Text drumherum und überzählige Kommas stören nicht. Ist der Text abgeschnitten, gilt alles bis zur letzten
+ * vollständigen Angabe, die offenen Klammern ergänzt der Code; das Ergebnis trägt dann `unvollstaendig`. */
+function versuche(s) {
+    for (const x of [s, s.replace(/,(\s*[}\]])/g, '$1')]) { try { return JSON.parse(x); } catch (e) { /* nächster Versuch */ } }
+    return null;
+}
+function repariere(s) {
+    const offen = [], schnitte = [];
+    let inText = false;
+    for (let i = 0; i < s.length; i++) {
+        const z = s[i];
+        if (inText) { if (z === '\\') i++; else if (z === '"') inText = false; continue; }
+        if (z === '"') inText = true;
+        else if (z === '{' || z === '[') offen.push(z === '{' ? '}' : ']');
+        else if (z === '}' || z === ']') { offen.pop(); schnitte.push([i + 1, offen.slice()]); }
+        else if (z === ',') schnitte.push([i, offen.slice()]);
+    }
+    if (!offen.length) return null;      // nicht abgeschnitten, sondern anders kaputt
+    for (let i = schnitte.length - 1; i >= 0; i--) {
+        const [ende, rest] = schnitte[i], j = versuche(s.slice(0, ende) + rest.reverse().join(''));
+        if (j) return j;
+    }
+    return null;
+}
 export function lese(text) {
     const s = String(text || ''), a = s.indexOf('{'), b = s.lastIndexOf('}');
-    if (a < 0 || b <= a) return null;
-    try { const j = JSON.parse(s.slice(a, b + 1)); return j && typeof j === 'object' && (j.felder || j.name || j.regler) ? j : null; } catch (e) { return null; }
+    if (a < 0) return null;
+    let j = b > a ? versuche(s.slice(a, b + 1)) : null, unvollstaendig = false;
+    if (!j) { j = repariere(s.slice(a).replace(/```\s*$/, '')); unvollstaendig = !!j; }
+    if (!j || typeof j !== 'object' || !(j.felder || j.name || j.regler)) return null;
+    return Object.assign(j, { unvollstaendig });
 }
 
 function setzeRegler(r, q) {

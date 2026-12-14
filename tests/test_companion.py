@@ -210,6 +210,17 @@ class CompanionPageTests(unittest.TestCase):
         self.assertEqual([r['stufe'] for r in c['regler'] if r.get('key') == 'frech'], [5]); self.assertEqual(c['regler'][-1]['saetze'][1], '2')
         self.check(ctx)
 
+    def test_cut_off_json_is_applied_as_far_as_it_goes(self):
+        ctx, pg = self.page('/tools/companion/admin.html#figur1')
+        pg.fill('#ad-json', '{"name": kaputt}'); pg.click('#ad-uebernehmen'); self.assertIn('No readable JSON', pg.inner_text('#ad-einf-stand'))
+        pg.set_input_files('#ad-datei', files=[{'name': 'p.json', 'mimeType': 'application/json', 'buffer': b'{"name":"Aus Datei"}'}])
+        pg.wait_for_function("document.querySelector('#ad-json').value.includes('Aus Datei')"); self.assertEqual(pg.inner_text('#ad-einf-stand'), '')
+        pg.fill('#ad-json', '{"name":"Testfigur","felder":{"kern":"K",},"regler":{"schmollen":{"stufe":4,"saetze":["a","b","c","d","e"]')
+        pg.click('#ad-uebernehmen'); pg.click('#ad-uebernehmen')
+        pg.wait_for_function("document.querySelector('#ad-einf-stand').textContent.includes('cut off')")
+        self.assertEqual(pg.input_value('[data-pfad="felder.kern"]'), 'K')
+        self.check(ctx)
+
     def test_instruction_template_is_readable_back(self):
         ctx, pg = self.page('/tools/companion/admin.html')
         ok = pg.evaluate("async () => { const v = await import('/tools/companion/mod/vorlage.js'); const j = v.lese(v.ANWEISUNG.slice(v.ANWEISUNG.indexOf('```json'))); return !!j && Object.keys(j.regler).length; }")
