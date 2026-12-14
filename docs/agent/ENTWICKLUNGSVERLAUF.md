@@ -2422,3 +2422,8 @@ Rückmeldung nach Handytest (Pixel, 03.12.):
 
 ## 11.12.2026 – Picco: Einkaufsliste „Alle auswählen“ (Strang AIUIheinz-Picco; `tools/picco/`, `tests/test_picco.py`)
 - Wunsch des Entwicklers: Kästchen über der Liste hakt alle Einträge ab oder nimmt alle Haken weg (`liste.js` `alleSetzen`); halb abgehakt zeigt es einen Strich. Zusammen mit „Abgehakte entfernen“ lässt sich die Liste leeren. Test `test_shopping_list_select_all_then_remove`. Am Handy noch nicht geprüft (PC21).
+
+## 14.12.2026 – AIUIheinz (Root): Strang AIUIheinz-Companion angelegt
+- Auf Wunsch des Entwicklers (19:21) neuer Strang für eine private Companion-Seite mit Admin-Board (nur Cloud-Modelle, zuerst Gerüst). `AUFTRAG_Companion.md` enthält nur Technik und neutrale Vorgaben; die inhaltliche Übergabe liegt im Claude-Projekt als `claude/companion-uebergabe.md` und gehört nicht ins öffentliche Repo.
+- Antworten auf die offenen Fragen der Übergabe: Der Server schreibt Dateien (`/api/speicher/<key>`, `data/speicher/`, Schlüssel `^heinz[a-z0-9_]{1,80}$`, API-Schlüssel gesperrt); der API-Schlüssel liegt im Browser (`heinz_keys`, `HeinzProviders.getKey`), OpenRouter ist in `lib/providers.js` schon vorhanden. „Online erlauben“ gilt weiter.
+- Vorgabe bis zur Entscheidung des Entwicklers: keine Kachel im Hub, nicht im README, alles selbstenthalten in `tools/companion/` und entfernbar.
