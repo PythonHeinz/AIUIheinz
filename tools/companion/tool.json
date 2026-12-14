@@ -1,0 +1,16 @@
+{
+  "id": "companion",
+  "name": { "en": "Companions", "de": "Companions" },
+  "desc": {
+    "en": "Chat partners you set up yourself, each with its own character and knowledge.",
+    "de": "Selbst eingerichtete Gesprächspartner, jeder mit eigenem Wesen und Wissen."
+  },
+  "icon": "◑",
+  "entry": "tools/companion/index.html",
+  "color": "blue",
+  "status": "beta",
+  "order": 30,
+  "area": "tools",
+  "symbol": "i-masks",
+  "deps": ["lib/core.js", "lib/core.css", "lib/store.js", "lib/providers.js"]
+}

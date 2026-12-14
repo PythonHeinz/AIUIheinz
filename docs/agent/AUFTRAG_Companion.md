@@ -12,8 +12,8 @@ Eine eigene Seite **Companion** (Chat mit frei einstellbaren Gesprächspartnern)
 - Der Companion nutzt **nur Cloud-Modelle** (Anbieter OpenRouter, in `lib/providers.js` schon vorhanden), keine lokalen. Kosten nur über den API-Schlüssel des Entwicklers.
 - Die Seite ist **privat**: Daten bleiben auf dem Gerät (`data/`, steht in `.gitignore`), nie im Repo, nie in Sicherungen oder Exporten, die ins Repo gelangen könnten.
 
-## Entscheidung offen (Entwickler fragen, bevor die Kachel entsteht)
-Die Seite passt thematisch nicht zum Kern der Heinz UI (lokal, offline, Texte und eigene Daten) und nicht zur freundlichen Darstellung im öffentlichen Repo. Vorgabe bis zur Entscheidung: **keine Kachel im Hub** (`AREAS` in `index.html` nicht ändern), die Seite ist nur per Adresse erreichbar (zum Beispiel `/tools/companion/`), alles in einem eigenen Ordner `tools/companion/`, **selbstenthalten und jederzeit entfernbar**, so wie die Musik-Apps vorher. Im README und in der Werkzeugliste des Repos erscheint sie nicht. Später kann sie in ein eigenes (privates) Repo ziehen.
+## Einbindung (Entscheidung des Entwicklers, 14.12.2026, 19:45)
+Kachel **Companions** unter Tools und Eintrag **Companion Admin-Board** unter Set up. Das Admin-Board hat zunächst **keinen Passwortschutz**. Code in `tools/companion/` (`tools/companionadmin/` enthält nur den Hub-Eintrag). Im öffentlichen Repo weiterhin nur Technik und neutrale Feldnamen.
 
 ## Module in Baureihenfolge (je Modul: bauen, testen, pushen, Rückmeldung abwarten)
 1. **Chatseite:** Auswahl des Gesprächspartners, Modellwahl, zentraler API-Schlüssel (derselbe wie im Dashboard: `HeinzProviders.getKey/setKey`, Schlüssel `heinz_keys` im Browser).
@@ -47,5 +47,8 @@ Auswertung bestehender Nachrichtenverläufe des Entwicklers zu Stilprofil und Wi
 ## Fundament-Regel
 Berührt: nur bei Speicherweg (`server.py`), Pseudonymisierung über den Server und gemeinsamen Schlüsseln. Vorher `STAND.md` „Aktive Arbeit“ lesen, eigene Zeile eintragen, bei Fundament-Berührung den Entwickler fragen. Tests laufen mit `bash tests/run_all.sh` (nach der Testaufteilung: Kern plus `tool companion`).
 
-## Zuerst im Chat fragen
-„Welchen Modul-Schritt (1 bis 8) soll ich bauen, und gilt die Vorgabe ‚keine Kachel im Hub‘ noch?“ Nennt der Entwickler nichts, beginne mit Modul 1 und 2 als leere Gerüste (Felder ohne Inhalt).
+## Stand (14.12.2026)
+Modul 1 und 2 stehen als Gerüst; Speichern auf dem Gerät (`heinz_companion`) ist aus Modul 3 vorgezogen. Als Nächstes: Senden mit Prompt-Bauer (Modul 4), davor die Datenschutz-Vorgaben oben (Pseudonymisierung mindestens im Browser, Zero Data Retention).
+
+**ZDR (Entwickler 14.12.2026, 20:00):** abschaltbarer Schalter je Companion (Standard an), je Anfrage gesetzt (`provider.zdr`, `mod/daten.js` `anfrage`), sichtbare Anzeige von Modell, Anbieter und ZDR-Status auf der Chatseite. **Kein stiller Wechsel:** keine Ersatzmodelle, kein erneutes Senden ohne ZDR. Beim Senden den antwortenden Unteranbieter anzeigen (Feld der Antwort an der Anbieterdoku prüfen; `HeinzProviders.chat` kann den Zusatzparameter eventuell noch nicht, Änderung dort ist Fundament).
+

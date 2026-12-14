@@ -1,0 +1,37 @@
+/* tools/companion – Personenleiste (Tasten wie im Dashboard, ohne LEDs), Reiter, Karten */
+.cp { max-width: 600px; margin: 0 auto; padding: 0 12px 32px; }
+.cp-leiste { display: flex; gap: 6px; overflow-x: auto; padding: 8px; margin: 4px 0 12px; background: var(--surf); border: 1px solid var(--line); border-radius: 18px; }
+.cp-taste { flex: 1 0 66px; max-width: 96px; display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 4px 3px 6px; border: 0; border-radius: 12px; background: var(--card); color: var(--sub); cursor: pointer; font: inherit; }
+.cp-taste .kappe { width: 100%; height: 36px; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: var(--bg); font-weight: 700; font-size: 1rem; }
+.cp-taste.an { color: var(--txt); font-weight: 600; }
+.cp-taste.an .kappe { color: var(--mc); box-shadow: inset 0 -3px 0 var(--mc); }
+.cp-taste .nm { max-width: 100%; font-size: .74rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cp-zeile { display: flex; gap: 8px; align-items: center; margin-top: 6px; }
+.cp-zeile .sel { flex: 1; min-width: 0; margin: 0; }
+.cp .notice .inp { margin: 8px 0; }
+.cp-verlauf { min-height: 34vh; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: .88rem; }
+.cp-eingabe { display: flex; gap: 8px; align-items: flex-end; }
+.cp-eingabe .inp { flex: 1; margin: 0; padding-top: 12px; resize: none; }
+.cp-admin { margin-top: 18px; text-decoration: none; }
+.cp-reiter { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.cp-reiter button { border: 1px solid var(--ol); background: var(--card); color: var(--sub); border-radius: 99px; padding: 8px 13px; font: inherit; font-size: .82rem; cursor: pointer; }
+.cp-reiter button.an { background: var(--pri); border-color: var(--pri); color: var(--bg); font-weight: 600; }
+.cp .fld-t { display: block; color: var(--txt); font-size: .86rem; font-weight: 600; }
+.cp .fld .help { margin: 1px 0 0; }
+.cp textarea.inp { height: auto; min-height: 96px; padding: 10px 12px; line-height: 1.45; resize: vertical; }
+.cp textarea.cp-satz { min-height: 62px; }
+.cp .slidercard { margin-top: 10px; }
+.cp .slidercard .sc-top output { font-size: .8rem; color: var(--sub); }
+.cp h3.caps { margin: 22px 0 4px; }
+.cp-karte { border: 1px solid var(--line); border-radius: 18px; padding: 2px 14px 14px; margin-top: 12px; }
+.cp-schalter { display: flex; align-items: center; justify-content: space-between; min-height: 48px; margin-top: 6px; }
+.cp-klein { margin-top: 12px; min-height: 36px; }
+.cp-plus { margin-top: 14px; }
+.cp > .help { margin-top: 16px; }
+.cp-status { display: grid; grid-template-columns: auto 1fr; gap: 3px 12px; margin: 10px 0 0; padding: 10px 14px; border: 1px solid var(--line); border-radius: 14px; font-size: .8rem; }
+.cp-status dt { color: var(--sub); }
+.cp-status dd { margin: 0; overflow-wrap: anywhere; }
+.cp-status dd.an { color: var(--green); }
+.cp-status dd.aus { color: var(--orange); }
+.cp-status a { color: var(--pri); }
+.cp-verlauf { min-height: 24vh; }

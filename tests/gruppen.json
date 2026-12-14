@@ -6,13 +6,14 @@
   },
   "werkzeuge": {
     "avprompt": {"dateien": ["test_avprompt", "test_avprompt_ui"], "ordner": ["avprompt"]},
+    "companion": {"dateien": ["test_companion"], "ordner": []},
     "convert2": {"dateien": ["test_convert2", "test_convert2_dom", "test_convert2_ui"], "ordner": ["convert2"],
                  "seitentests": ["test_hub_opens_convert2_from_the_tools_area"]},
     "docheinz": {"dateien": ["test_docheinz", "test_dictserver", "test_wiktionary_filter", "test_zim_woerterbuch"], "ordner": ["docheinz"],
                  "seitentests": ["test_hub_opens_docheinz_from_the_tools_area"]},
     "filter": {"dateien": ["test_filter"], "ordner": ["filter"]},
     "inciheinz": {"dateien": ["test_inciheinz"], "ordner": ["inciheinz"]},
-    "picco": {"dateien": ["test_picco"], "ordner": ["picco"]},
+    "picco": {"dateien": ["test_picco", "test_picco_buch_server"], "ordner": ["picco"]},
     "studio": {"dateien": ["test_studio"], "ordner": ["studio"]},
     "wikiheinz": {"dateien": ["test_wikiheinz", "test_wikizim", "test_wikiholen"], "ordner": ["wikiheinz"]}
   }

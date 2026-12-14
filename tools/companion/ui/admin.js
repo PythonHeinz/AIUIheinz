@@ -1,0 +1,107 @@
+/* tools/companion/ui/admin.js – Admin-Board (ohne Passwort): je Companion sieben Reiter. Jede Eingabe wird sofort gespeichert.
+ * Felder tragen data-pfad (Weg im Objekt des Companions), Listen data-neu / data-weg. */
+import { t } from './i18n.js';
+import * as M from '../mod/daten.js';
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => Heinz.esc(String(s === undefined || s === null ? '' : s));
+const REITER = ['tPers', 'tLeben', 'tWissen', 'tLeute', 'tMem', 'tVerh', 'tModell'];
+let reiter = 'tPers', id = '';
+
+Heinz.header({ sub: { en: 'Admin board', de: 'Admin-Board' }, back: '/' });
+await M.start();
+{ const d = M.lesen(), [von, blatt] = location.hash.slice(1).split('/'); id = M.finde(d, von || d.aktiv).id; if (REITER.includes(blatt)) reiter = blatt; }
+
+const person = () => M.finde(M.lesen(), id);
+const holen = (o, pfad) => pfad.split('.').reduce((x, k) => (x === undefined ? x : x[k]), o);
+function setzen(o, pfad, wert) { const k = pfad.split('.'), letzter = k.pop(); k.reduce((x, s) => x[s], o)[letzter] = wert; }
+
+const kopf = (label, hilfe) => '<span class="fld-t">' + label + '</span>' + (hilfe ? '<small class="help">' + hilfe + '</small>' : '');
+const zeile = (c, pfad, label, hilfe) => '<label class="fld">' + kopf(label, hilfe) + '<input class="inp" data-pfad="' + pfad + '" value="' + esc(holen(c, pfad)) + '" autocomplete="off"></label>';
+const feld = (c, pfad, label, hilfe) => '<label class="fld">' + kopf(label, hilfe) + '<textarea class="inp cp-gross" rows="4" data-pfad="' + pfad + '">' + esc(holen(c, pfad)) + '</textarea></label>';
+const schalter = (c, pfad, label) => '<div class="cp-schalter"><span>' + label + '</span><label class="sw"><input type="checkbox" aria-label="' + esc(label) + '" data-pfad="' + pfad + '"' + (holen(c, pfad) ? ' checked' : '') + '><i></i></label></div>';
+const wahl = (c, pfad, label, optionen) => '<label class="fld">' + kopf(label) + '<select class="sel" data-pfad="' + pfad + '">' + optionen.map(([v, n]) => '<option value="' + v + '"' + (holen(c, pfad) === v ? ' selected' : '') + '>' + n + '</option>').join('') + '</select></label>';
+const karte = (inhalt, liste, i) => '<div class="cp-karte">' + inhalt + '<button class="pill cp-klein" type="button" data-weg="' + liste + '" data-i="' + i + '">' + t('weg') + '</button></div>';
+const plus = (liste, label) => '<button class="pill cp-plus" type="button" data-neu="' + liste + '"><svg class="i"><use href="/lib/icons.svg#i-plus"/></svg>' + label + '</button>';
+
+function regler(c, r, i) {
+    const name = r.key ? t('r_' + r.key) : r.name, n = r.stufe - 1;
+    return '<div class="slidercard"><div class="sc-top"><b>' + esc(name) + '</b><output>' + t('stufe', { n: r.stufe }) + '</output></div>' +
+        '<input type="range" min="1" max="5" step="1" value="' + r.stufe + '" aria-label="' + esc(name) + '" data-pfad="regler.' + i + '.stufe">' +
+        '<label class="fld">' + t('satz') + '<textarea class="inp cp-satz" rows="2" data-pfad="regler.' + i + '.saetze.' + n + '">' + esc(r.saetze[n]) + '</textarea></label>' +
+        (r.key ? '' : '<button class="pill cp-klein" type="button" data-weg="regler" data-i="' + i + '">' + t('weg') + '</button>') + '</div>';
+}
+
+const SEITEN = {
+    tPers: (c) => zeile(c, 'name', t('name')) + wahl(c, 'typ', t('typ'), [['figur', t('typFigur')], ['selbst', t('typSelbst')]]) +
+        M.PERSOENLICHKEIT.map((k) => (k === 'stopp' ? zeile : feld)(c, 'felder.' + k, t(k), t(k + 'H'))).join('') +
+        '<button class="pill danger cp-plus" type="button" id="ad-loeschen"' + (M.lesen().liste.length < 2 ? ' disabled' : '') + '>' + t('wegPerson') + '</button>',
+    tLeben: (c) => feld(c, 'wochenplan', t('wochenplan'), t('wochenplanH')) + '<h3 class="caps">' + t('boegen') + '</h3><small class="help">' + t('boegenH') + '</small>' +
+        c.boegen.map((b, i) => karte(zeile(c, 'boegen.' + i + '.titel', t('titel')) + feld(c, 'boegen.' + i + '.stand', t('stand')) + feld(c, 'boegen.' + i + '.weiter', t('weiter')), 'boegen', i)).join('') + plus('boegen', t('bogenNeu')),
+    tWissen: (c) => '<small class="help">' + t('wissenH') + '</small>' +
+        c.wissen.map((w, i) => karte(zeile(c, 'wissen.' + i + '.titel', t('titel')) + feld(c, 'wissen.' + i + '.text', t('text')) + schalter(c, 'wissen.' + i + '.immer', t('immer')), 'wissen', i)).join('') + plus('wissen', t('wissenNeu')),
+    tLeute: (c) => '<small class="help">' + t(c.typ === 'selbst' ? 'leuteHSelbst' : 'leuteH') + '</small>' +
+        c.personen.map((p, i) => karte(zeile(c, 'personen.' + i + '.name', t('name')) + zeile(c, 'personen.' + i + '.rolle', t('rolle')) + feld(c, 'personen.' + i + '.notiz', t('notiz')), 'personen', i)).join('') + plus('personen', t('leuteNeu')),
+    tMem: (c) => feld(c, 'gedaechtnis.zusammenfassung', t('zus'), t('zusH')) + '<small class="help">' + t('memH') + '</small>' +
+        c.gedaechtnis.eintraege.map((m, i) => { const p = 'gedaechtnis.eintraege.' + i + '.'; return karte(wahl(c, p + 'art', t('art'), [['fakt', t('fakt')], ['album', t('album')]]) + zeile(c, p + 'datum', t('datum')) + feld(c, p + 'text', t('text')) + zeile(c, p + 'stich', t('stich')) + zeile(c, p + 'gewicht', t('gewicht')) + schalter(c, p + 'frei', t('frei')), 'gedaechtnis.eintraege', i); }).join('') + plus('gedaechtnis.eintraege', t('memNeu')),
+    tVerh: (c) => M.SCHALTER.map((k) => schalter(c, 'schalter.' + k, t(k))).join('') + '<small class="help">' + t('satzH') + '</small>' +
+        ['wesen', 'verhalten', 'eigen'].map((g) => '<h3 class="caps">' + t(g === 'wesen' ? 'gWesen' : g === 'verhalten' ? 'gVerhalten' : 'gEigen') + '</h3>' + c.regler.map((r, i) => (r.gruppe === g ? regler(c, r, i) : '')).join('')).join('') +
+        '<label class="fld">' + t('reglerName') + '<input class="inp" id="ad-regler-name" autocomplete="off"></label>' + plus('regler', t('reglerNeu')),
+    tModell: (c) => zeile(c, 'modell', t('modellHand')) + schalter(c, 'zdr', t('zdr')) + '<small class="help">' + t('zdrH') + '</small>' + zeile(c, 'stimme', t('stimme'), t('stimmeH'))
+};
+
+const NEU = {
+    boegen: () => ({ titel: '', stand: '', weiter: '' }), wissen: () => ({ titel: '', text: '', immer: false }), personen: () => ({ name: '', rolle: '', notiz: '' }),
+    'gedaechtnis.eintraege': () => ({ art: 'fakt', datum: new Date().toISOString().slice(0, 10), text: '', stich: '', gewicht: '3', frei: false })
+};
+
+function leiste() {
+    const d = M.lesen();
+    $('ad-leiste').innerHTML = d.liste.map((x) => '<button type="button" role="tab" class="cp-taste' + (x.id === id ? ' an' : '') + '" aria-selected="' + (x.id === id) + '" data-id="' + esc(x.id) + '" style="--mc:' + M.farbe(d, x) + '"><span class="kappe">' + esc((x.name || '?').trim().charAt(0).toUpperCase() || '?') + '</span><span class="nm">' + esc(x.name) + '</span></button>').join('') +
+        '<button type="button" class="cp-taste neu" id="ad-neu"><span class="kappe">+</span><span class="nm">' + t('neu') + '</span></button>';
+}
+function male() {
+    leiste();
+    $('ad-reiter').innerHTML = REITER.map((r) => '<button type="button" role="tab" aria-selected="' + (r === reiter) + '" class="' + (r === reiter ? 'an' : '') + '" data-reiter="' + r + '">' + t(r) + '</button>').join('');
+    $('ad-inhalt').innerHTML = SEITEN[reiter](person());
+    $('ad-stand').textContent = t('gespeichert');
+    $('ad-chat').textContent = t('chat');
+}
+
+/* zweimal tippen, bevor etwas gelöscht wird */
+function sicher(b, text) { if (b.dataset.sicher) return true; b.dataset.sicher = '1'; b.textContent = text; setTimeout(() => { if (b.isConnected) male(); }, 4000); return false; }
+
+document.querySelector('.cp').addEventListener('click', async (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    if (b.dataset.id) { id = b.dataset.id; history.replaceState(null, '', '#' + id); await M.aendern((d) => { d.aktiv = id; }); male(); }
+    else if (b.dataset.reiter) { reiter = b.dataset.reiter; male(); }
+    else if (b.id === 'ad-neu') { const c = M.neu('figur', 'Companion'); await M.aendern((d) => { d.liste.push(c); d.aktiv = c.id; }); id = c.id; reiter = 'tPers'; history.replaceState(null, '', '#' + id); male(); }
+    else if (b.id === 'ad-loeschen') {
+        if (!sicher(b, t('wegPersonSicher', { n: person().name }))) return;
+        await M.aendern((d) => { d.liste = d.liste.filter((x) => x.id !== id); d.aktiv = d.liste[0].id; });
+        id = M.lesen().aktiv; history.replaceState(null, '', '#' + id); male();
+    } else if (b.dataset.neu === 'regler') {
+        const name = $('ad-regler-name').value.trim();
+        if (!name) { $('ad-regler-name').focus(); return; }
+        await M.aendern((d) => { M.finde(d, id).regler.push({ gruppe: 'eigen', name, stufe: 3, saetze: ['', '', '', '', ''] }); }); male();
+    } else if (b.dataset.neu) { await M.aendern((d) => { holen(M.finde(d, id), b.dataset.neu).push(NEU[b.dataset.neu]()); }); male(); }
+    else if (b.dataset.weg) {
+        if (!sicher(b, t('sicher'))) return;
+        await M.aendern((d) => { holen(M.finde(d, id), b.dataset.weg).splice(Number(b.dataset.i), 1); }); male();
+    }
+});
+$('ad-inhalt').addEventListener('input', async (e) => {
+    const el = e.target, pfad = el.dataset.pfad;
+    if (!pfad) return;
+    const wert = el.type === 'checkbox' ? el.checked : el.type === 'range' ? Number(el.value) : el.value;
+    await M.aendern((d) => { setzen(M.finde(d, id), pfad, wert); });
+    if (el.type === 'range') {      // nur die Karte nachziehen, der Regler bleibt unter dem Finger
+        const i = Number(pfad.split('.')[1]), karteEl = el.closest('.slidercard'), satz = karteEl.querySelector('textarea');
+        karteEl.querySelector('output').textContent = t('stufe', { n: wert });
+        satz.dataset.pfad = 'regler.' + i + '.saetze.' + (wert - 1);
+        satz.value = person().regler[i].saetze[wert - 1];
+    } else if (pfad === 'name') leiste();
+});
+Heinz.onLang(male);
+male();

@@ -2427,3 +2427,10 @@ Rückmeldung nach Handytest (Pixel, 03.12.):
 - Auf Wunsch des Entwicklers (19:21) neuer Strang für eine private Companion-Seite mit Admin-Board (nur Cloud-Modelle, zuerst Gerüst). `AUFTRAG_Companion.md` enthält nur Technik und neutrale Vorgaben; die inhaltliche Übergabe liegt im Claude-Projekt als `claude/companion-uebergabe.md` und gehört nicht ins öffentliche Repo.
 - Antworten auf die offenen Fragen der Übergabe: Der Server schreibt Dateien (`/api/speicher/<key>`, `data/speicher/`, Schlüssel `^heinz[a-z0-9_]{1,80}$`, API-Schlüssel gesperrt); der API-Schlüssel liegt im Browser (`heinz_keys`, `HeinzProviders.getKey`), OpenRouter ist in `lib/providers.js` schon vorhanden. „Online erlauben“ gilt weiter.
 - Vorgabe bis zur Entscheidung des Entwicklers: keine Kachel im Hub, nicht im README, alles selbstenthalten in `tools/companion/` und entfernbar.
+
+## 14.12.2026 – Companions: Gerüst Modul 1 und 2 (Strang AIUIheinz-Companion; `tools/companion/`, `tools/companionadmin/`, `index.html`, `lib/icons.svg`)
+- Entscheidung des Entwicklers (19:45): Kachel „Companions“ unter Tools und „Companion Admin-Board“ unter Set up (ersetzt die Vorgabe „keine Kachel im Hub“), zunächst ohne Passwort; Personenleiste wie im Dashboard, ohne LEDs.
+- Chatseite: Personenwahl, Modellliste von OpenRouter, API-Schlüssel, „Online erlauben“. Senden ist noch gesperrt (kommt mit dem Prompt-Bauer).
+- Admin-Board: sieben Reiter je Companion, leere Felder, Regler mit bearbeitbarem Satz je Stufe, eigene Regler. Gespeichert wird sofort unter `heinz_companion` (damit auch Serverkopie `data/speicher/` und Sicherung).
+- Neues Symbol `i-masks` (zwei Theatermasken, Wunsch des Entwicklers). Test `tests/test_companion.py`; nur simuliert, am Handy noch nicht geprüft.
+- Nachtrag 20:00: ZDR-Schalter je Companion (Standard an) und Statuszeile Modell/Anbieter/ZDR; `provider.zdr` laut OpenRouter-Doku. Kein Senden, daher noch nicht gegen OpenRouter erprobt.

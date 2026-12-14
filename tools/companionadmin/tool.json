@@ -1,0 +1,15 @@
+{
+  "id": "companionadmin",
+  "name": { "en": "Companion admin board", "de": "Companion Admin-Board" },
+  "desc": {
+    "en": "Set up each companion: character, life, knowledge, people, memory, behaviour and model.",
+    "de": "Jeden Companion einrichten: Persönlichkeit, Leben, Wissen, Personen, Gedächtnis, Verhalten und Modell."
+  },
+  "icon": "◑",
+  "entry": "tools/companion/admin.html",
+  "color": "blue",
+  "status": "beta",
+  "order": 36,
+  "area": "hub2",
+  "symbol": "i-sliders"
+}

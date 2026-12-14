@@ -1,0 +1,50 @@
+/* tools/companion/ui/i18n.js – Texte EN/DE beider Seiten */
+export const D = {
+    en: {
+        sub: 'Companions', admin: 'Admin board', adminSub: 'Admin board', personen: 'Companions', neu: 'New', chat: 'Open chat',
+        modell: 'Model', modellWahl: 'choose a model', modellLaden: 'Load model list', modellHand: 'Model ID (OpenRouter)', modellFehler: 'Model list not loaded: {e}',
+        keyL: 'OpenRouter API key', keyH: 'Same key as in the Dashboard. It stays in this browser only.', keySpeichern: 'Save key', keyDa: 'API key is stored.',
+        online: 'Companions use cloud models only. “Allow online” is off, so nothing is sent.', onlineAn: 'Allow online', onlineH: 'The switch applies to the whole app.',
+        leer: 'No messages yet.', eingabe: 'Message', bald: 'Sending comes with the next step. This version sets up the page and the admin board.',
+        tPers: 'Character', tLeben: 'Life', tWissen: 'Knowledge', tLeute: 'People', tMem: 'Memory', tVerh: 'Behaviour', tModell: 'Model and voice',
+        name: 'Name', typ: 'Kind', typFigur: 'Character (may invent)', typSelbst: 'Myself (answers like me)',
+        kern: 'Core', kernH: 'Who is this, in a few sentences.', vorgeschichte: 'Background', vorgeschichteH: 'Life so far.', wesen: 'Nature', wesenH: 'Temper, strengths, quirks.',
+        sprechweise: 'Way of speaking', sprechweiseH: 'Words, sentence length, dialect.', beziehung: 'Relationship', beziehungH: 'How you two relate.', regeln: 'Rules', regelnH: 'What always applies.',
+        wuensche: 'Wishes', wuenscheH: 'What you would like to see.', tabus: 'Taboos', tabusH: 'What must never come up.', stopp: 'Stop word', stoppH: 'This word ends the current scene or topic.',
+        wochenplan: 'Weekly plan', wochenplanH: 'What happens on which day.', boegen: 'Storylines', boegenH: 'Stories with a beginning and an end. Note what has been told.', bogenNeu: 'Add storyline', titel: 'Title', stand: 'Told so far', weiter: 'Next twist',
+        wissenH: 'Topics this companion knows about. “Always send” goes with every message.', wissenNeu: 'Add topic', immer: 'Always send', text: 'Text',
+        leuteH: 'People this companion knows.', leuteHSelbst: 'People in your life that your own companion knows.', leuteNeu: 'Add person', rolle: 'Who is this', notiz: 'Notes',
+        zus: 'Summary', zusH: 'What happened so far, in short.', memH: 'Single memories. Only released ones are used.', memNeu: 'Add memory', art: 'Kind', fakt: 'Fact', album: 'Album', datum: 'Date', stich: 'Keywords', gewicht: 'Weight (1 to 5)', frei: 'Released',
+        erfinden: 'May invent', vergisst: 'May forget', meldet: 'Writes first', schmollt: 'May sulk',
+        gWesen: 'Nature', gVerhalten: 'Behaviour', gEigen: 'Own sliders', stufe: 'Step {n} of 5', satz: 'Sentence for this step', satzH: 'This sentence goes to the model when the slider is on this step.',
+        reglerNeu: 'Add own slider', reglerName: 'Slider name',
+        r_zurueck: 'reserved ↔ adoring', r_frech: 'gentle ↔ cheeky', r_albern: 'serious ↔ silly', r_eigen: 'yielding ↔ stubborn', r_schmollen: 'calm ↔ sulky',
+        r_laenge: 'short ↔ long messages', r_haeufig: 'rarely ↔ often writes first', r_vergesslich: 'remembers ↔ forgets', r_emojis: 'no ↔ many emojis', r_dialekt: 'standard ↔ dialect',
+        zdr: 'Zero Data Retention (ZDR)', zdrH: 'Sent with every request: only providers that do not store data may answer. If none offers this model, you get an error, nothing is switched. Off does not override a ZDR setting in your OpenRouter account.', stModell: 'Model', stAnbieter: 'Provider', stAnbieterW: 'OpenRouter; the provider behind it is shown after an answer', stZdrAn: 'on, required with every request', stZdrAus: 'off (not required by this companion)', stKein: 'none chosen', aendern: 'Change', stimme: 'Voice', stimmeH: 'Speech output comes later.',
+        weg: 'Remove', sicher: 'Tap again to remove', wegPerson: 'Delete this companion', wegPersonSicher: 'Tap again: delete “{n}” and everything in it', gespeichert: 'Saved on this device.'
+    },
+    de: {
+        sub: 'Companions', admin: 'Admin-Board', adminSub: 'Admin-Board', personen: 'Companions', neu: 'Neu', chat: 'Zum Chat',
+        modell: 'Modell', modellWahl: 'Modell wählen', modellLaden: 'Modellliste laden', modellHand: 'Modell-ID (OpenRouter)', modellFehler: 'Modellliste nicht geladen: {e}',
+        keyL: 'OpenRouter API-Schlüssel', keyH: 'Derselbe wie im Dashboard. Er bleibt nur in diesem Browser.', keySpeichern: 'Schlüssel speichern', keyDa: 'API-Schlüssel ist hinterlegt.',
+        online: 'Companions nutzen nur Cloud-Modelle. „Online erlauben“ ist aus, es wird nichts gesendet.', onlineAn: 'Online erlauben', onlineH: 'Der Schalter gilt für die ganze App.',
+        leer: 'Noch keine Nachrichten.', eingabe: 'Nachricht', bald: 'Das Senden kommt mit dem nächsten Schritt. Diese Fassung richtet Seite und Admin-Board ein.',
+        tPers: 'Persönlichkeit', tLeben: 'Leben', tWissen: 'Wissen', tLeute: 'Personen', tMem: 'Gedächtnis', tVerh: 'Verhalten', tModell: 'Modell und Stimme',
+        name: 'Name', typ: 'Art', typFigur: 'Figur (darf erfinden)', typSelbst: 'Ich selbst (antwortet wie ich)',
+        kern: 'Kern', kernH: 'Wer ist das, in wenigen Sätzen.', vorgeschichte: 'Vorgeschichte', vorgeschichteH: 'Das Leben bisher.', wesen: 'Wesen', wesenH: 'Gemüt, Stärken, Eigenheiten.',
+        sprechweise: 'Sprechweise', sprechweiseH: 'Wörter, Satzlänge, Dialekt.', beziehung: 'Beziehung', beziehungH: 'Wie ihr zueinander steht.', regeln: 'Regeln', regelnH: 'Was immer gilt.',
+        wuensche: 'Wünsche', wuenscheH: 'Was du dir wünschst.', tabus: 'Tabus', tabusH: 'Was nie vorkommen darf.', stopp: 'Stoppwort', stoppH: 'Dieses Wort beendet die laufende Szene oder das Thema.',
+        wochenplan: 'Wochenplan', wochenplanH: 'Was an welchem Tag passiert.', boegen: 'Handlungsbögen', boegenH: 'Geschichten mit Anfang und Ende. Halte fest, was schon erzählt ist.', bogenNeu: 'Handlungsbogen hinzufügen', titel: 'Titel', stand: 'Schon erzählt', weiter: 'Nächste Wendung',
+        wissenH: 'Themen, die dieser Companion kennt. „Immer mitschicken“ geht mit jeder Nachricht.', wissenNeu: 'Thema hinzufügen', immer: 'Immer mitschicken', text: 'Text',
+        leuteH: 'Menschen, die dieser Companion kennt.', leuteHSelbst: 'Menschen aus deinem Leben, die dein eigener Companion kennt.', leuteNeu: 'Person hinzufügen', rolle: 'Wer ist das', notiz: 'Notizen',
+        zus: 'Zusammenfassung', zusH: 'Was bisher war, in Kürze.', memH: 'Einzelne Erinnerungen. Nur freigegebene werden genutzt.', memNeu: 'Erinnerung hinzufügen', art: 'Art', fakt: 'Fakt', album: 'Album', datum: 'Datum', stich: 'Stichwörter', gewicht: 'Gewicht (1 bis 5)', frei: 'Freigegeben',
+        erfinden: 'Darf erfinden', vergisst: 'Darf vergessen', meldet: 'Meldet sich von selbst', schmollt: 'Darf schmollen',
+        gWesen: 'Wesen', gVerhalten: 'Verhalten', gEigen: 'Eigene Regler', stufe: 'Stufe {n} von 5', satz: 'Satz für diese Stufe', satzH: 'Dieser Satz geht ans Modell, wenn der Regler auf dieser Stufe steht.',
+        reglerNeu: 'Eigenen Regler hinzufügen', reglerName: 'Name des Reglers',
+        r_zurueck: 'zurückhaltend ↔ anhimmelnd', r_frech: 'sanft ↔ frech', r_albern: 'ernst ↔ albern', r_eigen: 'nachgiebig ↔ eigensinnig', r_schmollen: 'gelassen ↔ schmollend',
+        r_laenge: 'kurze ↔ lange Nachrichten', r_haeufig: 'selten ↔ oft von selbst', r_vergesslich: 'merkt sich ↔ vergisst', r_emojis: 'keine ↔ viele Emojis', r_dialekt: 'Hochdeutsch ↔ Dialekt',
+        zdr: 'Zero Data Retention (ZDR)', zdrH: 'Geht mit jeder Anfrage mit: nur Anbieter, die nichts speichern, dürfen antworten. Bietet keiner das Modell so an, gibt es eine Fehlermeldung, es wird nichts gewechselt. „Aus“ hebt eine ZDR-Vorgabe in deinem OpenRouter-Konto nicht auf.', stModell: 'Modell', stAnbieter: 'Anbieter', stAnbieterW: 'OpenRouter; wer dahinter antwortet, steht nach einer Antwort hier', stZdrAn: 'an, wird mit jeder Anfrage verlangt', stZdrAus: 'aus (von diesem Companion nicht verlangt)', stKein: 'keins gewählt', aendern: 'Ändern', stimme: 'Stimme', stimmeH: 'Die Sprachausgabe kommt später.',
+        weg: 'Entfernen', sicher: 'Nochmal tippen zum Entfernen', wegPerson: 'Diesen Companion löschen', wegPersonSicher: 'Nochmal tippen: „{n}“ mit allem löschen', gespeichert: 'Auf diesem Gerät gespeichert.'
+    }
+};
+export const t = (k, v) => Heinz.t(D, k, v);
