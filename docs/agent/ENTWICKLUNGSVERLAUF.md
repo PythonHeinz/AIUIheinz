@@ -2479,6 +2479,6 @@ Rückmeldung nach Handytest (Pixel, 03.12.):
 - „Person kopieren“ im Admin-Board gibt dasselbe Format aus, das „Übernehmen“ liest (ohne Modell, ZDR, Stimme, „Im Chat zeigen“, Archiv). Leere Angaben überschreiben beim Einfügen nichts.
 
 ## 15.12.2026 – AIUIheinz-Companion: Temperatur und Nachdenken (Wunsch aus der Analyse)
-- Admin-Board, „Modell und Stimme“, je Companion: Temperatur (leer = Standard, 0 bis 2, Komma erlaubt; Ungültiges wird nicht gesendet) und Nachdenken (Standard / Aus). Nur Gesetztes geht mit: `temperature`, `reasoning: {effort: 'none'}`. ZDR unverändert.
+- Admin-Board, „Modell und Stimme“, je Companion: Temperatur (Regler 0 bis 2 in Zehnteln mit Knopf „Standard“, auf Wunsch des Entwicklers statt Zahlenfeld) und Nachdenken (Standard / Aus). Nur Gesetztes geht mit: `temperature`, `reasoning: {effort: 'none'}`. ZDR unverändert.
 - Geprüft: DeepSeek selbst ignoriert die Temperatur bei aktivem Nachdenken (api-docs.deepseek.com/guides/thinking_mode); andere Unteranbieter nicht belegt. Laut OpenRouter-Endpunktliste (gespeicherter Stand 27.10.2026) nennen alle Anbieter von V4.1 Flash beide Parameter; ohne `require_parameters` ändert sich die Anbieterwahl nicht (nicht am echten Dienst geprüft).
 - Nur simuliert getestet.

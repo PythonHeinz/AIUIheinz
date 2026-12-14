@@ -56,6 +56,15 @@ function regler(c, r, i) {
         (r.key ? '' : '<button class="pill cp-klein" type="button" data-weg="regler" data-i="' + i + '">' + t('weg') + '</button>') + '</div>';
 }
 
+/* Temperatur: Regler 0 bis 2; leer = Standard des Anbieters (nichts wird mitgeschickt), Regler steht dann in der Mitte. */
+const tempText = (w) => (w === null ? t('tempStd') : w.toFixed(1).replace('.', t('komma')));
+function temperaturRegler(c) {
+    const w = M.temperatur(c.temperatur);
+    return '<div class="slidercard" id="ad-temp"><div class="sc-top"><b>' + t('temp') + '</b><output>' + tempText(w) + '</output></div>' +
+        '<div class="cp-regler"><input type="range" min="0" max="2" step="0.1" value="' + (w === null ? 1 : w) + '" aria-label="' + t('temp') + '" data-pfad="temperatur"></div>' +
+        '<button class="pill cp-klein" type="button" id="ad-temp-std">' + t('tempStd') + '</button></div><small class="help">' + t('tempH') + '</small>';
+}
+
 const SEITEN = {
     tPers: (c) => (c.id === M.ICH ? '<div class="notice"><span>' + t('ichH') + '</span></div>' : '') + zeile(c, 'name', t('name')) + schalter(c, 'imChat', t('imChat')) + '<small class="help" id="ad-voll">' + t('imChatH', { n: M.belegt(M.lesen()) }) + '</small>' +
         '<h3 class="caps">' + t('einf') + '</h3><small class="help">' + t('einfH') + '</small><button class="pill cp-klein" type="button" id="ad-anweisung">' + t('einfKopie') + '</button> <button class="pill cp-klein" type="button" id="ad-ausgeben">' + t('ausKopie') + '</button><textarea class="inp cp-satz" rows="3" id="ad-json" aria-label="' + t('einfFeld') + '" placeholder="' + t('einfFeld') + '"></textarea><button class="pill cp-klein" type="button" id="ad-ablage">' + t('einfAblage') + '</button> <button class="pill cp-klein" type="button" id="ad-uebernehmen">' + t('einfOk') + '</button><small class="help" id="ad-einf-stand"></small>' +
@@ -75,7 +84,7 @@ const SEITEN = {
     tVerh: (c) => M.SCHALTER.filter((k) => !(c.id === M.ICH && k === 'erfinden')).map((k) => schalter(c, 'schalter.' + k, t(k)) + (k === 'bleibt' ? '<small class="help">' + t('bleibtH') + '</small>' : '')).join('') + '<small class="help">' + t('satzH') + '</small>' +
         ['wesen', 'verhalten', 'eigen'].map((g) => '<h3 class="caps">' + t(g === 'wesen' ? 'gWesen' : g === 'verhalten' ? 'gVerhalten' : 'gEigen') + '</h3>' + c.regler.map((r, i) => (r.gruppe === g ? regler(c, r, i) : '')).join('')).join('') +
         '<label class="fld">' + t('reglerName') + '<input class="inp" id="ad-regler-name" autocomplete="off"></label>' + plus('regler', t('reglerNeu')),
-    tModell: (c) => zeile(c, 'modell', t('modellHand')) + schalter(c, 'zdr', t('zdr')) + '<small class="help">' + t('zdrH') + '</small>' + zeile(c, 'temperatur', t('temp'), t('tempH')) + wahl(c, 'nachdenken', t('denken'), [['', t('denkenStd')], ['aus', t('denkenAus')]]) + '<small class="help">' + t('denkenH') + '</small>' + zeile(c, 'stimme', t('stimme'), t('stimmeH'))
+    tModell: (c) => zeile(c, 'modell', t('modellHand')) + schalter(c, 'zdr', t('zdr')) + '<small class="help">' + t('zdrH') + '</small>' + temperaturRegler(c) + wahl(c, 'nachdenken', t('denken'), [['', t('denkenStd')], ['aus', t('denkenAus')]]) + '<small class="help">' + t('denkenH') + '</small>' + zeile(c, 'stimme', t('stimme'), t('stimmeH'))
 };
 
 const NEU = {
@@ -165,6 +174,7 @@ document.querySelector('.cp').addEventListener('click', async (e) => {
         await M.aendern((d) => { V.uebernehmen(M.finde(d, id), j); }); male(); $('ad-stand').textContent = t('einfFertig');
         if (j.unvollstaendig) $('ad-einf-stand').textContent = t('einfTeil');
     }
+    else if (b.id === 'ad-temp-std') { await M.aendern((d) => { M.finde(d, id).temperatur = ''; }); male(); }
     else if (b.id === 'ad-vergessen') {
         if (!sicher(b, t('vergessenSicher', { n: person().name }))) return;
         await M.vergessen(id); male(); $('ad-stand').textContent = t('vergessenFertig');
@@ -194,6 +204,7 @@ $('ad-inhalt').addEventListener('input', async (e) => {
     if (pfad === 'imChat' && wert && M.belegt(M.lesen()) >= M.MAX_IM_CHAT) { el.checked = false; $('ad-voll').textContent = t('imChatVoll'); return; }
     await M.aendern((d) => { setzen(M.finde(d, id), pfad, wert); });
     if (pfad === 'imChat') { $('ad-voll').textContent = t('imChatH', { n: M.belegt(M.lesen()) }); leiste(); return; }
+    if (pfad === 'temperatur') { el.closest('.slidercard').querySelector('output').textContent = tempText(wert); return; }
     if (el.type === 'range') {      // nur die Karte nachziehen, der Regler bleibt unter dem Finger
         const i = Number(pfad.split('.')[1]), karteEl = el.closest('.slidercard'), satz = karteEl.querySelector('.cp-lese'), neuPfad = 'regler.' + i + '.saetze.' + (wert - 1);
         karteEl.querySelector('output').textContent = stufenText(wert);
