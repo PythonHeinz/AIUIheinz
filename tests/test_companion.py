@@ -284,6 +284,25 @@ class CompanionPageTests(unittest.TestCase):
         self.assertEqual(karte.locator('.cp-stufe').count(), 0); self.assertEqual(self.value(pg, 'regler.0.saetze.1'), 'Zweite Stufe')
         self.check(ctx)
 
+    def test_person_copied_as_json_can_be_pasted_into_another(self):
+        ctx, pg = self.page('/tools/companion/admin.html#figur1')
+        ctx.grant_permissions(['clipboard-read', 'clipboard-write'])
+        holen = "async (id) => { const m = await import('/tools/companion/mod/daten.js'), d = m.lesen(); return id ? m.finde(d, id) : m.finde(d, d.aktiv); }"
+        pg.wait_for_selector('#ad-ausgeben')
+        pg.evaluate("""async () => { const m = await import('/tools/companion/mod/daten.js'); await m.aendern((d) => { const c = m.finde(d, 'figur1');
+            c.name = 'Testfigur'; c.felder.kern = 'Platzhalterkern'; c.woche.mo = 'Montag'; c.modell = 'x/y'; c.schalter.bleibt = false; c.regler[1].stufe = 5; c.regler[1].saetze[4] = 'fuenf';
+            c.regler.push({ gruppe: 'eigen', name: 'Eigen', stufe: 2, saetze: ['1', '2', '3', '4', '5'] }); c.personen = [{ name: 'Person X', rolle: 'R', notiz: '' }];
+            c.gedaechtnis = { zusammenfassung: 'Z', eintraege: [{ art: 'fakt', datum: '2026-01-01', text: 'Merksatz', stich: '', gewicht: '4', frei: true }] }; }); }""")
+        pg.reload(); pg.click('#ad-ausgeben'); pg.wait_for_function("document.querySelector('#ad-ausgeben').textContent.startsWith('Copied')")
+        alt = pg.evaluate(holen, 'figur1')
+        pg.click('#ad-neu'); pg.click('#ad-ablage'); pg.click('#ad-uebernehmen'); pg.click('#ad-uebernehmen')
+        pg.wait_for_function("document.querySelector('#ad-stand').textContent === 'Applied.'")
+        neu = pg.evaluate(holen, None)
+        for k in ('name', 'felder', 'woche', 'personen', 'gedaechtnis', 'schalter', 'regler'):
+            self.assertEqual(neu[k], alt[k], k)
+        self.assertEqual(neu['modell'], '')
+        self.check(ctx)
+
     def test_person_from_pasted_json(self):
         ctx, pg = self.page('/tools/companion/admin.html#figur1')
         pg.wait_for_selector('#ad-json')

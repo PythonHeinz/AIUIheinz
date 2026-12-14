@@ -58,7 +58,7 @@ function regler(c, r, i) {
 
 const SEITEN = {
     tPers: (c) => (c.id === M.ICH ? '<div class="notice"><span>' + t('ichH') + '</span></div>' : '') + zeile(c, 'name', t('name')) + schalter(c, 'imChat', t('imChat')) + '<small class="help" id="ad-voll">' + t('imChatH', { n: M.belegt(M.lesen()) }) + '</small>' +
-        '<h3 class="caps">' + t('einf') + '</h3><small class="help">' + t('einfH') + '</small><button class="pill cp-klein" type="button" id="ad-anweisung">' + t('einfKopie') + '</button><textarea class="inp cp-satz" rows="3" id="ad-json" aria-label="' + t('einfFeld') + '" placeholder="' + t('einfFeld') + '"></textarea><button class="pill cp-klein" type="button" id="ad-ablage">' + t('einfAblage') + '</button> <button class="pill cp-klein" type="button" id="ad-uebernehmen">' + t('einfOk') + '</button><small class="help" id="ad-einf-stand"></small>' +
+        '<h3 class="caps">' + t('einf') + '</h3><small class="help">' + t('einfH') + '</small><button class="pill cp-klein" type="button" id="ad-anweisung">' + t('einfKopie') + '</button> <button class="pill cp-klein" type="button" id="ad-ausgeben">' + t('ausKopie') + '</button><textarea class="inp cp-satz" rows="3" id="ad-json" aria-label="' + t('einfFeld') + '" placeholder="' + t('einfFeld') + '"></textarea><button class="pill cp-klein" type="button" id="ad-ablage">' + t('einfAblage') + '</button> <button class="pill cp-klein" type="button" id="ad-uebernehmen">' + t('einfOk') + '</button><small class="help" id="ad-einf-stand"></small>' +
         wahl(c, 'sprache', t('spracheL'), [['native', t('spNative')], ['de', 'Deutsch'], ['en', 'English']]) +
         M.PERSOENLICHKEIT.map((k) => (k === 'stopp' ? zeile : feld)(c, 'felder.' + k, t(k), t(k + 'H'))).join('') +
         '<button class="pill cp-plus" type="button" id="ad-ablegen">' + t(c.archiv ? 'archivHolen' : 'insArchiv') + '</button><small class="help">' + t(c.archiv ? 'archivHolenH' : 'insArchivH') + '</small>' +
@@ -153,6 +153,7 @@ document.querySelector('.cp').addEventListener('click', async (e) => {
     }
     else if (b.id === 'ad-neu') { const c = M.neu('figur', 'Companion'); await M.aendern((d) => { d.liste.push(c); d.aktiv = c.id; }); id = c.id; reiter = 'tPers'; history.replaceState(null, '', '#' + id); male(); }
     else if (b.id === 'ad-anweisung') { await Heinz.copy(V.ANWEISUNG); b.textContent = t('einfKopiert'); }
+    else if (b.id === 'ad-ausgeben') { const s = V.ausgeben(person()); await Heinz.copy(s); b.textContent = t('ausKopiert', { n: s.length }); }
     else if (b.id === 'ad-ablage') {
         try { $('ad-json').value = await navigator.clipboard.readText(); neuerText(); }
         catch (er) { $('ad-einf-stand').textContent = t('einfKeinZugriff'); }

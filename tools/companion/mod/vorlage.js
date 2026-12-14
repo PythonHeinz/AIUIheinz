@@ -100,6 +100,17 @@ function setzeRegler(r, q) {
     (Array.isArray(q.saetze) ? q.saetze : []).slice(0, 5).forEach((s, i) => { if (txt(s)) r.saetze[i] = txt(s); });
 }
 
+/* Ausgabe im selben Format wie beim Einfügen. Modell, ZDR, Stimme, „Im Chat zeigen“ und Archiv gehören nicht zur Person und fehlen. */
+export function ausgeben(c) {
+    const stufen = (r) => ({ stufe: r.stufe, saetze: r.saetze });
+    return JSON.stringify({
+        name: c.name, sprache: c.sprache, felder: c.felder, woche: c.woche, wochenplan: c.wochenplan, boegen: c.boegen,
+        wissen: c.wissen.filter((w) => w.text), personen: c.personen, gedaechtnis: c.gedaechtnis, schalter: c.schalter,
+        regler: Object.fromEntries(c.regler.filter((r) => r.key).map((r) => [r.key, stufen(r)])),
+        eigene_regler: c.regler.filter((r) => !r.key).map((r) => Object.assign({ name: r.name }, stufen(r)))
+    }, null, 1);
+}
+
 export function uebernehmen(c, j) {
     if (txt(j.name)) c.name = txt(j.name);
     if (['de', 'en', 'native'].includes(j.sprache)) c.sprache = j.sprache;

@@ -2474,3 +2474,6 @@ Rückmeldung nach Handytest (Pixel, 03.12.):
 - Regler: „Alle 5 Stufen“ klappt die Sätze auf, aktive Stufe hervorgehoben, Antippen bearbeitet.
 - Chatseite: Kopierknopf unter jeder Nachricht (wie Heinz Chat) und in der Kopfzeile für die ganze Unterhaltung (wie Heinz Dashboard).
 - Neuer Strang AIUIheinz-Companion-Analyse in `STAND.md` eingetragen.
+
+## 14.12.2026 – AIUIheinz-Companion: Person als JSON kopieren (Rückmeldung 23:23)
+- „Person kopieren“ im Admin-Board gibt dasselbe Format aus, das „Übernehmen“ liest (ohne Modell, ZDR, Stimme, „Im Chat zeigen“, Archiv). Leere Angaben überschreiben beim Einfügen nichts.
