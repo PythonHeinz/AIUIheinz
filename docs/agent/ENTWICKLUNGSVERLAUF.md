@@ -2458,4 +2458,4 @@ Rückmeldung nach Handytest (Pixel, 03.12.):
 
 ## 14.12.2026 – AIUIheinz-Companion: Einfügefeld bei langem Text (Rückmeldung 21:30)
 - Am Handy kam ein langes JSON nur bis etwa 20 000 Zeichen im Feld an (Grenze vermutlich Zwischenablage oder Tastatur, nicht geprüft).
-- Neu: „Datei wählen“; abgeschnittenes JSON wird bis zur letzten vollständigen Angabe übernommen, mit Hinweis. Anweisung verlangt kompaktes JSON in der Du-Form.
+- Neu: „Aus Zwischenablage einfügen“ mit Zeichenzahl (kein Dateiweg, Wunsch 21:33); abgeschnittenes JSON wird bis zur letzten vollständigen Angabe übernommen, mit Hinweis. Anweisung verlangt kompaktes JSON in der Du-Form.

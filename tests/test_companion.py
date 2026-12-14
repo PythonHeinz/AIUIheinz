@@ -213,8 +213,11 @@ class CompanionPageTests(unittest.TestCase):
     def test_cut_off_json_is_applied_as_far_as_it_goes(self):
         ctx, pg = self.page('/tools/companion/admin.html#figur1')
         pg.fill('#ad-json', '{"name": kaputt}'); pg.click('#ad-uebernehmen'); self.assertIn('No readable JSON', pg.inner_text('#ad-einf-stand'))
-        pg.set_input_files('#ad-datei', files=[{'name': 'p.json', 'mimeType': 'application/json', 'buffer': b'{"name":"Aus Datei"}'}])
-        pg.wait_for_function("document.querySelector('#ad-json').value.includes('Aus Datei')"); self.assertEqual(pg.inner_text('#ad-einf-stand'), '')
+        ctx.grant_permissions(['clipboard-read', 'clipboard-write'])
+        lang = '{"name":"Aus Ablage","wochenplan":"' + 'x' * 30000 + '"}'
+        pg.evaluate('(t) => navigator.clipboard.writeText(t)', lang)
+        pg.click('#ad-ablage'); pg.wait_for_function('(n) => document.querySelector("#ad-json").value.length === n', arg=len(lang))
+        self.assertIn(str(len(lang)), pg.inner_text('#ad-einf-stand'))
         pg.fill('#ad-json', '{"name":"Testfigur","felder":{"kern":"K",},"regler":{"schmollen":{"stufe":4,"saetze":["a","b","c","d","e"]')
         pg.click('#ad-uebernehmen'); pg.click('#ad-uebernehmen')
         pg.wait_for_function("document.querySelector('#ad-einf-stand').textContent.includes('cut off')")

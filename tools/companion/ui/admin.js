@@ -35,7 +35,7 @@ function regler(c, r, i) {
 
 const SEITEN = {
     tPers: (c) => (c.id === M.ICH ? '<div class="notice"><span>' + t('ichH') + '</span></div>' : '') + zeile(c, 'name', t('name')) + schalter(c, 'imChat', t('imChat')) + '<small class="help" id="ad-voll">' + t('imChatH', { n: M.imChat(M.lesen()).length }) + '</small>' +
-        '<h3 class="caps">' + t('einf') + '</h3><small class="help">' + t('einfH') + '</small><button class="pill cp-klein" type="button" id="ad-anweisung">' + t('einfKopie') + '</button><textarea class="inp cp-satz" rows="3" id="ad-json" aria-label="' + t('einfFeld') + '" placeholder="' + t('einfFeld') + '"></textarea><label class="pill cp-klein">' + t('einfDatei') + '<input type="file" id="ad-datei" accept=".json,.txt,.md,application/json,text/plain" hidden></label> <button class="pill cp-klein" type="button" id="ad-uebernehmen">' + t('einfOk') + '</button><small class="help" id="ad-einf-stand"></small>' +
+        '<h3 class="caps">' + t('einf') + '</h3><small class="help">' + t('einfH') + '</small><button class="pill cp-klein" type="button" id="ad-anweisung">' + t('einfKopie') + '</button><textarea class="inp cp-satz" rows="3" id="ad-json" aria-label="' + t('einfFeld') + '" placeholder="' + t('einfFeld') + '"></textarea><button class="pill cp-klein" type="button" id="ad-ablage">' + t('einfAblage') + '</button> <button class="pill cp-klein" type="button" id="ad-uebernehmen">' + t('einfOk') + '</button><small class="help" id="ad-einf-stand"></small>' +
         wahl(c, 'sprache', t('spracheL'), [['native', t('spNative')], ['de', 'Deutsch'], ['en', 'English']]) +
         M.PERSOENLICHKEIT.map((k) => (k === 'stopp' ? zeile : feld)(c, 'felder.' + k, t(k), t(k + 'H'))).join('') +
         '<button class="pill cp-plus" type="button" id="ad-vergessen">' + t('vergessen') + '</button><small class="help">' + t('vergessenH') + '</small>' +
@@ -85,6 +85,10 @@ document.querySelector('.cp').addEventListener('click', async (e) => {
     else if (b.dataset.reiter) { reiter = b.dataset.reiter; male(); }
     else if (b.id === 'ad-neu') { const c = M.neu('figur', 'Companion'); await M.aendern((d) => { d.liste.push(c); d.aktiv = c.id; }); id = c.id; reiter = 'tPers'; history.replaceState(null, '', '#' + id); male(); }
     else if (b.id === 'ad-anweisung') { await Heinz.copy(V.ANWEISUNG); b.textContent = t('einfKopiert'); }
+    else if (b.id === 'ad-ablage') {
+        try { $('ad-json').value = await navigator.clipboard.readText(); neuerText(); }
+        catch (er) { $('ad-einf-stand').textContent = t('einfKeinZugriff'); }
+    }
     else if (b.id === 'ad-uebernehmen') {
         const j = V.lese($('ad-json').value);
         if (!j) { $('ad-einf-stand').textContent = t('einfFehler'); return; }
@@ -112,12 +116,7 @@ document.querySelector('.cp').addEventListener('click', async (e) => {
     }
 });
 // neuer Text im Einfügefeld: alte Meldung und angefangene Bestätigung zurücksetzen
-function neuerText() { const b = $('ad-uebernehmen'); delete b.dataset.sicher; b.textContent = t('einfOk'); $('ad-einf-stand').textContent = ''; }
-$('ad-inhalt').addEventListener('change', async (e) => {
-    const datei = e.target.id === 'ad-datei' && e.target.files[0];
-    if (!datei) return;
-    $('ad-json').value = await datei.text(); e.target.value = ''; neuerText();
-});
+function neuerText() { const b = $('ad-uebernehmen'); delete b.dataset.sicher; b.textContent = t('einfOk'); $('ad-einf-stand').textContent = $('ad-json').value ? t('einfZeichen', { n: $('ad-json').value.length }) : ''; }
 $('ad-inhalt').addEventListener('input', async (e) => {
     const el = e.target, pfad = el.dataset.pfad;
     if (el.id === 'ad-json') return neuerText();
