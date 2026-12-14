@@ -23,7 +23,8 @@ Kachel **Companions** unter Tools und Eintrag **Companion Admin-Board** unter Se
 5. **Gedächtnis-Lauf:** etwa alle 20 Nachrichten mit einem billigen Modell; Einträge ansehen, ändern, löschen; bei Gesprächspartnern mit „keine Erfindungen“ erst nach Freigabe übernehmen.
 6. **Nachhol-Meldungen:** beim Öffnen die Pause berechnen, Anzahl per Code (unter 6 h: 0, 1 Tag: 1, 3 Tage: bis 5, etwas Zufall, nachts Ruhe), ein API-Aufruf, mit Zeitstempeln speichern.
 7. **Stimme:** Sprachausgabe über OpenRouter testen (nur auf Wunsch, nach Prüfung der Anbieterdoku).
-8. Später: Bilder, Mitteilungen.
+8. **Ausbaustufe 2, Bilder:** der Gesprächspartner schickt Bilder. Das Sprachmodell liefert Nachricht plus Bildbeschreibung, ein Bildmodell erzeugt das Bild mit Referenzbildern (nur erfundene Personen und Orte). Tageslimit und Kosten anzeigen. Eigene Bildmodelle (LoRA) erst später. Beim Hochladen eigener Fotos Aufnahmeort und Metadaten entfernen. Im Gerüst Bildfelder und Bildanzeige im Chat vorsehen (noch nicht gebaut).
+9. Später: Mitteilungen.
 
 ## Daten je Gesprächspartner (ein Ordner, nur auf dem Gerät)
 `persona.md`, `wissen/` (mit `aktuell.md`, wird immer mitgeschickt), `gedaechtnis.json` (Fakten, Zusammenfassung, Album mit Typ, Datum, Inhalt, Stichwörtern, Gewicht), `chat.json` (Nachrichten mit Zeitstempel), `zustand.json` (zuletzt aktiv, Stimmung, Nähe-Stufe).
@@ -52,3 +53,4 @@ Modul 1 und 2 stehen als Gerüst; Speichern auf dem Gerät (`heinz_companion`) i
 
 **ZDR (Entwickler 14.12.2026, 20:00):** abschaltbarer Schalter je Companion (Standard an), je Anfrage gesetzt (`provider.zdr`, `mod/daten.js` `anfrage`), sichtbare Anzeige von Modell, Anbieter und ZDR-Status auf der Chatseite. **Kein stiller Wechsel:** keine Ersatzmodelle, kein erneutes Senden ohne ZDR. Beim Senden den antwortenden Unteranbieter anzeigen (Feld der Antwort an der Anbieterdoku prüfen; `HeinzProviders.chat` kann den Zusatzparameter eventuell noch nicht, Änderung dort ist Fundament).
 
+Gibt es mit ZDR keinen Anbieter, **fragt die Seite nach** (nie still ohne ZDR senden). Im OpenRouter-Konto ZDR nicht global erzwingen, sonst wirkt das Abschalten je Gesprächspartner nicht.
