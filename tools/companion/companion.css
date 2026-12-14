@@ -21,6 +21,24 @@
 .cp textarea.inp { height: auto; min-height: 96px; padding: 10px 12px; line-height: 1.45; resize: vertical; }
 .cp textarea.cp-satz { min-height: 62px; }
 .cp .slidercard { margin-top: 10px; }
+/* Marke in der Mitte = Standardstufe 3 */
+.cp-regler { position: relative; }
+.cp-regler::before { content: ""; position: absolute; left: calc(50% - 1.5px); top: 50%; width: 3px; height: 20px; margin-top: -10px; border-radius: 2px; background: var(--sub); }
+.cp-regler input[type=range] { position: relative; touch-action: pan-y; }
+/* Lesekarten: Wischen scrollt, erst Antippen öffnet das Bearbeitungsblatt */
+.cp-lese { position: relative; display: block; width: 100%; box-sizing: border-box; margin-top: 10px; padding: 10px 40px 10px 12px; text-align: left; font: inherit; color: var(--txt); background: var(--card); border: 1px solid var(--ol); border-radius: 14px; cursor: pointer; }
+.cp-lese .help { display: block; }
+.cp-lese .pv { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; margin-top: 4px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: .9rem; line-height: 1.45; }
+.cp-lese .pv.leer { color: var(--muted); }
+.cp-lese > .i { position: absolute; top: 12px; right: 12px; color: var(--sub); }
+.cp-lese.ok { border-color: var(--green); }
+.cp-ok { display: block; margin-top: 6px; font-style: normal; font-size: .8rem; font-weight: 600; color: var(--green); }
+.cp-editor { position: fixed; left: 0; right: 0; top: 0; height: 100dvh; z-index: 80; display: flex; flex-direction: column; gap: 10px; box-sizing: border-box; padding: 10px 12px max(12px, env(safe-area-inset-bottom)); background: var(--bg); overscroll-behavior: contain; }
+.cp-editor[hidden] { display: none; }
+.cp-ed-kopf { display: flex; align-items: center; gap: 8px; flex: none; }
+.cp-ed-kopf h3 { flex: 1; min-width: 0; margin: 0; font-size: 1rem; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cp-ed-ok { background: var(--pri); border-color: var(--pri); color: var(--bg); font-weight: 600; }
+.cp-editor textarea.inp { flex: 1; min-height: 0; margin: 0; resize: none; font-size: 1.05rem; line-height: 1.5; overscroll-behavior: contain; }
 .cp .slidercard .sc-top output { font-size: .8rem; color: var(--sub); }
 .cp h3.caps { margin: 22px 0 4px; }
 .cp-karte { border: 1px solid var(--line); border-radius: 18px; padding: 2px 14px 14px; margin-top: 12px; }

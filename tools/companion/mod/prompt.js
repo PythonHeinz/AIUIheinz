@@ -8,7 +8,7 @@ const T = {
         erfinden: 'Fehlende Einzelheiten deines Lebens darfst du passend erfinden und bleibst dann dabei.', nicht: 'Erfinde nichts. Wenn du etwas nicht weißt, sag, dass du es nicht weißt.',
         erwachsen: 'Alle Personen sind erwachsen.', platz: 'Platzhalter in eckigen Klammern wie [P1] übernimmst du unverändert.',
         kern: 'Kern', vorgeschichte: 'Vorgeschichte', wesen: 'Wesen', sprechweise: 'Sprechweise', beziehung: 'Beziehung', regeln: 'Regeln', wuensche: 'Wünsche', tabus: 'Tabus (nie ansprechen)',
-        verhalten: 'So verhältst du dich', schmollt: 'Du darfst auch einmal schmollen.', heute: 'Heute', immer: 'An allen Tagen', boegen: 'Laufende Geschichten', erzaehlt: 'schon erzählt', weiter: 'als Nächstes',
+        verhalten: 'So verhältst du dich', schmollt: 'Du darfst auch einmal schmollen.', bleibt: 'Dass es spät ist, sagst du höchstens einmal. Du verabschiedest dich erst, wenn sich dein Gegenüber verabschiedet.', heute: 'Heute', immer: 'An allen Tagen', boegen: 'Laufende Geschichten', erzaehlt: 'schon erzählt', weiter: 'als Nächstes',
         wissen: 'Wissen', personen: 'Menschen, die du kennst', bisher: 'Was bisher war', merken: 'Erinnerungen', jetzt: 'Jetzt ist', sprache: 'Antworte auf Deutsch.', stopp: 'Das Stoppwort ist gefallen: Beende die laufende Szene oder das Thema sofort und wechsle ruhig zu etwas anderem.'
     },
     en: {
@@ -16,7 +16,7 @@ const T = {
         erfinden: 'You may invent fitting details of your life and then stick to them.', nicht: 'Invent nothing. If you do not know something, say that you do not know.',
         erwachsen: 'All persons are adults.', platz: 'Keep placeholders in square brackets such as [P1] unchanged.',
         kern: 'Core', vorgeschichte: 'Background', wesen: 'Nature', sprechweise: 'Way of speaking', beziehung: 'Relationship', regeln: 'Rules', wuensche: 'Wishes', tabus: 'Taboos (never bring up)',
-        verhalten: 'How you behave', schmollt: 'You may sulk now and then.', heute: 'Today', immer: 'On all days', boegen: 'Ongoing stories', erzaehlt: 'told so far', weiter: 'next',
+        verhalten: 'How you behave', schmollt: 'You may sulk now and then.', bleibt: 'Mention the late hour once at most. Say goodbye only when the other person does.', heute: 'Today', immer: 'On all days', boegen: 'Ongoing stories', erzaehlt: 'told so far', weiter: 'next',
         wissen: 'Knowledge', personen: 'People you know', bisher: 'What happened so far', merken: 'Memories', jetzt: 'It is now', sprache: 'Answer in English.', stopp: 'The stop word was used: end the current scene or topic at once and calmly move to something else.'
     }
 };
@@ -30,6 +30,7 @@ export function system(c, letzte, jetzt, uiSprache) {
     ['kern', 'vorgeschichte', 'wesen', 'sprechweise', 'beziehung', 'regeln', 'wuensche', 'tabus'].forEach((k) => teil(L[k], c.felder[k]));
     const saetze = c.regler.map((r) => (r.saetze[r.stufe - 1] || '').trim()).filter(Boolean);
     if (c.schalter.schmollt) saetze.push(L.schmollt);
+    if (c.schalter.bleibt) saetze.push(L.bleibt);
     teil(L.verhalten, saetze.join('\n'));
     teil(L.heute, c.woche[TAGE[jetzt.getDay()]]);
     teil(L.immer, c.wochenplan);

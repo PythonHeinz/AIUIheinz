@@ -1,5 +1,6 @@
-/* tools/companion/ui/admin.js – Admin-Board (ohne Passwort): je Companion sieben Reiter. Jede Eingabe wird sofort gespeichert.
- * Felder tragen data-pfad (Weg im Objekt des Companions), Listen data-neu / data-weg. */
+/* tools/companion/ui/admin.js – Admin-Board (ohne Passwort): je Companion sieben Reiter. Schalter, Auswahlen und Regler speichern sofort.
+ * Texte stehen als Lesekarten da (data-edit), damit Wischen nur scrollt; Antippen öffnet das Bearbeitungsblatt mit Speichern und Abbrechen.
+ * Felder tragen data-pfad bzw. data-edit (Weg im Objekt des Companions), Listen data-neu / data-weg. */
 import { t } from './i18n.js';
 import * as M from '../mod/daten.js';
 import * as V from '../mod/vorlage.js';
@@ -18,18 +19,23 @@ const holen = (o, pfad) => pfad.split('.').reduce((x, k) => (x === undefined ? x
 function setzen(o, pfad, wert) { const k = pfad.split('.'), letzter = k.pop(); k.reduce((x, s) => x[s], o)[letzter] = wert; }
 
 const kopf = (label, hilfe) => '<span class="fld-t">' + label + '</span>' + (hilfe ? '<small class="help">' + hilfe + '</small>' : '');
-const zeile = (c, pfad, label, hilfe) => '<label class="fld">' + kopf(label, hilfe) + '<input class="inp" data-pfad="' + pfad + '" value="' + esc(holen(c, pfad)) + '" autocomplete="off"></label>';
-const feld = (c, pfad, label, hilfe) => '<label class="fld">' + kopf(label, hilfe) + '<textarea class="inp cp-gross" rows="4" data-pfad="' + pfad + '">' + esc(holen(c, pfad)) + '</textarea></label>';
+function lese(c, pfad, label, hilfe) {
+    const v = String(holen(c, pfad) === undefined ? '' : holen(c, pfad));
+    return '<button type="button" class="cp-lese" data-edit="' + pfad + '" data-label="' + esc(label) + '">' + kopf(label, hilfe) + '<span class="pv' + (v ? '' : ' leer') + '">' + esc(v || t('leerFeld')) + '</span><svg class="i sm"><use href="/lib/icons.svg#i-expand"/></svg></button>';
+}
+const zeile = lese, feld = lese;
 const schalter = (c, pfad, label) => '<div class="cp-schalter"><span>' + label + '</span><label class="sw"><input type="checkbox" aria-label="' + esc(label) + '" data-pfad="' + pfad + '"' + (holen(c, pfad) ? ' checked' : '') + '><i></i></label></div>';
 const wahl = (c, pfad, label, optionen) => '<label class="fld">' + kopf(label) + '<select class="sel" data-pfad="' + pfad + '">' + optionen.map(([v, n]) => '<option value="' + v + '"' + (holen(c, pfad) === v ? ' selected' : '') + '>' + n + '</option>').join('') + '</select></label>';
 const karte = (inhalt, liste, i) => '<div class="cp-karte">' + inhalt + '<button class="pill cp-klein" type="button" data-weg="' + liste + '" data-i="' + i + '">' + t('weg') + '</button></div>';
 const plus = (liste, label) => '<button class="pill cp-plus" type="button" data-neu="' + liste + '"><svg class="i"><use href="/lib/icons.svg#i-plus"/></svg>' + label + '</button>';
 
+const STANDARD = 3;      // Stufe, mit der jeder Regler beginnt; Marke am Regler und Hinweis bei Abweichung
+const stufenText = (n) => t('stufe', { n }) + (n === STANDARD ? '' : ' · ' + t('standard', { n: STANDARD }));
 function regler(c, r, i) {
     const name = r.key ? t('r_' + r.key) : r.name, n = r.stufe - 1;
-    return '<div class="slidercard"><div class="sc-top"><b>' + esc(name) + '</b><output>' + t('stufe', { n: r.stufe }) + '</output></div>' +
-        '<input type="range" min="1" max="5" step="1" value="' + r.stufe + '" aria-label="' + esc(name) + '" data-pfad="regler.' + i + '.stufe">' +
-        '<label class="fld">' + t('satz') + '<textarea class="inp cp-satz" rows="2" data-pfad="regler.' + i + '.saetze.' + n + '">' + esc(r.saetze[n]) + '</textarea></label>' +
+    return '<div class="slidercard"><div class="sc-top"><b>' + esc(name) + '</b><output>' + stufenText(r.stufe) + '</output></div>' +
+        '<div class="cp-regler"><input type="range" min="1" max="5" step="1" value="' + r.stufe + '" aria-label="' + esc(name) + '" data-pfad="regler.' + i + '.stufe"></div>' +
+        lese(c, 'regler.' + i + '.saetze.' + n, t('satz')) +
         (r.key ? '' : '<button class="pill cp-klein" type="button" data-weg="regler" data-i="' + i + '">' + t('weg') + '</button>') + '</div>';
 }
 
@@ -40,7 +46,7 @@ const SEITEN = {
         M.PERSOENLICHKEIT.map((k) => (k === 'stopp' ? zeile : feld)(c, 'felder.' + k, t(k), t(k + 'H'))).join('') +
         '<button class="pill cp-plus" type="button" id="ad-vergessen">' + t('vergessen') + '</button><small class="help">' + t('vergessenH') + '</small>' +
         (c.id === M.ICH ? '' : '<button class="pill danger cp-plus" type="button" id="ad-loeschen">' + t('wegPerson') + '</button>'),
-    tLeben: (c) => '<h3 class="caps">' + t('wochenplan') + '</h3><small class="help">' + t('wochenplanH') + '</small>' + M.TAGE.map((d) => '<label class="fld">' + kopf(t('tag_' + d)) + '<textarea class="inp cp-satz" rows="2" data-pfad="woche.' + d + '">' + esc(c.woche[d]) + '</textarea></label>').join('') + feld(c, 'wochenplan', t('immerPlan')) + '<h3 class="caps">' + t('boegen') + '</h3><small class="help">' + t('boegenH') + '</small>' +
+    tLeben: (c) => '<h3 class="caps">' + t('wochenplan') + '</h3><small class="help">' + t('wochenplanH') + '</small>' + M.TAGE.map((d) => feld(c, 'woche.' + d, t('tag_' + d))).join('') + feld(c, 'wochenplan', t('immerPlan')) + '<h3 class="caps">' + t('boegen') + '</h3><small class="help">' + t('boegenH') + '</small>' +
         c.boegen.map((b, i) => karte(zeile(c, 'boegen.' + i + '.titel', t('titel')) + feld(c, 'boegen.' + i + '.stand', t('stand')) + feld(c, 'boegen.' + i + '.weiter', t('weiter')), 'boegen', i)).join('') + plus('boegen', t('bogenNeu')),
     tWissen: (c) => '<small class="help">' + t('wissenH') + '</small>' +
         c.wissen.map((w, i) => karte(zeile(c, 'wissen.' + i + '.titel', t('titel')) + feld(c, 'wissen.' + i + '.text', t('text')) + schalter(c, 'wissen.' + i + '.immer', t('immer')), 'wissen', i)).join('') + plus('wissen', t('wissenNeu')),
@@ -48,7 +54,7 @@ const SEITEN = {
         c.personen.map((p, i) => karte(zeile(c, 'personen.' + i + '.name', t('name')) + zeile(c, 'personen.' + i + '.rolle', t('rolle')) + feld(c, 'personen.' + i + '.notiz', t('notiz')), 'personen', i)).join('') + plus('personen', t('leuteNeu')),
     tMem: (c) => feld(c, 'gedaechtnis.zusammenfassung', t('zus'), t('zusH')) + '<small class="help">' + t('memH') + '</small>' +
         c.gedaechtnis.eintraege.map((m, i) => { const p = 'gedaechtnis.eintraege.' + i + '.'; return karte(wahl(c, p + 'art', t('art'), [['fakt', t('fakt')], ['album', t('album')]]) + zeile(c, p + 'datum', t('datum')) + feld(c, p + 'text', t('text')) + zeile(c, p + 'stich', t('stich')) + zeile(c, p + 'gewicht', t('gewicht')) + schalter(c, p + 'frei', t('frei')), 'gedaechtnis.eintraege', i); }).join('') + plus('gedaechtnis.eintraege', t('memNeu')),
-    tVerh: (c) => M.SCHALTER.filter((k) => !(c.id === M.ICH && k === 'erfinden')).map((k) => schalter(c, 'schalter.' + k, t(k))).join('') + '<small class="help">' + t('satzH') + '</small>' +
+    tVerh: (c) => M.SCHALTER.filter((k) => !(c.id === M.ICH && k === 'erfinden')).map((k) => schalter(c, 'schalter.' + k, t(k)) + (k === 'bleibt' ? '<small class="help">' + t('bleibtH') + '</small>' : '')).join('') + '<small class="help">' + t('satzH') + '</small>' +
         ['wesen', 'verhalten', 'eigen'].map((g) => '<h3 class="caps">' + t(g === 'wesen' ? 'gWesen' : g === 'verhalten' ? 'gVerhalten' : 'gEigen') + '</h3>' + c.regler.map((r, i) => (r.gruppe === g ? regler(c, r, i) : '')).join('')).join('') +
         '<label class="fld">' + t('reglerName') + '<input class="inp" id="ad-regler-name" autocomplete="off"></label>' + plus('regler', t('reglerNeu')),
     tModell: (c) => zeile(c, 'modell', t('modellHand')) + schalter(c, 'zdr', t('zdr')) + '<small class="help">' + t('zdrH') + '</small>' + zeile(c, 'stimme', t('stimme'), t('stimmeH'))
@@ -71,9 +77,40 @@ function male() {
     leiste();
     $('ad-reiter').innerHTML = REITER.map((r) => '<button type="button" role="tab" aria-selected="' + (r === reiter) + '" class="' + (r === reiter ? 'an' : '') + '" data-reiter="' + r + '">' + t(r) + '</button>').join('');
     $('ad-inhalt').innerHTML = SEITEN[reiter](person());
+    Heinz.syncRanges($('ad-inhalt'));
     $('ad-stand').textContent = t('gespeichert');
     $('ad-chat').textContent = t('chat');
 }
+
+/* Bearbeitungsblatt (wie der Vollbild-Editor im Heinz Dashboard): Speichern und Abbrechen oben, damit die Tastatur sie nie verdeckt.
+ * Die Zurück-Geste schließt es wie Abbrechen. */
+let offen = null;      // { id, pfad, alt }
+const ed = () => $('ad-editor');
+function hoehe() { const v = window.visualViewport; if (v) { ed().style.height = v.height + 'px'; ed().style.top = v.offsetTop + 'px'; } }
+if (window.visualViewport) { visualViewport.addEventListener('resize', hoehe); visualViewport.addEventListener('scroll', hoehe); }
+function oeffnen(karteEl) {
+    const pfad = karteEl.dataset.edit, wert = holen(person(), pfad);
+    offen = { id, pfad, alt: String(wert === undefined ? '' : wert) };
+    $('ad-ed-titel').textContent = karteEl.dataset.label;
+    $('ad-ed-text').value = offen.alt;
+    $('ad-ed-ok').textContent = t('speichern'); $('ad-ed-ab').textContent = t('abbrechen'); delete $('ad-ed-ab').dataset.sicher;
+    ed().hidden = false; hoehe(); history.pushState({ ed: 1 }, '');
+}
+function zu() { offen = null; ed().hidden = true; }
+window.addEventListener('popstate', () => { if (offen) zu(); });
+$('ad-ed-ab').addEventListener('click', () => {
+    const b = $('ad-ed-ab');
+    if ($('ad-ed-text').value !== offen.alt && !b.dataset.sicher) { b.dataset.sicher = '1'; b.textContent = t('verwerfen'); return; }
+    history.back();
+});
+$('ad-ed-text').addEventListener('input', () => { const b = $('ad-ed-ab'); delete b.dataset.sicher; b.textContent = t('abbrechen'); });
+$('ad-ed-ok').addEventListener('click', async () => {
+    const { id: wer, pfad } = offen, wert = $('ad-ed-text').value, y = window.scrollY;
+    await M.aendern((d) => { setzen(M.finde(d, wer), pfad, wert); });
+    history.back(); zu(); male(); window.scrollTo(0, y);
+    const k = document.querySelector('[data-edit="' + pfad + '"]');
+    if (k) { k.classList.add('ok'); k.insertAdjacentHTML('beforeend', '<em class="cp-ok">' + t('gesichert') + '</em>'); setTimeout(() => { k.classList.remove('ok'); const e = k.querySelector('.cp-ok'); if (e) e.remove(); }, 2500); }
+});
 
 /* zweimal tippen, bevor etwas gelöscht wird */
 function sicher(b, text) { if (b.dataset.sicher) return true; b.dataset.sicher = '1'; b.textContent = text; setTimeout(() => { if (b.isConnected) male(); }, 4000); return false; }
@@ -81,7 +118,8 @@ function sicher(b, text) { if (b.dataset.sicher) return true; b.dataset.sicher =
 document.querySelector('.cp').addEventListener('click', async (e) => {
     const b = e.target.closest('button');
     if (!b) return;
-    if (b.dataset.id) { id = b.dataset.id; history.replaceState(null, '', '#' + id); await M.aendern((d) => { d.aktiv = id; }); male(); }
+    if (b.dataset.edit) oeffnen(b);
+    else if (b.dataset.id) { id = b.dataset.id; history.replaceState(null, '', '#' + id); await M.aendern((d) => { d.aktiv = id; }); male(); }
     else if (b.dataset.reiter) { reiter = b.dataset.reiter; male(); }
     else if (b.id === 'ad-neu') { const c = M.neu('figur', 'Companion'); await M.aendern((d) => { d.liste.push(c); d.aktiv = c.id; }); id = c.id; reiter = 'tPers'; history.replaceState(null, '', '#' + id); male(); }
     else if (b.id === 'ad-anweisung') { await Heinz.copy(V.ANWEISUNG); b.textContent = t('einfKopiert'); }
@@ -126,11 +164,10 @@ $('ad-inhalt').addEventListener('input', async (e) => {
     await M.aendern((d) => { setzen(M.finde(d, id), pfad, wert); });
     if (pfad === 'imChat') { $('ad-voll').textContent = t('imChatH', { n: M.imChat(M.lesen()).length }); leiste(); return; }
     if (el.type === 'range') {      // nur die Karte nachziehen, der Regler bleibt unter dem Finger
-        const i = Number(pfad.split('.')[1]), karteEl = el.closest('.slidercard'), satz = karteEl.querySelector('textarea');
-        karteEl.querySelector('output').textContent = t('stufe', { n: wert });
-        satz.dataset.pfad = 'regler.' + i + '.saetze.' + (wert - 1);
-        satz.value = person().regler[i].saetze[wert - 1];
-    } else if (pfad === 'name') leiste();
+        const i = Number(pfad.split('.')[1]), karteEl = el.closest('.slidercard'), satz = karteEl.querySelector('.cp-lese'), neuPfad = 'regler.' + i + '.saetze.' + (wert - 1);
+        karteEl.querySelector('output').textContent = stufenText(wert);
+        satz.outerHTML = lese(person(), neuPfad, t('satz'));
+    }
 });
 Heinz.onLang(male);
 male();

@@ -2459,3 +2459,8 @@ Rückmeldung nach Handytest (Pixel, 03.12.):
 ## 14.12.2026 – AIUIheinz-Companion: Einfügefeld bei langem Text (Rückmeldung 21:30)
 - Am Handy kam ein langes JSON nur bis etwa 20 000 Zeichen im Feld an (Grenze vermutlich Zwischenablage oder Tastatur, nicht geprüft).
 - Neu: „Aus Zwischenablage einfügen“ mit Zeichenzahl (kein Dateiweg, Wunsch 21:33); abgeschnittenes JSON wird bis zur letzten vollständigen Angabe übernommen, mit Hinweis. Anweisung verlangt kompaktes JSON in der Du-Form.
+
+## 14.12.2026 – AIUIheinz-Companion: Lesekarten, Reglermarke, „Bleibt im Gespräch“ (Rückmeldung 22:34)
+- Admin-Board: Texte stehen als Lesekarten da (Wischen öffnet keine Tastatur); Antippen öffnet ein Bearbeitungsblatt mit Speichern und Abbrechen, danach „Gespeichert ✓“ an der Karte. Schalter, Auswahlen und Regler speichern weiter sofort.
+- Regler: Füllung zeigte nach dem Laden immer die Mitte (Seite rief `Heinz.syncRanges` nach dem Neuzeichnen nicht auf). Dazu Marke bei Stufe 3 und Hinweis „Standard 3“ bei Abweichung.
+- Neuer Schalter je Companion `schalter.bleibt` (Standard an): höchstens einmal auf die Uhrzeit hinweisen, erst nach dem Gegenüber verabschieden. Die Wirkung auf das Modell ist nicht am Gerät geprüft.

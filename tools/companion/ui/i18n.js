@@ -28,7 +28,7 @@ export const D = {
         ohneZdr: 'No provider offers this model with ZDR. Nothing was sent to a provider without it.', einmalOhne: 'Send once without ZDR', zdrKurz: 'ZDR', ohneZdrKurz: 'without ZDR',
         eOnline: 'Switch on “Allow online” first.', eKey: 'The API key is missing or was refused. See the menu.', eModell: 'Choose a model in the menu first.', eLeer: 'The model returned no text.', eDienst: 'Not sent: {e}', eNetz: 'No connection to OpenRouter.',
         schutz: 'Before sending, names from the people lists, phone numbers, e-mail and addresses are replaced; passwords, PINs and account numbers are removed. Names that are in no list are not recognised.', stimme: 'Voice', stimmeH: 'Speech output comes later.',
-        weg: 'Remove', sicher: 'Tap again to remove', wegPerson: 'Delete this companion', wegPersonSicher: 'Tap again: delete “{n}” and everything in it', gespeichert: 'Saved on this device.'
+        weg: 'Remove', sicher: 'Tap again to remove', wegPerson: 'Delete this companion', wegPersonSicher: 'Tap again: delete “{n}” and everything in it', gespeichert: 'Saved on this device.', leerFeld: 'Tap to fill in', speichern: 'Save', abbrechen: 'Cancel', verwerfen: 'Discard?', gesichert: 'Saved ✓', standard: 'default {n}', bleibt: 'Stays in the conversation', bleibtH: 'Mentions the late hour once at most and says goodbye only after you do. Off: may also be tired all the time.'
     },
     de: {
         sub: 'Companions', admin: 'Admin-Board', adminSub: 'Admin-Board', personen: 'Companions', neu: 'Neu', chat: 'Zum Chat',
@@ -58,7 +58,7 @@ export const D = {
         ohneZdr: 'Kein Anbieter hat dieses Modell mit ZDR. An einen Anbieter ohne ZDR ging nichts.', einmalOhne: 'Einmal ohne ZDR senden', zdrKurz: 'ZDR', ohneZdrKurz: 'ohne ZDR',
         eOnline: 'Schalte zuerst „Online erlauben“ ein.', eKey: 'Der API-Schlüssel fehlt oder wurde abgelehnt. Siehe Menü.', eModell: 'Wähle zuerst im Menü ein Modell.', eLeer: 'Das Modell hat keinen Text geliefert.', eDienst: 'Nicht gesendet: {e}', eNetz: 'Keine Verbindung zu OpenRouter.',
         schutz: 'Vor dem Senden werden Namen aus den Personenlisten, Telefonnummern, E-Mail und Anschriften ersetzt; Passwörter, PINs und Kontonummern werden gestrichen. Namen, die in keiner Liste stehen, werden nicht erkannt.', stimme: 'Stimme', stimmeH: 'Die Sprachausgabe kommt später.',
-        weg: 'Entfernen', sicher: 'Nochmal tippen zum Entfernen', wegPerson: 'Diesen Companion löschen', wegPersonSicher: 'Nochmal tippen: „{n}“ mit allem löschen', gespeichert: 'Auf diesem Gerät gespeichert.'
+        weg: 'Entfernen', sicher: 'Nochmal tippen zum Entfernen', wegPerson: 'Diesen Companion löschen', wegPersonSicher: 'Nochmal tippen: „{n}“ mit allem löschen', gespeichert: 'Auf diesem Gerät gespeichert.', leerFeld: 'Antippen zum Ausfüllen', speichern: 'Speichern', abbrechen: 'Abbrechen', verwerfen: 'Verwerfen?', gesichert: 'Gespeichert ✓', standard: 'Standard {n}', bleibt: 'Bleibt im Gespräch', bleibtH: 'Sagt höchstens einmal, dass es spät ist, und verabschiedet sich erst nach dir. Aus: darf auch dauermüde sein.'
     }
 };
 export const t = (k, v) => Heinz.t(D, k, v);

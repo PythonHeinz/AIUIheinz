@@ -25,6 +25,13 @@ class CompanionPageTests(unittest.TestCase):
         pg.goto(self.srv.base + path)
         return ctx, pg
 
+    def edit(self, pg, pfad, text):
+        pg.click('[data-edit="%s"]' % pfad); pg.fill('#ad-ed-text', text); pg.click('#ad-ed-ok')
+        pg.wait_for_selector('#ad-editor', state='hidden'); pg.wait_for_selector('[data-edit="%s"] .cp-ok' % pfad)
+
+    def value(self, pg, pfad):
+        return pg.inner_text('[data-edit="%s"] .pv' % pfad)
+
     def check(self, ctx):
         self.assertEqual(self.errors, []); self.assertEqual(self.outside, [])
         ctx.close()
@@ -44,20 +51,21 @@ class CompanionPageTests(unittest.TestCase):
 
     def test_admin_keeps_input_and_chat_shows_it(self):
         ctx, pg = self.page('/tools/companion/admin.html')
-        pg.click('#ad-leiste [data-id=figur1]'); pg.fill('[data-pfad=name]', 'Testfigur')
-        pg.fill('[data-pfad="felder.kern"]', 'Platzhalter')
+        pg.click('#ad-leiste [data-id=figur1]'); self.edit(pg, 'name', 'Testfigur')
+        self.edit(pg, 'felder.kern', 'Platzhalter')
         pg.click('[data-reiter=tVerh]')
-        satz = '[data-pfad="regler.0.saetze.4"]'
+        satz = 'regler.0.saetze.4'
         pg.locator('[data-pfad="regler.0.stufe"]').fill('5')
-        pg.fill(satz, 'Stufe fuenf')
+        self.edit(pg, satz, 'Stufe fuenf')
         pg.locator('.slidercard input[type=range]').first.fill('1')
-        self.assertEqual(pg.input_value('.slidercard textarea >> nth=0'), '')
+        self.assertEqual(pg.inner_text('.slidercard .pv >> nth=0'), 'Tap to fill in')
+        self.assertIn('default 3', pg.inner_text('.slidercard output >> nth=0'))
         pg.locator('.slidercard input[type=range]').first.fill('5')
-        self.assertEqual(pg.input_value(satz), 'Stufe fuenf')
+        self.assertEqual(self.value(pg, satz), 'Stufe fuenf')
         pg.click('[data-reiter=tLeute]'); pg.click('[data-neu=personen]')
-        pg.fill('[data-pfad="personen.0.name"]', 'Person X')
+        self.edit(pg, 'personen.0.name', 'Person X')
         pg.reload(); pg.click('#ad-leiste [data-id=figur1]'); pg.click('[data-reiter=tLeute]')
-        self.assertEqual(pg.input_value('[data-pfad="personen.0.name"]'), 'Person X')
+        self.assertEqual(self.value(pg, 'personen.0.name'), 'Person X')
         pg.click('#ad-chat'); pg.wait_for_selector('#cp-leiste .cp-taste')
         self.assertIn('Testfigur', pg.inner_text('#cp-leiste'))
         self.assertEqual(pg.locator('#cp-leiste .cp-taste').count(), 2)
@@ -117,7 +125,7 @@ class CompanionPageTests(unittest.TestCase):
         pg.fill('#cp-text', 'Hallo'); pg.click('#cp-senden'); pg.wait_for_selector('.cp-blase.du:not(.laeuft)')
         pg.goto(self.srv.base + '/tools/companion/admin.html#figur1'); pg.wait_for_selector('#ad-vergessen')
         pg.click('#ad-vergessen'); pg.click('#ad-vergessen'); pg.wait_for_function("document.querySelector('#ad-stand').textContent === 'Forgotten.'")
-        self.assertEqual(pg.input_value('[data-pfad="felder.kern"]'), 'Platzhalterkern')
+        self.assertEqual(self.value(pg, 'felder.kern'), 'Platzhalterkern')
         pg.click('#ad-chat'); pg.wait_for_selector('.cp-leer')
         self.check(ctx)
 
@@ -136,8 +144,8 @@ class CompanionPageTests(unittest.TestCase):
         self.check(ctx)
 
     def test_week_has_seven_fields_and_me_never_invents(self):
-        ctx, pg = self.page('/tools/companion/admin.html#ich/tLeben'); pg.wait_for_selector('[data-pfad="woche.so"]')
-        self.assertEqual(pg.locator('[data-pfad^="woche."]').count(), 7)
+        ctx, pg = self.page('/tools/companion/admin.html#ich/tLeben'); pg.wait_for_selector('[data-edit="woche.so"]')
+        self.assertEqual(pg.locator('[data-edit^="woche."]').count(), 7)
         pg.click('[data-reiter=tVerh]'); self.assertEqual(pg.locator('[data-pfad="schalter.erfinden"]').count(), 0)
         pg.click('[data-reiter=tMem]'); pg.click('[data-neu="gedaechtnis.eintraege"]')
         weg = '[data-weg="gedaechtnis.eintraege"]'
@@ -196,6 +204,33 @@ class CompanionPageTests(unittest.TestCase):
         self.assertEqual(pg.evaluate(anzahl), 0)
         self.check(ctx)
 
+    def test_texts_are_read_cards_with_save_and_cancel(self):
+        ctx, pg = self.page('/tools/companion/admin.html#figur1')
+        pg.wait_for_selector('.cp-lese')
+        self.assertEqual(pg.locator('#ad-inhalt textarea:not(#ad-json), #ad-inhalt input.inp').count(), 0)
+        self.edit(pg, 'felder.kern', 'Alt')
+        pg.click('[data-edit="felder.kern"]'); pg.fill('#ad-ed-text', 'Neu'); pg.click('#ad-ed-ab')
+        self.assertTrue(pg.is_visible('#ad-editor'), 'changes are only discarded on the second tap')
+        pg.click('#ad-ed-ab'); pg.wait_for_selector('#ad-editor', state='hidden')
+        self.assertEqual(self.value(pg, 'felder.kern'), 'Alt')
+        pg.click('[data-edit="felder.kern"]'); pg.go_back(); pg.wait_for_selector('#ad-editor', state='hidden')
+        self.assertTrue(pg.url.endswith('admin.html#figur1'))
+        self.check(ctx)
+
+    def test_slider_fill_follows_value_and_goodbye_switch(self):
+        ctx, pg = self.page('/tools/companion/admin.html#figur1/tVerh')
+        regler = pg.locator('.slidercard input[type=range]').first
+        fill = 'e => e.style.getPropertyValue("--fill")'
+        regler.fill('5'); pg.click('[data-reiter=tPers]'); pg.click('[data-reiter=tVerh]')
+        self.assertEqual(regler.evaluate(fill), '100%')
+        prompt = "async () => { const m = await import('/tools/companion/mod/daten.js'), p = await import('/tools/companion/mod/prompt.js'); return p.system(m.finde(m.lesen(), 'figur1'), 'x', new Date(), 'de'); }"
+        self.assertIn('Du verabschiedest dich erst', pg.evaluate(prompt))
+        pg.click('[data-pfad="schalter.bleibt"]')
+        self.assertNotIn('Du verabschiedest dich erst', pg.evaluate(prompt))
+        pg.reload(); pg.wait_for_selector('[data-pfad="schalter.bleibt"]', state='attached')
+        self.assertFalse(pg.is_checked('[data-pfad="schalter.bleibt"]'))
+        self.check(ctx)
+
     def test_person_from_pasted_json(self):
         ctx, pg = self.page('/tools/companion/admin.html#figur1')
         pg.wait_for_selector('#ad-json')
@@ -221,7 +256,7 @@ class CompanionPageTests(unittest.TestCase):
         pg.fill('#ad-json', '{"name":"Testfigur","felder":{"kern":"K",},"regler":{"schmollen":{"stufe":4,"saetze":["a","b","c","d","e"]')
         pg.click('#ad-uebernehmen'); pg.click('#ad-uebernehmen')
         pg.wait_for_function("document.querySelector('#ad-einf-stand').textContent.includes('cut off')")
-        self.assertEqual(pg.input_value('[data-pfad="felder.kern"]'), 'K')
+        self.assertEqual(self.value(pg, 'felder.kern'), 'K')
         self.check(ctx)
 
     def test_instruction_template_is_readable_back(self):
