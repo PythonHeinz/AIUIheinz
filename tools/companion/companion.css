@@ -25,6 +25,13 @@
 .cp-regler { position: relative; }
 .cp-regler::before { content: ""; position: absolute; left: calc(50% - 1.5px); top: 50%; width: 3px; height: 20px; margin-top: -10px; border-radius: 2px; background: var(--sub); }
 .cp-regler input[type=range] { position: relative; touch-action: pan-y; }
+.cp-stufe { display: flex; gap: 10px; width: 100%; box-sizing: border-box; margin-top: 6px; padding: 8px 10px; text-align: left; font: inherit; color: var(--sub); background: var(--bg); border: 1px solid var(--line); border-radius: 12px; cursor: pointer; }
+.cp-stufe b { flex: none; width: 1ch; }
+.cp-stufe .pv { min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: .86rem; line-height: 1.4; }
+.cp-stufe .pv.leer { color: var(--muted); }
+.cp-stufe.an { color: var(--txt); border-color: var(--pri); box-shadow: inset 3px 0 0 var(--pri); }
+.cp-stufe.ok { border-color: var(--green); }
+.cp-stufe .cp-ok { flex: none; margin: 0 0 0 auto; }
 /* Lesekarten: Wischen scrollt, erst Antippen öffnet das Bearbeitungsblatt */
 .cp-lese { position: relative; display: block; width: 100%; box-sizing: border-box; margin-top: 10px; padding: 10px 40px 10px 12px; text-align: left; font: inherit; color: var(--txt); background: var(--card); border: 1px solid var(--ol); border-radius: 14px; cursor: pointer; }
 .cp-lese .help { display: block; }
@@ -70,6 +77,10 @@
 .cp-blase { max-width: 86%; padding: 9px 13px; border-radius: 18px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: .95rem; line-height: 1.45; flex: none; }
 .cp-blase.ich { align-self: flex-end; background: var(--card); border: 1px solid var(--ol); border-bottom-right-radius: 6px; }
 .cp-blase.du { align-self: flex-start; background: var(--surf); border: 1px solid var(--line); border-bottom-left-radius: 6px; }
+.cp-kop { flex: none; align-self: flex-start; display: grid; place-items: center; width: 36px; height: 30px; margin-top: -6px; padding: 0; background: none; border: 0; color: var(--muted); cursor: pointer; }
+.cp-kop.ich { align-self: flex-end; }
+.cp-kop.ok { color: var(--green); }
+#cp-alles:disabled { opacity: .35; }
 .cp-blase small { display: block; margin-top: 5px; font-size: .66rem; color: var(--muted); }
 .cp-verlauf .notice { flex: none; }
 .cp-senden.stopp { background: var(--card); border-color: var(--ol); color: var(--red); }

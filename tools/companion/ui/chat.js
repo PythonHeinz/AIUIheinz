@@ -40,10 +40,19 @@ function aktiv() { const d = M.lesen(), sichtbar = M.imChat(d); return [d, sicht
 function blatt(auf) { $('cp-blatt').classList.toggle('open', auf); $('cp-scrim').classList.toggle('open', auf); }
 
 function meta(m) { return [m.modell, m.anbieter, m.zdr ? t('zdrKurz') : t('ohneZdrKurz')].filter(Boolean).map(esc).join(' · '); }
+/* Kopieren wie im Heinz Chat (einzelne Blase) und im Heinz Dashboard (ganze Unterhaltung). Kopiert wird der Text, wie er auf dem Gerät steht. */
+const kopierKnopf = (nr, ich) => '<button type="button" class="cp-kop' + (ich ? ' ich' : '') + '" data-kop="' + nr + '" aria-label="' + esc(t('kopieren')) + '"><svg class="i sm"><use href="/lib/icons.svg#i-copy"/></svg></button>';
+const alsText = (m) => ((m.bilder || []).length ? '[' + t('bild') + '] ' : '') + m.text;
+async function kopiere(knopf, text) {
+    const use = knopf.querySelector('use'), alt = use.getAttribute('href');
+    try { await Heinz.copy(text); } catch (e) { return; }
+    use.setAttribute('href', '/lib/icons.svg#i-check'); knopf.classList.add('ok');
+    setTimeout(() => { use.setAttribute('href', alt); knopf.classList.remove('ok'); }, 1500);
+}
 function maleVerlauf() {
     const [, c] = aktiv(), box = $('cp-verlauf'), knopf = $('cp-senden');
     const liste = c ? M.verlauf(c.id) : [], l = c && laufend[c.id], f = c && offen[c.id];
-    let h = liste.map((m) => '<div class="cp-blase ' + (m.rolle === 'user' ? 'ich' : 'du') + '">' + (m.bilder || []).map((id) => '<img class="cp-bild" alt="" data-bild="' + esc(id) + '">').join('') + esc(m.text) + (m.rolle === 'user' ? '' : '<small>' + meta(m) + '</small>') + '</div>').join('');
+    let h = liste.map((m, nr) => '<div class="cp-blase ' + (m.rolle === 'user' ? 'ich' : 'du') + '">' + (m.bilder || []).map((id) => '<img class="cp-bild" alt="" data-bild="' + esc(id) + '">').join('') + esc(m.text) + (m.rolle === 'user' ? '' : '<small>' + meta(m) + '</small>') + '</div>' + kopierKnopf(nr, m.rolle === 'user')).join('');
     // Seite verlassen, bevor die Antwort kam: die eigene Nachricht steht noch offen
     if (!l && !f && liste.length && liste[liste.length - 1].rolle === 'user') h += '<button type="button" class="pill cp-nochmal" id="cp-erneut">' + t('erneut') + '</button>';
     if (l) h += '<div class="cp-blase du laeuft">' + esc(l.text || t('tippt')) + '</div>';
@@ -52,6 +61,8 @@ function maleVerlauf() {
     box.scrollTop = box.scrollHeight;
     zeigeBilder(box);
     knopf.disabled = !c;
+    $('cp-alles').disabled = !liste.length;
+    $('cp-alles').setAttribute('aria-label', t('allesKopieren'));
     knopf.setAttribute('aria-label', t(l ? 'stoppen' : 'senden'));
     knopf.classList.toggle('stopp', !!l);
     knopf.innerHTML = '<svg class="i"><use href="/lib/icons.svg#i-' + (l ? 'stop' : 'send') + '"/></svg>';
@@ -157,6 +168,8 @@ document.body.addEventListener('click', async (e) => {
     if (!b) return;
     if (b.dataset.id) { await M.aendern((d) => { d.aktiv = b.dataset.id; }); male(); }
     else if (b.id === 'cp-menu') blatt(true);
+    else if (b.dataset.kop !== undefined) await kopiere(b, alsText(M.verlauf(gezeigt)[Number(b.dataset.kop)]));
+    else if (b.id === 'cp-alles') { const name = M.finde(M.lesen(), gezeigt).name; await kopiere(b, M.verlauf(gezeigt).map((m) => (m.rolle === 'user' ? t('ichName') : name) + ': ' + alsText(m)).join('\n\n')); }
     else if (b.id === 'cp-zu') blatt(false);
     else if (b.id === 'cp-senden') await abschicken();
     else if (b.id === 'cp-erneut') await antworten(gezeigt);

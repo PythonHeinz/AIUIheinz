@@ -2469,3 +2469,8 @@ Rückmeldung nach Handytest (Pixel, 03.12.):
 - Admin-Board: „Ins Archiv“ (Reiter Persönlichkeit) nimmt eine Person aus Leiste und Chat; „Archiv“ am Ende der Leiste. Aus dem Archiv heraus „Im Chat zeigen“. Gilt auch für „Me“.
 - Chatmenü der Companion-Seite: Schalter „Archiv verbergen“ (bleibt gespeichert, keine Automatik) blendet archivierte Personen im Chat aus, ohne „Im Chat zeigen“ zu ändern. Aufruf aus dem Hub öffnet nie das Archiv.
 - Nur Sichtschutz, keine Verschlüsselung; Passwort für das Archiv später möglich (Entwickler).
+
+## 14.12.2026 – AIUIheinz-Companion: Stufenübersicht und Kopieren (Rückmeldung 23:02 bis 23:14)
+- Regler: „Alle 5 Stufen“ klappt die Sätze auf, aktive Stufe hervorgehoben, Antippen bearbeitet.
+- Chatseite: Kopierknopf unter jeder Nachricht (wie Heinz Chat) und in der Kopfzeile für die ganze Unterhaltung (wie Heinz Dashboard).
+- Neuer Strang AIUIheinz-Companion-Analyse in `STAND.md` eingetragen.

@@ -42,11 +42,17 @@ const plus = (liste, label) => '<button class="pill cp-plus" type="button" data-
 
 const STANDARD = 3;      // Stufe, mit der jeder Regler beginnt; Marke am Regler und Hinweis bei Abweichung
 const stufenText = (n) => t('stufe', { n }) + (n === STANDARD ? '' : ' · ' + t('standard', { n: STANDARD }));
+const aufgeklappt = new Set();      // Regler (Companion:Nummer), deren fünf Stufen gerade offen sind
+function stufen(c, r, i) {
+    if (!aufgeklappt.has(c.id + ':' + i)) return '';
+    return r.saetze.map((s, n) => '<button type="button" class="cp-stufe' + (n === r.stufe - 1 ? ' an' : '') + '" data-edit="regler.' + i + '.saetze.' + n + '" data-label="' + esc(t('stufe', { n: n + 1 })) + '"><b>' + (n + 1) + '</b><span class="pv' + (s ? '' : ' leer') + '">' + esc(s || t('leerFeld')) + '</span></button>').join('');
+}
 function regler(c, r, i) {
     const name = r.key ? t('r_' + r.key) : r.name, n = r.stufe - 1;
     return '<div class="slidercard"><div class="sc-top"><b>' + esc(name) + '</b><output>' + stufenText(r.stufe) + '</output></div>' +
         '<div class="cp-regler"><input type="range" min="1" max="5" step="1" value="' + r.stufe + '" aria-label="' + esc(name) + '" data-pfad="regler.' + i + '.stufe"></div>' +
-        lese(c, 'regler.' + i + '.saetze.' + n, t('satz')) +
+        (aufgeklappt.has(c.id + ':' + i) ? '' : lese(c, 'regler.' + i + '.saetze.' + n, t('satz'))) + stufen(c, r, i) +
+        '<button class="pill cp-klein" type="button" data-alle="' + i + '" aria-expanded="' + aufgeklappt.has(c.id + ':' + i) + '">' + t(aufgeklappt.has(c.id + ':' + i) ? 'stufenZu' : 'stufenAlle') + '</button> ' +
         (r.key ? '' : '<button class="pill cp-klein" type="button" data-weg="regler" data-i="' + i + '">' + t('weg') + '</button>') + '</div>';
 }
 
@@ -134,6 +140,7 @@ document.querySelector('.cp').addEventListener('click', async (e) => {
     const b = e.target.closest('button');
     if (!b) return;
     if (b.dataset.edit) oeffnen(b);
+    else if (b.dataset.alle) { const k = id + ':' + b.dataset.alle, y = window.scrollY; if (!aufgeklappt.delete(k)) aufgeklappt.add(k); male(); window.scrollTo(0, y); }
     else if (b.dataset.id) { id = b.dataset.id; history.replaceState(null, '', '#' + id); await M.aendern((d) => { d.aktiv = id; }); male(); }
     else if (b.dataset.reiter) { reiter = b.dataset.reiter; male(); }
     else if (b.id === 'ad-archiv' || b.id === 'ad-zurueck') { archivSicht = b.id === 'ad-archiv'; waehle(''); reiter = 'tPers'; history.replaceState(null, '', location.pathname); male(); }
@@ -189,7 +196,8 @@ $('ad-inhalt').addEventListener('input', async (e) => {
     if (el.type === 'range') {      // nur die Karte nachziehen, der Regler bleibt unter dem Finger
         const i = Number(pfad.split('.')[1]), karteEl = el.closest('.slidercard'), satz = karteEl.querySelector('.cp-lese'), neuPfad = 'regler.' + i + '.saetze.' + (wert - 1);
         karteEl.querySelector('output').textContent = stufenText(wert);
-        satz.outerHTML = lese(person(), neuPfad, t('satz'));
+        if (satz) satz.outerHTML = lese(person(), neuPfad, t('satz'));
+        karteEl.querySelectorAll('.cp-stufe').forEach((z, n) => z.classList.toggle('an', n === wert - 1));
     }
 });
 Heinz.onLang(male);

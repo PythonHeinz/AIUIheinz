@@ -29,6 +29,10 @@ class CompanionPageTests(unittest.TestCase):
         pg.click('[data-edit="%s"]' % pfad); pg.fill('#ad-ed-text', text); pg.click('#ad-ed-ok')
         pg.wait_for_selector('#ad-editor', state='hidden'); pg.wait_for_selector('[data-edit="%s"] .cp-ok' % pfad)
 
+    def edit_row(self, pg, pfad, text):
+        pg.click('[data-edit="%s"]' % pfad); pg.fill('#ad-ed-text', text); pg.click('#ad-ed-ok')
+        pg.wait_for_selector('#ad-editor', state='hidden'); pg.wait_for_selector('[data-edit="%s"] .cp-ok' % pfad)
+
     def value(self, pg, pfad):
         return pg.inner_text('[data-edit="%s"] .pv' % pfad)
 
@@ -108,6 +112,18 @@ class CompanionPageTests(unittest.TestCase):
         self.assertNotIn('4711', pg.inner_text('#cp-verlauf'))
         pg.click('#cp-menu'); pg.click('#cp-neustart'); self.assertEqual(pg.locator('.cp-blase').count(), 2)
         pg.click('#cp-neustart'); pg.wait_for_selector('.cp-leer')
+        self.check(ctx)
+
+    def test_copy_one_message_and_the_whole_conversation(self):
+        ctx, pg = self.chat_with_fake([(200, 'Antwort eins.')])
+        ctx.grant_permissions(['clipboard-read', 'clipboard-write'])
+        self.assertTrue(pg.is_disabled('#cp-alles'))
+        pg.fill('#cp-text', 'Frage eins'); pg.click('#cp-senden'); pg.wait_for_selector('.cp-blase.du:not(.laeuft)')
+        lesen = 'navigator.clipboard.readText()'
+        pg.click('.cp-kop >> nth=1'); pg.wait_for_selector('.cp-kop.ok')
+        self.assertEqual(pg.evaluate(lesen), 'Antwort eins.')
+        pg.click('#cp-alles'); pg.wait_for_selector('#cp-alles.ok')
+        self.assertEqual(pg.evaluate(lesen), 'Me: Frage eins\n\nCompanion: Antwort eins.')
         self.check(ctx)
 
     def test_without_zdr_endpoint_the_page_asks_first(self):
@@ -253,6 +269,19 @@ class CompanionPageTests(unittest.TestCase):
         self.assertEqual(pg.locator('#ad-leiste [data-id]').count(), 0, 'from the hub the board never opens in the archive')
         pg.click('#ad-archiv'); pg.click('#ad-leiste [data-id=ich]'); pg.click('#ad-ablegen'); pg.wait_for_selector('#ad-neu')
         self.assertEqual(pg.eval_on_selector_all('#ad-leiste [data-id]', leiste), ['ich'])
+        self.check(ctx)
+
+    def test_all_five_steps_show_at_once_and_can_be_edited(self):
+        ctx, pg = self.page('/tools/companion/admin.html#figur1/tVerh')
+        karte = pg.locator('.slidercard').first
+        karte.locator('[data-alle]').click()
+        self.assertEqual(karte.locator('.cp-stufe').count(), 5); self.assertEqual(karte.locator('.cp-lese').count(), 0)
+        self.edit_row(pg, 'regler.0.saetze.1', 'Zweite Stufe')
+        self.assertIn('Zweite Stufe', karte.inner_text())
+        karte.locator('input[type=range]').fill('2')
+        self.assertIn('Zweite Stufe', karte.locator('.cp-stufe.an').inner_text())
+        karte.locator('[data-alle]').click()
+        self.assertEqual(karte.locator('.cp-stufe').count(), 0); self.assertEqual(self.value(pg, 'regler.0.saetze.1'), 'Zweite Stufe')
         self.check(ctx)
 
     def test_person_from_pasted_json(self):
