@@ -6,7 +6,7 @@ import { gedaechtnisAusschreiben } from './kuerzel.js';
 
 export const KEY = 'heinz_companion';
 export const FARBEN = ['#e91e63', '#00acc1', '#d2b56a', '#b184ec', '#b4d630'];
-export const PERSOENLICHKEIT = ['kern', 'vorgeschichte', 'wesen', 'sprechweise', 'beziehung', 'regeln', 'wuensche', 'tabus', 'stopp'];
+export const PERSOENLICHKEIT = ['kern', 'vorgeschichte', 'wesen', 'sprechweise', 'beispiele', 'beziehung', 'regeln', 'wuensche', 'tabus', 'erste', 'stopp'];
 export const SCHALTER = ['erfinden', 'vergisst', 'meldet', 'schmollt', 'bleibt', 'merkt'];
 export const TAGE = ['mo', 'di', 'mi', 'do', 'fr', 'sa', 'so'];
 export const ICH = 'ich';          // der eigene Companion: fest, nicht löschbar, erfindet nie

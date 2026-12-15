@@ -432,6 +432,21 @@ class CompanionPageTests(unittest.TestCase):
         self.assertEqual((r[2]['eintraege'][0]['text'], r[3]['eintraege'][0]['text'], r[4]), ('a', 'a', None))
         self.check(ctx)
 
+    def test_examples_go_to_the_model_and_the_first_message_opens_a_new_conversation(self):
+        ctx, pg = self.chat_with_fake([(200, 'Ja.')])
+        pg.evaluate("""async () => { const m = await import('/tools/companion/mod/daten.js');
+            await m.aendern((d) => { const c = m.finde(d, 'figur1'); c.felder.beispiele = 'Ich: Beispielsatz Alpha'; c.felder.erste = 'Na du? Erste Nachricht'; }); }""")
+        pg.reload(); pg.wait_for_selector('.cp-blase.du')
+        self.assertIn('Na du? Erste Nachricht', pg.inner_text('.cp-blase.du'))
+        self.assertNotIn('ZDR', pg.inner_text('.cp-blase.du small'))
+        pg.fill('#cp-text', 'Hallo'); pg.click('#cp-senden'); pg.wait_for_selector('.cp-blase.du >> nth=1')
+        body = self.bodies[0]['messages']
+        self.assertIn('Beispielsatz Alpha', body[0]['content'])
+        self.assertEqual((body[1]['role'], body[1]['content']), ('assistant', 'Na du? Erste Nachricht'))
+        pg.click('#cp-menu'); pg.click('#cp-neustart'); pg.click('#cp-neustart')
+        pg.wait_for_function("document.querySelectorAll('.cp-blase').length === 1")
+        self.check(ctx)
+
     def test_temperature_and_thinking_are_sent_only_when_set(self):
         ctx, pg = self.page('/tools/companion/admin.html'); pg.wait_for_selector('.cp-taste')
         anfrage = "async()=>{const m=await import('/tools/companion/mod/daten.js'); return m.anfrage(Object.assign({}, m.finde(m.lesen(),'figur1'), {modell:'x/y'}))}"

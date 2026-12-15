@@ -2521,3 +2521,6 @@ Rückmeldung nach Handytest (Pixel, 03.12.):
 
 ## 15.12.2026 – AIUIheinz-Companion: Speicher der Companions in IndexedDB (Fundament `lib/store.js`)
 - `heinz_companion` (Personen, Gedächtnis) und `heinz_companion_chat_<id>` (Unterhaltungen) liegen jetzt wie die Heinz-Chats in IndexedDB statt im 5-MB-localStorage. Übernahme beim ersten Start mit Lese-Prüfung, die alte Kopie bleibt unberührt (Weg zurück); Server-Spiegelung und Sicherung unverändert. Nur simuliert getestet.
+
+## 15.12.2026 – AIUIheinz-Companion: Beispiele und erste Nachricht
+- Neue Felder je Person: „Beispiele“ (Tonfall, gehen im Systemprompt mit) und „Erste Nachricht“ (eröffnet eine leere Unterhaltung, wird als Nachricht gespeichert, ohne Modellangabe). Auch in der Anweisung für ein anderes Modell. Nur simuliert getestet.

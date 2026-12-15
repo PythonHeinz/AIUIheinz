@@ -44,7 +44,7 @@ function zeigeBilder(box) {
 function aktiv() { const d = M.lesen(), sichtbar = M.imChat(d); return [d, sichtbar.find((c) => c.id === d.aktiv) || sichtbar[0] || null, sichtbar]; }
 function blatt(auf) { $('cp-blatt').classList.toggle('open', auf); $('cp-scrim').classList.toggle('open', auf); }
 
-function meta(m) { return [m.modell, m.anbieter, m.zdr ? t('zdrKurz') : t('ohneZdrKurz')].filter(Boolean).map(esc).join(' · '); }
+function meta(m) { if (m.start) return ''; return [m.modell, m.anbieter, m.zdr ? t('zdrKurz') : t('ohneZdrKurz')].filter(Boolean).map(esc).join(' · '); }
 /* Kopieren wie im Heinz Chat (einzelne Blase) und im Heinz Dashboard (ganze Unterhaltung). Kopiert wird der Text, wie er auf dem Gerät steht. */
 const kopierKnopf = (nr, ich) => '<button type="button" class="cp-kop' + (ich ? ' ich' : '') + '" data-kop="' + nr + '" aria-label="' + esc(t('kopieren')) + '"><svg class="i sm"><use href="/lib/icons.svg#i-copy"/></svg></button>';
 const alsText = (m) => ((m.bilder || []).length ? '[' + t('bild') + '] ' : '') + m.text;
@@ -54,8 +54,17 @@ async function kopiere(knopf, text) {
     use.setAttribute('href', '/lib/icons.svg#i-check'); knopf.classList.add('ok');
     setTimeout(() => { use.setAttribute('href', alt); knopf.classList.remove('ok'); }, 1500);
 }
+const eroeffnet = new Set();
+/* Leere Unterhaltung mit „Erster Nachricht“: die Figur beginnt. Die Nachricht wird gespeichert und geht damit auch später als Verlauf mit. */
+function eroeffnen(c) {
+    const e = c && c.typ !== 'selbst' ? String((c.felder && c.felder.erste) || '').trim() : '';
+    if (!e || eroeffnet.has(c.id) || M.verlauf(c.id).length) return;
+    eroeffnet.add(c.id);
+    M.verlaufSetzen(c.id, [{ rolle: 'assistant', text: e, zeit: Date.now(), start: true }]).then(() => { eroeffnet.delete(c.id); maleVerlauf(); });
+}
 function maleVerlauf() {
     const [, c] = aktiv(), box = $('cp-verlauf'), knopf = $('cp-senden');
+    eroeffnen(c);
     const liste = c ? M.verlauf(c.id) : [], l = c && laufend[c.id], f = c && offen[c.id];
     let h = liste.map((m, nr) => '<div class="cp-blase ' + (m.rolle === 'user' ? 'ich' : 'du') + '">' + (m.bilder || []).map((id) => '<img class="cp-bild" alt="" data-bild="' + esc(id) + '">').join('') + esc(m.text) + (m.rolle === 'user' ? '' : '<small>' + meta(m) + '</small>') + '</div>' + kopierKnopf(nr, m.rolle === 'user')).join('');
     // Seite verlassen, bevor die Antwort kam: die eigene Nachricht steht noch offen
