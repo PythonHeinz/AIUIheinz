@@ -2495,3 +2495,4 @@ Rückmeldung nach Handytest (Pixel, 03.12.):
 ## 15.12.2026 – AIUIheinz-Companion: bevorzugter Anbieter (Wunsch aus der Analyse)
 - Chatmenü, unter der Modellwahl: Anbieter je Companion (`anbieterWahl`), geladen über „Modellliste laden“ aus `/models/<id>/endpoints`; geht als `provider.order` mit, ZDR unverändert. Vorliebe ohne Bindung (Ausweichen bleibt erlaubt, Anbieter steht unter der Antwort). Modellwechsel setzt zurück.
 - Nur simuliert getestet.
+- Korrektur (15.12.): Das Gegenüber hieß in der Gedächtnis-Anfrage „G“ und landete so in der Zusammenfassung; jetzt Vorname oder „mein Gegenüber“.
