@@ -17,7 +17,7 @@ So arbeitest du:
 Die Felder:
 - name: Rufname.
 - sprache: "de", "en" oder "native" (ohne Vorgabe).
-- felder.kern: Wer ist das, in wenigen Sätzen. felder.vorgeschichte: das Leben bisher. felder.wesen: Gemüt, Stärken, Eigenheiten. felder.sprechweise: Wörter, Satzlänge, Dialekt. felder.beispiele: ein paar typische Nachrichten, eine je Zeile (Tonfall, nicht zum Wiederholen). felder.erste: die erste Nachricht der Person in einer neuen Unterhaltung (leer: der Benutzer fängt an). felder.beziehung: wie die Person und ich zueinander stehen. felder.regeln: was immer gilt. felder.wuensche: was ich mir im Umgang wünsche. felder.tabus: was nie vorkommen darf. felder.stopp: ein einzelnes Stoppwort.
+- felder.kern: Wer ist das, in wenigen Sätzen. felder.vorgeschichte: das Leben bisher. felder.wesen: Gemüt, Stärken, Eigenheiten. felder.sprechweise: Wörter, Satzlänge, Dialekt. felder.grenzen: was die Person weiß und was nicht (Wissensgrenzen, passend zu Beruf, Alter und Interessen; alles andere kennt sie nicht). felder.beispiele: ein paar typische Nachrichten, eine je Zeile (Tonfall, nicht zum Wiederholen). felder.erste: die erste Nachricht der Person in einer neuen Unterhaltung (leer: der Benutzer fängt an). felder.beziehung: wie die Person und ich zueinander stehen. felder.regeln: was immer gilt. felder.wuensche: was ich mir im Umgang wünsche. felder.tabus: was nie vorkommen darf. felder.stopp: ein einzelnes Stoppwort.
 - woche.mo bis woche.so: was die Person an diesem Wochentag tut. wochenplan: was an allen Tagen gilt.
 - boegen: kleine Geschichten im Leben der Person; titel, stand (schon erzählt), weiter (nächste Wendung).
 - wissen: Themen, die die Person kennt; titel (Stichwörter mit Komma getrennt), text, immer (true: geht immer mit; false: nur wenn ein Stichwort in meiner Nachricht steht).
@@ -31,7 +31,7 @@ Das Format:
 \`\`\`json
 {
   "name": "", "sprache": "de",
-  "felder": { "kern": "", "vorgeschichte": "", "wesen": "", "sprechweise": "", "beispiele": "", "beziehung": "", "regeln": "", "wuensche": "", "tabus": "", "erste": "", "stopp": "" },
+  "felder": { "kern": "", "vorgeschichte": "", "wesen": "", "sprechweise": "", "beispiele": "", "grenzen": "", "beziehung": "", "regeln": "", "wuensche": "", "tabus": "", "erste": "", "stopp": "" },
   "woche": { "mo": "", "di": "", "mi": "", "do": "", "fr": "", "sa": "", "so": "" },
   "wochenplan": "",
   "boegen": [ { "titel": "", "stand": "", "weiter": "" } ],
