@@ -2496,3 +2496,9 @@ Rückmeldung nach Handytest (Pixel, 03.12.):
 - Chatmenü, unter der Modellwahl: Anbieter je Companion (`anbieterWahl`), geladen über „Modellliste laden“ aus `/models/<id>/endpoints`; geht als `provider.order` mit, ZDR unverändert. Vorliebe ohne Bindung (Ausweichen bleibt erlaubt, Anbieter steht unter der Antwort). Modellwechsel setzt zurück.
 - Nur simuliert getestet.
 - Korrektur (15.12.): Das Gegenüber hieß in der Gedächtnis-Anfrage „G“ und landete so in der Zusammenfassung; jetzt Vorname oder „mein Gegenüber“.
+
+## 15.12.2026 – AIUIheinz-Companion: Gedächtnis mit Zeit, Stand und Vorhaben (Wunsch des Entwicklers)
+- `mod/zeit.js`: nach Pausen ab 6 Stunden steht vor der Nachricht, wann sie kam (erst nach dem Tarnen davorgesetzt). Vorhaben mit Datum: bevorstehend, läuft, vorbei (14 Tage lang nachfragen).
+- Gedächtnis-Lauf liefert zusätzlich „Aktueller Stand“, Vorhaben, Überholtes und Erledigtes (stillgelegt, nie gelöscht; nur bei Companions mit Erfindungsrecht).
+- Auswahl der 40 Erinnerungen: Stichworttreffer vor Gewicht und Datum. Chatmenü „Spickzettel ansehen“ zeigt den Systemteil der letzten Anfrage.
+- Ziel des Entwicklers: darf wie ein Mensch auch etwas verwechseln. Nur simuliert getestet.

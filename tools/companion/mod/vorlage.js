@@ -22,7 +22,7 @@ Die Felder:
 - boegen: kleine Geschichten im Leben der Person; titel, stand (schon erzählt), weiter (nächste Wendung).
 - wissen: Themen, die die Person kennt; titel (Stichwörter mit Komma getrennt), text, immer (true: geht immer mit; false: nur wenn ein Stichwort in meiner Nachricht steht).
 - personen: Menschen, die die Person kennt; name, rolle, notiz.
-- gedaechtnis.zusammenfassung: was zwischen uns bisher war. gedaechtnis.eintraege: einzelne Erinnerungen; art ("fakt" oder "album"), datum (JJJJ-MM-TT oder leer), text, stich (Stichwörter; ein Album wird nur bei Stichwort genutzt), gewicht ("1" bis "5"), frei (true, damit es genutzt wird).
+- gedaechtnis.zusammenfassung: was zwischen uns bisher war. gedaechtnis.eintraege: einzelne Erinnerungen; art ("fakt", "album" oder "vorhaben"; ein Vorhaben braucht datum, dazu bis), datum (JJJJ-MM-TT oder leer), text, stich (Stichwörter; ein Album wird nur bei Stichwort genutzt), gewicht ("1" bis "5"), frei (true, damit es genutzt wird).
 - schalter: erfinden (darf Einzelheiten erfinden), schmollt, vergisst, meldet, bleibt, merkt (je true oder false; bleibt = drängt nicht zur Verabschiedung; merkt = führt das Gedächtnis selbst).
 - regler: je Regler eine stufe von 1 bis 5 und genau fünf saetze, einen je Stufe von 1 bis 5. Jeder Satz ist eine klare Verhaltensanweisung in der Du-Form. Regler: zurueck (1 zurückhaltend, 5 anhimmelnd), frech (1 sanft, 5 frech), albern (1 ernst, 5 albern), eigen (1 nachgiebig, 5 eigensinnig), schmollen (1 gelassen, 5 schmollend), laenge (1 kurze, 5 lange Nachrichten), haeufig (1 meldet sich selten, 5 oft), vergesslich (1 merkt sich alles, 5 vergisst), emojis (1 keine, 5 viele), dialekt (1 Hochdeutsch, 5 starker Dialekt).
 - eigene_regler: nur wenn mir etwas Zusätzliches wichtig ist; name, stufe, saetze (fünf).
@@ -60,7 +60,7 @@ Begrüße mich kurz und frage, von wem ich dir erzählen möchte.`;
 const obj = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
 const txt = (v) => (typeof v === 'string' || typeof v === 'number' ? streichen(String(v).trim()) : '');
 const stufe = (v) => Math.min(5, Math.max(1, Math.round(Number(v)) || 3));
-const liste = (v, felder, voll) => (Array.isArray(v) ? v : []).map(obj).map((e) => Object.fromEntries(felder.map((k) => [k, k === 'immer' || k === 'frei' ? e[k] === true : txt(e[k])]))).filter((e) => txt(e[voll]));
+const liste = (v, felder, voll) => (Array.isArray(v) ? v : []).map(obj).map((e) => Object.fromEntries(felder.map((k) => [k, ['immer', 'frei', 'erledigt', 'veraltet'].includes(k) ? e[k] === true : txt(e[k])]))).filter((e) => txt(e[voll]));
 
 /* JSON aus der Antwort lesen; Codezaun, Text drumherum und überzählige Kommas stören nicht. Ist der Text abgeschnitten, gilt alles bis zur letzten
  * vollständigen Angabe, die offenen Klammern ergänzt der Code; das Ergebnis trägt dann `unvollstaendig`. */
@@ -119,9 +119,11 @@ export function uebernehmen(c, j) {
     if (txt(j.wochenplan)) c.wochenplan = txt(j.wochenplan);
     const g = obj(j.gedaechtnis);
     [['boegen', ['titel', 'stand', 'weiter'], 'titel'], ['wissen', ['titel', 'text', 'immer'], 'text'], ['personen', ['name', 'rolle', 'notiz'], 'name']].forEach(([k, f, voll]) => { const l = liste(j[k], f, voll); if (l.length) c[k] = l; });
-    const eintraege = liste(g.eintraege, ['art', 'datum', 'text', 'stich', 'gewicht', 'frei'], 'text').map((e) => Object.assign(e, { art: e.art === 'album' ? 'album' : 'fakt', gewicht: String(stufe(e.gewicht)) }));
+    const eintraege = liste(g.eintraege, ['art', 'datum', 'bis', 'text', 'stich', 'gewicht', 'frei', 'erledigt', 'veraltet'], 'text').map((e) => Object.assign(e, { art: ['album', 'vorhaben'].includes(e.art) ? e.art : 'fakt', gewicht: String(stufe(e.gewicht)) }));
+    eintraege.forEach((e) => ['bis', 'erledigt', 'veraltet'].forEach((k) => { if (!e[k]) delete e[k]; }));
     if (eintraege.length) c.gedaechtnis.eintraege = eintraege;
     if (txt(g.zusammenfassung)) c.gedaechtnis.zusammenfassung = txt(g.zusammenfassung);
+    if (txt(g.stand)) c.gedaechtnis.stand = txt(g.stand);
     Object.keys(c.schalter).forEach((k) => { if (typeof obj(j.schalter)[k] === 'boolean') c.schalter[k] = j.schalter[k]; });
     if (c.typ === 'selbst') c.schalter.erfinden = false;
     c.regler.forEach((r) => { if (r.key && obj(j.regler)[r.key]) setzeRegler(r, obj(j.regler[r.key])); });

@@ -8,10 +8,12 @@ import { senden, anbieterListe } from '../mod/senden.js';
 import { baueAnhang } from '../../../lib/shared/bild.js';
 import * as B from '../mod/bilder.js';
 import * as G from '../mod/merken.js';
+import { marken } from '../mod/zeit.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => Heinz.esc(s);
 let modelle = [];
+const spick = {};       // je Companion der Spickzettel der letzten Anfrage (nur im Arbeitsspeicher)
 const anbieter = {};     // je Modell die geladene Anbieterliste
 const laufend = {};      // je Companion eine offene Anfrage: { text, ab }
 const offen = {};        // je Companion die letzte Störung: { art, meldung }
@@ -71,6 +73,11 @@ function maleVerlauf() {
     knopf.innerHTML = '<svg class="i"><use href="/lib/icons.svg#i-' + (l ? 'stop' : 'send') + '"/></svg>';
 }
 
+function maleSpick() {
+    const [, c] = aktiv(), s = c && spick[c.id], feld = $('cp-spick-text');
+    $('cp-spick').textContent = t(feld.hidden ? 'spick' : 'spickZu');
+    feld.textContent = s ? s.text + '\n\n' + t('spickN', { n: s.n }) : t('spickLeer');
+}
 function standMerken() {
     const [, c] = aktiv(), knopf = $('cp-merken'), m = c && gemerkt[c.id];
     const n = c ? G.neue(c, M.verlauf(c.id)).length : 0;
@@ -104,8 +111,11 @@ async function antworten(id, ohneZdr) {
         
     const l = laufend[id] = { text: '', ab: new AbortController() };
     maleVerlauf();
-    for (const m of liste.slice(-VERLAUF)) {
-        let content = tarn.verbergen(m.text);
+    const fenster = liste.slice(-VERLAUF), de = c.sprache === 'de' || (c.sprache !== 'en' && Heinz.lang === 'de');
+    const vorsatz = marken(fenster, Date.now(), de);      // erst nach dem Tarnen davor: der Filter soll Daten nicht für Nummern halten
+    spick[id] = { text: messages[0].content, n: fenster.length };
+    for (const [nr, m] of fenster.entries()) {
+        let content = vorsatz[nr] + tarn.verbergen(m.text);
         if (m.bilder && m.bilder.length) {
             const urls = (await Promise.all(m.bilder.map(B.dataUrl))).filter(Boolean);
             content = (content ? [{ type: 'text', text: content }] : []).concat(urls.map((url) => ({ type: 'image_url', image_url: { url } })));
@@ -169,6 +179,7 @@ function male() {
     $('cp-verbergen-l').textContent = t('verbergen');
     $('cp-verbergen-h').textContent = t('verbergenH');
     standMerken();
+    maleSpick();
     $('cp-schutz').textContent = t('schutz');
     $('cp-neustart').textContent = t('neuStart'); delete $('cp-neustart').dataset.sicher;
     $('cp-neustart').disabled = !c || !M.verlauf(c.id).length;
@@ -205,6 +216,7 @@ document.body.addEventListener('click', async (e) => {
     else if (b.id === 'cp-alles') { const name = M.finde(M.lesen(), gezeigt).name; await kopiere(b, M.verlauf(gezeigt).map((m) => (m.rolle === 'user' ? t('ichName') : name) + ': ' + alsText(m)).join('\n\n')); }
     else if (b.id === 'cp-zu') blatt(false);
     else if (b.id === 'cp-senden') await abschicken();
+    else if (b.id === 'cp-spick') { $('cp-spick-text').hidden = !$('cp-spick-text').hidden; maleSpick(); }
     else if (b.id === 'cp-merken') await merken(gezeigt, true);
     else if (b.id === 'cp-erneut') await antworten(gezeigt);
     else if (b.id === 'cp-ohne') await antworten(gezeigt, true);

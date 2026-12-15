@@ -79,8 +79,8 @@ const SEITEN = {
         c.wissen.map((w, i) => karte(zeile(c, 'wissen.' + i + '.titel', t('titel')) + feld(c, 'wissen.' + i + '.text', t('text')) + schalter(c, 'wissen.' + i + '.immer', t('immer')), 'wissen', i)).join('') + plus('wissen', t('wissenNeu')),
     tLeute: (c) => '<small class="help">' + t(c.typ === 'selbst' ? 'leuteHSelbst' : 'leuteH') + '</small>' +
         c.personen.map((p, i) => karte(zeile(c, 'personen.' + i + '.name', t('name')) + zeile(c, 'personen.' + i + '.rolle', t('rolle')) + feld(c, 'personen.' + i + '.notiz', t('notiz')), 'personen', i)).join('') + plus('personen', t('leuteNeu')),
-    tMem: (c) => feld(c, 'gedaechtnis.zusammenfassung', t('zus'), t('zusH')) + '<small class="help">' + t('memH') + '</small>' +
-        c.gedaechtnis.eintraege.map((m, i) => { const p = 'gedaechtnis.eintraege.' + i + '.'; return karte(wahl(c, p + 'art', t('art'), [['fakt', t('fakt')], ['album', t('album')]]) + zeile(c, p + 'datum', t('datum')) + feld(c, p + 'text', t('text')) + zeile(c, p + 'stich', t('stich')) + zeile(c, p + 'gewicht', t('gewicht')) + schalter(c, p + 'frei', t('frei')), 'gedaechtnis.eintraege', i); }).join('') + plus('gedaechtnis.eintraege', t('memNeu')),
+    tMem: (c) => feld(c, 'gedaechtnis.stand', t('standL'), t('standH')) + feld(c, 'gedaechtnis.zusammenfassung', t('zus'), t('zusH')) + '<small class="help">' + t('memH') + '</small>' +
+        c.gedaechtnis.eintraege.map((m, i) => { const p = 'gedaechtnis.eintraege.' + i + '.'; return karte(wahl(c, p + 'art', t('art'), [['fakt', t('fakt')], ['album', t('album')], ['vorhaben', t('vorhaben')]]) + (m.veraltet && !m.frei ? '<small class="help">' + t('veraltet') + '</small>' : '') + zeile(c, p + 'datum', t('datum')) + (m.art === 'vorhaben' ? zeile(c, p + 'bis', t('bis')) + schalter(c, p + 'erledigt', t('erledigt')) : '') + feld(c, p + 'text', t('text')) + zeile(c, p + 'stich', t('stich')) + zeile(c, p + 'gewicht', t('gewicht')) + schalter(c, p + 'frei', t('frei')), 'gedaechtnis.eintraege', i); }).join('') + plus('gedaechtnis.eintraege', t('memNeu')),
     tVerh: (c) => M.SCHALTER.filter((k) => !(c.id === M.ICH && k === 'erfinden')).map((k) => schalter(c, 'schalter.' + k, t(k)) + (k === 'bleibt' || k === 'merkt' ? '<small class="help">' + t(k + 'H') + '</small>' : '')).join('') + '<small class="help">' + t('satzH') + '</small>' +
         ['wesen', 'verhalten', 'eigen'].map((g) => '<h3 class="caps">' + t(g === 'wesen' ? 'gWesen' : g === 'verhalten' ? 'gVerhalten' : 'gEigen') + '</h3>' + c.regler.map((r, i) => (r.gruppe === g ? regler(c, r, i) : '')).join('')).join('') +
         '<label class="fld">' + t('reglerName') + '<input class="inp" id="ad-regler-name" autocomplete="off"></label>' + plus('regler', t('reglerNeu')),
@@ -203,6 +203,7 @@ $('ad-inhalt').addEventListener('input', async (e) => {
     const wert = el.type === 'checkbox' ? el.checked : el.type === 'range' ? Number(el.value) : el.value;
     if (pfad === 'imChat' && wert && M.belegt(M.lesen()) >= M.MAX_IM_CHAT) { el.checked = false; $('ad-voll').textContent = t('imChatVoll'); return; }
     await M.aendern((d) => { setzen(M.finde(d, id), pfad, wert); });
+    if (/^gedaechtnis\.eintraege\.\d+\.art$/.test(pfad)) return male();
     if (pfad === 'imChat') { $('ad-voll').textContent = t('imChatH', { n: M.belegt(M.lesen()) }); leiste(); return; }
     if (pfad === 'temperatur') { el.closest('.slidercard').querySelector('output').textContent = tempText(wert); return; }
     if (el.type === 'range') {      // nur die Karte nachziehen, der Regler bleibt unter dem Finger

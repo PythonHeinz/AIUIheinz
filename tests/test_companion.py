@@ -356,6 +356,36 @@ class CompanionPageTests(unittest.TestCase):
         self.assertEqual([u for u in self.outside if not u.startswith('https://openrouter.ai/api/v1/models')], [])
         self.assertEqual(self.errors, []); ctx.close()
 
+    def test_break_plans_and_crib_sheet(self):
+        ctx, pg = self.chat_with_fake([(200, 'Na, wie war es?')])
+        pg.evaluate("""async () => { const m = await import('/tools/companion/mod/daten.js'); const z = await import('/tools/companion/mod/zeit.js');
+            const vor = Date.now() - 6 * 86400e3;
+            await m.aendern((d) => { const g = m.finde(d, 'figur1').gedaechtnis; g.stand = 'Gegenueber: zu Hause';
+                g.eintraege.push({ art: 'vorhaben', datum: z.tagIso(vor + 86400e3), bis: z.tagIso(vor + 3 * 86400e3), text: 'Kegeltour', frei: true, gewicht: '3' }); });
+            await m.verlaufSetzen('figur1', [{ rolle: 'user', text: 'Bin dann weg', zeit: vor }, { rolle: 'assistant', text: 'Viel Spass', zeit: vor + 1000 }]); }""")
+        pg.reload(); pg.wait_for_selector('.cp-taste')
+        pg.fill('#cp-text', 'Wieder da'); pg.click('#cp-senden'); pg.wait_for_selector('.cp-blase.du:not(.laeuft) >> nth=1')
+        system, letzte = self.bodies[0]['messages'][0]['content'], self.bodies[0]['messages'][-1]['content']
+        self.assertRegex(letzte, r'^⟨.*after a break of [56] days⟩ Wieder da$')
+        self.assertIn('Kegeltour', system); self.assertIn('over since', system); self.assertIn('Gegenueber: zu Hause', system)
+        pg.click('#cp-menu'); pg.click('#cp-spick')
+        self.assertIn('Kegeltour', pg.inner_text('#cp-spick-text'))
+        self.check(ctx)
+
+    def test_memory_replaces_outdated_entries_and_keeps_state_and_plans(self):
+        ctx, pg = self.page('/tools/companion/admin.html'); pg.wait_for_selector('.cp-taste')
+        r = pg.evaluate("""async () => { const m = await import('/tools/companion/mod/daten.js'); const g = await import('/tools/companion/mod/merken.js');
+            const c = m.neu('figur', 'F');
+            c.gedaechtnis.eintraege.push({ art: 'fakt', text: 'sucht Wohnung', frei: true, gewicht: '3' }, { art: 'vorhaben', datum: '2026-01-02', text: 'Reise', frei: true, gewicht: '3' });
+            const vor = g.bekannte(c).map((e) => e.text);
+            g.einpflegen(c, { stand: 'in Rom (im Spiel)', veraltet: [1, 99], erledigt: [2], eintraege: [{ art: 'vorhaben', text: 'Zahnarzt', von: '2026-02-03' }, { art: 'vorhaben', text: 'ohne Datum' }] }, 5000, (s) => s, vor);
+            return c.gedaechtnis; }""")
+        e = r['eintraege']
+        self.assertEqual((e[0]['veraltet'], e[0]['frei'], e[1]['erledigt']), (True, False, True))
+        self.assertEqual((e[2]['art'], e[2]['datum'], e[2]['bis'], e[3]['art']), ('vorhaben', '2026-02-03', '2026-02-03', 'fakt'))
+        self.assertEqual((r['stand'], r['standZeit']), ('in Rom (im Spiel)', 5000))
+        self.check(ctx)
+
     def test_temperature_and_thinking_are_sent_only_when_set(self):
         ctx, pg = self.page('/tools/companion/admin.html'); pg.wait_for_selector('.cp-taste')
         anfrage = "async()=>{const m=await import('/tools/companion/mod/daten.js'); return m.anfrage(Object.assign({}, m.finde(m.lesen(),'figur1'), {modell:'x/y'}))}"
