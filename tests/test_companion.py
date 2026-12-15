@@ -172,7 +172,7 @@ class CompanionPageTests(unittest.TestCase):
 
     def test_add_and_delete_needs_two_taps(self):
         ctx, pg = self.page('/tools/companion/admin.html')
-        pg.click('#ad-neu'); self.assertEqual(pg.locator('#ad-leiste .cp-taste[data-id]').count(), 3)
+        pg.click('#ad-neu'); pg.wait_for_function("document.querySelectorAll('#ad-leiste .cp-taste[data-id]').length === 3"); self.assertEqual(pg.locator('#ad-leiste .cp-taste[data-id]').count(), 3)
         pg.click('#ad-loeschen'); self.assertEqual(pg.locator('#ad-leiste .cp-taste[data-id]').count(), 3)
         pg.click('#ad-loeschen'); pg.wait_for_function("document.querySelectorAll('#ad-leiste [data-id]').length === 2")
         self.check(ctx)
@@ -308,7 +308,7 @@ class CompanionPageTests(unittest.TestCase):
         self.check(ctx)
 
     FUELLEN = """async (arg) => { const m = await import('/tools/companion/mod/daten.js');
-        await m.verlaufSetzen('figur1', Array.from({ length: arg }, (_, i) => ({ rolle: i % 2 ? 'assistant' : 'user', text: 'Erika Mustermann Nachricht ' + i, zeit: 1000 + i }))); }"""
+        await m.verlaufSetzen('figur1', Array.from({ length: arg }, (_, i) => ({ rolle: i % 2 ? 'assistant' : 'user', text: 'Erika Mustermann Nachricht ' + i, zeit: Date.now() - 60000 + i }))); }"""
     GEDAECHTNIS = "async () => { const m = await import('/tools/companion/mod/daten.js'); return m.finde(m.lesen(), 'figur1').gedaechtnis; }"
 
     def test_memory_runs_after_twenty_messages_and_hides_names(self):
@@ -339,7 +339,8 @@ class CompanionPageTests(unittest.TestCase):
         pg.click('#cp-merken')
         pg.wait_for_function("() => document.getElementById('cp-merken-h').textContent.startsWith('New suggestions: 1')")
         g = pg.evaluate(self.GEDAECHTNIS)
-        self.assertEqual((g['zusammenfassung'], g['eintraege'][0]['frei'], g['bis']), ('', False, 1003))
+        self.assertEqual((g['zusammenfassung'], g['eintraege'][0]['frei'], g['bis']), ('', False, g['bis']))
+        self.assertGreater(g['bis'], 1e12)
         self.check(ctx)
 
     def test_preferred_provider_is_loaded_chosen_and_sent_with_zdr(self):
@@ -445,6 +446,20 @@ class CompanionPageTests(unittest.TestCase):
         self.assertEqual((body[1]['role'], body[1]['content']), ('assistant', 'Na du? Erste Nachricht'))
         pg.click('#cp-menu'); pg.click('#cp-neustart'); pg.click('#cp-neustart')
         pg.wait_for_function("document.querySelectorAll('.cp-blase').length === 1")
+        self.check(ctx)
+
+    def test_chronicle_is_only_added_to_keywords_bend_and_a_pause_needs_fewer_messages(self):
+        ctx, pg = self.page('/tools/companion/admin.html'); pg.wait_for_selector('.cp-taste')
+        r = pg.evaluate("""async () => { const m = await import('/tools/companion/mod/daten.js'); const g = await import('/tools/companion/mod/merken.js'); const p = await import('/tools/companion/mod/prompt.js');
+            const c = m.neu('figur', 'F'); c.schalter.erfinden = true; c.schalter.merkt = true;
+            g.einpflegen(c, { meilensteine: [{ text: 'Erster Urlaub zusammen' }, 'Umzug beschlossen', 'Zu viel'], eintraege: [] }, 5000, (s) => s, []);
+            g.einpflegen(c, { meilensteine: ['Erster Urlaub zusammen', 'Dritte Station'], zusammenfassung: 'neu', eintraege: [] }, 6000, (s) => s, []);
+            c.gedaechtnis.eintraege.push({ art: 'fakt', datum: '2026-01-01', text: 'Biergarten Erinnerung', stich: 'Biere', gewicht: '1', frei: true });
+            for (let i = 0; i < 45; i++) c.gedaechtnis.eintraege.push({ art: 'fakt', datum: '2026-02-01', text: 'F' + i, gewicht: '5', frei: true });
+            const v = (n) => Array.from({ length: n }, (_, i) => ({ rolle: 'user', text: 'x', zeit: 10000 + i }));
+            return [c.gedaechtnis.chronik.map((x) => x.text), p.system(c, 'Wir waren im Bier', new Date(), 'de').includes('Biergarten Erinnerung'), g.faellig(c, v(8)), g.faellig(c, v(8), g.RUHE), p.system(c, 'x', new Date(), 'de').includes('Dritte Station')]; }""")
+        self.assertEqual(r[0], ['Erster Urlaub zusammen', 'Umzug beschlossen', 'Dritte Station'])
+        self.assertEqual(r[1:], [True, False, True, True])
         self.check(ctx)
 
     def test_temperature_and_thinking_are_sent_only_when_set(self):

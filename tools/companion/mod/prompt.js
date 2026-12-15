@@ -11,7 +11,7 @@ const T = {
         erwachsen: 'Alle Personen sind erwachsen.', platz: 'Platzhalter in eckigen Klammern wie [P1] übernimmst du unverändert.',
         kern: 'Kern', vorgeschichte: 'Vorgeschichte', wesen: 'Wesen', sprechweise: 'Sprechweise', beispiele: 'Beispiele für den Tonfall (nicht wörtlich wiederholen, nur so klingen)', beziehung: 'Beziehung', regeln: 'Regeln', wuensche: 'Wünsche', tabus: 'Tabus (nie ansprechen)',
         verhalten: 'So verhältst du dich', schmollt: 'Du darfst auch einmal schmollen.', bleibt: 'Dass es spät ist, sagst du höchstens einmal. Du verabschiedest dich erst, wenn sich dein Gegenüber verabschiedet.', heute: 'Heute', immer: 'An allen Tagen', boegen: 'Laufende Geschichten', erzaehlt: 'schon erzählt', weiter: 'als Nächstes',
-        wissen: 'Wissen', personen: 'Menschen, die du kennst', bisher: 'Was bisher war', merken: 'Erinnerungen', jetzt: 'Jetzt ist', sprache: 'Antworte auf Deutsch.', stand: 'Aktueller Stand', standVom: 'notiert am {d}; neuere Nachrichten gehen vor', vorhaben: 'Vorhaben und Termine', war: '(Vorhaben, Termin vorbei)', marken: 'Angaben in ⟨…⟩ vor einer Nachricht stammen von der App und sagen, wann sie kam. Schreibe solche Angaben nie selbst.', stopp: 'Das Stoppwort ist gefallen: Beende die laufende Szene oder das Thema sofort und wechsle ruhig zu etwas anderem.'
+        wissen: 'Wissen', personen: 'Menschen, die du kennst', bisher: 'Was zuletzt war', chronik: 'Chronik (wichtige Stationen eurer Geschichte)', merken: 'Erinnerungen', jetzt: 'Jetzt ist', sprache: 'Antworte auf Deutsch.', stand: 'Aktueller Stand', standVom: 'notiert am {d}; neuere Nachrichten gehen vor', vorhaben: 'Vorhaben und Termine', war: '(Vorhaben, Termin vorbei)', marken: 'Angaben in ⟨…⟩ vor einer Nachricht stammen von der App und sagen, wann sie kam. Schreibe solche Angaben nie selbst.', stopp: 'Das Stoppwort ist gefallen: Beende die laufende Szene oder das Thema sofort und wechsle ruhig zu etwas anderem.'
     },
     en: {
         figur: 'You are {n}. Answer as this person, in the first person, as in a messenger.', selbst: 'You answer as {n}, in the first person and the way this person writes.',
@@ -19,10 +19,12 @@ const T = {
         erwachsen: 'All persons are adults.', platz: 'Keep placeholders in square brackets such as [P1] unchanged.',
         kern: 'Core', vorgeschichte: 'Background', wesen: 'Nature', sprechweise: 'Way of speaking', beispiele: 'Examples of the tone (do not repeat them, just sound like them)', beziehung: 'Relationship', regeln: 'Rules', wuensche: 'Wishes', tabus: 'Taboos (never bring up)',
         verhalten: 'How you behave', schmollt: 'You may sulk now and then.', bleibt: 'Mention the late hour once at most. Say goodbye only when the other person does.', heute: 'Today', immer: 'On all days', boegen: 'Ongoing stories', erzaehlt: 'told so far', weiter: 'next',
-        wissen: 'Knowledge', personen: 'People you know', bisher: 'What happened so far', merken: 'Memories', jetzt: 'It is now', sprache: 'Answer in English.', stand: 'Current state', standVom: 'noted on {d}; newer messages take precedence', vorhaben: 'Plans and dates', war: '(plan, date has passed)', marken: 'Notes in ⟨…⟩ before a message come from the app and say when it was sent. Never write such notes yourself.', stopp: 'The stop word was used: end the current scene or topic at once and calmly move to something else.'
+        wissen: 'Knowledge', personen: 'People you know', bisher: 'What happened recently', chronik: 'Chronicle (important milestones of your story)', merken: 'Memories', jetzt: 'It is now', sprache: 'Answer in English.', stand: 'Current state', standVom: 'noted on {d}; newer messages take precedence', vorhaben: 'Plans and dates', war: '(plan, date has passed)', marken: 'Notes in ⟨…⟩ before a message come from the app and say when it was sent. Never write such notes yourself.', stopp: 'The stop word was used: end the current scene or topic at once and calmly move to something else.'
     }
 };
-const treffer = (stich, text) => String(stich || '').split(/[,;]/).map((s) => s.trim().toLowerCase()).some((s) => s.length > 2 && text.includes(s));
+// Beugung: Endungen des Stichworts fallen weg („Biere“ findet auch „Bier“ und „Bieres“)
+const stamm = (s) => { const m = /(en|er|es|e|n|s)$/.exec(s); return m && s.length - m[1].length >= 4 ? s.slice(0, -m[1].length) : s; };
+const treffer = (stich, text) => String(stich || '').split(/[,;]/).map((s) => stamm(s.trim().toLowerCase())).some((s) => s.length > 2 && text.includes(s));
 
 // letzte: die neue Nachricht (auch für das Stopp-Wort); davor: die drei Nachrichten davor, nur für die Stichwörter
 export function system(c, letzte, jetzt, uiSprache, davor = []) {
@@ -42,6 +44,9 @@ export function system(c, letzte, jetzt, uiSprache, davor = []) {
     teil(L.boegen, c.boegen.filter((b) => b.titel || b.stand || b.weiter).map((b) => '- ' + b.titel + (b.stand ? ' (' + L.erzaehlt + ': ' + b.stand + ')' : '') + (b.weiter ? ' ' + L.weiter + ': ' + b.weiter : '')).join('\n'));
     teil(L.wissen, c.wissen.filter((w) => w.text && (w.immer || rang(w.titel))).map((w) => (w.titel ? w.titel + ': ' : '') + w.text).join('\n'));
     teil(L.personen, c.personen.filter((p) => p.name).map((p) => '- ' + p.name + (p.rolle ? ' (' + p.rolle + ')' : '') + (p.notiz ? ': ' + p.notiz : '')).join('\n'));
+    const ch = (c.gedaechtnis.chronik || []).filter((m) => m.text);
+    // der Anfang bleibt immer, dazu die jüngsten Stationen
+    teil(L.chronik, (ch.length > 40 ? ch.slice(0, 10).concat(ch.slice(-30)) : ch).map((m) => '- ' + (m.datum ? m.datum + ': ' : '') + m.text).join('\n'));
     teil(L.bisher, c.gedaechtnis.zusammenfassung);
     const g = c.gedaechtnis;
     if (String(g.stand || '').trim()) teil(L.stand + (g.standZeit ? ' (' + L.standVom.replace('{d}', tagIso(g.standZeit)) + ')' : ''), g.stand);

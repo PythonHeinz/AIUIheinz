@@ -95,11 +95,11 @@ function standMerken() {
     $('cp-merken-h').textContent = m && m.text ? m.text : n ? t('merkenOffen', { n }) : t('merkenNichts');
 }
 /* Gedächtnis-Lauf im Hintergrund; von selbst alle 20 neuen Nachrichten, von Hand aus dem Menü. Nach einem Fehler erst 6 Nachrichten später wieder. */
-async function merken(id, vonHand) {
+async function merken(id, vonHand, min) {
     const c = M.finde(M.lesen(), id);
     if (!c) return;
     const n = G.neue(c, M.verlauf(id)).length, vorher = gemerkt[id];
-    if (!vonHand && (!G.faellig(c, M.verlauf(id)) || (vorher && vorher.n && n < vorher.n + 6))) return;
+    if (!vonHand && (!G.faellig(c, M.verlauf(id), min || G.ALLE) || (vorher && vorher.n && n < vorher.n + 6))) return;
     gemerkt[id] = { laeuft: true, text: t('merkenLaeuft') };
     standMerken();
     try {
@@ -147,7 +147,12 @@ async function antworten(id, ohneZdr) {
     delete laufend[id];
     male();
     if (!offen[id]) merken(id);
+    ruhe(id);
 }
+/* Auslöser nach einer Pause: 15 Minuten ohne Nachricht, Seite in den Hintergrund oder frisch geöffnet; dann genügen G.RUHE neue Nachrichten. */
+const ruheZeit = {};
+function ruhe(id) { clearTimeout(ruheZeit[id]); ruheZeit[id] = setTimeout(() => merken(id, false, G.RUHE), 15 * 60e3); }
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && gezeigt) merken(gezeigt, false, G.RUHE); });
 async function abschicken() {
     const [, c] = aktiv();
     if (!c) return;
@@ -269,4 +274,5 @@ function passe() { if (window.visualViewport) document.documentElement.style.set
 if (window.visualViewport) { visualViewport.addEventListener('resize', passe); visualViewport.addEventListener('scroll', passe); } passe();
 Heinz.onLang(male);
 window.addEventListener('pageshow', male);
+{ const [, c0] = aktiv(), l0 = c0 ? M.verlauf(c0.id) : []; if (c0 && l0.length && Date.now() - l0[l0.length - 1].zeit > 15 * 60e3) merken(c0.id, false, G.RUHE); }
 male();

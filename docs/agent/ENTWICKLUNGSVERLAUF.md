@@ -2524,3 +2524,8 @@ Rückmeldung nach Handytest (Pixel, 03.12.):
 
 ## 15.12.2026 – AIUIheinz-Companion: Beispiele und erste Nachricht
 - Neue Felder je Person: „Beispiele“ (Tonfall, gehen im Systemprompt mit) und „Erste Nachricht“ (eröffnet eine leere Unterhaltung, wird als Nachricht gespeichert, ohne Modellangabe). Auch in der Anweisung für ein anderes Modell. Nur simuliert getestet.
+
+## 15.12.2026 – AIUIheinz-Companion: Chronik, Auslöser nach Pause, Beugung
+- `gedaechtnis.chronik`: Meilensteine, die der Lauf nur anfügt (höchstens 2 je Lauf, nie umgeschrieben, nur bei Figuren mit Erfindungsrecht); im Prompt die ersten 10 und die letzten 30. Die Zusammenfassung betrifft nur noch die letzte Zeit (120 Wörter). Admin-Reiter Gedächtnis zeigt die Chronik als Karten.
+- Auslöser: zusätzlich zu 20 neuen Nachrichten laufen schon 6 nach 15 Minuten Ruhe, beim Wechsel in den Hintergrund und beim Öffnen der Seite nach Pause.
+- Stichwörter verlieren Endungen (en, er, es, e, n, s; Rest mindestens 4 Zeichen). Nur simuliert getestet.

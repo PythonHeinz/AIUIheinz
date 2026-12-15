@@ -24,7 +24,7 @@ export function neu(typ, name) {
     return {
         id: neueId(), typ: selbst ? 'selbst' : 'figur', name: name,
         felder: {}, sprache: 'native', imChat: false, woche: { mo: '', di: '', mi: '', do: '', fr: '', sa: '', so: '' }, wochenplan: '', boegen: [], wissen: [{ titel: '', text: '', immer: true }], personen: [],
-        gedaechtnis: { zusammenfassung: '', eintraege: [] },
+        gedaechtnis: { zusammenfassung: '', chronik: [], eintraege: [] },
         regler: REGLER.map(([gruppe, key]) => ({ gruppe, key, stufe: 3, saetze: ['', '', '', '', ''] })),
         schalter: { erfinden: !selbst, vergisst: !selbst, meldet: !selbst, schmollt: false, bleibt: true, merkt: true },
         modell: '', anbieterWahl: '', zdr: true, temperatur: '', nachdenken: '', stimme: ''
@@ -59,6 +59,7 @@ export function angleichen(d) {
     let frei = MAX_IM_CHAT - (offen ? 1 : 0);
     d.liste.forEach((c) => {
         const ich = c.id === ICH;
+        if (!Array.isArray(c.gedaechtnis.chronik)) c.gedaechtnis.chronik = [];
         gedaechtnisAusschreiben(c);
         c.typ = ich ? 'selbst' : 'figur';
         if (ich) c.schalter.erfinden = false;
@@ -89,7 +90,7 @@ export async function verlaufLoeschen(id) {
 /* Alles vergessen: Verlauf, Zusammenfassung, Erinnerungen. Persönlichkeit, Wissen, Personen und Regler bleiben. */
 export async function vergessen(id) {
     await verlaufLoeschen(id);
-    await aendern((d) => { finde(d, id).gedaechtnis = { zusammenfassung: '', eintraege: [] }; });
+    await aendern((d) => { finde(d, id).gedaechtnis = { zusammenfassung: '', chronik: [], eintraege: [] }; });
 }
 
 export function lesen() {

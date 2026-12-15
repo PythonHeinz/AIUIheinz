@@ -16,5 +16,6 @@ export function gedaechtnisAusschreiben(c) {
     const g = c.gedaechtnis, de = c.sprache !== 'en';
     if (!g) return;
     ['zusammenfassung', 'stand'].forEach((k) => { if (g[k]) g[k] = ausschreiben(g[k], de); });
+    (g.chronik || []).forEach((e) => { if (e.text) e.text = ausschreiben(e.text, de); });
     (g.eintraege || []).forEach((e) => ['text', 'stich'].forEach((k) => { if (e[k]) e[k] = ausschreiben(e[k], de); }));
 }
