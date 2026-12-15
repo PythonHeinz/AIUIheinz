@@ -2529,3 +2529,4 @@ Rückmeldung nach Handytest (Pixel, 03.12.):
 - `gedaechtnis.chronik`: Meilensteine, die der Lauf nur anfügt (höchstens 2 je Lauf, nie umgeschrieben, nur bei Figuren mit Erfindungsrecht); im Prompt die ersten 10 und die letzten 30. Die Zusammenfassung betrifft nur noch die letzte Zeit (120 Wörter). Admin-Reiter Gedächtnis zeigt die Chronik als Karten.
 - Auslöser: zusätzlich zu 20 neuen Nachrichten laufen schon 6 nach 15 Minuten Ruhe, beim Wechsel in den Hintergrund und beim Öffnen der Seite nach Pause.
 - Stichwörter verlieren Endungen (en, er, es, e, n, s; Rest mindestens 4 Zeichen). Nur simuliert getestet.
+- Gedächtnis-Auftrag nachgeschärft nach Handytest: Texte in dritter Person (Figurname, Vorname des Gegenübers sobald bekannt), Meilensteine nur Erlebtes, keine Pläne. Nur simuliert getestet.
