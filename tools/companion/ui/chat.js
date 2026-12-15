@@ -8,7 +8,8 @@ import { senden, anbieterListe } from '../mod/senden.js';
 import { baueAnhang } from '../../../lib/shared/bild.js';
 import * as B from '../mod/bilder.js';
 import * as G from '../mod/merken.js';
-import { marken } from '../mod/zeit.js';
+import { marken, tagIso } from '../mod/zeit.js';
+import * as TE from '../mod/termine.js';
 import { verdacht, regie, abfrage, regieWissen } from '../mod/rahmen.js';
 
 const $ = (id) => document.getElementById(id);
@@ -55,6 +56,38 @@ async function kopiere(knopf, text) {
     use.setAttribute('href', '/lib/icons.svg#i-check'); knopf.classList.add('ok');
     setTimeout(() => { use.setAttribute('href', alt); knopf.classList.remove('ok'); }, 1500);
 }
+
+/* Terminkarten: hängen an einer Nachricht (termin.nachricht = deren Zeit), liegen aber in c.termine und nicht im Verlauf. Ein Vorschlag wird erst nach
+ * dem Bestätigen zum Termin. Karten, deren Nachricht es nicht mehr gibt, stehen am Ende, solange sie offen oder bevorstehend sind. */
+const terminKnopf = (nr) => '<button type="button" class="cp-term" data-term="' + nr + '" aria-label="' + esc(t('terminKnopf')) + '"><svg class="i sm"><use href="/lib/icons.svg#i-timer"/></svg></button>';
+const aktion = (nr, ich, mitTermin) => '<div class="cp-aktion' + (ich ? ' ich' : '') + '">' + kopierKnopf(nr, ich) + (mitTermin ? terminKnopf(nr) : '') + '</div>';
+const feldK = (k, label, typ, wert) => '<label>' + esc(label) + '<input class="inp" type="' + typ + '" data-tf="' + k + '" value="' + esc(wert) + '"></label>';
+function karte(x, jetzt) {
+    const st = TE.wirksam(x, jetzt), de = Heinz.lang === 'de';
+    const kopf = '<b>' + esc(t('k_' + st)) + '</b>';
+    if (st !== 'vorgeschlagen') return '<div class="cp-karte" data-termin="' + esc(x.id) + '">' + kopf + esc(x.text || t('kTreffen')) + '<br>' + esc(TE.datumText(x, de)) + (x.ort ? ' · ' + esc(x.ort) : '') + '</div>';
+    return '<div class="cp-karte" data-termin="' + esc(x.id) + '">' + kopf + feldK('text', t('kWas'), 'text', x.text) + feldK('datum', t('kDatum'), 'date', x.von.slice(0, 10)) + feldK('uhr', t('kUhr'), 'time', TE.hatUhr(x.von) ? x.von.slice(11, 16) : '') +
+        feldK('bis', t('kBis'), 'date', x.bis ? x.bis.slice(0, 10) : '') + feldK('ort', t('kOrt'), 'text', x.ort) + '<small class="help">' + esc(t('kHilfe')) + '</small><p class="cp-knote" hidden></p>' +
+        '<div class="cp-kzeile"><button type="button" class="pill" data-kbest="' + esc(x.id) + '">' + t('kBestaetigen') + '</button><button type="button" class="pill" data-kweg="' + esc(x.id) + '">' + t('kWeg') + '</button></div></div>';
+}
+/* Alle Karten zu einer Nachricht (nach deren Zeit); nr = -1: die ohne Nachricht */
+function karten(c, liste, nr, jetzt) {
+    const alle = (c.typ === 'selbst' ? [] : c.termine || []).filter((x) => x && TE.gueltig(x.von));
+    const hier = nr >= 0 ? alle.filter((x) => x.nachricht && x.nachricht === liste[nr].zeit) : alle.filter((x) => !liste.some((m) => m.zeit === x.nachricht) && ['vorgeschlagen', 'bestaetigt'].includes(TE.wirksam(x, jetzt)));
+    return hier.map((x) => karte(x, jetzt)).join('');
+}
+/* Eine Karte aus ihren Feldern speichern (nur ein Vorschlag lässt sich ändern) */
+async function karteSpeichern(card) {
+    const id = card.dataset.termin, v = (k) => card.querySelector('[data-tf="' + k + '"]').value;
+    const datum = v('datum'), uhr = v('uhr'), bis = v('bis');
+    await M.aendern((d) => {
+        const x = ((M.finde(d, gezeigt).termine) || []).find((q) => q.id === id);
+        if (!x || x.status !== 'vorgeschlagen') return;
+        if (TE.gueltig(datum)) x.von = datum + (uhr ? 'T' + uhr : '');
+        x.bis = TE.gueltig(bis) && bis >= x.von.slice(0, 10) ? bis : '';
+        x.text = v('text').trim(); x.ort = v('ort').trim();
+    });
+}
 const eroeffnet = new Set();
 /* Leere Unterhaltung mit „Erster Nachricht“: die Figur beginnt. Die Nachricht wird gespeichert und geht damit auch später als Verlauf mit. */
 function eroeffnen(c) {
@@ -63,17 +96,17 @@ function eroeffnen(c) {
     eroeffnet.add(c.id);
     M.verlaufSetzen(c.id, [{ rolle: 'assistant', text: e, zeit: Date.now(), start: true }]).then(() => { eroeffnet.delete(c.id); maleVerlauf(); });
 }
-function maleVerlauf() {
-    const [, c] = aktiv(), box = $('cp-verlauf'), knopf = $('cp-senden');
+function maleVerlauf(halten) {
+    const [, c] = aktiv(), box = $('cp-verlauf'), knopf = $('cp-senden'), oben = box.scrollTop, jetzt = Date.now();
     eroeffnen(c);
     const liste = c ? M.verlauf(c.id) : [], l = c && laufend[c.id], f = c && offen[c.id];
-    let h = liste.map((m, nr) => '<div class="cp-blase ' + (m.rolle === 'user' ? 'ich' : 'du') + '">' + (m.bilder || []).map((id) => '<img class="cp-bild" alt="" data-bild="' + esc(id) + '">').join('') + esc(m.text) + (m.rolle === 'user' ? '' : '<small>' + meta(m) + '</small>') + '</div>' + kopierKnopf(nr, m.rolle === 'user')).join('');
+    let h = liste.map((m, nr) => '<div class="cp-blase ' + (m.rolle === 'user' ? 'ich' : 'du') + '">' + (m.bilder || []).map((id) => '<img class="cp-bild" alt="" data-bild="' + esc(id) + '">').join('') + esc(m.text) + (m.rolle === 'user' ? '' : '<small>' + meta(m) + '</small>') + '</div>' + aktion(nr, m.rolle === 'user', c.typ !== 'selbst') + karten(c, liste, nr, jetzt)).join('') + (c ? karten(c, liste, -1, jetzt) : '');
     // Seite verlassen, bevor die Antwort kam: die eigene Nachricht steht noch offen
     if (!l && !f && liste.length && liste[liste.length - 1].rolle === 'user') h += '<button type="button" class="pill cp-nochmal" id="cp-erneut">' + t('erneut') + '</button>';
     if (l) h += '<div class="cp-blase du laeuft">' + esc(l.text || t('tippt')) + '</div>';
     if (f) h += '<div class="notice warn" id="cp-stoerung"><span>' + esc(f.meldung) + '<br>' + (f.art === 'zdr' ? '<button type="button" class="pill" id="cp-ohne">' + t('einmalOhne') + '</button> <button type="button" class="pill" id="cp-egal">' + t('abbrechen') + '</button>' : '<button type="button" class="pill" id="cp-erneut">' + t('erneut') + '</button>') + '</span></div>';
     box.innerHTML = h || '<p class="cp-leer">' + (c ? t('leer') : t('niemand')) + '</p>';
-    box.scrollTop = box.scrollHeight;
+    box.scrollTop = halten ? oben : box.scrollHeight;
     zeigeBilder(box);
     knopf.disabled = !c;
     $('cp-alles').disabled = !liste.length;
@@ -223,12 +256,33 @@ function male() {
     $('cp-admin').href = c ? 'admin.html#' + c.id : 'admin.html';
 }
 
+document.body.addEventListener('change', (e) => { const card = e.target.closest('.cp-karte'); if (card && e.target.dataset.tf) karteSpeichern(card); });
 document.body.addEventListener('click', async (e) => {
     if (e.target.id === 'cp-scrim') return blatt(false);
     const b = e.target.closest('button');
     if (!b) return;
     if (b.dataset.id) { await M.aendern((d) => { d.aktiv = b.dataset.id; }); male(); }
     else if (b.id === 'cp-menu') blatt(true);
+    else if (b.dataset.term !== undefined) {
+        const m = M.verlauf(gezeigt)[Number(b.dataset.term)];
+        if (!m) return;
+        const von = TE.datumAus(m.text, m.zeit) || tagIso(m.zeit), neu = TE.neu({ von, quelle: 'hand', nachricht: m.zeit }, Date.now());
+        await M.aendern((d) => { const c = M.finde(d, gezeigt); if (!(c.termine || []).some((x) => x.nachricht === m.zeit && x.status === 'vorgeschlagen')) (c.termine = c.termine || []).push(neu); });
+        maleVerlauf(true);
+    }
+    else if (b.dataset.kbest !== undefined) {
+        const card = b.closest('.cp-karte'), note = card.querySelector('.cp-knote');
+        await karteSpeichern(card);
+        const x = (M.finde(M.lesen(), gezeigt).termine || []).find((q) => q.id === b.dataset.kbest);
+        if (!x) return;
+        if (TE.lage(x, Date.now()) === 'vorbei') { note.textContent = t('kVergangen'); note.hidden = false; return; }
+        await M.aendern((d) => { TE.bestaetigen(M.finde(d, gezeigt), b.dataset.kbest, {}, Date.now()); });
+        maleVerlauf(true);
+    }
+    else if (b.dataset.kweg !== undefined) {
+        await M.aendern((d) => { const c = M.finde(d, gezeigt); c.termine = (c.termine || []).filter((q) => !(q.id === b.dataset.kweg && q.status === 'vorgeschlagen')); });
+        maleVerlauf(true);
+    }
     else if (b.dataset.kop !== undefined) await kopiere(b, alsText(M.verlauf(gezeigt)[Number(b.dataset.kop)]));
     else if (b.id === 'cp-alles') { const name = M.finde(M.lesen(), gezeigt).name; await kopiere(b, M.verlauf(gezeigt).map((m) => (m.rolle === 'user' ? t('ichName') : name) + ': ' + alsText(m)).join('\n\n')); }
     else if (b.id === 'cp-zu') blatt(false);

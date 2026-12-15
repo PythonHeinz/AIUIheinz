@@ -667,6 +667,45 @@ class CompanionPageTests(unittest.TestCase):
         self.assertIsNone(pg.get_attribute('#ad-datei', 'accept'))      # keine Typbeschränkung: der Dateiwähler am Handy zeigt auch Dateien anderer Apps
         self.check(ctx)
 
+    def test_appointment_card_is_created_corrected_confirmed_and_reaches_the_prompt(self):
+        ctx, pg = self.chat_with_fake([(200, 'Gut, bis dann.')])
+        pg.evaluate("""async () => { const m = await import('/tools/companion/mod/daten.js'); const z = Date.now() - 60000;
+            await m.verlaufSetzen('figur1', [{ rolle: 'user', text: 'Wollen wir uns am Sonntag um 14 Uhr treffen?', zeit: z }, { rolle: 'assistant', text: 'Gern, Sonntag um 14 Uhr passt.', zeit: z + 1000 }]); }""")
+        pg.reload(); pg.wait_for_selector('.cp-blase.du')
+        self.assertEqual(pg.locator('.cp-karte').count(), 0)
+        pg.locator('.cp-term').first.click(); pg.wait_for_selector('.cp-karte')
+        self.assertIn('appointment proposal', pg.inner_text('.cp-karte').lower())
+        self.assertEqual(pg.input_value('[data-tf="uhr"]'), '14:00')
+        pg.locator('.cp-term').first.click(); pg.wait_for_timeout(300)
+        self.assertEqual(pg.locator('.cp-karte').count(), 1)      # kein zweiter Vorschlag zur selben Nachricht
+        datum = pg.input_value('[data-tf="datum"]')
+        self.assertRegex(datum, r'^\d{4}-\d{2}-\d{2}$')
+        pg.fill('[data-tf="text"]', 'Kaffee trinken'); pg.fill('[data-tf="ort"]', 'Marktplatz'); pg.fill('[data-tf="uhr"]', '15:30')
+        pg.fill('[data-tf="datum"]', '2020-01-01'); pg.click('[data-kbest]')
+        pg.wait_for_selector('.cp-knote:not([hidden])')      # Vergangenes lässt sich nicht bestätigen
+        pg.fill('[data-tf="datum"]', datum); pg.click('[data-kbest]')
+        pg.wait_for_function("document.querySelector('.cp-karte b').textContent.toLowerCase() === 'appointment'")
+        self.assertEqual(pg.locator('[data-tf]').count(), 0)
+        self.assertIn('Kaffee trinken', pg.inner_text('.cp-karte')); self.assertIn('Marktplatz', pg.inner_text('.cp-karte'))
+        t = pg.evaluate("async () => { const m = await import('/tools/companion/mod/daten.js'); return m.finde(m.lesen(), 'figur1').termine.map((x) => [x.status, x.von.slice(10), x.ort, x.quelle]); }")
+        self.assertEqual(t, [['bestaetigt', 'T15:30', 'Marktplatz', 'hand']])
+        pg.fill('#cp-text', 'Bis Sonntag'); pg.click('#cp-senden'); pg.wait_for_selector('.cp-blase.du:not(.laeuft) >> nth=1')
+        self.assertIn('Kaffee trinken', self.bodies[0]['messages'][0]['content']); self.assertIn('coming up', self.bodies[0]['messages'][0]['content'])
+        self.check(ctx)
+
+    def test_appointment_proposal_can_be_discarded_and_me_has_no_cards(self):
+        ctx, pg = self.chat_with_fake([])
+        pg.evaluate("""async () => { const m = await import('/tools/companion/mod/daten.js'); const z = Date.now() - 60000;
+            await m.verlaufSetzen('figur1', [{ rolle: 'assistant', text: 'Morgen?', zeit: z }]);
+            await m.verlaufSetzen('ich', [{ rolle: 'user', text: 'Morgen?', zeit: z }]);
+            await m.aendern((d) => { m.finde(d, 'ich').imChat = true; }); }""")
+        pg.reload(); pg.wait_for_selector('.cp-blase.du')
+        pg.click('.cp-term'); pg.wait_for_selector('.cp-karte'); pg.click('[data-kweg]'); pg.wait_for_function("document.querySelectorAll('.cp-karte').length === 0")
+        self.assertEqual(pg.evaluate("async () => { const m = await import('/tools/companion/mod/daten.js'); return m.finde(m.lesen(), 'figur1').termine.length; }"), 0)
+        pg.click('[data-id="ich"]'); pg.wait_for_selector('.cp-blase.ich')
+        self.assertEqual(pg.locator('.cp-term').count(), 0)
+        self.check(ctx)
+
     def test_chat_is_offline_until_allowed(self):
         ctx, pg = self.page('/tools/companion/index.html')
         pg.wait_for_selector('#cp-online')

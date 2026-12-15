@@ -96,3 +96,14 @@
 .cp-spick { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 45vh; overflow: auto; font-size: .76rem; margin: 10px 0 0; user-select: text; }
 .cp-suche { margin: 8px 0 4px; display: grid; gap: 8px; }
 .cp [hidden] { display: none !important; }
+
+.cp-aktion { flex: none; display: flex; align-self: flex-start; }
+.cp-aktion.ich { align-self: flex-end; }
+.cp-aktion .cp-kop { align-self: auto; }
+.cp-term { flex: none; display: grid; place-items: center; width: 36px; height: 30px; margin-top: -6px; padding: 0; background: none; border: 0; color: var(--muted); cursor: pointer; }
+.cp-karte { align-self: stretch; margin: 4px 0 8px; padding: 10px 12px; border: 1px solid var(--ol); border-radius: 14px; background: var(--card); font-size: .9rem; line-height: 1.4; }
+.cp-karte > b { display: block; margin-bottom: 4px; font-size: .72rem; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+.cp-karte label { display: block; margin: 6px 0 2px; font-size: .72rem; color: var(--muted); }
+.cp-karte .inp { margin: 0; border: 1px solid var(--line); background: var(--bg, #fff); }
+.cp-karte .cp-knote { margin: 6px 0 0; font-size: .8rem; color: var(--red, #e57373); }
+.cp-karte .cp-kzeile { display: flex; gap: 8px; margin-top: 10px; }

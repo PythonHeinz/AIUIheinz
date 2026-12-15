@@ -50,6 +50,7 @@ export function neu(f, jetzt) {
     const t = { id: 't' + jetzt.toString(36) + (zaehler++).toString(36), text: String(f.text || '').trim(), ort: String(f.ort || '').trim(), von: f.von, bis: gueltig(f.bis) ? f.bis : '', status: 'vorgeschlagen', erstellt: jetzt, rueckblick: '' };
     if (f.quelle) t.quelle = f.quelle;
     if (f.ersetzt) t.ersetzt = f.ersetzt;
+    if (f.nachricht) t.nachricht = f.nachricht;      // Zeit der Nachricht, an der die Karte im Chat hängt
     return t;
 }
 const finde = (c, id) => (c.termine || []).find((t) => t.id === id);
@@ -134,7 +135,7 @@ export function datumAus(text, zeit) {
 
 /* ---- Zeilen für den Prompt ---- */
 const stunde = (s) => s.slice(11, 16);
-function datumText(t, de) {
+export function datumText(t, de) {
     let s = wochentag(beginn(t), de) + ' ' + t.von.slice(0, 10) + (hatUhr(t.von) ? ', ' + stunde(t.von) + (de ? ' Uhr' : '') : '');
     if (gueltig(t.bis) && t.bis !== t.von && ms(t.bis) > ms(t.von)) s += (de ? ' bis ' : ' to ') + (t.bis.slice(0, 10) !== t.von.slice(0, 10) ? t.bis.slice(0, 10) + (hatUhr(t.bis) ? ', ' + stunde(t.bis) : '') : stunde(t.bis));
     return s;
