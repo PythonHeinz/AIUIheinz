@@ -2518,3 +2518,6 @@ Rückmeldung nach Handytest (Pixel, 03.12.):
 ## 15.12.2026 – AIUIheinz-Companion: Stichwortfenster und JSON-Reparatur
 - Anlass: Einschätzung eines anderen Modells (vom Entwickler eingeholt), am Code geprüft. Stichwörter gelten jetzt für die letzten 4 Nachrichten (neueste zuerst gewichtet); das Stopp-Wort zählt weiter nur in der neuesten.
 - Der Gedächtnis-Lauf liest die Antwort mit demselben Reparierer wie der JSON-Import. Nur simuliert getestet.
+
+## 15.12.2026 – AIUIheinz-Companion: Speicher der Companions in IndexedDB (Fundament `lib/store.js`)
+- `heinz_companion` (Personen, Gedächtnis) und `heinz_companion_chat_<id>` (Unterhaltungen) liegen jetzt wie die Heinz-Chats in IndexedDB statt im 5-MB-localStorage. Übernahme beim ersten Start mit Lese-Prüfung, die alte Kopie bleibt unberührt (Weg zurück); Server-Spiegelung und Sicherung unverändert. Nur simuliert getestet.
