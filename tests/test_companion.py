@@ -477,6 +477,21 @@ class CompanionPageTests(unittest.TestCase):
         self.assertEqual(r, [True, False, True, True, True, True, False, True, True, False, True, False, True, True])
         self.check(ctx)
 
+    def test_memory_tab_shows_totals_and_can_search_and_remove_hits(self):
+        ctx, pg = self.page('/tools/companion/admin.html'); pg.wait_for_selector('.cp-taste')
+        pg.evaluate("""async () => { const m = await import('/tools/companion/mod/daten.js'); await m.aendern((d) => { const c = m.finde(d, 'figur1');
+            c.gedaechtnis = { zusammenfassung: 'Z', chronik: [{ datum: '2026-12-15', text: 'Hat beim Python Skript geholfen' }, { datum: '2026-12-14', text: 'Erster Urlaub zusammen' }],
+              eintraege: [{ art: 'fakt', datum: '2026-12-15', text: 'Python Fehlersuche', stich: 'python', gewicht: '3', frei: true }, { art: 'fakt', datum: '2026-12-15', text: 'mag Tee', stich: 'tee', gewicht: '3', frei: true }, { art: 'fakt', datum: '2026-12-15', text: 'mag Kaffee', stich: '', gewicht: '3', frei: true }] }; }); }""")
+        pg.reload(); pg.wait_for_selector('.cp-taste'); pg.click('[data-reiter=tMem]'); pg.wait_for_selector('#ad-suche')
+        self.assertIn('2 Chronicle · 3 Memories', pg.inner_text('.cp-suche'))
+        pg.fill('#ad-suche', 'python'); pg.wait_for_function("document.querySelectorAll('[data-weg]').length === 2")
+        self.assertIn('1 Chronicle · 1 Memories', pg.inner_text('.cp-suche'))
+        self.assertEqual(pg.input_value('#ad-suche'), 'python')
+        pg.click('#ad-treffer-weg'); pg.click('#ad-treffer-weg')
+        g = pg.evaluate("async () => { const m = await import('/tools/companion/mod/daten.js'); const g = m.finde(m.lesen(), 'figur1').gedaechtnis; return [g.chronik.map((x) => x.text), g.eintraege.map((x) => x.text)]; }")
+        self.assertEqual(g, [['Erster Urlaub zusammen'], ['mag Tee', 'mag Kaffee']])
+        self.check(ctx)
+
     def test_temperature_and_thinking_are_sent_only_when_set(self):
         ctx, pg = self.page('/tools/companion/admin.html'); pg.wait_for_selector('.cp-taste')
         anfrage = "async()=>{const m=await import('/tools/companion/mod/daten.js'); return m.anfrage(Object.assign({}, m.finde(m.lesen(),'figur1'), {modell:'x/y'}))}"

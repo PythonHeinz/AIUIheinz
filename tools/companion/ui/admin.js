@@ -37,6 +37,17 @@ function lese(c, pfad, label, hilfe) {
 const zeile = lese, feld = lese;
 const schalter = (c, pfad, label) => '<div class="cp-schalter"><span>' + label + '</span><label class="sw"><input type="checkbox" aria-label="' + esc(label) + '" data-pfad="' + pfad + '"' + (holen(c, pfad) ? ' checked' : '') + '><i></i></label></div>';
 const wahl = (c, pfad, label, optionen) => '<label class="fld">' + kopf(label) + '<select class="sel" data-pfad="' + pfad + '">' + optionen.map(([v, n]) => '<option value="' + v + '"' + (holen(c, pfad) === v ? ' selected' : '') + '>' + n + '</option>').join('') + '</select></label>';
+let suche = '';
+const passt = (m) => !suche || [m.text, m.stich, m.datum].join(' ').toLowerCase().includes(suche.toLowerCase());
+const treffer = (c) => ({ chronik: (c.gedaechtnis.chronik || []).filter(passt).length, eintraege: c.gedaechtnis.eintraege.filter(passt).length });
+function memKopf(c) {
+    const g = c.gedaechtnis, a = (g.chronik || []).length, b = g.eintraege.length, tr = treffer(c);
+    const auch = suche && [g.stand, g.zusammenfassung].some((x) => String(x || '').toLowerCase().includes(suche.toLowerCase()));
+    return '<div class="cp-suche"><div class="help"><b>' + t('summe') + ': ' + a + ' ' + t('chronik') + ' · ' + b + ' ' + t('erinn') + '</b></div>' +
+        '<input class="inp" id="ad-suche" type="search" autocomplete="off" placeholder="' + t('suchen') + '" value="' + suche.replace(/"/g, '&quot;') + '">' +
+        (suche ? '<div class="help">' + t('treffer') + ': ' + tr.chronik + ' ' + t('chronik') + ' · ' + tr.eintraege + ' ' + t('erinn') + (auch ? ' · ' + t('auchText') : '') + '</div>' +
+            (tr.chronik + tr.eintraege ? '<button class="pill cp-klein" type="button" id="ad-treffer-weg">' + t('trefferWeg') + '</button>' : '') : '') + '</div>';
+}
 const karte = (inhalt, liste, i) => '<div class="cp-karte">' + inhalt + '<button class="pill cp-klein" type="button" data-weg="' + liste + '" data-i="' + i + '">' + t('weg') + '</button></div>';
 const plus = (liste, label) => '<button class="pill cp-plus" type="button" data-neu="' + liste + '"><svg class="i"><use href="/lib/icons.svg#i-plus"/></svg>' + label + '</button>';
 
@@ -79,8 +90,8 @@ const SEITEN = {
         c.wissen.map((w, i) => karte(zeile(c, 'wissen.' + i + '.titel', t('titel')) + feld(c, 'wissen.' + i + '.text', t('text')) + schalter(c, 'wissen.' + i + '.immer', t('immer')), 'wissen', i)).join('') + plus('wissen', t('wissenNeu')),
     tLeute: (c) => '<small class="help">' + t(c.typ === 'selbst' ? 'leuteHSelbst' : 'leuteH') + '</small>' +
         c.personen.map((p, i) => karte(zeile(c, 'personen.' + i + '.name', t('name')) + zeile(c, 'personen.' + i + '.rolle', t('rolle')) + feld(c, 'personen.' + i + '.notiz', t('notiz')), 'personen', i)).join('') + plus('personen', t('leuteNeu')),
-    tMem: (c) => feld(c, 'gedaechtnis.stand', t('standL'), t('standH')) + feld(c, 'gedaechtnis.zusammenfassung', t('zus'), t('zusH')) + '<h3 class="caps">' + t('chronik') + ' · ' + (c.gedaechtnis.chronik || []).length + '</h3><small class="help">' + t('chronikH') + '</small>' + (c.gedaechtnis.chronik || []).map((m, i) => karte(zeile(c, 'gedaechtnis.chronik.' + i + '.datum', t('datum')) + feld(c, 'gedaechtnis.chronik.' + i + '.text', t('text')), 'gedaechtnis.chronik', i)).join('') + plus('gedaechtnis.chronik', t('chronikNeu')) + '<h3 class="caps">' + t('erinn') + ' · ' + c.gedaechtnis.eintraege.length + '</h3><small class="help">' + t('memH') + '</small>' +
-        c.gedaechtnis.eintraege.map((m, i) => { const p = 'gedaechtnis.eintraege.' + i + '.'; return karte(wahl(c, p + 'art', t('art'), [['fakt', t('fakt')], ['album', t('album')], ['vorhaben', t('vorhaben')]]) + (m.veraltet && !m.frei ? '<small class="help">' + t('veraltet') + '</small>' : '') + zeile(c, p + 'datum', t('datum')) + (m.art === 'vorhaben' ? zeile(c, p + 'bis', t('bis')) + schalter(c, p + 'erledigt', t('erledigt')) : '') + feld(c, p + 'text', t('text')) + zeile(c, p + 'stich', t('stich')) + zeile(c, p + 'gewicht', t('gewicht')) + schalter(c, p + 'frei', t('frei')), 'gedaechtnis.eintraege', i); }).join('') + plus('gedaechtnis.eintraege', t('memNeu')),
+    tMem: (c) => memKopf(c) + feld(c, 'gedaechtnis.stand', t('standL'), t('standH')) + feld(c, 'gedaechtnis.zusammenfassung', t('zus'), t('zusH')) + '<h3 class="caps">' + t('chronik') + ' · ' + (c.gedaechtnis.chronik || []).length + '</h3><small class="help">' + t('chronikH') + '</small>' + (c.gedaechtnis.chronik || []).map((m, i) => !passt(m) ? '' : karte(zeile(c, 'gedaechtnis.chronik.' + i + '.datum', t('datum')) + feld(c, 'gedaechtnis.chronik.' + i + '.text', t('text')), 'gedaechtnis.chronik', i)).join('') + plus('gedaechtnis.chronik', t('chronikNeu')) + '<h3 class="caps">' + t('erinn') + ' · ' + c.gedaechtnis.eintraege.length + '</h3><small class="help">' + t('memH') + '</small>' +
+        c.gedaechtnis.eintraege.map((m, i) => { if (!passt(m)) return ''; const p = 'gedaechtnis.eintraege.' + i + '.'; return karte(wahl(c, p + 'art', t('art'), [['fakt', t('fakt')], ['album', t('album')], ['vorhaben', t('vorhaben')]]) + (m.veraltet && !m.frei ? '<small class="help">' + t('veraltet') + '</small>' : '') + zeile(c, p + 'datum', t('datum')) + (m.art === 'vorhaben' ? zeile(c, p + 'bis', t('bis')) + schalter(c, p + 'erledigt', t('erledigt')) : '') + feld(c, p + 'text', t('text')) + zeile(c, p + 'stich', t('stich')) + zeile(c, p + 'gewicht', t('gewicht')) + schalter(c, p + 'frei', t('frei')), 'gedaechtnis.eintraege', i); }).join('') + plus('gedaechtnis.eintraege', t('memNeu')),
     tVerh: (c) => M.SCHALTER.filter((k) => !(c.id === M.ICH && k === 'erfinden')).map((k) => schalter(c, 'schalter.' + k, t(k)) + (k === 'bleibt' || k === 'merkt' ? '<small class="help">' + t(k + 'H') + '</small>' : '')).join('') + '<small class="help">' + t('satzH') + '</small>' +
         ['wesen', 'verhalten', 'eigen'].map((g) => '<h3 class="caps">' + t(g === 'wesen' ? 'gWesen' : g === 'verhalten' ? 'gVerhalten' : 'gEigen') + '</h3>' + c.regler.map((r, i) => (r.gruppe === g ? regler(c, r, i) : '')).join('')).join('') +
         '<label class="fld">' + t('reglerName') + '<input class="inp" id="ad-regler-name" autocomplete="off"></label>' + plus('regler', t('reglerNeu')),
@@ -190,13 +201,21 @@ document.querySelector('.cp').addEventListener('click', async (e) => {
         if (!name) { $('ad-regler-name').focus(); return; }
         await M.aendern((d) => { M.finde(d, id).regler.push({ gruppe: 'eigen', name, stufe: 3, saetze: ['', '', '', '', ''] }); }); male();
     } else if (b.dataset.neu) { await M.aendern((d) => { holen(M.finde(d, id), b.dataset.neu).push(NEU[b.dataset.neu]()); }); male(); }
-    else if (b.dataset.weg) {
+    else if (b.id === 'ad-treffer-weg') {
+        if (!sicher(b, t('sicher'))) return;
+        await M.aendern((d) => { const g = M.finde(d, id).gedaechtnis; g.chronik = (g.chronik || []).filter((m) => !passt(m)); g.eintraege = g.eintraege.filter((m) => !passt(m)); }); male();
+    } else if (b.dataset.weg) {
         if (!sicher(b, t('sicher'))) return;
         await M.aendern((d) => { holen(M.finde(d, id), b.dataset.weg).splice(Number(b.dataset.i), 1); }); male();
     }
 });
 // neuer Text im Einfügefeld: alte Meldung und angefangene Bestätigung zurücksetzen
 function neuerText() { const b = $('ad-uebernehmen'); delete b.dataset.sicher; b.textContent = t('einfOk'); $('ad-einf-stand').textContent = $('ad-json').value ? t('einfZeichen', { n: $('ad-json').value.length }) : ''; }
+$('ad-inhalt').addEventListener('input', (e) => {
+    if (e.target.id !== 'ad-suche') return;
+    suche = e.target.value.trim(); const pos = e.target.selectionStart; male();
+    const neu = $('ad-suche'); if (neu) { neu.focus(); neu.setSelectionRange(pos, pos); }
+});
 $('ad-inhalt').addEventListener('input', async (e) => {
     const el = e.target, pfad = el.dataset.pfad;
     if (el.id === 'ad-json') return neuerText();
