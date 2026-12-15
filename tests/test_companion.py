@@ -338,6 +338,24 @@ class CompanionPageTests(unittest.TestCase):
         self.assertEqual((g['zusammenfassung'], g['eintraege'][0]['frei'], g['bis']), ('', False, 1003))
         self.check(ctx)
 
+    def test_preferred_provider_is_loaded_chosen_and_sent_with_zdr(self):
+        import json
+        ctx, pg = self.chat_with_fake([(200, 'Antwort')])
+        liste = {'data': {'endpoints': [{'tag': 'beispiel/fp8', 'provider_name': 'Beispiel'}, {'tag': 'beispiel/us', 'provider_name': 'Beispiel'}]}}
+        def antwort(route):
+            url = route.request.url
+            daten = liste if url.endswith('/models/x/y/endpoints') else {'data': [{'id': 'x/y'}]}
+            route.fulfill(status=200, body=json.dumps(daten), content_type='application/json', headers={'Access-Control-Allow-Origin': '*'})
+        pg.route('https://openrouter.ai/api/v1/models**', antwort)
+        pg.click('#cp-menu'); pg.click('#cp-laden')
+        pg.wait_for_selector('#cp-anbieter option[value=beispiel]', state='attached')
+        self.assertEqual(pg.locator('#cp-anbieter option').count(), 2)
+        pg.select_option('#cp-anbieter', 'beispiel'); pg.click('#cp-zu')
+        pg.fill('#cp-text', 'Hallo'); pg.click('#cp-senden'); pg.wait_for_selector('.cp-blase.du:not(.laeuft)')
+        self.assertEqual(self.bodies[0]['provider'], {'zdr': True, 'order': ['beispiel']})
+        self.assertEqual([u for u in self.outside if not u.startswith('https://openrouter.ai/api/v1/models')], [])
+        self.assertEqual(self.errors, []); ctx.close()
+
     def test_temperature_and_thinking_are_sent_only_when_set(self):
         ctx, pg = self.page('/tools/companion/admin.html'); pg.wait_for_selector('.cp-taste')
         anfrage = "async()=>{const m=await import('/tools/companion/mod/daten.js'); return m.anfrage(Object.assign({}, m.finde(m.lesen(),'figur1'), {modell:'x/y'}))}"

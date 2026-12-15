@@ -3,6 +3,16 @@
  * Nie still wechseln: ein Modell, keine Ersatzliste, kein zweiter Versuch. */
 const fehler = (art, text) => Object.assign(new Error(text || art), { art });
 
+/* Anbieter, die ein Modell bedienen: [Kurzname für provider.order, Anzeigename]. Nur eine Liste, ohne Gesprächsinhalt. */
+export async function anbieterListe(P, modell) {
+    if (!P.onlineAllowed()) throw fehler('online');
+    const res = await fetch(P.get('openrouter').baseUrl + '/models/' + modell.split('/').map(encodeURIComponent).join('/') + '/endpoints', { headers: { Authorization: 'Bearer ' + P.getKey('openrouter') } });
+    if (!res.ok) throw fehler('dienst', 'HTTP ' + res.status);
+    const liste = new Map();
+    ((await res.json()).data.endpoints || []).forEach((e) => { const kurz = String(e.tag || '').split('/')[0]; if (kurz) liste.set(kurz, e.provider_name || kurz); });
+    return [...liste].sort((a, b) => a[1].localeCompare(b[1]));
+}
+
 export async function senden(P, teil, messages, onText, signal) {
     if (!P.onlineAllowed()) throw fehler('online');
     const key = P.getKey('openrouter');

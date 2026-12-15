@@ -4,7 +4,7 @@ import { t } from './i18n.js';
 import * as M from '../mod/daten.js';
 import { system, VERLAUF } from '../mod/prompt.js';
 import { tarnung, streichen } from '../mod/schutz.js';
-import { senden } from '../mod/senden.js';
+import { senden, anbieterListe } from '../mod/senden.js';
 import { baueAnhang } from '../../../lib/shared/bild.js';
 import * as B from '../mod/bilder.js';
 import * as G from '../mod/merken.js';
@@ -12,6 +12,7 @@ import * as G from '../mod/merken.js';
 const $ = (id) => document.getElementById(id);
 const esc = (s) => Heinz.esc(s);
 let modelle = [];
+const anbieter = {};     // je Modell die geladene Anbieterliste
 const laufend = {};      // je Companion eine offene Anfrage: { text, ab }
 const offen = {};        // je Companion die letzte Störung: { art, meldung }
 const ENTWURF = 'heinz_companion_entwurf';
@@ -111,7 +112,7 @@ async function antworten(id, ohneZdr) {
         }
         messages.push({ role: m.rolle, content });
     }
-    const fertig = (text, anbieter) => M.verlaufSetzen(id, M.verlauf(id).concat({ rolle: 'assistant', text, zeit: Date.now(), modell: teil.model, anbieter, zdr: !!teil.provider }));
+    const fertig = (text, anbieter) => M.verlaufSetzen(id, M.verlauf(id).concat({ rolle: 'assistant', text, zeit: Date.now(), modell: teil.model, anbieter, zdr: !!(teil.provider && teil.provider.zdr) }));
     try {
         const r = await senden(P, teil, messages, (text) => { l.text = tarn.zeigen(text); if (gezeigt === id) maleVerlauf(); }, l.ab.signal);
         // nur speichern, wenn die Unterhaltung nicht inzwischen neu begonnen wurde
@@ -180,6 +181,12 @@ function male() {
     $('cp-modell').innerHTML = '<option value="">' + t('modellWahl') + '</option>' + ids.map((m) => '<option value="' + esc(m) + '"' + (c && m === c.modell ? ' selected' : '') + '>' + esc(m) + '</option>').join('');
     $('cp-modell').disabled = !c;
     $('cp-modell-l').textContent = t('modell');
+    const wahl = (c && c.anbieterWahl) || '', liste = (c && anbieter[c.modell]) || [];
+    const eintraege = wahl && !liste.some(([k]) => k === wahl) ? [[wahl, wahl], ...liste] : liste;
+    $('cp-anbieter').innerHTML = '<option value="">' + t('anbieterAuto') + '</option>' + eintraege.map(([k, n]) => '<option value="' + esc(k) + '"' + (k === wahl ? ' selected' : '') + '>' + esc(n) + '</option>').join('');
+    $('cp-anbieter').disabled = !c;
+    $('cp-anbieter-l').textContent = t('anbieterWahl');
+    $('cp-anbieter-h').textContent = t('anbieterWahlH');
     $('cp-laden').textContent = t('modellLaden');
     $('cp-laden').disabled = !P.onlineAllowed() || !P.getKey('openrouter');
     $('cp-schluessel').innerHTML = P.getKey('openrouter') ? '<small class="help">' + t('keyDa') + '</small>' : '<div class="notice" id="cp-key"><span><b>' + t('keyL') + '</b><br><small>' + t('keyH') + '</small><input class="inp" type="password" id="cp-key-feld" autocomplete="off"><button class="pill" type="button" id="cp-key-ok">' + t('keySpeichern') + '</button></span></div>';
@@ -214,14 +221,25 @@ document.body.addEventListener('click', async (e) => {
     else if (b.id === 'cp-laden') {
         $('cp-fehler').hidden = true;
         b.disabled = true;
-        try { modelle = (await P.models('openrouter')).sort(); male(); }
+        try {
+            modelle = (await P.models('openrouter')).sort();
+            const [, c] = aktiv();
+            if (c && c.modell) anbieter[c.modell] = await anbieterListe(P, c.modell);
+            male();
+        }
         catch (er) { $('cp-fehler').textContent = t('modellFehler', { e: er.message }); $('cp-fehler').hidden = false; b.disabled = false; }
     }
 });
 $('cp-modell').addEventListener('change', async (e) => {
     const [, c] = aktiv();
     if (!c) return;
-    await M.aendern((d) => { M.finde(d, c.id).modell = e.target.value; });
+    await M.aendern((d) => { const x = M.finde(d, c.id); x.modell = e.target.value; x.anbieterWahl = ''; });
+    male();
+});
+$('cp-anbieter').addEventListener('change', async (e) => {
+    const [, c] = aktiv();
+    if (!c) return;
+    await M.aendern((d) => { M.finde(d, c.id).anbieterWahl = e.target.value; });
     male();
 });
 $('cp-verbergen').addEventListener('change', async (e) => { const an = e.target.checked; await M.aendern((d) => { d.verbergen = an; }); male(); });

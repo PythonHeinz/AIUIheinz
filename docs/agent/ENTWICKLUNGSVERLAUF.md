@@ -2491,3 +2491,7 @@ Rückmeldung nach Handytest (Pixel, 03.12.):
 - Darf der Companion nichts erfinden (auch „Me“): Einträge ohne Freigabe, Zusammenfassung bleibt. Schalter `schalter.merkt` (Standard an).
 - In die Anfrage gehen höchstens 40 freigegebene Einträge (nach Gewicht, dann Datum).
 - Nur simuliert getestet; ob das gewählte Modell verlässlich JSON liefert, zeigt erst das Handy.
+
+## 15.12.2026 – AIUIheinz-Companion: bevorzugter Anbieter (Wunsch aus der Analyse)
+- Chatmenü, unter der Modellwahl: Anbieter je Companion (`anbieterWahl`), geladen über „Modellliste laden“ aus `/models/<id>/endpoints`; geht als `provider.order` mit, ZDR unverändert. Vorliebe ohne Bindung (Ausweichen bleibt erlaubt, Anbieter steht unter der Antwort). Modellwechsel setzt zurück.
+- Nur simuliert getestet.

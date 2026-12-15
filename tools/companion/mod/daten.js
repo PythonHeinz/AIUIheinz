@@ -26,7 +26,7 @@ export function neu(typ, name) {
         gedaechtnis: { zusammenfassung: '', eintraege: [] },
         regler: REGLER.map(([gruppe, key]) => ({ gruppe, key, stufe: 3, saetze: ['', '', '', '', ''] })),
         schalter: { erfinden: !selbst, vergisst: !selbst, meldet: !selbst, schmollt: false, bleibt: true, merkt: true },
-        modell: '', zdr: true, temperatur: '', nachdenken: '', stimme: ''
+        modell: '', anbieterWahl: '', zdr: true, temperatur: '', nachdenken: '', stimme: ''
     };
 }
 
@@ -42,6 +42,8 @@ export function temperatur(wert) {
 export function anfrage(c) {
     const a = { model: c.modell };
     if (c.zdr !== false) a.provider = { zdr: true };
+    // Vorliebe, keine Bindung: fällt der Anbieter aus, antwortet ein anderer (wird unter der Antwort angezeigt)
+    if (c.anbieterWahl) a.provider = Object.assign({}, a.provider, { order: [c.anbieterWahl] });
     const temp = temperatur(c.temperatur);
     if (temp !== null) a.temperature = temp;
     if (c.nachdenken === 'aus') a.reasoning = { effort: 'none' };
@@ -65,6 +67,7 @@ export function angleichen(d) {
         if (!c.sprache) c.sprache = 'native';
         if (c.temperatur === undefined) c.temperatur = '';
         if (c.nachdenken === undefined) c.nachdenken = '';
+        if (c.anbieterWahl === undefined) c.anbieterWahl = '';
     });
     return JSON.stringify(d) !== vorher;
 }
