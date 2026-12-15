@@ -107,3 +107,12 @@
 .cp-karte .inp { margin: 0; border: 1px solid var(--line); background: var(--bg, #fff); }
 .cp-karte .cp-knote { margin: 6px 0 0; font-size: .8rem; color: var(--red, #e57373); }
 .cp-karte .cp-kzeile { display: flex; gap: 8px; margin-top: 10px; }
+
+.cp-kz { margin: 8px 0; padding: 10px 12px; border: 1px solid var(--ol); border-radius: 14px; background: var(--card); font-size: .9rem; line-height: 1.4; }
+.cp-kz b { display: block; font-size: .72rem; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+.cp-kz .cp-kstatus { color: var(--muted); font-size: .8rem; }
+.cp-kz .inp { margin: 0; border: 1px solid var(--line); background: var(--bg, #fff); }
+.cp-kz label { display: block; margin: 6px 0 2px; font-size: .72rem; color: var(--muted); }
+.cp-kz .cp-kzeile { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.cp-kz.vorbei { opacity: .7; }
+.cp-export label.cp-hak { display: flex; align-items: center; gap: 8px; margin: 6px 0; font-size: .9rem; color: inherit; }

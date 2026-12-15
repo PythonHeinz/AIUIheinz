@@ -81,6 +81,27 @@ export function verschieben(c, id, f, jetzt) {
     if (t) (c.termine = c.termine || []).push(t);
     return t;
 }
+
+/* Korrigieren (Kalender): nur ein bestätigter, noch nicht vergangener Termin; das Ergebnis darf nicht in der Vergangenheit liegen. f: text, ort, von, bis. */
+export function korrigieren(c, id, f, jetzt) {
+    const t = finde(c, id);
+    if (!t || wirksam(t, jetzt) !== 'bestaetigt') return false;
+    const von = f.von !== undefined ? f.von : t.von, bis = gueltig(f.bis !== undefined ? f.bis : t.bis) ? (f.bis !== undefined ? f.bis : t.bis) : '';
+    if (!gueltig(von) || lage({ von, bis }, jetzt) === 'vorbei') return false;
+    t.von = von; t.bis = bis;
+    if (f.ort !== undefined) t.ort = String(f.ort).trim();
+    if (f.text !== undefined) t.text = String(f.text).trim();
+    return true;
+}
+/* Rückgängig (Kalender): die Bestätigung nehmen, der Termin wird wieder ein Vorschlag (die Karte steht dann wieder im Chat). */
+export function rueckgaengig(c, id, jetzt) {
+    const t = finde(c, id);
+    if (!t || wirksam(t, jetzt) !== 'bestaetigt') return false;
+    t.status = 'vorgeschlagen'; t.erstellt = jetzt; delete t.bestaetigt;
+    const alt = t.ersetzt && finde(c, t.ersetzt);
+    if (alt && alt.status === 'verschoben') alt.status = 'bestaetigt';
+    return true;
+}
 /* Abgelaufenes aufräumen: Vorschläge, die verfallen sind, fallen weg; gehaltene Termine werden als solche festgeschrieben. */
 export function aktualisieren(c, jetzt) {
     if (!Array.isArray(c.termine)) return false;

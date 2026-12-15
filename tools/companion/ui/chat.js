@@ -10,6 +10,7 @@ import * as B from '../mod/bilder.js';
 import * as G from '../mod/merken.js';
 import { marken, tagIso } from '../mod/zeit.js';
 import * as TE from '../mod/termine.js';
+import { ics, dateiname as icsName } from '../mod/ics.js';
 import { verdacht, regie, abfrage, regieWissen } from '../mod/rahmen.js';
 
 const $ = (id) => document.getElementById(id);
@@ -87,6 +88,42 @@ async function karteSpeichern(card) {
         x.bis = TE.gueltig(bis) && bis >= x.von.slice(0, 10) ? bis : '';
         x.text = v('text').trim(); x.ort = v('ort').trim();
     });
+}
+
+/* Kalender: alle Termine aller Figuren (ohne „Me“). Hier nur Korrigieren und Rückgängig; Absagen und Verschieben gehören in den Chat. */
+const kalZustand = { korr: '', export: '' };
+function kalender(auf) { $('cp-kal').classList.toggle('open', auf); $('cp-scrim').classList.toggle('open', auf); if (auf) maleKalender(); }
+function kalEintraege(jetzt) {
+    return M.lesen().liste.filter((c) => c.typ !== 'selbst').flatMap((c) => (c.termine || []).filter((x) => x && TE.gueltig(x.von)).map((x) => ({ c, x, st: TE.wirksam(x, jetzt) })));
+}
+function maleKalender() {
+    const jetzt = Date.now(), de = Heinz.lang === 'de', alle = kalEintraege(jetzt);
+    const kommend = alle.filter((e) => e.st === 'bestaetigt').sort((a, b) => TE.beginn(a.x) - TE.beginn(b.x));
+    const vorbei = alle.filter((e) => ['stattgefunden', 'abgesagt', 'verschoben'].includes(e.st)).sort((a, b) => TE.beginn(b.x) - TE.beginn(a.x)).slice(0, 30);
+    const kopf = (e) => '<b>' + esc(e.c.name) + '</b>' + esc(e.x.text || t('kTreffen')) + '<br>' + esc(TE.datumText(e.x, de)) + (e.x.ort ? ' · ' + esc(e.x.ort) : '');
+    const knoepfe = (e) => '<div class="cp-kzeile"><button type="button" class="pill cp-klein" data-kkorr="' + esc(e.x.id) + '">' + t('kalKorr') + '</button><button type="button" class="pill cp-klein" data-krueck="' + esc(e.x.id) + '" data-kc="' + esc(e.c.id) + '">' + t('kalRueck') + '</button><button type="button" class="pill cp-klein" data-kics="' + esc(e.x.id) + '">' + t('kalIcs') + '</button></div>';
+    const form = (e) => feldK('text', t('kWas'), 'text', e.x.text) + feldK('datum', t('kDatum'), 'date', e.x.von.slice(0, 10)) + feldK('uhr', t('kUhr'), 'time', TE.hatUhr(e.x.von) ? e.x.von.slice(11, 16) : '') + feldK('bis', t('kBis'), 'date', e.x.bis ? e.x.bis.slice(0, 10) : '') + feldK('ort', t('kOrt'), 'text', e.x.ort) +
+        '<p class="cp-knote" hidden>' + esc(t('kalFalsch')) + '</p><div class="cp-kzeile"><button type="button" class="pill cp-klein" data-ksave="' + esc(e.x.id) + '" data-kc="' + esc(e.c.id) + '">' + t('kalSpeichern') + '</button><button type="button" class="pill cp-klein" data-kabbr="1">' + t('kalAbbr') + '</button></div>';
+    let h = '';
+    if (kalZustand.export) {
+        const n = kalZustand.export === 'alle' ? kommend.length : 1;
+        h += '<div class="cp-kz cp-export"><p>' + esc(t('exHint')) + '</p>' + ['was', 'ort', 'name'].map((k) => '<label class="cp-hak"><input type="checkbox" data-ex="' + k + '"> ' + esc(t('ex' + k[0].toUpperCase() + k.slice(1))) + '</label>').join('') +
+            '<small class="help">' + esc(t('kalAlleN', { n })) + '</small><div class="cp-kzeile"><button type="button" class="pill acc cp-klein" data-kexok="1">' + t('exOk') + '</button><button type="button" class="pill cp-klein" data-kabbr="1">' + t('kalAbbr') + '</button></div></div>';
+    }
+    if (!kommend.length && !vorbei.length) h += '<p class="help">' + esc(t('kalLeer')) + '</p>';
+    if (kommend.length) {
+        h += '<h3 class="caps">' + esc(t('kalKommend')) + '</h3><button type="button" class="pill cp-klein" data-kics="alle">' + esc(t('kalIcsAlle')) + '</button>';
+        h += kommend.map((e) => '<div class="cp-kz" data-kid="' + esc(e.x.id) + '">' + (kalZustand.korr === e.x.id ? form(e) : kopf(e) + knoepfe(e)) + '</div>').join('');
+    }
+    if (vorbei.length) h += '<h3 class="caps">' + esc(t('kalVorbei')) + '</h3>' + vorbei.map((e) => '<div class="cp-kz vorbei">' + kopf(e) + '<br><span class="cp-kstatus">' + esc(t('k_' + e.st)) + (e.st === 'stattgefunden' && e.x.rueckblick ? ': ' + esc(e.x.rueckblick) : '') + '</span></div>').join('');
+    $('cp-kal-inhalt').innerHTML = h;
+}
+/* Eine Kalenderdatei herunterladen (Klartext, nur auf dem Gerät) */
+function icsLaden(eintraege, opt) {
+    const text = ics(eintraege.map((e) => ({ t: e.x, name: e.c.name })), opt, Date.now(), Heinz.lang === 'de');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([text], { type: 'text/calendar' })); a.download = icsName(Date.now());
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 }
 const eroeffnet = new Set();
 /* Leere Unterhaltung mit „Erster Nachricht“: die Figur beginnt. Die Nachricht wird gespeichert und geht damit auch später als Verlauf mit. */
@@ -238,6 +275,7 @@ function male() {
     $('cp-menu').setAttribute('aria-label', t('menu'));
     $('cp-blatt-titel').textContent = c ? c.name : t('menu');
     $('cp-zu').textContent = t('schliessen');
+    $('cp-kal-titel').textContent = t('kalTitel'); $('cp-kal-zu').textContent = t('schliessen'); $('cp-kal-btn').setAttribute('aria-label', t('kalTitel'));
     const ids = c && c.modell && !modelle.includes(c.modell) ? [c.modell, ...modelle] : modelle;
     $('cp-modell').innerHTML = '<option value="">' + t('modellWahl') + '</option>' + ids.map((m) => '<option value="' + esc(m) + '"' + (c && m === c.modell ? ' selected' : '') + '>' + esc(m) + '</option>').join('');
     $('cp-modell').disabled = !c;
@@ -258,11 +296,38 @@ function male() {
 
 document.body.addEventListener('change', (e) => { const card = e.target.closest('.cp-karte'); if (card && e.target.dataset.tf) karteSpeichern(card); });
 document.body.addEventListener('click', async (e) => {
-    if (e.target.id === 'cp-scrim') return blatt(false);
+    if (e.target.id === 'cp-scrim') { kalender(false); return blatt(false); }
     const b = e.target.closest('button');
     if (!b) return;
     if (b.dataset.id) { await M.aendern((d) => { d.aktiv = b.dataset.id; }); male(); }
     else if (b.id === 'cp-menu') blatt(true);
+    else if (b.id === 'cp-kal-btn') { kalZustand.korr = ''; kalZustand.export = ''; kalender(true); }
+    else if (b.id === 'cp-kal-zu') kalender(false);
+    else if (b.dataset.kkorr !== undefined) { kalZustand.korr = b.dataset.kkorr; kalZustand.export = ''; maleKalender(); }
+    else if (b.dataset.kabbr !== undefined) { kalZustand.korr = ''; kalZustand.export = ''; maleKalender(); }
+    else if (b.dataset.ksave !== undefined) {
+        const f = b.closest('.cp-kz'), v = (k) => f.querySelector('[data-tf="' + k + '"]').value, datum = v('datum'), uhr = v('uhr'), bis = v('bis');
+        let ok = false;
+        await M.aendern((d) => { ok = TE.korrigieren(M.finde(d, b.dataset.kc), b.dataset.ksave, { text: v('text'), ort: v('ort'), von: datum + (uhr ? 'T' + uhr : ''), bis: TE.gueltig(bis) && bis >= datum ? bis : '' }, Date.now()); });
+        if (!ok) { const n = f.querySelector('.cp-knote'); n.hidden = false; return; }
+        kalZustand.korr = ''; maleKalender(); maleVerlauf(true);
+    }
+    else if (b.dataset.krueck !== undefined) {
+        if (!b.dataset.sicher) { b.dataset.sicher = '1'; b.textContent = t('kalRueckSicher'); return; }
+        await M.aendern((d) => { TE.rueckgaengig(M.finde(d, b.dataset.kc), b.dataset.krueck, Date.now()); });
+        maleKalender(); maleVerlauf(true);
+    }
+    else if (b.dataset.kics !== undefined) {
+        if (b.dataset.kics === 'alle' && !kalEintraege(Date.now()).some((e) => e.st === 'bestaetigt')) return;
+        kalZustand.export = b.dataset.kics; kalZustand.korr = ''; maleKalender();
+    }
+    else if (b.dataset.kexok !== undefined) {
+        const opt = {}; document.querySelectorAll('#cp-kal-inhalt [data-ex]').forEach((i) => { opt[i.dataset.ex] = i.checked; });
+        const kommend = kalEintraege(Date.now()).filter((e) => e.st === 'bestaetigt').sort((a, b2) => TE.beginn(a.x) - TE.beginn(b2.x));
+        const wahl = kalZustand.export === 'alle' ? kommend : kommend.filter((e) => e.x.id === kalZustand.export);
+        if (wahl.length) icsLaden(wahl, opt);
+        kalZustand.export = ''; maleKalender();
+    }
     else if (b.dataset.term !== undefined) {
         const m = M.verlauf(gezeigt)[Number(b.dataset.term)];
         if (!m) return;

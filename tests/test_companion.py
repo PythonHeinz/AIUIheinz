@@ -706,6 +706,74 @@ class CompanionPageTests(unittest.TestCase):
         self.assertEqual(pg.locator('.cp-term').count(), 0)
         self.check(ctx)
 
+    def test_calendar_file_is_neutral_by_default_and_correct(self):
+        ctx, pg = self.page('/tools/companion/admin.html'); pg.wait_for_selector('.cp-taste')
+        r = pg.evaluate("""async () => { const I = await import('/tools/companion/mod/ics.js'), T = await import('/tools/companion/mod/termine.js');
+            const mk = (id, text, von, bis, ort) => ({ id, text, von, bis: bis || '', ort: ort || '', status: 'bestaetigt' }), z = new Date(2026, 11, 16, 10, 0).getTime();
+            const a = mk('a', 'Kaffee, trinken; mit Kuchen', '2026-12-20T14:00', '', 'Marktplatz'), b = mk('b', 'Urlaub', '2026-12-24', '2026-12-26'), c = mk('c', 'Abend', '2026-12-21T19:00', '2026-12-22');
+            const e = (t) => ({ t, name: 'Britta' }), lang = mk('d', 'x'.repeat(200), '2026-12-30T10:00');
+            return { neutral: I.ics([e(a), e(b)], {}, z, true), voll: I.ics([e(a)], { was: true, ort: true, name: true }, z, true), en: I.ics([e(a)], {}, z, false), mehr: I.ics([e(c)], {}, z, true), lang: I.ics([e(lang)], { was: true }, z, true),
+                korr: (() => { const f = { typ: 'figur', termine: [mk('k', 'A', '2026-12-20T14:00')] };
+                    return [T.korrigieren(f, 'k', { von: '2026-12-21T15:00', ort: 'Cafe' }, z), f.termine[0].von, f.termine[0].ort, T.korrigieren(f, 'k', { von: '2026-12-01' }, z), T.korrigieren(f, 'k', { von: 'quatsch' }, z), f.termine[0].von,
+                        T.rueckgaengig(f, 'k', z), f.termine[0].status, T.rueckgaengig(f, 'k', z)]; })() }; }""")
+        n = r['neutral'].split('\r\n')
+        self.assertEqual(n[0:4], ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//AIUIheinz//Termine//DE', 'CALSCALE:GREGORIAN'])
+        self.assertIn('DTSTART:20261220T140000', n); self.assertIn('DTEND:20261220T170000', n)           # ohne Ende: drei Stunden
+        self.assertIn('DTSTART;VALUE=DATE:20261224', n); self.assertIn('DTEND;VALUE=DATE:20261227', n)   # ganztägig, Ende exklusiv
+        self.assertEqual(n.count('SUMMARY:Treffen'), 2)
+        for x in ('Kaffee', 'Marktplatz', 'Britta', 'Urlaub', 'LOCATION'):
+            self.assertNotIn(x, r['neutral'])
+        self.assertIn('SUMMARY:Kaffee\\, trinken\\; mit Kuchen mit Britta', r['voll']); self.assertIn('LOCATION:Marktplatz', r['voll'])
+        self.assertIn('SUMMARY:Meeting', r['en']); self.assertIn('DTSTART:20261221T190000', r['mehr']); self.assertIn('DTEND:20261222T235900', r['mehr'])
+        self.assertTrue(all(len(z.encode()) <= 75 for z in r['lang'].split('\r\n')))
+        self.assertTrue(r['neutral'].endswith('END:VCALENDAR\r\n'))
+        self.assertEqual(r['korr'], [True, '2026-12-21T15:00', 'Cafe', False, False, '2026-12-21T15:00', True, 'vorgeschlagen', False])
+        self.check(ctx)
+
+    def test_calendar_lists_corrects_undoes_and_exports(self):
+        ctx, pg = self.chat_with_fake([])
+        pg.evaluate("""async () => { const m = await import('/tools/companion/mod/daten.js'), z = await import('/tools/companion/mod/zeit.js'); const jetzt = Date.now(), tag = (n) => z.tagIso(jetzt + n * 86400e3);
+            await m.verlaufSetzen('figur1', [{ rolle: 'assistant', text: 'Hallo', zeit: jetzt - 5000 }]);
+            await m.aendern((d) => { const c = m.finde(d, 'figur1'); c.name = 'Testfigur'; c.termine = [
+                { id: 'k1', text: 'Kino', ort: 'Marktplatz', von: tag(3) + 'T19:00', bis: '', status: 'bestaetigt', erstellt: jetzt, nachricht: jetzt - 5000 },
+                { id: 'k2', text: 'Wanderung', ort: '', von: tag(5), bis: '', status: 'bestaetigt', erstellt: jetzt },
+                { id: 'g1', text: 'Kaffee', ort: '', von: tag(-3) + 'T10:00', bis: '', status: 'bestaetigt', erstellt: jetzt - 9 * 86400e3, rueckblick: 'war nett' },
+                { id: 'a1', text: 'Fest', ort: '', von: tag(8), bis: '', status: 'abgesagt', erstellt: jetzt }]; });
+            const me = m.finde(m.lesen(), 'ich'); await m.aendern((d) => { m.finde(d, 'ich').termine = [{ id: 'm1', text: 'Geheim', von: tag(2), bis: '', ort: '', status: 'bestaetigt', erstellt: jetzt }]; }); }""")
+        pg.reload(); pg.wait_for_selector('.cp-blase.du')
+        pg.click('#cp-kal-btn'); pg.wait_for_selector('#cp-kal.open .cp-kz')
+        txt = pg.inner_text('#cp-kal-inhalt')
+        for x in ('Kino', 'Wanderung', 'Kaffee', 'war nett', 'Fest', 'testfigur'):
+            self.assertIn(x, txt.replace('TESTFIGUR', 'testfigur'))
+        self.assertNotIn('Geheim', txt)
+        self.assertEqual(pg.locator('[data-kid]').count(), 2)
+        # Korrigieren: Vergangenes wird abgelehnt, ein neues Datum gespeichert
+        pg.click('[data-kkorr="k1"]'); pg.fill('[data-tf="datum"]', '2020-01-01'); pg.click('[data-ksave]')
+        pg.wait_for_selector('.cp-knote:not([hidden])')
+        pg.fill('[data-tf="ort"]', 'Cafe'); pg.fill('[data-tf="uhr"]', '20:15')
+        datum = pg.evaluate("async () => { const m = await import('/tools/companion/mod/daten.js'); return m.finde(m.lesen(), 'figur1').termine[0].von.slice(0, 10); }")
+        pg.fill('[data-tf="datum"]', datum); pg.click('[data-ksave]')
+        pg.wait_for_function("document.querySelector('#cp-kal-inhalt').innerText.includes('Cafe')")
+        self.assertIn('20:15', pg.inner_text('#cp-kal-inhalt'))
+        # Export: neutral ohne Häkchen, mit Häkchen mit Beschreibung und Ort
+        pg.click('[data-kics="k1"]'); pg.wait_for_selector('[data-ex]')
+        with pg.expect_download() as dl:
+            pg.click('[data-kexok]')
+        with open(dl.value.path(), encoding='utf-8') as f: neutral = f.read()
+        self.assertIn('SUMMARY:Meeting', neutral); self.assertNotIn('Kino', neutral); self.assertNotIn('Cafe', neutral); self.assertNotIn('Testfigur', neutral)
+        self.assertRegex(dl.value.suggested_filename, r'^termine-\d{4}-\d{2}-\d{2}\.ics$')
+        pg.click('[data-kics="alle"]'); pg.check('[data-ex="was"]'); pg.check('[data-ex="ort"]')
+        with pg.expect_download() as dl:
+            pg.click('[data-kexok]')
+        with open(dl.value.path(), encoding='utf-8') as f: voll = f.read()
+        self.assertEqual(voll.count('BEGIN:VEVENT'), 2); self.assertIn('SUMMARY:Kino', voll); self.assertIn('LOCATION:Cafe', voll); self.assertNotIn('Geheim', voll)
+        # Rückgängig: zweimal tippen, dann steht die Karte wieder als Vorschlag im Chat
+        pg.click('[data-krueck="k1"]'); pg.click('[data-krueck="k1"]')
+        pg.wait_for_function("document.querySelectorAll('#cp-kal-inhalt [data-kid]').length === 1")
+        pg.click('#cp-kal-zu'); pg.wait_for_selector('.cp-karte [data-kbest]')
+        self.assertEqual(pg.locator('.cp-karte [data-kbest]').count(), 1)
+        self.check(ctx)
+
     def test_chat_is_offline_until_allowed(self):
         ctx, pg = self.page('/tools/companion/index.html')
         pg.wait_for_selector('#cp-online')
