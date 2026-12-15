@@ -108,7 +108,7 @@ class CompanionPageTests(unittest.TestCase):
         antwort = pg.inner_text('.cp-blase.du')
         self.assertIn('Gruss an Erika', antwort); self.assertIn('Anbieter-X', antwort)
         pg.click('#cp-leiste [data-id=ich]'); pg.wait_for_function("!document.querySelector('.cp-blase')"); self.assertEqual(pg.locator('.cp-blase').count(), 0)
-        pg.click('#cp-leiste [data-id=figur1]'); pg.reload(); pg.wait_for_selector('.cp-blase.du')
+        pg.click('#cp-leiste [data-id=figur1]'); pg.wait_for_selector('.cp-blase.du'); pg.wait_for_timeout(500); pg.reload(); pg.wait_for_selector('.cp-blase.du')
         self.assertEqual(pg.locator('.cp-blase').count(), 2)
         self.assertNotIn('4711', pg.inner_text('#cp-verlauf'))
         pg.click('#cp-menu'); pg.click('#cp-neustart'); self.assertEqual(pg.locator('.cp-blase').count(), 2)
@@ -490,6 +490,15 @@ class CompanionPageTests(unittest.TestCase):
         pg.click('#ad-treffer-weg'); pg.click('#ad-treffer-weg')
         g = pg.evaluate("async () => { const m = await import('/tools/companion/mod/daten.js'); const g = m.finde(m.lesen(), 'figur1').gedaechtnis; return [g.chronik.map((x) => x.text), g.eintraege.map((x) => x.text)]; }")
         self.assertEqual(g, [['Erster Urlaub zusammen'], ['mag Tee', 'mag Kaffee']])
+        self.check(ctx)
+
+    def test_the_other_person_sheet_reaches_prompt_and_memory_run(self):
+        ctx, pg = self.page('/tools/companion/admin.html'); pg.wait_for_selector('.cp-taste')
+        r = pg.evaluate("""async () => { const m = await import('/tools/companion/mod/daten.js'); const p = await import('/tools/companion/mod/prompt.js'); const g = await import('/tools/companion/mod/merken.js');
+            const c = m.neu('figur', 'F'); c.felder.gegenueber = 'Heißt Kai, wohnt in Bonn, kennt sie aus dem Chor.';
+            const a = g.auftrag(c, [{ rolle: 'user', text: 'Hi', zeit: 1000 }], 'de').map((x) => x.content).join('\\n');
+            return [p.system(c, 'Hi', new Date(), 'de').includes('Heißt Kai'), a.includes('Heißt Kai'), m.PERSOENLICHKEIT.includes('gegenueber')]; }""")
+        self.assertEqual(r, [True, True, True])
         self.check(ctx)
 
     def test_temperature_and_thinking_are_sent_only_when_set(self):

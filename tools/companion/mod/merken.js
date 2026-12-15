@@ -29,7 +29,7 @@ export function auftrag(c, liste, uiSprache) {
     const bekannt = bekannte(c).map((e, i) => (i + 1) + '. ' + (e.art === 'vorhaben' ? '(' + (de ? 'Vorhaben' : 'plan') + ' ' + e.datum + ') ' : '') + e.text).join('\n');
     const gespraech = liste.map((m) => tagIso(m.zeit) + ' (' + wochentag(m.zeit, de) + ') ' + (m.rolle === 'user' ? (de ? 'Gegenüber' : 'Other') : c.name) + ': ' + ((m.bilder || []).length ? '[' + (de ? 'Bild' : 'picture') + '] ' : '') + m.text).join('\n');
     // Grundangaben nur als Hintergrund: wer ist wer, wie heißt das Gegenüber
-    const grund = ['kern', 'vorgeschichte', 'beziehung'].map((k) => String((c.felder && c.felder[k]) || '').trim()).filter(Boolean)
+    const grund = ['kern', 'vorgeschichte', 'gegenueber', 'beziehung'].map((k) => String((c.felder && c.felder[k]) || '').trim()).filter(Boolean)
         .concat((c.personen || []).filter((p) => p.name).map((p) => p.name + (p.rolle ? ' (' + p.rolle + ')' : ''))).join('\n');
     const vorab = !grund ? '' : (de ? 'Grundangaben über ' + c.name + ' (stehen „du“ und „ich“ darin, erschließe aus dem Zusammenhang, wer gemeint ist). Nutze sie, um Namen und Bezüge zuzuordnen; wiederhole sie nicht als Einträge. Geht daraus hervor, wie dein Gegenüber heißt, nenne die Person so.\n'
         : 'Basic facts about ' + c.name + ' (where they say "you" or "I", work out from context who is meant). Use them to tell names and relations apart; do not repeat them as entries. If they show what the other person is called, use that name.\n') + grund + '\n\n';
