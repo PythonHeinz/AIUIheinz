@@ -861,6 +861,44 @@ class CompanionPageTests(unittest.TestCase):
         self.assertEqual(len(r['ein']), 1); self.assertIn('Beim Treffen am 2026-12-10 (Zoo) erzählte das Gegenüber: schön', r['ein'][0])
         self.check(ctx)
 
+    def test_appointment_agreement_is_spotted_only_when_switched_on_and_stays_a_proposal(self):
+        import json
+        ant = '{"termin": true, "was": "Kaffee", "ort": "Marktplatz", "wann": "Sonntag 14 Uhr"}'
+        # aus (Standard): genau eine Anfrage, keine Karte
+        ctx, pg = self.chat_with_fake([(200, 'Gern, Sonntag um 14 Uhr passt.')])
+        pg.fill('#cp-text', 'Treffen wir uns am Sonntag um 14 Uhr?'); pg.click('#cp-senden')
+        pg.wait_for_selector('.cp-blase.du:not(.laeuft)'); pg.wait_for_timeout(600)
+        self.assertEqual(len(self.bodies), 1); self.assertEqual(pg.locator('.cp-karte').count(), 0)
+        self.check(ctx)
+        # an: zweite, kleine Anfrage, Vorschlagskarte mit vom Code gerechnetem Datum
+        ctx, pg = self.chat_with_fake([(200, 'Gern, Sonntag um 14 Uhr passt.'), (200, ant)])
+        pg.evaluate("async () => { const m = await import('/tools/companion/mod/daten.js'); await m.aendern((d) => { m.finde(d, 'figur1').schalter.termine = true; }); }")
+        pg.reload(); pg.wait_for_selector('.cp-taste')
+        pg.fill('#cp-text', 'Treffen wir uns am Sonntag um 14 Uhr, Erika kommt auch?'); pg.click('#cp-senden')
+        pg.wait_for_selector('.cp-karte [data-kbest]')
+        self.assertEqual(len(self.bodies), 2)
+        zweite = self.bodies[1]; self.assertEqual(zweite['max_tokens'], 200)
+        gesendet = ' '.join(m['content'] for m in zweite['messages'])
+        self.assertNotIn('Erika', gesendet); self.assertIn('Sonntag um 14 Uhr', gesendet)
+        r = pg.evaluate("""async () => { const m = await import('/tools/companion/mod/daten.js'), T = await import('/tools/companion/mod/termine.js'); const c = m.finde(m.lesen(), 'figur1'); return { t: c.termine.map((x) => [x.status, x.quelle, x.text, x.ort, T.datumAus('Sonntag 14 Uhr', Date.now()) === x.von]), p: (await import('/tools/companion/mod/prompt.js')).system(c, 'x', new Date(), 'de') }; }""")
+        self.assertEqual(r['t'], [['vorgeschlagen', 'auto', 'Kaffee', 'Marktplatz', True]])
+        self.assertIn('noch nicht bestätigt', r['p'])
+        self.check(ctx)
+
+    def test_spotting_logic_needs_a_date_a_yes_and_no_duplicate(self):
+        ctx, pg = self.page('/tools/companion/admin.html'); pg.wait_for_selector('.cp-taste')
+        r = pg.evaluate("""async () => { const E = await import('/tools/companion/mod/erkennen.js'); const z = new Date(2026, 11, 16, 10, 0).getTime(), c = { name: 'F', termine: [] }, anker = { zeit: z, rolle: 'assistant', text: 'x' };
+            const ok = E.vorschlag(c, { termin: true, was: 'Kino', ort: '', wann: 'am 20.12. um 19 Uhr' }, anker, z);
+            c.termine.push(ok);
+            return { filter: [E.verdaechtig('Wie geht es dir?', z), E.verdaechtig('Sonntag passt', z), E.verdaechtig('um 14 Uhr', z)],
+                ok: ok && ok.von, nein: E.vorschlag(c, { termin: false, wann: 'Sonntag' }, anker, z), ohne: E.vorschlag({ termine: [] }, { termin: true, wann: 'irgendwann' }, anker, z),
+                alt: E.vorschlag({ termine: [] }, { termin: true, wann: '3.12.2026' }, anker, z), dopp: E.vorschlag(c, { termin: true, wann: '20.12. 19 Uhr' }, { zeit: z + 5 }, z), anker2: E.vorschlag(c, { termin: true, wann: '21.12.' }, anker, z),
+                lesen: [E.auslesen('Hier: {"termin": false} fertig'), E.auslesen('kein json')] }; }""")
+        self.assertEqual(r['filter'], [False, True, True]); self.assertEqual(r['ok'], '2026-12-20T19:00')
+        self.assertIsNone(r['nein']); self.assertIsNone(r['ohne']); self.assertIsNone(r['alt']); self.assertIsNone(r['dopp']); self.assertIsNone(r['anker2'])
+        self.assertEqual(r['lesen'], [{'termin': False}, None])
+        self.check(ctx)
+
     def test_chat_is_offline_until_allowed(self):
         ctx, pg = self.page('/tools/companion/index.html')
         pg.wait_for_selector('#cp-online')

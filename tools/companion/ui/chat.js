@@ -10,6 +10,7 @@ import * as B from '../mod/bilder.js';
 import * as G from '../mod/merken.js';
 import { marken, tagIso } from '../mod/zeit.js';
 import * as TE from '../mod/termine.js';
+import * as ER from '../mod/erkennen.js';
 import { ics, dateiname as icsName } from '../mod/ics.js';
 import { verdacht, regie, abfrage, regieWissen } from '../mod/rahmen.js';
 
@@ -206,6 +207,34 @@ async function merken(id, vonHand, min) {
     standMerken();
 }
 
+/* Schritt 8: nach einer Antwort mit Datum oder Uhrzeit prüft eine kleine Anfrage, ob beide zugesagt haben. Nur ein Vorschlag (Karte), nie ein Termin.
+ * Aus bei „Termine erkennen“ (Standard), bei „Me“, ohne Freigabe fürs Netz; Fehler bleiben still (die manuelle Karte gibt es weiter). */
+const prueft = new Set();
+async function erkennen(id) {
+    const d = M.lesen(), c = M.finde(d, id), liste = M.verlauf(id), anker = liste[liste.length - 1];
+    if (!c || c.typ === 'selbst' || !c.schalter.termine || !c.modell || prueft.has(id) || !P.onlineAllowed() || !P.getKey('openrouter')) return;
+    if (!anker || anker.rolle !== 'assistant' || !ER.verdaechtig(anker.text, anker.zeit)) return;
+    prueft.add(id);
+    try {
+        const de = c.sprache === 'de' || (c.sprache !== 'en' && Heinz.lang === 'de'), tarn = tarnung(d.liste.flatMap((x) => x.personen.map((p) => p.name)));
+        const messages = ER.auftrag(c, liste.slice(-ER.FENSTER), de).map((m) => ({ role: m.role, content: tarn.verbergen(m.content) }));
+        const teil = M.anfrage(c);
+        delete teil.temperature; teil.reasoning = { effort: 'none' }; teil.max_tokens = 200;
+        let r;
+        try { r = await senden(P, teil, messages, () => {}); }
+        catch (e) { if (!/reasoning/i.test(e.message)) throw e; delete teil.reasoning; r = await senden(P, teil, messages, () => {}); }
+        const j = ER.auslesen(r.text);
+        if (j) { for (const k of ['was', 'ort', 'wann']) if (typeof j[k] === 'string') j[k] = tarn.zeigen(j[k]); }
+        await M.aendern((dd) => {
+            const x = M.finde(dd, id);
+            if (!x || !M.verlauf(id).some((m) => m.zeit === anker.zeit)) return;
+            const v = ER.vorschlag(x, j, anker, Date.now());
+            if (v) (x.termine = x.termine || []).push(v);
+        });
+        if (gezeigt === id) maleVerlauf(true);
+    } catch (e) { /* still */ } finally { prueft.delete(id); }
+}
+
 /* Antwort auf die letzte eigene Nachricht holen. Getarnt wird alles, was hinausgeht; zurückgetauscht alles, was kommt. */
 async function antworten(id, ohneZdr) {
     const d = M.lesen(), c = M.finde(d, id), liste = M.verlauf(id);
@@ -245,7 +274,7 @@ async function antworten(id, ohneZdr) {
     }
     delete laufend[id];
     male();
-    if (!offen[id]) merken(id);
+    if (!offen[id]) { merken(id); erkennen(id); }
     ruhe(id);
 }
 /* Auslöser nach einer Pause: 15 Minuten ohne Nachricht, Seite in den Hintergrund oder frisch geöffnet; dann genügen G.RUHE neue Nachrichten. */

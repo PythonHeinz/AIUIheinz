@@ -8,7 +8,7 @@ import * as TE from './termine.js';
 export const KEY = 'heinz_companion';
 export const FARBEN = ['#e91e63', '#00acc1', '#d2b56a', '#b184ec', '#b4d630'];
 export const PERSOENLICHKEIT = ['kern', 'vorgeschichte', 'gegenueber', 'wesen', 'sprechweise', 'beispiele', 'grenzen', 'beziehung', 'regeln', 'wuensche', 'tabus', 'erste', 'stopp'];
-export const SCHALTER = ['erfinden', 'vergisst', 'meldet', 'schmollt', 'bleibt', 'merkt'];
+export const SCHALTER = ['erfinden', 'vergisst', 'meldet', 'schmollt', 'bleibt', 'merkt', 'termine'];
 export const TAGE = ['mo', 'di', 'mi', 'do', 'fr', 'sa', 'so'];
 export const ICH = 'ich';          // der eigene Companion: fest, nicht löschbar, erfindet nie
 export const MAX_IM_CHAT = 5;
@@ -27,7 +27,7 @@ export function neu(typ, name) {
         felder: {}, sprache: 'native', imChat: false, woche: { mo: '', di: '', mi: '', do: '', fr: '', sa: '', so: '' }, wochenplan: '', boegen: [], wissen: [{ titel: '', text: '', immer: true }], personen: [],
         gedaechtnis: { zusammenfassung: '', chronik: [], eintraege: [] }, termine: [],
         regler: REGLER.map(([gruppe, key]) => ({ gruppe, key, stufe: 3, saetze: ['', '', '', '', ''] })),
-        schalter: { erfinden: !selbst, vergisst: !selbst, meldet: !selbst, schmollt: false, bleibt: true, merkt: true },
+        schalter: { erfinden: !selbst, vergisst: !selbst, meldet: !selbst, schmollt: false, bleibt: true, merkt: true, termine: false },
         modell: '', anbieterWahl: '', zdr: true, temperatur: '', nachdenken: '', stimme: ''
     };
 }
@@ -69,6 +69,7 @@ export function angleichen(d) {
         if (ich) c.schalter.erfinden = false;
         if (c.schalter.bleibt === undefined) c.schalter.bleibt = true;
         if (c.schalter.merkt === undefined) c.schalter.merkt = true;
+        if (c.schalter.termine === undefined) c.schalter.termine = false;
         if (c.imChat === undefined) c.imChat = offen ? ich || frei-- > 0 : false;
         if (!c.woche) c.woche = Object.fromEntries(TAGE.map((t) => [t, '']));
         if (!c.sprache) c.sprache = 'native';
