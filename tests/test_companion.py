@@ -366,7 +366,7 @@ class CompanionPageTests(unittest.TestCase):
         pg.evaluate("""async () => { const m = await import('/tools/companion/mod/daten.js'); const z = await import('/tools/companion/mod/zeit.js');
             const vor = Date.now() - 6 * 86400e3;
             await m.aendern((d) => { const c = m.finde(d, 'figur1'); c.gedaechtnis.stand = 'Gegenueber: zu Hause';
-                c.termine.push({ id: 't1', text: 'Kegeltour', ort: '', von: z.tagIso(vor + 86400e3) + 'T14:00', bis: z.tagIso(vor + 3 * 86400e3), status: 'bestaetigt', erstellt: vor, rueckblick: '' }); });
+                c.termine.push({ id: 't1', text: 'Kegeltour', ort: '', von: z.tagIso(vor + 86400e3) + 'T14:00', bis: z.tagIso(vor + 3 * 86400e3), status: 'bestaetigt', erstellt: vor, rueckblick: '', abgefragt: true }); });
             await m.verlaufSetzen('figur1', [{ rolle: 'user', text: 'Bin dann weg', zeit: vor }, { rolle: 'assistant', text: 'Viel Spass', zeit: vor + 1000 }]); }""")
         pg.reload(); pg.wait_for_selector('.cp-taste')
         pg.fill('#cp-text', 'Wieder da'); pg.click('#cp-senden'); pg.wait_for_selector('.cp-blase.du:not(.laeuft) >> nth=1')
@@ -737,7 +737,7 @@ class CompanionPageTests(unittest.TestCase):
             await m.aendern((d) => { const c = m.finde(d, 'figur1'); c.name = 'Testfigur'; c.termine = [
                 { id: 'k1', text: 'Kino', ort: 'Marktplatz', von: tag(3) + 'T19:00', bis: '', status: 'bestaetigt', erstellt: jetzt, nachricht: jetzt - 5000 },
                 { id: 'k2', text: 'Wanderung', ort: '', von: tag(5), bis: '', status: 'bestaetigt', erstellt: jetzt },
-                { id: 'g1', text: 'Kaffee', ort: '', von: tag(-3) + 'T10:00', bis: '', status: 'bestaetigt', erstellt: jetzt - 9 * 86400e3, rueckblick: 'war nett' },
+                { id: 'g1', text: 'Kaffee', ort: '', von: tag(-3) + 'T10:00', bis: '', status: 'bestaetigt', erstellt: jetzt - 9 * 86400e3, rueckblick: 'war nett', abgefragt: true },
                 { id: 'a1', text: 'Fest', ort: '', von: tag(8), bis: '', status: 'abgesagt', erstellt: jetzt }]; });
             const me = m.finde(m.lesen(), 'ich'); await m.aendern((d) => { m.finde(d, 'ich').termine = [{ id: 'm1', text: 'Geheim', von: tag(2), bis: '', ort: '', status: 'bestaetigt', erstellt: jetzt }]; }); }""")
         pg.reload(); pg.wait_for_selector('.cp-blase.du')
@@ -784,6 +784,81 @@ class CompanionPageTests(unittest.TestCase):
         pg.click('#cp-kal-btn'); pg.wait_for_selector('#cp-kal.open [data-kid]'); self.assertIn('Uebernommen', pg.inner_text('#cp-kal-inhalt'))
         pg.click('#cp-kal-zu'); pg.reload(); pg.wait_for_selector('.cp-blase.du')
         self.assertEqual(pg.locator('.cp-karte').count(), 0)
+        self.check(ctx)
+
+    def test_after_the_appointment_the_app_asks_how_it_was(self):
+        ctx, pg = self.chat_with_fake([])
+        pg.evaluate("""async () => { const m = await import('/tools/companion/mod/daten.js'), z = await import('/tools/companion/mod/zeit.js'); const j = Date.now();
+            await m.verlaufSetzen('figur1', [{ rolle: 'assistant', text: 'Hallo', zeit: j - 5000 }]);
+            await m.aendern((d) => { const c = m.finde(d, 'figur1'); c.name = 'Testfigur'; c.termine = [
+                { id: 'w1', text: 'Kaffee', ort: 'Marktplatz', von: z.tagIso(j - 4 * 86400e3) + 'T14:00', bis: '', status: 'bestaetigt', erstellt: j - 9 * 86400e3 },
+                { id: 'w2', text: 'Kino', ort: '', von: z.tagIso(j - 2 * 86400e3) + 'T19:00', bis: '', status: 'bestaetigt', erstellt: j - 9 * 86400e3 },
+                { id: 'w3', text: 'Schon gefragt', ort: '', von: z.tagIso(j - 2 * 86400e3) + 'T09:00', bis: '', status: 'bestaetigt', erstellt: j - 9 * 86400e3, abgefragt: true }]; }); }""")
+        pg.reload(); pg.wait_for_selector('#cp-wie.open')
+        txt = pg.inner_text('#cp-wie-text')
+        self.assertIn('Testfigur', txt); self.assertIn('Kaffee', txt); self.assertIn('Marktplatz', txt)      # der ältere zuerst
+        pg.click('#cp-scrim', position={'x': 5, 'y': 5}); self.assertTrue(pg.is_visible('#cp-wie.open'))      # ein Tipp daneben schließt nichts
+        pg.fill('#cp-wie-feld', 'Es war sehr nett, wir haben viel gelacht.'); pg.click('#cp-wie-ok')
+        pg.wait_for_function("document.querySelector('#cp-wie-text').textContent.includes('Kino')")      # der nächste Termin
+        pg.click('#cp-wie-skip'); pg.wait_for_function("!document.querySelector('#cp-wie').classList.contains('open')")
+        r = pg.evaluate("""async () => { const m = await import('/tools/companion/mod/daten.js'), p = await import('/tools/companion/mod/prompt.js'); const c = m.finde(m.lesen(), 'figur1');
+            return { t: c.termine.map((x) => [x.id, x.abgefragt, x.rueckblick]), e: c.gedaechtnis.eintraege.map((x) => x.text), s: p.system(c, 'Hallo', new Date(), 'de') }; }""")
+        self.assertEqual(r['t'], [['w1', True, 'Es war sehr nett, wir haben viel gelacht.'], ['w2', True, ''], ['w3', True, None]])
+        self.assertEqual(len(r['e']), 1); self.assertIn('Es war sehr nett', r['e'][0]); self.assertIn('Kaffee', r['e'][0])
+        self.assertIn('Es war sehr nett, wir haben viel gelacht.', r['s']); self.assertIn('Kino', r['s']); self.assertIn('Einzelheiten unbekannt', r['s'])
+        pg.reload(); pg.wait_for_selector('.cp-blase.du'); pg.wait_for_timeout(300)
+        self.assertFalse(pg.is_visible('#cp-wie.open'))      # nur einmal
+        self.check(ctx)
+
+    def test_move_and_cancel_happen_in_the_chat_and_the_figure_learns_of_it(self):
+        ctx, pg = self.chat_with_fake([])
+        pg.evaluate("""async () => { const m = await import('/tools/companion/mod/daten.js'), z = await import('/tools/companion/mod/zeit.js'); const j = Date.now(), tag = (n) => z.tagIso(j + n * 86400e3);
+            await m.verlaufSetzen('figur1', [{ rolle: 'assistant', text: 'Hallo', zeit: j - 5000 }]);
+            await m.aendern((d) => { const c = m.finde(d, 'figur1'); c.name = 'Testfigur'; c.termine = [
+                { id: 'a', text: 'Kino', ort: '', von: tag(3) + 'T19:00', bis: '', status: 'bestaetigt', erstellt: j, nachricht: j - 5000 },
+                { id: 'b', text: 'Wanderung', ort: '', von: tag(6), bis: '', status: 'bestaetigt', erstellt: j }]; }); }""")
+        pg.reload(); pg.wait_for_selector('.cp-karte [data-kverschieb]')
+        self.assertEqual(pg.locator('.cp-karte').count(), 1)       # die ohne Nachricht (b) steht nicht im Chat
+        # Verschieben: neue Karte, der alte Termin gilt weiter
+        pg.click('[data-kverschieb="a"]'); pg.wait_for_selector('.cp-karte [data-kbest]')
+        self.assertIn('new time', pg.inner_text('.cp-karte >> nth=1').lower()); self.assertIn('stays until you confirm', pg.inner_text('.cp-karte >> nth=1'))
+        pg.click('[data-kverschieb="a"]'); self.assertEqual(pg.locator('.cp-karte [data-kbest]').count(), 1)      # kein zweiter Vorschlag
+        neu = pg.evaluate("async () => { const m = await import('/tools/companion/mod/daten.js'), z = await import('/tools/companion/mod/zeit.js'); return z.tagIso(Date.now() + 10 * 86400e3); }")
+        pg.fill('.cp-karte >> nth=1 >> [data-tf="datum"]', neu); pg.click('[data-kbest]')
+        pg.wait_for_function("document.querySelectorAll('.cp-karte [data-kbest]').length === 0")
+        r = pg.evaluate("""async () => { const m = await import('/tools/companion/mod/daten.js'), p = await import('/tools/companion/mod/prompt.js'); const c = m.finde(m.lesen(), 'figur1');
+            return { st: c.termine.map((x) => x.id + ':' + x.status), s: p.system(c, 'Hallo', new Date(), 'en') }; }""")
+        self.assertIn('a:verschoben', r['st']); self.assertEqual(sum(x.endswith(':bestaetigt') for x in r['st']), 2)
+        self.assertIn('moved to', r['s'])
+        # Absagen über den Kalender: zeigt die Karte im Chat, zwei Tipps
+        pg.click('#cp-kal-btn'); pg.wait_for_selector('#cp-kal.open [data-kimchat]'); pg.click('[data-kimchat="b"]')
+        pg.wait_for_selector('.cp-karte [data-kabs="b"]'); self.assertFalse(pg.is_visible('#cp-kal.open'))
+        pg.click('[data-kabs="b"]'); pg.click('[data-kabs="b"]')
+        pg.wait_for_function("document.querySelectorAll('[data-kabs]').length === 0")
+        r = pg.evaluate("""async () => { const m = await import('/tools/companion/mod/daten.js'), p = await import('/tools/companion/mod/prompt.js'); const c = m.finde(m.lesen(), 'figur1');
+            return { st: c.termine.find((x) => x.id === 'b').status, s: p.system(c, 'Hallo', new Date(), 'en') }; }""")
+        self.assertEqual(r['st'], 'abgesagt'); self.assertIn('Wanderung', r['s']); self.assertIn('cancelled', r['s'])
+        self.check(ctx)
+
+    def test_recent_changes_and_answers_logic(self):
+        ctx, pg = self.page('/tools/companion/admin.html'); pg.wait_for_selector('.cp-taste')
+        r = pg.evaluate("""async () => { const T = await import('/tools/companion/mod/termine.js'); const z = new Date(2026, 11, 16, 10, 0).getTime();
+            const c = { typ: 'figur', name: 'F', termine: [], gedaechtnis: { eintraege: [] } };
+            const a = T.neu({ text: 'Kino', von: '2026-12-20T19:00' }, z); c.termine.push(a); T.bestaetigen(c, a.id, {}, z);
+            const b = T.verschieben(c, a.id, { von: '2026-12-22T19:00' }, z), b2 = T.verschieben(c, a.id, { von: '2026-12-23T19:00' }, z);
+            T.bestaetigen(c, b.id, {}, z + 1000);
+            const k1 = T.kuerzlich(c, z + 2000).map((x) => T.zeileGeaendert(c, x, true)), k2 = T.kuerzlich(c, z + 8 * 86400e3).length;
+            const d = T.neu({ text: 'Fest', von: '2026-12-30' }, z); c.termine.push(d); T.bestaetigen(c, d.id, {}, z); T.absagen(c, d.id, z + 5000);
+            const k3 = T.kuerzlich(c, z + 6000).map((x) => T.zeileGeaendert(c, x, false)), ab = T.absagen(c, d.id, z);
+            const e = { id: 'e', text: 'Zoo', von: '2026-12-10T10:00', bis: '', status: 'bestaetigt', erstellt: z - 9e8 };
+            c.termine.push(e);
+            const vor = T.abzufragen([c, { typ: 'selbst', termine: [e] }], z).map((x) => x.t.id), ok = T.rueckblick(c, 'e', '  schön  ', z, true), nach = T.abzufragen([c], z).length, falsch = T.rueckblick(c, b.id, 'x', z, true);
+            return { gleich: b === b2, k1, k2, k3, ab, vor, ok, nach, falsch, ein: c.gedaechtnis.eintraege.map((x) => x.text), rb: e.rueckblick }; }""")
+        self.assertTrue(r['gleich']); self.assertEqual(r['k2'], 0)
+        self.assertEqual(len(r['k1']), 1); self.assertIn('verschoben auf', r['k1'][0]); self.assertIn('Dienstag 2026-12-22, 19:00 Uhr', r['k1'][0])
+        self.assertIn('- Fest (Wednesday 2026-12-30): cancelled', r['k3']); self.assertEqual(len(r['k3']), 2); self.assertFalse(r['ab'])
+        self.assertEqual((r['vor'], r['ok'], r['nach'], r['falsch'], r['rb']), (['e'], True, 0, False, 'schön'))
+        self.assertEqual(len(r['ein']), 1); self.assertIn('Beim Treffen am 2026-12-10 (Zoo) erzählte das Gegenüber: schön', r['ein'][0])
         self.check(ctx)
 
     def test_chat_is_offline_until_allowed(self):

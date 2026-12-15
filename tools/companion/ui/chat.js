@@ -63,18 +63,22 @@ async function kopiere(knopf, text) {
 const terminKnopf = (nr) => '<button type="button" class="cp-term" data-term="' + nr + '" aria-label="' + esc(t('terminKnopf')) + '"><svg class="i sm"><use href="/lib/icons.svg#i-timer"/></svg></button>';
 const aktion = (nr, ich, mitTermin) => '<div class="cp-aktion' + (ich ? ' ich' : '') + '">' + kopierKnopf(nr, ich) + (mitTermin ? terminKnopf(nr) : '') + '</div>';
 const feldK = (k, label, typ, wert) => '<label>' + esc(label) + '<input class="inp" type="' + typ + '" data-tf="' + k + '" value="' + esc(wert) + '"></label>';
+const altDatum = (x, de) => { const alt = (M.finde(M.lesen(), gezeigt).termine || []).find((q) => q.id === x.ersetzt); return alt ? TE.datumText(alt, de) : ''; };
+const imChatZeigen = new Set();      // bestätigte Termine, die der Kalender im Chat zeigen lässt (zum Verschieben und Absagen)
 function karte(x, jetzt) {
     const st = TE.wirksam(x, jetzt), de = Heinz.lang === 'de';
-    const kopf = '<b>' + esc(t('k_' + st)) + '</b>';
+    const kopf = '<b>' + esc(t(st === 'vorgeschlagen' && x.ersetzt ? 'k_verschiebung' : 'k_' + st)) + '</b>';
+    if (st === 'bestaetigt') return '<div class="cp-karte" data-termin="' + esc(x.id) + '">' + kopf + esc(x.text || t('kTreffen')) + '<br>' + esc(TE.datumText(x, de)) + (x.ort ? ' · ' + esc(x.ort) : '') +
+        '<div class="cp-kzeile"><button type="button" class="pill cp-klein" data-kverschieb="' + esc(x.id) + '">' + t('kVerschieben') + '</button><button type="button" class="pill cp-klein" data-kabs="' + esc(x.id) + '">' + t('kAbsagen') + '</button></div></div>';
     if (st !== 'vorgeschlagen') return '<div class="cp-karte" data-termin="' + esc(x.id) + '">' + kopf + esc(x.text || t('kTreffen')) + '<br>' + esc(TE.datumText(x, de)) + (x.ort ? ' · ' + esc(x.ort) : '') + '</div>';
     return '<div class="cp-karte" data-termin="' + esc(x.id) + '">' + kopf + feldK('text', t('kWas'), 'text', x.text) + feldK('datum', t('kDatum'), 'date', x.von.slice(0, 10)) + feldK('uhr', t('kUhr'), 'time', TE.hatUhr(x.von) ? x.von.slice(11, 16) : '') +
-        feldK('bis', t('kBis'), 'date', x.bis ? x.bis.slice(0, 10) : '') + feldK('ort', t('kOrt'), 'text', x.ort) + '<small class="help">' + esc(t('kHilfe')) + '</small><p class="cp-knote" hidden></p>' +
+        feldK('bis', t('kBis'), 'date', x.bis ? x.bis.slice(0, 10) : '') + feldK('ort', t('kOrt'), 'text', x.ort) + (x.ersetzt ? '<small class="help">' + esc(t('kAltHinweis', { d: altDatum(x, de) })) + '</small>' : '<small class="help">' + esc(t('kHilfe')) + '</small>') + '<p class="cp-knote" hidden></p>' +
         '<div class="cp-kzeile"><button type="button" class="pill" data-kbest="' + esc(x.id) + '">' + t('kBestaetigen') + '</button><button type="button" class="pill" data-kweg="' + esc(x.id) + '">' + t('kWeg') + '</button></div></div>';
 }
 /* Alle Karten zu einer Nachricht (nach deren Zeit); nr = -1: die ohne Nachricht */
 function karten(c, liste, nr, jetzt) {
     const alle = (c.typ === 'selbst' ? [] : c.termine || []).filter((x) => x && TE.gueltig(x.von));
-    const hier = nr >= 0 ? alle.filter((x) => x.nachricht && x.nachricht === liste[nr].zeit) : alle.filter((x) => !liste.some((m) => m.zeit === x.nachricht) && TE.wirksam(x, jetzt) === 'vorgeschlagen');      // ohne Nachricht nur, solange noch zu bestätigen: danach steht der Termin im Kalender
+    const hier = nr >= 0 ? alle.filter((x) => x.nachricht && x.nachricht === liste[nr].zeit) : alle.filter((x) => (TE.wirksam(x, jetzt) === 'vorgeschlagen' && !liste.some((m) => m.zeit === x.nachricht)) || (imChatZeigen.has(x.id) && TE.wirksam(x, jetzt) === 'bestaetigt'));      // ohne Nachricht nur, solange noch zu bestätigen: danach steht der Termin im Kalender
     return hier.map((x) => karte(x, jetzt)).join('');
 }
 /* Eine Karte aus ihren Feldern speichern (nur ein Vorschlag lässt sich ändern) */
@@ -101,7 +105,7 @@ function maleKalender() {
     const kommend = alle.filter((e) => e.st === 'bestaetigt').sort((a, b) => TE.beginn(a.x) - TE.beginn(b.x));
     const vorbei = alle.filter((e) => ['stattgefunden', 'abgesagt', 'verschoben'].includes(e.st)).sort((a, b) => TE.beginn(b.x) - TE.beginn(a.x)).slice(0, 30);
     const kopf = (e) => '<b>' + esc(e.c.name) + '</b>' + esc(e.x.text || t('kTreffen')) + '<br>' + esc(TE.datumText(e.x, de)) + (e.x.ort ? ' · ' + esc(e.x.ort) : '');
-    const knoepfe = (e) => '<div class="cp-kzeile"><button type="button" class="pill cp-klein" data-kkorr="' + esc(e.x.id) + '">' + t('kalKorr') + '</button><button type="button" class="pill cp-klein" data-krueck="' + esc(e.x.id) + '" data-kc="' + esc(e.c.id) + '">' + t('kalRueck') + '</button><button type="button" class="pill cp-klein" data-kics="' + esc(e.x.id) + '">' + t('kalIcs') + '</button></div>';
+    const knoepfe = (e) => '<div class="cp-kzeile"><button type="button" class="pill cp-klein" data-kkorr="' + esc(e.x.id) + '">' + t('kalKorr') + '</button><button type="button" class="pill cp-klein" data-krueck="' + esc(e.x.id) + '" data-kc="' + esc(e.c.id) + '">' + t('kalRueck') + '</button><button type="button" class="pill cp-klein" data-kics="' + esc(e.x.id) + '">' + t('kalIcs') + '</button><button type="button" class="pill cp-klein" data-kimchat="' + esc(e.x.id) + '" data-kc="' + esc(e.c.id) + '">' + t('kalImChat') + '</button></div>';
     const form = (e) => feldK('text', t('kWas'), 'text', e.x.text) + feldK('datum', t('kDatum'), 'date', e.x.von.slice(0, 10)) + feldK('uhr', t('kUhr'), 'time', TE.hatUhr(e.x.von) ? e.x.von.slice(11, 16) : '') + feldK('bis', t('kBis'), 'date', e.x.bis ? e.x.bis.slice(0, 10) : '') + feldK('ort', t('kOrt'), 'text', e.x.ort) +
         '<p class="cp-knote" hidden>' + esc(t('kalFalsch')) + '</p><div class="cp-kzeile"><button type="button" class="pill cp-klein" data-ksave="' + esc(e.x.id) + '" data-kc="' + esc(e.c.id) + '">' + t('kalSpeichern') + '</button><button type="button" class="pill cp-klein" data-kabbr="1">' + t('kalAbbr') + '</button></div>';
     let h = '';
@@ -112,7 +116,7 @@ function maleKalender() {
     }
     if (!kommend.length && !vorbei.length) h += '<p class="help">' + esc(t('kalLeer')) + '</p>';
     if (kommend.length) {
-        h += '<h3 class="caps">' + esc(t('kalKommend')) + '</h3><button type="button" class="pill cp-klein" data-kics="alle">' + esc(t('kalIcsAlle')) + '</button>';
+        h += '<h3 class="caps">' + esc(t('kalKommend')) + '</h3><small class="help">' + esc(t('kalNurChat')) + '</small><button type="button" class="pill cp-klein" data-kics="alle">' + esc(t('kalIcsAlle')) + '</button>';
         h += kommend.map((e) => '<div class="cp-kz" data-kid="' + esc(e.x.id) + '">' + (kalZustand.korr === e.x.id ? form(e) : kopf(e) + knoepfe(e)) + '</div>').join('');
     }
     if (vorbei.length) h += '<h3 class="caps">' + esc(t('kalVorbei')) + '</h3>' + vorbei.map((e) => '<div class="cp-kz vorbei">' + kopf(e) + '<br><span class="cp-kstatus">' + esc(t('k_' + e.st)) + (e.st === 'stattgefunden' && e.x.rueckblick ? ': ' + esc(e.x.rueckblick) : '') + '</span></div>').join('');
@@ -124,6 +128,28 @@ function icsLaden(eintraege, opt) {
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([text], { type: 'text/calendar' })); a.download = icsName(Date.now());
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+
+/* „Wie war's?“: nach einem gehaltenen Termin fragt die App beim Öffnen (ein Systemdialog, nicht die Figur). Die Antwort wird zur Erinnerung; leer lassen ist erlaubt. */
+let wieOffen = null;
+function wieWars() {
+    if (wieOffen) return;
+    const de = Heinz.lang === 'de', e = TE.abzufragen(M.lesen().liste, Date.now())[0];
+    if (!e) return;
+    wieOffen = { cid: e.c.id, tid: e.t.id, de: e.c.sprache === 'de' || (e.c.sprache !== 'en' && de) };
+    $('cp-wie-titel').textContent = t('wieTitel');
+    $('cp-wie-text').textContent = t('wieFrage', { n: e.c.name, was: e.t.text || t('kTreffen'), w: TE.datumText(e.t, de) + (e.t.ort ? ' · ' + e.t.ort : '') });
+    $('cp-wie-ok').textContent = t('wieOk'); $('cp-wie-skip').textContent = t('wieSkip');
+    $('cp-wie-feld').value = '';
+    $('cp-wie').classList.add('open'); $('cp-scrim').classList.add('open');
+}
+async function wieAntwort(speichern) {
+    if (!wieOffen) return;
+    const w = wieOffen, text = speichern ? $('cp-wie-feld').value : '';
+    await M.aendern((d) => { TE.rueckblick(M.finde(d, w.cid), w.tid, text, Date.now(), w.de); });
+    wieOffen = null; $('cp-wie').classList.remove('open'); $('cp-scrim').classList.remove('open');
+    wieWars();      // mehrere verstrichene Termine werden nacheinander abgefragt
+    maleVerlauf(true);
 }
 const eroeffnet = new Set();
 /* Leere Unterhaltung mit „Erster Nachricht“: die Figur beginnt. Die Nachricht wird gespeichert und geht damit auch später als Verlauf mit. */
@@ -225,7 +251,7 @@ async function antworten(id, ohneZdr) {
 /* Auslöser nach einer Pause: 15 Minuten ohne Nachricht, Seite in den Hintergrund oder frisch geöffnet; dann genügen G.RUHE neue Nachrichten. */
 const ruheZeit = {};
 function ruhe(id) { clearTimeout(ruheZeit[id]); ruheZeit[id] = setTimeout(() => merken(id, false, G.RUHE), 15 * 60e3); }
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && gezeigt) merken(gezeigt, false, G.RUHE); });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && gezeigt) merken(gezeigt, false, G.RUHE); else if (document.visibilityState === 'visible') wieWars(); });
 async function abschicken() {
     const [, c] = aktiv();
     if (!c) return;
@@ -296,7 +322,7 @@ function male() {
 
 document.body.addEventListener('change', (e) => { const card = e.target.closest('.cp-karte'); if (card && e.target.dataset.tf) karteSpeichern(card); });
 document.body.addEventListener('click', async (e) => {
-    if (e.target.id === 'cp-scrim') { kalender(false); return blatt(false); }
+    if (e.target.id === 'cp-scrim') { if (wieOffen) return; kalender(false); return blatt(false); }
     const b = e.target.closest('button');
     if (!b) return;
     if (b.dataset.id) { await M.aendern((d) => { d.aktiv = b.dataset.id; }); male(); }
@@ -328,6 +354,21 @@ document.body.addEventListener('click', async (e) => {
         if (wahl.length) icsLaden(wahl, opt);
         kalZustand.export = ''; maleKalender();
     }
+    else if (b.dataset.kimchat !== undefined) {
+        imChatZeigen.add(b.dataset.kimchat);
+        await M.aendern((d) => { d.aktiv = b.dataset.kc; if (!M.finde(d, b.dataset.kc).imChat) M.finde(d, b.dataset.kc).imChat = M.belegt(d) < M.MAX_IM_CHAT; });
+        kalender(false); male();
+    }
+    else if (b.dataset.kverschieb !== undefined) {
+        await M.aendern((d) => { TE.verschieben(M.finde(d, gezeigt), b.dataset.kverschieb, { von: ((M.finde(d, gezeigt).termine || []).find((q) => q.id === b.dataset.kverschieb) || {}).von, bis: ((M.finde(d, gezeigt).termine || []).find((q) => q.id === b.dataset.kverschieb) || {}).bis }, Date.now()); });
+        imChatZeigen.delete(b.dataset.kverschieb); maleVerlauf();
+    }
+    else if (b.dataset.kabs !== undefined) {
+        if (!b.dataset.sicher) { b.dataset.sicher = '1'; b.textContent = t('kAbsagenSicher'); return; }
+        await M.aendern((d) => { TE.absagen(M.finde(d, gezeigt), b.dataset.kabs, Date.now()); });
+        imChatZeigen.delete(b.dataset.kabs); maleVerlauf(true);
+    }
+    else if (b.id === 'cp-wie-ok' || b.id === 'cp-wie-skip') await wieAntwort(b.id === 'cp-wie-ok');
     else if (b.dataset.term !== undefined) {
         const m = M.verlauf(gezeigt)[Number(b.dataset.term)];
         if (!m) return;
@@ -398,3 +439,4 @@ Heinz.onLang(male);
 window.addEventListener('pageshow', male);
 { const [, c0] = aktiv(), l0 = c0 ? M.verlauf(c0.id) : []; if (c0 && l0.length && Date.now() - l0[l0.length - 1].zeit > 15 * 60e3) merken(c0.id, false, G.RUHE); }
 male();
+wieWars();

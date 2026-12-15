@@ -63,20 +63,22 @@ export function bestaetigen(c, id, korrektur, jetzt) {
     ['von', 'bis', 'ort', 'text'].forEach((n) => { if (k[n] !== undefined) t[n] = n === 'von' || n === 'bis' ? (n === 'bis' && !gueltig(k[n]) ? '' : k[n]) : String(k[n]).trim(); });
     t.status = 'bestaetigt'; t.bestaetigt = jetzt;
     const alt = t.ersetzt && finde(c, t.ersetzt);
-    if (alt && alt.status === 'bestaetigt') alt.status = 'verschoben';
+    if (alt && alt.status === 'bestaetigt') { alt.status = 'verschoben'; alt.geaendertAm = jetzt; }
     return true;
 }
 /* Absagen (nur über den Chat): ein bestätigter oder offener Termin gilt nicht mehr. */
-export function absagen(c, id) {
+export function absagen(c, id, jetzt) {
     const t = finde(c, id);
     if (!t || !['vorgeschlagen', 'bestaetigt'].includes(t.status)) return false;
-    t.status = 'abgesagt';
+    t.status = 'abgesagt'; t.geaendertAm = jetzt || 0;
     return true;
 }
 /* Verschieben: ein neuer Vorschlag mit Verweis; der alte bleibt, bis der neue bestätigt ist. */
 export function verschieben(c, id, f, jetzt) {
     const alt = finde(c, id);
     if (!alt || alt.status !== 'bestaetigt') return null;
+    const da = (c.termine || []).find((x) => x.ersetzt === id && x.status === 'vorgeschlagen');
+    if (da) return da;
     const t = neu({ text: alt.text, ort: alt.ort, von: f.von, bis: f.bis, ersetzt: id }, jetzt);
     if (t) (c.termine = c.termine || []).push(t);
     return t;
@@ -102,6 +104,34 @@ export function rueckgaengig(c, id, jetzt) {
     if (alt && alt.status === 'verschoben') alt.status = 'bestaetigt';
     return true;
 }
+
+/* Kürzlich abgesagt oder verschoben (7 Tage), solange der Termin noch nicht vorbei war: die Figur soll darauf reagieren können. */
+export const GEAENDERT = 7 * 86400e3;
+export const kuerzlich = (c, jetzt) => liste(c).filter((t) => ['abgesagt', 'verschoben'].includes(t.status) && t.geaendertAm && jetzt - t.geaendertAm <= GEAENDERT && lage(t, jetzt) !== 'vorbei').sort(nachBeginn);
+export function zeileGeaendert(c, t, de) {
+    const neuer = t.status === 'verschoben' ? (c.termine || []).find((x) => x.ersetzt === t.id && x.status === 'bestaetigt') : null;
+    const was = t.text || (de ? 'Treffen' : 'Meeting');
+    if (neuer) return '- ' + was + ' (' + datumText(t, de) + '): ' + (de ? 'verschoben auf ' : 'moved to ') + datumText(neuer, de);
+    return '- ' + was + ' (' + datumText(t, de) + '): ' + (de ? 'abgesagt' : 'cancelled');
+}
+
+/* ---- Abfrage nach dem Termin („Wie war's?“) ---- */
+/* Gehaltene Termine, nach denen der Benutzer noch nicht gefragt wurde: [{ c, t }] nach Beginn */
+export function abzufragen(figuren, jetzt) {
+    return (figuren || []).filter((c) => c.typ !== 'selbst').flatMap((c) => liste(c).filter((t) => wirksam(t, jetzt) === 'stattgefunden' && !t.abgefragt).map((t) => ({ c, t }))).sort((a, b) => beginn(a.t) - beginn(b.t));
+}
+/* Antwort des Benutzers (auch leer = übersprungen): der Termin gilt als abgefragt; eine Antwort wird zusätzlich zur Erinnerung der Figur. */
+export function rueckblick(c, id, text, jetzt, de) {
+    const t = finde(c, id), r = String(text || '').trim().slice(0, 1000);
+    if (!t || wirksam(t, jetzt) !== 'stattgefunden') return false;
+    t.status = 'stattgefunden'; t.abgefragt = true; t.rueckblick = r;
+    if (r && c.gedaechtnis && Array.isArray(c.gedaechtnis.eintraege)) {
+        const was = t.text ? ' (' + t.text + ')' : '';
+        c.gedaechtnis.eintraege.push({ art: 'fakt', datum: t.von.slice(0, 10), text: (de ? 'Beim Treffen am ' : 'At the meeting on ') + t.von.slice(0, 10) + was + (de ? ' erzählte das Gegenüber: ' : ' the other person said: ') + r, stich: [t.text, t.ort].filter(Boolean).join(', '), gewicht: '4', frei: true });
+    }
+    return true;
+}
+
 /* Abgelaufenes aufräumen: Vorschläge, die verfallen sind, fallen weg; gehaltene Termine werden als solche festgeschrieben. */
 export function aktualisieren(c, jetzt) {
     if (!Array.isArray(c.termine)) return false;
