@@ -416,6 +416,18 @@ class CompanionPageTests(unittest.TestCase):
         self.assertIn('Du hast Testperson im Park getroffen.', r)
         self.check(ctx)
 
+    def test_keywords_reach_back_and_broken_memory_json_is_repaired(self):
+        ctx, pg = self.page('/tools/companion/admin.html'); pg.wait_for_selector('.cp-taste')
+        r = pg.evaluate("""async () => { const m = await import('/tools/companion/mod/daten.js'); const p = await import('/tools/companion/mod/prompt.js'); const g = await import('/tools/companion/mod/merken.js');
+            const c = m.neu('figur', 'F'); c.wissen.push({ titel: 'Hafen', text: 'Wissenssatz', immer: false }); c.felder.stopp = 'halt';
+            const jetzt = new Date();
+            return [p.system(c, 'Und du?', jetzt, 'de', ['Ich war am Hafen', 'halt']), p.system(c, 'Und du?', jetzt, 'de'),
+                g.auslesen('{"zusammenfassung":"Z","eintraege":[{"text":"a"},],}'), g.auslesen('{"zusammenfassung":"Z","eintraege":[{"text":"a"},{"text":"b'), g.auslesen('kein JSON')]; }""")
+        self.assertIn('Wissenssatz', r[0]); self.assertNotIn('Wissenssatz', r[1])
+        self.assertNotIn('Stopp-Wort', r[0])
+        self.assertEqual((r[2]['eintraege'][0]['text'], r[3]['eintraege'][0]['text'], r[4]), ('a', 'a', None))
+        self.check(ctx)
+
     def test_temperature_and_thinking_are_sent_only_when_set(self):
         ctx, pg = self.page('/tools/companion/admin.html'); pg.wait_for_selector('.cp-taste')
         anfrage = "async()=>{const m=await import('/tools/companion/mod/daten.js'); return m.anfrage(Object.assign({}, m.finde(m.lesen(),'figur1'), {modell:'x/y'}))}"

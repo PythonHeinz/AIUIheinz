@@ -24,9 +24,12 @@ const T = {
 };
 const treffer = (stich, text) => String(stich || '').split(/[,;]/).map((s) => s.trim().toLowerCase()).some((s) => s.length > 2 && text.includes(s));
 
-export function system(c, letzte, jetzt, uiSprache) {
+// letzte: die neue Nachricht (auch für das Stopp-Wort); davor: die drei Nachrichten davor, nur für die Stichwörter
+export function system(c, letzte, jetzt, uiSprache, davor = []) {
     const L = T[c.sprache === 'de' || c.sprache === 'en' ? c.sprache : uiSprache === 'de' ? 'de' : 'en'];
     const ich = c.typ === 'selbst', text = String(letzte || '').toLowerCase(), aus = [];
+    const fenster = davor.map((s) => String(s || '').toLowerCase()).concat(text).join('\n');
+    const rang = (stich) => (treffer(stich, text) ? 2 : treffer(stich, fenster) ? 1 : 0);
     const teil = (titel, inhalt) => { if (String(inhalt || '').trim()) aus.push(titel + ':\n' + String(inhalt).trim()); };
     aus.push(L[ich ? 'selbst' : 'figur'].replace('{n}', c.name) + ' ' + (!ich && c.schalter.erfinden ? L.erfinden : L.nicht) + ' ' + L.erwachsen + ' ' + L.platz);
     ['kern', 'vorgeschichte', 'wesen', 'sprechweise', 'beziehung', 'regeln', 'wuensche', 'tabus'].forEach((k) => teil(L[k], c.felder[k]));
@@ -37,7 +40,7 @@ export function system(c, letzte, jetzt, uiSprache) {
     teil(L.heute, c.woche[TAGE[jetzt.getDay()]]);
     teil(L.immer, c.wochenplan);
     teil(L.boegen, c.boegen.filter((b) => b.titel || b.stand || b.weiter).map((b) => '- ' + b.titel + (b.stand ? ' (' + L.erzaehlt + ': ' + b.stand + ')' : '') + (b.weiter ? ' ' + L.weiter + ': ' + b.weiter : '')).join('\n'));
-    teil(L.wissen, c.wissen.filter((w) => w.text && (w.immer || treffer(w.titel, text))).map((w) => (w.titel ? w.titel + ': ' : '') + w.text).join('\n'));
+    teil(L.wissen, c.wissen.filter((w) => w.text && (w.immer || rang(w.titel))).map((w) => (w.titel ? w.titel + ': ' : '') + w.text).join('\n'));
     teil(L.personen, c.personen.filter((p) => p.name).map((p) => '- ' + p.name + (p.rolle ? ' (' + p.rolle + ')' : '') + (p.notiz ? ': ' + p.notiz : '')).join('\n'));
     teil(L.bisher, c.gedaechtnis.zusammenfassung);
     const g = c.gedaechtnis;
@@ -46,9 +49,9 @@ export function system(c, letzte, jetzt, uiSprache) {
     // Vergangene und erledigte Vorhaben bleiben Erinnerungen; bevorstehende und laufende stehen oben, abgesagte künftige entfallen
     const heute = tagIso(jetzt.getTime());
     const vorbei = (m) => m.art !== 'vorhaben' || (!vorhaben(m, jetzt.getTime(), L === T.de) && !(String(m.datum) > heute));
-    const erinnert = c.gedaechtnis.eintraege.filter((m) => m.frei && m.text && vorbei(m) && (m.art !== 'album' || treffer(m.stich, text)))
+    const erinnert = c.gedaechtnis.eintraege.filter((m) => m.frei && m.text && vorbei(m) && (m.art !== 'album' || rang(m.stich)))
         // zum Thema passende zuerst, dann die wichtigsten, dann die neuesten
-        .sort((a, b) => treffer(b.stich, text) - treffer(a.stich, text) || (Number(b.gewicht) || 3) - (Number(a.gewicht) || 3) || String(b.datum).localeCompare(String(a.datum))).slice(0, ERINNERUNGEN)
+        .sort((a, b) => rang(b.stich) - rang(a.stich) || (Number(b.gewicht) || 3) - (Number(a.gewicht) || 3) || String(b.datum).localeCompare(String(a.datum))).slice(0, ERINNERUNGEN)
         .sort((a, b) => String(a.datum).localeCompare(String(b.datum)));
     teil(L.merken, erinnert.map((m) => '- ' + (m.datum ? m.datum + ': ' : '') + (m.art === 'vorhaben' ? L.war + ' ' : '') + m.text).join('\n'));
     aus.push(L.jetzt + ' ' + jetzt.toLocaleString(L === T.de ? 'de-DE' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }) + '.');

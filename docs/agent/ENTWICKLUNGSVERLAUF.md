@@ -2514,3 +2514,7 @@ Rückmeldung nach Handytest (Pixel, 03.12.):
 
 ## 15.12.2026 – AIUIheinz-Companion: Gedächtnis-Lauf kennt die Grundangaben
 - Kern, Vorgeschichte, Beziehung und Personen der Figur gehen als Hintergrund mit (getarnt wie im Chat), damit der Lauf Namen zuordnet. Nur simuliert getestet.
+
+## 15.12.2026 – AIUIheinz-Companion: Stichwortfenster und JSON-Reparatur
+- Anlass: Einschätzung eines anderen Modells (vom Entwickler eingeholt), am Code geprüft. Stichwörter gelten jetzt für die letzten 4 Nachrichten (neueste zuerst gewichtet); das Stopp-Wort zählt weiter nur in der neuesten.
+- Der Gedächtnis-Lauf liest die Antwort mit demselben Reparierer wie der JSON-Import. Nur simuliert getestet.

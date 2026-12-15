@@ -86,13 +86,17 @@ function repariere(s) {
     }
     return null;
 }
-export function lese(text) {
+/* JSON-Objekt aus einer Modellantwort, auch mit überzähligem Komma oder abgeschnitten. */
+export function json(text) {
     const s = String(text || ''), a = s.indexOf('{'), b = s.lastIndexOf('}');
     if (a < 0) return null;
     let j = b > a ? versuche(s.slice(a, b + 1)) : null, unvollstaendig = false;
     if (!j) { j = repariere(s.slice(a).replace(/```\s*$/, '')); unvollstaendig = !!j; }
-    if (!j || typeof j !== 'object' || !(j.felder || j.name || j.regler)) return null;
-    return Object.assign(j, { unvollstaendig });
+    return j && typeof j === 'object' ? Object.assign(j, { unvollstaendig }) : null;
+}
+export function lese(text) {
+    const j = json(text);
+    return j && (j.felder || j.name || j.regler) ? j : null;
 }
 
 function setzeRegler(r, q) {

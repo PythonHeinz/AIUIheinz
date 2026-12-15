@@ -4,6 +4,7 @@
 import * as M from './daten.js';
 import { tarnung } from './schutz.js';
 import { senden } from './senden.js';
+import { json } from './vorlage.js';
 import { gedaechtnisAusschreiben } from './kuerzel.js';
 import { tagIso, wochentag, datumOk } from './zeit.js';
 
@@ -39,10 +40,8 @@ export function auftrag(c, liste, uiSprache) {
 
 /* Das JSON aus der Antwort, auch mit Text oder Codeblock drumherum; sonst null. */
 export function auslesen(text) {
-    try {
-        const j = JSON.parse(String(text).slice(String(text).indexOf('{'), String(text).lastIndexOf('}') + 1));
-        return j && (typeof j.zusammenfassung === 'string' || Array.isArray(j.eintraege)) ? j : null;
-    } catch (e) { return null; }
+    const j = json(text);
+    return j && (typeof j.zusammenfassung === 'string' || Array.isArray(j.eintraege)) ? j : null;
 }
 
 /* Ergebnis in den Companion schreiben; gibt die Zahl der neuen Einträge zurück. */

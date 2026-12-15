@@ -107,7 +107,7 @@ async function antworten(id, ohneZdr) {
     delete offen[id];
     const tarn = tarnung(d.liste.flatMap((x) => x.personen.map((p) => p.name)));
     const teil = M.anfrage(ohneZdr ? Object.assign({}, c, { zdr: false }) : c);
-    const messages = [{ role: 'system', content: tarn.verbergen(system(c, liste[liste.length - 1].text, new Date(), Heinz.lang)) }];
+    const messages = [{ role: 'system', content: tarn.verbergen(system(c, liste[liste.length - 1].text, new Date(), Heinz.lang, liste.slice(-4, -1).map((m) => m.text))) }];
         
     const l = laufend[id] = { text: '', ab: new AbortController() };
     maleVerlauf();
