@@ -9,6 +9,7 @@ import { baueAnhang } from '../../../lib/shared/bild.js';
 import * as B from '../mod/bilder.js';
 import * as G from '../mod/merken.js';
 import { marken } from '../mod/zeit.js';
+import { verdacht, regie, abfrage, regieWissen } from '../mod/rahmen.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => Heinz.esc(s);
@@ -125,6 +126,8 @@ async function antworten(id, ohneZdr) {
     spick[id] = { text: messages[0].content, n: fenster.length };
     for (const [nr, m] of fenster.entries()) {
         let content = vorsatz[nr] + tarn.verbergen(m.text);
+        if (nr === fenster.length - 1 && m.rolle === 'user' && c.typ !== 'selbst' && verdacht(m.text)) content += regie(de);
+        else if (nr === fenster.length - 1 && m.rolle === 'user' && c.typ !== 'selbst' && abfrage(fenster.filter((x) => x.rolle === 'user').map((x) => x.text))) content += regieWissen(de);
         if (m.bilder && m.bilder.length) {
             const urls = (await Promise.all(m.bilder.map(B.dataUrl))).filter(Boolean);
             content = (content ? [{ type: 'text', text: content }] : []).concat(urls.map((url) => ({ type: 'image_url', image_url: { url } })));
