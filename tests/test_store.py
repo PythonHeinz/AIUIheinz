@@ -116,6 +116,23 @@ class StoreTest(unittest.TestCase):
         self.assertEqual(flag["heinz_series"]["n"], 1, "one object, counted as 1")
         self.assertEqual(page.evaluate("HeinzStore.info().problems"), [])
 
+    def test_companion_data_is_moved_to_indexeddb_and_new_writes_go_there(self):
+        page = self.new_page()
+        self.dash(page)
+        page.evaluate("""() => { localStorage.setItem('heinz_companion', JSON.stringify({ liste: [{ id: 'a', name: 'Test' }] }));
+            localStorage.setItem('heinz_companion_chat_a', JSON.stringify([{ rolle: 'user', text: 'Hi', zeit: 1 }]));
+            localStorage.setItem('heinz_companion_entwurf', 'x'); }""")
+        self.reload_dash(page)
+        self.assertEqual(page.evaluate("HeinzStore.get('heinz_companion_chat_a', null)")[0]["text"], "Hi")
+        page.evaluate("HeinzStore.set('heinz_companion_chat_b', [{ rolle: 'user', text: 'Neu', zeit: 2 }])")
+        page.wait_for_timeout(300)
+        conv = page.evaluate(IDB_DUMP)["conversations"]
+        self.assertEqual(sorted(k for k in conv if k.startswith("heinz_companion")), ["heinz_companion", "heinz_companion_chat_a", "heinz_companion_chat_b"])
+        self.assertIsNone(self.ls(page, "heinz_companion_chat_b"), "new writes no longer fill localStorage")
+        self.assertEqual(self.ls(page, "heinz_companion_entwurf"), "x", "the small draft stays in localStorage")
+        self.assertIn("heinz_companion_chat_a", page.evaluate("HeinzStore.exportAll(false)"), "still part of the backup")
+        self.assertEqual(page.evaluate("HeinzStore.info().problems"), [])
+
     def test_a_list_emptied_after_the_migration_does_not_come_back_from_the_old_copy(self):
         page = self.new_page()
         self.dash(page)
