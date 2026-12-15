@@ -452,6 +452,7 @@ class CompanionPageTests(unittest.TestCase):
         pg.evaluate("""async () => { const m = await import('/tools/companion/mod/daten.js'); const z = await import('/tools/companion/mod/zeit.js'); const heute = Date.now();
             await m.aendern((d) => { const c = m.finde(d, 'figur1'); c.gedaechtnis.eintraege.push(
                 { art: 'vorhaben', datum: z.tagIso(heute + 3 * 86400e3), text: 'Besuch bei der Tante', frei: true, gewicht: '3' },
+                { art: 'vorhaben', datum: z.tagIso(heute + 3 * 86400e3), text: 'Zweiter Eintrag am selben Tag', frei: true, gewicht: '3' },
                 { art: 'vorhaben', datum: z.tagIso(heute - 30 * 86400e3), text: 'Reise nach Rom', frei: true, gewicht: '3' }); }); }""")
         pg.wait_for_timeout(500); pg.reload(); pg.wait_for_selector('.cp-taste')
         r = pg.evaluate("""async () => { const m = await import('/tools/companion/mod/daten.js'), g = await import('/tools/companion/mod/merken.js'), V = await import('/tools/companion/mod/vorlage.js');
@@ -461,6 +462,7 @@ class CompanionPageTests(unittest.TestCase):
             g.einpflegen(x, { eintraege: [{ art: 'vorhaben', text: 'Zahnarzt', von: '2999-02-03' }, { art: 'fakt', text: 'mag Tee' }] }, 5000, (s) => s, []);
             return { termine: c.termine.map((t) => [t.text, t.status, t.quelle]), alt: e.map((q) => [q.text, q.art, !!q.veraltet]), hatTermine: 'termine' in aus, importiert: x.termine.map((t) => t.text), x: x.gedaechtnis.eintraege.map((q) => q.text) }; }""")
         self.assertEqual(r['termine'], [['Besuch bei der Tante', 'vorgeschlagen', 'migriert']])
+        self.assertIn(['Zweiter Eintrag am selben Tag', 'vorhaben', True], r['alt'])      # gleicher Tag: kein zweiter Vorschlag
         self.assertIn(['Besuch bei der Tante', 'vorhaben', True], r['alt']); self.assertIn(['Reise nach Rom', 'fakt', False], r['alt'])
         self.assertFalse(r['hatTermine'])        # nicht in „Person kopieren“
         self.assertEqual(r['importiert'], ['Fernes Fest'])
@@ -659,6 +661,10 @@ class CompanionPageTests(unittest.TestCase):
         pg.click('#ad-einspielen'); pg.wait_for_function("document.querySelector('#ad-stand').textContent === 'Restored.'"); pg.wait_for_timeout(500)
         neu = pg.evaluate("""async () => { const m = await import('/tools/companion/mod/daten.js'), c = m.finde(m.lesen(), 'cneu1'); return { name: c.name, imChat: c.imChat, verlauf: m.verlauf('cneu1').length }; }""")
         self.assertEqual(neu, {'name': 'Zweite', 'imChat': False, 'verlauf': 2})
+        # Rückfall: Sicherung ins Einfügefeld einfügen
+        pg.fill('#ad-json', roh); pg.click('#ad-uebernehmen')
+        pg.wait_for_selector('#ad-einspielen:not([hidden])'); self.assertIn('Replaces', pg.inner_text('#ad-sich-stand'))
+        self.assertIsNone(pg.get_attribute('#ad-datei', 'accept'))      # keine Typbeschränkung: der Dateiwähler am Handy zeigt auch Dateien anderer Apps
         self.check(ctx)
 
     def test_chat_is_offline_until_allowed(self):

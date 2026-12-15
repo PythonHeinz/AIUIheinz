@@ -84,7 +84,7 @@ const SEITEN = {
         '<h3 class="caps">' + t('einf') + '</h3><small class="help">' + t('einfH') + '</small><button class="pill cp-klein" type="button" id="ad-anweisung">' + t('einfKopie') + '</button> <button class="pill cp-klein" type="button" id="ad-ausgeben">' + t('ausKopie') + '</button><textarea class="inp cp-satz" rows="3" id="ad-json" aria-label="' + t('einfFeld') + '" placeholder="' + t('einfFeld') + '"></textarea><button class="pill cp-klein" type="button" id="ad-ablage">' + t('einfAblage') + '</button> <button class="pill cp-klein" type="button" id="ad-uebernehmen">' + t('einfOk') + '</button><small class="help" id="ad-einf-stand"></small>' +
         wahl(c, 'sprache', t('spracheL'), [['native', t('spNative')], ['de', 'Deutsch'], ['en', 'English']]) +
         M.PERSOENLICHKEIT.map((k) => (k === 'stopp' ? zeile : feld)(c, 'felder.' + k, t(k), t(k + 'H'))).join('') +
-        '<h3 class="caps">' + t('sich') + '</h3><small class="help">' + t('sichH') + '</small><button class="pill cp-klein" type="button" id="ad-sichern">' + t('sichSpeichern') + '</button> <label class="pill cp-klein" for="ad-datei">' + t('sichLaden') + '</label><input type="file" id="ad-datei" accept=".json,application/json" hidden><small class="help" id="ad-sich-stand"></small><button class="pill cp-klein" type="button" id="ad-einspielen"' + (geladen ? '' : ' hidden') + '>' + t('sichEinsetzen') + '</button>' +
+        '<h3 class="caps">' + t('sich') + '</h3><small class="help">' + t('sichH') + '</small><button class="pill cp-klein" type="button" id="ad-sichern">' + t('sichSpeichern') + '</button> <label class="pill cp-klein" for="ad-datei">' + t('sichLaden') + '</label><input type="file" id="ad-datei" hidden><small class="help" id="ad-sich-stand"></small><button class="pill cp-klein" type="button" id="ad-einspielen"' + (geladen ? '' : ' hidden') + '>' + t('sichEinsetzen') + '</button>' +
         '<button class="pill cp-plus" type="button" id="ad-ablegen">' + t(c.archiv ? 'archivHolen' : 'insArchiv') + '</button><small class="help">' + t(c.archiv ? 'archivHolenH' : 'insArchivH') + '</small>' +
         '<button class="pill cp-plus" type="button" id="ad-vergessen">' + t('vergessen') + '</button><small class="help">' + t('vergessenH') + '</small>' +
         (c.id === M.ICH ? '' : '<button class="pill danger cp-plus" type="button" id="ad-loeschen">' + t('wegPerson') + '</button>'),
@@ -208,6 +208,8 @@ document.querySelector('.cp').addEventListener('click', async (e) => {
         catch (er) { $('ad-einf-stand').textContent = t('einfKeinZugriff'); }
     }
     else if (b.id === 'ad-uebernehmen') {
+        const sich = S.lese($('ad-json').value);       // eine eingefügte Sicherung der Person (Rückfall, wenn die Dateiwahl am Gerät nicht klappt)
+        if (sich) { geladen = sich; $('ad-einspielen').hidden = false; delete $('ad-einspielen').dataset.sicher; $('ad-sich-stand').textContent = t('sichInfo', { n: sich.figur.name, n2: sich.verlauf.length, am: sich.am.slice(0, 10) }) + ' ' + t(S.istDa(M.lesen(), sich) ? 'sichErsetzt' : 'sichNeu', { n: sich.figur.name }); return; }
         const j = V.lese($('ad-json').value);
         if (!j) { $('ad-einf-stand').textContent = t('einfFehler'); return; }
         if (!b.dataset.sicher) { b.dataset.sicher = '1'; b.textContent = t('einfSicher', { n: person().name }); return; }

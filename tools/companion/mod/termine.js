@@ -167,7 +167,12 @@ export function uebernehmen(c, jetzt) {
         const von = String(e.datum || ''), bis = String(e.bis || '');
         if (!e.erledigt && !e.veraltet && gueltig(von) && c.typ !== 'selbst') {
             const t = neu({ text: e.text, von, bis, quelle: 'migriert' }, jetzt);
-            if (t && wirksam(t, jetzt) !== 'verfallen') { (c.termine = c.termine || []).push(t); e.veraltet = true; e.frei = false; n++; return; }
+            if (t && wirksam(t, jetzt) !== 'verfallen') {
+                // mehrere Vorhaben am selben Tag sind meist dasselbe Treffen: nur das erste wird ein Vorschlag, die anderen werden stillgelegt
+                const schon = (c.termine || []).some((x) => x.quelle === 'migriert' && x.von === t.von);
+                if (!schon) { (c.termine = c.termine || []).push(t); n++; }
+                e.veraltet = true; e.frei = false; return;
+            }
         }
         e.art = 'fakt';
     });
