@@ -2,6 +2,7 @@
  * (mit server.py gespiegelt nach data/speicher/). Die Seiten lesen vor jeder Änderung neu, damit sich Chatseite und Admin-Board nicht überschreiben. */
 import { HeinzStore } from '../../../lib/store.js';
 import { loeschen as bilderLoeschen } from './bilder.js';
+import { gedaechtnisAusschreiben } from './kuerzel.js';
 
 export const KEY = 'heinz_companion';
 export const FARBEN = ['#e91e63', '#00acc1', '#d2b56a', '#b184ec', '#b4d630'];
@@ -58,6 +59,7 @@ export function angleichen(d) {
     let frei = MAX_IM_CHAT - (offen ? 1 : 0);
     d.liste.forEach((c) => {
         const ich = c.id === ICH;
+        gedaechtnisAusschreiben(c);
         c.typ = ich ? 'selbst' : 'figur';
         if (ich) c.schalter.erfinden = false;
         if (c.schalter.bleibt === undefined) c.schalter.bleibt = true;

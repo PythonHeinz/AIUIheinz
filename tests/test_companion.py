@@ -400,6 +400,14 @@ class CompanionPageTests(unittest.TestCase):
         self.assertNotIn('abgesagtes Fest', r[1])
         self.check(ctx)
 
+    def test_the_old_abbreviation_in_memory_is_written_out(self):
+        ctx, pg = self.page('/tools/companion/admin.html'); pg.wait_for_selector('.cp-taste')
+        r = pg.evaluate("""async () => { const k = await import('/tools/companion/mod/kuerzel.js');
+            return ['Sie ist zu Hause; G ist allein. G kocht.', 'Ein Brief von G an G.', "G's Auto", 'G-Punkt, 5 G Netz, 20 g Mehl, AG, [G1]'].map((s) => k.ausschreiben(s, true)); }""")
+        self.assertEqual(r, ['Sie ist zu Hause; mein Gegenüber ist allein. Mein Gegenüber kocht.', 'Ein Brief von meinem Gegenüber an mein Gegenüber.',
+                             'Meines Gegenübers Auto', 'G-Punkt, 5 G Netz, 20 g Mehl, AG, [G1]'])
+        self.check(ctx)
+
     def test_temperature_and_thinking_are_sent_only_when_set(self):
         ctx, pg = self.page('/tools/companion/admin.html'); pg.wait_for_selector('.cp-taste')
         anfrage = "async()=>{const m=await import('/tools/companion/mod/daten.js'); return m.anfrage(Object.assign({}, m.finde(m.lesen(),'figur1'), {modell:'x/y'}))}"

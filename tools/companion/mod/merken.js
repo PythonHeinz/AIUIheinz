@@ -4,6 +4,7 @@
 import * as M from './daten.js';
 import { tarnung } from './schutz.js';
 import { senden } from './senden.js';
+import { gedaechtnisAusschreiben } from './kuerzel.js';
 import { tagIso, wochentag, datumOk } from './zeit.js';
 
 export const ALLE = 20;            // neue Nachrichten bis zum nächsten Lauf
@@ -64,6 +65,7 @@ export function einpflegen(c, j, bis, zeigen, vorgelegt = []) {
         if (typeof j.stand === 'string') { g.stand = zeigen(j.stand.trim()).slice(0, 600); g.standZeit = bis; }
     }
     g.bis = bis;
+    gedaechtnisAusschreiben(c);
     return n;
 }
 
