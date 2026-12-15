@@ -59,7 +59,7 @@ async function kopiere(knopf, text) {
 }
 
 /* Terminkarten: hängen an einer Nachricht (termin.nachricht = deren Zeit), liegen aber in c.termine und nicht im Verlauf. Ein Vorschlag wird erst nach
- * dem Bestätigen zum Termin. Karten, deren Nachricht es nicht mehr gibt, stehen am Ende, solange sie offen oder bevorstehend sind. */
+ * dem Bestätigen zum Termin. Karten ohne Nachricht (übernommene Vorhaben, Nachricht nach „Neu starten“ weg) stehen am Ende, solange sie noch zu bestätigen sind. */
 const terminKnopf = (nr) => '<button type="button" class="cp-term" data-term="' + nr + '" aria-label="' + esc(t('terminKnopf')) + '"><svg class="i sm"><use href="/lib/icons.svg#i-timer"/></svg></button>';
 const aktion = (nr, ich, mitTermin) => '<div class="cp-aktion' + (ich ? ' ich' : '') + '">' + kopierKnopf(nr, ich) + (mitTermin ? terminKnopf(nr) : '') + '</div>';
 const feldK = (k, label, typ, wert) => '<label>' + esc(label) + '<input class="inp" type="' + typ + '" data-tf="' + k + '" value="' + esc(wert) + '"></label>';
@@ -74,7 +74,7 @@ function karte(x, jetzt) {
 /* Alle Karten zu einer Nachricht (nach deren Zeit); nr = -1: die ohne Nachricht */
 function karten(c, liste, nr, jetzt) {
     const alle = (c.typ === 'selbst' ? [] : c.termine || []).filter((x) => x && TE.gueltig(x.von));
-    const hier = nr >= 0 ? alle.filter((x) => x.nachricht && x.nachricht === liste[nr].zeit) : alle.filter((x) => !liste.some((m) => m.zeit === x.nachricht) && ['vorgeschlagen', 'bestaetigt'].includes(TE.wirksam(x, jetzt)));
+    const hier = nr >= 0 ? alle.filter((x) => x.nachricht && x.nachricht === liste[nr].zeit) : alle.filter((x) => !liste.some((m) => m.zeit === x.nachricht) && TE.wirksam(x, jetzt) === 'vorgeschlagen');      // ohne Nachricht nur, solange noch zu bestätigen: danach steht der Termin im Kalender
     return hier.map((x) => karte(x, jetzt)).join('');
 }
 /* Eine Karte aus ihren Feldern speichern (nur ein Vorschlag lässt sich ändern) */

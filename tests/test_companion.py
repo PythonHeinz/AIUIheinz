@@ -774,6 +774,18 @@ class CompanionPageTests(unittest.TestCase):
         self.assertEqual(pg.locator('.cp-karte [data-kbest]').count(), 1)
         self.check(ctx)
 
+    def test_card_without_message_waits_at_the_end_only_until_confirmed(self):
+        ctx, pg = self.chat_with_fake([])
+        pg.evaluate("""async () => { const m = await import('/tools/companion/mod/daten.js'), z = await import('/tools/companion/mod/zeit.js'); const j = Date.now();
+            await m.verlaufSetzen('figur1', [{ rolle: 'assistant', text: 'Hallo', zeit: j - 5000 }]);
+            await m.aendern((d) => { m.finde(d, 'figur1').termine = [{ id: 'o1', text: 'Uebernommen', ort: '', von: z.tagIso(j + 3 * 86400e3), bis: '', status: 'vorgeschlagen', erstellt: j, quelle: 'migriert' }]; }); }""")
+        pg.reload(); pg.wait_for_selector('.cp-karte [data-kbest]')
+        pg.click('[data-kbest]'); pg.wait_for_function("document.querySelectorAll('.cp-karte').length === 0")
+        pg.click('#cp-kal-btn'); pg.wait_for_selector('#cp-kal.open [data-kid]'); self.assertIn('Uebernommen', pg.inner_text('#cp-kal-inhalt'))
+        pg.click('#cp-kal-zu'); pg.reload(); pg.wait_for_selector('.cp-blase.du')
+        self.assertEqual(pg.locator('.cp-karte').count(), 0)
+        self.check(ctx)
+
     def test_chat_is_offline_until_allowed(self):
         ctx, pg = self.page('/tools/companion/index.html')
         pg.wait_for_selector('#cp-online')
