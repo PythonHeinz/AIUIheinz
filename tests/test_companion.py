@@ -981,6 +981,25 @@ class CompanionPageTests(unittest.TestCase):
         self.assertIn('KAFFEE', r['aus']); self.assertEqual(r['alt'], 10); self.assertEqual(r['alle'], 30); self.assertEqual(r['laeufe'], 3)
         self.check(ctx)
 
+    def test_picture_settings_per_companion_and_prompt_plan(self):
+        ctx, pg = self.page('/tools/companion/admin.html'); pg.wait_for_selector('.cp-taste')
+        pg.click('[data-reiter=tBild]'); pg.wait_for_selector('[data-pfad="bild.an"]')
+        self.assertIn('invented adults', pg.inner_text('#ad-inhalt'))
+        pg.locator('[data-pfad="bild.an"]').evaluate("e => { e.checked = true; e.dispatchEvent(new Event('input', { bubbles: true })); }")
+        pg.select_option('[data-pfad="bild.staerke"]', '1.0'); pg.wait_for_timeout(300)
+        r = pg.evaluate("""async () => { const m = await import('/tools/companion/mod/daten.js'), B = await import('/tools/companion/mod/bildplan.js'), V = await import('/tools/companion/mod/vorlage.js');
+            await m.aendern((d) => { const c = m.finde(d, 'figur1'); c.bild.lora = 'meine-lora'; c.bild.ausloeser = 'xyzstil'; c.bild.aussehen = 'braune Haare, blaue Jacke'; });
+            const c = m.finde(m.lesen(), 'figur1');
+            return { bild: c.bild, a: B.anfrage(c, 'sitzt im Cafe'), leer: B.anfrage(c, '  '), aus: B.anfrage(Object.assign({}, c, { bild: Object.assign({}, c.bild, { an: false }) }), 'x'),
+                ohne: B.anfrage(Object.assign({}, c, { bild: Object.assign({}, c.bild, { lora: '', ausloeser: '', aussehen: '', staerke: 'quatsch' }) }), 'am Strand'),
+                hoch: B.anfrage(Object.assign({}, c, { bild: Object.assign({}, c.bild, { staerke: '9' }) }), 'x').lora.staerke,
+                kopie: JSON.stringify(V.ausgeben ? V.ausgeben(c) : '').includes('xyzstil') }; }""")
+        self.assertEqual(r['bild']['an'], True); self.assertEqual(r['bild']['staerke'], '1.0')
+        self.assertEqual(r['a'], {'prompt': 'xyzstil, braune Haare, blaue Jacke, sitzt im Cafe', 'lora': {'name': 'meine-lora', 'staerke': 1.0}})
+        self.assertIsNone(r['leer']); self.assertIsNone(r['aus']); self.assertEqual(r['ohne'], {'prompt': 'am Strand', 'lora': None}); self.assertEqual(r['hoch'], 1.5)
+        self.assertFalse(r['kopie'])        # nicht in „Anweisung kopieren“
+        self.check(ctx)
+
     def test_chat_is_offline_until_allowed(self):
         ctx, pg = self.page('/tools/companion/index.html')
         pg.wait_for_selector('#cp-online')

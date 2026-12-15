@@ -26,6 +26,7 @@ export function neu(typ, name) {
         id: neueId(), typ: selbst ? 'selbst' : 'figur', name: name,
         felder: {}, sprache: 'native', imChat: false, woche: { mo: '', di: '', mi: '', do: '', fr: '', sa: '', so: '' }, wochenplan: '', boegen: [], wissen: [{ titel: '', text: '', immer: true }], personen: [],
         gedaechtnis: { zusammenfassung: '', chronik: [], eintraege: [] }, termine: [],
+        bild: { an: false, lora: '', staerke: '0.8', ausloeser: '', aussehen: '' },
         regler: REGLER.map(([gruppe, key]) => ({ gruppe, key, stufe: 3, saetze: ['', '', '', '', ''] })),
         schalter: { erfinden: !selbst, vergisst: !selbst, meldet: !selbst, schmollt: false, bleibt: true, merkt: true, termine: false },
         modell: '', anbieterWahl: '', zdr: true, temperatur: '', nachdenken: '', stimme: ''
@@ -64,6 +65,7 @@ export function angleichen(d) {
         if (!Array.isArray(c.gedaechtnis.chronik)) c.gedaechtnis.chronik = [];
         gedaechtnisAusschreiben(c);
         if (!Array.isArray(c.termine)) c.termine = [];
+        c.bild = Object.assign({ an: false, lora: '', staerke: '0.8', ausloeser: '', aussehen: '' }, c.bild || {});
         TE.uebernehmen(c, Date.now());      // datierte Vorhaben werden einmalig zu Terminvorschlägen
         c.typ = ich ? 'selbst' : 'figur';
         if (ich) c.schalter.erfinden = false;
