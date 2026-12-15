@@ -12,6 +12,7 @@ import { marken, tagIso } from '../mod/zeit.js';
 import * as TE from '../mod/termine.js';
 import * as ER from '../mod/erkennen.js';
 import * as NA from '../mod/nachholen.js';
+import * as AU from '../mod/aufraeumen.js';
 import { ics, dateiname as icsName } from '../mod/ics.js';
 import { verdacht, regie, abfrage, regieWissen } from '../mod/rahmen.js';
 
@@ -235,6 +236,50 @@ async function merken(id, vonHand, min) {
     standMerken();
 }
 
+/* Unterhaltung aufräumen: suchen, einzelne oder alte Nachrichten löschen, Gedächtnis neu aufbauen. */
+const vl = { tage: 30, laeuft: false, text: '' };
+function verlaufBlatt(auf) { $('cp-vl').classList.toggle('open', auf); $('cp-scrim').classList.toggle('open', auf); if (auf) { blatt(false); maleVl(true); } }
+function maleVl(neu) {
+    const [, c] = aktiv();
+    if (!c) return;
+    const liste = M.verlauf(c.id), de = Heinz.lang === 'de', n = AU.aelterAls(liste, vl.tage, Date.now()).length, laeufe = AU.laeufe(liste, G.HOECHSTENS);
+    $('cp-vl-titel').textContent = t('vlTitel'); $('cp-vl-zu').textContent = t('schliessen'); $('cp-vl-such-l').textContent = t('vlSuche');
+    $('cp-vl-alt-l').textContent = t('vlAltL'); $('cp-vl-neu-l').textContent = t('vlNeuL');
+    if (neu) {
+        $('cp-vl-tage').innerHTML = [7, 30, 90, 180].map((x) => '<option value="' + x + '"' + (x === vl.tage ? ' selected' : '') + '>' + esc(t('vlAlt', { n: x })) + '</option>').join('');
+        $('cp-vl-such').value = '';
+    }
+    const tr = AU.suche(liste, $('cp-vl-such').value);
+    $('cp-vl-treffer').innerHTML = !$('cp-vl-such').value.trim() ? '' : tr.length ? tr.map((x) => '<div class="cp-treffer"><small>' + esc(new Date(x.zeit).toLocaleString(de ? 'de-DE' : 'en-GB', { dateStyle: 'short', timeStyle: 'short' })) + ' · ' + (x.rolle === 'user' ? esc(t('ichName')) : esc(c.name)) + '</small><br>' + esc(x.auszug) + '<br><button type="button" class="pill cp-klein" data-vldel="' + x.zeit + '">' + t('vlLoeschen') + '</button></div>').join('') : '<small class="help">' + esc(t('vlKeine')) + '</small>';
+    $('cp-vl-alt-h').textContent = n ? t('vlAltH', { n }) : t('vlAltNichts');
+    const alt = $('cp-vl-alt'); alt.textContent = t('vlAltKnopf', { n }); alt.disabled = !n || !!laufend[c.id]; delete alt.dataset.sicher;
+    $('cp-vl-neu-h').textContent = t('vlNeuH', { n: laeufe });
+    const nb = $('cp-vl-neu'); nb.textContent = t('vlNeuKnopf'); delete nb.dataset.sicher;
+    nb.disabled = vl.laeuft || !liste.length || !c.modell || !P.onlineAllowed() || !P.getKey('openrouter');
+    $('cp-vl-neu-stand').textContent = vl.text || (nb.disabled && !vl.laeuft ? t('vlNeuOffline') : '');
+}
+async function nachrichtenWeg(id, zeiten) {
+    const r = AU.entfernen(M.verlauf(id), zeiten);
+    await M.verlaufSetzen(id, r.rest);
+    if (r.bilder.length) await B.loeschen(r.bilder);
+    maleVerlauf(true); maleVl();
+}
+async function neuAufbauen(id) {
+    vl.laeuft = true; let neuE = 0, i = 0;
+    const gesamt = AU.laeufe(M.verlauf(id), G.HOECHSTENS);
+    try {
+        await M.aendern((d) => { M.finde(d, id).gedaechtnis.bis = 0; });
+        while (G.neue(M.finde(M.lesen(), id), M.verlauf(id)).length) {
+            vl.text = t('vlNeuLaeuft', { i: ++i, n: gesamt }); maleVl();
+            const r = await G.lauf(P, id, Heinz.lang, true);
+            if (!r) break;
+            neuE += r.n;
+        }
+        vl.text = t('vlNeuFertig', { n: neuE });
+    } catch (e) { vl.text = t('vlNeuFehler', { e: e.message }); }
+    vl.laeuft = false; maleVl(); standMerken();
+}
+
 /* Schritt 8: nach einer Antwort mit Datum oder Uhrzeit prüft eine kleine Anfrage, ob beide zugesagt haben. Nur ein Vorschlag (Karte), nie ein Termin.
  * Aus bei „Termine erkennen“ (Standard), bei „Me“, ohne Freigabe fürs Netz; Fehler bleiben still (die manuelle Karte gibt es weiter). */
 const prueft = new Set();
@@ -351,6 +396,7 @@ function male() {
     standMerken();
     maleSpick();
     $('cp-schutz').textContent = t('schutz');
+    $('cp-vl-auf').textContent = t('vlOeffnen'); $('cp-vl-auf').disabled = !c || !M.verlauf(c.id).length;
     $('cp-neustart').textContent = t('neuStart'); delete $('cp-neustart').dataset.sicher;
     $('cp-neustart').disabled = !c || !M.verlauf(c.id).length;
     $('cp-neustart-h').textContent = t('neuStartH');
@@ -377,12 +423,31 @@ function male() {
     $('cp-admin').href = c ? 'admin.html#' + c.id : 'admin.html';
 }
 
+document.body.addEventListener('input', (e) => { if (e.target.id === 'cp-vl-such') maleVl(); });
+document.body.addEventListener('change', (e) => { if (e.target.id === 'cp-vl-tage') { vl.tage = Number(e.target.value) || 30; maleVl(); } });
 document.body.addEventListener('change', (e) => { const card = e.target.closest('.cp-karte'); if (card && e.target.dataset.tf) karteSpeichern(card); });
 document.body.addEventListener('click', async (e) => {
-    if (e.target.id === 'cp-scrim') { if (wieOffen) return; kalender(false); return blatt(false); }
+    if (e.target.id === 'cp-scrim') { if (wieOffen) return; kalender(false); $('cp-vl').classList.remove('open'); return blatt(false); }
     const b = e.target.closest('button');
     if (!b) return;
     if (b.dataset.id) { await M.aendern((d) => { d.aktiv = b.dataset.id; }); male(); beimOeffnen(); }
+    else if (b.id === 'cp-vl-auf') verlaufBlatt(true);
+    else if (b.id === 'cp-vl-zu') { $('cp-vl').classList.remove('open'); $('cp-scrim').classList.remove('open'); }
+    else if (b.dataset.vldel !== undefined) {
+        if (!b.dataset.sicher) { b.dataset.sicher = '1'; b.textContent = t('vlLoeschenSicher'); return; }
+        await nachrichtenWeg(gezeigt, [Number(b.dataset.vldel)]);
+    }
+    else if (b.id === 'cp-vl-alt') {
+        const z = AU.aelterAls(M.verlauf(gezeigt), vl.tage, Date.now());
+        if (!z.length) return;
+        if (!b.dataset.sicher) { b.dataset.sicher = '1'; b.textContent = t('vlAltSicher', { n: z.length }); return; }
+        await nachrichtenWeg(gezeigt, z);
+    }
+    else if (b.id === 'cp-vl-neu') {
+        const n = AU.laeufe(M.verlauf(gezeigt), G.HOECHSTENS);
+        if (!b.dataset.sicher) { b.dataset.sicher = '1'; b.textContent = t('vlNeuSicher', { n }); return; }
+        delete b.dataset.sicher; neuAufbauen(gezeigt);
+    }
     else if (b.id === 'cp-menu') blatt(true);
     else if (b.id === 'cp-kal-btn') { kalZustand.korr = ''; kalZustand.export = ''; kalender(true); }
     else if (b.id === 'cp-kal-zu') kalender(false);

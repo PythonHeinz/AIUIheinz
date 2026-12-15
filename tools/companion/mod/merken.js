@@ -90,10 +90,10 @@ function aehnlich(text, liste) {
 }
 
 /* Ein Lauf. null = nichts zu tun oder inzwischen „neu begonnen“/„vergessen“. Fehler von senden() gehen an den Aufrufer. */
-export async function lauf(P, id, uiSprache) {
+export async function lauf(P, id, uiSprache, vonAnfang) {
     const d = M.lesen(), c = M.finde(d, id);
     if (!c || laeuft.has(id)) return null;
-    const liste = neue(c, M.verlauf(id)).slice(-HOECHSTENS);
+    const alle = neue(c, M.verlauf(id)), liste = vonAnfang ? alle.slice(0, HOECHSTENS) : alle.slice(-HOECHSTENS);      // vonAnfang: beim Neuaufbau der Reihe nach
     if (!liste.length) return null;
     laeuft.add(id);
     try {

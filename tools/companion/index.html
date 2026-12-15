@@ -40,6 +40,23 @@
         <div class="cp-kzeile"><button type="button" class="pill acc" id="cp-wie-ok"></button><button type="button" class="pill" id="cp-wie-skip"></button></div>
     </div>
 </section>
+<section class="sheet" id="cp-vl" role="dialog">
+    <div class="grab"></div>
+    <div class="sh-head"><h3 id="cp-vl-titel"></h3><button type="button" class="pill" id="cp-vl-zu"></button></div>
+    <div class="sh-body cp">
+        <label class="caps" for="cp-vl-such" id="cp-vl-such-l"></label>
+        <input class="inp" type="search" id="cp-vl-such" autocomplete="off">
+        <div id="cp-vl-treffer"></div>
+        <label class="caps" for="cp-vl-tage" id="cp-vl-alt-l"></label>
+        <select class="sel" id="cp-vl-tage"></select>
+        <small class="help" id="cp-vl-alt-h"></small>
+        <button type="button" class="pill cp-neustart" id="cp-vl-alt"></button>
+        <label class="caps" id="cp-vl-neu-l"></label>
+        <small class="help" id="cp-vl-neu-h"></small>
+        <button type="button" class="pill cp-neustart" id="cp-vl-neu"></button>
+        <small class="help" id="cp-vl-neu-stand"></small>
+    </div>
+</section>
 <section class="sheet" id="cp-kal" role="dialog">
     <div class="grab"></div>
     <div class="sh-head"><h3 id="cp-kal-titel"></h3><button type="button" class="pill" id="cp-kal-zu"></button></div>
@@ -64,6 +81,7 @@
         <pre class="cp-spick" id="cp-spick-text" hidden></pre>
         <dl class="cp-infos" id="cp-infos"></dl>
         <small class="help" id="cp-schutz"></small>
+        <button class="pill cp-neustart" id="cp-vl-auf" type="button"></button>
         <button class="pill cp-neustart" id="cp-neustart" type="button"></button>
         <small class="help" id="cp-neustart-h"></small>
         <a class="pill cp-admin" id="cp-admin" href="admin.html"></a>

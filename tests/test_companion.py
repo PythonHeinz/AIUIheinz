@@ -941,6 +941,46 @@ class CompanionPageTests(unittest.TestCase):
         self.assertEqual(len(self.bodies), 1)        # nur einmal je Pause
         self.check(ctx)
 
+    def test_tidy_up_searches_deletes_and_rebuilds_the_memory(self):
+        import json
+        mem = json.dumps({'zusammenfassung': 'Neu gelesen.', 'stand': 'Alles ruhig.', 'eintraege': [{'text': 'Das Gegenüber mag Tee.', 'gewicht': 4, 'stich': 'Tee'}], 'meilensteine': [], 'veraltet': [], 'erledigt': []})
+        ctx, pg = self.chat_with_fake([(200, mem), (200, mem), (200, mem)])
+        pg.evaluate("""async () => { const m = await import('/tools/companion/mod/daten.js'); const j = Date.now(), tag = 86400e3, v = [];
+            for (let i = 0; i < 120; i++) v.push({ rolle: i % 2 ? 'assistant' : 'user', text: i === 3 ? 'Wir sprachen über Kaffee' : 'Nachricht ' + i, zeit: j - (60 - i / 3) * tag * 0 - (200 - i) * 3600e3 * 1 });
+            await m.aendern((d) => { const c = m.finde(d, 'figur1'); c.schalter.meldet = false; c.schalter.merkt = false; c.gedaechtnis.bis = v[119].zeit; });
+            await m.verlaufSetzen('figur1', v); }""")
+        pg.reload(); pg.wait_for_selector('.cp-taste')
+        pg.click('#cp-menu'); pg.click('#cp-vl-auf'); pg.wait_for_selector('#cp-vl.open')
+        pg.fill('#cp-vl-such', 'kaffee'); pg.wait_for_selector('.cp-treffer')
+        self.assertEqual(pg.locator('.cp-treffer').count(), 1); self.assertIn('Kaffee', pg.inner_text('.cp-treffer'))
+        pg.click('[data-vldel]'); self.assertEqual(pg.locator('.cp-treffer').count(), 1)       # erst nach zweitem Tipp
+        pg.click('[data-vldel]'); pg.wait_for_selector('.cp-treffer', state='detached')
+        self.assertEqual(pg.evaluate("async () => (await import('/tools/companion/mod/daten.js')).verlauf('figur1').length"), 119)
+        # Älteres löschen: Nachrichten sind bis 200 Stunden alt, Grenze 7 Tage = 168 Stunden
+        pg.select_option('#cp-vl-tage', '7'); n = pg.evaluate("async () => { const A = await import('/tools/companion/mod/aufraeumen.js'), m = await import('/tools/companion/mod/daten.js'); return A.aelterAls(m.verlauf('figur1'), 7, Date.now()).length; }")
+        self.assertGreater(n, 20); self.assertIn(str(n), pg.inner_text('#cp-vl-alt'))
+        pg.click('#cp-vl-alt'); pg.click('#cp-vl-alt'); pg.wait_for_function("document.querySelector('#cp-vl-alt').disabled")
+        rest = pg.evaluate("async () => (await import('/tools/companion/mod/daten.js')).verlauf('figur1').length"); self.assertEqual(rest, 119 - n)
+        # Gedächtnis neu aufbauen: 1 Lauf bei weniger als 100 Nachrichten
+        self.assertIn('1', pg.inner_text('#cp-vl-neu-h')); self.assertFalse(pg.is_disabled('#cp-vl-neu'))
+        pg.click('#cp-vl-neu'); self.assertIn('1', pg.inner_text('#cp-vl-neu')); pg.click('#cp-vl-neu')
+        pg.wait_for_function("document.querySelector('#cp-vl-neu-stand').textContent.toLowerCase().includes('rebuilt')")
+        g = pg.evaluate("async () => { const c = (await import('/tools/companion/mod/daten.js')).finde((await import('/tools/companion/mod/daten.js')).lesen(), 'figur1'); return [c.gedaechtnis.zusammenfassung, c.gedaechtnis.eintraege.map((e) => e.text), c.gedaechtnis.bis > 0]; }")
+        self.assertEqual(g[0], 'Neu gelesen.'); self.assertEqual(g[1], ['Das Gegenüber mag Tee.']); self.assertTrue(g[2])
+        self.assertEqual(len(self.bodies), 1)
+        pg.click('#cp-vl-zu'); pg.wait_for_function("!document.querySelector('#cp-vl').classList.contains('open')")
+        self.check(ctx)
+
+    def test_tidy_up_logic(self):
+        ctx, pg = self.page('/tools/companion/admin.html'); pg.wait_for_selector('.cp-taste')
+        r = pg.evaluate("""async () => { const A = await import('/tools/companion/mod/aufraeumen.js'); const j = new Date(2026, 11, 16).getTime(), d = 86400e3;
+            const v = Array.from({ length: 40 }, (_, i) => ({ rolle: 'user', text: i === 5 ? 'Ein langer Satz über KAFFEE und mehr, der weiter geht und weiter geht und weiter' : 'x' + i, zeit: j - (40 - i) * d, bilder: i === 5 ? ['b1'] : [] }));
+            const s = A.suche(v, 'kaffee'), e = A.entfernen(v, [v[5].zeit, v[6].zeit]);
+            return { s: s.length, aus: s[0].auszug, leer: A.suche(v, '  ').length, rest: e.rest.length, weg: e.weg.length, bilder: e.bilder, alt: A.aelterAls(v, 30, j).length, alle: A.aelterAls(v, 0, j + d).length, laeufe: A.laeufe(v, 100) + A.laeufe(Array(101).fill(0), 100) }; }""")
+        self.assertEqual((r['s'], r['leer'], r['rest'], r['weg'], r['bilder']), (1, 0, 38, 2, ['b1']))
+        self.assertIn('KAFFEE', r['aus']); self.assertEqual(r['alt'], 10); self.assertEqual(r['alle'], 30); self.assertEqual(r['laeufe'], 3)
+        self.check(ctx)
+
     def test_chat_is_offline_until_allowed(self):
         ctx, pg = self.page('/tools/companion/index.html')
         pg.wait_for_selector('#cp-online')
