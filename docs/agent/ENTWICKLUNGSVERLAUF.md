@@ -2485,3 +2485,9 @@ Rückmeldung nach Handytest (Pixel, 03.12.):
 
 ## 15.12.2026 – AIUIheinz-Companion-Monetarisierung: Konzeptentwurf
 - Entwurf im Projekt-Dokument `claude/companion-monetarisierung.md` (nicht im öffentlichen Repo). Kein Code geändert.
+
+## 15.12.2026 – AIUIheinz-Companion: Gedächtnis-Lauf (Modul 5, Wunsch des Entwicklers)
+- `mod/merken.js`: alle 20 neuen Nachrichten (von selbst) oder über „Jetzt merken“ im Chatmenü; Modell und ZDR des Companions, ohne Nachdenken, Namen getarnt. Höchstens 8 neue Einträge je Lauf, Doppelte sortiert der Code aus.
+- Darf der Companion nichts erfinden (auch „Me“): Einträge ohne Freigabe, Zusammenfassung bleibt. Schalter `schalter.merkt` (Standard an).
+- In die Anfrage gehen höchstens 40 freigegebene Einträge (nach Gewicht, dann Datum).
+- Nur simuliert getestet; ob das gewählte Modell verlässlich JSON liefert, zeigt erst das Handy.

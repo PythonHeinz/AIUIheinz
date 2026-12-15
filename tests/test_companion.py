@@ -303,6 +303,41 @@ class CompanionPageTests(unittest.TestCase):
         self.assertEqual(neu['modell'], '')
         self.check(ctx)
 
+    FUELLEN = """async (arg) => { const m = await import('/tools/companion/mod/daten.js');
+        await m.verlaufSetzen('figur1', Array.from({ length: arg }, (_, i) => ({ rolle: i % 2 ? 'assistant' : 'user', text: 'Erika Mustermann Nachricht ' + i, zeit: 1000 + i }))); }"""
+    GEDAECHTNIS = "async () => { const m = await import('/tools/companion/mod/daten.js'); return m.finde(m.lesen(), 'figur1').gedaechtnis; }"
+
+    def test_memory_runs_after_twenty_messages_and_hides_names(self):
+        import json
+        ergebnis = json.dumps({'zusammenfassung': '[P1] war da.', 'eintraege': [{'text': '[P1] mag Tee.', 'stich': 'tee', 'gewicht': 9}, {'text': '[P1] mag Tee.'}]})
+        ctx, pg = self.chat_with_fake([(200, 'Antwort'), (200, 'Hier: ' + ergebnis)])
+        pg.evaluate(self.FUELLEN, 18); pg.reload(); pg.wait_for_selector('.cp-taste')
+        pg.fill('#cp-text', 'Bis morgen'); pg.click('#cp-senden')
+        pg.wait_for_function("async () => { const m = await import('/tools/companion/mod/daten.js'); return !!m.finde(m.lesen(), 'figur1').gedaechtnis.bis; }")
+        auftrag = self.bodies[1]
+        self.assertEqual((auftrag['model'], auftrag['provider'], auftrag['reasoning']), ('x/y', {'zdr': True}, {'effort': 'none'}))
+        self.assertNotIn('Erika', json.dumps(auftrag)); self.assertIn('Bis morgen', auftrag['messages'][1]['content'])
+        g = pg.evaluate(self.GEDAECHTNIS)
+        self.assertEqual(g['zusammenfassung'], 'Erika Mustermann war da.')
+        self.assertEqual([(e['text'], e['gewicht'], e['frei']) for e in g['eintraege']], [('Erika Mustermann mag Tee.', '5', True)])
+        pg.click('#cp-menu'); self.assertIn('new entries: 1', pg.inner_text('#cp-merken-h')); self.assertTrue(pg.is_disabled('#cp-merken'))
+        self.check(ctx)
+
+    def test_memory_waits_for_approval_without_invention_and_keeps_state_on_failure(self):
+        import json
+        ergebnis = json.dumps({'zusammenfassung': 'neu', 'eintraege': [{'text': 'Merksatz'}]})
+        ctx, pg = self.chat_with_fake([(200, 'kein JSON'), (200, ergebnis)])
+        pg.evaluate("async () => { const m = await import('/tools/companion/mod/daten.js'); await m.aendern((d) => { m.finde(d, 'figur1').schalter.erfinden = false; }); }")
+        pg.evaluate(self.FUELLEN, 4); pg.reload(); pg.wait_for_selector('.cp-taste')
+        pg.click('#cp-menu'); pg.click('#cp-merken')
+        pg.wait_for_function("() => document.getElementById('cp-merken-h').textContent.startsWith('Not remembered')")
+        self.assertNotIn('bis', pg.evaluate(self.GEDAECHTNIS))
+        pg.click('#cp-merken')
+        pg.wait_for_function("() => document.getElementById('cp-merken-h').textContent.startsWith('New suggestions: 1')")
+        g = pg.evaluate(self.GEDAECHTNIS)
+        self.assertEqual((g['zusammenfassung'], g['eintraege'][0]['frei'], g['bis']), ('', False, 1003))
+        self.check(ctx)
+
     def test_temperature_and_thinking_are_sent_only_when_set(self):
         ctx, pg = self.page('/tools/companion/admin.html'); pg.wait_for_selector('.cp-taste')
         anfrage = "async()=>{const m=await import('/tools/companion/mod/daten.js'); return m.anfrage(Object.assign({}, m.finde(m.lesen(),'figur1'), {modell:'x/y'}))}"

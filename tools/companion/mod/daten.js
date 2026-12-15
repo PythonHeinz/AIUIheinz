@@ -6,7 +6,7 @@ import { loeschen as bilderLoeschen } from './bilder.js';
 export const KEY = 'heinz_companion';
 export const FARBEN = ['#e91e63', '#00acc1', '#d2b56a', '#b184ec', '#b4d630'];
 export const PERSOENLICHKEIT = ['kern', 'vorgeschichte', 'wesen', 'sprechweise', 'beziehung', 'regeln', 'wuensche', 'tabus', 'stopp'];
-export const SCHALTER = ['erfinden', 'vergisst', 'meldet', 'schmollt', 'bleibt'];
+export const SCHALTER = ['erfinden', 'vergisst', 'meldet', 'schmollt', 'bleibt', 'merkt'];
 export const TAGE = ['mo', 'di', 'mi', 'do', 'fr', 'sa', 'so'];
 export const ICH = 'ich';          // der eigene Companion: fest, nicht löschbar, erfindet nie
 export const MAX_IM_CHAT = 5;
@@ -25,7 +25,7 @@ export function neu(typ, name) {
         felder: {}, sprache: 'native', imChat: false, woche: { mo: '', di: '', mi: '', do: '', fr: '', sa: '', so: '' }, wochenplan: '', boegen: [], wissen: [{ titel: '', text: '', immer: true }], personen: [],
         gedaechtnis: { zusammenfassung: '', eintraege: [] },
         regler: REGLER.map(([gruppe, key]) => ({ gruppe, key, stufe: 3, saetze: ['', '', '', '', ''] })),
-        schalter: { erfinden: !selbst, vergisst: !selbst, meldet: !selbst, schmollt: false, bleibt: true },
+        schalter: { erfinden: !selbst, vergisst: !selbst, meldet: !selbst, schmollt: false, bleibt: true, merkt: true },
         modell: '', zdr: true, temperatur: '', nachdenken: '', stimme: ''
     };
 }
@@ -59,6 +59,7 @@ export function angleichen(d) {
         c.typ = ich ? 'selbst' : 'figur';
         if (ich) c.schalter.erfinden = false;
         if (c.schalter.bleibt === undefined) c.schalter.bleibt = true;
+        if (c.schalter.merkt === undefined) c.schalter.merkt = true;
         if (c.imChat === undefined) c.imChat = offen ? ich || frei-- > 0 : false;
         if (!c.woche) c.woche = Object.fromEntries(TAGE.map((t) => [t, '']));
         if (!c.sprache) c.sprache = 'native';

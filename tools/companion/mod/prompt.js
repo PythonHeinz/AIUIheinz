@@ -1,6 +1,7 @@
 /* tools/companion/mod/prompt.js – baut aus den Angaben des Admin-Boards den Systemprompt (ohne DOM, Uhrzeit kommt als Parameter).
  * Zählen und Auswählen macht der Code: Wochentag, Stichworttreffer, die letzten VERLAUF Nachrichten. */
 export const VERLAUF = 20;
+export const ERINNERUNGEN = 40;      // so viele freigegebene Einträge gehen höchstens mit: die wichtigsten, dann die neuesten
 const TAGE = ['so', 'mo', 'di', 'mi', 'do', 'fr', 'sa'];
 const T = {
     de: {
@@ -38,7 +39,10 @@ export function system(c, letzte, jetzt, uiSprache) {
     teil(L.wissen, c.wissen.filter((w) => w.text && (w.immer || treffer(w.titel, text))).map((w) => (w.titel ? w.titel + ': ' : '') + w.text).join('\n'));
     teil(L.personen, c.personen.filter((p) => p.name).map((p) => '- ' + p.name + (p.rolle ? ' (' + p.rolle + ')' : '') + (p.notiz ? ': ' + p.notiz : '')).join('\n'));
     teil(L.bisher, c.gedaechtnis.zusammenfassung);
-    teil(L.merken, c.gedaechtnis.eintraege.filter((m) => m.frei && m.text && (m.art !== 'album' || treffer(m.stich, text))).map((m) => '- ' + (m.datum ? m.datum + ': ' : '') + m.text).join('\n'));
+    const erinnert = c.gedaechtnis.eintraege.filter((m) => m.frei && m.text && (m.art !== 'album' || treffer(m.stich, text)))
+        .sort((a, b) => (Number(b.gewicht) || 3) - (Number(a.gewicht) || 3) || String(b.datum).localeCompare(String(a.datum))).slice(0, ERINNERUNGEN)
+        .sort((a, b) => String(a.datum).localeCompare(String(b.datum)));
+    teil(L.merken, erinnert.map((m) => '- ' + (m.datum ? m.datum + ': ' : '') + m.text).join('\n'));
     aus.push(L.jetzt + ' ' + jetzt.toLocaleString(L === T.de ? 'de-DE' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }) + '.');
     if (c.sprache === 'de' || c.sprache === 'en') aus.push(L.sprache);
     const wort = String((c.felder && c.felder.stopp) || '').trim().toLowerCase();

@@ -23,7 +23,7 @@ Die Felder:
 - wissen: Themen, die die Person kennt; titel (Stichwörter mit Komma getrennt), text, immer (true: geht immer mit; false: nur wenn ein Stichwort in meiner Nachricht steht).
 - personen: Menschen, die die Person kennt; name, rolle, notiz.
 - gedaechtnis.zusammenfassung: was zwischen uns bisher war. gedaechtnis.eintraege: einzelne Erinnerungen; art ("fakt" oder "album"), datum (JJJJ-MM-TT oder leer), text, stich (Stichwörter; ein Album wird nur bei Stichwort genutzt), gewicht ("1" bis "5"), frei (true, damit es genutzt wird).
-- schalter: erfinden (darf Einzelheiten erfinden), schmollt, vergisst, meldet, bleibt (je true oder false; bleibt = drängt nicht zur Verabschiedung).
+- schalter: erfinden (darf Einzelheiten erfinden), schmollt, vergisst, meldet, bleibt, merkt (je true oder false; bleibt = drängt nicht zur Verabschiedung; merkt = führt das Gedächtnis selbst).
 - regler: je Regler eine stufe von 1 bis 5 und genau fünf saetze, einen je Stufe von 1 bis 5. Jeder Satz ist eine klare Verhaltensanweisung in der Du-Form. Regler: zurueck (1 zurückhaltend, 5 anhimmelnd), frech (1 sanft, 5 frech), albern (1 ernst, 5 albern), eigen (1 nachgiebig, 5 eigensinnig), schmollen (1 gelassen, 5 schmollend), laenge (1 kurze, 5 lange Nachrichten), haeufig (1 meldet sich selten, 5 oft), vergesslich (1 merkt sich alles, 5 vergisst), emojis (1 keine, 5 viele), dialekt (1 Hochdeutsch, 5 starker Dialekt).
 - eigene_regler: nur wenn mir etwas Zusätzliches wichtig ist; name, stufe, saetze (fünf).
 
@@ -38,7 +38,7 @@ Das Format:
   "wissen": [ { "titel": "", "text": "", "immer": false } ],
   "personen": [ { "name": "", "rolle": "", "notiz": "" } ],
   "gedaechtnis": { "zusammenfassung": "", "eintraege": [ { "art": "fakt", "datum": "", "text": "", "stich": "", "gewicht": "3", "frei": true } ] },
-  "schalter": { "erfinden": true, "schmollt": false, "vergisst": false, "meldet": false, "bleibt": true },
+  "schalter": { "erfinden": true, "schmollt": false, "vergisst": false, "meldet": false, "bleibt": true, "merkt": true },
   "regler": {
     "zurueck": { "stufe": 3, "saetze": ["", "", "", "", ""] },
     "frech": { "stufe": 3, "saetze": ["", "", "", "", ""] },

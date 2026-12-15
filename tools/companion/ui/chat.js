@@ -7,6 +7,7 @@ import { tarnung, streichen } from '../mod/schutz.js';
 import { senden } from '../mod/senden.js';
 import { baueAnhang } from '../../../lib/shared/bild.js';
 import * as B from '../mod/bilder.js';
+import * as G from '../mod/merken.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => Heinz.esc(s);
@@ -17,6 +18,7 @@ const ENTWURF = 'heinz_companion_entwurf';
 let entwurf = {};        // je Companion der noch nicht gesendete Text (nur für diese Browser-Sitzung)
 try { entwurf = JSON.parse(sessionStorage.getItem(ENTWURF)) || {}; } catch (e) { /* ohne Entwurf */ }
 const merke = () => { if (gezeigt) entwurf[gezeigt] = $('cp-text').value; try { sessionStorage.setItem(ENTWURF, JSON.stringify(entwurf)); } catch (e) { /* nur Komfort */ } };
+const gemerkt = {};     // je Companion: Meldung des letzten Gedächtnis-Laufs, nach einem Fehler die Zahl offener Nachrichten
 const angehaengt = {};   // je Companion die noch nicht gesendeten Bilder
 let wechsel = Promise.resolve();
 let gezeigt = '';
@@ -68,6 +70,28 @@ function maleVerlauf() {
     knopf.innerHTML = '<svg class="i"><use href="/lib/icons.svg#i-' + (l ? 'stop' : 'send') + '"/></svg>';
 }
 
+function standMerken() {
+    const [, c] = aktiv(), knopf = $('cp-merken'), m = c && gemerkt[c.id];
+    const n = c ? G.neue(c, M.verlauf(c.id)).length : 0;
+    knopf.textContent = t('merkenJetzt');
+    knopf.disabled = !n || (m && m.laeuft) || !c.modell || !P.onlineAllowed() || !P.getKey('openrouter');
+    $('cp-merken-h').textContent = m && m.text ? m.text : n ? t('merkenOffen', { n }) : t('merkenNichts');
+}
+/* Gedächtnis-Lauf im Hintergrund; von selbst alle 20 neuen Nachrichten, von Hand aus dem Menü. Nach einem Fehler erst 6 Nachrichten später wieder. */
+async function merken(id, vonHand) {
+    const c = M.finde(M.lesen(), id);
+    if (!c) return;
+    const n = G.neue(c, M.verlauf(id)).length, vorher = gemerkt[id];
+    if (!vonHand && (!G.faellig(c, M.verlauf(id)) || (vorher && vorher.n && n < vorher.n + 6))) return;
+    gemerkt[id] = { laeuft: true, text: t('merkenLaeuft') };
+    standMerken();
+    try {
+        const r = await G.lauf(P, id, Heinz.lang);
+        gemerkt[id] = r ? { text: t(r.frei ? 'merkenFertig' : 'merkenFreigabe', { n: r.n }) } : {};
+    } catch (e) { gemerkt[id] = { n, text: t('merkenFehler', { e: e.message }) }; }
+    standMerken();
+}
+
 /* Antwort auf die letzte eigene Nachricht holen. Getarnt wird alles, was hinausgeht; zurückgetauscht alles, was kommt. */
 async function antworten(id, ohneZdr) {
     const d = M.lesen(), c = M.finde(d, id), liste = M.verlauf(id);
@@ -102,6 +126,7 @@ async function antworten(id, ohneZdr) {
     }
     delete laufend[id];
     male();
+    if (!offen[id]) merken(id);
 }
 async function abschicken() {
     const [, c] = aktiv();
@@ -142,6 +167,7 @@ function male() {
     $('cp-verbergen').checked = !!d.verbergen;
     $('cp-verbergen-l').textContent = t('verbergen');
     $('cp-verbergen-h').textContent = t('verbergenH');
+    standMerken();
     $('cp-schutz').textContent = t('schutz');
     $('cp-neustart').textContent = t('neuStart'); delete $('cp-neustart').dataset.sicher;
     $('cp-neustart').disabled = !c || !M.verlauf(c.id).length;
@@ -172,6 +198,7 @@ document.body.addEventListener('click', async (e) => {
     else if (b.id === 'cp-alles') { const name = M.finde(M.lesen(), gezeigt).name; await kopiere(b, M.verlauf(gezeigt).map((m) => (m.rolle === 'user' ? t('ichName') : name) + ': ' + alsText(m)).join('\n\n')); }
     else if (b.id === 'cp-zu') blatt(false);
     else if (b.id === 'cp-senden') await abschicken();
+    else if (b.id === 'cp-merken') await merken(gezeigt, true);
     else if (b.id === 'cp-erneut') await antworten(gezeigt);
     else if (b.id === 'cp-ohne') await antworten(gezeigt, true);
     else if (b.id === 'cp-egal') { delete offen[gezeigt]; maleVerlauf(); }
