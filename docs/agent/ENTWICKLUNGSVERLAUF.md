@@ -2482,3 +2482,6 @@ Rückmeldung nach Handytest (Pixel, 03.12.):
 - Admin-Board, „Modell und Stimme“, je Companion: Temperatur (Regler 0 bis 2 in Zehnteln mit Knopf „Standard“, auf Wunsch des Entwicklers statt Zahlenfeld) und Nachdenken (Standard / Aus). Nur Gesetztes geht mit: `temperature`, `reasoning: {effort: 'none'}`. ZDR unverändert.
 - Geprüft: DeepSeek selbst ignoriert die Temperatur bei aktivem Nachdenken (api-docs.deepseek.com/guides/thinking_mode); andere Unteranbieter nicht belegt. Laut OpenRouter-Endpunktliste (gespeicherter Stand 27.10.2026) nennen alle Anbieter von V4.1 Flash beide Parameter; ohne `require_parameters` ändert sich die Anbieterwahl nicht (nicht am echten Dienst geprüft).
 - Nur simuliert getestet.
+
+## 15.12.2026 – AIUIheinz-Companion-Monetarisierung: Konzeptentwurf
+- Entwurf im Projekt-Dokument `claude/companion-monetarisierung.md` (nicht im öffentlichen Repo). Kein Code geändert.
