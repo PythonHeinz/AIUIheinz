@@ -95,3 +95,4 @@
 .cp-verlauf .cp-nochmal { align-self: flex-end; flex: none; }
 .cp-spick { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 45vh; overflow: auto; font-size: .76rem; margin: 10px 0 0; user-select: text; }
 .cp-suche { margin: 8px 0 4px; display: grid; gap: 8px; }
+.cp [hidden] { display: none !important; }

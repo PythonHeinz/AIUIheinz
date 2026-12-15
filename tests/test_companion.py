@@ -551,6 +551,50 @@ class CompanionPageTests(unittest.TestCase):
         self.assertEqual(ok, 10)
         self.check(ctx)
 
+    def test_backup_of_one_companion_is_saved_and_restored(self):
+        import json
+        ctx, pg = self.page('/tools/companion/admin.html#figur1')
+        pg.wait_for_selector('#ad-sichern')
+        pg.evaluate("""async () => { const m = await import('/tools/companion/mod/daten.js'); await m.aendern((d) => { const c = m.finde(d, 'figur1');
+            c.name = 'Testfigur'; c.felder.kern = 'Platzhalterkern';
+            c.gedaechtnis = { zusammenfassung: 'Z', chronik: [{ datum: '2026-01-01', text: 'Erste Station in der Chronik' }], eintraege: [{ art: 'fakt', datum: '', text: 'Merksatz', stich: '', gewicht: '4', frei: true }] }; });
+            await m.verlaufSetzen('figur1', [{ rolle: 'user', text: 'Hallo', zeit: 1, bilder: ['b1'] }, { rolle: 'assistant', text: 'Hi', zeit: 2 }]); }""")
+        pg.reload(); pg.wait_for_selector('#ad-sichern')
+        with pg.expect_download() as dl:
+            pg.click('#ad-sichern')
+        d = dl.value
+        self.assertTrue(d.suggested_filename.startswith('companion-Testfigur-') and d.suggested_filename.endswith('.json'), d.suggested_filename)
+        with open(d.path(), encoding='utf-8') as f: roh = f.read()
+        j = json.loads(roh)
+        self.assertEqual(j['format'], 'heinz-companion-sicherung')
+        self.assertEqual(len(j['verlauf']), 2); self.assertNotIn('bilder', roh)
+        self.assertEqual(j['figur']['gedaechtnis']['chronik'][0]['text'], 'Erste Station in der Chronik')
+        pg.wait_for_function("document.querySelector('#ad-sich-stand').textContent.includes('2 messages')")
+        # kaputte Datei
+        pg.set_input_files('#ad-datei', files=[{'name': 'x.json', 'mimeType': 'application/json', 'buffer': b'{"hallo": 1}'}])
+        pg.wait_for_function("document.querySelector('#ad-sich-stand').textContent.includes('not a readable backup')")
+        self.assertTrue(pg.is_hidden('#ad-einspielen'))
+        # Figur verändern, dann zurückspielen: ersetzt nach zweitem Tippen
+        pg.evaluate("""async () => { const m = await import('/tools/companion/mod/daten.js'); await m.aendern((d) => { const c = m.finde(d, 'figur1'); c.name = 'Anders'; c.gedaechtnis.chronik = []; }); await m.verlaufSetzen('figur1', []); }""")
+        pg.wait_for_timeout(500); pg.reload(); pg.wait_for_selector('#ad-datei', state='attached')
+        pg.set_input_files('#ad-datei', files=[{'name': 'b.json', 'mimeType': 'application/json', 'buffer': roh.encode()}])
+        pg.wait_for_selector('#ad-einspielen:not([hidden])')
+        self.assertIn('Replaces', pg.inner_text('#ad-sich-stand'))
+        pg.click('#ad-einspielen'); pg.click('#ad-einspielen')
+        pg.wait_for_function("document.querySelector('#ad-stand').textContent === 'Restored.'")
+        pg.wait_for_timeout(500)
+        zurueck = pg.evaluate("""async () => { const m = await import('/tools/companion/mod/daten.js'), c = m.finde(m.lesen(), 'figur1'); return { name: c.name, chronik: c.gedaechtnis.chronik.length, verlauf: m.verlauf('figur1').length, imChat: c.imChat, bilder: JSON.stringify(m.verlauf('figur1')).includes('bilder') }; }""")
+        self.assertEqual(zurueck, {'name': 'Testfigur', 'chronik': 1, 'verlauf': 2, 'imChat': True, 'bilder': False})
+        # unbekannte Kennung: kommt neu dazu, nicht im Chat
+        j['figur']['id'] = 'cneu1'; j['figur']['name'] = 'Zweite'
+        pg.set_input_files('#ad-datei', files=[{'name': 'c.json', 'mimeType': 'application/json', 'buffer': json.dumps(j).encode()}])
+        pg.wait_for_selector('#ad-einspielen:not([hidden])')
+        self.assertIn('Adds a new companion', pg.inner_text('#ad-sich-stand'))
+        pg.click('#ad-einspielen'); pg.wait_for_function("document.querySelector('#ad-stand').textContent === 'Restored.'"); pg.wait_for_timeout(500)
+        neu = pg.evaluate("""async () => { const m = await import('/tools/companion/mod/daten.js'), c = m.finde(m.lesen(), 'cneu1'); return { name: c.name, imChat: c.imChat, verlauf: m.verlauf('cneu1').length }; }""")
+        self.assertEqual(neu, {'name': 'Zweite', 'imChat': False, 'verlauf': 2})
+        self.check(ctx)
+
     def test_chat_is_offline_until_allowed(self):
         ctx, pg = self.page('/tools/companion/index.html')
         pg.wait_for_selector('#cp-online')

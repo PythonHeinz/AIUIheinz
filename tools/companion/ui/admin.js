@@ -4,6 +4,9 @@
 import { t } from './i18n.js';
 import * as M from '../mod/daten.js';
 import * as V from '../mod/vorlage.js';
+import * as S from '../mod/sicherung.js';
+
+let geladen = null;      // gewählte Sicherung, bis sie eingespielt wird
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => Heinz.esc(String(s === undefined || s === null ? '' : s));
@@ -81,6 +84,7 @@ const SEITEN = {
         '<h3 class="caps">' + t('einf') + '</h3><small class="help">' + t('einfH') + '</small><button class="pill cp-klein" type="button" id="ad-anweisung">' + t('einfKopie') + '</button> <button class="pill cp-klein" type="button" id="ad-ausgeben">' + t('ausKopie') + '</button><textarea class="inp cp-satz" rows="3" id="ad-json" aria-label="' + t('einfFeld') + '" placeholder="' + t('einfFeld') + '"></textarea><button class="pill cp-klein" type="button" id="ad-ablage">' + t('einfAblage') + '</button> <button class="pill cp-klein" type="button" id="ad-uebernehmen">' + t('einfOk') + '</button><small class="help" id="ad-einf-stand"></small>' +
         wahl(c, 'sprache', t('spracheL'), [['native', t('spNative')], ['de', 'Deutsch'], ['en', 'English']]) +
         M.PERSOENLICHKEIT.map((k) => (k === 'stopp' ? zeile : feld)(c, 'felder.' + k, t(k), t(k + 'H'))).join('') +
+        '<h3 class="caps">' + t('sich') + '</h3><small class="help">' + t('sichH') + '</small><button class="pill cp-klein" type="button" id="ad-sichern">' + t('sichSpeichern') + '</button> <label class="pill cp-klein" for="ad-datei">' + t('sichLaden') + '</label><input type="file" id="ad-datei" accept=".json,application/json" hidden><small class="help" id="ad-sich-stand"></small><button class="pill cp-klein" type="button" id="ad-einspielen"' + (geladen ? '' : ' hidden') + '>' + t('sichEinsetzen') + '</button>' +
         '<button class="pill cp-plus" type="button" id="ad-ablegen">' + t(c.archiv ? 'archivHolen' : 'insArchiv') + '</button><small class="help">' + t(c.archiv ? 'archivHolenH' : 'insArchivH') + '</small>' +
         '<button class="pill cp-plus" type="button" id="ad-vergessen">' + t('vergessen') + '</button><small class="help">' + t('vergessenH') + '</small>' +
         (c.id === M.ICH ? '' : '<button class="pill danger cp-plus" type="button" id="ad-loeschen">' + t('wegPerson') + '</button>'),
@@ -154,6 +158,16 @@ $('ad-ed-ok').addEventListener('click', async () => {
     if (k) { k.classList.add('ok'); k.insertAdjacentHTML('beforeend', '<em class="cp-ok">' + t('gesichert') + '</em>'); setTimeout(() => { k.classList.remove('ok'); const e = k.querySelector('.cp-ok'); if (e) e.remove(); }, 2500); }
 });
 
+document.addEventListener('change', async (e) => {
+    if (e.target.id !== 'ad-datei' || !e.target.files[0]) return;
+    const s = S.lese(await e.target.files[0].text()), st = $('ad-sich-stand'), b = $('ad-einspielen');
+    e.target.value = '';
+    geladen = s;
+    delete b.dataset.sicher; b.hidden = !s;
+    if (!s) { st.textContent = t('sichFehler'); return; }
+    st.textContent = t('sichInfo', { n: s.figur.name, n2: s.verlauf.length, am: s.am.slice(0, 10) }) + ' ' + t(S.istDa(M.lesen(), s) ? 'sichErsetzt' : 'sichNeu', { n: s.figur.name });
+});
+
 /* zweimal tippen, bevor etwas gelöscht wird */
 function sicher(b, text) { if (b.dataset.sicher) return true; b.dataset.sicher = '1'; b.textContent = text; setTimeout(() => { if (b.isConnected) male(); }, 4000); return false; }
 
@@ -175,6 +189,20 @@ document.querySelector('.cp').addEventListener('click', async (e) => {
     else if (b.id === 'ad-neu') { const c = M.neu('figur', 'Companion'); await M.aendern((d) => { d.liste.push(c); d.aktiv = c.id; }); id = c.id; reiter = 'tPers'; history.replaceState(null, '', '#' + id); male(); }
     else if (b.id === 'ad-anweisung') { await Heinz.copy(V.ANWEISUNG); b.textContent = t('einfKopiert'); }
     else if (b.id === 'ad-ausgeben') { const s = V.ausgeben(person()); await Heinz.copy(s); b.textContent = t('ausKopiert', { n: s.length }); }
+    else if (b.id === 'ad-sichern') {
+        const c = person(), r = S.sichern(c, M.verlauf(c.id));
+        const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([r.text], { type: 'application/json' })); a.download = S.dateiname(c.name);
+        document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+        $('ad-sich-stand').textContent = t('sichGespeichert', { n: r.nachrichten, b: r.ohneBilder });
+    }
+    else if (b.id === 'ad-einspielen') {
+        if (!geladen) return;
+        if (S.istDa(M.lesen(), geladen) && !sicher(b, t('sichSicher', { n: geladen.figur.name }))) return;
+        const s = geladen; geladen = null;
+        await M.aendern((d) => { S.einsetzen(d, s); });
+        await M.verlaufSetzen(s.figur.id, s.verlauf);
+        id = s.figur.id; history.replaceState(null, '', '#' + id); male(); $('ad-stand').textContent = t('sichFertig');
+    }
     else if (b.id === 'ad-ablage') {
         try { $('ad-json').value = await navigator.clipboard.readText(); neuerText(); }
         catch (er) { $('ad-einf-stand').textContent = t('einfKeinZugriff'); }
