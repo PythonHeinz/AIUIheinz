@@ -2530,3 +2530,4 @@ Rückmeldung nach Handytest (Pixel, 03.12.):
 - Auslöser: zusätzlich zu 20 neuen Nachrichten laufen schon 6 nach 15 Minuten Ruhe, beim Wechsel in den Hintergrund und beim Öffnen der Seite nach Pause.
 - Stichwörter verlieren Endungen (en, er, es, e, n, s; Rest mindestens 4 Zeichen). Nur simuliert getestet.
 - Gedächtnis-Auftrag nachgeschärft nach Handytest: Texte in dritter Person (Figurname, Vorname des Gegenübers sobald bekannt), Meilensteine nur Erlebtes, keine Pläne. Nur simuliert getestet.
+- Gedächtnis strenger: höchstens 1 Meilenstein (nur Wendepunkte, mind. 5 Wörter, nicht ähnlich zu vorhandenen) und 5 Einträge je Lauf; Gewicht 1 wird nicht gespeichert (beiläufige Bemerkung vs. dauerhafte Aussage); Ähnlichkeitsprüfung (70 % gemeinsame Wörter). Admin-Reiter Gedächtnis zeigt Zähler für Chronik und Erinnerungen. Nur simuliert getestet.

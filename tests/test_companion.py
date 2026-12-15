@@ -452,13 +452,16 @@ class CompanionPageTests(unittest.TestCase):
         ctx, pg = self.page('/tools/companion/admin.html'); pg.wait_for_selector('.cp-taste')
         r = pg.evaluate("""async () => { const m = await import('/tools/companion/mod/daten.js'); const g = await import('/tools/companion/mod/merken.js'); const p = await import('/tools/companion/mod/prompt.js');
             const c = m.neu('figur', 'F'); c.schalter.erfinden = true; c.schalter.merkt = true;
-            g.einpflegen(c, { meilensteine: [{ text: 'Erster Urlaub zusammen' }, 'Umzug beschlossen', 'Zu viel'], eintraege: [] }, 5000, (s) => s, []);
-            g.einpflegen(c, { meilensteine: ['Erster Urlaub zusammen', 'Dritte Station'], zusammenfassung: 'neu', eintraege: [] }, 6000, (s) => s, []);
+            g.einpflegen(c, { meilensteine: [{ text: 'Der erste gemeinsame Urlaub fand statt' }, 'Zu viel'], eintraege: [] }, 5000, (s) => s, []);
+            g.einpflegen(c, { meilensteine: ['Der erste gemeinsame Urlaub fand statt'], eintraege: [] }, 5500, (s) => s, []);
+            g.einpflegen(c, { meilensteine: ['Beschluss, zusammen in die neue Wohnung zu ziehen'], eintraege: [{ text: 'kurz', gewicht: 1 }] }, 5800, (s) => s, []);
+            g.einpflegen(c, { meilensteine: ['Ein kurzer Satz'], zusammenfassung: 'neu', eintraege: [] }, 6000, (s) => s, []);
+            const ch = c.gedaechtnis.chronik.map((x) => x.text), anz = c.gedaechtnis.eintraege.length;
             c.gedaechtnis.eintraege.push({ art: 'fakt', datum: '2026-01-01', text: 'Biergarten Erinnerung', stich: 'Biere', gewicht: '1', frei: true });
             for (let i = 0; i < 45; i++) c.gedaechtnis.eintraege.push({ art: 'fakt', datum: '2026-02-01', text: 'F' + i, gewicht: '5', frei: true });
             const v = (n) => Array.from({ length: n }, (_, i) => ({ rolle: 'user', text: 'x', zeit: 10000 + i }));
-            return [c.gedaechtnis.chronik.map((x) => x.text), p.system(c, 'Wir waren im Bier', new Date(), 'de').includes('Biergarten Erinnerung'), g.faellig(c, v(8)), g.faellig(c, v(8), g.RUHE), p.system(c, 'x', new Date(), 'de').includes('Dritte Station')]; }""")
-        self.assertEqual(r[0], ['Erster Urlaub zusammen', 'Umzug beschlossen', 'Dritte Station'])
+            return [[ch, anz], p.system(c, 'Wir waren im Bier', new Date(), 'de').includes('Biergarten Erinnerung'), g.faellig(c, v(8)), g.faellig(c, v(8), g.RUHE), p.system(c, 'x', new Date(), 'de').includes('neue Wohnung')]; }""")
+        self.assertEqual(r[0], [['Der erste gemeinsame Urlaub fand statt', 'Beschluss, zusammen in die neue Wohnung zu ziehen'], 0])
         self.assertEqual(r[1:], [True, False, True, True])
         self.check(ctx)
 
@@ -468,7 +471,7 @@ class CompanionPageTests(unittest.TestCase):
         self.assertEqual(pg.evaluate(anfrage), {'model': 'x/y', 'provider': {'zdr': True}})
         pg.click('#ad-leiste [data-id=figur1]'); pg.click('[data-reiter=tModell]')
         self.assertEqual(pg.inner_text('#ad-temp output'), 'Default')
-        pg.fill('[data-pfad=temperatur]', '1.3'); self.assertEqual(pg.inner_text('#ad-temp output'), '1.3')
+        pg.fill('[data-pfad=temperatur]', '1.3'); pg.wait_for_function("document.querySelector('#ad-temp output').textContent === '1.3'"); self.assertEqual(pg.inner_text('#ad-temp output'), '1.3')
         pg.select_option('[data-pfad=nachdenken]', 'aus')
         pg.wait_for_function("HeinzStore.get('heinz_companion', {liste: []}).liste.find((c) => c.id === 'figur1').nachdenken === 'aus'")
         self.assertEqual(pg.evaluate(anfrage), {'model': 'x/y', 'provider': {'zdr': True}, 'temperature': 1.3, 'reasoning': {'effort': 'none'}})
