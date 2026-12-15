@@ -3,6 +3,7 @@
 import { HeinzStore } from '../../../lib/store.js';
 import { loeschen as bilderLoeschen } from './bilder.js';
 import { gedaechtnisAusschreiben } from './kuerzel.js';
+import * as TE from './termine.js';
 
 export const KEY = 'heinz_companion';
 export const FARBEN = ['#e91e63', '#00acc1', '#d2b56a', '#b184ec', '#b4d630'];
@@ -24,7 +25,7 @@ export function neu(typ, name) {
     return {
         id: neueId(), typ: selbst ? 'selbst' : 'figur', name: name,
         felder: {}, sprache: 'native', imChat: false, woche: { mo: '', di: '', mi: '', do: '', fr: '', sa: '', so: '' }, wochenplan: '', boegen: [], wissen: [{ titel: '', text: '', immer: true }], personen: [],
-        gedaechtnis: { zusammenfassung: '', chronik: [], eintraege: [] },
+        gedaechtnis: { zusammenfassung: '', chronik: [], eintraege: [] }, termine: [],
         regler: REGLER.map(([gruppe, key]) => ({ gruppe, key, stufe: 3, saetze: ['', '', '', '', ''] })),
         schalter: { erfinden: !selbst, vergisst: !selbst, meldet: !selbst, schmollt: false, bleibt: true, merkt: true },
         modell: '', anbieterWahl: '', zdr: true, temperatur: '', nachdenken: '', stimme: ''
@@ -62,6 +63,8 @@ export function angleichen(d) {
         const ich = c.id === ICH;
         if (!Array.isArray(c.gedaechtnis.chronik)) c.gedaechtnis.chronik = [];
         gedaechtnisAusschreiben(c);
+        if (!Array.isArray(c.termine)) c.termine = [];
+        TE.uebernehmen(c, Date.now());      // datierte Vorhaben werden einmalig zu Terminvorschlägen
         c.typ = ich ? 'selbst' : 'figur';
         if (ich) c.schalter.erfinden = false;
         if (c.schalter.bleibt === undefined) c.schalter.bleibt = true;

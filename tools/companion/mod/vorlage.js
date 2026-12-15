@@ -1,6 +1,7 @@
 /* tools/companion/mod/vorlage.js – Person aus Text einfügen (ohne DOM): die Anweisung für ein fremdes Modell und das Übernehmen seiner JSON-Antwort.
  * Übernommen wird nur, was gefüllt ist; Modell, ZDR, Stimme, „Im Chat zeigen“ und die Kennung bleiben unberührt. */
 import { streichen } from './schutz.js';
+import { uebernehmen as terminUebernahme } from './termine.js';
 
 export const ANWEISUNG = `Du hilfst mir, eine Person für eine Chat-App anzulegen. Ich erzähle dir frei und ungeordnet von ihr, vielleicht in mehreren Nachrichten. Du sortierst jede Information selbst in das passende Feld.
 
@@ -22,7 +23,7 @@ Die Felder:
 - boegen: kleine Geschichten im Leben der Person; titel, stand (schon erzählt), weiter (nächste Wendung).
 - wissen: Themen, die die Person kennt; titel (Stichwörter mit Komma getrennt), text, immer (true: geht immer mit; false: nur wenn ein Stichwort in meiner Nachricht steht).
 - personen: Menschen, die die Person kennt; name, rolle, notiz.
-- gedaechtnis.zusammenfassung: was zwischen uns bisher war. gedaechtnis.chronik: wichtige Stationen, je datum (JJJJ-MM-TT) und text; wird nur ergänzt. gedaechtnis.stand: wo die Person und ich gerade sind und was läuft, je Zeile eine Angabe (leer, wenn nichts feststeht). gedaechtnis.eintraege: einzelne Erinnerungen; art ("fakt", "album" oder "vorhaben"; ein Vorhaben braucht datum, dazu bis), datum (JJJJ-MM-TT oder leer), text, stich (Stichwörter; ein Album wird nur bei Stichwort genutzt), gewicht ("1" bis "5"), frei (true, damit es genutzt wird).
+- gedaechtnis.zusammenfassung: was zwischen uns bisher war. gedaechtnis.chronik: wichtige Stationen, je datum (JJJJ-MM-TT) und text; wird nur ergänzt. gedaechtnis.stand: wo die Person und ich gerade sind und was läuft, je Zeile eine Angabe (leer, wenn nichts feststeht). gedaechtnis.eintraege: einzelne Erinnerungen; art ("fakt" oder "album"; Termine mit Datum gehören nicht hierher, die App führt sie selbst), datum (JJJJ-MM-TT oder leer), text, stich (Stichwörter; ein Album wird nur bei Stichwort genutzt), gewicht ("1" bis "5"), frei (true, damit es genutzt wird).
 - schalter: erfinden (darf Einzelheiten erfinden), schmollt, vergisst, meldet, bleibt, merkt (je true oder false; bleibt = drängt nicht zur Verabschiedung; merkt = führt das Gedächtnis selbst).
 - regler: je Regler eine stufe von 1 bis 5 und genau fünf saetze, einen je Stufe von 1 bis 5. Jeder Satz ist eine klare Verhaltensanweisung in der Du-Form. Regler: zurueck (1 zurückhaltend, 5 anhimmelnd), frech (1 sanft, 5 frech), albern (1 ernst, 5 albern), eigen (1 nachgiebig, 5 eigensinnig), schmollen (1 gelassen, 5 schmollend), laenge (1 kurze, 5 lange Nachrichten), haeufig (1 meldet sich selten, 5 oft), vergesslich (1 merkt sich alles, 5 vergisst), emojis (1 keine, 5 viele), dialekt (1 Hochdeutsch, 5 starker Dialekt).
 - eigene_regler: nur wenn mir etwas Zusätzliches wichtig ist; name, stufe, saetze (fünf).
@@ -132,6 +133,7 @@ export function uebernehmen(c, j) {
     if (chronik.length) c.gedaechtnis.chronik = chronik;
     Object.keys(c.schalter).forEach((k) => { if (typeof obj(j.schalter)[k] === 'boolean') c.schalter[k] = j.schalter[k]; });
     if (c.typ === 'selbst') c.schalter.erfinden = false;
+    terminUebernahme(c, Date.now());      // ein „Vorhaben“ aus fremdem Text wird zum Terminvorschlag
     c.regler.forEach((r) => { if (r.key && obj(j.regler)[r.key]) setzeRegler(r, obj(j.regler[r.key])); });
     (Array.isArray(j.eigene_regler) ? j.eigene_regler : []).map(obj).forEach((q) => {
         const name = txt(q.name);

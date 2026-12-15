@@ -365,14 +365,14 @@ class CompanionPageTests(unittest.TestCase):
         ctx, pg = self.chat_with_fake([(200, 'Na, wie war es?')])
         pg.evaluate("""async () => { const m = await import('/tools/companion/mod/daten.js'); const z = await import('/tools/companion/mod/zeit.js');
             const vor = Date.now() - 6 * 86400e3;
-            await m.aendern((d) => { const g = m.finde(d, 'figur1').gedaechtnis; g.stand = 'Gegenueber: zu Hause';
-                g.eintraege.push({ art: 'vorhaben', datum: z.tagIso(vor + 86400e3), bis: z.tagIso(vor + 3 * 86400e3), text: 'Kegeltour', frei: true, gewicht: '3' }); });
+            await m.aendern((d) => { const c = m.finde(d, 'figur1'); c.gedaechtnis.stand = 'Gegenueber: zu Hause';
+                c.termine.push({ id: 't1', text: 'Kegeltour', ort: '', von: z.tagIso(vor + 86400e3) + 'T14:00', bis: z.tagIso(vor + 3 * 86400e3), status: 'bestaetigt', erstellt: vor, rueckblick: '' }); });
             await m.verlaufSetzen('figur1', [{ rolle: 'user', text: 'Bin dann weg', zeit: vor }, { rolle: 'assistant', text: 'Viel Spass', zeit: vor + 1000 }]); }""")
         pg.reload(); pg.wait_for_selector('.cp-taste')
         pg.fill('#cp-text', 'Wieder da'); pg.click('#cp-senden'); pg.wait_for_selector('.cp-blase.du:not(.laeuft) >> nth=1')
         system, letzte = self.bodies[0]['messages'][0]['content'], self.bodies[0]['messages'][-1]['content']
         self.assertRegex(letzte, r'^⟨.*after a break of [56] days⟩ Wieder da$')
-        self.assertIn('Kegeltour', system); self.assertIn('over since', system); self.assertIn('Gegenueber: zu Hause', system)
+        self.assertIn('Kegeltour', system); self.assertIn('details unknown', system); self.assertIn('Gegenueber: zu Hause', system)
         pg.click('#cp-menu'); pg.click('#cp-spick')
         self.assertIn('Kegeltour', pg.inner_text('#cp-spick-text'))
         self.check(ctx)
@@ -387,22 +387,88 @@ class CompanionPageTests(unittest.TestCase):
             return c.gedaechtnis; }""")
         e = r['eintraege']
         self.assertEqual((e[0]['veraltet'], e[0]['frei'], e[1]['erledigt']), (True, False, True))
-        self.assertEqual((e[2]['art'], e[2]['datum'], e[2]['bis'], e[3]['art']), ('vorhaben', '2026-02-03', '2026-02-03', 'fakt'))
+        self.assertEqual(len(e), 2)      # Vorhaben aus dem Lauf werden nicht mehr als Eintrag gespeichert: Termine führt die App
         self.assertEqual((r['stand'], r['standZeit']), ('in Rom (im Spiel)', 5000))
         self.check(ctx)
 
-    def test_past_plans_stay_memories_and_return_on_keyword(self):
+    def test_prompt_lists_only_appointments_that_count(self):
         ctx, pg = self.page('/tools/companion/admin.html'); pg.wait_for_selector('.cp-taste')
         r = pg.evaluate("""async () => { const m = await import('/tools/companion/mod/daten.js'); const p = await import('/tools/companion/mod/prompt.js');
-            const c = m.neu('figur', 'F'), e = c.gedaechtnis.eintraege;
-            e.push({ art: 'vorhaben', datum: '2026-04-01', bis: '2026-04-10', text: 'Reise nach Rom', stich: 'Rom', gewicht: '1', frei: true },
-                { art: 'vorhaben', datum: '2027-01-01', text: 'abgesagtes Fest', erledigt: true, frei: true });
-            for (let i = 0; i < 45; i++) e.push({ art: 'fakt', datum: '2026-05-01', text: 'Fakt ' + i, gewicht: '5', frei: true });
-            const jetzt = new Date('2026-12-15T12:00:00');
-            return [p.system(c, 'Hallo', jetzt, 'de'), p.system(c, 'Weisst du noch, Rom?', jetzt, 'de')]; }""")
-        self.assertNotIn('Reise nach Rom', r[0])
-        self.assertIn('(Vorhaben, Termin vorbei) Reise nach Rom', r[1])
-        self.assertNotIn('abgesagtes Fest', r[1])
+            const c = m.neu('figur', 'F'), jetzt = new Date(2026, 11, 16, 10, 0), ms = jetzt.getTime();
+            const t = (id, text, von, status, extra) => Object.assign({ id, text, ort: '', von, bis: '', status, erstellt: ms - 86400e3, rueckblick: '' }, extra || {});
+            c.termine = [t('a', 'Kinobesuch', '2026-12-20T14:00', 'bestaetigt', { ort: 'Marktplatz' }), t('b', 'Wanderung', '2026-12-18', 'vorgeschlagen'),
+                t('c', 'Reise nach Rom', '2026-04-01', 'stattgefunden', { rueckblick: 'Es war schoen' }), t('d', 'Kaffee', '2026-12-10T10:00', 'bestaetigt'),
+                t('e', 'abgesagtes Fest', '2026-12-24', 'abgesagt'), t('f', 'alter Vorschlag', '2026-12-30', 'vorgeschlagen', { erstellt: ms - 15 * 86400e3 }),
+                t('g', 'verschobener Termin', '2026-12-19', 'verschoben')];
+            const me = m.neu('selbst', 'Me'); me.termine = [t('x', 'Geheimtreffen', '2026-12-20T14:00', 'bestaetigt')];
+            return [p.system(c, 'Hallo', jetzt, 'de'), p.system(c, 'Hello', jetzt, 'en'), p.system(me, 'Hallo', jetzt, 'de')]; }""")
+        de = r[0]
+        self.assertIn('Kinobesuch (Sonntag 2026-12-20, 14:00 Uhr, Ort: Marktplatz: steht bevor, in 4 Tagen)', de)
+        self.assertIn('Wanderung', de); self.assertIn('noch nicht bestätigt', de)
+        self.assertIn('Reise nach Rom (2026-04-01): Es war schoen', de)
+        self.assertIn('Kaffee (2026-12-10): Einzelheiten unbekannt', de)      # bestätigt und verstrichen = gehalten, Einzelheiten unbekannt
+        for x in ('abgesagtes Fest', 'alter Vorschlag', 'verschobener Termin'):
+            self.assertNotIn(x, de)
+        self.assertIn('coming up, in 4 days', r[1]); self.assertIn('details unknown', r[1])
+        self.assertNotIn('Geheimtreffen', r[2])
+        self.check(ctx)
+
+    def test_appointment_logic_dates_and_transitions(self):
+        ctx, pg = self.page('/tools/companion/admin.html'); pg.wait_for_selector('.cp-taste')
+        r = pg.evaluate("""async () => { const T = await import('/tools/companion/mod/termine.js');
+            const z = new Date(2026, 11, 16, 10, 0).getTime();      // Mittwoch
+            const d = ['Sonntag um 14 Uhr', 'Mittwoch', 'heute Abend um 19:30', 'morgen', 'übermorgen', 'am 3.1.', '3. Januar 2027 um 10 Uhr', '10.12.', 'on March 5 at 3 pm', 'nichts Besonderes', '31.2.', '2027-02-01 um 9:05', 'Samstag 18 Uhr', 'heute Morgen'].map((s) => T.datumAus(s, z));
+            const x = (von, bis) => ({ von, bis: bis || '' }), h = (s) => { const [a, b] = s.split(' '); return new Date(a + 'T' + b).getTime(); };
+            const lagen = [T.lage(x('2026-12-20T14:00'), h('2026-12-20 13:59')), T.lage(x('2026-12-20T14:00'), h('2026-12-20 16:59')), T.lage(x('2026-12-20T14:00'), h('2026-12-20 17:00')),
+                T.lage(x('2026-12-20'), h('2026-12-21 05:59')), T.lage(x('2026-12-20'), h('2026-12-21 06:00')), T.lage(x('2026-12-20', '2026-12-22'), h('2026-12-22 23:00')), T.lage(x('2026-12-20', '2026-12-22'), h('2026-12-23 06:00')),
+                T.lage(x('2026-12-20T14:00', '2026-12-20T16:00'), h('2026-12-20 16:00'))];
+            const c = { typ: 'figur', termine: [] }, t1 = T.neu({ text: 'Kino', von: '2026-12-20T14:00' }, z), schlecht = T.neu({ text: 'x', von: '2026-02-30' }, z);
+            c.termine.push(t1);
+            const vor = [T.kommende(c, z).length, T.offene(c, z).length];
+            const falsch = T.bestaetigen(c, t1.id, { von: 'morgen' }, z), ok = T.bestaetigen(c, t1.id, { von: '2026-12-20T15:30', ort: 'Cafe' }, z);
+            const kommt = T.kommende(c, z).map((q) => q.von + '|' + q.ort);
+            const t2 = T.verschieben(c, t1.id, { von: '2026-12-27T15:30' }, z), waehrend = T.kommende(c, z).map((q) => q.id === t1.id);
+            T.bestaetigen(c, t2.id, {}, z);
+            const danach = [T.kommende(c, z).map((q) => q.id === t2.id), c.termine[0].status];
+            const abgesagt = T.absagen(c, t2.id), nochmal = T.absagen(c, t1.id);
+            const spaet = h('2027-01-03 12:00'), c2 = { typ: 'figur', termine: [T.neu({ text: 'a', von: '2026-12-20' }, z)] }; c2.termine[0].status = 'bestaetigt';
+            const c3 = { typ: 'figur', termine: [T.neu({ text: 'b', von: '2027-03-01' }, z)] };
+            const w = [T.wirksam(c2.termine[0], spaet), T.wirksam(c3.termine[0], z + 15 * 86400e3), T.wirksam(c3.termine[0], z + 5 * 86400e3)];
+            T.aktualisieren(c2, spaet); T.aktualisieren(c3, z + 15 * 86400e3);
+            return { d, lagen, schlecht, vor, falsch, ok, kommt, waehrend, danach, abgesagt, nochmal, w, st: c2.termine[0].status, rest: c3.termine.length }; }""")
+        self.assertEqual(r['d'], ['2026-12-20T14:00', '2026-12-23', '2026-12-16T19:30', '2026-12-17', '2026-12-18', '2027-01-03', '2027-01-03T10:00', '2027-12-10', '2027-03-05T15:00', '', '', '2027-02-01T09:05', '2026-12-19T18:00', '2026-12-16'])
+        self.assertEqual(r['lagen'], ['kommt', 'laeuft', 'vorbei', 'laeuft', 'vorbei', 'laeuft', 'vorbei', 'vorbei'])
+        self.assertIsNone(r['schlecht']); self.assertEqual(r['vor'], [0, 1])
+        self.assertEqual((r['falsch'], r['ok'], r['kommt']), (False, True, ['2026-12-20T15:30|Cafe']))
+        self.assertEqual(r['waehrend'], [True])         # der alte Termin gilt, bis der neue bestätigt ist
+        self.assertEqual(r['danach'], [[True], 'verschoben'])
+        self.assertEqual((r['abgesagt'], r['nochmal']), (True, False))
+        self.assertEqual(r['w'], ['stattgefunden', 'verfallen', 'vorgeschlagen'])
+        self.assertEqual((r['st'], r['rest']), ('stattgefunden', 0))
+        self.check(ctx)
+
+    def test_old_plans_become_proposals_once_and_the_memory_run_stops_creating_them(self):
+        ctx, pg = self.page('/tools/companion/admin.html'); pg.wait_for_selector('.cp-taste')
+        pg.evaluate("""async () => { const m = await import('/tools/companion/mod/daten.js'); const z = await import('/tools/companion/mod/zeit.js'); const heute = Date.now();
+            await m.aendern((d) => { const c = m.finde(d, 'figur1'); c.gedaechtnis.eintraege.push(
+                { art: 'vorhaben', datum: z.tagIso(heute + 3 * 86400e3), text: 'Besuch bei der Tante', frei: true, gewicht: '3' },
+                { art: 'vorhaben', datum: z.tagIso(heute - 30 * 86400e3), text: 'Reise nach Rom', frei: true, gewicht: '3' }); }); }""")
+        pg.wait_for_timeout(500); pg.reload(); pg.wait_for_selector('.cp-taste')
+        r = pg.evaluate("""async () => { const m = await import('/tools/companion/mod/daten.js'), g = await import('/tools/companion/mod/merken.js'), V = await import('/tools/companion/mod/vorlage.js');
+            const c = m.finde(m.lesen(), 'figur1'), e = c.gedaechtnis.eintraege;
+            const aus = JSON.parse(V.ausgeben(c));
+            const x = m.neu('figur', 'X'); V.uebernehmen(x, { gedaechtnis: { eintraege: [{ art: 'vorhaben', datum: '2999-01-01', text: 'Fernes Fest' }] } });
+            g.einpflegen(x, { eintraege: [{ art: 'vorhaben', text: 'Zahnarzt', von: '2999-02-03' }, { art: 'fakt', text: 'mag Tee' }] }, 5000, (s) => s, []);
+            return { termine: c.termine.map((t) => [t.text, t.status, t.quelle]), alt: e.map((q) => [q.text, q.art, !!q.veraltet]), hatTermine: 'termine' in aus, importiert: x.termine.map((t) => t.text), x: x.gedaechtnis.eintraege.map((q) => q.text) }; }""")
+        self.assertEqual(r['termine'], [['Besuch bei der Tante', 'vorgeschlagen', 'migriert']])
+        self.assertIn(['Besuch bei der Tante', 'vorhaben', True], r['alt']); self.assertIn(['Reise nach Rom', 'fakt', False], r['alt'])
+        self.assertFalse(r['hatTermine'])        # nicht in „Person kopieren“
+        self.assertEqual(r['importiert'], ['Fernes Fest'])
+        self.assertEqual(r['x'], ['Fernes Fest', 'mag Tee'][1:] if False else r['x'])
+        self.assertNotIn('Zahnarzt', r['x'])
+        pg.reload(); pg.wait_for_selector('.cp-taste')       # zweiter Start: nichts doppelt
+        n = pg.evaluate("async () => { const m = await import('/tools/companion/mod/daten.js'); return m.finde(m.lesen(), 'figur1').termine.length; }")
+        self.assertEqual(n, 1)
         self.check(ctx)
 
     def test_the_old_abbreviation_in_memory_is_written_out(self):

@@ -30,6 +30,7 @@ export function lese(text) {
     ['felder', 'woche', 'gedaechtnis', 'schalter'].forEach((k) => { figur[k] = Object.assign({}, basis[k], obj(f[k]) || {}); });
     ['boegen', 'wissen', 'personen', 'regler'].forEach((k) => { if (!Array.isArray(f[k])) figur[k] = basis[k]; });
     if (!Array.isArray(figur.gedaechtnis.eintraege)) figur.gedaechtnis.eintraege = [];
+    if (!Array.isArray(figur.termine)) figur.termine = [];
     const verlauf = (Array.isArray(j.verlauf) ? j.verlauf : []).filter((m) => obj(m) && typeof m.text === 'string').map((m) => { const k = Object.assign({}, m); delete k.bilder; return k; });
     return { figur, verlauf, am: typeof j.am === 'string' ? j.am : '' };
 }
