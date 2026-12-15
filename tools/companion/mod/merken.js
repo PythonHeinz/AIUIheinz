@@ -103,6 +103,7 @@ export async function lauf(P, id, uiSprache) {
         const teil = M.anfrage(c);       // Modell und ZDR wie beim Schreiben; kein Ausweichen
         delete teil.temperature;
         teil.reasoning = { effort: 'none' };
+        teil.max_tokens = 3000;
         let r;
         try { r = await senden(P, teil, messages, () => {}); }
         catch (e) {

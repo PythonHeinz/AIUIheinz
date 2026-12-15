@@ -47,6 +47,7 @@ export function anfrage(c) {
     if (c.anbieterWahl) a.provider = Object.assign({}, a.provider, { order: [c.anbieterWahl] });
     const temp = temperatur(c.temperatur);
     if (temp !== null) a.temperature = temp;
+    a.max_tokens = 1200;      // Obergrenze gegen endlose Ausgaben (Chat-Antworten sind kurz)
     if (c.nachdenken === 'aus') a.reasoning = { effort: 'none' };
     return a;
 }

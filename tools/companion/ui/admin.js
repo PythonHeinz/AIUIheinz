@@ -72,7 +72,7 @@ const tempText = (w) => (w === null ? t('tempStd') : w.toFixed(1).replace('.', t
 function temperaturRegler(c) {
     const w = M.temperatur(c.temperatur);
     return '<div class="slidercard" id="ad-temp"><div class="sc-top"><b>' + t('temp') + '</b><output>' + tempText(w) + '</output></div>' +
-        '<div class="cp-regler"><input type="range" min="0" max="2" step="0.1" value="' + (w === null ? 1 : w) + '" aria-label="' + t('temp') + '" data-pfad="temperatur"></div>' +
+        '<div class="cp-regler"><input type="range" min="0" max="1.5" step="0.1" value="' + (w === null ? 1 : Math.min(w, 1.5)) + '" aria-label="' + t('temp') + '" data-pfad="temperatur"></div>' +
         '<button class="pill cp-klein" type="button" id="ad-temp-std">' + t('tempStd') + '</button></div><small class="help">' + t('tempH') + '</small>';
 }
 

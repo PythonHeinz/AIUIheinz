@@ -181,10 +181,10 @@ class CompanionPageTests(unittest.TestCase):
         ctx, pg = self.page('/tools/companion/index.html')
         pg.wait_for_selector('#cp-zdr.an')
         anfrage = "async () => { const m = await import('/tools/companion/mod/daten.js'); const d = m.lesen(); return m.anfrage(Object.assign(m.finde(d, d.aktiv), { modell: 'x/y' })); }"
-        self.assertEqual(pg.evaluate(anfrage), {'model': 'x/y', 'provider': {'zdr': True}})
+        self.assertEqual(pg.evaluate(anfrage), {'model': 'x/y', 'provider': {'zdr': True}, 'max_tokens': 1200})
         pg.click('#cp-menu'); pg.click('#cp-infos a'); pg.wait_for_selector('[data-pfad=zdr]', state='attached')
         pg.click('[data-pfad=zdr]'); pg.click('#ad-chat'); pg.wait_for_selector('#cp-zdr.aus')
-        self.assertEqual(pg.evaluate(anfrage), {'model': 'x/y'})
+        self.assertEqual(pg.evaluate(anfrage), {'model': 'x/y', 'max_tokens': 1200})
         pg.click('#cp-leiste [data-id=ich]'); pg.wait_for_selector('#cp-zdr.an')
         self.check(ctx)
 
@@ -495,13 +495,13 @@ class CompanionPageTests(unittest.TestCase):
     def test_temperature_and_thinking_are_sent_only_when_set(self):
         ctx, pg = self.page('/tools/companion/admin.html'); pg.wait_for_selector('.cp-taste')
         anfrage = "async()=>{const m=await import('/tools/companion/mod/daten.js'); return m.anfrage(Object.assign({}, m.finde(m.lesen(),'figur1'), {modell:'x/y'}))}"
-        self.assertEqual(pg.evaluate(anfrage), {'model': 'x/y', 'provider': {'zdr': True}})
+        self.assertEqual(pg.evaluate(anfrage), {'model': 'x/y', 'provider': {'zdr': True}, 'max_tokens': 1200})
         pg.click('#ad-leiste [data-id=figur1]'); pg.click('[data-reiter=tModell]')
         self.assertEqual(pg.inner_text('#ad-temp output'), 'Default')
         pg.fill('[data-pfad=temperatur]', '1.3'); pg.wait_for_function("document.querySelector('#ad-temp output').textContent === '1.3'"); self.assertEqual(pg.inner_text('#ad-temp output'), '1.3')
         pg.select_option('[data-pfad=nachdenken]', 'aus')
         pg.wait_for_function("HeinzStore.get('heinz_companion', {liste: []}).liste.find((c) => c.id === 'figur1').nachdenken === 'aus'")
-        self.assertEqual(pg.evaluate(anfrage), {'model': 'x/y', 'provider': {'zdr': True}, 'temperature': 1.3, 'reasoning': {'effort': 'none'}})
+        self.assertEqual(pg.evaluate(anfrage), {'model': 'x/y', 'provider': {'zdr': True}, 'temperature': 1.3, 'max_tokens': 1200, 'reasoning': {'effort': 'none'}})
         pg.click('#ad-temp-std'); pg.wait_for_function("document.querySelector('#ad-temp output').textContent === 'Default'"); self.assertEqual(pg.inner_text('#ad-temp output'), 'Default')
         self.assertNotIn('temperature', pg.evaluate(anfrage))
         werte = pg.evaluate("async()=>{const m=await import('/tools/companion/mod/daten.js'); return ['', '0', '2', '2.5', '-1', 'warm'].map(m.temperatur)}")
