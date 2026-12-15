@@ -11,7 +11,7 @@ const T = {
         erwachsen: 'Alle Personen sind erwachsen.', platz: 'Platzhalter in eckigen Klammern wie [P1] übernimmst du unverändert.',
         kern: 'Kern', vorgeschichte: 'Vorgeschichte', wesen: 'Wesen', sprechweise: 'Sprechweise', beziehung: 'Beziehung', regeln: 'Regeln', wuensche: 'Wünsche', tabus: 'Tabus (nie ansprechen)',
         verhalten: 'So verhältst du dich', schmollt: 'Du darfst auch einmal schmollen.', bleibt: 'Dass es spät ist, sagst du höchstens einmal. Du verabschiedest dich erst, wenn sich dein Gegenüber verabschiedet.', heute: 'Heute', immer: 'An allen Tagen', boegen: 'Laufende Geschichten', erzaehlt: 'schon erzählt', weiter: 'als Nächstes',
-        wissen: 'Wissen', personen: 'Menschen, die du kennst', bisher: 'Was bisher war', merken: 'Erinnerungen', jetzt: 'Jetzt ist', sprache: 'Antworte auf Deutsch.', stand: 'Aktueller Stand', standVom: 'notiert am {d}; neuere Nachrichten gehen vor', vorhaben: 'Vorhaben und Termine', marken: 'Angaben in ⟨…⟩ vor einer Nachricht stammen von der App und sagen, wann sie kam. Schreibe solche Angaben nie selbst.', stopp: 'Das Stoppwort ist gefallen: Beende die laufende Szene oder das Thema sofort und wechsle ruhig zu etwas anderem.'
+        wissen: 'Wissen', personen: 'Menschen, die du kennst', bisher: 'Was bisher war', merken: 'Erinnerungen', jetzt: 'Jetzt ist', sprache: 'Antworte auf Deutsch.', stand: 'Aktueller Stand', standVom: 'notiert am {d}; neuere Nachrichten gehen vor', vorhaben: 'Vorhaben und Termine', war: '(Vorhaben, Termin vorbei)', marken: 'Angaben in ⟨…⟩ vor einer Nachricht stammen von der App und sagen, wann sie kam. Schreibe solche Angaben nie selbst.', stopp: 'Das Stoppwort ist gefallen: Beende die laufende Szene oder das Thema sofort und wechsle ruhig zu etwas anderem.'
     },
     en: {
         figur: 'You are {n}. Answer as this person, in the first person, as in a messenger.', selbst: 'You answer as {n}, in the first person and the way this person writes.',
@@ -19,7 +19,7 @@ const T = {
         erwachsen: 'All persons are adults.', platz: 'Keep placeholders in square brackets such as [P1] unchanged.',
         kern: 'Core', vorgeschichte: 'Background', wesen: 'Nature', sprechweise: 'Way of speaking', beziehung: 'Relationship', regeln: 'Rules', wuensche: 'Wishes', tabus: 'Taboos (never bring up)',
         verhalten: 'How you behave', schmollt: 'You may sulk now and then.', bleibt: 'Mention the late hour once at most. Say goodbye only when the other person does.', heute: 'Today', immer: 'On all days', boegen: 'Ongoing stories', erzaehlt: 'told so far', weiter: 'next',
-        wissen: 'Knowledge', personen: 'People you know', bisher: 'What happened so far', merken: 'Memories', jetzt: 'It is now', sprache: 'Answer in English.', stand: 'Current state', standVom: 'noted on {d}; newer messages take precedence', vorhaben: 'Plans and dates', marken: 'Notes in ⟨…⟩ before a message come from the app and say when it was sent. Never write such notes yourself.', stopp: 'The stop word was used: end the current scene or topic at once and calmly move to something else.'
+        wissen: 'Knowledge', personen: 'People you know', bisher: 'What happened so far', merken: 'Memories', jetzt: 'It is now', sprache: 'Answer in English.', stand: 'Current state', standVom: 'noted on {d}; newer messages take precedence', vorhaben: 'Plans and dates', war: '(plan, date has passed)', marken: 'Notes in ⟨…⟩ before a message come from the app and say when it was sent. Never write such notes yourself.', stopp: 'The stop word was used: end the current scene or topic at once and calmly move to something else.'
     }
 };
 const treffer = (stich, text) => String(stich || '').split(/[,;]/).map((s) => s.trim().toLowerCase()).some((s) => s.length > 2 && text.includes(s));
@@ -43,11 +43,14 @@ export function system(c, letzte, jetzt, uiSprache) {
     const g = c.gedaechtnis;
     if (String(g.stand || '').trim()) teil(L.stand + (g.standZeit ? ' (' + L.standVom.replace('{d}', tagIso(g.standZeit)) + ')' : ''), g.stand);
     teil(L.vorhaben, g.eintraege.filter((m) => m.art === 'vorhaben' && m.frei && m.text).map((m) => vorhaben(m, jetzt.getTime(), L === T.de)).filter(Boolean).join('\n'));
-    const erinnert = c.gedaechtnis.eintraege.filter((m) => m.frei && m.text && m.art !== 'vorhaben' && (m.art !== 'album' || treffer(m.stich, text)))
+    // Vergangene und erledigte Vorhaben bleiben Erinnerungen; bevorstehende und laufende stehen oben, abgesagte künftige entfallen
+    const heute = tagIso(jetzt.getTime());
+    const vorbei = (m) => m.art !== 'vorhaben' || (!vorhaben(m, jetzt.getTime(), L === T.de) && !(String(m.datum) > heute));
+    const erinnert = c.gedaechtnis.eintraege.filter((m) => m.frei && m.text && vorbei(m) && (m.art !== 'album' || treffer(m.stich, text)))
         // zum Thema passende zuerst, dann die wichtigsten, dann die neuesten
         .sort((a, b) => treffer(b.stich, text) - treffer(a.stich, text) || (Number(b.gewicht) || 3) - (Number(a.gewicht) || 3) || String(b.datum).localeCompare(String(a.datum))).slice(0, ERINNERUNGEN)
         .sort((a, b) => String(a.datum).localeCompare(String(b.datum)));
-    teil(L.merken, erinnert.map((m) => '- ' + (m.datum ? m.datum + ': ' : '') + m.text).join('\n'));
+    teil(L.merken, erinnert.map((m) => '- ' + (m.datum ? m.datum + ': ' : '') + (m.art === 'vorhaben' ? L.war + ' ' : '') + m.text).join('\n'));
     aus.push(L.jetzt + ' ' + jetzt.toLocaleString(L === T.de ? 'de-DE' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }) + '.');
     aus.push(L.marken);
     if (c.sprache === 'de' || c.sprache === 'en') aus.push(L.sprache);

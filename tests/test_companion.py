@@ -386,6 +386,20 @@ class CompanionPageTests(unittest.TestCase):
         self.assertEqual((r['stand'], r['standZeit']), ('in Rom (im Spiel)', 5000))
         self.check(ctx)
 
+    def test_past_plans_stay_memories_and_return_on_keyword(self):
+        ctx, pg = self.page('/tools/companion/admin.html'); pg.wait_for_selector('.cp-taste')
+        r = pg.evaluate("""async () => { const m = await import('/tools/companion/mod/daten.js'); const p = await import('/tools/companion/mod/prompt.js');
+            const c = m.neu('figur', 'F'), e = c.gedaechtnis.eintraege;
+            e.push({ art: 'vorhaben', datum: '2026-04-01', bis: '2026-04-10', text: 'Reise nach Rom', stich: 'Rom', gewicht: '1', frei: true },
+                { art: 'vorhaben', datum: '2027-01-01', text: 'abgesagtes Fest', erledigt: true, frei: true });
+            for (let i = 0; i < 45; i++) e.push({ art: 'fakt', datum: '2026-05-01', text: 'Fakt ' + i, gewicht: '5', frei: true });
+            const jetzt = new Date('2026-12-15T12:00:00');
+            return [p.system(c, 'Hallo', jetzt, 'de'), p.system(c, 'Weisst du noch, Rom?', jetzt, 'de')]; }""")
+        self.assertNotIn('Reise nach Rom', r[0])
+        self.assertIn('(Vorhaben, Termin vorbei) Reise nach Rom', r[1])
+        self.assertNotIn('abgesagtes Fest', r[1])
+        self.check(ctx)
+
     def test_temperature_and_thinking_are_sent_only_when_set(self):
         ctx, pg = self.page('/tools/companion/admin.html'); pg.wait_for_selector('.cp-taste')
         anfrage = "async()=>{const m=await import('/tools/companion/mod/daten.js'); return m.anfrage(Object.assign({}, m.finde(m.lesen(),'figur1'), {modell:'x/y'}))}"

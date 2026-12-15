@@ -2502,3 +2502,6 @@ Rückmeldung nach Handytest (Pixel, 03.12.):
 - Gedächtnis-Lauf liefert zusätzlich „Aktueller Stand“, Vorhaben, Überholtes und Erledigtes (stillgelegt, nie gelöscht; nur bei Companions mit Erfindungsrecht).
 - Auswahl der 40 Erinnerungen: Stichworttreffer vor Gewicht und Datum. Chatmenü „Spickzettel ansehen“ zeigt den Systemteil der letzten Anfrage.
 - Ziel des Entwicklers: darf wie ein Mensch auch etwas verwechseln. Nur simuliert getestet.
+
+## 15.12.2026 – AIUIheinz-Companion: vergangene Vorhaben bleiben Erinnerungen
+- Nach der Nachfragefrist (14 Tage) oder wenn erledigt, zählt ein Vorhaben wie ein Fakt: Auswahl nach Stichwort, Gewicht, Datum. Vorher fiel es ganz weg. Abgesagte künftige Vorhaben gehen nicht mit. Nur simuliert getestet.
