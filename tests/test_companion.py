@@ -408,6 +408,14 @@ class CompanionPageTests(unittest.TestCase):
                              'Meines Gegenübers Auto', 'G-Punkt, 5 G Netz, 20 g Mehl, AG, [G1]'])
         self.check(ctx)
 
+    def test_memory_run_knows_the_basic_facts(self):
+        ctx, pg = self.page('/tools/companion/admin.html'); pg.wait_for_selector('.cp-taste')
+        r = pg.evaluate("""async () => { const m = await import('/tools/companion/mod/daten.js'); const g = await import('/tools/companion/mod/merken.js');
+            const c = m.neu('figur', 'F'); c.felder.vorgeschichte = 'Du hast Testperson im Park getroffen.';
+            return g.auftrag(c, [{ rolle: 'user', text: 'Hallo', zeit: 1 }], 'de')[1].content; }""")
+        self.assertIn('Du hast Testperson im Park getroffen.', r)
+        self.check(ctx)
+
     def test_temperature_and_thinking_are_sent_only_when_set(self):
         ctx, pg = self.page('/tools/companion/admin.html'); pg.wait_for_selector('.cp-taste')
         anfrage = "async()=>{const m=await import('/tools/companion/mod/daten.js'); return m.anfrage(Object.assign({}, m.finde(m.lesen(),'figur1'), {modell:'x/y'}))}"

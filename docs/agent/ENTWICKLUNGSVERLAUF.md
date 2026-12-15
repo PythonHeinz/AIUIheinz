@@ -2511,3 +2511,6 @@ Rückmeldung nach Handytest (Pixel, 03.12.):
 
 ## 15.12.2026 – AIUIheinz-Companion: Kürzel „G“ aus dem Gedächtnis
 - `mod/kuerzel.js` schreibt ein alleinstehendes „G“ in Zusammenfassung, Stand und Erinnerungen als „mein Gegenüber“ aus, beim Laden und nach jedem Gedächtnis-Lauf. Unterhaltungen bleiben unverändert. Nur simuliert getestet.
+
+## 15.12.2026 – AIUIheinz-Companion: Gedächtnis-Lauf kennt die Grundangaben
+- Kern, Vorgeschichte, Beziehung und Personen der Figur gehen als Hintergrund mit (getarnt wie im Chat), damit der Lauf Namen zuordnet. Nur simuliert getestet.
