@@ -11,6 +11,7 @@ import * as G from '../mod/merken.js';
 import { marken, tagIso } from '../mod/zeit.js';
 import * as TE from '../mod/termine.js';
 import * as ER from '../mod/erkennen.js';
+import * as NA from '../mod/nachholen.js';
 import { ics, dateiname as icsName } from '../mod/ics.js';
 import { verdacht, regie, abfrage, regieWissen } from '../mod/rahmen.js';
 
@@ -149,9 +150,36 @@ async function wieAntwort(speichern) {
     const w = wieOffen, text = speichern ? $('cp-wie-feld').value : '';
     await M.aendern((d) => { TE.rueckblick(M.finde(d, w.cid), w.tid, text, Date.now(), w.de); });
     wieOffen = null; $('cp-wie').classList.remove('open'); $('cp-scrim').classList.remove('open');
-    wieWars();      // mehrere verstrichene Termine werden nacheinander abgefragt
+    beimOeffnen();      // mehrere verstrichene Termine werden nacheinander abgefragt
     maleVerlauf(true);
 }
+/* Nachholnachrichten: beim Öffnen, nach „Wie war's?“ und bei Rückkehr in die Seite. Eine Anfrage; erst nach dem Dialog, nie neben einer laufenden Antwort. Fehler bleiben still. */
+const holt = new Set();
+async function nachholen(id) {
+    if (!id || holt.has(id) || wieOffen || laufend[id] || !P.onlineAllowed() || !P.getKey('openrouter')) return;
+    const d = M.lesen(), c = M.finde(d, id), liste = M.verlauf(id), p = NA.plan(c, liste, Date.now());
+    if (!p) return;
+    holt.add(id);
+    try {
+        const de = c.sprache === 'de' || (c.sprache !== 'en' && Heinz.lang === 'de'), tarn = tarnung(d.liste.flatMap((x) => x.personen.map((q) => q.name)));
+        const fenster = liste.slice(-VERLAUF), letzte = liste[liste.length - 1];
+        const messages = [{ role: 'system', content: tarn.verbergen(system(c, '', new Date(), Heinz.lang, [])) }]
+            .concat(fenster.map((m) => ({ role: m.rolle, content: tarn.verbergen(m.text) })))
+            .concat({ role: 'user', content: tarn.verbergen(NA.auftrag(c, p.zeiten, de)) });
+        const teil = M.anfrage(c);
+        teil.reasoning = { effort: 'none' }; teil.max_tokens = 800;
+        let r;
+        try { r = await senden(P, teil, messages, () => {}); }
+        catch (e) { if (!/reasoning/i.test(e.message)) throw e; delete teil.reasoning; r = await senden(P, teil, messages, () => {}); }
+        const texte = NA.auslesen(r.text, p.zeiten.length).map((x) => tarn.zeigen(x));
+        const jetzt = M.verlauf(id);      // inzwischen geschrieben oder neu begonnen: dann verwerfen
+        if (!texte.length || !jetzt.length || jetzt[jetzt.length - 1].zeit !== letzte.zeit || laufend[id]) return;
+        await M.aendern((dd) => { const x = M.finde(dd, id); if (x) x.nachholBis = Date.now(); });
+        await M.verlaufSetzen(id, jetzt.concat(NA.nachrichten(texte, p.zeiten, { modell: teil.model, anbieter: r.anbieter, zdr: !!(teil.provider && teil.provider.zdr) })));
+        if (gezeigt === id) maleVerlauf(true);
+    } catch (e) { /* still */ } finally { holt.delete(id); }
+}
+const beimOeffnen = () => { wieWars(); if (!wieOffen) { const [, c] = aktiv(); if (c) nachholen(c.id); } };
 const eroeffnet = new Set();
 /* Leere Unterhaltung mit „Erster Nachricht“: die Figur beginnt. Die Nachricht wird gespeichert und geht damit auch später als Verlauf mit. */
 function eroeffnen(c) {
@@ -280,7 +308,7 @@ async function antworten(id, ohneZdr) {
 /* Auslöser nach einer Pause: 15 Minuten ohne Nachricht, Seite in den Hintergrund oder frisch geöffnet; dann genügen G.RUHE neue Nachrichten. */
 const ruheZeit = {};
 function ruhe(id) { clearTimeout(ruheZeit[id]); ruheZeit[id] = setTimeout(() => merken(id, false, G.RUHE), 15 * 60e3); }
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && gezeigt) merken(gezeigt, false, G.RUHE); else if (document.visibilityState === 'visible') wieWars(); });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && gezeigt) merken(gezeigt, false, G.RUHE); else if (document.visibilityState === 'visible') beimOeffnen(); });
 async function abschicken() {
     const [, c] = aktiv();
     if (!c) return;
@@ -354,7 +382,7 @@ document.body.addEventListener('click', async (e) => {
     if (e.target.id === 'cp-scrim') { if (wieOffen) return; kalender(false); return blatt(false); }
     const b = e.target.closest('button');
     if (!b) return;
-    if (b.dataset.id) { await M.aendern((d) => { d.aktiv = b.dataset.id; }); male(); }
+    if (b.dataset.id) { await M.aendern((d) => { d.aktiv = b.dataset.id; }); male(); beimOeffnen(); }
     else if (b.id === 'cp-menu') blatt(true);
     else if (b.id === 'cp-kal-btn') { kalZustand.korr = ''; kalZustand.export = ''; kalender(true); }
     else if (b.id === 'cp-kal-zu') kalender(false);
@@ -468,4 +496,4 @@ Heinz.onLang(male);
 window.addEventListener('pageshow', male);
 { const [, c0] = aktiv(), l0 = c0 ? M.verlauf(c0.id) : []; if (c0 && l0.length && Date.now() - l0[l0.length - 1].zeit > 15 * 60e3) merken(c0.id, false, G.RUHE); }
 male();
-wieWars();
+beimOeffnen();

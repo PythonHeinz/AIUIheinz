@@ -365,7 +365,7 @@ class CompanionPageTests(unittest.TestCase):
         ctx, pg = self.chat_with_fake([(200, 'Na, wie war es?')])
         pg.evaluate("""async () => { const m = await import('/tools/companion/mod/daten.js'); const z = await import('/tools/companion/mod/zeit.js');
             const vor = Date.now() - 6 * 86400e3;
-            await m.aendern((d) => { const c = m.finde(d, 'figur1'); c.gedaechtnis.stand = 'Gegenueber: zu Hause';
+            await m.aendern((d) => { const c = m.finde(d, 'figur1'); c.schalter.meldet = false; c.gedaechtnis.stand = 'Gegenueber: zu Hause';
                 c.termine.push({ id: 't1', text: 'Kegeltour', ort: '', von: z.tagIso(vor + 86400e3) + 'T14:00', bis: z.tagIso(vor + 3 * 86400e3), status: 'bestaetigt', erstellt: vor, rueckblick: '', abgefragt: true }); });
             await m.verlaufSetzen('figur1', [{ rolle: 'user', text: 'Bin dann weg', zeit: vor }, { rolle: 'assistant', text: 'Viel Spass', zeit: vor + 1000 }]); }""")
         pg.reload(); pg.wait_for_selector('.cp-taste')
@@ -897,6 +897,48 @@ class CompanionPageTests(unittest.TestCase):
         self.assertEqual(r['filter'], [False, True, True]); self.assertEqual(r['ok'], '2026-12-20T19:00')
         self.assertIsNone(r['nein']); self.assertIsNone(r['ohne']); self.assertIsNone(r['alt']); self.assertIsNone(r['dopp']); self.assertIsNone(r['anker2'])
         self.assertEqual(r['lesen'], [{'termin': False}, None])
+        self.check(ctx)
+
+    def test_catch_up_logic_counts_times_and_silence(self):
+        ctx, pg = self.page('/tools/companion/admin.html'); pg.wait_for_selector('.cp-taste')
+        r = pg.evaluate("""async () => { const N = await import('/tools/companion/mod/nachholen.js'); const h = 3600e3, null0 = () => 0, fast1 = () => 0.999;
+            const jetzt = new Date(2026, 11, 16, 12, 0).getTime();
+            const c = { typ: 'figur', modell: 'x/y', schalter: { meldet: true }, regler: [{ key: 'haeufig', stufe: 3 }] };
+            const v = (zeit, rolle = 'user') => ({ zeit, rolle, text: 'x' });
+            const z = N.zeiten(jetzt - 3 * 86400e3, jetzt, 5);
+            return {
+                a: [N.anzahl(5 * h, 3, null0), N.anzahl(7 * h, 3, fast1), N.anzahl(30 * h, 3, null0), N.anzahl(30 * h, 3, fast1), N.anzahl(100 * h, 5, null0), N.anzahl(100 * h, 5, fast1), N.anzahl(100 * h, 1, fast1), N.anzahl(100 * h, 2, fast1)],
+                z: { n: z.length, auf: z.every((t, i) => i === 0 || t >= z[i - 1] + N.ABSTAND), tag: z.every((t) => !N.nacht(t)), rahmen: z.every((t) => t > jetzt - 3 * 86400e3 && t < jetzt) },
+                nachts: N.zeiten(new Date(2026, 11, 16, 23, 30).getTime(), new Date(2026, 11, 17, 6, 0).getTime(), 3).length,
+                p: [!!N.plan(c, [v(jetzt - 2 * h)], jetzt), !!N.plan(c, [v(jetzt - 30 * h)], jetzt, () => 0.5), !!N.plan(Object.assign({}, c, { typ: 'selbst' }), [v(jetzt - 30 * h)], jetzt), !!N.plan(Object.assign({}, c, { schalter: { meldet: false } }), [v(jetzt - 30 * h)], jetzt), !!N.plan(c, [], jetzt), !!N.plan(Object.assign({}, c, { nachholBis: jetzt - 2 * h }), [v(jetzt - 30 * h)], jetzt), !!N.plan(Object.assign({}, c, { nachholBis: jetzt - 8 * h }), [v(jetzt - 30 * h)], jetzt, () => 0.5),
+                    !!N.plan(c, [v(jetzt - 40 * h), v(jetzt - 39 * h, 'assistant'), v(jetzt - 38 * h, 'assistant'), v(jetzt - 37 * h, 'assistant')], jetzt)],
+                aus: [N.auslesen('Text {"nachrichten": ["Hi", " ", "Wie geht es dir?", "dritte"]} Ende', 2), N.auslesen('kein json', 2)],
+                nach: N.nachrichten(['a', 'b'], [5, 9]).map((m) => [m.rolle, m.zeit, m.nachhol]) };
+        }""")
+        self.assertEqual(r['a'], [0, 1, 1, 3, 2, 5, 1, 2]); self.assertEqual(r['z']['n'], 5)
+        self.assertTrue(r['z']['auf'] and r['z']['tag'] and r['z']['rahmen']); self.assertEqual(r['nachts'], 0)
+        self.assertEqual(r['p'], [False, True, False, False, False, False, True, False])
+        self.assertEqual(r['aus'], [['Hi', 'Wie geht es dir?'], []]); self.assertEqual(r['nach'], [['assistant', 5, True], ['assistant', 9, True]])
+        self.check(ctx)
+
+    def test_companion_writes_while_you_were_away(self):
+        ant = '{"nachrichten": ["Guten Morgen, ich war schon joggen.", "Mittags: Kaffee im Garten."]}'
+        ctx, pg = self.chat_with_fake([(200, ant)])
+        vor = "async () => { const m = await import('/tools/companion/mod/daten.js'); const j = Date.now(); await m.verlaufSetzen('figur1', [{ rolle: 'user', text: 'Bis später', zeit: j - 3 * 86400e3 }]); await m.aendern((d) => { m.finde(d, 'figur1').schalter.meldet = %s; }); return j; }"
+        pg.evaluate(vor % 'false'); pg.reload(); pg.wait_for_selector('.cp-taste'); pg.wait_for_timeout(700)
+        self.assertEqual(len(self.bodies), 0)        # Schalter aus: nichts
+        j = pg.evaluate(vor % 'true'); pg.reload()
+        pg.wait_for_function("document.querySelectorAll('.cp-blase.du').length >= 2"); pg.wait_for_timeout(300)
+        self.assertEqual(len(self.bodies), 1)
+        nachricht = self.bodies[0]['messages'][-1]['content']; self.assertIn('Write exactly', nachricht)
+        r = pg.evaluate("""async () => { const m = await import('/tools/companion/mod/daten.js'), N = await import('/tools/companion/mod/nachholen.js'); const v = m.verlauf('figur1');
+            return v.map((x) => [x.rolle, x.zeit, !!x.nachhol, N.nacht(x.zeit), x.text]); }""")
+        self.assertEqual(r[0][0], 'user'); self.assertGreaterEqual(len(r), 2)
+        for x in r[1:]:
+            self.assertEqual((x[0], x[2], x[3]), ('assistant', True, False)); self.assertGreater(x[1], r[0][1]); self.assertLess(x[1], j)
+        self.assertEqual(r[1][4], 'Guten Morgen, ich war schon joggen.')
+        pg.reload(); pg.wait_for_selector('.cp-taste'); pg.wait_for_timeout(700)
+        self.assertEqual(len(self.bodies), 1)        # nur einmal je Pause
         self.check(ctx)
 
     def test_chat_is_offline_until_allowed(self):
