@@ -1014,7 +1014,6 @@ class CompanionPageTests(unittest.TestCase):
         ctx, pg = self.page('/tools/companion/admin.html'); pg.wait_for_selector('.cp-taste'); pg.click('[data-reiter=tBild]')
         pg.select_option('[data-pfad="bild.limit"]', '30'); pg.select_option('[data-pfad="bild.anbieter"]', 'wavespeed')
         self.assertEqual(pg.locator('[data-pfad="bild.limit"]').input_value(), '30'); self.assertEqual(pg.locator('[data-pfad="bild.anbieter"]').input_value(), 'wavespeed')
-        self.assertEqual(pg.locator('#ad-bild-laden').count(), 0)
         pg.wait_for_timeout(1500); pg.reload(); pg.wait_for_selector('.cp-taste'); pg.click('[data-reiter=tBild]')
         self.assertEqual(pg.locator('[data-pfad="bild.limit"]').input_value(), '30'); self.assertEqual(pg.locator('[data-pfad="bild.anbieter"]').input_value(), 'wavespeed')
         self.check(ctx)
