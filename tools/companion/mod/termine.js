@@ -159,9 +159,13 @@ export function uhrAus(text) {
     let m = /\b(\d{1,2}):(\d{2})\s*(am|pm)?\b/.exec(s) || /\b(\d{1,2})(?:[.:](\d{2}))?\s*uhr\b/.exec(s), h, mi;
     if (m) { h = +m[1]; mi = +(m[2] || 0); if (m[3] === 'pm' && h < 12) h += 12; if (m[3] === 'am' && h === 12) h = 0; }
     else if ((m = /\b(\d{1,2})\s*(am|pm)\b/.exec(s))) { h = +m[1]; mi = 0; if (m[2] === 'pm' && h < 12) h += 12; if (m[2] === 'am' && h === 12) h = 0; }
+    else if (TAGESZEIT.test(s) && (m = /\bum\s+(\d{1,2})(?:[.:](\d{2}))?(?![\d.,:])/.exec(s))) { h = +m[1]; mi = +(m[2] || 0); }
     else return '';
+    /* „nachmittags“, „abends“ ohne am/pm: 1 bis 11 Uhr wird zur Abendhälfte */
+    if (h >= 1 && h <= 11 && !m[3] && /\b(nachmittag\w*|abend\w*|evening|afternoon|tonight|mittags|pm)\b/.test(s)) h += 12;
     return h < 24 && mi < 60 ? zwei(h) + ':' + zwei(mi) : '';
 }
+const TAGESZEIT = /\b(vormittag\w*|nachmittag\w*|abend\w*|morgens|mittags|nachts|afternoon|evening|morning)\b/;
 
 /* Datum (und Uhrzeit) aus einer Nachricht, gerechnet ab dem Zeitpunkt der Nachricht; '' wenn keines zu erkennen ist.
  * „Sonntag“ ist der nächste Sonntag nach dem Tag der Nachricht, auch wenn dieser ein Sonntag war; „heute“ steht nur, wo es genannt wird. */

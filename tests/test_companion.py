@@ -899,6 +899,25 @@ class CompanionPageTests(unittest.TestCase):
         self.assertEqual(r['lesen'], [{'termin': False}, None])
         self.check(ctx)
 
+    def test_spotting_reads_evening_hours_clean_titles_and_moves_instead_of_doubling(self):
+        ctx, pg = self.page('/tools/companion/admin.html'); pg.wait_for_selector('.cp-taste')
+        r = pg.evaluate("""async () => { const E = await import('/tools/companion/mod/erkennen.js'), T = await import('/tools/companion/mod/termine.js');
+            const z = new Date(2026, 11, 16, 10, 0).getTime(), anker = { zeit: z, rolle: 'assistant', text: 'x' };
+            const uhr = ['Sonntag Nachmittag um 5', 'Sonntag um 5 Uhr nachmittags', 'Sonntag abends um 8', 'Sonntag um 17 Uhr', 'Sonntag morgens um 7', 'Sonntag um 5'].map((t) => T.datumAus(t, z));
+            const alt = T.neu({ text: 'Spaziergang im Testpark', ort: 'Testpark', von: '2026-12-17T18:00' }, z); alt.status = 'bestaetigt';
+            const c = { name: 'F', termine: [alt] };
+            const dauer = [{ text: 'Du, ich muss den Termin leider verschieben' }, { text: 'Sonntag um 17 Uhr passt mir' }];
+            const mit = E.vorschlag(c, { termin: true, was: 'Spaziergang am Sonntag bestätigt', ort: 'Testpark', wann: 'Sonntag 17 Uhr' }, anker, z, dauer);
+            const ohne = E.vorschlag({ name: 'F', termine: [alt] }, { termin: true, was: 'Spaziergang', ort: 'Testpark', wann: 'Sonntag 17 Uhr' }, anker, z, [{ text: 'Sonntag 17 Uhr passt mir' }]);
+            const fremd = E.vorschlag({ name: 'F', termine: [alt] }, { termin: true, was: 'Kino', ort: 'Cinema', wann: 'Sonntag 17 Uhr' }, anker, z, dauer);
+            const tagGleich = E.vorschlag({ name: 'F', termine: [mit] }, { termin: true, was: 'Spaziergang', ort: 'Testpark', wann: 'Sonntag' }, { zeit: z + 9 }, z, dauer);
+            T.bestaetigen(c, (c.termine.push(mit), mit.id), {}, z);
+            return { uhr, titel: mit.text, ersetzt: mit.ersetzt === alt.id, ohne: ohne.ersetzt || null, fremd: fremd.ersetzt || null, tagGleich, alt: alt.status }; }""")
+        self.assertEqual(r['uhr'], ['2026-12-20T17:00', '2026-12-20T17:00', '2026-12-20T20:00', '2026-12-20T17:00', '2026-12-20T07:00', '2026-12-20'])
+        self.assertEqual(r['titel'], 'Spaziergang am Sonntag'); self.assertTrue(r['ersetzt'])
+        self.assertIsNone(r['ohne']); self.assertIsNone(r['fremd']); self.assertIsNone(r['tagGleich']); self.assertEqual(r['alt'], 'verschoben')
+        self.check(ctx)
+
     def test_catch_up_logic_counts_times_and_silence(self):
         ctx, pg = self.page('/tools/companion/admin.html'); pg.wait_for_selector('.cp-taste')
         r = pg.evaluate("""async () => { const N = await import('/tools/companion/mod/nachholen.js'); const h = 3600e3, null0 = () => 0, fast1 = () => 0.999;

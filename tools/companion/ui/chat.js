@@ -301,7 +301,7 @@ async function erkennen(id) {
         await M.aendern((dd) => {
             const x = M.finde(dd, id);
             if (!x || !M.verlauf(id).some((m) => m.zeit === anker.zeit)) return;
-            const v = ER.vorschlag(x, j, anker, Date.now());
+            const v = ER.vorschlag(x, j, anker, Date.now(), liste.slice(-ER.FENSTER));
             if (v) (x.termine = x.termine || []).push(v);
         });
         if (gezeigt === id) maleVerlauf(true);
