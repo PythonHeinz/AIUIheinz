@@ -27,7 +27,8 @@ Die Felder:
 - schalter: erfinden (darf Einzelheiten erfinden), schmollt, vergisst, meldet, bleibt, merkt (je true oder false; bleibt = drängt nicht zur Verabschiedung; merkt = führt das Gedächtnis selbst).
 - regler: je Regler eine stufe von 1 bis 5 und genau fünf saetze, einen je Stufe von 1 bis 5. Jeder Satz ist eine klare Verhaltensanweisung in der Du-Form. Regler: zurueck (1 zurückhaltend, 5 anhimmelnd), frech (1 sanft, 5 frech), albern (1 ernst, 5 albern), eigen (1 nachgiebig, 5 eigensinnig), schmollen (1 gelassen, 5 schmollend), laenge (1 kurze, 5 lange Nachrichten), haeufig (1 meldet sich selten, 5 oft), vergesslich (1 merkt sich alles, 5 vergisst), emojis (1 keine, 5 viele), dialekt (1 Hochdeutsch, 5 starker Dialekt).
 - eigene_regler: nur wenn mir etwas Zusätzliches wichtig ist; name, stufe, saetze (fünf).
-- bild.aussehen: kurze englische Beschreibung des Aussehens für Bilder (Gesicht, Haare, Körperbau, Besonderheiten wie ein Rollstuhl mit Farbe). Sie darf der Personenbeschreibung nicht widersprechen, Farben und Merkmale müssen in beiden gleich sein.
+- bild.aussehen: kurze englische Beschreibung des Aussehens für Bilder (Gesicht, Haare, Körperbau, bleibende körperliche Merkmale). Hilfsmittel wie Rollstuhl, Krücken oder Prothese gehören nicht hinein. Sie darf der Personenbeschreibung nicht widersprechen, Farben und Merkmale müssen in beiden gleich sein.
+- bild.hinweise: Bildhinweise für die Szene, ein englischer Satz je Zeile, mit Angabe, wann er passt (zum Beispiel Hilfsmittel mit Farbe, Haltungen, die möglich sind, feste Wendungen für ein LoRA).
 
 Das Format:
 \`\`\`json
@@ -116,7 +117,7 @@ export function ausgeben(c, ohneGedaechtnis) {
         wissen: c.wissen.filter((w) => w.text), personen: c.personen, schalter: c.schalter,
         regler: Object.fromEntries(c.regler.filter((r) => r.key).map((r) => [r.key, stufen(r)])),
         eigene_regler: c.regler.filter((r) => !r.key).map((r) => Object.assign({ name: r.name }, stufen(r))),
-        bild: { aussehen: (c.bild && c.bild.aussehen) || '' }
+        bild: { aussehen: (c.bild && c.bild.aussehen) || '', hinweise: (c.bild && c.bild.hinweise) || '' }
     };
     if (!ohneGedaechtnis) o.gedaechtnis = c.gedaechtnis;
     return JSON.stringify(o, null, ohneGedaechtnis ? 0 : 1);
@@ -128,7 +129,8 @@ export function uebernehmen(c, j) {
     Object.entries(obj(j.felder)).forEach(([k, v]) => { if (txt(v)) c.felder[k] = txt(v); });
     Object.keys(c.woche).forEach((d) => { if (txt(obj(j.woche)[d])) c.woche[d] = txt(obj(j.woche)[d]); });
     if (txt(j.wochenplan)) c.wochenplan = txt(j.wochenplan);
-    if (txt(obj(j.bild).aussehen) && c.bild) c.bild.aussehen = txt(obj(j.bild).aussehen);      // Auslösewort, LoRA-Adresse, Modell und Anbieter bleiben unberührt und stehen nie in der Kopie
+    if (txt(obj(j.bild).aussehen) && c.bild) c.bild.aussehen = txt(obj(j.bild).aussehen);
+    if (txt(obj(j.bild).hinweise) && c.bild) c.bild.hinweise = txt(obj(j.bild).hinweise);      // Auslösewort, LoRA-Adresse, Modell und Anbieter bleiben unberührt und stehen nie in der Kopie
     const g = obj(j.gedaechtnis);
     [['boegen', ['titel', 'stand', 'weiter'], 'titel'], ['wissen', ['titel', 'text', 'immer'], 'text'], ['personen', ['name', 'rolle', 'notiz'], 'name']].forEach(([k, f, voll]) => { const l = liste(j[k], f, voll); if (l.length) c[k] = l; });
     const eintraege = liste(g.eintraege, ['art', 'datum', 'bis', 'text', 'stich', 'gewicht', 'frei', 'erledigt', 'veraltet'], 'text').map((e) => Object.assign(e, { art: ['album', 'vorhaben'].includes(e.art) ? e.art : 'fakt', gewicht: String(stufe(e.gewicht)) }));

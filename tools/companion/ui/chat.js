@@ -293,7 +293,7 @@ async function bildMachen(id, szene, nachholen, ersatz) {
     try {
         if (!ws) r = await P.generate('openrouter', { model: modell, prompt: tarn.verbergen(a.prompt), aspect: '3:4' });
         else if (nachholen) r = await P.generate('wavespeed', { jobId: nachholen.jobId });
-        else r = await P.generate('wavespeed', { model: modell, prompt: tarn.verbergen(a.prompt), aspect: '3:4', loras: a.lora ? [{ path: a.lora.name, scale: a.lora.staerke }] : [] });
+        else r = await P.generate('wavespeed', { model: modell, prompt: tarn.verbergen(a.prompt), aspect: '3:4', loras: a.lora ? [{ path: a.lora.name, scale: a.lora.staerke }] : [], seed: Math.floor(Math.random() * 2147483647) });
     } catch (e) { if (e && e.jobId) e.nachholen = { jobId: e.jobId, szene, prompt }; throw e; }
     const b = r.images[0], blob = b.data ? await (await fetch('data:' + (b.mime || 'image/png') + ';base64,' + b.data)).blob() : await (await fetch(b.url)).blob();
     const bid = await B.ablegen(blob);
@@ -403,7 +403,7 @@ async function antworten(id, ohneZdr) {
     spick[id] = { text: messages[0].content, n: fenster.length };
     for (const [nr, m] of fenster.entries()) {
         let content = vorsatz[nr] + tarn.verbergen(m.erzeugt ? t('bgSzene', { s: m.szene || '' }) : m.text);
-        if (nr === fenster.length - 1 && foto) content += regieFoto(de);
+        if (nr === fenster.length - 1 && foto) content += tarn.verbergen(regieFoto(de, { hinweise: c.bild.hinweise, vorher: liste.filter((x) => x.erzeugt && x.szene).slice(-3).map((x) => x.szene) }));
         if (nr === fenster.length - 1 && m.rolle === 'user' && c.typ !== 'selbst' && verdacht(m.text)) content += regie(de);
         else if (nr === fenster.length - 1 && m.rolle === 'user' && c.typ !== 'selbst' && abfrage(fenster.filter((x) => x.rolle === 'user').map((x) => x.text))) content += regieWissen(de);
         if (m.bilder && m.bilder.length && !m.erzeugt) {
@@ -421,7 +421,7 @@ async function antworten(id, ohneZdr) {
             if (teile.text || !foto) await fertig(tarn.zeigen(teile.text), r.anbieter);
             if (foto) {
                 l.text = t('bgArbeit'); maleVerlauf();
-                const szene = tarn.zeigen(teile.szene) || FOTO_STANDARD;
+                const szene = BP.ohneHandy(tarn.zeigen(teile.szene), liste[liste.length - 1].text) || FOTO_STANDARD;
                 try { await bildMachen(id, szene); }
                 catch (er) { offen[id] = { art: 'foto', meldung: t('bgFehler', { e: er.message || String(er) }), nachholen: er.nachholen, szene }; }
             }

@@ -1105,7 +1105,7 @@ class CompanionPageTests(unittest.TestCase):
             const c = m.neu('figur', 'Test'); c.bild.aussehen = 'woman, black wheelchair'; c.bild.lora = 'https://x.test/l.safetensors'; c.bild.anbieter = 'wavespeed';
             const j = JSON.parse(V.ausgeben(c)); const d = m.neu('figur', 'Zwei'); d.bild.lora = 'bleibt'; V.uebernehmen(d, { bild: { aussehen: 'woman, pink wheelchair', ausloeser: 'trg' } });
             return [j.bild, d.bild.aussehen, d.bild.ausloeser || '', d.bild.lora, V.ANWEISUNG.includes('bild.aussehen')]; }""")
-        self.assertEqual(r, [{'aussehen': 'woman, black wheelchair'}, 'woman, pink wheelchair', '', 'bleibt', True])
+        self.assertEqual(r, [{'aussehen': 'woman, black wheelchair', 'hinweise': ''}, 'woman, pink wheelchair', '', 'bleibt', True])
         k = pg.evaluate("""async () => { const V = await import('/tools/companion/mod/vorlage.js'), m = await import('/tools/companion/mod/daten.js');
             const c = m.neu('figur', 'Test'); c.gedaechtnis.zusammenfassung = 'GEDAECHTNIS'; c.bild.aussehen = 'x';
             const voll = V.ausgeben(c), kurz = V.ausgeben(c, true), ks = Object.keys(JSON.parse(voll));
@@ -1173,7 +1173,7 @@ class CompanionPageTests(unittest.TestCase):
         self.assertIn('Klar, hier bin ich!', verlauf); self.assertNotIn('FOTO', verlauf); self.assertNotIn('balcony', verlauf)
         self.assertIn('FOTO: ', self.bodies[0]['messages'][-1]['content'])
         self.assertEqual(len(self.images), 1)
-        self.assertEqual(self.images[0]['prompt'], 'rothaarige Frau, 30, selfie on a balcony in the evening light, smiling')
+        self.assertEqual(self.images[0]['prompt'], 'rothaarige Frau, 30, portrait photo on a balcony in the evening light, smiling')
         self.assertEqual(pg.get_attribute('#cp-foto', 'aria-pressed'), 'false')
         # der Schalter gilt nur für diese eine Nachricht: die nächste Antwort bleibt Text, und das Textmodell sieht das Foto nur als Satz
         pg.fill('#cp-text', 'Danke!'); pg.click('#cp-senden')
@@ -1191,7 +1191,7 @@ class CompanionPageTests(unittest.TestCase):
             for wort in ('FOTO: ', 'very thin', 'seen from above', 'soles not visible'):
                 self.assertIn(wort, t)
         self.assertIn('weiter Ausschnitt', reg[0]); self.assertIn('usual frame is wide', reg[1])
-        self.assertIn('close-up of', reg[0]); self.assertIn('close-up of', reg[1]); self.assertIn('kein Selfie', reg[0]); self.assertIn('no selfie', reg[1])
+        self.assertIn('close-up of', reg[0]); self.assertIn('close-up of', reg[1]); self.assertIn('kein Gesicht', reg[0]); self.assertIn('no face', reg[1])
         # Detailwunsch: kein festes Aussehen im Prompt, sonst kommt die ganze Person ins Bild
         an = pg.evaluate("""async () => { const B = await import('/tools/companion/mod/bildplan.js'); const c = { typ: 'figur', bild: { an: true, ausloeser: 'TRG', aussehen: 'tall woman, long hair', staerke: '0.8', lora: '' } };
             return [B.anfrage(c, 'close-up of my foot in a sandal').prompt, B.anfrage(c, 'sitting in a cafe').prompt]; }""")
@@ -1204,6 +1204,24 @@ class CompanionPageTests(unittest.TestCase):
         pg.click('#cp-foto'); pg.wait_for_selector('#cp-stoerung')
         self.assertIn('No photo possible', pg.inner_text('#cp-stoerung')); self.assertIn('image model', pg.inner_text('#cp-stoerung'))
         self.outside = [u for u in self.outside if u != 'https://openrouter.ai/api/v1/images']
+        self.check(ctx)
+
+    def test_scene_direction_aids_phone_variety_and_notes(self):
+        ctx, pg = self.chat_with_fake([])
+        r = pg.evaluate("""async () => { const B = await import('/tools/companion/mod/bildplan.js'), R = await import('/tools/companion/mod/rahmen.js');
+            const c = { typ: 'figur', bild: { an: true, ausloeser: '', aussehen: 'woman with red hair and a black wheelchair, green eyes; prosthetic leg', staerke: '0.8', lora: '' } };
+            return { prompt: B.anfrage(c, 'on a bench, walking with forearm crutches').prompt, weg: B.festes(c.bild.aussehen).weg,
+                ohne: B.ohneHandy('selfie taken with a smartphone, in a cafe, holding her phone, wearing headphones', 'Foto?'),
+                mit: B.ohneHandy('mirror selfie with her phone', 'Schick ein Spiegelfoto'), std: B.ohneHandy(R.FOTO_STANDARD, ''), std0: R.FOTO_STANDARD,
+                regie: R.regieFoto(true, { hinweise: 'her residual limb is covered by her skirt', vorher: ['on the sofa', 'at the window'] }), leer: R.regieFoto(false) }; }""")
+        self.assertEqual(r['prompt'], 'woman with red hair, green eyes, on a bench, walking with forearm crutches')     # Hilfsmittel nur aus der Szene
+        self.assertEqual(r['weg'], ['and a black wheelchair', 'prosthetic leg'])
+        self.assertNotIn('phone,', r['ohne'] + ','); self.assertNotIn('selfie', r['ohne']); self.assertIn('headphones', r['ohne']); self.assertIn('cafe', r['ohne'])
+        self.assertEqual(r['mit'], 'mirror selfie with her phone')
+        self.assertNotIn('phone', r['std0']); self.assertNotIn('selfie', r['std0'])
+        for wort in ('her residual limb is covered by her skirt', 'on the sofa', 'at the window', 'Rollstuhl', 'deutlich'):
+            self.assertIn(wort, r['regie'])
+        self.assertTrue(r['regie'].endswith('⟩')); self.assertNotIn('Your last photos', r['leer'])
         self.check(ctx)
 
     def test_wavespeed_photo_uses_lora_model_and_fetches_a_late_result(self):
@@ -1255,6 +1273,7 @@ class CompanionPageTests(unittest.TestCase):
         self.assertEqual(post['loras'], [{'path': 'https://civitai.com/api/download/models/1?fileId=2', 'scale': 0.8}])
         self.assertTrue(post['prompt'].startswith('rothaarige Frau, 30, standing at the sea'), post['prompt'])
         self.assertEqual(self.ws_auth[0], 'Bearer WSKEY')
+        self.assertIsInstance(post['seed'], int)
         self.assertIn('~0.025 USD', pg.inner_text('#cp-verlauf'))
         # Foto 2 ohne LoRA: Anbieter lehnt ab, die Meldung bietet „Ergebnis nachholen“ an; der Klick holt das Bild ohne neuen Auftrag
         pg.evaluate("async () => { const m = await import('/tools/companion/mod/daten.js'); await m.aendern((d) => { m.finde(d, 'figur1').bild.lora = ''; }); }")

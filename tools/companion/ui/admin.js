@@ -113,7 +113,8 @@ const SEITEN = {
         (BP.anbieter(c) === 'wavespeed' ? wahl(c, 'bild.bildmodell', t('bildBM'), BP.BILDMODELLE.map((v) => [v, v.toUpperCase()])) + '<small class="help">' + t('bildBMH') + (!P.onlineAllowed() || !P.getKey('wavespeed') ? ' ' + t('bildWsKein') : '') + '</small>' + '<details class="cp-ersatz"' + (bildStand || bildModelle.length ? ' open' : '') + '><summary>' + t('bildErsatzKopf') + '</summary>' + bildWahl(c, 'bildErsatzModell', 'bildErsatzH') + '</details>' : bildWahl(c, 'bildModell', 'bildModellH')) +
         wahl(c, 'bild.limit', t('bildLimit'), ['3', '10', '30'].map((v) => [v, v])) + '<small class="help">' + t('bildLimitH') + '</small>' +
         zeile(c, 'bild.lora', t('bildLora'), t('bildLoraH')) + wahl(c, 'bild.staerke', t('bildStaerke'), BP.STAERKE.map((v) => [v, v])) + '<small class="help">' + t('bildStaerkeH') + '</small>' +
-        zeile(c, 'bild.ausloeser', t('bildAusloeser'), t('bildAusloeserH')) + feld(c, 'bild.aussehen', t('bildAussehen'), t('bildAussehenH'))
+        zeile(c, 'bild.ausloeser', t('bildAusloeser'), t('bildAusloeserH')) + feld(c, 'bild.aussehen', t('bildAussehen'), t('bildAussehenH')) + (BP.festes(c.bild.aussehen).weg.length ? '<div class="notice warn" id="ad-hilfsmittel"><span>' + esc(t('bildWeg', { x: BP.festes(c.bild.aussehen).weg.join(', ') })) + '</span></div>' : '') +
+        feld(c, 'bild.hinweise', t('bildHinweise'), t('bildHinweiseH'))
 };
 
 const NEU = {
