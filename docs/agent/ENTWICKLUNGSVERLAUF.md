@@ -2627,3 +2627,4 @@ Nachtrag 16.12.2026 (Handytest Bild 3): Der Prompt steht nicht mehr unter dem Bi
 - Abwechslung: Die letzten drei Szenen gehen mit (Ort oder Haltung deutlich anders), WaveSpeed bekommt je Bild einen zufälligen Seed.
 - Neues Feld je Person „Bildhinweise für die Szene“ (Admin › Bilder, auch in „Person kopieren“); darf Sätze für das LoRA und Regeln enthalten.
 - test_companion 73 grün. `run_all.sh`: rot in test_wissen und test_portierung auch ohne die Änderung; test_server, test_modelle und ein Fall in test_pages fielen im Gesamtlauf um und liefen einzeln durch (test_modelle wackelt). Nur simuliert, am Handy offen.
+- Handytest 17.12. (Entwickler): Bild-Regie funktioniert (Hilfsmittel nach Bildhinweis, kein Smartphone). Stehend auf Anhieb richtig; sitzend und liegend stellte MOSS den Körper mehrfach falsch dar, richtig erst nach Ergänzungen an Aussehen und Bildhinweisen. Bildhinweise auf Englisch schreiben (Entwickler).
