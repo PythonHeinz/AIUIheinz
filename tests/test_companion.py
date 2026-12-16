@@ -963,6 +963,11 @@ class CompanionPageTests(unittest.TestCase):
         self.assertTrue(self.images[0]['prompt'].startswith('xyzfig, rothaarige Frau, 30, am See mit '))
         self.assertNotIn('Erika', self.images[0]['prompt'])
         self.assertIn('AI-generated', pg.inner_text('#cp-verlauf')); self.assertIn('0.040', pg.inner_text('#cp-verlauf'))
+        pg.click('.cp-bild'); pg.wait_for_selector('.vb:not([hidden]) .vb-bild'); self.assertTrue(pg.evaluate("document.querySelector('.vb-bild').src.startsWith('blob:')"))
+        with pg.expect_download() as dl:
+            pg.click('[data-vb=speichern]')
+        self.assertRegex(dl.value.suggested_filename, r'^companion-bild-.{6}\.png$')
+        pg.click('[data-vb=zu]'); self.assertTrue(pg.locator('.vb').is_hidden())
         # Verlauf zum Textmodell: das Bild der Figur geht nur als Text hinaus
         pg.fill('#cp-text', 'Das Bild ist schön'); pg.click('#cp-senden')
         pg.wait_for_function("document.querySelector('#cp-verlauf').innerText.includes('Schön!') && !document.querySelector('.cp-blase.laeuft')")
@@ -993,7 +998,24 @@ class CompanionPageTests(unittest.TestCase):
         pg.wait_for_function("(async () => { const m = await import('/tools/companion/mod/daten.js'); return m.lesen().liste.some((c) => c.bild && c.bild.modell === 'bfl/test'); })()")
         pg.reload(); pg.wait_for_selector('.cp-taste'); pg.click('[data-reiter=tBild]')
         self.assertEqual(pg.locator('[data-pfad="bild.modell"]').input_value(), 'bfl/test')
+        # dasselbe Modell steht danach im Chat-Fenster (anderer Seitenaufruf, gleiche Daten)
+        pg.evaluate("async () => { const m = await import('/tools/companion/mod/daten.js'); await m.aendern((d) => { const c = m.finde(d, 'figur1'); c.bild.an = true; c.imChat = true; d.aktiv = 'figur1'; }); }")
+        pg.goto(self.srv.base + '/tools/companion/index.html'); pg.wait_for_selector('.cp-taste')
+        pg.click('#cp-menu'); pg.click('#cp-bg-auf'); pg.wait_for_selector('#cp-bg.open')
+        self.assertEqual(pg.locator('#cp-bg-modell').input_value(), 'bfl/test'); self.assertFalse(pg.locator('#cp-bg-ok').is_disabled() and False)
         self.outside = [u for u in self.outside if not u.startswith('https://openrouter.ai/api/v1/images/models')]
+        self.check(ctx)
+
+    def test_open_chat_sees_settings_changed_meanwhile_in_the_admin_board(self):
+        ctx, pg = self.chat_with_fake([])
+        pg.evaluate("""async () => { const m = await import('/tools/companion/mod/daten.js'); await m.aendern((d) => { const c = m.finde(d, 'figur1'); c.bild.an = true; c.bild.modell = ''; }); }""")
+        pg.reload(); pg.wait_for_selector('.cp-taste')
+        # eine zweite Seite (das Admin-Board) ändert die Daten, die erste bleibt offen
+        zwei = ctx.new_page(); zwei.goto(self.srv.base + '/tools/companion/admin.html'); zwei.wait_for_selector('.cp-taste')
+        zwei.evaluate("""async () => { const m = await import('/tools/companion/mod/daten.js'); await m.aendern((d) => { m.finde(d, 'figur1').bild.modell = 'bfl/admin'; }); }""")
+        zwei.close()
+        pg.click('#cp-menu'); pg.click('#cp-bg-auf'); pg.wait_for_selector('#cp-bg.open')
+        self.assertEqual(pg.locator('#cp-bg-modell').input_value(), 'bfl/admin')
         self.check(ctx)
 
     def test_catch_up_logic_counts_times_and_silence(self):

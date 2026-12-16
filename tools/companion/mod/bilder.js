@@ -35,6 +35,7 @@ export async function ablegen(blob) {
     return id;
 }
 export const loeschen = async (ids) => { for (const id of ids) await tx('readwrite', (s) => s.delete(id)); };
+export const holen = (id) => tx('readonly', (s) => s.get(id));
 export async function dataUrl(id) {
     const blob = await tx('readonly', (s) => s.get(id));
     if (!blob) return '';

@@ -8,6 +8,7 @@ import { senden, anbieterListe } from '../mod/senden.js';
 import { baueAnhang } from '../../../lib/shared/bild.js';
 import * as B from '../mod/bilder.js';
 import * as BP from '../mod/bildplan.js';
+import { installiere as vollbildInstallieren } from './vollbild.js';
 import * as G from '../mod/merken.js';
 import { marken, tagIso } from '../mod/zeit.js';
 import * as TE from '../mod/termine.js';
@@ -35,6 +36,7 @@ let gezeigt = '';
 
 Heinz.ringLogo($('cp-logo'));
 await M.start();
+vollbildInstallieren();
 const anhang = baueAnhang({
     PV: P, sprache: () => Heinz.lang, knopf: $('cp-plus'), leiste: $('cp-thumbs'), hinweis: $('cp-bildfrage'),
     wohin: () => { const c = aktiv()[1]; return { provider: 'openrouter', model: (c && c.modell) || '', zeichen: $('cp-text').value.length }; }
@@ -242,12 +244,13 @@ const bg = { laeuft: false, text: '', modelle: [] };
 /* Ist bei der Person noch kein Bildmodell eingetragen, gilt das im Heinz Dashboard zugeordnete, sofern es von OpenRouter kommt. */
 function dashboardModell() { try { const w = JSON.parse(localStorage.getItem('heinz_gen')) || {}; return w.provider === 'openrouter' && typeof w.model === 'string' ? w.model : ''; } catch (e) { return ''; } }
 async function bgBlatt(auf) {
-    $('cp-bg').classList.toggle('open', auf); $('cp-scrim').classList.toggle('open', auf);
-    if (!auf) return;
+    if (!auf) { $('cp-bg').classList.remove('open'); $('cp-scrim').classList.remove('open'); return; }
+    await M.neuLesen();       // das Admin-Board kann das Bildmodell inzwischen geändert haben
     blatt(false); $('cp-bg-feld').value = ''; bg.text = '';
     const [, c] = aktiv(), vom = dashboardModell();
     if (c && c.bild && !String(c.bild.modell || '').trim() && vom) await M.aendern((d) => { M.finde(d, c.id).bild.modell = vom; });
     maleBg();
+    $('cp-bg').classList.add('open'); $('cp-scrim').classList.add('open');
 }
 function bgGrund(c) {
     const g = BP.grund(c, M.verlauf(c.id), Date.now());
@@ -400,7 +403,7 @@ async function antworten(id, ohneZdr) {
 /* Auslöser nach einer Pause: 15 Minuten ohne Nachricht, Seite in den Hintergrund oder frisch geöffnet; dann genügen G.RUHE neue Nachrichten. */
 const ruheZeit = {};
 function ruhe(id) { clearTimeout(ruheZeit[id]); ruheZeit[id] = setTimeout(() => merken(id, false, G.RUHE), 15 * 60e3); }
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && gezeigt) merken(gezeigt, false, G.RUHE); else if (document.visibilityState === 'visible') beimOeffnen(); });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && gezeigt) merken(gezeigt, false, G.RUHE); else if (document.visibilityState === 'visible') M.neuLesen().then(() => { male(); beimOeffnen(); }); });
 async function abschicken() {
     const [, c] = aktiv();
     if (!c) return;
@@ -626,7 +629,7 @@ $('cp-text').addEventListener('input', () => { hoehe(); merke(); });
 function passe() { if (window.visualViewport) document.documentElement.style.setProperty('--appH', Math.round(visualViewport.height * visualViewport.scale) + 'px'); }
 if (window.visualViewport) { visualViewport.addEventListener('resize', passe); visualViewport.addEventListener('scroll', passe); } passe();
 Heinz.onLang(male);
-window.addEventListener('pageshow', male);
+window.addEventListener('pageshow', () => { M.neuLesen().then(male); });
 { const [, c0] = aktiv(), l0 = c0 ? M.verlauf(c0.id) : []; if (c0 && l0.length && Date.now() - l0[l0.length - 1].zeit > 15 * 60e3) merken(c0.id, false, G.RUHE); }
 male();
 beimOeffnen();

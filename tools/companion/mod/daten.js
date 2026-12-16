@@ -100,6 +100,9 @@ export async function vergessen(id) {
     await aendern((d) => { finde(d, id).gedaechtnis = { zusammenfassung: '', chronik: [], eintraege: [] }; });
 }
 
+/* Die Daten dieser Seite neu aus dem Speicher holen: das Admin-Board (andere Seite) kann sie inzwischen geändert haben. */
+export const neuLesen = () => HeinzStore.reload(KEY);
+
 export function lesen() {
     const d = HeinzStore.get(KEY, null);
     if (d && Array.isArray(d.liste) && d.liste.length) return d;

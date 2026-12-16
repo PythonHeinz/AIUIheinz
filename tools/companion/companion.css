@@ -119,3 +119,4 @@
 .cp-treffer { padding: 8px 0; border-bottom: 1px solid var(--ol); font-size: .85rem; word-break: break-word; }
 .cp-treffer small { color: var(--sub); }
 #cp-vl .inp { width: 100%; box-sizing: border-box; }
+.cp-bild[data-bild] { cursor: pointer; }
