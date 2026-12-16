@@ -47,3 +47,6 @@ Angelegt 16.12.2026. **Kein Auftrag**, sondern ein Änderungswunsch am Fundament
 - **Praxis:** Ein Amputations-LoRA wirkt auch auf andere Motive (bei einer Rollstuhlfahrerin fehlten damit Arme und ein Bein). Deshalb je Figur einstellbar und bei Figuren ohne passende Besonderheit leer lassen.
 - **Kleine Änderung im Strang Companion (kein Fundament, folgt nach dem Adapter):** `regieFoto` ergänzt einen Satz, dass die Person immer im Bild sein soll (ganze Gestalt, weiter Ausschnitt), weil Bildmodelle bei Körperteil-Motiven sonst zur Nahaufnahme ohne Person neigen.
 - **Reihenfolge der Prüfung vor dem Bau:** (1) CORS-Test Aufruf aus dem Browser und Laden der Ausgabe-URL, sonst Durchreicher in `server.py`; (2) Adapter `wavespeed` mit Abfrageschleife, Kosten aus der Antwort oder Festpreis aus einer Preisliste; (3) Schlüsselfeld und Anbieterauswahl im Heinz Dashboard; (4) Felder im Admin der Companions; (5) Tests mit simuliertem Server. Echte Aufrufe laufen nur vom Gerät des Entwicklers.
+
+## 7 Entscheidung Root 16.12.2026 (Entwickler)
+Zugestimmt. Der Vorschlag aus 3, 5 und 6 wird als Auftrag gebaut: `docs/agent/AUFTRAG_Bild_LoRA.md` (Strang AIUIheinz-BildLoRA, Fundament-Strang, zuerst CORS-Prüfung). Der Strang Companion baut bis zum Abschluss von dessen Schritt 2 nichts am Adapter und setzt danach `bildmodell`, LoRA je Figur und den Chat-Knopf um.
