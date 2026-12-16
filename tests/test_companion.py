@@ -965,6 +965,9 @@ class CompanionPageTests(unittest.TestCase):
         self.assertIn('AI-generated', pg.inner_text('#cp-verlauf')); self.assertIn('0.040', pg.inner_text('#cp-verlauf'))
         pg.click('.cp-bild'); pg.wait_for_selector('.vb:not([hidden]) .vb-bild'); self.assertTrue(pg.evaluate("document.querySelector('.vb-bild').src.startsWith('blob:')"))
         self.assertTrue(pg.locator('.vb-prompt').inner_text().startswith('xyzfig, rothaarige Frau, 30, am See mit Erika'))
+        h1 = pg.evaluate("document.querySelector('.vb-prompt').offsetHeight"); self.assertLess(h1, 40)      # zu: eine Zeile
+        pg.click('.vb-prompt'); self.assertTrue(pg.evaluate("document.querySelector('.vb-prompt').classList.contains('auf')"))
+        pg.click('.vb-prompt'); self.assertFalse(pg.evaluate("document.querySelector('.vb-prompt').classList.contains('auf')"))
         with pg.expect_download() as dl:
             pg.click('[data-vb=speichern]')
         self.assertRegex(dl.value.suggested_filename, r'^companion-bild-.{6}\.png$')

@@ -2574,3 +2574,4 @@ Nachtrag 16.12.2026 (Handytest Bild 3): Der Prompt steht nicht mehr unter dem Bi
 - Die Person tut nie etwas ungefragt; Absicht erkennt nicht der Code, sondern der Schalter. Beschreibung ist frei, also auch Fotos von Orten möglich; erster Zuschnitt sind Selfies.
 - Nicht gebaut: Porträt als Referenzbild bei späteren Prompts (bräuchte Bildeingabe in `P.generate` für OpenRouter, Fundament).
 - Test: `test_photo_switch_makes_the_person_answer_and_send_a_photo`; 60 Tests grün. Nur simuliert getestet.
+- Nachtrag: Prompt im Vollbild jetzt eine Zeile (abgeschnitten); Antippen klappt ihn auf, nochmal Antippen zu. Kopieren-Knopf bleibt. Test erweitert. Handy-Rückmeldung: Foto-Workflow passt zur Antwort (Küche, Einkochen), Amputation im Bild noch unzuverlässig (LoRA später).

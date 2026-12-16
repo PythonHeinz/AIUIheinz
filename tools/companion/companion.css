@@ -121,4 +121,6 @@
 #cp-vl .inp { width: 100%; box-sizing: border-box; }
 .cp-bild[data-bild] { cursor: pointer; }
 .vb-prompt { position: absolute; left: 14px; right: 14px; bottom: 84px; max-height: 32%; overflow: auto; padding: 10px 12px; border-radius: 12px; background: rgba(20,20,24,.82); color: #e8e8ea; font-size: .82rem; line-height: 1.35; user-select: text; -webkit-user-select: text; }
+.vb-prompt { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; max-height: none; }
+.vb-prompt.auf { white-space: normal; overflow: auto; max-height: 32%; text-overflow: clip; }
 .vb-prompt[hidden] { display: none; }

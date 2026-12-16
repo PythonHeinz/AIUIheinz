@@ -29,7 +29,7 @@ function bauen() {
     document.body.appendChild(wurzel);
     wurzel.addEventListener('click', (ev) => {
         const b = ev.target.closest && ev.target.closest('[data-vb]');
-        if (!b) { if (ev.target === wurzel || ev.target.classList.contains('vb-bild')) zu(); return; }
+        if (!b) { if (ev.target.classList.contains('vb-prompt')) { ev.target.classList.toggle('auf'); return; } if (ev.target === wurzel || ev.target.classList.contains('vb-bild')) zu(); return; }
         const was = b.getAttribute('data-vb');
         if (was === 'zu') zu(); else if (was === 'kopieren') { if (aktuell && aktuell.text) Heinz.copy(aktuell.text); }
         else if (was === 'speichern') speichern(); else if (was === 'teilen') teilen();
@@ -43,7 +43,7 @@ export function installiere(holeText) {
         const id = im.getAttribute('data-bild'), blob = await B.holen(id); if (!blob) return;
         bauen(); aktuell = { id, blob, text: textFuer(id) }; url = URL.createObjectURL(blob);
         wurzel.querySelector('.vb-bild').src = url;
-        const pr = wurzel.querySelector('.vb-prompt'); pr.textContent = aktuell.text; pr.hidden = !aktuell.text; wurzel.querySelector('[data-vb=kopieren]').hidden = !aktuell.text;
+        const pr = wurzel.querySelector('.vb-prompt'); pr.textContent = aktuell.text; pr.classList.remove('auf'); pr.hidden = !aktuell.text; wurzel.querySelector('[data-vb=kopieren]').hidden = !aktuell.text;
         wurzel.querySelector('[data-vb=teilen]').hidden = !(navigator.canShare && navigator.share);
         wurzel.hidden = false; document.body.classList.add('vb-offen');
     });
