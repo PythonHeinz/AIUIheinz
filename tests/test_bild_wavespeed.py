@@ -132,6 +132,38 @@ class WaveSpeedTest(unittest.TestCase):
         r = self.call()
         self.assertEqual(r["images"][0]["url"], "https://cdn.example.test/a.jpg")
 
+    def test_dashboard_panel_takes_the_key_and_shows_the_privacy_note(self):
+        page = self.page
+        page.evaluate("HeinzProviders.setKey('wavespeed', ''); localStorage.setItem('heinz_gen', JSON.stringify({provider: 'wavespeed', model: 'moss'}))")
+        page.goto(self.srv.base + "/dashboard.html")
+        page.wait_for_function("window.HeinzDashboard && HeinzDashboard.ready")
+        page.dispatch_event(".gen-knopf", "click")
+        panel = page.locator(".gen-panel")
+        self.assertIn("WaveSpeed", panel.inner_text())
+        self.assertIn("7 days", panel.locator(".gen-privat").text_content())
+        key = panel.locator("[data-gen=apikey]")
+        key.fill("NEWKEY")
+        key.dispatch_event("change")
+        self.assertEqual(page.evaluate("HeinzProviders.getKey('wavespeed')"), "NEWKEY")
+        page.wait_for_function("document.querySelector('.gen-panel [data-gen=gen-model]')")
+        self.assertEqual(panel.locator("[data-gen=gen-model] option").all_text_contents(), ["moss", "flux"])
+        self.assertIn("0.025", panel.locator(".gen-cost").text_content().replace(",", "."))
+        panel.locator("[data-gen=gen-size]").select_option("2K")
+        self.assertIn("0.085", panel.locator(".gen-cost").text_content().replace(",", "."))
+        self.assertEqual(self.ws.urls, [], "choosing and typing sends nothing")
+
+    def test_chat_sends_only_the_request_to_an_image_only_provider(self):
+        page = self.page
+        page.evaluate("localStorage.setItem('heinz_gen', JSON.stringify({provider: 'wavespeed', model: 'moss'}))")
+        page.reload()
+        page.wait_for_selector("html[data-heinz-chat=ready]", state="attached")
+        self.ws.statuses = ["completed"]
+        page.dispatch_event(".gen-knopf", "click")
+        page.fill("#q", "a red apple")
+        page.click("#send")
+        page.wait_for_function("document.querySelector('img[data-medium]')", timeout=15000)
+        self.assertEqual(self.ws.posts[0]["prompt"], "a red apple")
+
     def test_provider_stays_out_of_the_chat_engines(self):
         ids = self.page.evaluate("[HeinzProviders.list().map(p => p.id), HeinzProviders.imageProviders().map(p => p.id)]")
         self.assertNotIn("wavespeed", ids[0])

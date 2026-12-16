@@ -3,7 +3,7 @@ id: C26
 typ: aufgabe
 titel_de: Bilder erzeugen
 titel_en: Create images
-stand: 2026-12-01 (Version 1.0)
+stand: 2026-12-16 (Version 1.0)
 status: beta
 pfad: Chat › Eingabefeld › Plus › Bild erzeugen
 voraussetzungen: [C9, C21]
@@ -22,7 +22,7 @@ Wenn du ein Bild brauchst statt einer Textantwort. Erzeugen läuft über einen O
 
 ## Voraussetzungen
 
-- „Online erlauben“ ist an und für Google oder OpenRouter ist ein API-Schlüssel eingetragen (C9). Mit „Online erlauben“ aus ist die Funktion grau mit Angabe des Grundes.
+- „Online erlauben“ ist an und für Google, OpenRouter oder WaveSpeed ist ein API-Schlüssel eingetragen (C9; WaveSpeed: siehe unten). Mit „Online erlauben“ aus ist die Funktion grau mit Angabe des Grundes.
 - Im Dashboard ist unter `Bilder` (oder über „Bildeinstellungen“ im Plus-Menü) eine Bild-Engine und ein Modell gewählt; das gilt zugleich für den Chat.
 
 ## Schritte
@@ -33,6 +33,14 @@ Wenn du ein Bild brauchst statt einer Textantwort. Erzeugen läuft über einen O
 4. Tippe auf das Bild. Du siehst: Vollbild mit Herunterladen und Teilen.
 5. **Bild bearbeiten:** Hänge über das Plus (Kamera oder Galerie) ein Foto an und schreibe zum Beispiel „mach es schwarzweiß“. Das Bild geht an den Dienst (Hinweis bestätigen). Mit OpenRouter als Bild-Engine geht Bearbeiten nicht; die App meldet das.
 6. Zurück zum normalen Gespräch: das X antippen. Danach bekommt das Chatmodell weder Auftrag noch Bild; fragst du es, was erzeugt wurde, nennt es nur den Auftrag.
+
+## WaveSpeed einrichten
+
+1. Öffne im Dashboard die Menüseite „Bilder“ und wähle unter „Engine“ **WaveSpeed**.
+2. Trage den Schlüssel in das Feld darunter ein und verlasse das Feld. Er bleibt in diesem Browser.
+3. Wähle das Modell `moss` oder `flux`. Für MOSS nennt die App den Listenpreis je Auflösung, für FLUX ist der Preis unbekannt.
+
+Lies den Hinweis unter dem Schlüsselfeld: Prompt und Bild gehen an WaveSpeed und bleiben dort gespeichert (laut WaveSpeed-Dashboard 7 Tage), Löschung nur auf Anfrage. Nacktheit und pornografische Inhalte sind verboten. An WaveSpeed geht nur dein Auftrag, kein Gesprächsverlauf. Bearbeiten von Fotos geht damit nicht. Ein LoRA lässt sich hier nicht eintragen; das gehört zur Figur im Werkzeug Companions.
 
 ## Woran du erkennst, dass es geklappt hat
 

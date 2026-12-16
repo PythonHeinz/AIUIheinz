@@ -2591,3 +2591,8 @@ Nachtrag 16.12.2026 (Handytest Bild 3): Der Prompt steht nicht mehr unter dem Bi
 - Handyprobe (Schritt 1): POST, GET und Bildabruf gehen aus dem Browser; zwischendurch viele GETs mit „Failed to fetch“ (Ursache offen). Kein Durchreicher in `server.py`.
 - `lib/providers.js`: `P.imageProviders`, `P.imagePrice`, `P.generate('wavespeed', …)` (moss, flux; loras; Abfrageschleife mit Wiederholung; `jobId` zum Nachholen), `P.imageModels('wavespeed')`; andere Anbieter melden `LORA_UNSUPPORTED`. `lib/capabilities.json`: Aufrufart `wavespeed_predictions`. Schnittstelle in `TECHNIK.md`.
 - Neu `tests/test_bild_wavespeed.py` (Kern). Nur simuliert getestet; LoRA und FLUX-Weg nicht gegen den echten Anbieter geprüft. `run_all.sh all`: rot nur `test_wissen` (2) und `test_portierung` (1), wie vor der Änderung.
+
+## 16.12.2026 – AIUIheinz-BildLoRA: Bildeinstellungen und Übergabe (Schritte 3 und 4)
+- `lib/shared/erzeugen.js`: Engine WaveSpeed (moss, flux), Schlüsselfeld und Datenschutzhinweis im Panel, Auflösung 1K/1.5K/2K mit Listenpreis, kein Verlauf an den Anbieter. `lib/providers.js`: Konfigurationsplatz „Bild erzeugen“ behält `1.5K`. Handbuch C26 ergänzt. Testseite `probe/wavespeed.html` entfernt.
+- Nur simuliert getestet; `run_all.sh all`: rot `test_wissen` (2) und `test_portierung` (1) wie zuvor. Offen am Handy: Bild über das Dashboard und den Chat mit WaveSpeed, Abbruch, Kostenzeile; LoRA erst mit dem Companion-Knopf.
+- Übergabe an AIUIheinz-Companion: Schnittstelle in `TECHNIK.md`; Felder `bild.bildmodell`, LoRA-Adresse je Figur, Chat-Knopf, Satz „Person immer im Bild“.
