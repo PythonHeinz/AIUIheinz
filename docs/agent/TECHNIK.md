@@ -178,3 +178,11 @@ Wer ein lokales Modell anspricht (jede Seite, jedes neue Tool), liest zuerst `do
 
 
 - Regler, die per `innerHTML` neu gezeichnet werden: danach `Heinz.syncRanges(element)` aufrufen, sonst steht die Füllung in der Mitte (der MutationObserver in `lib/core.js` sieht neue Elemente nicht).
+
+## Bildbeschreibungen der Companions (seit 16.12.2026, Strang AIUIheinz-Companion)
+Erkenntnisse aus Handytests mit FLUX Klein und MOSS (WaveSpeed), eingebaut in `regieFoto` (`tools/companion/mod/rahmen.js`); die Figur schreibt nur Szene, Pose, Kleidung, Ort und Licht, das feste Aussehen setzt `bildplan.js` davor.
+- Perspektive: „toward the camera“, „raised“, „soles“ liefert Fußsohlen. Für den Fußrücken „seen from above, top of the foot and toes visible, soles not visible“.
+- Ausschnitt: Ohne „whole body visible, wide shot, face smiling at the camera“ wird aus einem Körperteil-Motiv eine Nahaufnahme ohne Person.
+- Körperbau: „very thin/slim“ für den ganzen Körper wirkt auf den ganzen Körper (abgemagert). Nur betroffene Körperteile beschreiben, Oberkörper normal bis sportlich.
+- LoRA: wirkt auch auf andere Motive (Amputations-LoRA nahm einer Rollstuhlfahrerin Arme und ein Bein). Je Figur einstellbar, nur bei passender Besonderheit aktiv; passt nur zum Basismodell, mit dem es trainiert wurde.
+- Alles Nötige steht in Beschreibungen, nicht in Negativ-Prompts (MOSS-Endpunkt von WaveSpeed hat keinen).

@@ -1063,6 +1063,12 @@ class CompanionPageTests(unittest.TestCase):
         r = pg.evaluate("""async () => { const R = await import('/tools/companion/mod/rahmen.js');
             return [R.fotoTrennen('Hi!\\nFOTO: selfie, smiling'), R.fotoTrennen('Hi!\\nFOT'), R.fotoTrennen('Hi!\\nFOTO:'), R.fotoTrennen('Nur Text'), R.fotoTrennen('FOTO: "cafe table"')]; }""")
         self.assertEqual(r[0], {'text': 'Hi!', 'szene': 'selfie, smiling'}); self.assertEqual(r[2], {'text': 'Hi!', 'szene': ''}); self.assertEqual(r[3], {'text': 'Nur Text', 'szene': ''}); self.assertEqual(r[4], {'text': '', 'szene': 'cafe table'})
+        # Regeln für gute Bildbeschreibungen stehen in der Regie, beide Sprachen
+        reg = pg.evaluate("""async () => { const R = await import('/tools/companion/mod/rahmen.js'); return [R.regieFoto(true), R.regieFoto(false)]; }""")
+        for t in reg:
+            for wort in ('FOTO: ', 'very thin', 'seen from above', 'soles not visible'):
+                self.assertIn(wort, t)
+        self.assertIn('weiten Ausschnitt', reg[0]); self.assertIn('wide frame', reg[1])
         # gesperrt (kein Bildmodell): der Knopf ist gedimmt, Antippen nennt den Grund statt nichts zu tun
         pg.evaluate("""async () => { const m = await import('/tools/companion/mod/daten.js'); await m.aendern((d) => { m.finde(d, 'figur1').bild.modell = ''; }); }""")
         pg.reload(); pg.wait_for_selector('#cp-foto')
