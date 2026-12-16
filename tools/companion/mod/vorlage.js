@@ -107,15 +107,19 @@ function setzeRegler(r, q) {
 }
 
 /* Ausgabe im selben Format wie beim Einfügen. Modell, ZDR, Stimme, „Im Chat zeigen“ und Archiv gehören nicht zur Person und fehlen. */
-export function ausgeben(c) {
+/* Person als Text. Reihenfolge: erst alles, was die Person ausmacht (Felder, Woche, Regler, Bild), das Gedächtnis zuletzt; wird beim Einfügen gekürzt,
+ * geht dann nur das Ende des Gedächtnisses verloren. `ohneGedaechtnis`: nur die Konfiguration (zur Prüfung auf Widersprüche), kompakt. */
+export function ausgeben(c, ohneGedaechtnis) {
     const stufen = (r) => ({ stufe: r.stufe, saetze: r.saetze });
-    return JSON.stringify({
+    const o = {
         name: c.name, sprache: c.sprache, felder: c.felder, woche: c.woche, wochenplan: c.wochenplan, boegen: c.boegen,
-        wissen: c.wissen.filter((w) => w.text), personen: c.personen, gedaechtnis: c.gedaechtnis, schalter: c.schalter,
+        wissen: c.wissen.filter((w) => w.text), personen: c.personen, schalter: c.schalter,
         regler: Object.fromEntries(c.regler.filter((r) => r.key).map((r) => [r.key, stufen(r)])),
         eigene_regler: c.regler.filter((r) => !r.key).map((r) => Object.assign({ name: r.name }, stufen(r))),
         bild: { aussehen: (c.bild && c.bild.aussehen) || '' }
-    }, null, 1);
+    };
+    if (!ohneGedaechtnis) o.gedaechtnis = c.gedaechtnis;
+    return JSON.stringify(o, null, ohneGedaechtnis ? 0 : 1);
 }
 
 export function uebernehmen(c, j) {

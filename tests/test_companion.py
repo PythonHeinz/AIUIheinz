@@ -1106,6 +1106,11 @@ class CompanionPageTests(unittest.TestCase):
             const j = JSON.parse(V.ausgeben(c)); const d = m.neu('figur', 'Zwei'); d.bild.lora = 'bleibt'; V.uebernehmen(d, { bild: { aussehen: 'woman, pink wheelchair', ausloeser: 'trg' } });
             return [j.bild, d.bild.aussehen, d.bild.ausloeser || '', d.bild.lora, V.ANWEISUNG.includes('bild.aussehen')]; }""")
         self.assertEqual(r, [{'aussehen': 'woman, black wheelchair'}, 'woman, pink wheelchair', '', 'bleibt', True])
+        k = pg.evaluate("""async () => { const V = await import('/tools/companion/mod/vorlage.js'), m = await import('/tools/companion/mod/daten.js');
+            const c = m.neu('figur', 'Test'); c.gedaechtnis.zusammenfassung = 'GEDAECHTNIS'; c.bild.aussehen = 'x';
+            const voll = V.ausgeben(c), kurz = V.ausgeben(c, true), ks = Object.keys(JSON.parse(voll));
+            return [ks[ks.length - 1], kurz.includes('GEDAECHTNIS'), kurz.includes('\\n'), JSON.parse(kurz).bild.aussehen, voll.indexOf('"bild"') < voll.indexOf('"gedaechtnis"')]; }""")
+        self.assertEqual(k, ['gedaechtnis', False, False, 'x', True])
         self.check(ctx)
 
     def test_select_that_only_sends_change_is_saved(self):
