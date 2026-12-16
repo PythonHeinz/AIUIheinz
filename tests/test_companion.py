@@ -947,7 +947,13 @@ class CompanionPageTests(unittest.TestCase):
         pg.evaluate("""async () => { const m = await import('/tools/companion/mod/daten.js'); await m.aendern((d) => { m.finde(d, 'figur1').bild.an = true; }); }""")
         pg.reload(); pg.wait_for_selector('.cp-blase.du'); pg.click('#cp-menu'); pg.click('#cp-bg-auf'); pg.wait_for_selector('#cp-bg.open')
         self.assertIn('No image model', pg.inner_text('#cp-bg-stand')); self.assertTrue(pg.locator('#cp-bg-ok').is_disabled())
-        pg.evaluate("""async () => { const m = await import('/tools/companion/mod/daten.js'); await m.aendern((d) => { m.finde(d, 'figur1').bild.modell = 'bfl/test'; }); }""")
+        # Modellliste laden und wählen (gleiche Filterung wie im Heinz Dashboard: nur Modelle mit Bildausgabe)
+        def liste(route):
+            route.fulfill(status=200, content_type='application/json', body=json.dumps({'data': [{'id': 'bfl/test'}, {'id': 'bfl/zwei'}]}), headers={'Access-Control-Allow-Origin': '*'})
+        pg.route('https://openrouter.ai/api/v1/images/models**', liste)
+        pg.click('#cp-bg-laden'); pg.wait_for_function("document.querySelectorAll('#cp-bg-modell option').length === 3")
+        pg.select_option('#cp-bg-modell', 'bfl/test')
+        pg.wait_for_function("document.querySelector('#cp-bg-stand').innerText === ''")
         pg.reload(); pg.wait_for_selector('.cp-blase.du'); pg.click('#cp-menu'); pg.click('#cp-bg-auf'); pg.wait_for_selector('#cp-bg.open')
         self.assertIn('2 of 2', pg.inner_text('#cp-bg-rest'))
         pg.fill('#cp-bg-feld', 'am See mit Erika'); pg.click('#cp-bg-ok')
@@ -973,7 +979,7 @@ class CompanionPageTests(unittest.TestCase):
             const v = [{ erzeugt: true, zeit: j - 3600e3 }, { erzeugt: true, zeit: j - 30 * 3600e3 }, { erzeugt: false, zeit: j }];
             return [P.heute(v, j), P.uebrig(c, v, j), P.grund(c, v, j), P.grund(Object.assign({}, c, { bild: { an: false } }), v, j), P.grund({ typ: 'figur', bild: { an: true, modell: '' } }, [], j), P.limit({ bild: {} }), P.grund({ typ: 'selbst', bild: { an: true, modell: 'a' } }, [], j)]; }""")
         self.assertEqual(r, [1, 1, '', 'aus', 'modell', 10, 'aus'])
-        self.assertEqual(self.outside, ['https://openrouter.ai/api/v1/images'] * 2); self.outside = []
+        self.assertEqual([u for u in self.outside if not u.startswith('https://openrouter.ai/api/v1/images/models')], ['https://openrouter.ai/api/v1/images'] * 2); self.outside = []
         self.check(ctx)
 
     def test_catch_up_logic_counts_times_and_silence(self):

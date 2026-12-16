@@ -238,8 +238,17 @@ async function merken(id, vonHand, min) {
 }
 
 /* Bild erzeugen: Szene eingeben, die Person bleibt über ihr festes Aussehen gleich (mod/bildplan.js). Ein Aufruf an OpenRouter, Tageslimit je Person. */
-const bg = { laeuft: false, text: '' };
-function bgBlatt(auf) { $('cp-bg').classList.toggle('open', auf); $('cp-scrim').classList.toggle('open', auf); if (auf) { blatt(false); $('cp-bg-feld').value = ''; bg.text = ''; maleBg(); } }
+const bg = { laeuft: false, text: '', modelle: [] };
+/* Ist bei der Person noch kein Bildmodell eingetragen, gilt das im Heinz Dashboard zugeordnete, sofern es von OpenRouter kommt. */
+function dashboardModell() { try { const w = JSON.parse(localStorage.getItem('heinz_gen')) || {}; return w.provider === 'openrouter' && typeof w.model === 'string' ? w.model : ''; } catch (e) { return ''; } }
+async function bgBlatt(auf) {
+    $('cp-bg').classList.toggle('open', auf); $('cp-scrim').classList.toggle('open', auf);
+    if (!auf) return;
+    blatt(false); $('cp-bg-feld').value = ''; bg.text = '';
+    const [, c] = aktiv(), vom = dashboardModell();
+    if (c && c.bild && !String(c.bild.modell || '').trim() && vom) await M.aendern((d) => { M.finde(d, c.id).bild.modell = vom; });
+    maleBg();
+}
 function bgGrund(c) {
     const g = BP.grund(c, M.verlauf(c.id), Date.now());
     if (g) return { aus: 'bgAus', modell: 'bgKeinModell', keins: 'bgKeins' }[g];
@@ -251,6 +260,9 @@ function maleBg() {
     const g = bgGrund(c);
     $('cp-bg-titel').textContent = t('bgTitel'); $('cp-bg-zu').textContent = t('schliessen'); $('cp-bg-was').textContent = t('bgWas'); $('cp-bg-feld').placeholder = t('bgFeld');
     $('cp-bg-rest').textContent = c.bild && c.bild.an ? t('bgRest', { n: BP.uebrig(c, M.verlauf(c.id), Date.now()), m: BP.limit(c) }) : '';
+    const aktuell = (c.bild && c.bild.modell) || '', liste = Array.from(new Set([aktuell].concat(bg.modelle))).filter(Boolean);
+    $('cp-bg-modell-l').textContent = t('bgModellL'); $('cp-bg-laden').textContent = t('bgLaden'); $('cp-bg-laden').disabled = bg.laeuft || !P.onlineAllowed() || !P.getKey('openrouter');
+    $('cp-bg-modell').innerHTML = (aktuell ? '' : '<option value="">' + esc(t('bgNurHier')) + '</option>') + liste.map((x) => '<option value="' + esc(x) + '"' + (x === aktuell ? ' selected' : '') + '>' + esc(x) + '</option>').join('');
     $('cp-bg-stand').textContent = bg.text || (g ? t(g) : '');
     const ok = $('cp-bg-ok'); ok.textContent = t('bgErzeugen'); ok.disabled = bg.laeuft || !!g;
 }
@@ -471,6 +483,12 @@ document.body.addEventListener('click', async (e) => {
     else if (b.id === 'cp-bg-auf') bgBlatt(true);
     else if (b.id === 'cp-bg-zu') { $('cp-bg').classList.remove('open'); $('cp-scrim').classList.remove('open'); }
     else if (b.id === 'cp-bg-ok') await bildErzeugen();
+    else if (b.id === 'cp-bg-laden') {
+        b.disabled = true; bg.text = '';
+        try { bg.modelle = (await P.imageModels('openrouter')).models.slice().sort(); }
+        catch (er) { bg.text = t('bgListeFehler', { e: er.message }); }
+        maleBg();
+    }
     else if (b.id === 'cp-vl-zu') { $('cp-vl').classList.remove('open'); $('cp-scrim').classList.remove('open'); }
     else if (b.dataset.vldel !== undefined) {
         if (!b.dataset.sicher) { b.dataset.sicher = '1'; b.textContent = t('vlLoeschenSicher'); return; }
@@ -584,6 +602,12 @@ document.body.addEventListener('click', async (e) => {
         }
         catch (er) { $('cp-fehler').textContent = t('modellFehler', { e: er.message }); $('cp-fehler').hidden = false; b.disabled = false; }
     }
+});
+$('cp-bg-modell').addEventListener('change', async (e) => {
+    const [, c] = aktiv();
+    if (!c || !e.target.value) return;
+    await M.aendern((d) => { M.finde(d, c.id).bild.modell = e.target.value; });
+    maleBg();
 });
 $('cp-modell').addEventListener('change', async (e) => {
     const [, c] = aktiv();
