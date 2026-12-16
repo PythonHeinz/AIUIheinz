@@ -5,6 +5,29 @@ from helpers import Server
 from playwright.sync_api import sync_playwright
 
 
+class CompanionSicherungTests(unittest.TestCase):
+    """Wie auf dem Handy: die Kopie auf dem Server ist an (Server ohne --no-speicher)."""
+    @classmethod
+    def setUpClass(cls):
+        cls.srv = Server(speicher=True); cls.srv.start()
+        cls.pw = sync_playwright().start(); cls.br = cls.pw.chromium.launch()
+    @classmethod
+    def tearDownClass(cls):
+        cls.br.close(); cls.pw.stop(); cls.srv.stop()
+
+    def test_limit_survives_leaving_the_admin_for_the_hub_and_back_with_server_copy(self):
+        ctx = self.br.new_context(viewport={'width': 426, 'height': 803}); pg = ctx.new_page()
+        pg.goto(self.srv.base + '/tools/companion/admin.html'); pg.wait_for_selector('.cp-taste'); pg.wait_for_timeout(1500)
+        self.assertEqual(pg.evaluate('HeinzStore.info().sicherung'), 'server')
+        pg.evaluate("""async () => { const m = await import('/tools/companion/mod/daten.js'); await m.aendern((d) => { m.finde(d, 'figur1').gedaechtnis.zusammenfassung = 'x'.repeat(150000); }); }""")
+        pg.wait_for_timeout(2500); pg.reload(); pg.wait_for_selector('.cp-taste'); pg.click('[data-reiter=tBild]')
+        pg.select_option('[data-pfad="bild.limit"]', '30')
+        pg.goto(self.srv.base + '/'); pg.wait_for_timeout(300)
+        pg.goto(self.srv.base + '/tools/companion/admin.html'); pg.wait_for_selector('.cp-taste'); pg.wait_for_timeout(1500); pg.click('[data-reiter=tBild]')
+        self.assertEqual(pg.locator('[data-pfad="bild.limit"]').input_value(), '30')
+        ctx.close()
+
+
 class CompanionPageTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -1024,6 +1047,16 @@ class CompanionPageTests(unittest.TestCase):
         pg.goto(self.srv.base + '/tools/companion/index.html'); pg.wait_for_selector('.cp-taste'); pg.wait_for_timeout(1500)
         pg.go_back(); pg.wait_for_selector('.cp-taste'); pg.wait_for_timeout(1000); pg.click('[data-reiter=tBild]')
         self.assertEqual(pg.locator('[data-pfad="bild.limit"]').input_value(), '30')
+        pg.goto(self.srv.base + '/tools/companion/admin.html'); pg.wait_for_selector('.cp-taste'); pg.click('[data-reiter=tBild]')
+        self.assertEqual(pg.locator('[data-pfad="bild.limit"]').input_value(), '30')
+        self.check(ctx)
+
+    def test_limit_survives_leaving_at_once_with_large_data(self):
+        ctx, pg = self.page('/tools/companion/admin.html'); pg.wait_for_selector('.cp-taste')
+        pg.evaluate("""async () => { const m = await import('/tools/companion/mod/daten.js'); await m.aendern((d) => { m.finde(d, 'figur1').gedaechtnis.zusammenfassung = 'x'.repeat(150000); }); }""")
+        pg.reload(); pg.wait_for_selector('.cp-taste'); pg.click('[data-reiter=tBild]')
+        pg.select_option('[data-pfad="bild.limit"]', '30')
+        pg.goto(self.srv.base + '/'); pg.wait_for_timeout(300)
         pg.goto(self.srv.base + '/tools/companion/admin.html'); pg.wait_for_selector('.cp-taste'); pg.click('[data-reiter=tBild]')
         self.assertEqual(pg.locator('[data-pfad="bild.limit"]').input_value(), '30')
         self.check(ctx)
