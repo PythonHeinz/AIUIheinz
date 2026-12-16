@@ -1069,6 +1069,7 @@ class CompanionPageTests(unittest.TestCase):
             for wort in ('FOTO: ', 'very thin', 'seen from above', 'soles not visible'):
                 self.assertIn(wort, t)
         self.assertIn('weiten Ausschnitt', reg[0]); self.assertIn('wide frame', reg[1])
+        self.assertIn('hat das Vorrang', reg[0]); self.assertIn('takes priority', reg[1])
         # gesperrt (kein Bildmodell): der Knopf ist gedimmt, Antippen nennt den Grund statt nichts zu tun
         pg.evaluate("""async () => { const m = await import('/tools/companion/mod/daten.js'); await m.aendern((d) => { m.finde(d, 'figur1').bild.modell = ''; }); }""")
         pg.reload(); pg.wait_for_selector('#cp-foto')
