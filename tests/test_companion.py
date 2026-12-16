@@ -243,7 +243,7 @@ class CompanionPageTests(unittest.TestCase):
         self.assertEqual(regler.evaluate(fill), '100%')
         prompt = "async () => { const m = await import('/tools/companion/mod/daten.js'), p = await import('/tools/companion/mod/prompt.js'); return p.system(m.finde(m.lesen(), 'figur1'), 'x', new Date(), 'de'); }"
         self.assertIn('Du verabschiedest dich erst', pg.evaluate(prompt))
-        pg.click('[data-pfad="schalter.bleibt"]')
+        pg.click('[data-pfad="schalter.bleibt"]'); pg.wait_for_timeout(500)    # Speichern liest erst neu aus dem Speicher
         self.assertNotIn('Du verabschiedest dich erst', pg.evaluate(prompt))
         pg.reload(); pg.wait_for_selector('[data-pfad="schalter.bleibt"]', state='attached')
         self.assertFalse(pg.is_checked('[data-pfad="schalter.bleibt"]'))
@@ -555,7 +555,7 @@ class CompanionPageTests(unittest.TestCase):
         pg.fill('#ad-suche', 'python'); pg.wait_for_function("document.querySelectorAll('[data-weg]').length === 2")
         self.assertIn('1 Chronicle · 1 Memories', pg.inner_text('.cp-suche'))
         self.assertEqual(pg.input_value('#ad-suche'), 'python')
-        pg.click('#ad-treffer-weg'); pg.click('#ad-treffer-weg')
+        pg.click('#ad-treffer-weg'); pg.click('#ad-treffer-weg'); pg.wait_for_timeout(600)
         g = pg.evaluate("async () => { const m = await import('/tools/companion/mod/daten.js'); const g = m.finde(m.lesen(), 'figur1').gedaechtnis; return [g.chronik.map((x) => x.text), g.eintraege.map((x) => x.text)]; }")
         self.assertEqual(g, [['Erster Urlaub zusammen'], ['mag Tee', 'mag Kaffee']])
         self.check(ctx)
@@ -1008,6 +1008,25 @@ class CompanionPageTests(unittest.TestCase):
         pg.click('#cp-menu'); pg.click('#cp-bg-auf'); pg.wait_for_selector('#cp-bg.open')
         self.assertEqual(pg.locator('#cp-bg-modell').input_value(), 'bfl/test'); self.assertFalse(pg.locator('#cp-bg-ok').is_disabled() and False)
         self.outside = [u for u in self.outside if not u.startswith('https://openrouter.ai/api/v1/images/models')]
+        self.check(ctx)
+
+    def test_admin_keeps_provider_and_daily_limit_after_a_redraw_and_reload(self):
+        ctx, pg = self.page('/tools/companion/admin.html'); pg.wait_for_selector('.cp-taste'); pg.click('[data-reiter=tBild]')
+        pg.select_option('[data-pfad="bild.limit"]', '30'); pg.select_option('[data-pfad="bild.anbieter"]', 'wavespeed')
+        self.assertEqual(pg.locator('[data-pfad="bild.limit"]').input_value(), '30'); self.assertEqual(pg.locator('[data-pfad="bild.anbieter"]').input_value(), 'wavespeed')
+        self.assertEqual(pg.locator('#ad-bild-laden').count(), 0)
+        pg.wait_for_timeout(1500); pg.reload(); pg.wait_for_selector('.cp-taste'); pg.click('[data-reiter=tBild]')
+        self.assertEqual(pg.locator('[data-pfad="bild.limit"]').input_value(), '30'); self.assertEqual(pg.locator('[data-pfad="bild.anbieter"]').input_value(), 'wavespeed')
+        self.check(ctx)
+
+    def test_a_stale_page_does_not_overwrite_settings_saved_by_another_page(self):
+        ctx, pg = self.chat_with_fake([])
+        zwei = ctx.new_page(); zwei.goto(self.srv.base + '/tools/companion/admin.html'); zwei.wait_for_selector('.cp-taste')
+        zwei.evaluate("""async () => { const m = await import('/tools/companion/mod/daten.js'); await m.aendern((d) => { const b = m.finde(d, 'figur1').bild; b.limit = '30'; b.anbieter = 'wavespeed'; }); }""")
+        # die erste Seite hat den alten Stand im Speicher und schreibt etwas anderes (zum Beispiel einen Gedächtnislauf)
+        pg.evaluate("""async () => { const m = await import('/tools/companion/mod/daten.js'); await m.aendern((d) => { m.finde(d, 'figur1').gedaechtnis.stand = 'neu'; }); }""")
+        r = zwei.evaluate("""async () => { const m = await import('/tools/companion/mod/daten.js'); await m.neuLesen(); const c = m.finde(m.lesen(), 'figur1'); return [c.bild.limit, c.bild.anbieter, c.gedaechtnis.stand]; }""")
+        self.assertEqual(r, ['30', 'wavespeed', 'neu'])
         self.check(ctx)
 
     def test_open_chat_sees_settings_changed_meanwhile_in_the_admin_board(self):

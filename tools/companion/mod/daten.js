@@ -124,12 +124,18 @@ export async function start() {
     return d;
 }
 
-/* aendern(fn): neu lesen, fn ändert das Objekt, speichern. */
+/* aendern(fn): neu aus dem Speicher lesen (eine andere Seite, etwa das Admin-Board, kann inzwischen geschrieben haben; sonst überschreibt diese Seite deren Einstellungen mit altem Stand), fn ändert das Objekt, speichern. Aufrufe laufen nacheinander. */
+let reihe = Promise.resolve();
 export function aendern(fn) {
-    const d = lesen();
-    if (!d) return Promise.resolve();
-    fn(d);
-    return HeinzStore.set(KEY, d);
+    const lauf = reihe.then(async () => {
+        await neuLesen();
+        const d = lesen();
+        if (!d) return;
+        fn(d);
+        return HeinzStore.set(KEY, d);
+    });
+    reihe = lauf.catch(() => {});
+    return lauf;
 }
 export const finde = (d, id) => d.liste.find((c) => c.id === id) || d.liste[0];
 export const farbe = (d, c) => c.id === ICH ? 'var(--pri)' : FARBEN[Math.max(0, d.liste.filter((x) => x.id !== ICH).indexOf(c)) % FARBEN.length];

@@ -186,6 +186,7 @@ Erkenntnisse aus Handytests mit FLUX Klein und MOSS (WaveSpeed), eingebaut in `r
 - Körperbau: „very thin/slim“ für den ganzen Körper wirkt auf den ganzen Körper (abgemagert). Nur betroffene Körperteile beschreiben, Oberkörper normal bis sportlich.
 - LoRA: wirkt auch auf andere Motive (Amputations-LoRA nahm einer Rollstuhlfahrerin Arme und ein Bein). Je Figur einstellbar, nur bei passender Besonderheit aktiv; passt nur zum Basismodell, mit dem es trainiert wurde.
 - Detailwunsch (nur Fuß, nur Hände): Die Figur beginnt die FOTO-Zeile mit „close-up of“; `anfrage()` in `mod/bildplan.js` lässt dann Auslösewort und festes Aussehen weg, sonst kommt wieder die ganze Person ins Bild (Handybefund 16.12.: immer Selfie mit ganzer Person). Die frühere Regel „nie nur ein Körperteil“ ist damit aufgehoben.
+- Speichern: `aendern()` liest vor jeder Änderung neu aus dem Speicher und läuft nacheinander; sonst überschreibt eine veraltete Seite (Chat, Gedächtnislauf) Einstellungen des Admin-Boards. Die Wirkung ist asynchron, Tests warten nach Klicks kurz.
 - Companion-Felder: `bild.anbieter` openrouter|wavespeed, `bild.bildmodell` moss|flux, `bild.lora` (Adresse ohne Token, `ohneToken` auch beim Laden alter Sicherungen), `bild.staerke`. Fehler mit `jobId` → `e.nachholen`, Knopf „Ergebnis nachholen“ ruft `generate('wavespeed', { jobId })`.
 - Alles Nötige steht in Beschreibungen, nicht in Negativ-Prompts (MOSS-Endpunkt von WaveSpeed hat keinen).
 

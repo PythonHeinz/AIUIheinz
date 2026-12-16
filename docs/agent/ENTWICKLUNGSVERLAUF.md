@@ -2610,3 +2610,6 @@ Nachtrag 16.12.2026 (Handytest Bild 3): Der Prompt steht nicht mehr unter dem Bi
 - Companion: Figuren ohne Bildmodell nutzen den Ersatz der Zuordnung (vorher einmalige Übernahme aus dem Dashboard). Scheitert WaveSpeed, Knopf „Mit OpenRouter erzeugen (ohne LoRA)“.
 - Nur simuliert getestet. `run_all.sh all`: rot nur test_wissen (2) und test_portierung (1), wie vor dem Umbau.
 - Nachtrag am selben Abend (Entwickler): Companions werden nur im Companion eingestellt. Die Zeile „OpenRouter-Ersatz“ ist aus dem Dashboard entfernt, das Ersatzmodell steht je WaveSpeed-Figur im Admin-Board (Reiter „Bilder“).
+## 16.12.2026 – AIUIheinz-Fix-Companion-Speichern: Einstellungen sprangen zurück
+- Handybefund: Bildlimit 30 und Anbieter WaveSpeed sprangen zurück. Ursache (aus dem Code geschlossen, am Handy noch nicht bestätigt): `aendern()` in `tools/companion/mod/daten.js` schrieb den Speicherstand der eigenen Seite zurück; eine andere offene Seite (Chat, Gedächtnislauf) überschrieb damit Änderungen des Admin-Boards. Jetzt liest `aendern()` vor jeder Änderung neu aus dem Speicher und arbeitet Aufrufe nacheinander ab.
+- Tests: zwei neue (Anbieter/Limit bleiben; veraltete Seite überschreibt nicht), zwei bestehende warten auf das jetzt asynchrone Speichern. 63 grün, nur simuliert.
