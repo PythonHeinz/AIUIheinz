@@ -110,7 +110,7 @@ const SEITEN = {
     tModell: (c) => zeile(c, 'modell', t('modellHand')) + schalter(c, 'zdr', t('zdr')) + '<small class="help">' + t('zdrH') + '</small>' + temperaturRegler(c) + wahl(c, 'nachdenken', t('denken'), [['', t('denkenStd')], ['aus', t('denkenAus')]]) + '<small class="help">' + t('denkenH') + '</small>' + zeile(c, 'stimme', t('stimme'), t('stimmeH'))
     ,tBild: (c) => '<div class="notice"><span>' + t('bildH') + '</span></div>' + schalter(c, 'bild.an', t('bildAn')) + '<small class="help">' + t('bildAnH') + '</small>' +
         wahl(c, 'bild.anbieter', t('bildAnb'), [['openrouter', 'OpenRouter'], ['wavespeed', 'WaveSpeed']]) + '<small class="help">' + t('bildAnbH') + '</small>' +
-        (BP.anbieter(c) === 'wavespeed' ? wahl(c, 'bild.bildmodell', t('bildBM'), BP.BILDMODELLE.map((v) => [v, v.toUpperCase()])) + '<small class="help">' + t('bildBMH') + (!P.onlineAllowed() || !P.getKey('wavespeed') ? ' ' + t('bildWsKein') : '') + '</small>' + bildWahl(c, 'bildErsatzModell', 'bildErsatzH') : bildWahl(c, 'bildModell', 'bildModellH')) +
+        (BP.anbieter(c) === 'wavespeed' ? wahl(c, 'bild.bildmodell', t('bildBM'), BP.BILDMODELLE.map((v) => [v, v.toUpperCase()])) + '<small class="help">' + t('bildBMH') + (!P.onlineAllowed() || !P.getKey('wavespeed') ? ' ' + t('bildWsKein') : '') + '</small>' + '<details class="cp-ersatz"' + (bildStand || bildModelle.length ? ' open' : '') + '><summary>' + t('bildErsatzKopf') + '</summary>' + bildWahl(c, 'bildErsatzModell', 'bildErsatzH') + '</details>' : bildWahl(c, 'bildModell', 'bildModellH')) +
         wahl(c, 'bild.limit', t('bildLimit'), ['3', '10', '30'].map((v) => [v, v])) + '<small class="help">' + t('bildLimitH') + '</small>' +
         zeile(c, 'bild.lora', t('bildLora'), t('bildLoraH')) + wahl(c, 'bild.staerke', t('bildStaerke'), BP.STAERKE.map((v) => [v, v])) + '<small class="help">' + t('bildStaerkeH') + '</small>' +
         zeile(c, 'bild.ausloeser', t('bildAusloeser'), t('bildAusloeserH')) + feld(c, 'bild.aussehen', t('bildAussehen'), t('bildAussehenH'))
@@ -272,7 +272,11 @@ $('ad-inhalt').addEventListener('input', async (e) => {
     if (!pfad) return;
     const wert = el.type === 'checkbox' ? el.checked : el.type === 'range' ? Number(el.value) : el.value;
     if (pfad === 'imChat' && wert && M.belegt(M.lesen()) >= M.MAX_IM_CHAT) { el.checked = false; $('ad-voll').textContent = t('imChatVoll'); return; }
-    await M.aendern((d) => { setzen(M.finde(d, id), pfad, wert); });
+    let fehler = '';
+    try { await M.aendern((d) => { setzen(M.finde(d, id), pfad, wert); }); } catch (er) { fehler = er && er.message ? er.message : String(er); }
+    // gespeichert? Sonst nicht still auf den alten Wert zurückspringen, sondern den Grund zeigen
+    if (!fehler && pfad.indexOf('bild.') === 0 && String(holen(person(), pfad)) !== String(wert)) fehler = 'Wert nach dem Speichern anders';
+    if (fehler) { console.warn('Companion: Speichern fehlgeschlagen', pfad, fehler); male(); $('ad-stand').textContent = t('speicherFehler', { e: fehler }); return; }
     if (/^gedaechtnis\.eintraege\.\d+\.art$/.test(pfad)) return male();
     if (pfad === 'bild.anbieter') return male();
     if (pfad === 'imChat') { $('ad-voll').textContent = t('imChatH', { n: M.belegt(M.lesen()) }); leiste(); return; }

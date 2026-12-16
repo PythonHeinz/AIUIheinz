@@ -2613,3 +2613,6 @@ Nachtrag 16.12.2026 (Handytest Bild 3): Der Prompt steht nicht mehr unter dem Bi
 ## 16.12.2026 – AIUIheinz-Fix-Companion-Speichern: Einstellungen sprangen zurück
 - Handybefund: Bildlimit 30 und Anbieter WaveSpeed sprangen zurück. Ursache (aus dem Code geschlossen, am Handy noch nicht bestätigt): `aendern()` in `tools/companion/mod/daten.js` schrieb den Speicherstand der eigenen Seite zurück; eine andere offene Seite (Chat, Gedächtnislauf) überschrieb damit Änderungen des Admin-Boards. Jetzt liest `aendern()` vor jeder Änderung neu aus dem Speicher und arbeitet Aufrufe nacheinander ab.
 - Tests: zwei neue (Anbieter/Limit bleiben; veraltete Seite überschreibt nicht), zwei bestehende warten auf das jetzt asynchrone Speichern. 63 grün, nur simuliert.
+
+## 16.12.2026 – AIUIheinz-Companion: Speicherfehler im Admin sichtbar, Ersatzmodell eingeklappt
+- Admin › Bilder: Scheitert das Speichern eines Bild-Feldes (Limit sprang am Handy zurück, Ursache offen), steht jetzt „Nicht gespeichert: …“ unten und in der Konsole; das OpenRouter-Ersatzmodell steht bei WaveSpeed in einem eingeklappten Abschnitt „Ersatz ohne LoRA (OpenRouter), optional“. 64 Tests grün, nur simuliert.
