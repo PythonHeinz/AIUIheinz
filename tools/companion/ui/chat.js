@@ -16,7 +16,7 @@ import * as ER from '../mod/erkennen.js';
 import * as NA from '../mod/nachholen.js';
 import * as AU from '../mod/aufraeumen.js';
 import { ics, dateiname as icsName } from '../mod/ics.js';
-import { verdacht, regie, abfrage, regieWissen } from '../mod/rahmen.js';
+import { verdacht, regie, abfrage, regieWissen, regieFoto, fotoTrennen, FOTO_STANDARD } from '../mod/rahmen.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => Heinz.esc(s);
@@ -200,7 +200,7 @@ function maleVerlauf(halten) {
     // Seite verlassen, bevor die Antwort kam: die eigene Nachricht steht noch offen
     if (!l && !f && liste.length && liste[liste.length - 1].rolle === 'user') h += '<button type="button" class="pill cp-nochmal" id="cp-erneut">' + t('erneut') + '</button>';
     if (l) h += '<div class="cp-blase du laeuft">' + esc(l.text || t('tippt')) + '</div>';
-    if (f) h += '<div class="notice warn" id="cp-stoerung"><span>' + esc(f.meldung) + '<br>' + (f.art === 'zdr' ? '<button type="button" class="pill" id="cp-ohne">' + t('einmalOhne') + '</button> <button type="button" class="pill" id="cp-egal">' + t('abbrechen') + '</button>' : '<button type="button" class="pill" id="cp-erneut">' + t('erneut') + '</button>') + '</span></div>';
+    if (f) h += '<div class="notice warn" id="cp-stoerung"><span>' + esc(f.meldung) + '<br>' + (f.art === 'foto' ? '<button type="button" class="pill" id="cp-egal">' + t('abbrechen') + '</button>' : f.art === 'zdr' ? '<button type="button" class="pill" id="cp-ohne">' + t('einmalOhne') + '</button> <button type="button" class="pill" id="cp-egal">' + t('abbrechen') + '</button>' : '<button type="button" class="pill" id="cp-erneut">' + t('erneut') + '</button>') + '</span></div>';
     box.innerHTML = h || '<p class="cp-leer">' + (c ? t('leer') : t('niemand')) + '</p>';
     box.scrollTop = halten ? oben : box.scrollHeight;
     zeigeBilder(box);
@@ -241,6 +241,7 @@ async function merken(id, vonHand, min) {
 
 /* Bild erzeugen: Szene eingeben, die Person bleibt über ihr festes Aussehen gleich (mod/bildplan.js). Ein Aufruf an OpenRouter, Tageslimit je Person. */
 const bg = { laeuft: false, text: '', modelle: [] };
+const fotoAn = {};       // Schalter „Foto anfordern“ je Person; gilt nur für die nächste Nachricht
 /* Ist bei der Person noch kein Bildmodell eingetragen, gilt das im Heinz Dashboard zugeordnete, sofern es von OpenRouter kommt. */
 function dashboardModell() { try { const w = JSON.parse(localStorage.getItem('heinz_gen')) || {}; return w.provider === 'openrouter' && typeof w.model === 'string' ? w.model : ''; } catch (e) { return ''; } }
 async function bgBlatt(auf) {
@@ -254,6 +255,12 @@ async function bgBlatt(auf) {
     $('cp-bg').classList.add('open'); $('cp-scrim').classList.add('open');
 }
 const letzteSzene = (liste) => { for (let i = liste.length - 1; i >= 0; i--) if (liste[i].erzeugt && liste[i].szene) return liste[i].szene; return ''; };
+function fotoKnopf(c) {
+    const k = $('cp-foto'), da = !!c && c.typ !== 'selbst' && !!(c.bild && c.bild.an) && !bgGrund(c);
+    k.hidden = !(c && c.typ !== 'selbst' && c.bild && c.bild.an);
+    k.disabled = !da; k.classList.toggle('acc', da && !!fotoAn[c.id]); k.setAttribute('aria-pressed', String(da && !!fotoAn[c.id]));
+    k.title = k.ariaLabel = t(da ? 'fotoKnopf' : 'fotoGesperrt');
+}
 function bgGrund(c) {
     const g = BP.grund(c, M.verlauf(c.id), Date.now());
     if (g) return { aus: 'bgAus', modell: 'bgKeinModell', keins: 'bgKeins' }[g];
@@ -271,18 +278,23 @@ function maleBg() {
     $('cp-bg-stand').textContent = bg.text || (g ? t(g) : '');
     const ok = $('cp-bg-ok'); ok.textContent = t('bgErzeugen'); ok.disabled = bg.laeuft || !!g;
 }
-async function bildErzeugen() {
-    const [d0, c0] = aktiv(), szene = $('cp-bg-feld').value.trim();
-    if (!c0 || !szene || bg.laeuft || bgGrund(c0)) return;
-    const id = c0.id, a = BP.anfrage(c0, szene);
-    if (!a) return;
+/* Ein Bild für die Person erzeugen und als ihre Nachricht ablegen. Wirft bei Fehlern (Sperre, Netz, Anbieter). */
+async function bildMachen(id, szene) {
+    const d0 = M.lesen(), c0 = M.finde(d0, id), a = BP.anfrage(c0, szene);
+    if (!a || bgGrund(c0)) throw new Error(t(bgGrund(c0) || 'bgAus'));
     const tarn = tarnung(d0.liste.flatMap((x) => x.personen.map((p) => p.name))), modell = c0.bild.modell.trim();
+    const r = await P.generate('openrouter', { model: modell, prompt: tarn.verbergen(a.prompt), aspect: '3:4' });
+    const b = r.images[0], blob = b.data ? await (await fetch('data:' + (b.mime || 'image/png') + ';base64,' + b.data)).blob() : await (await fetch(b.url)).blob();
+    const bid = await B.ablegen(blob);
+    await M.verlaufSetzen(id, M.verlauf(id).concat({ rolle: 'assistant', text: '', szene, prompt: a.prompt, bilder: [bid], erzeugt: true, zeit: Date.now(), modell, kosten: r.cost }));
+}
+async function bildErzeugen() {
+    const [, c0] = aktiv(), szene = $('cp-bg-feld').value.trim();
+    if (!c0 || !szene || bg.laeuft || bgGrund(c0)) return;
+    const id = c0.id;
     bg.laeuft = true; bg.text = t('bgArbeit'); maleBg();
     try {
-        const r = await P.generate('openrouter', { model: modell, prompt: tarn.verbergen(a.prompt), aspect: '3:4' });
-        const b = r.images[0], blob = b.data ? await (await fetch('data:' + (b.mime || 'image/png') + ';base64,' + b.data)).blob() : await (await fetch(b.url)).blob();
-        const bid = await B.ablegen(blob);
-        await M.verlaufSetzen(id, M.verlauf(id).concat({ rolle: 'assistant', text: '', szene, prompt: a.prompt, bilder: [bid], erzeugt: true, zeit: Date.now(), modell, kosten: r.cost }));
+        await bildMachen(id, szene);
         bg.text = ''; bgBlatt(false); if (gezeigt === id) maleVerlauf();
     } catch (e) { bg.text = t('bgFehler', { e: e.message || String(e) }); }
     finally { bg.laeuft = false; maleBg(); }
@@ -372,10 +384,12 @@ async function antworten(id, ohneZdr) {
     const l = laufend[id] = { text: '', ab: new AbortController() };
     maleVerlauf();
     const fenster = liste.slice(-VERLAUF), de = c.sprache === 'de' || (c.sprache !== 'en' && Heinz.lang === 'de');
+    const foto = !!liste[liste.length - 1].foto && c.typ !== 'selbst' && !bgGrund(c);      // der Schalter „Foto“ war an und Bilder sind möglich
     const vorsatz = marken(fenster, Date.now(), de);      // erst nach dem Tarnen davor: der Filter soll Daten nicht für Nummern halten
     spick[id] = { text: messages[0].content, n: fenster.length };
     for (const [nr, m] of fenster.entries()) {
         let content = vorsatz[nr] + tarn.verbergen(m.erzeugt ? t('bgSzene', { s: m.szene || '' }) : m.text);
+        if (nr === fenster.length - 1 && foto) content += regieFoto(de);
         if (nr === fenster.length - 1 && m.rolle === 'user' && c.typ !== 'selbst' && verdacht(m.text)) content += regie(de);
         else if (nr === fenster.length - 1 && m.rolle === 'user' && c.typ !== 'selbst' && abfrage(fenster.filter((x) => x.rolle === 'user').map((x) => x.text))) content += regieWissen(de);
         if (m.bilder && m.bilder.length && !m.erzeugt) {
@@ -386,9 +400,17 @@ async function antworten(id, ohneZdr) {
     }
     const fertig = (text, anbieter) => M.verlaufSetzen(id, M.verlauf(id).concat({ rolle: 'assistant', text, zeit: Date.now(), modell: teil.model, anbieter, zdr: !!(teil.provider && teil.provider.zdr) }));
     try {
-        const r = await senden(P, teil, messages, (text) => { l.text = tarn.zeigen(text); if (gezeigt === id) maleVerlauf(); }, l.ab.signal);
+        const r = await senden(P, teil, messages, (text) => { l.text = tarn.zeigen(foto ? fotoTrennen(text).text : text); if (gezeigt === id) maleVerlauf(); }, l.ab.signal);
         // nur speichern, wenn die Unterhaltung nicht inzwischen neu begonnen wurde
-        if (!l.verworfen) await fertig(tarn.zeigen(r.text), r.anbieter);
+        if (!l.verworfen) {
+            const teile = foto ? fotoTrennen(r.text) : { text: r.text, szene: '' };
+            if (teile.text || !foto) await fertig(tarn.zeigen(teile.text), r.anbieter);
+            if (foto) {
+                l.text = t('bgArbeit'); maleVerlauf();
+                try { await bildMachen(id, tarn.zeigen(teile.szene) || FOTO_STANDARD); }
+                catch (er) { offen[id] = { art: 'foto', meldung: t('bgFehler', { e: er.message || String(er) }) }; }
+            }
+        }
     } catch (e) {
         if (l.ab.signal.aborted) { if (!l.verworfen && l.text) await fertig(l.text, ''); }
         else {
@@ -421,7 +443,9 @@ async function abschicken() {
     anhang.leeren();
     delete offen[id];
     $('cp-text').value = ''; hoehe(); merke();
-    await M.verlaufSetzen(id, M.verlauf(id).concat(Object.assign({ rolle: 'user', text, zeit: Date.now() }, bilder.length ? { bilder } : {})));
+    const mitFoto = !!fotoAn[id] && !bgGrund(c);
+    fotoAn[id] = false; fotoKnopf(c);
+    await M.verlaufSetzen(id, M.verlauf(id).concat(Object.assign({ rolle: 'user', text, zeit: Date.now() }, bilder.length ? { bilder } : {}, mitFoto ? { foto: true } : {})));
     await antworten(id);
 }
 
@@ -449,6 +473,7 @@ function male() {
     maleSpick();
     $('cp-schutz').textContent = t('schutz');
     $('cp-vl-auf').textContent = t('vlOeffnen'); $('cp-vl-auf').disabled = !c || !M.verlauf(c.id).length;
+    fotoKnopf(c);
     $('cp-bg-auf').textContent = t('bgKnopf'); $('cp-bg-auf').hidden = !c || c.typ === 'selbst' || !(c.bild && c.bild.an);
     $('cp-neustart').textContent = t('neuStart'); delete $('cp-neustart').dataset.sicher;
     $('cp-neustart').disabled = !c || !M.verlauf(c.id).length;
@@ -486,6 +511,7 @@ document.body.addEventListener('click', async (e) => {
     if (b.dataset.id) { await M.aendern((d) => { d.aktiv = b.dataset.id; }); male(); beimOeffnen(); }
     else if (b.id === 'cp-vl-auf') verlaufBlatt(true);
     else if (b.id === 'cp-bg-auf') bgBlatt(true);
+    else if (b.id === 'cp-foto') { const [, c] = aktiv(); if (c) { fotoAn[c.id] = !fotoAn[c.id]; fotoKnopf(c); } }
     else if (b.id === 'cp-bg-zu') { $('cp-bg').classList.remove('open'); $('cp-scrim').classList.remove('open'); }
     else if (b.id === 'cp-bg-ok') await bildErzeugen();
     else if (b.id === 'cp-bg-laden') {

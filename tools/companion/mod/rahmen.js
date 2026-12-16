@@ -42,3 +42,15 @@ export function rahmen(ich, de, letzte) {
     const L = TEXT[de ? 'de' : 'en'];
     return L[ich ? 'selbst' : 'figur'] + (!ich && verdacht(letzte) ? '\n\n' + L.erinnerung : '');
 }
+
+/* Fotowunsch (Schalter in der Eingabezeile): Die Person antwortet wie immer und nennt in einer letzten Zeile, was auf dem Foto zu sehen ist; das Bild macht dann der Code. */
+export const regieFoto = (de) => (de
+    ? '\n\n⟨Regie, nicht von der anderen Person: Der andere erwartet jetzt ein Foto von dir. Antworte kurz und in deiner Art dazu, so als würdest du es gerade schicken. Schreibe danach in einer eigenen letzten Zeile „FOTO: “ und eine kurze englische Beschreibung des Fotos, wie ein Handyfoto von dir in deiner jetzigen Lage: Ort, Haltung, Kleidung, Gesichtsausdruck, Licht. Nur diese eine Zeile, ohne Klammern.⟩'
+    : '\n\n⟨Direction, not from the other person: the other person now expects a photo of you. Answer briefly and in your way, as if you were sending it right now. Then write on its own last line "FOTO: " and a short English description of the photo, like a phone photo of you in your current situation: place, pose, clothing, facial expression, light. Only that one line, no brackets.⟩');
+export const FOTO_STANDARD = 'selfie taken with a smartphone, casual, natural light, relaxed smile';
+const FOTO_ZEILE = /\n?[ \t]*FOTO[ \t]*:[ \t]*([\s\S]*)$/i;
+/* Antworttext ohne die FOTO-Zeile (auch während des Schreibens) und die Beschreibung daraus; fehlt die Zeile, steht `szene` leer. */
+export function fotoTrennen(text) {
+    const s = String(text || ''), m = FOTO_ZEILE.exec(s);
+    return m ? { text: s.slice(0, m.index).trim(), szene: m[1].trim().replace(/^[“"„']|[”"“']$/g, '').slice(0, 400) } : { text: s, szene: '' };
+}

@@ -1019,6 +1019,50 @@ class CompanionPageTests(unittest.TestCase):
         self.assertEqual(pg.locator('#cp-bg-modell').input_value(), 'bfl/admin')
         self.check(ctx)
 
+    def test_photo_switch_makes_the_person_answer_and_send_a_photo(self):
+        import json
+        ctx, pg = self.chat_with_fake([])
+        png = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='
+        self.images, self.bodies = [], []
+        antworten = ['Klar, hier bin ich!\nFOTO: selfie on a balcony in the evening light, smiling', 'Danke dir.']
+        def fake(route):
+            if route.request.url.endswith('/images'):
+                self.images.append(json.loads(route.request.post_data))
+                return route.fulfill(status=200, content_type='application/json', body=json.dumps({'data': [{'b64_json': png}], 'usage': {'cost': 0.01}}), headers={'Access-Control-Allow-Origin': '*'})
+            self.bodies.append(json.loads(route.request.post_data))
+            sse = 'data: ' + json.dumps({'provider': 'Anbieter-X', 'choices': [{'delta': {'content': antworten.pop(0)}}]}) + '\n\ndata: [DONE]\n\n'
+            route.fulfill(status=200, body=sse, content_type='text/event-stream', headers={'Access-Control-Allow-Origin': '*'})
+        pg.route('https://openrouter.ai/**', fake)
+        pg.evaluate("""async () => { const m = await import('/tools/companion/mod/daten.js');
+            await m.verlaufSetzen('figur1', [{ rolle: 'assistant', text: 'Hallo', zeit: Date.now() - 5000 }]);
+            await m.aendern((d) => { const c = m.finde(d, 'figur1'); c.bild = { an: true, lora: '', staerke: '0.8', ausloeser: '', aussehen: 'rothaarige Frau, 30', modell: 'bfl/test', limit: '10' }; }); }""")
+        pg.reload(); pg.wait_for_selector('.cp-blase.du')
+        self.assertTrue(pg.locator('#cp-foto').is_visible())
+        # ohne Schalter: nur Text, kein Bild
+        pg.fill('#cp-text', 'Schön, dich zu sehen'); pg.fill('#cp-text', ''); 
+        # mit Schalter: Antwort ohne FOTO-Zeile, danach das Bild mit Aussehen plus Beschreibung der Person
+        pg.click('#cp-foto'); self.assertEqual(pg.get_attribute('#cp-foto', 'aria-pressed'), 'true')
+        pg.fill('#cp-text', 'Schickst du mir ein Foto von dir?'); pg.click('#cp-senden')
+        pg.wait_for_selector('.cp-bild'); pg.wait_for_function("document.querySelector('.cp-bild').src.startsWith('data:')")
+        verlauf = pg.inner_text('#cp-verlauf')
+        self.assertIn('Klar, hier bin ich!', verlauf); self.assertNotIn('FOTO', verlauf); self.assertNotIn('balcony', verlauf)
+        self.assertIn('FOTO: ', self.bodies[0]['messages'][-1]['content'])
+        self.assertEqual(len(self.images), 1)
+        self.assertEqual(self.images[0]['prompt'], 'rothaarige Frau, 30, selfie on a balcony in the evening light, smiling')
+        self.assertEqual(pg.get_attribute('#cp-foto', 'aria-pressed'), 'false')
+        # der Schalter gilt nur für diese eine Nachricht: die nächste Antwort bleibt Text, und das Textmodell sieht das Foto nur als Satz
+        pg.fill('#cp-text', 'Danke!'); pg.click('#cp-senden')
+        pg.wait_for_function("document.querySelector('#cp-verlauf').innerText.includes('Danke dir.')")
+        gesendet = json.dumps(self.bodies[1]['messages'], ensure_ascii=False)
+        self.assertNotIn('FOTO: ', self.bodies[1]['messages'][-1]['content']); self.assertIn('Picture sent', gesendet); self.assertNotIn('image_url', gesendet)
+        self.assertEqual(len(self.images), 1)
+        # Logik: Zeile abtrennen, auch halb geschrieben; ohne Zeile bleibt der Text
+        r = pg.evaluate("""async () => { const R = await import('/tools/companion/mod/rahmen.js');
+            return [R.fotoTrennen('Hi!\\nFOTO: selfie, smiling'), R.fotoTrennen('Hi!\\nFOT'), R.fotoTrennen('Hi!\\nFOTO:'), R.fotoTrennen('Nur Text'), R.fotoTrennen('FOTO: "cafe table"')]; }""")
+        self.assertEqual(r[0], {'text': 'Hi!', 'szene': 'selfie, smiling'}); self.assertEqual(r[2], {'text': 'Hi!', 'szene': ''}); self.assertEqual(r[3], {'text': 'Nur Text', 'szene': ''}); self.assertEqual(r[4], {'text': '', 'szene': 'cafe table'})
+        self.outside = [u for u in self.outside if u != 'https://openrouter.ai/api/v1/images']
+        self.check(ctx)
+
     def test_catch_up_logic_counts_times_and_silence(self):
         ctx, pg = self.page('/tools/companion/admin.html'); pg.wait_for_selector('.cp-taste')
         r = pg.evaluate("""async () => { const N = await import('/tools/companion/mod/nachholen.js'); const h = 3600e3, null0 = () => 0, fast1 = () => 0.999;
