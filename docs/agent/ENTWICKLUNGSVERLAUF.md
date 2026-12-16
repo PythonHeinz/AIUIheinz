@@ -2599,3 +2599,8 @@ Nachtrag 16.12.2026 (Handytest Bild 3): Der Prompt steht nicht mehr unter dem Bi
 
 ## 16.12.2026 – AIUIheinz-BildLoRA: Schlüsselfeld war gesperrt (Handybefund)
 - Ohne Schlüssel graute das Bild-Panel auch das Schlüsselfeld aus (`pointer-events: none`), und die Modellliste blieb leer. Jetzt bleibt das Feld bedienbar, `moss` und `flux` stehen auch ohne Schlüssel da, Auflösung ohne „auto“. Der Test tippt das Feld jetzt wirklich an. Nur simuliert getestet.
+
+## 16.12.2026 – AIUIheinz-Companion: WaveSpeed mit LoRA und Detailfotos
+- `tools/companion/`: Anbieter und Bildmodell je Figur, LoRA-Adresse (Token wird entfernt) und Stärke, Chat-Knopf über `generate('wavespeed', …)`, Kosten mit „~“, „Ergebnis nachholen" ohne neuen POST; fehlender Schlüssel nennt den Grund. OpenRouter bleibt Rückfall.
+- Handybefund: Fotowunsch „nur der Fuß“ ergab immer ein Selfie. Ursache: Regel „nie nur ein Körperteil“ und vorangestelltes Aussehen. Jetzt `close-up of …` ohne Aussehen.
+- Tests: `tests/test_companion.py` (61 grün), nur simuliert; echter Lauf am Handy offen. `run_all.sh all`: rot wie zuvor `test_wissen` und `test_portierung`.

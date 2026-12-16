@@ -1068,7 +1068,12 @@ class CompanionPageTests(unittest.TestCase):
         for t in reg:
             for wort in ('FOTO: ', 'very thin', 'seen from above', 'soles not visible'):
                 self.assertIn(wort, t)
-        self.assertIn('weiten Ausschnitt', reg[0]); self.assertIn('wide frame', reg[1])
+        self.assertIn('weiter Ausschnitt', reg[0]); self.assertIn('usual frame is wide', reg[1])
+        self.assertIn('close-up of', reg[0]); self.assertIn('close-up of', reg[1]); self.assertIn('kein Selfie', reg[0]); self.assertIn('no selfie', reg[1])
+        # Detailwunsch: kein festes Aussehen im Prompt, sonst kommt die ganze Person ins Bild
+        an = pg.evaluate("""async () => { const B = await import('/tools/companion/mod/bildplan.js'); const c = { typ: 'figur', bild: { an: true, ausloeser: 'TRG', aussehen: 'tall woman, long hair', staerke: '0.8', lora: '' } };
+            return [B.anfrage(c, 'close-up of my foot in a sandal').prompt, B.anfrage(c, 'sitting in a cafe').prompt]; }""")
+        self.assertEqual(an[0], 'close-up of my foot in a sandal'); self.assertEqual(an[1], 'TRG, tall woman, long hair, sitting in a cafe')
         self.assertIn('hat das Vorrang', reg[0]); self.assertIn('takes priority', reg[1])
         # gesperrt (kein Bildmodell): der Knopf ist gedimmt, Antippen nennt den Grund statt nichts zu tun
         pg.evaluate("""async () => { const m = await import('/tools/companion/mod/daten.js'); await m.aendern((d) => { m.finde(d, 'figur1').bild.modell = ''; }); }""")
@@ -1077,6 +1082,74 @@ class CompanionPageTests(unittest.TestCase):
         pg.click('#cp-foto'); pg.wait_for_selector('#cp-stoerung')
         self.assertIn('No photo possible', pg.inner_text('#cp-stoerung')); self.assertIn('image model', pg.inner_text('#cp-stoerung'))
         self.outside = [u for u in self.outside if u != 'https://openrouter.ai/api/v1/images']
+        self.check(ctx)
+
+    def test_wavespeed_photo_uses_lora_model_and_fetches_a_late_result(self):
+        import json
+        ctx, pg = self.chat_with_fake([])
+        png = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='
+        import base64
+        self.images, self.bodies, self.ws_posts, self.ws_auth, self.ws_gets = [], [], [], [], [0]
+        schritte = ['completed', 'failed', 'completed']       # Foto 1 fertig; Foto 2 scheitert beim Anbieter, danach „Ergebnis nachholen“ liefert es
+        antworten = ['Klar!\nFOTO: standing at the sea, looking at the water', 'Hier.\nFOTO: on a bench in the park']
+        def fake(route):
+            if route.request.url.endswith('/images'):
+                self.images.append(1); return route.fulfill(status=500, body='no')
+            self.bodies.append(json.loads(route.request.post_data))
+            sse = 'data: ' + json.dumps({'provider': 'Anbieter-X', 'choices': [{'delta': {'content': antworten.pop(0)}}]}) + '\n\ndata: [DONE]\n\n'
+            route.fulfill(status=200, body=sse, content_type='text/event-stream', headers={'Access-Control-Allow-Origin': '*'})
+        cors = {'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*', 'Access-Control-Allow-Methods': '*'}
+        def ws(route):
+            r = route.request
+            if r.method == 'OPTIONS': return route.fulfill(status=204, headers=cors)
+            self.ws_auth.append(r.headers.get('authorization', ''))
+            if r.method == 'POST':
+                self.ws_posts.append(json.loads(r.post_data))
+                return route.fulfill(status=200, headers=cors, content_type='application/json', body=json.dumps({'data': {'id': 'job%d' % len(self.ws_posts)}}))
+            st = schritte[min(self.ws_gets[0], len(schritte) - 1)]; self.ws_gets[0] += 1
+            d = {'id': 'job', 'status': st, 'outputs': ['https://cdn.example.test/a.png'] if st == 'completed' else [], 'error': 'abgelehnt' if st == 'failed' else ''}
+            route.fulfill(status=200, headers=cors, content_type='application/json', body=json.dumps({'data': d}))
+        pg.route('https://openrouter.ai/**', fake)
+        pg.route('https://api.wavespeed.ai/**', ws)
+        pg.route('https://cdn.example.test/**', lambda route: route.fulfill(status=200, headers=cors, content_type='image/png', body=base64.b64decode(png)))
+        pg.evaluate("""async () => { const m = await import('/tools/companion/mod/daten.js');
+            localStorage.setItem('heinz_keys', JSON.stringify({ openrouter: 'test-key', wavespeed: 'WSKEY' }));
+            await m.verlaufSetzen('figur1', [{ rolle: 'assistant', text: 'Hallo', zeit: Date.now() - 5000 }]);
+            await m.aendern((d) => { const c = m.finde(d, 'figur1'); c.bild = { an: true, anbieter: 'wavespeed', bildmodell: 'moss', lora: 'https://civitai.com/api/download/models/1?fileId=2&token=GEHEIM', staerke: '0.8', ausloeser: '', aussehen: 'rothaarige Frau, 30', modell: '', limit: '10' }; }); }""")
+        pg.reload(); pg.wait_for_selector('.cp-blase.du')
+        # ein Token in der Adresse bleibt nicht in der Figur (auch nicht nach dem Laden eines alten Stands)
+        stand = pg.evaluate("async () => { const m = await import('/tools/companion/mod/daten.js'); return m.finde(m.lesen(), 'figur1').bild.lora; }")
+        self.assertEqual(stand, 'https://civitai.com/api/download/models/1?fileId=2')
+        r = pg.evaluate("""async () => { const B = await import('/tools/companion/mod/bildplan.js');
+            return [B.ohneToken('https://x.test/a?fileId=2&token=ABC'), B.ohneToken('https://x.test/a?token=ABC'), B.ohneToken(' https://x.test/a '), B.ohneToken('https://x.test/a?API_KEY=1&b=2'), B.anbieter({ bild: { anbieter: 'wavespeed' } }), B.anbieter({ bild: {} }),
+                B.grund({ typ: 'figur', bild: { an: true, anbieter: 'wavespeed', modell: '', limit: '10' } }, [], Date.now()), B.grund({ typ: 'figur', bild: { an: true, anbieter: 'openrouter', modell: '', limit: '10' } }, [], Date.now())]; }""")
+        self.assertEqual(r, ['https://x.test/a?fileId=2', 'https://x.test/a', 'https://x.test/a', 'https://x.test/a?b=2', 'wavespeed', 'openrouter', '', 'modell'])
+        # Foto 1: WaveSpeed mit LoRA, Modell MOSS, Aussehen plus Szene, kein Aufruf an OpenRouter-Bilder, Kosten als Schätzung
+        pg.click('#cp-foto'); self.assertEqual(pg.get_attribute('#cp-foto', 'aria-pressed'), 'true')
+        pg.fill('#cp-text', 'Schickst du mir ein Foto vom Meer?'); pg.click('#cp-senden')
+        pg.wait_for_selector('.cp-bild', timeout=30000); pg.wait_for_function("document.querySelector('.cp-bild').src.startsWith('data:')")
+        self.assertEqual(len(self.ws_posts), 1); self.assertEqual(self.images, [])
+        post = self.ws_posts[0]
+        self.assertEqual(post['loras'], [{'path': 'https://civitai.com/api/download/models/1?fileId=2', 'scale': 0.8}])
+        self.assertTrue(post['prompt'].startswith('rothaarige Frau, 30, standing at the sea'), post['prompt'])
+        self.assertEqual(self.ws_auth[0], 'Bearer WSKEY')
+        self.assertIn('~0.025 USD', pg.inner_text('#cp-verlauf'))
+        # Foto 2 ohne LoRA: Anbieter lehnt ab, die Meldung bietet „Ergebnis nachholen“ an; der Klick holt das Bild ohne neuen Auftrag
+        pg.evaluate("async () => { const m = await import('/tools/companion/mod/daten.js'); await m.aendern((d) => { m.finde(d, 'figur1').bild.lora = ''; }); }")
+        pg.reload(); pg.wait_for_selector('.cp-blase.du')
+        pg.click('#cp-foto'); pg.fill('#cp-text', 'Und noch eins im Park?'); pg.click('#cp-senden')
+        pg.wait_for_selector('#cp-nachholen', timeout=30000)
+        self.assertEqual(len(self.ws_posts), 2); self.assertNotIn('loras', self.ws_posts[1])
+        pg.click('#cp-nachholen'); pg.wait_for_function("document.querySelectorAll('.cp-bild').length === 2", timeout=30000)
+        self.assertEqual(len(self.ws_posts), 2)       # nachgeholt, nichts neu bezahlt
+        self.assertEqual(self.images, [])
+        # ohne WaveSpeed-Schlüssel ist der Foto-Knopf gesperrt und nennt den Grund
+        pg.evaluate("localStorage.setItem('heinz_keys', JSON.stringify({ openrouter: 'test-key' }))")
+        pg.reload(); pg.wait_for_selector('.cp-blase.du')
+        pg.click('#cp-foto'); pg.wait_for_selector('#cp-stoerung')
+        self.assertIn('WaveSpeed key', pg.inner_text('#cp-stoerung'))
+        # nach außen gingen nur der Auftrag an WaveSpeed und das Laden des Bildes von dessen Bildserver
+        self.assertEqual([u for u in self.outside if not u.startswith(('https://api.wavespeed.ai/', 'https://cdn.example.test/'))], []); self.outside = []
         self.check(ctx)
 
     def test_catch_up_logic_counts_times_and_silence(self):

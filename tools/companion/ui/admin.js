@@ -5,6 +5,7 @@ import { t } from './i18n.js';
 import * as M from '../mod/daten.js';
 import * as V from '../mod/vorlage.js';
 import * as S from '../mod/sicherung.js';
+import * as BP from '../mod/bildplan.js';
 import { HeinzProviders as P } from '../../../lib/providers.js';
 
 let bildModelle = [], bildStand = '';      // geladene Bildmodelle (OpenRouter) und Meldung dazu
@@ -108,8 +109,10 @@ const SEITEN = {
         '<label class="fld">' + t('reglerName') + '<input class="inp" id="ad-regler-name" autocomplete="off"></label>' + plus('regler', t('reglerNeu')),
     tModell: (c) => zeile(c, 'modell', t('modellHand')) + schalter(c, 'zdr', t('zdr')) + '<small class="help">' + t('zdrH') + '</small>' + temperaturRegler(c) + wahl(c, 'nachdenken', t('denken'), [['', t('denkenStd')], ['aus', t('denkenAus')]]) + '<small class="help">' + t('denkenH') + '</small>' + zeile(c, 'stimme', t('stimme'), t('stimmeH'))
     ,tBild: (c) => '<div class="notice"><span>' + t('bildH') + '</span></div>' + schalter(c, 'bild.an', t('bildAn')) + '<small class="help">' + t('bildAnH') + '</small>' +
-        bildWahl(c) + wahl(c, 'bild.limit', t('bildLimit'), ['3', '10', '30'].map((v) => [v, v])) + '<small class="help">' + t('bildLimitH') + '</small>' +
-        zeile(c, 'bild.lora', t('bildLora'), t('bildLoraH')) + wahl(c, 'bild.staerke', t('bildStaerke'), ['0.4', '0.6', '0.8', '1.0', '1.2'].map((v) => [v, v])) + '<small class="help">' + t('bildStaerkeH') + '</small>' +
+        wahl(c, 'bild.anbieter', t('bildAnb'), [['openrouter', 'OpenRouter'], ['wavespeed', 'WaveSpeed']]) + '<small class="help">' + t('bildAnbH') + '</small>' +
+        (BP.anbieter(c) === 'wavespeed' ? wahl(c, 'bild.bildmodell', t('bildBM'), BP.BILDMODELLE.map((v) => [v, v.toUpperCase()])) + '<small class="help">' + t('bildBMH') + (!P.onlineAllowed() || !P.getKey('wavespeed') ? ' ' + t('bildWsKein') : '') + '</small>' : bildWahl(c)) +
+        wahl(c, 'bild.limit', t('bildLimit'), ['3', '10', '30'].map((v) => [v, v])) + '<small class="help">' + t('bildLimitH') + '</small>' +
+        zeile(c, 'bild.lora', t('bildLora'), t('bildLoraH')) + wahl(c, 'bild.staerke', t('bildStaerke'), BP.STAERKE.map((v) => [v, v])) + '<small class="help">' + t('bildStaerkeH') + '</small>' +
         zeile(c, 'bild.ausloeser', t('bildAusloeser'), t('bildAusloeserH')) + feld(c, 'bild.aussehen', t('bildAussehen'), t('bildAussehenH'))
 };
 
@@ -162,11 +165,11 @@ $('ad-ed-ab').addEventListener('click', () => {
 });
 $('ad-ed-text').addEventListener('input', () => { const b = $('ad-ed-ab'); delete b.dataset.sicher; b.textContent = t('abbrechen'); });
 $('ad-ed-ok').addEventListener('click', async () => {
-    const { id: wer, pfad } = offen, wert = $('ad-ed-text').value, y = window.scrollY;
+    const { id: wer, pfad } = offen, roh = $('ad-ed-text').value, y = window.scrollY, wert = pfad === 'bild.lora' ? BP.ohneToken(roh) : roh, tokenWeg = wert !== roh.trim() && pfad === 'bild.lora';
     await M.aendern((d) => { setzen(M.finde(d, wer), pfad, wert); });
     history.back(); zu(); male(); window.scrollTo(0, y);
     const k = document.querySelector('[data-edit="' + pfad + '"]');
-    if (k) { k.classList.add('ok'); k.insertAdjacentHTML('beforeend', '<em class="cp-ok">' + t('gesichert') + '</em>'); setTimeout(() => { k.classList.remove('ok'); const e = k.querySelector('.cp-ok'); if (e) e.remove(); }, 2500); }
+    if (k) { k.classList.add('ok'); k.insertAdjacentHTML('beforeend', '<em class="cp-ok">' + t(tokenWeg ? 'tokenWeg' : 'gesichert') + '</em>'); setTimeout(() => { k.classList.remove('ok'); const e = k.querySelector('.cp-ok'); if (e) e.remove(); }, tokenWeg ? 7000 : 2500); }
 });
 
 document.addEventListener('change', async (e) => {
@@ -271,6 +274,7 @@ $('ad-inhalt').addEventListener('input', async (e) => {
     if (pfad === 'imChat' && wert && M.belegt(M.lesen()) >= M.MAX_IM_CHAT) { el.checked = false; $('ad-voll').textContent = t('imChatVoll'); return; }
     await M.aendern((d) => { setzen(M.finde(d, id), pfad, wert); });
     if (/^gedaechtnis\.eintraege\.\d+\.art$/.test(pfad)) return male();
+    if (pfad === 'bild.anbieter') return male();
     if (pfad === 'imChat') { $('ad-voll').textContent = t('imChatH', { n: M.belegt(M.lesen()) }); leiste(); return; }
     if (pfad === 'temperatur') { el.closest('.slidercard').querySelector('output').textContent = tempText(wert); return; }
     if (el.type === 'range') {      // nur die Karte nachziehen, der Regler bleibt unter dem Finger
