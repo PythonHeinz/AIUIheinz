@@ -36,7 +36,7 @@ let gezeigt = '';
 
 Heinz.ringLogo($('cp-logo'));
 await M.start();
-vollbildInstallieren();
+vollbildInstallieren((id) => { const [, c] = aktiv(), m = c && M.verlauf(c.id).find((x) => x.erzeugt && (x.bilder || []).includes(id)); return m ? (m.prompt || m.szene || '') : ''; });
 const anhang = baueAnhang({
     PV: P, sprache: () => Heinz.lang, knopf: $('cp-plus'), leiste: $('cp-thumbs'), hinweis: $('cp-bildfrage'),
     wohin: () => { const c = aktiv()[1]; return { provider: 'openrouter', model: (c && c.modell) || '', zeichen: $('cp-text').value.length }; }
@@ -196,7 +196,7 @@ function maleVerlauf(halten) {
     const [, c] = aktiv(), box = $('cp-verlauf'), knopf = $('cp-senden'), oben = box.scrollTop, jetzt = Date.now();
     eroeffnen(c);
     const liste = c ? M.verlauf(c.id) : [], l = c && laufend[c.id], f = c && offen[c.id];
-    let h = liste.map((m, nr) => '<div class="cp-blase ' + (m.rolle === 'user' ? 'ich' : 'du') + '">' + (m.bilder || []).map((id) => '<img class="cp-bild" alt="" data-bild="' + esc(id) + '">').join('') + esc(m.text || (m.erzeugt ? m.szene || '' : '')) + (m.erzeugt ? '<small>' + esc(t('bgKi') + (typeof m.kosten === 'number' ? ' · ' + m.kosten.toFixed(3) + ' USD' : '')) + '</small>' : '') + (m.rolle === 'user' ? '' : '<small>' + meta(m) + '</small>') + '</div>' + aktion(nr, m.rolle === 'user', c.typ !== 'selbst') + karten(c, liste, nr, jetzt)).join('') + (c ? karten(c, liste, -1, jetzt) : '');
+    let h = liste.map((m, nr) => '<div class="cp-blase ' + (m.rolle === 'user' ? 'ich' : 'du') + '">' + (m.bilder || []).map((id) => '<img class="cp-bild" alt="" data-bild="' + esc(id) + '">').join('') + esc(m.text) + (m.erzeugt ? '<small>' + esc(t('bgKi') + (typeof m.kosten === 'number' ? ' · ' + m.kosten.toFixed(3) + ' USD' : '')) + '</small>' : '') + (m.rolle === 'user' ? '' : '<small>' + meta(m) + '</small>') + '</div>' + aktion(nr, m.rolle === 'user', c.typ !== 'selbst') + karten(c, liste, nr, jetzt)).join('') + (c ? karten(c, liste, -1, jetzt) : '');
     // Seite verlassen, bevor die Antwort kam: die eigene Nachricht steht noch offen
     if (!l && !f && liste.length && liste[liste.length - 1].rolle === 'user') h += '<button type="button" class="pill cp-nochmal" id="cp-erneut">' + t('erneut') + '</button>';
     if (l) h += '<div class="cp-blase du laeuft">' + esc(l.text || t('tippt')) + '</div>';

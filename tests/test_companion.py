@@ -964,6 +964,7 @@ class CompanionPageTests(unittest.TestCase):
         self.assertNotIn('Erika', self.images[0]['prompt'])
         self.assertIn('AI-generated', pg.inner_text('#cp-verlauf')); self.assertIn('0.040', pg.inner_text('#cp-verlauf'))
         pg.click('.cp-bild'); pg.wait_for_selector('.vb:not([hidden]) .vb-bild'); self.assertTrue(pg.evaluate("document.querySelector('.vb-bild').src.startsWith('blob:')"))
+        self.assertTrue(pg.locator('.vb-prompt').inner_text().startswith('xyzfig, rothaarige Frau, 30, am See mit Erika'))
         with pg.expect_download() as dl:
             pg.click('[data-vb=speichern]')
         self.assertRegex(dl.value.suggested_filename, r'^companion-bild-.{6}\.png$')
@@ -974,7 +975,7 @@ class CompanionPageTests(unittest.TestCase):
         gesendet = json.dumps(self.bodies[-1]['messages'], ensure_ascii=False)
         self.assertIn('Picture sent', gesendet); self.assertNotIn('image_url', gesendet)
         # Tageslimit: zwei Bilder, dann Schluss
-        pg.click('#cp-menu'); pg.click('#cp-bg-auf'); pg.wait_for_selector('#cp-bg.open'); self.assertIn('1 of 2', pg.inner_text('#cp-bg-rest')); self.assertEqual(pg.input_value('#cp-bg-feld'), 'am See mit Erika'); self.assertIn('am See mit Erika', pg.inner_text('#cp-verlauf'))
+        pg.click('#cp-menu'); pg.click('#cp-bg-auf'); pg.wait_for_selector('#cp-bg.open'); self.assertIn('1 of 2', pg.inner_text('#cp-bg-rest')); self.assertEqual(pg.input_value('#cp-bg-feld'), 'am See mit Erika'); self.assertNotIn('am See mit Erika', pg.inner_text('#cp-verlauf')); self.assertNotIn('xyzfig', pg.inner_text('#cp-verlauf'))
         pg.fill('#cp-bg-feld', 'im Café'); pg.click('#cp-bg-ok')
         pg.wait_for_function("document.querySelectorAll('.cp-bild').length === 2")
         pg.click('#cp-menu'); pg.click('#cp-bg-auf'); pg.wait_for_selector('#cp-bg.open')
