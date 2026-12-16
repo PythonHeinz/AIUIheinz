@@ -378,6 +378,19 @@
       }
     },
     "calls": {
+      "wavespeed_predictions": {
+        "label": {
+          "en": "WaveSpeed image job with LoRA",
+          "de": "WaveSpeed-Bildauftrag mit LoRA"
+        },
+        "wavespeed": "POST api/v3/wavespeed-ai/<model> with loras[{path, scale}], then GET predictions/<id>/result",
+        "lora": true,
+        "status": "belegt",
+        "note": {
+          "en": "Image-only provider (HeinzProviders.imageProviders). Phone probe 16.12.2026: submit, poll and image download work from the browser (moss, without LoRA).",
+          "de": "Reiner Bildanbieter (HeinzProviders.imageProviders). Handyprobe 16.12.2026: Auftrag, Abfrage und Bildabruf gehen aus dem Browser (moss, ohne LoRA)."
+        }
+      },
       "chat": {
         "label": {
           "en": "Chat (text out)",
@@ -916,7 +929,8 @@
             "imagen_predict",
             "google_interactions",
             "openrouter_images",
-            "openai_images"
+            "openai_images",
+            "wavespeed_predictions"
           ]
         },
         "mustLabel": true,

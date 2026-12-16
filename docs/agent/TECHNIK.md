@@ -186,3 +186,11 @@ Erkenntnisse aus Handytests mit FLUX Klein und MOSS (WaveSpeed), eingebaut in `r
 - Körperbau: „very thin/slim“ für den ganzen Körper wirkt auf den ganzen Körper (abgemagert). Nur betroffene Körperteile beschreiben, Oberkörper normal bis sportlich.
 - LoRA: wirkt auch auf andere Motive (Amputations-LoRA nahm einer Rollstuhlfahrerin Arme und ein Bein). Je Figur einstellbar, nur bei passender Besonderheit aktiv; passt nur zum Basismodell, mit dem es trainiert wurde.
 - Alles Nötige steht in Beschreibungen, nicht in Negativ-Prompts (MOSS-Endpunkt von WaveSpeed hat keinen).
+
+## Bildanbieter WaveSpeed mit LoRA (16.12.2026, AIUIheinz-BildLoRA)
+- Aufruf: `HeinzProviders.generate('wavespeed', { model: 'moss'|'flux', prompt, aspect, resolution: '1k'|'1.5k'|'2k', loras: [{ path, scale }], seed, n, signal, timeoutMs })` → `{ images: [{ data (Base64), mime } | { url, mime }], cost (USD | null), costEstimated: true, partial? }`. Vorgabe `moss`; höchstens 3 LoRAs, `scale` 0 bis 4, ohne LoRA oder mit Stärke 0 wird kein `loras` gesendet. Ein LoRA passt nur zum Basismodell, mit dem es trainiert wurde.
+- Anbieter steht in `P.imageProviders()`, **nicht** in `P.list()` (kein Chat). Schlüssel: `P.setKey('wavespeed', …)`; Mauer wie überall.
+- Kosten: die API liefert kein Preisfeld. `cost` ist der Listenpreis; vorher `P.imagePrice('wavespeed', model, { resolution, n })` → `{ usd, stand, quelle }` oder `null` (FLUX: Preis unbekannt).
+- Ablauf: **POST genau einmal** (ein zweiter kann doppelt berechnet werden), dann GET alle 2 s; scheiternde GETs (Netz, 404, 429, 5xx) werden mit wachsendem Abstand wiederholt, Zeitgrenze 5 Minuten. Am Handy (16.12.) scheiterten viele GETs hintereinander mit „Failed to fetch“, Ursache offen.
+- Fehler: `ONLINE_BLOCKED`, `NO_KEY`, `HTTP`, `PREDICTION` (`status` failed|cancelled|timeout|deleted, `kind` `zeit` bei timeout, sonst `dienst`), `TIMEOUT` (`kind` `zeit`), `AbortError`, `LORA_UNSUPPORTED` (andere Anbieter mit `loras`). `PREDICTION`, `TIMEOUT` und Fehler beim Abfragen tragen `jobId`: `generate('wavespeed', { jobId })` holt das Ergebnis, ohne neu zu bezahlen.
+- LoRA-Adressen mit Token (Civitai) gehören nicht in Figur-Sicherung oder Export; der Adapter entfernt `token=` nur aus Fehlermeldungen.

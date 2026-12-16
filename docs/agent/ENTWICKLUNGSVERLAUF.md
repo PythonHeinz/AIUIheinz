@@ -2586,3 +2586,8 @@ Nachtrag 16.12.2026 (Handytest Bild 3): Der Prompt steht nicht mehr unter dem Bi
 - Neu `probe/wavespeed.html` (vorläufig, wird nach dem Ergebnis entfernt): prüft am Handy, ob der Browser WaveSpeed aufrufen und das Bild als Blob laden kann; nur mit „Online erlauben“, Schlüssel nicht gespeichert, POST nie wiederholt. Keine Änderung an `lib/`, `server.py` oder Werkzeugen.
 - Nur simuliert getestet (Playwright, simuliertes WaveSpeed). Offen: echtes Ergebnis vom Handy.
 - Kernlauf: rot sind `test_portierung` (Wurzelseite, 404) und in der Wissen-Chat-Gruppe zwei Tests (Seitenleiste; Schalter ohne Konfiguration, Zeitüberschreitung); ersteres und die Seitenleiste waren laut Eintrag vom 15.12. schon vorher rot.
+
+## 16.12.2026 – AIUIheinz-BildLoRA: Adapter WaveSpeed (Schritt 2)
+- Handyprobe (Schritt 1): POST, GET und Bildabruf gehen aus dem Browser; zwischendurch viele GETs mit „Failed to fetch“ (Ursache offen). Kein Durchreicher in `server.py`.
+- `lib/providers.js`: `P.imageProviders`, `P.imagePrice`, `P.generate('wavespeed', …)` (moss, flux; loras; Abfrageschleife mit Wiederholung; `jobId` zum Nachholen), `P.imageModels('wavespeed')`; andere Anbieter melden `LORA_UNSUPPORTED`. `lib/capabilities.json`: Aufrufart `wavespeed_predictions`. Schnittstelle in `TECHNIK.md`.
+- Neu `tests/test_bild_wavespeed.py` (Kern). Nur simuliert getestet; LoRA und FLUX-Weg nicht gegen den echten Anbieter geprüft. `run_all.sh all`: rot nur `test_wissen` (2) und `test_portierung` (1), wie vor der Änderung.

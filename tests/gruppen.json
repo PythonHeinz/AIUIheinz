@@ -1,7 +1,7 @@
 {
   "_hinweis": "Einzige Stelle der Testzuordnung (Strang AIUIheinz-Tests, 10.12.2026). kern = Standardlauf von run_all.sh; werkzeuge.<id> = bash tests/run_all.sh tool <id>; all = alles. Neue Testdatei, neuer Ordner unter tests/ oder neues Werkzeug hier eintragen; test_rules meldet Unzugeordnetes. dateien = tests/<name>.py (ohne .py), ordner = Ordner unter tests/ (Node-Tests laufen ueber die Dateien der Gruppe), seitentests = Methoden aus test_pages.py, die zu einem Werkzeug gehoeren (alle anderen gehoeren zum Kern).",
   "kern": {
-    "dateien": ["test_server", "test_share_ui", "test_phoneproxy", "test_sicherung", "test_handbuch", "test_handbuch_ui", "test_hilfe", "test_embed", "test_meinwiki", "test_capabilities", "test_bild", "test_bild_erzeugen", "test_bild_slots", "test_rules", "test_store", "test_wissen", "test_wissenserver", "test_meldungen", "test_modelle", "test_anbieter", "test_portierung", "test_sprache", "test_pages"],
+    "dateien": ["test_server", "test_share_ui", "test_phoneproxy", "test_sicherung", "test_handbuch", "test_handbuch_ui", "test_hilfe", "test_embed", "test_meinwiki", "test_capabilities", "test_bild", "test_bild_erzeugen", "test_bild_slots", "test_bild_wavespeed", "test_rules", "test_store", "test_wissen", "test_wissenserver", "test_meldungen", "test_modelle", "test_anbieter", "test_portierung", "test_sprache", "test_pages"],
     "ordner": ["embed", "hilfe", "markdown", "meldungen", "modelle", "sprache", "wissen"]
   },
   "werkzeuge": {
