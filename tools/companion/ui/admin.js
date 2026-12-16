@@ -42,10 +42,10 @@ function lese(c, pfad, label, hilfe) {
 }
 const zeile = lese, feld = lese;
 const schalter = (c, pfad, label) => '<div class="cp-schalter"><span>' + label + '</span><label class="sw"><input type="checkbox" aria-label="' + esc(label) + '" data-pfad="' + pfad + '"' + (holen(c, pfad) ? ' checked' : '') + '><i></i></label></div>';
-const bildWahl = (c) => {
+const bildWahl = (c, label, hilfe) => {
     const jetzt = (c.bild && c.bild.modell) || '', liste = Array.from(new Set([jetzt].concat(bildModelle))).filter(Boolean), aus = !P.onlineAllowed() || !P.getKey('openrouter');
-    return wahl(c, 'bild.modell', t('bildModell'), (jetzt ? [] : [['', t('bildModellKein')]]).concat(liste.map((m) => [esc(m), esc(m)]))) +
-        '<button class="pill cp-klein" type="button" id="ad-bild-laden"' + (aus ? ' disabled' : '') + '>' + t('bildLaden') + '</button><small class="help">' + t('bildModellH') + (aus ? ' ' + t('bildOffline') : '') + (bildStand ? ' ' + esc(bildStand) : '') + '</small>';
+    return wahl(c, 'bild.modell', t(label), (jetzt ? [] : [['', t('bildModellKein')]]).concat(liste.map((m) => [esc(m), esc(m)]))) +
+        '<button class="pill cp-klein" type="button" id="ad-bild-laden"' + (aus ? ' disabled' : '') + '>' + t('bildLaden') + '</button><small class="help">' + t(hilfe) + (aus ? ' ' + t('bildOffline') : '') + (bildStand ? ' ' + esc(bildStand) : '') + '</small>';
 };
 const wahl = (c, pfad, label, optionen) => '<label class="fld">' + kopf(label) + '<select class="sel" data-pfad="' + pfad + '">' + optionen.map(([v, n]) => '<option value="' + v + '"' + (holen(c, pfad) === v ? ' selected' : '') + '>' + n + '</option>').join('') + '</select></label>';
 let suche = '';
@@ -110,7 +110,7 @@ const SEITEN = {
     tModell: (c) => zeile(c, 'modell', t('modellHand')) + schalter(c, 'zdr', t('zdr')) + '<small class="help">' + t('zdrH') + '</small>' + temperaturRegler(c) + wahl(c, 'nachdenken', t('denken'), [['', t('denkenStd')], ['aus', t('denkenAus')]]) + '<small class="help">' + t('denkenH') + '</small>' + zeile(c, 'stimme', t('stimme'), t('stimmeH'))
     ,tBild: (c) => '<div class="notice"><span>' + t('bildH') + '</span></div>' + schalter(c, 'bild.an', t('bildAn')) + '<small class="help">' + t('bildAnH') + '</small>' +
         wahl(c, 'bild.anbieter', t('bildAnb'), [['openrouter', 'OpenRouter'], ['wavespeed', 'WaveSpeed']]) + '<small class="help">' + t('bildAnbH') + '</small>' +
-        (BP.anbieter(c) === 'wavespeed' ? wahl(c, 'bild.bildmodell', t('bildBM'), BP.BILDMODELLE.map((v) => [v, v.toUpperCase()])) + '<small class="help">' + t('bildBMH') + (!P.onlineAllowed() || !P.getKey('wavespeed') ? ' ' + t('bildWsKein') : '') + '</small>' : bildWahl(c)) +
+        (BP.anbieter(c) === 'wavespeed' ? wahl(c, 'bild.bildmodell', t('bildBM'), BP.BILDMODELLE.map((v) => [v, v.toUpperCase()])) + '<small class="help">' + t('bildBMH') + (!P.onlineAllowed() || !P.getKey('wavespeed') ? ' ' + t('bildWsKein') : '') + '</small>' + bildWahl(c, 'bildErsatzModell', 'bildErsatzH') : bildWahl(c, 'bildModell', 'bildModellH')) +
         wahl(c, 'bild.limit', t('bildLimit'), ['3', '10', '30'].map((v) => [v, v])) + '<small class="help">' + t('bildLimitH') + '</small>' +
         zeile(c, 'bild.lora', t('bildLora'), t('bildLoraH')) + wahl(c, 'bild.staerke', t('bildStaerke'), BP.STAERKE.map((v) => [v, v])) + '<small class="help">' + t('bildStaerkeH') + '</small>' +
         zeile(c, 'bild.ausloeser', t('bildAusloeser'), t('bildAusloeserH')) + feld(c, 'bild.aussehen', t('bildAussehen'), t('bildAussehenH'))

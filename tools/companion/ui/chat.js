@@ -242,10 +242,8 @@ async function merken(id, vonHand, min) {
 /* Bild erzeugen: Szene eingeben, die Person bleibt über ihr festes Aussehen gleich (mod/bildplan.js). Ein Aufruf an OpenRouter, Tageslimit je Person. */
 const bg = { laeuft: false, text: '', modelle: [] };
 const fotoAn = {};       // Schalter „Foto anfordern“ je Person; gilt nur für die nächste Nachricht
-/* Hat die Person kein OpenRouter-Bildmodell, gilt das der Zuordnung („Companions: OpenRouter-Ersatz“, Dashboard-Seite „Bilder“); die Testauswahl des Dashboards zählt nicht.
- * `alsErsatz`: dieselbe Person über OpenRouter, ohne LoRA und Auslösewort (Knopf „Mit OpenRouter erzeugen“, wenn WaveSpeed nicht geht; nie von selbst). */
-const mitStandard = (c) => (c && c.bild && !String(c.bild.modell || '').trim() ? Object.assign({}, c, { bild: Object.assign({}, c.bild, { modell: P.zuordnung().compBild }) }) : c);
-const alsErsatz = (c) => { const x = mitStandard(c); return Object.assign({}, x, { bild: Object.assign({}, x.bild, { anbieter: 'openrouter', lora: '', ausloeser: '' }) }); };
+/* `alsErsatz`: dieselbe Person über OpenRouter mit ihrem Ersatzmodell, ohne LoRA und Auslösewort (Knopf „Mit OpenRouter erzeugen“, wenn WaveSpeed nicht geht; nie von selbst). */
+const alsErsatz = (c) => Object.assign({}, c, { bild: Object.assign({}, c.bild, { anbieter: 'openrouter', lora: '', ausloeser: '' }) });
 const ersatzGeht = (c) => !!c && BP.anbieter(c) === 'wavespeed' && !bgGrund(alsErsatz(c));
 async function bgBlatt(auf) {
     if (!auf) { $('cp-bg').classList.remove('open'); $('cp-scrim').classList.remove('open'); return; }
@@ -263,8 +261,7 @@ function fotoKnopf(c) {
     k.disabled = false; k.classList.toggle('dim', !da); k.classList.toggle('acc', da && !!fotoAn[c.id]); k.setAttribute('aria-pressed', String(da && !!fotoAn[c.id]));
     k.title = k.ariaLabel = t('fotoKnopf');
 }
-function bgGrund(figur) {
-    const c = mitStandard(figur);
+function bgGrund(c) {
     const g = BP.grund(c, M.verlauf(c.id), Date.now());
     if (g) return { aus: 'bgAus', modell: 'bgKeinModell', keins: 'bgKeins' }[g];
     const ws = BP.anbieter(c) === 'wavespeed';
@@ -276,7 +273,7 @@ function maleBg() {
     const g = bgGrund(c);
     $('cp-bg-titel').textContent = t('bgTitel'); $('cp-bg-zu').textContent = t('schliessen'); $('cp-bg-was').textContent = t('bgWas'); $('cp-bg-feld').placeholder = t('bgFeld');
     $('cp-bg-rest').textContent = c.bild && c.bild.an ? t('bgRest', { n: BP.uebrig(c, M.verlauf(c.id), Date.now()), m: BP.limit(c) }) : '';
-    const ws = BP.anbieter(c) === 'wavespeed', aktuell = ws ? 'WaveSpeed · ' + ((c.bild && c.bild.bildmodell) || 'moss').toUpperCase() : (c.bild && mitStandard(c).bild.modell) || '', liste = Array.from(new Set([aktuell].concat(ws ? [] : bg.modelle))).filter(Boolean);
+    const ws = BP.anbieter(c) === 'wavespeed', aktuell = ws ? 'WaveSpeed · ' + ((c.bild && c.bild.bildmodell) || 'moss').toUpperCase() : (c.bild && c.bild.modell) || '', liste = Array.from(new Set([aktuell].concat(ws ? [] : bg.modelle))).filter(Boolean);
     $('cp-bg-modell-l').textContent = t('bgModellL'); $('cp-bg-laden').textContent = t('bgLaden'); $('cp-bg-laden').disabled = ws || bg.laeuft || !P.onlineAllowed() || !P.getKey('openrouter');
     $('cp-bg-modell').disabled = ws;       // bei WaveSpeed steht das Modell im Admin-Board (Reiter Bilder)
     $('cp-bg-modell').innerHTML = (aktuell ? '' : '<option value="">' + esc(t('bgNurHier')) + '</option>') + liste.map((x) => '<option value="' + esc(x) + '"' + (x === aktuell ? ' selected' : '') + '>' + esc(x) + '</option>').join('');
@@ -288,7 +285,7 @@ function maleBg() {
  * WaveSpeed: Bildmodell und LoRA kommen aus den Einstellungen der Person. Bei Zeitüberschreitung trägt der Fehler `nachholen` ({ jobId, szene, prompt }): der Auftrag läuft beim Anbieter weiter und kann ohne neue Kosten abgeholt werden.
  * `nachholen` (Parameter): { jobId, prompt } holt das Ergebnis eines früheren Auftrags ab. */
 async function bildMachen(id, szene, nachholen, ersatz) {
-    const d0 = M.lesen(), c0 = (ersatz ? alsErsatz : mitStandard)(M.finde(d0, id)), a = BP.anfrage(c0, szene);
+    const d0 = M.lesen(), c0 = ersatz ? alsErsatz(M.finde(d0, id)) : M.finde(d0, id), a = BP.anfrage(c0, szene);
     if (!a || bgGrund(c0)) throw new Error(t(bgGrund(c0) || 'bgAus'));
     const tarn = tarnung(d0.liste.flatMap((x) => x.personen.map((p) => p.name))), ws = BP.anbieter(c0) === 'wavespeed';
     const modell = ws ? String(c0.bild.bildmodell || 'moss') : c0.bild.modell.trim(), prompt = nachholen && nachholen.prompt ? nachholen.prompt : a.prompt;

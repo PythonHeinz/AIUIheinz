@@ -36,26 +36,26 @@ class ZuordnungTest(unittest.TestCase):
     def test_first_read_takes_over_once_and_later_trying_changes_nothing(self):
         page = self.new_page({"heinz_gen": GEN("img/a")})
         self.chat(page)
-        self.assertEqual((self.z(page)["chatBild"]["model"], self.z(page)["compBild"]), ("img/a", "img/a"))
+        self.assertEqual(self.z(page)["chatBild"]["model"], "img/a")
         page.evaluate("localStorage.setItem('heinz_gen', %s)" % json.dumps(GEN("img/b")))
         self.chat(page)
-        self.assertEqual((self.z(page)["chatBild"]["model"], self.z(page)["compBild"]), ("img/a", "img/a"))
+        self.assertEqual(self.z(page)["chatBild"]["model"], "img/a")
         self.assertEqual(self.errors, [])
 
     def test_an_image_only_provider_is_never_taken_over_for_the_chat(self):
         page = self.new_page({"heinz_gen": GEN("moss", "wavespeed")})
         self.chat(page)
-        self.assertEqual(self.z(page), {"chatBild": None, "compBild": ""})
+        self.assertEqual(self.z(page), {"chatBild": None})
 
     def test_only_the_buttons_on_the_images_page_change_the_assignment(self):
-        page = self.new_page({"heinz_online": "true", "heinz_keys": json.dumps({"openrouter": "k"}), "heinz_zuordnung": json.dumps({"chatBild": None, "compBild": ""}), "heinz_gen": GEN("img/maker")})
+        page = self.new_page({"heinz_online": "true", "heinz_keys": json.dumps({"openrouter": "k"}), "heinz_zuordnung": json.dumps({"chatBild": None}), "heinz_gen": GEN("img/maker")})
         page.goto(self.srv.base + "/dashboard.html")
         page.wait_for_function("window.HeinzDashboard && HeinzDashboard.ready === true", timeout=15000)
         page.evaluate("(async () => { const m = await import('/lib/dashboard/menu.js'); m.openMenu('bild'); })()")
         page.wait_for_selector("#bild-erz #gen-model", state="attached", timeout=10000)
         self.assertEqual(page.inner_text("#zu-chat"), "none")
-        page.click("#zu-chat-setzen"); page.click("#zu-comp-setzen")
-        self.assertEqual((self.z(page)["chatBild"]["model"], self.z(page)["compBild"]), ("img/maker", "img/maker"))
+        page.click("#zu-chat-setzen")
+        self.assertEqual(self.z(page)["chatBild"]["model"], "img/maker")
         self.assertIn("img/maker", page.inner_text("#zu-chat"))
         page.click("#zu-chat-weg")
         self.assertIsNone(self.z(page)["chatBild"])

@@ -2609,4 +2609,4 @@ Nachtrag 16.12.2026 (Handytest Bild 3): Der Prompt steht nicht mehr unter dem Bi
 - Ausprobieren im Dashboard ändert nichts mehr an anderen Stellen. Neue Karte „Zuordnung“ auf der Seite „Bilder“: Bildmodell des Heinz Chat, OpenRouter-Ersatz für Companions.
 - Companion: Figuren ohne Bildmodell nutzen den Ersatz der Zuordnung (vorher einmalige Übernahme aus dem Dashboard). Scheitert WaveSpeed, Knopf „Mit OpenRouter erzeugen (ohne LoRA)“.
 - Nur simuliert getestet. `run_all.sh all`: rot nur test_wissen (2) und test_portierung (1), wie vor dem Umbau.
-
+- Nachtrag am selben Abend (Entwickler): Companions werden nur im Companion eingestellt. Die Zeile „OpenRouter-Ersatz“ ist aus dem Dashboard entfernt, das Ersatzmodell steht je WaveSpeed-Figur im Admin-Board (Reiter „Bilder“).

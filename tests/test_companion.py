@@ -1152,7 +1152,7 @@ class CompanionPageTests(unittest.TestCase):
         self.assertEqual([u for u in self.outside if not u.startswith(('https://api.wavespeed.ai/', 'https://cdn.example.test/'))], []); self.outside = []
         self.check(ctx)
 
-    def test_backup_model_of_the_assignment_and_the_openrouter_button_after_a_failed_wavespeed_image(self):
+    def test_backup_model_of_the_figure_and_the_openrouter_button_after_a_failed_wavespeed_image(self):
         import json
         ctx, pg = self.chat_with_fake([])
         png = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='
@@ -1169,9 +1169,8 @@ class CompanionPageTests(unittest.TestCase):
         pg.route('https://api.wavespeed.ai/**', ws)
         pg.evaluate("""async () => { const m = await import('/tools/companion/mod/daten.js');
             localStorage.setItem('heinz_keys', JSON.stringify({ openrouter: 'test-key', wavespeed: 'WSKEY' }));
-            localStorage.setItem('heinz_zuordnung', JSON.stringify({ chatBild: null, compBild: 'img/ersatz' }));
             await m.verlaufSetzen('figur1', [{ rolle: 'assistant', text: 'Hallo', zeit: Date.now() - 5000 }]);
-            await m.aendern((d) => { const c = m.finde(d, 'figur1'); c.bild = { an: true, anbieter: 'wavespeed', bildmodell: 'moss', lora: 'https://x.test/l', staerke: '0.8', ausloeser: 'TRIG', aussehen: 'ein roter Apfel', modell: '', limit: '10' }; }); }""")
+            await m.aendern((d) => { const c = m.finde(d, 'figur1'); c.bild = { an: true, anbieter: 'wavespeed', bildmodell: 'moss', lora: 'https://x.test/l', staerke: '0.8', ausloeser: 'TRIG', aussehen: 'ein roter Apfel', modell: 'img/ersatz', limit: '10' }; }); }""")
         pg.reload(); pg.wait_for_selector('.cp-blase.du')
         pg.click('#cp-mehr') if pg.locator('#cp-mehr').count() else None
         pg.evaluate("document.getElementById('cp-bg-auf').click()")
@@ -1182,7 +1181,7 @@ class CompanionPageTests(unittest.TestCase):
         pg.click('#cp-bg-ersatz'); pg.wait_for_selector('.cp-bild', timeout=30000)
         self.assertEqual(self.bilder[0]['model'], 'img/ersatz')
         self.assertEqual(self.bilder[0]['prompt'], 'ein roter Apfel, auf einem Tisch')
-        self.assertEqual(pg.evaluate("async () => { const m = await import('/tools/companion/mod/daten.js'); return m.finde(m.lesen(), 'figur1').bild.modell; }"), '', 'the figure is not changed')
+        self.assertEqual(pg.evaluate("async () => { const m = await import('/tools/companion/mod/daten.js'); return m.finde(m.lesen(), 'figur1').bild.anbieter; }"), 'wavespeed', 'the figure stays on WaveSpeed')
         self.outside = []
         self.check(ctx)
 

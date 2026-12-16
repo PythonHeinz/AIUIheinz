@@ -199,8 +199,8 @@ Erkenntnisse aus Handytests mit FLUX Klein und MOSS (WaveSpeed), eingebaut in `r
 - **Oberfläche (Schritt 3):** WaveSpeed steht in den Bildeinstellungen (`lib/shared/erzeugen.js`, Dashboard › Bilder) als Engine, mit Schlüsselfeld, Datenschutzhinweis und Listenpreis; kein Eintrag auf der Engine-Seite. An einen reinen Bildanbieter geht **kein Verlauf** (`grenze()` = −1).
 - **Für den Strang Companion:** `generate('wavespeed', { model: c.bild.bildmodell, prompt, aspect: '3:4', loras: c.bild.lora ? [{ path: c.bild.lora, scale: c.bild.staerke }] : [] , signal })`; Schlüssel kommt aus dem Dashboard (`getKey('wavespeed')`). `images[0]` hat in der Regel `data`, im Rückfall nur `url`. Bei `TIMEOUT` die `jobId` anbieten („Ergebnis nachholen“) statt neu zu erzeugen. `cost` ist der Listenpreis (`costEstimated`).
 
-## Zuordnung der Bildmodelle (16.12.2026, AIUIheinz-BildLoRA)
-- `heinz_gen` ist nur noch die Testauswahl des Dashboards. Heinz Chat und Companion lesen `heinz_zuordnung` = `{ chatBild, compBild }` über `PV.zuordnung()`; geschrieben wird nur über die Karte „Zuordnung“ (Dashboard-Seite „Bilder“, `lib/dashboard/bild.js`).
-- Erste Übernahme beim ersten Lesen: Bildplatz der Chat-Konfiguration, sonst `heinz_gen`; reine Bildanbieter (WaveSpeed) nie. Danach ändert eine Konfiguration das Bildmodell des Chat nicht mehr.
-- Tests, die ein Bildmodell im Chat brauchen, setzen `heinz_zuordnung` (nicht `heinz_gen`, das nach dem ersten Laden nichts mehr bewirkt).
-- Companion: `mitStandard(c)` setzt `compBild` ein, ohne die Figur zu ändern; `alsErsatz(c)` ist der Knopf „Mit OpenRouter erzeugen“ (ohne LoRA und Auslösewort), nie automatisch.
+## Zuordnung des Bildmodells im Chat (16.12.2026, AIUIheinz-BildLoRA)
+- `heinz_gen` ist nur die Testauswahl des Dashboards. Der Heinz Chat liest `heinz_zuordnung` = `{ chatBild }` über `PV.zuordnung()`; geschrieben wird nur über die Karte „Zuordnung“ (Dashboard-Seite „Bilder“, `lib/dashboard/bild.js`).
+- Erste Übernahme beim ersten Lesen: Bildplatz der Chat-Konfiguration, sonst `heinz_gen`; WaveSpeed nie. Danach ändert eine Konfiguration das Bildmodell des Chat nicht mehr.
+- Tests, die ein Bildmodell im Chat brauchen, setzen `heinz_zuordnung`.
+- Companions stellen alles selbst ein (Entwickler 16.12.): je Figur `bild.anbieter`, bei WaveSpeed zusätzlich `bild.modell` als OpenRouter-Ersatz (`alsErsatz`, ohne LoRA und Auslösewort, nie automatisch). Keine Übernahme mehr aus dem Dashboard.

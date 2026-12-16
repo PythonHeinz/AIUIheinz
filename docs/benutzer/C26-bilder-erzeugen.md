@@ -40,11 +40,10 @@ Wenn du ein Bild brauchst statt einer Textantwort. Erzeugen läuft über einen O
 Die Auswahl oben auf der Seite „Bilder“ ist zum Ausprobieren und ändert sonst nichts. Darunter steht die Karte **Zuordnung**:
 
 1. Wähle oben Engine und Modell.
-2. **Chat: Bildmodell** › „Auswahl von oben übernehmen“. Nur dieses Modell nimmt der Chat, mit Format, Anzahl und Auflösung.
-3. **Companions: OpenRouter-Ersatz** › dasselbe mit Engine OpenRouter. Er gilt für Figuren ohne eigenes Bildmodell.
-4. „Entfernen“ löst eine Zuordnung.
+2. **Chat: Bildmodell** › „Übernehmen“. Nur dieses Modell nimmt der Chat, mit Format, Anzahl und Auflösung.
+3. „Entfernen“ löst eine Zuordnung.
 
-Scheitert bei einer Figur ein Bild über WaveSpeed, bietet Companions den Knopf „Mit OpenRouter erzeugen (ohne LoRA)“ an. Von selbst geschieht das nicht.
+Companions werden nicht hier eingestellt, sondern je Figur im Admin-Board, Reiter „Bilder“. Bei einer WaveSpeed-Figur steht dort auch das OpenRouter-Ersatzmodell. Scheitert bei einer Figur ein Bild über WaveSpeed, bietet Companions den Knopf „Mit OpenRouter erzeugen (ohne LoRA)“ an. Von selbst geschieht das nicht.
 
 ## WaveSpeed einrichten
 

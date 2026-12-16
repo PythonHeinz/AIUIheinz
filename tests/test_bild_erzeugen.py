@@ -107,7 +107,7 @@ class ErzeugenTest(unittest.TestCase):
 
     def test_panel_is_grey_with_a_reason_and_nothing_is_sent_while_online_is_off(self):
         page = self.go_chat(online=False)
-        page.evaluate("localStorage.setItem('heinz_zuordnung', JSON.stringify({ chatBild: { provider: 'openrouter', model: 'img/maker' }, compBild: '' }))")
+        page.evaluate("localStorage.setItem('heinz_zuordnung', JSON.stringify({ chatBild: { provider: 'openrouter', model: 'img/maker' } }))")
         self.open_panel(page)
         self.assertIn("Allow online", page.inner_text(".gen-off"))
         self.assertTrue(page.evaluate("document.querySelector('.gen-panel').classList.contains('gen-grau')"))
@@ -119,7 +119,7 @@ class ErzeugenTest(unittest.TestCase):
 
     def test_the_chat_uses_the_engine_assigned_in_the_dashboard_and_the_result_is_marked_and_saved(self):
         page = self.go_chat(online=True)
-        page.evaluate("localStorage.setItem('heinz_zuordnung', JSON.stringify({ chatBild: { provider: 'openrouter', model: 'img/maker' }, compBild: '' }))")
+        page.evaluate("localStorage.setItem('heinz_zuordnung', JSON.stringify({ chatBild: { provider: 'openrouter', model: 'img/maker' } }))")
         self.open_panel(page)
         self.assertIn("img/maker", page.inner_text(".gen-fix"))
         self.assertEqual(page.locator("#gen-engine, #gen-model").count(), 0, "engine and model are fixed in the chat")
@@ -149,7 +149,7 @@ class ErzeugenTest(unittest.TestCase):
 
     def test_a_normal_message_after_an_image_sends_the_job_and_a_text_note_but_never_the_image(self):
         page = self.go_chat(online=True)
-        page.evaluate("localStorage.setItem('heinz_zuordnung', JSON.stringify({ chatBild: { provider: 'openrouter', model: 'img/maker' }, compBild: '' }))")
+        page.evaluate("localStorage.setItem('heinz_zuordnung', JSON.stringify({ chatBild: { provider: 'openrouter', model: 'img/maker' } }))")
         self.open_panel(page)
         self.close_panel(page)
         page.fill("#q", "a blue cube")
@@ -167,7 +167,7 @@ class ErzeugenTest(unittest.TestCase):
 
     def test_an_image_job_carries_the_text_of_the_conversation_so_that_this_diagram_is_clear(self):
         page = self.go_chat(online=True)
-        page.evaluate("localStorage.setItem('heinz_zuordnung', JSON.stringify({ chatBild: { provider: 'openrouter', model: 'img/maker' }, compBild: '' }))")
+        page.evaluate("localStorage.setItem('heinz_zuordnung', JSON.stringify({ chatBild: { provider: 'openrouter', model: 'img/maker' } }))")
         page.fill("#q", "Draw an ASCII process diagram of the repair")
         page.click("#send")
         page.wait_for_function("document.querySelectorAll('.msg.a').length >= 1 && !document.querySelector('.msg.a .cur')")
@@ -201,7 +201,7 @@ class ErzeugenTest(unittest.TestCase):
 
     def test_chat_overlay_has_aspect_and_count_and_a_change_stays_in_the_chat(self):
         page = self.go_chat(online=True)
-        page.evaluate("localStorage.setItem('heinz_zuordnung', JSON.stringify({ chatBild: { provider: 'openrouter', model: 'img/maker', aspect: '1:1', n: 1 }, compBild: '' }))")
+        page.evaluate("localStorage.setItem('heinz_zuordnung', JSON.stringify({ chatBild: { provider: 'openrouter', model: 'img/maker', aspect: '1:1', n: 1 } }))")
         self.open_panel(page)
         self.assertTrue(page.is_visible("#gen-aspect") and page.is_visible("#gen-n"), "format and count can be set in the Chat")
         page.select_option("#gen-aspect", "16:9")
@@ -210,7 +210,7 @@ class ErzeugenTest(unittest.TestCase):
 
     def test_tapping_a_generated_image_opens_it_fullscreen_with_save_and_share_and_closes_again(self):
         page = self.go_chat(online=True)
-        page.evaluate("localStorage.setItem('heinz_zuordnung', JSON.stringify({ chatBild: { provider: 'openrouter', model: 'img/maker' }, compBild: '' }))")
+        page.evaluate("localStorage.setItem('heinz_zuordnung', JSON.stringify({ chatBild: { provider: 'openrouter', model: 'img/maker' } }))")
         self.open_panel(page)
         self.close_panel(page)
         page.fill("#q", "a blue cube")
@@ -304,7 +304,7 @@ class ErzeugenTest(unittest.TestCase):
             return route.fulfill(status=404, headers=cors, body="no")
         page.route("https://generativelanguage.googleapis.com/**", google)
         page.evaluate("""() => { const P = HeinzProviders; P.setOnlineAllowed(true); P.setCustomUrl('https://generativelanguage.googleapis.com/v1beta/openai'); P.setKey('custom', 'AIza-x');
-            localStorage.setItem('heinz_zuordnung', JSON.stringify({ chatBild: { provider: 'custom', model: 'models/gemini-3.1-flash-image' }, compBild: '' })); }""")
+            localStorage.setItem('heinz_zuordnung', JSON.stringify({ chatBild: { provider: 'custom', model: 'models/gemini-3.1-flash-image' } })); }""")
         page.reload(); page.wait_for_selector("html[data-heinz-chat=ready]", state="attached")
         self.tap_gen(page)                                   # Bildmodus an
         page.set_input_files("input[data-bild-input]", photo)
