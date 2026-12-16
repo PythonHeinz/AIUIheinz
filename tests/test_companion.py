@@ -1018,6 +1018,16 @@ class CompanionPageTests(unittest.TestCase):
         self.assertEqual(pg.locator('[data-pfad="bild.limit"]').input_value(), '30'); self.assertEqual(pg.locator('[data-pfad="bild.anbieter"]').input_value(), 'wavespeed')
         self.check(ctx)
 
+    def test_limit_survives_a_trip_to_the_chat_and_back(self):
+        ctx, pg = self.page('/tools/companion/admin.html'); pg.wait_for_selector('.cp-taste'); pg.click('[data-reiter=tBild]')
+        pg.select_option('[data-pfad="bild.limit"]', '30'); pg.wait_for_timeout(500)
+        pg.goto(self.srv.base + '/tools/companion/index.html'); pg.wait_for_selector('.cp-taste'); pg.wait_for_timeout(1500)
+        pg.go_back(); pg.wait_for_selector('.cp-taste'); pg.wait_for_timeout(1000); pg.click('[data-reiter=tBild]')
+        self.assertEqual(pg.locator('[data-pfad="bild.limit"]').input_value(), '30')
+        pg.goto(self.srv.base + '/tools/companion/admin.html'); pg.wait_for_selector('.cp-taste'); pg.click('[data-reiter=tBild]')
+        self.assertEqual(pg.locator('[data-pfad="bild.limit"]').input_value(), '30')
+        self.check(ctx)
+
     def test_a_stale_page_does_not_overwrite_settings_saved_by_another_page(self):
         ctx, pg = self.chat_with_fake([])
         zwei = ctx.new_page(); zwei.goto(self.srv.base + '/tools/companion/admin.html'); zwei.wait_for_selector('.cp-taste')

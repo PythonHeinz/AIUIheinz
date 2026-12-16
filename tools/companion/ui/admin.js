@@ -172,6 +172,8 @@ $('ad-ed-ok').addEventListener('click', async () => {
     if (k) { k.classList.add('ok'); k.insertAdjacentHTML('beforeend', '<em class="cp-ok">' + t(tokenWeg ? 'tokenWeg' : 'gesichert') + '</em>'); setTimeout(() => { k.classList.remove('ok'); const e = k.querySelector('.cp-ok'); if (e) e.remove(); }, tokenWeg ? 7000 : 2500); }
 });
 
+let problem = '';      // letzte Meldung des Speichers (HeinzStore meldet Schreibfehler nur über diesen Weg)
+HeinzStore.onProblem((p) => { problem = p.code + (p.message ? ': ' + p.message : ''); });
 document.addEventListener('change', async (e) => {
     if (e.target.id !== 'ad-datei' || !e.target.files[0]) return;
     const s = S.lese(await e.target.files[0].text()), st = $('ad-sich-stand'), b = $('ad-einspielen');
@@ -275,7 +277,7 @@ $('ad-inhalt').addEventListener('input', async (e) => {
     let fehler = '';
     try { await M.aendern((d) => { setzen(M.finde(d, id), pfad, wert); }); } catch (er) { fehler = er && er.message ? er.message : String(er); }
     // gespeichert? Sonst nicht still auf den alten Wert zurückspringen, sondern den Grund zeigen
-    if (!fehler && pfad.indexOf('bild.') === 0 && String(holen(person(), pfad)) !== String(wert)) fehler = 'Wert nach dem Speichern anders';
+    if (!fehler) { await M.neuLesen(); if (String(holen(person(), pfad)) !== String(wert)) fehler = problem || 'Der Speicher des Browsers hat den Wert nicht behalten'; }
     if (fehler) { console.warn('Companion: Speichern fehlgeschlagen', pfad, fehler); male(); $('ad-stand').textContent = t('speicherFehler', { e: fehler }); return; }
     if (/^gedaechtnis\.eintraege\.\d+\.art$/.test(pfad)) return male();
     if (pfad === 'bild.anbieter') return male();
