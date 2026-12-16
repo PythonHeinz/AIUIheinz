@@ -2575,3 +2575,4 @@ Nachtrag 16.12.2026 (Handytest Bild 3): Der Prompt steht nicht mehr unter dem Bi
 - Nicht gebaut: Porträt als Referenzbild bei späteren Prompts (bräuchte Bildeingabe in `P.generate` für OpenRouter, Fundament).
 - Test: `test_photo_switch_makes_the_person_answer_and_send_a_photo`; 60 Tests grün. Nur simuliert getestet.
 - Nachtrag: Prompt im Vollbild jetzt eine Zeile (abgeschnitten); Antippen klappt ihn auf, nochmal Antippen zu. Kopieren-Knopf bleibt. Test erweitert. Handy-Rückmeldung: Foto-Workflow passt zur Antwort (Küche, Einkochen), Amputation im Bild noch unzuverlässig (LoRA später).
+- Nachtrag: Foto-Knopf ist bei gesperrten Bildern nicht mehr tot, sondern gedimmt; Antippen zeigt den Grund (Bilder aus, kein Bildmodell, Tageslimit, offline/kein Schlüssel). Anlass: Britta, Knopf ließ sich nicht aktivieren, Ursache vorher nicht sichtbar.

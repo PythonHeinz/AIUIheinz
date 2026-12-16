@@ -1063,6 +1063,12 @@ class CompanionPageTests(unittest.TestCase):
         r = pg.evaluate("""async () => { const R = await import('/tools/companion/mod/rahmen.js');
             return [R.fotoTrennen('Hi!\\nFOTO: selfie, smiling'), R.fotoTrennen('Hi!\\nFOT'), R.fotoTrennen('Hi!\\nFOTO:'), R.fotoTrennen('Nur Text'), R.fotoTrennen('FOTO: "cafe table"')]; }""")
         self.assertEqual(r[0], {'text': 'Hi!', 'szene': 'selfie, smiling'}); self.assertEqual(r[2], {'text': 'Hi!', 'szene': ''}); self.assertEqual(r[3], {'text': 'Nur Text', 'szene': ''}); self.assertEqual(r[4], {'text': '', 'szene': 'cafe table'})
+        # gesperrt (kein Bildmodell): der Knopf ist gedimmt, Antippen nennt den Grund statt nichts zu tun
+        pg.evaluate("""async () => { const m = await import('/tools/companion/mod/daten.js'); await m.aendern((d) => { m.finde(d, 'figur1').bild.modell = ''; }); }""")
+        pg.reload(); pg.wait_for_selector('#cp-foto')
+        self.assertTrue(pg.evaluate("document.querySelector('#cp-foto').classList.contains('dim')"))
+        pg.click('#cp-foto'); pg.wait_for_selector('#cp-stoerung')
+        self.assertIn('No photo possible', pg.inner_text('#cp-stoerung')); self.assertIn('image model', pg.inner_text('#cp-stoerung'))
         self.outside = [u for u in self.outside if u != 'https://openrouter.ai/api/v1/images']
         self.check(ctx)
 

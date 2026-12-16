@@ -69,6 +69,7 @@
 .cp-chat .notice[hidden] { display: none; }
 /* Eingabeleiste wie im Heinz Chat (chat.html, .comp) */
 .cp-comp { flex: none; display: flex; align-items: flex-end; gap: 8px; padding: 8px 8px 8px 8px; margin: 0 0 max(8px, env(safe-area-inset-bottom)); border-radius: 28px; background: var(--surf); border: 1.5px solid var(--edge); }
+.cp-comp .round.dim { opacity: .5; }
 .cp-comp textarea { flex: 1; min-width: 0; height: 44px; box-sizing: border-box; background: none; border: 0; outline: none; resize: none; color: var(--txt); font: inherit; font-size: 1rem; line-height: 1.45; padding: 10px 0; max-height: 34vh; }
 .cp-comp textarea::placeholder { color: var(--muted); }
 .cp-bild { display: block; max-width: 100%; max-height: 240px; border-radius: 12px; margin-bottom: 6px; }

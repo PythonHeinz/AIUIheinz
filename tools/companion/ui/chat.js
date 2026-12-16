@@ -258,8 +258,8 @@ const letzteSzene = (liste) => { for (let i = liste.length - 1; i >= 0; i--) if 
 function fotoKnopf(c) {
     const k = $('cp-foto'), da = !!c && c.typ !== 'selbst' && !!(c.bild && c.bild.an) && !bgGrund(c);
     k.hidden = !(c && c.typ !== 'selbst' && c.bild && c.bild.an);
-    k.disabled = !da; k.classList.toggle('acc', da && !!fotoAn[c.id]); k.setAttribute('aria-pressed', String(da && !!fotoAn[c.id]));
-    k.title = k.ariaLabel = t(da ? 'fotoKnopf' : 'fotoGesperrt');
+    k.disabled = false; k.classList.toggle('dim', !da); k.classList.toggle('acc', da && !!fotoAn[c.id]); k.setAttribute('aria-pressed', String(da && !!fotoAn[c.id]));
+    k.title = k.ariaLabel = t('fotoKnopf');
 }
 function bgGrund(c) {
     const g = BP.grund(c, M.verlauf(c.id), Date.now());
@@ -511,7 +511,7 @@ document.body.addEventListener('click', async (e) => {
     if (b.dataset.id) { await M.aendern((d) => { d.aktiv = b.dataset.id; }); male(); beimOeffnen(); }
     else if (b.id === 'cp-vl-auf') verlaufBlatt(true);
     else if (b.id === 'cp-bg-auf') bgBlatt(true);
-    else if (b.id === 'cp-foto') { const [, c] = aktiv(); if (c) { fotoAn[c.id] = !fotoAn[c.id]; fotoKnopf(c); } }
+    else if (b.id === 'cp-foto') { const [, c] = aktiv(); if (c) { const g = bgGrund(c); if (g) { offen[c.id] = { art: 'foto', meldung: t('fotoGesperrt') + ' ' + t(g) }; maleVerlauf(); } else { fotoAn[c.id] = !fotoAn[c.id]; fotoKnopf(c); } } }
     else if (b.id === 'cp-bg-zu') { $('cp-bg').classList.remove('open'); $('cp-scrim').classList.remove('open'); }
     else if (b.id === 'cp-bg-ok') await bildErzeugen();
     else if (b.id === 'cp-bg-laden') {
