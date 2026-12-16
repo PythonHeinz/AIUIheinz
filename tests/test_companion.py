@@ -974,7 +974,7 @@ class CompanionPageTests(unittest.TestCase):
         gesendet = json.dumps(self.bodies[-1]['messages'], ensure_ascii=False)
         self.assertIn('Picture sent', gesendet); self.assertNotIn('image_url', gesendet)
         # Tageslimit: zwei Bilder, dann Schluss
-        pg.click('#cp-menu'); pg.click('#cp-bg-auf'); pg.wait_for_selector('#cp-bg.open'); self.assertIn('1 of 2', pg.inner_text('#cp-bg-rest'))
+        pg.click('#cp-menu'); pg.click('#cp-bg-auf'); pg.wait_for_selector('#cp-bg.open'); self.assertIn('1 of 2', pg.inner_text('#cp-bg-rest')); self.assertEqual(pg.input_value('#cp-bg-feld'), 'am See mit Erika'); self.assertIn('am See mit Erika', pg.inner_text('#cp-verlauf'))
         pg.fill('#cp-bg-feld', 'im Café'); pg.click('#cp-bg-ok')
         pg.wait_for_function("document.querySelectorAll('.cp-bild').length === 2")
         pg.click('#cp-menu'); pg.click('#cp-bg-auf'); pg.wait_for_selector('#cp-bg.open')

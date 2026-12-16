@@ -56,7 +56,7 @@ function blatt(auf) { $('cp-blatt').classList.toggle('open', auf); $('cp-scrim')
 function meta(m) { if (m.start) return ''; return [m.modell, m.anbieter, m.zdr ? t('zdrKurz') : t('ohneZdrKurz')].filter(Boolean).map(esc).join(' · '); }
 /* Kopieren wie im Heinz Chat (einzelne Blase) und im Heinz Dashboard (ganze Unterhaltung). Kopiert wird der Text, wie er auf dem Gerät steht. */
 const kopierKnopf = (nr, ich) => '<button type="button" class="cp-kop' + (ich ? ' ich' : '') + '" data-kop="' + nr + '" aria-label="' + esc(t('kopieren')) + '"><svg class="i sm"><use href="/lib/icons.svg#i-copy"/></svg></button>';
-const alsText = (m) => ((m.bilder || []).length ? '[' + t('bild') + '] ' : '') + m.text;
+const alsText = (m) => ((m.bilder || []).length ? '[' + t('bild') + '] ' : '') + (m.erzeugt ? 'Prompt: ' + (m.prompt || m.szene || '') : m.text);
 async function kopiere(knopf, text) {
     const use = knopf.querySelector('use'), alt = use.getAttribute('href');
     try { await Heinz.copy(text); } catch (e) { return; }
@@ -196,7 +196,7 @@ function maleVerlauf(halten) {
     const [, c] = aktiv(), box = $('cp-verlauf'), knopf = $('cp-senden'), oben = box.scrollTop, jetzt = Date.now();
     eroeffnen(c);
     const liste = c ? M.verlauf(c.id) : [], l = c && laufend[c.id], f = c && offen[c.id];
-    let h = liste.map((m, nr) => '<div class="cp-blase ' + (m.rolle === 'user' ? 'ich' : 'du') + '">' + (m.bilder || []).map((id) => '<img class="cp-bild" alt="" data-bild="' + esc(id) + '">').join('') + esc(m.text) + (m.erzeugt ? '<small>' + esc(t('bgKi') + (typeof m.kosten === 'number' ? ' · ' + m.kosten.toFixed(3) + ' USD' : '')) + '</small>' : '') + (m.rolle === 'user' ? '' : '<small>' + meta(m) + '</small>') + '</div>' + aktion(nr, m.rolle === 'user', c.typ !== 'selbst') + karten(c, liste, nr, jetzt)).join('') + (c ? karten(c, liste, -1, jetzt) : '');
+    let h = liste.map((m, nr) => '<div class="cp-blase ' + (m.rolle === 'user' ? 'ich' : 'du') + '">' + (m.bilder || []).map((id) => '<img class="cp-bild" alt="" data-bild="' + esc(id) + '">').join('') + esc(m.text || (m.erzeugt ? m.szene || '' : '')) + (m.erzeugt ? '<small>' + esc(t('bgKi') + (typeof m.kosten === 'number' ? ' · ' + m.kosten.toFixed(3) + ' USD' : '')) + '</small>' : '') + (m.rolle === 'user' ? '' : '<small>' + meta(m) + '</small>') + '</div>' + aktion(nr, m.rolle === 'user', c.typ !== 'selbst') + karten(c, liste, nr, jetzt)).join('') + (c ? karten(c, liste, -1, jetzt) : '');
     // Seite verlassen, bevor die Antwort kam: die eigene Nachricht steht noch offen
     if (!l && !f && liste.length && liste[liste.length - 1].rolle === 'user') h += '<button type="button" class="pill cp-nochmal" id="cp-erneut">' + t('erneut') + '</button>';
     if (l) h += '<div class="cp-blase du laeuft">' + esc(l.text || t('tippt')) + '</div>';
@@ -246,12 +246,14 @@ function dashboardModell() { try { const w = JSON.parse(localStorage.getItem('he
 async function bgBlatt(auf) {
     if (!auf) { $('cp-bg').classList.remove('open'); $('cp-scrim').classList.remove('open'); return; }
     await M.neuLesen();       // das Admin-Board kann das Bildmodell inzwischen geändert haben
-    blatt(false); $('cp-bg-feld').value = ''; bg.text = '';
+    blatt(false); bg.text = '';
     const [, c] = aktiv(), vom = dashboardModell();
+    $('cp-bg-feld').value = c ? letzteSzene(M.verlauf(c.id)) : '';      // der letzte Auftrag steht wieder da, zum Wiederholen oder Abwandeln
     if (c && c.bild && !String(c.bild.modell || '').trim() && vom) await M.aendern((d) => { M.finde(d, c.id).bild.modell = vom; });
     maleBg();
     $('cp-bg').classList.add('open'); $('cp-scrim').classList.add('open');
 }
+const letzteSzene = (liste) => { for (let i = liste.length - 1; i >= 0; i--) if (liste[i].erzeugt && liste[i].szene) return liste[i].szene; return ''; };
 function bgGrund(c) {
     const g = BP.grund(c, M.verlauf(c.id), Date.now());
     if (g) return { aus: 'bgAus', modell: 'bgKeinModell', keins: 'bgKeins' }[g];
@@ -280,7 +282,7 @@ async function bildErzeugen() {
         const r = await P.generate('openrouter', { model: modell, prompt: tarn.verbergen(a.prompt), aspect: '3:4' });
         const b = r.images[0], blob = b.data ? await (await fetch('data:' + (b.mime || 'image/png') + ';base64,' + b.data)).blob() : await (await fetch(b.url)).blob();
         const bid = await B.ablegen(blob);
-        await M.verlaufSetzen(id, M.verlauf(id).concat({ rolle: 'assistant', text: '', szene, bilder: [bid], erzeugt: true, zeit: Date.now(), modell, kosten: r.cost }));
+        await M.verlaufSetzen(id, M.verlauf(id).concat({ rolle: 'assistant', text: '', szene, prompt: a.prompt, bilder: [bid], erzeugt: true, zeit: Date.now(), modell, kosten: r.cost }));
         bg.text = ''; bgBlatt(false); if (gezeigt === id) maleVerlauf();
     } catch (e) { bg.text = t('bgFehler', { e: e.message || String(e) }); }
     finally { bg.laeuft = false; maleBg(); }
