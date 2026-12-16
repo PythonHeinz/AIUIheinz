@@ -566,7 +566,16 @@
                     </div>
                     <div class="caps" style="margin:14px 0 6px" data-i18n="bildMake">Create images</div>
                     <div id="bild-erz"></div>
-                    <small class="help" data-i18n="bildHelp">These settings belong to the loaded configuration; save it under Configurations. The sparkle button in the chat opens the same fields.</small>
+                    <div class="slots" id="zuordnung" style="margin:14px 0 6px">
+                        <div class="caps" data-i18n="zuTitle">Assignment</div>
+                        <small class="help" data-i18n="zuHelp">Trying a model above changes nothing elsewhere. Only these buttons do.</small>
+                        <b data-i18n="zuChat">Chat: image model</b><small class="help" id="zu-chat"></small>
+                        <div class="row"><button type="button" class="pill acc" id="zu-chat-setzen" data-i18n="zuSet">Use selection above</button> <button type="button" class="pill" id="zu-chat-weg" data-i18n="zuRemove">Remove</button></div>
+                        <b data-i18n="zuComp">Companions: OpenRouter backup</b><small class="help" id="zu-comp"></small>
+                        <div class="row"><button type="button" class="pill acc" id="zu-comp-setzen" data-i18n="zuSet">Use selection above</button> <button type="button" class="pill" id="zu-comp-weg" data-i18n="zuRemove">Remove</button></div>
+                        <small class="help" id="zu-note" role="status"></small>
+                    </div>
+                    <small class="help" data-i18n="bildHelp">The selection at the top is for trying out here; a configuration keeps it. Chat and Companions use the assignment.</small>
                 </div>
             </div>
 

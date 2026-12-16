@@ -1152,6 +1152,40 @@ class CompanionPageTests(unittest.TestCase):
         self.assertEqual([u for u in self.outside if not u.startswith(('https://api.wavespeed.ai/', 'https://cdn.example.test/'))], []); self.outside = []
         self.check(ctx)
 
+    def test_backup_model_of_the_assignment_and_the_openrouter_button_after_a_failed_wavespeed_image(self):
+        import json
+        ctx, pg = self.chat_with_fake([])
+        png = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='
+        cors = {'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*', 'Access-Control-Allow-Methods': '*'}
+        self.bilder = []
+        def router(route):
+            if route.request.method == 'OPTIONS': return route.fulfill(status=204, headers=cors)
+            self.bilder.append(json.loads(route.request.post_data))
+            route.fulfill(status=200, headers=cors, content_type='application/json', body=json.dumps({'data': [{'b64_json': png, 'media_type': 'image/png'}], 'usage': {'cost': 0.04}}))
+        def ws(route):
+            if route.request.method == 'OPTIONS': return route.fulfill(status=204, headers=cors)
+            route.fulfill(status=500, headers=cors, body='kaputt')
+        pg.route('https://openrouter.ai/**', router)
+        pg.route('https://api.wavespeed.ai/**', ws)
+        pg.evaluate("""async () => { const m = await import('/tools/companion/mod/daten.js');
+            localStorage.setItem('heinz_keys', JSON.stringify({ openrouter: 'test-key', wavespeed: 'WSKEY' }));
+            localStorage.setItem('heinz_zuordnung', JSON.stringify({ chatBild: null, compBild: 'img/ersatz' }));
+            await m.verlaufSetzen('figur1', [{ rolle: 'assistant', text: 'Hallo', zeit: Date.now() - 5000 }]);
+            await m.aendern((d) => { const c = m.finde(d, 'figur1'); c.bild = { an: true, anbieter: 'wavespeed', bildmodell: 'moss', lora: 'https://x.test/l', staerke: '0.8', ausloeser: 'TRIG', aussehen: 'ein roter Apfel', modell: '', limit: '10' }; }); }""")
+        pg.reload(); pg.wait_for_selector('.cp-blase.du')
+        pg.click('#cp-mehr') if pg.locator('#cp-mehr').count() else None
+        pg.evaluate("document.getElementById('cp-bg-auf').click()")
+        pg.wait_for_selector('#cp-bg.open'); self.assertFalse(pg.is_visible('#cp-bg-ersatz'))
+        pg.fill('#cp-bg-feld', 'auf einem Tisch'); pg.click('#cp-bg-ok')
+        pg.wait_for_selector('#cp-bg-ersatz', state='visible', timeout=30000)
+        self.assertEqual(self.bilder, [], 'nothing goes to OpenRouter by itself')
+        pg.click('#cp-bg-ersatz'); pg.wait_for_selector('.cp-bild', timeout=30000)
+        self.assertEqual(self.bilder[0]['model'], 'img/ersatz')
+        self.assertEqual(self.bilder[0]['prompt'], 'ein roter Apfel, auf einem Tisch')
+        self.assertEqual(pg.evaluate("async () => { const m = await import('/tools/companion/mod/daten.js'); return m.finde(m.lesen(), 'figur1').bild.modell; }"), '', 'the figure is not changed')
+        self.outside = []
+        self.check(ctx)
+
     def test_catch_up_logic_counts_times_and_silence(self):
         ctx, pg = self.page('/tools/companion/admin.html'); pg.wait_for_selector('.cp-taste')
         r = pg.evaluate("""async () => { const N = await import('/tools/companion/mod/nachholen.js'); const h = 3600e3, null0 = () => 0, fast1 = () => 0.999;

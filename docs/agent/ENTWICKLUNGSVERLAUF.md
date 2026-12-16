@@ -2604,3 +2604,9 @@ Nachtrag 16.12.2026 (Handytest Bild 3): Der Prompt steht nicht mehr unter dem Bi
 - `tools/companion/`: Anbieter und Bildmodell je Figur, LoRA-Adresse (Token wird entfernt) und Stärke, Chat-Knopf über `generate('wavespeed', …)`, Kosten mit „~“, „Ergebnis nachholen" ohne neuen POST; fehlender Schlüssel nennt den Grund. OpenRouter bleibt Rückfall.
 - Handybefund: Fotowunsch „nur der Fuß“ ergab immer ein Selfie. Ursache: Regel „nie nur ein Körperteil“ und vorangestelltes Aussehen. Jetzt `close-up of …` ohne Aussehen.
 - Tests: `tests/test_companion.py` (61 grün), nur simuliert; echter Lauf am Handy offen. `run_all.sh all`: rot wie zuvor `test_wissen` und `test_portierung`.
+
+## 16.12.2026 – Zuordnung der Bildmodelle (Strang „AIUIheinz-BildLoRA“, Wunsch des Entwicklers)
+- Ausprobieren im Dashboard ändert nichts mehr an anderen Stellen. Neue Karte „Zuordnung“ auf der Seite „Bilder“: Bildmodell des Heinz Chat, OpenRouter-Ersatz für Companions.
+- Companion: Figuren ohne Bildmodell nutzen den Ersatz der Zuordnung (vorher einmalige Übernahme aus dem Dashboard). Scheitert WaveSpeed, Knopf „Mit OpenRouter erzeugen (ohne LoRA)“.
+- Nur simuliert getestet. `run_all.sh all`: rot nur test_wissen (2) und test_portierung (1), wie vor dem Umbau.
+

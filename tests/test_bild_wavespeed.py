@@ -156,7 +156,7 @@ class WaveSpeedTest(unittest.TestCase):
 
     def test_chat_sends_only_the_request_to_an_image_only_provider(self):
         page = self.page
-        page.evaluate("localStorage.setItem('heinz_gen', JSON.stringify({provider: 'wavespeed', model: 'moss'}))")
+        page.evaluate("localStorage.setItem('heinz_zuordnung', JSON.stringify({ chatBild: {provider: 'wavespeed', model: 'moss'}, compBild: '' }))")
         page.reload()
         page.wait_for_selector("html[data-heinz-chat=ready]", state="attached")
         self.ws.statuses = ["completed"]

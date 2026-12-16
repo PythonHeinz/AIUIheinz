@@ -56,7 +56,7 @@ class SlotTest(unittest.TestCase):
         page.goto(self.srv.base + "/chat.html")
         page.wait_for_selector("html[data-heinz-chat=ready]", state="attached")
         page.evaluate("""(s) => { const c = HeinzProviders.saveConfig(Object.assign({ name: 'Bild', provider: 'ollama', model: 'txt-model', person: 'heinz', prompt: '' }, s));
-            HeinzProviders.setChatConfig(c.id); }""", slots)
+            HeinzProviders.setChatConfig(c.id); localStorage.removeItem('heinz_zuordnung'); }""", slots)   # erste Übernahme: der Bildplatz der Konfiguration wird zur Zuordnung
         page.reload()
         page.wait_for_selector("html[data-heinz-chat=ready]", state="attached")
 

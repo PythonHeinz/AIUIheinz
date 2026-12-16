@@ -23,7 +23,8 @@ Wenn du ein Bild brauchst statt einer Textantwort. Erzeugen läuft über einen O
 ## Voraussetzungen
 
 - „Online erlauben“ ist an und für Google, OpenRouter oder WaveSpeed ist ein API-Schlüssel eingetragen (C9; WaveSpeed: siehe unten). Mit „Online erlauben“ aus ist die Funktion grau mit Angabe des Grundes.
-- Im Dashboard ist unter `Bilder` (oder über „Bildeinstellungen“ im Plus-Menü) eine Bild-Engine und ein Modell gewählt; das gilt zugleich für den Chat.
+- Fürs Dashboard: unter `Bilder` (oder über „Bildeinstellungen“ im Plus-Menü) eine Bild-Engine und ein Modell wählen.
+- Für den Chat: ein Bildmodell zuordnen (siehe „Zuordnung“).
 
 ## Schritte
 
@@ -33,6 +34,17 @@ Wenn du ein Bild brauchst statt einer Textantwort. Erzeugen läuft über einen O
 4. Tippe auf das Bild. Du siehst: Vollbild mit Herunterladen und Teilen.
 5. **Bild bearbeiten:** Hänge über das Plus (Kamera oder Galerie) ein Foto an und schreibe zum Beispiel „mach es schwarzweiß“. Das Bild geht an den Dienst (Hinweis bestätigen). Mit OpenRouter als Bild-Engine geht Bearbeiten nicht; die App meldet das.
 6. Zurück zum normalen Gespräch: das X antippen. Danach bekommt das Chatmodell weder Auftrag noch Bild; fragst du es, was erzeugt wurde, nennt es nur den Auftrag.
+
+## Zuordnung: wer welches Bildmodell nimmt
+
+Die Auswahl oben auf der Seite „Bilder“ ist zum Ausprobieren und ändert sonst nichts. Darunter steht die Karte **Zuordnung**:
+
+1. Wähle oben Engine und Modell.
+2. **Chat: Bildmodell** › „Auswahl von oben übernehmen“. Nur dieses Modell nimmt der Chat, mit Format, Anzahl und Auflösung.
+3. **Companions: OpenRouter-Ersatz** › dasselbe mit Engine OpenRouter. Er gilt für Figuren ohne eigenes Bildmodell.
+4. „Entfernen“ löst eine Zuordnung.
+
+Scheitert bei einer Figur ein Bild über WaveSpeed, bietet Companions den Knopf „Mit OpenRouter erzeugen (ohne LoRA)“ an. Von selbst geschieht das nicht.
 
 ## WaveSpeed einrichten
 
@@ -50,7 +62,7 @@ Ein Bild mit der Kennzeichnung „KI-erzeugt“ steht in der Unterhaltung und bl
 
 | Symptom | Ursache | Lösung |
 |---|---|---|
-| „Bild erzeugen“ im Plus-Menü grau | „Online erlauben“ aus oder keine Bild-Engine gesetzt | A3, C9, Einstellungen unter `Bilder` |
+| „Bild erzeugen“ im Plus-Menü grau | „Online erlauben“ aus oder kein Bildmodell zugeordnet | A3, C9, Einstellungen unter `Bilder` |
 | „Schlüssel fehlt. Antippen zum Eintragen.“ | Schlüssel für die Engine fehlt | Antippen führt zur Engine-Seite |
 | Fehler wegen Browsersperre (CORS) | Dienst erlaubt den Aufruf aus dem Browser nicht | Meldung notieren (zu prüfen); anderen Dienst wählen |
 | Kosten höher als gedacht | Schätzung vorab, echte Kosten vom Anbieter | Anzahl und Auflösung klein halten |
