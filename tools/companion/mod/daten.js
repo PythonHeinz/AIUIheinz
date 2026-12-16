@@ -124,18 +124,18 @@ export async function start() {
     return d;
 }
 
-/* aendern(fn): neu aus dem Speicher lesen (eine andere Seite, etwa das Admin-Board, kann inzwischen geschrieben haben; sonst überschreibt diese Seite deren Einstellungen mit altem Stand), fn ändert das Objekt, speichern. Aufrufe laufen nacheinander. */
-let reihe = Promise.resolve();
+/* aendern(fn): Änderung sofort auf den Stand dieser Seite anwenden und schreiben (so beginnt das Schreiben noch im selben Augenblick, auch wenn die Seite gleich verlassen wird).
+ * Andere Seiten (Chat, Admin-Board) erfahren über einen Kanal von der Änderung und lesen neu, damit keine mit altem Stand zurückschreibt. */
+let kanal = null;
+try { kanal = typeof BroadcastChannel === 'function' ? new BroadcastChannel('heinz_companion_daten') : null; } catch (e) { kanal = null; }
+if (kanal) kanal.onmessage = () => { neuLesen(); };
 export function aendern(fn) {
-    const lauf = reihe.then(async () => {
-        await neuLesen();
-        const d = lesen();
-        if (!d) return;
-        fn(d);
-        return HeinzStore.set(KEY, d);
-    });
-    reihe = lauf.catch(() => {});
-    return lauf;
+    const d = lesen();
+    if (!d) return Promise.resolve();
+    fn(d);
+    const p = HeinzStore.set(KEY, d);
+    if (kanal) p.then(() => { try { kanal.postMessage(1); } catch (e) { /* Kanal zu */ } });
+    return p;
 }
 export const finde = (d, id) => d.liste.find((c) => c.id === id) || d.liste[0];
 export const farbe = (d, c) => c.id === ICH ? 'var(--pri)' : FARBEN[Math.max(0, d.liste.filter((x) => x.id !== ICH).indexOf(c)) % FARBEN.length];

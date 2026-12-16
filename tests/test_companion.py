@@ -27,6 +27,31 @@ class CompanionSicherungTests(unittest.TestCase):
         self.assertEqual(pg.locator('[data-pfad="bild.limit"]').input_value(), '30')
         ctx.close()
 
+    def test_provider_stays_after_switching_to_another_person_and_back_with_server_copy(self):
+        ctx = self.br.new_context(viewport={'width': 426, 'height': 803}); pg = ctx.new_page()
+        pg.goto(self.srv.base + '/tools/companion/admin.html'); pg.wait_for_selector('.cp-taste'); pg.wait_for_timeout(1500)
+        pg.evaluate("async () => { const m = await import('/tools/companion/mod/daten.js'); await m.aendern((d) => { const n = m.neu('figur', 'Zweite'); n.imChat = true; d.liste.push(n); }); }")
+        pg.wait_for_timeout(1500); pg.reload(); pg.wait_for_selector('.cp-taste'); pg.wait_for_timeout(1500)
+        ids = pg.evaluate("[...document.querySelectorAll('[data-id]')].map((b) => b.dataset.id)")
+        pg.click('[data-id="' + ids[0] + '"]'); pg.click('[data-reiter=tBild]')
+        pg.select_option('[data-pfad="bild.anbieter"]', 'wavespeed'); pg.wait_for_timeout(300)
+        pg.click('[data-id="' + ids[1] + '"]'); pg.wait_for_timeout(300)
+        pg.click('[data-id="' + ids[0] + '"]'); pg.wait_for_timeout(300); pg.click('[data-reiter=tBild]')
+        print('INFO', pg.inner_text('#ad-stand'))
+        self.assertEqual(pg.locator('[data-pfad="bild.anbieter"]').input_value(), 'wavespeed')
+        ctx.close()
+
+    def test_limit_survives_when_the_server_copy_cannot_be_updated(self):
+        ctx = self.br.new_context(viewport={'width': 426, 'height': 803}); pg = ctx.new_page()
+        pg.goto(self.srv.base + '/tools/companion/admin.html'); pg.wait_for_selector('.cp-taste'); pg.wait_for_timeout(1500)
+        pg.route('**/api/speicher/heinz_companion', lambda r: r.fulfill(status=413, body='zu gross') if r.request.method == 'PUT' else r.continue_())
+        pg.reload(); pg.wait_for_selector('.cp-taste'); pg.click('[data-reiter=tBild]')
+        pg.select_option('[data-pfad="bild.limit"]', '30'); pg.wait_for_timeout(2000)
+        pg.goto(self.srv.base + '/'); pg.wait_for_timeout(500)
+        pg.goto(self.srv.base + '/tools/companion/admin.html'); pg.wait_for_selector('.cp-taste'); pg.wait_for_timeout(1500); pg.click('[data-reiter=tBild]')
+        self.assertEqual(pg.locator('[data-pfad="bild.limit"]').input_value(), '30')
+        ctx.close()
+
 
 class CompanionPageTests(unittest.TestCase):
     @classmethod
@@ -1061,10 +1086,24 @@ class CompanionPageTests(unittest.TestCase):
         self.assertEqual(pg.locator('[data-pfad="bild.limit"]').input_value(), '30')
         self.check(ctx)
 
+    def test_provider_stays_after_switching_to_another_person_and_back(self):
+        ctx, pg = self.page('/tools/companion/admin.html'); pg.wait_for_selector('.cp-taste')
+        pg.evaluate("async () => { const m = await import('/tools/companion/mod/daten.js'); await m.aendern((d) => { const n = m.neu('figur', 'Zweite'); n.imChat = true; d.liste.push(n); }); }")
+        pg.reload(); pg.wait_for_selector('.cp-taste')
+        ids = pg.evaluate("[...document.querySelectorAll('[data-id]')].map((b) => b.dataset.id)")
+        self.assertGreaterEqual(len(ids), 2)
+        pg.click('[data-id="' + ids[0] + '"]'); pg.click('[data-reiter=tBild]')
+        pg.select_option('[data-pfad="bild.anbieter"]', 'wavespeed'); pg.wait_for_timeout(300)
+        pg.click('[data-id="' + ids[1] + '"]'); pg.wait_for_timeout(300)
+        pg.click('[data-id="' + ids[0] + '"]'); pg.wait_for_timeout(300); pg.click('[data-reiter=tBild]')
+        self.assertEqual(pg.locator('[data-pfad="bild.anbieter"]').input_value(), 'wavespeed')
+        self.check(ctx)
+
     def test_a_stale_page_does_not_overwrite_settings_saved_by_another_page(self):
         ctx, pg = self.chat_with_fake([])
         zwei = ctx.new_page(); zwei.goto(self.srv.base + '/tools/companion/admin.html'); zwei.wait_for_selector('.cp-taste')
         zwei.evaluate("""async () => { const m = await import('/tools/companion/mod/daten.js'); await m.aendern((d) => { const b = m.finde(d, 'figur1').bild; b.limit = '30'; b.anbieter = 'wavespeed'; }); }""")
+        zwei.wait_for_timeout(400)      # der Kanal meldet die Änderung der ersten Seite
         # die erste Seite hat den alten Stand im Speicher und schreibt etwas anderes (zum Beispiel einen Gedächtnislauf)
         pg.evaluate("""async () => { const m = await import('/tools/companion/mod/daten.js'); await m.aendern((d) => { m.finde(d, 'figur1').gedaechtnis.stand = 'neu'; }); }""")
         r = zwei.evaluate("""async () => { const m = await import('/tools/companion/mod/daten.js'); await m.neuLesen(); const c = m.finde(m.lesen(), 'figur1'); return [c.bild.limit, c.bild.anbieter, c.gedaechtnis.stand]; }""")

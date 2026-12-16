@@ -132,13 +132,20 @@ function leiste() {
     $('ad-leiste').innerHTML = (archivSicht ? knopf('ad-zurueck', symbol('arrow-l'), t('zurueckL')) : '') + (ich ? taste(d, ich) : '') + (ich && rest.length ? '<i class="cp-trenner"></i>' : '') + rest.map((x) => taste(d, x)).join('') +
         (archivSicht ? '' : knopf('ad-neu', '+', t('neu')) + knopf('ad-archiv', symbol('layers'), t('archiv')));
 }
+/* Kurzzeile für die Fehlersuche: Speicherort, Serverkopie, Größe der Daten, bekannte Speicherprobleme, Bild-Einstellungen der gezeigten Person */
+function speicherInfo() {
+    try {
+        const i = HeinzStore.info(), d = M.lesen(), c = d && id ? M.finde(d, id) : null, kb = d ? Math.round(JSON.stringify(d).length / 1024) : 0;
+        return [i.backend, 'Kopie ' + i.sicherung, kb + ' KB', c ? c.id + ' limit ' + (c.bild && c.bild.limit) : '', i.problems.length ? 'Probleme: ' + i.problems.map((p) => p.code + ' ' + p.key).join(', ') : ''].filter(Boolean).join(' · ');
+    } catch (e) { return String(e && e.message || e); }
+}
 function male() {
     leiste();
     $('ad-reiter').hidden = !id;
     $('ad-reiter').innerHTML = REITER.map((r) => '<button type="button" role="tab" aria-selected="' + (r === reiter) + '" class="' + (r === reiter ? 'an' : '') + '" data-reiter="' + r + '">' + t(r) + '</button>').join('');
     $('ad-inhalt').innerHTML = id ? SEITEN[reiter](person()) : '<p class="help">' + t(archivSicht ? 'archivLeer' : 'alleArchiviert') + '</p>';
     Heinz.syncRanges($('ad-inhalt'));
-    $('ad-stand').textContent = t('gespeichert');
+    $('ad-stand').textContent = t('gespeichert') + ' · ' + speicherInfo();
     $('ad-chat').textContent = t('chat');
 }
 
