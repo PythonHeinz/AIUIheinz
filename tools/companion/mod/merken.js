@@ -27,7 +27,7 @@ export const bekannte = (c) => c.gedaechtnis.eintraege.filter((e) => e.text && !
 export function auftrag(c, liste, uiSprache) {
     const de = c.sprache === 'de' || (c.sprache !== 'en' && uiSprache === 'de');
     const bekannt = bekannte(c).map((e, i) => (i + 1) + '. ' + e.text).join('\n');
-    const gespraech = liste.map((m) => tagIso(m.zeit) + ' (' + wochentag(m.zeit, de) + ') ' + (m.rolle === 'user' ? (de ? 'Gegenüber' : 'Other') : c.name) + ': ' + ((m.bilder || []).length ? '[' + (de ? 'Bild' : 'picture') + '] ' : '') + m.text).join('\n');
+    const gespraech = liste.map((m) => tagIso(m.zeit) + ' (' + wochentag(m.zeit, de) + ') ' + (m.rolle === 'user' ? (de ? 'Gegenüber' : 'Other') : c.name) + ': ' + ((m.bilder || []).length ? '[' + (de ? 'Bild' : 'picture') + '] ' : '') + (m.text || m.szene || '')).join('\n');
     // Grundangaben nur als Hintergrund: wer ist wer, wie heißt das Gegenüber
     const grund = ['kern', 'vorgeschichte', 'gegenueber', 'beziehung'].map((k) => String((c.felder && c.felder[k]) || '').trim()).filter(Boolean)
         .concat((c.personen || []).filter((p) => p.name).map((p) => p.name + (p.rolle ? ' (' + p.rolle + ')' : ''))).join('\n');

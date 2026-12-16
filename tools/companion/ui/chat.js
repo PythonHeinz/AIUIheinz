@@ -7,6 +7,7 @@ import { tarnung, streichen } from '../mod/schutz.js';
 import { senden, anbieterListe } from '../mod/senden.js';
 import { baueAnhang } from '../../../lib/shared/bild.js';
 import * as B from '../mod/bilder.js';
+import * as BP from '../mod/bildplan.js';
 import * as G from '../mod/merken.js';
 import { marken, tagIso } from '../mod/zeit.js';
 import * as TE from '../mod/termine.js';
@@ -193,7 +194,7 @@ function maleVerlauf(halten) {
     const [, c] = aktiv(), box = $('cp-verlauf'), knopf = $('cp-senden'), oben = box.scrollTop, jetzt = Date.now();
     eroeffnen(c);
     const liste = c ? M.verlauf(c.id) : [], l = c && laufend[c.id], f = c && offen[c.id];
-    let h = liste.map((m, nr) => '<div class="cp-blase ' + (m.rolle === 'user' ? 'ich' : 'du') + '">' + (m.bilder || []).map((id) => '<img class="cp-bild" alt="" data-bild="' + esc(id) + '">').join('') + esc(m.text) + (m.rolle === 'user' ? '' : '<small>' + meta(m) + '</small>') + '</div>' + aktion(nr, m.rolle === 'user', c.typ !== 'selbst') + karten(c, liste, nr, jetzt)).join('') + (c ? karten(c, liste, -1, jetzt) : '');
+    let h = liste.map((m, nr) => '<div class="cp-blase ' + (m.rolle === 'user' ? 'ich' : 'du') + '">' + (m.bilder || []).map((id) => '<img class="cp-bild" alt="" data-bild="' + esc(id) + '">').join('') + esc(m.text) + (m.erzeugt ? '<small>' + esc(t('bgKi') + (typeof m.kosten === 'number' ? ' · ' + m.kosten.toFixed(3) + ' USD' : '')) + '</small>' : '') + (m.rolle === 'user' ? '' : '<small>' + meta(m) + '</small>') + '</div>' + aktion(nr, m.rolle === 'user', c.typ !== 'selbst') + karten(c, liste, nr, jetzt)).join('') + (c ? karten(c, liste, -1, jetzt) : '');
     // Seite verlassen, bevor die Antwort kam: die eigene Nachricht steht noch offen
     if (!l && !f && liste.length && liste[liste.length - 1].rolle === 'user') h += '<button type="button" class="pill cp-nochmal" id="cp-erneut">' + t('erneut') + '</button>';
     if (l) h += '<div class="cp-blase du laeuft">' + esc(l.text || t('tippt')) + '</div>';
@@ -234,6 +235,40 @@ async function merken(id, vonHand, min) {
         gemerkt[id] = r ? { text: t(r.frei ? 'merkenFertig' : 'merkenFreigabe', { n: r.n }) } : {};
     } catch (e) { gemerkt[id] = { n, text: t('merkenFehler', { e: e.message }) }; }
     standMerken();
+}
+
+/* Bild erzeugen: Szene eingeben, die Person bleibt über ihr festes Aussehen gleich (mod/bildplan.js). Ein Aufruf an OpenRouter, Tageslimit je Person. */
+const bg = { laeuft: false, text: '' };
+function bgBlatt(auf) { $('cp-bg').classList.toggle('open', auf); $('cp-scrim').classList.toggle('open', auf); if (auf) { blatt(false); $('cp-bg-feld').value = ''; bg.text = ''; maleBg(); } }
+function bgGrund(c) {
+    const g = BP.grund(c, M.verlauf(c.id), Date.now());
+    if (g) return { aus: 'bgAus', modell: 'bgKeinModell', keins: 'bgKeins' }[g];
+    return !P.onlineAllowed() || !P.getKey('openrouter') ? 'bgOffline' : '';
+}
+function maleBg() {
+    const [, c] = aktiv();
+    if (!c) return;
+    const g = bgGrund(c);
+    $('cp-bg-titel').textContent = t('bgTitel'); $('cp-bg-zu').textContent = t('schliessen'); $('cp-bg-was').textContent = t('bgWas'); $('cp-bg-feld').placeholder = t('bgFeld');
+    $('cp-bg-rest').textContent = c.bild && c.bild.an ? t('bgRest', { n: BP.uebrig(c, M.verlauf(c.id), Date.now()), m: BP.limit(c) }) : '';
+    $('cp-bg-stand').textContent = bg.text || (g ? t(g) : '');
+    const ok = $('cp-bg-ok'); ok.textContent = t('bgErzeugen'); ok.disabled = bg.laeuft || !!g;
+}
+async function bildErzeugen() {
+    const [d0, c0] = aktiv(), szene = $('cp-bg-feld').value.trim();
+    if (!c0 || !szene || bg.laeuft || bgGrund(c0)) return;
+    const id = c0.id, a = BP.anfrage(c0, szene);
+    if (!a) return;
+    const tarn = tarnung(d0.liste.flatMap((x) => x.personen.map((p) => p.name))), modell = c0.bild.modell.trim();
+    bg.laeuft = true; bg.text = t('bgArbeit'); maleBg();
+    try {
+        const r = await P.generate('openrouter', { model: modell, prompt: tarn.verbergen(a.prompt), aspect: '3:4' });
+        const b = r.images[0], blob = b.data ? await (await fetch('data:' + (b.mime || 'image/png') + ';base64,' + b.data)).blob() : await (await fetch(b.url)).blob();
+        const bid = await B.ablegen(blob);
+        await M.verlaufSetzen(id, M.verlauf(id).concat({ rolle: 'assistant', text: '', szene, bilder: [bid], erzeugt: true, zeit: Date.now(), modell, kosten: r.cost }));
+        bg.text = ''; bgBlatt(false); if (gezeigt === id) maleVerlauf();
+    } catch (e) { bg.text = t('bgFehler', { e: e.message || String(e) }); }
+    finally { bg.laeuft = false; maleBg(); }
 }
 
 /* Unterhaltung aufräumen: suchen, einzelne oder alte Nachrichten löschen, Gedächtnis neu aufbauen. */
@@ -323,10 +358,10 @@ async function antworten(id, ohneZdr) {
     const vorsatz = marken(fenster, Date.now(), de);      // erst nach dem Tarnen davor: der Filter soll Daten nicht für Nummern halten
     spick[id] = { text: messages[0].content, n: fenster.length };
     for (const [nr, m] of fenster.entries()) {
-        let content = vorsatz[nr] + tarn.verbergen(m.text);
+        let content = vorsatz[nr] + tarn.verbergen(m.erzeugt ? t('bgSzene', { s: m.szene || '' }) : m.text);
         if (nr === fenster.length - 1 && m.rolle === 'user' && c.typ !== 'selbst' && verdacht(m.text)) content += regie(de);
         else if (nr === fenster.length - 1 && m.rolle === 'user' && c.typ !== 'selbst' && abfrage(fenster.filter((x) => x.rolle === 'user').map((x) => x.text))) content += regieWissen(de);
-        if (m.bilder && m.bilder.length) {
+        if (m.bilder && m.bilder.length && !m.erzeugt) {
             const urls = (await Promise.all(m.bilder.map(B.dataUrl))).filter(Boolean);
             content = (content ? [{ type: 'text', text: content }] : []).concat(urls.map((url) => ({ type: 'image_url', image_url: { url } })));
         }
@@ -397,6 +432,7 @@ function male() {
     maleSpick();
     $('cp-schutz').textContent = t('schutz');
     $('cp-vl-auf').textContent = t('vlOeffnen'); $('cp-vl-auf').disabled = !c || !M.verlauf(c.id).length;
+    $('cp-bg-auf').textContent = t('bgKnopf'); $('cp-bg-auf').hidden = !c || c.typ === 'selbst' || !(c.bild && c.bild.an);
     $('cp-neustart').textContent = t('neuStart'); delete $('cp-neustart').dataset.sicher;
     $('cp-neustart').disabled = !c || !M.verlauf(c.id).length;
     $('cp-neustart-h').textContent = t('neuStartH');
@@ -427,11 +463,14 @@ document.body.addEventListener('input', (e) => { if (e.target.id === 'cp-vl-such
 document.body.addEventListener('change', (e) => { if (e.target.id === 'cp-vl-tage') { vl.tage = Number(e.target.value) || 30; maleVl(); } });
 document.body.addEventListener('change', (e) => { const card = e.target.closest('.cp-karte'); if (card && e.target.dataset.tf) karteSpeichern(card); });
 document.body.addEventListener('click', async (e) => {
-    if (e.target.id === 'cp-scrim') { if (wieOffen) return; kalender(false); $('cp-vl').classList.remove('open'); return blatt(false); }
+    if (e.target.id === 'cp-scrim') { if (wieOffen) return; kalender(false); $('cp-vl').classList.remove('open'); $('cp-bg').classList.remove('open'); return blatt(false); }
     const b = e.target.closest('button');
     if (!b) return;
     if (b.dataset.id) { await M.aendern((d) => { d.aktiv = b.dataset.id; }); male(); beimOeffnen(); }
     else if (b.id === 'cp-vl-auf') verlaufBlatt(true);
+    else if (b.id === 'cp-bg-auf') bgBlatt(true);
+    else if (b.id === 'cp-bg-zu') { $('cp-bg').classList.remove('open'); $('cp-scrim').classList.remove('open'); }
+    else if (b.id === 'cp-bg-ok') await bildErzeugen();
     else if (b.id === 'cp-vl-zu') { $('cp-vl').classList.remove('open'); $('cp-scrim').classList.remove('open'); }
     else if (b.dataset.vldel !== undefined) {
         if (!b.dataset.sicher) { b.dataset.sicher = '1'; b.textContent = t('vlLoeschenSicher'); return; }

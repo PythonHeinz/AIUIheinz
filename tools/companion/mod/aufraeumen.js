@@ -9,7 +9,7 @@ export function suche(verlauf, begriff) {
     if (!b) return [];
     const aus = [];
     for (let i = verlauf.length - 1; i >= 0 && aus.length < TREFFER; i--) {
-        const m = verlauf[i], text = String(m.text || ''), pos = text.toLowerCase().indexOf(b);
+        const m = verlauf[i], text = String(m.text || m.szene || ''), pos = text.toLowerCase().indexOf(b);
         if (pos >= 0) aus.push({ zeit: m.zeit, rolle: m.rolle, auszug: (pos > 30 ? '…' : '') + text.slice(Math.max(0, pos - 30), pos + b.length + 60) + (pos + b.length + 60 < text.length ? '…' : '') });
     }
     return aus;

@@ -28,6 +28,12 @@ export async function uebernehmen(ids) {
     }
     return ids;
 }
+/* Ein erzeugtes Bild ablegen; gibt die Kennung zurück. */
+export async function ablegen(blob) {
+    const id = 'cpb' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+    await tx('readwrite', (s) => s.put(blob, id));
+    return id;
+}
 export const loeschen = async (ids) => { for (const id of ids) await tx('readwrite', (s) => s.delete(id)); };
 export async function dataUrl(id) {
     const blob = await tx('readonly', (s) => s.get(id));

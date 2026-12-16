@@ -23,3 +23,4 @@ Angelegt 16.12.2026. **Kein Auftrag**, sondern ein Änderungswunsch am Fundament
 - Admin-Board, Reiter **Bilder** je Figur (`c.bild`): Bilder erlaubt, LoRA (Name aus der gemeinsamen Liste), Stärke, Auslösewort, festes Aussehen. Nur auf dem Gerät, nicht in „Anweisung kopieren“, wohl in der Figur-Sicherung.
 - `tools/companion/mod/bildplan.js`: `anfrage(c, szene)` -> `{ prompt, lora: { name, staerke } }` oder `null`. Auslösewort, Aussehen und Szene in dieser Reihenfolge.
 - Nicht gebaut: der Knopf „Bild erzeugen“ im Chat und das Senden. Das folgt, sobald es die Bildfunktion mit LoRA gibt.
+- **Stand 16.12.2026:** Der Knopf „Bild erzeugen“ im Chat ist gebaut, ohne LoRA über `P.generate` (OpenRouter). Die LoRA-Anfrage oben bleibt offen und ist nicht mehr dringend; das Training des Entwicklers ist gestoppt.

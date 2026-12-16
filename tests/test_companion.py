@@ -926,6 +926,56 @@ class CompanionPageTests(unittest.TestCase):
         self.assertIsNone(r['ohne']); self.assertIsNone(r['fremd']); self.assertIsNone(r['tagGleich']); self.assertEqual(r['alt'], 'verschoben')
         self.check(ctx)
 
+    def test_picture_button_creates_a_picture_with_fixed_look_and_daily_limit(self):
+        import json
+        ctx, pg = self.chat_with_fake([(200, 'Schön!')])
+        png = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='
+        self.images = []
+        def fake(route):
+            if route.request.url.endswith('/images'):
+                self.images.append(json.loads(route.request.post_data))
+                return route.fulfill(status=200, content_type='application/json', body=json.dumps({'data': [{'b64_json': png}], 'usage': {'cost': 0.04}}), headers={'Access-Control-Allow-Origin': '*'})
+            self.bodies.append(json.loads(route.request.post_data))
+            sse = 'data: ' + json.dumps({'provider': 'Anbieter-X', 'choices': [{'delta': {'content': 'Schön!'}}]}) + '\n\ndata: [DONE]\n\n'
+            route.fulfill(status=200, body=sse, content_type='text/event-stream', headers={'Access-Control-Allow-Origin': '*'})
+        pg.route('https://openrouter.ai/**', fake)
+        pg.evaluate("""async () => { const m = await import('/tools/companion/mod/daten.js');
+            await m.verlaufSetzen('figur1', [{ rolle: 'assistant', text: 'Hallo', zeit: Date.now() - 5000 }]);
+            await m.aendern((d) => { const c = m.finde(d, 'figur1'); c.bild = { an: false, lora: '', staerke: '0.8', ausloeser: 'xyzfig', aussehen: 'rothaarige Frau, 30', modell: '', limit: '2' }; }); }""")
+        pg.reload(); pg.wait_for_selector('.cp-blase.du')
+        pg.click('#cp-menu'); pg.wait_for_selector('#cp-blatt.open'); self.assertTrue(pg.locator('#cp-bg-auf').is_hidden())
+        pg.evaluate("""async () => { const m = await import('/tools/companion/mod/daten.js'); await m.aendern((d) => { m.finde(d, 'figur1').bild.an = true; }); }""")
+        pg.reload(); pg.wait_for_selector('.cp-blase.du'); pg.click('#cp-menu'); pg.click('#cp-bg-auf'); pg.wait_for_selector('#cp-bg.open')
+        self.assertIn('No image model', pg.inner_text('#cp-bg-stand')); self.assertTrue(pg.locator('#cp-bg-ok').is_disabled())
+        pg.evaluate("""async () => { const m = await import('/tools/companion/mod/daten.js'); await m.aendern((d) => { m.finde(d, 'figur1').bild.modell = 'bfl/test'; }); }""")
+        pg.reload(); pg.wait_for_selector('.cp-blase.du'); pg.click('#cp-menu'); pg.click('#cp-bg-auf'); pg.wait_for_selector('#cp-bg.open')
+        self.assertIn('2 of 2', pg.inner_text('#cp-bg-rest'))
+        pg.fill('#cp-bg-feld', 'am See mit Erika'); pg.click('#cp-bg-ok')
+        pg.wait_for_selector('.cp-bild'); pg.wait_for_function("document.querySelector('.cp-bild').src.startsWith('data:')")
+        self.assertEqual(len(self.images), 1)
+        self.assertEqual(self.images[0]['model'], 'bfl/test')
+        self.assertTrue(self.images[0]['prompt'].startswith('xyzfig, rothaarige Frau, 30, am See mit '))
+        self.assertNotIn('Erika', self.images[0]['prompt'])
+        self.assertIn('AI-generated', pg.inner_text('#cp-verlauf')); self.assertIn('0.040', pg.inner_text('#cp-verlauf'))
+        # Verlauf zum Textmodell: das Bild der Figur geht nur als Text hinaus
+        pg.fill('#cp-text', 'Das Bild ist schön'); pg.click('#cp-senden')
+        pg.wait_for_function("document.querySelector('#cp-verlauf').innerText.includes('Schön!') && !document.querySelector('.cp-blase.laeuft')")
+        gesendet = json.dumps(self.bodies[-1]['messages'], ensure_ascii=False)
+        self.assertIn('Picture sent', gesendet); self.assertNotIn('image_url', gesendet)
+        # Tageslimit: zwei Bilder, dann Schluss
+        pg.click('#cp-menu'); pg.click('#cp-bg-auf'); pg.wait_for_selector('#cp-bg.open'); self.assertIn('1 of 2', pg.inner_text('#cp-bg-rest'))
+        pg.fill('#cp-bg-feld', 'im Café'); pg.click('#cp-bg-ok')
+        pg.wait_for_function("document.querySelectorAll('.cp-bild').length === 2")
+        pg.click('#cp-menu'); pg.click('#cp-bg-auf'); pg.wait_for_selector('#cp-bg.open')
+        self.assertIn('No pictures left', pg.inner_text('#cp-bg-stand')); self.assertTrue(pg.locator('#cp-bg-ok').is_disabled())
+        self.assertEqual(len(self.images), 2)
+        r = pg.evaluate("""async () => { const P = await import('/tools/companion/mod/bildplan.js'); const j = new Date(2026, 11, 16, 12).getTime(), c = { typ: 'figur', bild: { an: true, modell: 'a/b', limit: '2' } };
+            const v = [{ erzeugt: true, zeit: j - 3600e3 }, { erzeugt: true, zeit: j - 30 * 3600e3 }, { erzeugt: false, zeit: j }];
+            return [P.heute(v, j), P.uebrig(c, v, j), P.grund(c, v, j), P.grund(Object.assign({}, c, { bild: { an: false } }), v, j), P.grund({ typ: 'figur', bild: { an: true, modell: '' } }, [], j), P.limit({ bild: {} }), P.grund({ typ: 'selbst', bild: { an: true, modell: 'a' } }, [], j)]; }""")
+        self.assertEqual(r, [1, 1, '', 'aus', 'modell', 10, 'aus'])
+        self.assertEqual(self.outside, ['https://openrouter.ai/api/v1/images'] * 2); self.outside = []
+        self.check(ctx)
+
     def test_catch_up_logic_counts_times_and_silence(self):
         ctx, pg = self.page('/tools/companion/admin.html'); pg.wait_for_selector('.cp-taste')
         r = pg.evaluate("""async () => { const N = await import('/tools/companion/mod/nachholen.js'); const h = 3600e3, null0 = () => 0, fast1 = () => 0.999;
