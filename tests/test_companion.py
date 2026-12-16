@@ -1099,6 +1099,23 @@ class CompanionPageTests(unittest.TestCase):
         self.assertEqual(pg.locator('[data-pfad="bild.anbieter"]').input_value(), 'wavespeed')
         self.check(ctx)
 
+    def test_person_text_carries_the_picture_description_both_ways(self):
+        ctx, pg = self.page('/tools/companion/admin.html'); pg.wait_for_selector('.cp-taste')
+        r = pg.evaluate("""async () => { const V = await import('/tools/companion/mod/vorlage.js'), m = await import('/tools/companion/mod/daten.js');
+            const c = m.neu('figur', 'Test'); c.bild.aussehen = 'woman, black wheelchair'; c.bild.lora = 'https://x.test/l.safetensors'; c.bild.anbieter = 'wavespeed';
+            const j = JSON.parse(V.ausgeben(c)); const d = m.neu('figur', 'Zwei'); d.bild.lora = 'bleibt'; V.uebernehmen(d, { bild: { aussehen: 'woman, pink wheelchair', ausloeser: 'trg' } });
+            return [j.bild, d.bild.aussehen, d.bild.ausloeser || '', d.bild.lora, V.ANWEISUNG.includes('bild.aussehen')]; }""")
+        self.assertEqual(r, [{'aussehen': 'woman, black wheelchair'}, 'woman, pink wheelchair', '', 'bleibt', True])
+        self.check(ctx)
+
+    def test_select_that_only_sends_change_is_saved(self):
+        ctx, pg = self.page('/tools/companion/admin.html'); pg.wait_for_selector('.cp-taste'); pg.click('[data-reiter=tBild]')
+        pg.evaluate("""() => { const s = document.querySelector('[data-pfad="bild.limit"]'); s.value = '30'; s.dispatchEvent(new Event('change', { bubbles: true })); }""")
+        pg.wait_for_function("(async () => { const m = await import('/tools/companion/mod/daten.js'); return m.lesen().liste.some((c) => c.bild && c.bild.limit === '30'); })()")
+        pg.reload(); pg.wait_for_selector('.cp-taste'); pg.click('[data-reiter=tBild]')
+        self.assertEqual(pg.locator('[data-pfad="bild.limit"]').input_value(), '30')
+        self.check(ctx)
+
     def test_a_stale_page_does_not_overwrite_settings_saved_by_another_page(self):
         ctx, pg = self.chat_with_fake([])
         zwei = ctx.new_page(); zwei.goto(self.srv.base + '/tools/companion/admin.html'); zwei.wait_for_selector('.cp-taste')

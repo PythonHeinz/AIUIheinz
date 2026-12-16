@@ -275,7 +275,8 @@ $('ad-inhalt').addEventListener('input', (e) => {
     suche = e.target.value.trim(); const pos = e.target.selectionStart; male();
     const neu = $('ad-suche'); if (neu) { neu.focus(); neu.setSelectionRange(pos, pos); }
 });
-$('ad-inhalt').addEventListener('input', async (e) => {
+/* Auswahllisten melden sich je nach Gerät mit „input“ oder erst mit „change“ (am Handy kam bei Auswahllisten kein „input“ an, der Wert wurde nie gespeichert): Listen hören auf „change“, alles andere auf „input“. */
+const speichern = async (e) => {
     const el = e.target, pfad = el.dataset.pfad;
     if (el.id === 'ad-json') return neuerText();
     if (!pfad) return;
@@ -296,7 +297,9 @@ $('ad-inhalt').addEventListener('input', async (e) => {
         if (satz) satz.outerHTML = lese(person(), neuPfad, t('satz'));
         karteEl.querySelectorAll('.cp-stufe').forEach((z, n) => z.classList.toggle('an', n === wert - 1));
     }
-});
+};
+$('ad-inhalt').addEventListener('input', (e) => { if (e.target.tagName !== 'SELECT') speichern(e); });
+$('ad-inhalt').addEventListener('change', (e) => { if (e.target.tagName === 'SELECT') speichern(e); });
 Heinz.onLang(male);
 // aus dem Zurück-Speicher des Browsers: neu lesen, damit der Schalter „Archiv verbergen“ gilt
 window.addEventListener('pageshow', (e) => { if (e.persisted) { start(); male(); } });
