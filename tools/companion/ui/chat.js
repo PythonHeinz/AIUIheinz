@@ -97,7 +97,7 @@ async function karteSpeichern(card) {
     });
 }
 
-/* Kalender: alle Termine aller Figuren (ohne „Me“). Hier nur Korrigieren und Rückgängig; Absagen und Verschieben gehören in den Chat. */
+/* Kalender: alle Termine aller Figuren (ohne „Me“). Hier nur Korrigieren und Rückgängig (und endgültig Löschen vergangener Termine); Absagen und Verschieben gehören in den Chat. */
 const kalZustand = { korr: '', export: '' };
 function kalender(auf) { $('cp-kal').classList.toggle('open', auf); $('cp-scrim').classList.toggle('open', auf); if (auf) maleKalender(); }
 function kalEintraege(jetzt) {
@@ -122,7 +122,7 @@ function maleKalender() {
         h += '<h3 class="caps">' + esc(t('kalKommend')) + '</h3><small class="help">' + esc(t('kalNurChat')) + '</small><button type="button" class="pill cp-klein" data-kics="alle">' + esc(t('kalIcsAlle')) + '</button>';
         h += kommend.map((e) => '<div class="cp-kz" data-kid="' + esc(e.x.id) + '">' + (kalZustand.korr === e.x.id ? form(e) : kopf(e) + knoepfe(e)) + '</div>').join('');
     }
-    if (vorbei.length) h += '<h3 class="caps">' + esc(t('kalVorbei')) + '</h3>' + vorbei.map((e) => '<div class="cp-kz vorbei">' + kopf(e) + '<br><span class="cp-kstatus">' + esc(t('k_' + e.st)) + (e.st === 'stattgefunden' && e.x.rueckblick ? ': ' + esc(e.x.rueckblick) : '') + '</span></div>').join('');
+    if (vorbei.length) h += '<h3 class="caps">' + esc(t('kalVorbei')) + '</h3>' + vorbei.map((e) => '<div class="cp-kz vorbei">' + kopf(e) + '<br><span class="cp-kstatus">' + esc(t('k_' + e.st)) + (e.st === 'stattgefunden' && e.x.rueckblick ? ': ' + esc(e.x.rueckblick) : '') + '</span><div class="cp-kzeile"><button type="button" class="pill cp-klein danger" data-kloesch="' + esc(e.x.id) + '" data-kc="' + esc(e.c.id) + '">' + t('kalLoesch') + '</button></div></div>').join('');
     $('cp-kal-inhalt').innerHTML = h;
 }
 /* Eine Kalenderdatei herunterladen (Klartext, nur auf dem Gerät) */
@@ -459,6 +459,11 @@ document.body.addEventListener('click', async (e) => {
         await M.aendern((d) => { ok = TE.korrigieren(M.finde(d, b.dataset.kc), b.dataset.ksave, { text: v('text'), ort: v('ort'), von: datum + (uhr ? 'T' + uhr : ''), bis: TE.gueltig(bis) && bis >= datum ? bis : '' }, Date.now()); });
         if (!ok) { const n = f.querySelector('.cp-knote'); n.hidden = false; return; }
         kalZustand.korr = ''; maleKalender(); maleVerlauf(true);
+    }
+    else if (b.dataset.kloesch !== undefined) {
+        if (!b.dataset.sicher) { b.dataset.sicher = '1'; b.textContent = t('kalLoeschSicher'); return; }
+        await M.aendern((d) => { TE.loeschen(M.finde(d, b.dataset.kc), b.dataset.kloesch, Date.now()); });
+        maleKalender();
     }
     else if (b.dataset.krueck !== undefined) {
         if (!b.dataset.sicher) { b.dataset.sicher = '1'; b.textContent = t('kalRueckSicher'); return; }

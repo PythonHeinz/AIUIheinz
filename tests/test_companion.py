@@ -772,6 +772,14 @@ class CompanionPageTests(unittest.TestCase):
         pg.wait_for_function("document.querySelectorAll('#cp-kal-inhalt [data-kid]').length === 1")
         pg.click('#cp-kal-zu'); pg.wait_for_selector('.cp-karte [data-kbest]')
         self.assertEqual(pg.locator('.cp-karte [data-kbest]').count(), 1)
+        # Endgültig löschen: nur bei Vergangenem, zweimal tippen; Termine, die noch gelten, haben den Knopf nicht
+        pg.click('#cp-kal-btn'); pg.wait_for_selector('#cp-kal.open [data-kloesch]')
+        self.assertEqual(pg.locator('[data-kloesch]').count(), 2)
+        pg.click('[data-kloesch="a1"]'); self.assertEqual(pg.locator('[data-kloesch]').count(), 2)
+        pg.click('[data-kloesch="a1"]'); pg.wait_for_function("document.querySelectorAll('[data-kloesch]').length === 1")
+        ids = pg.evaluate("async () => { const m = await import('/tools/companion/mod/daten.js'), T = await import('/tools/companion/mod/termine.js'); const c = m.finde(m.lesen(), 'figur1'); return { ids: c.termine.map((x) => x.id), nein: [T.loeschen(c, 'k2', Date.now()), T.loeschen(c, 'gibtsnicht', Date.now())] }; }")
+        self.assertEqual(ids['ids'], ['k1', 'k2', 'g1']); self.assertEqual(ids['nein'], [False, False])
+        self.assertNotIn('Fest', pg.inner_text('#cp-kal-inhalt'))
         self.check(ctx)
 
     def test_card_without_message_waits_at_the_end_only_until_confirmed(self):

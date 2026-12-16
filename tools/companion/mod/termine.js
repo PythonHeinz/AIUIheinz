@@ -105,6 +105,15 @@ export function rueckgaengig(c, id, jetzt) {
     return true;
 }
 
+/* Endgültig löschen (Kalender): nur, was nicht mehr gilt (gehalten, abgesagt, verschoben, verfallen). Verweise anderer Termine auf ihn fallen mit weg. */
+export function loeschen(c, id, jetzt) {
+    const t = finde(c, id);
+    if (!t || ['bestaetigt', 'vorgeschlagen'].includes(wirksam(t, jetzt))) return false;
+    c.termine = c.termine.filter((x) => x.id !== id);
+    c.termine.forEach((x) => { if (x.ersetzt === id) delete x.ersetzt; });
+    return true;
+}
+
 /* Kürzlich abgesagt oder verschoben (7 Tage), solange der Termin noch nicht vorbei war: die Figur soll darauf reagieren können. */
 export const GEAENDERT = 7 * 86400e3;
 export const kuerzlich = (c, jetzt) => liste(c).filter((t) => ['abgesagt', 'verschoben'].includes(t.status) && t.geaendertAm && jetzt - t.geaendertAm <= GEAENDERT && lage(t, jetzt) !== 'vorbei').sort(nachBeginn);
