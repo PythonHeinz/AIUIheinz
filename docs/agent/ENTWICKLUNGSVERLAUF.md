@@ -2581,3 +2581,8 @@ Nachtrag 16.12.2026 (Handytest Bild 3): Der Prompt steht nicht mehr unter dem Bi
 ### 16.12.2026 – Root: Auftrag Bild-LoRA
 - Anlass: Bilder im Companion laufen (Foto-Schalter, Foto-Regie, Handyrückmeldung gut); fertige LoRAs von Civitai funktionieren bei WaveSpeed, Praxistest des Entwicklers bestanden. Die `ANFRAGE_Companion_Bild.md` wurde bewilligt, daraus `AUFTRAG_Bild_LoRA.md` (Strang AIUIheinz-BildLoRA, Fundament-Strang: Adapter `wavespeed` in `lib/providers.js`, Abfrageschleife, Kosten, Schlüssel und Anbieterauswahl im Dashboard). Schritt 1 ist die CORS-Prüfung; ein Durchreicher in `server.py` nur nach Rückfrage. Keine Umgehung der Inhaltsregeln des Anbieters. Zeile im Register in `STAND.md`.
 - Nachtrag 16.12.2026 (Companion, Foto-Regie): Blick in die Kamera ist nur Standard; ein Wunsch des Gegenübers (Pose, Blickrichtung, Ort, Ausschnitt, z. B. „schau aufs Meer“) hat Vorrang, das Gesicht bleibt im Profil erkennbar. Test ergänzt. Nur simuliert getestet.
+
+## 16.12.2026 – AIUIheinz-BildLoRA: CORS-Testseite (Schritt 1)
+- Neu `probe/wavespeed.html` (vorläufig, wird nach dem Ergebnis entfernt): prüft am Handy, ob der Browser WaveSpeed aufrufen und das Bild als Blob laden kann; nur mit „Online erlauben“, Schlüssel nicht gespeichert, POST nie wiederholt. Keine Änderung an `lib/`, `server.py` oder Werkzeugen.
+- Nur simuliert getestet (Playwright, simuliertes WaveSpeed). Offen: echtes Ergebnis vom Handy.
+- Kernlauf: rot sind `test_portierung` (Wurzelseite, 404) und in der Wissen-Chat-Gruppe zwei Tests (Seitenleiste; Schalter ohne Konfiguration, Zeitüberschreitung); ersteres und die Seitenleiste waren laut Eintrag vom 15.12. schon vorher rot.

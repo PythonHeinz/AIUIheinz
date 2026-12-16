@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Probe: WaveSpeed CORS</title>
+<style>
+body{font:16px/1.45 system-ui,sans-serif;margin:0 auto;max-width:600px;padding:16px;background:#111;color:#eee}
+input,button{font:inherit;box-sizing:border-box;width:100%;padding:12px;margin:6px 0;border-radius:10px;border:1px solid #555;background:#1c1c1c;color:#eee}
+pre{white-space:pre-wrap;word-break:break-word;background:#1c1c1c;padding:12px;border-radius:10px;font-size:13px}
+img{max-width:100%;border-radius:10px}
+small{color:#aaa}
+</style>
+</head>
+<body>
+<h1>WaveSpeed probe</h1>
+<p><small>Temporary test page. The key stays in this field, it is not stored.<br>Vorläufige Testseite. Der Schlüssel bleibt nur in diesem Feld, er wird nicht gespeichert.</small></p>
+<button id="a">A · Reach test, wrong key (free?) / Erreichbarkeit, falscher Schlüssel</button>
+<input id="key" type="password" autocomplete="off" placeholder="WaveSpeed API key / Schlüssel">
+<button id="b">B · One image (about 0.025 USD) / Ein Bild</button>
+<button id="stop">Stop / Abbrechen</button>
+<button id="copy">Copy result / Ergebnis kopieren</button>
+<pre id="log"></pre>
+<img id="img" alt="">
+<script type="module">
+const API = 'https://api.wavespeed.ai/api/v3';
+const MODEL = API + '/wavespeed-ai/moss-image/text-to-image-lora';
+const $ = id => document.getElementById(id);
+let ctrl = null;
+const log = t => { $('log').textContent += t + '\n'; };
+const online = () => { try { return JSON.parse(localStorage.getItem('heinz_online')) === true; } catch (e) { return false; } };
+
+async function call(label, url, opt) {
+  try {
+    const r = await fetch(url, opt);
+    log(label + ': HTTP ' + r.status + ' (readable by browser / vom Browser lesbar)');
+    return r;
+  } catch (e) {
+    log(label + ': BLOCKED or no network / blockiert oder kein Netz (' + e.name + ': ' + e.message + ')');
+    return null;
+  }
+}
+function post(key) {
+  return { method: 'POST', signal: ctrl.signal, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key },
+    body: JSON.stringify({ prompt: 'a bowl of apples on a wooden table, daylight', aspect_ratio: '1:1', resolution: '1k' }) };
+}
+async function testA() {
+  await call('A POST', MODEL, post('invalid-key-probe'));
+  await call('A GET', API + '/predictions/probe/result', { signal: ctrl.signal, headers: { Authorization: 'Bearer invalid-key-probe' } });
+}
+async function testB() {
+  const key = $('key').value.trim();
+  if (!key) return log('Key missing / Schlüssel fehlt');
+  const r = await call('B POST', MODEL, post(key));   // never repeated: a second POST could be billed twice
+  if (!r) return log('If only the answer was blocked, the job may still be billed: check the WaveSpeed history. / Falls nur die Antwort blockiert war, kann trotzdem berechnet sein: Verlauf bei WaveSpeed ansehen.');
+  const j = await r.json().catch(() => null);
+  const id = j && j.data && j.data.id;
+  if (!id) return log('No job id / keine ID: ' + JSON.stringify(j).slice(0, 300));
+  let d = null;
+  for (let i = 0; i < 90; i++) {
+    await new Promise(ok => setTimeout(ok, 2000));
+    if (ctrl.signal.aborted) return log('Stopped / abgebrochen');
+    const g = await fetch(API + '/predictions/' + encodeURIComponent(id) + '/result', { signal: ctrl.signal, headers: { Authorization: 'Bearer ' + key } }).catch(e => { log('B GET: ' + e.name + ': ' + e.message); return null; });
+    if (!g) continue;
+    d = ((await g.json().catch(() => ({}))).data) || null;
+    if (d && ['completed', 'failed', 'cancelled', 'timeout', 'deleted'].includes(d.status)) break;
+  }
+  if (!d || d.status !== 'completed') return log('B result / Ergebnis: ' + (d ? d.status + ' ' + (d.error || '') : 'none / keins'));
+  // field names of the answer: shows whether a price comes back
+  log('B completed. Fields / Felder: ' + Object.keys(d).join(', '));
+  for (const k of Object.keys(d)) if (/cost|price|fee|amount/i.test(k)) log(k + ' = ' + JSON.stringify(d[k]));
+  const out = d.outputs && d.outputs[0];
+  if (typeof out !== 'string') return log('No output URL / keine Bildadresse');
+  log('Image host / Bildserver: ' + new URL(out).host);
+  const img = await call('B image download / Bildabruf', out, { signal: ctrl.signal });
+  if (img && img.ok) {
+    const blob = await img.blob();
+    log('Blob: ' + blob.type + ', ' + Math.round(blob.size / 1024) + ' KB');
+    $('img').src = URL.createObjectURL(blob);
+  } else log('Image could not be loaded as file / Bild nicht als Datei ladbar');
+}
+async function run(fn) {
+  if (!online()) return log('"Allow online" is off. Switch it on in the Heinz Dashboard. / „Online erlauben“ ist aus. Im Heinz Dashboard einschalten.');
+  ctrl = new AbortController();
+  $('a').disabled = $('b').disabled = true;
+  try { await fn(); } catch (e) { log(e.name + ': ' + e.message); }
+  $('a').disabled = $('b').disabled = false;
+}
+$('a').addEventListener('click', () => run(testA));
+$('b').addEventListener('click', () => run(testB));
+$('stop').addEventListener('click', () => { if (ctrl) ctrl.abort(); });
+$('copy').addEventListener('click', () => navigator.clipboard.writeText($('log').textContent));
+log('Origin: ' + location.origin);
+</script>
+</body>
+</html>
