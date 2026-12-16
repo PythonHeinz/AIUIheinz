@@ -2596,3 +2596,6 @@ Nachtrag 16.12.2026 (Handytest Bild 3): Der Prompt steht nicht mehr unter dem Bi
 - `lib/shared/erzeugen.js`: Engine WaveSpeed (moss, flux), Schlüsselfeld und Datenschutzhinweis im Panel, Auflösung 1K/1.5K/2K mit Listenpreis, kein Verlauf an den Anbieter. `lib/providers.js`: Konfigurationsplatz „Bild erzeugen“ behält `1.5K`. Handbuch C26 ergänzt. Testseite `probe/wavespeed.html` entfernt.
 - Nur simuliert getestet; `run_all.sh all`: rot `test_wissen` (2) und `test_portierung` (1) wie zuvor. Offen am Handy: Bild über das Dashboard und den Chat mit WaveSpeed, Abbruch, Kostenzeile; LoRA erst mit dem Companion-Knopf.
 - Übergabe an AIUIheinz-Companion: Schnittstelle in `TECHNIK.md`; Felder `bild.bildmodell`, LoRA-Adresse je Figur, Chat-Knopf, Satz „Person immer im Bild“.
+
+## 16.12.2026 – AIUIheinz-BildLoRA: Schlüsselfeld war gesperrt (Handybefund)
+- Ohne Schlüssel graute das Bild-Panel auch das Schlüsselfeld aus (`pointer-events: none`), und die Modellliste blieb leer. Jetzt bleibt das Feld bedienbar, `moss` und `flux` stehen auch ohne Schlüssel da, Auflösung ohne „auto“. Der Test tippt das Feld jetzt wirklich an. Nur simuliert getestet.

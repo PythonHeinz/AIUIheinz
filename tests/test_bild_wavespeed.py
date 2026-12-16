@@ -142,7 +142,9 @@ class WaveSpeedTest(unittest.TestCase):
         self.assertIn("WaveSpeed", panel.inner_text())
         self.assertIn("7 days", panel.locator(".gen-privat").text_content())
         key = panel.locator("[data-gen=apikey]")
-        key.fill("NEWKEY")
+        page.wait_for_function("document.querySelector('.gen-panel [data-gen=gen-model]')")   # list is there without a key
+        key.click(timeout=3000)   # a real tap: a greyed-out field would not take it
+        page.keyboard.type("NEWKEY")
         key.dispatch_event("change")
         self.assertEqual(page.evaluate("HeinzProviders.getKey('wavespeed')"), "NEWKEY")
         page.wait_for_function("document.querySelector('.gen-panel [data-gen=gen-model]')")
