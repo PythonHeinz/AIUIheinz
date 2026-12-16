@@ -44,6 +44,7 @@ Kachel **Companions** unter Tools und Eintrag **Companion Admin-Board** unter Se
 
 ## Später (nicht Teil dieses Auftrags)
 Auswertung bestehender Nachrichtenverläufe des Entwicklers zu Stilprofil und Wissen: eigener Auftrag, **neu von null**, nur am PC mit dem Ordner des Entwicklers, mit Schaltern je Kategorie; Ergebnisse nie ins Repo.
+- **Bilder der Companions (Entwickler 16.12.2026, nicht jetzt):** Bilder bleiben in keiner Sicherung (Dateisicherung, Serverkopie); der Benutzer lädt gute Bilder von Hand herunter. Möglich später: ein bewusster Export „Bilder dieser Person“ als einzelnes Archiv (kein Teil der Sicherung); Bilder beim Speichern verkleinern und als JPEG/WebP ablegen, falls der Platz knapp wird (heute unverkleinert, etwa 0,3 MB je WaveSpeed-Bild, 1 bis 2 MB je FLUX-Bild).
 
 ## Fundament-Regel
 Berührt: nur bei Speicherweg (`server.py`), Pseudonymisierung über den Server und gemeinsamen Schlüsseln. Vorher `STAND.md` „Aktive Arbeit“ lesen, eigene Zeile eintragen, bei Fundament-Berührung den Entwickler fragen. Tests laufen mit `bash tests/run_all.sh` (nach der Testaufteilung: Kern plus `tool companion`).
