@@ -982,6 +982,20 @@ class CompanionPageTests(unittest.TestCase):
         self.assertEqual([u for u in self.outside if not u.startswith('https://openrouter.ai/api/v1/images/models')], ['https://openrouter.ai/api/v1/images'] * 2); self.outside = []
         self.check(ctx)
 
+    def test_admin_picks_the_image_model_from_a_loaded_list(self):
+        import json
+        ctx, pg = self.page('/tools/companion/admin.html'); pg.wait_for_selector('.cp-taste')
+        pg.evaluate("""() => { localStorage.setItem('heinz_online', 'true'); localStorage.setItem('heinz_keys', JSON.stringify({ openrouter: 'test-key' })); }""")
+        pg.route('https://openrouter.ai/api/v1/images/models**', lambda r: r.fulfill(status=200, content_type='application/json', body=json.dumps({'data': [{'id': 'bfl/zwei'}, {'id': 'bfl/test'}]}), headers={'Access-Control-Allow-Origin': '*'}))
+        pg.reload(); pg.wait_for_selector('.cp-taste'); pg.click('[data-reiter=tBild]')
+        pg.click('#ad-bild-laden'); pg.wait_for_function("document.querySelectorAll('[data-pfad=\"bild.modell\"] option').length === 3")
+        pg.select_option('[data-pfad="bild.modell"]', 'bfl/test')
+        pg.wait_for_function("(async () => { const m = await import('/tools/companion/mod/daten.js'); return m.lesen().liste.some((c) => c.bild && c.bild.modell === 'bfl/test'); })()")
+        pg.reload(); pg.wait_for_selector('.cp-taste'); pg.click('[data-reiter=tBild]')
+        self.assertEqual(pg.locator('[data-pfad="bild.modell"]').input_value(), 'bfl/test')
+        self.outside = [u for u in self.outside if not u.startswith('https://openrouter.ai/api/v1/images/models')]
+        self.check(ctx)
+
     def test_catch_up_logic_counts_times_and_silence(self):
         ctx, pg = self.page('/tools/companion/admin.html'); pg.wait_for_selector('.cp-taste')
         r = pg.evaluate("""async () => { const N = await import('/tools/companion/mod/nachholen.js'); const h = 3600e3, null0 = () => 0, fast1 = () => 0.999;

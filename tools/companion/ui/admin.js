@@ -5,7 +5,9 @@ import { t } from './i18n.js';
 import * as M from '../mod/daten.js';
 import * as V from '../mod/vorlage.js';
 import * as S from '../mod/sicherung.js';
+import { HeinzProviders as P } from '../../../lib/providers.js';
 
+let bildModelle = [], bildStand = '';      // geladene Bildmodelle (OpenRouter) und Meldung dazu
 let geladen = null;      // gewählte Sicherung, bis sie eingespielt wird
 
 const $ = (id) => document.getElementById(id);
@@ -39,6 +41,11 @@ function lese(c, pfad, label, hilfe) {
 }
 const zeile = lese, feld = lese;
 const schalter = (c, pfad, label) => '<div class="cp-schalter"><span>' + label + '</span><label class="sw"><input type="checkbox" aria-label="' + esc(label) + '" data-pfad="' + pfad + '"' + (holen(c, pfad) ? ' checked' : '') + '><i></i></label></div>';
+const bildWahl = (c) => {
+    const jetzt = (c.bild && c.bild.modell) || '', liste = Array.from(new Set([jetzt].concat(bildModelle))).filter(Boolean), aus = !P.onlineAllowed() || !P.getKey('openrouter');
+    return wahl(c, 'bild.modell', t('bildModell'), (jetzt ? [] : [['', t('bildModellKein')]]).concat(liste.map((m) => [esc(m), esc(m)]))) +
+        '<button class="pill cp-klein" type="button" id="ad-bild-laden"' + (aus ? ' disabled' : '') + '>' + t('bildLaden') + '</button><small class="help">' + t('bildModellH') + (aus ? ' ' + t('bildOffline') : '') + (bildStand ? ' ' + esc(bildStand) : '') + '</small>';
+};
 const wahl = (c, pfad, label, optionen) => '<label class="fld">' + kopf(label) + '<select class="sel" data-pfad="' + pfad + '">' + optionen.map(([v, n]) => '<option value="' + v + '"' + (holen(c, pfad) === v ? ' selected' : '') + '>' + n + '</option>').join('') + '</select></label>';
 let suche = '';
 const passt = (m) => !suche || [m.text, m.stich, m.datum].join(' ').toLowerCase().includes(suche.toLowerCase());
@@ -101,7 +108,7 @@ const SEITEN = {
         '<label class="fld">' + t('reglerName') + '<input class="inp" id="ad-regler-name" autocomplete="off"></label>' + plus('regler', t('reglerNeu')),
     tModell: (c) => zeile(c, 'modell', t('modellHand')) + schalter(c, 'zdr', t('zdr')) + '<small class="help">' + t('zdrH') + '</small>' + temperaturRegler(c) + wahl(c, 'nachdenken', t('denken'), [['', t('denkenStd')], ['aus', t('denkenAus')]]) + '<small class="help">' + t('denkenH') + '</small>' + zeile(c, 'stimme', t('stimme'), t('stimmeH'))
     ,tBild: (c) => '<div class="notice"><span>' + t('bildH') + '</span></div>' + schalter(c, 'bild.an', t('bildAn')) + '<small class="help">' + t('bildAnH') + '</small>' +
-        '<p class="help"><b>' + t('bildModell') + ':</b> ' + esc((c.bild && c.bild.modell) || t('bildModellKein')) + '<br>' + t('bildModellH') + '</p>' + wahl(c, 'bild.limit', t('bildLimit'), ['3', '10', '30'].map((v) => [v, v])) + '<small class="help">' + t('bildLimitH') + '</small>' +
+        bildWahl(c) + wahl(c, 'bild.limit', t('bildLimit'), ['3', '10', '30'].map((v) => [v, v])) + '<small class="help">' + t('bildLimitH') + '</small>' +
         zeile(c, 'bild.lora', t('bildLora'), t('bildLoraH')) + wahl(c, 'bild.staerke', t('bildStaerke'), ['0.4', '0.6', '0.8', '1.0', '1.2'].map((v) => [v, v])) + '<small class="help">' + t('bildStaerkeH') + '</small>' +
         zeile(c, 'bild.ausloeser', t('bildAusloeser'), t('bildAusloeserH')) + feld(c, 'bild.aussehen', t('bildAussehen'), t('bildAussehenH'))
 };
@@ -189,6 +196,12 @@ document.querySelector('.cp').addEventListener('click', async (e) => {
         await M.aendern((d) => { const c = M.finde(d, wer); c.archiv = hinein; if (hinein) c.imChat = false; });
         if (!hinein) archivSicht = false;
         waehle(hinein ? '' : wer); history.replaceState(null, '', location.pathname); male(); window.scrollTo(0, 0);
+    }
+    else if (b.id === 'ad-bild-laden') {
+        b.disabled = true; bildStand = '';
+        try { bildModelle = (await P.imageModels('openrouter')).models.slice().sort(); bildStand = t('bildGeladen', { n: bildModelle.length }); }
+        catch (er) { bildStand = t('bgListeFehler', { e: er.message }); }
+        male();
     }
     else if (b.id === 'ad-neu') { const c = M.neu('figur', 'Companion'); await M.aendern((d) => { d.liste.push(c); d.aktiv = c.id; }); id = c.id; reiter = 'tPers'; history.replaceState(null, '', '#' + id); male(); }
     else if (b.id === 'ad-anweisung') { await Heinz.copy(V.ANWEISUNG); b.textContent = t('einfKopiert'); }
