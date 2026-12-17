@@ -217,32 +217,51 @@ export function dialog(d, s) {
         (laeuft && lauf.seite === 'e' ? '<p class="help">' + t('erzaehlerSchreibt') + '</p>' : folgenHtml(d, s)) +
         (bereit && !laeuft && ['a', 'b'].every((x) => s.beitraege.some((b) => b.wer === x)) ? '<button class="pill sz-plus" type="button" id="sz-ende">' + t(s.folgen ? 'folgenNeu' : 'szeneEnde') + '</button>' + (s.folgen ? '<small class="help">' + t('neuHinweis') + '</small>' : '') : '') +
         (bereit ? '' : '<p class="help">' + t('figurFehlt') + '</p>') + ui.hinweis() +
-        '<div class="sz-leiste"><p class="help" id="sz-meldung" aria-live="polite">' + esc(meldung) + '</p>' +
-        '<button type="button" class="sz-regiefeld' + (entwurf ? '' : ' leer') + '" id="sz-regie" data-edit="@regie" data-label="' + t('regie') + '">' + esc(entwurf || t('regieFeld')) + '</button>' + (entwurf ? '<small class="help">' + t('regieOffen') + '</small>' : '') + '<div class="sz-zeile">' + empfaenger(d, s) + '<button class="pill" type="button" id="sz-regie-ok">' + t('einwerfen') + '</button><button class="pill" type="button" id="sz-erzaehler"' + (bereit && !laeuft ? '' : ' disabled') + '>' + t('erzaehlerZug') + '</button></div>' +
-        '<div class="sz-zeile"><select class="sel" id="sz-runden" aria-label="' + t('rundenL') + '">' + [0, 1, 2, 3, 4, 5].map((n) => '<option value="' + n + '"' + (n === runden ? ' selected' : '') + '>' + t(n === 0 ? 'antwort1' : n === 1 ? 'runde' : 'runden', { n }) + '</option>').join('') + '</select>' +
-        (laeuft ? '<button class="pill danger" type="button" id="sz-halt">' + t('halt') + '</button>' : (bereit ? '<button class="pill" type="button" id="sz-tausch" aria-label="' + t('tausch') + '" title="' + t('tausch') + '">⇄</button>' : '') + '<button class="pill acc" type="button" id="sz-weiter"' + (bereit ? '' : ' disabled') + '>' + t(begonnen ? 'weiter' : 'starten') + (bereit ? ': ' + esc(D.rufname(D.nameVon(d, s, erste(d, s)))) : '') + '</button>') + '</div></div>';
+        cockpit(d, s, bereit, laeuft, begonnen, runden);
+}
+
+/* Schlanke Leiste unten: Regie, Erzähler, Runden, Tauschen, Play/Halt (Beschluss 18.12.2026) */
+const ik = (pfad) => '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + pfad + '</svg>';
+const rundenText = (n) => (n === 0 ? '1A' : n + '×');
+function cockpit(d, s, bereit, laeuft, begonnen, runden) {
+    const aus = bereit && !laeuft ? '' : ' disabled';
+    const seite = erste(d, s), init = Array.from(D.rufname(D.nameVon(d, s, seite)) || '?')[0].toUpperCase();
+    const rn = t(runden === 0 ? 'antwort1' : runden === 1 ? 'runde' : 'runden', { n: runden });
+    return '<div class="sz-leiste"><p class="help" id="sz-meldung" aria-live="polite">' + esc(meldung) + '</p><div class="sz-cockpit">' +
+        '<button type="button" class="sz-ik' + (entwurf ? ' punkt' : '') + '" id="sz-regie" aria-label="' + t('regie') + '" title="' + t('regie') + '">' + ik('<path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/>') + '</button>' +
+        '<button type="button" class="sz-ik" id="sz-erzaehler" aria-label="' + t('erzaehlerZug') + '" title="' + t('erzaehlerZug') + '"' + aus + '>' + ik('<path d="M3 5h7a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H3z"/><path d="M21 5h-7a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h7z"/>') + '</button>' +
+        '<button type="button" class="sz-ik sz-rundenknopf" id="sz-runden" aria-label="' + t('rundenL') + ': ' + rn + '" title="' + t('rundenL') + ': ' + rn + '">' + rundenText(runden) + '</button>' +
+        (laeuft ? '' : '<button type="button" class="sz-ik sz-klein2" id="sz-tausch" aria-label="' + t('tausch') + '" title="' + t('tausch') + '"' + (bereit ? '' : ' disabled') + '>⇄</button>') +
+        (laeuft ? '<button type="button" class="sz-play halt" id="sz-halt" aria-label="' + t('halt') + '" title="' + t('halt') + '">■</button>'
+            : '<button type="button" class="sz-play" id="sz-weiter" style="--mc:' + (bereit ? M.farbe(d, s[seite]) : 'var(--muted)') + '" aria-label="' + t(begonnen ? 'weiter' : 'starten') + (bereit ? ': ' + esc(D.rufname(D.nameVon(d, s, seite))) : '') + '"' + (bereit ? '' : ' disabled') + '><b>' + esc(init) + '</b>' + ik('<path d="M7 5l12 7-12 7z" fill="currentColor"/>') + '</button>') +
+        '</div></div>';
 }
 
 /* Empfänger der Regie als Pillen (das versteckte Auswahlfeld hält den Wert) */
 function empfaenger(d, s) {
-    const x = [['', t('beide')], ['a', D.rufname(D.nameVon(d, s, 'a'))], ['b', D.rufname(D.nameVon(d, s, 'b'))]];
-    return '<select id="sz-an" hidden aria-hidden="true" tabindex="-1">' + x.map((v) => '<option value="' + v[0] + '">' + esc(v[1]) + '</option>').join('') + '</select>' +
-        '<div class="sz-an" role="group" aria-label="' + t('anWen') + '">' + x.map((v) => '<button type="button" class="pill sz-klein" data-an="' + v[0] + '" aria-pressed="' + (v[0] === adressat) + '">' + esc(v[1]) + '</button>').join('') + '</div>';
+    const x = [['', t('beide')], ['a', D.nameVon(d, s, 'a')], ['b', D.nameVon(d, s, 'b')]];
+    return '<div class="sz-an sz-an-voll" role="group" aria-label="' + t('anWen') + '">' + x.map((v) => '<button type="button" class="pill sz-klein" data-an="' + v[0] + '" aria-pressed="' + (v[0] === adressat) + '"' + (v[0] ? ' style="--mc:' + M.farbe(d, s[v[0]]) + '"' : '') + '>' + esc(v[1]) + '</button>').join('') + '</div>';
+}
+/* Regieblatt von unten: Empfänger, Text, „Setzen“ / „Setzen & los“; der Entwurf bleibt beim Schließen erhalten */
+export function regieAuf(id) {
+    const d = M.lesen(), s = holeSzene(d, id);
+    $('sz-extitel').textContent = t('regie'); $('sz-exzu').textContent = t('schliessen');
+    $('sz-exinhalt').innerHTML = empfaenger(d, s) + '<textarea class="inp sz-rtext" id="sz-rtext" rows="3" aria-label="' + t('regie') + '" placeholder="' + esc(t('regieFeld')) + '"></textarea>' +
+        '<div class="sz-zeile"><button class="pill" type="button" id="sz-regie-ok">' + t('setzen') + '</button><button class="pill acc" type="button" id="sz-regie-los">' + t('setzenLos') + '</button></div>';
+    const tx = $('sz-rtext'); tx.value = entwurf;
+    tx.addEventListener('input', () => { entwurf = tx.value; const k = $('sz-regie'); if (k) k.classList.toggle('punkt', !!entwurf.trim()); });
+    $('sz-exblatt').hidden = false; history.pushState({ ex: 1 }, ''); tx.focus();
 }
 /* neu zeichnen, Adressat der Regie behalten; `unten` scrollt zum Ende */
 function male(unten) {
-    const an = $('sz-an') ? $('sz-an').value : '';
-    adressat = an;
     ui.nachziehen();
-    if ($('sz-an')) $('sz-an').value = an;
     if (unten) window.scrollTo(0, document.body.scrollHeight);
 }
 /* Der Regie-Entwurf entsteht im Bearbeitungsblatt und steht bis zum Einwerfen im Feld unten. */
 export const regieEntwurf = () => entwurf;
-export function adressatGewaehlt() { getauscht = false; male(); }
 export function regieSetzen(text) { entwurf = String(text).trim(); getauscht = false; male(); }
 async function einwerfen(id) {
-    const text = entwurf, an = $('sz-an').value;
+    const text = entwurf.trim(), an = adressat;
     if (!text) return true;
     if (!await ui.schreiben((d) => { holeSzene(d, id).beitraege.push(Object.assign({ wer: 'regie', text }, an ? { an } : {})); })) return false;
     entwurf = ''; adressat = ''; male(true);
@@ -272,7 +291,7 @@ const holeSzene = (d, id) => d.szenen.find((s) => s.id === id);
 const astVon = (d, s) => d.szenen.filter((x) => x.id === s.id || F.linie(d, x).some((v) => v.id === s.id));
 /* Einschub des Erzählers: am Ende anhängen oder die Stelle `index` ersetzen; der Regie-Entwurf dient als Hinweis */
 function erzaehlen(id, index) {
-    const an = $('sz-an').value, hinweis = entwurf;
+    const an = adressat, hinweis = entwurf;
     laufen(id, async (mein) => {
         const d = M.lesen(), s = holeSzene(d, id), ersetzt = index !== undefined;
         Object.assign(mein, { seite: 'r', text: '' });
@@ -373,7 +392,7 @@ export async function klick(b, o, e) {
     if (b.id === 'sz-export') exportAuf(id);
     else if (b.id === 'sz-exzu') history.back();
     else if (b.dataset.wegtab !== undefined) { wegTab = Number(b.dataset.wegtab); ui.nachziehen(); }
-    else if (b.dataset.an !== undefined) { $('sz-an').value = b.dataset.an; adressatGewaehlt(); }
+    else if (b.dataset.an !== undefined) { adressat = b.dataset.an; getauscht = false; document.querySelectorAll('[data-an]').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.an === adressat))); }
     else if (b.dataset.laenge !== undefined) { const sel = document.querySelector('select[data-pfad="laenge"]'); sel.value = b.dataset.laenge; sel.dispatchEvent(new Event('change', { bubbles: true })); }
     else if (b.dataset.blatt) {      // Auswahlblatt: Optionen des versteckten select als Liste
         const sel = document.querySelector('select[data-pfad="' + b.dataset.blatt + '"]');
@@ -415,14 +434,21 @@ export async function klick(b, o, e) {
         const x = [f.aenderung].concat(f.vorschlaege.map((v, i) => 'AB'[i] + ': ' + v.titel + '\n' + v.text)).filter(Boolean).join('\n\n');
         try { await Heinz.copy(x); b.textContent = t('einfKopiert'); } catch (er) { $('sz-meldung').textContent = t('einfKeinZugriff'); }
     } else if (b.id === 'sz-weiter') {
-        adressat = $('sz-an').value;
         const d = M.lesen(), anfang = erste(d, holeSzene(d, id));
         getauscht = false;
         if (await einwerfen(id)) weiter(id, anfang);
     }
     else if (b.id === 'sz-tausch') { getauscht = !getauscht; male(); }
     else if (b.id === 'sz-halt') { halt(); male(); }
-    else if (b.id === 'sz-regie-ok') { getauscht = false; await einwerfen(id); }
+    else if (b.id === 'sz-regie-ok') { getauscht = false; exportZu(); if (await einwerfen(id)) history.back(); }
+    else if (b.id === 'sz-regie-los') { getauscht = false; const d = M.lesen(), anfang = erste(d, holeSzene(d, id)); exportZu(); history.back(); if (await einwerfen(id)) weiter(id, anfang); }
+    else if (b.id === 'sz-regie') regieAuf(id);
+    else if (b.id === 'sz-runden') {
+        const d = M.lesen(), jetzt = d.einstellungen.runden, nach = jetzt >= 3 ? 0 : jetzt + 1;
+        await ui.schreiben((x) => { x.einstellungen.runden = nach; });
+        const text = t(nach === 0 ? 'antwort1' : nach === 1 ? 'runde' : 'runden', { n: nach }); meldung = text; male();
+        setTimeout(() => { if (meldung === text) { meldung = ''; const m = $('sz-meldung'); if (m) m.textContent = ''; } }, 2500);
+    }
     else if (b.id === 'sz-erzaehler') erzaehlen(id);
     else if (b.id === 'sz-skript') {
         const d = M.lesen(), s = holeSzene(d, id), x = D.kopf(d, s) + '\n\n' + D.skript(d, s, d.einstellungen.anfuehrung, undefined, d.einstellungen.mitRegie);

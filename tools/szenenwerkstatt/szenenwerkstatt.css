@@ -225,3 +225,15 @@
 .sz-ende { margin: 28px 0 8px; text-align: center; }
 .sz-leise { background: none; border: 0; color: var(--sub); text-decoration: underline; font: inherit; font-size: .85rem; min-height: 44px; cursor: pointer; }
 select.sel[hidden] { display: none !important; }
+
+.sz-cockpit { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.sz-ik { position: relative; flex: 0 0 48px; width: 48px; height: 48px; padding: 0; border-radius: 50%; border: 1px solid var(--line); background: var(--card); color: var(--txt); display: grid; place-items: center; font: inherit; font-weight: 700; font-size: .85rem; cursor: pointer; }
+.sz-ik:disabled { opacity: .45; cursor: default; }
+.sz-ik.punkt::after { content: ""; position: absolute; top: 6px; right: 6px; width: 9px; height: 9px; border-radius: 50%; background: var(--acc); }
+.sz-ik.sz-klein2 { flex-basis: 40px; width: 40px; height: 40px; font-size: 1.05rem; }
+.sz-play { flex: 1 1 auto; min-width: 72px; max-width: 150px; height: 56px; padding: 0 18px; border: 0; border-radius: 28px; background: var(--mc, var(--pri)); color: var(--onacc); display: flex; align-items: center; justify-content: center; gap: 8px; font: inherit; font-size: 1.1rem; cursor: pointer; }
+.sz-play:disabled { opacity: .45; cursor: default; }
+.sz-play.halt { background: var(--red); }
+.sz-an-voll { margin-bottom: 8px; }
+.sz-an-voll .pill[aria-pressed="true"] { border-color: var(--mc, var(--pri)); color: var(--mc, var(--pri)); }
+.sz-rtext { width: 100%; min-height: 96px; margin-bottom: 8px; }

@@ -191,6 +191,7 @@ $('sz-ed-ok').addEventListener('click', async () => {
 function sicher(b, text) { if (b.dataset.sicher) return true; b.dataset.sicher = '1'; b.textContent = text; setTimeout(() => { if (b.isConnected) nachziehen(); }, 4000); return false; }
 
 const klickAlle = async (e) => {
+    if (e.target === $('sz-exblatt')) { history.back(); return; }
     const b = e.target.closest('button');
     if (!b) { const zug = e.target.closest('[data-zug]'); if (zug) Z.antippen(zug); return; }
     const o = ort();
@@ -238,7 +239,6 @@ async function feld(e) {
     const el = e.target, pfad = el.dataset.pfad;
     if (el.id === 'sz-json') return neuerText();
     if (el.id === 'sz-filter') { if (await schreiben((d) => { d.einstellungen.stueck = el.value; })) nachziehen(); return; }
-    if (el.id === 'sz-an') return Z.adressatGewaehlt();
     if (Gr.eingabe(el)) return;
     if (await Es.eingabe(el)) return;
     if (el.id === 'sz-fremd') { const o = ort(); await schreiben((d) => { objekt(d, o.seite, o.id).fremd = el.checked; }); return; }
