@@ -245,6 +245,41 @@ class SzenenwerkstattTests(unittest.TestCase):
             return [t.zeigen('Hallo Au', true), t.zeigen('Hallo Au'), t.nachrichten([{ role: 'user', content: 'Jörg, Jörgs Hut, Jörgen' }])[0].content, t.pruefe('Aurelchen kommt').rest]; }""")
         self.assertEqual(halb, ['Hallo ', 'Hallo Au', 'Aurel, Aurels Hut, Jörgen', ['Aurel']])
 
+    def test_script_becomes_a_book_with_chapters_narrator_and_formats(self):
+        self.auf()
+        self.pg.evaluate("""async () => { const M = await import('/tools/szenenwerkstatt/mod/daten.js'); await M.aendern((d) => { const st = M.neuesStueck('Testbuch'); st.id = 's1'; d.stuecke.push(st); d.figuren.push(M.neueFigur('Testfigur Anna'), M.neueFigur('Testfigur Ben')); st.besetzung = d.figuren.map((f) => f.id);
+            const n = (x) => d.szenen.push(Object.assign(M.neueSzene(d.figuren[0].id, d.figuren[1].id), { stueck: 's1', sprache: 'de' }, x));
+            n({ id: 'x', titel: 'Am Tor', ort: 'Tor', beitraege: [{ wer: 'a', text: '*winkt* Wer *da*?' }, { wer: 'regie', text: 'Regen.' }], folgen: { aenderung: 'a', erinnerung: {}, stand: 2, vorschlaege: [{ titel: 'W', text: 'Sie gingen fort.' }, { titel: 'B', text: 'Nicht gewählt.' }] } });
+            n({ id: 'y', eltern: 'x', zweig: 0, titel: 'Im Wald', beitraege: [{ wer: 'b', text: '# Still <b>hier</b>.', modell: 'test/m' }] }); }); }""")
+        self.pg.evaluate("location.hash = 'dialog/y'"); self.pg.wait_for_selector('[data-datei="epub"]')
+        md = self.pg.evaluate("""async () => { const M = await import('/tools/szenenwerkstatt/mod/daten.js'), A = await import('/tools/szenenwerkstatt/mod/ausgabe.js'); const d = M.lesen(); return A.manuskript(d, d.szenen, { erzaehler: true, regie: true }).md; }""")
+        for teil in ('# Testbuch', '## Kapitel 1: Am Tor', '## Kapitel 2A: Im Wald', '> Sie gingen fort.', '**Testfigur Anna:** *(winkt)* Wer *(da)* ?', 'Regie: Regen.', '\\# Still \\<b\\>hier'):
+            self.assertIn(teil, md)
+        self.assertNotIn('Nicht gewählt', md); self.assertNotIn('test/m', md)
+        for art, kennung in (('epub', b'application/epub+zip'), ('docx', b'word/document.xml'), ('md', b'# Testbuch')):
+            with self.pg.expect_download() as dl:
+                self.pg.click('[data-datei="%s"]' % art)
+            self.assertEqual(dl.value.suggested_filename, 'Testbuch.' + art)
+            with open(dl.value.path(), 'rb') as f:
+                inhalt = f.read()
+            self.assertIn(kennung, inhalt)
+        self.pg.select_option('#sz-umfang', 'szene'); self.pg.wait_for_timeout(200)
+        with self.pg.expect_download() as dl:
+            self.pg.click('[data-datei="md"]')
+        with open(dl.value.path(), encoding='utf-8') as f:
+            eins = f.read()
+        self.assertNotIn('Am Tor', eins); self.assertIn('Kapitel 2A', eins)
+        self.pg.click('[data-datei="pdf"]'); self.pg.wait_for_selector('iframe.sz-druck', state='attached')
+        self.assertLessEqual(self.pg.evaluate('document.documentElement.scrollWidth'), 426)
+
+    def test_copied_writers_match_docheinz(self):
+        import os
+        wurzel = os.path.join(os.path.dirname(__file__), '..', 'tools')
+        for f in ('zip', 'text', 'markdown', 'epub-schreiben', 'docx-schreiben'):
+            a, b = (open(os.path.join(wurzel, w, 'mod', f + '.js'), encoding='utf-8').read() for w in ('docheinz', 'szenenwerkstatt'))
+            ohne = lambda s: s.split('\n', 1)[1] if s.startswith('/* KOPIE') else s
+            self.assertEqual(ohne(a), ohne(b), f)
+
     def test_stop_and_refused_requests_add_nothing(self):
         self.auf()
         self.pg.evaluate("""async () => { const P = (await import('/lib/providers.js')).HeinzProviders; P.setOnlineAllowed(true); P.setKey('openrouter', 'test-schluessel');

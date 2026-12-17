@@ -57,6 +57,10 @@
 .sz-name ~ #sz-tarn-neu { margin: 10px 0 14px; }
 .sz-name input[readonly] { opacity: .75; }
 .sz-name > div { grid-column: 1 / -1; display: flex; gap: 6px; justify-content: flex-end; }
+.sz-formate { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; width: 100%; }
+.sz-formate .pill { justify-content: center; padding-left: 4px; padding-right: 4px; }
+#sz-umfang { width: 100%; }
+.sz-druck { position: fixed; width: 1px; height: 1px; left: -10px; border: 0; }
 .sz-frage { display: grid; place-items: center; width: 36px; height: 36px; margin-left: auto; border: 1px solid var(--ol); border-radius: 99px; color: var(--txt); text-decoration: none; font-weight: 700; }
 .sz-hilfetext { line-height: 1.55; font-size: .92rem; }
 .sz-hilfetext ul, .sz-hilfetext ol { padding-left: 20px; }

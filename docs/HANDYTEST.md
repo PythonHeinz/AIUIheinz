@@ -797,3 +797,4 @@ Vorbereitung: `git pull`, `bash start.sh`.
 - SW8 (Stücke): Vorher Sicherung. Erwartet: Unter „Stücke“ dein Stück; darin Besetzung und beide Szenen, „Am Klostertor“ eingerückt, Dialoge und Folgen noch da. Im Dialog der Fortsetzung „Skript des Stücks bis hier kopieren“: beide Szenen nacheinander.
 - SW9 (Fassung): Im Stück stehen die Kapitel 1 und 2 ohne Einrückung, an Kapitel 2 rechts A / B. Antippen wechselt die Szene. Eine geöffnete Szene bestimmt, welche Fassung das Stück danach zeigt. „?“ unter „Stücke“: Erklärseite mit zwei Grafiken.
 - SW10 (Namen anonymisieren): Im Stück unter „Neue Szene“ den Haken setzen, je Figur „♂ Vorschlag“, mit „+ Name oder Ort“ einen Ort ergänzen. In einer Szene „Weiter“: Dialog zeigt nur die echten Namen.
+- SW11 (Skript als Datei): In einer Szene ab Kapitel 2 unter „Skript als Datei“ nacheinander EPUB, Word, PDF. EPUB im Reader öffnen (Titel, Kapitel, Inhaltsverzeichnis), PDF: Druckdialog erscheint.

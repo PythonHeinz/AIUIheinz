@@ -4,6 +4,7 @@ import { t } from './i18n.js';
 import * as M from '../mod/daten.js';
 import * as D from '../mod/prompt.js';
 import * as T from '../mod/tarnen.js';
+import * as A from '../mod/ausgabe.js';
 import * as F from '../mod/folgen.js';
 import { senden, sendenGoogle } from '../mod/senden.js';
 import { HeinzProviders as P } from '../../../lib/providers.js';
@@ -37,6 +38,37 @@ export function stuecke(d) {
     return (d.stuecke.length ? d.stuecke.map((st) => '<a class="sz-figur" href="#stueck/' + esc(st.id) + '" style="--mc:' + M.farbe(d, st.besetzung[0]) + '"><span class="sz-kappe">' + zahl(st) + '</span><span class="tx"><b>' + esc(st.name) + '</b><small>' + esc(namen(d, st) || t('ohneBesetzung')) + '</small></span><svg class="i sm"><use href="/lib/icons.svg#i-chev-r"/></svg></a>').join('') : '<p class="help">' + t('stueckH') + '</p>') +
         '<button class="pill sz-plus" type="button" data-edit="@neu" data-label="' + esc(t('stueckNeu')) + '"><svg class="i"><use href="/lib/icons.svg#i-plus"/></svg>' + t('stueckNeu') + '</button>';
 }
+/* Das Skript als Datei: Umfang und Zutaten wählen, dann das Format */
+function dateiHtml(d, s) {
+    const e = d.einstellungen, weg = F.linie(d, s).length;
+    const haken = (id, an, text) => '<label><input type="checkbox" id="' + id + '"' + (an ? ' checked' : '') + '> ' + t(text) + '</label>';
+    return '<h3 class="caps">' + t('dateiT') + '</h3><div class="sz-kopie">' +
+        (weg ? '<select class="sel" id="sz-umfang" aria-label="' + t('umfang') + '"><option value="weg">' + t('umfangWeg') + '</option><option value="szene"' + (e.umfang === 'szene' ? ' selected' : '') + '>' + t('umfangSzene') + '</option></select>' : '') +
+        haken('sz-miterzaehler', e.mitErzaehler !== false, 'mitErzaehler') + haken('sz-mitmodelle', e.mitModelle, 'mitModelle') + '<div class="sz-formate">' +
+        ['epub', 'docx', 'pdf', 'md'].map((a) => '<button class="pill sz-klein" type="button" data-datei="' + a + '">' + { epub: 'EPUB', docx: 'Word', pdf: 'PDF', md: 'Markdown' }[a] + '</button>').join('') + '</div></div>';
+}
+function speichern(blob, name) {
+    const a = document.createElement('a'), u = URL.createObjectURL(blob);
+    a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(u), 8000);
+}
+function drucken(html) {      // PDF entsteht im Druckdialog des Geräts
+    document.querySelectorAll('.sz-druck').forEach((f) => f.remove());
+    const f = document.createElement('iframe');
+    f.className = 'sz-druck'; f.setAttribute('aria-hidden', 'true'); f.srcdoc = html;
+    f.onload = () => { try { f.contentWindow.focus(); f.contentWindow.print(); } catch (e) { /* ohne Druckdialog */ } };
+    document.body.appendChild(f);
+}
+async function alsDatei(id, art) {
+    const d = M.lesen(), s = holeSzene(d, id), e = d.einstellungen;
+    const szenen = e.umfang === 'szene' ? [s] : F.linie(d, s).concat(s);
+    try {
+        const x = await A.datei(A.manuskript(d, szenen, { anfuehrung: e.anfuehrung, regie: e.mitRegie, erzaehler: e.mitErzaehler !== false, modelle: e.mitModelle }), art);
+        if (x.html) drucken(x.html); else speichern(x.blob, x.name);
+        $('sz-meldung').textContent = x.html ? t('dateiDruck') : t('dateiDa', { f: x.name });
+    } catch (er) { $('sz-meldung').textContent = t('dateiFehler', { e: er.message }); }
+}
+
 /* Schalter und Namenstabelle am Stück */
 function tarnHtml(d, st) {
     const an = !!(st.tarnung && st.tarnung.an);
@@ -127,7 +159,7 @@ export function dialog(d, s) {
     const runden = d.einstellungen.runden, begonnen = s.beitraege.some((b) => b.wer !== 'regie');
     return wegzeile(d, s) + '<small class="help">' + esc([s.ort, s.zeit].filter(Boolean).join(' · ')) + '</small><div id="sz-verlauf">' + s.beitraege.map((b, i) => beitrag(d, s, b, i)).join('') +
         (laeuft && lauf.seite !== 'e' ? '<div class="sz-zug ' + lauf.seite + ' laeuft" style="--mc:' + M.farbe(d, s[lauf.seite]) + '"><small>' + esc(D.nameVon(d, s, lauf.seite)) + '</small><div id="sz-strom">' + (lauf.text ? inhaltHtml(lauf.text) : t('schreibt')) + '</div></div>' : '') +
-        '</div>' + (s.beitraege.length ? '<div class="sz-kopie"><label><input type="checkbox" id="sz-anfuehrung"' + (d.einstellungen.anfuehrung ? ' checked' : '') + '> ' + t('anfuehrung') + '</label><label><input type="checkbox" id="sz-mitregie"' + (d.einstellungen.mitRegie ? ' checked' : '') + '> ' + t('mitRegie') + '</label><button class="pill sz-klein" type="button" id="sz-skript">' + t('skript') + '</button>' + (F.linie(d, s).length ? '<button class="pill sz-klein" type="button" id="sz-weg-kopie">' + t('wegKopie') + '</button>' : '') + '</div>' : '') +
+        '</div>' + (s.beitraege.length ? '<div class="sz-kopie"><label><input type="checkbox" id="sz-anfuehrung"' + (d.einstellungen.anfuehrung ? ' checked' : '') + '> ' + t('anfuehrung') + '</label><label><input type="checkbox" id="sz-mitregie"' + (d.einstellungen.mitRegie ? ' checked' : '') + '> ' + t('mitRegie') + '</label><button class="pill sz-klein" type="button" id="sz-skript">' + t('skript') + '</button>' + (F.linie(d, s).length ? '<button class="pill sz-klein" type="button" id="sz-weg-kopie">' + t('wegKopie') + '</button>' : '') + '</div>' + dateiHtml(d, s) : '') +
         (laeuft && lauf.seite === 'e' ? '<p class="help">' + t('erzaehlerSchreibt') + '</p>' : folgenHtml(d, s)) +
         (bereit && !laeuft && ['a', 'b'].every((x) => s.beitraege.some((b) => b.wer === x)) ? '<button class="pill sz-plus" type="button" id="sz-ende">' + t(s.folgen ? 'folgenNeu' : 'szeneEnde') + '</button>' : '') +
         (bereit ? '' : '<p class="help">' + t('figurFehlt') + '</p>') + ui.hinweis() +
@@ -278,7 +310,8 @@ export async function klick(b, o, e) {
         const d = M.lesen(), s = holeSzene(d, id);
         const x = F.linie(d, s).concat(s).map((y) => D.kopf(d, y) + '\n\n' + D.skript(d, y, d.einstellungen.anfuehrung, undefined, d.einstellungen.mitRegie)).join('\n\n\n');
         try { await Heinz.copy(x); b.textContent = t('ausKopiert', { n: x.length }); } catch (er) { $('sz-meldung').textContent = t('einfKeinZugriff'); }
-    } else if (b.dataset.b) {
+    } else if (b.dataset.datei) await alsDatei(id, b.dataset.datei);
+    else if (b.dataset.b) {
         const d = M.lesen(), s = holeSzene(d, id), i = offen;
         if (b.dataset.b === 'weg') {
             if (!ui.sicher(b, t('sicher'))) return true;

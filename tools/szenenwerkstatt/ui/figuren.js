@@ -266,6 +266,7 @@ async function feld(e) {
     if (el.id === 'sz-filter') { if (await schreiben((d) => { d.einstellungen.stueck = el.value; })) nachziehen(); return; }
     if (el.id === 'sz-an') return;
     if (ort().seite === 'stueck' && await Z.tarnFeld(el, ort().id)) return;
+    if (el.id === 'sz-umfang' || el.id === 'sz-miterzaehler' || el.id === 'sz-mitmodelle') { await schreiben((d) => { if (el.id === 'sz-umfang') d.einstellungen.umfang = el.value; else d.einstellungen[el.id === 'sz-miterzaehler' ? 'mitErzaehler' : 'mitModelle'] = el.checked; }); return; }
     if (el.id === 'sz-aufnehmen') { await schreiben((d) => { M.besetze(d, ort().id, el.value); }); nachziehen(); return; }
     if (el.dataset.besetzung) {
         await schreiben((d) => { const s = stueck(d, el.dataset.besetzung), id = ort().id; if (el.checked) M.besetze(d, s.id, id); else s.besetzung = s.besetzung.filter((x) => x !== id); });

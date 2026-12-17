@@ -44,6 +44,8 @@ Umschreiben und löschen: Änderst du eine Szene, bleiben spätere Szenen wie si
 
 **Namen anonymisieren:** Bei bekannten Namen erzählt ein Modell gern das Buch nach. Setz im Stück den Haken „Namen anonymisieren“ und gib rechts Ersatznamen an (oder tippe auf „♂ Vorschlag“, „♀ Vorschlag“, „Ort“). Orte und Kurznamen ergänzt du mit „+ Name oder Ort“. Das Modell bekommt nur die Ersatznamen und den Hinweis, dass es eine neue Geschichte ist; du siehst und kopierst weiter die echten. Zeilen ohne Ersatzname bleiben, wie sie sind. Handlung aus dem Buch, die in den Figurenbögen steht, bleibt erhalten.
 
+**Skript als Datei:** Unter dem Dialog wählst du „Stück bis hier“ oder „Nur diese Szene“ und dann das Format: EPUB für den E-Reader, Word zum Bearbeiten (lässt sich auch in Google Docs öffnen), PDF über den Druckdialog oder Markdown. Jede Szene wird ein Kapitel mit Nummer und Buchstabe, davor steht der Titel des Stücks. Wörtliche Rede steht aufrecht, Handlungen kursiv in Klammern, der Erzähler eingerückt. Haken: Erzähler, Modelle nennen sowie oben Anführungszeichen und Regie.
+
 ## Woran du erkennst, dass es geklappt hat
 
 Die Beiträge erscheinen abwechselnd links und rechts und sind nach dem Schließen noch da.
