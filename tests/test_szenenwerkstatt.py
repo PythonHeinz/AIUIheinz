@@ -208,11 +208,11 @@ class SzenenwerkstattTests(unittest.TestCase):
             for x in drin: self.assertIn(x, teil)
             for x in fehlt: self.assertNotIn(x, teil)
         self.assertEqual((anfragen[0]['model'], anfragen[0]['provider']), ('test/standard', {'zdr': True}))
-        self.pg.click('#sz-skript'); self.assertEqual(self.pg.evaluate('navigator.clipboard.readText()'),
+        self.pg.click('#sz-export'); self.pg.wait_for_selector('#sz-exinhalt'); self.pg.click('#sz-skript'); self.assertEqual(self.pg.evaluate('navigator.clipboard.readText()'),
             'Testfigur Anna & Testfigur Ben\nPlace: Klostergarten\nTestfigur Anna: test/standard (OpenRouter)\nTestfigur Ben: test/standard (OpenRouter)\n\nTestfigur Anna: (hebt den Kopf) Wer da?\n\nTestfigur Ben: Nur ich.')
         self.pg.check('#sz-mitregie'); self.pg.click('#sz-skript'); self.assertIn('[Direction, only Testfigur Ben: FLUESTER-B]\n\nTestfigur Anna:', self.pg.evaluate('navigator.clipboard.readText()'))
         self.pg.check('#sz-anfuehrung'); self.pg.click('#sz-skript'); self.assertIn('“Nur ich.”', self.pg.evaluate('navigator.clipboard.readText()'))
-        self.pg.click('#sz-weiter'); self.pg.wait_for_function('document.querySelectorAll(".sz-zug.a:not(.laeuft)").length === 2 && document.querySelectorAll(".sz-zug.b:not(.laeuft)").length === 2'); self.pg.wait_for_selector('#sz-weiter')
+        self.pg.click('#sz-exzu'); self.pg.click('#sz-weiter'); self.pg.wait_for_function('document.querySelectorAll(".sz-zug.a:not(.laeuft)").length === 2 && document.querySelectorAll(".sz-zug.b:not(.laeuft)").length === 2'); self.pg.wait_for_selector('#sz-weiter')
         self.pg.locator('.sz-zug.b').last.click(); self.pg.click('[data-b="neu"]'); self.pg.wait_for_selector('.sz-zug.b:has-text("Neu gesagt.")')
         self.pg.locator('.sz-zug.a').first.click(); self.pg.click('[data-b="text"]'); self.pg.fill('#sz-ed-text', 'Geändert.'); self.pg.click('#sz-ed-ok'); self.pg.wait_for_selector('.sz-zug.a:has-text("Geändert.")')
         self.pg.locator('.sz-zug.b').last.click(); self.pg.click('[data-b="weg"]'); self.pg.click('[data-b="weg"]')
@@ -257,7 +257,7 @@ class SzenenwerkstattTests(unittest.TestCase):
             const n = (x) => d.szenen.push(Object.assign(M.neueSzene(d.figuren[0].id, d.figuren[1].id), { stueck: 's1', sprache: 'de' }, x));
             n({ id: 'x', titel: 'Am Tor', ort: 'Tor', beitraege: [{ wer: 'a', text: '*winkt* Wer *da*?' }, { wer: 'regie', text: 'Regen.' }], folgen: { aenderung: 'a', erinnerung: {}, stand: 2, vorschlaege: [{ titel: 'W', text: 'Sie gingen fort.' }, { titel: 'B', text: 'Nicht gewählt.' }] } });
             n({ id: 'y', eltern: 'x', zweig: 0, titel: 'Im Wald', beitraege: [{ wer: 'b', text: '# Still <b>hier</b>.', modell: 'test/m' }] }); }); }""")
-        self.pg.evaluate("location.hash = 'dialog/y'"); self.pg.wait_for_selector('[data-datei="epub"]')
+        self.pg.evaluate("location.hash = 'dialog/y'"); self.pg.click('#sz-export'); self.pg.wait_for_selector('[data-datei="epub"]')
         md = self.pg.evaluate("""async () => { const M = await import('/tools/szenenwerkstatt/mod/daten.js'), A = await import('/tools/szenenwerkstatt/mod/ausgabe.js'); const d = M.lesen(); return A.manuskript(d, d.szenen, { erzaehler: true, regie: true }).md; }""")
         for teil in ('# Testbuch', '## Kapitel 1: Am Tor', '## Kapitel 2A: Im Wald', '> Sie gingen fort.', '**TESTFIGUR ANNA**  \n*(winkt)*  \nWer *da*?', '> *Regie: Regen.*', '\n\n---\n\n', '\\# Still \\<b\\>hier'):
             self.assertIn(teil, md)
@@ -605,15 +605,15 @@ class SzenenwerkstattTests(unittest.TestCase):
         self.pg.click('#sz-ende'); self.pg.wait_for_selector('#sz-folgen')
         self.assertEqual(anfragen[1]['model'], 'test/erzaehler'); frage = anfragen[1]['messages'][1]['content']
         self.assertIn('GEHEIM-A', frage); self.assertIn('GEHEIM-B', frage)
-        self.pg.click('#sz-folgen-kopie'); self.assertIn('B: Weg zwei\nErzählt zwei.', self.pg.evaluate('navigator.clipboard.readText()'))
+        self.pg.click('[data-wegtab="1"]'); self.pg.click('#sz-folgen-kopie'); self.assertIn('B: Weg zwei\nErzählt zwei.', self.pg.evaluate('navigator.clipboard.readText()'))
         self.pg.click('[data-weg-spielen="1"]'); self.pg.wait_for_selector('[data-pfad="a"]')
         neu = self.daten()['szenen'][1]; self.assertEqual((neu['eltern'], neu['zweig'], neu['lage'], neu['ort'], neu['zeit']), ('z1', 1, 'LAGE-ZWEI', 'ORT-ZWEI', 'ZEIT-ZWEI'))
         self.pg.click('a.pill.acc[href^="#dialog/"]'); self.pg.click('#sz-weiter'); self.pg.wait_for_selector('.sz-zug.b:not(.laeuft)')
         erste, zweite = (x['messages'][0]['content'] for x in anfragen[2:4])
         self.assertIn('ERINNERT-A', erste); self.assertNotIn('ERINNERT-B', erste); self.assertIn('ERINNERT-B', zweite); self.assertNotIn('ERINNERT-A', zweite)
-        self.pg.evaluate("location.hash = 'dialog/z1'"); self.pg.wait_for_selector('[data-weg-spielen="0"]')
-        self.assertEqual(self.pg.locator('a:has-text("Open this way")').count(), 1)
-        self.pg.evaluate("location.hash = 'dialog/%s'" % neu['id']); self.pg.click('#sz-weg-kopie')
+        self.pg.evaluate("location.hash = 'dialog/z1'"); self.pg.wait_for_selector('[data-wegtab="0"]')
+        self.pg.click('[data-wegtab="1"]'); self.assertEqual(self.pg.locator('a:has-text("Open this way")').count(), 1)
+        self.pg.evaluate("location.hash = 'dialog/%s'" % neu['id']); self.pg.click('#sz-export'); self.pg.click('#sz-weg-kopie')
         weg = self.pg.evaluate('navigator.clipboard.readText()'); self.assertLess(weg.index('Eins.'), weg.index('Hallo.'))
         folgen['vorschlaege'] = [dict(v, titel=v['titel'] + ' neu') for v in folgen['vorschlaege']]
         self.ctx.unroute('**/openrouter.ai/**'); self._strom([json.dumps(folgen)], [])

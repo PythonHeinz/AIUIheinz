@@ -2697,3 +2697,4 @@ Nachtrag 16.12.2026 (Handytest Bild 3): Der Prompt steht nicht mehr unter dem Bi
 - Fehlende oder veraltete Erinnerung steht auf der Szenenkarte; Folgeszenen bieten „Erinnerungen jetzt erzeugen“ an. Nur simuliert.
 - Szenenkarten zeigen, was sich durch die Szene ändert; an Gabelungen stehen die Titel der Wege. Keine zusätzliche Anfrage. Nur simuliert.
 - Szenenmodus: fester Kopf (Zurück, Titel, Vorbereitung), Empfänger der Regie als Pillen, „Regie setzen“, Aktionszeile einzeilig, „↓ Zum Ende“ bei Lesen während der Erzeugung. Nur simuliert.
+- Szenenmodus Schritt 2: Export und Skript im Blatt (Knopf „Export“ im Kopf), Abschluss mit Tabs Weg A / Weg B, „Zusammenfassung kopieren“, „Ende neu berechnen“. Nur simuliert.

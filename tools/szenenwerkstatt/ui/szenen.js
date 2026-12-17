@@ -68,6 +68,10 @@ export function stuecke(d) {
     return (d.stuecke.length ? d.stuecke.map((st) => '<a class="sz-figur" href="#stueck/' + esc(st.id) + '" style="--mc:' + M.farbe(d, st.besetzung[0]) + '"><span class="sz-kappe">' + stand(st).aktiv + '</span><span class="tx"><b>' + esc(st.name) + '</b>' + stand(st).zusatz + '<small>' + esc(namen(d, st) || t('ohneBesetzung')) + '</small></span><svg class="i sm"><use href="/lib/icons.svg#i-chev-r"/></svg></a>').join('') : '<p class="help">' + t('stueckH') + '</p>') +
         '<button class="pill sz-plus" type="button" data-edit="@neu" data-label="' + esc(t('stueckNeu')) + '"><svg class="i"><use href="/lib/icons.svg#i-plus"/></svg>' + t('stueckNeu') + '</button>';
 }
+/* Inhalt des Export-Blatts: Skript kopieren und Datei erzeugen */
+export function exportHtml(d, s) {
+    return '<div class="sz-kopie"><label><input type="checkbox" id="sz-anfuehrung"' + (d.einstellungen.anfuehrung ? ' checked' : '') + '> ' + t('anfuehrung') + '</label><label><input type="checkbox" id="sz-mitregie"' + (d.einstellungen.mitRegie ? ' checked' : '') + '> ' + t('mitRegie') + '</label><button class="pill sz-klein" type="button" id="sz-skript">' + t('skript') + '</button>' + (F.linie(d, s).length ? '<button class="pill sz-klein" type="button" id="sz-weg-kopie">' + t('wegKopie') + '</button>' : '') + '</div>' + dateiHtml(d, s);
+}
 /* Das Skript als Datei: Umfang und Zutaten wählen, dann das Format */
 function dateiHtml(d, s) {
     const e = d.einstellungen, weg = F.linie(d, s).length;
@@ -149,7 +153,8 @@ function folgenHtml(d, s) {
     };
     return '<div id="sz-folgen"><h3 class="caps">' + t('folgen') + '</h3>' + (f.stand !== s.beitraege.length ? '<p class="help">' + t('folgenAlt') + '</p>' : '') +
         ui.lese(s, 'folgen.aenderung', t('aenderung')) + ['a', 'b'].map((x) => ui.lese(s, 'folgen.erinnerung.' + s[x], t('erinnerung', { n: esc(D.nameVon(d, s, x)) }), t('erinnerungH'))).join('') +
-        f.vorschlaege.map(weg).join('') + '<button class="pill sz-klein" type="button" id="sz-folgen-kopie">' + t('folgenKopie') + '</button></div>';
+        (f.vorschlaege.length ? '<div class="sz-tabs" role="tablist">' + f.vorschlaege.map((v, i) => '<button type="button" role="tab" class="pill sz-klein" data-wegtab="' + i + '" aria-selected="' + (i === wegTab) + '">' + t('wegN', { n: 'AB'[i] }) + '</button>').join('') + '</div>' +
+        weg(f.vorschlaege[wegTab] || f.vorschlaege[0], f.vorschlaege[wegTab] ? wegTab : 0) : '') + '<button class="pill sz-klein" type="button" id="sz-folgen-kopie">' + t('folgenKopie') + '</button></div>';
 }
 /* in Auswahllisten: Name, dahinter die Unterzeile zur Orientierung */
 const mitUnterzeile = (f) => (f.unterzeile ? f.name + ' (' + f.unterzeile + ')' : f.name);
@@ -201,9 +206,9 @@ export function dialog(d, s) {
     return wegzeile(d, s) + '<small class="help">' + esc([s.ort, s.zeit].filter(Boolean).join(' · ')) + '</small><div id="sz-verlauf">' + s.beitraege.map((b, i) => beitrag(d, s, b, i)).join('') +
         (laeuft && lauf.seite === 'r' ? '<div class="sz-zug regie laeuft"><small>' + t('erzaehlerZug') + '</small><div id="sz-strom">' + (lauf.text ? esc(lauf.text) : t('schreibt')) + '</div></div>' : '') +
         (laeuft && lauf.seite !== 'e' && lauf.seite !== 'r' ? '<div class="sz-zug ' + lauf.seite + ' laeuft" style="--mc:' + M.farbe(d, s[lauf.seite]) + '"><small>' + esc(D.nameVon(d, s, lauf.seite)) + '</small><div id="sz-strom">' + (lauf.text ? inhaltHtml(lauf.text) : t('schreibt')) + '</div></div>' : '') +
-        '</div>' + (s.beitraege.length ? '<div class="sz-kopie"><label><input type="checkbox" id="sz-anfuehrung"' + (d.einstellungen.anfuehrung ? ' checked' : '') + '> ' + t('anfuehrung') + '</label><label><input type="checkbox" id="sz-mitregie"' + (d.einstellungen.mitRegie ? ' checked' : '') + '> ' + t('mitRegie') + '</label><button class="pill sz-klein" type="button" id="sz-skript">' + t('skript') + '</button>' + (F.linie(d, s).length ? '<button class="pill sz-klein" type="button" id="sz-weg-kopie">' + t('wegKopie') + '</button>' : '') + '</div>' + dateiHtml(d, s) : '') +
+        '</div>' + '' +
         (laeuft && lauf.seite === 'e' ? '<p class="help">' + t('erzaehlerSchreibt') + '</p>' : folgenHtml(d, s)) +
-        (bereit && !laeuft && ['a', 'b'].every((x) => s.beitraege.some((b) => b.wer === x)) ? '<button class="pill sz-plus" type="button" id="sz-ende">' + t(s.folgen ? 'folgenNeu' : 'szeneEnde') + '</button>' : '') +
+        (bereit && !laeuft && ['a', 'b'].every((x) => s.beitraege.some((b) => b.wer === x)) ? '<button class="pill sz-plus" type="button" id="sz-ende">' + t(s.folgen ? 'folgenNeu' : 'szeneEnde') + '</button>' + (s.folgen ? '<small class="help">' + t('neuHinweis') + '</small>' : '') : '') +
         (bereit ? '' : '<p class="help">' + t('figurFehlt') + '</p>') + ui.hinweis() +
         '<div class="sz-leiste"><p class="help" id="sz-meldung" aria-live="polite">' + esc(meldung) + '</p>' +
         '<button type="button" class="sz-regiefeld' + (entwurf ? '' : ' leer') + '" id="sz-regie" data-edit="@regie" data-label="' + t('regie') + '">' + esc(entwurf || t('regieFeld')) + '</button>' + (entwurf ? '<small class="help">' + t('regieOffen') + '</small>' : '') + '<div class="sz-zeile">' + empfaenger(d, s) + '<button class="pill" type="button" id="sz-regie-ok">' + t('einwerfen') + '</button><button class="pill" type="button" id="sz-erzaehler"' + (bereit && !laeuft ? '' : ' disabled') + '>' + t('erzaehlerZug') + '</button></div>' +
@@ -237,7 +242,7 @@ async function einwerfen(id) {
     return true;
 }
 export function halt() { if (lauf) lauf.ab.abort(); lauf = null; }
-export function verlassen() { halt(); runter.hidden = true; offen = -1; meldung = ''; entwurf = ''; adressat = ''; getauscht = false; }
+export function verlassen() { halt(); wegTab = 0; exportZu(); runter.hidden = true; offen = -1; meldung = ''; entwurf = ''; adressat = ''; getauscht = false; }
 
 /* Schwebender „Zum Ende“-Knopf: Wer während der Erzeugung nach oben liest, wird nicht mehr nach unten gezogen (zeigen() scrollt nur am Ende mit) */
 const runter = document.createElement('button');
@@ -248,6 +253,13 @@ window.addEventListener('scroll', () => {
     runter.hidden = !(lauf && lauf.seite !== 'e' && document.body.scrollHeight - window.innerHeight - window.scrollY > 160);
     if (!runter.hidden) runter.textContent = '↓ ' + t('zumEnde');
 }, { passive: true });
+let wegTab = 0;      // welcher Weg (A/B) im Abschluss gezeigt wird
+export function exportAuf(id) {
+    const d = M.lesen(), s = holeSzene(d, id);
+    $('sz-extitel').textContent = t('exportT'); $('sz-exzu').textContent = t('schliessen');
+    $('sz-exinhalt').innerHTML = exportHtml(d, s); $('sz-exblatt').hidden = false; history.pushState({ ex: 1 }, '');
+}
+export const exportZu = () => { $('sz-exblatt').hidden = true; };
 const holeSzene = (d, id) => d.szenen.find((s) => s.id === id);
 /* die Szene und alles, was auf ihr aufbaut */
 const astVon = (d, s) => d.szenen.filter((x) => x.id === s.id || F.linie(d, x).some((v) => v.id === s.id));
@@ -351,7 +363,10 @@ function weiter(id, anfang) {
 /* Klicks der Szenenansichten; true, wenn erledigt */
 export async function klick(b, o, e) {
     const id = o.id;
-    if (b.dataset.an !== undefined) { $('sz-an').value = b.dataset.an; adressatGewaehlt(); }
+    if (b.id === 'sz-export') exportAuf(id);
+    else if (b.id === 'sz-exzu') history.back();
+    else if (b.dataset.wegtab !== undefined) { wegTab = Number(b.dataset.wegtab); ui.nachziehen(); }
+    else if (b.dataset.an !== undefined) { $('sz-an').value = b.dataset.an; adressatGewaehlt(); }
     else if (b.dataset.erinnern) await erinnern(b.dataset.erinnern);
     else if (b.id === 'sz-tarn-neu') { if (await tarnAendern(id, (z) => z.push({ klar: '', ersatz: '' }))) ui.nachziehen(); }
     else if (b.dataset.vorschlag !== undefined) {

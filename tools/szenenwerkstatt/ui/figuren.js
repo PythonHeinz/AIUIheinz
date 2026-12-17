@@ -95,7 +95,7 @@ function male() {
         $('sz-inhalt').innerHTML = '<div class="sz-reiter" role="tablist">' + REITER.map((r) => '<button type="button" role="tab" aria-selected="' + (r === o.reiter) + '" class="' + (r === o.reiter ? 'an' : '') + '" data-reiter="' + r + '">' + t(r) + '</button>').join('') + '</div>' + BLATT[o.reiter](d, f);
     } else if (o.seite === 'szene' || o.seite === 'dialog') {
         const s = ziel(d), dia = o.seite === 'dialog';
-        $('sz-haupt').innerHTML = '<a class="pill sz-zurueck" href="#stueck/' + esc(s.stueck) + '">‹ ' + esc(stueck(d, s.stueck).name) + '</a><b class="sz-kopftitel">' + esc(Z.titel(d, s)) + '</b>' + (dia ? '<a class="pill" href="#szene/' + esc(s.id) + '">' + t('vorbereiten') + '</a>' : '');
+        $('sz-haupt').innerHTML = '<a class="pill sz-zurueck" href="#stueck/' + esc(s.stueck) + '">‹ ' + esc(stueck(d, s.stueck).name) + '</a><b class="sz-kopftitel">' + esc(Z.titel(d, s)) + '</b>' + (dia ? '<a class="pill" href="#szene/' + esc(s.id) + '">' + t('vorbereiten') + '</a>' + (s.beitraege.length ? '<button class="pill" type="button" id="sz-export">' + t('exportK') + '</button>' : '') : '');
         $('sz-inhalt').innerHTML = dia ? Z.dialog(d, s) : Z.vorbereiten(d, s);
     } else if (o.seite === 'hilfe') {
         $('sz-haupt').innerHTML = '<a class="pill" href="#einstellungen">‹ ' + t('tEinstellungen') + '</a><b class="sz-wer">' + t('hilfeT') + '</b>';
@@ -162,7 +162,7 @@ $('sz-treffer').addEventListener('click', async (e) => {
     if (!await schreiben((d) => { M.besetze(d, b.dataset.wert, figur); })) return;
     wahlZu(); history.back(); nachziehen();
 });
-window.addEventListener('popstate', () => { if (offen) zu(); if (wahl) wahlZu(); Mo.schliesse(); Bl.schliesse(); });
+window.addEventListener('popstate', () => { if (offen) zu(); if (wahl) wahlZu(); Mo.schliesse(); Bl.schliesse(); Z.exportZu(); });
 /* die geöffnete Szene bestimmt, welche Fassung das Stück danach zeigt */
 function merke() { const o = ort(); if (o.seite === 'szene' || o.seite === 'dialog') schreiben((d) => merkeWeg(d, o.id)); }
 window.addEventListener('hashchange', () => { Z.verlassen(); male(); window.scrollTo(0, ort().seite === 'dialog' ? document.body.scrollHeight : 0); merke(); });
@@ -190,7 +190,7 @@ $('sz-ed-ok').addEventListener('click', async () => {
 /* zweimal tippen, bevor etwas gelöscht wird */
 function sicher(b, text) { if (b.dataset.sicher) return true; b.dataset.sicher = '1'; b.textContent = text; setTimeout(() => { if (b.isConnected) nachziehen(); }, 4000); return false; }
 
-document.querySelector('.sz').addEventListener('click', async (e) => {
+const klickAlle = async (e) => {
     const b = e.target.closest('button');
     if (!b) { const zug = e.target.closest('[data-zug]'); if (zug) Z.antippen(zug); return; }
     const o = ort();
@@ -230,7 +230,9 @@ document.querySelector('.sz').addEventListener('click', async (e) => {
         if (!sicher(b, t('wegFigurSicher', { n: M.finde(M.lesen(), o.id).name }))) return;
         if (await schreiben((d) => { d.figuren = d.figuren.filter((f) => f.id !== o.id); })) { history.replaceState(null, '', '#figuren'); male(); window.scrollTo(0, 0); }
     }
-});
+};
+document.querySelector('.sz').addEventListener('click', klickAlle);
+$('sz-exblatt').addEventListener('click', klickAlle);
 /* Auswahllisten hören auf „change“ (am Handy kam bei ihnen kein „input“ an), Regler auf „input“. */
 async function feld(e) {
     const el = e.target, pfad = el.dataset.pfad;
@@ -259,6 +261,7 @@ async function feld(e) {
     } else if (el.tagName === 'SELECT') nachziehen();
 }
 $('sz-inhalt').addEventListener('input', (e) => { if (e.target.type === 'range' || e.target.id === 'sz-json') feld(e); else if (e.target.id === 'sz-finden') Gr.eingabe(e.target); });
+$('sz-exblatt').addEventListener('change', (e) => feld(e));
 $('sz-inhalt').addEventListener('change', (e) => { if (e.target.type !== 'range' && e.target.id !== 'sz-json') feld(e); });
 
 /* Hinweis im Dialog, solange nichts gesendet werden kann */
