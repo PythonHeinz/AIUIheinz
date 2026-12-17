@@ -128,9 +128,12 @@ export function lese(text) {
     return j && (j.felder || j.name || j.regler) ? j : null;
 }
 
+/* Immer alle Schlüssel, auch leere: Das andere Modell liest aus der Kopie, wie die Felder heißen. */
 export function ausgeben(f) {
     return JSON.stringify({
-        name: f.name, felder: f.felder, wissen: f.wissen, personen: f.personen,
+        name: f.name, felder: Object.fromEntries(FELDER.map((k) => [k, f.felder[k] || ''])),
+        wissen: f.wissen.length ? f.wissen : [{ titel: '', text: '', immer: true }],
+        personen: f.personen.length ? f.personen : [{ name: '', rolle: '', notiz: '' }],
         regler: Object.fromEntries(f.regler.map((r) => [r.key, { stufe: r.stufe, saetze: r.saetze }]))
     }, null, 1);
 }

@@ -2646,3 +2646,4 @@ Nachtrag 16.12.2026 (Handytest Bild 3): Der Prompt steht nicht mehr unter dem Bi
 - Schritt 1 am Handy bestätigt (Entwickler).
 - Im Figurenblatt wie im Companion: „Anweisung kopieren“ (EN und DE), „Person kopieren“, Einfügefeld, „Aus Zwischenablage einfügen“, „Übernehmen“ mit zweitem Tipp. Neu `mod/vorlage.js` (gekürzte Kopie aus dem Companion, samt Streichen von Kontonummern und PINs); Modell und Kennung bleiben unberührt. 9 Fälle in `test_szenenwerkstatt` und `test_rules` grün, nur simuliert.
 - Vorgemerkt (Entwickler): In „Modelle“ statt Freitext die gleichen Auswahllisten für Google API und OpenRouter. Berührt Entscheidung 1 („nur OpenRouter“) und ist vor dem Bau zu klären; ZDR gibt es nur bei OpenRouter.
+- Nachbesserung nach Handytest: „Person kopieren“ gibt jetzt immer alle Schlüssel aus, auch leere (das andere Modell hatte nach den Feldnamen gefragt).

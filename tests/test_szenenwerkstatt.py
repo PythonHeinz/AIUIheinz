@@ -71,6 +71,8 @@ class SzenenwerkstattTests(unittest.TestCase):
     def test_character_as_json_is_pasted_and_copied_like_in_the_companion(self):
         self.ctx.grant_permissions(['clipboard-read', 'clipboard-write'])
         self.auf(); self.pg.click('#sz-neu')
+        self.pg.click('#sz-ausgeben'); leer = json.loads(self.pg.evaluate('navigator.clipboard.readText()'))
+        self.assertEqual((len(leer['felder']), leer['wissen'][0]['titel'], leer['personen'][0]['name']), (10, '', ''))
         self.pg.click('#sz-anweisung'); self.assertIn('"geheimnis"', self.pg.evaluate('navigator.clipboard.readText()'))
         antwort = 'Hier:\n```json\n' + json.dumps({'name': 'Testfigur Cora', 'felder': {'kern': 'Fischt.', 'ziel': 'Ein Boot.', 'beziehung': 'fällt weg'},
             'wissen': [{'titel': 'Netze', 'text': 'Knoten', 'immer': True}], 'personen': [{'name': 'Onkel', 'rolle': 'Wirt', 'notiz': 'meidet ihn'}],
