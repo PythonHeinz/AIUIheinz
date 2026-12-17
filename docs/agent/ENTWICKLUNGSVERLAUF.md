@@ -2652,3 +2652,7 @@ Nachtrag 16.12.2026 (Handytest Bild 3): Der Prompt steht nicht mehr unter dem Bi
 - Am Handy hat der Entwickler vier Figuren angelegt. Beschluss: Figuren bekommen als Heimat ein „Stück“; Liste zeigt „Alle“ oder ein Stück; „Neue Szene“ (Schritt 2) wählt aus allen Stücken.
 - Stücke anlegen, umbenennen, löschen (Figuren bleiben); Zuordnung im Figurenblatt. Neu `d.stuecke`, `figur.stueck`, `einstellungen.stueck` (Filter). 10 Fälle in `test_szenenwerkstatt` und `test_rules` grün, nur simuliert.
 - Los für Schritt 2 (Dialog mit zwei Figuren), danach Regie und Handlungsentscheidungen.
+
+## 17.12.2026, AIUIheinz-Szenenwerkstatt: Schritt 2 (Szene und Dialog)
+- Stücke am Handy bestätigt (Entwickler). Neu Reiter „Szenen“, Vorbereitung (Figuren aus allen Stücken, „Will heute“, Ort, Zeit, Lage) und Dialog mit Regie (auch nur an eine Figur), 1 bis 5 Runden, „Halt“, Beitrag bearbeiten/neu erzeugen/kopieren/löschen, Skript kopieren.
+- Neu `mod/prompt.js` (getrenntes Wissen; Handlung zwischen *Sternchen*), `mod/senden.js` (gekürzte Kopie aus dem Companion, ZDR), `ui/szenen.js`. Handbuch C41. 12 Fälle in `test_szenenwerkstatt` und `test_rules` grün; mit echtem Modell noch nicht gelaufen.

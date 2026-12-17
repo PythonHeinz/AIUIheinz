@@ -37,3 +37,20 @@
 .sz-ed-ok { background: var(--pri); border-color: var(--pri); color: var(--bg); font-weight: 600; }
 .sz-editor textarea.inp { flex: 1; min-height: 0; margin: 0; resize: none; font-size: 1.05rem; line-height: 1.5; overscroll-behavior: contain; }
 .sz .slidercard .sc-top output { flex: none; font-size: .8rem; color: var(--sub); }
+/* Dialog: A links, B rechts, Regie mittig; Eingabe unten fest */
+.sz-rechts { margin-left: auto; }
+.sz-zug { max-width: 88%; margin-top: 10px; padding: 9px 12px; border: 1px solid var(--ol); border-radius: 16px; background: var(--card); overflow-wrap: anywhere; line-height: 1.5; }
+.sz-zug > small { display: block; font-weight: 700; color: var(--mc, var(--sub)); }
+.sz-zug i { color: var(--sub); }
+.sz-zug.a { margin-right: auto; border-left: 3px solid var(--mc); }
+.sz-zug.b { margin-left: auto; border-right: 3px solid var(--mc); }
+.sz-zug.regie { margin-left: auto; margin-right: auto; border-style: dashed; background: none; color: var(--sub); text-align: center; font-size: .86rem; }
+.sz-tun { display: flex; flex-wrap: wrap; gap: 6px; }
+.sz-kopie { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; font-size: .84rem; }
+.sz-leiste { position: sticky; bottom: 0; margin: 12px -12px 0; padding: 6px 12px max(10px, env(safe-area-inset-bottom)); background: var(--bg); border-top: 1px solid var(--ol); }
+.sz-leiste .help:empty { display: none; }
+.sz-leiste textarea { display: block; width: 100%; box-sizing: border-box; min-height: 40px; resize: vertical; }
+.sz-zeile { display: flex; gap: 8px; margin-top: 6px; }
+.sz-zeile .sel { flex: 1; min-width: 0; }
+.sz-zeile .pill { min-width: 110px; justify-content: center; }
+@media (max-height: 520px) { .sz-leiste { position: static; } }

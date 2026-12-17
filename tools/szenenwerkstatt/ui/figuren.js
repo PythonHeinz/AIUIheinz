@@ -3,6 +3,7 @@
 import { t } from './i18n.js';
 import * as M from '../mod/daten.js';
 import * as V from '../mod/vorlage.js';
+import * as Z from './szenen.js';
 import { HeinzStore } from '../../../lib/store.js';
 import { HeinzProviders as P } from '../../../lib/providers.js';
 
@@ -16,10 +17,12 @@ const aufgeklappt = new Set();      // Regler (Figur:Nummer), deren fünf Stufen
 function ort() {
     const [seite, id, reiter] = location.hash.slice(1).split('/');
     if (seite === 'figur' && M.finde(M.lesen(), id)) return { seite, id, reiter: REITER.includes(reiter) ? reiter : 'tFigur' };
-    return { seite: seite === 'modelle' ? 'modelle' : 'figuren' };
+    if ((seite === 'szene' || seite === 'dialog') && M.lesen().szenen.some((s) => s.id === id)) return { seite, id };
+    return { seite: ['modelle', 'szenen'].includes(seite) ? seite : 'figuren' };
 }
 /* Wurzel eines Feldes: die gezeigte Figur, sonst die Einstellungen */
-const ziel = (d) => (ort().seite === 'figur' ? M.finde(d, ort().id) : d.einstellungen);
+const objekt = (d, seite, id) => (seite === 'figur' ? M.finde(d, id) : seite === 'szene' || seite === 'dialog' ? d.szenen.find((s) => s.id === id) : d.einstellungen);
+const ziel = (d) => objekt(d, ort().seite, ort().id);
 const holen = (o, pfad) => pfad.split('.').reduce((x, k) => (x === undefined ? x : x[k]), o);
 function setzen(o, pfad, wert) { const k = pfad.split('.'), letzter = k.pop(); k.reduce((x, s) => x[s], o)[letzter] = wert; }
 
@@ -95,9 +98,13 @@ function male() {
         const f = M.finde(d, o.id);
         $('sz-haupt').innerHTML = '<a class="pill" href="#figuren">‹ ' + t('zurueck') + '</a><b class="sz-wer" style="color:' + M.farbe(d, f.id) + '">' + esc(f.name) + '</b>';
         $('sz-inhalt').innerHTML = '<div class="sz-reiter" role="tablist">' + REITER.map((r) => '<button type="button" role="tab" aria-selected="' + (r === o.reiter) + '" class="' + (r === o.reiter ? 'an' : '') + '" data-reiter="' + r + '">' + t(r) + '</button>').join('') + '</div>' + BLATT[o.reiter](d, f);
+    } else if (o.seite === 'szene' || o.seite === 'dialog') {
+        const s = ziel(d), dia = o.seite === 'dialog';
+        $('sz-haupt').innerHTML = '<a class="pill" href="#szenen">‹ ' + t('tSzenen') + '</a>' + (dia ? '<a class="pill sz-rechts" href="#szene/' + esc(s.id) + '">' + t('vorbereiten') + '</a>' : '');
+        $('sz-inhalt').innerHTML = dia ? Z.dialog(d, s) : Z.vorbereiten(d, s);
     } else {
-        $('sz-haupt').innerHTML = ['figuren', 'modelle'].map((s) => '<button type="button" role="tab" aria-selected="' + (s === o.seite) + '" class="' + (s === o.seite ? 'an' : '') + '" data-seite="' + s + '">' + t(s === 'figuren' ? 'tFiguren' : 'tModelle') + '</button>').join('');
-        $('sz-inhalt').innerHTML = o.seite === 'modelle' ? modelleSeite(d) : liste(d);
+        $('sz-haupt').innerHTML = ['figuren', 'szenen', 'modelle'].map((s) => '<button type="button" role="tab" aria-selected="' + (s === o.seite) + '" class="' + (s === o.seite ? 'an' : '') + '" data-seite="' + s + '">' + t(s === 'figuren' ? 'tFiguren' : s === 'szenen' ? 'tSzenen' : 'tModelle') + '</button>').join('');
+        $('sz-inhalt').innerHTML = o.seite === 'modelle' ? modelleSeite(d) : o.seite === 'szenen' ? Z.liste(d) : liste(d);
     }
     Heinz.syncRanges($('sz-inhalt'));
 }
@@ -108,25 +115,25 @@ async function schreiben(tu) {
     try { await M.aendern(tu); $('sz-stand').textContent = ''; return true; } catch (e) { $('sz-stand').textContent = t('fehler', { e: e.message || e }); return false; }
 }
 /* Feld der gezeigten Ansicht speichern. ziel() liest die Adresse, deshalb wird der Ort beim Öffnen gemerkt. */
-const speichere = (hash, pfad, wert) => schreiben((d) => { const [s, id] = hash.slice(1).split('/'); setzen(s === 'figur' ? M.finde(d, id) : d.einstellungen, pfad, wert); });
+const speichere = (hash, pfad, wert) => schreiben((d) => { const [s, id] = hash.slice(1).split('/'); setzen(objekt(d, s, id), pfad, wert); });
 
 /* Bearbeitungsblatt: Speichern und Abbrechen oben, damit die Tastatur sie nie verdeckt; die Zurück-Geste wirkt wie Abbrechen. */
 let offen = null;      // { hash, pfad, alt }
 const ed = () => $('sz-editor');
 function hoehe() { const v = window.visualViewport; if (v) { ed().style.height = v.height + 'px'; ed().style.top = v.offsetTop + 'px'; } }
 if (window.visualViewport) { visualViewport.addEventListener('resize', hoehe); visualViewport.addEventListener('scroll', hoehe); }
-function oeffnen(el) {
-    const pfad = el.dataset.edit, d = M.lesen();      // „@neu“ und „@name“: Name eines Stücks
+function oeffnen(pfad, label) {
+    const d = M.lesen();      // „@neu“ und „@name“: Name eines Stücks
     const wert = pfad === '@neu' ? '' : pfad === '@name' ? stueckName(d, d.einstellungen.stueck) : holen(ziel(d), pfad);
     offen = { hash: location.hash || '#figuren', pfad, alt: String(wert || '') };
-    $('sz-ed-titel').textContent = el.dataset.label;
+    $('sz-ed-titel').textContent = label;
     $('sz-ed-text').value = offen.alt;
     $('sz-ed-ok').textContent = t('speichern'); $('sz-ed-ab').textContent = t('abbrechen'); delete $('sz-ed-ab').dataset.sicher;
     ed().hidden = false; hoehe(); history.pushState({ ed: 1 }, '');
 }
 function zu() { offen = null; ed().hidden = true; }
 window.addEventListener('popstate', () => { if (offen) zu(); });
-window.addEventListener('hashchange', () => { male(); window.scrollTo(0, 0); });
+window.addEventListener('hashchange', () => { Z.verlassen(); male(); window.scrollTo(0, ort().seite === 'dialog' ? document.body.scrollHeight : 0); });
 $('sz-ed-ab').addEventListener('click', () => {
     const b = $('sz-ed-ab');
     if ($('sz-ed-text').value !== offen.alt && !b.dataset.sicher) { b.dataset.sicher = '1'; b.textContent = t('verwerfen'); return; }
@@ -157,9 +164,10 @@ function sicher(b, text) { if (b.dataset.sicher) return true; b.dataset.sicher =
 
 document.querySelector('.sz').addEventListener('click', async (e) => {
     const b = e.target.closest('button');
-    if (!b) return;
+    if (!b) { const zug = e.target.closest('[data-zug]'); if (zug) Z.antippen(zug); return; }
     const o = ort();
-    if (b.dataset.edit) oeffnen(b);
+    if (b.dataset.edit) oeffnen(b.dataset.edit, b.dataset.label);
+    else if (await Z.klick(b, o, e)) return;
     else if (b.dataset.seite) { history.replaceState(null, '', '#' + b.dataset.seite); male(); }
     else if (b.dataset.reiter) { history.replaceState(null, '', '#figur/' + o.id + '/' + b.dataset.reiter); male(); }
     else if (b.dataset.alle) { const k = o.id + ':' + b.dataset.alle; if (!aufgeklappt.delete(k)) aufgeklappt.add(k); nachziehen(); }
@@ -200,6 +208,8 @@ async function feld(e) {
     const el = e.target, pfad = el.dataset.pfad;
     if (el.id === 'sz-json') return neuerText();
     if (el.id === 'sz-filter') { if (await schreiben((d) => { d.einstellungen.stueck = el.value; })) nachziehen(); return; }
+    if (el.id === 'sz-regie' || el.id === 'sz-an') return;
+    if (el.id === 'sz-runden' || el.id === 'sz-anfuehrung') { await schreiben((d) => { if (el.id === 'sz-runden') d.einstellungen.runden = Number(el.value); else d.einstellungen.anfuehrung = el.checked; }); return; }
     if (!pfad) return;
     const wert = el.type === 'checkbox' ? el.checked : el.type === 'range' ? Number(el.value) : el.value;
     if (!await speichere(location.hash, pfad, wert)) return;
@@ -213,6 +223,9 @@ async function feld(e) {
 $('sz-inhalt').addEventListener('input', (e) => { if (e.target.type === 'range' || e.target.id === 'sz-json') feld(e); });
 $('sz-inhalt').addEventListener('change', (e) => { if (e.target.type !== 'range' && e.target.id !== 'sz-json') feld(e); });
 
+/* Hinweis im Dialog, solange nichts gesendet werden kann */
+const hinweis = () => (P.onlineAllowed() && P.getKey('openrouter') && M.lesen().einstellungen.modell ? '' : '<div class="notice warn"><span>' + t('nichtBereit') + ' <a href="#modelle">' + t('tModelle') + '</a></span></div>');
+Z.einrichten({ lese, nachziehen, schreiben, sicher, oeffnen, hinweis });
 Heinz.header({ sub: { en: 'Scene workshop', de: 'Szenenwerkstatt' }, back: '/' });
 await HeinzStore.open();
 Heinz.onLang(male);

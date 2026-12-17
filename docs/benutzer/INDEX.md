@@ -80,6 +80,7 @@ Einstieg für das Handbuch. Kapitel, die noch nicht geschrieben sind, stehen als
 | Text, Tabellen und Bücher umwandeln (Markdown, CSV, JSON, EPUB, PDF) | C17 |
 | eine Tabelle führen und mit ihr sprechen (Sheet) | C15 |
 | Fotos bearbeiten, zuschneiden, beschriften, mit KI verändern (Bildstudio) | C39 |
+| Romanfiguren anlegen und miteinander sprechen lassen (Szenenwerkstatt) | C41 |
 
 (Weitere Werkzeuge: Filter ist zurückgestellt, Einlesen ist ein Platzhalter.)
 

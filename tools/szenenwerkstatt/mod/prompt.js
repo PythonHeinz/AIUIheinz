@@ -1,0 +1,80 @@
+/* tools/szenenwerkstatt/mod/prompt.js – was eine Figur vom Modell zu sehen bekommt, und wie ihr Beitrag gelesen und kopiert wird (ohne DOM).
+ * Trennung des Wissens: nur der eigene Bogen, das eigene „Will heute“ und was in der Szene gesagt oder sichtbar getan wurde; Flüstern nur an die gemeinte Figur.
+ * Gesprochenes und Handlung: Handlung steht zwischen *Sternchen*, alles andere ist wörtliche Rede. */
+import { FELDER, finde } from './daten.js';
+
+const TITEL = {
+    de: { kern: 'Wer du bist', vorgeschichte: 'Dein Leben bisher', wesen: 'Dein Wesen', sprechweise: 'So sprichst du', beispiele: 'Tonfall (Beispiele, nicht wiederholen)', grenzen: 'Was du weißt und was nicht', regeln: 'Gilt immer', tabus: 'Kommt nie vor', ziel: 'Was du im Leben willst', geheimnis: 'Dein Geheimnis (verrate es nicht von dir aus)' },
+    en: { kern: 'Who you are', vorgeschichte: 'Your life so far', wesen: 'Your nature', sprechweise: 'How you speak', beispiele: 'Tone (examples, do not repeat)', grenzen: 'What you know and what not', regeln: 'Always applies', tabus: 'Never happens', ziel: 'What you want in life', geheimnis: 'Your secret (do not give it away on your own)' }
+};
+const SKALA = {
+    de: { zurueck: 'Zurückhaltung (1 zurückhaltend, 5 anhimmelnd)', frech: 'Frechheit (1 sanft, 5 frech)', albern: 'Albernheit (1 ernst, 5 albern)', eigen: 'Eigensinn (1 nachgiebig, 5 eigensinnig)', schmollen: 'Schmollen (1 gelassen, 5 schmollend)', laenge: 'Länge deiner Antworten (1 kurz, 5 lang)', dialekt: 'Dialekt (1 Hochdeutsch, 5 stark)' },
+    en: { zurueck: 'Reserve (1 reserved, 5 adoring)', frech: 'Cheek (1 gentle, 5 cheeky)', albern: 'Silliness (1 serious, 5 silly)', eigen: 'Stubbornness (1 yielding, 5 stubborn)', schmollen: 'Sulking (1 calm, 5 sulky)', laenge: 'Length of your answers (1 short, 5 long)', dialekt: 'Dialect (1 standard, 5 strong)' }
+};
+const S = {
+    de: { du: (n) => 'Du bist ' + n + ', eine Figur in einer Romanszene. Du sprichst nur für dich selbst, nie für dein Gegenüber.', form: 'Antworte mit genau einem Beitrag. Schreib Handlungen und Gesten kurz zwischen *Sternchen*, alles außerhalb ist wörtlich gesprochen, ohne Anführungszeichen und ohne deinen Namen davor. Bring in jeder Antwort etwas Eigenes ein: einen Wunsch, eine Frage, eine Handlung oder Widerspruch. Regie-Hinweise in eckigen Klammern befolgst du, ohne sie zu erwähnen.', wissen: 'Dein Wissen', leute: 'Menschen, die du kennst', szene: 'Die Szene', ort: 'Ort', zeit: 'Zeit', lage: 'Ausgangslage', heute: 'Was du in dieser Begegnung willst (nur du weißt das)', gegenueber: 'Dir gegenüber', regie: 'Regie', fluester: 'Regie, nur für dich', anfang: '[Die Szene beginnt. Du fängst an.]', weiter: '[Sprich weiter.]' },
+    en: { du: (n) => 'You are ' + n + ', a character in a scene of a novel. You speak only for yourself, never for the other one.', form: 'Answer with exactly one contribution. Put actions and gestures briefly between *asterisks*, everything outside is spoken aloud, without quotation marks and without your name in front. Bring something of your own into every answer: a wish, a question, an action or disagreement. Follow stage directions in square brackets without mentioning them.', wissen: 'What you know', leute: 'People you know', szene: 'The scene', ort: 'Place', zeit: 'Time', lage: 'Situation', heute: 'What you want from this encounter (only you know this)', gegenueber: 'Facing you', regie: 'Direction', fluester: 'Direction, only for you', anfang: '[The scene begins. You start.]', weiter: '[Go on.]' }
+};
+export const andere = (seite) => (seite === 'a' ? 'b' : 'a');
+export const nameVon = (d, szene, seite) => (finde(d, szene[seite]) || {}).name || (szene.namen || {})[seite] || '?';
+
+function system(d, szene, seite, verlauf, lang) {
+    const L = S[lang], f = finde(d, szene[seite]);
+    const gesagt = verlauf.map((b) => b.text).join(' ').toLowerCase();
+    const teile = [L.du(f.name), L.form];
+    FELDER.forEach((k) => { if (f.felder[k]) teile.push(TITEL[lang][k] + ':\n' + f.felder[k]); });
+    const stufen = f.regler.map((r) => r.saetze[r.stufe - 1] || (r.stufe === 3 ? '' : SKALA[lang][r.key] + ': ' + r.stufe + '/5')).filter(Boolean);
+    if (stufen.length) teile.push(stufen.join('\n'));
+    const wissen = f.wissen.filter((w) => w.text && (w.immer || String(w.titel).toLowerCase().split(',').some((x) => x.trim() && gesagt.includes(x.trim()))));
+    if (wissen.length) teile.push(L.wissen + ':\n' + wissen.map((w) => '- ' + (w.titel ? w.titel + ': ' : '') + w.text).join('\n'));
+    const leute = f.personen.filter((p) => p.name);
+    if (leute.length) teile.push(L.leute + ':\n' + leute.map((p) => '- ' + [p.name, p.rolle, p.notiz].filter(Boolean).join(', ')).join('\n'));
+    const bild = [['ort', szene.ort], ['zeit', szene.zeit], ['lage', szene.lage]].filter((x) => x[1]).map((x) => L[x[0]] + ': ' + x[1]);
+    teile.push(L.szene + ':\n' + bild.concat(L.gegenueber + ': ' + nameVon(d, szene, andere(seite))).join('\n'));
+    const heute = (szene.heute || {})[seite];
+    if (heute) teile.push(L.heute + ':\n' + heute);
+    return teile.join('\n\n');
+}
+
+/* Nachrichten für den nächsten Beitrag von `seite`; `bis` = Anzahl der Beiträge davor (zum Neuerzeugen). Eigene Beiträge sind „assistant“. */
+export function nachrichten(d, szene, seite, bis, lang) {
+    const L = S[lang], verlauf = szene.beitraege.slice(0, bis).filter((b) => b.wer !== 'regie' || !b.an || b.an === seite);
+    const liste = [];
+    const dazu = (role, content) => { const l = liste[liste.length - 1]; if (l && l.role === role) l.content += '\n' + content; else liste.push({ role, content }); };
+    verlauf.forEach((b) => {
+        if (b.wer === 'regie') dazu('user', '[' + (b.an ? L.fluester : L.regie) + ': ' + b.text + ']');
+        else dazu(b.wer === seite ? 'assistant' : 'user', b.text);
+    });
+    if (!liste.length || liste[0].role === 'assistant') liste.unshift({ role: 'user', content: L.anfang });
+    if (liste[liste.length - 1].role === 'assistant') liste.push({ role: 'user', content: L.weiter });
+    return [{ role: 'system', content: system(d, szene, seite, verlauf, lang) }].concat(liste);
+}
+
+/* Wer ist als Nächstes dran: die andere Figur als die zuletzt sprechende, am Anfang A. */
+export function naechster(szene) {
+    const letzter = [...szene.beitraege].reverse().find((b) => b.wer !== 'regie');
+    return letzter ? andere(letzter.wer) : 'a';
+}
+
+/* Modellantwort säubern: vorangestellten Namen und umschließende Anführungszeichen weg. */
+export function saeubern(text, name) {
+    let s = String(text).trim();
+    const vorne = [name + ':', '**' + name + ':**', '**' + name + '**:'].find((v) => s.toLowerCase().startsWith(v.toLowerCase()));
+    if (vorne) s = s.slice(vorne.length).trim();
+    if (/^["„“].*["“”]$/s.test(s) && !/["„“”]/.test(s.slice(1, -1))) s = s.slice(1, -1).trim();
+    return s;
+}
+
+/* Beitrag in Stücke teilen: {tat: true|false, text} */
+export function teile(text) {
+    return String(text).split(/(\*[^*]+\*)/).map((x) => x.trim()).filter(Boolean)
+        .map((x) => (/^\*[^*]+\*$/.test(x) ? { tat: true, text: x.slice(1, -1).trim() } : { tat: false, text: x }));
+}
+
+/* Skript „Name: Text“, nur Code: Sätze wortgetreu, Handlungen in Klammern, Regie fehlt. */
+export function skript(d, szene, anfuehrung, nur) {
+    const [auf, zu] = szene.sprache === 'en' ? ['“', '”'] : ['„', '“'];
+    return (nur || szene.beitraege).filter((b) => b.wer !== 'regie')
+        .map((b) => nameVon(d, szene, b.wer) + ': ' + teile(b.text).map((t) => (t.tat ? '(' + t.text + ')' : anfuehrung ? auf + t.text + zu : t.text)).join(' '))
+        .join('\n\n');
+}

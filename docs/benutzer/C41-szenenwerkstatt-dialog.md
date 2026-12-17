@@ -1,0 +1,66 @@
+---
+id: C41
+typ: aufgabe
+titel_de: Szenenwerkstatt: zwei Figuren miteinander sprechen lassen
+titel_en: Scene workshop: let two characters talk to each other
+stand: 2026-12-17 (Version 1.0)
+status: beta
+pfad: Hub › Werkzeuge › Szenenwerkstatt
+voraussetzungen: [C9]
+tags: [werkzeug:szenenwerkstatt, roman, dialog, figur, szene]
+---
+
+# Szenenwerkstatt: zwei Figuren miteinander sprechen lassen
+
+## Ziel
+
+Du legst Figuren an, lässt zwei davon einen Dialog führen, gibst Regie und kopierst das Ergebnis als Skript.
+
+## Wozu / wann
+
+Für Romanszenen. Die Figuren kennen nur ihren eigenen Bogen und das, was in der Szene gesagt oder getan wurde. Die Werkstatt braucht OpenRouter, also Internet und ein Guthaben.
+
+## Voraussetzungen
+
+- „Online erlauben“, ein OpenRouter-Schlüssel und ein Standardmodell (Reiter „Modelle“).
+
+## Schritte
+
+1. Öffne `Hub › Werkzeuge › Szenenwerkstatt`. Unter „Figuren“ legst du mit „Neue Figur“ Figuren an. Mit „Anweisung kopieren“ kann dir ein anderes Modell beim Ausfüllen helfen; „Person kopieren“ gibt die Figur als Text aus.
+2. „Neues Stück“ fasst die Figuren einer Geschichte zusammen. Die Zuordnung steht im Figurenblatt unter „Stück“.
+3. Reiter „Szenen“, „Neue Szene“. Wähle Figur A und B, auch aus verschiedenen Stücken. Trage Ort, Zeit und Ausgangslage ein, je Figur „Will heute“ (nur diese Figur weiß es).
+4. „Dialog öffnen“, dann „Weiter“. Eine Runde heißt: beide sprechen einmal. Die Zahl der Runden wählst du daneben. „Halt“ bricht ab, der angefangene Beitrag wird verworfen.
+5. Regie: Schreibe ins Regiefeld, was geschieht, wähle „an beide“ oder nur eine Figur und tippe „Einwerfen“. Dann „Weiter“.
+6. Tippe auf einen Beitrag: „Bearbeiten“, „Neu erzeugen“, „Kopieren“ oder „Entfernen“ (zweimal tippen).
+7. „Als Skript kopieren“ setzt Namen und Absätze davor, Handlungen in Klammern, Regie fehlt. Die Sätze bleiben wortgleich.
+
+## Woran du erkennst, dass es geklappt hat
+
+Die Beiträge erscheinen abwechselnd links und rechts und sind nach dem Schließen noch da.
+
+## Wenn etwas nicht klappt
+
+| Meldung / Symptom | Ursache | Lösung |
+|---|---|---|
+| „Noch nicht bereit“ | Online, Schlüssel oder Standardmodell fehlt | Reiter „Modelle“ |
+| Meldung zu ZDR | kein Anbieter des Modells bietet ZDR | anderes Modell oder ZDR ausschalten |
+| „Weiter“ ist grau | eine Figur fehlt oder beide sind gleich | „Vorbereitung“ öffnen |
+
+## Auch gesucht als
+
+Roman, Dialog schreiben, Figuren, Rollenspiel, Szene
+
+## Typische Fragen
+
+- Wie lasse ich zwei Figuren miteinander reden?
+- Wie gebe ich Regie, die nur eine Figur hört?
+- Wie bekomme ich den Dialog als Text?
+- Kann ich Figuren aus verschiedenen Büchern zusammenbringen?
+
+## Siehe auch
+
+C9, A3
+
+## Stand und Status
+
+Figuren und Stücke am Gerät bestätigt (17.12.2026), Dialog nur simuliert getestet (Status `beta`). Folgen und Abzweigungen gibt es noch nicht.

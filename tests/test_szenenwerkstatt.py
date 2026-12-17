@@ -113,6 +113,59 @@ class SzenenwerkstattTests(unittest.TestCase):
         self.pg.click('#sz-stueck-weg'); self.pg.wait_for_selector('#sz-filter', state='detached')
         d = self.daten(); self.assertEqual((d['stuecke'], len(d['figuren']), self.pg.locator('.sz-figur').count()), ([], 2, 2))
 
+    def _strom(self, antworten, anfragen):
+        def antwort(route):
+            anfragen.append(route.request.post_data_json)
+            text = antworten[min(len(anfragen), len(antworten)) - 1]
+            body = 'data: ' + json.dumps({'choices': [{'delta': {'content': text}}]}) + '\n\ndata: [DONE]\n\n'
+            route.fulfill(status=200, headers={'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*'}, content_type='text/event-stream', body=body)
+        self.ctx.route('**/openrouter.ai/**', antwort)
+
+    def test_scene_dialogue_direction_knowledge_and_script(self):
+        self.ctx.grant_permissions(['clipboard-read', 'clipboard-write'])
+        anfragen = []; self._strom(['Testfigur Anna: *hebt den Kopf* Wer da?', 'Nur ich.', 'Komm herein.', 'Gern.', 'Neu gesagt.'], anfragen)
+        self.auf()
+        for name, geheim in (('Testfigur Anna', 'GEHEIM-A'), ('Testfigur Ben', 'GEHEIM-B')):
+            self.pg.click('#sz-neu'); self.pg.wait_for_selector('#sz-json')
+            self.pg.fill('#sz-json', json.dumps({'name': name, 'felder': {'geheimnis': geheim}})); self.pg.click('#sz-uebernehmen'); self.pg.click('#sz-uebernehmen')
+            self.pg.wait_for_selector('.sz-wer:has-text("%s")' % name); self.pg.click('a[href="#figuren"]'); self.pg.wait_for_selector('#sz-neu')
+        self.pg.click('[data-seite="szenen"]'); self.pg.click('#sz-szene-neu'); self.pg.wait_for_selector('[data-pfad="a"]')
+        for pfad, text in (('ort', 'Klostergarten'), ('heute.a', 'HEUTE-A')):
+            self.pg.click('[data-edit="%s"]' % pfad); self.pg.fill('#sz-ed-text', text); self.pg.click('#sz-ed-ok'); self.pg.wait_for_selector('#sz-editor', state='hidden')
+        self.pg.click('a[href^="#dialog/"]'); self.pg.wait_for_selector('#sz-weiter')
+        self.assertIn('allow online', self.pg.inner_text('#sz-inhalt')); self.assertEqual(anfragen, [])
+        self.pg.evaluate("""async () => { const P = (await import('/lib/providers.js')).HeinzProviders; P.setOnlineAllowed(true); P.setKey('openrouter', 'test-schluessel');
+            const M = await import('/tools/szenenwerkstatt/mod/daten.js'); await M.aendern((d) => { d.einstellungen.modell = 'test/standard'; }); }""")
+        self.pg.fill('#sz-regie', 'FLUESTER-B'); self.pg.select_option('#sz-an', 'b'); self.pg.click('#sz-regie-ok'); self.pg.wait_for_selector('.sz-zug.regie')
+        self.pg.select_option('#sz-runden', '1'); self.pg.click('#sz-weiter'); self.pg.wait_for_selector('.sz-zug.b:not(.laeuft)'); self.pg.wait_for_selector('#sz-weiter')
+        erste, zweite = (json.dumps(x['messages'], ensure_ascii=False) for x in anfragen)
+        for teil, drin, fehlt in ((erste, ('GEHEIM-A', 'HEUTE-A', 'Klostergarten'), ('GEHEIM-B', 'FLUESTER-B')), (zweite, ('GEHEIM-B', 'FLUESTER-B', 'Wer da?'), ('GEHEIM-A', 'HEUTE-A'))):
+            for x in drin: self.assertIn(x, teil)
+            for x in fehlt: self.assertNotIn(x, teil)
+        self.assertEqual((anfragen[0]['model'], anfragen[0]['provider']), ('test/standard', {'zdr': True}))
+        self.pg.click('#sz-skript'); self.assertEqual(self.pg.evaluate('navigator.clipboard.readText()'), 'Testfigur Anna: (hebt den Kopf) Wer da?\n\nTestfigur Ben: Nur ich.')
+        self.pg.check('#sz-anfuehrung'); self.pg.click('#sz-skript'); self.assertIn('“Nur ich.”', self.pg.evaluate('navigator.clipboard.readText()'))
+        self.pg.click('#sz-weiter'); self.pg.wait_for_function('document.querySelectorAll(".sz-zug.a:not(.laeuft)").length === 2 && document.querySelectorAll(".sz-zug.b:not(.laeuft)").length === 2'); self.pg.wait_for_selector('#sz-weiter')
+        self.pg.locator('.sz-zug.b').last.click(); self.pg.click('[data-b="neu"]'); self.pg.wait_for_selector('.sz-zug.b:has-text("Neu gesagt.")')
+        self.pg.locator('.sz-zug.a').first.click(); self.pg.click('[data-b="text"]'); self.pg.fill('#sz-ed-text', 'Geändert.'); self.pg.click('#sz-ed-ok'); self.pg.wait_for_selector('.sz-zug.a:has-text("Geändert.")')
+        self.pg.locator('.sz-zug.b').last.click(); self.pg.click('[data-b="weg"]'); self.pg.click('[data-b="weg"]')
+        self.pg.wait_for_function('document.querySelectorAll(".sz-zug").length === 4')
+        self.pg.reload(); self.pg.wait_for_selector('.sz-zug'); self.assertEqual(self.pg.locator('.sz-zug').count(), 4)
+
+    def test_stop_and_refused_requests_add_nothing(self):
+        self.auf()
+        self.pg.evaluate("""async () => { const P = (await import('/lib/providers.js')).HeinzProviders; P.setOnlineAllowed(true); P.setKey('openrouter', 'test-schluessel');
+            const M = await import('/tools/szenenwerkstatt/mod/daten.js'); await M.aendern((d) => { d.einstellungen.modell = 'test/standard';
+                d.figuren.push(M.neueFigur('Testfigur Anna'), M.neueFigur('Testfigur Ben')); const s = M.neueSzene(d.figuren[0].id, d.figuren[1].id); s.id = 'z1'; d.szenen.push(s); }); }""")
+        haengt = []; self.ctx.route('**/openrouter.ai/**', lambda r: haengt.append(r))
+        self.pg.evaluate("location.hash = 'dialog/z1'"); self.pg.click('#sz-weiter'); self.pg.click('#sz-halt'); self.pg.wait_for_selector('#sz-weiter')
+        self.pg.wait_for_timeout(200)
+        self.assertEqual((self.pg.locator('.sz-zug').count(), self.daten()['szenen'][0]['beitraege']), (0, []))
+        self.ctx.unroute('**/openrouter.ai/**')
+        self.ctx.route('**/openrouter.ai/**', lambda r: r.fulfill(status=404, headers={'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*'}, body='No endpoints found matching your data policy'))
+        self.pg.click('#sz-weiter'); self.pg.wait_for_selector('#sz-meldung:has-text("ZDR")')
+        self.assertEqual(self.daten()['szenen'][0]['beitraege'], [])
+
     def test_back_gesture_leaves_editor_then_character(self):
         self.auf(); self.pg.click('#sz-neu'); self.pg.click('[data-edit="felder.kern"]')
         self.pg.go_back(); self.pg.wait_for_selector('#sz-editor', state='hidden'); self.pg.wait_for_selector('[data-edit="felder.kern"]')
@@ -122,7 +175,7 @@ class SzenenwerkstattTests(unittest.TestCase):
         self.auf('#modelle')
         self.assertTrue(self.pg.is_checked('[data-pfad=zdr]')); self.assertTrue(self.pg.is_disabled('#sz-laden'))
         self.edit('modell', 'test/standard'); self.edit('erzaehler', 'test/erzaehler'); self.pg.click('label.sw')
-        self.assertEqual(self.daten()['einstellungen'], {'modell': 'test/standard', 'erzaehler': 'test/erzaehler', 'zdr': False, 'stueck': ''})
+        self.assertEqual(self.daten()['einstellungen'], {'modell': 'test/standard', 'erzaehler': 'test/erzaehler', 'zdr': False, 'stueck': '', 'runden': 2, 'anfuehrung': False})
         self.pg.click('[data-seite=figuren]'); self.pg.click('#sz-neu'); self.pg.click('[data-reiter=tModell]')
         self.assertIn('test/standard', self.pg.inner_text('#sz-inhalt'))
         sprecher = "async () => { const m = await import('/tools/szenenwerkstatt/mod/daten.js'); const d = m.lesen(); return [m.modellVon(d, d.figuren[0].id), m.modellVon(d, 'erzaehler')]; }"

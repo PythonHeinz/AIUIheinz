@@ -500,6 +500,16 @@
    "status": "beta",
    "stand": "2026-12-03 (Version 1.0)",
    "pfad": "Hub › Einrichten › Frag Heinz"
+  },
+  {
+   "id": "C41",
+   "file": "C41-szenenwerkstatt-dialog.md",
+   "typ": "aufgabe",
+   "titel_de": "Szenenwerkstatt: zwei Figuren miteinander sprechen lassen",
+   "titel_en": "Scene workshop: let two characters talk to each other",
+   "status": "beta",
+   "stand": "2026-12-17 (Version 1.0)",
+   "pfad": "Hub › Werkzeuge › Szenenwerkstatt"
   }
  ]
 }
