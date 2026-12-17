@@ -46,6 +46,8 @@ Umschreiben und löschen: Änderst du eine Szene, bleiben spätere Szenen wie si
 
 **Skript als Datei:** Unter dem Dialog wählst du „Stück bis hier“ oder „Nur diese Szene“ und dann das Format: EPUB für den E-Reader, Word zum Bearbeiten (lässt sich auch in Google Docs öffnen), PDF über den Druckdialog oder Markdown. Jede Szene wird ein Kapitel mit Nummer und Buchstabe, davor steht der Titel des Stücks. Wörtliche Rede steht aufrecht, Handlungen kursiv in Klammern, der Erzähler eingerückt. Haken: Erzähler, Modelle nennen sowie oben Anführungszeichen und Regie.
 
+**Stil der Figuren:** Jede Figur wird angewiesen, Handlungen in der dritten Person zu schreiben, sparsam und schlicht zu bleiben und Merkmale aus ihrem Bogen nur bei Anlass zu erwähnen. Ihre letzten Gesten bekommt sie mit der Bitte, sie nicht zu wiederholen. Grammatikfehler liegen am Modell; dann hilft ein stärkeres.
+
 ## Woran du erkennst, dass es geklappt hat
 
 Die Beiträge erscheinen abwechselnd links und rechts und sind nach dem Schließen noch da.

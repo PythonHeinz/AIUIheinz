@@ -280,6 +280,17 @@ class SzenenwerkstattTests(unittest.TestCase):
             ohne = lambda s: s.split('\n', 1)[1] if s.startswith('/* KOPIE') else s
             self.assertEqual(ohne(a), ohne(b), f)
 
+    def test_every_figure_gets_style_rules_and_its_used_gestures(self):
+        self.auf()
+        system = self.pg.evaluate("""async () => { const M = await import('/tools/szenenwerkstatt/mod/daten.js'), P = await import('/tools/szenenwerkstatt/mod/prompt.js');
+            const d = M.angleichen({ figuren: [M.neueFigur('Testfigur Anna'), M.neueFigur('Testfigur Ben')] }); const [a, b] = d.figuren.map((f) => f.id);
+            const alt = Object.assign(M.neueSzene(a, b), { id: 'x', beitraege: [{ wer: 'a', text: '*winkt* Hallo.' }, { wer: 'b', text: '*nickt* Ja.' }] });
+            const neu = Object.assign(M.neueSzene(b, a), { id: 'y', eltern: 'x', beitraege: [{ wer: 'b', text: '*lacht* Gut. *winkt*' }] });
+            d.szenen.push(alt, neu); return P.nachrichten(d, neu, 'b', 1, 'de')[0].content; }""")
+        self.assertIn('dritten Person', system)
+        gesten = system.split('Diese Gesten hattest du schon')[1]
+        self.assertEqual((gesten.count('- winkt'), gesten.count('- lacht'), gesten.count('- nickt')), (1, 1, 0))
+
     def test_stop_and_refused_requests_add_nothing(self):
         self.auf()
         self.pg.evaluate("""async () => { const P = (await import('/lib/providers.js')).HeinzProviders; P.setOnlineAllowed(true); P.setKey('openrouter', 'test-schluessel');
