@@ -90,7 +90,7 @@ Strangname gilt, nicht der Titel in der Chat-Liste der Claude-App. Neue Stränge
 | AIUIheinz-Tertius | Unbeteiligter Dritter, nur lesen; `AUFTRAG_Tertius.md`, Ergebnis `docs/TERTIUS.md` | Durchgang 1 und 2 gepusht (11.11.); ab Durchgang 3 privat in `TERTIUS_privat/` am PC |
 | AIUIheinz-Assistent | Einrichtungsassistent vom frischen Handy (Konzept 18.3) | noch kein Strang; erste Aufgabe Dimensionierung, nach Modellmanager Phase 1 |
 | AIUIheinz-Fix-Threads | Korrektur: Chat sendet `num_thread`; `AUFTRAG_Fix_Threads.md` | fertig (11.11., Commit 20e9333); Handymessung offen |
-| AIUIheinz-Szenenwerkstatt | Neues Werkzeug: zwei Figuren führen Dialoge mit Regie, Folgen und Abzweigungen (Roman); `AUFTRAG_Szenenwerkstatt.md` | **Konzept übergeben 17.12.2026, nichts gebaut**; offene Punkte im Auftrag, Start erst nach Los |
+| AIUIheinz-Szenenwerkstatt | Neues Werkzeug: zwei Figuren führen Dialoge mit Regie, Folgen und Abzweigungen (Roman); `AUFTRAG_Szenenwerkstatt.md` | **Konzept geklärt 17.12.2026, nichts gebaut**; Entscheidungen im Auftrag, Start erst nach Los |
 | Sheet | Prüfen mit Edge-Modellen | nach dem Fundament |
 
 ## Module

@@ -1,9 +1,9 @@
 # Auftrag: Szenenwerkstatt (Strang AIUIheinz-Szenenwerkstatt)
 
-Stand 17.12.2026. Übergabe aus AIUIheinz-Companion. Bisher nur Konzeptgespräch, **nichts gebaut**.
+Stand 17.12.2026. Übergabe aus AIUIheinz-Companion. Konzept geklärt, **nichts gebaut**.
 
 ## Zuerst
-Dem Entwickler in wenigen Sätzen sagen, was gebaut werden soll, die offenen Punkte unten klären und auf sein Los warten. Nicht vorab bauen. Antworten kurz (er liest am Handy), Texte zum Kopieren nicht als einzeilige Codeblöcke.
+Dem Entwickler in wenigen Sätzen sagen, was gebaut werden soll, den Stand unter „Entschieden“ beachten und auf sein Los warten. Nicht vorab bauen. Antworten kurz (er liest am Handy), Texte zum Kopieren nicht als einzeilige Codeblöcke.
 
 ## Ziel
 Ein Werkzeug für angehende Autoren: Zwei selbst angelegte Figuren führen **ohne Kopieren direkt miteinander** einen Dialog, der Entwickler führt Regie. Die Handlung darf sich aus dem Dialog ergeben (Romanvorhaben). Reiner Text.
@@ -35,12 +35,14 @@ Ein Werkzeug für angehende Autoren: Zwei selbst angelegte Figuren führen **ohn
 
 **Companion-Person importieren:** nur als Kopie, keine Rückwirkung auf den Companion.
 
-## Offen (vor dem Bau fragen)
-1. Engines: nur OpenRouter mit ZDR wie der Companion (`tools/companion/mod/senden.js`), oder auch lokale Modelle (Ollama, LiteRT-LM)? Ohne „Online erlauben“ keine Anfrage nach außen.
-2. Ein Modell für alle oder je Figur und Erzähler wählbar?
-3. Welche Companion-Felder sind in einer Szene sinnvoll? Manche zielen auf das Gespräch mit dem Benutzer (`gegenueber`, `beziehung`, `erste`, `wuensche`, Schalter wie „meldet sich“).
-4. Handlungsbaum: erste Fassung als gerade Kette oder gleich mit Abzweigungen?
-5. Anzahl Runden je „Weiter“, Kostenanzeige.
+## Entschieden (Entwickler, 17.12.2026, Klärung in AIUIheinz-Szenenwerkstatt)
+Diese Punkte gehen dem „Vorschlag“ oben vor.
+1. **Engine:** nur OpenRouter. ZDR abschaltbar, ein Schalter für das ganze Werkzeug, voreingestellt an. Lokale Modelle (z. B. Gemma E4B) sind ein Experiment für später.
+2. **Modelle:** ein Standardmodell; je Figur und für den Erzähler wahlweise ein eigenes, leer = Standard.
+3. **Figurenfelder:** Kern, Vorgeschichte, Wesen, Sprechweise, Tonfall-Beispiele, Wissensgrenzen, Regeln, Tabus, Wissen, Leute (auch Beziehungen), Regler fürs Wesen sowie Länge und Dialekt, neu Ziel und Geheimnis. Es entfallen: `gegenueber`, `beziehung`, `wuensche`, `erste`, `stopp`, alle Schalter, Wochenplan, Lebensbögen, Termine, Companion-Gedächtnis, Stimme, Bilder. Was eine Figur erlebt hat, entsteht aus den übernommenen Folgen.
+4. **Abzweigungen ab der ersten Fassung.** Der nicht gewählte Vorschlag bleibt liegen; später von derselben Szene aus spielbar. Jede Figur weiß nur, was in ihrer Linie passiert ist. Darstellung als eingerückte Liste, kein gezeichneter Baum.
+5. **„Weiter“:** eine Runde = A und B je einmal; voreingestellt 2, einstellbar 1 bis 5; „Halt“ bricht vorher ab. **Keine Kostenanzeige**, keine Obergrenze.
+6. **Antrieb in zwei Ebenen:** Ziel bei der Figur (ganzer Roman), dazu bei „Neue Szene“ je Figur „Will heute“ (Ziel dieser Begegnung; nur diese Figur kennt es). Das Feld „Anliegen“ entfällt damit. Jede Figur bekommt die Anweisung, in jeder Antwort etwas Eigenes einzubringen.
 
 ## Technik und Regeln
 - Neues Werkzeug nach `NEUES_WERKZEUG.md`, Ordner `tools/szenenwerkstatt/`, eigene HeinzStore-Schlüssel; Speicher- und Sicherungsregeln wie `lib/store.js`.
