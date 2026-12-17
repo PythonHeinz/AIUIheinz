@@ -213,6 +213,38 @@ class SzenenwerkstattTests(unittest.TestCase):
         self.pg.wait_for_function('document.querySelectorAll(".sz-zug").length === 4')
         self.pg.reload(); self.pg.wait_for_selector('.sz-zug'); self.assertEqual(self.pg.locator('.sz-zug').count(), 4)
 
+    def test_names_are_swapped_for_the_model_and_back(self):
+        folgen = {'aenderung': 'Aurel geht.', 'erinnerung': {'a': 'Du sahst Korbin.', 'b': 'x'}, 'vorschlaege': [{'titel': 'Nach Falkenried', 'text': 't', 'ort': 'Falkenried', 'zeit': 'z', 'lage': 'Korbins Pferd'}] * 2}
+        anfragen = []; self._strom(['Komm, Korbin. Aurels Weg führt aus Falkenried.', 'Ich bin Aurel, nicht Goldmund.', '```json\n' + json.dumps(folgen) + '\n```'], anfragen)
+        self.auf()
+        self.pg.evaluate("""async () => { const M = await import('/tools/szenenwerkstatt/mod/daten.js'); const P = (await import('/lib/providers.js')).HeinzProviders; P.setOnlineAllowed(true); P.setKey('openrouter', 'test-schluessel');
+            await M.aendern((d) => { const st = M.neuesStueck('S'); st.id = 's1'; d.stuecke.push(st); d.figuren.push(M.neueFigur('Narziss'), M.neueFigur('Goldmund')); st.besetzung = d.figuren.map((f) => f.id);
+                d.figuren[0].felder = { kern: 'Narziss lehrt in Mariabronn. Goldmunds Freund.' }; d.einstellungen.modell = 'test/standard'; d.einstellungen.erzaehler = 'test/standard'; d.einstellungen.runden = 1;
+                d.szenen.push(Object.assign(M.neueSzene(d.figuren[0].id, d.figuren[1].id), { id: 'x', stueck: 's1', ort: 'Mariabronn', lage: 'Narziss’ Zelle' })); }); }""")
+        self.pg.evaluate("location.hash = 'stueck/s1'"); self.pg.check('#sz-tarn'); self.pg.wait_for_selector('.sz-name')
+        self.pg.click('.sz-name >> nth=0 >> [data-art="m"]'); self.pg.wait_for_function("document.querySelector('[data-tn=\\'0\\'][data-tk=ersatz]').value === 'Aurel'")
+        self.pg.click('.sz-name >> nth=1 >> [data-art="m"]'); self.pg.wait_for_function("document.querySelector('[data-tn=\\'1\\'][data-tk=ersatz]').value === 'Korbin'")
+        self.pg.click('#sz-tarn-neu'); self.pg.wait_for_selector('.sz-name >> nth=2')
+        for k, wert in (('klar', 'Mariabronn'), ('ersatz', 'Falkenried')):
+            self.pg.fill('[data-tn="2"][data-tk="%s"]' % k, wert); self.pg.press('[data-tn="2"][data-tk="%s"]' % k, 'Tab'); self.pg.wait_for_timeout(150)
+        self.assertLessEqual(self.pg.evaluate('document.documentElement.scrollWidth'), 426)
+        self.pg.evaluate("location.hash = 'dialog/x'"); self.pg.click('#sz-weiter')
+        self.pg.wait_for_selector('.sz-zug >> nth=1'); self.pg.wait_for_selector('#sz-ende:not([disabled])')
+        gesendet = json.dumps([a['messages'] for a in anfragen], ensure_ascii=False)
+        for name in ('Narziss', 'Goldmund', 'Mariabronn'):
+            self.assertNotIn(name, gesendet)
+        for name in ('Korbins Freund', 'Aurels Zelle', 'neue, eigenständige Geschichte' if 'neue,' in gesendet else 'new story of its own'):
+            self.assertIn(name, gesendet)
+        texte = [b['text'] for b in self.daten()['szenen'][0]['beitraege']]
+        self.assertEqual(texte, ['Komm, Goldmund. Narziss’ Weg führt aus Mariabronn.', 'Ich bin Narziss, nicht Goldmund.'])
+        self.assertIn('Goldmund', self.pg.inner_text('#sz-meldung'))
+        self.pg.click('#sz-ende'); self.pg.wait_for_selector('#sz-folgen')
+        f = self.daten()['szenen'][0]['folgen']
+        self.assertEqual((f['aenderung'], f['vorschlaege'][0]['ort'], f['vorschlaege'][0]['lage']), ('Narziss geht.', 'Mariabronn', 'Goldmunds Pferd'))
+        halb = self.pg.evaluate("""async () => { const T = await import('/tools/szenenwerkstatt/mod/tarnen.js'); const t = T.tarnung({ figuren: [] }, { besetzung: [], tarnung: { an: true, namen: [{ klar: 'Jörg', ersatz: 'Aurel' }] } }, 'de');
+            return [t.zeigen('Hallo Au', true), t.zeigen('Hallo Au'), t.nachrichten([{ role: 'user', content: 'Jörg, Jörgs Hut, Jörgen' }])[0].content, t.pruefe('Aurelchen kommt').rest]; }""")
+        self.assertEqual(halb, ['Hallo ', 'Hallo Au', 'Aurel, Aurels Hut, Jörgen', ['Aurel']])
+
     def test_stop_and_refused_requests_add_nothing(self):
         self.auf()
         self.pg.evaluate("""async () => { const P = (await import('/lib/providers.js')).HeinzProviders; P.setOnlineAllowed(true); P.setKey('openrouter', 'test-schluessel');

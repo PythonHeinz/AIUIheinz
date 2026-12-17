@@ -51,6 +51,12 @@
 .sz-wege button { flex: 1; min-width: 40px; min-height: 30px; border: 1px solid var(--ol); border-radius: 10px; background: var(--card); color: var(--sub); font: inherit; font-weight: 700; cursor: pointer; }
 .sz-wege button.an { background: var(--pri); border-color: var(--pri); color: var(--bg); }
 .sz-wege button.offen { background: none; border-style: dashed; }
+.sz-haken { display: flex; align-items: center; gap: 8px; margin-top: 14px; min-height: 36px; font-weight: 600; }
+.sz-name { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 4px 6px; align-items: center; margin-top: 10px; }
+.sz-name input { width: 100%; min-width: 0; box-sizing: border-box; min-height: 40px; padding: 0 10px; border: 1px solid var(--ol); border-radius: 10px; background: var(--card); color: inherit; font: inherit; }
+.sz-name ~ #sz-tarn-neu { margin: 10px 0 14px; }
+.sz-name input[readonly] { opacity: .75; }
+.sz-name > div { grid-column: 1 / -1; display: flex; gap: 6px; justify-content: flex-end; }
 .sz-frage { display: grid; place-items: center; width: 36px; height: 36px; margin-left: auto; border: 1px solid var(--ol); border-radius: 99px; color: var(--txt); text-decoration: none; font-weight: 700; }
 .sz-hilfetext { line-height: 1.55; font-size: .92rem; }
 .sz-hilfetext ul, .sz-hilfetext ol { padding-left: 20px; }

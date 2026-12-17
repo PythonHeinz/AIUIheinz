@@ -42,6 +42,8 @@ Aufbau: Figuren bilden einen gemeinsamen Pool. Ein Stück ist dein Buch (Besetzu
 
 Umschreiben und löschen: Änderst du eine Szene, bleiben spätere Szenen wie sie sind; prüfe die Folgen und was die Figuren mitnehmen. „Szene löschen“ entfernt auch den ganzen Ast dahinter (der Knopf nennt die Zahl und fragt noch einmal; nicht rückgängig zu machen). Änderst du „Folgt auf“, zieht der Ast mit um.
 
+**Namen anonymisieren:** Bei bekannten Namen erzählt ein Modell gern das Buch nach. Setz im Stück den Haken „Namen anonymisieren“ und gib rechts Ersatznamen an (oder tippe auf „♂ Vorschlag“, „♀ Vorschlag“, „Ort“). Orte und Kurznamen ergänzt du mit „+ Name oder Ort“. Das Modell bekommt nur die Ersatznamen und den Hinweis, dass es eine neue Geschichte ist; du siehst und kopierst weiter die echten. Zeilen ohne Ersatzname bleiben, wie sie sind. Handlung aus dem Buch, die in den Figurenbögen steht, bleibt erhalten.
+
 ## Woran du erkennst, dass es geklappt hat
 
 Die Beiträge erscheinen abwechselnd links und rechts und sind nach dem Schließen noch da.

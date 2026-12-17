@@ -3,6 +3,7 @@
 import { t } from './i18n.js';
 import * as M from '../mod/daten.js';
 import * as D from '../mod/prompt.js';
+import * as T from '../mod/tarnen.js';
 import * as F from '../mod/folgen.js';
 import { senden, sendenGoogle } from '../mod/senden.js';
 import { HeinzProviders as P } from '../../../lib/providers.js';
@@ -36,6 +37,32 @@ export function stuecke(d) {
     return (d.stuecke.length ? d.stuecke.map((st) => '<a class="sz-figur" href="#stueck/' + esc(st.id) + '" style="--mc:' + M.farbe(d, st.besetzung[0]) + '"><span class="sz-kappe">' + zahl(st) + '</span><span class="tx"><b>' + esc(st.name) + '</b><small>' + esc(namen(d, st) || t('ohneBesetzung')) + '</small></span><svg class="i sm"><use href="/lib/icons.svg#i-chev-r"/></svg></a>').join('') : '<p class="help">' + t('stueckH') + '</p>') +
         '<button class="pill sz-plus" type="button" data-edit="@neu" data-label="' + esc(t('stueckNeu')) + '"><svg class="i"><use href="/lib/icons.svg#i-plus"/></svg>' + t('stueckNeu') + '</button>';
 }
+/* Schalter und Namenstabelle am Stück */
+function tarnHtml(d, st) {
+    const an = !!(st.tarnung && st.tarnung.an);
+    const kopf = '<label class="sz-haken"><input type="checkbox" id="sz-tarn"' + (an ? ' checked' : '') + '> ' + t('tarn') + '</label><small class="help">' + t('tarnH') + '</small>';
+    if (!an) return kopf;
+    const feld = (z, i, k, label) => '<input class="sel" data-tn="' + i + '" data-tk="' + k + '" value="' + esc(z[k]) + '" placeholder="' + esc(label) + '" aria-label="' + esc(label) + '"' + (k === 'klar' && z.fest ? ' readonly' : '') + '>';
+    return kopf + T.zeilen(d, st).map((z, i) => '<div class="sz-name">' + feld(z, i, 'klar', t('tarnKlar')) + '<span>→</span>' + feld(z, i, 'ersatz', t('tarnErsatz')) +
+        '<div>' + ['m', 'w', 'ort'].map((a) => '<button type="button" class="pill sz-klein" data-vorschlag="' + i + '" data-art="' + a + '" aria-label="' + esc(t('tarnV_' + a, { n: z.klar || t('tarnKlar') })) + '">' + t('tarnK_' + a) + '</button>').join('') +
+        (z.fest ? '' : '<button type="button" class="pill danger sz-klein" data-tn-weg="' + i + '" aria-label="' + t('tarnWeg') + '">×</button>') + '</div></div>').join('') +
+        '<button class="pill sz-klein" type="button" id="sz-tarn-neu">' + t('tarnNeu') + '</button>';
+}
+/* die ganze Tabelle speichern, nachdem `tu` sie geändert hat */
+const tarnAendern = (stueckId, tu) => ui.schreiben((d) => {
+    const st = d.stuecke.find((x) => x.id === stueckId), zeilen = T.zeilen(d, st);
+    tu(zeilen);
+    st.tarnung = Object.assign({}, st.tarnung, { namen: zeilen.map((z) => ({ klar: z.klar, ersatz: z.ersatz })) });
+});
+/* Haken und Felder der Tabelle (change); true, wenn erledigt */
+export async function tarnFeld(el, stueckId) {
+    if (el.id === 'sz-tarn') {
+        if (await ui.schreiben((d) => { const st = d.stuecke.find((x) => x.id === stueckId); st.tarnung = Object.assign({ namen: [] }, st.tarnung, { an: el.checked }); })) ui.nachziehen();
+    } else if (el.dataset.tn !== undefined) await tarnAendern(stueckId, (z) => { z[Number(el.dataset.tn)][el.dataset.tk] = el.value.trim(); });
+    else return false;
+    return true;
+}
+
 /* Ein Stück: Besetzung und eine Fassung als Inhaltsverzeichnis */
 export function stueckSeite(d, st) {
     const hier = d.szenen.filter((s) => s.stueck === st.id);
@@ -45,7 +72,7 @@ export function stueckSeite(d, st) {
     return '<h3 class="caps">' + t('besetzung') + '</h3>' + st.besetzung.map((id) => '<span class="sz-rolle" style="--mc:' + M.farbe(d, id) + '"><a href="#figur/' + esc(id) + '">' + esc(M.finde(d, id).name) + '</a><button type="button" data-raus="' + esc(id) + '" aria-label="' + esc(t('raus', { n: M.finde(d, id).name })) + '">×</button></span>').join('') +
         (rest.length ? '<select class="sel sz-stueck" id="sz-aufnehmen" aria-label="' + t('aufnehmen') + '"><option value="">' + t('aufnehmen') + '</option>' + rest.map((f) => '<option value="' + esc(f.id) + '">' + esc(f.name) + '</option>').join('') + '</select>' : '') +
         '<h3 class="caps">' + t('tSzenen') + '</h3>' + (hier.length ? '<small class="help">' + t('fassungH') + '</small>' : '') + (baum || '<p class="help">' + t('keineSzene') + '</p>') + (genug ? '' : '<p class="help">' + t('zweiFiguren') + '</p>') +
-        '<button class="pill sz-plus" type="button" id="sz-szene-neu"' + (genug ? '' : ' disabled') + '><svg class="i"><use href="/lib/icons.svg#i-plus"/></svg>' + t('szeneNeu') + '</button>' +
+        '<button class="pill sz-plus" type="button" id="sz-szene-neu"' + (genug ? '' : ' disabled') + '><svg class="i"><use href="/lib/icons.svg#i-plus"/></svg>' + t('szeneNeu') + '</button>' + tarnHtml(d, st) +
         '<div><button class="pill sz-klein" type="button" data-edit="@name" data-label="' + esc(t('stueckName')) + '">' + t('umbenennen') + '</button> ' +
         (hier.length ? '' : '<button class="pill danger sz-klein" type="button" id="sz-stueck-weg">' + t('stueckWeg') + '</button>') + '</div>';
 }
@@ -145,7 +172,7 @@ async function erzeugen(mein, id, seite, index) {
         const el = $('sz-strom');
         if (el && lauf === mein) { const amEnde = window.innerHeight + window.scrollY >= document.body.scrollHeight - 80; el.innerHTML = inhaltHtml(x); if (amEnde) window.scrollTo(0, document.body.scrollHeight); }
     };
-    const text = await anfragen(d, s[seite], messages, zeigen, mein.ab.signal);
+    const text = await anfragen(d, s, s[seite], messages, zeigen, mein.ab.signal);
     if (lauf !== mein) return false;
     await ui.schreiben((dd) => {
         const ss = holeSzene(dd, id), b = { wer: seite, text: D.saeubern(text, D.nameVon(dd, ss, seite)), modell: model + ' (' + M.VERMITTLER[vermittler] + (temperature === undefined ? '' : ', T ' + temperature.toFixed(1)) + ')' };
@@ -171,7 +198,7 @@ function beenden(id) {
         Object.assign(mein, { seite: 'e', text: '' });
         male(true);
         const d = M.lesen(), s = holeSzene(d, id);
-        const text = await anfragen(d, 'erzaehler', F.nachrichten(d, s, lang()), () => {}, mein.ab.signal);
+        const text = await anfragen(d, s, 'erzaehler', F.nachrichten(d, s, lang()), () => {}, mein.ab.signal);
         if (lauf !== mein) return;
         const folgen = F.lese(text, s);
         if (!folgen) throw Object.assign(new Error('format'), { art: 'format' });
@@ -183,8 +210,16 @@ function beenden(id) {
         });
     });
 }
+/* Jede Anfrage geht hier durch: Namen des Stücks tarnen und die Antwort zurückübersetzen */
+async function anfragen(d, szene, wer, messages, zeigen, signal) {
+    const tarn = T.tarnung(d, d.stuecke.find((x) => x.id === szene.stueck), lang());
+    if (!tarn) return vermittle(d, wer, messages, zeigen, signal);
+    const roh = await vermittle(d, wer, tarn.nachrichten(messages), (x) => zeigen(tarn.zeigen(x, true)), signal), p = tarn.pruefe(roh);
+    meldung = [p.echt.length ? t('tarnEcht', { n: p.echt.join(', ') }) : '', p.rest.length ? t('tarnRest', { n: p.rest.join(', ') }) : ''].filter(Boolean).join(' ') || meldung;
+    return tarn.zeigen(roh);
+}
 /* eine Anfrage beim Vermittler des gewählten Modells; wer = Figur-Kennung oder 'erzaehler' */
-function anfragen(d, wer, messages, zeigen, signal) {
+function vermittle(d, wer, messages, zeigen, signal) {
     const { vermittler, model } = M.teileModell(M.modellVon(d, wer)), temperature = M.temperaturVon(d, wer);
     if (!model) throw Object.assign(new Error('modell'), { art: 'modell' });
     if (vermittler === 'google') return sendenGoogle(P, model, messages, zeigen, signal, temperature);
@@ -203,7 +238,15 @@ function weiter(id) {
 /* Klicks der Szenenansichten; true, wenn erledigt */
 export async function klick(b, o, e) {
     const id = o.id;
-    if (b.id === 'sz-szene-neu') {
+    if (b.id === 'sz-tarn-neu') { if (await tarnAendern(id, (z) => z.push({ klar: '', ersatz: '' }))) ui.nachziehen(); }
+    else if (b.dataset.vorschlag !== undefined) {
+        if (await tarnAendern(id, (z) => {
+            const liste = T.VORRAT[b.dataset.art], zeile = z[Number(b.dataset.vorschlag)], belegt = new Set(z.flatMap((x) => [x.klar, x.ersatz]));
+            const ab = liste.indexOf(zeile.ersatz) + 1;
+            zeile.ersatz = liste.map((x, i) => liste[(ab + i) % liste.length]).find((x) => !belegt.has(x)) || zeile.ersatz;
+        })) ui.nachziehen();
+    } else if (b.dataset.tnWeg !== undefined) { if (await tarnAendern(id, (z) => z.splice(Number(b.dataset.tnWeg), 1))) ui.nachziehen(); }
+    else if (b.id === 'sz-szene-neu') {
         const d = M.lesen(), rollen = d.stuecke.find((x) => x.id === id).besetzung;
         const erste = rollen.concat(d.figuren.map((f) => f.id).filter((x) => !rollen.includes(x)));
         const s = Object.assign(M.neueSzene(erste[0], erste[1]), { stueck: id });
