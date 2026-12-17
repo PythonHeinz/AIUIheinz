@@ -37,12 +37,10 @@ const schalter = (o, pfad, label) => '<div class="sz-schalter"><span>' + label +
 const karte = (inhalt, liste, i) => '<div class="sz-karte">' + inhalt + '<button class="pill sz-klein" type="button" data-weg="' + liste + '" data-i="' + i + '">' + t('weg') + '</button></div>';
 const plus = (liste, label) => '<button class="pill sz-plus" type="button" data-neu="' + liste + '"><svg class="i"><use href="/lib/icons.svg#i-plus"/></svg>' + label + '</button>';
 
-/* Modellfeld: Kennung von Hand; nach „Modellliste laden“ zusätzlich eine Auswahl. Leer = Standard. */
+/* Modellfeld: Antippen öffnet die Auswahl mit Suchfeld (unten, waehle()). */
 function modellFeld(o, pfad, label, hilfe, leerText) {
     const jetzt = holen(o, pfad) || '';
-    const liste = modelle.length ? Array.from(new Set([jetzt].concat(modelle))).filter(Boolean) : [];
-    return '<div class="sz-modell">' + lese(o, pfad, label, hilfe) + (liste.length ? '<select class="sel" aria-label="' + esc(label) + '" data-pfad="' + pfad + '"><option value="">' + esc(leerText) + '</option>' +
-        liste.map((m) => '<option value="' + esc(m) + '"' + (m === jetzt ? ' selected' : '') + '>' + esc(anzeige(m)) + '</option>').join('') + '</select>' : '') + '</div>';
+    return '<button type="button" class="sz-lese" data-modell="' + pfad + '" data-label="' + esc(label) + '" data-leer="' + esc(leerText) + '">' + kopf(label, hilfe) + '<span class="pv' + (jetzt ? '' : ' leer') + '">' + esc(jetzt ? anzeige(jetzt) : leerText) + '</span><svg class="i sm"><use href="/lib/icons.svg#i-chev-r"/></svg></button>';
 }
 function zugang() {
     const wer = gewaehlt(), online = P.onlineAllowed(), key = P.getKey(wer), name = M.VERMITTLER[wer];
@@ -135,7 +133,39 @@ function oeffnen(pfad, label) {
     ed().hidden = false; hoehe(); history.pushState({ ed: 1 }, '');
 }
 function zu() { offen = null; ed().hidden = true; }
-window.addEventListener('popstate', () => { if (offen) zu(); });
+
+/* Modellauswahl: Suchfeld oben, jedes Wort muss vorkommen; eine eigene Kennung geht auch ohne Liste. */
+let wahl = null;      // { hash, pfad, leer }
+const WAHL_HOECHSTENS = 200;
+function wahlHoehe() { const v = window.visualViewport; if (v) { $('sz-wahl').style.height = v.height + 'px'; $('sz-wahl').style.top = v.offsetTop + 'px'; } }
+if (window.visualViewport) { visualViewport.addEventListener('resize', wahlHoehe); visualViewport.addEventListener('scroll', wahlHoehe); }
+function wahlListe() {
+    const roh = $('sz-suche').value.trim(), woerter = roh.toLowerCase().split(/\s+/).filter(Boolean), jetzt = holen(ziel(M.lesen()), wahl.pfad) || '';
+    const treffer = modelle.filter((m) => woerter.every((w) => anzeige(m).toLowerCase().includes(w)));
+    const eintrag = (wert, text) => '<button type="button" class="sz-eintrag' + (wert === jetzt ? ' an' : '') + '" data-wert="' + esc(wert) + '">' + esc(text) + '</button>';
+    const eigene = roh && !/\s/.test(roh) ? (gewaehlt() === 'google' && !roh.startsWith('google:') ? 'google:' + roh : roh) : '';
+    $('sz-treffer').innerHTML = (roh ? '' : eintrag('', wahl.leer)) + treffer.slice(0, WAHL_HOECHSTENS).map((m) => eintrag(m, anzeige(m))).join('') +
+        (treffer.length > WAHL_HOECHSTENS ? '<small class="help">' + t('mehr', { n: treffer.length - WAHL_HOECHSTENS }) + '</small>' : '') +
+        (!modelle.length ? '<small class="help">' + t('ohneListe') + '</small>' : roh && !treffer.length ? '<small class="help">' + t('keinTreffer') + '</small>' : '') +
+        (eigene && !modelle.includes(eigene) ? eintrag(eigene, t('eigeneKennung', { m: eigene })) : '');
+}
+function waehle(el) {
+    wahl = { hash: location.hash || '#figuren', pfad: el.dataset.modell, leer: el.dataset.leer };
+    $('sz-wahl-titel').textContent = el.dataset.label; $('sz-wahl-zu').textContent = t('abbrechen');
+    $('sz-suche').value = ''; $('sz-suche').placeholder = t('suche'); $('sz-suche').setAttribute('aria-label', t('suche'));
+    wahlListe(); $('sz-wahl').hidden = false; $('sz-treffer').scrollTop = 0; wahlHoehe(); history.pushState({ wahl: 1 }, '');
+}
+function wahlZu() { wahl = null; $('sz-wahl').hidden = true; }
+$('sz-suche').addEventListener('input', () => { wahlListe(); $('sz-treffer').scrollTop = 0; });
+$('sz-wahl-zu').addEventListener('click', () => history.back());
+$('sz-treffer').addEventListener('click', async (e) => {
+    const b = e.target.closest('[data-wert]');
+    if (!b) return;
+    const { hash, pfad } = wahl;
+    if (!await speichere(hash, pfad, b.dataset.wert)) return;
+    wahlZu(); history.back(); nachziehen();
+});
+window.addEventListener('popstate', () => { if (offen) zu(); if (wahl) wahlZu(); });
 window.addEventListener('hashchange', () => { Z.verlassen(); male(); window.scrollTo(0, ort().seite === 'dialog' ? document.body.scrollHeight : 0); });
 $('sz-ed-ab').addEventListener('click', () => {
     const b = $('sz-ed-ab');
@@ -147,7 +177,6 @@ $('sz-ed-ok').addEventListener('click', async () => {
     const { hash, pfad } = offen;
     let wert = $('sz-ed-text').value;
     if (pfad === 'name') wert = wert.replace(/\s+/g, ' ').trim() || t('neuName');
-    else if (pfad === 'modell' || pfad === 'erzaehler') wert = wert.trim();
     if (pfad.startsWith('@')) {
         const name = wert.replace(/\s+/g, ' ').trim();
         if (name && !await schreiben((d) => {
@@ -170,6 +199,7 @@ document.querySelector('.sz').addEventListener('click', async (e) => {
     if (!b) { const zug = e.target.closest('[data-zug]'); if (zug) Z.antippen(zug); return; }
     const o = ort();
     if (b.dataset.edit) oeffnen(b.dataset.edit, b.dataset.label);
+    else if (b.dataset.modell) waehle(b);
     else if (await Z.klick(b, o, e)) return;
     else if (b.dataset.seite) { history.replaceState(null, '', '#' + b.dataset.seite); male(); }
     else if (b.dataset.reiter) { history.replaceState(null, '', '#figur/' + o.id + '/' + b.dataset.reiter); male(); }

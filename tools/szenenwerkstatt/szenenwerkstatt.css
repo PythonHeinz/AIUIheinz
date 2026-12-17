@@ -24,7 +24,6 @@
 .sz-plus { margin-top: 14px; }
 .sz .slidercard { margin-top: 10px; }
 .sz-regler input[type=range] { touch-action: pan-y; }
-.sz-modell .sel { width: 100%; margin-top: 6px; }
 .sz .notice .inp { margin: 8px 0; }
 .sz textarea.sz-json { display: block; width: 100%; box-sizing: border-box; height: auto; min-height: 76px; margin: 10px 0 0; padding: 10px 12px; line-height: 1.45; resize: vertical; }
 .sz select.sz-stueck { display: block; width: 100%; margin: 6px 0 8px; }
@@ -54,3 +53,8 @@
 .sz-zeile .sel { flex: 1; min-width: 0; }
 .sz-zeile .pill { min-width: 110px; justify-content: center; }
 @media (max-height: 520px) { .sz-leiste { position: static; } }
+/* Modellauswahl: Suchfeld bleibt oben, nur die Treffer rollen */
+#sz-suche { flex: none; margin: 0; }
+#sz-treffer { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.sz-eintrag { display: block; width: 100%; min-height: 44px; padding: 10px 12px; text-align: left; font: inherit; font-size: .88rem; overflow-wrap: anywhere; color: var(--txt); background: none; border: 0; border-bottom: 1px solid var(--line); cursor: pointer; }
+.sz-eintrag.an { color: var(--pri); font-weight: 700; }
