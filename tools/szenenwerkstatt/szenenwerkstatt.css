@@ -57,6 +57,9 @@
 .sz-grafik text { fill: var(--txt); font-size: 14px; text-anchor: middle; }
 .sz-grafik text.an { fill: var(--bg); font-weight: 700; }
 .sz-grafik text.leise { fill: var(--sub); font-size: 12px; }
+.sz-grafik text.rechts { text-anchor: end; }
+.sz-grafik text.links { text-anchor: start; }
+.sz-grafik .offen rect { fill: none; stroke-dasharray: 4 3; }
 /* Dialog: A links, B rechts, Regie mittig; Eingabe unten fest */
 .sz-rechts { margin-left: auto; }
 .sz-zug { max-width: 88%; margin-top: 10px; padding: 9px 12px; border: 1px solid var(--ol); border-radius: 16px; background: var(--card); overflow-wrap: anywhere; line-height: 1.5; }
