@@ -85,10 +85,11 @@ export function kopf(d, szene) {
     return zeilen.join('\n');
 }
 
-/* Skript „Name: Text“, nur Code: Sätze wortgetreu, Handlungen in Klammern, Regie fehlt. */
-export function skript(d, szene, anfuehrung, nur) {
+/* Skript „Name: Text“, nur Code: Sätze wortgetreu, Handlungen in Klammern; Regie nur mit `regie`, an ihrer Stelle in eckigen Klammern. */
+export function skript(d, szene, anfuehrung, nur, regie) {
     const [auf, zu] = szene.sprache === 'en' ? ['“', '”'] : ['„', '“'];
-    return (nur || szene.beitraege).filter((b) => b.wer !== 'regie')
-        .map((b) => nameVon(d, szene, b.wer) + ': ' + teile(b.text).map((t) => (t.tat ? '(' + t.text + ')' : anfuehrung ? auf + t.text + zu : t.text)).join(' '))
+    const R = szene.sprache === 'en' ? { alle: 'Direction', nur: (n) => 'Direction, only ' + n } : { alle: 'Regie', nur: (n) => 'Regie, nur ' + n };
+    return (nur || szene.beitraege).filter((b) => regie || b.wer !== 'regie')
+        .map((b) => (b.wer === 'regie' ? '[' + (b.an ? R.nur(nameVon(d, szene, b.an)) : R.alle) + ': ' + b.text + ']' : nameVon(d, szene, b.wer) + ': ' + teile(b.text).map((t) => (t.tat ? '(' + t.text + ')' : anfuehrung ? auf + t.text + zu : t.text)).join(' ')))
         .join('\n\n');
 }

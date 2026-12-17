@@ -52,7 +52,7 @@ export function dialog(d, s) {
     const runden = d.einstellungen.runden, begonnen = s.beitraege.some((b) => b.wer !== 'regie');
     return '<small class="help">' + esc([s.ort, s.zeit].filter(Boolean).join(' · ')) + '</small><div id="sz-verlauf">' + s.beitraege.map((b, i) => beitrag(d, s, b, i)).join('') +
         (laeuft ? '<div class="sz-zug ' + lauf.seite + ' laeuft" style="--mc:' + M.farbe(d, s[lauf.seite]) + '"><small>' + esc(D.nameVon(d, s, lauf.seite)) + '</small><div id="sz-strom">' + (lauf.text ? inhaltHtml(lauf.text) : t('schreibt')) + '</div></div>' : '') +
-        '</div>' + (s.beitraege.length ? '<div class="sz-kopie"><label><input type="checkbox" id="sz-anfuehrung"' + (d.einstellungen.anfuehrung ? ' checked' : '') + '> ' + t('anfuehrung') + '</label><button class="pill sz-klein" type="button" id="sz-skript">' + t('skript') + '</button></div>' : '') +
+        '</div>' + (s.beitraege.length ? '<div class="sz-kopie"><label><input type="checkbox" id="sz-anfuehrung"' + (d.einstellungen.anfuehrung ? ' checked' : '') + '> ' + t('anfuehrung') + '</label><label><input type="checkbox" id="sz-mitregie"' + (d.einstellungen.mitRegie ? ' checked' : '') + '> ' + t('mitRegie') + '</label><button class="pill sz-klein" type="button" id="sz-skript">' + t('skript') + '</button></div>' : '') +
         (bereit ? '' : '<p class="help">' + t('figurFehlt') + '</p>') + ui.hinweis() +
         '<div class="sz-leiste"><p class="help" id="sz-meldung" aria-live="polite">' + esc(meldung) + '</p>' +
         '<textarea class="inp" rows="1" id="sz-regie" placeholder="' + t('regieFeld') + '" aria-label="' + t('regieFeld') + '"></textarea><div class="sz-zeile"><select class="sel" id="sz-an" aria-label="' + t('anWen') + '"><option value="">' + t('anBeide') + '</option><option value="a">' + esc(t('nurAn', { n: D.nameVon(d, s, 'a') })) + '</option><option value="b">' + esc(t('nurAn', { n: D.nameVon(d, s, 'b') })) + '</option></select><button class="pill" type="button" id="sz-regie-ok">' + t('einwerfen') + '</button></div>' +
@@ -132,7 +132,7 @@ export async function klick(b, o, e) {
         if (!text) return true;
         if (await ui.schreiben((d) => { holeSzene(d, id).beitraege.push(Object.assign({ wer: 'regie', text }, an ? { an } : {})); })) { $('sz-regie').value = ''; male(true); }
     } else if (b.id === 'sz-skript') {
-        const d = M.lesen(), s = holeSzene(d, id), x = D.kopf(d, s) + '\n\n' + D.skript(d, s, d.einstellungen.anfuehrung);
+        const d = M.lesen(), s = holeSzene(d, id), x = D.kopf(d, s) + '\n\n' + D.skript(d, s, d.einstellungen.anfuehrung, undefined, d.einstellungen.mitRegie);
         try { await Heinz.copy(x); b.textContent = t('ausKopiert', { n: x.length }); } catch (er) { $('sz-meldung').textContent = t('einfKeinZugriff'); }
     } else if (b.dataset.b) {
         const d = M.lesen(), s = holeSzene(d, id), i = offen;

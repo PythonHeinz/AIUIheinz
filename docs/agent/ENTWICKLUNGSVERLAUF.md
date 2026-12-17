@@ -2660,3 +2660,4 @@ Nachtrag 16.12.2026 (Handytest Bild 3): Der Prompt steht nicht mehr unter dem Bi
 - Nach Handytest (Vermittlerwahl am Gerät bestätigt): Modellfeld ist jetzt eine Auswahl mit Suchfeld statt Freitext plus Liste; leerer Dialog zeigt „Dialog starten“, Regie als freiwillig gekennzeichnet. Nur simuliert.
 - Skriptkopf (Titel, Ort, Zeit, Modell je Figur); jeder neue Beitrag speichert sein Modell, ältere stehen als „nicht erfasst“. Nur simuliert.
 - Nach dem ersten echten Dialog am Handy (Beiträge zu lang und ungleich): „Beitragslänge“ je Szene (geht vor dem Regler Länge) und Temperatur für Standard, Erzähler und Figur (leer: nicht mitsenden bzw. wie Standard). top-p/top-k später. Nur simuliert.
+- Skript wahlweise „mit Regie“: Einwürfe an ihrer Stelle in eckigen Klammern, damit der Anlass eines Stimmungswechsels sichtbar ist. Nur simuliert.

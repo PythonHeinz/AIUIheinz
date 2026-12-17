@@ -145,6 +145,7 @@ class SzenenwerkstattTests(unittest.TestCase):
         self.assertEqual((anfragen[0]['model'], anfragen[0]['provider']), ('test/standard', {'zdr': True}))
         self.pg.click('#sz-skript'); self.assertEqual(self.pg.evaluate('navigator.clipboard.readText()'),
             'Testfigur Anna & Testfigur Ben\nPlace: Klostergarten\nTestfigur Anna: test/standard (OpenRouter)\nTestfigur Ben: test/standard (OpenRouter)\n\nTestfigur Anna: (hebt den Kopf) Wer da?\n\nTestfigur Ben: Nur ich.')
+        self.pg.check('#sz-mitregie'); self.pg.click('#sz-skript'); self.assertIn('[Direction, only Testfigur Ben: FLUESTER-B]\n\nTestfigur Anna:', self.pg.evaluate('navigator.clipboard.readText()'))
         self.pg.check('#sz-anfuehrung'); self.pg.click('#sz-skript'); self.assertIn('“Nur ich.”', self.pg.evaluate('navigator.clipboard.readText()'))
         self.pg.click('#sz-weiter'); self.pg.wait_for_function('document.querySelectorAll(".sz-zug.a:not(.laeuft)").length === 2 && document.querySelectorAll(".sz-zug.b:not(.laeuft)").length === 2'); self.pg.wait_for_selector('#sz-weiter')
         self.pg.locator('.sz-zug.b').last.click(); self.pg.click('[data-b="neu"]'); self.pg.wait_for_selector('.sz-zug.b:has-text("Neu gesagt.")')
@@ -222,7 +223,7 @@ class SzenenwerkstattTests(unittest.TestCase):
         self.auf('#modelle')
         self.assertTrue(self.pg.is_checked('[data-pfad=zdr]')); self.assertTrue(self.pg.is_disabled('#sz-laden'))
         self.waehle('modell', 'test/standard'); self.waehle('erzaehler', 'test/erzaehler'); self.pg.click('label.sw')
-        self.assertEqual(self.daten()['einstellungen'], {'modell': 'test/standard', 'erzaehler': 'test/erzaehler', 'zdr': False, 'stueck': '', 'runden': 2, 'anfuehrung': False})
+        self.assertEqual(self.daten()['einstellungen'], {'modell': 'test/standard', 'erzaehler': 'test/erzaehler', 'zdr': False, 'stueck': '', 'runden': 2, 'anfuehrung': False, 'mitRegie': False})
         self.pg.click('[data-seite=figuren]'); self.pg.click('#sz-neu'); self.pg.click('[data-reiter=tModell]')
         self.assertIn('test/standard', self.pg.inner_text('#sz-inhalt'))
         sprecher = "async () => { const m = await import('/tools/szenenwerkstatt/mod/daten.js'); const d = m.lesen(); return [m.modellVon(d, d.figuren[0].id), m.modellVon(d, 'erzaehler')]; }"

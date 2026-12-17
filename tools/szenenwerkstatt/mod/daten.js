@@ -27,7 +27,7 @@ export function angleichen(d) {
     const x = d && typeof d === 'object' ? d : {};
     x.figuren = Array.isArray(x.figuren) ? x.figuren : [];
     x.stuecke = Array.isArray(x.stuecke) ? x.stuecke : [];
-    x.einstellungen = Object.assign({ modell: '', erzaehler: '', zdr: true, stueck: '', runden: 2, anfuehrung: false }, x.einstellungen || {});
+    x.einstellungen = Object.assign({ modell: '', erzaehler: '', zdr: true, stueck: '', runden: 2, anfuehrung: false, mitRegie: false }, x.einstellungen || {});
     const da = (id) => (x.stuecke.some((s) => s.id === id) ? id : '');
     x.einstellungen.stueck = da(x.einstellungen.stueck);
     x.einstellungen.runden = Math.min(5, Math.max(1, Math.round(Number(x.einstellungen.runden)) || 2));
