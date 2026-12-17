@@ -216,3 +216,12 @@
 .sz-tabs .pill[aria-selected="true"] { border-color: var(--pri); color: var(--pri); font-weight: 700; }
 #sz-exinhalt { display: block; padding-bottom: 12px; }
 #sz-exinhalt .sz-kopie { margin-bottom: 6px; }
+
+.sz-wahlknopf { border-color: var(--line); background: var(--card); color: var(--txt); text-align: left; cursor: pointer; }
+.sz-leise-karte { margin-top: 10px; padding: 4px 14px 8px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
+.sz-auf { margin-top: 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); padding: 0 14px; }
+.sz-auf summary { min-height: 48px; display: flex; align-items: center; cursor: pointer; font-weight: 700; color: var(--sub); }
+.sz-auf[open] { padding-bottom: 12px; }
+.sz-ende { margin: 28px 0 8px; text-align: center; }
+.sz-leise { background: none; border: 0; color: var(--sub); text-decoration: underline; font: inherit; font-size: .85rem; min-height: 44px; cursor: pointer; }
+select.sel[hidden] { display: none !important; }

@@ -40,6 +40,8 @@ Für Romanszenen. Die Figuren kennen nur ihren eigenen Bogen und das, was in der
 
 Aufbau: Figuren bilden einen gemeinsamen Pool. Ein Stück ist dein Buch (Besetzung und Szenen), eine Szene ein Kapitel. Szenen tragen Nummern: Die Zahl ist das Kapitel, der Buchstabe zeigt den an dieser Stelle gewählten Weg (3A). Jede beendete Szene kann sich wieder in zwei Wege teilen. Die Zeile über einer Szene (1 → 2B) führt zu den Vorgängern. Spielst du beide Wege, entstehen zwei Fassungen mit gemeinsamem Anfang. „Weg öffnen“ springt zu einer schon gespielten Szene, „Folgen kopieren“ gibt die Änderung und beide Wege als Notiz aus. „Folgen neu schreiben“ (zweimal tippen) ersetzt die Folgen; gespielte Wege behalten ihren Text.
 
+Vorbereitung: Figur A/B und „Folgt auf“ wählst du im Blatt (nur Namen), die Beitragslänge mit Pillen. „Mit anderem Modell ausfüllen“ ist eingeklappt, „Szene löschen“ steht als leiser Link ganz unten.
+
 Kopf und Folgen: Der Kopf mit „‹ Stück“, Titel, Vorbereitung und Export bleibt oben stehen. Die Folgen zeigen die Wege als Reiter „Weg A / Weg B“; „Zusammenfassung kopieren“ kopiert den Text, „Ende neu berechnen“ überschreibt noch nicht gespielte Wege.
 
 Umschreiben und löschen: Änderst du eine Szene, bleiben spätere Szenen wie sie sind; prüfe die Folgen und was die Figuren mitnehmen. „Szene löschen“ entfernt auch den ganzen Ast dahinter (der Knopf nennt die Zahl und fragt noch einmal; nicht rückgängig zu machen). Änderst du „Folgt auf“, zieht der Ast mit um.

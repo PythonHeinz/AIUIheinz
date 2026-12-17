@@ -110,8 +110,10 @@ class SzenenwerkstattTests(unittest.TestCase):
         d = self.daten(); self.assertEqual((d['szenen'][0]['stueck'], d['stuecke'][0]['besetzung']), (sid, ids))      # wer spielt, steht in der Besetzung
         self.pg.click('#sz-haupt a'); self.pg.wait_for_selector('#sz-szene-neu'); self.assertEqual(self.pg.locator('#sz-menue').count(), 1)
         self.pg.click('#sz-szene-neu'); self.pg.wait_for_selector('[data-pfad="eltern"]')
-        self.pg.select_option('[data-pfad="eltern"]', d['szenen'][0]['id']); self.pg.wait_for_timeout(200)
+        self.pg.click('[data-blatt="eltern"]'); self.pg.wait_for_selector('#sz-exblatt:not([hidden])'); self.pg.click('[data-opt="%s"]' % d['szenen'][0]['id']); self.pg.wait_for_selector('#sz-exblatt', state='hidden'); self.pg.wait_for_timeout(200)
         self.assertEqual(self.daten()['szenen'][1]['eltern'], d['szenen'][0]['id'])
+        self.pg.click('[data-laenge="lang"]'); self.pg.wait_for_timeout(200); self.assertEqual(self.daten()['szenen'][1]['laenge'], 'lang')
+        self.assertEqual(self.pg.locator('.sz-ende #sz-szene-weg').count(), 1); self.assertEqual(self.pg.locator('.sz-auf[open]').count(), 0)
         self.pg.click('#sz-haupt a'); self.pg.wait_for_selector('.sz-kapitel >> nth=1')
         self.pg.click('#sz-menue'); self.pg.click('[data-mn=um]'); self.pg.fill('#sz-dlg-text', 'Stück B'); self.pg.click('#sz-dlg-ok'); self.pg.wait_for_selector('.sz-wer:has-text("Stück B")')
         self.pg.click('#sz-haupt a'); self.neues_stueck('Stück C'); self.aufnehmen(ids[0])      # dieselbe Figur in zwei Stücken
@@ -394,7 +396,7 @@ class SzenenwerkstattTests(unittest.TestCase):
         self.pg.evaluate("location.hash = 'figuren'"); self.pg.wait_for_selector('#sz-haupt.sz-register [data-seite="figuren"].an')
         text = self.pg.evaluate("""async (id) => { const M = await import('/tools/szenenwerkstatt/mod/daten.js'), S = await import('/tools/szenenwerkstatt/mod/szenenvorlage.js'), d = M.lesen(); return S.anweisung(d, d.szenen.find((s) => s.id === id), 'de'); }""", sid)
         self.assertIn('Testfigur Anna', text); self.assertIn('Erfundener Kern A', text); self.assertIn('"will_b"', text)
-        self.pg.evaluate("id => { location.hash = 'szene/' + id; }", sid); self.pg.wait_for_selector('#sz-json')
+        self.pg.evaluate("id => { location.hash = 'szene/' + id; }", sid); self.pg.wait_for_selector('#sz-json', state='attached'); self.pg.click('.sz-auf summary')
         self.pg.fill('#sz-json', 'Gern:\n```json\n' + json.dumps({'titel': 'Am Fluss', 'ort': 'Brücke', 'zeit': '', 'lage': 'Es regnet.', 'will_a': 'Ein Geständnis', 'laenge': 'kurz'}) + '\n```')
         self.pg.click('#sz-uebernehmen'); self.pg.click('#sz-uebernehmen'); self.pg.wait_for_selector('.sz-lese:has-text("Am Fluss")')
         s = self.daten()['szenen'][0]
@@ -506,7 +508,7 @@ class SzenenwerkstattTests(unittest.TestCase):
         self.pg.click('[data-seite="modelle"]'); self.pg.select_option('select[data-pfad="temperatur"]', '0.9')
         self.pg.evaluate("""async () => { const M = await import('/tools/szenenwerkstatt/mod/daten.js'); location.hash = 'figur/' + M.lesen().figuren[1].id + '/tModell'; }""")
         self.pg.select_option('select[data-pfad="temperatur"]', '0.3'); self.pg.wait_for_timeout(200)
-        self.pg.evaluate("location.hash = 'szene/z1'"); self.pg.select_option('select[data-pfad="laenge"]', 'kurz'); self.pg.wait_for_timeout(200)
+        self.pg.evaluate("location.hash = 'szene/z1'"); self.pg.select_option('select[data-pfad="laenge"]', 'kurz', force=True); self.pg.wait_for_timeout(200)
         self.pg.evaluate("location.hash = 'dialog/z1'"); self.pg.select_option('#sz-runden', '1'); self.pg.click('#sz-weiter')
         self.pg.wait_for_selector('.sz-zug.b:not(.laeuft)')
         self.assertEqual([x['temperature'] for x in anfragen], [0.9, 0.3])
