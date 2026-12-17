@@ -297,6 +297,15 @@ class SzenenwerkstattTests(unittest.TestCase):
         gesten = system.split('Diese Gesten hattest du schon')[1]
         self.assertEqual((gesten.count('- winkt'), gesten.count('- lacht'), gesten.count('- nickt')), (1, 1, 0))
 
+    def test_the_subline_helps_the_user_and_never_reaches_the_model(self):
+        self.auf()
+        aus = self.pg.evaluate("""async () => { const M = await import('/tools/szenenwerkstatt/mod/daten.js'), V = await import('/tools/szenenwerkstatt/mod/vorlage.js'), P = await import('/tools/szenenwerkstatt/mod/prompt.js'), F = await import('/tools/szenenwerkstatt/mod/folgen.js');
+            const d = M.angleichen({ figuren: [M.neueFigur('Testfigur Anna'), M.neueFigur('Testfigur Ben')] }), f = d.figuren[0]; V.uebernehmen(f, V.lese('{"name":"Testfigur Anna","unterzeile":"Erfundenes Werk · Grüblerin"}'));
+            const s = M.neueSzene(f.id, d.figuren[1].id); d.szenen.push(s); await M.aendern((x) => { x.figuren.push(...d.figuren); });
+            return [f.unterzeile, V.ausgeben(f), JSON.stringify([P.nachrichten(d, s, 'a', 0, 'de'), F.nachrichten(d, s, 'de')])]; }""")
+        self.assertEqual(aus[0], 'Erfundenes Werk · Grüblerin'); self.assertIn('"unterzeile": "Erfundenes', aus[1]); self.assertNotIn('Grüblerin', aus[2])
+        self.pg.reload(); self.pg.wait_for_selector('html[data-sz=bereit]'); self.pg.evaluate("location.hash = 'figuren'"); self.pg.wait_for_selector('.sz-figur:has-text("Erfundenes Werk")')
+
     def test_stop_and_refused_requests_add_nothing(self):
         self.auf()
         self.pg.evaluate("""async () => { const P = (await import('/lib/providers.js')).HeinzProviders; P.setOnlineAllowed(true); P.setKey('openrouter', 'test-schluessel');

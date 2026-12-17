@@ -15,6 +15,7 @@ So arbeitest du:
 
 Die Felder:
 - name: Rufname.
+- unterzeile: nur zur Orientierung für mich, wenige Wörter in der Ich-losen Kurzform: Werk oder Herkunft und Typ, z. B. „Schuld und Sühne · Mörder mit Gewissen“.
 - felder.kern: wer die Figur ist, in wenigen Sätzen. felder.vorgeschichte: das Leben bisher. felder.wesen: Gemüt, Stärken, Eigenheiten. felder.sprechweise: Wörter, Satzlänge, Dialekt. felder.beispiele: ein paar typische Sätze, einer je Zeile (Tonfall, nicht zum Wiederholen). felder.grenzen: was die Figur weiß und was nicht. felder.regeln: was immer gilt. felder.tabus: was nie vorkommen darf. felder.ziel: was die Figur über den ganzen Roman hinweg will. felder.geheimnis: was die anderen nicht wissen sollen.
 - wissen: Themen, die die Figur kennt; titel (Stichwörter mit Komma getrennt), text, immer (true: geht immer mit).
 - personen: Menschen, die die Figur kennt; name, rolle, notiz (wie sie zu ihnen steht).
@@ -24,6 +25,7 @@ Das Format:
 \`\`\`json
 {
   "name": "",
+  "unterzeile": "",
   "felder": { "kern": "", "vorgeschichte": "", "wesen": "", "sprechweise": "", "beispiele": "", "grenzen": "", "regeln": "", "tabus": "", "ziel": "", "geheimnis": "" },
   "wissen": [ { "titel": "", "text": "", "immer": true } ],
   "personen": [ { "name": "", "rolle": "", "notiz": "" } ],
@@ -52,6 +54,7 @@ How you work:
 
 The fields:
 - name: what the character is called.
+- unterzeile: only for my orientation, a few words: work or origin and type, e.g. "Crime and Punishment · murderer with a conscience".
 - felder.kern: who the character is, in a few sentences. felder.vorgeschichte: life so far. felder.wesen: temper, strengths, quirks. felder.sprechweise: words, sentence length, dialect. felder.beispiele: a few typical sentences, one per line (tone, not to be repeated). felder.grenzen: what the character knows and what not. felder.regeln: what always applies. felder.tabus: what must never come up. felder.ziel: what the character wants across the whole novel. felder.geheimnis: what others should not know.
 - wissen: topics the character knows; titel (keywords separated by commas), text, immer (true: always sent).
 - personen: people the character knows; name, rolle, notiz (how they stand to them).
@@ -61,6 +64,7 @@ The format:
 \`\`\`json
 {
   "name": "",
+  "unterzeile": "",
   "felder": { "kern": "", "vorgeschichte": "", "wesen": "", "sprechweise": "", "beispiele": "", "grenzen": "", "regeln": "", "tabus": "", "ziel": "", "geheimnis": "" },
   "wissen": [ { "titel": "", "text": "", "immer": true } ],
   "personen": [ { "name": "", "rolle": "", "notiz": "" } ],
@@ -131,7 +135,7 @@ export function lese(text) {
 /* Immer alle Schlüssel, auch leere: Das andere Modell liest aus der Kopie, wie die Felder heißen. */
 export function ausgeben(f) {
     return JSON.stringify({
-        name: f.name, felder: Object.fromEntries(FELDER.map((k) => [k, f.felder[k] || ''])),
+        name: f.name, unterzeile: f.unterzeile || '', felder: Object.fromEntries(FELDER.map((k) => [k, f.felder[k] || ''])),
         wissen: f.wissen.length ? f.wissen : [{ titel: '', text: '', immer: true }],
         personen: f.personen.length ? f.personen : [{ name: '', rolle: '', notiz: '' }],
         regler: Object.fromEntries(f.regler.map((r) => [r.key, { stufe: r.stufe, saetze: r.saetze }]))
@@ -140,6 +144,7 @@ export function ausgeben(f) {
 
 export function uebernehmen(f, j) {
     if (txt(j.name)) f.name = txt(j.name);
+    if (txt(j.unterzeile)) f.unterzeile = txt(j.unterzeile);
     FELDER.forEach((k) => { if (txt(obj(j.felder)[k])) f.felder[k] = txt(obj(j.felder)[k]); });
     [['wissen', ['titel', 'text', 'immer'], 'text'], ['personen', ['name', 'rolle', 'notiz'], 'name']].forEach(([k, felder, voll]) => { const l = liste(j[k], felder, voll); if (l.length) f[k] = l; });
     f.regler.forEach((r) => {

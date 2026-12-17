@@ -102,7 +102,7 @@ export function stueckSeite(d, st) {
     const rest = d.figuren.filter((f) => !st.besetzung.includes(f.id));
     const genug = d.figuren.length >= 2;
     return '<h3 class="caps">' + t('besetzung') + '</h3>' + st.besetzung.map((id) => '<span class="sz-rolle" style="--mc:' + M.farbe(d, id) + '"><a href="#figur/' + esc(id) + '">' + esc(M.finde(d, id).name) + '</a><button type="button" data-raus="' + esc(id) + '" aria-label="' + esc(t('raus', { n: M.finde(d, id).name })) + '">×</button></span>').join('') +
-        (rest.length ? '<select class="sel sz-stueck" id="sz-aufnehmen" aria-label="' + t('aufnehmen') + '"><option value="">' + t('aufnehmen') + '</option>' + rest.map((f) => '<option value="' + esc(f.id) + '">' + esc(f.name) + '</option>').join('') + '</select>' : '') +
+        (rest.length ? '<select class="sel sz-stueck" id="sz-aufnehmen" aria-label="' + t('aufnehmen') + '"><option value="">' + t('aufnehmen') + '</option>' + rest.map((f) => '<option value="' + esc(f.id) + '">' + esc(mitUnterzeile(f)) + '</option>').join('') + '</select>' : '') +
         '<h3 class="caps">' + t('tSzenen') + '</h3>' + (hier.length ? '<small class="help">' + t('fassungH') + '</small>' : '') + (baum || '<p class="help">' + t('keineSzene') + '</p>') + (genug ? '' : '<p class="help">' + t('zweiFiguren') + '</p>') +
         '<button class="pill sz-plus" type="button" id="sz-szene-neu"' + (genug ? '' : ' disabled') + '><svg class="i"><use href="/lib/icons.svg#i-plus"/></svg>' + t('szeneNeu') + '</button>' + tarnHtml(d, st) +
         '<div><button class="pill sz-klein" type="button" data-edit="@name" data-label="' + esc(t('stueckName')) + '">' + t('umbenennen') + '</button> ' +
@@ -122,9 +122,11 @@ function folgenHtml(d, s) {
         ui.lese(s, 'folgen.aenderung', t('aenderung')) + ['a', 'b'].map((x) => ui.lese(s, 'folgen.erinnerung.' + s[x], t('erinnerung', { n: esc(D.nameVon(d, s, x)) }), t('erinnerungH'))).join('') +
         f.vorschlaege.map(weg).join('') + '<button class="pill sz-klein" type="button" id="sz-folgen-kopie">' + t('folgenKopie') + '</button></div>';
 }
+/* in Auswahllisten: Name, dahinter die Unterzeile zur Orientierung */
+const mitUnterzeile = (f) => (f.unterzeile ? f.name + ' (' + f.unterzeile + ')' : f.name);
 /* Figurenwahl: zuerst die Besetzung, dann der übrige Pool (wer von dort gewählt wird, kommt in die Besetzung) */
 function figurWahl(d, s, seite) {
-    const option = (f) => '<option value="' + esc(f.id) + '"' + (f.id === s[seite] ? ' selected' : '') + '>' + esc(f.name) + '</option>';
+    const option = (f) => '<option value="' + esc(f.id) + '"' + (f.id === s[seite] ? ' selected' : '') + '>' + esc(mitUnterzeile(f)) + '</option>';
     const gruppe = (name, figuren) => (figuren.length ? '<optgroup label="' + esc(name) + '">' + figuren.map(option).join('') + '</optgroup>' : '');
     const rollen = (d.stuecke.find((x) => x.id === s.stueck) || { besetzung: [] }).besetzung;
     const inhalt = gruppe(t('besetzung'), d.figuren.filter((f) => rollen.includes(f.id))) + gruppe(t('weitere'), d.figuren.filter((f) => !rollen.includes(f.id)));
