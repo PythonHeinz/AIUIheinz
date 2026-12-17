@@ -146,15 +146,15 @@ export function stueckSeite(d, st) {
 function folgenHtml(d, s) {
     const f = s.folgen;
     if (!f) return '';
-    const weg = (v, i) => {
-        const kind = d.szenen.find((k) => k.eltern === s.id && k.zweig === i);
-        return '<div class="sz-karte"><h3>' + 'AB'[i] + ': ' + esc(v.titel) + '</h3>' + ui.lese(s, 'folgen.vorschlaege.' + i + '.text', t('erzaehlung')) + ['ort', 'zeit'].map((k) => ui.lese(s, 'folgen.vorschlaege.' + i + '.' + k, t(k))).join('') + ui.lese(s, 'folgen.vorschlaege.' + i + '.lage', t('naechsteLage')) +
-            (kind ? '<a class="pill sz-klein" href="#' + (kind.beitraege.length ? 'dialog' : 'szene') + '/' + esc(kind.id) + '">' + t('wegOeffnen') + '</a>' : '<button class="pill acc sz-klein" type="button" data-weg-spielen="' + i + '">' + t('wegSpielen') + '</button>') + '</div>';
-    };
-    return '<div id="sz-folgen"><h3 class="caps">' + t('folgen') + '</h3>' + (f.stand !== s.beitraege.length ? '<p class="help">' + t('folgenAlt') + '</p>' : '') +
-        ui.lese(s, 'folgen.aenderung', t('aenderung')) + ['a', 'b'].map((x) => ui.lese(s, 'folgen.erinnerung.' + s[x], t('erinnerung', { n: esc(D.nameVon(d, s, x)) }), t('erinnerungH'))).join('') +
-        (f.vorschlaege.length ? '<div class="sz-tabs" role="tablist">' + f.vorschlaege.map((v, i) => '<button type="button" role="tab" class="pill sz-klein" data-wegtab="' + i + '" aria-selected="' + (i === wegTab) + '">' + t('wegN', { n: 'AB'[i] }) + '</button>').join('') + '</div>' +
-        weg(f.vorschlaege[wegTab] || f.vorschlaege[0], f.vorschlaege[wegTab] ? wegTab : 0) : '') + '<button class="pill sz-klein" type="button" id="sz-folgen-kopie">' + t('folgenKopie') + '</button></div>';
+    const v = f.vorschlaege, kind = v.length ? d.szenen.find((k) => k.eltern === s.id && k.zweig === wegTab) : null;
+    const auszug = String(f.aenderung || '').split(/(?<=[.!?])\s/)[0];
+    const pfeil = (an, x) => '<path class="' + (an ? 'an' : '') + '" d="M150 0 V10 Q150 20 ' + (x < 150 ? '140' : '160') + ' 20 H' + (x < 150 ? x + 10 : x - 10) + ' Q' + x + ' 20 ' + x + ' 30 V34 M' + (x - 5) + ' 29 L' + x + ' 35 L' + (x + 5) + ' 29"/>';
+    return '<div id="sz-folgen" class="sz-abschluss"><div class="sz-kopfzeile"><h3>' + t('szeneBeendet') + '</h3><button type="button" class="sz-ik sz-mehr" id="sz-mehr" aria-label="' + t('mehr') + '" title="' + t('mehr') + '">⋯</button></div>' +
+        (f.stand !== s.beitraege.length ? '<p class="help">' + t('folgenAlt') + '</p>' : '') +
+        '<button type="button" class="sz-vorschau" id="sz-folgenauf"><span><b>' + esc(auszug) + '</b><small>' + t('folgenErinnerungen') + '</small></span><em>›</em></button>' +
+        (v.length ? '<svg class="sz-gabel-svg" viewBox="0 0 300 40" preserveAspectRatio="none" aria-hidden="true">' + pfeil(wegTab === 0, 75) + pfeil(wegTab === 1, 225) + '</svg>' +
+            '<div class="sz-gabel" role="group">' + v.map((w, i) => '<button type="button" class="sz-weg-knopf" data-wegtab="' + i + '" aria-pressed="' + (i === wegTab) + '">' + 'AB'[i] + ': ' + esc(w.titel) + '</button>').join('') + '</div>' +
+            (kind ? '<a class="pill acc sz-glow sz-voll" href="#' + (kind.beitraege.length ? 'dialog' : 'szene') + '/' + esc(kind.id) + '">' + t('wegOeffnen') + '</a>' : '<button class="pill acc sz-glow sz-voll" type="button" data-weg-spielen="' + wegTab + '">' + t('wegWaehlen') + '</button>') : '') + '</div>';
 }
 /* in Auswahllisten: Name, dahinter die Unterzeile zur Orientierung */
 const mitUnterzeile = (f) => (f.unterzeile ? f.name + ' (' + f.unterzeile + ')' : f.name);
@@ -215,7 +215,7 @@ export function dialog(d, s) {
         (laeuft && lauf.seite !== 'e' && lauf.seite !== 'r' ? '<div class="sz-zug ' + lauf.seite + ' laeuft" style="--mc:' + M.farbe(d, s[lauf.seite]) + '"><small>' + esc(D.nameVon(d, s, lauf.seite)) + '</small><div id="sz-strom">' + (lauf.text ? inhaltHtml(lauf.text) : t('schreibt')) + '</div></div>' : '') +
         '</div>' + '' +
         (laeuft && lauf.seite === 'e' ? '<p class="help">' + t('erzaehlerSchreibt') + '</p>' : folgenHtml(d, s)) +
-        (bereit && !laeuft && ['a', 'b'].every((x) => s.beitraege.some((b) => b.wer === x)) ? '<button class="pill sz-plus" type="button" id="sz-ende">' + t(s.folgen ? 'folgenNeu' : 'szeneEnde') + '</button>' + (s.folgen ? '<small class="help">' + t('neuHinweis') + '</small>' : '') : '') +
+        (bereit && !laeuft && ['a', 'b'].every((x) => s.beitraege.some((b) => b.wer === x)) ? (s.folgen ? '' : '<button class="pill sz-plus" type="button" id="sz-ende">' + t('szeneEnde') + '</button>') : '') +
         (bereit ? '' : '<p class="help">' + t('figurFehlt') + '</p>') + ui.hinweis() +
         cockpit(d, s, bereit, laeuft, begonnen, runden);
 }
@@ -223,16 +223,20 @@ export function dialog(d, s) {
 /* Schlanke Leiste unten: Regie, Erzähler, Runden, Tauschen, Play/Halt (Beschluss 18.12.2026) */
 const ik = (pfad) => '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + pfad + '</svg>';
 const rundenText = (n) => (n === 0 ? '1A' : n + '×');
+const taste = (id, inhalt, label, klasse) => '<button type="button" class="sz-taste' + (klasse || '') + '" id="' + id + '" aria-label="' + esc(label) + '" title="' + esc(label) + '">' + inhalt + '<small>' + esc(label) + '</small></button>';
 function cockpit(d, s, bereit, laeuft, begonnen, runden) {
-    const aus = bereit && !laeuft ? '' : ' disabled';
     const seite = erste(d, s), init = Array.from(D.rufname(D.nameVon(d, s, seite)) || '?')[0].toUpperCase();
     const rn = t(runden === 0 ? 'antwort1' : runden === 1 ? 'runde' : 'runden', { n: runden });
-    return '<div class="sz-leiste"><p class="help" id="sz-meldung" aria-live="polite">' + esc(meldung) + '</p><div class="sz-cockpit">' +
-        '<button type="button" class="sz-ik' + (entwurf ? ' punkt' : '') + '" id="sz-regie" aria-label="' + t('regie') + '" title="' + t('regie') + '">' + ik('<path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/>') + '</button>' +
-        '<button type="button" class="sz-ik" id="sz-erzaehler" aria-label="' + t('erzaehlerZug') + '" title="' + t('erzaehlerZug') + '"' + aus + '>' + ik('<path d="M3 5h7a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H3z"/><path d="M21 5h-7a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h7z"/>') + '</button>' +
-        '<button type="button" class="sz-ik sz-rundenknopf" id="sz-runden" aria-label="' + t('rundenL') + ': ' + rn + '" title="' + t('rundenL') + ': ' + rn + '">' + rundenText(runden) + '</button>' +
-        (laeuft ? '' : '<button type="button" class="sz-ik sz-klein2" id="sz-tausch" aria-label="' + t('tausch') + '" title="' + t('tausch') + '"' + (bereit ? '' : ' disabled') + '>⇄</button>') +
-        (laeuft ? '<button type="button" class="sz-play halt" id="sz-halt" aria-label="' + t('halt') + '" title="' + t('halt') + '">■</button>'
+    const aus = (h) => (bereit && !laeuft ? h : h.replace('<button ', '<button disabled '));
+    return '<div class="sz-leiste"><p class="help" id="sz-meldung" aria-live="polite">' + esc(meldung) + '</p>' +
+        (rundenMenue ? '<div class="sz-pullout" role="menu">' + [0, 1, 2, 3].map((n) => '<button type="button" role="menuitem" data-runden="' + n + '" aria-pressed="' + (n === runden) + '" title="' + esc(t(n === 0 ? 'antwort1' : n === 1 ? 'runde' : 'runden', { n })) + '">' + rundenText(n) + '</button>').join('') + '</div>' : '') +
+        '<div class="sz-chassis"><div class="sz-tasten">' +
+        taste('sz-regie', ik('<path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/>'), t('regie'), entwurf ? ' punkt' : '') +
+        aus(taste('sz-erzaehler', ik('<path d="M3 5h7a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H3z"/><path d="M21 5h-7a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h7z"/>'), t('erzaehlerZug'))) +
+        taste('sz-runden', '<b class="sz-wert">' + rundenText(runden) + '</b>', t('rundenL'), '').replace('title="' + esc(t('rundenL')) + '"', 'title="' + esc(t('rundenL') + ': ' + rn) + '" aria-expanded="' + rundenMenue + '"') +
+        (laeuft ? '' : taste('sz-tausch', ik('<path d="M7 7h12l-3-3M17 17H5l3 3"/>'), t('tauschK'), bereit ? '' : ' aus').replace('title="' + esc(t('tauschK')) + '"', 'title="' + esc(t('tausch')) + '"').replace('class="sz-taste', bereit ? 'class="sz-taste' : 'disabled class="sz-taste')) +
+        '</div>' +
+        (laeuft ? '<button type="button" class="sz-play halt" id="sz-halt" aria-label="' + t('halt') + '" title="' + t('halt') + '"><b>■</b></button>'
             : '<button type="button" class="sz-play" id="sz-weiter" style="--mc:' + (bereit ? M.farbe(d, s[seite]) : 'var(--muted)') + '" aria-label="' + t(begonnen ? 'weiter' : 'starten') + (bereit ? ': ' + esc(D.rufname(D.nameVon(d, s, seite))) : '') + '"' + (bereit ? '' : ' disabled') + '><b>' + esc(init) + '</b>' + ik('<path d="M7 5l12 7-12 7z" fill="currentColor"/>') + '</button>') +
         '</div></div>';
 }
@@ -246,11 +250,11 @@ function empfaenger(d, s) {
 export function regieAuf(id) {
     const d = M.lesen(), s = holeSzene(d, id);
     $('sz-extitel').textContent = t('regie'); $('sz-exzu').textContent = t('schliessen');
-    $('sz-exinhalt').innerHTML = empfaenger(d, s) + '<textarea class="inp sz-rtext" id="sz-rtext" rows="3" aria-label="' + t('regie') + '" placeholder="' + esc(t('regieFeld')) + '"></textarea>' +
-        '<div class="sz-zeile"><button class="pill" type="button" id="sz-regie-ok">' + t('setzen') + '</button><button class="pill acc" type="button" id="sz-regie-los">' + t('setzenLos') + '</button></div>';
+    $('sz-exinhalt').innerHTML = empfaenger(d, s) + '<textarea class="inp sz-rtext sz-auto" id="sz-rtext" rows="3" aria-label="' + t('regie') + '" placeholder="' + esc(t('regieFeld')) + '"></textarea>' +
+        '<div class="sz-zeile"><button class="pill sz-glow" type="button" id="sz-regie-ok">' + t('setzen') + '</button><button class="pill acc sz-glow" type="button" id="sz-regie-los">' + t('setzenLos') + '</button></div>';
     const tx = $('sz-rtext'); tx.value = entwurf;
-    tx.addEventListener('input', () => { entwurf = tx.value; const k = $('sz-regie'); if (k) k.classList.toggle('punkt', !!entwurf.trim()); });
-    $('sz-exblatt').hidden = false; history.pushState({ ex: 1 }, ''); tx.focus();
+    tx.addEventListener('input', () => { autoHoehe(tx); entwurf = tx.value; const k = $('sz-regie'); if (k) k.classList.toggle('punkt', !!entwurf.trim()); });
+    $('sz-exblatt').hidden = false; history.pushState({ ex: 1 }, ''); autoHoehe(tx); tx.focus();
 }
 /* neu zeichnen, Adressat der Regie behalten; `unten` scrollt zum Ende */
 function male(unten) {
@@ -268,7 +272,7 @@ async function einwerfen(id) {
     return true;
 }
 export function halt() { if (lauf) lauf.ab.abort(); lauf = null; }
-export function verlassen() { halt(); wegTab = 0; exportZu(); runter.hidden = true; offen = -1; meldung = ''; entwurf = ''; adressat = ''; getauscht = false; }
+export function verlassen() { halt(); wegTab = 0; blattNachziehen = false; exportZu(); runter.hidden = true; rundenMenue = false; offen = -1; meldung = ''; entwurf = ''; adressat = ''; getauscht = false; }
 
 /* Schwebender „Zum Ende“-Knopf: Wer während der Erzeugung nach oben liest, wird nicht mehr nach unten gezogen (zeigen() scrollt nur am Ende mit) */
 const runter = document.createElement('button');
@@ -279,13 +283,39 @@ window.addEventListener('scroll', () => {
     runter.hidden = !(lauf && lauf.seite !== 'e' && document.body.scrollHeight - window.innerHeight - window.scrollY > 160);
     if (!runter.hidden) runter.textContent = '↓ ' + t('zumEnde');
 }, { passive: true });
-let wegTab = 0;      // welcher Weg (A/B) im Abschluss gezeigt wird
+let wegTab = 0, rundenMenue = false, blattNachziehen = false;      // welcher Weg (A/B) im Abschluss gezeigt wird
 export function exportAuf(id) {
     const d = M.lesen(), s = holeSzene(d, id);
     $('sz-extitel').textContent = t('exportT'); $('sz-exzu').textContent = t('schliessen');
     $('sz-exinhalt').innerHTML = exportHtml(d, s); $('sz-exblatt').hidden = false; history.pushState({ ex: 1 }, '');
 }
-export const exportZu = () => { $('sz-exblatt').hidden = true; };
+export const exportZu = () => {
+    const n = blattNachziehen; blattNachziehen = false; $('sz-exblatt').hidden = true;
+    if (n) ui.nachziehen();
+};
+/* Textfelder in Blättern wachsen mit ihrem Inhalt (kein innerer Scrollbalken) */
+export function autoHoehe(el) { el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px'; }
+function blattAuf(titelText, html, nachziehen) {
+    $('sz-extitel').textContent = titelText; $('sz-exzu').textContent = t('schliessen');
+    $('sz-exinhalt').innerHTML = html; $('sz-exblatt').hidden = false; history.pushState({ ex: 1 }, '');
+    blattNachziehen = !!nachziehen; document.querySelectorAll('#sz-exinhalt .sz-auto').forEach(autoHoehe);
+}
+const feldHtml = (label, pfad, wert) => '<label class="sz-feld"><span class="caps">' + esc(label) + '</span><textarea class="inp sz-auto" rows="1" data-pfad="' + esc(pfad) + '" aria-label="' + esc(label) + '">' + esc(wert || '') + '</textarea></label>';
+function folgenAuf(id) {
+    const d = M.lesen(), s = holeSzene(d, id), f = s.folgen;
+    blattAuf(t('folgenErinnerungen'), (f.stand !== s.beitraege.length ? '<p class="help">' + t('folgenAlt') + '</p>' : '') + feldHtml(t('aenderung'), 'folgen.aenderung', f.aenderung) +
+        ['a', 'b'].map((x) => feldHtml(t('erinnerung', { n: D.nameVon(d, s, x) }), 'folgen.erinnerung.' + s[x], (f.erinnerung || {})[s[x]])).join('') + '<small class="help">' + t('erinnerungH') + '</small>', true);
+}
+function wegAuf(id, i) {
+    const d = M.lesen(), s = holeSzene(d, id), v = s.folgen && s.folgen.vorschlaege[i];
+    if (!v) return;
+    const p = 'folgen.vorschlaege.' + i + '.';
+    blattAuf('AB'[i] + ': ' + v.titel, feldHtml(t('erzaehlung'), p + 'text', v.text) + feldHtml(t('ort'), p + 'ort', v.ort) + feldHtml(t('zeit'), p + 'zeit', v.zeit) + feldHtml(t('naechsteLage'), p + 'lage', v.lage), true);
+}
+function mehrAuf(id) {
+    const s = holeSzene(M.lesen(), id);
+    blattAuf(t('mehr'), '<button class="pill sz-voll" type="button" id="sz-folgen-kopie">' + t('folgenKopie') + '</button><button class="pill sz-voll" type="button" id="sz-ende">' + t('folgenNeu') + '</button><small class="help">' + t('neuHinweis') + '</small>', false);
+}
 const holeSzene = (d, id) => d.szenen.find((s) => s.id === id);
 /* die Szene und alles, was auf ihr aufbaut */
 const astVon = (d, s) => d.szenen.filter((x) => x.id === s.id || F.linie(d, x).some((v) => v.id === s.id));
@@ -389,9 +419,12 @@ function weiter(id, anfang) {
 /* Klicks der Szenenansichten; true, wenn erledigt */
 export async function klick(b, o, e) {
     const id = o.id;
+    if (rundenMenue && b.id !== 'sz-runden' && b.dataset.runden === undefined) { rundenMenue = false; const m = document.querySelector('.sz-pullout'); if (m) m.remove(); }
     if (b.id === 'sz-export') exportAuf(id);
     else if (b.id === 'sz-exzu') history.back();
-    else if (b.dataset.wegtab !== undefined) { wegTab = Number(b.dataset.wegtab); ui.nachziehen(); }
+    else if (b.dataset.wegtab !== undefined) { wegTab = Number(b.dataset.wegtab); ui.nachziehen(); wegAuf(id, wegTab); }
+    else if (b.id === 'sz-folgenauf') folgenAuf(id);
+    else if (b.id === 'sz-mehr') mehrAuf(id);
     else if (b.dataset.an !== undefined) { adressat = b.dataset.an; getauscht = false; document.querySelectorAll('[data-an]').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.an === adressat))); }
     else if (b.dataset.laenge !== undefined) { const sel = document.querySelector('select[data-pfad="laenge"]'); sel.value = b.dataset.laenge; sel.dispatchEvent(new Event('change', { bubbles: true })); }
     else if (b.dataset.blatt) {      // Auswahlblatt: Optionen des versteckten select als Liste
@@ -424,7 +457,7 @@ export async function klick(b, o, e) {
         const vor = b.dataset.wahl, nach = b.dataset.nach;
         if (!nach) location.hash = 'dialog/' + vor;      // ungespielter Weg: dort steht „Diesen Weg spielen“
         else if (await ui.schreiben((d) => { const st = d.stuecke.find((x) => x.id === id); st.wahl = Object.assign({}, st.wahl, { [vor]: nach }); })) ui.nachziehen();
-    } else if (b.id === 'sz-ende') { if (!holeSzene(M.lesen(), id).folgen || ui.sicher(b, t('neuSchreibenSicher'))) beenden(id); }
+    } else if (b.id === 'sz-ende') { if (!holeSzene(M.lesen(), id).folgen || ui.sicher(b, t('neuSchreibenSicher'))) { if (!$('sz-exblatt').hidden) { blattNachziehen = false; history.back(); } beenden(id); } }
     else if (b.dataset.wegSpielen) {
         const i = Number(b.dataset.wegSpielen), d = M.lesen(), alt = holeSzene(d, id), v = alt.folgen.vorschlaege[i];
         const neu = Object.assign(M.neueSzene(alt.a, alt.b), { stueck: alt.stueck, eltern: alt.id, zweig: i, weg: 'AB'[i] + ': ' + v.titel, titel: v.titel, ort: v.ort || alt.ort, zeit: v.zeit || '', lage: v.lage, laenge: alt.laenge || '', fremd: !!alt.fremd });
@@ -443,8 +476,9 @@ export async function klick(b, o, e) {
     else if (b.id === 'sz-regie-ok') { getauscht = false; exportZu(); if (await einwerfen(id)) history.back(); }
     else if (b.id === 'sz-regie-los') { getauscht = false; const d = M.lesen(), anfang = erste(d, holeSzene(d, id)); exportZu(); history.back(); if (await einwerfen(id)) weiter(id, anfang); }
     else if (b.id === 'sz-regie') regieAuf(id);
-    else if (b.id === 'sz-runden') {
-        const d = M.lesen(), jetzt = d.einstellungen.runden, nach = jetzt >= 3 ? 0 : jetzt + 1;
+    else if (b.id === 'sz-runden') { rundenMenue = !rundenMenue; male(); }
+    else if (b.dataset.runden !== undefined) {
+        const nach = Number(b.dataset.runden); rundenMenue = false;
         await ui.schreiben((x) => { x.einstellungen.runden = nach; });
         const text = t(nach === 0 ? 'antwort1' : nach === 1 ? 'runde' : 'runden', { n: nach }); meldung = text; male();
         setTimeout(() => { if (meldung === text) { meldung = ''; const m = $('sz-meldung'); if (m) m.textContent = ''; } }, 2500);

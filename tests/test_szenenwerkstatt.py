@@ -452,7 +452,7 @@ class SzenenwerkstattTests(unittest.TestCase):
                 const s = Object.assign(M.neueSzene(a.id, b.id), { stueck: st.id }); s.beitraege.push({ wer: 'a', text: 'Hallo.' }); d.szenen.push(s); id = s.id; }); return id; }""")
         self.pg.evaluate("id => { location.hash = 'dialog/' + id; }", sid); self.pg.wait_for_selector('#sz-weiter')
         self.runden(0); self.pg.click('#sz-weiter'); self.pg.wait_for_selector('.sz-zug.b:not(.laeuft)'); self.pg.wait_for_selector('#sz-weiter')
-        self.assertEqual((len(anfragen), [b['wer'] for b in self.daten()['szenen'][0]['beitraege']], self.pg.inner_text('#sz-runden').strip()), (1, ['a', 'b'], '1A'))
+        self.assertEqual((len(anfragen), [b['wer'] for b in self.daten()['szenen'][0]['beitraege']], self.pg.inner_text('#sz-runden .sz-wert').strip()), (1, ['a', 'b'], '1A'))
 
     def test_stop_and_refused_requests_add_nothing(self):
         self.auf()
@@ -593,9 +593,8 @@ class SzenenwerkstattTests(unittest.TestCase):
         self.pg.wait_for_selector('#sz-regie.punkt')
 
     def runden(self, n):
-        for _ in range(5):
-            if self.pg.inner_text('#sz-runden').strip() == ('1A' if n == 0 else '%d×' % n): return
-            self.pg.click('#sz-runden'); self.pg.wait_for_timeout(150)
+        self.pg.click('#sz-runden'); self.pg.click('[data-runden="%d"]' % n); self.pg.wait_for_selector('.sz-pullout', state='detached')
+        self.assertEqual(self.pg.inner_text('#sz-runden .sz-wert').strip(), '1A' if n == 0 else '%d×' % n)
 
     def test_end_of_scene_narrator_two_ways_and_memory_only_within_the_line(self):
         self.ctx.grant_permissions(['clipboard-read', 'clipboard-write'])
@@ -611,21 +610,22 @@ class SzenenwerkstattTests(unittest.TestCase):
         self.pg.click('#sz-ende'); self.pg.wait_for_selector('#sz-folgen')
         self.assertEqual(anfragen[1]['model'], 'test/erzaehler'); frage = anfragen[1]['messages'][1]['content']
         self.assertIn('GEHEIM-A', frage); self.assertIn('GEHEIM-B', frage)
-        self.pg.click('[data-wegtab="1"]'); self.pg.click('#sz-folgen-kopie'); self.assertIn('B: Weg zwei\nErzählt zwei.', self.pg.evaluate('navigator.clipboard.readText()'))
+        self.pg.click('[data-wegtab="1"]'); self.pg.wait_for_selector('#sz-exblatt:not([hidden])'); self.assertEqual(self.pg.input_value('[data-pfad="folgen.vorschlaege.1.ort"]'), 'ORT-ZWEI'); self.pg.click('#sz-exzu'); self.pg.wait_for_selector('#sz-exblatt', state='hidden')
+        self.pg.click('#sz-mehr'); self.pg.click('#sz-folgen-kopie'); self.assertIn('B: Weg zwei\nErzählt zwei.', self.pg.evaluate('navigator.clipboard.readText()')); self.pg.click('#sz-exzu'); self.pg.wait_for_selector('#sz-exblatt', state='hidden')
         self.pg.click('[data-weg-spielen="1"]'); self.pg.wait_for_selector('[data-pfad="a"]', state='attached')
         neu = self.daten()['szenen'][1]; self.assertEqual((neu['eltern'], neu['zweig'], neu['lage'], neu['ort'], neu['zeit']), ('z1', 1, 'LAGE-ZWEI', 'ORT-ZWEI', 'ZEIT-ZWEI'))
         self.pg.click('a.pill.acc[href^="#dialog/"]'); self.pg.click('#sz-weiter'); self.pg.wait_for_selector('.sz-zug.b:not(.laeuft)')
         erste, zweite = (x['messages'][0]['content'] for x in anfragen[2:4])
         self.assertIn('ERINNERT-A', erste); self.assertNotIn('ERINNERT-B', erste); self.assertIn('ERINNERT-B', zweite); self.assertNotIn('ERINNERT-A', zweite)
         self.pg.evaluate("location.hash = 'dialog/z1'"); self.pg.wait_for_selector('[data-wegtab="0"]')
-        self.pg.click('[data-wegtab="1"]'); self.assertEqual(self.pg.locator('a:has-text("Open this way")').count(), 1)
+        self.pg.click('[data-wegtab="1"]'); self.pg.wait_for_selector('#sz-exblatt:not([hidden])'); self.assertEqual(self.pg.locator('a:has-text("Open this way")').count(), 1); self.pg.click('#sz-exzu')
         self.pg.evaluate("location.hash = 'dialog/%s'" % neu['id']); self.pg.click('#sz-export'); self.pg.click('#sz-weg-kopie')
         weg = self.pg.evaluate('navigator.clipboard.readText()'); self.assertLess(weg.index('Eins.'), weg.index('Hallo.'))
         folgen['vorschlaege'] = [dict(v, titel=v['titel'] + ' neu') for v in folgen['vorschlaege']]
         self.ctx.unroute('**/openrouter.ai/**'); self._strom([json.dumps(folgen)], [])
-        self.pg.evaluate("location.hash = 'dialog/z1'"); self.pg.click('#sz-ende'); self.pg.wait_for_timeout(200)
+        self.pg.evaluate("location.hash = 'dialog/z1'"); self.pg.click('#sz-mehr'); self.pg.click('#sz-ende'); self.pg.wait_for_timeout(200)
         self.assertEqual(self.daten()['szenen'][0]['folgen']['vorschlaege'][0]['titel'], 'Weg eins')      # erst die Rückfrage
-        self.pg.click('#sz-ende'); self.pg.wait_for_selector('h3:has-text("Weg eins neu")')
+        self.pg.click('#sz-ende'); self.pg.wait_for_selector('.sz-weg-knopf:has-text("Weg eins neu")')
         self.assertEqual([v['titel'] for v in self.daten()['szenen'][0]['folgen']['vorschlaege']], ['Weg eins neu', 'Weg zwei'])
         self.pg.evaluate("location.hash = 'stueck/%s'" % neu['stueck']); self.pg.wait_for_selector('.sz-figur[href*="%s"]' % neu['id'])
         self.assertEqual(self.pg.locator('.sz-wege button.an').all_inner_texts(), ['B']); self.assertEqual(self.pg.locator('.sz-wege button.offen').all_inner_texts(), ['A'])
