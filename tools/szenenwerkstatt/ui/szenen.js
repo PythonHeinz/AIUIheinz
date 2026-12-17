@@ -35,7 +35,7 @@ function folgenHtml(d, s) {
     if (!f) return '';
     const weg = (v, i) => {
         const kind = d.szenen.find((k) => k.eltern === s.id && k.zweig === i);
-        return '<div class="sz-karte"><h3>' + 'AB'[i] + ': ' + esc(v.titel) + '</h3>' + ui.lese(s, 'folgen.vorschlaege.' + i + '.text', t('erzaehlung')) + ui.lese(s, 'folgen.vorschlaege.' + i + '.lage', t('naechsteLage')) +
+        return '<div class="sz-karte"><h3>' + 'AB'[i] + ': ' + esc(v.titel) + '</h3>' + ui.lese(s, 'folgen.vorschlaege.' + i + '.text', t('erzaehlung')) + ['ort', 'zeit'].map((k) => ui.lese(s, 'folgen.vorschlaege.' + i + '.' + k, t(k))).join('') + ui.lese(s, 'folgen.vorschlaege.' + i + '.lage', t('naechsteLage')) +
             (kind ? '<a class="pill sz-klein" href="#' + (kind.beitraege.length ? 'dialog' : 'szene') + '/' + esc(kind.id) + '">' + t('wegOeffnen') + '</a>' : '<button class="pill acc sz-klein" type="button" data-weg-spielen="' + i + '">' + t('wegSpielen') + '</button>') + '</div>';
     };
     return '<div id="sz-folgen"><h3 class="caps">' + t('folgen') + '</h3>' + (f.stand !== s.beitraege.length ? '<p class="help">' + t('folgenAlt') + '</p>' : '') +
@@ -181,7 +181,7 @@ export async function klick(b, o, e) {
     } else if (b.id === 'sz-ende') beenden(id);
     else if (b.dataset.wegSpielen) {
         const i = Number(b.dataset.wegSpielen), d = M.lesen(), alt = holeSzene(d, id), v = alt.folgen.vorschlaege[i];
-        const neu = Object.assign(M.neueSzene(alt.a, alt.b), { eltern: alt.id, zweig: i, weg: 'AB'[i] + ': ' + v.titel, titel: v.titel, ort: alt.ort, lage: v.lage, laenge: alt.laenge || '' });
+        const neu = Object.assign(M.neueSzene(alt.a, alt.b), { eltern: alt.id, zweig: i, weg: 'AB'[i] + ': ' + v.titel, titel: v.titel, ort: v.ort || alt.ort, zeit: v.zeit || '', lage: v.lage, laenge: alt.laenge || '' });
         if (await ui.schreiben((dd) => { dd.szenen.push(neu); })) location.hash = 'szene/' + neu.id;
     } else if (b.id === 'sz-folgen-kopie') {
         const f = holeSzene(M.lesen(), id).folgen;

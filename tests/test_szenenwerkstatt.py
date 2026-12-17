@@ -237,7 +237,7 @@ class SzenenwerkstattTests(unittest.TestCase):
     def test_end_of_scene_narrator_two_ways_and_memory_only_within_the_line(self):
         self.ctx.grant_permissions(['clipboard-read', 'clipboard-write'])
         folgen = {'aenderung': 'Etwas ist anders.', 'erinnerung': {'a': 'ERINNERT-A', 'b': 'ERINNERT-B'},
-                  'vorschlaege': [{'titel': 'Weg eins', 'text': 'Erzählt eins.', 'lage': 'LAGE-EINS'}, {'titel': 'Weg zwei', 'text': 'Erzählt zwei.', 'lage': 'LAGE-ZWEI'}]}
+                  'vorschlaege': [{'titel': 'Weg eins', 'text': 'Erzählt eins.', 'lage': 'LAGE-EINS'}, {'titel': 'Weg zwei', 'text': 'Erzählt zwei.', 'ort': 'ORT-ZWEI', 'zeit': 'ZEIT-ZWEI', 'lage': 'LAGE-ZWEI'}]}
         anfragen = []; self._strom(['kein json', '```json\n' + json.dumps(folgen) + '\n```', 'Hallo.', 'Hallo.'], anfragen)
         self.auf()
         self.pg.evaluate("""async () => { const P = (await import('/lib/providers.js')).HeinzProviders; P.setOnlineAllowed(true); P.setKey('openrouter', 'test-schluessel');
@@ -250,7 +250,7 @@ class SzenenwerkstattTests(unittest.TestCase):
         self.assertIn('GEHEIM-A', frage); self.assertIn('GEHEIM-B', frage)
         self.pg.click('#sz-folgen-kopie'); self.assertIn('B: Weg zwei\nErzählt zwei.', self.pg.evaluate('navigator.clipboard.readText()'))
         self.pg.click('[data-weg-spielen="1"]'); self.pg.wait_for_selector('[data-pfad="a"]')
-        neu = self.daten()['szenen'][1]; self.assertEqual((neu['eltern'], neu['zweig'], neu['lage']), ('z1', 1, 'LAGE-ZWEI'))
+        neu = self.daten()['szenen'][1]; self.assertEqual((neu['eltern'], neu['zweig'], neu['lage'], neu['ort'], neu['zeit']), ('z1', 1, 'LAGE-ZWEI', 'ORT-ZWEI', 'ZEIT-ZWEI'))
         self.pg.click('a[href^="#dialog/"]'); self.pg.click('#sz-weiter'); self.pg.wait_for_selector('.sz-zug.b:not(.laeuft)')
         erste, zweite = (x['messages'][0]['content'] for x in anfragen[2:4])
         self.assertIn('ERINNERT-A', erste); self.assertNotIn('ERINNERT-B', erste); self.assertIn('ERINNERT-B', zweite); self.assertNotIn('ERINNERT-A', zweite)

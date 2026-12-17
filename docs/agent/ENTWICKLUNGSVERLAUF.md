@@ -2666,3 +2666,4 @@ Nachtrag 16.12.2026 (Handytest Bild 3): Der Prompt steht nicht mehr unter dem Bi
 ## 17.12.2026, AIUIheinz-Szenenwerkstatt: Schritt 3 (Folgen und Abzweigungen)
 - Am Handy bestätigt (Entwickler): Dialog, „Weiter“, Regie, alle Kopierwege.
 - „Szene beenden“: Erzähler (`mod/folgen.js`) liefert Änderung, je Figur eine Erinnerung und zwei Wege; alles korrigierbar, „Folgen kopieren“. „Diesen Weg spielen“ legt eine Fortsetzung an (`eltern`, `zweig`), Liste eingerückt, Erinnerungen nur entlang der Linie. Handbuch C41 ergänzt. 16 Fälle grün, nur simuliert. Offen: Romanfassung.
+- Nachgebessert nach Handytest (Erzähler läuft am Gerät): jeder Weg liefert jetzt auch Ort und Zeit; vorher wurde der alte Ort kopiert und die Zeit blieb leer.
