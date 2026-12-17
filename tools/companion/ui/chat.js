@@ -196,7 +196,7 @@ function maleVerlauf(halten) {
     const [, c] = aktiv(), box = $('cp-verlauf'), knopf = $('cp-senden'), oben = box.scrollTop, jetzt = Date.now();
     eroeffnen(c);
     const liste = c ? M.verlauf(c.id) : [], l = c && laufend[c.id], f = c && offen[c.id];
-    let h = liste.map((m, nr) => '<div class="cp-blase ' + (m.rolle === 'user' ? 'ich' : 'du') + '">' + (m.bilder || []).map((id) => '<img class="cp-bild" alt="" data-bild="' + esc(id) + '">').join('') + esc(m.text) + (m.erzeugt ? '<small>' + esc(t('bgKi') + (typeof m.kosten === 'number' ? ' · ' + (m.kostenGeschaetzt ? '~' : '') + m.kosten.toFixed(3) + ' USD' : '')) + '</small>' : '') + (m.rolle === 'user' ? '' : '<small>' + meta(m) + '</small>') + '</div>' + aktion(nr, m.rolle === 'user', c.typ !== 'selbst') + karten(c, liste, nr, jetzt)).join('') + (c ? karten(c, liste, -1, jetzt) : '');
+    let h = liste.map((m, nr) => '<div class="cp-blase ' + (m.rolle === 'user' ? 'ich' : 'du') + '">' + (m.bilder || []).map((id) => '<img class="cp-bild" alt="" data-bild="' + esc(id) + '">').join('') + esc(m.text) + (m.erzeugt ? '<small>' + esc(t('bgKi') + (typeof m.kosten === 'number' ? ' · ' + (m.kostenGeschaetzt ? '~' : '') + m.kosten.toFixed(3) + ' USD' : '') + (typeof m.seed === 'number' ? ' · Seed ' + m.seed : '')) + '</small>' : '') + (m.rolle === 'user' ? '' : '<small>' + meta(m) + '</small>') + '</div>' + aktion(nr, m.rolle === 'user', c.typ !== 'selbst') + karten(c, liste, nr, jetzt)).join('') + (c ? karten(c, liste, -1, jetzt) : '');
     // Seite verlassen, bevor die Antwort kam: die eigene Nachricht steht noch offen
     if (!l && !f && liste.length && liste[liste.length - 1].rolle === 'user') h += '<button type="button" class="pill cp-nochmal" id="cp-erneut">' + t('erneut') + '</button>';
     if (l) h += '<div class="cp-blase du laeuft">' + esc(l.text || t('tippt')) + '</div>';
@@ -289,15 +289,16 @@ async function bildMachen(id, szene, nachholen, ersatz) {
     if (!a || bgGrund(c0)) throw new Error(t(bgGrund(c0) || 'bgAus'));
     const tarn = tarnung(d0.liste.flatMap((x) => x.personen.map((p) => p.name))), ws = BP.anbieter(c0) === 'wavespeed';
     const modell = ws ? String(c0.bild.bildmodell || 'moss') : c0.bild.modell.trim(), prompt = nachholen && nachholen.prompt ? nachholen.prompt : a.prompt;
+    const fest = BP.seed(c0), seed = !ws ? null : nachholen ? nachholen.seed : fest === null ? Math.floor(Math.random() * 2147483647) : fest;
     let r;
     try {
         if (!ws) r = await P.generate('openrouter', { model: modell, prompt: tarn.verbergen(a.prompt), aspect: '3:4' });
         else if (nachholen) r = await P.generate('wavespeed', { jobId: nachholen.jobId });
-        else r = await P.generate('wavespeed', { model: modell, prompt: tarn.verbergen(a.prompt), aspect: '3:4', loras: a.lora ? [{ path: a.lora.name, scale: a.lora.staerke }] : [], seed: Math.floor(Math.random() * 2147483647) });
-    } catch (e) { if (e && e.jobId) e.nachholen = { jobId: e.jobId, szene, prompt }; throw e; }
+        else r = await P.generate('wavespeed', { model: modell, prompt: tarn.verbergen(a.prompt), aspect: '3:4', loras: a.lora ? [{ path: a.lora.name, scale: a.lora.staerke }] : [], seed });
+    } catch (e) { if (e && e.jobId) e.nachholen = { jobId: e.jobId, szene, prompt, seed }; throw e; }
     const b = r.images[0], blob = b.data ? await (await fetch('data:' + (b.mime || 'image/png') + ';base64,' + b.data)).blob() : await (await fetch(b.url)).blob();
     const bid = await B.ablegen(blob);
-    await M.verlaufSetzen(id, M.verlauf(id).concat({ rolle: 'assistant', text: '', szene, prompt, bilder: [bid], erzeugt: true, zeit: Date.now(), modell: ws ? 'wavespeed/' + modell : modell, kosten: r.cost, kostenGeschaetzt: !!r.costEstimated }));
+    await M.verlaufSetzen(id, M.verlauf(id).concat({ rolle: 'assistant', text: '', szene, prompt, bilder: [bid], erzeugt: true, zeit: Date.now(), modell: ws ? 'wavespeed/' + modell : modell, ...(typeof seed === 'number' ? { seed } : {}), kosten: r.cost, kostenGeschaetzt: !!r.costEstimated }));
 }
 async function bildErzeugen(ersatz) {
     const [, c0] = aktiv(), szene = $('cp-bg-feld').value.trim();

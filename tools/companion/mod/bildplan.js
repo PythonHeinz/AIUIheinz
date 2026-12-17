@@ -42,6 +42,11 @@ export function anfrage(c, szene) {
     return { prompt, lora: name ? { name, staerke } : null };
 }
 
+/* Fester Startwert je Person (nur WaveSpeed): leer oder keine ganze Zahl im gültigen Bereich heißt „jedes Mal neu“ (null). */
+export function seed(c) {
+    const t = String((c && c.bild && c.bild.seed) || '').trim();
+    return /^\d+$/.test(t) && Number(t) <= 2147483647 ? Number(t) : null;
+}
 /* Bilder, die die Figur heute (Ortszeit) erzeugt hat, und das Tageslimit (Standard 10). */
 export const LIMITS = ['3', '10', '30'];
 export const limit = (c) => { const n = parseInt(c && c.bild && c.bild.limit, 10); return n > 0 ? n : 10; };

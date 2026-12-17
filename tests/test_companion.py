@@ -1275,12 +1275,17 @@ class CompanionPageTests(unittest.TestCase):
         self.assertEqual(self.ws_auth[0], 'Bearer WSKEY')
         self.assertIsInstance(post['seed'], int)
         self.assertIn('~0.025 USD', pg.inner_text('#cp-verlauf'))
+        self.assertIn('Seed %d' % post['seed'], pg.inner_text('#cp-verlauf'))
+        r = pg.evaluate("""async () => { const B = await import('/tools/companion/mod/bildplan.js');
+            return ['', ' 42 ', '0', '-1', '1.5', 'abc', '2147483648'].map((seed) => B.seed({ bild: { seed } })); }""")
+        self.assertEqual(r, [None, 42, 0, None, None, None, None])
         # Foto 2 ohne LoRA: Anbieter lehnt ab, die Meldung bietet „Ergebnis nachholen“ an; der Klick holt das Bild ohne neuen Auftrag
-        pg.evaluate("async () => { const m = await import('/tools/companion/mod/daten.js'); await m.aendern((d) => { m.finde(d, 'figur1').bild.lora = ''; }); }")
+        pg.evaluate("async () => { const m = await import('/tools/companion/mod/daten.js'); await m.aendern((d) => { m.finde(d, 'figur1').bild.lora = ''; m.finde(d, 'figur1').bild.seed = '1234'; }); }")
         pg.reload(); pg.wait_for_selector('.cp-blase.du')
         pg.click('#cp-foto'); pg.fill('#cp-text', 'Und noch eins im Park?'); pg.click('#cp-senden')
         pg.wait_for_selector('#cp-nachholen', timeout=30000)
         self.assertEqual(len(self.ws_posts), 2); self.assertNotIn('loras', self.ws_posts[1])
+        self.assertEqual(self.ws_posts[1]['seed'], 1234)
         pg.click('#cp-nachholen'); pg.wait_for_function("document.querySelectorAll('.cp-bild').length === 2", timeout=30000)
         self.assertEqual(len(self.ws_posts), 2)       # nachgeholt, nichts neu bezahlt
         self.assertEqual(self.images, [])
