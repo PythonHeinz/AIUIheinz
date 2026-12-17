@@ -78,3 +78,5 @@ C9, A3
 ## Stand und Status
 
 Figuren, Dialog, Regie und Folgen am Gerät bestätigt (17.12.2026), Nummern und Hilfeseite nur simuliert getestet (Status `beta`). Eine Romanfassung mit Begleitsätzen gibt es noch nicht.
+
+Statt die Szene selbst auszufüllen, kannst du auf der Szenenseite unter „Mit anderem Modell ausfüllen“ die Anweisung kopieren. Sie enthält beide Figuren (Name, Unterzeile, Kern), was vorher geschah und den bisherigen Stand. Sag dem anderen Modell, was du vorhast, und füge seine Antwort ein; „Übernehmen“ zweimal antippen.

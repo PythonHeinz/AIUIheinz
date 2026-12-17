@@ -141,8 +141,11 @@ function folgtAuf(d, s) {
     return '<h3 class="caps">' + t('folgtAuf') + '</h3><select class="sel sz-stueck" data-pfad="eltern" aria-label="' + t('folgtAuf') + '"><option value="">' + t('neuerAnfang') + '</option>' +
         moeglich.map((x) => '<option value="' + esc(x.id) + '"' + (x.id === s.eltern ? ' selected' : '') + '>' + esc(nr.get(x.id).nr + ' · ' + titel(d, x)) + '</option>').join('') + '</select><small class="help">' + t('folgtAufH') + '</small>';
 }
+/* Anweisung für ein anderes Modell und das Feld für dessen Antwort; die Knöpfe bedient figuren.js wie im Figurenblatt */
+const vonAussen = () => '<h3 class="caps">' + t('aussen') + '</h3><small class="help">' + t('aussenH') + '</small><button class="pill sz-klein" type="button" id="sz-anweisung">' + t('einfKopie') + '</button>' +
+    '<textarea class="inp sz-json" rows="2" id="sz-json" aria-label="' + t('einfFeld') + '" placeholder="' + t('einfFeld') + '"></textarea><button class="pill sz-klein" type="button" id="sz-ablage">' + t('einfAblage') + '</button> <button class="pill sz-klein" type="button" id="sz-uebernehmen">' + t('einfOk') + '</button><small class="help" id="sz-einf-stand"></small>';
 export function vorbereiten(d, s) {
-    return wegzeile(d, s) + folgtAuf(d, s) + figurWahl(d, s, 'a') + figurWahl(d, s, 'b') + '<h3 class="caps">' + t('szeneL') + '</h3>' +
+    return wegzeile(d, s) + folgtAuf(d, s) + figurWahl(d, s, 'a') + figurWahl(d, s, 'b') + vonAussen() + '<h3 class="caps">' + t('szeneL') + '</h3>' +
         ui.lese(s, 'titel', t('titelSzene')) + ui.lese(s, 'ort', t('ort')) + ui.lese(s, 'zeit', t('zeit')) + ui.lese(s, 'lage', t('lage'), t('lageH')) +
         '<h3 class="caps">' + t('beitrag') + '</h3><select class="sel sz-stueck" data-pfad="laenge" aria-label="' + t('beitrag') + '">' + ['', 'kurz', 'mittel', 'lang'].map((x) => '<option value="' + x + '"' + (x === (s.laenge || '') ? ' selected' : '') + '>' + t('l_' + (x || 'figur')) + '</option>').join('') + '</select>' +
         (s.a === s.b ? '<p class="help">' + t('gleich') + '</p>' : '<a class="pill acc sz-plus" href="#dialog/' + esc(s.id) + '">' + t('dialogAuf') + '</a> ') +

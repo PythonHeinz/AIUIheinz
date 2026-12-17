@@ -42,7 +42,7 @@ export function kopf(d) {
     const offen = d.figuren.filter(unfertig).length;
     return '<input class="sel sz-finden" id="sz-finden" type="search" value="' + esc(suche) + '" placeholder="' + t('finden') + '" aria-label="' + t('finden') + '">' +
         '<div class="sz-gruppen' + (wahl ? ' gewaehlt' : '') + '">' + G.GRUPPEN.map((g) => pille(g.id, G.gruppenName(d, g.id, lang()), g.farbe)).join('') + '</div>' +
-        '<div class="sz-gruppenrest">' + pille('', t('alleGruppen')) + pille(G.OHNE_GRUPPE, t('ohneGruppe')) + '</div>' +
+        '<div class="sz-gruppenrest">' + pille('', t('alleGruppen')) + pille(G.OHNE_GRUPPE, t('ohneGruppe')) + geschlechtKnopf(d) + '</div>' +
         (wahl && wahl !== G.OHNE_GRUPPE ? '<button class="pill sz-klein" type="button" data-edit="@gruppe" data-label="' + esc(t('gruppeName')) + '">' + t('umbenennen') + '</button> ' : '') +
         (offen ? '<button class="pill sz-klein" type="button" id="sz-vorschlagen"' + (laeuft ? ' disabled' : '') + '>' + (laeuft ? t('vorschlagLaeuft') : t('vorschlagen', { n: offen })) + '</button>' : '') +
         (meldung ? '<p class="help" id="sz-gruppen-meldung">' + esc(meldung) + '</p>' : '');

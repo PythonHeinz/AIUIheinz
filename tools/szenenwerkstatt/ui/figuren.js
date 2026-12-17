@@ -3,6 +3,7 @@
 import { t } from './i18n.js';
 import * as M from '../mod/daten.js';
 import * as V from '../mod/vorlage.js';
+import * as S from '../mod/szenenvorlage.js';
 import { merkeWeg } from '../mod/folgen.js';
 import * as Z from './szenen.js';
 import { hilfe } from './hilfe.js';
@@ -98,7 +99,7 @@ function liste(d) {
     const figuren = Gr.filtern(d, d.figuren).filter((f) => !wahl || (wahl === M.OHNE_STUECK ? !d.stuecke.some((s) => s.besetzung.includes(f.id)) : stueck(d, wahl).besetzung.includes(f.id)));
     const filter = d.stuecke.length ? '<select class="sel sz-stueck" id="sz-filter" aria-label="' + t('stueck') + '"><option value="">' + t('alle') + '</option><option value="' + M.OHNE_STUECK + '"' + (wahl === M.OHNE_STUECK ? ' selected' : '') + '>' + t('ohneStueck') + '</option>' + d.stuecke.map((s) => '<option value="' + esc(s.id) + '"' + (s.id === wahl ? ' selected' : '') + '>' + esc(s.name) + '</option>').join('') + '</select>' : '';
     const neu = '<button class="sz-neu" type="button" id="sz-neu" aria-label="' + t('neu') + '" title="' + t('neu') + '"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M19 7v6M16 10h6"/></svg></button>';
-    return '<div class="sz-oben">' + filter + Gr.geschlechtKnopf(d) + neu + '</div>' + Gr.kopf(d) + (figuren.length ? figuren.map((f) => {
+    return '<div class="sz-oben">' + filter + neu + '</div>' + Gr.kopf(d) + (figuren.length ? figuren.map((f) => {
         const in_ = stueckNamen(d, f.id);
         return '<a class="sz-figur"' + (Gr.verborgen(f) ? ' hidden' : '') + ' data-suche="' + esc(Gr.sucheText(f)) + '" href="#figur/' + esc(f.id) + '" style="--mc:' + M.farbe(d, f.id) + '"><span class="sz-kappe">' + esc((f.name || '?').trim().charAt(0).toUpperCase() || '?') + '</span><span class="tx"><b>' + esc(f.name) + '</b>' + (in_ ? '<em class="sz-heimat">' + esc(in_) + '</em>' : '') + '<small>' + esc(f.unterzeile || f.felder.kern || t('ohneKern')) + '</small></span><svg class="i sm"><use href="/lib/icons.svg#i-chev-r"/></svg></a>';
     }).join('') : '<p class="help">' + t(d.figuren.length && (d.einstellungen.gruppe || d.einstellungen.geschlecht) ? 'leerGruppe' : wahl ? 'leerStueck' : 'leer') + '</p>');
@@ -111,6 +112,7 @@ function modelleSeite(d) {
 
 function male() {
     const o = ort(), d = M.lesen();
+    $('sz-haupt').classList.remove('sz-register');
     if (o.seite === 'figur') {
         const f = M.finde(d, o.id);
         $('sz-haupt').innerHTML = '<a class="pill" href="#figuren">‹ ' + t('zurueck') + '</a><b class="sz-wer" style="color:' + M.farbe(d, f.id) + '">' + esc(f.name) + '</b>';
@@ -126,6 +128,7 @@ function male() {
         $('sz-haupt').innerHTML = '<a class="pill" href="#stuecke">‹ ' + t('tStuecke') + '</a><b class="sz-wer">' + esc(stueck(d, o.id).name) + '</b>';
         $('sz-inhalt').innerHTML = Z.stueckSeite(d, stueck(d, o.id));
     } else {
+        $('sz-haupt').classList.add('sz-register');
         $('sz-haupt').innerHTML = [['stuecke', 'tStuecke'], ['figuren', 'tFiguren'], ['modelle', 'tModelle']].map(([s, k]) => '<button type="button" role="tab" aria-selected="' + (s === o.seite) + '" class="' + (s === o.seite ? 'an' : '') + '" data-seite="' + s + '">' + t(k) + '</button>').join('') + '<a class="sz-frage" href="#hilfe" aria-label="' + t('hilfeT') + '">?</a>';
         $('sz-inhalt').innerHTML = o.seite === 'modelle' ? modelleSeite(d) : o.seite === 'figuren' ? liste(d) : Z.stuecke(d);
     }
@@ -250,16 +253,16 @@ document.querySelector('.sz').addEventListener('click', async (e) => {
     else if (b.dataset.raus) { await schreiben((d) => { const s = stueck(d, o.id); s.besetzung = s.besetzung.filter((x) => x !== b.dataset.raus); }); nachziehen(); }
     else if (b.dataset.neu) { await schreiben((d) => { M.finde(d, o.id)[b.dataset.neu].push(NEU[b.dataset.neu]()); }); nachziehen(); }
     else if (b.dataset.weg) { if (!sicher(b, t('sicher'))) return; await schreiben((d) => { M.finde(d, o.id)[b.dataset.weg].splice(Number(b.dataset.i), 1); }); nachziehen(); }
-    else if (b.id === 'sz-anweisung') await kopieren(b, V.ANWEISUNG[Heinz.lang] || V.ANWEISUNG.en, t('einfKopiert'));
+    else if (b.id === 'sz-anweisung') await kopieren(b, o.seite === 'szene' ? S.anweisung(M.lesen(), ziel(M.lesen()), Heinz.lang) : V.ANWEISUNG[Heinz.lang] || V.ANWEISUNG.en, t('einfKopiert'));
     else if (b.id === 'sz-ausgeben') { const s = V.ausgeben(M.finde(M.lesen(), o.id)); await kopieren(b, s, t('ausKopiert', { n: s.length })); }
     else if (b.id === 'sz-ablage') {
         try { $('sz-json').value = await navigator.clipboard.readText(); neuerText(); } catch (er) { $('sz-einf-stand').textContent = t('einfKeinZugriff'); }
     }
-    else if (b.id === 'sz-uebernehmen') {
-        const j = V.lese($('sz-json').value);
+    else if (b.id === 'sz-uebernehmen') {      // Figurenblatt oder Szene, je nach Seite
+        const szene = o.seite === 'szene', j = (szene ? S : V).lese($('sz-json').value);
         if (!j) { $('sz-einf-stand').textContent = t('einfFehler'); return; }
-        if (!b.dataset.sicher) { b.dataset.sicher = '1'; b.textContent = t('einfSicher', { n: M.finde(M.lesen(), o.id).name }); return; }
-        if (!await schreiben((d) => { V.uebernehmen(M.finde(d, o.id), j); })) return;
+        if (!b.dataset.sicher) { b.dataset.sicher = '1'; b.textContent = t('einfSicher', { n: szene ? t('dieSzene') : M.finde(M.lesen(), o.id).name }); return; }
+        if (!await schreiben((d) => { (szene ? S : V).uebernehmen(objekt(d, o.seite, o.id), j); })) return;
         nachziehen(); $('sz-einf-stand').textContent = t(j.unvollstaendig ? 'einfTeil' : 'einfFertig');
     }
     else if (b.id === 'sz-loeschen') {

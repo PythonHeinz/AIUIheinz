@@ -327,6 +327,20 @@ class SzenenwerkstattTests(unittest.TestCase):
         for zeichen, wer in (('♀', ['Testfigur Anna']), ('♂', ['Testfigur Ben']), ('⚥', ['Testfigur Anna', 'Testfigur Ben'])):
             self.pg.click('#sz-geschlecht'); self.pg.wait_for_selector('#sz-geschlecht:has-text("%s")' % zeichen); self.assertEqual(sichtbar(), wer)
 
+    def test_a_scene_is_filled_from_another_models_answer_and_tabs_mark_the_page(self):
+        self.auf()
+        sid = self.pg.evaluate("""async () => { const M = await import('/tools/szenenwerkstatt/mod/daten.js'); let id;
+            await M.aendern((d) => { const st = M.neuesStueck('Testgeschichte'); d.stuecke.push(st); const a = M.neueFigur('Testfigur Anna'), b = M.neueFigur('Testfigur Ben'); a.felder.kern = 'Erfundener Kern A'; d.figuren.push(a, b);
+                const s = Object.assign(M.neueSzene(a.id, b.id), { stueck: st.id }); d.szenen.push(s); id = s.id; }); return id; }""")
+        self.pg.evaluate("location.hash = 'figuren'"); self.pg.wait_for_selector('#sz-haupt.sz-register [data-seite="figuren"].an')
+        text = self.pg.evaluate("""async (id) => { const M = await import('/tools/szenenwerkstatt/mod/daten.js'), S = await import('/tools/szenenwerkstatt/mod/szenenvorlage.js'), d = M.lesen(); return S.anweisung(d, d.szenen.find((s) => s.id === id), 'de'); }""", sid)
+        self.assertIn('Testfigur Anna', text); self.assertIn('Erfundener Kern A', text); self.assertIn('"will_b"', text)
+        self.pg.evaluate("id => { location.hash = 'szene/' + id; }", sid); self.pg.wait_for_selector('#sz-json')
+        self.pg.fill('#sz-json', 'Gern:\n```json\n' + json.dumps({'titel': 'Am Fluss', 'ort': 'Brücke', 'zeit': '', 'lage': 'Es regnet.', 'will_a': 'Ein Geständnis', 'laenge': 'kurz'}) + '\n```')
+        self.pg.click('#sz-uebernehmen'); self.pg.click('#sz-uebernehmen'); self.pg.wait_for_selector('.sz-lese:has-text("Am Fluss")')
+        s = self.daten()['szenen'][0]
+        self.assertEqual((s['titel'], s['ort'], s['zeit'], s['heute'], s['laenge']), ('Am Fluss', 'Brücke', '', {'a': 'Ein Geständnis', 'b': ''}, 'kurz'))
+
     def test_stop_and_refused_requests_add_nothing(self):
         self.auf()
         self.pg.evaluate("""async () => { const P = (await import('/lib/providers.js')).HeinzProviders; P.setOnlineAllowed(true); P.setKey('openrouter', 'test-schluessel');

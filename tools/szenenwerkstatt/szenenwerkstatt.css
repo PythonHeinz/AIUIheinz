@@ -62,18 +62,18 @@
 #sz-umfang { width: 100%; }
 .sz-druck { position: fixed; width: 1px; height: 1px; left: -10px; border: 0; }
 .sz-finden { width: 100%; box-sizing: border-box; min-height: 44px; margin-top: 8px; padding: 0 12px; border: 1px solid var(--ol); border-radius: 12px; background: var(--card); color: inherit; font: inherit; }
-.sz-gruppen { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 10px 0 6px; }
-.sz-gruppenrest { display: flex; gap: 6px; margin-bottom: 8px; }
-.sz-gruppen .pill { margin: 0; min-width: 0; justify-content: center; text-align: center; line-height: 1.2; }
+.sz-gruppen { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin: 8px 0 6px; }
+.sz-gruppenrest { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
+.sz-gruppenrest .pill { margin: 0; }
+.sz-gruppen .pill { margin: 0; min-width: 0; justify-content: center; text-align: center; line-height: 1.15; min-height: 28px; padding: 3px 6px; font-size: .72rem; }
 .sz-gruppen .sz-gfarbe { background: var(--mc); border-color: var(--mc); color: #111; }
 .sz-gruppen.gewaehlt .sz-gfarbe:not(.an) { opacity: .4; }
 .sz-gruppen .sz-gfarbe.an { outline: 3px solid var(--txt); outline-offset: -3px; }
 .sz-gruppenrest .pill.an { background: var(--pri); border-color: var(--pri); color: var(--bg); }
 .sz-oben { display: flex; align-items: center; gap: 8px; }
 .sz-oben > select { flex: 1; min-width: 0; margin: 0; }
-.sz-rund { flex: none; margin-left: auto; width: 48px; height: 48px; border: 1px solid var(--ol); border-radius: 50%; background: var(--card); color: var(--txt); font-size: 22px; line-height: 1; }
+.sz-rund { flex: none; width: 40px; height: 40px; padding: 0; border: 1px solid var(--ol); border-radius: 50%; background: var(--card); color: var(--txt); font-size: 20px; line-height: 1; }
 .sz-rund.an { background: var(--pri); border-color: var(--pri); color: var(--bg); }
-.sz-rund + .sz-neu { margin-left: 0; }
 .sz-neu { flex: none; margin-left: auto; width: 48px; height: 48px; border: 0; border-radius: 50%; background: var(--pri); color: var(--bg); display: grid; place-items: center; }
 .sz-neu svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .sz-gruppenfeld { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
@@ -120,3 +120,8 @@
 .sz-eintrag.an { color: var(--pri); font-weight: 700; }
 .sz-temp { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; }
 .sz-temp .sel { flex: 0 1 60%; min-width: 0; }
+/* Hauptrubriken als Register: die offene Seite hängt mit dem Inhalt zusammen */
+#sz-haupt.sz-register { flex-wrap: nowrap; align-items: flex-end; gap: 4px; border-bottom: 1px solid var(--ol); }
+#sz-haupt.sz-register button { margin-bottom: -1px; padding: 10px 16px; border: 1px solid var(--line); border-bottom-color: var(--ol); border-radius: 12px 12px 0 0; background: none; color: var(--sub); font-size: .9rem; }
+#sz-haupt.sz-register button.an { border-color: var(--ol); border-top: 3px solid var(--pri); border-bottom-color: var(--bg); background: var(--bg); color: var(--txt); font-weight: 700; }
+#sz-haupt.sz-register .sz-frage { align-self: center; margin-bottom: 4px; }
