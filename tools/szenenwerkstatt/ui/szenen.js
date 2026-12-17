@@ -35,6 +35,7 @@ function figurWahl(d, s, seite) {
 export function vorbereiten(d, s) {
     return figurWahl(d, s, 'a') + figurWahl(d, s, 'b') + '<h3 class="caps">' + t('szeneL') + '</h3>' +
         ui.lese(s, 'titel', t('titelSzene')) + ui.lese(s, 'ort', t('ort')) + ui.lese(s, 'zeit', t('zeit')) + ui.lese(s, 'lage', t('lage'), t('lageH')) +
+        '<h3 class="caps">' + t('beitrag') + '</h3><select class="sel sz-stueck" data-pfad="laenge" aria-label="' + t('beitrag') + '">' + ['', 'kurz', 'mittel', 'lang'].map((x) => '<option value="' + x + '"' + (x === (s.laenge || '') ? ' selected' : '') + '>' + t('l_' + (x || 'figur')) + '</option>').join('') + '</select>' +
         (s.a === s.b ? '<p class="help">' + t('gleich') + '</p>' : '<a class="pill acc sz-plus" href="#dialog/' + esc(s.id) + '">' + t('dialogAuf') + '</a> ') +
         '<button class="pill danger sz-plus" type="button" id="sz-szene-weg">' + t('szeneWeg') + '</button>';
 }
@@ -75,7 +76,9 @@ async function erzeugen(mein, id, seite, index) {
     const d = M.lesen(), s = holeSzene(d, id), ersetzt = index !== undefined;
     const { vermittler, model } = M.teileModell(M.modellVon(d, s[seite]));
     if (!model) throw Object.assign(new Error('modell'), { art: 'modell' });
+    const temperature = M.temperaturVon(d, s[seite]);
     const teil = d.einstellungen.zdr ? { model, provider: { zdr: true } } : { model };
+    if (temperature !== undefined) teil.temperature = temperature;
     Object.assign(mein, { seite, text: '' });
     male(!ersetzt);
     const messages = D.nachrichten(d, s, seite, ersetzt ? index : s.beitraege.length, lang());
@@ -84,10 +87,10 @@ async function erzeugen(mein, id, seite, index) {
         const el = $('sz-strom');
         if (el && lauf === mein) { const amEnde = window.innerHeight + window.scrollY >= document.body.scrollHeight - 80; el.innerHTML = inhaltHtml(x); if (amEnde) window.scrollTo(0, document.body.scrollHeight); }
     };
-    const text = vermittler === 'google' ? await sendenGoogle(P, model, messages, zeigen, mein.ab.signal) : await senden(P, teil, messages, zeigen, mein.ab.signal);
+    const text = vermittler === 'google' ? await sendenGoogle(P, model, messages, zeigen, mein.ab.signal, temperature) : await senden(P, teil, messages, zeigen, mein.ab.signal);
     if (lauf !== mein) return false;
     await ui.schreiben((dd) => {
-        const ss = holeSzene(dd, id), b = { wer: seite, text: D.saeubern(text, D.nameVon(dd, ss, seite)), modell: model + ' (' + M.VERMITTLER[vermittler] + ')' };
+        const ss = holeSzene(dd, id), b = { wer: seite, text: D.saeubern(text, D.nameVon(dd, ss, seite)), modell: model + ' (' + M.VERMITTLER[vermittler] + (temperature === undefined ? '' : ', T ' + temperature.toFixed(1)) + ')' };
         ss.sprache = lang(); ss.namen = { a: D.nameVon(dd, ss, 'a'), b: D.nameVon(dd, ss, 'b') };
         if (ersetzt) ss.beitraege[index] = b; else ss.beitraege.push(b);
     });

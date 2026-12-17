@@ -28,7 +28,7 @@ Für Romanszenen. Die Figuren kennen nur ihren eigenen Bogen und das, was in der
 
 1. Öffne `Hub › Werkzeuge › Szenenwerkstatt`. Unter „Figuren“ legst du mit „Neue Figur“ Figuren an. Mit „Anweisung kopieren“ kann dir ein anderes Modell beim Ausfüllen helfen; „Person kopieren“ gibt die Figur als Text aus.
 2. „Neues Stück“ fasst die Figuren einer Geschichte zusammen. Die Zuordnung steht im Figurenblatt unter „Stück“.
-3. Reiter „Szenen“, „Neue Szene“. Wähle Figur A und B, auch aus verschiedenen Stücken. Trage Ort, Zeit und Ausgangslage ein, je Figur „Will heute“ (nur diese Figur weiß es).
+3. Reiter „Szenen“, „Neue Szene“. Wähle Figur A und B, auch aus verschiedenen Stücken. Trage Ort, Zeit und Ausgangslage ein, je Figur „Will heute“ (nur diese Figur weiß es). Unter „Beitragslänge“ kannst du für die Szene kurz, mittel oder lang vorgeben; das geht dann vor dem Regler „Länge“ der Figuren. Unter „Modelle“ und im Figurenblatt unter „Modell“ stellst du die Temperatur ein.
 4. „Dialog öffnen“, dann „Dialog starten“ (danach heißt der Knopf „Weiter“). Die Regie ist freiwillig. Eine Runde heißt: beide sprechen einmal. Die Zahl der Runden wählst du daneben. „Halt“ bricht ab, der angefangene Beitrag wird verworfen.
 5. Regie: Schreibe ins Regiefeld, was geschieht, wähle „an beide“ oder nur eine Figur und tippe „Einwerfen“. Dann „Weiter“.
 6. Tippe auf einen Beitrag: „Bearbeiten“, „Neu erzeugen“, „Kopieren“ oder „Entfernen“ (zweimal tippen).

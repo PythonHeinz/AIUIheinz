@@ -196,6 +196,23 @@ class SzenenwerkstattTests(unittest.TestCase):
         self.pg.click('[data-modell="%s"]' % pfad); self.pg.fill('#sz-suche', suche); self.pg.click('[data-wert="%s"]' % wert)
         self.pg.wait_for_selector('#sz-wahl', state='hidden'); self.pg.wait_for_selector('[data-modell="%s"] .pv:not(.leer)' % pfad)
 
+    def test_scene_length_and_temperature_reach_the_request(self):
+        anfragen = []; self._strom(['Eins.', 'Zwei.'], anfragen)
+        self.auf()
+        self.pg.evaluate("""async () => { const P = (await import('/lib/providers.js')).HeinzProviders; P.setOnlineAllowed(true); P.setKey('openrouter', 'test-schluessel');
+            const M = await import('/tools/szenenwerkstatt/mod/daten.js'); await M.aendern((d) => { d.einstellungen.modell = 'test/standard';
+                d.figuren.push(M.neueFigur('Testfigur Anna'), M.neueFigur('Testfigur Ben')); d.figuren.forEach((f) => { f.regler.find((r) => r.key === 'laenge').saetze[2] = 'FIGURLAENGE'; });
+                const s = M.neueSzene(d.figuren[0].id, d.figuren[1].id); s.id = 'z1'; d.szenen.push(s); }); }""")
+        self.pg.click('[data-seite="modelle"]'); self.pg.select_option('select[data-pfad="temperatur"]', '0.9')
+        self.pg.evaluate("""async () => { const M = await import('/tools/szenenwerkstatt/mod/daten.js'); location.hash = 'figur/' + M.lesen().figuren[1].id + '/tModell'; }""")
+        self.pg.select_option('select[data-pfad="temperatur"]', '0.3'); self.pg.wait_for_timeout(200)
+        self.pg.evaluate("location.hash = 'szene/z1'"); self.pg.select_option('select[data-pfad="laenge"]', 'kurz'); self.pg.wait_for_timeout(200)
+        self.pg.evaluate("location.hash = 'dialog/z1'"); self.pg.select_option('#sz-runden', '1'); self.pg.click('#sz-weiter')
+        self.pg.wait_for_selector('.sz-zug.b:not(.laeuft)')
+        self.assertEqual([x['temperature'] for x in anfragen], [0.9, 0.3])
+        system = anfragen[0]['messages'][0]['content']
+        self.assertIn('höchstens zwei Sätze' if 'Länge:' in system else 'two sentences at most', system); self.assertNotIn('FIGURLAENGE', system)
+
     def test_back_gesture_leaves_editor_then_character(self):
         self.auf(); self.pg.click('#sz-neu'); self.pg.click('[data-edit="felder.kern"]')
         self.pg.go_back(); self.pg.wait_for_selector('#sz-editor', state='hidden'); self.pg.wait_for_selector('[data-edit="felder.kern"]')

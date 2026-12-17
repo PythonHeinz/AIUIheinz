@@ -42,6 +42,11 @@ function modellFeld(o, pfad, label, hilfe, leerText) {
     const jetzt = holen(o, pfad) || '';
     return '<button type="button" class="sz-lese" data-modell="' + pfad + '" data-label="' + esc(label) + '" data-leer="' + esc(leerText) + '">' + kopf(label, hilfe) + '<span class="pv' + (jetzt ? '' : ' leer') + '">' + esc(jetzt ? anzeige(jetzt) : leerText) + '</span><svg class="i sm"><use href="/lib/icons.svg#i-chev-r"/></svg></button>';
 }
+function temperaturFeld(o, pfad, leerText) {
+    const jetzt = holen(o, pfad) || '';
+    return '<label class="sz-temp"><span>' + t('temperatur') + '</span><select class="sel" data-pfad="' + pfad + '"><option value="">' + esc(leerText) + '</option>' +
+        M.TEMPERATUREN.map((x) => '<option value="' + x + '"' + (x === jetzt ? ' selected' : '') + '>' + x + '</option>').join('') + '</select></label>';
+}
 function zugang() {
     const wer = gewaehlt(), online = P.onlineAllowed(), key = P.getKey(wer), name = M.VERMITTLER[wer];
     return (online ? '' : '<div class="notice warn"><span>' + t('online') + ' <small>' + t('onlineH') + '</small><br><button class="pill acc" type="button" id="sz-online">' + t('onlineAn') + '</button></span></div>') +
@@ -73,7 +78,7 @@ const BLATT = {
     tLeute: (d, f) => '<small class="help">' + t('leuteH') + '</small>' + f.personen.map((p, i) => karte(lese(f, 'personen.' + i + '.name', t('name')) + lese(f, 'personen.' + i + '.rolle', t('rolle')) + lese(f, 'personen.' + i + '.notiz', t('notiz')), 'personen', i)).join('') + plus('personen', t('leuteNeu')),
     tRegler: (d, f) => '<small class="help">' + t('satzH') + '</small>' + f.regler.map((r, i) => '<div class="slidercard"><div class="sc-top"><b>' + t('r_' + r.key) + '</b><output>' + t('stufe', { n: r.stufe }) + '</output></div>' +
         '<div class="sz-regler"><input type="range" min="1" max="5" step="1" value="' + r.stufe + '" aria-label="' + t('r_' + r.key) + '" data-pfad="regler.' + i + '.stufe"></div>' + stufen(f, r, i) + '</div>').join(''),
-    tModell: (d, f) => modellFeld(f, 'modell', t('figModell'), t('figModellH', { m: esc(d.einstellungen.modell || t('keines')) }), t('standard')) + zugang()
+    tModell: (d, f) => modellFeld(f, 'modell', t('figModell'), t('figModellH', { m: esc(d.einstellungen.modell || t('keines')) }), t('standard')) + temperaturFeld(f, 'temperatur', t('wieStandard')) + '<small class="help">' + t('temperaturH') + '</small>' + zugang()
 };
 
 function liste(d) {
@@ -89,7 +94,7 @@ function liste(d) {
 }
 function modelleSeite(d) {
     const e = d.einstellungen;
-    return modellFeld(e, 'modell', t('modell'), t('modellH'), t('keines')) + modellFeld(e, 'erzaehler', t('erzaehler'), t('erzaehlerH'), t('standard')) +
+    return modellFeld(e, 'modell', t('modell'), t('modellH'), t('keines')) + temperaturFeld(e, 'temperatur', t('vorgabe')) + modellFeld(e, 'erzaehler', t('erzaehler'), t('erzaehlerH'), t('standard')) + temperaturFeld(e, 'temperaturErzaehler', t('wieStandard')) + '<small class="help">' + t('temperaturH') + '</small>' +
         schalter(e, 'zdr', t('zdr')) + '<small class="help">' + t('zdrH') + '</small>' + zugang();
 }
 

@@ -59,6 +59,14 @@ export const farbe = (d, id) => FARBEN[Math.max(0, d.figuren.findIndex((f) => f.
 export const VERMITTLER = { openrouter: 'OpenRouter', google: 'Google' };
 export const teileModell = (m) => (String(m || '').startsWith('google:') ? { vermittler: 'google', model: m.slice(7) } : { vermittler: 'openrouter', model: String(m || '') });
 
+/* Temperatur: '' = nichts mitsenden (Vorgabe des Modells). Eine Figur ohne eigenen Wert nimmt den Standardwert. */
+export const TEMPERATUREN = Array.from({ length: 21 }, (x, i) => (i / 10).toFixed(1));
+export function temperaturVon(d, wer) {
+    const eigen = wer === 'erzaehler' ? d.einstellungen.temperaturErzaehler : (finde(d, wer) || {}).temperatur;
+    const t = eigen || d.einstellungen.temperatur;
+    return t ? Number(t) : undefined;
+}
+
 /* Welches Modell spricht: eigenes der Figur bzw. des Erzählers, sonst das Standardmodell. */
 export function modellVon(d, wer) {
     const eigen = wer === 'erzaehler' ? d.einstellungen.erzaehler : (finde(d, wer) || {}).modell;
