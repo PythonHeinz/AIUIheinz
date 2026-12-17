@@ -559,6 +559,21 @@ class SzenenwerkstattTests(unittest.TestCase):
         self.pg.click('#sz-aufnehmen'); self.assertEqual(self.pg.locator('[data-figur]:disabled').count(), 2); self.assertIn('Already in', self.pg.inner_text('#sz-fliste'))
         self.pg.go_back(); self.pg.wait_for_selector('#sz-fblatt', state='hidden'); self.pg.wait_for_selector('#sz-menue')
 
+    def test_missing_memory_is_shown_and_fetched_on_tap_only(self):
+        folgen = {'aenderung': 'Anders.', 'erinnerung': {'a': 'ERINNERT-A', 'b': 'ERINNERT-B'}, 'vorschlaege': [{'titel': 'x', 'text': 'y', 'lage': 'z'}, {'titel': 'u', 'text': 'v', 'lage': 'w'}]}
+        anfragen = []; self._strom([json.dumps(folgen)], anfragen)
+        self.auf()
+        self.pg.evaluate("""async () => { const P = (await import('/lib/providers.js')).HeinzProviders; P.setOnlineAllowed(true); P.setKey('openrouter', 'test-schluessel');
+            const M = await import('/tools/szenenwerkstatt/mod/daten.js'); await M.aendern((d) => { d.einstellungen.modell = 'test/standard';
+                d.figuren.push(M.neueFigur('Testfigur Anna'), M.neueFigur('Testfigur Ben')); d.stuecke.push({ id: 's9', name: 'Probe', besetzung: d.figuren.map((f) => f.id) });
+                const s = M.neueSzene(d.figuren[0].id, d.figuren[1].id); Object.assign(s, { id: 'z1', stueck: 's9', beitraege: [{ wer: 'a', text: 'Eins.' }] });
+                const k = M.neueSzene(s.a, s.b); Object.assign(k, { id: 'z2', stueck: 's9', eltern: 'z1', zweig: -1 }); d.szenen.push(s, k); }); }""")
+        self.pg.evaluate("location.hash = 'stueck/s9'"); self.pg.wait_for_selector('.sz-luecke:has-text("no memory yet")')
+        self.pg.evaluate("location.hash = 'szene/z2'"); self.pg.wait_for_selector('[data-erinnern="z1"]'); self.assertEqual(anfragen, [])
+        self.pg.click('[data-erinnern="z1"]'); self.pg.wait_for_selector('[data-erinnern]', state='detached')
+        self.assertEqual(len(anfragen), 1); z1 = self.daten()['szenen'][0]; self.assertEqual(z1['folgen']['erinnerung'][z1['a']], 'ERINNERT-A')
+        self.pg.evaluate("location.hash = 'stueck/s9'"); self.pg.wait_for_selector('.sz-kapitel'); self.assertEqual(self.pg.locator('.sz-luecke').count(), 0)
+
     def regie(self, text):
         self.pg.click('#sz-regie'); self.pg.fill('#sz-ed-text', text); self.pg.click('#sz-ed-ok'); self.pg.wait_for_selector('#sz-editor', state='hidden')
         self.pg.wait_for_selector('#sz-regie:not(.leer)')

@@ -193,3 +193,4 @@
 .sz-tarnzeile h3 { margin: 0; font-size: 1rem; }
 .sz-tarnzeile .sw { margin-left: auto; }
 .sz-tarnzeile .sz-info[open] { order: 3; }
+.sz-luecke { display: block; font-style: normal; font-size: .72rem; color: var(--orange); }

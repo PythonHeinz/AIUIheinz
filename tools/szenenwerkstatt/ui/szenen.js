@@ -27,12 +27,30 @@ const titel = (d, s) => s.titel || D.nameVon(d, s, 'a') + ' & ' + D.nameVon(d, s
 const kapitel = (d, st, k) => {
     const s = k.s, n = s.beitraege.filter((b) => b.wer !== 'regie').length;
     const wege = k.wege.length > 1 ? '<span class="sz-wege">' + k.wege.map((w) => '<button type="button" class="' + (w.an ? 'an' : w.id ? '' : 'offen') + '" aria-pressed="' + w.an + '" aria-label="' + esc(t(w.id ? 'wegWahl' : 'wegOffen', { n: k.kap, b: w.b })) + '" data-wahl="' + esc(k.vor) + '" data-nach="' + esc(w.id) + '">' + w.b + '</button>').join('') + '</span>' : '';
-    return '<div class="sz-kapitel"><a class="sz-figur" href="#' + (s.beitraege.length ? 'dialog' : 'szene') + '/' + esc(s.id) + '" style="--mc:' + M.farbe(d, s.a) + '"><span class="sz-kappe sz-nr">' + k.kap + '</span><span class="tx"><b>' + esc(titel(d, s)) + '</b><small>' + esc([n ? t(n === 1 ? 'beitrag1' : 'beitraegeN', { n }) : t('ungespielt'), s.ort || s.lage].filter(Boolean).join(' · ')) + '</small></span></a>' + wege + '</div>';
+    const luecke = n && !s.folgen ? 'ohneErinnerung' : s.folgen && s.folgen.stand !== s.beitraege.length ? 'erinnerungAlt' : '';
+    return '<div class="sz-kapitel"><a class="sz-figur" href="#' + (s.beitraege.length ? 'dialog' : 'szene') + '/' + esc(s.id) + '" style="--mc:' + M.farbe(d, s.a) + '"><span class="sz-kappe sz-nr">' + k.kap + '</span><span class="tx"><b>' + esc(titel(d, s)) + '</b><small>' + esc([n ? t(n === 1 ? 'beitrag1' : 'beitraegeN', { n }) : t('ungespielt'), s.ort || s.lage].filter(Boolean).join(' · ')) + '</small>' + (luecke ? '<em class="sz-luecke">' + t(luecke) + '</em>' : '') + '</span></a>' + wege + '</div>';
 };
 /* Wegzeile über einer Szene: die Vorgänger antippbar; bei langen Wegen der Anfang und die letzten drei */
 export function wegzeile(d, s) {
     const nr = F.nummern(d, s.stueck), weg = F.linie(d, s), kurz = weg.length > 4 ? [weg[0], null].concat(weg.slice(-3)) : weg;
-    return '<nav class="sz-weg" aria-label="' + t('wegL') + '">' + kurz.map((v) => (v ? '<a href="#' + (v.beitraege.length ? 'dialog' : 'szene') + '/' + esc(v.id) + '">' + nr.get(v.id).nr + '</a>' : '<span>…</span>') + '<span>→</span>').join('') + '<b>' + nr.get(s.id).nr + '</b><span>' + esc(titel(d, s)) + '</span></nav>';
+    return '<nav class="sz-weg" aria-label="' + t('wegL') + '">' + kurz.map((v) => (v ? '<a href="#' + (v.beitraege.length ? 'dialog' : 'szene') + '/' + esc(v.id) + '">' + nr.get(v.id).nr + '</a>' : '<span>…</span>') + '<span>→</span>').join('') + '<b>' + nr.get(s.id).nr + '</b><span>' + esc(titel(d, s)) + '</span></nav>' + nachholen(d, s);
+}
+/* Vorgänger mit Dialog, aber ohne „Szene beenden“: die Figuren wissen davon nichts. Der früheste zuerst, je Tipp eine Anfrage. */
+let holt = '', holFehler = '';      // Szene, deren Erinnerungen gerade entstehen
+function nachholen(d, s) {
+    const fehlt = F.linie(d, s).find((v) => !v.folgen && v.beitraege.some((b) => b.wer !== 'regie'));
+    if (!fehlt) return '';
+    const nr = F.nummern(d, s.stueck).get(fehlt.id).nr, laeuft = holt === fehlt.id;
+    return '<div class="notice warn"><span>' + esc(t('nichtBeendet', { n: nr })) + '<br><button class="pill acc sz-klein" type="button" data-erinnern="' + esc(fehlt.id) + '"' + (holt ? ' disabled' : '') + '>' + t(laeuft ? 'laedt' : 'erinnern') + '</button>' +
+        (holFehler ? '<br><small>' + esc(holFehler) + '</small>' : '') + '</span></div>';
+}
+async function erinnern(id) {
+    if (holt) return;
+    holt = id; holFehler = ''; ui.nachziehen();
+    try { await holeFolgen(id, new AbortController().signal, () => true); } catch (e) {
+        holFehler = t('f_' + e.art) === 'f_' + e.art ? t('f_dienst', { e: e.message }) : t('f_' + e.art, { e: e.message });
+    }
+    holt = ''; ui.nachziehen();
 }
 const namen = (d, st) => st.besetzung.map((id) => M.finde(d, id).name).join(', ');
 export function stuecke(d) {
@@ -265,17 +283,21 @@ function beenden(id) {
     laufen(id, async (mein) => {
         Object.assign(mein, { seite: 'e', text: '' });
         male(true);
-        const d = M.lesen(), s = holeSzene(d, id);
-        const text = await anfragen(d, s, 'erzaehler', F.nachrichten(d, s, lang()), () => {}, mein.ab.signal);
-        if (lauf !== mein) return;
-        const folgen = F.lese(text, s);
-        if (!folgen) throw Object.assign(new Error('format'), { art: 'format' });
-        folgen.modell = M.modellVon(d, 'erzaehler');
-        await ui.schreiben((dd) => {
-            const alt = holeSzene(dd, id).folgen;      // schon gespielte Wege behalten ihren Vorschlag, sonst passt „Weg öffnen“ nicht mehr
-            if (alt) dd.szenen.filter((k) => k.eltern === id && alt.vorschlaege[k.zweig]).forEach((k) => { folgen.vorschlaege[k.zweig] = alt.vorschlaege[k.zweig]; });
-            holeSzene(dd, id).folgen = folgen;
-        });
+        await holeFolgen(id, mein.ab.signal, () => lauf === mein);
+    });
+}
+/* die Folgen einer Szene beim Erzähler holen und speichern; `gilt` sagt, ob die Antwort noch gebraucht wird */
+async function holeFolgen(id, signal, gilt) {
+    const d = M.lesen(), s = holeSzene(d, id);
+    const text = await anfragen(d, s, 'erzaehler', F.nachrichten(d, s, lang()), () => {}, signal);
+    if (!gilt()) return;
+    const folgen = F.lese(text, s);
+    if (!folgen) throw Object.assign(new Error('format'), { art: 'format' });
+    folgen.modell = M.modellVon(d, 'erzaehler');
+    await ui.schreiben((dd) => {
+        const alt = holeSzene(dd, id).folgen;      // schon gespielte Wege behalten ihren Vorschlag, sonst passt „Weg öffnen“ nicht mehr
+        if (alt) dd.szenen.filter((k) => k.eltern === id && alt.vorschlaege[k.zweig]).forEach((k) => { folgen.vorschlaege[k.zweig] = alt.vorschlaege[k.zweig]; });
+        holeSzene(dd, id).folgen = folgen;
     });
 }
 /* Jede Anfrage geht hier durch: Namen des Stücks tarnen und die Antwort zurückübersetzen */
@@ -306,7 +328,8 @@ function weiter(id, anfang) {
 /* Klicks der Szenenansichten; true, wenn erledigt */
 export async function klick(b, o, e) {
     const id = o.id;
-    if (b.id === 'sz-tarn-neu') { if (await tarnAendern(id, (z) => z.push({ klar: '', ersatz: '' }))) ui.nachziehen(); }
+    if (b.dataset.erinnern) await erinnern(b.dataset.erinnern);
+    else if (b.id === 'sz-tarn-neu') { if (await tarnAendern(id, (z) => z.push({ klar: '', ersatz: '' }))) ui.nachziehen(); }
     else if (b.dataset.vorschlag !== undefined) {
         if (await tarnAendern(id, (z) => {
             const liste = T.VORRAT[b.dataset.art], zeile = z[Number(b.dataset.vorschlag)], belegt = new Set(z.flatMap((x) => [x.klar, x.ersatz]));

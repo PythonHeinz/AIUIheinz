@@ -2694,3 +2694,4 @@ Nachtrag 16.12.2026 (Handytest Bild 3): Der Prompt steht nicht mehr unter dem Bi
 - Register „Modelle“ als drei Karten (Standardmodell, Erzähler, Datenschutz); Modellauswahl als Blatt von unten mit Vermittler, Suche, automatischem Laden, Schlüssel und „Online erlauben“ (`ui/modelle.js`). Gilt auch fürs eigene Modell einer Figur. Nur vorhandene Farben. Nur simuliert.
 - Register „Stücke“: Zähler zeigt aktive Szenen (dazu „aktiv / gesamt“), neues Stück und Umbenennen im kompakten Dialog, Menü „⋯“ mit Duplizieren und Löschen (samt Szenen, mit Rückfrage). Nur simuliert.
 - Stück-Seite: „Figur hinzufügen“ als Blatt von unten, „Rückgängig“ nach ×, Begriffe „noch leer“ und „Dialoge“, leere B-Knöpfe blass, Namenstausch als Karte mit Schalter. Nur simuliert.
+- Fehlende oder veraltete Erinnerung steht auf der Szenenkarte; Folgeszenen bieten „Erinnerungen jetzt erzeugen“ an. Nur simuliert.
