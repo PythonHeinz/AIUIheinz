@@ -22,7 +22,7 @@ let meldung = '';
 let ui;                   // { lese, nachziehen, schreiben, sicher, modellFehlt }
 export function einrichten(bausteine) { ui = bausteine; }
 
-const titel = (d, s) => s.titel || D.nameVon(d, s, 'a') + ' & ' + D.nameVon(d, s, 'b');
+export const titel = (d, s) => s.titel || D.nameVon(d, s, 'a') + ' & ' + D.nameVon(d, s, 'b');
 /* ein Kapitel der gezeigten Fassung; rechts die Wege an dieser Stelle (gestrichelt: noch nicht gespielt) */
 const kapitel = (d, st, k) => {
     const s = k.s, n = s.beitraege.filter((b) => b.wer !== 'regie').length;
@@ -206,11 +206,17 @@ export function dialog(d, s) {
         (bereit && !laeuft && ['a', 'b'].every((x) => s.beitraege.some((b) => b.wer === x)) ? '<button class="pill sz-plus" type="button" id="sz-ende">' + t(s.folgen ? 'folgenNeu' : 'szeneEnde') + '</button>' : '') +
         (bereit ? '' : '<p class="help">' + t('figurFehlt') + '</p>') + ui.hinweis() +
         '<div class="sz-leiste"><p class="help" id="sz-meldung" aria-live="polite">' + esc(meldung) + '</p>' +
-        '<button type="button" class="sz-regiefeld' + (entwurf ? '' : ' leer') + '" id="sz-regie" data-edit="@regie" data-label="' + t('regie') + '">' + esc(entwurf || t('regieFeld')) + '</button>' + (entwurf ? '<small class="help">' + t('regieOffen') + '</small>' : '') + '<div class="sz-zeile"><select class="sel" id="sz-an" aria-label="' + t('anWen') + '"><option value="">' + t('anBeide') + '</option><option value="a">' + esc(t('nurAn', { n: D.nameVon(d, s, 'a') })) + '</option><option value="b">' + esc(t('nurAn', { n: D.nameVon(d, s, 'b') })) + '</option></select><button class="pill" type="button" id="sz-regie-ok">' + t('einwerfen') + '</button><button class="pill" type="button" id="sz-erzaehler"' + (bereit && !laeuft ? '' : ' disabled') + '>' + t('erzaehlerZug') + '</button></div>' +
+        '<button type="button" class="sz-regiefeld' + (entwurf ? '' : ' leer') + '" id="sz-regie" data-edit="@regie" data-label="' + t('regie') + '">' + esc(entwurf || t('regieFeld')) + '</button>' + (entwurf ? '<small class="help">' + t('regieOffen') + '</small>' : '') + '<div class="sz-zeile">' + empfaenger(d, s) + '<button class="pill" type="button" id="sz-regie-ok">' + t('einwerfen') + '</button><button class="pill" type="button" id="sz-erzaehler"' + (bereit && !laeuft ? '' : ' disabled') + '>' + t('erzaehlerZug') + '</button></div>' +
         '<div class="sz-zeile"><select class="sel" id="sz-runden" aria-label="' + t('rundenL') + '">' + [0, 1, 2, 3, 4, 5].map((n) => '<option value="' + n + '"' + (n === runden ? ' selected' : '') + '>' + t(n === 0 ? 'antwort1' : n === 1 ? 'runde' : 'runden', { n }) + '</option>').join('') + '</select>' +
         (laeuft ? '<button class="pill danger" type="button" id="sz-halt">' + t('halt') + '</button>' : (bereit ? '<button class="pill" type="button" id="sz-tausch" aria-label="' + t('tausch') + '" title="' + t('tausch') + '">⇄</button>' : '') + '<button class="pill acc" type="button" id="sz-weiter"' + (bereit ? '' : ' disabled') + '>' + t(begonnen ? 'weiter' : 'starten') + (bereit ? ': ' + esc(D.rufname(D.nameVon(d, s, erste(d, s)))) : '') + '</button>') + '</div></div>';
 }
 
+/* Empfänger der Regie als Pillen (das versteckte Auswahlfeld hält den Wert) */
+function empfaenger(d, s) {
+    const x = [['', t('beide')], ['a', D.rufname(D.nameVon(d, s, 'a'))], ['b', D.rufname(D.nameVon(d, s, 'b'))]];
+    return '<select id="sz-an" hidden aria-hidden="true" tabindex="-1">' + x.map((v) => '<option value="' + v[0] + '">' + esc(v[1]) + '</option>').join('') + '</select>' +
+        '<div class="sz-an" role="group" aria-label="' + t('anWen') + '">' + x.map((v) => '<button type="button" class="pill sz-klein" data-an="' + v[0] + '" aria-pressed="' + (v[0] === adressat) + '">' + esc(v[1]) + '</button>').join('') + '</div>';
+}
 /* neu zeichnen, Adressat der Regie behalten; `unten` scrollt zum Ende */
 function male(unten) {
     const an = $('sz-an') ? $('sz-an').value : '';
@@ -231,8 +237,17 @@ async function einwerfen(id) {
     return true;
 }
 export function halt() { if (lauf) lauf.ab.abort(); lauf = null; }
-export function verlassen() { halt(); offen = -1; meldung = ''; entwurf = ''; adressat = ''; getauscht = false; }
+export function verlassen() { halt(); runter.hidden = true; offen = -1; meldung = ''; entwurf = ''; adressat = ''; getauscht = false; }
 
+/* Schwebender „Zum Ende“-Knopf: Wer während der Erzeugung nach oben liest, wird nicht mehr nach unten gezogen (zeigen() scrollt nur am Ende mit) */
+const runter = document.createElement('button');
+runter.type = 'button'; runter.id = 'sz-runter'; runter.className = 'pill acc'; runter.hidden = true;
+document.body.appendChild(runter);
+runter.addEventListener('click', () => { window.scrollTo(0, document.body.scrollHeight); runter.hidden = true; });
+window.addEventListener('scroll', () => {
+    runter.hidden = !(lauf && lauf.seite !== 'e' && document.body.scrollHeight - window.innerHeight - window.scrollY > 160);
+    if (!runter.hidden) runter.textContent = '↓ ' + t('zumEnde');
+}, { passive: true });
 const holeSzene = (d, id) => d.szenen.find((s) => s.id === id);
 /* die Szene und alles, was auf ihr aufbaut */
 const astVon = (d, s) => d.szenen.filter((x) => x.id === s.id || F.linie(d, x).some((v) => v.id === s.id));
@@ -283,7 +298,7 @@ async function laufen(id, aufgabe) {
         if (e.name !== 'AbortError') meldung = t('f_' + e.art) === 'f_' + e.art ? t('f_dienst', { e: e.message }) : t('f_' + e.art, { e: e.message });
     }
     if (lauf && lauf !== mein) return;      // inzwischen läuft ein neuer
-    lauf = null;
+    lauf = null; runter.hidden = true;
     if (location.hash === '#dialog/' + id) male(!!meldung);
 }
 /* „Szene beenden“: der Erzähler schreibt die Folgen; schon gespielte Wege bleiben bestehen. */
@@ -336,7 +351,8 @@ function weiter(id, anfang) {
 /* Klicks der Szenenansichten; true, wenn erledigt */
 export async function klick(b, o, e) {
     const id = o.id;
-    if (b.dataset.erinnern) await erinnern(b.dataset.erinnern);
+    if (b.dataset.an !== undefined) { $('sz-an').value = b.dataset.an; adressatGewaehlt(); }
+    else if (b.dataset.erinnern) await erinnern(b.dataset.erinnern);
     else if (b.id === 'sz-tarn-neu') { if (await tarnAendern(id, (z) => z.push({ klar: '', ersatz: '' }))) ui.nachziehen(); }
     else if (b.dataset.vorschlag !== undefined) {
         if (await tarnAendern(id, (z) => {

@@ -201,7 +201,7 @@ class SzenenwerkstattTests(unittest.TestCase):
         self.assertIn('allow online', self.pg.inner_text('#sz-inhalt')); self.assertEqual(anfragen, [])
         self.pg.evaluate("""async () => { const P = (await import('/lib/providers.js')).HeinzProviders; P.setOnlineAllowed(true); P.setKey('openrouter', 'test-schluessel');
             const M = await import('/tools/szenenwerkstatt/mod/daten.js'); await M.aendern((d) => { d.einstellungen.modell = 'test/standard'; }); }""")
-        self.regie('FLUESTER-B'); self.pg.select_option('#sz-an', 'b'); self.pg.click('#sz-regie-ok'); self.pg.wait_for_selector('.sz-zug.regie')
+        self.regie('FLUESTER-B'); self.pg.click('[data-an=b]'); self.pg.click('#sz-regie-ok'); self.pg.wait_for_selector('.sz-zug.regie')
         self.pg.select_option('#sz-runden', '1'); self.pg.click('#sz-weiter'); self.pg.wait_for_selector('.sz-zug.b:not(.laeuft)'); self.pg.wait_for_selector('#sz-weiter')
         erste, zweite = (json.dumps(x['messages'], ensure_ascii=False) for x in anfragen)
         for teil, drin, fehlt in ((erste, ('GEHEIM-A', 'HEUTE-A', 'Klostergarten'), ('GEHEIM-B', 'FLUESTER-B')), (zweite, ('GEHEIM-B', 'FLUESTER-B', 'Wer da?'), ('GEHEIM-A', 'HEUTE-A'))):
@@ -576,6 +576,16 @@ class SzenenwerkstattTests(unittest.TestCase):
         self.assertEqual(self.pg.locator('.sz-was').first.inner_text(), 'Anders.')
         self.pg.evaluate("""async () => { const M = await import('/tools/szenenwerkstatt/mod/daten.js'); await M.aendern((d) => { Object.assign(d.szenen[1], { zweig: 0, titel: 'Die Flucht' }); }); }""")
         self.pg.reload(); self.pg.wait_for_selector('.sz-wegnamen:has-text("Die Flucht")'); self.assertIn('u', self.pg.inner_text('.sz-wegnamen'))
+
+    def test_scene_header_stays_and_recipient_is_a_pill_group(self):
+        self.auf(); self.pg.set_viewport_size({'width': 426, 'height': 803})
+        self.pg.evaluate("""async () => { const M = await import('/tools/szenenwerkstatt/mod/daten.js'); await M.aendern((d) => {
+            d.figuren.push(M.neueFigur('Testfigur Anna'), M.neueFigur('Testfigur Ben')); d.stuecke.push({ id: 's9', name: 'Probe', besetzung: d.figuren.map((f) => f.id) });
+            const s = M.neueSzene(d.figuren[0].id, d.figuren[1].id); Object.assign(s, { id: 'z1', stueck: 's9', beitraege: Array.from({ length: 40 }, (_, i) => ({ wer: i % 2 ? 'b' : 'a', text: 'Zeile ' + i + '. '.repeat(1) + 'Viel Text zum Scrollen.' })) }); d.szenen.push(s); }); }""")
+        self.pg.evaluate("location.hash = 'dialog/z1'"); self.pg.wait_for_selector('.sz-zug'); self.pg.evaluate('window.scrollTo(0, 600)')
+        top = self.pg.evaluate("document.querySelector('#sz-haupt .sz-zurueck').getBoundingClientRect().top")
+        self.assertTrue(55 <= top <= 110, top)
+        self.pg.click('[data-an=b]'); self.assertEqual(self.pg.get_attribute('[data-an=b]', 'aria-pressed'), 'true'); self.assertEqual(self.pg.input_value('#sz-an', ), 'b')
 
     def regie(self, text):
         self.pg.click('#sz-regie'); self.pg.fill('#sz-ed-text', text); self.pg.click('#sz-ed-ok'); self.pg.wait_for_selector('#sz-editor', state='hidden')
