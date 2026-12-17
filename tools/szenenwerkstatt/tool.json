@@ -1,0 +1,16 @@
+{
+  "id": "szenenwerkstatt",
+  "name": { "en": "Scene workshop", "de": "Szenenwerkstatt" },
+  "desc": {
+    "en": "Invent characters for your story; scenes and dialogue follow.",
+    "de": "Figuren für deine Geschichte anlegen; Szenen und Dialog folgen."
+  },
+  "icon": "◐",
+  "entry": "tools/szenenwerkstatt/index.html",
+  "color": "blue",
+  "status": "beta",
+  "order": 31,
+  "area": "tools",
+  "symbol": "i-chats",
+  "deps": ["lib/core.js", "lib/core.css", "lib/store.js", "lib/providers.js"]
+}

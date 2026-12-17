@@ -1,0 +1,175 @@
+/* tools/szenenwerkstatt/ui/figuren.js – Einstieg: Figurenliste, Figurenblatt und Modelle. Die Ansicht steht in der Adresse
+ * (#figuren, #modelle, #figur/<id>/<reiter>), damit die Zurück-Geste zur Liste führt. Texte sind Lesekarten: Wischen scrollt, Antippen öffnet das Blatt. */
+import { t } from './i18n.js';
+import * as M from '../mod/daten.js';
+import { HeinzStore } from '../../../lib/store.js';
+import { HeinzProviders as P } from '../../../lib/providers.js';
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => Heinz.esc(String(s === undefined || s === null ? '' : s));
+const REITER = ['tFigur', 'tWissen', 'tLeute', 'tRegler', 'tModell'];
+const NEU = { wissen: () => ({ titel: '', text: '', immer: true }), personen: () => ({ name: '', rolle: '', notiz: '' }) };
+let modelle = [], ladeStand = '';
+const aufgeklappt = new Set();      // Regler (Figur:Nummer), deren fünf Stufen offen sind
+
+function ort() {
+    const [seite, id, reiter] = location.hash.slice(1).split('/');
+    if (seite === 'figur' && M.finde(M.lesen(), id)) return { seite, id, reiter: REITER.includes(reiter) ? reiter : 'tFigur' };
+    return { seite: seite === 'modelle' ? 'modelle' : 'figuren' };
+}
+/* Wurzel eines Feldes: die gezeigte Figur, sonst die Einstellungen */
+const ziel = (d) => (ort().seite === 'figur' ? M.finde(d, ort().id) : d.einstellungen);
+const holen = (o, pfad) => pfad.split('.').reduce((x, k) => (x === undefined ? x : x[k]), o);
+function setzen(o, pfad, wert) { const k = pfad.split('.'), letzter = k.pop(); k.reduce((x, s) => x[s], o)[letzter] = wert; }
+
+const kopf = (label, hilfe) => '<span class="fld-t">' + label + '</span>' + (hilfe ? '<small class="help">' + hilfe + '</small>' : '');
+function lese(o, pfad, label, hilfe) {
+    const v = String(holen(o, pfad) || '');
+    return '<button type="button" class="sz-lese" data-edit="' + pfad + '" data-label="' + esc(label) + '">' + kopf(label, hilfe) + '<span class="pv' + (v ? '' : ' leer') + '">' + esc(v || t('leerFeld')) + '</span><svg class="i sm"><use href="/lib/icons.svg#i-expand"/></svg></button>';
+}
+const schalter = (o, pfad, label) => '<div class="sz-schalter"><span>' + label + '</span><label class="sw"><input type="checkbox" aria-label="' + esc(label) + '" data-pfad="' + pfad + '"' + (holen(o, pfad) ? ' checked' : '') + '><i></i></label></div>';
+const karte = (inhalt, liste, i) => '<div class="sz-karte">' + inhalt + '<button class="pill sz-klein" type="button" data-weg="' + liste + '" data-i="' + i + '">' + t('weg') + '</button></div>';
+const plus = (liste, label) => '<button class="pill sz-plus" type="button" data-neu="' + liste + '"><svg class="i"><use href="/lib/icons.svg#i-plus"/></svg>' + label + '</button>';
+
+/* Modellfeld: Kennung von Hand; nach „Modellliste laden“ zusätzlich eine Auswahl. Leer = Standard. */
+function modellFeld(o, pfad, label, hilfe, leerText) {
+    const jetzt = holen(o, pfad) || '';
+    const liste = modelle.length ? Array.from(new Set([jetzt].concat(modelle))).filter(Boolean) : [];
+    return '<div class="sz-modell">' + lese(o, pfad, label, hilfe) + (liste.length ? '<select class="sel" aria-label="' + esc(label) + '" data-pfad="' + pfad + '"><option value="">' + esc(leerText) + '</option>' +
+        liste.map((m) => '<option value="' + esc(m) + '"' + (m === jetzt ? ' selected' : '') + '>' + esc(m) + '</option>').join('') + '</select>' : '') + '</div>';
+}
+function zugang() {
+    const online = P.onlineAllowed(), key = P.getKey('openrouter');
+    return (online ? '' : '<div class="notice warn"><span>' + t('online') + ' <small>' + t('onlineH') + '</small><br><button class="pill acc" type="button" id="sz-online">' + t('onlineAn') + '</button></span></div>') +
+        (key ? '<small class="help">' + t('keyDa') + '</small>' : '<div class="notice"><span><b>' + t('keyL') + '</b><br><small>' + t('keyH') + '</small><input class="inp sz-geheim" type="text" id="sz-key" autocomplete="off" aria-label="' + t('keyL') + '"><button class="pill" type="button" id="sz-key-ok">' + t('keySpeichern') + '</button></span></div>') +
+        '<button class="pill sz-klein" type="button" id="sz-laden"' + (online && key ? '' : ' disabled') + '>' + t('laden') + '</button><small class="help">' + (ladeStand ? esc(ladeStand) : t('ladeH')) + '</small>';
+}
+
+function stufen(f, r, i) {
+    const offen = aufgeklappt.has(f.id + ':' + i), n = r.stufe - 1;
+    const stufe = (s, k) => lese(f, 'regler.' + i + '.saetze.' + k, t('stufe', { n: k + 1 })).replace('class="sz-lese"', 'class="sz-lese' + (k === n ? ' an' : '') + '"');
+    return (offen ? r.saetze.map(stufe).join('') : lese(f, 'regler.' + i + '.saetze.' + n, t('satz'))) +
+        '<button class="pill sz-klein" type="button" data-alle="' + i + '" aria-expanded="' + offen + '">' + t(offen ? 'stufenZu' : 'stufenAlle') + '</button>';
+}
+const BLATT = {
+    tFigur: (d, f) => lese(f, 'name', t('name')) + M.FELDER.map((k) => lese(f, 'felder.' + k, t(k), t(k + 'H'))).join('') +
+        '<button class="pill danger sz-plus" type="button" id="sz-loeschen">' + t('wegFigur') + '</button>',
+    tWissen: (d, f) => '<small class="help">' + t('wissenH') + '</small>' + f.wissen.map((w, i) => karte(lese(f, 'wissen.' + i + '.titel', t('titel')) + lese(f, 'wissen.' + i + '.text', t('text')) + schalter(f, 'wissen.' + i + '.immer', t('immer')), 'wissen', i)).join('') + plus('wissen', t('wissenNeu')),
+    tLeute: (d, f) => '<small class="help">' + t('leuteH') + '</small>' + f.personen.map((p, i) => karte(lese(f, 'personen.' + i + '.name', t('name')) + lese(f, 'personen.' + i + '.rolle', t('rolle')) + lese(f, 'personen.' + i + '.notiz', t('notiz')), 'personen', i)).join('') + plus('personen', t('leuteNeu')),
+    tRegler: (d, f) => '<small class="help">' + t('satzH') + '</small>' + f.regler.map((r, i) => '<div class="slidercard"><div class="sc-top"><b>' + t('r_' + r.key) + '</b><output>' + t('stufe', { n: r.stufe }) + '</output></div>' +
+        '<div class="sz-regler"><input type="range" min="1" max="5" step="1" value="' + r.stufe + '" aria-label="' + t('r_' + r.key) + '" data-pfad="regler.' + i + '.stufe"></div>' + stufen(f, r, i) + '</div>').join(''),
+    tModell: (d, f) => modellFeld(f, 'modell', t('figModell'), t('figModellH', { m: esc(d.einstellungen.modell || t('keines')) }), t('standard')) + zugang()
+};
+
+function liste(d) {
+    return (d.figuren.length ? d.figuren.map((f) => '<a class="sz-figur" href="#figur/' + esc(f.id) + '" style="--mc:' + M.farbe(d, f.id) + '"><span class="sz-kappe">' + esc((f.name || '?').trim().charAt(0).toUpperCase() || '?') + '</span><span class="tx"><b>' + esc(f.name) + '</b><small>' + esc(f.felder.kern || t('ohneKern')) + '</small></span><svg class="i sm"><use href="/lib/icons.svg#i-chev-r"/></svg></a>').join('')
+        : '<p class="help">' + t('leer') + '</p>') + '<button class="pill sz-plus" type="button" id="sz-neu"><svg class="i"><use href="/lib/icons.svg#i-plus"/></svg>' + t('neu') + '</button>';
+}
+function modelleSeite(d) {
+    const e = d.einstellungen;
+    return modellFeld(e, 'modell', t('modell'), t('modellH'), t('keines')) + modellFeld(e, 'erzaehler', t('erzaehler'), t('erzaehlerH'), t('standard')) +
+        schalter(e, 'zdr', t('zdr')) + '<small class="help">' + t('zdrH') + '</small>' + zugang();
+}
+
+function male() {
+    const o = ort(), d = M.lesen();
+    if (o.seite === 'figur') {
+        const f = M.finde(d, o.id);
+        $('sz-haupt').innerHTML = '<a class="pill" href="#figuren">‹ ' + t('zurueck') + '</a><b class="sz-wer" style="color:' + M.farbe(d, f.id) + '">' + esc(f.name) + '</b>';
+        $('sz-inhalt').innerHTML = '<div class="sz-reiter" role="tablist">' + REITER.map((r) => '<button type="button" role="tab" aria-selected="' + (r === o.reiter) + '" class="' + (r === o.reiter ? 'an' : '') + '" data-reiter="' + r + '">' + t(r) + '</button>').join('') + '</div>' + BLATT[o.reiter](d, f);
+    } else {
+        $('sz-haupt').innerHTML = ['figuren', 'modelle'].map((s) => '<button type="button" role="tab" aria-selected="' + (s === o.seite) + '" class="' + (s === o.seite ? 'an' : '') + '" data-seite="' + s + '">' + t(s === 'figuren' ? 'tFiguren' : 'tModelle') + '</button>').join('');
+        $('sz-inhalt').innerHTML = o.seite === 'modelle' ? modelleSeite(d) : liste(d);
+    }
+    Heinz.syncRanges($('sz-inhalt'));
+}
+/* neu zeichnen, ohne die Scrollposition zu verlieren */
+function nachziehen() { const y = window.scrollY; male(); window.scrollTo(0, y); }
+
+async function schreiben(tu) {
+    try { await M.aendern(tu); $('sz-stand').textContent = ''; return true; } catch (e) { $('sz-stand').textContent = t('fehler', { e: e.message || e }); return false; }
+}
+/* Feld der gezeigten Ansicht speichern. ziel() liest die Adresse, deshalb wird der Ort beim Öffnen gemerkt. */
+const speichere = (hash, pfad, wert) => schreiben((d) => { const [s, id] = hash.slice(1).split('/'); setzen(s === 'figur' ? M.finde(d, id) : d.einstellungen, pfad, wert); });
+
+/* Bearbeitungsblatt: Speichern und Abbrechen oben, damit die Tastatur sie nie verdeckt; die Zurück-Geste wirkt wie Abbrechen. */
+let offen = null;      // { hash, pfad, alt }
+const ed = () => $('sz-editor');
+function hoehe() { const v = window.visualViewport; if (v) { ed().style.height = v.height + 'px'; ed().style.top = v.offsetTop + 'px'; } }
+if (window.visualViewport) { visualViewport.addEventListener('resize', hoehe); visualViewport.addEventListener('scroll', hoehe); }
+function oeffnen(el) {
+    const pfad = el.dataset.edit, wert = holen(ziel(M.lesen()), pfad);
+    offen = { hash: location.hash || '#figuren', pfad, alt: String(wert || '') };
+    $('sz-ed-titel').textContent = el.dataset.label;
+    $('sz-ed-text').value = offen.alt;
+    $('sz-ed-ok').textContent = t('speichern'); $('sz-ed-ab').textContent = t('abbrechen'); delete $('sz-ed-ab').dataset.sicher;
+    ed().hidden = false; hoehe(); history.pushState({ ed: 1 }, '');
+}
+function zu() { offen = null; ed().hidden = true; }
+window.addEventListener('popstate', () => { if (offen) zu(); });
+window.addEventListener('hashchange', () => { male(); window.scrollTo(0, 0); });
+$('sz-ed-ab').addEventListener('click', () => {
+    const b = $('sz-ed-ab');
+    if ($('sz-ed-text').value !== offen.alt && !b.dataset.sicher) { b.dataset.sicher = '1'; b.textContent = t('verwerfen'); return; }
+    history.back();
+});
+$('sz-ed-text').addEventListener('input', () => { const b = $('sz-ed-ab'); delete b.dataset.sicher; b.textContent = t('abbrechen'); });
+$('sz-ed-ok').addEventListener('click', async () => {
+    const { hash, pfad } = offen;
+    let wert = $('sz-ed-text').value;
+    if (pfad === 'name') wert = wert.replace(/\s+/g, ' ').trim() || t('neuName');
+    else if (pfad === 'modell' || pfad === 'erzaehler') wert = wert.trim();
+    if (!await speichere(hash, pfad, wert)) return;      // Blatt bleibt offen, der Text geht nicht verloren
+    zu(); history.back(); nachziehen();
+    const k = document.querySelector('[data-edit="' + pfad + '"]');
+    if (k) { k.classList.add('ok'); k.insertAdjacentHTML('beforeend', '<em class="sz-ok">' + t('gesichert') + '</em>'); setTimeout(() => { k.classList.remove('ok'); const e = k.querySelector('.sz-ok'); if (e) e.remove(); }, 2500); }
+});
+
+/* zweimal tippen, bevor etwas gelöscht wird */
+function sicher(b, text) { if (b.dataset.sicher) return true; b.dataset.sicher = '1'; b.textContent = text; setTimeout(() => { if (b.isConnected) nachziehen(); }, 4000); return false; }
+
+document.querySelector('.sz').addEventListener('click', async (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    const o = ort();
+    if (b.dataset.edit) oeffnen(b);
+    else if (b.dataset.seite) { history.replaceState(null, '', '#' + b.dataset.seite); male(); }
+    else if (b.dataset.reiter) { history.replaceState(null, '', '#figur/' + o.id + '/' + b.dataset.reiter); male(); }
+    else if (b.dataset.alle) { const k = o.id + ':' + b.dataset.alle; if (!aufgeklappt.delete(k)) aufgeklappt.add(k); nachziehen(); }
+    else if (b.id === 'sz-neu') { const f = M.neueFigur(t('neuName')); if (await schreiben((d) => { d.figuren.push(f); })) location.hash = 'figur/' + f.id; }
+    else if (b.dataset.neu) { await schreiben((d) => { M.finde(d, o.id)[b.dataset.neu].push(NEU[b.dataset.neu]()); }); nachziehen(); }
+    else if (b.dataset.weg) { if (!sicher(b, t('sicher'))) return; await schreiben((d) => { M.finde(d, o.id)[b.dataset.weg].splice(Number(b.dataset.i), 1); }); nachziehen(); }
+    else if (b.id === 'sz-loeschen') {
+        if (!sicher(b, t('wegFigurSicher', { n: M.finde(M.lesen(), o.id).name }))) return;
+        if (await schreiben((d) => { d.figuren = d.figuren.filter((f) => f.id !== o.id); })) { history.replaceState(null, '', '#figuren'); male(); window.scrollTo(0, 0); }
+    }
+    else if (b.id === 'sz-online') { P.setOnlineAllowed(true); nachziehen(); }
+    else if (b.id === 'sz-key-ok') { const v = $('sz-key').value.trim(); if (v) { P.setKey('openrouter', v); nachziehen(); } }
+    else if (b.id === 'sz-laden') {
+        b.disabled = true; ladeStand = '';
+        try { modelle = (await P.models('openrouter')).slice().sort(); ladeStand = t('geladen', { n: modelle.length }); }
+        catch (er) { ladeStand = t('ladeFehler', { e: er.message }); }
+        nachziehen();
+    }
+});
+/* Auswahllisten hören auf „change“ (am Handy kam bei ihnen kein „input“ an), Regler auf „input“. */
+async function feld(e) {
+    const el = e.target, pfad = el.dataset.pfad;
+    if (!pfad) return;
+    const wert = el.type === 'checkbox' ? el.checked : el.type === 'range' ? Number(el.value) : el.value;
+    if (!await speichere(location.hash, pfad, wert)) return;
+    if (el.type === 'range') {      // nur die Karte nachziehen, der Regler bleibt unter dem Finger
+        const i = Number(pfad.split('.')[1]), k = el.closest('.slidercard'), f = M.finde(M.lesen(), ort().id);
+        k.querySelector('output').textContent = t('stufe', { n: wert });
+        while (k.lastElementChild && !k.lastElementChild.classList.contains('sz-regler')) k.lastElementChild.remove();
+        k.insertAdjacentHTML('beforeend', stufen(f, f.regler[i], i));
+    } else if (el.tagName === 'SELECT') nachziehen();
+}
+$('sz-inhalt').addEventListener('input', (e) => { if (e.target.type === 'range') feld(e); });
+$('sz-inhalt').addEventListener('change', (e) => { if (e.target.type !== 'range') feld(e); });
+
+Heinz.header({ sub: { en: 'Scene workshop', de: 'Szenenwerkstatt' }, back: '/' });
+await HeinzStore.open();
+Heinz.onLang(male);
+male();
+document.documentElement.dataset.sz = 'bereit';

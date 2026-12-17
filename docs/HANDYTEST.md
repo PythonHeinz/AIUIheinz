@@ -785,3 +785,8 @@ Vorbereitung: `git pull`, `bash start.sh`.
 - PC20 (Buch über den Heinz-Server, ab Picco-Firmware v0.15.3): Vorher im Hub „Aktualisieren“, damit `server.py` neu startet. Am Picco auf die Bluetooth-Zeile tippen, im Hub das EPUB senden. Lässt Chrome den direkten Weg ins Heimnetz nicht zu, steht kurz „Sende … über den Heinz-Server…“, danach „ist auf dem Picco“; am Picco „Buch ist da“. Bluetooth am Picco ist während der Übertragung kurz aus und kommt danach von selbst wieder.
 
 - PC21 (Einkaufsliste „Alle auswählen“): Picco-Seite, Reiter Einkaufsliste mit einigen Einträgen. Über der Liste steht „Alle auswählen“. Antippen hakt alle ab, nochmal antippen nimmt alle Haken weg; sind nur einige abgehakt, zeigt das Kästchen einen Strich. Danach „Abgehakte entfernen“ leert die Liste. Bei leerer Liste ist das Kästchen weg.
+
+## Szenenwerkstatt (Strang AIUIheinz-Szenenwerkstatt, 17.12.2026, nur simuliert getestet)
+- SW1 (Figur anlegen): Im Hub „Werkzeuge“, nach unten wischen, „Szenenwerkstatt“, „Neue Figur“, Karte „Kern“ antippen, Satz schreiben, „Speichern“. Erwartet: „Gespeichert ✓“ an der Karte; nach Zurück-Geste steht die Figur mit dem Satz in der Liste.
+- SW2 (Regler): Reiter „Regler“, einen Regler ziehen. Erwartet: Stufe zählt mit, die Seite scrollt beim Wischen neben dem Regler normal.
+- SW3 (Modell): Reiter „Modelle“, „Modellliste laden“, Standardmodell wählen. Erwartet: die Kennung steht in der Karte.

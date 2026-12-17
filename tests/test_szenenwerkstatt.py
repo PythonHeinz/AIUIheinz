@@ -1,0 +1,112 @@
+"""Szenenwerkstatt (tools/szenenwerkstatt/): Kachel, Figuren, Modelle, Speichern, Sicherung, keine Anfrage nach außen. Nur erfundene Figuren."""
+import json, os, sys, unittest
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from helpers import Server, ROOT
+from playwright.sync_api import sync_playwright
+
+SEITE = '/tools/szenenwerkstatt/index.html'
+KEY = 'heinz_szenenwerkstatt'
+
+
+class SzenenwerkstattTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.srv = Server(); cls.srv.start()
+        cls.pw = sync_playwright().start(); cls.br = cls.pw.chromium.launch()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.br.close(); cls.pw.stop(); cls.srv.stop()
+
+    def setUp(self):
+        self.ctx = self.br.new_context(viewport={'width': 426, 'height': 803})
+        self.pg = self.ctx.new_page()
+        self.errors, self.outside = [], []
+        self.pg.on('pageerror', lambda e: self.errors.append(str(e)))
+        self.pg.on('request', lambda r: None if r.url.startswith((self.srv.base, 'data:', 'http://localhost:', 'http://127.0.0.1:')) else self.outside.append(r.url))
+
+    def tearDown(self):
+        self.ctx.close()
+        self.assertEqual(self.errors, [])
+
+    def auf(self, anker=''):
+        self.pg.goto(self.srv.base + SEITE + anker); self.pg.wait_for_selector('html[data-sz=bereit]')
+
+    def edit(self, pfad, text):
+        self.pg.click('[data-edit="%s"]' % pfad); self.pg.fill('#sz-ed-text', text); self.pg.click('#sz-ed-ok')
+        self.pg.wait_for_selector('#sz-editor', state='hidden'); self.pg.wait_for_selector('[data-edit="%s"] .sz-ok' % pfad)
+
+    def daten(self):
+        return self.pg.evaluate("HeinzStore.get('%s', null)" % KEY)
+
+    def test_tool_json_and_hub_tile(self):
+        with open(os.path.join(ROOT, 'tools', 'szenenwerkstatt', 'tool.json'), encoding='utf-8') as f:
+            self.assertEqual(json.load(f)['id'], 'szenenwerkstatt')
+        self.pg.goto(self.srv.base + '/'); self.pg.click('[data-area=tools]')
+        self.pg.click('[data-tool=szenenwerkstatt]'); self.pg.wait_for_selector('html[data-sz=bereit]')
+
+    def test_character_is_created_filled_and_survives_a_reload(self):
+        self.auf(); self.pg.click('#sz-neu')
+        self.edit('name', 'Testfigur Alba')
+        for feld in ('kern', 'ziel', 'geheimnis'):
+            self.edit('felder.' + feld, 'Text ' + feld)
+        self.pg.reload(); self.pg.wait_for_selector('html[data-sz=bereit]')
+        f = self.daten()['figuren'][0]
+        self.assertEqual((f['name'], f['felder']['ziel'], f['felder']['geheimnis']), ('Testfigur Alba', 'Text ziel', 'Text geheimnis'))
+        self.pg.click('a[href="#figuren"]'); self.assertIn('Testfigur Alba', self.pg.inner_text('.sz-figur'))
+        self.assertEqual(self.pg.locator('input[type=file]').count(), 0)
+        self.assertEqual(self.outside, [])
+
+    def test_knowledge_people_sliders_and_delete(self):
+        self.auf(); self.pg.click('#sz-neu')
+        self.pg.click('[data-reiter=tWissen]'); self.pg.click('[data-neu=wissen]'); self.edit('wissen.0.titel', 'Hafen')
+        self.pg.click('[data-reiter=tLeute]'); self.pg.click('[data-neu=personen]'); self.edit('personen.0.name', 'Onkel')
+        self.pg.click('[data-reiter=tRegler]')
+        self.pg.locator('[data-pfad="regler.1.stufe"]').fill('5'); self.edit('regler.1.saetze.4', 'Sehr frech.')
+        f = self.daten()['figuren'][0]
+        self.assertEqual((f['wissen'][0]['titel'], f['personen'][0]['name'], f['regler'][1]['stufe'], f['regler'][1]['saetze'][4]), ('Hafen', 'Onkel', 5, 'Sehr frech.'))
+        self.pg.click('[data-reiter=tFigur]'); self.pg.click('#sz-loeschen'); self.assertEqual(len(self.daten()['figuren']), 1)
+        self.pg.click('#sz-loeschen'); self.pg.wait_for_selector('#sz-neu'); self.assertEqual(self.daten()['figuren'], [])
+
+    def test_back_gesture_leaves_editor_then_character(self):
+        self.auf(); self.pg.click('#sz-neu'); self.pg.click('[data-edit="felder.kern"]')
+        self.pg.go_back(); self.pg.wait_for_selector('#sz-editor', state='hidden'); self.pg.wait_for_selector('[data-edit="felder.kern"]')
+        self.pg.go_back(); self.pg.wait_for_selector('#sz-neu')
+
+    def test_models_default_narrator_own_and_zdr_without_any_request_outside(self):
+        self.auf('#modelle')
+        self.assertTrue(self.pg.is_checked('[data-pfad=zdr]')); self.assertTrue(self.pg.is_disabled('#sz-laden'))
+        self.edit('modell', 'test/standard'); self.edit('erzaehler', 'test/erzaehler'); self.pg.click('label.sw')
+        self.assertEqual(self.daten()['einstellungen'], {'modell': 'test/standard', 'erzaehler': 'test/erzaehler', 'zdr': False})
+        self.pg.click('[data-seite=figuren]'); self.pg.click('#sz-neu'); self.pg.click('[data-reiter=tModell]')
+        self.assertIn('test/standard', self.pg.inner_text('#sz-inhalt'))
+        sprecher = "async () => { const m = await import('/tools/szenenwerkstatt/mod/daten.js'); const d = m.lesen(); return [m.modellVon(d, d.figuren[0].id), m.modellVon(d, 'erzaehler')]; }"
+        self.assertEqual(self.pg.evaluate(sprecher), ['test/standard', 'test/erzaehler'])
+        self.edit('modell', 'test/eigen'); self.assertEqual(self.pg.evaluate(sprecher)[0], 'test/eigen')
+        self.assertEqual(self.outside, [])
+
+    def test_model_list_is_loaded_only_after_allow_online(self):
+        self.pg.route('https://openrouter.ai/**', lambda r: r.fulfill(status=200, content_type='application/json', body=json.dumps({'data': [{'id': 'test/b'}, {'id': 'test/a'}]})))
+        self.auf('#modelle')
+        self.pg.fill('#sz-key', 'testschluessel'); self.pg.click('#sz-key-ok')
+        self.assertTrue(self.pg.is_disabled('#sz-laden')); self.assertEqual(self.outside, [])
+        self.pg.click('#sz-online'); self.pg.click('#sz-laden'); self.pg.wait_for_selector('select[data-pfad=modell]')
+        self.pg.select_option('select[data-pfad=modell]', 'test/a'); self.pg.wait_for_selector('[data-edit=modell] .pv:not(.leer)')
+        self.assertEqual(self.daten()['einstellungen']['modell'], 'test/a')
+
+    def test_data_is_in_indexeddb_and_in_the_backup(self):
+        self.auf(); self.pg.click('#sz-neu')
+        self.assertIsNone(self.pg.evaluate("localStorage.getItem('%s')" % KEY))
+        self.assertIn(KEY, self.pg.evaluate("async () => Object.keys(await HeinzStore.exportAll(false))"))
+
+    def test_german_and_narrow_height_without_sideways_scroll(self):
+        self.auf(); self.pg.click('#lang-btn')
+        self.assertIn('Neue Figur', self.pg.inner_text('#sz-inhalt'))
+        self.pg.click('#sz-neu'); self.pg.set_viewport_size({'width': 426, 'height': 400})
+        for r in ('tFigur', 'tRegler', 'tModell'):
+            self.pg.click('[data-reiter=%s]' % r)
+            self.assertLessEqual(self.pg.evaluate('document.documentElement.scrollWidth'), 426)
+
+
+if __name__ == '__main__':
+    unittest.main()

@@ -2636,3 +2636,8 @@ Nachtrag 16.12.2026 (Handytest Bild 3): Der Prompt steht nicht mehr unter dem Bi
 ## 17.12.2026, AIUIheinz-Companion: Übergabe Szenenwerkstatt
 - Konzeptgespräch zur Szenenwerkstatt in `AUFTRAG_Szenenwerkstatt.md` festgehalten, Strang in `STAND.md` eingetragen; nichts gebaut.
 - Seed je Person am Handy bestätigt.
+
+## 17.12.2026, AIUIheinz-Szenenwerkstatt: Schritt 1 (Kachel, Figuren, Modelle)
+- Neu `tools/szenenwerkstatt/` (`mod/daten.js`, `ui/figuren.js`, `ui/i18n.js`, `szenenwerkstatt.css`, `tool.json`, `index.html`), aus dem Companion kopiert und gekürzt. Figurenblatt, Wissen, Leute, sieben Regler, eigenes Modell; Seite „Modelle“: Standard, Erzähler, ZDR, Online-Schalter, Schlüssel, Modellliste.
+- Fundament: `index.html` (`AREAS`), `lib/store.js` (`ROUTE`). Handbuch: noch kein Kapitel, folgt mit dem Dialog.
+- `tests/test_szenenwerkstatt.py` (8 Fälle) grün, `test_server`, `test_rules` und Hub-Test angepasst und grün. Volllauf: `test_wissen` (2 Fälle) und `test_portierung` (1 Fall) rot auch ohne den Umbau; `test_bild_wavespeed` fiel im Gesamtlauf um und lief einzeln durch. Alles nur simuliert.

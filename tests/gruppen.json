@@ -14,6 +14,7 @@
     "filter": {"dateien": ["test_filter"], "ordner": ["filter"]},
     "inciheinz": {"dateien": ["test_inciheinz"], "ordner": ["inciheinz"]},
     "picco": {"dateien": ["test_picco", "test_picco_buch_server"], "ordner": ["picco"]},
+    "szenenwerkstatt": {"dateien": ["test_szenenwerkstatt"], "ordner": []},
     "studio": {"dateien": ["test_studio"], "ordner": ["studio"]},
     "wikiheinz": {"dateien": ["test_wikiheinz", "test_wikizim", "test_wikiholen"], "ordner": ["wikiheinz"]}
   }

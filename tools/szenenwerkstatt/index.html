@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en" translate="no">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="google" content="notranslate">
+<link rel="manifest" href="/manifest.webmanifest">
+<title>AIUIheinz · Scene workshop</title>
+<link rel="stylesheet" href="/lib/core.css">
+<link rel="stylesheet" href="szenenwerkstatt.css">
+<script src="/lib/core.js"></script>
+</head>
+<body>
+<div id="app-header"></div>
+<main class="sz">
+    <div class="sz-reiter" id="sz-haupt" role="tablist"></div>
+    <div id="sz-inhalt"></div>
+    <small class="help" id="sz-stand" aria-live="polite"></small>
+</main>
+<div class="sz-editor" id="sz-editor" role="dialog" aria-labelledby="sz-ed-titel" hidden>
+    <div class="sz-ed-kopf"><button class="pill" type="button" id="sz-ed-ab"></button><h3 id="sz-ed-titel"></h3><button class="pill sz-ed-ok" type="button" id="sz-ed-ok"></button></div>
+    <textarea class="inp" id="sz-ed-text" aria-labelledby="sz-ed-titel"></textarea>
+</div>
+<script type="module" src="ui/figuren.js"></script>
+</body>
+</html>
