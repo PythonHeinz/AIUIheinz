@@ -3,6 +3,7 @@
 import { t } from './i18n.js';
 import * as M from '../mod/daten.js';
 import * as D from '../mod/prompt.js';
+import * as F from '../mod/folgen.js';
 import { senden, sendenGoogle } from '../mod/senden.js';
 import { HeinzProviders as P } from '../../../lib/providers.js';
 
@@ -18,13 +19,29 @@ let ui;                   // { lese, nachziehen, schreiben, sicher, modellFehlt 
 export function einrichten(bausteine) { ui = bausteine; }
 
 const titel = (d, s) => s.titel || D.nameVon(d, s, 'a') + ' & ' + D.nameVon(d, s, 'b');
+const karte = (d, s, tiefe) => '<a class="sz-figur" href="#' + (s.beitraege.length ? 'dialog' : 'szene') + '/' + esc(s.id) + '" style="--mc:' + M.farbe(d, s.a) + ';margin-left:' + Math.min(tiefe, 4) * 14 + 'px"><span class="sz-kappe">' + s.beitraege.filter((b) => b.wer !== 'regie').length + '</span><span class="tx"><b>' + esc(titel(d, s)) + '</b><small>' + esc(s.weg || s.ort || s.lage || '') + '</small></span><svg class="i sm"><use href="/lib/icons.svg#i-chev-r"/></svg></a>';
+/* Handlungsbaum als eingerückte Liste: neueste Anfänge zuerst, darunter ihre Fortsetzungen */
 export function liste(d) {
-    const karten = d.szenen.slice().reverse().map((s) => '<a class="sz-figur" href="#' + (s.beitraege.length ? 'dialog' : 'szene') + '/' + esc(s.id) + '" style="--mc:' + M.farbe(d, s.a) + '"><span class="sz-kappe">' + s.beitraege.filter((b) => b.wer !== 'regie').length + '</span><span class="tx"><b>' + esc(titel(d, s)) + '</b><small>' + esc(s.ort || s.lage || '') + '</small></span><svg class="i sm"><use href="/lib/icons.svg#i-chev-r"/></svg></a>').join('');
+    const zweig = (s, tiefe) => karte(d, s, tiefe) + d.szenen.filter((k) => k.eltern === s.id).map((k) => zweig(k, tiefe + 1)).join('');
+    const karten = d.szenen.filter((s) => !F.szeneVon(d, s.eltern)).reverse().map((s) => zweig(s, 0)).join('');
     const genug = d.figuren.length >= 2;
     return (karten || '<p class="help">' + t('keineSzene') + '</p>') + (genug ? '' : '<p class="help">' + t('zweiFiguren') + '</p>') +
         '<button class="pill sz-plus" type="button" id="sz-szene-neu"' + (genug ? '' : ' disabled') + '><svg class="i"><use href="/lib/icons.svg#i-plus"/></svg>' + t('szeneNeu') + '</button>';
 }
 
+/* Folgen unter dem Dialog: alles antippbar zum Korrigieren; jeder Vorschlag wird eine eigene Fortsetzung. */
+function folgenHtml(d, s) {
+    const f = s.folgen;
+    if (!f) return '';
+    const weg = (v, i) => {
+        const kind = d.szenen.find((k) => k.eltern === s.id && k.zweig === i);
+        return '<div class="sz-karte"><h3>' + 'AB'[i] + ': ' + esc(v.titel) + '</h3>' + ui.lese(s, 'folgen.vorschlaege.' + i + '.text', t('erzaehlung')) + ui.lese(s, 'folgen.vorschlaege.' + i + '.lage', t('naechsteLage')) +
+            (kind ? '<a class="pill sz-klein" href="#' + (kind.beitraege.length ? 'dialog' : 'szene') + '/' + esc(kind.id) + '">' + t('wegOeffnen') + '</a>' : '<button class="pill acc sz-klein" type="button" data-weg-spielen="' + i + '">' + t('wegSpielen') + '</button>') + '</div>';
+    };
+    return '<div id="sz-folgen"><h3 class="caps">' + t('folgen') + '</h3>' + (f.stand !== s.beitraege.length ? '<p class="help">' + t('folgenAlt') + '</p>' : '') +
+        ui.lese(s, 'folgen.aenderung', t('aenderung')) + ['a', 'b'].map((x) => ui.lese(s, 'folgen.erinnerung.' + s[x], t('erinnerung', { n: esc(D.nameVon(d, s, x)) }), t('erinnerungH'))).join('') +
+        f.vorschlaege.map(weg).join('') + '<button class="pill sz-klein" type="button" id="sz-folgen-kopie">' + t('folgenKopie') + '</button></div>';
+}
 /* Figurenwahl aus allen Stücken, nach Stücken gruppiert */
 function figurWahl(d, s, seite) {
     const option = (f) => '<option value="' + esc(f.id) + '"' + (f.id === s[seite] ? ' selected' : '') + '>' + esc(f.name) + '</option>';
@@ -52,8 +69,10 @@ export function dialog(d, s) {
     const laeuft = lauf && lauf.id === s.id;
     const runden = d.einstellungen.runden, begonnen = s.beitraege.some((b) => b.wer !== 'regie');
     return '<small class="help">' + esc([s.ort, s.zeit].filter(Boolean).join(' · ')) + '</small><div id="sz-verlauf">' + s.beitraege.map((b, i) => beitrag(d, s, b, i)).join('') +
-        (laeuft ? '<div class="sz-zug ' + lauf.seite + ' laeuft" style="--mc:' + M.farbe(d, s[lauf.seite]) + '"><small>' + esc(D.nameVon(d, s, lauf.seite)) + '</small><div id="sz-strom">' + (lauf.text ? inhaltHtml(lauf.text) : t('schreibt')) + '</div></div>' : '') +
+        (laeuft && lauf.seite !== 'e' ? '<div class="sz-zug ' + lauf.seite + ' laeuft" style="--mc:' + M.farbe(d, s[lauf.seite]) + '"><small>' + esc(D.nameVon(d, s, lauf.seite)) + '</small><div id="sz-strom">' + (lauf.text ? inhaltHtml(lauf.text) : t('schreibt')) + '</div></div>' : '') +
         '</div>' + (s.beitraege.length ? '<div class="sz-kopie"><label><input type="checkbox" id="sz-anfuehrung"' + (d.einstellungen.anfuehrung ? ' checked' : '') + '> ' + t('anfuehrung') + '</label><label><input type="checkbox" id="sz-mitregie"' + (d.einstellungen.mitRegie ? ' checked' : '') + '> ' + t('mitRegie') + '</label><button class="pill sz-klein" type="button" id="sz-skript">' + t('skript') + '</button></div>' : '') +
+        (laeuft && lauf.seite === 'e' ? '<p class="help">' + t('erzaehlerSchreibt') + '</p>' : folgenHtml(d, s)) +
+        (bereit && !laeuft && ['a', 'b'].every((x) => s.beitraege.some((b) => b.wer === x)) ? '<button class="pill sz-plus" type="button" id="sz-ende">' + t(s.folgen ? 'folgenNeu' : 'szeneEnde') + '</button>' : '') +
         (bereit ? '' : '<p class="help">' + t('figurFehlt') + '</p>') + ui.hinweis() +
         '<div class="sz-leiste"><p class="help" id="sz-meldung" aria-live="polite">' + esc(meldung) + '</p>' +
         '<button type="button" class="sz-regiefeld' + (entwurf ? '' : ' leer') + '" id="sz-regie" data-edit="@regie" data-label="' + t('regie') + '">' + esc(entwurf || t('regieFeld')) + '</button>' + (entwurf ? '<small class="help">' + t('regieOffen') + '</small>' : '') + '<div class="sz-zeile"><select class="sel" id="sz-an" aria-label="' + t('anWen') + '"><option value="">' + t('anBeide') + '</option><option value="a">' + esc(t('nurAn', { n: D.nameVon(d, s, 'a') })) + '</option><option value="b">' + esc(t('nurAn', { n: D.nameVon(d, s, 'b') })) + '</option></select><button class="pill" type="button" id="sz-regie-ok">' + t('einwerfen') + '</button></div>' +
@@ -85,11 +104,7 @@ const holeSzene = (d, id) => d.szenen.find((s) => s.id === id);
 /* einen Beitrag erzeugen: am Ende anhängen oder die Stelle `index` ersetzen */
 async function erzeugen(mein, id, seite, index) {
     const d = M.lesen(), s = holeSzene(d, id), ersetzt = index !== undefined;
-    const { vermittler, model } = M.teileModell(M.modellVon(d, s[seite]));
-    if (!model) throw Object.assign(new Error('modell'), { art: 'modell' });
-    const temperature = M.temperaturVon(d, s[seite]);
-    const teil = d.einstellungen.zdr ? { model, provider: { zdr: true } } : { model };
-    if (temperature !== undefined) teil.temperature = temperature;
+    const { vermittler, model } = M.teileModell(M.modellVon(d, s[seite])), temperature = M.temperaturVon(d, s[seite]);
     Object.assign(mein, { seite, text: '' });
     male(!ersetzt);
     const messages = D.nachrichten(d, s, seite, ersetzt ? index : s.beitraege.length, lang());
@@ -98,7 +113,7 @@ async function erzeugen(mein, id, seite, index) {
         const el = $('sz-strom');
         if (el && lauf === mein) { const amEnde = window.innerHeight + window.scrollY >= document.body.scrollHeight - 80; el.innerHTML = inhaltHtml(x); if (amEnde) window.scrollTo(0, document.body.scrollHeight); }
     };
-    const text = vermittler === 'google' ? await sendenGoogle(P, model, messages, zeigen, mein.ab.signal, temperature) : await senden(P, teil, messages, zeigen, mein.ab.signal);
+    const text = await anfragen(d, s[seite], messages, zeigen, mein.ab.signal);
     if (lauf !== mein) return false;
     await ui.schreiben((dd) => {
         const ss = holeSzene(dd, id), b = { wer: seite, text: D.saeubern(text, D.nameVon(dd, ss, seite)), modell: model + ' (' + M.VERMITTLER[vermittler] + (temperature === undefined ? '' : ', T ' + temperature.toFixed(1)) + ')' };
@@ -118,6 +133,29 @@ async function laufen(id, aufgabe) {
     lauf = null;
     if (location.hash === '#dialog/' + id) male(!!meldung);
 }
+/* „Szene beenden“: der Erzähler schreibt die Folgen; schon gespielte Wege bleiben bestehen. */
+function beenden(id) {
+    laufen(id, async (mein) => {
+        Object.assign(mein, { seite: 'e', text: '' });
+        male(true);
+        const d = M.lesen(), s = holeSzene(d, id);
+        const text = await anfragen(d, 'erzaehler', F.nachrichten(d, s, lang()), () => {}, mein.ab.signal);
+        if (lauf !== mein) return;
+        const folgen = F.lese(text, s);
+        if (!folgen) throw Object.assign(new Error('format'), { art: 'format' });
+        folgen.modell = M.modellVon(d, 'erzaehler');
+        await ui.schreiben((dd) => { holeSzene(dd, id).folgen = folgen; });
+    });
+}
+/* eine Anfrage beim Vermittler des gewählten Modells; wer = Figur-Kennung oder 'erzaehler' */
+function anfragen(d, wer, messages, zeigen, signal) {
+    const { vermittler, model } = M.teileModell(M.modellVon(d, wer)), temperature = M.temperaturVon(d, wer);
+    if (!model) throw Object.assign(new Error('modell'), { art: 'modell' });
+    if (vermittler === 'google') return sendenGoogle(P, model, messages, zeigen, signal, temperature);
+    const teil = d.einstellungen.zdr ? { model, provider: { zdr: true } } : { model };
+    if (temperature !== undefined) teil.temperature = temperature;
+    return senden(P, teil, messages, zeigen, signal);
+}
 /* „Weiter“: n Runden, je Runde beide einmal */
 function weiter(id) {
     laufen(id, async (mein) => {
@@ -135,7 +173,20 @@ export async function klick(b, o, e) {
         if (await ui.schreiben((dd) => { dd.szenen.push(s); })) location.hash = 'szene/' + s.id;
     } else if (b.id === 'sz-szene-weg') {
         if (!ui.sicher(b, t('szeneWegSicher'))) return true;
-        if (await ui.schreiben((d) => { d.szenen = d.szenen.filter((s) => s.id !== id); })) location.hash = 'szenen';
+        if (await ui.schreiben((d) => {      // Fortsetzungen rücken an den Vorgänger der gelöschten Szene
+            const weg = holeSzene(d, id);
+            d.szenen.forEach((s) => { if (s.eltern === id) { s.eltern = weg.eltern || ''; s.zweig = -1; } });
+            d.szenen = d.szenen.filter((s) => s.id !== id);
+        })) location.hash = 'szenen';
+    } else if (b.id === 'sz-ende') beenden(id);
+    else if (b.dataset.wegSpielen) {
+        const i = Number(b.dataset.wegSpielen), d = M.lesen(), alt = holeSzene(d, id), v = alt.folgen.vorschlaege[i];
+        const neu = Object.assign(M.neueSzene(alt.a, alt.b), { eltern: alt.id, zweig: i, weg: 'AB'[i] + ': ' + v.titel, titel: v.titel, ort: alt.ort, lage: v.lage, laenge: alt.laenge || '' });
+        if (await ui.schreiben((dd) => { dd.szenen.push(neu); })) location.hash = 'szene/' + neu.id;
+    } else if (b.id === 'sz-folgen-kopie') {
+        const f = holeSzene(M.lesen(), id).folgen;
+        const x = [f.aenderung].concat(f.vorschlaege.map((v, i) => 'AB'[i] + ': ' + v.titel + '\n' + v.text)).filter(Boolean).join('\n\n');
+        try { await Heinz.copy(x); b.textContent = t('einfKopiert'); } catch (er) { $('sz-meldung').textContent = t('einfKeinZugriff'); }
     } else if (b.id === 'sz-weiter') { if (await einwerfen(id)) weiter(id); }
     else if (b.id === 'sz-halt') { halt(); male(); }
     else if (b.id === 'sz-regie-ok') await einwerfen(id);

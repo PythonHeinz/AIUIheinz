@@ -2662,3 +2662,7 @@ Nachtrag 16.12.2026 (Handytest Bild 3): Der Prompt steht nicht mehr unter dem Bi
 - Nach dem ersten echten Dialog am Handy (Beiträge zu lang und ungleich): „Beitragslänge“ je Szene (geht vor dem Regler Länge) und Temperatur für Standard, Erzähler und Figur (leer: nicht mitsenden bzw. wie Standard). top-p/top-k später. Nur simuliert.
 - Skript wahlweise „mit Regie“: Einwürfe an ihrer Stelle in eckigen Klammern, damit der Anlass eines Stimmungswechsels sichtbar ist. Nur simuliert.
 - Befund am Handy (Screenshot): Regiefeld voll und nicht vergrößerbar, unklar ob eingeworfen. Jetzt öffnet Antippen das große Bearbeitungsblatt (Wunsch: nicht mitwachsen), unten bleibt eine Zeile; Hinweis „Noch nicht eingeworfen“, „Weiter“ nimmt den Text mit. Nur simuliert.
+
+## 17.12.2026, AIUIheinz-Szenenwerkstatt: Schritt 3 (Folgen und Abzweigungen)
+- Am Handy bestätigt (Entwickler): Dialog, „Weiter“, Regie, alle Kopierwege.
+- „Szene beenden“: Erzähler (`mod/folgen.js`) liefert Änderung, je Figur eine Erinnerung und zwei Wege; alles korrigierbar, „Folgen kopieren“. „Diesen Weg spielen“ legt eine Fortsetzung an (`eltern`, `zweig`), Liste eingerückt, Erinnerungen nur entlang der Linie. Handbuch C41 ergänzt. 16 Fälle grün, nur simuliert. Offen: Romanfassung.

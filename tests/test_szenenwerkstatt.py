@@ -234,6 +234,31 @@ class SzenenwerkstattTests(unittest.TestCase):
         self.pg.click('#sz-regie'); self.pg.fill('#sz-ed-text', text); self.pg.click('#sz-ed-ok'); self.pg.wait_for_selector('#sz-editor', state='hidden')
         self.pg.wait_for_selector('#sz-regie:not(.leer)')
 
+    def test_end_of_scene_narrator_two_ways_and_memory_only_within_the_line(self):
+        self.ctx.grant_permissions(['clipboard-read', 'clipboard-write'])
+        folgen = {'aenderung': 'Etwas ist anders.', 'erinnerung': {'a': 'ERINNERT-A', 'b': 'ERINNERT-B'},
+                  'vorschlaege': [{'titel': 'Weg eins', 'text': 'Erzählt eins.', 'lage': 'LAGE-EINS'}, {'titel': 'Weg zwei', 'text': 'Erzählt zwei.', 'lage': 'LAGE-ZWEI'}]}
+        anfragen = []; self._strom(['kein json', '```json\n' + json.dumps(folgen) + '\n```', 'Hallo.', 'Hallo.'], anfragen)
+        self.auf()
+        self.pg.evaluate("""async () => { const P = (await import('/lib/providers.js')).HeinzProviders; P.setOnlineAllowed(true); P.setKey('openrouter', 'test-schluessel');
+            const M = await import('/tools/szenenwerkstatt/mod/daten.js'); await M.aendern((d) => { d.einstellungen.modell = 'test/standard'; d.einstellungen.erzaehler = 'test/erzaehler'; d.einstellungen.runden = 1;
+                d.figuren.push(M.neueFigur('Testfigur Anna'), M.neueFigur('Testfigur Ben')); d.figuren[0].felder.geheimnis = 'GEHEIM-A'; d.figuren[1].felder.geheimnis = 'GEHEIM-B';
+                const s = M.neueSzene(d.figuren[0].id, d.figuren[1].id); s.id = 'z1'; s.beitraege = [{ wer: 'a', text: 'Eins.' }, { wer: 'b', text: 'Zwei.' }]; d.szenen.push(s); }); }""")
+        self.pg.evaluate("location.hash = 'dialog/z1'"); self.pg.click('#sz-ende'); self.pg.wait_for_selector('#sz-meldung:has-text("expected form")')
+        self.pg.click('#sz-ende'); self.pg.wait_for_selector('#sz-folgen')
+        self.assertEqual(anfragen[1]['model'], 'test/erzaehler'); frage = anfragen[1]['messages'][1]['content']
+        self.assertIn('GEHEIM-A', frage); self.assertIn('GEHEIM-B', frage)
+        self.pg.click('#sz-folgen-kopie'); self.assertIn('B: Weg zwei\nErzählt zwei.', self.pg.evaluate('navigator.clipboard.readText()'))
+        self.pg.click('[data-weg-spielen="1"]'); self.pg.wait_for_selector('[data-pfad="a"]')
+        neu = self.daten()['szenen'][1]; self.assertEqual((neu['eltern'], neu['zweig'], neu['lage']), ('z1', 1, 'LAGE-ZWEI'))
+        self.pg.click('a[href^="#dialog/"]'); self.pg.click('#sz-weiter'); self.pg.wait_for_selector('.sz-zug.b:not(.laeuft)')
+        erste, zweite = (x['messages'][0]['content'] for x in anfragen[2:4])
+        self.assertIn('ERINNERT-A', erste); self.assertNotIn('ERINNERT-B', erste); self.assertIn('ERINNERT-B', zweite); self.assertNotIn('ERINNERT-A', zweite)
+        self.pg.evaluate("location.hash = 'dialog/z1'"); self.pg.wait_for_selector('[data-weg-spielen="0"]')
+        self.assertEqual(self.pg.locator('a:has-text("Open this way")').count(), 1)
+        self.pg.evaluate("location.hash = 'szenen'"); self.pg.wait_for_selector('.sz-figur[href*="%s"]' % neu['id'])
+        self.assertIn('14px', self.pg.get_attribute('.sz-figur[href*="%s"]' % neu['id'], 'style'))
+
     def test_back_gesture_leaves_editor_then_character(self):
         self.auf(); self.pg.click('#sz-neu'); self.pg.click('[data-edit="felder.kern"]')
         self.pg.go_back(); self.pg.wait_for_selector('#sz-editor', state='hidden'); self.pg.wait_for_selector('[data-edit="felder.kern"]')

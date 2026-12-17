@@ -33,6 +33,8 @@ Für Romanszenen. Die Figuren kennen nur ihren eigenen Bogen und das, was in der
 5. Regie: Tippe auf das Regiefeld, schreibe im großen Blatt, was geschieht, tippe „Übernehmen“, wähle „an beide“ oder nur eine Figur und tippe „Einwerfen“, dann „Weiter“. „Weiter“ nimmt einen Text, der noch im Feld steht, selbst mit.
 6. Tippe auf einen Beitrag: „Bearbeiten“, „Neu erzeugen“, „Kopieren“ oder „Entfernen“ (zweimal tippen).
 7. „Als Skript kopieren“ beginnt mit einem Kopf (Titel, Ort, Zeit, Modell je Figur) und setzt Namen und Absätze davor, Handlungen in Klammern. Mit Haken „mit Regie“ stehen auch deine Einwürfe an ihrer Stelle in eckigen Klammern. Die Sätze bleiben wortgleich.
+8. „Szene beenden“: Der Erzähler (eigenes Modell unter „Modelle“, sonst Standard) schreibt, was sich geändert hat, was jede Figur mitnimmt, und zwei Wege, wie es weitergeht. Alles ist antippbar zum Korrigieren.
+9. „Diesen Weg spielen“ legt die nächste Szene an; der andere Weg bleibt liegen. Die Szenenliste zeigt die Fortsetzungen eingerückt. Jede Figur kennt nur, was in ihrer Linie passiert ist.
 
 ## Woran du erkennst, dass es geklappt hat
 
@@ -63,4 +65,4 @@ C9, A3
 
 ## Stand und Status
 
-Figuren und Stücke am Gerät bestätigt (17.12.2026), Dialog nur simuliert getestet (Status `beta`). Folgen und Abzweigungen gibt es noch nicht.
+Figuren und Stücke am Gerät bestätigt (17.12.2026), Dialog nur simuliert getestet (Status `beta`). Eine Romanfassung mit Begleitsätzen gibt es noch nicht.
