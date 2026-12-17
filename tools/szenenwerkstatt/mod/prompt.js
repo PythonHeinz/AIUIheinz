@@ -3,7 +3,7 @@
  * Gesprochenes und Handlung: Handlung steht zwischen *Sternchen*, alles andere ist wörtliche Rede. */
 import { FELDER, finde } from './daten.js';
 import { erinnerungen, linie } from './folgen.js';
-import { verbergen } from './fremd.js';
+import { verbergen, teileVon, muster } from './fremd.js';
 import { ohneWiederholung } from './gesten.js';
 
 const TITEL = {
@@ -71,10 +71,24 @@ export function nachrichten(d, szene, seite, bis, lang) {
     return verbergen(d, szene, seite, [{ role: 'system', content: system(d, szene, seite, verlauf, lang) }].concat(liste), lang);
 }
 
-/* Wer ist als Nächstes dran: die andere Figur als die zuletzt sprechende, am Anfang A. */
-export function naechster(szene) {
-    const letzter = [...szene.beitraege].reverse().find((b) => b.wer !== 'regie');
-    return letzter ? andere(letzter.wer) : 'a';
+export const rufname = (name) => teileVon(name)[0] || name;      // für knappe Knöpfe: ohne „Das“, „Meister“ …
+
+/* Wer ist als Nächstes dran: die andere Figur als die zuletzt sprechende, am Anfang A. Kam seitdem Regie oder ein Einschub, der an eine gerichtet ist
+ * oder nur eine der beiden nennt, antwortet diese (neueste Angabe zuerst). */
+export function naechster(szene, d) {
+    if (!szene.beitraege.some((b) => b.wer !== 'regie')) return 'a';      // die Szene fängt immer A an
+    let i = szene.beitraege.length - 1;
+    for (; i >= 0 && szene.beitraege[i].wer === 'regie'; i--) {
+        const b = szene.beitraege[i];
+        if (b.an) return b.an;
+        const genannt = d ? ['a', 'b'].filter((x) => {
+            const eigene = teileVon(nameVon(d, szene, x)), fremde = teileVon(nameVon(d, szene, andere(x)));
+            const nur = eigene.filter((w) => !fremde.includes(w));
+            return nur.length && b.text.search(muster(nur)) >= 0;
+        }) : [];
+        if (genannt.length === 1) return genannt[0];
+    }
+    return andere(szene.beitraege[i].wer);
 }
 
 /* Modellantwort säubern: vorangestellten Namen und umschließende Anführungszeichen weg. */

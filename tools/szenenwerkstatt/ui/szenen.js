@@ -16,6 +16,8 @@ const lang = () => (Heinz.lang === 'de' ? 'de' : 'en');
 let lauf = null;          // { id, ab: AbortController, seite, text } solange Beiträge erzeugt werden
 let offen = -1;           // angetippter Beitrag
 let entwurf = '';         // Regie, noch nicht eingeworfen
+let adressat = '';        // an wen sie geht
+let getauscht = false;    // ⇄: die andere Figur antwortet zuerst
 let meldung = '';
 let ui;                   // { lese, nachziehen, schreiben, sicher, modellFehlt }
 export function einrichten(bausteine) { ui = bausteine; }
@@ -159,6 +161,12 @@ function beitrag(d, s, b, i) {
     if (b.wer === 'regie') return '<div class="sz-zug regie" data-zug="' + i + '"><small>' + (b.von ? t('erzaehlerZug') : b.an ? t('nurAn', { n: esc(D.nameVon(d, s, b.an)) }) : t('regie')) + '</small><div>' + esc(b.text) + '</div>' + werkzeug + '</div>';
     return '<div class="sz-zug ' + b.wer + '" data-zug="' + i + '" style="--mc:' + M.farbe(d, s[b.wer]) + '"><small>' + esc(D.nameVon(d, s, b.wer)) + '</small><div>' + inhaltHtml(b.text) + '</div>' + werkzeug + '</div>';
 }
+/* wer bei „Weiter“ anfängt; ein noch nicht eingeworfener Entwurf zählt schon mit */
+function erste(d, s) {
+    const probe = entwurf ? Object.assign({}, s, { beitraege: s.beitraege.concat({ wer: 'regie', text: entwurf, an: adressat }) }) : s;
+    const x = D.naechster(probe, d);
+    return getauscht ? D.andere(x) : x;
+}
 export function dialog(d, s) {
     const bereit = M.finde(d, s.a) && M.finde(d, s.b) && s.a !== s.b;
     const laeuft = lauf && lauf.id === s.id;
@@ -173,28 +181,30 @@ export function dialog(d, s) {
         '<div class="sz-leiste"><p class="help" id="sz-meldung" aria-live="polite">' + esc(meldung) + '</p>' +
         '<button type="button" class="sz-regiefeld' + (entwurf ? '' : ' leer') + '" id="sz-regie" data-edit="@regie" data-label="' + t('regie') + '">' + esc(entwurf || t('regieFeld')) + '</button>' + (entwurf ? '<small class="help">' + t('regieOffen') + '</small>' : '') + '<div class="sz-zeile"><select class="sel" id="sz-an" aria-label="' + t('anWen') + '"><option value="">' + t('anBeide') + '</option><option value="a">' + esc(t('nurAn', { n: D.nameVon(d, s, 'a') })) + '</option><option value="b">' + esc(t('nurAn', { n: D.nameVon(d, s, 'b') })) + '</option></select><button class="pill" type="button" id="sz-regie-ok">' + t('einwerfen') + '</button><button class="pill" type="button" id="sz-erzaehler"' + (bereit && !laeuft ? '' : ' disabled') + '>' + t('erzaehlerZug') + '</button></div>' +
         '<div class="sz-zeile"><select class="sel" id="sz-runden" aria-label="' + t('rundenL') + '">' + [1, 2, 3, 4, 5].map((n) => '<option value="' + n + '"' + (n === runden ? ' selected' : '') + '>' + t(n === 1 ? 'runde' : 'runden', { n }) + '</option>').join('') + '</select>' +
-        (laeuft ? '<button class="pill danger" type="button" id="sz-halt">' + t('halt') + '</button>' : '<button class="pill acc" type="button" id="sz-weiter"' + (bereit ? '' : ' disabled') + '>' + t(begonnen ? 'weiter' : 'starten') + '</button>') + '</div></div>';
+        (laeuft ? '<button class="pill danger" type="button" id="sz-halt">' + t('halt') + '</button>' : (bereit ? '<button class="pill" type="button" id="sz-tausch" aria-label="' + t('tausch') + '" title="' + t('tausch') + '">⇄</button>' : '') + '<button class="pill acc" type="button" id="sz-weiter"' + (bereit ? '' : ' disabled') + '>' + t(begonnen ? 'weiter' : 'starten') + (bereit ? ': ' + esc(D.rufname(D.nameVon(d, s, erste(d, s)))) : '') + '</button>') + '</div></div>';
 }
 
 /* neu zeichnen, Adressat der Regie behalten; `unten` scrollt zum Ende */
 function male(unten) {
     const an = $('sz-an') ? $('sz-an').value : '';
+    adressat = an;
     ui.nachziehen();
     if ($('sz-an')) $('sz-an').value = an;
     if (unten) window.scrollTo(0, document.body.scrollHeight);
 }
 /* Der Regie-Entwurf entsteht im Bearbeitungsblatt und steht bis zum Einwerfen im Feld unten. */
 export const regieEntwurf = () => entwurf;
-export function regieSetzen(text) { entwurf = String(text).trim(); male(); }
+export function adressatGewaehlt() { getauscht = false; male(); }
+export function regieSetzen(text) { entwurf = String(text).trim(); getauscht = false; male(); }
 async function einwerfen(id) {
     const text = entwurf, an = $('sz-an').value;
     if (!text) return true;
     if (!await ui.schreiben((d) => { holeSzene(d, id).beitraege.push(Object.assign({ wer: 'regie', text }, an ? { an } : {})); })) return false;
-    entwurf = ''; male(true);
+    entwurf = ''; adressat = ''; male(true);
     return true;
 }
 export function halt() { if (lauf) lauf.ab.abort(); lauf = null; }
-export function verlassen() { halt(); offen = -1; meldung = ''; entwurf = ''; }
+export function verlassen() { halt(); offen = -1; meldung = ''; entwurf = ''; adressat = ''; getauscht = false; }
 
 const holeSzene = (d, id) => d.szenen.find((s) => s.id === id);
 /* die Szene und alles, was auf ihr aufbaut */
@@ -214,7 +224,7 @@ function erzaehlen(id, index) {
             const b = Object.assign({ wer: 'regie', von: 'erzaehler', text, modell: M.modellVon(dd, 'erzaehler') }, alt.an ? { an: alt.an } : {});
             if (ersetzt) ss.beitraege[index] = b; else ss.beitraege.push(b);
         });
-        entwurf = '';
+        entwurf = ''; getauscht = false;
     });
 }
 /* einen Beitrag erzeugen: am Ende anhängen oder die Stelle `index` ersetzen */
@@ -285,10 +295,10 @@ function vermittle(d, wer, messages, zeigen, signal) {
     return senden(P, teil, messages, zeigen, signal);
 }
 /* „Weiter“: n Runden, je Runde beide einmal */
-function weiter(id) {
+function weiter(id, anfang) {
     laufen(id, async (mein) => {
         const n = M.lesen().einstellungen.runden * 2;
-        for (let i = 0; i < n && lauf === mein; i++) if (!await erzeugen(mein, id, D.naechster(holeSzene(M.lesen(), id)))) return;
+        for (let i = 0; i < n && lauf === mein; i++) if (!await erzeugen(mein, id, i ? D.naechster(holeSzene(M.lesen(), id), M.lesen()) : anfang)) return;
     });
 }
 
@@ -325,9 +335,15 @@ export async function klick(b, o, e) {
         const f = holeSzene(M.lesen(), id).folgen;
         const x = [f.aenderung].concat(f.vorschlaege.map((v, i) => 'AB'[i] + ': ' + v.titel + '\n' + v.text)).filter(Boolean).join('\n\n');
         try { await Heinz.copy(x); b.textContent = t('einfKopiert'); } catch (er) { $('sz-meldung').textContent = t('einfKeinZugriff'); }
-    } else if (b.id === 'sz-weiter') { if (await einwerfen(id)) weiter(id); }
+    } else if (b.id === 'sz-weiter') {
+        adressat = $('sz-an').value;
+        const d = M.lesen(), anfang = erste(d, holeSzene(d, id));
+        getauscht = false;
+        if (await einwerfen(id)) weiter(id, anfang);
+    }
+    else if (b.id === 'sz-tausch') { getauscht = !getauscht; male(); }
     else if (b.id === 'sz-halt') { halt(); male(); }
-    else if (b.id === 'sz-regie-ok') await einwerfen(id);
+    else if (b.id === 'sz-regie-ok') { getauscht = false; await einwerfen(id); }
     else if (b.id === 'sz-erzaehler') erzaehlen(id);
     else if (b.id === 'sz-skript') {
         const d = M.lesen(), s = holeSzene(d, id), x = D.kopf(d, s) + '\n\n' + D.skript(d, s, d.einstellungen.anfuehrung, undefined, d.einstellungen.mitRegie);

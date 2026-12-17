@@ -375,6 +375,14 @@ class SzenenwerkstattTests(unittest.TestCase):
         self.assertIn('[Es geschieht: Ein Polizist', text); self.assertIn('[Erzähler: Ein Polizist', text)
         self.assertLessEqual(self.pg.evaluate('document.documentElement.scrollWidth'), 426)
 
+    def test_the_one_addressed_answers_first(self):
+        self.auf()
+        erg = self.pg.evaluate("""async () => { const M = await import('/tools/szenenwerkstatt/mod/daten.js'), D = await import('/tools/szenenwerkstatt/mod/prompt.js');
+            const d = M.lesen(), a = M.neueFigur('Anna Beispiel'), b = M.neueFigur('Ben Muster'); d.figuren.push(a, b);
+            const n = (...liste) => D.naechster(Object.assign(M.neueSzene(a.id, b.id), { beitraege: liste }), d), sagt = (wer) => ({ wer, text: 'Hm.' }), regie = (text, an) => ({ wer: 'regie', text, an });
+            return [n(sagt('b'), regie('Ein Polizist: „Herr Muster, Ihre Papiere.“')), n(sagt('a'), regie('Bens Auto rollt weg.')), n(sagt('b'), regie('Anna und Ben warten.')), n(sagt('a'), regie('Los.', 'a')), n(sagt('a'), sagt('b'))]; }""")
+        self.assertEqual(erg, ['b', 'b', 'a', 'a', 'a'])
+
     def test_stop_and_refused_requests_add_nothing(self):
         self.auf()
         self.pg.evaluate("""async () => { const P = (await import('/lib/providers.js')).HeinzProviders; P.setOnlineAllowed(true); P.setKey('openrouter', 'test-schluessel');

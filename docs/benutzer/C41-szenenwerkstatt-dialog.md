@@ -86,3 +86,5 @@ Begegnen sich zwei Figuren zum ersten Mal, schalte auf der Szenenseite „Die be
 Tritt eine dritte Person auf, tippe neben der Regie auf „Erzähler“. Er schreibt, was geschieht oder was diese Person sagt; steht Text im Regiefeld, nimmt er ihn als Hinweis auf. Den Einschub kannst du ändern, neu erzeugen oder entfernen.
 
 Wiederholt eine Figur eine Geste fast wortgleich, streicht der Code sie aus dem neuen Beitrag.
+
+„Weiter“ nennt die Figur, die als Nächste antwortet. Sonst wechseln beide ab; ist eine Regie an eine Figur gerichtet oder nennt Regie oder Erzähler nur eine von beiden, beginnt diese. Mit „⇄“ daneben tauschst du.

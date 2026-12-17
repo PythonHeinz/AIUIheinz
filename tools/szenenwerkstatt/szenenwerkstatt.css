@@ -128,3 +128,5 @@
 /* Regiezeile: Adressat, Einwerfen, Erzähler */
 .sz-leiste .sz-zeile select { min-width: 0; }
 #sz-erzaehler { flex: none; }
+#sz-tausch { flex: none; width: 46px; padding: 0; }
+#sz-weiter { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
