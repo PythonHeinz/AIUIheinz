@@ -43,6 +43,7 @@ Diese Punkte gehen dem „Vorschlag“ oben vor.
 4. **Abzweigungen ab der ersten Fassung.** Der nicht gewählte Vorschlag bleibt liegen; später von derselben Szene aus spielbar. Jede Figur weiß nur, was in ihrer Linie passiert ist. Darstellung als eingerückte Liste, kein gezeichneter Baum.
 5. **„Weiter“:** eine Runde = A und B je einmal; voreingestellt 2, einstellbar 1 bis 5; „Halt“ bricht vorher ab. **Keine Kostenanzeige**, keine Obergrenze.
 6. **Antrieb in zwei Ebenen:** Ziel bei der Figur (ganzer Roman), dazu bei „Neue Szene“ je Figur „Will heute“ (Ziel dieser Begegnung; nur diese Figur kennt es). Das Feld „Anliegen“ entfällt damit. Jede Figur bekommt die Anweisung, in jeder Antwort etwas Eigenes einzubringen.
+7. **Code vom Companion:** kopieren nach `tools/szenenwerkstatt/` und dort kürzen; nichts nach `lib/` verschieben, Companion unverändert. Zusammenlegen ist später möglich.
 
 ## Technik und Regeln
 - Neues Werkzeug nach `NEUES_WERKZEUG.md`, Ordner `tools/szenenwerkstatt/`, eigene HeinzStore-Schlüssel; Speicher- und Sicherungsregeln wie `lib/store.js`.
