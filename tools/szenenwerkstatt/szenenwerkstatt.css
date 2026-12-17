@@ -118,7 +118,6 @@
 .sz-eintrag { display: block; width: 100%; min-height: 44px; padding: 10px 12px; text-align: left; font: inherit; font-size: .88rem; overflow-wrap: anywhere; color: var(--txt); background: none; border: 0; border-bottom: 1px solid var(--line); cursor: pointer; }
 .sz-eintrag.an { color: var(--pri); font-weight: 700; }
 .sz-temp { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; }
-.sz-temp .sel { flex: 0 1 60%; min-width: 0; }
 /* Hauptrubriken als Register: die offene Seite hängt mit dem Inhalt zusammen */
 #sz-haupt.sz-register { flex-wrap: nowrap; align-items: flex-end; gap: 4px; border-bottom: 1px solid var(--ol); }
 #sz-haupt.sz-register button { flex: 1 1 auto; min-width: 0; white-space: nowrap; margin-bottom: -1px; padding: 10px 6px; border: 1px solid var(--line); border-bottom-color: var(--ol); border-radius: 12px 12px 0 0; background: none; color: var(--sub); font-size: .9rem; }
@@ -129,3 +128,46 @@
 #sz-erzaehler { flex: none; }
 .sz .sz-leiste .sz-zeile #sz-tausch { flex: 0 0 46px; min-width: 0; padding: 0; }
 #sz-weiter { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Register „Modelle“: drei Karten; nur Farben aus lib/core.css */
+.sz-mkarte { margin-top: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 16px; background: var(--surf); }
+.sz-mkopf { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.sz-mkopf h3 { margin: 0; font-size: 1rem; }
+.sz-mkarte > .help { display: block; margin: 4px 0 8px; }
+.sz-info summary { display: grid; place-items: center; width: 22px; height: 22px; border: 1px solid var(--edge); border-radius: 50%; font: italic 600 .8rem var(--serif); color: var(--sub); list-style: none; cursor: pointer; }
+.sz-info summary::-webkit-details-marker { display: none; }
+.sz-info[open] { flex-basis: 100%; }
+.sz-info p { margin: 6px 0 0; font-size: .82rem; line-height: 1.45; color: var(--sub); }
+.sz .sz-mpille { width: 100%; justify-content: flex-start; padding: 6px 12px 6px 16px; }
+.sz-mpille .pv { flex: 1; min-width: 0; text-align: left; overflow-wrap: anywhere; }
+.sz-mpille .pv.leer { color: var(--muted); }
+.sz-verm { display: inline-flex; align-items: center; gap: 5px; flex: none; padding: 2px 8px; border: 1px solid color-mix(in srgb, var(--vf, var(--sub)) 30%, transparent); border-radius: 99px; font-size: .72rem; color: var(--sub); }
+.sz-verm::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--vf, var(--sub)); }
+.openrouter { --vf: var(--blue); }
+.google { --vf: var(--green); }
+.sz-mkarte .sz-temp { flex-wrap: wrap; justify-content: flex-start; }
+.sz-temp label { display: flex; flex: 1; min-width: 0; align-items: center; justify-content: space-between; gap: 10px; font-size: .88rem; }
+.sz-temp label .sel { flex: 0 1 65%; min-width: 0; }
+.sz-zdr .sz-schalter { margin-top: 0; }
+.sz-punkt { display: inline-block; width: 8px; height: 8px; margin-right: 8px; border-radius: 50%; background: var(--muted); }
+.sz-punkt.an { background: var(--green); }
+.sz-zdr .sw input:checked + i { background: var(--green); border-color: var(--green); }
+.sz-zdr.matt .sz-schalter { opacity: .55; }
+/* Modellauswahl als Blatt von unten */
+#sz-mblatt { position: fixed; left: 0; right: 0; top: 0; height: 100dvh; z-index: 80; display: flex; align-items: flex-end; background: var(--scrim); }
+#sz-mblatt[hidden] { display: none; }
+.sz-mfeld { display: flex; flex-direction: column; gap: 8px; box-sizing: border-box; width: 100%; height: 78%; min-height: min(420px, 100%); padding: 8px 12px max(12px, env(safe-area-inset-bottom)); border: 1px solid var(--line); border-bottom: 0; border-radius: 20px 20px 0 0; background: var(--surf); }
+.sz-griff { align-self: center; flex: none; width: 40px; height: 4px; border-radius: 99px; background: var(--edge); }
+.sz-mfeld .sz-ed-kopf h3 { text-align: left; }
+.sz-mwahl { display: flex; align-items: center; gap: 6px; flex: none; }
+.sz-mwahl .sz-vp.an { border-color: var(--pri); color: var(--pri); font-weight: 700; }
+.sz-mwahl .sz-neuladen { margin-left: auto; min-width: 40px; padding: 0; }
+#sz-msuche { flex: none; margin: 0; }
+#sz-mliste { display: flex; flex-direction: column; gap: 6px; flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+#sz-mliste > * { flex: none; }
+.sz-mein { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 8px 14px; border: 1px solid transparent; border-radius: 14px; background: var(--card); color: var(--txt); font: inherit; text-align: left; cursor: pointer; }
+.sz-mein span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.sz-mein b { display: block; font-size: .9rem; }
+.sz-mein small { display: block; font-size: .74rem; color: var(--sub); }
+.sz-mein.an { border-color: var(--pri); }
+.sz-mein em { font-style: normal; color: var(--pri); }
+

@@ -481,8 +481,9 @@ class SzenenwerkstattTests(unittest.TestCase):
         self.pg.evaluate("""async () => { const P = (await import('/lib/providers.js')).HeinzProviders; P.setOnlineAllowed(true); P.setKey('google', 'test-schluessel');
             const M = await import('/tools/szenenwerkstatt/mod/daten.js'); await M.aendern((d) => {
                 d.figuren.push(M.neueFigur('Testfigur Anna'), M.neueFigur('Testfigur Ben')); const s = M.neueSzene(d.figuren[0].id, d.figuren[1].id); s.id = 'z1'; d.szenen.push(s); }); }""")
-        self.pg.click('[data-seite="modelle"]'); self.pg.select_option('#sz-vermittler', 'google'); self.pg.click('#sz-laden')
-        self.pg.wait_for_selector('#sz-laden:not([disabled])'); self.pg.wait_for_selector('.help:has-text("models loaded")'); self.waehle('modell', 'gemini', 'google:gemini-test')
+        self.pg.click('[data-seite="modelle"]'); self.pg.click('[data-modell=modell]'); self.pg.click('[data-verm=google]')      # die Liste lädt beim ersten Öffnen selbst
+        self.pg.wait_for_selector('[data-wert="google:gemini-test"]'); self.assertEqual(self.pg.inner_text('[data-wert="google:gemini-test"] b'), 'gemini-test')
+        self.pg.click('[data-wert="google:gemini-test"]'); self.pg.wait_for_selector('#sz-mblatt', state='hidden')
         self.pg.wait_for_timeout(200)
         self.assertEqual(self.daten()['einstellungen']['modell'], 'google:gemini-test')
         self.pg.evaluate("location.hash = 'dialog/z1'"); self.pg.select_option('#sz-runden', '1'); self.pg.click('#sz-weiter')
@@ -492,8 +493,8 @@ class SzenenwerkstattTests(unittest.TestCase):
 
     def waehle(self, pfad, suche, wert=None):
         wert = wert or suche
-        self.pg.click('[data-modell="%s"]' % pfad); self.pg.fill('#sz-suche', suche); self.pg.click('[data-wert="%s"]' % wert)
-        self.pg.wait_for_selector('#sz-wahl', state='hidden'); self.pg.wait_for_selector('[data-modell="%s"] .pv:not(.leer)' % pfad)
+        self.pg.click('[data-modell="%s"]' % pfad); self.pg.fill('#sz-msuche', suche); self.pg.click('[data-wert="%s"]' % wert)
+        self.pg.wait_for_selector('#sz-mblatt', state='hidden'); self.pg.wait_for_selector('[data-modell="%s"] .pv:not(.leer)' % pfad)
 
     def test_scene_length_and_temperature_reach_the_request(self):
         anfragen = []; self._strom(['Eins.', 'Zwei.'], anfragen)
@@ -572,8 +573,9 @@ class SzenenwerkstattTests(unittest.TestCase):
 
     def test_models_default_narrator_own_and_zdr_without_any_request_outside(self):
         self.auf('#modelle')
-        self.assertTrue(self.pg.is_checked('[data-pfad=zdr]')); self.assertTrue(self.pg.is_disabled('#sz-laden'))
-        self.waehle('modell', 'test/standard'); self.waehle('erzaehler', 'test/erzaehler'); self.pg.click('label.sw')
+        self.assertTrue(self.pg.is_checked('[data-pfad=zdr]')); self.assertEqual(self.pg.locator('.sz-zdr.matt').count(), 1)
+        self.pg.click('[data-modell=modell]'); self.assertTrue(self.pg.is_disabled('#sz-mladen')); self.assertEqual(self.pg.locator('[data-wert=""]').count(), 0); self.pg.go_back(); self.pg.wait_for_selector('#sz-mblatt', state='hidden')
+        self.waehle('modell', 'test/standard'); self.waehle('erzaehler', 'test/erzaehler'); self.assertEqual(self.pg.locator('.sz-zdr.matt').count(), 0); self.pg.click('label.sw')
         self.assertEqual(self.daten()['einstellungen'], {'modell': 'test/standard', 'erzaehler': 'test/erzaehler', 'zdr': False, 'stueck': '', 'runden': 2, 'anfuehrung': False, 'mitRegie': False})
         self.pg.click('[data-seite=figuren]'); self.pg.click('#sz-neu'); self.pg.click('[data-reiter=tModell]')
         self.assertIn('test/standard', self.pg.inner_text('#sz-inhalt'))
@@ -585,12 +587,13 @@ class SzenenwerkstattTests(unittest.TestCase):
     def test_model_list_is_loaded_only_after_allow_online(self):
         self.pg.route('https://openrouter.ai/**', lambda r: r.fulfill(status=200, content_type='application/json', body=json.dumps({'data': [{'id': 'test/b'}, {'id': 'test/a'}]})))
         self.auf('#modelle')
-        self.pg.fill('#sz-key', 'testschluessel'); self.pg.click('#sz-key-ok')
-        self.assertTrue(self.pg.is_disabled('#sz-laden')); self.assertEqual(self.outside, [])
-        self.pg.click('#sz-online'); self.pg.click('#sz-laden'); self.pg.wait_for_selector('.help:has-text("models loaded")')
-        self.pg.click('[data-modell=modell]'); self.pg.fill('#sz-suche', 'zzz'); self.assertIn('No model found', self.pg.inner_text('#sz-treffer'))
-        self.pg.go_back(); self.pg.wait_for_selector('#sz-wahl', state='hidden'); self.waehle('modell', 'test a', 'test/a')
+        self.pg.click('[data-modell=modell]'); self.pg.fill('#sz-key', 'testschluessel'); self.pg.click('#sz-key-ok')
+        self.assertTrue(self.pg.is_disabled('#sz-mladen')); self.assertEqual(self.outside, [])
+        self.pg.click('#sz-online'); self.pg.wait_for_selector('[data-wert="test/a"]')
+        self.pg.fill('#sz-msuche', 'zz z'); self.assertIn('No model found', self.pg.inner_text('#sz-mliste'))
+        self.pg.go_back(); self.pg.wait_for_selector('#sz-mblatt', state='hidden'); self.waehle('modell', 'a', 'test/a')
         self.assertEqual(self.daten()['einstellungen']['modell'], 'test/a')
+        self.pg.click('[data-modell=modell]'); self.assertEqual(self.pg.locator('.sz-mein.an').get_attribute('data-wert'), 'test/a'); self.pg.click('#sz-mzu'); self.pg.wait_for_selector('#sz-mblatt', state='hidden')
 
     def test_data_is_in_indexeddb_and_in_the_backup(self):
         self.auf(); self.neue_figur()

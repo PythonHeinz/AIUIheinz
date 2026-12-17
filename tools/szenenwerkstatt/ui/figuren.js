@@ -9,6 +9,7 @@ import * as Z from './szenen.js';
 import { hilfe } from './hilfe.js';
 import * as Gr from './gruppen.js';
 import * as Es from './einstellungen.js';
+import * as Mo from './modelle.js';
 import { gruppenName } from '../mod/gruppen.js';
 import { HeinzStore } from '../../../lib/store.js';
 import { HeinzProviders as P } from '../../../lib/providers.js';
@@ -17,10 +18,7 @@ const $ = (id) => document.getElementById(id);
 const esc = (s) => Heinz.esc(String(s === undefined || s === null ? '' : s));
 const REITER = ['tFigur', 'tWissen', 'tLeute', 'tRegler', 'tModell'];
 const NEU = { wissen: () => ({ titel: '', text: '', immer: true }), personen: () => ({ name: '', rolle: '', notiz: '' }) };
-let modelle = [], ladeStand = '', vermittler = '';      // Liste und Schlüsselfeld gelten für den gewählten Vermittler
-const gewaehlt = () => vermittler || M.teileModell(M.lesen().einstellungen.modell).vermittler;
 const G_IDS = (id) => !!id && id !== '@ohne';
-const anzeige = (m) => { const x = M.teileModell(m); return x.model + ' (' + M.VERMITTLER[x.vermittler] + ')'; };
 const aufgeklappt = new Set();      // Regler (Figur:Nummer), deren fünf Stufen offen sind
 
 function ort() {
@@ -44,24 +42,6 @@ function lese(o, pfad, label, hilfe) {
 const schalter = (o, pfad, label) => '<div class="sz-schalter"><span>' + label + '</span><label class="sw"><input type="checkbox" aria-label="' + esc(label) + '" data-pfad="' + pfad + '"' + (holen(o, pfad) ? ' checked' : '') + '><i></i></label></div>';
 const karte = (inhalt, liste, i) => '<div class="sz-karte">' + inhalt + '<button class="pill sz-klein" type="button" data-weg="' + liste + '" data-i="' + i + '">' + t('weg') + '</button></div>';
 const plus = (liste, label) => '<button class="pill sz-plus" type="button" data-neu="' + liste + '"><svg class="i"><use href="/lib/icons.svg#i-plus"/></svg>' + label + '</button>';
-
-/* Modellfeld: Antippen öffnet die Auswahl mit Suchfeld (unten, waehle()). */
-function modellFeld(o, pfad, label, hilfe, leerText) {
-    const jetzt = holen(o, pfad) || '';
-    return '<button type="button" class="sz-lese" data-modell="' + pfad + '" data-label="' + esc(label) + '" data-leer="' + esc(leerText) + '">' + kopf(label, hilfe) + '<span class="pv' + (jetzt ? '' : ' leer') + '">' + esc(jetzt ? anzeige(jetzt) : leerText) + '</span><svg class="i sm"><use href="/lib/icons.svg#i-chev-r"/></svg></button>';
-}
-function temperaturFeld(o, pfad, leerText) {
-    const jetzt = holen(o, pfad) || '';
-    return '<label class="sz-temp"><span>' + t('temperatur') + '</span><select class="sel" data-pfad="' + pfad + '"><option value="">' + esc(leerText) + '</option>' +
-        M.TEMPERATUREN.map((x) => '<option value="' + x + '"' + (x === jetzt ? ' selected' : '') + '>' + x + '</option>').join('') + '</select></label>';
-}
-function zugang() {
-    const wer = gewaehlt(), online = P.onlineAllowed(), key = P.getKey(wer), name = M.VERMITTLER[wer];
-    return (online ? '' : '<div class="notice warn"><span>' + t('online') + ' <small>' + t('onlineH') + '</small><br><button class="pill acc" type="button" id="sz-online">' + t('onlineAn') + '</button></span></div>') +
-        '<h3 class="caps">' + t('vermittler') + '</h3><select class="sel sz-stueck" id="sz-vermittler" aria-label="' + t('vermittler') + '">' + Object.entries(M.VERMITTLER).map(([id, n]) => '<option value="' + id + '"' + (id === wer ? ' selected' : '') + '>' + n + '</option>').join('') + '</select>' +
-        (key ? '<small class="help">' + t('keyDa', { n: name }) + '</small>' : '<div class="notice"><span><b>' + t('keyL', { n: name }) + '</b><br><small>' + t('keyH') + '</small><input class="inp sz-geheim" type="text" id="sz-key" autocomplete="off" aria-label="' + t('keyL', { n: name }) + '"><button class="pill" type="button" id="sz-key-ok">' + t('keySpeichern') + '</button></span></div>') +
-        '<button class="pill sz-klein" type="button" id="sz-laden"' + (online && key ? '' : ' disabled') + '>' + t('laden') + '</button><small class="help">' + (ladeStand ? esc(ladeStand) : t('ladeH', { n: name })) + '</small>';
-}
 
 function stufen(f, r, i) {
     const offen = aufgeklappt.has(f.id + ':' + i), n = r.stufe - 1;
@@ -91,7 +71,7 @@ const BLATT = {
     tLeute: (d, f) => '<small class="help">' + t('leuteH') + '</small>' + f.personen.map((p, i) => karte(lese(f, 'personen.' + i + '.name', t('name')) + lese(f, 'personen.' + i + '.rolle', t('rolle')) + lese(f, 'personen.' + i + '.notiz', t('notiz')), 'personen', i)).join('') + plus('personen', t('leuteNeu')),
     tRegler: (d, f) => '<small class="help">' + t('satzH') + '</small>' + f.regler.map((r, i) => '<div class="slidercard"><div class="sc-top"><b>' + t('r_' + r.key) + '</b><output>' + t('stufe', { n: r.stufe }) + '</output></div>' +
         '<div class="sz-regler"><input type="range" min="1" max="5" step="1" value="' + r.stufe + '" aria-label="' + t('r_' + r.key) + '" data-pfad="regler.' + i + '.stufe"></div>' + stufen(f, r, i) + '</div>').join(''),
-    tModell: (d, f) => modellFeld(f, 'modell', t('figModell'), t('figModellH', { m: esc(d.einstellungen.modell || t('keines')) }), t('standard')) + temperaturFeld(f, 'temperatur', t('wieStandard')) + '<small class="help">' + t('temperaturH') + '</small>' + zugang()
+    tModell: (d, f) => '<section class="sz-mkarte"><div class="sz-mkopf"><h3>' + t('figModell') + '</h3></div><p class="help">' + t('figModellH', { m: esc(d.einstellungen.modell || t('keines')) }) + '</p>' + Mo.feld(f, 'modell', t('figModell'), t('wieModell')) + Mo.temperatur(f, 'temperatur', t('wieStandard'), true) + '</section>'
 };
 
 function liste(d) {
@@ -105,12 +85,6 @@ function liste(d) {
         return '<a class="sz-figur"' + (Gr.verborgen(f) ? ' hidden' : '') + ' data-suche="' + esc(Gr.sucheText(f)) + '" href="#figur/' + esc(f.id) + '" style="--mc:' + M.farbe(d, f.id) + '"><span class="sz-kappe">' + esc((f.name || '?').trim().charAt(0).toUpperCase() || '?') + '</span><span class="tx"><b>' + esc(f.name) + '</b>' + (in_ ? '<em class="sz-heimat">' + esc(in_) + '</em>' : '') + '<small>' + esc(f.unterzeile || f.felder.kern || t('ohneKern')) + '</small></span><svg class="i sm"><use href="/lib/icons.svg#i-chev-r"/></svg></a>';
     }).join('') : '<p class="help">' + t(d.figuren.length && (d.einstellungen.gruppe || d.einstellungen.geschlecht) ? 'leerGruppe' : wahl ? 'leerStueck' : 'leer') + '</p>');
 }
-function modelleSeite(d) {
-    const e = d.einstellungen;
-    return modellFeld(e, 'modell', t('modell'), t('modellH'), t('keines')) + temperaturFeld(e, 'temperatur', t('vorgabe')) + modellFeld(e, 'erzaehler', t('erzaehler'), t('erzaehlerH'), t('standard')) + temperaturFeld(e, 'temperaturErzaehler', t('wieStandard')) + '<small class="help">' + t('temperaturH') + '</small>' +
-        schalter(e, 'zdr', t('zdr')) + '<small class="help">' + t('zdrH') + '</small>' + zugang();
-}
-
 function male() {
     const o = ort(), d = M.lesen();
     $('sz-haupt').classList.remove('sz-register');
@@ -131,7 +105,7 @@ function male() {
     } else {
         $('sz-haupt').classList.add('sz-register');
         $('sz-haupt').innerHTML = [['stuecke', 'tStuecke'], ['figuren', 'tFiguren'], ['modelle', 'tModelle'], ['einstellungen', 'tEinstellungen']].map(([s, k]) => '<button type="button" role="tab" aria-selected="' + (s === o.seite) + '" class="' + (s === o.seite ? 'an' : '') + '" data-seite="' + s + '">' + t(k) + '</button>').join('');
-        $('sz-inhalt').innerHTML = o.seite === 'modelle' ? modelleSeite(d) : o.seite === 'einstellungen' ? Es.seite(d) : o.seite === 'figuren' ? liste(d) : Z.stuecke(d);
+        $('sz-inhalt').innerHTML = o.seite === 'modelle' ? Mo.seite(d, bereit()) : o.seite === 'einstellungen' ? Es.seite(d) : o.seite === 'figuren' ? liste(d) : Z.stuecke(d);
     }
     Heinz.syncRanges($('sz-inhalt'));
 }
@@ -160,28 +134,16 @@ function oeffnen(pfad, label) {
 }
 function zu() { offen = null; ed().hidden = true; }
 
-/* Modellauswahl: Suchfeld oben, jedes Wort muss vorkommen; eine eigene Kennung geht auch ohne Liste. */
+/* Auswahl mit Suchfeld: Stücke zu einer Figur (die Modellauswahl liegt in modelle.js). */
 let wahl = null;      // { hash, pfad, leer }
 const WAHL_HOECHSTENS = 200;
 function wahlHoehe() { const v = window.visualViewport; if (v) { $('sz-wahl').style.height = v.height + 'px'; $('sz-wahl').style.top = v.offsetTop + 'px'; } }
 if (window.visualViewport) { visualViewport.addEventListener('resize', wahlHoehe); visualViewport.addEventListener('scroll', wahlHoehe); }
-function wahlListe() {
-    if (wahl.figur) {      // Stücke, in denen die Figur noch nicht mitspielt
+function wahlListe() {      // Stücke, in denen die Figur noch nicht mitspielt
         const woerter = $('sz-suche').value.toLowerCase().split(/\s+/).filter(Boolean);
         const frei = M.lesen().stuecke.filter((s) => !s.besetzung.includes(wahl.figur) && woerter.every((w) => s.name.toLowerCase().includes(w)));
         $('sz-treffer').innerHTML = frei.map((s) => '<button type="button" class="sz-eintrag" data-wert="' + esc(s.id) + '">' + esc(s.name) + '</button>').join('') || '<small class="help">' + t('keinTreffer') + '</small>';
-        return;
-    }
-    const roh = $('sz-suche').value.trim(), woerter = roh.toLowerCase().split(/\s+/).filter(Boolean), jetzt = holen(ziel(M.lesen()), wahl.pfad) || '';
-    const treffer = modelle.filter((m) => woerter.every((w) => anzeige(m).toLowerCase().includes(w)));
-    const eintrag = (wert, text) => '<button type="button" class="sz-eintrag' + (wert === jetzt ? ' an' : '') + '" data-wert="' + esc(wert) + '">' + esc(text) + '</button>';
-    const eigene = roh && !/\s/.test(roh) ? (gewaehlt() === 'google' && !roh.startsWith('google:') ? 'google:' + roh : roh) : '';
-    $('sz-treffer').innerHTML = (roh ? '' : eintrag('', wahl.leer)) + treffer.slice(0, WAHL_HOECHSTENS).map((m) => eintrag(m, anzeige(m))).join('') +
-        (treffer.length > WAHL_HOECHSTENS ? '<small class="help">' + t('mehr', { n: treffer.length - WAHL_HOECHSTENS }) + '</small>' : '') +
-        (!modelle.length ? '<small class="help">' + t('ohneListe') + '</small>' : roh && !treffer.length ? '<small class="help">' + t('keinTreffer') + '</small>' : '') +
-        (eigene && !modelle.includes(eigene) ? eintrag(eigene, t('eigeneKennung', { m: eigene })) : '');
 }
-function waehle(el) { blattAuf({ hash: location.hash || '#figuren', pfad: el.dataset.modell, leer: el.dataset.leer }, el.dataset.label); }
 function blattAuf(neu, titel) {
     wahl = neu;
     $('sz-wahl-titel').textContent = titel; $('sz-wahl-zu').textContent = t('abbrechen');
@@ -194,11 +156,11 @@ $('sz-wahl-zu').addEventListener('click', () => history.back());
 $('sz-treffer').addEventListener('click', async (e) => {
     const b = e.target.closest('[data-wert]');
     if (!b) return;
-    const { hash, pfad, figur } = wahl;
-    if (!await (figur ? schreiben((d) => { M.besetze(d, b.dataset.wert, figur); }) : speichere(hash, pfad, b.dataset.wert))) return;
+    const { figur } = wahl;
+    if (!await schreiben((d) => { M.besetze(d, b.dataset.wert, figur); })) return;
     wahlZu(); history.back(); nachziehen();
 });
-window.addEventListener('popstate', () => { if (offen) zu(); if (wahl) wahlZu(); });
+window.addEventListener('popstate', () => { if (offen) zu(); if (wahl) wahlZu(); Mo.schliesse(); });
 /* die geöffnete Szene bestimmt, welche Fassung das Stück danach zeigt */
 function merke() { const o = ort(); if (o.seite === 'szene' || o.seite === 'dialog') schreiben((d) => merkeWeg(d, o.id)); }
 window.addEventListener('hashchange', () => { Z.verlassen(); male(); window.scrollTo(0, ort().seite === 'dialog' ? document.body.scrollHeight : 0); merke(); });
@@ -238,7 +200,7 @@ document.querySelector('.sz').addEventListener('click', async (e) => {
     if (!b) { const zug = e.target.closest('[data-zug]'); if (zug) Z.antippen(zug); return; }
     const o = ort();
     if (b.dataset.edit) oeffnen(b.dataset.edit, b.dataset.label);
-    else if (b.dataset.modell) waehle(b);
+    else if (b.dataset.modell) Mo.oeffne(b);
     else if (b.id === 'sz-zu-stueck') blattAuf({ figur: o.id }, t('zuStueck'));
     else if (b.dataset.ausStueck) { await schreiben((d) => { const s = stueck(d, b.dataset.ausStueck); s.besetzung = s.besetzung.filter((x) => x !== o.id); }); nachziehen(); }
     else if (await Gr.klick(b)) return;
@@ -275,18 +237,6 @@ document.querySelector('.sz').addEventListener('click', async (e) => {
         if (!sicher(b, t('stueckWegSicher'))) return;
         if (await schreiben((d) => { d.stuecke = d.stuecke.filter((s) => s.id !== o.id); })) { history.replaceState(null, '', '#stuecke'); male(); }
     }
-    else if (b.id === 'sz-online') { P.setOnlineAllowed(true); nachziehen(); }
-    else if (b.id === 'sz-key-ok') { const v = $('sz-key').value.trim(); if (v) { P.setKey(gewaehlt(), v); nachziehen(); } }
-    else if (b.id === 'sz-laden') {
-        b.disabled = true; ladeStand = '';
-        const wer = gewaehlt(), name = M.VERMITTLER[wer];
-        try {
-            modelle = (await P.models(wer)).map((x) => (typeof x === 'string' ? x : x.id || x.name)).map((x) => (wer === 'google' ? 'google:' + x.replace(/^models\//, '') : x)).sort();
-            ladeStand = t('geladen', { n: modelle.length, v: name });
-        }
-        catch (er) { ladeStand = t('ladeFehler', { e: er.message }); }
-        nachziehen();
-    }
 });
 /* Auswahllisten hören auf „change“ (am Handy kam bei ihnen kein „input“ an), Regler auf „input“. */
 async function feld(e) {
@@ -303,7 +253,6 @@ async function feld(e) {
     if (el.id === 'sz-stil') { await schreiben((d) => { d.einstellungen.stil = el.value; }); return; }
     if (el.id === 'sz-umfang' || el.id === 'sz-miterzaehler' || el.id === 'sz-mitmodelle') { await schreiben((d) => { if (el.id === 'sz-umfang') d.einstellungen.umfang = el.value; else d.einstellungen[el.id === 'sz-miterzaehler' ? 'mitErzaehler' : 'mitModelle'] = el.checked; }); return; }
     if (el.id === 'sz-aufnehmen') { await schreiben((d) => { M.besetze(d, ort().id, el.value); }); nachziehen(); return; }
-    if (el.id === 'sz-vermittler') { vermittler = el.value; modelle = []; ladeStand = ''; nachziehen(); return; }
     if (el.id === 'sz-runden' || el.id === 'sz-anfuehrung' || el.id === 'sz-mitregie') { await schreiben((d) => { if (el.id === 'sz-runden') d.einstellungen.runden = Number(el.value); else d.einstellungen[el.id === 'sz-mitregie' ? 'mitRegie' : 'anfuehrung'] = el.checked; }); return; }
     if (!pfad) return;
     const wert = el.type === 'checkbox' ? el.checked : el.type === 'range' ? Number(el.value) : el.value;
@@ -321,10 +270,12 @@ $('sz-inhalt').addEventListener('input', (e) => { if (e.target.type === 'range' 
 $('sz-inhalt').addEventListener('change', (e) => { if (e.target.type !== 'range' && e.target.id !== 'sz-json') feld(e); });
 
 /* Hinweis im Dialog, solange nichts gesendet werden kann */
-const hinweis = () => (P.onlineAllowed() && P.getKey(M.teileModell(M.lesen().einstellungen.modell).vermittler) && M.lesen().einstellungen.modell ? '' : '<div class="notice warn"><span>' + t('nichtBereit') + ' <a href="#modelle">' + t('tModelle') + '</a></span></div>');
+const bereit = () => { const m = M.lesen().einstellungen.modell; return !!(m && P.onlineAllowed() && P.getKey(M.teileModell(m).vermittler)); };
+const hinweis = () => (bereit() ? '' : '<div class="notice warn"><span>' + t('nichtBereit') + ' <a href="#modelle">' + t('tModelle') + '</a></span></div>');
 Z.einrichten({ lese, nachziehen, schreiben, sicher, oeffnen, hinweis });
 Gr.einrichten({ nachziehen, schreiben });
 Es.einrichten({ nachziehen, schreiben, sicher });
+Mo.einrichten({ nachziehen, speichere });
 Heinz.header({ sub: { en: 'Scene workshop', de: 'Szenenwerkstatt' }, back: '/' });
 await HeinzStore.open();
 Heinz.onLang(male);

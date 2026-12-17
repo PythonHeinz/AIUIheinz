@@ -22,7 +22,7 @@ Für Romanszenen. Die Figuren kennen nur ihren eigenen Bogen und das, was in der
 
 ## Voraussetzungen
 
-- „Online erlauben“, ein Schlüssel für OpenRouter oder Google und ein Standardmodell. Unter „Modelle“ wählst du zuerst den „Vermittler“, dann „Modellliste laden“. Tippst du auf ein Modellfeld, öffnet sich die Liste mit Suchfeld, zum Beispiel „gemma“. ZDR gilt nur für OpenRouter.
+- „Online erlauben“, ein Schlüssel für OpenRouter oder Google und ein Standardmodell. Unter „Modelle“ tippst du beim Standardmodell auf die Modellzeile. Von unten öffnet sich die Auswahl: oben OpenRouter oder Google, darunter die Suche, zum Beispiel „gemma“. Die Liste lädt selbst, ↻ lädt sie neu; fehlen „Online erlauben“ oder der Schlüssel, fragt die Auswahl danach. Der Erzähler nimmt ohne eigene Wahl das Standardmodell. ZDR gilt nur für OpenRouter.
 
 ## Schritte
 
