@@ -87,7 +87,7 @@ async function erzeugen(mein, id, seite, index) {
     const text = vermittler === 'google' ? await sendenGoogle(P, model, messages, zeigen, mein.ab.signal) : await senden(P, teil, messages, zeigen, mein.ab.signal);
     if (lauf !== mein) return false;
     await ui.schreiben((dd) => {
-        const ss = holeSzene(dd, id), b = { wer: seite, text: D.saeubern(text, D.nameVon(dd, ss, seite)) };
+        const ss = holeSzene(dd, id), b = { wer: seite, text: D.saeubern(text, D.nameVon(dd, ss, seite)), modell: model + ' (' + M.VERMITTLER[vermittler] + ')' };
         ss.sprache = lang(); ss.namen = { a: D.nameVon(dd, ss, 'a'), b: D.nameVon(dd, ss, 'b') };
         if (ersetzt) ss.beitraege[index] = b; else ss.beitraege.push(b);
     });
@@ -129,7 +129,7 @@ export async function klick(b, o, e) {
         if (!text) return true;
         if (await ui.schreiben((d) => { holeSzene(d, id).beitraege.push(Object.assign({ wer: 'regie', text }, an ? { an } : {})); })) { $('sz-regie').value = ''; male(true); }
     } else if (b.id === 'sz-skript') {
-        const d = M.lesen(), x = D.skript(d, holeSzene(d, id), d.einstellungen.anfuehrung);
+        const d = M.lesen(), s = holeSzene(d, id), x = D.kopf(d, s) + '\n\n' + D.skript(d, s, d.einstellungen.anfuehrung);
         try { await Heinz.copy(x); b.textContent = t('ausKopiert', { n: x.length }); } catch (er) { $('sz-meldung').textContent = t('einfKeinZugriff'); }
     } else if (b.dataset.b) {
         const d = M.lesen(), s = holeSzene(d, id), i = offen;

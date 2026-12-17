@@ -32,7 +32,7 @@ Für Romanszenen. Die Figuren kennen nur ihren eigenen Bogen und das, was in der
 4. „Dialog öffnen“, dann „Dialog starten“ (danach heißt der Knopf „Weiter“). Die Regie ist freiwillig. Eine Runde heißt: beide sprechen einmal. Die Zahl der Runden wählst du daneben. „Halt“ bricht ab, der angefangene Beitrag wird verworfen.
 5. Regie: Schreibe ins Regiefeld, was geschieht, wähle „an beide“ oder nur eine Figur und tippe „Einwerfen“. Dann „Weiter“.
 6. Tippe auf einen Beitrag: „Bearbeiten“, „Neu erzeugen“, „Kopieren“ oder „Entfernen“ (zweimal tippen).
-7. „Als Skript kopieren“ setzt Namen und Absätze davor, Handlungen in Klammern, Regie fehlt. Die Sätze bleiben wortgleich.
+7. „Als Skript kopieren“ beginnt mit einem Kopf (Titel, Ort, Zeit, Modell je Figur) und setzt Namen und Absätze davor, Handlungen in Klammern, Regie fehlt. Die Sätze bleiben wortgleich.
 
 ## Woran du erkennst, dass es geklappt hat
 

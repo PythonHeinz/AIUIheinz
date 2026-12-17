@@ -143,7 +143,8 @@ class SzenenwerkstattTests(unittest.TestCase):
             for x in drin: self.assertIn(x, teil)
             for x in fehlt: self.assertNotIn(x, teil)
         self.assertEqual((anfragen[0]['model'], anfragen[0]['provider']), ('test/standard', {'zdr': True}))
-        self.pg.click('#sz-skript'); self.assertEqual(self.pg.evaluate('navigator.clipboard.readText()'), 'Testfigur Anna: (hebt den Kopf) Wer da?\n\nTestfigur Ben: Nur ich.')
+        self.pg.click('#sz-skript'); self.assertEqual(self.pg.evaluate('navigator.clipboard.readText()'),
+            'Testfigur Anna & Testfigur Ben\nPlace: Klostergarten\nTestfigur Anna: test/standard (OpenRouter)\nTestfigur Ben: test/standard (OpenRouter)\n\nTestfigur Anna: (hebt den Kopf) Wer da?\n\nTestfigur Ben: Nur ich.')
         self.pg.check('#sz-anfuehrung'); self.pg.click('#sz-skript'); self.assertIn('“Nur ich.”', self.pg.evaluate('navigator.clipboard.readText()'))
         self.pg.click('#sz-weiter'); self.pg.wait_for_function('document.querySelectorAll(".sz-zug.a:not(.laeuft)").length === 2 && document.querySelectorAll(".sz-zug.b:not(.laeuft)").length === 2'); self.pg.wait_for_selector('#sz-weiter')
         self.pg.locator('.sz-zug.b').last.click(); self.pg.click('[data-b="neu"]'); self.pg.wait_for_selector('.sz-zug.b:has-text("Neu gesagt.")')

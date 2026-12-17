@@ -71,6 +71,19 @@ export function teile(text) {
         .map((x) => (/^\*[^*]+\*$/.test(x) ? { tat: true, text: x.slice(1, -1).trim() } : { tat: false, text: x }));
 }
 
+/* Kopf des Skripts: Titel, Ort, Zeit und je Figur die Modelle, die ihre Beiträge geschrieben haben (ältere Beiträge haben keines gespeichert). */
+export function kopf(d, szene) {
+    const L = szene.sprache === 'en' ? { ort: 'Place', zeit: 'Time', fehlt: 'not recorded' } : { ort: 'Ort', zeit: 'Zeit', fehlt: 'nicht erfasst' };
+    const zeilen = [szene.titel || nameVon(d, szene, 'a') + ' & ' + nameVon(d, szene, 'b')];
+    if (szene.ort) zeilen.push(L.ort + ': ' + szene.ort);
+    if (szene.zeit) zeilen.push(L.zeit + ': ' + szene.zeit);
+    ['a', 'b'].forEach((seite) => {
+        const eigene = szene.beitraege.filter((b) => b.wer === seite);
+        if (eigene.length) zeilen.push(nameVon(d, szene, seite) + ': ' + Array.from(new Set(eigene.map((b) => b.modell || L.fehlt))).join(', '));
+    });
+    return zeilen.join('\n');
+}
+
 /* Skript „Name: Text“, nur Code: Sätze wortgetreu, Handlungen in Klammern, Regie fehlt. */
 export function skript(d, szene, anfuehrung, nur) {
     const [auf, zu] = szene.sprache === 'en' ? ['“', '”'] : ['„', '“'];
