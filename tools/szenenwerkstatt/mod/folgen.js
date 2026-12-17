@@ -24,6 +24,22 @@ export function linie(d, szene) {
     while (s && !gesehen.has(s.id)) { gesehen.add(s.id); kette.unshift(s); s = szeneVon(d, s.eltern); }
     return kette;
 }
+/* Nummern eines Stücks: Zahl = Kapitel, Buchstaben = gewählte Wege (A/B vom Erzähler, sonst fortlaufend, wenn es mehrere Fortsetzungen gibt).
+ * Weitere Anfänge heißen II·1, III·1. Die Reihenfolge der Map ist die der Anzeige. */
+export function nummern(d, stueckId) {
+    const hier = d.szenen.filter((s) => s.stueck === stueckId), aus = new Map();
+    const zweig = (s, tiefe, wege, vor) => {
+        aus.set(s.id, { nr: vor + tiefe + wege, tiefe: tiefe - 1 });
+        const kinder = hier.filter((k) => k.eltern === s.id && !aus.has(k.id)), belegt = new Set(kinder.map((k) => 'AB'[k.zweig]).filter(Boolean));
+        kinder.map((k) => {
+            let b = 'AB'[k.zweig] || '';
+            if (!b && kinder.length > 1) { b = [...'ABCDEFGHIJ'].find((x) => !belegt.has(x)) || '+'; belegt.add(b); }
+            return [b, k];
+        }).sort((x, y) => x[0].localeCompare(y[0])).forEach(([b, k]) => zweig(k, tiefe + 1, wege + b, vor));
+    };
+    hier.filter((s) => !hier.some((v) => v.id === s.eltern)).forEach((s, i) => zweig(s, 1, '', i ? (['II', 'III', 'IV', 'V'][i - 1] || i + 1) + '·' : ''));
+    return aus;
+}
 export const erinnerungen = (d, szene, figId) => linie(d, szene).map((s) => ((s.folgen || {}).erinnerung || {})[figId]).filter(Boolean);
 
 export function nachrichten(d, szene, lang) {

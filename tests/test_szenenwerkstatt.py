@@ -124,6 +124,24 @@ class SzenenwerkstattTests(unittest.TestCase):
         self.pg.click('#sz-stueck-weg'); self.pg.click('#sz-stueck-weg'); self.pg.wait_for_selector('[data-edit="@neu"]')
         self.assertEqual((len(self.daten()['stuecke']), len(self.daten()['figuren'])), (1, 3))
 
+    def test_numbers_path_line_and_help_page(self):
+        self.auf()
+        self.pg.evaluate("""async () => { const M = await import('/tools/szenenwerkstatt/mod/daten.js'); await M.aendern((d) => {
+            d.figuren.push(M.neueFigur('Testfigur Anna'), M.neueFigur('Testfigur Ben')); const st = M.neuesStueck('Stück A'); st.id = 's1'; d.stuecke.push(st);
+            const neu = (id, eltern, zweig) => d.szenen.push(Object.assign(M.neueSzene(d.figuren[0].id, d.figuren[1].id), { id, eltern, zweig, stueck: 's1' }));
+            neu('z1'); neu('b', 'z1', 1); neu('a', 'z1', 0); neu('a3', 'a', -1); neu('b3', 'b', 0); neu('frei', 'z1', -1); neu('x'); }); }""")
+        self.pg.evaluate("location.hash = 'stueck/s1'"); self.pg.wait_for_selector('.sz-nr')
+        self.assertEqual(self.pg.locator('.sz-nr').all_inner_texts(), ['1', '2A', '3A', '2B', '3BA', '2C', 'II·1'])
+        self.pg.evaluate("location.hash = 'szene/b3'"); self.pg.wait_for_selector('.sz-weg')
+        self.assertEqual(self.pg.locator('.sz-weg a').all_inner_texts(), ['1', '2B'])
+        self.pg.evaluate("location.hash = 'szene/b'"); self.pg.click('#sz-szene-weg')
+        self.assertIn('2 scenes', self.pg.inner_text('#sz-szene-weg')); self.assertEqual(len(self.daten()['szenen']), 7)
+        self.pg.click('#sz-szene-weg'); self.pg.wait_for_selector('.sz-nr')
+        self.assertEqual(sorted(z['id'] for z in self.daten()['szenen']), ['a', 'a3', 'frei', 'x', 'z1'])
+        self.pg.evaluate("location.hash = 'stuecke'"); self.pg.click('.sz-frage'); self.pg.wait_for_selector('.sz-grafik')
+        self.assertEqual(self.pg.locator('.sz-grafik').count(), 2); self.assertLessEqual(self.pg.evaluate('document.documentElement.scrollWidth'), 426)
+        self.pg.click('#lang-btn'); self.pg.wait_for_selector('.sz-hilfetext:has-text("Die Bausteine")')
+
     def test_older_data_keeps_everything_and_moves_into_pieces(self):
         self.auf()
         alt = {'figuren': [{'id': 'f1', 'name': 'Testfigur Anna', 'stueck': 's9'}, {'id': 'f2', 'name': 'Testfigur Ben', 'stueck': ''}],
@@ -158,7 +176,7 @@ class SzenenwerkstattTests(unittest.TestCase):
         self.pg.click('[data-seite="stuecke"]'); self.neues_stueck('Stück A'); self.pg.click('#sz-szene-neu'); self.pg.wait_for_selector('[data-pfad="a"]')
         for pfad, text in (('ort', 'Klostergarten'), ('heute.a', 'HEUTE-A')):
             self.pg.click('[data-edit="%s"]' % pfad); self.pg.fill('#sz-ed-text', text); self.pg.click('#sz-ed-ok'); self.pg.wait_for_selector('#sz-editor', state='hidden')
-        self.pg.click('a[href^="#dialog/"]'); self.pg.wait_for_selector('#sz-weiter')
+        self.pg.click('a.pill.acc[href^="#dialog/"]'); self.pg.wait_for_selector('#sz-weiter')
         self.assertIn('allow online', self.pg.inner_text('#sz-inhalt')); self.assertEqual(anfragen, [])
         self.pg.evaluate("""async () => { const P = (await import('/lib/providers.js')).HeinzProviders; P.setOnlineAllowed(true); P.setKey('openrouter', 'test-schluessel');
             const M = await import('/tools/szenenwerkstatt/mod/daten.js'); await M.aendern((d) => { d.einstellungen.modell = 'test/standard'; }); }""")
@@ -277,13 +295,19 @@ class SzenenwerkstattTests(unittest.TestCase):
         self.pg.click('#sz-folgen-kopie'); self.assertIn('B: Weg zwei\nErzählt zwei.', self.pg.evaluate('navigator.clipboard.readText()'))
         self.pg.click('[data-weg-spielen="1"]'); self.pg.wait_for_selector('[data-pfad="a"]')
         neu = self.daten()['szenen'][1]; self.assertEqual((neu['eltern'], neu['zweig'], neu['lage'], neu['ort'], neu['zeit']), ('z1', 1, 'LAGE-ZWEI', 'ORT-ZWEI', 'ZEIT-ZWEI'))
-        self.pg.click('a[href^="#dialog/"]'); self.pg.click('#sz-weiter'); self.pg.wait_for_selector('.sz-zug.b:not(.laeuft)')
+        self.pg.click('a.pill.acc[href^="#dialog/"]'); self.pg.click('#sz-weiter'); self.pg.wait_for_selector('.sz-zug.b:not(.laeuft)')
         erste, zweite = (x['messages'][0]['content'] for x in anfragen[2:4])
         self.assertIn('ERINNERT-A', erste); self.assertNotIn('ERINNERT-B', erste); self.assertIn('ERINNERT-B', zweite); self.assertNotIn('ERINNERT-A', zweite)
         self.pg.evaluate("location.hash = 'dialog/z1'"); self.pg.wait_for_selector('[data-weg-spielen="0"]')
         self.assertEqual(self.pg.locator('a:has-text("Open this way")').count(), 1)
         self.pg.evaluate("location.hash = 'dialog/%s'" % neu['id']); self.pg.click('#sz-weg-kopie')
         weg = self.pg.evaluate('navigator.clipboard.readText()'); self.assertLess(weg.index('Eins.'), weg.index('Hallo.'))
+        folgen['vorschlaege'] = [dict(v, titel=v['titel'] + ' neu') for v in folgen['vorschlaege']]
+        self.ctx.unroute('**/openrouter.ai/**'); self._strom([json.dumps(folgen)], [])
+        self.pg.evaluate("location.hash = 'dialog/z1'"); self.pg.click('#sz-ende'); self.pg.wait_for_timeout(200)
+        self.assertEqual(self.daten()['szenen'][0]['folgen']['vorschlaege'][0]['titel'], 'Weg eins')      # erst die Rückfrage
+        self.pg.click('#sz-ende'); self.pg.wait_for_selector('h3:has-text("Weg eins neu")')
+        self.assertEqual([v['titel'] for v in self.daten()['szenen'][0]['folgen']['vorschlaege']], ['Weg eins neu', 'Weg zwei'])
         self.pg.evaluate("location.hash = 'stueck/%s'" % neu['stueck']); self.pg.wait_for_selector('.sz-figur[href*="%s"]' % neu['id'])
         self.assertIn('14px', self.pg.get_attribute('.sz-figur[href*="%s"]' % neu['id'], 'style'))
 

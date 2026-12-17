@@ -4,6 +4,7 @@ import { t } from './i18n.js';
 import * as M from '../mod/daten.js';
 import * as V from '../mod/vorlage.js';
 import * as Z from './szenen.js';
+import { hilfe } from './hilfe.js';
 import { HeinzStore } from '../../../lib/store.js';
 import { HeinzProviders as P } from '../../../lib/providers.js';
 
@@ -21,7 +22,7 @@ function ort() {
     if (seite === 'figur' && M.finde(M.lesen(), id)) return { seite, id, reiter: REITER.includes(reiter) ? reiter : 'tFigur' };
     if ((seite === 'szene' || seite === 'dialog') && M.lesen().szenen.some((s) => s.id === id)) return { seite, id };
     if (seite === 'stueck' && M.lesen().stuecke.some((s) => s.id === id)) return { seite, id };
-    return { seite: ['modelle', 'figuren'].includes(seite) ? seite : 'stuecke' };
+    return { seite: ['modelle', 'figuren', 'hilfe'].includes(seite) ? seite : 'stuecke' };
 }
 /* Wurzel eines Feldes: die gezeigte Figur, sonst die Einstellungen */
 const objekt = (d, seite, id) => (seite === 'figur' ? M.finde(d, id) : seite === 'szene' || seite === 'dialog' ? d.szenen.find((s) => s.id === id) : d.einstellungen);
@@ -107,11 +108,14 @@ function male() {
         const s = ziel(d), dia = o.seite === 'dialog';
         $('sz-haupt').innerHTML = '<a class="pill" href="#stueck/' + esc(s.stueck) + '">‹ ' + esc(stueck(d, s.stueck).name) + '</a>' + (dia ? '<a class="pill sz-rechts" href="#szene/' + esc(s.id) + '">' + t('vorbereiten') + '</a>' : '');
         $('sz-inhalt').innerHTML = dia ? Z.dialog(d, s) : Z.vorbereiten(d, s);
+    } else if (o.seite === 'hilfe') {
+        $('sz-haupt').innerHTML = '<a class="pill" href="#stuecke">‹ ' + t('tStuecke') + '</a><b class="sz-wer">' + t('hilfeT') + '</b>';
+        $('sz-inhalt').innerHTML = hilfe(Heinz.lang === 'de' ? 'de' : 'en');
     } else if (o.seite === 'stueck') {
         $('sz-haupt').innerHTML = '<a class="pill" href="#stuecke">‹ ' + t('tStuecke') + '</a><b class="sz-wer">' + esc(stueck(d, o.id).name) + '</b>';
         $('sz-inhalt').innerHTML = Z.stueckSeite(d, stueck(d, o.id));
     } else {
-        $('sz-haupt').innerHTML = [['stuecke', 'tStuecke'], ['figuren', 'tFiguren'], ['modelle', 'tModelle']].map(([s, k]) => '<button type="button" role="tab" aria-selected="' + (s === o.seite) + '" class="' + (s === o.seite ? 'an' : '') + '" data-seite="' + s + '">' + t(k) + '</button>').join('');
+        $('sz-haupt').innerHTML = [['stuecke', 'tStuecke'], ['figuren', 'tFiguren'], ['modelle', 'tModelle']].map(([s, k]) => '<button type="button" role="tab" aria-selected="' + (s === o.seite) + '" class="' + (s === o.seite ? 'an' : '') + '" data-seite="' + s + '">' + t(k) + '</button>').join('') + '<a class="sz-frage" href="#hilfe" aria-label="' + t('hilfeT') + '">?</a>';
         $('sz-inhalt').innerHTML = o.seite === 'modelle' ? modelleSeite(d) : o.seite === 'figuren' ? liste(d) : Z.stuecke(d);
     }
     Heinz.syncRanges($('sz-inhalt'));

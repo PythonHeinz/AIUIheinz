@@ -36,6 +36,11 @@ Für Romanszenen. Die Figuren kennen nur ihren eigenen Bogen und das, was in der
 8. „Szene beenden“: Der Erzähler (eigenes Modell unter „Modelle“, sonst Standard) schreibt, was sich geändert hat, was jede Figur mitnimmt, und zwei Wege, wie es weitergeht. Alles ist antippbar zum Korrigieren.
 9. „Diesen Weg spielen“ legt die nächste Szene an; der andere Weg bleibt liegen. Im Stück stehen die Szenen in Reihenfolge, Fortsetzungen eingerückt. Jede Figur kennt nur, was in ihrer Linie passiert ist, auch wenn sie in mehreren Stücken mitspielt.
 10. „Weg bis hier kopieren“ (im Dialog einer Fortsetzung) gibt alle Szenen dieser Linie nacheinander als Skript aus.
+11. Der Knopf „?“ oben rechts öffnet „So funktioniert’s“ mit zwei Grafiken.
+
+Aufbau: Figuren bilden einen gemeinsamen Pool. Ein Stück ist dein Buch (Besetzung und Szenen), eine Szene ein Kapitel. Szenen tragen Nummern: Die Zahl ist das Kapitel, die Buchstaben zeigen den gewählten Weg (3B folgt auf 2B). Die Zeile über einer Szene (1 → 2B) führt zu den Vorgängern. Spielst du beide Wege, entstehen zwei Fassungen mit gemeinsamem Anfang. „Weg öffnen“ springt zu einer schon gespielten Szene, „Folgen kopieren“ gibt die Änderung und beide Wege als Notiz aus. „Folgen neu schreiben“ (zweimal tippen) ersetzt die Folgen; gespielte Wege behalten ihren Text.
+
+Umschreiben und löschen: Änderst du eine Szene, bleiben spätere Szenen wie sie sind; prüfe die Folgen und was die Figuren mitnehmen. „Szene löschen“ entfernt auch den ganzen Ast dahinter (der Knopf nennt die Zahl und fragt noch einmal; nicht rückgängig zu machen). Änderst du „Folgt auf“, zieht der Ast mit um.
 
 ## Woran du erkennst, dass es geklappt hat
 
@@ -66,4 +71,4 @@ C9, A3
 
 ## Stand und Status
 
-Figuren und Stücke am Gerät bestätigt (17.12.2026), Dialog nur simuliert getestet (Status `beta`). Eine Romanfassung mit Begleitsätzen gibt es noch nicht.
+Figuren, Dialog, Regie und Folgen am Gerät bestätigt (17.12.2026), Nummern und Hilfeseite nur simuliert getestet (Status `beta`). Eine Romanfassung mit Begleitsätzen gibt es noch nicht.

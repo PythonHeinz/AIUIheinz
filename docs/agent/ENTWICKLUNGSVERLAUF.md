@@ -2671,3 +2671,5 @@ Nachtrag 16.12.2026 (Handytest Bild 3): Der Prompt steht nicht mehr unter dem Bi
 ## 17.12.2026, AIUIheinz-Szenenwerkstatt: Gliederung nach Stücken
 - Wunsch: Szenen gehören chronologisch zu einem Stück. Reiter jetzt „Stücke · Figuren · Modelle“; ein Stück hat Besetzung (`stuecke[].besetzung`, Figur in mehreren möglich) und Szenen (`szenen[].stueck`), Reihenfolge über `eltern`, wählbar unter „Folgt auf“. Dazu „Als neue Figur kopieren“ und „Weg bis hier kopieren“.
 - Ältere Stände werden beim Lesen umgestellt (`ordne` in `mod/daten.js`, `figuren[].stueck` entfällt). 17 Fälle grün, nur simuliert. Offen: Romanfassung.
+- Nachgelegt: Gliederung am Handy bestätigt. Szenennummern (2A, 3BA), Wegzeile, Rückfrage bei „Folgen neu schreiben“ (gespielte Wege behalten ihren Vorschlag; vorher passte „Weg öffnen“ nicht mehr zum Text), Seite „So funktioniert’s“ (`ui/hilfe.js`). Nur simuliert.
+- Wunsch: Szene löschen entfernt den ganzen Ast (vorher rückten Fortsetzungen nach), mit Zahl und Rückfrage. Umschreiben löscht bewusst nichts; Hilfeseite erklärt beides.
