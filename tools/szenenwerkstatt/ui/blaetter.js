@@ -68,4 +68,60 @@ menue.addEventListener('click', async (e) => {
     if (await H.schreiben((d) => { M.loescheStueck(d, id); })) { menueZu(); history.replaceState(null, '', '#stuecke'); H.nachziehen(); }
 });
 
-export function schliesse() { dlg = null; huelle.hidden = true; menueZu(); }
+export function schliesse() { dlg = null; huelle.hidden = true; menueZu(); const b = $('sz-fblatt'); if (b) b.hidden = true; }
+
+/* ---------- „Figur hinzufügen“: Blatt von unten wie bei den Modellen ---------- */
+const blatt = document.createElement('div');
+blatt.id = 'sz-fblatt'; blatt.className = 'sz-blatt'; blatt.hidden = true;
+blatt.innerHTML = '<div class="sz-mfeld" role="dialog" aria-modal="true" aria-labelledby="sz-ftitel"><span class="sz-griff"></span><div class="sz-ed-kopf"><h3 id="sz-ftitel"></h3><button class="pill" type="button" id="sz-fzu"></button></div>' +
+    '<input class="inp" type="text" id="sz-fsuche" autocomplete="off" autocapitalize="off" spellcheck="false"><div id="sz-fliste" class="sz-blattliste"></div></div>';
+document.body.appendChild(blatt);
+let ziel = '';      // Stück, dessen Besetzung ergänzt wird
+
+function hoehe() { const v = window.visualViewport; if (v) { blatt.style.height = v.height + 'px'; blatt.style.top = v.offsetTop + 'px'; } }
+if (window.visualViewport) { visualViewport.addEventListener('resize', hoehe); visualViewport.addEventListener('scroll', hoehe); }
+function liste() {
+    const d = M.lesen(), dabei = d.stuecke.find((s) => s.id === ziel).besetzung;
+    const woerter = $('sz-fsuche').value.toLowerCase().split(/\s+/).filter(Boolean);
+    const treffer = d.figuren.filter((f) => woerter.every((w) => (f.name + ' ' + (f.unterzeile || '')).toLowerCase().includes(w))).sort((a, b) => dabei.includes(a.id) - dabei.includes(b.id));
+    $('sz-fliste').innerHTML = treffer.map((f) => {
+        const drin = dabei.includes(f.id), unter = [f.unterzeile, drin ? t('bereits') : ''].filter(Boolean).join(' · ');
+        return '<button type="button" class="sz-mein" data-figur="' + esc(f.id) + '"' + (drin ? ' disabled' : '') + '><i class="sz-farbpunkt" style="--mc:' + M.farbe(d, f.id) + '"></i><span><b>' + esc(f.name) + '</b>' + (unter ? '<small>' + esc(unter) + '</small>' : '') + '</span></button>';
+    }).join('') || '<small class="help">' + t('keinTreffer') + '</small>';
+}
+export function figurWahl(stId) {
+    ziel = stId;
+    $('sz-ftitel').textContent = t('figurDazu'); $('sz-fzu').textContent = t('abbrechen');
+    $('sz-fsuche').value = ''; $('sz-fsuche').placeholder = t('sucheName'); $('sz-fsuche').setAttribute('aria-label', t('sucheName'));
+    liste(); blatt.hidden = false; hoehe(); $('sz-fliste').scrollTop = 0; history.pushState({ fig: 1 }, '');
+}
+$('sz-fsuche').addEventListener('input', () => { liste(); $('sz-fliste').scrollTop = 0; });
+blatt.addEventListener('click', async (e) => {
+    if (e.target === blatt || e.target.closest('#sz-fzu')) { history.back(); return; }
+    const b = e.target.closest('[data-figur]');
+    if (!b || b.disabled) return;
+    if (!await H.schreiben((d) => { M.besetze(d, ziel, b.dataset.figur); })) return;
+    blatt.hidden = true; history.back(); H.nachziehen();
+});
+
+/* ---------- „Rückgängig“ nach dem × an einer Figur ---------- */
+const banner = document.createElement('div');
+banner.id = 'sz-zurueckholen'; banner.hidden = true; banner.setAttribute('role', 'status');
+document.body.appendChild(banner);
+let weg = null, uhr = 0;
+export async function herausnehmen(stId, figId) {
+    const d = M.lesen(), platz = d.stuecke.find((s) => s.id === stId).besetzung.indexOf(figId), f = M.finde(d, figId);
+    if (platz < 0 || !await H.schreiben((x) => { const st = x.stuecke.find((s) => s.id === stId); st.besetzung = st.besetzung.filter((i) => i !== figId); })) return;
+    weg = { stId, figId, platz };
+    banner.innerHTML = '<span>' + esc(t('entfernt', { n: f.name })) + '</span><button type="button" class="pill acc">' + t('rueckgaengig') + '</button>';
+    banner.hidden = false; clearTimeout(uhr); uhr = setTimeout(bannerZu, 6000);
+    H.nachziehen();
+}
+function bannerZu() { weg = null; banner.hidden = true; clearTimeout(uhr); }
+banner.addEventListener('click', async (e) => {
+    if (!weg || !e.target.closest('button')) return;
+    const o = weg;
+    bannerZu();
+    if (await H.schreiben((d) => { const st = d.stuecke.find((s) => s.id === o.stId); if (st && !st.besetzung.includes(o.figId)) st.besetzung.splice(o.platz, 0, o.figId); })) H.nachziehen();
+});
+window.addEventListener('hashchange', bannerZu);

@@ -50,7 +50,7 @@
 .sz-wege { flex: none; display: flex; flex-direction: column; gap: 4px; }
 .sz-wege button { flex: 1; min-width: 40px; min-height: 30px; border: 1px solid var(--ol); border-radius: 10px; background: var(--card); color: var(--sub); font: inherit; font-weight: 700; cursor: pointer; }
 .sz-wege button.an { background: var(--pri); border-color: var(--pri); color: var(--bg); }
-.sz-wege button.offen { background: none; border-style: dashed; }
+.sz-wege button.offen { background: none; border-style: dashed; opacity: .35; }
 .sz-haken { display: flex; align-items: center; gap: 8px; margin-top: 14px; min-height: 36px; font-weight: 600; }
 .sz-name { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 4px 6px; align-items: center; margin-top: 10px; }
 .sz-name input { width: 100%; min-width: 0; box-sizing: border-box; min-height: 40px; padding: 0 10px; border: 1px solid var(--ol); border-radius: 10px; background: var(--card); color: inherit; font: inherit; }
@@ -153,8 +153,8 @@
 .sz-zdr .sw input:checked + i { background: var(--green); border-color: var(--green); }
 .sz-zdr.matt .sz-schalter { opacity: .55; }
 /* Modellauswahl als Blatt von unten */
-#sz-mblatt { position: fixed; left: 0; right: 0; top: 0; height: 100dvh; z-index: 80; display: flex; align-items: flex-end; background: var(--scrim); }
-#sz-mblatt[hidden] { display: none; }
+#sz-mblatt, .sz-blatt { position: fixed; left: 0; right: 0; top: 0; height: 100dvh; z-index: 80; display: flex; align-items: flex-end; background: var(--scrim); }
+#sz-mblatt[hidden], .sz-blatt[hidden] { display: none; }
 .sz-mfeld { display: flex; flex-direction: column; gap: 8px; box-sizing: border-box; width: 100%; height: 78%; min-height: min(420px, 100%); padding: 8px 12px max(12px, env(safe-area-inset-bottom)); border: 1px solid var(--line); border-bottom: 0; border-radius: 20px 20px 0 0; background: var(--surf); }
 .sz-griff { align-self: center; flex: none; width: 40px; height: 4px; border-radius: 99px; background: var(--edge); }
 .sz-mfeld .sz-ed-kopf h3 { text-align: left; }
@@ -162,8 +162,8 @@
 .sz-mwahl .sz-vp.an { border-color: var(--pri); color: var(--pri); font-weight: 700; }
 .sz-mwahl .sz-neuladen { margin-left: auto; min-width: 40px; padding: 0; }
 #sz-msuche { flex: none; margin: 0; }
-#sz-mliste { display: flex; flex-direction: column; gap: 6px; flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
-#sz-mliste > * { flex: none; }
+#sz-mliste, .sz-blattliste { display: flex; flex-direction: column; gap: 6px; flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+#sz-mliste > *, .sz-blattliste > * { flex: none; }
 .sz-mein { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 8px 14px; border: 1px solid transparent; border-radius: 14px; background: var(--card); color: var(--txt); font: inherit; text-align: left; cursor: pointer; }
 .sz-mein span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .sz-mein b { display: block; font-size: .9rem; }
@@ -182,3 +182,14 @@
 #sz-mn button { min-height: 44px; padding: 8px 14px; border: 0; border-radius: 10px; background: none; color: var(--txt); font: inherit; text-align: left; cursor: pointer; }
 #sz-mn button[data-mn="weg"] { color: var(--red); }
 .sz-punkte { min-width: 40px; font-weight: 700; }
+/* Stück-Seite */
+#sz-fsuche { flex: none; margin: 0; }
+.sz-mein:disabled { opacity: .45; cursor: default; }
+.sz-farbpunkt { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--mc); }
+#sz-zurueckholen { position: fixed; left: 12px; right: 12px; bottom: max(12px, env(safe-area-inset-bottom)); z-index: 70; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 8px 8px 16px; border: 1px solid var(--ol); border-radius: 99px; background: var(--card); box-shadow: 0 8px 24px var(--scrim); font-size: .86rem; }
+#sz-zurueckholen[hidden] { display: none; }
+#sz-szene-neu { margin-bottom: 18px; }
+.sz-tarnzeile { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.sz-tarnzeile h3 { margin: 0; font-size: 1rem; }
+.sz-tarnzeile .sw { margin-left: auto; }
+.sz-tarnzeile .sz-info[open] { order: 3; }

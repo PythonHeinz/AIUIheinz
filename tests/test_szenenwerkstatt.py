@@ -105,7 +105,7 @@ class SzenenwerkstattTests(unittest.TestCase):
         self.auf(); self.neue_figur(); self.pg.click('a[href="#figuren"]'); self.neue_figur(); self.pg.click('a[href="#figuren"]')
         self.pg.click('[data-seite="stuecke"]'); self.neues_stueck('Stück A')
         sid = self.daten()['stuecke'][0]['id']; ids = [f['id'] for f in self.daten()['figuren']]
-        self.pg.select_option('#sz-aufnehmen', ids[0]); self.pg.wait_for_selector('.sz-rolle')
+        self.aufnehmen(ids[0]); self.pg.wait_for_selector('.sz-rolle')
         self.pg.click('#sz-szene-neu'); self.pg.wait_for_selector('[data-pfad="a"]')
         d = self.daten(); self.assertEqual((d['szenen'][0]['stueck'], d['stuecke'][0]['besetzung']), (sid, ids))      # wer spielt, steht in der Besetzung
         self.pg.click('#sz-haupt a'); self.pg.wait_for_selector('#sz-szene-neu'); self.assertEqual(self.pg.locator('#sz-menue').count(), 1)
@@ -114,7 +114,7 @@ class SzenenwerkstattTests(unittest.TestCase):
         self.assertEqual(self.daten()['szenen'][1]['eltern'], d['szenen'][0]['id'])
         self.pg.click('#sz-haupt a'); self.pg.wait_for_selector('.sz-kapitel >> nth=1')
         self.pg.click('#sz-menue'); self.pg.click('[data-mn=um]'); self.pg.fill('#sz-dlg-text', 'Stück B'); self.pg.click('#sz-dlg-ok'); self.pg.wait_for_selector('.sz-wer:has-text("Stück B")')
-        self.pg.click('#sz-haupt a'); self.neues_stueck('Stück C'); self.pg.select_option('#sz-aufnehmen', ids[0])      # dieselbe Figur in zwei Stücken
+        self.pg.click('#sz-haupt a'); self.neues_stueck('Stück C'); self.aufnehmen(ids[0])      # dieselbe Figur in zwei Stücken
         self.pg.wait_for_selector('.sz-rolle')
         self.pg.click('#sz-haupt a'); self.pg.click('[data-seite="figuren"]'); self.assertIn('Stück B · Stück C', self.pg.inner_text('.sz-figur >> nth=0'))
         self.pg.select_option('#sz-filter', self.daten()['stuecke'][1]['id']); self.pg.wait_for_function('document.querySelectorAll(".sz-figur").length === 1')
@@ -542,6 +542,22 @@ class SzenenwerkstattTests(unittest.TestCase):
         self.pg.click('#sz-menue'); self.pg.click('[data-mn=weg]'); self.assertIn('3 scenes', self.pg.inner_text('#sz-mn')); self.pg.click('[data-mn=weg]')
         self.pg.wait_for_selector('[data-edit="@neu"]'); d = self.daten()
         self.assertEqual(([s['id'] for s in d['stuecke']], [s['id'] for s in d['szenen']]), (['s9'], ['z1', 'z2', 'z3']))
+
+    def aufnehmen(self, figur):
+        self.pg.click('#sz-aufnehmen'); self.pg.click('[data-figur="%s"]' % figur); self.pg.wait_for_selector('#sz-fblatt', state='hidden')
+
+    def test_remove_from_cast_can_be_undone_and_sheet_marks_who_is_in(self):
+        self.auf()
+        self.pg.evaluate("""async () => { const M = await import('/tools/szenenwerkstatt/mod/daten.js'); await M.aendern((d) => {
+            d.figuren.push(M.neueFigur('Testfigur Anna'), M.neueFigur('Testfigur Ben')); d.stuecke.push({ id: 's9', name: 'Probe', besetzung: d.figuren.map((f) => f.id) }); }); }""")
+        self.pg.evaluate("location.hash = 'stueck/s9'"); self.pg.wait_for_selector('.help:has-text("No scenes yet")')
+        vorher = self.daten()['stuecke'][0]['besetzung']
+        self.pg.locator('[data-raus]').first.click(); self.pg.wait_for_selector('#sz-zurueckholen:has-text("removed")')
+        self.assertEqual(self.daten()['stuecke'][0]['besetzung'], vorher[1:])
+        self.pg.click('#sz-zurueckholen button'); self.pg.wait_for_function("document.querySelectorAll('[data-raus]').length === 2")
+        self.assertEqual(self.daten()['stuecke'][0]['besetzung'], vorher)
+        self.pg.click('#sz-aufnehmen'); self.assertEqual(self.pg.locator('[data-figur]:disabled').count(), 2); self.assertIn('Already in', self.pg.inner_text('#sz-fliste'))
+        self.pg.go_back(); self.pg.wait_for_selector('#sz-fblatt', state='hidden'); self.pg.wait_for_selector('#sz-menue')
 
     def regie(self, text):
         self.pg.click('#sz-regie'); self.pg.fill('#sz-ed-text', text); self.pg.click('#sz-ed-ok'); self.pg.wait_for_selector('#sz-editor', state='hidden')

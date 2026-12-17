@@ -210,7 +210,8 @@ document.querySelector('.sz').addEventListener('click', async (e) => {
         const alt = M.finde(M.lesen(), o.id), f = Object.assign(JSON.parse(JSON.stringify(alt)), { id: M.neueFigur('').id, name: t('kopieName', { n: alt.name }) });
         if (await schreiben((d) => { d.figuren.push(f); })) location.hash = 'figur/' + f.id;
     }
-    else if (b.dataset.raus) { await schreiben((d) => { const s = stueck(d, o.id); s.besetzung = s.besetzung.filter((x) => x !== b.dataset.raus); }); nachziehen(); }
+    else if (b.dataset.raus) await Bl.herausnehmen(o.id, b.dataset.raus);
+    else if (b.id === 'sz-aufnehmen') Bl.figurWahl(o.id);
     else if (b.dataset.neu) { await schreiben((d) => { M.finde(d, o.id)[b.dataset.neu].push(NEU[b.dataset.neu]()); }); nachziehen(); }
     else if (b.dataset.weg) { if (!sicher(b, t('sicher'))) return; await schreiben((d) => { M.finde(d, o.id)[b.dataset.weg].splice(Number(b.dataset.i), 1); }); nachziehen(); }
     else if (b.id === 'sz-anweisung') await kopieren(b, o.seite === 'szene' ? S.anweisung(M.lesen(), ziel(M.lesen()), Heinz.lang) : V.ANWEISUNG[Heinz.lang] || V.ANWEISUNG.en, t('einfKopiert'));
@@ -244,7 +245,6 @@ async function feld(e) {
     if (ort().seite === 'stueck' && await Z.tarnFeld(el, ort().id)) return;
     if (el.id === 'sz-stil') { await schreiben((d) => { d.einstellungen.stil = el.value; }); return; }
     if (el.id === 'sz-umfang' || el.id === 'sz-miterzaehler' || el.id === 'sz-mitmodelle') { await schreiben((d) => { if (el.id === 'sz-umfang') d.einstellungen.umfang = el.value; else d.einstellungen[el.id === 'sz-miterzaehler' ? 'mitErzaehler' : 'mitModelle'] = el.checked; }); return; }
-    if (el.id === 'sz-aufnehmen') { await schreiben((d) => { M.besetze(d, ort().id, el.value); }); nachziehen(); return; }
     if (el.id === 'sz-runden' || el.id === 'sz-anfuehrung' || el.id === 'sz-mitregie') { await schreiben((d) => { if (el.id === 'sz-runden') d.einstellungen.runden = Number(el.value); else d.einstellungen[el.id === 'sz-mitregie' ? 'mitRegie' : 'anfuehrung'] = el.checked; }); return; }
     if (!pfad) return;
     const wert = el.type === 'checkbox' ? el.checked : el.type === 'range' ? Number(el.value) : el.value;

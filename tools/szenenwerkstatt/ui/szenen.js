@@ -77,13 +77,14 @@ async function alsDatei(id, art) {
 /* Schalter und Namenstabelle am Stück */
 function tarnHtml(d, st) {
     const an = !!(st.tarnung && st.tarnung.an);
-    const kopf = '<label class="sz-haken"><input type="checkbox" id="sz-tarn"' + (an ? ' checked' : '') + '> ' + t('tarn') + '</label><small class="help">' + t('tarnH') + '</small>';
-    if (!an) return kopf;
+    const karte = (mehr) => '<section class="sz-mkarte sz-tarnkarte"><div class="sz-tarnzeile"><h3>' + t('tarn') + '</h3><details class="sz-info"><summary aria-label="' + t('mehrDazu') + '">i</summary><p>' + t('tarnInfo') + '</p></details>' +
+        '<label class="sw"><input type="checkbox" id="sz-tarn" aria-label="' + esc(t('tarn')) + '"' + (an ? ' checked' : '') + '><i></i></label></div><p class="help">' + t('tarnH') + '</p>' + mehr + '</section>';
+    if (!an) return karte('');
     const feld = (z, i, k, label) => '<input class="sel" data-tn="' + i + '" data-tk="' + k + '" value="' + esc(z[k]) + '" placeholder="' + esc(label) + '" aria-label="' + esc(label) + '"' + (k === 'klar' && z.fest ? ' readonly' : '') + '>';
-    return kopf + T.zeilen(d, st).map((z, i) => '<div class="sz-name">' + feld(z, i, 'klar', t('tarnKlar')) + '<span>→</span>' + feld(z, i, 'ersatz', t('tarnErsatz')) +
+    return karte(T.zeilen(d, st).map((z, i) => '<div class="sz-name">' + feld(z, i, 'klar', t('tarnKlar')) + '<span>→</span>' + feld(z, i, 'ersatz', t('tarnErsatz')) +
         '<div>' + ['m', 'w', 'ort'].map((a) => '<button type="button" class="pill sz-klein" data-vorschlag="' + i + '" data-art="' + a + '" aria-label="' + esc(t('tarnV_' + a, { n: z.klar || t('tarnKlar') })) + '">' + t('tarnK_' + a) + '</button>').join('') +
         (z.fest ? '' : '<button type="button" class="pill danger sz-klein" data-tn-weg="' + i + '" aria-label="' + t('tarnWeg') + '">×</button>') + '</div></div>').join('') +
-        '<button class="pill sz-klein" type="button" id="sz-tarn-neu">' + t('tarnNeu') + '</button>';
+        '<button class="pill sz-klein" type="button" id="sz-tarn-neu">' + t('tarnNeu') + '</button>');
 }
 /* die ganze Tabelle speichern, nachdem `tu` sie geändert hat */
 const tarnAendern = (stueckId, tu) => ui.schreiben((d) => {
@@ -104,11 +105,10 @@ export async function tarnFeld(el, stueckId) {
 export function stueckSeite(d, st) {
     const hier = d.szenen.filter((s) => s.stueck === st.id);
     const baum = F.fassung(d, st).map((k) => kapitel(d, st, k)).join('');
-    const rest = d.figuren.filter((f) => !st.besetzung.includes(f.id));
     const genug = d.figuren.length >= 2;
     return '<h3 class="caps">' + t('besetzung') + '</h3>' + st.besetzung.map((id) => '<span class="sz-rolle" style="--mc:' + M.farbe(d, id) + '"><a href="#figur/' + esc(id) + '">' + esc(M.finde(d, id).name) + '</a><button type="button" data-raus="' + esc(id) + '" aria-label="' + esc(t('raus', { n: M.finde(d, id).name })) + '">×</button></span>').join('') +
-        (rest.length ? '<select class="sel sz-stueck" id="sz-aufnehmen" aria-label="' + t('aufnehmen') + '"><option value="">' + t('aufnehmen') + '</option>' + rest.map((f) => '<option value="' + esc(f.id) + '">' + esc(mitUnterzeile(f)) + '</option>').join('') + '</select>' : '') +
-        '<h3 class="caps">' + t('tSzenen') + '</h3>' + (hier.length ? '<small class="help">' + t('fassungH') + '</small>' : '') + (baum || '<p class="help">' + t('keineSzene') + '</p>') + (genug ? '' : '<p class="help">' + t('zweiFiguren') + '</p>') +
+        (d.figuren.length ? '<div><button class="pill sz-klein" type="button" id="sz-aufnehmen">' + t('aufnehmen') + '</button></div>' : '') +
+        '<h3 class="caps">' + t('tSzenen') + '</h3>' + (hier.length ? '<small class="help">' + t('fassungH') + '</small>' : '') + (baum || '<p class="help">' + t('stueckLeer') + '</p>') + (genug ? '' : '<p class="help">' + t('zweiFiguren') + '</p>') +
         '<button class="pill sz-plus" type="button" id="sz-szene-neu"' + (genug ? '' : ' disabled') + '><svg class="i"><use href="/lib/icons.svg#i-plus"/></svg>' + t('szeneNeu') + '</button>' + tarnHtml(d, st);
 }
 
