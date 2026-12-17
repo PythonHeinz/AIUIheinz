@@ -3,6 +3,7 @@
  * Gesprochenes und Handlung: Handlung steht zwischen *Sternchen*, alles andere ist wörtliche Rede. */
 import { FELDER, finde } from './daten.js';
 import { erinnerungen, linie } from './folgen.js';
+import { verbergen } from './fremd.js';
 
 const TITEL = {
     de: { kern: 'Wer du bist', vorgeschichte: 'Dein Leben bisher', wesen: 'Dein Wesen', sprechweise: 'So sprichst du', beispiele: 'Tonfall (Beispiele, nicht wiederholen)', grenzen: 'Was du weißt und was nicht', regeln: 'Gilt immer', tabus: 'Kommt nie vor', ziel: 'Was du im Leben willst', geheimnis: 'Dein Geheimnis (verrate es nicht von dir aus)' },
@@ -60,7 +61,7 @@ export function nachrichten(d, szene, seite, bis, lang) {
     });
     if (!liste.length || liste[0].role === 'assistant') liste.unshift({ role: 'user', content: L.anfang });
     if (liste[liste.length - 1].role === 'assistant') liste.push({ role: 'user', content: L.weiter });
-    return [{ role: 'system', content: system(d, szene, seite, verlauf, lang) }].concat(liste);
+    return verbergen(d, szene, seite, [{ role: 'system', content: system(d, szene, seite, verlauf, lang) }].concat(liste), lang);
 }
 
 /* Wer ist als Nächstes dran: die andere Figur als die zuletzt sprechende, am Anfang A. */

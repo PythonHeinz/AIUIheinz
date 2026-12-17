@@ -341,6 +341,17 @@ class SzenenwerkstattTests(unittest.TestCase):
         s = self.daten()['szenen'][0]
         self.assertEqual((s['titel'], s['ort'], s['zeit'], s['heute'], s['laenge']), ('Am Fluss', 'Brücke', '', {'a': 'Ein Geständnis', 'b': ''}, 'kurz'))
 
+    def test_strangers_learn_the_name_only_once_it_is_said(self):
+        self.auf()
+        erg = self.pg.evaluate("""async () => { const M = await import('/tools/szenenwerkstatt/mod/daten.js'), D = await import('/tools/szenenwerkstatt/mod/prompt.js');
+            const d = M.lesen(), a = M.neueFigur('Anna Beispiel'), b = M.neueFigur('Ben Muster'); a.geschlecht = 'w'; d.figuren.push(a, b);
+            const s = Object.assign(M.neueSzene(a.id, b.id), { fremd: true, lage: 'Ein Unfall. Annas Licht ist kaputt, Anna wartet.' }); d.szenen.push(s);
+            const frag = () => D.nachrichten(d, s, 'b', s.beitraege.length, 'de').map((m) => m.content).join('\\n');
+            const vorher = frag(); s.beitraege.push({ wer: 'a', text: '*Anna nickt.* Na toll.' }); const geste = frag();
+            s.beitraege.push({ wer: 'a', text: 'Ich heiße Anna.' }); return { vorher, geste, nachher: frag() }; }""")
+        self.assertNotIn('Anna', erg['vorher']); self.assertIn('ihr Licht ist kaputt, die Frau wartet', erg['vorher'].replace('Ihr Licht', 'ihr Licht'))
+        self.assertIn('Ben Muster', erg['vorher']); self.assertNotIn('Anna', erg['geste']); self.assertIn('Ich heiße Anna.', erg['nachher'])
+
     def test_stop_and_refused_requests_add_nothing(self):
         self.auf()
         self.pg.evaluate("""async () => { const P = (await import('/lib/providers.js')).HeinzProviders; P.setOnlineAllowed(true); P.setKey('openrouter', 'test-schluessel');

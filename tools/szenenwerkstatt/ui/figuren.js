@@ -292,6 +292,7 @@ async function feld(e) {
     if (el.id === 'sz-json') return neuerText();
     if (el.id === 'sz-filter') { if (await schreiben((d) => { d.einstellungen.stueck = el.value; })) nachziehen(); return; }
     if (el.id === 'sz-an' || Gr.eingabe(el)) return;
+    if (el.id === 'sz-fremd') { const o = ort(); await schreiben((d) => { objekt(d, o.seite, o.id).fremd = el.checked; }); return; }
     if (el.id === 'sz-geschlechtwahl') { const id = ort().id; await schreiben((d) => { M.finde(d, id).geschlecht = el.value; }); nachziehen(); return; }
     if (el.id === 'sz-gruppe') { const id = ort().id; await schreiben((d) => { M.finde(d, id).gruppe = el.value; }); nachziehen(); return; }
     if (ort().seite === 'stueck' && await Z.tarnFeld(el, ort().id)) return;
