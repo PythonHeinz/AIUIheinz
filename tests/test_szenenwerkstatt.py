@@ -573,6 +573,9 @@ class SzenenwerkstattTests(unittest.TestCase):
         self.pg.click('[data-erinnern="z1"]'); self.pg.wait_for_selector('[data-erinnern]', state='detached')
         self.assertEqual(len(anfragen), 1); z1 = self.daten()['szenen'][0]; self.assertEqual(z1['folgen']['erinnerung'][z1['a']], 'ERINNERT-A')
         self.pg.evaluate("location.hash = 'stueck/s9'"); self.pg.wait_for_selector('.sz-kapitel'); self.assertEqual(self.pg.locator('.sz-luecke').count(), 0)
+        self.assertEqual(self.pg.locator('.sz-was').first.inner_text(), 'Anders.')
+        self.pg.evaluate("""async () => { const M = await import('/tools/szenenwerkstatt/mod/daten.js'); await M.aendern((d) => { Object.assign(d.szenen[1], { zweig: 0, titel: 'Die Flucht' }); }); }""")
+        self.pg.reload(); self.pg.wait_for_selector('.sz-wegnamen:has-text("Die Flucht")'); self.assertIn('u', self.pg.inner_text('.sz-wegnamen'))
 
     def regie(self, text):
         self.pg.click('#sz-regie'); self.pg.fill('#sz-ed-text', text); self.pg.click('#sz-ed-ok'); self.pg.wait_for_selector('#sz-editor', state='hidden')

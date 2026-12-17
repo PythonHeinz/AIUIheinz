@@ -194,3 +194,6 @@
 .sz-tarnzeile .sw { margin-left: auto; }
 .sz-tarnzeile .sz-info[open] { order: 3; }
 .sz-luecke { display: block; font-style: normal; font-size: .72rem; color: var(--orange); }
+.sz-was { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; color: var(--txt); }
+.sz-wegnamen { display: flex; flex-direction: column; gap: 2px; margin: 4px 4px 4px; font-size: .76rem; color: var(--sub); overflow-wrap: anywhere; }
+.sz-wegnamen .an { color: var(--pri); }

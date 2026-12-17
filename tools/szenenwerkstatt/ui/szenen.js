@@ -28,7 +28,15 @@ const kapitel = (d, st, k) => {
     const s = k.s, n = s.beitraege.filter((b) => b.wer !== 'regie').length;
     const wege = k.wege.length > 1 ? '<span class="sz-wege">' + k.wege.map((w) => '<button type="button" class="' + (w.an ? 'an' : w.id ? '' : 'offen') + '" aria-pressed="' + w.an + '" aria-label="' + esc(t(w.id ? 'wegWahl' : 'wegOffen', { n: k.kap, b: w.b })) + '" data-wahl="' + esc(k.vor) + '" data-nach="' + esc(w.id) + '">' + w.b + '</button>').join('') + '</span>' : '';
     const luecke = n && !s.folgen ? 'ohneErinnerung' : s.folgen && s.folgen.stand !== s.beitraege.length ? 'erinnerungAlt' : '';
-    return '<div class="sz-kapitel"><a class="sz-figur" href="#' + (s.beitraege.length ? 'dialog' : 'szene') + '/' + esc(s.id) + '" style="--mc:' + M.farbe(d, s.a) + '"><span class="sz-kappe sz-nr">' + k.kap + '</span><span class="tx"><b>' + esc(titel(d, s)) + '</b><small>' + esc([n ? t(n === 1 ? 'beitrag1' : 'beitraegeN', { n }) : t('ungespielt'), s.ort || s.lage].filter(Boolean).join(' · ')) + '</small>' + (luecke ? '<em class="sz-luecke">' + t(luecke) + '</em>' : '') + '</span></a>' + wege + '</div>';
+    const was = (s.folgen || {}).aenderung;
+    /* An der Gabelung: wie die Wege heißen (Titel der Szene, sonst des noch ungespielten Vorschlags) */
+    const vorige = k.vor && d.szenen.find((x) => x.id === k.vor), vorschlaege = ((vorige || {}).folgen || {}).vorschlaege || [];
+    const namenWege = k.wege.length > 1 ? k.wege.map((w) => {
+        const x = w.id && d.szenen.find((y) => y.id === w.id), v = vorschlaege['AB'.indexOf(w.b)];
+        const name = (x && x.titel) || (!w.id && v && v.titel);
+        return name ? '<span' + (w.an ? ' class="an"' : '') + '><b>' + w.b + '</b> ' + esc(name) + '</span>' : '';
+    }).join('') : '';
+    return (namenWege ? '<div class="sz-wegnamen">' + namenWege + '</div>' : '') + '<div class="sz-kapitel"><a class="sz-figur" href="#' + (s.beitraege.length ? 'dialog' : 'szene') + '/' + esc(s.id) + '" style="--mc:' + M.farbe(d, s.a) + '"><span class="sz-kappe sz-nr">' + k.kap + '</span><span class="tx"><b>' + esc(titel(d, s)) + '</b><small>' + esc([n ? t(n === 1 ? 'beitrag1' : 'beitraegeN', { n }) : t('ungespielt'), s.ort || s.lage].filter(Boolean).join(' · ')) + '</small>' + (was ? '<small class="sz-was">' + esc(was) + '</small>' : '') + (luecke ? '<em class="sz-luecke">' + t(luecke) + '</em>' : '') + '</span></a>' + wege + '</div>';
 };
 /* Wegzeile über einer Szene: die Vorgänger antippbar; bei langen Wegen der Anfang und die letzten drei */
 export function wegzeile(d, s) {
