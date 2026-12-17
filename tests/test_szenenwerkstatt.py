@@ -352,6 +352,29 @@ class SzenenwerkstattTests(unittest.TestCase):
         self.assertNotIn('Anna', erg['vorher']); self.assertIn('ihr Licht ist kaputt, die Frau wartet', erg['vorher'].replace('Ihr Licht', 'ihr Licht'))
         self.assertIn('Ben Muster', erg['vorher']); self.assertNotIn('Anna', erg['geste']); self.assertIn('Ich heiße Anna.', erg['nachher'])
 
+    def test_repeated_gestures_are_dropped_by_code(self):
+        self.auf()
+        erg = self.pg.evaluate("""async () => { const G = await import('/tools/szenenwerkstatt/mod/gesten.js');
+            const alt = ['Zieht die Visitenkarte mit ausladender Geste hervor und fächelt sich Luft zu', 'nickt'];
+            return [G.ohneWiederholung('*Zieht die Visitenkarte erneut hervor* Moment! *nickt* Nein.', alt), G.ohneWiederholung('*Lehnt sich an die Tür* Gut.', alt),
+                G.ohneWiederholung('*nickt*', alt), G.ohneWiederholung('Ich meine *nickt* wirklich.', alt)]; }""")
+        self.assertEqual(erg, ['Moment! Nein.', '*Lehnt sich an die Tür* Gut.', '*nickt*', 'Ich meine *nickt* wirklich.'])
+
+    def test_narrator_insert_speaks_for_a_third_person_and_both_hear_it(self):
+        anfragen = []; self._strom(['Ein Polizist tritt heran. „Die Papiere, bitte.“'], anfragen)
+        self.auf()
+        sid = self.pg.evaluate("""async () => { const M = await import('/tools/szenenwerkstatt/mod/daten.js'), P = (await import('/lib/providers.js')).HeinzProviders; P.setOnlineAllowed(true); P.setKey('openrouter', 'test-schluessel'); let id;
+            await M.aendern((d) => { d.einstellungen.modell = 'test/standard'; const st = M.neuesStueck('Testgeschichte'); d.stuecke.push(st); const a = M.neueFigur('Testfigur Anna'), b = M.neueFigur('Testfigur Ben'); a.felder.geheimnis = 'NUR-ANNA'; d.figuren.push(a, b);
+                const s = Object.assign(M.neueSzene(a.id, b.id), { stueck: st.id }); d.szenen.push(s); id = s.id; }); return id; }""")
+        self.pg.evaluate("id => { location.hash = 'dialog/' + id; }", sid); self.pg.wait_for_selector('#sz-erzaehler'); self.pg.click('#sz-erzaehler')
+        self.pg.wait_for_selector('.sz-zug.regie:not(.laeuft):has-text("Die Papiere")')
+        self.assertNotIn('NUR-ANNA', json.dumps(anfragen))
+        b = self.daten()['szenen'][0]['beitraege'][0]; self.assertEqual((b['wer'], b['von']), ('regie', 'erzaehler'))
+        text = self.pg.evaluate("""async (id) => { const M = await import('/tools/szenenwerkstatt/mod/daten.js'), D = await import('/tools/szenenwerkstatt/mod/prompt.js'), d = M.lesen(), s = d.szenen.find((x) => x.id === id);
+            return D.nachrichten(d, s, 'b', 1, 'de').map((m) => m.content).join(' ') + ' | ' + D.skript(d, s, true); }""", sid)
+        self.assertIn('[Es geschieht: Ein Polizist', text); self.assertIn('[Erzähler: Ein Polizist', text)
+        self.assertLessEqual(self.pg.evaluate('document.documentElement.scrollWidth'), 426)
+
     def test_stop_and_refused_requests_add_nothing(self):
         self.auf()
         self.pg.evaluate("""async () => { const P = (await import('/lib/providers.js')).HeinzProviders; P.setOnlineAllowed(true); P.setKey('openrouter', 'test-schluessel');

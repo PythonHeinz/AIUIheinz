@@ -155,8 +155,8 @@ export function vorbereiten(d, s) {
 
 const inhaltHtml = (text) => D.teile(text).map((x) => (x.tat ? '<i>' + esc(x.text) + '</i>' : '<span>' + esc(x.text) + '</span>')).join(' ');
 function beitrag(d, s, b, i) {
-    const werkzeug = i === offen && !lauf ? '<div class="sz-tun"><button class="pill sz-klein" type="button" data-b="text">' + t('bearbeiten') + '</button>' + (b.wer !== 'regie' ? '<button class="pill sz-klein" type="button" data-b="neu">' + t('neuErzeugen') + '</button><button class="pill sz-klein" type="button" data-b="kopie">' + t('kopieren') + '</button>' : '') + '<button class="pill danger sz-klein" type="button" data-b="weg">' + t('weg') + '</button></div>' : '';
-    if (b.wer === 'regie') return '<div class="sz-zug regie" data-zug="' + i + '"><small>' + (b.an ? t('nurAn', { n: esc(D.nameVon(d, s, b.an)) }) : t('regie')) + '</small><div>' + esc(b.text) + '</div>' + werkzeug + '</div>';
+    const werkzeug = i === offen && !lauf ? '<div class="sz-tun"><button class="pill sz-klein" type="button" data-b="text">' + t('bearbeiten') + '</button>' + (b.wer !== 'regie' || b.von ? '<button class="pill sz-klein" type="button" data-b="neu">' + t('neuErzeugen') + '</button>' : '') + (b.wer !== 'regie' ? '<button class="pill sz-klein" type="button" data-b="kopie">' + t('kopieren') + '</button>' : '') + '<button class="pill danger sz-klein" type="button" data-b="weg">' + t('weg') + '</button></div>' : '';
+    if (b.wer === 'regie') return '<div class="sz-zug regie" data-zug="' + i + '"><small>' + (b.von ? t('erzaehlerZug') : b.an ? t('nurAn', { n: esc(D.nameVon(d, s, b.an)) }) : t('regie')) + '</small><div>' + esc(b.text) + '</div>' + werkzeug + '</div>';
     return '<div class="sz-zug ' + b.wer + '" data-zug="' + i + '" style="--mc:' + M.farbe(d, s[b.wer]) + '"><small>' + esc(D.nameVon(d, s, b.wer)) + '</small><div>' + inhaltHtml(b.text) + '</div>' + werkzeug + '</div>';
 }
 export function dialog(d, s) {
@@ -164,13 +164,14 @@ export function dialog(d, s) {
     const laeuft = lauf && lauf.id === s.id;
     const runden = d.einstellungen.runden, begonnen = s.beitraege.some((b) => b.wer !== 'regie');
     return wegzeile(d, s) + '<small class="help">' + esc([s.ort, s.zeit].filter(Boolean).join(' · ')) + '</small><div id="sz-verlauf">' + s.beitraege.map((b, i) => beitrag(d, s, b, i)).join('') +
-        (laeuft && lauf.seite !== 'e' ? '<div class="sz-zug ' + lauf.seite + ' laeuft" style="--mc:' + M.farbe(d, s[lauf.seite]) + '"><small>' + esc(D.nameVon(d, s, lauf.seite)) + '</small><div id="sz-strom">' + (lauf.text ? inhaltHtml(lauf.text) : t('schreibt')) + '</div></div>' : '') +
+        (laeuft && lauf.seite === 'r' ? '<div class="sz-zug regie laeuft"><small>' + t('erzaehlerZug') + '</small><div id="sz-strom">' + (lauf.text ? esc(lauf.text) : t('schreibt')) + '</div></div>' : '') +
+        (laeuft && lauf.seite !== 'e' && lauf.seite !== 'r' ? '<div class="sz-zug ' + lauf.seite + ' laeuft" style="--mc:' + M.farbe(d, s[lauf.seite]) + '"><small>' + esc(D.nameVon(d, s, lauf.seite)) + '</small><div id="sz-strom">' + (lauf.text ? inhaltHtml(lauf.text) : t('schreibt')) + '</div></div>' : '') +
         '</div>' + (s.beitraege.length ? '<div class="sz-kopie"><label><input type="checkbox" id="sz-anfuehrung"' + (d.einstellungen.anfuehrung ? ' checked' : '') + '> ' + t('anfuehrung') + '</label><label><input type="checkbox" id="sz-mitregie"' + (d.einstellungen.mitRegie ? ' checked' : '') + '> ' + t('mitRegie') + '</label><button class="pill sz-klein" type="button" id="sz-skript">' + t('skript') + '</button>' + (F.linie(d, s).length ? '<button class="pill sz-klein" type="button" id="sz-weg-kopie">' + t('wegKopie') + '</button>' : '') + '</div>' + dateiHtml(d, s) : '') +
         (laeuft && lauf.seite === 'e' ? '<p class="help">' + t('erzaehlerSchreibt') + '</p>' : folgenHtml(d, s)) +
         (bereit && !laeuft && ['a', 'b'].every((x) => s.beitraege.some((b) => b.wer === x)) ? '<button class="pill sz-plus" type="button" id="sz-ende">' + t(s.folgen ? 'folgenNeu' : 'szeneEnde') + '</button>' : '') +
         (bereit ? '' : '<p class="help">' + t('figurFehlt') + '</p>') + ui.hinweis() +
         '<div class="sz-leiste"><p class="help" id="sz-meldung" aria-live="polite">' + esc(meldung) + '</p>' +
-        '<button type="button" class="sz-regiefeld' + (entwurf ? '' : ' leer') + '" id="sz-regie" data-edit="@regie" data-label="' + t('regie') + '">' + esc(entwurf || t('regieFeld')) + '</button>' + (entwurf ? '<small class="help">' + t('regieOffen') + '</small>' : '') + '<div class="sz-zeile"><select class="sel" id="sz-an" aria-label="' + t('anWen') + '"><option value="">' + t('anBeide') + '</option><option value="a">' + esc(t('nurAn', { n: D.nameVon(d, s, 'a') })) + '</option><option value="b">' + esc(t('nurAn', { n: D.nameVon(d, s, 'b') })) + '</option></select><button class="pill" type="button" id="sz-regie-ok">' + t('einwerfen') + '</button></div>' +
+        '<button type="button" class="sz-regiefeld' + (entwurf ? '' : ' leer') + '" id="sz-regie" data-edit="@regie" data-label="' + t('regie') + '">' + esc(entwurf || t('regieFeld')) + '</button>' + (entwurf ? '<small class="help">' + t('regieOffen') + '</small>' : '') + '<div class="sz-zeile"><select class="sel" id="sz-an" aria-label="' + t('anWen') + '"><option value="">' + t('anBeide') + '</option><option value="a">' + esc(t('nurAn', { n: D.nameVon(d, s, 'a') })) + '</option><option value="b">' + esc(t('nurAn', { n: D.nameVon(d, s, 'b') })) + '</option></select><button class="pill" type="button" id="sz-regie-ok">' + t('einwerfen') + '</button><button class="pill" type="button" id="sz-erzaehler"' + (bereit && !laeuft ? '' : ' disabled') + '>' + t('erzaehlerZug') + '</button></div>' +
         '<div class="sz-zeile"><select class="sel" id="sz-runden" aria-label="' + t('rundenL') + '">' + [1, 2, 3, 4, 5].map((n) => '<option value="' + n + '"' + (n === runden ? ' selected' : '') + '>' + t(n === 1 ? 'runde' : 'runden', { n }) + '</option>').join('') + '</select>' +
         (laeuft ? '<button class="pill danger" type="button" id="sz-halt">' + t('halt') + '</button>' : '<button class="pill acc" type="button" id="sz-weiter"' + (bereit ? '' : ' disabled') + '>' + t(begonnen ? 'weiter' : 'starten') + '</button>') + '</div></div>';
 }
@@ -198,6 +199,24 @@ export function verlassen() { halt(); offen = -1; meldung = ''; entwurf = ''; }
 const holeSzene = (d, id) => d.szenen.find((s) => s.id === id);
 /* die Szene und alles, was auf ihr aufbaut */
 const astVon = (d, s) => d.szenen.filter((x) => x.id === s.id || F.linie(d, x).some((v) => v.id === s.id));
+/* Einschub des Erzählers: am Ende anhängen oder die Stelle `index` ersetzen; der Regie-Entwurf dient als Hinweis */
+function erzaehlen(id, index) {
+    const an = $('sz-an').value, hinweis = entwurf;
+    laufen(id, async (mein) => {
+        const d = M.lesen(), s = holeSzene(d, id), ersetzt = index !== undefined;
+        Object.assign(mein, { seite: 'r', text: '' });
+        male(!ersetzt);
+        const messages = F.einschub(d, s, ersetzt ? index : s.beitraege.length, hinweis, lang());
+        const text = (await anfragen(d, s, 'erzaehler', messages, (x) => { mein.text = x; if ($('sz-strom') && lauf === mein) $('sz-strom').textContent = x; }, mein.ab.signal)).replace(/\*/g, '').trim();
+        if (lauf !== mein || !text) return;
+        await ui.schreiben((dd) => {
+            const ss = holeSzene(dd, id), alt = ersetzt ? ss.beitraege[index] : { an };
+            const b = Object.assign({ wer: 'regie', von: 'erzaehler', text, modell: M.modellVon(dd, 'erzaehler') }, alt.an ? { an: alt.an } : {});
+            if (ersetzt) ss.beitraege[index] = b; else ss.beitraege.push(b);
+        });
+        entwurf = '';
+    });
+}
 /* einen Beitrag erzeugen: am Ende anhängen oder die Stelle `index` ersetzen */
 async function erzeugen(mein, id, seite, index) {
     const d = M.lesen(), s = holeSzene(d, id), ersetzt = index !== undefined;
@@ -213,7 +232,7 @@ async function erzeugen(mein, id, seite, index) {
     const text = await anfragen(d, s, s[seite], messages, zeigen, mein.ab.signal);
     if (lauf !== mein) return false;
     await ui.schreiben((dd) => {
-        const ss = holeSzene(dd, id), b = { wer: seite, text: D.saeubern(text, D.nameVon(dd, ss, seite)), modell: model + ' (' + M.VERMITTLER[vermittler] + (temperature === undefined ? '' : ', T ' + temperature.toFixed(1)) + ')' };
+        const ss = holeSzene(dd, id), b = { wer: seite, text: D.entdoppeln(dd, ss, seite, ersetzt ? index : ss.beitraege.length, D.saeubern(text, D.nameVon(dd, ss, seite))), modell: model + ' (' + M.VERMITTLER[vermittler] + (temperature === undefined ? '' : ', T ' + temperature.toFixed(1)) + ')' };
         ss.sprache = lang(); ss.namen = { a: D.nameVon(dd, ss, 'a'), b: D.nameVon(dd, ss, 'b') };
         if (ersetzt) ss.beitraege[index] = b; else ss.beitraege.push(b);
     });
@@ -309,6 +328,7 @@ export async function klick(b, o, e) {
     } else if (b.id === 'sz-weiter') { if (await einwerfen(id)) weiter(id); }
     else if (b.id === 'sz-halt') { halt(); male(); }
     else if (b.id === 'sz-regie-ok') await einwerfen(id);
+    else if (b.id === 'sz-erzaehler') erzaehlen(id);
     else if (b.id === 'sz-skript') {
         const d = M.lesen(), s = holeSzene(d, id), x = D.kopf(d, s) + '\n\n' + D.skript(d, s, d.einstellungen.anfuehrung, undefined, d.einstellungen.mitRegie);
         try { await Heinz.copy(x); b.textContent = t('ausKopiert', { n: x.length }); } catch (er) { $('sz-meldung').textContent = t('einfKeinZugriff'); }
@@ -322,7 +342,7 @@ export async function klick(b, o, e) {
         if (b.dataset.b === 'weg') {
             if (!ui.sicher(b, t('sicher'))) return true;
             await ui.schreiben((dd) => { holeSzene(dd, id).beitraege.splice(i, 1); }); offen = -1; male();
-        } else if (b.dataset.b === 'neu') laufen(id, (mein) => erzeugen(mein, id, s.beitraege[i].wer, i));
+        } else if (b.dataset.b === 'neu') { if (s.beitraege[i].von) erzaehlen(id, i); else laufen(id, (mein) => erzeugen(mein, id, s.beitraege[i].wer, i)); }
         else if (b.dataset.b === 'kopie') {
             try { await Heinz.copy(D.skript(d, s, d.einstellungen.anfuehrung, [s.beitraege[i]])); b.textContent = t('einfKopiert'); } catch (er) { $('sz-meldung').textContent = t('einfKeinZugriff'); }
         } else if (b.dataset.b === 'text') ui.oeffnen('beitraege.' + i + '.text', t('bearbeiten'));

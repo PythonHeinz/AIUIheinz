@@ -4,6 +4,7 @@
 import { FELDER, finde } from './daten.js';
 import { erinnerungen, linie } from './folgen.js';
 import { verbergen } from './fremd.js';
+import { ohneWiederholung } from './gesten.js';
 
 const TITEL = {
     de: { kern: 'Wer du bist', vorgeschichte: 'Dein Leben bisher', wesen: 'Dein Wesen', sprechweise: 'So sprichst du', beispiele: 'Tonfall (Beispiele, nicht wiederholen)', grenzen: 'Was du weißt und was nicht', regeln: 'Gilt immer', tabus: 'Kommt nie vor', ziel: 'Was du im Leben willst', geheimnis: 'Dein Geheimnis (verrate es nicht von dir aus)' },
@@ -14,8 +15,8 @@ const SKALA = {
     en: { zurueck: 'Reserve (1 reserved, 5 adoring)', frech: 'Cheek (1 gentle, 5 cheeky)', albern: 'Silliness (1 serious, 5 silly)', eigen: 'Stubbornness (1 yielding, 5 stubborn)', schmollen: 'Sulking (1 calm, 5 sulky)', laenge: 'Length of your answers (1 short, 5 long)', dialekt: 'Dialect (1 standard, 5 strong)' }
 };
 const S = {
-    de: { du: (n) => 'Du bist ' + n + ', eine Figur in einer Romanszene. Du sprichst nur für dich selbst, nie für dein Gegenüber.', form: 'Antworte mit genau einem Beitrag. Schreib Handlungen und Gesten kurz zwischen *Sternchen*, alles außerhalb ist wörtlich gesprochen, ohne Anführungszeichen und ohne deinen Namen davor. Bring in jeder Antwort etwas Eigenes ein: einen Wunsch, eine Frage, eine Handlung oder Widerspruch. Regie-Hinweise in eckigen Klammern befolgst du, ohne sie zu erwähnen.', stil: 'Handlungen stehen immer in der dritten Person ohne Namen („tritt näher“), nie in der Ich-Form. Höchstens eine Handlung je Beitrag, und nur wenn sie etwas bewirkt. Sprich schlicht und passend zu Zeit und Ort der Geschichte, ohne blumige Vergleiche und ohne Pathos. Aussehen und Merkmale aus deiner Beschreibung sind Hintergrund: Erwähne sie nur, wenn der Augenblick es wirklich verlangt.', gesten: 'Diese Gesten hattest du schon. Wiederhole sie nicht, auch nicht abgewandelt', wissen: 'Dein Wissen', leute: 'Menschen, die du kennst', szene: 'Die Szene', ort: 'Ort', zeit: 'Zeit', lage: 'Ausgangslage', heute: 'Was du in dieser Begegnung willst (nur du weißt das)', gegenueber: 'Dir gegenüber', regie: 'Regie', fluester: 'Regie, nur für dich', erlebt: 'Was du bisher erlebt hast', anfang: '[Die Szene beginnt. Du fängst an.]', weiter: '[Sprich weiter.]', kurz: 'Länge: Halte deinen Beitrag kurz, höchstens zwei Sätze, höchstens eine kurze Handlung. Das gilt vor allen anderen Angaben zur Länge.', mittel: 'Länge: Dein Beitrag hat drei bis fünf Sätze. Das gilt vor allen anderen Angaben zur Länge.', lang: 'Länge: Du darfst ausführlich werden, sechs bis zehn Sätze. Das gilt vor allen anderen Angaben zur Länge.' },
-    en: { du: (n) => 'You are ' + n + ', a character in a scene of a novel. You speak only for yourself, never for the other one.', form: 'Answer with exactly one contribution. Put actions and gestures briefly between *asterisks*, everything outside is spoken aloud, without quotation marks and without your name in front. Bring something of your own into every answer: a wish, a question, an action or disagreement. Follow stage directions in square brackets without mentioning them.', stil: 'Actions are always in the third person without a name ("steps closer"), never in the first person. At most one action per contribution, and only if it changes something. Speak plainly and in keeping with the time and place of the story, without flowery comparisons or pathos. Looks and features from your description are background: mention them only when the moment really calls for it.', gesten: 'You have already used these gestures. Do not repeat them, not even in a variation', wissen: 'What you know', leute: 'People you know', szene: 'The scene', ort: 'Place', zeit: 'Time', lage: 'Situation', heute: 'What you want from this encounter (only you know this)', gegenueber: 'Facing you', regie: 'Direction', fluester: 'Direction, only for you', erlebt: 'What you have experienced so far', anfang: '[The scene begins. You start.]', weiter: '[Go on.]', kurz: 'Length: keep your contribution short, two sentences at most and at most one short action. This overrides any other length setting.', mittel: 'Length: your contribution has three to five sentences. This overrides any other length setting.', lang: 'Length: you may go into detail, six to ten sentences. This overrides any other length setting.' }
+    de: { du: (n) => 'Du bist ' + n + ', eine Figur in einer Romanszene. Du sprichst nur für dich selbst, nie für dein Gegenüber.', form: 'Antworte mit genau einem Beitrag. Schreib Handlungen und Gesten kurz zwischen *Sternchen*, alles außerhalb ist wörtlich gesprochen, ohne Anführungszeichen und ohne deinen Namen davor. Bring in jeder Antwort etwas Eigenes ein: einen Wunsch, eine Frage, eine Handlung oder Widerspruch. Regie-Hinweise in eckigen Klammern befolgst du, ohne sie zu erwähnen.', stil: 'Handlungen stehen immer in der dritten Person ohne Namen („tritt näher“), nie in der Ich-Form. Höchstens eine Handlung je Beitrag, und nur wenn sie etwas bewirkt. Sprich schlicht und passend zu Zeit und Ort der Geschichte, ohne blumige Vergleiche und ohne Pathos. Aussehen und Merkmale aus deiner Beschreibung sind Hintergrund: Erwähne sie nur, wenn der Augenblick es wirklich verlangt.', gesten: 'Diese Gesten hattest du schon. Wiederhole sie nicht, auch nicht abgewandelt', wissen: 'Dein Wissen', leute: 'Menschen, die du kennst', szene: 'Die Szene', ort: 'Ort', zeit: 'Zeit', lage: 'Ausgangslage', heute: 'Was du in dieser Begegnung willst (nur du weißt das)', gegenueber: 'Dir gegenüber', regie: 'Regie', fluester: 'Regie, nur für dich', erlebt: 'Was du bisher erlebt hast', geschieht: 'Es geschieht', anfang: '[Die Szene beginnt. Du fängst an.]', weiter: '[Sprich weiter.]', kurz: 'Länge: Halte deinen Beitrag kurz, höchstens zwei Sätze, höchstens eine kurze Handlung. Das gilt vor allen anderen Angaben zur Länge.', mittel: 'Länge: Dein Beitrag hat drei bis fünf Sätze. Das gilt vor allen anderen Angaben zur Länge.', lang: 'Länge: Du darfst ausführlich werden, sechs bis zehn Sätze. Das gilt vor allen anderen Angaben zur Länge.' },
+    en: { du: (n) => 'You are ' + n + ', a character in a scene of a novel. You speak only for yourself, never for the other one.', form: 'Answer with exactly one contribution. Put actions and gestures briefly between *asterisks*, everything outside is spoken aloud, without quotation marks and without your name in front. Bring something of your own into every answer: a wish, a question, an action or disagreement. Follow stage directions in square brackets without mentioning them.', stil: 'Actions are always in the third person without a name ("steps closer"), never in the first person. At most one action per contribution, and only if it changes something. Speak plainly and in keeping with the time and place of the story, without flowery comparisons or pathos. Looks and features from your description are background: mention them only when the moment really calls for it.', gesten: 'You have already used these gestures. Do not repeat them, not even in a variation', wissen: 'What you know', leute: 'People you know', szene: 'The scene', ort: 'Place', zeit: 'Time', lage: 'Situation', heute: 'What you want from this encounter (only you know this)', gegenueber: 'Facing you', regie: 'Direction', fluester: 'Direction, only for you', erlebt: 'What you have experienced so far', geschieht: 'What happens', anfang: '[The scene begins. You start.]', weiter: '[Go on.]', kurz: 'Length: keep your contribution short, two sentences at most and at most one short action. This overrides any other length setting.', mittel: 'Length: your contribution has three to five sentences. This overrides any other length setting.', lang: 'Length: you may go into detail, six to ten sentences. This overrides any other length setting.' }
 };
 export const andere = (seite) => (seite === 'a' ? 'b' : 'a');
 export const nameVon = (d, szene, seite) => (finde(d, szene[seite]) || {}).name || (szene.namen || {})[seite] || '?';
@@ -43,11 +44,17 @@ function system(d, szene, seite, verlauf, lang) {
     return teile.join('\n\n');
 }
 
+/* alle Handlungen dieser Figur auf diesem Weg, die neuesten zuletzt */
+function alleTaten(d, szene, figId, verlauf) {
+    return linie(d, szene).map((s) => [s, s.beitraege]).concat([[szene, verlauf]])
+        .flatMap(([s, liste]) => liste.filter((b) => b.wer !== 'regie' && s[b.wer] === figId).flatMap((b) => teile(b.text).filter((t) => t.tat).map((t) => t.text)));
+}
+/* neuer Beitrag von `seite` an Stelle `bis`, ohne schon gemachte Gesten */
+export const entdoppeln = (d, szene, seite, bis, text) => ohneWiederholung(text, alleTaten(d, szene, szene[seite], szene.beitraege.slice(0, bis)));
+
 /* die letzten acht Handlungen dieser Figur auf diesem Weg (frühere Szenen und `verlauf`), ohne Doppelte; gezählt vom Code, nicht vom Modell */
 function bisherigeGesten(d, szene, figId, verlauf) {
-    const taten = linie(d, szene).map((s) => [s, s.beitraege]).concat([[szene, verlauf]])
-        .flatMap(([s, liste]) => liste.filter((b) => b.wer !== 'regie' && s[b.wer] === figId).flatMap((b) => teile(b.text).filter((t) => t.tat).map((t) => t.text)));
-    return [...new Set(taten.reverse())].slice(0, 8);
+    return [...new Set(alleTaten(d, szene, figId, verlauf).reverse())].slice(0, 8);
 }
 
 /* Nachrichten für den nächsten Beitrag von `seite`; `bis` = Anzahl der Beiträge davor (zum Neuerzeugen). Eigene Beiträge sind „assistant“. */
@@ -56,7 +63,7 @@ export function nachrichten(d, szene, seite, bis, lang) {
     const liste = [];
     const dazu = (role, content) => { const l = liste[liste.length - 1]; if (l && l.role === role) l.content += '\n' + content; else liste.push({ role, content }); };
     verlauf.forEach((b) => {
-        if (b.wer === 'regie') dazu('user', '[' + (b.an ? L.fluester : L.regie) + ': ' + b.text + ']');
+        if (b.wer === 'regie') dazu('user', '[' + (b.von === 'erzaehler' ? L.geschieht : b.an ? L.fluester : L.regie) + ': ' + b.text + ']');
         else dazu(b.wer === seite ? 'assistant' : 'user', b.text);
     });
     if (!liste.length || liste[0].role === 'assistant') liste.unshift({ role: 'user', content: L.anfang });
@@ -101,8 +108,8 @@ export function kopf(d, szene) {
 /* Skript „Name: Text“, nur Code: Sätze wortgetreu, Handlungen in Klammern; Regie nur mit `regie`, an ihrer Stelle in eckigen Klammern. */
 export function skript(d, szene, anfuehrung, nur, regie) {
     const [auf, zu] = szene.sprache === 'en' ? ['“', '”'] : ['„', '“'];
-    const R = szene.sprache === 'en' ? { alle: 'Direction', nur: (n) => 'Direction, only ' + n } : { alle: 'Regie', nur: (n) => 'Regie, nur ' + n };
-    return (nur || szene.beitraege).filter((b) => regie || b.wer !== 'regie')
-        .map((b) => (b.wer === 'regie' ? '[' + (b.an ? R.nur(nameVon(d, szene, b.an)) : R.alle) + ': ' + b.text + ']' : nameVon(d, szene, b.wer) + ': ' + teile(b.text).map((t) => (t.tat ? '(' + t.text + ')' : anfuehrung ? auf + t.text + zu : t.text)).join(' ')))
+    const R = szene.sprache === 'en' ? { erz: 'Narrator', alle: 'Direction', nur: (n) => 'Direction, only ' + n } : { erz: 'Erzähler', alle: 'Regie', nur: (n) => 'Regie, nur ' + n };
+    return (nur || szene.beitraege).filter((b) => regie || b.wer !== 'regie' || b.von === 'erzaehler')
+        .map((b) => (b.wer === 'regie' ? '[' + (b.von === 'erzaehler' ? R.erz : b.an ? R.nur(nameVon(d, szene, b.an)) : R.alle) + ': ' + b.text + ']' : nameVon(d, szene, b.wer) + ': ' + teile(b.text).map((t) => (t.tat ? '(' + t.text + ')' : anfuehrung ? auf + t.text + zu : t.text)).join(' ')))
         .join('\n\n');
 }

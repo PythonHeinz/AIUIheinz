@@ -82,3 +82,7 @@ Figuren, Dialog, Regie und Folgen am Gerät bestätigt (17.12.2026), Nummern und
 Statt die Szene selbst auszufüllen, kannst du auf der Szenenseite unter „Mit anderem Modell ausfüllen“ die Anweisung kopieren. Sie enthält beide Figuren (Name, Unterzeile, Kern), was vorher geschah und den bisherigen Stand. Sag dem anderen Modell, was du vorhast, und füge seine Antwort ein; „Übernehmen“ zweimal antippen.
 
 Begegnen sich zwei Figuren zum ersten Mal, schalte auf der Szenenseite „Die beiden kennen sich noch nicht“ ein. Dann steht der Name des Gegenübers nicht in der Anfrage, bis diese Figur ihn selbst ausspricht. Schon geschriebene Beiträge ändern sich nicht.
+
+Tritt eine dritte Person auf, tippe neben der Regie auf „Erzähler“. Er schreibt, was geschieht oder was diese Person sagt; steht Text im Regiefeld, nimmt er ihn als Hinweis auf. Den Einschub kannst du ändern, neu erzeugen oder entfernen.
+
+Wiederholt eine Figur eine Geste fast wortgleich, streicht der Code sie aus dem neuen Beitrag.

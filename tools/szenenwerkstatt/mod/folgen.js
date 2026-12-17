@@ -89,6 +89,20 @@ export function nachrichten(d, szene, lang) {
     return [{ role: 'system', content: L.system }, { role: 'user', content: bogen.join('\n\n') + '\n\n' + bild.concat('', L.szene + ':', verlauf).join('\n') }];
 }
 
+const EINSCHUB = {
+    de: 'Du bist der Erzähler einer Romanszene. Schreib den nächsten kurzen Einschub: was jetzt geschieht oder was eine dritte Person sagt und tut. Ein bis drei Sätze, in der dritten Person, wörtliche Rede der dritten Person in Anführungszeichen. Die beiden Hauptfiguren sprechen und handeln bei dir nicht, ihre Antwort kommt von ihnen selbst. Keine Überschrift, keine Erklärung, keine Sternchen.',
+    en: 'You are the narrator of a scene in a novel. Write the next short insert: what happens now or what a third person says and does. One to three sentences, in the third person, the third person’s words in quotation marks. The two main characters neither speak nor act in your text, they answer themselves. No heading, no explanation, no asterisks.'
+};
+/* Einschub mitten in der Szene; bewusst ohne Bögen und Geheimnisse, denn beide Figuren hören ihn */
+export function einschub(d, szene, bis, hinweis, lang) {
+    const L = S[lang];
+    const bild = [['ort', szene.ort], ['zeit', szene.zeit], ['lage', szene.lage]].filter((x) => x[1]).map((x) => L[x[0]] + ': ' + x[1]);
+    const verlauf = szene.beitraege.slice(0, bis).filter((b) => !b.an).map((b) => (b.wer === 'regie' ? '[' + b.text + ']' : nameVon(d, szene, b.wer) + ': ' + b.text));
+    const kopf = ['a', 'b'].map((x) => L.figur + ' ' + x + ': ' + nameVon(d, szene, x));
+    const rest = hinweis ? '\n\n' + (lang === 'de' ? 'Das soll der Einschub aufnehmen: ' : 'The insert should take this up: ') + hinweis : '';
+    return [{ role: 'system', content: EINSCHUB[lang] }, { role: 'user', content: kopf.concat(bild, '', L.szene + ':', verlauf).join('\n') + rest }];
+}
+
 /* Antwort des Erzählers lesen; ohne Änderung und zwei brauchbare Vorschläge null. Die Erinnerungen hängen an der Figur, nicht an der Seite. */
 export function lese(text, szene) {
     const j = json(text);

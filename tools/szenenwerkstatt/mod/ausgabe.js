@@ -32,6 +32,7 @@ export function manuskript(d, szenen, o) {
         if (weg && weg.text) aus.push(String(weg.text).split(/\n+/).filter((x) => x.trim()).map((x) => '> ' + roh(x)).join('\n>\n'));
         if (s.lage) aus.push('*' + roh(s.lage) + '*');
         s.beitraege.forEach((b) => {
+            if (b.von === 'erzaehler') { if (o.erzaehler) aus.push('*' + roh(b.text) + '*'); return; }
             if (b.wer === 'regie') { if (o.regie) aus.push('*\\[' + (b.an ? W.nur + roh(nameVon(d, s, b.an)) : W.regie) + ': ' + roh(b.text) + '\\]*'); return; }
             aus.push('**' + roh(nameVon(d, s, b.wer)) + ':** ' + teile(b.text).map((t) => (t.tat ? '*(' + roh(t.text) + ')*' : o.anfuehrung ? W.auf + roh(t.text) + W.zu : roh(t.text))).join(' '));
         });

@@ -125,3 +125,6 @@
 #sz-haupt.sz-register button { margin-bottom: -1px; padding: 10px 16px; border: 1px solid var(--line); border-bottom-color: var(--ol); border-radius: 12px 12px 0 0; background: none; color: var(--sub); font-size: .9rem; }
 #sz-haupt.sz-register button.an { border-color: var(--ol); border-top: 3px solid var(--pri); border-bottom-color: var(--bg); background: var(--bg); color: var(--txt); font-weight: 700; }
 #sz-haupt.sz-register .sz-frage { align-self: center; margin-bottom: 4px; }
+/* Regiezeile: Adressat, Einwerfen, Erzähler */
+.sz-leiste .sz-zeile select { min-width: 0; }
+#sz-erzaehler { flex: none; }
