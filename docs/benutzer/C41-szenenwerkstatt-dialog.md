@@ -88,3 +88,5 @@ Tritt eine dritte Person auf, tippe neben der Regie auf „Erzähler“. Er schr
 Wiederholt eine Figur eine Geste fast wortgleich, streicht der Code sie aus dem neuen Beitrag.
 
 „Weiter“ nennt die Figur, die als Nächste antwortet. Sonst wechseln beide ab; ist eine Regie an eine Figur gerichtet oder nennt Regie oder Erzähler nur eine von beiden, beginnt diese. Mit „⇄“ daneben tauschst du.
+
+Eine Runde sind zwei Beiträge. Willst du erst lesen, was eine Figur tut, und dann die andere lenken, wähle statt der Runden „1 Antwort“.

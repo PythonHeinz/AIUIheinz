@@ -2688,3 +2688,4 @@ Nachtrag 16.12.2026 (Handytest Bild 3): Der Prompt steht nicht mehr unter dem Bi
 - Fehler am Handy: Figur nennt ihr Gegenüber beim Namen, obwohl sie sich nicht kennen. Neu je Szene „Die beiden kennen sich noch nicht“ (`mod/fremd.js`): Name bleibt aus der Anfrage, bis er ausgesprochen wird. Nur simuliert.
 - Dritte Personen: Knopf „Erzähler“ in der Regiezeile schreibt einen Einschub (Regie mit `von: erzaehler`). Wiederholte Gesten streicht der Code (`mod/gesten.js`). Nur simuliert. Vorgemerkt: Bedienpanel („Regiepult“) später aufräumen.
 - Nach Regie oder Einschub antwortet zuerst, wer angesprochen ist (Code: Adressat oder einziger genannter Name); „Weiter“ nennt die Figur, „⇄“ tauscht. Nur simuliert.
+- Bei „Weiter“ zusätzlich „1 Antwort“ (Wert 0 bei den Runden): nur eine Figur spricht, dann kann die andere gelenkt werden. Nur simuliert.

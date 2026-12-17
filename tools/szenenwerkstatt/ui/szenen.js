@@ -180,7 +180,7 @@ export function dialog(d, s) {
         (bereit ? '' : '<p class="help">' + t('figurFehlt') + '</p>') + ui.hinweis() +
         '<div class="sz-leiste"><p class="help" id="sz-meldung" aria-live="polite">' + esc(meldung) + '</p>' +
         '<button type="button" class="sz-regiefeld' + (entwurf ? '' : ' leer') + '" id="sz-regie" data-edit="@regie" data-label="' + t('regie') + '">' + esc(entwurf || t('regieFeld')) + '</button>' + (entwurf ? '<small class="help">' + t('regieOffen') + '</small>' : '') + '<div class="sz-zeile"><select class="sel" id="sz-an" aria-label="' + t('anWen') + '"><option value="">' + t('anBeide') + '</option><option value="a">' + esc(t('nurAn', { n: D.nameVon(d, s, 'a') })) + '</option><option value="b">' + esc(t('nurAn', { n: D.nameVon(d, s, 'b') })) + '</option></select><button class="pill" type="button" id="sz-regie-ok">' + t('einwerfen') + '</button><button class="pill" type="button" id="sz-erzaehler"' + (bereit && !laeuft ? '' : ' disabled') + '>' + t('erzaehlerZug') + '</button></div>' +
-        '<div class="sz-zeile"><select class="sel" id="sz-runden" aria-label="' + t('rundenL') + '">' + [1, 2, 3, 4, 5].map((n) => '<option value="' + n + '"' + (n === runden ? ' selected' : '') + '>' + t(n === 1 ? 'runde' : 'runden', { n }) + '</option>').join('') + '</select>' +
+        '<div class="sz-zeile"><select class="sel" id="sz-runden" aria-label="' + t('rundenL') + '">' + [0, 1, 2, 3, 4, 5].map((n) => '<option value="' + n + '"' + (n === runden ? ' selected' : '') + '>' + t(n === 0 ? 'antwort1' : n === 1 ? 'runde' : 'runden', { n }) + '</option>').join('') + '</select>' +
         (laeuft ? '<button class="pill danger" type="button" id="sz-halt">' + t('halt') + '</button>' : (bereit ? '<button class="pill" type="button" id="sz-tausch" aria-label="' + t('tausch') + '" title="' + t('tausch') + '">⇄</button>' : '') + '<button class="pill acc" type="button" id="sz-weiter"' + (bereit ? '' : ' disabled') + '>' + t(begonnen ? 'weiter' : 'starten') + (bereit ? ': ' + esc(D.rufname(D.nameVon(d, s, erste(d, s)))) : '') + '</button>') + '</div></div>';
 }
 
@@ -297,7 +297,7 @@ function vermittle(d, wer, messages, zeigen, signal) {
 /* „Weiter“: n Runden, je Runde beide einmal */
 function weiter(id, anfang) {
     laufen(id, async (mein) => {
-        const n = M.lesen().einstellungen.runden * 2;
+        const n = M.lesen().einstellungen.runden * 2 || 1;
         for (let i = 0; i < n && lauf === mein; i++) if (!await erzeugen(mein, id, i ? D.naechster(holeSzene(M.lesen(), id), M.lesen()) : anfang)) return;
     });
 }

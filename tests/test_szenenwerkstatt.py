@@ -383,6 +383,16 @@ class SzenenwerkstattTests(unittest.TestCase):
             return [n(sagt('b'), regie('Ein Polizist: „Herr Muster, Ihre Papiere.“')), n(sagt('a'), regie('Bens Auto rollt weg.')), n(sagt('b'), regie('Anna und Ben warten.')), n(sagt('a'), regie('Los.', 'a')), n(sagt('a'), sagt('b'))]; }""")
         self.assertEqual(erg, ['b', 'b', 'a', 'a', 'a'])
 
+    def test_one_answer_lets_only_the_addressed_one_speak(self):
+        anfragen = []; self._strom(['Ja.', 'Nein.'], anfragen)
+        self.auf()
+        sid = self.pg.evaluate("""async () => { const M = await import('/tools/szenenwerkstatt/mod/daten.js'), P = (await import('/lib/providers.js')).HeinzProviders; P.setOnlineAllowed(true); P.setKey('openrouter', 'test-schluessel'); let id;
+            await M.aendern((d) => { d.einstellungen.modell = 'test/standard'; const st = M.neuesStueck('Testgeschichte'); d.stuecke.push(st); const a = M.neueFigur('Testfigur Anna'), b = M.neueFigur('Testfigur Ben'); d.figuren.push(a, b);
+                const s = Object.assign(M.neueSzene(a.id, b.id), { stueck: st.id }); s.beitraege.push({ wer: 'a', text: 'Hallo.' }); d.szenen.push(s); id = s.id; }); return id; }""")
+        self.pg.evaluate("id => { location.hash = 'dialog/' + id; }", sid); self.pg.wait_for_selector('#sz-weiter')
+        self.pg.select_option('#sz-runden', '0'); self.pg.click('#sz-weiter'); self.pg.wait_for_selector('.sz-zug.b:not(.laeuft)'); self.pg.wait_for_selector('#sz-weiter')
+        self.assertEqual((len(anfragen), [b['wer'] for b in self.daten()['szenen'][0]['beitraege']], self.pg.input_value('#sz-runden')), (1, ['a', 'b'], '0'))
+
     def test_stop_and_refused_requests_add_nothing(self):
         self.auf()
         self.pg.evaluate("""async () => { const P = (await import('/lib/providers.js')).HeinzProviders; P.setOnlineAllowed(true); P.setKey('openrouter', 'test-schluessel');

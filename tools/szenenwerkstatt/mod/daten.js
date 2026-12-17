@@ -54,7 +54,7 @@ export function angleichen(d) {
     ordne(x);
     const da = (id) => (x.stuecke.some((s) => s.id === id) ? id : '');
     x.einstellungen.stueck = x.einstellungen.stueck === OHNE_STUECK ? OHNE_STUECK : da(x.einstellungen.stueck);      // Filter der Figurenliste; '' zeigt alle
-    x.einstellungen.runden = Math.min(5, Math.max(1, Math.round(Number(x.einstellungen.runden)) || 2));
+    { const n = Math.round(Number(x.einstellungen.runden)); x.einstellungen.runden = n >= 0 && n <= 5 ? n : Math.min(5, n) || 2; }      // 0 = nur eine Antwort
     x.szenen.forEach((s) => { s.beitraege = Array.isArray(s.beitraege) ? s.beitraege : []; s.heute = s.heute || { a: '', b: '' }; s.namen = s.namen || {}; });
     x.figuren.forEach((f) => {
         f.felder = f.felder || {};
