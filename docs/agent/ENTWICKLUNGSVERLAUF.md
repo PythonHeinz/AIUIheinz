@@ -2684,3 +2684,4 @@ Nachtrag 16.12.2026 (Handytest Bild 3): Der Prompt steht nicht mehr unter dem Bi
 - Wunsch: Figurengruppen. Sieben umbenennbare Gruppen bestimmen die Farbe (ohne Gruppe grau), Pillen und Suchfeld in der Liste, „Gruppen vorschlagen“ (Erzähler-Modell, Kontrollliste vor dem Speichern). Nur simuliert.
 - Rückmeldung Handy: Gruppenvorschlag funktioniert. Danach: acht farbige Gruppenfelder als Block (achte: „Frei“) statt Wischleiste, neue Figur über runden Knopf oben, runder Knopf ⚥ filtert nach Geschlecht (KI schlägt Fehlendes mit vor). Nur simuliert.
 - Rückmeldung Handy: Gruppenfelder kompakter, ⚥ neben „Alle“/„Ohne Gruppe“, Hauptrubriken als Register; Szene lässt sich mit Anweisung und eingefügter Antwort eines externen Modells ausfüllen (`mod/szenenvorlage.js`). Nur simuliert.
+- Gruppenfelder nur noch umrandet, Farbpunkt links, Schrift in Gruppenfarbe (Versuch, Wunsch: Platz sparen). Nur simuliert.
