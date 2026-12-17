@@ -72,10 +72,15 @@ function neuerText() { const b = $('sz-uebernehmen'); delete b.dataset.sicher; b
 const kopieren = async (b, text, meldung) => { try { await Heinz.copy(text); b.textContent = meldung; } catch (e) { $('sz-einf-stand').textContent = t('einfKeinZugriff'); } };
 /* Figurenblatt: in welchen Stücken die Figur mitspielt; Liste: Filter nach Stück. */
 const stueckNamen = (d, figId) => d.stuecke.filter((s) => s.besetzung.includes(figId)).map((s) => s.name).join(' · ');
-const stueckSchalter = (d, f) => (d.stuecke.length ? d.stuecke.map((s) => '<div class="sz-schalter"><span>' + esc(s.name) + '</span><label class="sw"><input type="checkbox" aria-label="' + esc(s.name) + '" data-besetzung="' + esc(s.id) + '"' + (s.besetzung.includes(f.id) ? ' checked' : '') + '><i></i></label></div>').join('') : '<small class="help">' + t('stueckFehlt') + '</small>');
+/* nur die eigenen Stücke als Marken; die übrigen kommen über die Auswahl mit Suchfeld dazu */
+const stueckMarken = (d, f) => {
+    if (!d.stuecke.length) return '<small class="help">' + t('stueckFehlt') + '</small>';
+    return d.stuecke.filter((s) => s.besetzung.includes(f.id)).map((s) => '<span class="sz-rolle"><a href="#stueck/' + esc(s.id) + '">' + esc(s.name) + '</a><button type="button" data-aus-stueck="' + esc(s.id) + '" aria-label="' + esc(t('ausStueck', { n: s.name })) + '">×</button></span>').join('') +
+        (d.stuecke.some((s) => !s.besetzung.includes(f.id)) ? '<div><button class="pill sz-klein" type="button" id="sz-zu-stueck">' + t('zuStueck') + '</button></div>' : '');
+};
 const stueck = (d, id) => d.stuecke.find((s) => s.id === id);
 const BLATT = {
-    tFigur: (d, f) => lese(f, 'name', t('name')) + '<h3 class="caps">' + t('tStuecke') + '</h3>' + stueckSchalter(d, f) + alsText() + '<h3 class="caps">' + t('tFigur') + '</h3>' + M.FELDER.map((k) => lese(f, 'felder.' + k, t(k), t(k + 'H'))).join('') +
+    tFigur: (d, f) => lese(f, 'name', t('name')) + '<h3 class="caps">' + t('tStuecke') + '</h3>' + stueckMarken(d, f) + alsText() + '<h3 class="caps">' + t('tFigur') + '</h3>' + M.FELDER.map((k) => lese(f, 'felder.' + k, t(k), t(k + 'H'))).join('') +
         '<button class="pill sz-plus" type="button" id="sz-doppeln">' + t('doppeln') + '</button> <button class="pill danger sz-plus" type="button" id="sz-loeschen">' + t('wegFigur') + '</button>',
     tWissen: (d, f) => '<small class="help">' + t('wissenH') + '</small>' + f.wissen.map((w, i) => karte(lese(f, 'wissen.' + i + '.titel', t('titel')) + lese(f, 'wissen.' + i + '.text', t('text')) + schalter(f, 'wissen.' + i + '.immer', t('immer')), 'wissen', i)).join('') + plus('wissen', t('wissenNeu')),
     tLeute: (d, f) => '<small class="help">' + t('leuteH') + '</small>' + f.personen.map((p, i) => karte(lese(f, 'personen.' + i + '.name', t('name')) + lese(f, 'personen.' + i + '.rolle', t('rolle')) + lese(f, 'personen.' + i + '.notiz', t('notiz')), 'personen', i)).join('') + plus('personen', t('leuteNeu')),
@@ -86,8 +91,8 @@ const BLATT = {
 
 function liste(d) {
     const wahl = d.einstellungen.stueck;
-    const figuren = d.figuren.filter((f) => !wahl || stueck(d, wahl).besetzung.includes(f.id));
-    const filter = d.stuecke.length ? '<select class="sel sz-stueck" id="sz-filter" aria-label="' + t('stueck') + '"><option value="">' + t('alle') + '</option>' + d.stuecke.map((s) => '<option value="' + esc(s.id) + '"' + (s.id === wahl ? ' selected' : '') + '>' + esc(s.name) + '</option>').join('') + '</select>' : '';
+    const figuren = d.figuren.filter((f) => !wahl || (wahl === M.OHNE_STUECK ? !d.stuecke.some((s) => s.besetzung.includes(f.id)) : stueck(d, wahl).besetzung.includes(f.id)));
+    const filter = d.stuecke.length ? '<select class="sel sz-stueck" id="sz-filter" aria-label="' + t('stueck') + '"><option value="">' + t('alle') + '</option><option value="' + M.OHNE_STUECK + '"' + (wahl === M.OHNE_STUECK ? ' selected' : '') + '>' + t('ohneStueck') + '</option>' + d.stuecke.map((s) => '<option value="' + esc(s.id) + '"' + (s.id === wahl ? ' selected' : '') + '>' + esc(s.name) + '</option>').join('') + '</select>' : '';
     return filter + (figuren.length ? figuren.map((f) => {
         const in_ = stueckNamen(d, f.id);
         return '<a class="sz-figur" href="#figur/' + esc(f.id) + '" style="--mc:' + M.farbe(d, f.id) + '"><span class="sz-kappe">' + esc((f.name || '?').trim().charAt(0).toUpperCase() || '?') + '</span><span class="tx"><b>' + esc(f.name) + '</b>' + (in_ ? '<em class="sz-heimat">' + esc(in_) + '</em>' : '') + '<small>' + esc(f.felder.kern || t('ohneKern')) + '</small></span><svg class="i sm"><use href="/lib/icons.svg#i-chev-r"/></svg></a>';
@@ -152,6 +157,12 @@ const WAHL_HOECHSTENS = 200;
 function wahlHoehe() { const v = window.visualViewport; if (v) { $('sz-wahl').style.height = v.height + 'px'; $('sz-wahl').style.top = v.offsetTop + 'px'; } }
 if (window.visualViewport) { visualViewport.addEventListener('resize', wahlHoehe); visualViewport.addEventListener('scroll', wahlHoehe); }
 function wahlListe() {
+    if (wahl.figur) {      // Stücke, in denen die Figur noch nicht mitspielt
+        const woerter = $('sz-suche').value.toLowerCase().split(/\s+/).filter(Boolean);
+        const frei = M.lesen().stuecke.filter((s) => !s.besetzung.includes(wahl.figur) && woerter.every((w) => s.name.toLowerCase().includes(w)));
+        $('sz-treffer').innerHTML = frei.map((s) => '<button type="button" class="sz-eintrag" data-wert="' + esc(s.id) + '">' + esc(s.name) + '</button>').join('') || '<small class="help">' + t('keinTreffer') + '</small>';
+        return;
+    }
     const roh = $('sz-suche').value.trim(), woerter = roh.toLowerCase().split(/\s+/).filter(Boolean), jetzt = holen(ziel(M.lesen()), wahl.pfad) || '';
     const treffer = modelle.filter((m) => woerter.every((w) => anzeige(m).toLowerCase().includes(w)));
     const eintrag = (wert, text) => '<button type="button" class="sz-eintrag' + (wert === jetzt ? ' an' : '') + '" data-wert="' + esc(wert) + '">' + esc(text) + '</button>';
@@ -161,9 +172,10 @@ function wahlListe() {
         (!modelle.length ? '<small class="help">' + t('ohneListe') + '</small>' : roh && !treffer.length ? '<small class="help">' + t('keinTreffer') + '</small>' : '') +
         (eigene && !modelle.includes(eigene) ? eintrag(eigene, t('eigeneKennung', { m: eigene })) : '');
 }
-function waehle(el) {
-    wahl = { hash: location.hash || '#figuren', pfad: el.dataset.modell, leer: el.dataset.leer };
-    $('sz-wahl-titel').textContent = el.dataset.label; $('sz-wahl-zu').textContent = t('abbrechen');
+function waehle(el) { blattAuf({ hash: location.hash || '#figuren', pfad: el.dataset.modell, leer: el.dataset.leer }, el.dataset.label); }
+function blattAuf(neu, titel) {
+    wahl = neu;
+    $('sz-wahl-titel').textContent = titel; $('sz-wahl-zu').textContent = t('abbrechen');
     $('sz-suche').value = ''; $('sz-suche').placeholder = t('suche'); $('sz-suche').setAttribute('aria-label', t('suche'));
     wahlListe(); $('sz-wahl').hidden = false; $('sz-treffer').scrollTop = 0; wahlHoehe(); history.pushState({ wahl: 1 }, '');
 }
@@ -173,8 +185,8 @@ $('sz-wahl-zu').addEventListener('click', () => history.back());
 $('sz-treffer').addEventListener('click', async (e) => {
     const b = e.target.closest('[data-wert]');
     if (!b) return;
-    const { hash, pfad } = wahl;
-    if (!await speichere(hash, pfad, b.dataset.wert)) return;
+    const { hash, pfad, figur } = wahl;
+    if (!await (figur ? schreiben((d) => { M.besetze(d, b.dataset.wert, figur); }) : speichere(hash, pfad, b.dataset.wert))) return;
     wahlZu(); history.back(); nachziehen();
 });
 window.addEventListener('popstate', () => { if (offen) zu(); if (wahl) wahlZu(); });
@@ -214,6 +226,8 @@ document.querySelector('.sz').addEventListener('click', async (e) => {
     const o = ort();
     if (b.dataset.edit) oeffnen(b.dataset.edit, b.dataset.label);
     else if (b.dataset.modell) waehle(b);
+    else if (b.id === 'sz-zu-stueck') blattAuf({ figur: o.id }, t('zuStueck'));
+    else if (b.dataset.ausStueck) { await schreiben((d) => { const s = stueck(d, b.dataset.ausStueck); s.besetzung = s.besetzung.filter((x) => x !== o.id); }); nachziehen(); }
     else if (await Z.klick(b, o, e)) return;
     else if (b.dataset.seite) { history.replaceState(null, '', '#' + b.dataset.seite); male(); }
     else if (b.dataset.reiter) { history.replaceState(null, '', '#figur/' + o.id + '/' + b.dataset.reiter); male(); }
@@ -268,10 +282,6 @@ async function feld(e) {
     if (ort().seite === 'stueck' && await Z.tarnFeld(el, ort().id)) return;
     if (el.id === 'sz-umfang' || el.id === 'sz-miterzaehler' || el.id === 'sz-mitmodelle') { await schreiben((d) => { if (el.id === 'sz-umfang') d.einstellungen.umfang = el.value; else d.einstellungen[el.id === 'sz-miterzaehler' ? 'mitErzaehler' : 'mitModelle'] = el.checked; }); return; }
     if (el.id === 'sz-aufnehmen') { await schreiben((d) => { M.besetze(d, ort().id, el.value); }); nachziehen(); return; }
-    if (el.dataset.besetzung) {
-        await schreiben((d) => { const s = stueck(d, el.dataset.besetzung), id = ort().id; if (el.checked) M.besetze(d, s.id, id); else s.besetzung = s.besetzung.filter((x) => x !== id); });
-        return;
-    }
     if (el.id === 'sz-vermittler') { vermittler = el.value; modelle = []; ladeStand = ''; nachziehen(); return; }
     if (el.id === 'sz-runden' || el.id === 'sz-anfuehrung' || el.id === 'sz-mitregie') { await schreiben((d) => { if (el.id === 'sz-runden') d.einstellungen.runden = Number(el.value); else d.einstellungen[el.id === 'sz-mitregie' ? 'mitRegie' : 'anfuehrung'] = el.checked; }); return; }
     if (!pfad) return;

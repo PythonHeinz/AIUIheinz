@@ -118,11 +118,17 @@ class SzenenwerkstattTests(unittest.TestCase):
         self.pg.wait_for_selector('.sz-rolle')
         self.pg.click('#sz-haupt a'); self.pg.click('[data-seite="figuren"]'); self.assertIn('Stück B · Stück C', self.pg.inner_text('.sz-figur >> nth=0'))
         self.pg.select_option('#sz-filter', self.daten()['stuecke'][1]['id']); self.pg.wait_for_function('document.querySelectorAll(".sz-figur").length === 1')
-        self.pg.click('.sz-figur'); self.pg.click('#sz-doppeln'); self.pg.wait_for_selector('.sz-wer:has-text("(copy)")')
+        self.pg.click('.sz-figur'); self.pg.wait_for_selector('[data-aus-stueck] >> nth=1')
+        self.pg.locator('[data-aus-stueck]').nth(1).click(); self.pg.wait_for_function('document.querySelectorAll("[data-aus-stueck]").length === 1')
+        self.pg.click('#sz-zu-stueck'); self.pg.fill('#sz-suche', 'ck c'); self.pg.click('#sz-treffer [data-wert]'); self.pg.wait_for_selector('[data-aus-stueck] >> nth=1')
+        self.pg.click('#sz-doppeln'); self.pg.wait_for_selector('.sz-wer:has-text("(copy)")')
         self.assertEqual(len(self.daten()['figuren']), 3)
         self.pg.evaluate("location.hash = 'stueck/%s'" % self.daten()['stuecke'][1]['id'])
         self.pg.click('#sz-stueck-weg'); self.pg.click('#sz-stueck-weg'); self.pg.wait_for_selector('[data-edit="@neu"]')
         self.assertEqual((len(self.daten()['stuecke']), len(self.daten()['figuren'])), (1, 3))
+        self.pg.evaluate("location.hash = 'figuren'"); self.pg.select_option('#sz-filter', '@ohne'); self.pg.wait_for_timeout(300)
+        frei = [f for f in self.daten()['figuren'] if not any(f['id'] in s['besetzung'] for s in self.daten()['stuecke'])]
+        self.assertEqual(self.pg.locator('.sz-figur').count(), len(frei))
 
     def test_numbers_path_line_and_help_page(self):
         self.auf()

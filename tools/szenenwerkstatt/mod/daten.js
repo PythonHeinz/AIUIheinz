@@ -43,6 +43,7 @@ function ordne(x) {
 }
 
 /* Fehlendes ergänzen (leerer Speicher, ältere oder eingespielte Stände). */
+export const OHNE_STUECK = '@ohne';      // Filterwert der Figurenliste
 export function angleichen(d) {
     const x = d && typeof d === 'object' ? d : {};
     x.figuren = Array.isArray(x.figuren) ? x.figuren : [];
@@ -52,7 +53,7 @@ export function angleichen(d) {
     x.szenen = Array.isArray(x.szenen) ? x.szenen : [];
     ordne(x);
     const da = (id) => (x.stuecke.some((s) => s.id === id) ? id : '');
-    x.einstellungen.stueck = da(x.einstellungen.stueck);      // Filter der Figurenliste; '' zeigt alle
+    x.einstellungen.stueck = x.einstellungen.stueck === OHNE_STUECK ? OHNE_STUECK : da(x.einstellungen.stueck);      // Filter der Figurenliste; '' zeigt alle
     x.einstellungen.runden = Math.min(5, Math.max(1, Math.round(Number(x.einstellungen.runden)) || 2));
     x.szenen.forEach((s) => { s.beitraege = Array.isArray(s.beitraege) ? s.beitraege : []; s.heute = s.heute || { a: '', b: '' }; s.namen = s.namen || {}; });
     x.figuren.forEach((f) => {
