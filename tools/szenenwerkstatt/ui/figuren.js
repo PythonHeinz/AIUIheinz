@@ -3,6 +3,7 @@
 import { t } from './i18n.js';
 import * as M from '../mod/daten.js';
 import * as V from '../mod/vorlage.js';
+import { merkeWeg } from '../mod/folgen.js';
 import * as Z from './szenen.js';
 import { hilfe } from './hilfe.js';
 import { HeinzStore } from '../../../lib/store.js';
@@ -177,7 +178,9 @@ $('sz-treffer').addEventListener('click', async (e) => {
     wahlZu(); history.back(); nachziehen();
 });
 window.addEventListener('popstate', () => { if (offen) zu(); if (wahl) wahlZu(); });
-window.addEventListener('hashchange', () => { Z.verlassen(); male(); window.scrollTo(0, ort().seite === 'dialog' ? document.body.scrollHeight : 0); });
+/* die geöffnete Szene bestimmt, welche Fassung das Stück danach zeigt */
+function merke() { const o = ort(); if (o.seite === 'szene' || o.seite === 'dialog') schreiben((d) => merkeWeg(d, o.id)); }
+window.addEventListener('hashchange', () => { Z.verlassen(); male(); window.scrollTo(0, ort().seite === 'dialog' ? document.body.scrollHeight : 0); merke(); });
 $('sz-ed-ab').addEventListener('click', () => {
     const b = $('sz-ed-ab');
     if ($('sz-ed-text').value !== offen.alt && !b.dataset.sicher) { b.dataset.sicher = '1'; b.textContent = t('verwerfen'); return; }
@@ -291,4 +294,5 @@ Heinz.header({ sub: { en: 'Scene workshop', de: 'Szenenwerkstatt' }, back: '/' }
 await HeinzStore.open();
 Heinz.onLang(male);
 male();
+merke();
 document.documentElement.dataset.sz = 'bereit';

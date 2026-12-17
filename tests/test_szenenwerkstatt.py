@@ -112,7 +112,7 @@ class SzenenwerkstattTests(unittest.TestCase):
         self.pg.click('#sz-szene-neu'); self.pg.wait_for_selector('[data-pfad="eltern"]')
         self.pg.select_option('[data-pfad="eltern"]', d['szenen'][0]['id']); self.pg.wait_for_timeout(200)
         self.assertEqual(self.daten()['szenen'][1]['eltern'], d['szenen'][0]['id'])
-        self.pg.click('#sz-haupt a'); self.pg.wait_for_selector('.sz-figur[style*="14px"]')
+        self.pg.click('#sz-haupt a'); self.pg.wait_for_selector('.sz-kapitel >> nth=1')
         self.pg.click('[data-edit="@name"]'); self.pg.fill('#sz-ed-text', 'Stück B'); self.pg.click('#sz-ed-ok'); self.pg.wait_for_selector('.sz-wer:has-text("Stück B")')
         self.pg.click('#sz-haupt a'); self.neues_stueck('Stück C'); self.pg.select_option('#sz-aufnehmen', ids[0])      # dieselbe Figur in zwei Stücken
         self.pg.wait_for_selector('.sz-rolle')
@@ -131,9 +131,24 @@ class SzenenwerkstattTests(unittest.TestCase):
             const neu = (id, eltern, zweig) => d.szenen.push(Object.assign(M.neueSzene(d.figuren[0].id, d.figuren[1].id), { id, eltern, zweig, stueck: 's1' }));
             neu('z1'); neu('b', 'z1', 1); neu('a', 'z1', 0); neu('a3', 'a', -1); neu('b3', 'b', 0); neu('frei', 'z1', -1); neu('x'); }); }""")
         self.pg.evaluate("location.hash = 'stueck/s1'"); self.pg.wait_for_selector('.sz-nr')
-        self.assertEqual(self.pg.locator('.sz-nr').all_inner_texts(), ['1', '2A', '3A', '2B', '3BA', '2C', 'II·1'])
+        nr = lambda: self.pg.locator('.sz-nr').all_inner_texts()
+        zeigt = lambda: [h.split('/')[1] for h in self.pg.locator('.sz-kapitel a').evaluate_all('x => x.map(a => a.getAttribute("href"))')]
+        self.assertEqual((zeigt(), nr()), (['x'], ['1']))      # ohne Wahl die neueste Fassung; zwei Anfänge lassen sich umschalten
+        self.pg.click('.sz-wege button:text-is("I")'); self.pg.wait_for_selector('.sz-figur[href="#szene/frei"]')
+        self.pg.click('.sz-wege button:text-is("B")'); self.pg.wait_for_selector('.sz-figur[href="#szene/b3"]')
+        self.assertEqual((zeigt(), nr()), (['z1', 'b', 'b3'], ['1', '2', '3']))
+        self.pg.evaluate("location.hash = 'szene/a3'"); self.pg.wait_for_selector('.sz-weg'); self.pg.wait_for_timeout(200)
+        self.pg.evaluate("location.hash = 'stueck/s1'"); self.pg.wait_for_selector('.sz-figur[href="#szene/a3"]')      # die geöffnete Szene bestimmt die Fassung
+        self.assertEqual(zeigt(), ['z1', 'a', 'a3'])
         self.pg.evaluate("location.hash = 'szene/b3'"); self.pg.wait_for_selector('.sz-weg')
         self.assertEqual(self.pg.locator('.sz-weg a').all_inner_texts(), ['1', '2B'])
+        self.pg.evaluate("""async () => { const M = await import('/tools/szenenwerkstatt/mod/daten.js'); await M.aendern((d) => { let vor = 'x';
+            for (let i = 2; i <= 20; i++) { d.szenen.push(Object.assign(M.neueSzene(d.figuren[0].id, d.figuren[1].id), { id: 'k' + i, eltern: vor, zweig: i % 2, stueck: 's1' })); vor = 'k' + i; } }); }""")
+        self.pg.evaluate("location.hash = 'szene/k20'"); self.pg.wait_for_selector('.sz-weg b:text-is("20A")')
+        self.assertEqual(self.pg.locator('.sz-weg a').all_inner_texts(), ['II·1', '17B', '18A', '19B'])
+        self.pg.evaluate("location.hash = 'stueck/s1'"); self.pg.wait_for_selector('.sz-kapitel >> nth=19')
+        self.assertLessEqual(self.pg.evaluate('document.documentElement.scrollWidth'), 426)
+        self.pg.evaluate("async () => { const M = await import('/tools/szenenwerkstatt/mod/daten.js'); await M.aendern((d) => { d.szenen = d.szenen.filter((s) => s.id[0] !== 'k'); }); }")
         self.pg.evaluate("location.hash = 'szene/b'"); self.pg.click('#sz-szene-weg')
         self.assertIn('2 scenes', self.pg.inner_text('#sz-szene-weg')); self.assertEqual(len(self.daten()['szenen']), 7)
         self.pg.click('#sz-szene-weg'); self.pg.wait_for_selector('.sz-nr')
@@ -151,7 +166,7 @@ class SzenenwerkstattTests(unittest.TestCase):
         self.pg.evaluate("(d) => HeinzStore.set('%s', d)" % KEY, alt)
         self.pg.reload(); self.pg.wait_for_selector('.sz-figur:has-text("Altes Stück")')
         self.pg.click('.sz-figur'); self.pg.wait_for_selector('.sz-figur[href="#dialog/z1"]')
-        self.assertEqual(self.pg.locator('.sz-rolle').count(), 2); self.assertEqual(self.pg.locator('.sz-figur[href="#szene/z2"][style*="14px"]').count(), 1)
+        self.assertEqual(self.pg.locator('.sz-rolle').count(), 2); self.assertEqual(self.pg.locator('.sz-figur[href="#szene/z2"] .sz-nr').inner_text(), '2')
         self.pg.click('.sz-figur[href="#dialog/z1"]'); self.pg.wait_for_selector('.sz-zug:has-text("Bleibt.")'); self.assertIn('Bleibt auch.', self.pg.inner_text('#sz-folgen'))
         ohne = dict(alt, stuecke=[], figuren=[dict(f, stueck='') for f in alt['figuren']])
         d = self.pg.evaluate("async (x) => (await import('/tools/szenenwerkstatt/mod/daten.js')).angleichen(x)", ohne)
@@ -309,7 +324,7 @@ class SzenenwerkstattTests(unittest.TestCase):
         self.pg.click('#sz-ende'); self.pg.wait_for_selector('h3:has-text("Weg eins neu")')
         self.assertEqual([v['titel'] for v in self.daten()['szenen'][0]['folgen']['vorschlaege']], ['Weg eins neu', 'Weg zwei'])
         self.pg.evaluate("location.hash = 'stueck/%s'" % neu['stueck']); self.pg.wait_for_selector('.sz-figur[href*="%s"]' % neu['id'])
-        self.assertIn('14px', self.pg.get_attribute('.sz-figur[href*="%s"]' % neu['id'], 'style'))
+        self.assertEqual(self.pg.locator('.sz-wege button.an').all_inner_texts(), ['B']); self.assertEqual(self.pg.locator('.sz-wege button.offen').all_inner_texts(), ['A'])
 
     def test_back_gesture_leaves_editor_then_character(self):
         self.auf(); self.neue_figur(); self.pg.click('[data-edit="felder.kern"]')

@@ -45,6 +45,12 @@
 .sz-weg { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 6px; font-size: .86rem; color: var(--sub); }
 .sz-weg a { display: inline-grid; place-items: center; min-width: 36px; min-height: 36px; border: 1px solid var(--ol); border-radius: 10px; color: var(--txt); text-decoration: none; }
 .sz-weg b { color: var(--pri); }
+.sz-kapitel { display: flex; align-items: stretch; gap: 6px; margin-top: 8px; }
+.sz-kapitel .sz-figur { flex: 1; min-width: 0; margin-top: 0; }
+.sz-wege { flex: none; display: flex; flex-direction: column; gap: 4px; }
+.sz-wege button { flex: 1; min-width: 40px; min-height: 30px; border: 1px solid var(--ol); border-radius: 10px; background: var(--card); color: var(--sub); font: inherit; font-weight: 700; cursor: pointer; }
+.sz-wege button.an { background: var(--pri); border-color: var(--pri); color: var(--bg); }
+.sz-wege button.offen { background: none; border-style: dashed; }
 .sz-frage { display: grid; place-items: center; width: 36px; height: 36px; margin-left: auto; border: 1px solid var(--ol); border-radius: 99px; color: var(--txt); text-decoration: none; font-weight: 700; }
 .sz-hilfetext { line-height: 1.55; font-size: .92rem; }
 .sz-hilfetext ul, .sz-hilfetext ol { padding-left: 20px; }

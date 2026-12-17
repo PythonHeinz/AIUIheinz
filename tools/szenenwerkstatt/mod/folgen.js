@@ -24,21 +24,56 @@ export function linie(d, szene) {
     while (s && !gesehen.has(s.id)) { gesehen.add(s.id); kette.unshift(s); s = szeneVon(d, s.eltern); }
     return kette;
 }
-/* Nummern eines Stücks: Zahl = Kapitel, Buchstaben = gewählte Wege (A/B vom Erzähler, sonst fortlaufend, wenn es mehrere Fortsetzungen gibt).
- * Weitere Anfänge heißen II·1, III·1. Die Reihenfolge der Map ist die der Anzeige. */
+/* Nummern eines Stücks: Kapitel = Tiefe, Buchstabe = Wahl an dieser Stelle (A/B vom Erzähler, sonst fortlaufend, wenn es mehrere Fortsetzungen
+ * gibt). Die Buchstaben häufen sich nicht an, damit die Nummer auch bei 20 Kapiteln kurz bleibt. */
+const imStueck = (d, stueckId) => d.szenen.filter((s) => s.stueck === stueckId);
+/* Fortsetzungen einer Szene ('' = Anfänge) mit ihrem Buchstaben, nach Buchstaben geordnet; `neueste` ist die zuletzt angelegte */
+function fortsetzungen(hier, id) {
+    const kinder = hier.filter((k) => (id ? k.eltern === id : !hier.some((v) => v.id === k.eltern)));
+    const belegt = new Set(id ? kinder.map((k) => 'AB'[k.zweig]).filter(Boolean) : []);
+    const liste = kinder.map((k, i) => {
+        if (!id) return { s: k, b: kinder.length > 1 ? ['I', 'II', 'III', 'IV', 'V', 'VI'][i] || String(i + 1) : '' };
+        let b = 'AB'[k.zweig] || '';
+        if (!b && kinder.length > 1) { b = [...'ABCDEFGHIJ'].find((x) => !belegt.has(x)) || '+'; belegt.add(b); }
+        return { s: k, b };
+    });
+    if (id) liste.sort((x, y) => x.b.localeCompare(y.b));
+    return { liste, neueste: kinder[kinder.length - 1] };
+}
+/* Kurznummer jeder Szene, z. B. '3' oder '2B' */
 export function nummern(d, stueckId) {
-    const hier = d.szenen.filter((s) => s.stueck === stueckId), aus = new Map();
-    const zweig = (s, tiefe, wege, vor) => {
-        aus.set(s.id, { nr: vor + tiefe + wege, tiefe: tiefe - 1 });
-        const kinder = hier.filter((k) => k.eltern === s.id && !aus.has(k.id)), belegt = new Set(kinder.map((k) => 'AB'[k.zweig]).filter(Boolean));
-        kinder.map((k) => {
-            let b = 'AB'[k.zweig] || '';
-            if (!b && kinder.length > 1) { b = [...'ABCDEFGHIJ'].find((x) => !belegt.has(x)) || '+'; belegt.add(b); }
-            return [b, k];
-        }).sort((x, y) => x[0].localeCompare(y[0])).forEach(([b, k]) => zweig(k, tiefe + 1, wege + b, vor));
-    };
-    hier.filter((s) => !hier.some((v) => v.id === s.eltern)).forEach((s, i) => zweig(s, 1, '', i ? (['II', 'III', 'IV', 'V'][i - 1] || i + 1) + '·' : ''));
+    const hier = imStueck(d, stueckId), aus = new Map();
+    const gehe = (id, kap) => fortsetzungen(hier, id).liste.forEach(({ s, b }) => {
+        if (aus.has(s.id)) return;
+        aus.set(s.id, { kap, nr: (id ? kap + b : (b && b !== 'I' ? b + '·' : '') + kap) });
+        gehe(s.id, kap + 1);
+    });
+    gehe('', 1);
     return aus;
+}
+/* Die gezeigte Fassung: ein Weg vom Anfang bis zum Ende. `wahl` (am Stück) merkt je Gabelung die zuletzt gewählte Fortsetzung, sonst gilt die neueste.
+ * Je Kapitel: die Szene und die möglichen Wege an dieser Stelle; ein Weg ohne Szene ist ein noch nicht gespielter Vorschlag der Vorgängerszene. */
+export function fassung(d, st) {
+    const hier = imStueck(d, st.id), wahl = st.wahl || {}, aus = [], gesehen = new Set();
+    let vor = '';
+    for (;;) {
+        const { liste, neueste } = fortsetzungen(hier, vor);
+        const x = liste.find((y) => y.s.id === wahl[vor]) || liste.find((y) => y.s === neueste);
+        if (!x || gesehen.has(x.s.id)) return aus;
+        gesehen.add(x.s.id);
+        const wege = liste.map((y) => ({ b: y.b, id: y.s.id, an: y === x }));
+        const folgen = vor && (szeneVon(d, vor) || {}).folgen;
+        if (folgen) folgen.vorschlaege.forEach((v, i) => { if (!liste.some((y) => y.s.zweig === i)) wege.push({ b: 'AB'[i], id: '', an: false }); });
+        aus.push({ s: x.s, vor, kap: aus.length + 1, wege: wege.sort((p, q) => p.b.localeCompare(q.b)) });
+        vor = x.s.id;
+    }
+}
+/* Beim Öffnen einer Szene wird ihr Weg zur gezeigten Fassung */
+export function merkeWeg(d, id) {
+    const s = szeneVon(d, id), st = s && d.stuecke.find((x) => x.id === s.stueck);
+    if (!st) return;
+    st.wahl = st.wahl || {};
+    linie(d, s).concat(s).forEach((v) => { st.wahl[szeneVon(d, v.eltern) ? v.eltern : ''] = v.id; });
 }
 export const erinnerungen = (d, szene, figId) => linie(d, szene).map((s) => ((s.folgen || {}).erinnerung || {})[figId]).filter(Boolean);
 

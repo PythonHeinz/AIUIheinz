@@ -2674,3 +2674,4 @@ Nachtrag 16.12.2026 (Handytest Bild 3): Der Prompt steht nicht mehr unter dem Bi
 - Nachgelegt: Gliederung am Handy bestätigt. Szenennummern (2A, 3BA), Wegzeile, Rückfrage bei „Folgen neu schreiben“ (gespielte Wege behalten ihren Vorschlag; vorher passte „Weg öffnen“ nicht mehr zum Text), Seite „So funktioniert’s“ (`ui/hilfe.js`). Nur simuliert.
 - Wunsch: Szene löschen entfernt den ganzen Ast (vorher rückten Fortsetzungen nach), mit Zahl und Rückfrage. Umschreiben löscht bewusst nichts; Hilfeseite erklärt beides.
 - Korrektur nach Handytest: Baumgrafik der Hilfeseite zeigte keine weitere Teilung und falsche Nummern (3A/3B statt 3AA bis 3BB), oben und unten angeschnitten.
+- Wunsch (20 Ebenen): Die Einrückung trägt nicht. Ein Stück zeigt jetzt eine Fassung als Inhaltsverzeichnis, A/B an der Szene wechselt den Weg (`fassung`/`merkeWeg` in `mod/folgen.js`, Wahl in `stuecke[].wahl`); Nummern nur noch Kapitel plus Buchstabe der Stelle. Nur simuliert.
