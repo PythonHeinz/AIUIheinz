@@ -306,6 +306,22 @@ class SzenenwerkstattTests(unittest.TestCase):
         self.assertEqual(aus[0], 'Erfundenes Werk · Grüblerin'); self.assertIn('"unterzeile": "Erfundenes', aus[1]); self.assertNotIn('Grüblerin', aus[2])
         self.pg.reload(); self.pg.wait_for_selector('html[data-sz=bereit]'); self.pg.evaluate("location.hash = 'figuren'"); self.pg.wait_for_selector('.sz-figur:has-text("Erfundenes Werk")')
 
+    def test_groups_colour_filter_search_and_the_checked_suggestion(self):
+        anfragen = []; self._strom(['```json\n' + json.dumps({'figuren': [{'nr': 1, 'gruppe': 'denker', 'unterzeile': 'Werk A · Grübler'}, {'nr': 2, 'gruppe': 'Narzissten & Verführer', 'unterzeile': 'Werk B'}]}) + '\n```'], anfragen)
+        self.auf()
+        self.pg.evaluate("""async () => { const M = await import('/tools/szenenwerkstatt/mod/daten.js'), P = (await import('/lib/providers.js')).HeinzProviders; P.setOnlineAllowed(true); P.setKey('openrouter', 'test-schluessel');
+            await M.aendern((d) => { d.einstellungen.modell = 'test/standard'; d.figuren.push(M.neueFigur('Testfigur Anna'), M.neueFigur('Testfigur Ben')); }); }""")
+        self.pg.evaluate("location.hash = 'figuren'"); self.pg.click('#sz-vorschlagen'); self.pg.wait_for_selector('#sz-gv-ok')
+        self.assertFalse(any(f.get('gruppe') for f in self.daten()['figuren']))      # erst nach Übernehmen
+        self.pg.select_option('[data-gv="1"][data-gk="gruppe"]', 'held'); self.pg.click('#sz-gv-ok'); self.pg.wait_for_selector('.sz-gruppen')
+        self.assertEqual([(f['gruppe'], f['unterzeile']) for f in self.daten()['figuren']], [('denker', 'Werk A · Grübler'), ('held', 'Werk B')])
+        self.assertEqual(self.pg.locator('#sz-vorschlagen').count(), 0)
+        sichtbar = lambda: self.pg.locator('.sz-figur:visible b').all_inner_texts()
+        self.pg.fill('#sz-finden', 'ben werk'); self.assertEqual(sichtbar(), ['Testfigur Ben'])
+        self.pg.fill('#sz-finden', ''); self.pg.click('[data-gruppe="denker"]'); self.pg.wait_for_selector('[data-edit="@gruppe"]'); self.assertEqual(sichtbar(), ['Testfigur Anna'])
+        self.pg.click('[data-edit="@gruppe"]'); self.pg.fill('#sz-ed-text', 'Kluge Köpfe'); self.pg.click('#sz-ed-ok'); self.pg.wait_for_selector('[data-gruppe="denker"]:has-text("Kluge Köpfe")')
+        self.assertLessEqual(self.pg.evaluate('document.documentElement.scrollWidth'), 426)
+
     def test_stop_and_refused_requests_add_nothing(self):
         self.auf()
         self.pg.evaluate("""async () => { const P = (await import('/lib/providers.js')).HeinzProviders; P.setOnlineAllowed(true); P.setKey('openrouter', 'test-schluessel');

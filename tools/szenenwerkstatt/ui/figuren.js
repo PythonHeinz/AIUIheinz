@@ -6,6 +6,8 @@ import * as V from '../mod/vorlage.js';
 import { merkeWeg } from '../mod/folgen.js';
 import * as Z from './szenen.js';
 import { hilfe } from './hilfe.js';
+import * as Gr from './gruppen.js';
+import { gruppenName } from '../mod/gruppen.js';
 import { HeinzStore } from '../../../lib/store.js';
 import { HeinzProviders as P } from '../../../lib/providers.js';
 
@@ -15,6 +17,7 @@ const REITER = ['tFigur', 'tWissen', 'tLeute', 'tRegler', 'tModell'];
 const NEU = { wissen: () => ({ titel: '', text: '', immer: true }), personen: () => ({ name: '', rolle: '', notiz: '' }) };
 let modelle = [], ladeStand = '', vermittler = '';      // Liste und Schlüsselfeld gelten für den gewählten Vermittler
 const gewaehlt = () => vermittler || M.teileModell(M.lesen().einstellungen.modell).vermittler;
+const G_IDS = (id) => !!id && id !== '@ohne';
 const anzeige = (m) => { const x = M.teileModell(m); return x.model + ' (' + M.VERMITTLER[x.vermittler] + ')'; };
 const aufgeklappt = new Set();      // Regler (Figur:Nummer), deren fünf Stufen offen sind
 
@@ -80,7 +83,7 @@ const stueckMarken = (d, f) => {
 };
 const stueck = (d, id) => d.stuecke.find((s) => s.id === id);
 const BLATT = {
-    tFigur: (d, f) => lese(f, 'name', t('name')) + lese(f, 'unterzeile', t('unterzeile'), t('unterzeileH')) + '<h3 class="caps">' + t('tStuecke') + '</h3>' + stueckMarken(d, f) + alsText() + '<h3 class="caps">' + t('tFigur') + '</h3>' + M.FELDER.map((k) => lese(f, 'felder.' + k, t(k), t(k + 'H'))).join('') +
+    tFigur: (d, f) => lese(f, 'name', t('name')) + lese(f, 'unterzeile', t('unterzeile'), t('unterzeileH')) + Gr.blattFeld(d, f) + '<h3 class="caps">' + t('tStuecke') + '</h3>' + stueckMarken(d, f) + alsText() + '<h3 class="caps">' + t('tFigur') + '</h3>' + M.FELDER.map((k) => lese(f, 'felder.' + k, t(k), t(k + 'H'))).join('') +
         '<button class="pill sz-plus" type="button" id="sz-doppeln">' + t('doppeln') + '</button> <button class="pill danger sz-plus" type="button" id="sz-loeschen">' + t('wegFigur') + '</button>',
     tWissen: (d, f) => '<small class="help">' + t('wissenH') + '</small>' + f.wissen.map((w, i) => karte(lese(f, 'wissen.' + i + '.titel', t('titel')) + lese(f, 'wissen.' + i + '.text', t('text')) + schalter(f, 'wissen.' + i + '.immer', t('immer')), 'wissen', i)).join('') + plus('wissen', t('wissenNeu')),
     tLeute: (d, f) => '<small class="help">' + t('leuteH') + '</small>' + f.personen.map((p, i) => karte(lese(f, 'personen.' + i + '.name', t('name')) + lese(f, 'personen.' + i + '.rolle', t('rolle')) + lese(f, 'personen.' + i + '.notiz', t('notiz')), 'personen', i)).join('') + plus('personen', t('leuteNeu')),
@@ -91,12 +94,13 @@ const BLATT = {
 
 function liste(d) {
     const wahl = d.einstellungen.stueck;
-    const figuren = d.figuren.filter((f) => !wahl || (wahl === M.OHNE_STUECK ? !d.stuecke.some((s) => s.besetzung.includes(f.id)) : stueck(d, wahl).besetzung.includes(f.id)));
+    if (Gr.kontrolle(d)) return Gr.kontrolle(d);
+    const figuren = Gr.filtern(d, d.figuren).filter((f) => !wahl || (wahl === M.OHNE_STUECK ? !d.stuecke.some((s) => s.besetzung.includes(f.id)) : stueck(d, wahl).besetzung.includes(f.id)));
     const filter = d.stuecke.length ? '<select class="sel sz-stueck" id="sz-filter" aria-label="' + t('stueck') + '"><option value="">' + t('alle') + '</option><option value="' + M.OHNE_STUECK + '"' + (wahl === M.OHNE_STUECK ? ' selected' : '') + '>' + t('ohneStueck') + '</option>' + d.stuecke.map((s) => '<option value="' + esc(s.id) + '"' + (s.id === wahl ? ' selected' : '') + '>' + esc(s.name) + '</option>').join('') + '</select>' : '';
-    return filter + (figuren.length ? figuren.map((f) => {
+    return filter + Gr.kopf(d) + (figuren.length ? figuren.map((f) => {
         const in_ = stueckNamen(d, f.id);
-        return '<a class="sz-figur" href="#figur/' + esc(f.id) + '" style="--mc:' + M.farbe(d, f.id) + '"><span class="sz-kappe">' + esc((f.name || '?').trim().charAt(0).toUpperCase() || '?') + '</span><span class="tx"><b>' + esc(f.name) + '</b>' + (in_ ? '<em class="sz-heimat">' + esc(in_) + '</em>' : '') + '<small>' + esc(f.unterzeile || f.felder.kern || t('ohneKern')) + '</small></span><svg class="i sm"><use href="/lib/icons.svg#i-chev-r"/></svg></a>';
-    }).join('') : '<p class="help">' + t(wahl ? 'leerStueck' : 'leer') + '</p>') + '<button class="pill sz-plus" type="button" id="sz-neu"><svg class="i"><use href="/lib/icons.svg#i-plus"/></svg>' + t('neu') + '</button>';
+        return '<a class="sz-figur"' + (Gr.verborgen(f) ? ' hidden' : '') + ' data-suche="' + esc(Gr.sucheText(f)) + '" href="#figur/' + esc(f.id) + '" style="--mc:' + M.farbe(d, f.id) + '"><span class="sz-kappe">' + esc((f.name || '?').trim().charAt(0).toUpperCase() || '?') + '</span><span class="tx"><b>' + esc(f.name) + '</b>' + (in_ ? '<em class="sz-heimat">' + esc(in_) + '</em>' : '') + '<small>' + esc(f.unterzeile || f.felder.kern || t('ohneKern')) + '</small></span><svg class="i sm"><use href="/lib/icons.svg#i-chev-r"/></svg></a>';
+    }).join('') : '<p class="help">' + t(d.figuren.length && d.einstellungen.gruppe ? 'leerGruppe' : wahl ? 'leerStueck' : 'leer') + '</p>') + '<button class="pill sz-plus" type="button" id="sz-neu"><svg class="i"><use href="/lib/icons.svg#i-plus"/></svg>' + t('neu') + '</button>';
 }
 function modelleSeite(d) {
     const e = d.einstellungen;
@@ -142,7 +146,7 @@ function hoehe() { const v = window.visualViewport; if (v) { ed().style.height =
 if (window.visualViewport) { visualViewport.addEventListener('resize', hoehe); visualViewport.addEventListener('scroll', hoehe); }
 function oeffnen(pfad, label) {
     const d = M.lesen();      // „@neu“ und „@name“: Name eines Stücks
-    const wert = pfad === '@regie' ? Z.regieEntwurf() : pfad === '@neu' ? '' : pfad === '@name' ? stueck(d, ort().id).name : holen(ziel(d), pfad);
+    const wert = pfad === '@regie' ? Z.regieEntwurf() : pfad === '@neu' ? '' : pfad === '@name' ? stueck(d, ort().id).name : pfad === '@gruppe' ? gruppenName(d, d.einstellungen.gruppe, Heinz.lang) : holen(ziel(d), pfad);
     offen = { hash: location.hash || '#figuren', pfad, alt: String(wert || '') };
     $('sz-ed-titel').textContent = label;
     $('sz-ed-text').value = offen.alt;
@@ -204,6 +208,10 @@ $('sz-ed-ok').addEventListener('click', async () => {
     let wert = $('sz-ed-text').value;
     if (pfad === '@regie') { zu(); history.back(); Z.regieSetzen(wert); return; }
     if (pfad === 'name') wert = wert.replace(/\s+/g, ' ').trim() || t('neuName');
+    if (pfad === '@gruppe') {      // leer setzt den Vorgabenamen zurück
+        if (!await schreiben((d) => { d.einstellungen.gruppen = Object.assign({}, d.einstellungen.gruppen, { [d.einstellungen.gruppe]: wert.replace(/\s+/g, ' ').trim() }); })) return;
+        zu(); history.back(); nachziehen(); return;
+    }
     if (pfad.startsWith('@')) {
         const name = wert.replace(/\s+/g, ' ').trim();
         const neu = pfad === '@neu' && name ? M.neuesStueck(name) : null, id = offen.hash.split('/')[1];
@@ -228,11 +236,12 @@ document.querySelector('.sz').addEventListener('click', async (e) => {
     else if (b.dataset.modell) waehle(b);
     else if (b.id === 'sz-zu-stueck') blattAuf({ figur: o.id }, t('zuStueck'));
     else if (b.dataset.ausStueck) { await schreiben((d) => { const s = stueck(d, b.dataset.ausStueck); s.besetzung = s.besetzung.filter((x) => x !== o.id); }); nachziehen(); }
+    else if (await Gr.klick(b)) return;
     else if (await Z.klick(b, o, e)) return;
     else if (b.dataset.seite) { history.replaceState(null, '', '#' + b.dataset.seite); male(); }
     else if (b.dataset.reiter) { history.replaceState(null, '', '#figur/' + o.id + '/' + b.dataset.reiter); male(); }
     else if (b.dataset.alle) { const k = o.id + ':' + b.dataset.alle; if (!aufgeklappt.delete(k)) aufgeklappt.add(k); nachziehen(); }
-    else if (b.id === 'sz-neu') { const f = M.neueFigur(t('neuName')); if (await schreiben((d) => { d.figuren.push(f); M.besetze(d, d.einstellungen.stueck, f.id); })) location.hash = 'figur/' + f.id; }
+    else if (b.id === 'sz-neu') { const f = M.neueFigur(t('neuName')); if (await schreiben((d) => { d.figuren.push(f); M.besetze(d, d.einstellungen.stueck, f.id); if (G_IDS(d.einstellungen.gruppe)) f.gruppe = d.einstellungen.gruppe; })) location.hash = 'figur/' + f.id; }
     else if (b.id === 'sz-doppeln') {      // z. B. dieselbe Person älter: neue Figur mit kopiertem Bogen, noch in keinem Stück
         const alt = M.finde(M.lesen(), o.id), f = Object.assign(JSON.parse(JSON.stringify(alt)), { id: M.neueFigur('').id, name: t('kopieName', { n: alt.name }) });
         if (await schreiben((d) => { d.figuren.push(f); })) location.hash = 'figur/' + f.id;
@@ -278,7 +287,8 @@ async function feld(e) {
     const el = e.target, pfad = el.dataset.pfad;
     if (el.id === 'sz-json') return neuerText();
     if (el.id === 'sz-filter') { if (await schreiben((d) => { d.einstellungen.stueck = el.value; })) nachziehen(); return; }
-    if (el.id === 'sz-an') return;
+    if (el.id === 'sz-an' || Gr.eingabe(el)) return;
+    if (el.id === 'sz-gruppe') { const id = ort().id; await schreiben((d) => { M.finde(d, id).gruppe = el.value; }); nachziehen(); return; }
     if (ort().seite === 'stueck' && await Z.tarnFeld(el, ort().id)) return;
     if (el.id === 'sz-umfang' || el.id === 'sz-miterzaehler' || el.id === 'sz-mitmodelle') { await schreiben((d) => { if (el.id === 'sz-umfang') d.einstellungen.umfang = el.value; else d.einstellungen[el.id === 'sz-miterzaehler' ? 'mitErzaehler' : 'mitModelle'] = el.checked; }); return; }
     if (el.id === 'sz-aufnehmen') { await schreiben((d) => { M.besetze(d, ort().id, el.value); }); nachziehen(); return; }
@@ -296,12 +306,13 @@ async function feld(e) {
         k.insertAdjacentHTML('beforeend', stufen(f, f.regler[i], i));
     } else if (el.tagName === 'SELECT') nachziehen();
 }
-$('sz-inhalt').addEventListener('input', (e) => { if (e.target.type === 'range' || e.target.id === 'sz-json') feld(e); });
+$('sz-inhalt').addEventListener('input', (e) => { if (e.target.type === 'range' || e.target.id === 'sz-json') feld(e); else if (e.target.id === 'sz-finden') Gr.eingabe(e.target); });
 $('sz-inhalt').addEventListener('change', (e) => { if (e.target.type !== 'range' && e.target.id !== 'sz-json') feld(e); });
 
 /* Hinweis im Dialog, solange nichts gesendet werden kann */
 const hinweis = () => (P.onlineAllowed() && P.getKey(M.teileModell(M.lesen().einstellungen.modell).vermittler) && M.lesen().einstellungen.modell ? '' : '<div class="notice warn"><span>' + t('nichtBereit') + ' <a href="#modelle">' + t('tModelle') + '</a></span></div>');
 Z.einrichten({ lese, nachziehen, schreiben, sicher, oeffnen, hinweis });
+Gr.einrichten({ nachziehen, schreiben });
 Heinz.header({ sub: { en: 'Scene workshop', de: 'Szenenwerkstatt' }, back: '/' });
 await HeinzStore.open();
 Heinz.onLang(male);

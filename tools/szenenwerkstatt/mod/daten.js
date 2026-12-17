@@ -4,7 +4,7 @@
 import { HeinzStore } from '../../../lib/store.js';
 
 export const KEY = 'heinz_szenenwerkstatt';
-export const FARBEN = ['#e91e63', '#00acc1', '#d2b56a', '#b184ec', '#b4d630'];
+import { gruppeVon, GRAU } from './gruppen.js';
 export const FELDER = ['kern', 'vorgeschichte', 'wesen', 'sprechweise', 'beispiele', 'grenzen', 'regeln', 'tabus', 'ziel', 'geheimnis'];
 export const REGLER = ['zurueck', 'frech', 'albern', 'eigen', 'schmollen', 'laenge', 'dialekt'];
 
@@ -75,7 +75,7 @@ export async function aendern(tu) {
     return d;
 }
 export const finde = (d, id) => d.figuren.find((f) => f.id === id);
-export const farbe = (d, id) => FARBEN[Math.max(0, d.figuren.findIndex((f) => f.id === id)) % FARBEN.length];
+export const farbe = (d, id) => (gruppeVon(finde(d, id)) || { farbe: GRAU }).farbe;      // die Gruppe bestimmt die Farbe
 
 /* Vermittler steckt im Modellnamen: „google:…“ geht direkt an Google, alles andere an OpenRouter. */
 export const VERMITTLER = { openrouter: 'OpenRouter', google: 'Google' };

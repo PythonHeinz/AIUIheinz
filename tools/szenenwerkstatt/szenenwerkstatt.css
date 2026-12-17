@@ -61,6 +61,15 @@
 .sz-formate .pill { justify-content: center; padding-left: 4px; padding-right: 4px; }
 #sz-umfang { width: 100%; }
 .sz-druck { position: fixed; width: 1px; height: 1px; left: -10px; border: 0; }
+.sz-finden { width: 100%; box-sizing: border-box; min-height: 44px; margin-top: 8px; padding: 0 12px; border: 1px solid var(--ol); border-radius: 12px; background: var(--card); color: inherit; font: inherit; }
+.sz-gruppen { display: flex; gap: 6px; overflow-x: auto; margin: 8px 0; padding-bottom: 4px; }
+.sz-gruppen .pill { flex: none; display: inline-flex; align-items: center; gap: 6px; }
+.sz-gruppen .pill i { width: 10px; height: 10px; border-radius: 50%; background: var(--mc); }
+.sz-gruppen .pill.an { background: var(--pri); border-color: var(--pri); color: var(--bg); }
+.sz-gruppenfeld { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+.sz-gruppenfeld select { flex: 1; min-width: 0; }
+.sz-karte select.sel { width: 100%; }
+.sz-figur[hidden] { display: none; }
 .sz-frage { display: grid; place-items: center; width: 36px; height: 36px; margin-left: auto; border: 1px solid var(--ol); border-radius: 99px; color: var(--txt); text-decoration: none; font-weight: 700; }
 .sz-hilfetext { line-height: 1.55; font-size: .92rem; }
 .sz-hilfetext ul, .sz-hilfetext ol { padding-left: 20px; }
