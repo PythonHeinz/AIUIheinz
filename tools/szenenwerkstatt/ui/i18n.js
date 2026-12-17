@@ -21,6 +21,7 @@ const D = {
         online: '“Allow online” is off, so nothing is sent.', onlineAn: 'Allow online', onlineH: 'The switch applies to the whole app.',
         keyL: 'OpenRouter API key', keyH: 'Same key as in the Dashboard. It stays in this browser only.', keySpeichern: 'Save key', keyDa: 'API key is stored.',
         leerFeld: 'Tap to fill in', speichern: 'Save', abbrechen: 'Cancel', verwerfen: 'Discard?', gesichert: 'Saved ✓', weg: 'Remove', sicher: 'Tap again to remove',
+        einf: 'Character as text (JSON)', einfH: 'Copy the instruction into a chat with another model, tell it about the character and paste its answer here. Filled values replace existing ones. The other model sees what you tell it as it is.', einfKopie: 'Copy instruction', einfKopiert: 'Copied', ausKopie: 'Copy person', ausKopiert: 'Copied, {n} characters', einfFeld: 'Paste the answer with JSON', einfAblage: 'Paste from clipboard', einfOk: 'Apply', einfKeinZugriff: 'No access to the clipboard. Allow it, or paste into the field.', einfFehler: 'No readable JSON found. Ask the model to print the whole code block again.', einfSicher: 'Tap again: overwrite “{n}”', einfFertig: 'Applied.', einfTeil: 'Applied, but the text was cut off. Ask the model for the missing part only, as JSON, and paste it here as well.', einfZeichen: '{n} characters in the field.',
         wegFigur: 'Delete this character', wegFigurSicher: 'Tap again: delete “{n}”', fehler: 'Not saved: {e}'
     },
     de: {
@@ -44,6 +45,7 @@ const D = {
         online: '„Online erlauben“ ist aus, es geht nichts hinaus.', onlineAn: 'Online erlauben', onlineH: 'Der Schalter gilt für die ganze App.',
         keyL: 'OpenRouter-API-Schlüssel', keyH: 'Derselbe Schlüssel wie im Dashboard. Er bleibt nur in diesem Browser.', keySpeichern: 'Schlüssel speichern', keyDa: 'API-Schlüssel ist gespeichert.',
         leerFeld: 'Antippen zum Ausfüllen', speichern: 'Speichern', abbrechen: 'Abbrechen', verwerfen: 'Verwerfen?', gesichert: 'Gespeichert ✓', weg: 'Entfernen', sicher: 'Nochmal tippen zum Entfernen',
+        einf: 'Figur als Text (JSON)', einfH: 'Kopiere die Anweisung in einen Chat mit einem anderen Modell, erzähle ihm von der Figur und füge seine Antwort hier ein. Gefüllte Angaben ersetzen die vorhandenen. Was du dort erzählst, sieht das andere Modell unverändert.', einfKopie: 'Anweisung kopieren', einfKopiert: 'Kopiert', ausKopie: 'Person kopieren', ausKopiert: 'Kopiert, {n} Zeichen', einfFeld: 'Antwort mit JSON einfügen', einfAblage: 'Aus Zwischenablage einfügen', einfOk: 'Übernehmen', einfKeinZugriff: 'Kein Zugriff auf die Zwischenablage. Erlaube ihn oder füge ins Feld ein.', einfFehler: 'Kein lesbares JSON gefunden. Lass das Modell den ganzen Codeblock erneut ausgeben.', einfSicher: 'Nochmal tippen: „{n}“ überschreiben', einfFertig: 'Übernommen.', einfTeil: 'Übernommen, aber der Text war abgeschnitten. Lass dir vom Modell nur den fehlenden Teil als JSON geben und füge ihn auch hier ein.', einfZeichen: '{n} Zeichen im Feld.',
         wegFigur: 'Diese Figur löschen', wegFigurSicher: 'Nochmal tippen: „{n}“ löschen', fehler: 'Nicht gespeichert: {e}'
     }
 };

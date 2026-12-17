@@ -68,6 +68,29 @@ class SzenenwerkstattTests(unittest.TestCase):
         self.pg.click('[data-reiter=tFigur]'); self.pg.click('#sz-loeschen'); self.assertEqual(len(self.daten()['figuren']), 1)
         self.pg.click('#sz-loeschen'); self.pg.wait_for_selector('#sz-neu'); self.assertEqual(self.daten()['figuren'], [])
 
+    def test_character_as_json_is_pasted_and_copied_like_in_the_companion(self):
+        self.ctx.grant_permissions(['clipboard-read', 'clipboard-write'])
+        self.auf(); self.pg.click('#sz-neu')
+        self.pg.click('#sz-anweisung'); self.assertIn('"geheimnis"', self.pg.evaluate('navigator.clipboard.readText()'))
+        antwort = 'Hier:\n```json\n' + json.dumps({'name': 'Testfigur Cora', 'felder': {'kern': 'Fischt.', 'ziel': 'Ein Boot.', 'beziehung': 'fällt weg'},
+            'wissen': [{'titel': 'Netze', 'text': 'Knoten', 'immer': True}], 'personen': [{'name': 'Onkel', 'rolle': 'Wirt', 'notiz': 'meidet ihn'}],
+            'regler': {'frech': {'stufe': 4, 'saetze': ['a', 'b', 'c', 'd', 'e']}}}) + '\n```'
+        self.pg.fill('#sz-json', antwort); self.pg.click('#sz-uebernehmen')
+        self.assertNotEqual(self.daten()['figuren'][0]['name'], 'Testfigur Cora')      # erst der zweite Tipp überschreibt
+        self.pg.click('#sz-uebernehmen'); self.pg.wait_for_selector('.sz-wer:has-text("Testfigur Cora")')
+        f = self.daten()['figuren'][0]
+        self.assertEqual((f['felder']['ziel'], f['wissen'][0]['titel'], f['personen'][0]['rolle'], f['regler'][1]['stufe']), ('Ein Boot.', 'Netze', 'Wirt', 4))
+        self.assertNotIn('beziehung', f['felder'])
+        self.pg.click('#sz-ausgeben')
+        kopie = json.loads(self.pg.evaluate('navigator.clipboard.readText()'))
+        self.assertEqual((kopie['name'], kopie['regler']['frech']['saetze'][4]), ('Testfigur Cora', 'e')); self.assertNotIn('modell', kopie)
+        self.pg.click('a[href="#figuren"]')
+        self.pg.click('#sz-neu'); self.pg.click('#sz-ablage'); self.pg.click('#sz-uebernehmen'); self.pg.click('#sz-uebernehmen')
+        zweite = self.daten()['figuren'][1]
+        self.assertEqual((zweite['name'], zweite['felder']), (f['name'], f['felder']))
+        self.pg.fill('#sz-json', 'kein json'); self.pg.click('#sz-uebernehmen'); self.assertIn('JSON', self.pg.inner_text('#sz-einf-stand'))
+        self.assertEqual(self.outside, [])
+
     def test_back_gesture_leaves_editor_then_character(self):
         self.auf(); self.pg.click('#sz-neu'); self.pg.click('[data-edit="felder.kern"]')
         self.pg.go_back(); self.pg.wait_for_selector('#sz-editor', state='hidden'); self.pg.wait_for_selector('[data-edit="felder.kern"]')

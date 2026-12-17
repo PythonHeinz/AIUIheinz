@@ -2,6 +2,7 @@
  * (#figuren, #modelle, #figur/<id>/<reiter>), damit die Zurück-Geste zur Liste führt. Texte sind Lesekarten: Wischen scrollt, Antippen öffnet das Blatt. */
 import { t } from './i18n.js';
 import * as M from '../mod/daten.js';
+import * as V from '../mod/vorlage.js';
 import { HeinzStore } from '../../../lib/store.js';
 import { HeinzProviders as P } from '../../../lib/providers.js';
 
@@ -51,8 +52,14 @@ function stufen(f, r, i) {
     return (offen ? r.saetze.map(stufe).join('') : lese(f, 'regler.' + i + '.saetze.' + n, t('satz'))) +
         '<button class="pill sz-klein" type="button" data-alle="' + i + '" aria-expanded="' + offen + '">' + t(offen ? 'stufenZu' : 'stufenAlle') + '</button>';
 }
+/* Figur als Text (JSON), wie im Companion: Anweisung kopieren, Antwort einfügen, Figur kopieren. */
+const alsText = () => '<h3 class="caps">' + t('einf') + '</h3><small class="help">' + t('einfH') + '</small><button class="pill sz-klein" type="button" id="sz-anweisung">' + t('einfKopie') + '</button> <button class="pill sz-klein" type="button" id="sz-ausgeben">' + t('ausKopie') + '</button>' +
+    '<textarea class="inp sz-json" rows="3" id="sz-json" aria-label="' + t('einfFeld') + '" placeholder="' + t('einfFeld') + '"></textarea><button class="pill sz-klein" type="button" id="sz-ablage">' + t('einfAblage') + '</button> <button class="pill sz-klein" type="button" id="sz-uebernehmen">' + t('einfOk') + '</button><small class="help" id="sz-einf-stand"></small>';
+// neuer Text im Einfügefeld: alte Meldung und angefangene Bestätigung zurücksetzen
+function neuerText() { const b = $('sz-uebernehmen'); delete b.dataset.sicher; b.textContent = t('einfOk'); $('sz-einf-stand').textContent = $('sz-json').value ? t('einfZeichen', { n: $('sz-json').value.length }) : ''; }
+const kopieren = async (b, text, meldung) => { try { await Heinz.copy(text); b.textContent = meldung; } catch (e) { $('sz-einf-stand').textContent = t('einfKeinZugriff'); } };
 const BLATT = {
-    tFigur: (d, f) => lese(f, 'name', t('name')) + M.FELDER.map((k) => lese(f, 'felder.' + k, t(k), t(k + 'H'))).join('') +
+    tFigur: (d, f) => lese(f, 'name', t('name')) + alsText() + '<h3 class="caps">' + t('tFigur') + '</h3>' + M.FELDER.map((k) => lese(f, 'felder.' + k, t(k), t(k + 'H'))).join('') +
         '<button class="pill danger sz-plus" type="button" id="sz-loeschen">' + t('wegFigur') + '</button>',
     tWissen: (d, f) => '<small class="help">' + t('wissenH') + '</small>' + f.wissen.map((w, i) => karte(lese(f, 'wissen.' + i + '.titel', t('titel')) + lese(f, 'wissen.' + i + '.text', t('text')) + schalter(f, 'wissen.' + i + '.immer', t('immer')), 'wissen', i)).join('') + plus('wissen', t('wissenNeu')),
     tLeute: (d, f) => '<small class="help">' + t('leuteH') + '</small>' + f.personen.map((p, i) => karte(lese(f, 'personen.' + i + '.name', t('name')) + lese(f, 'personen.' + i + '.rolle', t('rolle')) + lese(f, 'personen.' + i + '.notiz', t('notiz')), 'personen', i)).join('') + plus('personen', t('leuteNeu')),
@@ -139,6 +146,18 @@ document.querySelector('.sz').addEventListener('click', async (e) => {
     else if (b.id === 'sz-neu') { const f = M.neueFigur(t('neuName')); if (await schreiben((d) => { d.figuren.push(f); })) location.hash = 'figur/' + f.id; }
     else if (b.dataset.neu) { await schreiben((d) => { M.finde(d, o.id)[b.dataset.neu].push(NEU[b.dataset.neu]()); }); nachziehen(); }
     else if (b.dataset.weg) { if (!sicher(b, t('sicher'))) return; await schreiben((d) => { M.finde(d, o.id)[b.dataset.weg].splice(Number(b.dataset.i), 1); }); nachziehen(); }
+    else if (b.id === 'sz-anweisung') await kopieren(b, V.ANWEISUNG[Heinz.lang] || V.ANWEISUNG.en, t('einfKopiert'));
+    else if (b.id === 'sz-ausgeben') { const s = V.ausgeben(M.finde(M.lesen(), o.id)); await kopieren(b, s, t('ausKopiert', { n: s.length })); }
+    else if (b.id === 'sz-ablage') {
+        try { $('sz-json').value = await navigator.clipboard.readText(); neuerText(); } catch (er) { $('sz-einf-stand').textContent = t('einfKeinZugriff'); }
+    }
+    else if (b.id === 'sz-uebernehmen') {
+        const j = V.lese($('sz-json').value);
+        if (!j) { $('sz-einf-stand').textContent = t('einfFehler'); return; }
+        if (!b.dataset.sicher) { b.dataset.sicher = '1'; b.textContent = t('einfSicher', { n: M.finde(M.lesen(), o.id).name }); return; }
+        if (!await schreiben((d) => { V.uebernehmen(M.finde(d, o.id), j); })) return;
+        nachziehen(); $('sz-einf-stand').textContent = t(j.unvollstaendig ? 'einfTeil' : 'einfFertig');
+    }
     else if (b.id === 'sz-loeschen') {
         if (!sicher(b, t('wegFigurSicher', { n: M.finde(M.lesen(), o.id).name }))) return;
         if (await schreiben((d) => { d.figuren = d.figuren.filter((f) => f.id !== o.id); })) { history.replaceState(null, '', '#figuren'); male(); window.scrollTo(0, 0); }
@@ -155,6 +174,7 @@ document.querySelector('.sz').addEventListener('click', async (e) => {
 /* Auswahllisten hören auf „change“ (am Handy kam bei ihnen kein „input“ an), Regler auf „input“. */
 async function feld(e) {
     const el = e.target, pfad = el.dataset.pfad;
+    if (el.id === 'sz-json') return neuerText();
     if (!pfad) return;
     const wert = el.type === 'checkbox' ? el.checked : el.type === 'range' ? Number(el.value) : el.value;
     if (!await speichere(location.hash, pfad, wert)) return;
@@ -165,8 +185,8 @@ async function feld(e) {
         k.insertAdjacentHTML('beforeend', stufen(f, f.regler[i], i));
     } else if (el.tagName === 'SELECT') nachziehen();
 }
-$('sz-inhalt').addEventListener('input', (e) => { if (e.target.type === 'range') feld(e); });
-$('sz-inhalt').addEventListener('change', (e) => { if (e.target.type !== 'range') feld(e); });
+$('sz-inhalt').addEventListener('input', (e) => { if (e.target.type === 'range' || e.target.id === 'sz-json') feld(e); });
+$('sz-inhalt').addEventListener('change', (e) => { if (e.target.type !== 'range' && e.target.id !== 'sz-json') feld(e); });
 
 Heinz.header({ sub: { en: 'Scene workshop', de: 'Szenenwerkstatt' }, back: '/' });
 await HeinzStore.open();

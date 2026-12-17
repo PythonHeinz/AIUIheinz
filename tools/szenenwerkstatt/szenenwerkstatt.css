@@ -26,6 +26,7 @@
 .sz-regler input[type=range] { touch-action: pan-y; }
 .sz-modell .sel { width: 100%; margin-top: 6px; }
 .sz .notice .inp { margin: 8px 0; }
+.sz textarea.sz-json { display: block; width: 100%; box-sizing: border-box; height: auto; min-height: 76px; margin: 10px 0 0; padding: 10px 12px; line-height: 1.45; resize: vertical; }
 .sz-geheim { -webkit-text-security: disc; }
 .sz-editor { position: fixed; left: 0; right: 0; top: 0; height: 100dvh; z-index: 80; display: flex; flex-direction: column; gap: 10px; box-sizing: border-box; padding: 10px 12px max(12px, env(safe-area-inset-bottom)); background: var(--bg); overscroll-behavior: contain; }
 .sz-editor[hidden] { display: none; }

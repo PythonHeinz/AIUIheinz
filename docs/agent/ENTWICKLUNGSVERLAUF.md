@@ -2641,3 +2641,8 @@ Nachtrag 16.12.2026 (Handytest Bild 3): Der Prompt steht nicht mehr unter dem Bi
 - Neu `tools/szenenwerkstatt/` (`mod/daten.js`, `ui/figuren.js`, `ui/i18n.js`, `szenenwerkstatt.css`, `tool.json`, `index.html`), aus dem Companion kopiert und gekürzt. Figurenblatt, Wissen, Leute, sieben Regler, eigenes Modell; Seite „Modelle“: Standard, Erzähler, ZDR, Online-Schalter, Schlüssel, Modellliste.
 - Fundament: `index.html` (`AREAS`), `lib/store.js` (`ROUTE`). Handbuch: noch kein Kapitel, folgt mit dem Dialog.
 - `tests/test_szenenwerkstatt.py` (8 Fälle) grün, `test_server`, `test_rules` und Hub-Test angepasst und grün. Volllauf: `test_wissen` (2 Fälle) und `test_portierung` (1 Fall) rot auch ohne den Umbau; `test_bild_wavespeed` fiel im Gesamtlauf um und lief einzeln durch. Alles nur simuliert.
+
+## 17.12.2026, AIUIheinz-Szenenwerkstatt: Figur als Text (JSON)
+- Schritt 1 am Handy bestätigt (Entwickler).
+- Im Figurenblatt wie im Companion: „Anweisung kopieren“ (EN und DE), „Person kopieren“, Einfügefeld, „Aus Zwischenablage einfügen“, „Übernehmen“ mit zweitem Tipp. Neu `mod/vorlage.js` (gekürzte Kopie aus dem Companion, samt Streichen von Kontonummern und PINs); Modell und Kennung bleiben unberührt. 9 Fälle in `test_szenenwerkstatt` und `test_rules` grün, nur simuliert.
+- Vorgemerkt (Entwickler): In „Modelle“ statt Freitext die gleichen Auswahllisten für Google API und OpenRouter. Berührt Entscheidung 1 („nur OpenRouter“) und ist vor dem Bau zu klären; ZDR gibt es nur bei OpenRouter.
