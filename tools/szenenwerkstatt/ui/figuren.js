@@ -58,8 +58,12 @@ const alsText = () => '<h3 class="caps">' + t('einf') + '</h3><small class="help
 // neuer Text im Einfügefeld: alte Meldung und angefangene Bestätigung zurücksetzen
 function neuerText() { const b = $('sz-uebernehmen'); delete b.dataset.sicher; b.textContent = t('einfOk'); $('sz-einf-stand').textContent = $('sz-json').value ? t('einfZeichen', { n: $('sz-json').value.length }) : ''; }
 const kopieren = async (b, text, meldung) => { try { await Heinz.copy(text); b.textContent = meldung; } catch (e) { $('sz-einf-stand').textContent = t('einfKeinZugriff'); } };
+/* Stück: Zuordnung im Figurenblatt, Filter und Verwaltung über der Liste. */
+const stueckWahl = (stuecke, jetzt, leer, label, attr) => '<select class="sel sz-stueck" aria-label="' + esc(label) + '" ' + attr + '><option value="">' + esc(leer) + '</option>' +
+    stuecke.map((s) => '<option value="' + esc(s.id) + '"' + (s.id === jetzt ? ' selected' : '') + '>' + esc(s.name) + '</option>').join('') + '</select>';
+const stueckName = (d, id) => (d.stuecke.find((s) => s.id === id) || {}).name || '';
 const BLATT = {
-    tFigur: (d, f) => lese(f, 'name', t('name')) + alsText() + '<h3 class="caps">' + t('tFigur') + '</h3>' + M.FELDER.map((k) => lese(f, 'felder.' + k, t(k), t(k + 'H'))).join('') +
+    tFigur: (d, f) => lese(f, 'name', t('name')) + '<h3 class="caps">' + t('stueck') + '</h3>' + (d.stuecke.length ? stueckWahl(d.stuecke, f.stueck, t('ohneStueck'), t('stueck'), 'data-pfad="stueck"') : '<small class="help">' + t('stueckFehlt') + '</small>') + alsText() + '<h3 class="caps">' + t('tFigur') + '</h3>' + M.FELDER.map((k) => lese(f, 'felder.' + k, t(k), t(k + 'H'))).join('') +
         '<button class="pill danger sz-plus" type="button" id="sz-loeschen">' + t('wegFigur') + '</button>',
     tWissen: (d, f) => '<small class="help">' + t('wissenH') + '</small>' + f.wissen.map((w, i) => karte(lese(f, 'wissen.' + i + '.titel', t('titel')) + lese(f, 'wissen.' + i + '.text', t('text')) + schalter(f, 'wissen.' + i + '.immer', t('immer')), 'wissen', i)).join('') + plus('wissen', t('wissenNeu')),
     tLeute: (d, f) => '<small class="help">' + t('leuteH') + '</small>' + f.personen.map((p, i) => karte(lese(f, 'personen.' + i + '.name', t('name')) + lese(f, 'personen.' + i + '.rolle', t('rolle')) + lese(f, 'personen.' + i + '.notiz', t('notiz')), 'personen', i)).join('') + plus('personen', t('leuteNeu')),
@@ -69,8 +73,15 @@ const BLATT = {
 };
 
 function liste(d) {
-    return (d.figuren.length ? d.figuren.map((f) => '<a class="sz-figur" href="#figur/' + esc(f.id) + '" style="--mc:' + M.farbe(d, f.id) + '"><span class="sz-kappe">' + esc((f.name || '?').trim().charAt(0).toUpperCase() || '?') + '</span><span class="tx"><b>' + esc(f.name) + '</b><small>' + esc(f.felder.kern || t('ohneKern')) + '</small></span><svg class="i sm"><use href="/lib/icons.svg#i-chev-r"/></svg></a>').join('')
-        : '<p class="help">' + t('leer') + '</p>') + '<button class="pill sz-plus" type="button" id="sz-neu"><svg class="i"><use href="/lib/icons.svg#i-plus"/></svg>' + t('neu') + '</button>';
+    const wahl = d.einstellungen.stueck;
+    const figuren = d.figuren.filter((f) => !wahl || f.stueck === wahl);
+    const stueckZeile = (d.stuecke.length ? stueckWahl(d.stuecke, wahl, t('alle'), t('stueck'), 'id="sz-filter"') : '<small class="help">' + t('stueckH') + '</small>') +
+        '<button class="pill sz-klein" type="button" data-edit="@neu" data-label="' + esc(t('stueckNeu')) + '">' + t('stueckNeu') + '</button>' +
+        (wahl ? ' <button class="pill sz-klein" type="button" data-edit="@name" data-label="' + esc(t('stueckName')) + '">' + t('umbenennen') + '</button> <button class="pill sz-klein" type="button" id="sz-stueck-weg">' + t('stueckWeg') + '</button>' : '');
+    return stueckZeile + (figuren.length ? figuren.map((f) => {
+        const heimat = wahl ? '' : stueckName(d, f.stueck);
+        return '<a class="sz-figur" href="#figur/' + esc(f.id) + '" style="--mc:' + M.farbe(d, f.id) + '"><span class="sz-kappe">' + esc((f.name || '?').trim().charAt(0).toUpperCase() || '?') + '</span><span class="tx"><b>' + esc(f.name) + '</b>' + (heimat ? '<em class="sz-heimat">' + esc(heimat) + '</em>' : '') + '<small>' + esc(f.felder.kern || t('ohneKern')) + '</small></span><svg class="i sm"><use href="/lib/icons.svg#i-chev-r"/></svg></a>';
+    }).join('') : '<p class="help">' + t(wahl ? 'leerStueck' : 'leer') + '</p>') + '<button class="pill sz-plus" type="button" id="sz-neu"><svg class="i"><use href="/lib/icons.svg#i-plus"/></svg>' + t('neu') + '</button>';
 }
 function modelleSeite(d) {
     const e = d.einstellungen;
@@ -105,7 +116,8 @@ const ed = () => $('sz-editor');
 function hoehe() { const v = window.visualViewport; if (v) { ed().style.height = v.height + 'px'; ed().style.top = v.offsetTop + 'px'; } }
 if (window.visualViewport) { visualViewport.addEventListener('resize', hoehe); visualViewport.addEventListener('scroll', hoehe); }
 function oeffnen(el) {
-    const pfad = el.dataset.edit, wert = holen(ziel(M.lesen()), pfad);
+    const pfad = el.dataset.edit, d = M.lesen();      // „@neu“ und „@name“: Name eines Stücks
+    const wert = pfad === '@neu' ? '' : pfad === '@name' ? stueckName(d, d.einstellungen.stueck) : holen(ziel(d), pfad);
     offen = { hash: location.hash || '#figuren', pfad, alt: String(wert || '') };
     $('sz-ed-titel').textContent = el.dataset.label;
     $('sz-ed-text').value = offen.alt;
@@ -126,6 +138,14 @@ $('sz-ed-ok').addEventListener('click', async () => {
     let wert = $('sz-ed-text').value;
     if (pfad === 'name') wert = wert.replace(/\s+/g, ' ').trim() || t('neuName');
     else if (pfad === 'modell' || pfad === 'erzaehler') wert = wert.trim();
+    if (pfad.startsWith('@')) {
+        const name = wert.replace(/\s+/g, ' ').trim();
+        if (name && !await schreiben((d) => {
+            if (pfad === '@neu') { const s = M.neuesStueck(name); d.stuecke.push(s); d.einstellungen.stueck = s.id; }
+            else d.stuecke.find((s) => s.id === d.einstellungen.stueck).name = name;
+        })) return;
+        zu(); history.back(); nachziehen(); return;
+    }
     if (!await speichere(hash, pfad, wert)) return;      // Blatt bleibt offen, der Text geht nicht verloren
     zu(); history.back(); nachziehen();
     const k = document.querySelector('[data-edit="' + pfad + '"]');
@@ -143,7 +163,7 @@ document.querySelector('.sz').addEventListener('click', async (e) => {
     else if (b.dataset.seite) { history.replaceState(null, '', '#' + b.dataset.seite); male(); }
     else if (b.dataset.reiter) { history.replaceState(null, '', '#figur/' + o.id + '/' + b.dataset.reiter); male(); }
     else if (b.dataset.alle) { const k = o.id + ':' + b.dataset.alle; if (!aufgeklappt.delete(k)) aufgeklappt.add(k); nachziehen(); }
-    else if (b.id === 'sz-neu') { const f = M.neueFigur(t('neuName')); if (await schreiben((d) => { d.figuren.push(f); })) location.hash = 'figur/' + f.id; }
+    else if (b.id === 'sz-neu') { const f = M.neueFigur(t('neuName'), M.lesen().einstellungen.stueck); if (await schreiben((d) => { d.figuren.push(f); })) location.hash = 'figur/' + f.id; }
     else if (b.dataset.neu) { await schreiben((d) => { M.finde(d, o.id)[b.dataset.neu].push(NEU[b.dataset.neu]()); }); nachziehen(); }
     else if (b.dataset.weg) { if (!sicher(b, t('sicher'))) return; await schreiben((d) => { M.finde(d, o.id)[b.dataset.weg].splice(Number(b.dataset.i), 1); }); nachziehen(); }
     else if (b.id === 'sz-anweisung') await kopieren(b, V.ANWEISUNG[Heinz.lang] || V.ANWEISUNG.en, t('einfKopiert'));
@@ -162,6 +182,10 @@ document.querySelector('.sz').addEventListener('click', async (e) => {
         if (!sicher(b, t('wegFigurSicher', { n: M.finde(M.lesen(), o.id).name }))) return;
         if (await schreiben((d) => { d.figuren = d.figuren.filter((f) => f.id !== o.id); })) { history.replaceState(null, '', '#figuren'); male(); window.scrollTo(0, 0); }
     }
+    else if (b.id === 'sz-stueck-weg') {
+        if (!sicher(b, t('stueckWegSicher'))) return;
+        await schreiben((d) => { d.stuecke = d.stuecke.filter((s) => s.id !== d.einstellungen.stueck); }); nachziehen();
+    }
     else if (b.id === 'sz-online') { P.setOnlineAllowed(true); nachziehen(); }
     else if (b.id === 'sz-key-ok') { const v = $('sz-key').value.trim(); if (v) { P.setKey('openrouter', v); nachziehen(); } }
     else if (b.id === 'sz-laden') {
@@ -175,6 +199,7 @@ document.querySelector('.sz').addEventListener('click', async (e) => {
 async function feld(e) {
     const el = e.target, pfad = el.dataset.pfad;
     if (el.id === 'sz-json') return neuerText();
+    if (el.id === 'sz-filter') { if (await schreiben((d) => { d.einstellungen.stueck = el.value; })) nachziehen(); return; }
     if (!pfad) return;
     const wert = el.type === 'checkbox' ? el.checked : el.type === 'range' ? Number(el.value) : el.value;
     if (!await speichere(location.hash, pfad, wert)) return;

@@ -2647,3 +2647,8 @@ Nachtrag 16.12.2026 (Handytest Bild 3): Der Prompt steht nicht mehr unter dem Bi
 - Im Figurenblatt wie im Companion: „Anweisung kopieren“ (EN und DE), „Person kopieren“, Einfügefeld, „Aus Zwischenablage einfügen“, „Übernehmen“ mit zweitem Tipp. Neu `mod/vorlage.js` (gekürzte Kopie aus dem Companion, samt Streichen von Kontonummern und PINs); Modell und Kennung bleiben unberührt. 9 Fälle in `test_szenenwerkstatt` und `test_rules` grün, nur simuliert.
 - Vorgemerkt (Entwickler): In „Modelle“ statt Freitext die gleichen Auswahllisten für Google API und OpenRouter. Berührt Entscheidung 1 („nur OpenRouter“) und ist vor dem Bau zu klären; ZDR gibt es nur bei OpenRouter.
 - Nachbesserung nach Handytest: „Person kopieren“ gibt jetzt immer alle Schlüssel aus, auch leere (das andere Modell hatte nach den Feldnamen gefragt).
+
+## 17.12.2026, AIUIheinz-Szenenwerkstatt: Stücke
+- Am Handy hat der Entwickler vier Figuren angelegt. Beschluss: Figuren bekommen als Heimat ein „Stück“; Liste zeigt „Alle“ oder ein Stück; „Neue Szene“ (Schritt 2) wählt aus allen Stücken.
+- Stücke anlegen, umbenennen, löschen (Figuren bleiben); Zuordnung im Figurenblatt. Neu `d.stuecke`, `figur.stueck`, `einstellungen.stueck` (Filter). 10 Fälle in `test_szenenwerkstatt` und `test_rules` grün, nur simuliert.
+- Los für Schritt 2 (Dialog mit zwei Figuren), danach Regie und Handlungsentscheidungen.

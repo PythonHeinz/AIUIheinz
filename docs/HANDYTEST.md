@@ -791,3 +791,4 @@ Vorbereitung: `git pull`, `bash start.sh`.
 - SW2 (Regler): Reiter „Regler“, einen Regler ziehen. Erwartet: Stufe zählt mit, die Seite scrollt beim Wischen neben dem Regler normal.
 - SW3 (Modell): Reiter „Modelle“, „Modellliste laden“, Standardmodell wählen. Erwartet: die Kennung steht in der Karte.
 - SW4 (Figur als Text): Figur öffnen, unter „Figur als Text (JSON)“ „Anweisung kopieren“, in Claude oder Gemini einfügen, Figur erzählen, „fertig“, den JSON-Block kopieren, „Aus Zwischenablage einfügen“, „Übernehmen“ zweimal tippen. Erwartet: „Übernommen.“, Name, Karten und Regler sind gefüllt. „Person kopieren“ meldet „Kopiert, … Zeichen“.
+- SW5 (Stücke): „Neues Stück“, Name speichern; Auswahl oben auf „Alle Stücke“, eine Figur öffnen, unter „Stück“ zuordnen; zurück und oben das Stück wählen. Erwartet: nur die zugeordneten Figuren; unter „Alle Stücke“ steht der Stückname an der Figur.

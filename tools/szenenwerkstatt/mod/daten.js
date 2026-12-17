@@ -8,18 +8,24 @@ export const FARBEN = ['#e91e63', '#00acc1', '#d2b56a', '#b184ec', '#b4d630'];
 export const FELDER = ['kern', 'vorgeschichte', 'wesen', 'sprechweise', 'beispiele', 'grenzen', 'regeln', 'tabus', 'ziel', 'geheimnis'];
 export const REGLER = ['zurueck', 'frech', 'albern', 'eigen', 'schmollen', 'laenge', 'dialekt'];
 
-const neueId = () => 'f' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const neueId = (art = 'f') => art + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 const regler = (key) => ({ key, stufe: 3, saetze: ['', '', '', '', ''] });
 
-export function neueFigur(name) {
-    return { id: neueId(), name, felder: {}, wissen: [], personen: [], regler: REGLER.map(regler), modell: '' };
+/* Ein Stück ist die Heimat von Figuren (z. B. ein Roman). Figuren ohne Stück haben stueck ''. */
+export const neuesStueck = (name) => ({ id: neueId('s'), name });
+
+export function neueFigur(name, stueck = '') {
+    return { id: neueId(), name, stueck, felder: {}, wissen: [], personen: [], regler: REGLER.map(regler), modell: '' };
 }
 
 /* Fehlendes ergänzen (leerer Speicher, ältere oder eingespielte Stände). */
 export function angleichen(d) {
     const x = d && typeof d === 'object' ? d : {};
     x.figuren = Array.isArray(x.figuren) ? x.figuren : [];
-    x.einstellungen = Object.assign({ modell: '', erzaehler: '', zdr: true }, x.einstellungen || {});
+    x.stuecke = Array.isArray(x.stuecke) ? x.stuecke : [];
+    x.einstellungen = Object.assign({ modell: '', erzaehler: '', zdr: true, stueck: '' }, x.einstellungen || {});
+    const da = (id) => (x.stuecke.some((s) => s.id === id) ? id : '');
+    x.einstellungen.stueck = da(x.einstellungen.stueck);      // gewählter Filter; '' zeigt alle
     x.figuren.forEach((f) => {
         f.felder = f.felder || {};
         f.wissen = Array.isArray(f.wissen) ? f.wissen : [];
@@ -27,6 +33,7 @@ export function angleichen(d) {
         const alt = Array.isArray(f.regler) ? f.regler : [];
         f.regler = REGLER.map((k) => alt.find((r) => r.key === k) || regler(k));
         f.modell = f.modell || '';
+        f.stueck = da(f.stueck);
     });
     return x;
 }

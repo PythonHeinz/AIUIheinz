@@ -93,6 +93,26 @@ class SzenenwerkstattTests(unittest.TestCase):
         self.pg.fill('#sz-json', 'kein json'); self.pg.click('#sz-uebernehmen'); self.assertIn('JSON', self.pg.inner_text('#sz-einf-stand'))
         self.assertEqual(self.outside, [])
 
+    def test_pieces_group_characters_and_keep_them_when_deleted(self):
+        self.auf(); self.pg.click('#sz-neu'); self.pg.click('a[href="#figuren"]')
+        self.pg.click('[data-edit="@neu"]'); self.pg.fill('#sz-ed-text', 'Stück A'); self.pg.click('#sz-ed-ok')
+        self.pg.wait_for_selector('#sz-filter'); self.assertEqual(self.pg.locator('.sz-figur').count(), 0)
+        self.pg.click('#sz-neu'); self.pg.wait_for_selector('#sz-json')
+        d = self.daten(); sid = d['stuecke'][0]['id']
+        self.assertEqual([f['stueck'] for f in d['figuren']], ['', sid])      # neue Figur landet im gewählten Stück
+        self.pg.click('a[href="#figuren"]'); self.pg.wait_for_selector('.sz-figur'); self.assertEqual(self.pg.locator('.sz-figur').count(), 1)
+        self.pg.select_option('#sz-filter', ''); self.pg.wait_for_function('document.querySelectorAll(".sz-figur").length === 2')
+        self.assertIn('Stück A', self.pg.inner_text('#sz-inhalt'))
+        self.pg.locator('.sz-figur').first.click(); self.pg.select_option('[data-pfad="stueck"]', sid)
+        self.pg.wait_for_function('document.querySelector("[data-pfad=stueck]").value !== ""')
+        self.assertEqual(self.daten()['figuren'][0]['stueck'], sid)
+        self.pg.click('a[href="#figuren"]'); self.pg.select_option('#sz-filter', sid)
+        self.pg.click('[data-edit="@name"]'); self.pg.fill('#sz-ed-text', 'Stück B'); self.pg.click('#sz-ed-ok')
+        self.pg.wait_for_selector('#sz-filter option:has-text("Stück B")', state='attached')
+        self.pg.click('#sz-stueck-weg'); self.assertEqual(len(self.daten()['stuecke']), 1)
+        self.pg.click('#sz-stueck-weg'); self.pg.wait_for_selector('#sz-filter', state='detached')
+        d = self.daten(); self.assertEqual((d['stuecke'], len(d['figuren']), self.pg.locator('.sz-figur').count()), ([], 2, 2))
+
     def test_back_gesture_leaves_editor_then_character(self):
         self.auf(); self.pg.click('#sz-neu'); self.pg.click('[data-edit="felder.kern"]')
         self.pg.go_back(); self.pg.wait_for_selector('#sz-editor', state='hidden'); self.pg.wait_for_selector('[data-edit="felder.kern"]')
@@ -102,7 +122,7 @@ class SzenenwerkstattTests(unittest.TestCase):
         self.auf('#modelle')
         self.assertTrue(self.pg.is_checked('[data-pfad=zdr]')); self.assertTrue(self.pg.is_disabled('#sz-laden'))
         self.edit('modell', 'test/standard'); self.edit('erzaehler', 'test/erzaehler'); self.pg.click('label.sw')
-        self.assertEqual(self.daten()['einstellungen'], {'modell': 'test/standard', 'erzaehler': 'test/erzaehler', 'zdr': False})
+        self.assertEqual(self.daten()['einstellungen'], {'modell': 'test/standard', 'erzaehler': 'test/erzaehler', 'zdr': False, 'stueck': ''})
         self.pg.click('[data-seite=figuren]'); self.pg.click('#sz-neu'); self.pg.click('[data-reiter=tModell]')
         self.assertIn('test/standard', self.pg.inner_text('#sz-inhalt'))
         sprecher = "async () => { const m = await import('/tools/szenenwerkstatt/mod/daten.js'); const d = m.lesen(); return [m.modellVon(d, d.figuren[0].id), m.modellVon(d, 'erzaehler')]; }"
