@@ -136,7 +136,7 @@ class SzenenwerkstattTests(unittest.TestCase):
         self.assertIn('allow online', self.pg.inner_text('#sz-inhalt')); self.assertEqual(anfragen, [])
         self.pg.evaluate("""async () => { const P = (await import('/lib/providers.js')).HeinzProviders; P.setOnlineAllowed(true); P.setKey('openrouter', 'test-schluessel');
             const M = await import('/tools/szenenwerkstatt/mod/daten.js'); await M.aendern((d) => { d.einstellungen.modell = 'test/standard'; }); }""")
-        self.pg.fill('#sz-regie', 'FLUESTER-B'); self.pg.select_option('#sz-an', 'b'); self.pg.click('#sz-regie-ok'); self.pg.wait_for_selector('.sz-zug.regie')
+        self.regie('FLUESTER-B'); self.pg.select_option('#sz-an', 'b'); self.pg.click('#sz-regie-ok'); self.pg.wait_for_selector('.sz-zug.regie')
         self.pg.select_option('#sz-runden', '1'); self.pg.click('#sz-weiter'); self.pg.wait_for_selector('.sz-zug.b:not(.laeuft)'); self.pg.wait_for_selector('#sz-weiter')
         erste, zweite = (json.dumps(x['messages'], ensure_ascii=False) for x in anfragen)
         for teil, drin, fehlt in ((erste, ('GEHEIM-A', 'HEUTE-A', 'Klostergarten'), ('GEHEIM-B', 'FLUESTER-B')), (zweite, ('GEHEIM-B', 'FLUESTER-B', 'Wer da?'), ('GEHEIM-A', 'HEUTE-A'))):
@@ -213,6 +213,26 @@ class SzenenwerkstattTests(unittest.TestCase):
         self.assertEqual([x['temperature'] for x in anfragen], [0.9, 0.3])
         system = anfragen[0]['messages'][0]['content']
         self.assertIn('höchstens zwei Sätze' if 'Länge:' in system else 'two sentences at most', system); self.assertNotIn('FIGURLAENGE', system)
+
+    def test_continue_adds_the_pending_direction_and_empties_the_field(self):
+        anfragen = []; self._strom(['Eins.', 'Zwei.'], anfragen)
+        self.auf()
+        self.pg.evaluate("""async () => { const P = (await import('/lib/providers.js')).HeinzProviders; P.setOnlineAllowed(true); P.setKey('openrouter', 'test-schluessel');
+            const M = await import('/tools/szenenwerkstatt/mod/daten.js'); await M.aendern((d) => { d.einstellungen.modell = 'test/standard'; d.einstellungen.runden = 1;
+                d.figuren.push(M.neueFigur('Testfigur Anna'), M.neueFigur('Testfigur Ben')); const s = M.neueSzene(d.figuren[0].id, d.figuren[1].id); s.id = 'z1'; d.szenen.push(s); }); }""")
+        self.pg.evaluate("location.hash = 'dialog/z1'")
+        klein = self.pg.locator('#sz-regie').bounding_box()['height']
+        self.regie('Die Fackel flackert. ' * 12)
+        self.assertLess(self.pg.locator('#sz-regie').bounding_box()['height'], klein + 6)      # das Feld verdrängt den Dialog nicht
+        self.assertIn('Not added yet', self.pg.inner_text('.sz-leiste'))
+        self.pg.click('#sz-weiter'); self.pg.wait_for_selector('.sz-zug.b:not(.laeuft)')
+        self.assertEqual([b['wer'] for b in self.daten()['szenen'][0]['beitraege']], ['regie', 'a', 'b'])
+        self.assertNotIn('Not added yet', self.pg.inner_text('.sz-leiste')); self.assertNotIn('Fackel', self.pg.inner_text('#sz-regie'))
+        self.assertIn('Die Fackel flackert.', anfragen[0]['messages'][1]['content'])
+
+    def regie(self, text):
+        self.pg.click('#sz-regie'); self.pg.fill('#sz-ed-text', text); self.pg.click('#sz-ed-ok'); self.pg.wait_for_selector('#sz-editor', state='hidden')
+        self.pg.wait_for_selector('#sz-regie:not(.leer)')
 
     def test_back_gesture_leaves_editor_then_character(self):
         self.auf(); self.pg.click('#sz-neu'); self.pg.click('[data-edit="felder.kern"]')

@@ -12,6 +12,7 @@ const lang = () => (Heinz.lang === 'de' ? 'de' : 'en');
 
 let lauf = null;          // { id, ab: AbortController, seite, text } solange Beiträge erzeugt werden
 let offen = -1;           // angetippter Beitrag
+let entwurf = '';         // Regie, noch nicht eingeworfen
 let meldung = '';
 let ui;                   // { lese, nachziehen, schreiben, sicher, modellFehlt }
 export function einrichten(bausteine) { ui = bausteine; }
@@ -55,20 +56,30 @@ export function dialog(d, s) {
         '</div>' + (s.beitraege.length ? '<div class="sz-kopie"><label><input type="checkbox" id="sz-anfuehrung"' + (d.einstellungen.anfuehrung ? ' checked' : '') + '> ' + t('anfuehrung') + '</label><label><input type="checkbox" id="sz-mitregie"' + (d.einstellungen.mitRegie ? ' checked' : '') + '> ' + t('mitRegie') + '</label><button class="pill sz-klein" type="button" id="sz-skript">' + t('skript') + '</button></div>' : '') +
         (bereit ? '' : '<p class="help">' + t('figurFehlt') + '</p>') + ui.hinweis() +
         '<div class="sz-leiste"><p class="help" id="sz-meldung" aria-live="polite">' + esc(meldung) + '</p>' +
-        '<textarea class="inp" rows="1" id="sz-regie" placeholder="' + t('regieFeld') + '" aria-label="' + t('regieFeld') + '"></textarea><div class="sz-zeile"><select class="sel" id="sz-an" aria-label="' + t('anWen') + '"><option value="">' + t('anBeide') + '</option><option value="a">' + esc(t('nurAn', { n: D.nameVon(d, s, 'a') })) + '</option><option value="b">' + esc(t('nurAn', { n: D.nameVon(d, s, 'b') })) + '</option></select><button class="pill" type="button" id="sz-regie-ok">' + t('einwerfen') + '</button></div>' +
+        '<button type="button" class="sz-regiefeld' + (entwurf ? '' : ' leer') + '" id="sz-regie" data-edit="@regie" data-label="' + t('regie') + '">' + esc(entwurf || t('regieFeld')) + '</button>' + (entwurf ? '<small class="help">' + t('regieOffen') + '</small>' : '') + '<div class="sz-zeile"><select class="sel" id="sz-an" aria-label="' + t('anWen') + '"><option value="">' + t('anBeide') + '</option><option value="a">' + esc(t('nurAn', { n: D.nameVon(d, s, 'a') })) + '</option><option value="b">' + esc(t('nurAn', { n: D.nameVon(d, s, 'b') })) + '</option></select><button class="pill" type="button" id="sz-regie-ok">' + t('einwerfen') + '</button></div>' +
         '<div class="sz-zeile"><select class="sel" id="sz-runden" aria-label="' + t('rundenL') + '">' + [1, 2, 3, 4, 5].map((n) => '<option value="' + n + '"' + (n === runden ? ' selected' : '') + '>' + t(n === 1 ? 'runde' : 'runden', { n }) + '</option>').join('') + '</select>' +
         (laeuft ? '<button class="pill danger" type="button" id="sz-halt">' + t('halt') + '</button>' : '<button class="pill acc" type="button" id="sz-weiter"' + (bereit ? '' : ' disabled') + '>' + t(begonnen ? 'weiter' : 'starten') + '</button>') + '</div></div>';
 }
 
-/* neu zeichnen, Regie-Entwurf und Stelle behalten; `unten` scrollt zum Ende */
+/* neu zeichnen, Adressat der Regie behalten; `unten` scrollt zum Ende */
 function male(unten) {
-    const feld = $('sz-regie'), text = feld ? feld.value : '', an = $('sz-an') ? $('sz-an').value : '';
+    const an = $('sz-an') ? $('sz-an').value : '';
     ui.nachziehen();
-    if ($('sz-regie')) { $('sz-regie').value = text; $('sz-an').value = an; }
+    if ($('sz-an')) $('sz-an').value = an;
     if (unten) window.scrollTo(0, document.body.scrollHeight);
 }
+/* Der Regie-Entwurf entsteht im Bearbeitungsblatt und steht bis zum Einwerfen im Feld unten. */
+export const regieEntwurf = () => entwurf;
+export function regieSetzen(text) { entwurf = String(text).trim(); male(); }
+async function einwerfen(id) {
+    const text = entwurf, an = $('sz-an').value;
+    if (!text) return true;
+    if (!await ui.schreiben((d) => { holeSzene(d, id).beitraege.push(Object.assign({ wer: 'regie', text }, an ? { an } : {})); })) return false;
+    entwurf = ''; male(true);
+    return true;
+}
 export function halt() { if (lauf) lauf.ab.abort(); lauf = null; }
-export function verlassen() { halt(); offen = -1; meldung = ''; }
+export function verlassen() { halt(); offen = -1; meldung = ''; entwurf = ''; }
 
 const holeSzene = (d, id) => d.szenen.find((s) => s.id === id);
 /* einen Beitrag erzeugen: am Ende anhängen oder die Stelle `index` ersetzen */
@@ -125,13 +136,10 @@ export async function klick(b, o, e) {
     } else if (b.id === 'sz-szene-weg') {
         if (!ui.sicher(b, t('szeneWegSicher'))) return true;
         if (await ui.schreiben((d) => { d.szenen = d.szenen.filter((s) => s.id !== id); })) location.hash = 'szenen';
-    } else if (b.id === 'sz-weiter') weiter(id);
+    } else if (b.id === 'sz-weiter') { if (await einwerfen(id)) weiter(id); }
     else if (b.id === 'sz-halt') { halt(); male(); }
-    else if (b.id === 'sz-regie-ok') {
-        const text = $('sz-regie').value.trim(), an = $('sz-an').value;
-        if (!text) return true;
-        if (await ui.schreiben((d) => { holeSzene(d, id).beitraege.push(Object.assign({ wer: 'regie', text }, an ? { an } : {})); })) { $('sz-regie').value = ''; male(true); }
-    } else if (b.id === 'sz-skript') {
+    else if (b.id === 'sz-regie-ok') await einwerfen(id);
+    else if (b.id === 'sz-skript') {
         const d = M.lesen(), s = holeSzene(d, id), x = D.kopf(d, s) + '\n\n' + D.skript(d, s, d.einstellungen.anfuehrung, undefined, d.einstellungen.mitRegie);
         try { await Heinz.copy(x); b.textContent = t('ausKopiert', { n: x.length }); } catch (er) { $('sz-meldung').textContent = t('einfKeinZugriff'); }
     } else if (b.dataset.b) {

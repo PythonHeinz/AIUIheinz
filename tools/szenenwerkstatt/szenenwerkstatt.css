@@ -48,7 +48,8 @@
 .sz-kopie { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; font-size: .84rem; }
 .sz-leiste { position: sticky; bottom: 0; margin: 12px -12px 0; padding: 6px 12px max(10px, env(safe-area-inset-bottom)); background: var(--bg); border-top: 1px solid var(--ol); }
 .sz-leiste .help:empty { display: none; }
-.sz-leiste textarea { display: block; width: 100%; box-sizing: border-box; min-height: 40px; resize: vertical; }
+.sz-regiefeld { display: block; width: 100%; box-sizing: border-box; min-height: 42px; padding: 10px 12px; text-align: left; font: inherit; font-size: .88rem; color: var(--txt); background: var(--card); border: 1px solid var(--ol); border-radius: 14px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; cursor: pointer; }
+.sz-regiefeld.leer { color: var(--muted); }
 .sz-zeile { display: flex; gap: 8px; margin-top: 6px; }
 .sz-zeile .sel { flex: 1; min-width: 0; }
 .sz-zeile .pill { min-width: 110px; justify-content: center; }

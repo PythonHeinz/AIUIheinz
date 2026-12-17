@@ -130,11 +130,11 @@ function hoehe() { const v = window.visualViewport; if (v) { ed().style.height =
 if (window.visualViewport) { visualViewport.addEventListener('resize', hoehe); visualViewport.addEventListener('scroll', hoehe); }
 function oeffnen(pfad, label) {
     const d = M.lesen();      // „@neu“ und „@name“: Name eines Stücks
-    const wert = pfad === '@neu' ? '' : pfad === '@name' ? stueckName(d, d.einstellungen.stueck) : holen(ziel(d), pfad);
+    const wert = pfad === '@regie' ? Z.regieEntwurf() : pfad === '@neu' ? '' : pfad === '@name' ? stueckName(d, d.einstellungen.stueck) : holen(ziel(d), pfad);
     offen = { hash: location.hash || '#figuren', pfad, alt: String(wert || '') };
     $('sz-ed-titel').textContent = label;
     $('sz-ed-text').value = offen.alt;
-    $('sz-ed-ok').textContent = t('speichern'); $('sz-ed-ab').textContent = t('abbrechen'); delete $('sz-ed-ab').dataset.sicher;
+    $('sz-ed-ok').textContent = t(pfad === '@regie' ? 'uebernehmen' : 'speichern'); $('sz-ed-ab').textContent = t('abbrechen'); delete $('sz-ed-ab').dataset.sicher;
     ed().hidden = false; hoehe(); history.pushState({ ed: 1 }, '');
 }
 function zu() { offen = null; ed().hidden = true; }
@@ -181,6 +181,7 @@ $('sz-ed-text').addEventListener('input', () => { const b = $('sz-ed-ab'); delet
 $('sz-ed-ok').addEventListener('click', async () => {
     const { hash, pfad } = offen;
     let wert = $('sz-ed-text').value;
+    if (pfad === '@regie') { zu(); history.back(); Z.regieSetzen(wert); return; }
     if (pfad === 'name') wert = wert.replace(/\s+/g, ' ').trim() || t('neuName');
     if (pfad.startsWith('@')) {
         const name = wert.replace(/\s+/g, ' ').trim();
@@ -250,7 +251,7 @@ async function feld(e) {
     const el = e.target, pfad = el.dataset.pfad;
     if (el.id === 'sz-json') return neuerText();
     if (el.id === 'sz-filter') { if (await schreiben((d) => { d.einstellungen.stueck = el.value; })) nachziehen(); return; }
-    if (el.id === 'sz-regie' || el.id === 'sz-an') return;
+    if (el.id === 'sz-an') return;
     if (el.id === 'sz-vermittler') { vermittler = el.value; modelle = []; ladeStand = ''; nachziehen(); return; }
     if (el.id === 'sz-runden' || el.id === 'sz-anfuehrung' || el.id === 'sz-mitregie') { await schreiben((d) => { if (el.id === 'sz-runden') d.einstellungen.runden = Number(el.value); else d.einstellungen[el.id === 'sz-mitregie' ? 'mitRegie' : 'anfuehrung'] = el.checked; }); return; }
     if (!pfad) return;
