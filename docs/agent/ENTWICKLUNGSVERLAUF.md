@@ -2632,3 +2632,7 @@ Nachtrag 16.12.2026 (Handytest Bild 3): Der Prompt steht nicht mehr unter dem Bi
 
 ## 17.12.2026 – AIUIheinz-Companion: Seed je Person
 - Admin › Bilder, nur bei WaveSpeed: Feld „Seed“ (leer: jedes Mal neu). Unter jedem WaveSpeed-Bild steht der benutzte Wert. OpenRouter bleibt ohne Seed (Adapter in `lib/providers.js` unverändert). 73 Tests in test_companion grün, nur simuliert.
+
+## 17.12.2026, AIUIheinz-Companion: Übergabe Szenenwerkstatt
+- Konzeptgespräch zur Szenenwerkstatt in `AUFTRAG_Szenenwerkstatt.md` festgehalten, Strang in `STAND.md` eingetragen; nichts gebaut.
+- Seed je Person am Handy bestätigt.
