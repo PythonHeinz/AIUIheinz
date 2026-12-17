@@ -10,6 +10,7 @@ import { hilfe } from './hilfe.js';
 import * as Gr from './gruppen.js';
 import * as Es from './einstellungen.js';
 import * as Mo from './modelle.js';
+import * as Bl from './blaetter.js';
 import { gruppenName } from '../mod/gruppen.js';
 import { HeinzStore } from '../../../lib/store.js';
 import { HeinzProviders as P } from '../../../lib/providers.js';
@@ -100,7 +101,7 @@ function male() {
         $('sz-haupt').innerHTML = '<a class="pill" href="#einstellungen">‹ ' + t('tEinstellungen') + '</a><b class="sz-wer">' + t('hilfeT') + '</b>';
         $('sz-inhalt').innerHTML = hilfe(Heinz.lang === 'de' ? 'de' : 'en');
     } else if (o.seite === 'stueck') {
-        $('sz-haupt').innerHTML = '<a class="pill" href="#stuecke">‹ ' + t('tStuecke') + '</a><b class="sz-wer">' + esc(stueck(d, o.id).name) + '</b>';
+        $('sz-haupt').innerHTML = '<a class="pill" href="#stuecke">‹ ' + t('tStuecke') + '</a><b class="sz-wer">' + esc(stueck(d, o.id).name) + '</b>' + Bl.menueKnopf();
         $('sz-inhalt').innerHTML = Z.stueckSeite(d, stueck(d, o.id));
     } else {
         $('sz-haupt').classList.add('sz-register');
@@ -124,8 +125,9 @@ const ed = () => $('sz-editor');
 function hoehe() { const v = window.visualViewport; if (v) { ed().style.height = v.height + 'px'; ed().style.top = v.offsetTop + 'px'; } }
 if (window.visualViewport) { visualViewport.addEventListener('resize', hoehe); visualViewport.addEventListener('scroll', hoehe); }
 function oeffnen(pfad, label) {
-    const d = M.lesen();      // „@neu“ und „@name“: Name eines Stücks
-    const wert = pfad === '@regie' ? Z.regieEntwurf() : pfad === '@neu' ? '' : pfad === '@name' ? stueck(d, ort().id).name : pfad === '@gruppe' ? gruppenName(d, d.einstellungen.gruppe, Heinz.lang) : holen(ziel(d), pfad);
+    if (pfad === '@neu' || pfad === '@name') { Bl.name(pfad === '@neu' ? '' : ort().id); return; }
+    const d = M.lesen();
+    const wert = pfad === '@regie' ? Z.regieEntwurf() : pfad === '@gruppe' ? gruppenName(d, d.einstellungen.gruppe, Heinz.lang) : holen(ziel(d), pfad);
     offen = { hash: location.hash || '#figuren', pfad, alt: String(wert || '') };
     $('sz-ed-titel').textContent = label;
     $('sz-ed-text').value = offen.alt;
@@ -160,7 +162,7 @@ $('sz-treffer').addEventListener('click', async (e) => {
     if (!await schreiben((d) => { M.besetze(d, b.dataset.wert, figur); })) return;
     wahlZu(); history.back(); nachziehen();
 });
-window.addEventListener('popstate', () => { if (offen) zu(); if (wahl) wahlZu(); Mo.schliesse(); });
+window.addEventListener('popstate', () => { if (offen) zu(); if (wahl) wahlZu(); Mo.schliesse(); Bl.schliesse(); });
 /* die geöffnete Szene bestimmt, welche Fassung das Stück danach zeigt */
 function merke() { const o = ort(); if (o.seite === 'szene' || o.seite === 'dialog') schreiben((d) => merkeWeg(d, o.id)); }
 window.addEventListener('hashchange', () => { Z.verlassen(); male(); window.scrollTo(0, ort().seite === 'dialog' ? document.body.scrollHeight : 0); merke(); });
@@ -179,13 +181,6 @@ $('sz-ed-ok').addEventListener('click', async () => {
         if (!await schreiben((d) => { d.einstellungen.gruppen = Object.assign({}, d.einstellungen.gruppen, { [d.einstellungen.gruppe]: wert.replace(/\s+/g, ' ').trim() }); })) return;
         zu(); history.back(); nachziehen(); return;
     }
-    if (pfad.startsWith('@')) {
-        const name = wert.replace(/\s+/g, ' ').trim();
-        const neu = pfad === '@neu' && name ? M.neuesStueck(name) : null, id = offen.hash.split('/')[1];
-        if (name && !await schreiben((d) => { if (neu) d.stuecke.push(neu); else stueck(d, id).name = name; })) return;
-        if (neu) window.addEventListener('popstate', () => { location.hash = 'stueck/' + neu.id; }, { once: true });      // erst das Blatt schließen, dann ins Stück
-        zu(); history.back(); if (!neu) nachziehen(); return;
-    }
     if (!await speichere(hash, pfad, wert)) return;      // Blatt bleibt offen, der Text geht nicht verloren
     zu(); history.back(); nachziehen();
     const k = document.querySelector('[data-edit="' + pfad + '"]');
@@ -201,6 +196,7 @@ document.querySelector('.sz').addEventListener('click', async (e) => {
     const o = ort();
     if (b.dataset.edit) oeffnen(b.dataset.edit, b.dataset.label);
     else if (b.dataset.modell) Mo.oeffne(b);
+    else if (b.id === 'sz-menue') Bl.oeffneMenue(b, o.id);
     else if (b.id === 'sz-zu-stueck') blattAuf({ figur: o.id }, t('zuStueck'));
     else if (b.dataset.ausStueck) { await schreiben((d) => { const s = stueck(d, b.dataset.ausStueck); s.besetzung = s.besetzung.filter((x) => x !== o.id); }); nachziehen(); }
     else if (await Gr.klick(b)) return;
@@ -232,10 +228,6 @@ document.querySelector('.sz').addEventListener('click', async (e) => {
     else if (b.id === 'sz-loeschen') {
         if (!sicher(b, t('wegFigurSicher', { n: M.finde(M.lesen(), o.id).name }))) return;
         if (await schreiben((d) => { d.figuren = d.figuren.filter((f) => f.id !== o.id); })) { history.replaceState(null, '', '#figuren'); male(); window.scrollTo(0, 0); }
-    }
-    else if (b.id === 'sz-stueck-weg') {
-        if (!sicher(b, t('stueckWegSicher'))) return;
-        if (await schreiben((d) => { d.stuecke = d.stuecke.filter((s) => s.id !== o.id); })) { history.replaceState(null, '', '#stuecke'); male(); }
     }
 });
 /* Auswahllisten hören auf „change“ (am Handy kam bei ihnen kein „input“ an), Regler auf „input“. */
@@ -276,6 +268,7 @@ Z.einrichten({ lese, nachziehen, schreiben, sicher, oeffnen, hinweis });
 Gr.einrichten({ nachziehen, schreiben });
 Es.einrichten({ nachziehen, schreiben, sicher });
 Mo.einrichten({ nachziehen, speichere });
+Bl.einrichten({ nachziehen, schreiben });
 Heinz.header({ sub: { en: 'Scene workshop', de: 'Szenenwerkstatt' }, back: '/' });
 await HeinzStore.open();
 Heinz.onLang(male);

@@ -38,7 +38,7 @@ class SzenenwerkstattTests(unittest.TestCase):
         self.pg.click('#sz-neu')
 
     def neues_stueck(self, name):
-        self.pg.click('[data-edit="@neu"]'); self.pg.fill('#sz-ed-text', name); self.pg.click('#sz-ed-ok'); self.pg.wait_for_selector('#sz-aufnehmen, #sz-szene-neu')
+        self.pg.click('[data-edit="@neu"]'); self.pg.fill('#sz-dlg-text', name); self.pg.click('#sz-dlg-ok'); self.pg.wait_for_selector('#sz-aufnehmen, #sz-szene-neu')
 
     def edit(self, pfad, text):
         self.pg.click('[data-edit="%s"]' % pfad); self.pg.fill('#sz-ed-text', text); self.pg.click('#sz-ed-ok')
@@ -108,12 +108,12 @@ class SzenenwerkstattTests(unittest.TestCase):
         self.pg.select_option('#sz-aufnehmen', ids[0]); self.pg.wait_for_selector('.sz-rolle')
         self.pg.click('#sz-szene-neu'); self.pg.wait_for_selector('[data-pfad="a"]')
         d = self.daten(); self.assertEqual((d['szenen'][0]['stueck'], d['stuecke'][0]['besetzung']), (sid, ids))      # wer spielt, steht in der Besetzung
-        self.pg.click('#sz-haupt a'); self.pg.wait_for_selector('#sz-szene-neu'); self.assertEqual(self.pg.locator('#sz-stueck-weg').count(), 0)
+        self.pg.click('#sz-haupt a'); self.pg.wait_for_selector('#sz-szene-neu'); self.assertEqual(self.pg.locator('#sz-menue').count(), 1)
         self.pg.click('#sz-szene-neu'); self.pg.wait_for_selector('[data-pfad="eltern"]')
         self.pg.select_option('[data-pfad="eltern"]', d['szenen'][0]['id']); self.pg.wait_for_timeout(200)
         self.assertEqual(self.daten()['szenen'][1]['eltern'], d['szenen'][0]['id'])
         self.pg.click('#sz-haupt a'); self.pg.wait_for_selector('.sz-kapitel >> nth=1')
-        self.pg.click('[data-edit="@name"]'); self.pg.fill('#sz-ed-text', 'Stück B'); self.pg.click('#sz-ed-ok'); self.pg.wait_for_selector('.sz-wer:has-text("Stück B")')
+        self.pg.click('#sz-menue'); self.pg.click('[data-mn=um]'); self.pg.fill('#sz-dlg-text', 'Stück B'); self.pg.click('#sz-dlg-ok'); self.pg.wait_for_selector('.sz-wer:has-text("Stück B")')
         self.pg.click('#sz-haupt a'); self.neues_stueck('Stück C'); self.pg.select_option('#sz-aufnehmen', ids[0])      # dieselbe Figur in zwei Stücken
         self.pg.wait_for_selector('.sz-rolle')
         self.pg.click('#sz-haupt a'); self.pg.click('[data-seite="figuren"]'); self.assertIn('Stück B · Stück C', self.pg.inner_text('.sz-figur >> nth=0'))
@@ -124,7 +124,7 @@ class SzenenwerkstattTests(unittest.TestCase):
         self.pg.click('#sz-doppeln'); self.pg.wait_for_selector('.sz-wer:has-text("(copy)")')
         self.assertEqual(len(self.daten()['figuren']), 3)
         self.pg.evaluate("location.hash = 'stueck/%s'" % self.daten()['stuecke'][1]['id'])
-        self.pg.click('#sz-stueck-weg'); self.pg.click('#sz-stueck-weg'); self.pg.wait_for_selector('[data-edit="@neu"]')
+        self.pg.click('#sz-menue'); self.pg.click('[data-mn=weg]'); self.pg.click('[data-mn=weg]'); self.pg.wait_for_selector('[data-edit="@neu"]')
         self.assertEqual((len(self.daten()['stuecke']), len(self.daten()['figuren'])), (1, 3))
         self.pg.evaluate("location.hash = 'figuren'"); self.pg.select_option('#sz-filter', '@ohne'); self.pg.wait_for_timeout(300)
         frei = [f for f in self.daten()['figuren'] if not any(f['id'] in s['besetzung'] for s in self.daten()['stuecke'])]
@@ -528,6 +528,20 @@ class SzenenwerkstattTests(unittest.TestCase):
         self.assertEqual([b['wer'] for b in self.daten()['szenen'][0]['beitraege']], ['regie', 'a', 'b'])
         self.assertNotIn('Not added yet', self.pg.inner_text('.sz-leiste')); self.assertNotIn('Fackel', self.pg.inner_text('#sz-regie'))
         self.assertIn('Die Fackel flackert.', anfragen[0]['messages'][1]['content'])
+
+    def test_duplicate_keeps_the_tree_and_delete_takes_the_scenes_along(self):
+        self.auf()
+        self.pg.evaluate("""async () => { const M = await import('/tools/szenenwerkstatt/mod/daten.js'); await M.aendern((d) => {
+            d.figuren.push(M.neueFigur('Testfigur Anna'), M.neueFigur('Testfigur Ben')); d.stuecke.push({ id: 's9', name: 'Probe', besetzung: d.figuren.map((f) => f.id), wahl: { z1: 'z2' } });
+            [['z1', ''], ['z2', 'z1'], ['z3', 'z1']].forEach(([id, eltern]) => { const s = M.neueSzene(d.figuren[0].id, d.figuren[1].id); Object.assign(s, { id, eltern, stueck: 's9' }); d.szenen.push(s); }); }); }""")
+        self.pg.evaluate("location.hash = 'stuecke'"); self.pg.wait_for_selector('.sz-heimat:has-text("2 active / 3 in total")')
+        self.pg.evaluate("location.hash = 'stueck/s9'"); self.pg.click('#sz-menue'); self.pg.click('[data-mn=doppeln]')
+        self.pg.wait_for_selector('.sz-wer:has-text("Probe (")')
+        d = self.daten(); kopie = d['stuecke'][-1]; neu = [s for s in d['szenen'] if s['stueck'] == kopie['id']]
+        self.assertEqual(len(neu), 3); self.assertEqual({s['eltern'] for s in neu[1:]}, {neu[0]['id']}); self.assertEqual(kopie['wahl'], {neu[0]['id']: neu[1]['id']})
+        self.pg.click('#sz-menue'); self.pg.click('[data-mn=weg]'); self.assertIn('3 scenes', self.pg.inner_text('#sz-mn')); self.pg.click('[data-mn=weg]')
+        self.pg.wait_for_selector('[data-edit="@neu"]'); d = self.daten()
+        self.assertEqual(([s['id'] for s in d['stuecke']], [s['id'] for s in d['szenen']]), (['s9'], ['z1', 'z2', 'z3']))
 
     def regie(self, text):
         self.pg.click('#sz-regie'); self.pg.fill('#sz-ed-text', text); self.pg.click('#sz-ed-ok'); self.pg.wait_for_selector('#sz-editor', state='hidden')

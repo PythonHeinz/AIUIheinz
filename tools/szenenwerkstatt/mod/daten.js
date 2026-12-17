@@ -19,6 +19,22 @@ export function besetze(d, stueckId, figId) {
     if (st && finde(d, figId) && !st.besetzung.includes(figId)) st.besetzung.push(figId);
 }
 
+/* Sicherheitskopie zum Ausprobieren: eigene Kennungen für Stück und Szenen, die Figuren bleiben dieselben */
+export function doppleStueck(d, id, name) {
+    const alt = d.stuecke.find((s) => s.id === id), st = Object.assign(JSON.parse(JSON.stringify(alt)), { id: neueId('s'), name });
+    const szenen = d.szenen.filter((s) => s.stueck === id), neu = new Map(szenen.map((s) => [s.id, neueId('z')]));
+    szenen.forEach((s) => d.szenen.push(Object.assign(JSON.parse(JSON.stringify(s)), { id: neu.get(s.id), stueck: st.id }, neu.has(s.eltern) ? { eltern: neu.get(s.eltern) } : {})));
+    if (st.wahl) st.wahl = Object.fromEntries(Object.entries(st.wahl).map(([k, v]) => [neu.get(k) || k, neu.get(v) || v]));
+    d.stuecke.push(st);
+    return st.id;
+}
+/* Das Stück samt Szenen; die Figuren bleiben im Pool */
+export function loescheStueck(d, id) {
+    d.stuecke = d.stuecke.filter((s) => s.id !== id);
+    d.szenen = d.szenen.filter((s) => s.stueck !== id);
+    if (d.einstellungen.stueck === id) d.einstellungen.stueck = '';
+}
+
 export function neueFigur(name) {
     return { id: neueId(), name, felder: {}, wissen: [], personen: [], regler: REGLER.map(regler), modell: '' };
 }

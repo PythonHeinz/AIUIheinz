@@ -171,3 +171,14 @@
 .sz-mein.an { border-color: var(--pri); }
 .sz-mein em { font-style: normal; color: var(--pri); }
 
+/* Namensdialog und Menü „⋯“ */
+#sz-dlg { position: fixed; inset: 0; z-index: 80; display: flex; align-items: flex-start; justify-content: center; padding: 18dvh 16px 0; box-sizing: border-box; background: var(--scrim); }
+#sz-dlg[hidden], #sz-mn[hidden] { display: none; }
+.sz-dlg-feld { width: 100%; max-width: 420px; padding: 16px; border: 1px solid var(--line); border-radius: 20px; background: var(--surf); }
+.sz-dlg-feld h3 { margin: 0 0 10px; font-size: 1rem; }
+.sz-dlg-feld .inp { width: 100%; box-sizing: border-box; margin: 0 0 12px; }
+.sz-dlg-knoepfe { display: flex; justify-content: flex-end; gap: 8px; }
+#sz-mn { position: fixed; z-index: 70; display: flex; flex-direction: column; min-width: 190px; max-width: 80vw; padding: 6px; border: 1px solid var(--ol); border-radius: 16px; background: var(--card); box-shadow: 0 8px 24px var(--scrim); }
+#sz-mn button { min-height: 44px; padding: 8px 14px; border: 0; border-radius: 10px; background: none; color: var(--txt); font: inherit; text-align: left; cursor: pointer; }
+#sz-mn button[data-mn="weg"] { color: var(--red); }
+.sz-punkte { min-width: 40px; font-weight: 700; }

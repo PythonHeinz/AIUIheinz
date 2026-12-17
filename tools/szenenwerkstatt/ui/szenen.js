@@ -37,7 +37,9 @@ export function wegzeile(d, s) {
 const namen = (d, st) => st.besetzung.map((id) => M.finde(d, id).name).join(', ');
 export function stuecke(d) {
     const zahl = (st) => d.szenen.filter((s) => s.stueck === st.id).length;
-    return (d.stuecke.length ? d.stuecke.map((st) => '<a class="sz-figur" href="#stueck/' + esc(st.id) + '" style="--mc:' + M.farbe(d, st.besetzung[0]) + '"><span class="sz-kappe">' + zahl(st) + '</span><span class="tx"><b>' + esc(st.name) + '</b><small>' + esc(namen(d, st) || t('ohneBesetzung')) + '</small></span><svg class="i sm"><use href="/lib/icons.svg#i-chev-r"/></svg></a>').join('') : '<p class="help">' + t('stueckH') + '</p>') +
+    /* Zeigt die Fassung weniger Szenen, als es gibt (andere Zweige), steht beides da */
+    const stand = (st) => { const aktiv = F.fassung(d, st).length, alle = zahl(st); return { aktiv, zusatz: alle > aktiv ? '<em class="sz-heimat">' + t('aktivGesamt', { a: aktiv, g: alle }) + '</em>' : '' }; };
+    return (d.stuecke.length ? d.stuecke.map((st) => '<a class="sz-figur" href="#stueck/' + esc(st.id) + '" style="--mc:' + M.farbe(d, st.besetzung[0]) + '"><span class="sz-kappe">' + stand(st).aktiv + '</span><span class="tx"><b>' + esc(st.name) + '</b>' + stand(st).zusatz + '<small>' + esc(namen(d, st) || t('ohneBesetzung')) + '</small></span><svg class="i sm"><use href="/lib/icons.svg#i-chev-r"/></svg></a>').join('') : '<p class="help">' + t('stueckH') + '</p>') +
         '<button class="pill sz-plus" type="button" data-edit="@neu" data-label="' + esc(t('stueckNeu')) + '"><svg class="i"><use href="/lib/icons.svg#i-plus"/></svg>' + t('stueckNeu') + '</button>';
 }
 /* Das Skript als Datei: Umfang und Zutaten wählen, dann das Format */
@@ -107,9 +109,7 @@ export function stueckSeite(d, st) {
     return '<h3 class="caps">' + t('besetzung') + '</h3>' + st.besetzung.map((id) => '<span class="sz-rolle" style="--mc:' + M.farbe(d, id) + '"><a href="#figur/' + esc(id) + '">' + esc(M.finde(d, id).name) + '</a><button type="button" data-raus="' + esc(id) + '" aria-label="' + esc(t('raus', { n: M.finde(d, id).name })) + '">×</button></span>').join('') +
         (rest.length ? '<select class="sel sz-stueck" id="sz-aufnehmen" aria-label="' + t('aufnehmen') + '"><option value="">' + t('aufnehmen') + '</option>' + rest.map((f) => '<option value="' + esc(f.id) + '">' + esc(mitUnterzeile(f)) + '</option>').join('') + '</select>' : '') +
         '<h3 class="caps">' + t('tSzenen') + '</h3>' + (hier.length ? '<small class="help">' + t('fassungH') + '</small>' : '') + (baum || '<p class="help">' + t('keineSzene') + '</p>') + (genug ? '' : '<p class="help">' + t('zweiFiguren') + '</p>') +
-        '<button class="pill sz-plus" type="button" id="sz-szene-neu"' + (genug ? '' : ' disabled') + '><svg class="i"><use href="/lib/icons.svg#i-plus"/></svg>' + t('szeneNeu') + '</button>' + tarnHtml(d, st) +
-        '<div><button class="pill sz-klein" type="button" data-edit="@name" data-label="' + esc(t('stueckName')) + '">' + t('umbenennen') + '</button> ' +
-        (hier.length ? '' : '<button class="pill danger sz-klein" type="button" id="sz-stueck-weg">' + t('stueckWeg') + '</button>') + '</div>';
+        '<button class="pill sz-plus" type="button" id="sz-szene-neu"' + (genug ? '' : ' disabled') + '><svg class="i"><use href="/lib/icons.svg#i-plus"/></svg>' + t('szeneNeu') + '</button>' + tarnHtml(d, st);
 }
 
 /* Folgen unter dem Dialog: alles antippbar zum Korrigieren; jeder Vorschlag wird eine eigene Fortsetzung. */
