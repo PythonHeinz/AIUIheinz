@@ -307,7 +307,7 @@ class SzenenwerkstattTests(unittest.TestCase):
         self.pg.reload(); self.pg.wait_for_selector('html[data-sz=bereit]'); self.pg.evaluate("location.hash = 'figuren'"); self.pg.wait_for_selector('.sz-figur:has-text("Erfundenes Werk")')
 
     def test_groups_colour_filter_search_and_the_checked_suggestion(self):
-        anfragen = []; self._strom(['```json\n' + json.dumps({'figuren': [{'nr': 1, 'gruppe': 'denker', 'unterzeile': 'Werk A · Grübler'}, {'nr': 2, 'gruppe': 'Narzissten & Verführer', 'unterzeile': 'Werk B'}]}) + '\n```'], anfragen)
+        anfragen = []; self._strom(['```json\n' + json.dumps({'figuren': [{'nr': 1, 'gruppe': 'denker', 'geschlecht': 'w', 'unterzeile': 'Werk A · Grübler'}, {'nr': 2, 'gruppe': 'Narzissten & Verführer', 'geschlecht': 'male', 'unterzeile': 'Werk B'}]}) + '\n```'], anfragen)
         self.auf()
         self.pg.evaluate("""async () => { const M = await import('/tools/szenenwerkstatt/mod/daten.js'), P = (await import('/lib/providers.js')).HeinzProviders; P.setOnlineAllowed(true); P.setKey('openrouter', 'test-schluessel');
             await M.aendern((d) => { d.einstellungen.modell = 'test/standard'; d.figuren.push(M.neueFigur('Testfigur Anna'), M.neueFigur('Testfigur Ben')); }); }""")
@@ -321,6 +321,11 @@ class SzenenwerkstattTests(unittest.TestCase):
         self.pg.fill('#sz-finden', ''); self.pg.click('[data-gruppe="denker"]'); self.pg.wait_for_selector('[data-edit="@gruppe"]'); self.assertEqual(sichtbar(), ['Testfigur Anna'])
         self.pg.click('[data-edit="@gruppe"]'); self.pg.fill('#sz-ed-text', 'Kluge Köpfe'); self.pg.click('#sz-ed-ok'); self.pg.wait_for_selector('[data-gruppe="denker"]:has-text("Kluge Köpfe")')
         self.assertLessEqual(self.pg.evaluate('document.documentElement.scrollWidth'), 426)
+        self.assertEqual(self.pg.locator('.sz-gruppen [data-gruppe]').count(), 8); self.assertLess(self.pg.locator('#sz-neu').bounding_box()['y'], 250)
+        self.assertEqual([f['geschlecht'] for f in self.daten()['figuren']], ['w', 'm'])
+        self.pg.click('[data-gruppe=""]'); self.pg.wait_for_selector('.sz-gruppen:not(.gewaehlt)')
+        for zeichen, wer in (('♀', ['Testfigur Anna']), ('♂', ['Testfigur Ben']), ('⚥', ['Testfigur Anna', 'Testfigur Ben'])):
+            self.pg.click('#sz-geschlecht'); self.pg.wait_for_selector('#sz-geschlecht:has-text("%s")' % zeichen); self.assertEqual(sichtbar(), wer)
 
     def test_stop_and_refused_requests_add_nothing(self):
         self.auf()

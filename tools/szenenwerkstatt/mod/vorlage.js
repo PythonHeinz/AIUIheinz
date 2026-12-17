@@ -1,7 +1,7 @@
 /* tools/szenenwerkstatt/mod/vorlage.js – Figur als Text (ohne DOM): Anweisung für ein fremdes Modell, Lesen seiner JSON-Antwort, Ausgabe im selben Format.
  * Kopiert und gekürzt aus tools/companion/mod/vorlage.js und schutz.js (Beschluss 17.12.2026). Übernommen wird nur, was gefüllt ist; Modell und Kennung bleiben. */
 import { FELDER } from './daten.js';
-import { findeGruppe } from './gruppen.js';
+import { findeGruppe, findeGeschlecht } from './gruppen.js';
 
 export const ANWEISUNG = { de: `Du hilfst mir, eine Romanfigur für eine Schreib-App anzulegen. Ich erzähle dir frei und ungeordnet von ihr, vielleicht in mehreren Nachrichten. Du sortierst jede Information selbst in das passende Feld.
 
@@ -19,6 +19,7 @@ Die Felder:
 - unterzeile: nur zur Orientierung für mich, wenige Wörter in der Ich-losen Kurzform: Werk oder Herkunft und Typ, z. B. „Schuld und Sühne · Mörder mit Gewissen“.
 - felder.kern: wer die Figur ist, in wenigen Sätzen. felder.vorgeschichte: das Leben bisher. felder.wesen: Gemüt, Stärken, Eigenheiten. felder.sprechweise: Wörter, Satzlänge, Dialekt. felder.beispiele: ein paar typische Sätze, einer je Zeile (Tonfall, nicht zum Wiederholen). felder.grenzen: was die Figur weiß und was nicht. felder.regeln: was immer gilt. felder.tabus: was nie vorkommen darf. felder.ziel: was die Figur über den ganzen Roman hinweg will. felder.geheimnis: was die anderen nicht wissen sollen.
 - gruppe: genau eine Kennung: taeter (Psychopathen, Mörder), narzisst (Narzissten, Verführer), denker (Denker, Grübler), rebell (Rebellen, Freigeister), held (Helden, Gute), schurke (Intriganten, Schurken), komisch (Komische, Schräge).
+- geschlecht: w (weiblich), m (männlich) oder x (anderes).
 - wissen: Themen, die die Figur kennt; titel (Stichwörter mit Komma getrennt), text, immer (true: geht immer mit).
 - personen: Menschen, die die Figur kennt; name, rolle, notiz (wie sie zu ihnen steht).
 - regler: je Regler eine stufe von 1 bis 5 und genau fünf saetze, einen je Stufe. Jeder Satz ist eine klare Verhaltensanweisung in der Du-Form. Regler: zurueck (1 zurückhaltend, 5 anhimmelnd), frech (1 sanft, 5 frech), albern (1 ernst, 5 albern), eigen (1 nachgiebig, 5 eigensinnig), schmollen (1 gelassen, 5 schmollend), laenge (1 kurze, 5 lange Antworten), dialekt (1 Hochdeutsch, 5 starker Dialekt).
@@ -29,6 +30,7 @@ Das Format:
   "name": "",
   "unterzeile": "",
   "gruppe": "",
+  "geschlecht": "",
   "felder": { "kern": "", "vorgeschichte": "", "wesen": "", "sprechweise": "", "beispiele": "", "grenzen": "", "regeln": "", "tabus": "", "ziel": "", "geheimnis": "" },
   "wissen": [ { "titel": "", "text": "", "immer": true } ],
   "personen": [ { "name": "", "rolle": "", "notiz": "" } ],
@@ -60,6 +62,7 @@ The fields:
 - unterzeile: only for my orientation, a few words: work or origin and type, e.g. "Crime and Punishment · murderer with a conscience".
 - felder.kern: who the character is, in a few sentences. felder.vorgeschichte: life so far. felder.wesen: temper, strengths, quirks. felder.sprechweise: words, sentence length, dialect. felder.beispiele: a few typical sentences, one per line (tone, not to be repeated). felder.grenzen: what the character knows and what not. felder.regeln: what always applies. felder.tabus: what must never come up. felder.ziel: what the character wants across the whole novel. felder.geheimnis: what others should not know.
 - gruppe: exactly one id: taeter (psychopaths, killers), narzisst (narcissists, seducers), denker (thinkers, brooders), rebell (rebels, free spirits), held (heroes, good souls), schurke (schemers, villains), komisch (comic, odd ones).
+- geschlecht: gender, w (female), m (male) or x (other).
 - wissen: topics the character knows; titel (keywords separated by commas), text, immer (true: always sent).
 - personen: people the character knows; name, rolle, notiz (how they stand to them).
 - regler: for each slider a stufe from 1 to 5 and exactly five saetze, one per step. Each sentence is a clear instruction about behaviour, addressed as "you". Sliders: zurueck (1 reserved, 5 adoring), frech (1 gentle, 5 cheeky), albern (1 serious, 5 silly), eigen (1 yielding, 5 stubborn), schmollen (1 calm, 5 sulky), laenge (1 short, 5 long answers), dialekt (1 standard, 5 strong dialect).
@@ -70,6 +73,7 @@ The format:
   "name": "",
   "unterzeile": "",
   "gruppe": "",
+  "geschlecht": "",
   "felder": { "kern": "", "vorgeschichte": "", "wesen": "", "sprechweise": "", "beispiele": "", "grenzen": "", "regeln": "", "tabus": "", "ziel": "", "geheimnis": "" },
   "wissen": [ { "titel": "", "text": "", "immer": true } ],
   "personen": [ { "name": "", "rolle": "", "notiz": "" } ],
@@ -140,7 +144,7 @@ export function lese(text) {
 /* Immer alle Schlüssel, auch leere: Das andere Modell liest aus der Kopie, wie die Felder heißen. */
 export function ausgeben(f) {
     return JSON.stringify({
-        name: f.name, unterzeile: f.unterzeile || '', gruppe: f.gruppe || '', felder: Object.fromEntries(FELDER.map((k) => [k, f.felder[k] || ''])),
+        name: f.name, unterzeile: f.unterzeile || '', gruppe: f.gruppe || '', geschlecht: f.geschlecht || '', felder: Object.fromEntries(FELDER.map((k) => [k, f.felder[k] || ''])),
         wissen: f.wissen.length ? f.wissen : [{ titel: '', text: '', immer: true }],
         personen: f.personen.length ? f.personen : [{ name: '', rolle: '', notiz: '' }],
         regler: Object.fromEntries(f.regler.map((r) => [r.key, { stufe: r.stufe, saetze: r.saetze }]))
@@ -151,6 +155,7 @@ export function uebernehmen(f, j) {
     if (txt(j.name)) f.name = txt(j.name);
     if (txt(j.unterzeile)) f.unterzeile = txt(j.unterzeile);
     if (findeGruppe(null, j.gruppe)) f.gruppe = findeGruppe(null, j.gruppe);
+    if (findeGeschlecht(j.geschlecht)) f.geschlecht = findeGeschlecht(j.geschlecht);
     FELDER.forEach((k) => { if (txt(obj(j.felder)[k])) f.felder[k] = txt(obj(j.felder)[k]); });
     [['wissen', ['titel', 'text', 'immer'], 'text'], ['personen', ['name', 'rolle', 'notiz'], 'name']].forEach(([k, felder, voll]) => { const l = liste(j[k], felder, voll); if (l.length) f[k] = l; });
     f.regler.forEach((r) => {

@@ -12,25 +12,37 @@ const lang = () => (Heinz.lang === 'de' ? 'de' : 'en');
 let ui, suche = '', vorschlag = null, laeuft = false, meldung = '';
 export function einrichten(bausteine) { ui = bausteine; }
 
-const passt = (d, f) => { const g = d.einstellungen.gruppe; return !g || (g === G.OHNE_GRUPPE ? !G.gruppeVon(f) : f.gruppe === g); };
+const passt = (d, f) => { const g = d.einstellungen.gruppe, s = d.einstellungen.geschlecht; return (!g || (g === G.OHNE_GRUPPE ? !G.gruppeVon(f) : f.gruppe === g)) && (!s || f.geschlecht === s); };
+const unfertig = (f) => !G.gruppeVon(f) || !f.geschlecht;
 export const filtern = (d, figuren) => figuren.filter((f) => passt(d, f));
 export const sucheText = (f) => (f.name + ' ' + (f.unterzeile || '')).toLowerCase();
 const trifft = (text) => suche.toLowerCase().split(/\s+/).every((w) => text.includes(w));
 export const verborgen = (f) => !trifft(sucheText(f));
 
+const geschlechtOptionen = (gewaehlt) => '<option value="">' + t('ohneAngabe') + '</option>' + G.GESCHLECHTER.map((s) => '<option value="' + s.id + '"' + (s.id === gewaehlt ? ' selected' : '') + '>' + s.zeichen + ' ' + s[lang()] + '</option>').join('');
+
+/* runder Knopf: alle → ♀ → ♂ → (anderes, falls es so eine Figur gibt) → alle */
+export function geschlechtKnopf(d) {
+    const s = G.GESCHLECHTER.find((x) => x.id === d.einstellungen.geschlecht);
+    const titel = t('geschlecht') + ': ' + (s ? s[lang()] : t('alleGruppen'));
+    return '<button class="sz-rund' + (s ? ' an' : '') + '" type="button" id="sz-geschlecht" aria-label="' + titel + '" title="' + titel + '">' + (s ? s.zeichen : '⚥') + '</button>';
+}
+
 export function optionen(d, gewaehlt) {
     return '<option value="">' + t('ohneGruppe') + '</option>' + G.GRUPPEN.map((g) => '<option value="' + g.id + '"' + (g.id === gewaehlt ? ' selected' : '') + '>' + esc(G.gruppenName(d, g.id, lang())) + '</option>').join('');
 }
-export const blattFeld = (d, f) => '<label class="sz-gruppenfeld"><span>' + t('gruppe') + '</span><select class="sel" id="sz-gruppe">' + optionen(d, f.gruppe) + '</select></label>';
+export const blattFeld = (d, f) => '<label class="sz-gruppenfeld"><span>' + t('gruppe') + '</span><select class="sel" id="sz-gruppe">' + optionen(d, f.gruppe) + '</select></label>' +
+    '<label class="sz-gruppenfeld"><span>' + t('geschlecht') + '</span><select class="sel" id="sz-geschlechtwahl">' + geschlechtOptionen(f.geschlecht) + '</select></label>';
 
 /* Kopf der Liste: Suchfeld, Pillen, Umbenennen und Vorschlag */
 export function kopf(d) {
     if (!d.figuren.length) return '';
     const wahl = d.einstellungen.gruppe || '';
-    const pille = (id, name, farbe) => '<button type="button" class="pill sz-klein' + (wahl === id ? ' an' : '') + '" aria-pressed="' + (wahl === id) + '" data-gruppe="' + id + '"' + (farbe ? ' style="--mc:' + farbe + '"' : '') + '>' + (farbe ? '<i></i>' : '') + esc(name) + '</button>';
-    const offen = d.figuren.filter((f) => !G.gruppeVon(f)).length;
+    const pille = (id, name, farbe) => '<button type="button" class="pill sz-klein' + (farbe ? ' sz-gfarbe' : '') + (wahl === id ? ' an' : '') + '" aria-pressed="' + (wahl === id) + '" data-gruppe="' + id + '"' + (farbe ? ' style="--mc:' + farbe + '"' : '') + '>' + esc(name) + '</button>';
+    const offen = d.figuren.filter(unfertig).length;
     return '<input class="sel sz-finden" id="sz-finden" type="search" value="' + esc(suche) + '" placeholder="' + t('finden') + '" aria-label="' + t('finden') + '">' +
-        '<div class="sz-gruppen">' + pille('', t('alleGruppen')) + G.GRUPPEN.map((g) => pille(g.id, G.gruppenName(d, g.id, lang()), g.farbe)).join('') + pille(G.OHNE_GRUPPE, t('ohneGruppe'), G.GRAU) + '</div>' +
+        '<div class="sz-gruppen' + (wahl ? ' gewaehlt' : '') + '">' + G.GRUPPEN.map((g) => pille(g.id, G.gruppenName(d, g.id, lang()), g.farbe)).join('') + '</div>' +
+        '<div class="sz-gruppenrest">' + pille('', t('alleGruppen')) + pille(G.OHNE_GRUPPE, t('ohneGruppe')) + '</div>' +
         (wahl && wahl !== G.OHNE_GRUPPE ? '<button class="pill sz-klein" type="button" data-edit="@gruppe" data-label="' + esc(t('gruppeName')) + '">' + t('umbenennen') + '</button> ' : '') +
         (offen ? '<button class="pill sz-klein" type="button" id="sz-vorschlagen"' + (laeuft ? ' disabled' : '') + '>' + (laeuft ? t('vorschlagLaeuft') : t('vorschlagen', { n: offen })) + '</button>' : '') +
         (meldung ? '<p class="help" id="sz-gruppen-meldung">' + esc(meldung) + '</p>' : '');
@@ -39,7 +51,7 @@ export function kopf(d) {
 /* Kontrollliste statt der Figurenliste, solange ein Vorschlag offen ist; sonst '' */
 export function kontrolle(d) {
     if (!vorschlag) return '';
-    return '<h3 class="caps">' + t('pruefen') + '</h3><small class="help">' + t('pruefenH') + '</small>' + vorschlag.map((v, i) => '<div class="sz-karte"><h3>' + esc(v.name) + '</h3><select class="sel" data-gv="' + i + '" data-gk="gruppe" aria-label="' + t('gruppe') + '">' + optionen(d, v.gruppe) + '</select><input class="sel sz-finden" data-gv="' + i + '" data-gk="unterzeile" value="' + esc(v.unterzeile) + '" aria-label="' + t('unterzeile') + '"></div>').join('') +
+    return '<h3 class="caps">' + t('pruefen') + '</h3><small class="help">' + t('pruefenH') + '</small>' + vorschlag.map((v, i) => '<div class="sz-karte"><h3>' + esc(v.name) + '</h3><select class="sel" data-gv="' + i + '" data-gk="gruppe" aria-label="' + t('gruppe') + '">' + optionen(d, v.gruppe) + '</select><select class="sel sz-finden" data-gv="' + i + '" data-gk="geschlecht" aria-label="' + t('geschlecht') + '">' + geschlechtOptionen(v.geschlecht) + '</select><input class="sel sz-finden" data-gv="' + i + '" data-gk="unterzeile" value="' + esc(v.unterzeile) + '" aria-label="' + t('unterzeile') + '"></div>').join('') +
         '<div><button class="pill acc" type="button" id="sz-gv-ok">' + t('uebernehmen') + '</button> <button class="pill" type="button" id="sz-gv-ab">' + t('abbrechen') + '</button></div>';
 }
 
@@ -51,7 +63,7 @@ export function eingabe(el) {
 }
 
 async function fragen() {
-    const d = M.lesen(), figuren = d.figuren.filter((f) => !G.gruppeVon(f)).slice(0, HOECHSTENS);
+    const d = M.lesen(), figuren = d.figuren.filter(unfertig).slice(0, HOECHSTENS);
     const { vermittler, model } = M.teileModell(M.modellVon(d, 'erzaehler'));
     meldung = ''; laeuft = true; ui.nachziehen();
     try {
@@ -60,7 +72,7 @@ async function fragen() {
         const text = vermittler === 'google' ? await sendenGoogle(P, model, messages, () => {}, signal)
             : await senden(P, d.einstellungen.zdr ? { model, provider: { zdr: true } } : { model }, messages, () => {}, signal);
         const liste = G.lese(d, json(text), figuren);
-        if (!liste.some((v) => v.gruppe)) throw Object.assign(new Error('format'), { art: 'format' });
+        if (!liste.some((v) => v.gruppe || v.geschlecht)) throw Object.assign(new Error('format'), { art: 'format' });
         vorschlag = liste;
     } catch (e) { meldung = t('f_' + e.art) === 'f_' + e.art ? t('f_dienst', { e: e.message }) : t('f_' + e.art, { e: e.message }); }
     laeuft = false;
@@ -70,11 +82,13 @@ async function fragen() {
 /* Klicks; true, wenn erledigt */
 export async function klick(b) {
     if (b.dataset.gruppe !== undefined) { if (await ui.schreiben((d) => { d.einstellungen.gruppe = b.dataset.gruppe; })) ui.nachziehen(); }
-    else if (b.id === 'sz-vorschlagen') await fragen();
+    else if (b.id === 'sz-geschlecht') {
+        if (await ui.schreiben((d) => { const folge = ['', 'w', 'm'].concat(d.figuren.some((f) => f.geschlecht === 'x') ? ['x'] : []); d.einstellungen.geschlecht = folge[(folge.indexOf(d.einstellungen.geschlecht || '') + 1) % folge.length]; })) ui.nachziehen();
+    } else if (b.id === 'sz-vorschlagen') await fragen();
     else if (b.id === 'sz-gv-ab') { vorschlag = null; ui.nachziehen(); }
     else if (b.id === 'sz-gv-ok') {
         const liste = vorschlag;
-        if (await ui.schreiben((d) => { liste.forEach((v) => { const f = M.finde(d, v.id); if (!f) return; if (v.gruppe) f.gruppe = v.gruppe; if (v.unterzeile.trim()) f.unterzeile = v.unterzeile.trim(); }); })) { vorschlag = null; ui.nachziehen(); window.scrollTo(0, 0); }
+        if (await ui.schreiben((d) => { liste.forEach((v) => { const f = M.finde(d, v.id); if (!f) return; if (v.gruppe) f.gruppe = v.gruppe; if (v.geschlecht) f.geschlecht = v.geschlecht; if (v.unterzeile.trim()) f.unterzeile = v.unterzeile.trim(); }); })) { vorschlag = null; ui.nachziehen(); window.scrollTo(0, 0); }
     } else return false;
     return true;
 }

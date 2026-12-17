@@ -787,7 +787,7 @@ Vorbereitung: `git pull`, `bash start.sh`.
 - PC21 (Einkaufsliste „Alle auswählen“): Picco-Seite, Reiter Einkaufsliste mit einigen Einträgen. Über der Liste steht „Alle auswählen“. Antippen hakt alle ab, nochmal antippen nimmt alle Haken weg; sind nur einige abgehakt, zeigt das Kästchen einen Strich. Danach „Abgehakte entfernen“ leert die Liste. Bei leerer Liste ist das Kästchen weg.
 
 ## Szenenwerkstatt (Strang AIUIheinz-Szenenwerkstatt, 17.12.2026, nur simuliert getestet)
-- SW1 (Figur anlegen): Im Hub „Werkzeuge“, nach unten wischen, „Szenenwerkstatt“, „Neue Figur“, Karte „Kern“ antippen, Satz schreiben, „Speichern“. Erwartet: „Gespeichert ✓“ an der Karte; nach Zurück-Geste steht die Figur mit dem Satz in der Liste.
+- SW1 (Figur anlegen): Im Hub „Werkzeuge“, nach unten wischen, „Szenenwerkstatt“, runder Knopf oben rechts („Neue Figur“), Karte „Kern“ antippen, Satz schreiben, „Speichern“. Erwartet: „Gespeichert ✓“ an der Karte; nach Zurück-Geste steht die Figur mit dem Satz in der Liste.
 - SW2 (Regler): Reiter „Regler“, einen Regler ziehen. Erwartet: Stufe zählt mit, die Seite scrollt beim Wischen neben dem Regler normal.
 - SW3 (Modell): Reiter „Modelle“, „Modellliste laden“, Standardmodell wählen. Erwartet: die Kennung steht in der Karte.
 - SW4 (Figur als Text): Figur öffnen, unter „Figur als Text (JSON)“ „Anweisung kopieren“, in Claude oder Gemini einfügen, Figur erzählen, „fertig“, den JSON-Block kopieren, „Aus Zwischenablage einfügen“, „Übernehmen“ zweimal tippen. Erwartet: „Übernommen.“, Name, Karten und Regler sind gefüllt. „Person kopieren“ meldet „Kopiert, … Zeichen“.
