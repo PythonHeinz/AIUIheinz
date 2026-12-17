@@ -159,7 +159,7 @@ class SzenenwerkstattTests(unittest.TestCase):
         self.assertIn('2 scenes', self.pg.inner_text('#sz-szene-weg')); self.assertEqual(len(self.daten()['szenen']), 7)
         self.pg.click('#sz-szene-weg'); self.pg.wait_for_selector('.sz-nr')
         self.assertEqual(sorted(z['id'] for z in self.daten()['szenen']), ['a', 'a3', 'frei', 'x', 'z1'])
-        self.pg.evaluate("location.hash = 'stuecke'"); self.pg.click('.sz-frage'); self.pg.wait_for_selector('.sz-grafik')
+        self.pg.evaluate("location.hash = 'stuecke'"); self.pg.click('[data-seite=einstellungen]'); self.pg.click('a[href="#hilfe"]'); self.pg.wait_for_selector('.sz-grafik')
         self.assertEqual(self.pg.locator('.sz-grafik').count(), 2); self.assertLessEqual(self.pg.evaluate('document.documentElement.scrollWidth'), 426)
         self.pg.click('#lang-btn'); self.pg.wait_for_selector('.sz-hilfetext:has-text("Die Bausteine")')
 
@@ -285,6 +285,35 @@ class SzenenwerkstattTests(unittest.TestCase):
             a, b = (open(os.path.join(wurzel, w, 'mod', f + '.js'), encoding='utf-8').read() for w in ('docheinz', 'szenenwerkstatt'))
             ohne = lambda s: s.split('\n', 1)[1] if s.startswith('/* KOPIE') else s
             self.assertEqual(ohne(a), ohne(b), f)
+
+    def test_backup_of_chosen_pieces_and_restore_without_deleting(self):
+        self.auf()
+        self.pg.evaluate("""async () => { const M = await import('/tools/szenenwerkstatt/mod/daten.js'), P = (await import('/lib/providers.js')).HeinzProviders; P.setKey('openrouter', 'test-schluessel');
+            await M.aendern((d) => { const [a, b, c] = ['Anna', 'Ben', 'Cora'].map((n) => M.neueFigur('Testfigur ' + n)); d.figuren.push(a, b, c);
+                const st = M.neuesStueck('Erstes'), zw = M.neuesStueck('Zweites'); st.besetzung = [a.id, b.id]; zw.besetzung = [c.id]; d.stuecke.push(st, zw);
+                d.szenen.push(Object.assign(M.neueSzene(a.id, b.id), { id: 'x', stueck: st.id, titel: 'Alt' })); }); }""")
+        self.pg.evaluate("location.hash = 'einstellungen'"); self.pg.check('input[value=auswahl]'); self.assertTrue(self.pg.is_disabled('#sz-sichern'))
+        self.pg.check('.sz-wahlliste label:has-text("Erstes") input')
+        with self.pg.expect_download() as dl:
+            self.pg.click('#sz-sichern')
+        self.assertEqual(dl.value.suggested_filename, 'Erstes.json')
+        with open(dl.value.path(), encoding='utf-8') as f:
+            text = f.read()
+        x = json.loads(text)
+        self.assertEqual(([s['name'] for s in x['stuecke']], len(x['szenen']), sorted(f['name'] for f in x['figuren'])), (['Erstes'], 1, ['Testfigur Anna', 'Testfigur Ben']))
+        self.assertNotIn('test-schluessel', text); self.assertNotIn('einstellungen', x)
+        # Szene ändern, eine zweite fehlt: erst behalten, dann ersetzen
+        x['szenen'][0]['titel'] = 'Aus der Datei'; x['szenen'].append(dict(x['szenen'][0], id='y', titel='Neu'))
+        datei = {'name': 's.json', 'mimeType': 'application/json', 'buffer': json.dumps(x).encode()}
+        titel = lambda: sorted(s['titel'] for s in self.daten()['szenen'])
+        self.pg.set_input_files('#sz-sichdatei', datei); self.pg.click('[data-ein=behalten]'); self.pg.wait_for_selector('[data-ein]', state='detached')
+        self.assertEqual(titel(), ['Alt', 'Neu'])
+        self.pg.set_input_files('#sz-sichdatei', datei); self.pg.click('[data-ein=ersetzen]'); self.pg.click('[data-ein=ersetzen]'); self.pg.wait_for_selector('[data-ein]', state='detached')
+        self.assertEqual((titel(), len(self.daten()['figuren']), len(self.daten()['stuecke'])), (['Aus der Datei', 'Neu'], 3, 2))
+        for kaputt in (b'kein json', json.dumps(dict(x, figuren=[{'id': '"><img>'}])).encode()):
+            self.pg.set_input_files('#sz-sichdatei', dict(datei, buffer=kaputt)); self.pg.wait_for_selector('#sz-inhalt:has-text("keine Sicherungsdatei"), #sz-inhalt:has-text("not a backup file")')
+            self.assertEqual(self.pg.locator('[data-ein]').count(), 0)
+        self.assertLessEqual(self.pg.evaluate('document.documentElement.scrollWidth'), 426)
 
     def test_export_tidies_text_and_every_format_is_well_formed(self):
         import base64, io, zipfile, xml.dom.minidom

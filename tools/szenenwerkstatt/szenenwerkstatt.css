@@ -80,7 +80,6 @@
 .sz-gruppenfeld select { flex: 1; min-width: 0; }
 .sz-karte select.sel { width: 100%; }
 .sz-figur[hidden] { display: none; }
-.sz-frage { display: grid; place-items: center; width: 36px; height: 36px; margin-left: auto; border: 1px solid var(--ol); border-radius: 99px; color: var(--txt); text-decoration: none; font-weight: 700; }
 .sz-hilfetext { line-height: 1.55; font-size: .92rem; }
 .sz-hilfetext ul, .sz-hilfetext ol { padding-left: 20px; }
 .sz-hilfetext li { margin-bottom: 6px; }
@@ -122,9 +121,9 @@
 .sz-temp .sel { flex: 0 1 60%; min-width: 0; }
 /* Hauptrubriken als Register: die offene Seite hängt mit dem Inhalt zusammen */
 #sz-haupt.sz-register { flex-wrap: nowrap; align-items: flex-end; gap: 4px; border-bottom: 1px solid var(--ol); }
-#sz-haupt.sz-register button { margin-bottom: -1px; padding: 10px 16px; border: 1px solid var(--line); border-bottom-color: var(--ol); border-radius: 12px 12px 0 0; background: none; color: var(--sub); font-size: .9rem; }
+#sz-haupt.sz-register button { flex: 1 1 auto; min-width: 0; white-space: nowrap; margin-bottom: -1px; padding: 10px 6px; border: 1px solid var(--line); border-bottom-color: var(--ol); border-radius: 12px 12px 0 0; background: none; color: var(--sub); font-size: .9rem; }
 #sz-haupt.sz-register button.an { border-color: var(--ol); border-top: 3px solid var(--pri); border-bottom-color: var(--bg); background: var(--bg); color: var(--txt); font-weight: 700; }
-#sz-haupt.sz-register .sz-frage { align-self: center; margin-bottom: 4px; }
+.sz-wahlliste { padding-left: 24px; }
 /* Regiezeile: Adressat, Einwerfen, Erzähler */
 .sz-leiste .sz-zeile select { min-width: 0; }
 #sz-erzaehler { flex: none; }

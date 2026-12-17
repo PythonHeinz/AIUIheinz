@@ -36,7 +36,7 @@ Für Romanszenen. Die Figuren kennen nur ihren eigenen Bogen und das, was in der
 8. „Szene beenden“: Der Erzähler (eigenes Modell unter „Modelle“, sonst Standard) schreibt, was sich geändert hat, was jede Figur mitnimmt, und zwei Wege, wie es weitergeht. Alles ist antippbar zum Korrigieren.
 9. „Diesen Weg spielen“ legt die nächste Szene an; der andere Weg bleibt liegen. Das Stück zeigt immer eine Fassung als Inhaltsverzeichnis (Kapitel 1, 2, 3 …). Hat eine Stelle mehrere Wege, wechselst du rechts mit A / B; gestrichelt heißt noch nicht gespielt. Jede Figur kennt nur, was in ihrer Linie passiert ist, auch wenn sie in mehreren Stücken mitspielt.
 10. „Skript des Stücks bis hier kopieren“ (im Dialog einer Fortsetzung) gibt alle Szenen von der ersten bis zu dieser nacheinander aus, ohne die anderen Zweige.
-11. Der Knopf „?“ oben rechts öffnet „So funktioniert’s“ mit zwei Grafiken.
+11. Im Register „Einstellungen“ findest du „So funktioniert’s“ mit zwei Grafiken, außerdem die Sicherung.
 
 Aufbau: Figuren bilden einen gemeinsamen Pool. Ein Stück ist dein Buch (Besetzung und Szenen), eine Szene ein Kapitel. Szenen tragen Nummern: Die Zahl ist das Kapitel, der Buchstabe zeigt den an dieser Stelle gewählten Weg (3A). Jede beendete Szene kann sich wieder in zwei Wege teilen. Die Zeile über einer Szene (1 → 2B) führt zu den Vorgängern. Spielst du beide Wege, entstehen zwei Fassungen mit gemeinsamem Anfang. „Weg öffnen“ springt zu einer schon gespielten Szene, „Folgen kopieren“ gibt die Änderung und beide Wege als Notiz aus. „Folgen neu schreiben“ (zweimal tippen) ersetzt die Folgen; gespielte Wege behalten ihren Text.
 
@@ -90,3 +90,5 @@ Wiederholt eine Figur eine Geste fast wortgleich, streicht der Code sie aus dem 
 „Weiter“ nennt die Figur, die als Nächste antwortet. Sonst wechseln beide ab; ist eine Regie an eine Figur gerichtet oder nennt Regie oder Erzähler nur eine von beiden, beginnt diese. Mit „⇄“ daneben tauschst du.
 
 Eine Runde sind zwei Beiträge. Willst du erst lesen, was eine Figur tut, und dann die andere lenken, wähle statt der Runden „1 Antwort“.
+
+**Sichern und einspielen:** Unter „Einstellungen“ sicherst du „Alles“ oder „Ausgewählte Stücke“ (mit ihren Szenen und Figuren) als JSON-Datei. API-Schlüssel und Modelleinstellungen sind nicht dabei. Beim Einspielen siehst du zuerst, was neu und was schon vorhanden ist; dann behältst du deine Fassung oder ersetzt sie durch die aus der Datei (zweimal tippen). Gelöscht wird nichts.

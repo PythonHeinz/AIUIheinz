@@ -8,6 +8,7 @@ import { merkeWeg } from '../mod/folgen.js';
 import * as Z from './szenen.js';
 import { hilfe } from './hilfe.js';
 import * as Gr from './gruppen.js';
+import * as Es from './einstellungen.js';
 import { gruppenName } from '../mod/gruppen.js';
 import { HeinzStore } from '../../../lib/store.js';
 import { HeinzProviders as P } from '../../../lib/providers.js';
@@ -27,7 +28,7 @@ function ort() {
     if (seite === 'figur' && M.finde(M.lesen(), id)) return { seite, id, reiter: REITER.includes(reiter) ? reiter : 'tFigur' };
     if ((seite === 'szene' || seite === 'dialog') && M.lesen().szenen.some((s) => s.id === id)) return { seite, id };
     if (seite === 'stueck' && M.lesen().stuecke.some((s) => s.id === id)) return { seite, id };
-    return { seite: ['modelle', 'figuren', 'hilfe'].includes(seite) ? seite : 'stuecke' };
+    return { seite: ['modelle', 'figuren', 'einstellungen', 'hilfe'].includes(seite) ? seite : 'stuecke' };
 }
 /* Wurzel eines Feldes: die gezeigte Figur, sonst die Einstellungen */
 const objekt = (d, seite, id) => (seite === 'figur' ? M.finde(d, id) : seite === 'szene' || seite === 'dialog' ? d.szenen.find((s) => s.id === id) : d.einstellungen);
@@ -122,15 +123,15 @@ function male() {
         $('sz-haupt').innerHTML = '<a class="pill" href="#stueck/' + esc(s.stueck) + '">‹ ' + esc(stueck(d, s.stueck).name) + '</a>' + (dia ? '<a class="pill sz-rechts" href="#szene/' + esc(s.id) + '">' + t('vorbereiten') + '</a>' : '');
         $('sz-inhalt').innerHTML = dia ? Z.dialog(d, s) : Z.vorbereiten(d, s);
     } else if (o.seite === 'hilfe') {
-        $('sz-haupt').innerHTML = '<a class="pill" href="#stuecke">‹ ' + t('tStuecke') + '</a><b class="sz-wer">' + t('hilfeT') + '</b>';
+        $('sz-haupt').innerHTML = '<a class="pill" href="#einstellungen">‹ ' + t('tEinstellungen') + '</a><b class="sz-wer">' + t('hilfeT') + '</b>';
         $('sz-inhalt').innerHTML = hilfe(Heinz.lang === 'de' ? 'de' : 'en');
     } else if (o.seite === 'stueck') {
         $('sz-haupt').innerHTML = '<a class="pill" href="#stuecke">‹ ' + t('tStuecke') + '</a><b class="sz-wer">' + esc(stueck(d, o.id).name) + '</b>';
         $('sz-inhalt').innerHTML = Z.stueckSeite(d, stueck(d, o.id));
     } else {
         $('sz-haupt').classList.add('sz-register');
-        $('sz-haupt').innerHTML = [['stuecke', 'tStuecke'], ['figuren', 'tFiguren'], ['modelle', 'tModelle']].map(([s, k]) => '<button type="button" role="tab" aria-selected="' + (s === o.seite) + '" class="' + (s === o.seite ? 'an' : '') + '" data-seite="' + s + '">' + t(k) + '</button>').join('') + '<a class="sz-frage" href="#hilfe" aria-label="' + t('hilfeT') + '">?</a>';
-        $('sz-inhalt').innerHTML = o.seite === 'modelle' ? modelleSeite(d) : o.seite === 'figuren' ? liste(d) : Z.stuecke(d);
+        $('sz-haupt').innerHTML = [['stuecke', 'tStuecke'], ['figuren', 'tFiguren'], ['modelle', 'tModelle'], ['einstellungen', 'tEinstellungen']].map(([s, k]) => '<button type="button" role="tab" aria-selected="' + (s === o.seite) + '" class="' + (s === o.seite ? 'an' : '') + '" data-seite="' + s + '">' + t(k) + '</button>').join('');
+        $('sz-inhalt').innerHTML = o.seite === 'modelle' ? modelleSeite(d) : o.seite === 'einstellungen' ? Es.seite(d) : o.seite === 'figuren' ? liste(d) : Z.stuecke(d);
     }
     Heinz.syncRanges($('sz-inhalt'));
 }
@@ -241,6 +242,7 @@ document.querySelector('.sz').addEventListener('click', async (e) => {
     else if (b.id === 'sz-zu-stueck') blattAuf({ figur: o.id }, t('zuStueck'));
     else if (b.dataset.ausStueck) { await schreiben((d) => { const s = stueck(d, b.dataset.ausStueck); s.besetzung = s.besetzung.filter((x) => x !== o.id); }); nachziehen(); }
     else if (await Gr.klick(b)) return;
+    else if (await Es.klick(b)) return;
     else if (await Z.klick(b, o, e)) return;
     else if (b.dataset.seite) { history.replaceState(null, '', '#' + b.dataset.seite); male(); }
     else if (b.dataset.reiter) { history.replaceState(null, '', '#figur/' + o.id + '/' + b.dataset.reiter); male(); }
@@ -293,6 +295,7 @@ async function feld(e) {
     if (el.id === 'sz-filter') { if (await schreiben((d) => { d.einstellungen.stueck = el.value; })) nachziehen(); return; }
     if (el.id === 'sz-an') return Z.adressatGewaehlt();
     if (Gr.eingabe(el)) return;
+    if (await Es.eingabe(el)) return;
     if (el.id === 'sz-fremd') { const o = ort(); await schreiben((d) => { objekt(d, o.seite, o.id).fremd = el.checked; }); return; }
     if (el.id === 'sz-geschlechtwahl') { const id = ort().id; await schreiben((d) => { M.finde(d, id).geschlecht = el.value; }); nachziehen(); return; }
     if (el.id === 'sz-gruppe') { const id = ort().id; await schreiben((d) => { M.finde(d, id).gruppe = el.value; }); nachziehen(); return; }
@@ -321,6 +324,7 @@ $('sz-inhalt').addEventListener('change', (e) => { if (e.target.type !== 'range'
 const hinweis = () => (P.onlineAllowed() && P.getKey(M.teileModell(M.lesen().einstellungen.modell).vermittler) && M.lesen().einstellungen.modell ? '' : '<div class="notice warn"><span>' + t('nichtBereit') + ' <a href="#modelle">' + t('tModelle') + '</a></span></div>');
 Z.einrichten({ lese, nachziehen, schreiben, sicher, oeffnen, hinweis });
 Gr.einrichten({ nachziehen, schreiben });
+Es.einrichten({ nachziehen, schreiben, sicher });
 Heinz.header({ sub: { en: 'Scene workshop', de: 'Szenenwerkstatt' }, back: '/' });
 await HeinzStore.open();
 Heinz.onLang(male);

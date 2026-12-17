@@ -2690,3 +2690,4 @@ Nachtrag 16.12.2026 (Handytest Bild 3): Der Prompt steht nicht mehr unter dem Bi
 - Nach Regie oder Einschub antwortet zuerst, wer angesprochen ist (Code: Adressat oder einziger genannter Name); „Weiter“ nennt die Figur, „⇄“ tauscht. Nur simuliert.
 - Bei „Weiter“ zusätzlich „1 Antwort“ (Wert 0 bei den Runden): nur eine Figur spricht, dann kann die andere gelenkt werden. Nur simuliert.
 - Export als Drehbuch: gemeinsame Aufbereitung (`mod/aufbereiten.js`), eigene Schreiber für EPUB/PDF (`mod/seiten.js`) und Word (`mod/word.js`), Stil modern/Drehbuch. Die Kopien von markdown, epub-schreiben und docx-schreiben in der Szenenwerkstatt sind entfernt. Keine eingebettete Schrift. Nur simuliert, PDF und Word (LibreOffice) im Container angesehen.
+- Register „Einstellungen“ mit Sicherung (alles oder gewählte Stücke), Einspielen ohne Löschen, Hilfe und Info; der Hilfe-Knopf in der Registerzeile entfällt. Expertenmodus nur vorgemerkt. Nur simuliert.
