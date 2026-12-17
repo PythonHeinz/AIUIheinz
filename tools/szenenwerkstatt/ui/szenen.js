@@ -46,6 +46,7 @@ function dateiHtml(d, s) {
     const haken = (id, an, text) => '<label><input type="checkbox" id="' + id + '"' + (an ? ' checked' : '') + '> ' + t(text) + '</label>';
     return '<h3 class="caps">' + t('dateiT') + '</h3><div class="sz-kopie">' +
         (weg ? '<select class="sel" id="sz-umfang" aria-label="' + t('umfang') + '"><option value="weg">' + t('umfangWeg') + '</option><option value="szene"' + (e.umfang === 'szene' ? ' selected' : '') + '>' + t('umfangSzene') + '</option></select>' : '') +
+        '<select class="sel" id="sz-stil" aria-label="' + t('stil') + '"><option value="modern">' + t('stilModern') + '</option><option value="drehbuch"' + (e.stil === 'drehbuch' ? ' selected' : '') + '>' + t('stilDrehbuch') + '</option></select>' +
         haken('sz-miterzaehler', e.mitErzaehler !== false, 'mitErzaehler') + haken('sz-mitmodelle', e.mitModelle, 'mitModelle') + '<div class="sz-formate">' +
         ['epub', 'docx', 'pdf', 'md'].map((a) => '<button class="pill sz-klein" type="button" data-datei="' + a + '">' + { epub: 'EPUB', docx: 'Word', pdf: 'PDF', md: 'Markdown' }[a] + '</button>').join('') + '</div></div>';
 }
@@ -65,7 +66,7 @@ async function alsDatei(id, art) {
     const d = M.lesen(), s = holeSzene(d, id), e = d.einstellungen;
     const szenen = e.umfang === 'szene' ? [s] : F.linie(d, s).concat(s);
     try {
-        const x = await A.datei(A.manuskript(d, szenen, { anfuehrung: e.anfuehrung, regie: e.mitRegie, erzaehler: e.mitErzaehler !== false, modelle: e.mitModelle }), art);
+        const x = await A.datei(A.manuskript(d, szenen, { anfuehrung: e.anfuehrung, regie: e.mitRegie, erzaehler: e.mitErzaehler !== false, modelle: e.mitModelle, stil: e.stil }), art);
         if (x.html) drucken(x.html); else speichern(x.blob, x.name);
         $('sz-meldung').textContent = x.html ? t('dateiDruck') : t('dateiDa', { f: x.name });
     } catch (er) { $('sz-meldung').textContent = t('dateiFehler', { e: er.message }); }

@@ -297,6 +297,7 @@ async function feld(e) {
     if (el.id === 'sz-geschlechtwahl') { const id = ort().id; await schreiben((d) => { M.finde(d, id).geschlecht = el.value; }); nachziehen(); return; }
     if (el.id === 'sz-gruppe') { const id = ort().id; await schreiben((d) => { M.finde(d, id).gruppe = el.value; }); nachziehen(); return; }
     if (ort().seite === 'stueck' && await Z.tarnFeld(el, ort().id)) return;
+    if (el.id === 'sz-stil') { await schreiben((d) => { d.einstellungen.stil = el.value; }); return; }
     if (el.id === 'sz-umfang' || el.id === 'sz-miterzaehler' || el.id === 'sz-mitmodelle') { await schreiben((d) => { if (el.id === 'sz-umfang') d.einstellungen.umfang = el.value; else d.einstellungen[el.id === 'sz-miterzaehler' ? 'mitErzaehler' : 'mitModelle'] = el.checked; }); return; }
     if (el.id === 'sz-aufnehmen') { await schreiben((d) => { M.besetze(d, ort().id, el.value); }); nachziehen(); return; }
     if (el.id === 'sz-vermittler') { vermittler = el.value; modelle = []; ladeStand = ''; nachziehen(); return; }

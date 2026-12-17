@@ -259,7 +259,7 @@ class SzenenwerkstattTests(unittest.TestCase):
             n({ id: 'y', eltern: 'x', zweig: 0, titel: 'Im Wald', beitraege: [{ wer: 'b', text: '# Still <b>hier</b>.', modell: 'test/m' }] }); }); }""")
         self.pg.evaluate("location.hash = 'dialog/y'"); self.pg.wait_for_selector('[data-datei="epub"]')
         md = self.pg.evaluate("""async () => { const M = await import('/tools/szenenwerkstatt/mod/daten.js'), A = await import('/tools/szenenwerkstatt/mod/ausgabe.js'); const d = M.lesen(); return A.manuskript(d, d.szenen, { erzaehler: true, regie: true }).md; }""")
-        for teil in ('# Testbuch', '## Kapitel 1: Am Tor', '## Kapitel 2A: Im Wald', '> Sie gingen fort.', '**Testfigur Anna:** *(winkt)* Wer *(da)* ?', 'Regie: Regen.', '\\# Still \\<b\\>hier'):
+        for teil in ('# Testbuch', '## Kapitel 1: Am Tor', '## Kapitel 2A: Im Wald', '> Sie gingen fort.', '**TESTFIGUR ANNA**  \n*(winkt)*  \nWer *da*?', '> *Regie: Regen.*', '\n\n---\n\n', '\\# Still \\<b\\>hier'):
             self.assertIn(teil, md)
         self.assertNotIn('Nicht gewählt', md); self.assertNotIn('test/m', md)
         for art, kennung in (('epub', b'application/epub+zip'), ('docx', b'word/document.xml'), ('md', b'# Testbuch')):
@@ -281,10 +281,40 @@ class SzenenwerkstattTests(unittest.TestCase):
     def test_copied_writers_match_docheinz(self):
         import os
         wurzel = os.path.join(os.path.dirname(__file__), '..', 'tools')
-        for f in ('zip', 'text', 'markdown', 'epub-schreiben', 'docx-schreiben'):
+        for f in ('zip', 'text'):
             a, b = (open(os.path.join(wurzel, w, 'mod', f + '.js'), encoding='utf-8').read() for w in ('docheinz', 'szenenwerkstatt'))
             ohne = lambda s: s.split('\n', 1)[1] if s.startswith('/* KOPIE') else s
             self.assertEqual(ohne(a), ohne(b), f)
+
+    def test_export_tidies_text_and_every_format_is_well_formed(self):
+        import base64, io, zipfile, xml.dom.minidom
+        self.auf()
+        aus = self.pg.evaluate("""async () => { const M = await import('/tools/szenenwerkstatt/mod/daten.js'), A = await import('/tools/szenenwerkstatt/mod/ausgabe.js');
+            const d = M.angleichen({ figuren: [M.neueFigur('Testfigur Anna'), M.neueFigur('Testfigur Ben')] }), st = M.neuesStueck('Probe "A&B"'); d.stuecke.push(st); const [a, b] = d.figuren.map((f) => f.id);
+            const s = Object.assign(M.neueSzene(a, b), { id: 'x', stueck: st.id, lage: 'Nacht  am <Tor>.', beitraege: [{ wer: 'a', text: '*steht  auf* () Er rief "Halt! *wartet* Sofort." und ging.' }, { wer: 'b', text: 'Nein!" sagte er.' }, { wer: 'regie', text: 'Lüg.', an: 'b' }] }); d.szenen.push(s);
+            const b64 = async (x) => { let t = ''; new Uint8Array(await x.arrayBuffer()).forEach((c) => { t += String.fromCharCode(c); }); return btoa(t); };
+            const m = A.manuskript(d, [s], { regie: true, erzaehler: true }), dr = A.manuskript(d, [s], { anfuehrung: true, stil: 'drehbuch' });
+            return { md: m.md, dr: dr.md, epub: await b64((await A.datei(m, 'epub')).blob), docx: await b64((await A.datei(dr, 'docx')).blob), pdf: (await A.datei(dr, 'pdf')).html, modern: (await A.datei(m, 'pdf')).html }; }""")
+        self.assertIn('*(steht auf)*  \nEr rief „Halt! *(wartet)* Sofort.“ und ging.', aus['md'])
+        self.assertIn('„Nein!“ sagte er.', aus['md']); self.assertIn('> *Regie (nur Testfigur Ben): Lüg.*', aus['md']); self.assertNotIn('()', aus['md'])
+        self.assertIn('„Er rief ‚Halt!‘“ *(wartet)* „‚Sofort.‘ und ging.“', aus['dr'])
+        for art in ('epub', 'docx'):
+            z = zipfile.ZipFile(io.BytesIO(base64.b64decode(aus[art])))
+            self.assertIsNone(z.testzip())
+            for n in z.namelist():
+                if n.endswith(('.xml', '.xhtml', '.opf', '.ncx', '.rels')):
+                    xml.dom.minidom.parseString(z.read(n))
+            if art == 'epub':
+                self.assertEqual(z.namelist()[0], 'mimetype'); self.assertIn('OEBPS/chapter_01.xhtml', z.namelist())
+                css = z.read('OEBPS/style.css').decode()
+                self.assertIn('#EFEFEF', css); self.assertNotRegex(css, r'[0-9](px|pt)\b'); self.assertNotIn('font-family', css)
+                self.assertIn('[Nur für: Testfigur Ben]', z.read('OEBPS/chapter_01.xhtml').decode())
+            else:
+                doc, stile = z.read('word/document.xml').decode(), z.read('word/styles.xml').decode()
+                for v in ('Heading1', 'Rollenname', 'Dialog', 'Erzaehler', 'Klammer'):
+                    self.assertIn('w:val="%s"' % v, doc); self.assertIn('w:styleId="%s"' % v, stile)
+                self.assertIn('Courier New', stile); self.assertNotIn('txbx', doc); self.assertIn('NUMPAGES', z.read('word/footer1.xml').decode())
+        self.assertIn('counter(pages)', aus['pdf']); self.assertIn('Courier Prime', aus['pdf']); self.assertNotIn('Courier', aus['modern']); self.assertIn('print-color-adjust:exact', aus['pdf'])
 
     def test_every_figure_gets_style_rules_and_its_used_gestures(self):
         self.auf()
