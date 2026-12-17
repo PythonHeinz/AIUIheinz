@@ -26,15 +26,16 @@ Für Romanszenen. Die Figuren kennen nur ihren eigenen Bogen und das, was in der
 
 ## Schritte
 
-1. Öffne `Hub › Werkzeuge › Szenenwerkstatt`. Unter „Figuren“ legst du mit „Neue Figur“ Figuren an. Mit „Anweisung kopieren“ kann dir ein anderes Modell beim Ausfüllen helfen; „Person kopieren“ gibt die Figur als Text aus.
-2. „Neues Stück“ fasst die Figuren einer Geschichte zusammen. Die Zuordnung steht im Figurenblatt unter „Stück“.
-3. Reiter „Szenen“, „Neue Szene“. Wähle Figur A und B, auch aus verschiedenen Stücken. Trage Ort, Zeit und Ausgangslage ein, je Figur „Will heute“ (nur diese Figur weiß es). Unter „Beitragslänge“ kannst du für die Szene kurz, mittel oder lang vorgeben; das geht dann vor dem Regler „Länge“ der Figuren. Unter „Modelle“ und im Figurenblatt unter „Modell“ stellst du die Temperatur ein.
+1. Öffne `Hub › Werkzeuge › Szenenwerkstatt`. Unter „Figuren“ legst du mit „Neue Figur“ Figuren an; sie bilden den gemeinsamen Pool. Mit „Anweisung kopieren“ kann dir ein anderes Modell beim Ausfüllen helfen; „Person kopieren“ gibt die Figur als Text aus. „Als neue Figur kopieren“ legt eine Abwandlung an, etwa dieselbe Person zehn Jahre älter.
+2. Unter „Stücke“ mit „Neues Stück“ eine Geschichte anlegen. Mit „Figur aufnehmen“ stellst du die Besetzung zusammen. Eine Figur kann in mehreren Stücken mitspielen.
+3. Im Stück auf „Neue Szene“. Unter „Folgt auf“ wählst du die vorangehende Szene oder „neuer Anfang“. Wähle Figur A und B (wer nicht zur Besetzung gehört, wird dabei aufgenommen). Trage Ort, Zeit und Ausgangslage ein, je Figur „Will heute“ (nur diese Figur weiß es). Unter „Beitragslänge“ kannst du für die Szene kurz, mittel oder lang vorgeben; das geht dann vor dem Regler „Länge“ der Figuren. Unter „Modelle“ und im Figurenblatt unter „Modell“ stellst du die Temperatur ein.
 4. „Dialog öffnen“, dann „Dialog starten“ (danach heißt der Knopf „Weiter“). Die Regie ist freiwillig. Eine Runde heißt: beide sprechen einmal. Die Zahl der Runden wählst du daneben. „Halt“ bricht ab, der angefangene Beitrag wird verworfen.
 5. Regie: Tippe auf das Regiefeld, schreibe im großen Blatt, was geschieht, tippe „Übernehmen“, wähle „an beide“ oder nur eine Figur und tippe „Einwerfen“, dann „Weiter“. „Weiter“ nimmt einen Text, der noch im Feld steht, selbst mit.
 6. Tippe auf einen Beitrag: „Bearbeiten“, „Neu erzeugen“, „Kopieren“ oder „Entfernen“ (zweimal tippen).
 7. „Als Skript kopieren“ beginnt mit einem Kopf (Titel, Ort, Zeit, Modell je Figur) und setzt Namen und Absätze davor, Handlungen in Klammern. Mit Haken „mit Regie“ stehen auch deine Einwürfe an ihrer Stelle in eckigen Klammern. Die Sätze bleiben wortgleich.
 8. „Szene beenden“: Der Erzähler (eigenes Modell unter „Modelle“, sonst Standard) schreibt, was sich geändert hat, was jede Figur mitnimmt, und zwei Wege, wie es weitergeht. Alles ist antippbar zum Korrigieren.
-9. „Diesen Weg spielen“ legt die nächste Szene an; der andere Weg bleibt liegen. Die Szenenliste zeigt die Fortsetzungen eingerückt. Jede Figur kennt nur, was in ihrer Linie passiert ist.
+9. „Diesen Weg spielen“ legt die nächste Szene an; der andere Weg bleibt liegen. Im Stück stehen die Szenen in Reihenfolge, Fortsetzungen eingerückt. Jede Figur kennt nur, was in ihrer Linie passiert ist, auch wenn sie in mehreren Stücken mitspielt.
+10. „Weg bis hier kopieren“ (im Dialog einer Fortsetzung) gibt alle Szenen dieser Linie nacheinander als Skript aus.
 
 ## Woran du erkennst, dass es geklappt hat
 

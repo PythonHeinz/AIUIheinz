@@ -1,4 +1,4 @@
-/* tools/szenenwerkstatt/ui/szenen.js – Szenenliste, Vorbereitung (#szene/<id>) und Dialog (#dialog/<id>). Die gemeinsamen Bausteine
+/* tools/szenenwerkstatt/ui/szenen.js – Stücke, Szenen eines Stücks, Vorbereitung (#szene/<id>) und Dialog (#dialog/<id>). Die gemeinsamen Bausteine
  * (Lesekarten, Bearbeitungsblatt, zweimal tippen) kommen aus figuren.js. */
 import { t } from './i18n.js';
 import * as M from '../mod/daten.js';
@@ -20,13 +20,26 @@ export function einrichten(bausteine) { ui = bausteine; }
 
 const titel = (d, s) => s.titel || D.nameVon(d, s, 'a') + ' & ' + D.nameVon(d, s, 'b');
 const karte = (d, s, tiefe) => '<a class="sz-figur" href="#' + (s.beitraege.length ? 'dialog' : 'szene') + '/' + esc(s.id) + '" style="--mc:' + M.farbe(d, s.a) + ';margin-left:' + Math.min(tiefe, 4) * 14 + 'px"><span class="sz-kappe">' + s.beitraege.filter((b) => b.wer !== 'regie').length + '</span><span class="tx"><b>' + esc(titel(d, s)) + '</b><small>' + esc(s.weg || s.ort || s.lage || '') + '</small></span><svg class="i sm"><use href="/lib/icons.svg#i-chev-r"/></svg></a>';
-/* Handlungsbaum als eingerückte Liste: neueste Anfänge zuerst, darunter ihre Fortsetzungen */
-export function liste(d) {
-    const zweig = (s, tiefe) => karte(d, s, tiefe) + d.szenen.filter((k) => k.eltern === s.id).map((k) => zweig(k, tiefe + 1)).join('');
-    const karten = d.szenen.filter((s) => !F.szeneVon(d, s.eltern)).reverse().map((s) => zweig(s, 0)).join('');
+const namen = (d, st) => st.besetzung.map((id) => M.finde(d, id).name).join(', ');
+export function stuecke(d) {
+    const zahl = (st) => d.szenen.filter((s) => s.stueck === st.id).length;
+    return (d.stuecke.length ? d.stuecke.map((st) => '<a class="sz-figur" href="#stueck/' + esc(st.id) + '" style="--mc:' + M.farbe(d, st.besetzung[0]) + '"><span class="sz-kappe">' + zahl(st) + '</span><span class="tx"><b>' + esc(st.name) + '</b><small>' + esc(namen(d, st) || t('ohneBesetzung')) + '</small></span><svg class="i sm"><use href="/lib/icons.svg#i-chev-r"/></svg></a>').join('') : '<p class="help">' + t('stueckH') + '</p>') +
+        '<button class="pill sz-plus" type="button" data-edit="@neu" data-label="' + esc(t('stueckNeu')) + '"><svg class="i"><use href="/lib/icons.svg#i-plus"/></svg>' + t('stueckNeu') + '</button>';
+}
+/* Ein Stück: Besetzung und Szenen in Reihenfolge, Fortsetzungen eingerückt (Weg A vor Weg B) */
+export function stueckSeite(d, st) {
+    const hier = d.szenen.filter((s) => s.stueck === st.id);
+    const kinder = (id) => hier.filter((k) => k.eltern === id).sort((x, y) => (x.zweig || 0) - (y.zweig || 0));
+    const zweig = (s, tiefe) => karte(d, s, tiefe) + kinder(s.id).map((k) => zweig(k, tiefe + 1)).join('');
+    const baum = hier.filter((s) => !hier.some((v) => v.id === s.eltern)).map((s) => zweig(s, 0)).join('');
+    const rest = d.figuren.filter((f) => !st.besetzung.includes(f.id));
     const genug = d.figuren.length >= 2;
-    return (karten || '<p class="help">' + t('keineSzene') + '</p>') + (genug ? '' : '<p class="help">' + t('zweiFiguren') + '</p>') +
-        '<button class="pill sz-plus" type="button" id="sz-szene-neu"' + (genug ? '' : ' disabled') + '><svg class="i"><use href="/lib/icons.svg#i-plus"/></svg>' + t('szeneNeu') + '</button>';
+    return '<h3 class="caps">' + t('besetzung') + '</h3>' + st.besetzung.map((id) => '<span class="sz-rolle" style="--mc:' + M.farbe(d, id) + '"><a href="#figur/' + esc(id) + '">' + esc(M.finde(d, id).name) + '</a><button type="button" data-raus="' + esc(id) + '" aria-label="' + esc(t('raus', { n: M.finde(d, id).name })) + '">×</button></span>').join('') +
+        (rest.length ? '<select class="sel sz-stueck" id="sz-aufnehmen" aria-label="' + t('aufnehmen') + '"><option value="">' + t('aufnehmen') + '</option>' + rest.map((f) => '<option value="' + esc(f.id) + '">' + esc(f.name) + '</option>').join('') + '</select>' : '') +
+        '<h3 class="caps">' + t('tSzenen') + '</h3>' + (baum || '<p class="help">' + t('keineSzene') + '</p>') + (genug ? '' : '<p class="help">' + t('zweiFiguren') + '</p>') +
+        '<button class="pill sz-plus" type="button" id="sz-szene-neu"' + (genug ? '' : ' disabled') + '><svg class="i"><use href="/lib/icons.svg#i-plus"/></svg>' + t('szeneNeu') + '</button>' +
+        '<div><button class="pill sz-klein" type="button" data-edit="@name" data-label="' + esc(t('stueckName')) + '">' + t('umbenennen') + '</button> ' +
+        (hier.length ? '' : '<button class="pill danger sz-klein" type="button" id="sz-stueck-weg">' + t('stueckWeg') + '</button>') + '</div>';
 }
 
 /* Folgen unter dem Dialog: alles antippbar zum Korrigieren; jeder Vorschlag wird eine eigene Fortsetzung. */
@@ -42,16 +55,24 @@ function folgenHtml(d, s) {
         ui.lese(s, 'folgen.aenderung', t('aenderung')) + ['a', 'b'].map((x) => ui.lese(s, 'folgen.erinnerung.' + s[x], t('erinnerung', { n: esc(D.nameVon(d, s, x)) }), t('erinnerungH'))).join('') +
         f.vorschlaege.map(weg).join('') + '<button class="pill sz-klein" type="button" id="sz-folgen-kopie">' + t('folgenKopie') + '</button></div>';
 }
-/* Figurenwahl aus allen Stücken, nach Stücken gruppiert */
+/* Figurenwahl: zuerst die Besetzung, dann der übrige Pool (wer von dort gewählt wird, kommt in die Besetzung) */
 function figurWahl(d, s, seite) {
     const option = (f) => '<option value="' + esc(f.id) + '"' + (f.id === s[seite] ? ' selected' : '') + '>' + esc(f.name) + '</option>';
     const gruppe = (name, figuren) => (figuren.length ? '<optgroup label="' + esc(name) + '">' + figuren.map(option).join('') + '</optgroup>' : '');
-    const inhalt = d.stuecke.map((st) => gruppe(st.name, d.figuren.filter((f) => f.stueck === st.id))).join('') + gruppe(t('ohneStueck'), d.figuren.filter((f) => !f.stueck));
+    const rollen = (d.stuecke.find((x) => x.id === s.stueck) || { besetzung: [] }).besetzung;
+    const inhalt = gruppe(t('besetzung'), d.figuren.filter((f) => rollen.includes(f.id))) + gruppe(t('weitere'), d.figuren.filter((f) => !rollen.includes(f.id)));
     return '<h3 class="caps">' + t(seite === 'a' ? 'figurA' : 'figurB') + '</h3><select class="sel sz-stueck" data-pfad="' + seite + '" aria-label="' + t(seite === 'a' ? 'figurA' : 'figurB') + '">' + (M.finde(d, s[seite]) ? '' : '<option value="" selected>' + esc(D.nameVon(d, s, seite)) + '</option>') + inhalt + '</select>' +
         ui.lese(s, 'heute.' + seite, t('heute'), t('heuteH'));
 }
+/* Vorgänger wählen: jede Szene des Stücks außer dieser und ihren Fortsetzungen */
+function folgtAuf(d, s) {
+    const moeglich = d.szenen.filter((x) => x.stueck === s.stueck && x.id !== s.id && !F.linie(d, x).some((v) => v.id === s.id));
+    if (!moeglich.length) return '';
+    return '<h3 class="caps">' + t('folgtAuf') + '</h3><select class="sel sz-stueck" data-pfad="eltern" aria-label="' + t('folgtAuf') + '"><option value="">' + t('neuerAnfang') + '</option>' +
+        moeglich.map((x) => '<option value="' + esc(x.id) + '"' + (x.id === s.eltern ? ' selected' : '') + '>' + esc(titel(d, x)) + '</option>').join('') + '</select><small class="help">' + t('folgtAufH') + '</small>';
+}
 export function vorbereiten(d, s) {
-    return figurWahl(d, s, 'a') + figurWahl(d, s, 'b') + '<h3 class="caps">' + t('szeneL') + '</h3>' +
+    return folgtAuf(d, s) + figurWahl(d, s, 'a') + figurWahl(d, s, 'b') + '<h3 class="caps">' + t('szeneL') + '</h3>' +
         ui.lese(s, 'titel', t('titelSzene')) + ui.lese(s, 'ort', t('ort')) + ui.lese(s, 'zeit', t('zeit')) + ui.lese(s, 'lage', t('lage'), t('lageH')) +
         '<h3 class="caps">' + t('beitrag') + '</h3><select class="sel sz-stueck" data-pfad="laenge" aria-label="' + t('beitrag') + '">' + ['', 'kurz', 'mittel', 'lang'].map((x) => '<option value="' + x + '"' + (x === (s.laenge || '') ? ' selected' : '') + '>' + t('l_' + (x || 'figur')) + '</option>').join('') + '</select>' +
         (s.a === s.b ? '<p class="help">' + t('gleich') + '</p>' : '<a class="pill acc sz-plus" href="#dialog/' + esc(s.id) + '">' + t('dialogAuf') + '</a> ') +
@@ -70,7 +91,7 @@ export function dialog(d, s) {
     const runden = d.einstellungen.runden, begonnen = s.beitraege.some((b) => b.wer !== 'regie');
     return '<small class="help">' + esc([s.ort, s.zeit].filter(Boolean).join(' · ')) + '</small><div id="sz-verlauf">' + s.beitraege.map((b, i) => beitrag(d, s, b, i)).join('') +
         (laeuft && lauf.seite !== 'e' ? '<div class="sz-zug ' + lauf.seite + ' laeuft" style="--mc:' + M.farbe(d, s[lauf.seite]) + '"><small>' + esc(D.nameVon(d, s, lauf.seite)) + '</small><div id="sz-strom">' + (lauf.text ? inhaltHtml(lauf.text) : t('schreibt')) + '</div></div>' : '') +
-        '</div>' + (s.beitraege.length ? '<div class="sz-kopie"><label><input type="checkbox" id="sz-anfuehrung"' + (d.einstellungen.anfuehrung ? ' checked' : '') + '> ' + t('anfuehrung') + '</label><label><input type="checkbox" id="sz-mitregie"' + (d.einstellungen.mitRegie ? ' checked' : '') + '> ' + t('mitRegie') + '</label><button class="pill sz-klein" type="button" id="sz-skript">' + t('skript') + '</button></div>' : '') +
+        '</div>' + (s.beitraege.length ? '<div class="sz-kopie"><label><input type="checkbox" id="sz-anfuehrung"' + (d.einstellungen.anfuehrung ? ' checked' : '') + '> ' + t('anfuehrung') + '</label><label><input type="checkbox" id="sz-mitregie"' + (d.einstellungen.mitRegie ? ' checked' : '') + '> ' + t('mitRegie') + '</label><button class="pill sz-klein" type="button" id="sz-skript">' + t('skript') + '</button>' + (F.linie(d, s).length ? '<button class="pill sz-klein" type="button" id="sz-weg-kopie">' + t('wegKopie') + '</button>' : '') + '</div>' : '') +
         (laeuft && lauf.seite === 'e' ? '<p class="help">' + t('erzaehlerSchreibt') + '</p>' : folgenHtml(d, s)) +
         (bereit && !laeuft && ['a', 'b'].every((x) => s.beitraege.some((b) => b.wer === x)) ? '<button class="pill sz-plus" type="button" id="sz-ende">' + t(s.folgen ? 'folgenNeu' : 'szeneEnde') + '</button>' : '') +
         (bereit ? '' : '<p class="help">' + t('figurFehlt') + '</p>') + ui.hinweis() +
@@ -168,20 +189,22 @@ function weiter(id) {
 export async function klick(b, o, e) {
     const id = o.id;
     if (b.id === 'sz-szene-neu') {
-        const d = M.lesen(), wahl = d.einstellungen.stueck, erste = d.figuren.filter((f) => !wahl || f.stueck === wahl).concat(d.figuren);
-        const s = M.neueSzene(erste[0].id, erste.find((f) => f.id !== erste[0].id).id);
-        if (await ui.schreiben((dd) => { dd.szenen.push(s); })) location.hash = 'szene/' + s.id;
+        const d = M.lesen(), rollen = d.stuecke.find((x) => x.id === id).besetzung;
+        const erste = rollen.concat(d.figuren.map((f) => f.id).filter((x) => !rollen.includes(x)));
+        const s = Object.assign(M.neueSzene(erste[0], erste[1]), { stueck: id });
+        if (await ui.schreiben((dd) => { dd.szenen.push(s); M.besetze(dd, id, s.a); M.besetze(dd, id, s.b); })) location.hash = 'szene/' + s.id;
     } else if (b.id === 'sz-szene-weg') {
         if (!ui.sicher(b, t('szeneWegSicher'))) return true;
+        const zurueck = 'stueck/' + holeSzene(M.lesen(), id).stueck;
         if (await ui.schreiben((d) => {      // Fortsetzungen rücken an den Vorgänger der gelöschten Szene
             const weg = holeSzene(d, id);
             d.szenen.forEach((s) => { if (s.eltern === id) { s.eltern = weg.eltern || ''; s.zweig = -1; } });
             d.szenen = d.szenen.filter((s) => s.id !== id);
-        })) location.hash = 'szenen';
+        })) location.hash = zurueck;
     } else if (b.id === 'sz-ende') beenden(id);
     else if (b.dataset.wegSpielen) {
         const i = Number(b.dataset.wegSpielen), d = M.lesen(), alt = holeSzene(d, id), v = alt.folgen.vorschlaege[i];
-        const neu = Object.assign(M.neueSzene(alt.a, alt.b), { eltern: alt.id, zweig: i, weg: 'AB'[i] + ': ' + v.titel, titel: v.titel, ort: v.ort || alt.ort, zeit: v.zeit || '', lage: v.lage, laenge: alt.laenge || '' });
+        const neu = Object.assign(M.neueSzene(alt.a, alt.b), { stueck: alt.stueck, eltern: alt.id, zweig: i, weg: 'AB'[i] + ': ' + v.titel, titel: v.titel, ort: v.ort || alt.ort, zeit: v.zeit || '', lage: v.lage, laenge: alt.laenge || '' });
         if (await ui.schreiben((dd) => { dd.szenen.push(neu); })) location.hash = 'szene/' + neu.id;
     } else if (b.id === 'sz-folgen-kopie') {
         const f = holeSzene(M.lesen(), id).folgen;
@@ -192,6 +215,10 @@ export async function klick(b, o, e) {
     else if (b.id === 'sz-regie-ok') await einwerfen(id);
     else if (b.id === 'sz-skript') {
         const d = M.lesen(), s = holeSzene(d, id), x = D.kopf(d, s) + '\n\n' + D.skript(d, s, d.einstellungen.anfuehrung, undefined, d.einstellungen.mitRegie);
+        try { await Heinz.copy(x); b.textContent = t('ausKopiert', { n: x.length }); } catch (er) { $('sz-meldung').textContent = t('einfKeinZugriff'); }
+    } else if (b.id === 'sz-weg-kopie') {
+        const d = M.lesen(), s = holeSzene(d, id);
+        const x = F.linie(d, s).concat(s).map((y) => D.kopf(d, y) + '\n\n' + D.skript(d, y, d.einstellungen.anfuehrung, undefined, d.einstellungen.mitRegie)).join('\n\n\n');
         try { await Heinz.copy(x); b.textContent = t('ausKopiert', { n: x.length }); } catch (er) { $('sz-meldung').textContent = t('einfKeinZugriff'); }
     } else if (b.dataset.b) {
         const d = M.lesen(), s = holeSzene(d, id), i = offen;

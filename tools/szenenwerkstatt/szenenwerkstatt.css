@@ -36,6 +36,10 @@
 .sz-ed-ok { background: var(--pri); border-color: var(--pri); color: var(--bg); font-weight: 600; }
 .sz-editor textarea.inp { flex: 1; min-height: 0; margin: 0; resize: none; font-size: 1.05rem; line-height: 1.5; overscroll-behavior: contain; }
 .sz .slidercard .sc-top output { flex: none; font-size: .8rem; color: var(--sub); }
+/* Besetzung eines Stücks */
+.sz-rolle { display: inline-flex; align-items: center; margin: 0 6px 6px 0; border: 1px solid var(--ol); border-left: 3px solid var(--mc); border-radius: 99px; background: var(--card); }
+.sz-rolle a { padding: 8px 4px 8px 12px; color: var(--txt); text-decoration: none; }
+.sz-rolle button { min-width: 36px; min-height: 36px; border: 0; background: none; color: var(--sub); font: inherit; cursor: pointer; }
 /* Dialog: A links, B rechts, Regie mittig; Eingabe unten fest */
 .sz-rechts { margin-left: auto; }
 .sz-zug { max-width: 88%; margin-top: 10px; padding: 9px 12px; border: 1px solid var(--ol); border-radius: 16px; background: var(--card); overflow-wrap: anywhere; line-height: 1.5; }

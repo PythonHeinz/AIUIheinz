@@ -11,15 +11,35 @@ export const REGLER = ['zurueck', 'frech', 'albern', 'eigen', 'schmollen', 'laen
 const neueId = (art = 'f') => art + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 const regler = (key) => ({ key, stufe: 3, saetze: ['', '', '', '', ''] });
 
-/* Ein Stück ist die Heimat von Figuren (z. B. ein Roman). Figuren ohne Stück haben stueck ''. */
-export const neuesStueck = (name) => ({ id: neueId('s'), name });
+/* Ein Stück hat eine Besetzung aus dem Figurenpool (eine Figur kann in mehreren mitspielen) und seine Szenen (Szene.stueck). Die Reihenfolge
+ * der Szenen ergibt sich aus `eltern`; die Figuren kennen nur, was in ihrer Linie passiert ist. */
+export const neuesStueck = (name) => ({ id: neueId('s'), name, besetzung: [] });
+export function besetze(d, stueckId, figId) {
+    const st = d.stuecke.find((s) => s.id === stueckId);
+    if (st && finde(d, figId) && !st.besetzung.includes(figId)) st.besetzung.push(figId);
+}
 
-export function neueFigur(name, stueck = '') {
-    return { id: neueId(), name, stueck, felder: {}, wissen: [], personen: [], regler: REGLER.map(regler), modell: '' };
+export function neueFigur(name) {
+    return { id: neueId(), name, felder: {}, wissen: [], personen: [], regler: REGLER.map(regler), modell: '' };
 }
 
 export function neueSzene(a, b) {
     return { id: neueId('z'), titel: '', ort: '', zeit: '', lage: '', a, b, heute: { a: '', b: '' }, namen: {}, sprache: '', beitraege: [] };
+}
+
+/* Ältere Stände (bis 17.12.2026): Das Stück stand als `stueck` an der Figur, Szenen gehörten zu keinem. Die Zuordnung wandert in die Besetzung,
+ * jede Szene in das Stück ihres Vorgängers, sonst ihrer Figuren. Ohne jedes Stück entsteht „Stück 1“ (feste Kennung, da bei jedem Lesen geprüft). */
+function ordne(x) {
+    const hat = (id) => x.stuecke.some((s) => s.id === id);
+    x.figuren.forEach((f) => { if (f.stueck) besetze(x, f.stueck, f.id); delete f.stueck; });
+    x.szenen.forEach((s) => {
+        if (hat(s.stueck)) return;
+        const vor = x.szenen.find((v) => v.id === s.eltern);
+        let st = x.stuecke.find((y) => vor && y.id === vor.stueck) || x.stuecke.find((y) => y.besetzung.includes(s.a)) || x.stuecke.find((y) => y.besetzung.includes(s.b)) || x.stuecke[0];
+        if (!st) { st = { id: 's1', name: 'Stück 1', besetzung: [] }; x.stuecke.push(st); }
+        s.stueck = st.id;
+        besetze(x, st.id, s.a); besetze(x, st.id, s.b);
+    });
 }
 
 /* Fehlendes ergänzen (leerer Speicher, ältere oder eingespielte Stände). */
@@ -28,11 +48,13 @@ export function angleichen(d) {
     x.figuren = Array.isArray(x.figuren) ? x.figuren : [];
     x.stuecke = Array.isArray(x.stuecke) ? x.stuecke : [];
     x.einstellungen = Object.assign({ modell: '', erzaehler: '', zdr: true, stueck: '', runden: 2, anfuehrung: false, mitRegie: false }, x.einstellungen || {});
-    const da = (id) => (x.stuecke.some((s) => s.id === id) ? id : '');
-    x.einstellungen.stueck = da(x.einstellungen.stueck);
-    x.einstellungen.runden = Math.min(5, Math.max(1, Math.round(Number(x.einstellungen.runden)) || 2));
+    x.stuecke.forEach((st) => { st.besetzung = (Array.isArray(st.besetzung) ? st.besetzung : []).filter((id) => x.figuren.some((f) => f.id === id)); });
     x.szenen = Array.isArray(x.szenen) ? x.szenen : [];
-    x.szenen.forEach((s) => { s.beitraege = Array.isArray(s.beitraege) ? s.beitraege : []; s.heute = s.heute || { a: '', b: '' }; s.namen = s.namen || {}; });      // gewählter Filter; '' zeigt alle
+    ordne(x);
+    const da = (id) => (x.stuecke.some((s) => s.id === id) ? id : '');
+    x.einstellungen.stueck = da(x.einstellungen.stueck);      // Filter der Figurenliste; '' zeigt alle
+    x.einstellungen.runden = Math.min(5, Math.max(1, Math.round(Number(x.einstellungen.runden)) || 2));
+    x.szenen.forEach((s) => { s.beitraege = Array.isArray(s.beitraege) ? s.beitraege : []; s.heute = s.heute || { a: '', b: '' }; s.namen = s.namen || {}; });
     x.figuren.forEach((f) => {
         f.felder = f.felder || {};
         f.wissen = Array.isArray(f.wissen) ? f.wissen : [];
@@ -40,7 +62,6 @@ export function angleichen(d) {
         const alt = Array.isArray(f.regler) ? f.regler : [];
         f.regler = REGLER.map((k) => alt.find((r) => r.key === k) || regler(k));
         f.modell = f.modell || '';
-        f.stueck = da(f.stueck);
     });
     return x;
 }
