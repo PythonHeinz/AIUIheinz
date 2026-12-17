@@ -45,6 +45,7 @@ Diese Punkte gehen dem „Vorschlag“ oben vor.
 6. **Antrieb in zwei Ebenen:** Ziel bei der Figur (ganzer Roman), dazu bei „Neue Szene“ je Figur „Will heute“ (Ziel dieser Begegnung; nur diese Figur kennt es). Das Feld „Anliegen“ entfällt damit. Jede Figur bekommt die Anweisung, in jeder Antwort etwas Eigenes einzubringen.
 7. **Code vom Companion:** kopieren nach `tools/szenenwerkstatt/` und dort kürzen; nichts nach `lib/` verschieben, Companion unverändert. Zusammenlegen ist später möglich.
 8. Stücke (17.12.2026): Jede Figur hat höchstens ein „Stück“ als Heimat; die Liste filtert danach; eine neue Szene darf Figuren aus allen Stücken zusammenbringen.
+9. Vermittler (17.12.2026, ersetzt „nur OpenRouter“ aus Punkt 1): OpenRouter oder Google, je mit eigener Modellliste; Google-Modelle stehen als „google:…“ im Modellnamen. ZDR gilt nur für OpenRouter.
 
 ## Technik und Regeln
 - Neues Werkzeug nach `NEUES_WERKZEUG.md`, Ordner `tools/szenenwerkstatt/`, eigene HeinzStore-Schlüssel; Speicher- und Sicherungsregeln wie `lib/store.js`.

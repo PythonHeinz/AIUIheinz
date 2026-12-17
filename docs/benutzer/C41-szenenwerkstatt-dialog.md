@@ -18,11 +18,11 @@ Du legst Figuren an, lässt zwei davon einen Dialog führen, gibst Regie und kop
 
 ## Wozu / wann
 
-Für Romanszenen. Die Figuren kennen nur ihren eigenen Bogen und das, was in der Szene gesagt oder getan wurde. Die Werkstatt braucht OpenRouter, also Internet und ein Guthaben.
+Für Romanszenen. Die Figuren kennen nur ihren eigenen Bogen und das, was in der Szene gesagt oder getan wurde. Die Werkstatt braucht Internet und OpenRouter oder Google; je nach Modell kostet das Guthaben.
 
 ## Voraussetzungen
 
-- „Online erlauben“, ein OpenRouter-Schlüssel und ein Standardmodell (Reiter „Modelle“).
+- „Online erlauben“, ein Schlüssel für OpenRouter oder Google und ein Standardmodell. Unter „Modelle“ wählst du zuerst den „Vermittler“, dann „Modellliste laden“. ZDR gilt nur für OpenRouter.
 
 ## Schritte
 

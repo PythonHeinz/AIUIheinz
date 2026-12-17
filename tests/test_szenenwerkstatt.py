@@ -166,6 +166,30 @@ class SzenenwerkstattTests(unittest.TestCase):
         self.pg.click('#sz-weiter'); self.pg.wait_for_selector('#sz-meldung:has-text("ZDR")')
         self.assertEqual(self.daten()['szenen'][0]['beitraege'], [])
 
+    def test_google_as_intermediary_lists_and_speaks_without_openrouter(self):
+        anfragen = []
+        def google(route):
+            url = route.request.url; anfragen.append(url)
+            kopf = {'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*'}
+            if ':streamGenerateContent' in url:
+                body = 'data: ' + json.dumps({'candidates': [{'content': {'parts': [{'text': 'Von Google.'}]}, 'finishReason': 'STOP'}]}) + '\n\n'
+                route.fulfill(status=200, headers=kopf, content_type='text/event-stream', body=body)
+            else:
+                route.fulfill(status=200, headers=kopf, content_type='application/json', body=json.dumps({'models': [{'name': 'models/gemini-test', 'supportedGenerationMethods': ['generateContent']}]}))
+        self.ctx.route('**/generativelanguage.googleapis.com/**', google)
+        self.auf()
+        self.pg.evaluate("""async () => { const P = (await import('/lib/providers.js')).HeinzProviders; P.setOnlineAllowed(true); P.setKey('google', 'test-schluessel');
+            const M = await import('/tools/szenenwerkstatt/mod/daten.js'); await M.aendern((d) => {
+                d.figuren.push(M.neueFigur('Testfigur Anna'), M.neueFigur('Testfigur Ben')); const s = M.neueSzene(d.figuren[0].id, d.figuren[1].id); s.id = 'z1'; d.szenen.push(s); }); }""")
+        self.pg.click('[data-seite="modelle"]'); self.pg.select_option('#sz-vermittler', 'google'); self.pg.click('#sz-laden')
+        self.pg.wait_for_selector('select[data-pfad="modell"]'); self.pg.select_option('select[data-pfad="modell"]', 'google:gemini-test')
+        self.pg.wait_for_timeout(200)
+        self.assertEqual(self.daten()['einstellungen']['modell'], 'google:gemini-test')
+        self.pg.evaluate("location.hash = 'dialog/z1'"); self.pg.select_option('#sz-runden', '1'); self.pg.click('#sz-weiter')
+        self.pg.wait_for_selector('.sz-zug.b:not(.laeuft):has-text("Von Google.")')
+        self.assertTrue(any('gemini-test:streamGenerateContent' in u for u in anfragen))
+        self.assertEqual([u for u in self.outside if 'openrouter' in u], [])
+
     def test_back_gesture_leaves_editor_then_character(self):
         self.auf(); self.pg.click('#sz-neu'); self.pg.click('[data-edit="felder.kern"]')
         self.pg.go_back(); self.pg.wait_for_selector('#sz-editor', state='hidden'); self.pg.wait_for_selector('[data-edit="felder.kern"]')

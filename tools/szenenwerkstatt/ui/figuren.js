@@ -11,7 +11,9 @@ const $ = (id) => document.getElementById(id);
 const esc = (s) => Heinz.esc(String(s === undefined || s === null ? '' : s));
 const REITER = ['tFigur', 'tWissen', 'tLeute', 'tRegler', 'tModell'];
 const NEU = { wissen: () => ({ titel: '', text: '', immer: true }), personen: () => ({ name: '', rolle: '', notiz: '' }) };
-let modelle = [], ladeStand = '';
+let modelle = [], ladeStand = '', vermittler = '';      // Liste und Schlüsselfeld gelten für den gewählten Vermittler
+const gewaehlt = () => vermittler || M.teileModell(M.lesen().einstellungen.modell).vermittler;
+const anzeige = (m) => { const x = M.teileModell(m); return x.model + ' (' + M.VERMITTLER[x.vermittler] + ')'; };
 const aufgeklappt = new Set();      // Regler (Figur:Nummer), deren fünf Stufen offen sind
 
 function ort() {
@@ -40,13 +42,14 @@ function modellFeld(o, pfad, label, hilfe, leerText) {
     const jetzt = holen(o, pfad) || '';
     const liste = modelle.length ? Array.from(new Set([jetzt].concat(modelle))).filter(Boolean) : [];
     return '<div class="sz-modell">' + lese(o, pfad, label, hilfe) + (liste.length ? '<select class="sel" aria-label="' + esc(label) + '" data-pfad="' + pfad + '"><option value="">' + esc(leerText) + '</option>' +
-        liste.map((m) => '<option value="' + esc(m) + '"' + (m === jetzt ? ' selected' : '') + '>' + esc(m) + '</option>').join('') + '</select>' : '') + '</div>';
+        liste.map((m) => '<option value="' + esc(m) + '"' + (m === jetzt ? ' selected' : '') + '>' + esc(anzeige(m)) + '</option>').join('') + '</select>' : '') + '</div>';
 }
 function zugang() {
-    const online = P.onlineAllowed(), key = P.getKey('openrouter');
+    const wer = gewaehlt(), online = P.onlineAllowed(), key = P.getKey(wer), name = M.VERMITTLER[wer];
     return (online ? '' : '<div class="notice warn"><span>' + t('online') + ' <small>' + t('onlineH') + '</small><br><button class="pill acc" type="button" id="sz-online">' + t('onlineAn') + '</button></span></div>') +
-        (key ? '<small class="help">' + t('keyDa') + '</small>' : '<div class="notice"><span><b>' + t('keyL') + '</b><br><small>' + t('keyH') + '</small><input class="inp sz-geheim" type="text" id="sz-key" autocomplete="off" aria-label="' + t('keyL') + '"><button class="pill" type="button" id="sz-key-ok">' + t('keySpeichern') + '</button></span></div>') +
-        '<button class="pill sz-klein" type="button" id="sz-laden"' + (online && key ? '' : ' disabled') + '>' + t('laden') + '</button><small class="help">' + (ladeStand ? esc(ladeStand) : t('ladeH')) + '</small>';
+        '<h3 class="caps">' + t('vermittler') + '</h3><select class="sel sz-stueck" id="sz-vermittler" aria-label="' + t('vermittler') + '">' + Object.entries(M.VERMITTLER).map(([id, n]) => '<option value="' + id + '"' + (id === wer ? ' selected' : '') + '>' + n + '</option>').join('') + '</select>' +
+        (key ? '<small class="help">' + t('keyDa', { n: name }) + '</small>' : '<div class="notice"><span><b>' + t('keyL', { n: name }) + '</b><br><small>' + t('keyH') + '</small><input class="inp sz-geheim" type="text" id="sz-key" autocomplete="off" aria-label="' + t('keyL', { n: name }) + '"><button class="pill" type="button" id="sz-key-ok">' + t('keySpeichern') + '</button></span></div>') +
+        '<button class="pill sz-klein" type="button" id="sz-laden"' + (online && key ? '' : ' disabled') + '>' + t('laden') + '</button><small class="help">' + (ladeStand ? esc(ladeStand) : t('ladeH', { n: name })) + '</small>';
 }
 
 function stufen(f, r, i) {
@@ -195,10 +198,14 @@ document.querySelector('.sz').addEventListener('click', async (e) => {
         await schreiben((d) => { d.stuecke = d.stuecke.filter((s) => s.id !== d.einstellungen.stueck); }); nachziehen();
     }
     else if (b.id === 'sz-online') { P.setOnlineAllowed(true); nachziehen(); }
-    else if (b.id === 'sz-key-ok') { const v = $('sz-key').value.trim(); if (v) { P.setKey('openrouter', v); nachziehen(); } }
+    else if (b.id === 'sz-key-ok') { const v = $('sz-key').value.trim(); if (v) { P.setKey(gewaehlt(), v); nachziehen(); } }
     else if (b.id === 'sz-laden') {
         b.disabled = true; ladeStand = '';
-        try { modelle = (await P.models('openrouter')).slice().sort(); ladeStand = t('geladen', { n: modelle.length }); }
+        const wer = gewaehlt(), name = M.VERMITTLER[wer];
+        try {
+            modelle = (await P.models(wer)).map((x) => (typeof x === 'string' ? x : x.id || x.name)).map((x) => (wer === 'google' ? 'google:' + x.replace(/^models\//, '') : x)).sort();
+            ladeStand = t('geladen', { n: modelle.length, v: name });
+        }
         catch (er) { ladeStand = t('ladeFehler', { e: er.message }); }
         nachziehen();
     }
@@ -209,6 +216,7 @@ async function feld(e) {
     if (el.id === 'sz-json') return neuerText();
     if (el.id === 'sz-filter') { if (await schreiben((d) => { d.einstellungen.stueck = el.value; })) nachziehen(); return; }
     if (el.id === 'sz-regie' || el.id === 'sz-an') return;
+    if (el.id === 'sz-vermittler') { vermittler = el.value; modelle = []; ladeStand = ''; nachziehen(); return; }
     if (el.id === 'sz-runden' || el.id === 'sz-anfuehrung') { await schreiben((d) => { if (el.id === 'sz-runden') d.einstellungen.runden = Number(el.value); else d.einstellungen.anfuehrung = el.checked; }); return; }
     if (!pfad) return;
     const wert = el.type === 'checkbox' ? el.checked : el.type === 'range' ? Number(el.value) : el.value;
@@ -224,7 +232,7 @@ $('sz-inhalt').addEventListener('input', (e) => { if (e.target.type === 'range' 
 $('sz-inhalt').addEventListener('change', (e) => { if (e.target.type !== 'range' && e.target.id !== 'sz-json') feld(e); });
 
 /* Hinweis im Dialog, solange nichts gesendet werden kann */
-const hinweis = () => (P.onlineAllowed() && P.getKey('openrouter') && M.lesen().einstellungen.modell ? '' : '<div class="notice warn"><span>' + t('nichtBereit') + ' <a href="#modelle">' + t('tModelle') + '</a></span></div>');
+const hinweis = () => (P.onlineAllowed() && P.getKey(M.teileModell(M.lesen().einstellungen.modell).vermittler) && M.lesen().einstellungen.modell ? '' : '<div class="notice warn"><span>' + t('nichtBereit') + ' <a href="#modelle">' + t('tModelle') + '</a></span></div>');
 Z.einrichten({ lese, nachziehen, schreiben, sicher, oeffnen, hinweis });
 Heinz.header({ sub: { en: 'Scene workshop', de: 'Szenenwerkstatt' }, back: '/' });
 await HeinzStore.open();

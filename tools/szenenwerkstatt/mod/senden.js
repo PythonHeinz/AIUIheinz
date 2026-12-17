@@ -2,6 +2,17 @@
  * Schalter „Online erlauben“ und Schlüssel kommen aus lib/providers.js. Nie still wechseln: ein Modell, keine Ersatzliste, kein zweiter Versuch. */
 const fehler = (art, text) => Object.assign(new Error(text || art), { art });
 
+/* Google läuft über den vorhandenen Weg in lib/providers.js (eigenes Format, kein ZDR). */
+export async function sendenGoogle(P, model, messages, onText, signal) {
+    let text = '';
+    try { await P.chat('google', { model, messages, signal, onDelta: (stueck) => { text += stueck; onText(text); } }); } catch (e) {
+        if (e.name === 'AbortError') throw e;
+        throw fehler(e.code === 'NO_KEY' || e.status === 401 || e.status === 403 ? 'key' : e.code === 'ONLINE_BLOCKED' ? 'online' : 'dienst', e.message);
+    }
+    if (!text.trim()) throw fehler('leer');
+    return text;
+}
+
 export async function senden(P, teil, messages, onText, signal) {
     if (!P.onlineAllowed()) throw fehler('online');
     const key = P.getKey('openrouter');

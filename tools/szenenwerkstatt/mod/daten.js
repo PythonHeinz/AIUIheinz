@@ -55,6 +55,10 @@ export async function aendern(tu) {
 export const finde = (d, id) => d.figuren.find((f) => f.id === id);
 export const farbe = (d, id) => FARBEN[Math.max(0, d.figuren.findIndex((f) => f.id === id)) % FARBEN.length];
 
+/* Vermittler steckt im Modellnamen: „google:…“ geht direkt an Google, alles andere an OpenRouter. */
+export const VERMITTLER = { openrouter: 'OpenRouter', google: 'Google' };
+export const teileModell = (m) => (String(m || '').startsWith('google:') ? { vermittler: 'google', model: m.slice(7) } : { vermittler: 'openrouter', model: String(m || '') });
+
 /* Welches Modell spricht: eigenes der Figur bzw. des Erzählers, sonst das Standardmodell. */
 export function modellVon(d, wer) {
     const eigen = wer === 'erzaehler' ? d.einstellungen.erzaehler : (finde(d, wer) || {}).modell;

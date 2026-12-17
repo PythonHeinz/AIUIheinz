@@ -3,7 +3,7 @@
 import { t } from './i18n.js';
 import * as M from '../mod/daten.js';
 import * as D from '../mod/prompt.js';
-import { senden } from '../mod/senden.js';
+import { senden, sendenGoogle } from '../mod/senden.js';
 import { HeinzProviders as P } from '../../../lib/providers.js';
 
 const $ = (id) => document.getElementById(id);
@@ -73,15 +73,18 @@ const holeSzene = (d, id) => d.szenen.find((s) => s.id === id);
 /* einen Beitrag erzeugen: am Ende anhängen oder die Stelle `index` ersetzen */
 async function erzeugen(mein, id, seite, index) {
     const d = M.lesen(), s = holeSzene(d, id), ersetzt = index !== undefined;
-    const model = M.modellVon(d, s[seite]);
+    const { vermittler, model } = M.teileModell(M.modellVon(d, s[seite]));
+    if (!model) throw Object.assign(new Error('modell'), { art: 'modell' });
     const teil = d.einstellungen.zdr ? { model, provider: { zdr: true } } : { model };
     Object.assign(mein, { seite, text: '' });
     male(!ersetzt);
-    const text = await senden(P, teil, D.nachrichten(d, s, seite, ersetzt ? index : s.beitraege.length, lang()), (x) => {
+    const messages = D.nachrichten(d, s, seite, ersetzt ? index : s.beitraege.length, lang());
+    const zeigen = (x) => {
         mein.text = x;
         const el = $('sz-strom');
         if (el && lauf === mein) { const amEnde = window.innerHeight + window.scrollY >= document.body.scrollHeight - 80; el.innerHTML = inhaltHtml(x); if (amEnde) window.scrollTo(0, document.body.scrollHeight); }
-    }, mein.ab.signal);
+    };
+    const text = vermittler === 'google' ? await sendenGoogle(P, model, messages, zeigen, mein.ab.signal) : await senden(P, teil, messages, zeigen, mein.ab.signal);
     if (lauf !== mein) return false;
     await ui.schreiben((dd) => {
         const ss = holeSzene(dd, id), b = { wer: seite, text: D.saeubern(text, D.nameVon(dd, ss, seite)) };
