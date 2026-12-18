@@ -130,3 +130,5 @@
 .cp-bildweg { margin-top: 6px; font-size: .74rem; }
 .cp-runter { position: fixed; left: 50%; transform: translateX(-50%); z-index: 5; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--ol); background: var(--card); color: var(--txt); display: flex; align-items: center; justify-content: center; padding: 0; opacity: .92; }
 .cp-runter[hidden] { display: none; }
+/* Admin-Board: „Neu“ bzw. „Zurück“ steht fest ganz links, die Personen scrollen daneben */
+#ad-leiste > .cp-taste.neu:first-child { position: sticky; left: 0; z-index: 2; box-shadow: 8px 0 8px -4px var(--surf); }

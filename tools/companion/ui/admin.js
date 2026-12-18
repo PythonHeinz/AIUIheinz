@@ -131,8 +131,8 @@ function leiste() {
     const d = M.lesen(), liste = sichtbare(d, archivSicht), ich = liste.find((x) => x.id === M.ICH), rest = liste.filter((x) => x.id !== M.ICH);
     const knopf = (kennung, zeichen, name) => '<button type="button" class="cp-taste neu" id="' + kennung + '"><span class="kappe">' + zeichen + '</span><span class="nm">' + name + '</span></button>';
     const symbol = (s) => '<svg class="i sm"><use href="/lib/icons.svg#i-' + s + '"/></svg>';
-    $('ad-leiste').innerHTML = (archivSicht ? knopf('ad-zurueck', symbol('arrow-l'), t('zurueckL')) : '') + (ich ? taste(d, ich) : '') + (ich && rest.length ? '<i class="cp-trenner"></i>' : '') + rest.map((x) => taste(d, x)).join('') +
-        (archivSicht ? '' : knopf('ad-neu', '+', t('neu')) + knopf('ad-archiv', symbol('layers'), t('archiv')));
+    $('ad-leiste').innerHTML = (archivSicht ? knopf('ad-zurueck', symbol('arrow-l'), t('zurueckL')) : knopf('ad-neu', '+', t('neu'))) + (ich ? taste(d, ich) : '') + (ich && rest.length ? '<i class="cp-trenner"></i>' : '') + rest.map((x) => taste(d, x)).join('') +
+        (archivSicht ? '' : knopf('ad-archiv', symbol('layers'), t('archiv')));
 }
 /* Kurzzeile für die Fehlersuche: Speicherort, Serverkopie, Größe der Daten, bekannte Speicherprobleme, Bild-Einstellungen der gezeigten Person */
 function speicherInfo() {
