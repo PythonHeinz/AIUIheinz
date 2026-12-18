@@ -90,7 +90,7 @@ function temperaturRegler(c) {
 const SEITEN = {
     tPers: (c) => (c.id === M.ICH ? '<div class="notice"><span>' + t('ichH') + '</span></div>' : '') +
         mkarte(t('cPerson'), zeile(c, 'name', t('name')) + wahl(c, 'sprache', t('spracheL'), [['native', t('spNative')], ['de', 'Deutsch'], ['en', 'English']])) +
-        mkarte(t('einf'), '<button class="pill cp-klein" type="button" id="ad-anweisung">' + t('einfKopie') + '</button> <button class="pill cp-klein" type="button" id="ad-ausgeben">' + t('ausKopie') + '</button> <button class="pill cp-klein" type="button" id="ad-ausgeben-kurz">' + t('ausKurz') + '</button><textarea class="inp cp-satz" rows="3" id="ad-json" aria-label="' + t('einfFeld') + '" placeholder="' + t('einfFeld') + '"></textarea><button class="pill cp-klein" type="button" id="ad-ablage">' + t('einfAblage') + '</button> <button class="pill cp-klein" type="button" id="ad-uebernehmen">' + t('einfOk') + '</button><small class="help" id="ad-einf-stand"></small>', info(t('einfH'))) +
+        mkarte(t('einf'), '<button class="pill cp-klein" type="button" id="ad-anweisung">' + t('einfKopie') + '</button> <button class="pill cp-klein" type="button" id="ad-smart">' + t('einfSmart') + '</button> <button class="pill cp-klein" type="button" id="ad-ausgeben">' + t('ausKopie') + '</button> <button class="pill cp-klein" type="button" id="ad-ausgeben-kurz">' + t('ausKurz') + '</button><textarea class="inp cp-satz" rows="3" id="ad-json" aria-label="' + t('einfFeld') + '" placeholder="' + t('einfFeld') + '"></textarea><button class="pill cp-klein" type="button" id="ad-ablage">' + t('einfAblage') + '</button> <button class="pill cp-klein" type="button" id="ad-uebernehmen">' + t('einfOk') + '</button><small class="help" id="ad-einf-stand"></small>', info(t('einfH'))) +
         mkarte(t('tPers'), M.PERSOENLICHKEIT.map((k) => (k === 'stopp' ? zeile : feld)(c, 'felder.' + k, t(k), t(k + 'H'))).join('')),
     tLeben: (c) => '<h3 class="caps">' + t('wochenplan') + '</h3><small class="help">' + t('wochenplanH') + '</small>' + M.TAGE.map((d) => feld(c, 'woche.' + d, t('tag_' + d))).join('') + feld(c, 'wochenplan', t('immerPlan')) + '<h3 class="caps">' + t('boegen') + '</h3><small class="help">' + t('boegenH') + '</small>' +
         c.boegen.map((b, i) => karte(zeile(c, 'boegen.' + i + '.titel', t('titel')) + feld(c, 'boegen.' + i + '.stand', t('stand')) + feld(c, 'boegen.' + i + '.weiter', t('weiter')), 'boegen', i)).join('') + plus('boegen', t('bogenNeu')),
@@ -297,6 +297,7 @@ document.querySelector('.cp').addEventListener('click', async (e) => {
         clearTimeout(neuTimer);
         const c = M.neu('figur', 'Companion'); await M.aendern((d) => { M.standardAnwenden(d, c); d.liste.push(c); d.aktiv = c.id; }); id = c.id; reiter = 'tPers'; history.replaceState(null, '', '#' + id); male();
     }
+    else if (b.id === 'ad-smart') { await Heinz.copy(V.ANWEISUNG_SMART); b.textContent = t('einfKopiert'); }
     else if (b.id === 'ad-anweisung') { await Heinz.copy(V.ANWEISUNG); b.textContent = t('einfKopiert'); }
     else if (b.id === 'ad-ausgeben-kurz') { const s = V.ausgeben(person(), true); await Heinz.copy(s); b.textContent = t('ausKopiert', { n: s.length }); }
     else if (b.id === 'ad-ausgeben') { const s = V.ausgeben(person()); await Heinz.copy(s); b.textContent = t('ausKopiert', { n: s.length }); }

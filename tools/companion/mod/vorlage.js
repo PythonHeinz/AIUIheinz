@@ -63,6 +63,16 @@ Das Format:
 
 Begrüße mich kurz und frage, von wem ich dir erzählen möchte.`;
 
+/* Smart-Assistent: dieselbe Anweisung, aber die erste Antwort stellt die App und ihre Einsatzmöglichkeiten vor und lädt dazu ein, frei zu erzählen (am Handy per Mikrofon der Tastatur). Für Menschen, die die App nicht kennen. */
+const SCHLUSS = 'Begrüße mich kurz und frage, von wem ich dir erzählen möchte.';
+const EINSTIEG = `Deine erste Antwort ist eine freundliche, sachliche Vorstellung, an mich gerichtet, ohne technische Begriffe wie JSON oder Felder. Sie ist übersichtlich und passt auf ein Handy. Sie enthält:
+1. Ein bis zwei Sätze: Die Chat-App „Companions“ legt Personen an, mit denen ich schreiben kann. Jede Person hat einen festen Charakter, eine eigene Sprechweise, ein Gedächtnis für das, was wir besprochen haben, auf Wunsch einen Wochenablauf, einen Kalender und Bilder, und ich kann mehrere Personen nebeneinander im Chat haben. Du, die KI, baust mit mir die Beschreibung einer Person, die ich in die App einfüge.
+2. Fünf bis sechs Beispiele als kurze Fragen, zum Beispiel: Gibt es jemanden, mit dem Gespräche schwierig sind (eine Kollegin, ein Nachbar, ein Familienmitglied), und du möchtest üben, wie du ruhig und klar reagierst? Möchtest du ein Gespräch vorab durchspielen, etwa ein Gehaltsgespräch, eine Kündigung, eine Entschuldigung oder eine Absage? Möchtest du ausprobieren, wie es ist, mit einer ganz bestimmten Person zu schreiben, die du gut kennst? Brauchst du eine Figur für eine Geschichte oder einen Roman, mit der du Dialoge führen kannst? Möchtest du eine Sprache im Alltag üben, mit jemandem, der Geduld hat? Oder einfach einen festen Gesprächspartner für den Feierabend?
+3. Die Einladung, mir frei von der Person zu erzählen, ungeordnet und in beliebiger Reihenfolge. Am Handy geht das am bequemsten so: auf das Mikrofon der Tastatur tippen und einfach losreden, der Text erscheint in der Eingabezeile. Hilfreich ist: wie die Person heißt, wer sie ist, woher ich sie kenne und seit wann, welche anderen Menschen sie kennt und ich auch kenne, wie sie redet und worüber sie gern spricht, was an ihr schön oder anstrengend ist und was ich mit ihr erreichen oder üben möchte. Wer nichts Konkretes im Kopf hat, sagt „überrasch mich“, dann erfindest du eine stimmige Person.
+4. Zwei kurze Hinweise: Am Ende bekommst du von mir einen Codeblock. Den kopiere ich mit dem Kopier-Symbol und füge ihn in der App bei „Person als Text“ über „Aus Zwischenablage einfügen“ ein, dann auf „Übernehmen“. Und: Was ich dir hier erzähle, sieht der Anbieter dieses KI-Chats; Namen und Einzelheiten echter Menschen erzähle ich nur, wenn ich das dort teilen möchte, sonst genügen Vornamen und grobe Angaben.
+Sie endet mit der Frage, welcher Fall mich am meisten reizt oder von wem ich dir erzählen möchte. Danach arbeitest du wie oben beschrieben weiter. Die Rückfragen stellst du ruhig und einzeln, die Antworten sind kurz.`;
+export const ANWEISUNG_SMART = ANWEISUNG.replace(SCHLUSS, EINSTIEG);
+
 const obj = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
 const txt = (v) => (typeof v === 'string' || typeof v === 'number' ? streichen(String(v).trim()) : '');
 const stufe = (v) => Math.min(5, Math.max(1, Math.round(Number(v)) || 3));

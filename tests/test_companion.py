@@ -323,6 +323,12 @@ class CompanionPageTests(unittest.TestCase):
         pg.evaluate("document.querySelector('#ad-leiste .cp-reihe').scrollLeft = 9999"); pg.wait_for_selector('#ad-leiste:not(.mehr)')
         self.check(ctx)
 
+    def test_the_smart_assistant_instruction_introduces_the_app_and_keeps_the_format(self):
+        ctx, pg = self.page('/tools/companion/admin.html#figur1'); pg.wait_for_selector('#ad-smart')
+        r = pg.evaluate("async () => { const v = await import('/tools/companion/mod/vorlage.js'); const a = v.ANWEISUNG, b = v.ANWEISUNG_SMART; return { gleich: b.startsWith(a.slice(0, a.indexOf('Begrüße mich kurz'))), mik: b.includes('Mikrofon'), form: b.includes('```json') && b.includes('Modelltipp'), alt: b.includes('Begrüße mich kurz'), laenger: b.length > a.length, tipp: b.includes('überrasch mich'), json: !!v.lese(b.slice(b.indexOf('```json'))) }; }")
+        self.assertEqual(r, {'gleich': True, 'mik': True, 'form': True, 'alt': False, 'laenger': True, 'tipp': True, 'json': True})
+        self.check(ctx)
+
     def test_texts_are_read_cards_with_save_and_cancel(self):
         ctx, pg = self.page('/tools/companion/admin.html#figur1')
         pg.wait_for_selector('.cp-lese')
