@@ -76,6 +76,22 @@ class SzenenwerkstattTests(unittest.TestCase):
         self.pg.click('[data-reiter=tFigur]'); self.pg.click('#sz-loeschen'); self.assertEqual(len(self.daten()['figuren']), 1)
         self.pg.click('#sz-loeschen'); self.pg.wait_for_selector('#sz-neu'); self.assertEqual(self.daten()['figuren'], [])
 
+    def test_piece_is_created_from_a_pasted_json_with_optional_first_scene(self):
+        self.ctx.grant_permissions(['clipboard-read', 'clipboard-write'])
+        self.auf(); self.pg.wait_for_selector('#sz-stueckki'); self.pg.click('#sz-stueckki'); self.pg.click('#sz-anweisung')
+        text = self.pg.evaluate('navigator.clipboard.readText()')
+        self.assertIn('"szene"', text); self.assertIn('I have not created any characters', text)
+        self.pg.fill('#sz-json', 'Gern:\n```json\n' + json.dumps({'name': 'Waschsalon', 'szene': {'titel': 'Zwischenstopp', 'ort': 'Salon', 'lage': 'Es regnet.', 'will_a': 'Eine Auskunft'}}) + '\n```')
+        self.pg.click('#sz-uebernehmen'); self.pg.wait_for_selector('#sz-einf-stand:has-text("first scene")')
+        d = self.daten(); st = d['stuecke'][-1]
+        self.assertEqual((st['name'], st['besetzung']), ('Waschsalon', []))
+        sz = [x for x in d['szenen'] if x['stueck'] == st['id']]
+        self.assertEqual((len(sz), sz[0]['titel'], sz[0]['heute']['a'], sz[0]['a']), (1, 'Zwischenstopp', 'Eine Auskunft', ''))
+        self.pg.fill('#sz-json', json.dumps({'name': 'Nur Stück'})); self.pg.click('#sz-uebernehmen')
+        self.pg.wait_for_selector('#sz-einf-stand:has-text("Nur St")'); d = self.daten(); self.assertEqual([x for x in d['szenen'] if x['stueck'] == d['stuecke'][-1]['id']], [])
+        self.pg.fill('#sz-json', 'kein json'); self.pg.click('#sz-uebernehmen'); self.pg.wait_for_selector('#sz-einf-stand:has-text("JSON")')
+        self.pg.click('#sz-exzu'); self.pg.evaluate("id => { location.hash = 'szene/' + id; }", sz[0]['id']); self.pg.wait_for_selector('#sz-aussenauf')
+
     def test_character_as_json_is_pasted_and_copied_like_in_the_companion(self):
         self.ctx.grant_permissions(['clipboard-read', 'clipboard-write'])
         self.auf(); self.neue_figur(); self.pg.click('#sz-jsonauf')

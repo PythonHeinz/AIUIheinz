@@ -2737,3 +2737,7 @@ Nachtrag 16.12.2026 (Handytest Bild 3): Der Prompt steht nicht mehr unter dem Bi
 - Export-Symbol sass 6 px rechts der Mitte (fremdes Button-Padding 8/13 px in `#sz-haupt .sz-kik`): Padding 0 erzwungen, außer beim Bestätigungstext.
 - Hub-Pfeil in der Kopfzeile (`lib/core.js`) ist jetzt ein SVG statt des Textzeichens ←, dadurch mittig im Knopf (wirkt in allen Werkzeugen).
 - Nur simuliert getestet (Mittelpunkt-Messung im Browser: Knopf 396, Symbol 396).
+
+### 18.12.2026 – AIUIheinz-Szenenwerkstatt: Stück mit KI anlegen
+- Neu `mod/stueckvorlage.js` und Knopf `#sz-stueckki` auf der Stücke-Seite: Blatt mit Anweisung kopieren, Antwort einfügen, Übernehmen (ein Tipp, nichts wird überschrieben). JSON: `name`, optional `szene` (titel, ort, zeit, lage, will_a, will_b, laenge). Vorhandene Figuren stehen nur als Hintergrund in der Anweisung; Besetzung und die Figuren der ersten Szene setzt der Nutzer von Hand. Neue i18n-Schlüssel stueckKi, stueckKiH, stueckAngelegt, stueckAngelegtSz. Test ergänzt, Handbuch C41.
+- Nur simuliert getestet.

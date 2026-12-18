@@ -75,7 +75,8 @@ export function stuecke(d) {
     /* Zeigt die Fassung weniger Szenen, als es gibt (andere Zweige), steht beides da */
     const stand = (st) => { const aktiv = F.fassung(d, st).length, alle = zahl(st); return { aktiv, zusatz: alle > aktiv ? '<em class="sz-heimat">' + t('aktivGesamt', { a: aktiv, g: alle }) + '</em>' : '' }; };
     return (d.stuecke.length ? d.stuecke.map((st) => '<a class="sz-figur" href="#stueck/' + esc(st.id) + '" style="--mc:' + M.farbe(d, st.besetzung[0]) + '"><span class="sz-kappe">' + stand(st).aktiv + '</span><span class="tx"><b>' + esc(st.name) + '</b>' + stand(st).zusatz + '<small>' + esc(namen(d, st) || t('ohneBesetzung')) + '</small></span><svg class="i sm"><use href="/lib/icons.svg#i-chev-r"/></svg></a>').join('') : '<p class="help">' + t('stueckH') + '</p>') +
-        '<button class="pill sz-plus" type="button" data-edit="@neu" data-label="' + esc(t('stueckNeu')) + '"><svg class="i"><use href="/lib/icons.svg#i-plus"/></svg>' + t('stueckNeu') + '</button>';
+        '<button class="pill sz-plus" type="button" data-edit="@neu" data-label="' + esc(t('stueckNeu')) + '"><svg class="i"><use href="/lib/icons.svg#i-plus"/></svg>' + t('stueckNeu') + '</button>' +
+        '<button class="pill sz-klein sz-jsonknopf sz-aussenknopf" type="button" id="sz-stueckki"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4H5v16h3M16 4h3v16h-3"/></svg> ' + t('stueckKi') + '</button>';
 }
 /* Inhalt des Export-Blatts: Skript kopieren und Datei erzeugen */
 export function exportHtml(d, s) {

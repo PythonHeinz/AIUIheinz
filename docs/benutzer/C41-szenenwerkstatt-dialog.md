@@ -83,6 +83,8 @@ C9, A3
 
 Figuren, Dialog, Regie und Folgen am Gerät bestätigt (17.12.2026), Nummern und Hilfeseite nur simuliert getestet (Status `beta`). Eine Romanfassung mit Begleitsätzen gibt es noch nicht.
 
+Ein ganzes Stück kannst du ebenso anlegen lassen: Unter „Stücke“ öffnet „Stück mit KI anlegen“ ein Blatt mit der Anweisung für ein anderes Modell. Sie enthält deine vorhandenen Figuren nur als Hintergrund. Die Antwort (Titel und auf Wunsch die erste Szene) fügst du ein; ein Tipp auf „Übernehmen“ legt das Stück an. Die Figuren trägst du danach selbst ein, auch die beiden der ersten Szene.
+
 Statt die Szene selbst auszufüllen, kannst du auf der Szenenseite über „Mit anderem Modell ausfüllen“ im Blatt die Anweisung kopieren. Sie enthält beide Figuren (Name, Unterzeile, Kern), was vorher geschah und den bisherigen Stand. Sag dem anderen Modell, was du vorhast, und füge seine Antwort ein; „Übernehmen“ zweimal antippen.
 
 Begegnen sich zwei Figuren zum ersten Mal, schalte auf der Szenenseite „Die beiden kennen sich noch nicht“ ein. Dann steht der Name des Gegenübers nicht in der Anfrage, bis diese Figur ihn selbst ausspricht. Schon geschriebene Beiträge ändern sich nicht.

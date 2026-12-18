@@ -4,6 +4,7 @@ import { t } from './i18n.js';
 import * as M from '../mod/daten.js';
 import * as V from '../mod/vorlage.js';
 import * as S from '../mod/szenenvorlage.js';
+import * as K from '../mod/stueckvorlage.js';
 import { merkeWeg } from '../mod/folgen.js';
 import * as Z from './szenen.js';
 import { hilfe } from './hilfe.js';
@@ -51,7 +52,7 @@ function stufen(f, r, i) {
         '<button class="pill sz-klein" type="button" data-alle="' + i + '" aria-expanded="' + offen + '">' + t(offen ? 'stufenZu' : 'stufenAlle') + '</button>';
 }
 /* Figur als Text (JSON), wie im Companion: Anweisung kopieren, Antwort einfügen, Figur kopieren. */
-const alsText = (szene) => '<small class="help">' + t(szene ? 'aussenH' : 'einfH') + '</small><div class="sz-reihe"><button class="pill sz-klein" type="button" id="sz-anweisung">' + t('einfKopie') + '</button>' + (szene ? '' : ' <button class="pill sz-klein" type="button" id="sz-ausgeben">' + t('ausKopie') + '</button>') + '</div>' +
+const alsText = (modus) => '<small class="help">' + t(modus === 'stueck' ? 'stueckKiH' : modus ? 'aussenH' : 'einfH') + '</small><div class="sz-reihe"><button class="pill sz-klein" type="button" id="sz-anweisung">' + t('einfKopie') + '</button>' + (modus ? '' : ' <button class="pill sz-klein" type="button" id="sz-ausgeben">' + t('ausKopie') + '</button>') + '</div>' +
     '<textarea class="inp sz-json" rows="3" id="sz-json" aria-label="' + t('einfFeld') + '" placeholder="' + t('einfFeld') + '"></textarea><div class="sz-reihe"><button class="pill sz-klein" type="button" id="sz-ablage">' + t('einfAblage') + '</button> <button class="pill sz-klein sz-ok" type="button" id="sz-uebernehmen">' + t('einfOk') + '</button></div><small class="help" id="sz-einf-stand"></small>';
 const jsonKnopf = () => '<button class="pill sz-klein sz-jsonknopf" type="button" id="sz-jsonauf"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4H5v16h3M16 4h3v16h-3"/></svg> ' + t('jsonT') + '</button>';
 // neuer Text im Einfügefeld: alte Meldung und angefangene Bestätigung zurücksetzen
@@ -214,6 +215,7 @@ const klickAlle = async (e) => {
     const o = ort();
     if (b.dataset.edit) oeffnen(b.dataset.edit, b.dataset.label);
     else if (b.dataset.modell) Mo.oeffne(b);
+    else if (b.id === 'sz-stueckki') Z.exBlatt(t('stueckKi'), alsText('stueck'), false, true);
     else if (b.id === 'sz-aussenauf') Z.exBlatt(t('aussen'), alsText(true), false, true);
     else if (b.id === 'sz-jsonauf') Z.exBlatt(t('jsonT'), alsText(), false, true);
     else if (b.id === 'sz-modell-reset') { await schreiben((d) => { M.finde(d, o.id).modell = ''; }); nachziehen(); }
@@ -235,14 +237,19 @@ const klickAlle = async (e) => {
     else if (b.id === 'sz-aufnehmen') Bl.figurWahl(o.id);
     else if (b.dataset.neu) { await schreiben((d) => { M.finde(d, o.id)[b.dataset.neu].push(NEU[b.dataset.neu]()); }); nachziehen(); }
     else if (b.dataset.weg) { if (!sicher(b, t('sicher'))) return; await schreiben((d) => { M.finde(d, o.id)[b.dataset.weg].splice(Number(b.dataset.i), 1); }); nachziehen(); }
-    else if (b.id === 'sz-anweisung') await kopieren(b, o.seite === 'szene' ? S.anweisung(M.lesen(), ziel(M.lesen()), Heinz.lang) : V.ANWEISUNG[Heinz.lang] || V.ANWEISUNG.en, t('einfKopiert'));
+    else if (b.id === 'sz-anweisung') await kopieren(b, o.seite === 'szene' ? S.anweisung(M.lesen(), ziel(M.lesen()), Heinz.lang) : o.seite === 'stuecke' ? K.anweisung(M.lesen(), Heinz.lang) : V.ANWEISUNG[Heinz.lang] || V.ANWEISUNG.en, t('einfKopiert'));
     else if (b.id === 'sz-ausgeben') { const s = V.ausgeben(M.finde(M.lesen(), o.id)); await kopieren(b, s, t('ausKopiert', { n: s.length })); }
     else if (b.id === 'sz-ablage') {
         try { $('sz-json').value = await navigator.clipboard.readText(); neuerText(); } catch (er) { $('sz-einf-stand').textContent = t('einfKeinZugriff'); }
     }
     else if (b.id === 'sz-uebernehmen') {      // Figurenblatt oder Szene, je nach Seite
-        const szene = o.seite === 'szene', j = (szene ? S : V).lese($('sz-json').value);
+        const szene = o.seite === 'szene', j = (szene ? S : o.seite === 'stuecke' ? K : V).lese($('sz-json').value);
         if (!j) { $('sz-einf-stand').textContent = t('einfFehler'); return; }
+        if (o.seite === 'stuecke') {      // neues Stück anlegen, nichts wird überschrieben: ein Tipp genügt
+            let neu = null;
+            if (!await schreiben((d) => { neu = K.uebernehmen(d, j); })) return;
+            $('sz-json').value = ''; nachziehen(); $('sz-einf-stand').textContent = t(neu.szene ? 'stueckAngelegtSz' : 'stueckAngelegt', { n: neu.name }); return;
+        }
         if (!b.dataset.sicher) { b.dataset.sicher = '1'; b.textContent = t('einfSicher', { n: szene ? t('dieSzene') : M.finde(M.lesen(), o.id).name }); return; }
         if (!await schreiben((d) => { (szene ? S : V).uebernehmen(objekt(d, o.seite, o.id), j); })) return;
         delete b.dataset.sicher; b.textContent = t('einfOk'); nachziehen(); $('sz-einf-stand').textContent = t(j.unvollstaendig ? 'einfTeil' : 'einfFertig');
