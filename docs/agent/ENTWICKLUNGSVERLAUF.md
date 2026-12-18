@@ -2721,3 +2721,8 @@ Nachtrag 16.12.2026 (Handytest Bild 3): Der Prompt steht nicht mehr unter dem Bi
 - „+ Szene“ jetzt eigener Pill neben SZENEN, getrennt von den Einstiegs-Chips; Vorbereitungsseite: Karten, Wahlknopf, Beitragslänge-Segment (aktiv Outline + Glow) und „Dialog öffnen“ im OLED-Outline-Stil.
 - „Mit anderem Modell ausfüllen“ ist ein Knopf `#sz-aussenauf`, der ein Bottom-Sheet öffnet (Anweisung kopieren, einfügen, Übernehmen; gleiche Handler wie das Figurenblatt). Neuer i18n-Schlüssel szeneKurz.
 - Nur simuliert getestet (Playwright, 426 px, helles Theme).
+
+## 18.12.2026, AIUIheinz-Companion: Chat
+- Unter erzeugten Bildern Knopf „Bild löschen“ (zweimal tippen, entfernt Nachricht und Bild, gibt einen Platz im Tageslimit frei).
+- Uhrzeit unter jeder Nachricht und Tagestrenner („Heute“, „Gestern“, Datum) wie im Messenger.
+- Pfeil nach unten, mittig über der Eingabe, sobald man hochgescrollt hat. Nur simuliert getestet (`test_chat_shows_day_and_time_a_scroll_arrow_and_deletes_one_picture`).

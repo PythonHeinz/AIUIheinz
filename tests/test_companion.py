@@ -1443,6 +1443,31 @@ class CompanionPageTests(unittest.TestCase):
         pg.wait_for_function("document.querySelector('#cp-admin').textContent === 'Admin-Board'")
         self.check(ctx)
 
+    def test_chat_shows_day_and_time_a_scroll_arrow_and_deletes_one_picture(self):
+        ctx, pg = self.page('/tools/companion/index.html')
+        pg.wait_for_selector('#cp-leiste .cp-taste')
+        pg.evaluate("""async () => { const m = await import('/tools/companion/mod/daten.js'); const j = Date.now(), tag = 86400e3;
+            await m.verlaufSetzen('figur1', [{ rolle: 'user', text: 'Alt', zeit: j - 5 * tag }, { rolle: 'assistant', text: 'Gestern', zeit: j - tag },
+                { rolle: 'assistant', text: '', szene: 'x', prompt: 'x', bilder: [], erzeugt: true, zeit: j - 3000 }, { rolle: 'assistant', text: 'Heute A', zeit: j - 2000 }]
+                .concat(Array.from({ length: 30 }, (_, i) => ({ rolle: i % 2 ? 'assistant' : 'user', text: 'Zeile ' + i, zeit: j - 1000 + i })))); }""")
+        pg.reload(); pg.wait_for_selector('.cp-blase')
+        pg.click('#cp-leiste [data-id=figur1]'); pg.wait_for_selector('.cp-tag')
+        tage = pg.eval_on_selector_all('.cp-tag', 'els => els.map(e => e.textContent)')
+        self.assertEqual(len(tage), 3); self.assertEqual(tage[1], 'Yesterday'); self.assertEqual(tage[2], 'Today')
+        self.assertRegex(pg.inner_text('.cp-blase small >> nth=0'), r'^\d\d:\d\d')
+        # unten: kein Pfeil; nach oben gescrollt: Pfeil, Tippen bringt zurück
+        pg.wait_for_function("document.getElementById('cp-runter').hidden")
+        pg.evaluate("document.getElementById('cp-verlauf').scrollTop = 0")
+        pg.wait_for_function("!document.getElementById('cp-runter').hidden")
+        pg.click('#cp-runter')
+        pg.wait_for_function("document.getElementById('cp-runter').hidden")
+        # ein erzeugtes Bild löschen: zweimal tippen
+        self.assertEqual(pg.locator('.cp-bildweg').count(), 1)
+        pg.click('.cp-bildweg'); self.assertEqual(pg.locator('.cp-bildweg').count(), 1)
+        pg.click('.cp-bildweg'); pg.wait_for_function("document.querySelectorAll('.cp-bildweg').length === 0")
+        self.assertIn('Heute A', pg.inner_text('#cp-verlauf'))
+        self.check(ctx)
+
 
 if __name__ == '__main__':
     unittest.main()

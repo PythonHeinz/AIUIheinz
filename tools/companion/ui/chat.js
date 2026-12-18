@@ -53,6 +53,14 @@ function zeigeBilder(box) {
 function aktiv() { const d = M.lesen(), sichtbar = M.imChat(d); return [d, sichtbar.find((c) => c.id === d.aktiv) || sichtbar[0] || null, sichtbar]; }
 function blatt(auf) { $('cp-blatt').classList.toggle('open', auf); $('cp-scrim').classList.toggle('open', auf); }
 
+const tagStart = (z) => { const d = new Date(z); d.setHours(0, 0, 0, 0); return d.getTime(); };
+const uhr = (m) => m.zeit ? new Date(m.zeit).toLocaleTimeString(Heinz.lang === 'de' ? 'de-DE' : 'en-GB', { hour: '2-digit', minute: '2-digit' }) : '';
+function tagText(z, jetzt) {
+    const tage = Math.round((tagStart(jetzt) - tagStart(z)) / 86400e3);
+    return tage === 0 ? t('heute') : tage === 1 ? t('gestern') : new Date(z).toLocaleDateString(Heinz.lang === 'de' ? 'de-DE' : 'en-GB', { weekday: 'short', day: 'numeric', month: 'long', year: new Date(z).getFullYear() === new Date(jetzt).getFullYear() ? undefined : 'numeric' });
+}
+/* Tagestrenner wie im Messenger: vor der ersten Nachricht und immer, wenn der Tag wechselt */
+const trenner = (liste, nr, jetzt) => liste[nr].zeit && (nr === 0 || !liste[nr - 1].zeit || tagStart(liste[nr - 1].zeit) !== tagStart(liste[nr].zeit)) ? '<div class="cp-tag">' + esc(tagText(liste[nr].zeit, jetzt)) + '</div>' : '';
 function meta(m) { if (m.start) return ''; return [m.modell, m.anbieter, m.zdr ? t('zdrKurz') : t('ohneZdrKurz')].filter(Boolean).map(esc).join(' · '); }
 /* Kopieren wie im Heinz Chat (einzelne Blase) und im Heinz Dashboard (ganze Unterhaltung). Kopiert wird der Text, wie er auf dem Gerät steht. */
 const kopierKnopf = (nr, ich) => '<button type="button" class="cp-kop' + (ich ? ' ich' : '') + '" data-kop="' + nr + '" aria-label="' + esc(t('kopieren')) + '"><svg class="i sm"><use href="/lib/icons.svg#i-copy"/></svg></button>';
@@ -192,18 +200,25 @@ function eroeffnen(c) {
     eroeffnet.add(c.id);
     M.verlaufSetzen(c.id, [{ rolle: 'assistant', text: e, zeit: Date.now(), start: true }]).then(() => { eroeffnet.delete(c.id); maleVerlauf(); });
 }
+function pfeil() {
+    const box = $('cp-verlauf'), p = $('cp-runter'), r = box.getBoundingClientRect();
+    p.hidden = box.scrollHeight - box.scrollTop - box.clientHeight < 160;
+    p.style.top = Math.round(r.top + r.height / 2 - 20) + 'px';
+}
+$('cp-verlauf').addEventListener('scroll', pfeil);
+window.addEventListener('resize', pfeil);
 function maleVerlauf(halten) {
     const [, c] = aktiv(), box = $('cp-verlauf'), knopf = $('cp-senden'), oben = box.scrollTop, jetzt = Date.now();
     eroeffnen(c);
     const liste = c ? M.verlauf(c.id) : [], l = c && laufend[c.id], f = c && offen[c.id];
-    let h = liste.map((m, nr) => '<div class="cp-blase ' + (m.rolle === 'user' ? 'ich' : 'du') + '">' + (m.bilder || []).map((id) => '<img class="cp-bild" alt="" data-bild="' + esc(id) + '">').join('') + esc(m.text) + (m.erzeugt ? '<small>' + esc(t('bgKi') + (typeof m.kosten === 'number' ? ' · ' + (m.kostenGeschaetzt ? '~' : '') + m.kosten.toFixed(3) + ' USD' : '') + (typeof m.seed === 'number' ? ' · Seed ' + m.seed : '')) + '</small>' : '') + (m.rolle === 'user' ? '' : '<small>' + meta(m) + '</small>') + '</div>' + aktion(nr, m.rolle === 'user', c.typ !== 'selbst') + karten(c, liste, nr, jetzt)).join('') + (c ? karten(c, liste, -1, jetzt) : '');
+    let h = liste.map((m, nr) => trenner(liste, nr, jetzt) + '<div class="cp-blase ' + (m.rolle === 'user' ? 'ich' : 'du') + '">' + (m.bilder || []).map((id) => '<img class="cp-bild" alt="" data-bild="' + esc(id) + '">').join('') + esc(m.text) + (m.erzeugt ? '<small>' + esc(t('bgKi') + (typeof m.kosten === 'number' ? ' · ' + (m.kostenGeschaetzt ? '~' : '') + m.kosten.toFixed(3) + ' USD' : '') + (typeof m.seed === 'number' ? ' · Seed ' + m.seed : '')) + '</small>' : '') + '<small>' + esc(uhr(m)) + (m.rolle === 'user' || m.start ? '' : ' · ' + meta(m)) + '</small>' + (m.erzeugt ? '<button type="button" class="pill cp-bildweg" data-bildweg="' + esc(String(m.zeit)) + '">' + esc(t('bildWeg')) + '</button>' : '') + '</div>' + aktion(nr, m.rolle === 'user', c.typ !== 'selbst') + karten(c, liste, nr, jetzt)).join('') + (c ? karten(c, liste, -1, jetzt) : '');
     // Seite verlassen, bevor die Antwort kam: die eigene Nachricht steht noch offen
     if (!l && !f && liste.length && liste[liste.length - 1].rolle === 'user') h += '<button type="button" class="pill cp-nochmal" id="cp-erneut">' + t('erneut') + '</button>';
     if (l) h += '<div class="cp-blase du laeuft">' + esc(l.text || t('tippt')) + '</div>';
     if (f) h += '<div class="notice warn" id="cp-stoerung"><span>' + esc(f.meldung) + '<br>' + (f.art === 'foto' ? (f.nachholen ? '<button type="button" class="pill" id="cp-nachholen">' + t('nachholen') + '</button> ' : '') + (f.szene && ersatzGeht(c) ? '<button type="button" class="pill" id="cp-ersatz">' + t('bgErsatz') + '</button> ' : '') + '<button type="button" class="pill" id="cp-egal">' + t('abbrechen') + '</button>' : f.art === 'zdr' ? '<button type="button" class="pill" id="cp-ohne">' + t('einmalOhne') + '</button> <button type="button" class="pill" id="cp-egal">' + t('abbrechen') + '</button>' : '<button type="button" class="pill" id="cp-erneut">' + t('erneut') + '</button>') + '</span></div>';
     box.innerHTML = h || '<p class="cp-leer">' + (c ? t('leer') : t('niemand')) + '</p>';
     box.scrollTop = halten ? oben : box.scrollHeight;
-    zeigeBilder(box);
+    zeigeBilder(box); pfeil();
     knopf.disabled = !c;
     $('cp-alles').disabled = !liste.length;
     $('cp-alles').setAttribute('aria-label', t('allesKopieren'));
@@ -524,6 +539,12 @@ document.body.addEventListener('click', async (e) => {
     if (e.target.id === 'cp-scrim') { if (wieOffen) return; kalender(false); $('cp-vl').classList.remove('open'); $('cp-bg').classList.remove('open'); return blatt(false); }
     const b = e.target.closest('button');
     if (!b) return;
+    if (b.id === 'cp-runter') { const v = $('cp-verlauf'); v.scrollTo({ top: v.scrollHeight, behavior: 'smooth' }); return; }
+    if (b.dataset.bildweg) {
+        if (!b.dataset.sicher) { b.dataset.sicher = '1'; b.textContent = t('bildWegSicher'); return; }
+        const [, c] = aktiv(); if (c) await nachrichtenWeg(c.id, [Number(b.dataset.bildweg)]);
+        return;
+    }
     if (b.dataset.id) { await M.aendern((d) => { d.aktiv = b.dataset.id; }); male(); beimOeffnen(); }
     else if (b.id === 'cp-vl-auf') verlaufBlatt(true);
     else if (b.id === 'cp-bg-auf') bgBlatt(true);
