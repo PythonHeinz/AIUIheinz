@@ -1548,7 +1548,7 @@ class CompanionPageTests(unittest.TestCase):
 
     def test_admin_has_tab_grid_and_the_controls_sit_above_the_cards_on_every_tab(self):
         ctx, pg = self.page('/tools/companion/admin.html'); pg.wait_for_selector('.cp-taste')
-        pg.click('#ad-leiste [data-id=figur1]')
+        pg.click('#ad-leiste [data-id=figur1]'); pg.wait_for_function("document.querySelectorAll('#ad-reiter button').length === 8 && document.querySelector('#ad-reiter button').getBoundingClientRect().top > 0")
         ys = pg.eval_on_selector_all('#ad-reiter button', 'a => [...new Set(a.map(x => Math.round(x.getBoundingClientRect().top)))]')
         self.assertEqual(len(ys), 2, ys)      # acht Reiter in zwei geordneten Zeilen
         for r in ('tPers', 'tVerh', 'tBild'):
