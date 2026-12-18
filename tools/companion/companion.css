@@ -191,7 +191,7 @@ body.cp-mzu-lock { overflow: hidden; }
 /* Chat: fünf feste Plätze, gleich breit */
 .cp-chat .cp-leiste { flex: none; margin: 0 0 6px; }
 .cp-chat .cp-reihe { gap: 6px; padding: 3px 3px 5px; overflow: visible; }
-.cp-chat .cp-taste, .cp-chat .cp-frei { flex: 1 1 0; }
+.cp-chat .cp-taste, .cp-chat .cp-frei { flex: 0 0 calc((100% - 24px) / 5); }   /* feste Breite: ein Fünftel, auch bei weniger Personen */
 /* Admin: Neu steht fest links, Archiv am Ende, die Personen scrollen */
 #ad-leiste .cp-taste.neu:first-child { position: sticky; left: 0; z-index: 2; box-shadow: var(--well-in), 0 1px 0 var(--well-hi), 6px 0 0 var(--house); }
 
@@ -247,6 +247,6 @@ a.cp-ak { text-decoration: none; }
 #ad-neu.scharf .nm { color: var(--red); font-weight: 600; }
 #ad-neu.scharf .kappe { box-shadow: inset 0 -2px 0 var(--red), var(--cap-in); }
 /* Admin-Pult: bis fünf Tasten füllen die Breite, bei mehr scrollt die Reihe und ein Pfeil rechts zeigt, dass es weitergeht */
-#ad-leiste .cp-taste { flex: 1 0 60px; }
+#ad-leiste .cp-taste { flex: 0 0 calc((100% - 35px) / 5); }   /* feste Breite: fünf Tasten füllen die Leiste, bei mehr scrollt sie */
 #ad-leiste.mehr::after { content: ""; position: absolute; right: 8px; top: 50%; width: 26px; height: 46px; margin-top: -29px; border-radius: 0 14px 14px 0; pointer-events: none;
   background: var(--house) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23999' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 6l6 6-6 6M12 6l6 6-6 6'/%3E%3C/svg%3E") center / 18px 18px no-repeat; box-shadow: -8px 0 8px var(--house); }
