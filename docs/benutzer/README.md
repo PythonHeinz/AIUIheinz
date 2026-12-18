@@ -10,7 +10,7 @@ Zielgruppe: Neulinge ohne Programmierkenntnisse, aber mit einem Android-Handy. S
 |---|---|---|
 | A Verstehen | Was die App ist, wie alles zusammenhängt, Datenschutz, Begriffe, Rundgang | A1 bis A7 |
 | B Inbetriebnahme | Termux, Ollama, Start, Alltag, Aktualisieren, Fehlersuche | B1 bis B12 |
-| C Anwendungsfälle | Aufgaben im Chat und im Dashboard | C1 bis C25 und C26, C27 (ergänzt 01.12.2026: Bilder erzeugen, Wissen-Schalter), C28 bis C34 (Werkzeuge docHeinz und WikiHeinz, mit C18 und C19), C35 (AVprompt), C15 (Sheet), C17 (Convert2), C39 (Bildstudio), C40 (Frag Heinz und Handbuch), C41 (Szenenwerkstatt). Die Musik-Apps sind aus dieser Dokumentation entfernt (10.12.2026; Code im Branch `sicherung/musik-apps`) |
+| C Anwendungsfälle | Aufgaben im Chat und im Dashboard | C1 bis C25 und C26, C27 (ergänzt 01.12.2026: Bilder erzeugen, Wissen-Schalter), C28 bis C34 (Werkzeuge docHeinz und WikiHeinz, mit C18 und C19), C35 (AVprompt), C15 (Sheet), C17 (Convert2), C39 (Bildstudio), C40 (Frag Heinz und Handbuch), C41 bis C44 (Szenenwerkstatt: Figuren und Stücke, Dialog, Folgen und Wege, Skript und Export), C45 bis C50 (Companions: Chat, Einrichten, Gedächtnis, Termine, Bilder, Sichern und Archiv). Die Musik-Apps sind aus dieser Dokumentation entfernt (10.12.2026; Code im Branch `sicherung/musik-apps`) |
 | D Nachschlagen | Referenz (Kacheln, Parameter, Modelle, Glossar) | D1 bis D9 (zuletzt) |
 | E Hintergrund | Arbeitsprinzip, Grenzen, FAQ | E1 bis E4 (nach Bedarf) |
 

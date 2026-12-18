@@ -35,6 +35,12 @@
   {"f": "Wie koche ich Nudeln?", "leer": true},
   {"f": "Wer wird Fußballweltmeister?", "leer": true},
   {"f": "Wie hoch ist die Zugspitze?", "leer": true},
-  {"f": "Wie lege ich Heinz UI als App auf den Startbildschirm?", "leer": true, "folgt": ["B7"]}
- ]
+  {"f": "Wie lege ich Heinz UI als App auf den Startbildschirm?", "leer": true, "folgt": ["B7"]},
+  {"f": "Zwei Romanfiguren sollen sich unterhalten, wie starte ich das?", "ok": ["C42", "C41"]},
+  {"f": "Ich will die Geschichte an einer Szene anders weiterspielen", "ok": ["C43"]},
+  {"f": "Wie bekomme ich mein Romankapitel als Word-Datei?", "ok": ["C44"]},
+  {"f": "Ich möchte mit einer erfundenen Person schreiben", "ok": ["C45"]},
+  {"f": "Wo stelle ich die Persönlichkeit meines Companions ein?", "ok": ["C46"]},
+  {"f": "Wie verberge ich archivierte Personen vor Mitlesern?", "ok": ["C50"]}
+]
 }

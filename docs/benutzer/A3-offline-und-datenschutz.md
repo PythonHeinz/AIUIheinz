@@ -24,6 +24,10 @@ Es gibt zusätzlich Online-Engines (zum Beispiel Google AI Studio, OpenRouter, G
 - **An:** Die Nachrichten der aktuellen Unterhaltung gehen an die von dir gewählte Engine. Sonst nichts. Der Chip der Engine zeigt dann „ONLINE“.
 - Der Chat fragt bei einer Online-Konfiguration zusätzlich nach und gilt nur für die laufende Sitzung. Der globale Haken bleibt dabei aus. Dieses Verhalten ist nur simuliert getestet.
 
+## Companions und Szenenwerkstatt
+
+Die Werkzeuge Companions und Szenenwerkstatt nutzen nur Cloud-Modelle (OpenRouter, die Szenenwerkstatt auch Google). Ohne „Online erlauben“ senden sie nichts. Mit „Online erlauben“ gehen die Nachrichten der Person bzw. der Szene an den Anbieter. Gespräche, Figuren und Gedächtnis selbst bleiben auf dem Gerät (C41, C45).
+
 ## Was wo gespeichert wird
 
 - **Unterhaltungen** liegen im Speicher deines Browsers oder deiner App auf dem Handy (IndexedDB). Am Handy bestätigt: Sie überstehen Updates und Neustarts.

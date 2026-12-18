@@ -80,7 +80,16 @@ Einstieg für das Handbuch. Kapitel, die noch nicht geschrieben sind, stehen als
 | Text, Tabellen und Bücher umwandeln (Markdown, CSV, JSON, EPUB, PDF) | C17 |
 | eine Tabelle führen und mit ihr sprechen (Sheet) | C15 |
 | Fotos bearbeiten, zuschneiden, beschriften, mit KI verändern (Bildstudio) | C39 |
-| Romanfiguren anlegen und miteinander sprechen lassen (Szenenwerkstatt) | C41 |
+| Romanfiguren und Stücke anlegen (Szenenwerkstatt) | C41 |
+| zwei Figuren einen Dialog führen lassen, Regie geben (Szenenwerkstatt) | C42 |
+| Szene beenden, Folgen lesen, Wege wählen (Szenenwerkstatt) | C43 |
+| Szenen als Skript, EPUB oder Word ausgeben, Namen tauschen, sichern (Szenenwerkstatt) | C44 |
+| mit einer selbst eingerichteten Person chatten (Companions) | C45 |
+| einen Companion einrichten, Regler, Smart-Assistent (Companion Admin-Board) | C46 |
+| Gedächtnis, Aufräumen, Selbstmelden eines Companions | C47 |
+| Termine mit einem Companion, Kalenderdatei | C48 |
+| Bilder und Fotos eines Companions | C49 |
+| Companion sichern, archivieren, mit PIN sperren, löschen | C50 |
 
 (Weitere Werkzeuge: Filter ist zurückgestellt, Einlesen ist ein Platzhalter.)
 

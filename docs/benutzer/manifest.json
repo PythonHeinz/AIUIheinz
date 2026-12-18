@@ -503,13 +503,103 @@
   },
   {
    "id": "C41",
-   "file": "C41-szenenwerkstatt-dialog.md",
+   "file": "C41-szenenwerkstatt-figuren-stuecke.md",
    "typ": "aufgabe",
-   "titel_de": "Szenenwerkstatt: zwei Figuren miteinander sprechen lassen",
-   "titel_en": "Scene workshop: let two characters talk to each other",
+   "titel_de": "Szenenwerkstatt: Figuren und Stücke anlegen",
+   "titel_en": "Scene workshop: create characters and pieces",
    "status": "beta",
-   "stand": "2026-12-17 (Version 1.0)",
-   "pfad": "Hub › Werkzeuge › Szenenwerkstatt"
+   "stand": "2026-12-18 (Version 1.1)",
+   "pfad": "Hub › Werkzeuge › Szenenwerkstatt › Figuren"
+  },
+  {
+   "id": "C42",
+   "file": "C42-szenenwerkstatt-dialog-regie.md",
+   "typ": "aufgabe",
+   "titel_de": "Szenenwerkstatt: einen Dialog führen und Regie geben",
+   "titel_en": "Scene workshop: run a dialogue and give directions",
+   "status": "beta",
+   "stand": "2026-12-18 (Version 1.1)",
+   "pfad": "Hub › Werkzeuge › Szenenwerkstatt › Stücke"
+  },
+  {
+   "id": "C43",
+   "file": "C43-szenenwerkstatt-folgen-wege.md",
+   "typ": "aufgabe",
+   "titel_de": "Szenenwerkstatt: Szene beenden, Folgen lesen und Wege wählen",
+   "titel_en": "Scene workshop: end a scene, read the consequences and choose a way",
+   "status": "beta",
+   "stand": "2026-12-18 (Version 1.1)",
+   "pfad": "Hub › Werkzeuge › Szenenwerkstatt › Stücke"
+  },
+  {
+   "id": "C44",
+   "file": "C44-szenenwerkstatt-skript-export.md",
+   "typ": "aufgabe",
+   "titel_de": "Szenenwerkstatt: Skript kopieren, als Datei ausgeben, Namen tauschen und sichern",
+   "titel_en": "Scene workshop: copy the script, export, swap names and back up",
+   "status": "beta",
+   "stand": "2026-12-18 (Version 1.1)",
+   "pfad": "Hub › Werkzeuge › Szenenwerkstatt › Stücke"
+  },
+  {
+   "id": "C45",
+   "file": "C45-companions-chatten.md",
+   "typ": "aufgabe",
+   "titel_de": "Companions: mit einer selbst eingerichteten Person chatten",
+   "titel_en": "Companions: chat with a person you set up yourself",
+   "status": "beta",
+   "stand": "2026-12-18 (Version 1.0)",
+   "pfad": "Hub › Werkzeuge › Companions"
+  },
+  {
+   "id": "C46",
+   "file": "C46-companion-einrichten.md",
+   "typ": "aufgabe",
+   "titel_de": "Companion einrichten im Admin-Board",
+   "titel_en": "Set up a companion in the admin board",
+   "status": "beta",
+   "stand": "2026-12-18 (Version 1.0)",
+   "pfad": "Hub › Einrichten › Companion Admin-Board"
+  },
+  {
+   "id": "C47",
+   "file": "C47-companion-gedaechtnis.md",
+   "typ": "aufgabe",
+   "titel_de": "Companion: Gedächtnis, Aufräumen und Selbstmelden",
+   "titel_en": "Companion: memory, tidying up and writing first",
+   "status": "beta",
+   "stand": "2026-12-18 (Version 1.0)",
+   "pfad": "Hub › Werkzeuge › Companions › Einstellungen"
+  },
+  {
+   "id": "C48",
+   "file": "C48-companion-termine.md",
+   "typ": "aufgabe",
+   "titel_de": "Companion: Termine vereinbaren, verschieben und als Kalenderdatei ausgeben",
+   "titel_en": "Companion: arrange, move and export dates",
+   "status": "beta",
+   "stand": "2026-12-18 (Version 1.0)",
+   "pfad": "Hub › Werkzeuge › Companions › Kalender"
+  },
+  {
+   "id": "C49",
+   "file": "C49-companion-bilder.md",
+   "typ": "aufgabe",
+   "titel_de": "Companion: Bilder einer Person erzeugen",
+   "titel_en": "Companion: create images of a person",
+   "status": "beta",
+   "stand": "2026-12-18 (Version 1.0)",
+   "pfad": "Hub › Einrichten › Companion Admin-Board › Bilder"
+  },
+  {
+   "id": "C50",
+   "file": "C50-companion-sichern-archiv.md",
+   "typ": "aufgabe",
+   "titel_de": "Companion: Person sichern, archivieren, mit PIN sperren und löschen",
+   "titel_en": "Companion: back up, archive, lock with a PIN and delete a person",
+   "status": "beta",
+   "stand": "2026-12-18 (Version 1.0)",
+   "pfad": "Hub › Einrichten › Companion Admin-Board"
   }
  ]
 }
