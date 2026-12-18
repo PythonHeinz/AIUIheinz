@@ -14,6 +14,7 @@ let geladen = null;      // gewählte Sicherung, bis sie eingespielt wird
 const $ = (id) => document.getElementById(id);
 const esc = (s) => Heinz.esc(String(s === undefined || s === null ? '' : s));
 const REITER = ['tPers', 'tLeben', 'tWissen', 'tLeute', 'tMem', 'tVerh', 'tModell', 'tBild'];
+const RFARBE = { tPers: '#4285f4', tLeben: '#34a853', tWissen: '#fbbc05', tLeute: '#00acc1', tMem: '#b184ec', tVerh: '#fb8c00', tModell: '#b4d630', tBild: '#ec5f95' };
 let reiter = 'tPers', id = '', archivSicht = false, entsperrt = false, pinMeldung = '';
 
 Heinz.header({ sub: { en: 'Admin board', de: 'Admin-Board' }, back: '/' });
@@ -87,14 +88,10 @@ function temperaturRegler(c) {
 }
 
 const SEITEN = {
-    tPers: (c) => (c.id === M.ICH ? '<div class="notice"><span>' + t('ichH') + '</span></div>' : '') + zeile(c, 'name', t('name')) + schalter(c, 'imChat', t('imChat')) + '<small class="help" id="ad-voll">' + t('imChatH', { n: M.belegt(M.lesen()) }) + '</small>' +
-        '<h3 class="caps">' + t('einf') + '</h3><small class="help">' + t('einfH') + '</small><button class="pill cp-klein" type="button" id="ad-anweisung">' + t('einfKopie') + '</button> <button class="pill cp-klein" type="button" id="ad-ausgeben">' + t('ausKopie') + '</button> <button class="pill cp-klein" type="button" id="ad-ausgeben-kurz">' + t('ausKurz') + '</button><textarea class="inp cp-satz" rows="3" id="ad-json" aria-label="' + t('einfFeld') + '" placeholder="' + t('einfFeld') + '"></textarea><button class="pill cp-klein" type="button" id="ad-ablage">' + t('einfAblage') + '</button> <button class="pill cp-klein" type="button" id="ad-uebernehmen">' + t('einfOk') + '</button><small class="help" id="ad-einf-stand"></small>' +
-        wahl(c, 'sprache', t('spracheL'), [['native', t('spNative')], ['de', 'Deutsch'], ['en', 'English']]) +
-        M.PERSOENLICHKEIT.map((k) => (k === 'stopp' ? zeile : feld)(c, 'felder.' + k, t(k), t(k + 'H'))).join('') +
-        '<h3 class="caps">' + t('sich') + '</h3><small class="help">' + t('sichH') + '</small><button class="pill cp-klein" type="button" id="ad-sichern">' + t('sichSpeichern') + '</button> <label class="pill cp-klein" for="ad-datei">' + t('sichLaden') + '</label><input type="file" id="ad-datei" hidden><small class="help" id="ad-sich-stand"></small><button class="pill cp-klein" type="button" id="ad-einspielen"' + (geladen ? '' : ' hidden') + '>' + t('sichEinsetzen') + '</button>' +
-        '<button class="pill cp-plus" type="button" id="ad-ablegen">' + t(c.archiv ? 'archivHolen' : 'insArchiv') + '</button><small class="help">' + t(c.archiv ? 'archivHolenH' : 'insArchivH') + '</small>' +
-        '<button class="pill cp-plus" type="button" id="ad-vergessen">' + t('vergessen') + '</button><small class="help">' + t('vergessenH') + '</small>' +
-        (c.id === M.ICH ? '' : '<button class="pill danger cp-plus" type="button" id="ad-loeschen">' + t('wegPerson') + '</button>'),
+    tPers: (c) => (c.id === M.ICH ? '<div class="notice"><span>' + t('ichH') + '</span></div>' : '') +
+        mkarte(t('cPerson'), zeile(c, 'name', t('name')) + wahl(c, 'sprache', t('spracheL'), [['native', t('spNative')], ['de', 'Deutsch'], ['en', 'English']])) +
+        mkarte(t('einf'), '<button class="pill cp-klein" type="button" id="ad-anweisung">' + t('einfKopie') + '</button> <button class="pill cp-klein" type="button" id="ad-ausgeben">' + t('ausKopie') + '</button> <button class="pill cp-klein" type="button" id="ad-ausgeben-kurz">' + t('ausKurz') + '</button><textarea class="inp cp-satz" rows="3" id="ad-json" aria-label="' + t('einfFeld') + '" placeholder="' + t('einfFeld') + '"></textarea><button class="pill cp-klein" type="button" id="ad-ablage">' + t('einfAblage') + '</button> <button class="pill cp-klein" type="button" id="ad-uebernehmen">' + t('einfOk') + '</button><small class="help" id="ad-einf-stand"></small>', info(t('einfH'))) +
+        mkarte(t('tPers'), M.PERSOENLICHKEIT.map((k) => (k === 'stopp' ? zeile : feld)(c, 'felder.' + k, t(k), t(k + 'H'))).join('')),
     tLeben: (c) => '<h3 class="caps">' + t('wochenplan') + '</h3><small class="help">' + t('wochenplanH') + '</small>' + M.TAGE.map((d) => feld(c, 'woche.' + d, t('tag_' + d))).join('') + feld(c, 'wochenplan', t('immerPlan')) + '<h3 class="caps">' + t('boegen') + '</h3><small class="help">' + t('boegenH') + '</small>' +
         c.boegen.map((b, i) => karte(zeile(c, 'boegen.' + i + '.titel', t('titel')) + feld(c, 'boegen.' + i + '.stand', t('stand')) + feld(c, 'boegen.' + i + '.weiter', t('weiter')), 'boegen', i)).join('') + plus('boegen', t('bogenNeu')),
     tWissen: (c) => '<small class="help">' + t('wissenH') + '</small>' +
@@ -103,9 +100,8 @@ const SEITEN = {
         c.personen.map((p, i) => karte(zeile(c, 'personen.' + i + '.name', t('name')) + zeile(c, 'personen.' + i + '.rolle', t('rolle')) + feld(c, 'personen.' + i + '.notiz', t('notiz')), 'personen', i)).join('') + plus('personen', t('leuteNeu')),
     tMem: (c) => memKopf(c) + feld(c, 'gedaechtnis.stand', t('standL'), t('standH')) + feld(c, 'gedaechtnis.zusammenfassung', t('zus'), t('zusH')) + '<h3 class="caps">' + t('chronik') + ' · ' + (c.gedaechtnis.chronik || []).length + '</h3><small class="help">' + t('chronikH') + '</small>' + (c.gedaechtnis.chronik || []).map((m, i) => !passt(m) ? '' : karte(zeile(c, 'gedaechtnis.chronik.' + i + '.datum', t('datum')) + feld(c, 'gedaechtnis.chronik.' + i + '.text', t('text')), 'gedaechtnis.chronik', i)).join('') + plus('gedaechtnis.chronik', t('chronikNeu')) + '<h3 class="caps">' + t('erinn') + ' · ' + c.gedaechtnis.eintraege.length + '</h3><small class="help">' + t('memH') + '</small>' +
         c.gedaechtnis.eintraege.map((m, i) => { if (!passt(m)) return ''; const p = 'gedaechtnis.eintraege.' + i + '.'; return karte(wahl(c, p + 'art', t('art'), [['fakt', t('fakt')], ['album', t('album')]]) + (m.veraltet && !m.frei ? '<small class="help">' + t('veraltet') + '</small>' : '') + zeile(c, p + 'datum', t('datum')) + feld(c, p + 'text', t('text')) + zeile(c, p + 'stich', t('stich')) + zeile(c, p + 'gewicht', t('gewicht')) + schalter(c, p + 'frei', t('frei')), 'gedaechtnis.eintraege', i); }).join('') + plus('gedaechtnis.eintraege', t('memNeu')),
-    tVerh: (c) => M.SCHALTER.filter((k) => !(c.id === M.ICH && k === 'erfinden')).map((k) => schalter(c, 'schalter.' + k, t(k)) + (k === 'bleibt' || k === 'merkt' || k === 'termine' || k === 'meldet' ? '<small class="help">' + t(k + 'H') + '</small>' : '')).join('') + '<small class="help">' + t('satzH') + '</small>' +
-        ['wesen', 'verhalten', 'eigen'].map((g) => '<h3 class="caps">' + t(g === 'wesen' ? 'gWesen' : g === 'verhalten' ? 'gVerhalten' : 'gEigen') + '</h3>' + c.regler.map((r, i) => (r.gruppe === g ? regler(c, r, i) : '')).join('')).join('') +
-        '<label class="fld">' + t('reglerName') + '<input class="inp" id="ad-regler-name" autocomplete="off"></label>' + plus('regler', t('reglerNeu')),
+    tVerh: (c) => mkarte(t('tVerh'), M.SCHALTER.filter((k) => !(c.id === M.ICH && k === 'erfinden')).map((k) => schalter(c, 'schalter.' + k, t(k)) + (k === 'bleibt' || k === 'merkt' || k === 'termine' || k === 'meldet' ? '<small class="help">' + t(k + 'H') + '</small>' : '')).join(''), info(t('satzH'))) +
+        ['wesen', 'verhalten', 'eigen'].map((g) => { const reg = c.regler.map((r, i) => (r.gruppe === g ? regler(c, r, i) : '')).join(''); return g !== 'eigen' && !reg ? '' : mkarte(t(g === 'wesen' ? 'gWesen' : g === 'verhalten' ? 'gVerhalten' : 'gEigen'), reg + (g === 'eigen' ? '<label class="fld">' + t('reglerName') + '<input class="inp" id="ad-regler-name" autocomplete="off"></label>' + plus('regler', t('reglerNeu')) : '')); }).join(''),
     tModell: (c) => mkarte(t('mTextModell'), mzeile('text', t('mModellL'), c.modell, t('mKeins')) + temperaturRegler(c) + wahl(c, 'nachdenken', t('denken'), [['', t('denkenStd')], ['aus', t('denkenAus')]]), info(t('mTextInfo'), t('tempH'), t('denkenH'))) +
         mkarte(t('mDatenschutz'), schalter(c, 'zdr', t('zdr')), info(t('zdrH'))) + standardBlock(c) +
         mkarte(t('stimme'), lese(c, 'stimme', t('stimme')), info(t('stimmeH')), ' matt'),
@@ -127,14 +123,15 @@ const NEU = {
 };
 
 function taste(d, x) {
-    return '<button type="button" role="tab" class="cp-taste' + (x.id === id ? ' an' : '') + (x.id === M.ICH ? ' ich' : '') + (x.imChat ? '' : ' versteckt') + '" aria-selected="' + (x.id === id) + '" data-id="' + esc(x.id) + '" style="--mc:' + M.farbe(d, x) + '"><span class="kappe">' + esc((x.name || '?').trim().charAt(0).toUpperCase() || '?') + '</span><span class="nm">' + esc(x.name) + '</span></button>';
+    return '<button type="button" role="tab" class="cp-taste' + (x.id === id ? ' an' : '') + (x.id === M.ICH ? ' ich' : '') + (x.imChat ? '' : ' versteckt') + '" aria-selected="' + (x.id === id) + '" data-id="' + esc(x.id) + '" style="--mc:' + M.farbe(d, x) + '"><span class="kappe">' + esc((x.name || '?').trim().charAt(0).toUpperCase() || '?') + '</span><span class="nm">' + esc(x.name) + '</span><span class="led-trough" aria-hidden="true"><i class="led-slit"></i></span></button>';
 }
 function leiste() {
     const d = M.lesen(), liste = sichtbare(d, archivSicht), ich = liste.find((x) => x.id === M.ICH), rest = liste.filter((x) => x.id !== M.ICH);
-    const knopf = (kennung, zeichen, name) => '<button type="button" class="cp-taste neu" id="' + kennung + '"><span class="kappe">' + zeichen + '</span><span class="nm">' + name + '</span></button>';
-    const symbol = (s) => '<svg class="i sm"><use href="/lib/icons.svg#i-' + s + '"/></svg>';
-    $('ad-leiste').innerHTML = (archivSicht ? knopf('ad-zurueck', symbol('arrow-l'), t('zurueckL')) : knopf('ad-neu', '+', t('neu'))) + (ich ? taste(d, ich) : '') + (ich && rest.length ? '<i class="cp-trenner"></i>' : '') + rest.map((x) => taste(d, x)).join('') +
-        (archivSicht ? '' : knopf('ad-archiv', symbol('layers'), t('archiv')));
+    const aus = '<span class="led-trough" aria-hidden="true"><i class="led-slit"></i></span>';
+    const knopf = (kennung, zeichen, name) => '<button type="button" class="cp-taste neu" id="' + kennung + '"><span class="kappe">' + zeichen + '</span><span class="nm">' + name + '</span>' + aus + '</button>';
+    const symbol = (sy) => '<svg class="i sm"><use href="/lib/icons.svg#i-' + sy + '"/></svg>';
+    $('ad-leiste').innerHTML = '<div class="cp-reihe">' + (archivSicht ? knopf('ad-zurueck', symbol('arrow-l'), t('zurueckL')) : knopf('ad-neu', symbol('plus'), t('neu'))) + (ich ? taste(d, ich) : '') + (ich && rest.length ? '<i class="cp-trenner"></i>' : '') + rest.map((x) => taste(d, x)).join('') +
+        (archivSicht ? '' : knopf('ad-archiv', symbol('layers'), t('archiv'))) + '</div>';
 }
 /* Kurzzeile für die Fehlersuche: Speicherort, Serverkopie, Größe der Daten, bekannte Speicherprobleme, Bild-Einstellungen der gezeigten Person */
 function speicherInfo() {
@@ -148,6 +145,24 @@ function standardBlock(c) {
     return mkarte(t('stdTitel'), (st && st.modell ? '<p class="help">' + esc(t('stdAktuell')) + ' <b>' + esc(st.modell) + '</b> · ' + esc(t(st.zdr === false ? 'ohneZdrKurz' : 'zdrAnK')) + (st.bild ? ' · ' + esc(t('stdBild')) + ' <b>' + esc(st.bild.modell) + '</b>' : '') + '</p>' : '') +
         '<button type="button" class="pill" id="ad-std-setzen"' + (c.modell ? '' : ' disabled') + '>' + esc(t('stdSetzen')) + '</button>' + (st && st.modell ? ' <button type="button" class="pill" id="ad-std-weg">' + esc(t('stdWeg')) + '</button>' : ''), info(esc(t('stdH'))));
 }
+const AK_UP = '<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg>';
+const akSym = (sy) => '<svg class="i"><use href="/lib/icons.svg#i-' + sy + '"/></svg>';
+const ak = (kennung, sy, label, extra) => '<button type="button" class="cp-ak' + (extra || '') + '" id="' + kennung + '">' + akSym(sy) + '<span>' + label + '</span></button>';
+/* Steuerblock: Name, „Im Chat zeigen“ und alle Aktionen der gewählten Person stehen oben, über den Karten mit den Eingaben */
+function steuer(d, c) {
+    if (!c) return '<a class="pill cp-admin" id="ad-chat" href="index.html">' + esc(t('chat')) + '</a>';
+    const ich = c.id === M.ICH, n = ich ? 5 : 6;
+    return '<section class="cp-steuer" style="--mc:' + M.farbe(d, c) + '" aria-label="' + esc(t('steuerInfo')) + '">' +
+        '<div class="cp-st-kopf"><div class="cp-st-name"><b>' + esc(c.name) + '</b><small id="ad-voll">' + esc(t('imChatH', { n: M.belegt(d) })) + '</small></div>' +
+        '<div class="cp-st-sw"><span>' + esc(t('imChat')) + '</span><label class="sw"><input type="checkbox" aria-label="' + esc(t('imChat')) + '" data-pfad="imChat"' + (c.imChat ? ' checked' : '') + '><i></i></label></div>' +
+        info(esc(t('sichH')), esc(t(c.archiv ? 'archivHolenH' : 'insArchivH')), esc(t('vergessenH'))) + '</div>' +
+        '<div class="cp-aks" style="--n:' + n + '"><a class="cp-ak" id="ad-chat" href="index.html">' + akSym('chats') + '<span>' + esc(t('akChat')) + '</span></a>' +
+        ak('ad-sichern', 'save', esc(t('akSichern'))) + '<label class="cp-ak" for="ad-datei">' + AK_UP + '<span>' + esc(t('akLaden')) + '</span></label>' +
+        ak('ad-ablegen', c.archiv ? 'arrow-l' : 'layers', esc(t(c.archiv ? 'akHolen' : 'akArchiv'))) + ak('ad-vergessen', 'refresh', esc(t('akVergessen'))) +
+        (ich ? '' : ak('ad-loeschen', 'trash', esc(t('akLoeschen')), ' rot')) + '</div>' +
+        '<input type="file" id="ad-datei" hidden><p class="cp-warn" id="ad-warn" hidden></p><small class="help" id="ad-sich-stand"></small>' +
+        '<button class="pill cp-klein cp-einspielen" type="button" id="ad-einspielen"' + (geladen ? '' : ' hidden') + '>' + esc(t('sichEinsetzen')) + '</button></section>';
+}
 function pinBlock() {
     const hat = !!M.lesen().archivPin;
     return '<div class="notice"><span><b>' + esc(t('pinTitel')) + '</b><br><small>' + esc(t('pinH')) + '</small><br><input type="password" inputmode="numeric" maxlength="4" autocomplete="off" id="ad-pin-neu" placeholder="' + esc(t('pinNeuL')) + '"> <button type="button" class="pill" id="ad-pin-setzen">' + esc(t(hat ? 'pinAendern' : 'pinSetzen')) + '</button>' + (hat ? ' <button type="button" class="pill" id="ad-pin-weg">' + esc(t('pinEntfernen')) + '</button>' : '') + (pinMeldung ? '<br><small>' + esc(pinMeldung) + '</small>' : '') + '</span></div>';
@@ -155,18 +170,19 @@ function pinBlock() {
 function male() {
     const gesperrt = archivSicht && !!M.lesen().archivPin && !entsperrt;
     if (gesperrt) {
-        $('ad-leiste').innerHTML = '<button type="button" class="cp-taste neu" id="ad-zurueck"><span class="kappe"><svg class="i sm"><use href="/lib/icons.svg#i-arrow-l"/></svg></span><span class="nm">' + t('zurueckL') + '</span></button>';
-        $('ad-reiter').hidden = true; $('ad-reiter').innerHTML = '';
+        $('ad-leiste').innerHTML = '<div class="cp-reihe"><button type="button" class="cp-taste neu" id="ad-zurueck"><span class="kappe"><svg class="i sm"><use href="/lib/icons.svg#i-arrow-l"/></svg></span><span class="nm">' + t('zurueckL') + '</span><span class="led-trough" aria-hidden="true"><i class="led-slit"></i></span></button></div>';
+        $('ad-reiter').hidden = true; $('ad-reiter').innerHTML = ''; $('ad-steuer').innerHTML = ''; $('ad-inhalt').style.removeProperty('--ra');
         $('ad-inhalt').innerHTML = '<div class="notice"><span>' + esc(t('pinFrage')) + '<br><input type="password" inputmode="numeric" maxlength="4" autocomplete="off" id="ad-pin" aria-label="PIN"> <button type="button" class="pill acc" id="ad-pin-ok">' + esc(t('pinOk')) + '</button>' + (pinMeldung ? '<br><small>' + esc(pinMeldung) + '</small>' : '') + '</span></div>';
         $('ad-stand').textContent = ''; return;
     }
     leiste();
     $('ad-reiter').hidden = !id;
-    $('ad-reiter').innerHTML = REITER.map((r) => '<button type="button" role="tab" aria-selected="' + (r === reiter) + '" class="' + (r === reiter ? 'an' : '') + '" data-reiter="' + r + '">' + t(r) + '</button>').join('');
+    $('ad-steuer').innerHTML = steuer(M.lesen(), id ? person() : null);
+    $('ad-reiter').innerHTML = REITER.map((r) => '<button type="button" role="tab" aria-selected="' + (r === reiter) + '" class="' + (r === reiter ? 'an' : '') + '" data-reiter="' + r + '" style="--ra:' + RFARBE[r] + '">' + t(r) + '</button>').join('');
+    $('ad-inhalt').style.setProperty('--ra', RFARBE[reiter]);
     $('ad-inhalt').innerHTML = (archivSicht ? pinBlock() : '') + (id ? SEITEN[reiter](person()) : '<p class="help">' + t(archivSicht ? 'archivLeer' : 'alleArchiviert') + '</p>');
     Heinz.syncRanges($('ad-inhalt'));
     $('ad-stand').textContent = t('gespeichert') + ' · ' + speicherInfo();
-    $('ad-chat').textContent = t('chat');
 }
 
 /* Bearbeitungsblatt (wie der Vollbild-Editor im Heinz Dashboard): Speichern und Abbrechen oben, damit die Tastatur sie nie verdeckt.
@@ -231,7 +247,13 @@ document.addEventListener('change', async (e) => {
 });
 
 /* zweimal tippen, bevor etwas gelöscht wird */
-function sicher(b, text) { if (b.dataset.sicher) return true; b.dataset.sicher = '1'; b.textContent = text; setTimeout(() => { if (b.isConnected) male(); }, 4000); return false; }
+function sicher(b, text) {
+    if (b.dataset.sicher) return true;
+    b.dataset.sicher = '1';
+    if (b.classList.contains('cp-ak')) { b.classList.add('scharf'); b.querySelector('span').textContent = t('akSicher'); const w = $('ad-warn'); if (w) { w.textContent = text; w.hidden = false; } }
+    else b.textContent = text;
+    setTimeout(() => { if (b.isConnected) male(); }, 4000); return false;
+}
 
 document.querySelector('.cp').addEventListener('click', async (e) => {
     const b = e.target.closest('button');
@@ -345,8 +367,10 @@ const speichern = async (e) => {
         karteEl.querySelectorAll('.cp-stufe').forEach((z, n) => z.classList.toggle('an', n === wert - 1));
     }
 };
-$('ad-inhalt').addEventListener('input', (e) => { if (e.target.tagName !== 'SELECT') speichern(e); });
-$('ad-inhalt').addEventListener('change', (e) => { if (e.target.tagName === 'SELECT') speichern(e); });
+for (const feldId of ['ad-inhalt', 'ad-steuer']) {
+    $(feldId).addEventListener('input', (e) => { if (e.target.tagName !== 'SELECT') speichern(e); });
+    $(feldId).addEventListener('change', (e) => { if (e.target.tagName === 'SELECT') speichern(e); });
+}
 Heinz.onLang(male);
 // aus dem Zurück-Speicher des Browsers: neu lesen, damit der Schalter „Archiv verbergen“ gilt
 window.addEventListener('pageshow', (e) => { if (e.persisted) { start(); male(); } });

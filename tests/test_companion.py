@@ -1486,6 +1486,46 @@ class CompanionPageTests(unittest.TestCase):
         self.assertIn('Heute A', pg.inner_text('#cp-verlauf'))
         self.check(ctx)
 
+    def test_chat_bar_has_five_fixed_slots_and_free_ones_are_disabled(self):
+        ctx, pg = self.page('/tools/companion/index.html'); pg.wait_for_selector('#cp-leiste .cp-taste')
+        self.assertEqual(pg.locator('#cp-leiste .cp-reihe > button').count(), 5)
+        self.assertEqual(pg.locator('#cp-leiste .cp-taste').count(), 2)
+        self.assertEqual(pg.locator('#cp-leiste .cp-frei:disabled').count(), 3)
+        self.assertEqual(pg.locator('#cp-leiste .cp-taste .led-slit').count(), 2)      # jede Person hat ihre LED
+        xs = pg.eval_on_selector_all('#cp-leiste .cp-reihe > button', 'a => a.map(x => Math.round(x.getBoundingClientRect().width))')
+        self.assertTrue(max(xs) - min(xs) <= 1, xs)      # alle fünf gleich breit
+        pg.click('#cp-leiste .cp-frei >> nth=0', force=True)
+        self.assertEqual(pg.locator('#cp-leiste .cp-taste.an').count(), 1)       # ein freier Platz wählt nichts
+        self.check(ctx)
+
+    def test_admin_has_tab_grid_and_the_controls_sit_above_the_cards_on_every_tab(self):
+        ctx, pg = self.page('/tools/companion/admin.html'); pg.wait_for_selector('.cp-taste')
+        pg.click('#ad-leiste [data-id=figur1]')
+        ys = pg.eval_on_selector_all('#ad-reiter button', 'a => [...new Set(a.map(x => Math.round(x.getBoundingClientRect().top)))]')
+        self.assertEqual(len(ys), 2, ys)      # acht Reiter in zwei geordneten Zeilen
+        for r in ('tPers', 'tVerh', 'tBild'):
+            pg.click('[data-reiter=%s]' % r)
+            for k in ('#ad-sichern', '#ad-ablegen', '#ad-vergessen', '#ad-loeschen', '[data-pfad=imChat]'):
+                self.assertEqual(pg.locator(k).count(), 1, (r, k))
+            ob = pg.eval_on_selector('#ad-loeschen', 'x => x.getBoundingClientRect().bottom'), pg.eval_on_selector('#ad-inhalt', 'x => x.getBoundingClientRect().top')
+            self.assertLess(ob[0], ob[1], r)      # Steuerblock steht über dem Feld mit den Karten
+        pg.click('[data-reiter=tPers]'); self.assertEqual(pg.locator('#ad-inhalt #ad-loeschen').count(), 0)
+        pg.click('#ad-loeschen'); self.assertTrue(pg.is_visible('#ad-warn')); self.assertEqual(pg.locator('#ad-leiste [data-id]').count(), 2)
+        pg.click('#ad-loeschen'); pg.wait_for_function("document.querySelectorAll('#ad-leiste [data-id]').length === 1")
+        self.check(ctx)
+
+    def test_calendar_lists_only_people_shown_in_the_chat_bar(self):
+        ctx, pg = self.chat_with_fake([])
+        pg.evaluate("""async () => { const m = await import('/tools/companion/mod/daten.js'), z = await import('/tools/companion/mod/zeit.js'); const j = Date.now(), tag = (n) => z.tagIso(j + n * 86400e3);
+            await m.aendern((d) => { const a = m.finde(d, 'figur1'); a.name = 'Imchat'; a.termine = [{ id: 'a', text: 'Kino', ort: '', von: tag(3), bis: '', status: 'bestaetigt', erstellt: j }];
+                const b = m.neu('figur', 'Archivfigur'); b.archiv = true; b.imChat = false; b.termine = [{ id: 'b', text: 'Wanderung', ort: '', von: tag(4), bis: '', status: 'bestaetigt', erstellt: j }]; d.liste.push(b);
+                const c = m.neu('figur', 'Draussen'); c.imChat = false; c.termine = [{ id: 'c', text: 'Konzert', ort: '', von: tag(5), bis: '', status: 'bestaetigt', erstellt: j }]; d.liste.push(c); }); }""")
+        pg.reload(); pg.wait_for_selector('#cp-leiste .cp-taste')
+        pg.click('#cp-kal-btn'); pg.wait_for_selector('#cp-kal.open .cp-kz')
+        txt = pg.inner_text('#cp-kal-inhalt')
+        self.assertIn('Kino', txt); self.assertNotIn('Wanderung', txt); self.assertNotIn('Konzert', txt)
+        self.check(ctx)
+
     def test_archive_pin_locks_the_archive_only(self):
         ctx, pg = self.page('/tools/companion/admin.html#figur1')
         pg.wait_for_selector('#ad-ablegen')

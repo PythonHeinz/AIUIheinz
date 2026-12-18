@@ -112,7 +112,8 @@ async function karteSpeichern(card) {
 const kalZustand = { korr: '', export: '' };
 function kalender(auf) { $('cp-kal').classList.toggle('open', auf); $('cp-scrim').classList.toggle('open', auf); if (auf) maleKalender(); }
 function kalEintraege(jetzt) {
-    return M.lesen().liste.filter((c) => c.typ !== 'selbst').flatMap((c) => (c.termine || []).filter((x) => x && TE.gueltig(x.von)).map((x) => ({ c, x, st: TE.wirksam(x, jetzt) })));
+    const d = M.lesen(), inBar = new Set(M.imChat(d).map((c) => c.id));
+    return d.liste.filter((c) => c.typ !== 'selbst' && inBar.has(c.id)).flatMap((c) => (c.termine || []).filter((x) => x && TE.gueltig(x.von)).map((x) => ({ c, x, st: TE.wirksam(x, jetzt) })));
 }
 function maleKalender() {
     const jetzt = Date.now(), de = Heinz.lang === 'de', alle = kalEintraege(jetzt);
@@ -122,7 +123,7 @@ function maleKalender() {
     const knoepfe = (e) => '<div class="cp-kzeile"><button type="button" class="pill cp-klein" data-kkorr="' + esc(e.x.id) + '">' + t('kalKorr') + '</button><button type="button" class="pill cp-klein" data-krueck="' + esc(e.x.id) + '" data-kc="' + esc(e.c.id) + '">' + t('kalRueck') + '</button><button type="button" class="pill cp-klein" data-kics="' + esc(e.x.id) + '">' + t('kalIcs') + '</button><button type="button" class="pill cp-klein" data-kimchat="' + esc(e.x.id) + '" data-kc="' + esc(e.c.id) + '">' + t('kalImChat') + '</button></div>';
     const form = (e) => feldK('text', t('kWas'), 'text', e.x.text) + feldK('datum', t('kDatum'), 'date', e.x.von.slice(0, 10)) + feldK('uhr', t('kUhr'), 'time', TE.hatUhr(e.x.von) ? e.x.von.slice(11, 16) : '') + feldK('bis', t('kBis'), 'date', e.x.bis ? e.x.bis.slice(0, 10) : '') + feldK('ort', t('kOrt'), 'text', e.x.ort) +
         '<p class="cp-knote" hidden>' + esc(t('kalFalsch')) + '</p><div class="cp-kzeile"><button type="button" class="pill cp-klein" data-ksave="' + esc(e.x.id) + '" data-kc="' + esc(e.c.id) + '">' + t('kalSpeichern') + '</button><button type="button" class="pill cp-klein" data-kabbr="1">' + t('kalAbbr') + '</button></div>';
-    let h = '';
+    let h = '<small class="help">' + esc(t('kalNurBar')) + '</small>';
     if (kalZustand.export) {
         const n = kalZustand.export === 'alle' ? kommend.length : 1;
         h += '<div class="cp-kz cp-export"><p>' + esc(t('exHint')) + '</p>' + ['was', 'ort', 'name'].map((k) => '<label class="cp-hak"><input type="checkbox" data-ex="' + k + '"> ' + esc(t('ex' + k[0].toUpperCase() + k.slice(1))) + '</label>').join('') +
@@ -412,6 +413,7 @@ async function antworten(id, ohneZdr) {
     const messages = [{ role: 'system', content: tarn.verbergen(system(c, liste[liste.length - 1].text, new Date(), Heinz.lang, liste.slice(-4, -1).map((m) => m.text))) }];
         
     const l = laufend[id] = { text: '', ab: new AbortController() };
+    const taste = document.querySelector('#cp-leiste .cp-taste[data-id="' + id + '"]'); if (taste) taste.classList.add('denkt');
     maleVerlauf();
     const fenster = liste.slice(-VERLAUF), de = c.sprache === 'de' || (c.sprache !== 'en' && Heinz.lang === 'de');
     const foto = !!liste[liste.length - 1].foto && c.typ !== 'selbst' && !bgGrund(c);      // der Schalter „Foto“ war an und Bilder sind möglich
@@ -482,7 +484,11 @@ async function abschicken() {
 
 function male() {
     const [d, c, sichtbar] = aktiv();
-    $('cp-leiste').innerHTML = sichtbar.map((x) => '<button type="button" role="tab" class="cp-taste' + (x === c ? ' an' : '') + '" aria-selected="' + (x === c) + '" data-id="' + esc(x.id) + '" style="--mc:' + M.farbe(d, x) + '"><span class="kappe">' + esc((x.name || '?').trim().charAt(0).toUpperCase() || '?') + '</span><span class="nm">' + esc(x.name) + '</span></button>').join('');
+    $('cp-leiste').innerHTML = '<div class="cp-reihe">' + Array.from({ length: M.MAX_IM_CHAT }, (_, n) => {
+        const x = sichtbar[n];
+        if (!x) return '<button type="button" class="cp-frei" disabled aria-label="' + esc(t('platzFrei')) + '"><span class="kappe">' + esc(t('platzFrei')) + '</span><span class="nm">' + (n + 1) + '</span><span class="led-trough" aria-hidden="true"><i class="led-slit"></i></span></button>';
+        return '<button type="button" role="tab" class="cp-taste' + (x === c ? ' an' : '') + (x.id === M.ICH ? ' ich' : '') + (laufend[x.id] ? ' denkt' : '') + '" aria-selected="' + (x === c) + '" data-id="' + esc(x.id) + '" style="--mc:' + M.farbe(d, x) + '"><span class="kappe">' + esc((x.name || '?').trim().charAt(0).toUpperCase() || '?') + '</span><span class="nm">' + esc(x.name) + '</span><span class="led-trough" aria-hidden="true"><i class="led-slit"></i></span></button>';
+    }).join('') + '</div>';
     $('cp-leiste').hidden = !c;
     const zdr = c && c.zdr !== false;
     $('cp-status').innerHTML = c ? '<b>' + esc(c.modell || t('stKein')) + '</b><em id="cp-zdr" class="' + (zdr ? 'an' : 'aus') + '">' + t(zdr ? 'zdrAnK' : 'zdrAusK') + '</em>' : '';

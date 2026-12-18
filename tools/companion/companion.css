@@ -1,11 +1,5 @@
 /* tools/companion – Personenleiste (Tasten wie im Dashboard, ohne LEDs), Reiter, Karten */
 .cp { max-width: 600px; margin: 0 auto; padding: 0 12px 32px; }
-.cp-leiste { display: flex; gap: 6px; overflow-x: auto; padding: 8px; margin: 4px 0 12px; background: var(--surf); border: 1px solid var(--line); border-radius: 18px; }
-.cp-taste { flex: 1 0 66px; max-width: 96px; display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 4px 3px 6px; border: 0; border-radius: 12px; background: var(--card); color: var(--sub); cursor: pointer; font: inherit; }
-.cp-taste .kappe { width: 100%; height: 36px; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: var(--bg); font-weight: 700; font-size: 1rem; }
-.cp-taste.an { color: var(--txt); font-weight: 600; }
-.cp-taste.an .kappe { color: var(--mc); box-shadow: inset 0 -3px 0 var(--mc); }
-.cp-taste .nm { max-width: 100%; font-size: .74rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cp-zeile { display: flex; gap: 8px; align-items: center; margin-top: 6px; }
 .cp-zeile .sel { flex: 1; min-width: 0; margin: 0; }
 .cp .notice .inp { margin: 8px 0; }
@@ -13,9 +7,6 @@
 .cp-eingabe { display: flex; gap: 8px; align-items: flex-end; }
 .cp-eingabe .inp { flex: 1; margin: 0; padding-top: 12px; resize: none; }
 .cp-admin { margin-top: 18px; text-decoration: none; }
-.cp-reiter { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
-.cp-reiter button { border: 1px solid var(--ol); background: var(--card); color: var(--sub); border-radius: 99px; padding: 8px 13px; font: inherit; font-size: .82rem; cursor: pointer; }
-.cp-reiter button.an { background: var(--pri); border-color: var(--pri); color: var(--bg); font-weight: 600; }
 .cp .fld-t { display: block; color: var(--txt); font-size: .86rem; font-weight: 600; }
 .cp .fld .help { margin: 1px 0 0; }
 .cp textarea.inp { height: auto; min-height: 96px; padding: 10px 12px; line-height: 1.45; resize: vertical; }
@@ -90,9 +81,6 @@
 .cp-infos dt { color: var(--sub); }
 .cp-infos dd { margin: 0; }
 .cp-infos a { color: var(--pri); }
-.cp-trenner { flex: none; width: 1px; align-self: stretch; background: var(--edge); margin: 4px 3px; }
-.cp-taste.ich .kappe { border: 1px solid color-mix(in srgb, var(--pri) 55%, transparent); border-radius: 18px; }
-.cp-taste.versteckt { opacity: .55; }
 .cp-verlauf .cp-nochmal { align-self: flex-end; flex: none; }
 .cp-spick { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 45vh; overflow: auto; font-size: .76rem; margin: 10px 0 0; user-select: text; }
 .cp-suche { margin: 8px 0 4px; display: grid; gap: 8px; }
@@ -131,7 +119,6 @@
 .cp-runter { position: fixed; left: 50%; transform: translateX(-50%); z-index: 5; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--ol); background: var(--card); color: var(--txt); display: flex; align-items: center; justify-content: center; padding: 0; opacity: .92; }
 .cp-runter[hidden] { display: none; }
 /* Admin-Board: „Neu“ bzw. „Zurück“ steht fest ganz links, die Personen scrollen daneben */
-#ad-leiste > .cp-taste.neu:first-child { position: sticky; left: 0; z-index: 2; box-shadow: 8px 0 8px -4px var(--surf); }
 
 /* Karten, „i“-Infos und Modellblatt (Muster wie in der Szenenwerkstatt, eigene Klassen) */
 .cp-mkarte { margin-top: 14px; padding: 12px; border: 1px solid var(--line); border-radius: 18px; background: var(--bg); }
@@ -168,3 +155,85 @@
 .cp-mein small { color: var(--sub); }
 .cp-mein em { font-style: normal; color: var(--pri); }
 body.cp-mzu-lock { overflow: hidden; }
+
+/* ===== Bedienpult (18.12.2026): Gehäuse, Tasten in Schächten und LED wie im Heinz Dashboard und in der Szenenwerkstatt =====
+   Eigene Kopie der Werte (wie dort); später Kandidat für lib/core.css. Dunkel: Strukturlack; hell: Resopalplatte. */
+.cp-gehaeuse {
+  --house: #17181b; --house-edge: #2c2e33; --house-lo: #0a0a0b; --house-tex: radial-gradient(rgba(255,255,255,.045) 1px, transparent 1.3px);
+  --house-bevel: inset 0 1px 0 #34363c, inset 0 0 0 3px #131417, inset 0 0 0 4px #25272b;
+  --screw: radial-gradient(circle closest-side, #000 0 58%, #1a1b1e 66%, #43464d 74%, transparent 80%);
+  --well: #050506; --well-hi: #34363c; --well-in: inset 0 3px 6px #000; --cap: #25262b; --cap-hi: #3d3f46; --cap-lo: #000; --cap-down: #141518; --cap-in: inset 0 3px 5px rgba(0,0,0,.9);
+}
+:root[data-theme="lt"] .cp-gehaeuse { --house: #ece9e1; --house-edge: #c4bfb2; --house-lo: #a9a395; --house-tex: none; --house-bevel: inset 0 1px 0 #fff, inset 0 0 0 3px #f6f4ee, inset 0 0 0 4px #cfcabd;
+  --screw: radial-gradient(circle closest-side at 35% 30%, #f3e2a8, #8a6d1f 86%, transparent 90%); --well: #cfcabd; --well-hi: #fff; --well-in: inset 0 2px 4px rgba(0,0,0,.28); --cap: #f6f4ee; --cap-hi: #fff; --cap-lo: #b9b3a5; --cap-down: #e3dfd3; --cap-in: inset 0 2px 4px rgba(0,0,0,.25); }
+@media (prefers-color-scheme: light) { :root[data-theme="auto"] .cp-gehaeuse { --house: #ece9e1; --house-edge: #c4bfb2; --house-lo: #a9a395; --house-tex: none; --house-bevel: inset 0 1px 0 #fff, inset 0 0 0 3px #f6f4ee, inset 0 0 0 4px #cfcabd;
+  --screw: radial-gradient(circle closest-side at 35% 30%, #f3e2a8, #8a6d1f 86%, transparent 90%); --well: #cfcabd; --well-hi: #fff; --well-in: inset 0 2px 4px rgba(0,0,0,.28); --cap: #f6f4ee; --cap-hi: #fff; --cap-lo: #b9b3a5; --cap-down: #e3dfd3; --cap-in: inset 0 2px 4px rgba(0,0,0,.25); } }
+.cp-gehaeuse { position: relative; box-sizing: border-box; padding: 9px 10px 11px; margin: 4px 0 10px; border: 1px solid var(--house-edge); border-bottom: 3px solid var(--house-lo); border-radius: 26px 26px 6px 6px; box-shadow: var(--house-bevel);
+  background: var(--screw) top 5px left 11px / 8px 8px no-repeat, var(--screw) top 5px right 11px / 8px 8px no-repeat, var(--screw) bottom 2px left 11px / 8px 8px no-repeat, var(--screw) bottom 2px right 11px / 8px 8px no-repeat, var(--house-tex) 0 0 / 4px 4px, var(--house); }
+.cp-reihe { display: flex; gap: 6px; padding: 4px 3px 6px; margin: 0 -3px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
+.cp-reihe::-webkit-scrollbar { display: none; }
+/* Taste in ihrem Schacht: Kappe, Name, LED */
+.cp-taste, .cp-frei { position: relative; flex: 0 0 74px; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 4px 3px 5px; border: 0; border-radius: 12px; background: var(--well); box-shadow: var(--well-in), 0 1px 0 var(--well-hi); color: var(--sub); font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.cp-taste .kappe, .cp-frei .kappe { width: 100%; height: 32px; display: flex; align-items: center; justify-content: center; border-radius: 7px; background: var(--cap); box-shadow: inset 0 1px 0 var(--cap-hi), 0 2px 0 var(--cap-lo); font-weight: 700; font-size: 1rem; color: color-mix(in srgb, var(--mc, var(--sub)) 60%, var(--sub)); transition: transform .08s ease; }
+.cp-taste .nm, .cp-frei .nm { max-width: 100%; font-size: .72rem; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cp-taste:active:not(.an) .kappe { background: var(--cap-down); transform: translateY(1px); box-shadow: var(--cap-in); }
+.cp-taste.an { color: var(--txt); font-weight: 600; }
+.cp-taste.an .kappe { background: var(--cap-down); transform: translateY(1px); color: var(--mc); box-shadow: inset 0 -2px 0 var(--mc), var(--cap-in); }
+.cp-taste.ich .kappe { border-radius: 14px; }
+.cp-taste.versteckt { opacity: .55; }
+.cp-taste.neu .kappe { color: var(--sub); }
+.cp-taste.neu .kappe .i { width: 18px; height: 18px; }
+.cp-taste.neu .nm { color: var(--sub); }
+.cp-frei { cursor: default; opacity: .5; }
+.cp-frei .kappe { background: transparent; box-shadow: none; color: var(--muted); font-weight: 400; font-size: .85rem; }
+/* LED: aus = dunkler Schlitz, an = Farbe der Person; beim Antworten pulsiert sie */
+.cp-taste .led-slit { background: var(--led-off); }
+.cp-taste.an .led-slit { background: color-mix(in srgb, var(--mc) 38%, #fff); box-shadow: 0 0 3px var(--mc), 0 0 8px var(--mc), 0 0 12px color-mix(in srgb, var(--mc) 70%, transparent); }
+.cp-taste.denkt .led-slit { animation: cp-puls .9s ease-in-out infinite alternate; }
+@keyframes cp-puls { from { opacity: .35; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .cp-taste.denkt .led-slit { animation: none; } }
+.cp-frei .led-slit { background: var(--led-off); }
+.cp-trenner { flex: none; width: 1px; align-self: stretch; background: var(--house-edge); margin: 6px 2px; }
+/* Chat: fünf feste Plätze, gleich breit */
+.cp-chat .cp-leiste { flex: none; margin: 0 0 6px; }
+.cp-chat .cp-reihe { gap: 6px; padding: 3px 3px 5px; overflow: visible; }
+.cp-chat .cp-taste, .cp-chat .cp-frei { flex: 1 1 0; }
+/* Admin: Neu steht fest links, Archiv am Ende, die Personen scrollen */
+#ad-leiste .cp-taste.neu:first-child { position: sticky; left: 0; z-index: 2; box-shadow: var(--well-in), 0 1px 0 var(--well-hi), 6px 0 0 var(--house); }
+
+/* Reiter als geordnete Kopfleiste: vier mal zwei, je Reiter eine Auszeichnungsfarbe (--ra); das Feld darunter nimmt sie als --acc auf */
+.cp-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 2px 0 0; }
+.cp-tabs button { position: relative; min-width: 0; height: 40px; padding: 0 2px 3px; border: 1px solid var(--line); border-radius: 12px; background: transparent; color: var(--sub); font: inherit; font-size: .72rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.cp-tabs button::after { content: ""; position: absolute; left: 24%; right: 24%; bottom: 3px; height: 2px; border-radius: 2px; background: var(--ra); opacity: .35; }
+.cp-tabs button.an { color: var(--ra); border-color: var(--ra); font-weight: 600; box-shadow: 0 0 10px color-mix(in srgb, var(--ra) 32%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--ra) 25%, transparent); }
+.cp-tabs button.an::after { opacity: 1; box-shadow: 0 0 6px var(--ra); }
+.cp-tabs[hidden] { display: none; }
+.cp-panel { --acc: var(--ra, var(--pri)); margin-top: 12px; padding: 4px 12px 14px; border: 1px solid color-mix(in srgb, var(--ra, var(--line)) 42%, var(--line)); border-radius: 22px; box-shadow: 0 0 16px color-mix(in srgb, var(--ra, transparent) 10%, transparent); }
+.cp-panel > h3.caps:first-child { margin-top: 12px; }
+.cp-panel h3.caps { color: var(--ra, var(--sub)); }
+.cp-panel .cp-mkarte:first-child { margin-top: 12px; }
+
+/* Steuerblock der gewählten Person: Name, Im Chat zeigen und die Aktionen stehen oben, die Karten mit den Eingaben darunter */
+.cp-steuer { margin: 0 0 12px; padding: 12px; border: 1px solid color-mix(in srgb, var(--mc, var(--line)) 40%, var(--line)); border-radius: 18px; background: var(--bg); box-shadow: 0 0 14px color-mix(in srgb, var(--mc, transparent) 10%, transparent); }
+.cp-st-kopf { display: flex; align-items: center; gap: 10px; }
+.cp-st-name { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.cp-st-name b { font-size: 1.12rem; color: var(--mc, var(--txt)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cp-st-name small { color: var(--sub); font-size: .74rem; line-height: 1.3; }
+.cp-st-sw { flex: none; display: flex; align-items: center; gap: 8px; font-size: .8rem; color: var(--sub); }
+.cp-st-sw .sw { --acc: var(--mc, var(--pri)); }
+.cp-st-kopf .cp-info { align-self: flex-start; }
+.cp-st-kopf .cp-infotext { top: calc(100% + 6px); }
+.cp-st-kopf { position: relative; }
+.cp-aks { display: grid; grid-template-columns: repeat(var(--n, 6), minmax(0, 1fr)); gap: 6px; margin-top: 12px; }
+.cp-ak { min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; height: 54px; padding: 0 1px; border: 1px solid var(--line); border-radius: 12px; background: transparent; color: var(--txt); font: inherit; font-size: .64rem; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.cp-ak span { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cp-ak .i { width: 20px; height: 20px; }
+.cp-ak:active, .cp-ak.an { border-color: var(--pri); color: var(--pri); box-shadow: 0 0 8px color-mix(in srgb, var(--pri) 40%, transparent); }
+.cp-ak.rot { color: var(--red); border-color: color-mix(in srgb, var(--red) 45%, var(--line)); }
+.cp-ak.scharf { background: var(--red); border-color: var(--red); color: #fff; box-shadow: 0 0 10px color-mix(in srgb, var(--red) 55%, transparent); }
+.cp-ak:disabled { opacity: .4; }
+.cp-warn { margin: 10px 0 0; padding: 8px 10px; border: 1px solid color-mix(in srgb, var(--red) 55%, var(--line)); border-radius: 12px; font-size: .82rem; color: var(--txt); }
+.cp-warn[hidden] { display: none; }
+.cp-steuer .help { margin: 8px 0 0; }
+.cp-steuer .cp-einspielen { margin-top: 8px; }
+a.cp-ak { text-decoration: none; }
