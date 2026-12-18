@@ -2790,3 +2790,6 @@ Nachtrag 16.12.2026 (Handytest Bild 3): Der Prompt steht nicht mehr unter dem Bi
 ### 18.12.2026 – AIUIheinz-Companion: Taste „Smart-Assistent kopieren“
 - Neue Taste neben „Anweisung kopieren“ (Person als Text): `ANWEISUNG_SMART` in `mod/vorlage.js` ist die bisherige Anweisung, nur die erste Antwort ist anders. Die KI stellt die App in wenigen Sätzen vor, nennt Einsatzfälle als Fragen (schwierige Gespräche üben, Gespräch vorab durchspielen, mit einer bestimmten Person schreiben, Figur für einen Roman, Sprache üben), lädt zum freien Erzählen ein (am Handy per Mikrofon der Tastatur; wer ist die Person, woher bekannt, welche gemeinsamen Bekannten, Sprechweise, Ziel), bietet „überrasch mich“ an und erklärt das Einfügen („Aus Zwischenablage einfügen“, „Übernehmen“). Hinweis, dass der Anbieter des KI-Chats mitliest. Format und Regeln unverändert. Test ergänzt, nur simuliert; wie gut verschiedene Modelle der Anweisung folgen, ist am Gerät und mit anderen KI-Chats noch zu prüfen.
 
+### 18.12.2026 – AIUIheinz-Companion: Kalender im Chat nur für die gewählte Person
+- Der Kalender im Chat zeigt nur die Termine der gerade gewählten Person (vorher: aller Personen in der Leiste). Der Export „Alle bevorstehenden“ gilt damit ebenfalls nur für sie. Hinweistext angepasst, Test ersetzt (zwei Personen im Chat, Wechsel zeigt jeweils die eigenen Termine). Nur simuliert.
+

@@ -108,12 +108,12 @@ async function karteSpeichern(card) {
     });
 }
 
-/* Kalender: alle Termine aller Figuren (ohne „Me“). Hier nur Korrigieren und Rückgängig (und endgültig Löschen vergangener Termine); Absagen und Verschieben gehören in den Chat. */
+/* Kalender: die Termine der gewählten Figur (nicht „Me“). Hier nur Korrigieren und Rückgängig (und endgültig Löschen vergangener Termine); Absagen und Verschieben gehören in den Chat. */
 const kalZustand = { korr: '', export: '' };
 function kalender(auf) { $('cp-kal').classList.toggle('open', auf); $('cp-scrim').classList.toggle('open', auf); if (auf) maleKalender(); }
 function kalEintraege(jetzt) {
-    const d = M.lesen(), inBar = new Set(M.imChat(d).map((c) => c.id));
-    return d.liste.filter((c) => c.typ !== 'selbst' && inBar.has(c.id)).flatMap((c) => (c.termine || []).filter((x) => x && TE.gueltig(x.von)).map((x) => ({ c, x, st: TE.wirksam(x, jetzt) })));
+    const [d, wahl] = aktiv();      // nur die Termine der gerade gewählten Person
+    return d.liste.filter((c) => c.typ !== 'selbst' && wahl && c.id === wahl.id).flatMap((c) => (c.termine || []).filter((x) => x && TE.gueltig(x.von)).map((x) => ({ c, x, st: TE.wirksam(x, jetzt) })));
 }
 function maleKalender() {
     const jetzt = Date.now(), de = Heinz.lang === 'de', alle = kalEintraege(jetzt);
