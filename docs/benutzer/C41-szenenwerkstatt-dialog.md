@@ -40,7 +40,7 @@ Für Romanszenen. Die Figuren kennen nur ihren eigenen Bogen und das, was in der
 
 Aufbau: Figuren bilden einen gemeinsamen Pool. Ein Stück ist dein Buch (Besetzung und Szenen), eine Szene ein Kapitel. Szenen tragen Nummern: Die Zahl ist das Kapitel, der Buchstabe zeigt den an dieser Stelle gewählten Weg (3A). Jede beendete Szene kann sich wieder in zwei Wege teilen. Die Zeile über einer Szene (1 → 2B) führt zu den Vorgängern. Spielst du beide Wege, entstehen zwei Fassungen mit gemeinsamem Anfang. „Weg öffnen“ springt zu einer schon gespielten Szene, „Folgen kopieren“ gibt die Änderung und beide Wege als Notiz aus. „Folgen neu schreiben“ (zweimal tippen) ersetzt die Folgen; gespielte Wege behalten ihren Text.
 
-Vorbereitung: Figur A/B und „Folgt auf“ wählst du im Blatt (nur Namen), die Beitragslänge mit vier Tasten (Figur, Kurz, Mittel, Lang; darunter steht, was sie bedeuten). „Mit anderem Modell ausfüllen“ ist eingeklappt, „Szene löschen“ steht als leiser Link ganz unten.
+Vorbereitung: Figur A/B und „Folgt auf“ wählst du im Blatt (nur Namen), die Beitragslänge mit vier Tasten (Figur, Kurz, Mittel, Lang; darunter steht, was sie bedeuten). „Mit anderem Modell ausfüllen“ öffnet ein Blatt von unten, „Szene löschen“ steht als leiser Link ganz unten.
 
 Kopf und Folgen: Der Kopf bleibt oben stehen: links der Pfeil zurück zum Stück, daneben der Szenentitel, rechts die Symbole für Vorbereitung und Export. Nach „Szene beenden“ erscheint am Ende eine schlanke Karte „Szene beendet“: ein Auszug mit „Folgen & Erinnerungen ›“ (öffnet ein Blatt zum Lesen und Ändern), darunter die Gabelung mit „A: …“ und „B: …“. Tippst du einen Weg an, wird er markiert und sein Detailblatt geöffnet (Erzählung, Ort, Zeit, nächste Lage); „Diesen Weg wählen“ legt die Folgeszene an, danach heißt der Knopf „Weg öffnen“. Das Menü „⋯“ bietet „Zusammenfassung kopieren“ und „Ende neu berechnen“ (überschreibt noch nicht gespielte Wege).
 
@@ -83,7 +83,7 @@ C9, A3
 
 Figuren, Dialog, Regie und Folgen am Gerät bestätigt (17.12.2026), Nummern und Hilfeseite nur simuliert getestet (Status `beta`). Eine Romanfassung mit Begleitsätzen gibt es noch nicht.
 
-Statt die Szene selbst auszufüllen, kannst du auf der Szenenseite unter „Mit anderem Modell ausfüllen“ die Anweisung kopieren. Sie enthält beide Figuren (Name, Unterzeile, Kern), was vorher geschah und den bisherigen Stand. Sag dem anderen Modell, was du vorhast, und füge seine Antwort ein; „Übernehmen“ zweimal antippen.
+Statt die Szene selbst auszufüllen, kannst du auf der Szenenseite über „Mit anderem Modell ausfüllen“ im Blatt die Anweisung kopieren. Sie enthält beide Figuren (Name, Unterzeile, Kern), was vorher geschah und den bisherigen Stand. Sag dem anderen Modell, was du vorhast, und füge seine Antwort ein; „Übernehmen“ zweimal antippen.
 
 Begegnen sich zwei Figuren zum ersten Mal, schalte auf der Szenenseite „Die beiden kennen sich noch nicht“ ein. Dann steht der Name des Gegenübers nicht in der Anfrage, bis diese Figur ihn selbst ausspricht. Schon geschriebene Beiträge ändern sich nicht.
 
