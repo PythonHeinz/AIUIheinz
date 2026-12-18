@@ -36,7 +36,6 @@ class SzenenwerkstattTests(unittest.TestCase):
         if not self.pg.locator('#sz-neu').count():
             self.pg.click('[data-seite="figuren"]')
         self.pg.click('#sz-neu')
-        self.pg.wait_for_selector('#sz-jsonblock', state='attached'); self.pg.evaluate("document.getElementById('sz-jsonblock').open = true")
 
     def neues_stueck(self, name):
         self.pg.click('[data-edit="@neu"]'); self.pg.fill('#sz-dlg-text', name); self.pg.click('#sz-dlg-ok'); self.pg.wait_for_selector('#sz-aufnehmen, #sz-szene-neu')
@@ -79,7 +78,7 @@ class SzenenwerkstattTests(unittest.TestCase):
 
     def test_character_as_json_is_pasted_and_copied_like_in_the_companion(self):
         self.ctx.grant_permissions(['clipboard-read', 'clipboard-write'])
-        self.auf(); self.neue_figur()
+        self.auf(); self.neue_figur(); self.pg.click('#sz-jsonauf')
         self.pg.click('#sz-ausgeben'); leer = json.loads(self.pg.evaluate('navigator.clipboard.readText()'))
         self.assertEqual((len(leer['felder']), leer['wissen'][0]['titel'], leer['personen'][0]['name']), (10, '', ''))
         self.pg.click('#sz-anweisung'); self.assertIn('"geheimnis"', self.pg.evaluate('navigator.clipboard.readText()'))
@@ -95,11 +94,11 @@ class SzenenwerkstattTests(unittest.TestCase):
         self.pg.click('#sz-ausgeben')
         kopie = json.loads(self.pg.evaluate('navigator.clipboard.readText()'))
         self.assertEqual((kopie['name'], kopie['regler']['frech']['saetze'][4]), ('Testfigur Cora', 'e')); self.assertNotIn('modell', kopie)
-        self.pg.click('a[href="#figuren"]')
-        self.pg.click('#sz-neu'); self.pg.click('#sz-ablage'); self.pg.click('#sz-uebernehmen'); self.pg.click('#sz-uebernehmen')
+        self.pg.click('#sz-exzu'); self.pg.click('a[href="#figuren"]')
+        self.pg.click('#sz-neu'); self.pg.click('#sz-jsonauf'); self.pg.click('#sz-ablage'); self.pg.click('#sz-uebernehmen'); self.pg.click('#sz-uebernehmen')
         zweite = self.daten()['figuren'][1]
         self.assertEqual((zweite['name'], zweite['felder']), (f['name'], f['felder']))
-        self.pg.fill('#sz-json', 'kein json'); self.pg.click('#sz-uebernehmen'); self.assertIn('JSON', self.pg.inner_text('#sz-einf-stand'))
+        self.pg.fill('#sz-json', 'kein json'); self.pg.click('#sz-uebernehmen'); self.pg.wait_for_selector('#sz-einf-stand:has-text("JSON")')
         self.assertEqual(self.outside, [])
 
     def test_pieces_have_a_cast_and_their_own_scenes(self):
@@ -121,9 +120,10 @@ class SzenenwerkstattTests(unittest.TestCase):
         self.pg.wait_for_selector('.sz-rolle')
         self.pg.click('#sz-haupt a'); self.pg.click('[data-seite="figuren"]'); self.assertIn('Stück B · Stück C', self.pg.inner_text('.sz-figur >> nth=0'))
         self.pg.select_option('#sz-filter', self.daten()['stuecke'][1]['id']); self.pg.wait_for_function('document.querySelectorAll(".sz-figur").length === 1')
-        self.pg.click('.sz-figur'); self.pg.wait_for_selector('[data-aus-stueck] >> nth=1')
-        self.pg.locator('[data-aus-stueck]').nth(1).click(); self.pg.wait_for_function('document.querySelectorAll("[data-aus-stueck]").length === 1')
-        self.pg.click('#sz-zu-stueck'); self.pg.fill('#sz-suche', 'ck c'); self.pg.click('#sz-treffer [data-wert]'); self.pg.wait_for_selector('[data-aus-stueck] >> nth=1')
+        self.pg.click('.sz-figur'); self.pg.wait_for_selector('[data-stueckrolle] >> nth=1')
+        box = self.pg.locator('[data-stueckrolle]').nth(1).bounding_box(); self.pg.mouse.move(box['x'] + 10, box['y'] + 10); self.pg.mouse.down(); self.pg.wait_for_timeout(800); self.pg.mouse.up(); self.pg.click('#sz-raus-ok')
+        self.pg.wait_for_function('document.querySelectorAll("[data-stueckrolle]").length === 1')
+        self.pg.click('#sz-zu-stueck'); self.pg.fill('#sz-suche', 'ck c'); self.pg.click('#sz-treffer [data-wert]'); self.pg.wait_for_selector('[data-stueckrolle] >> nth=1')
         self.pg.click('#sz-doppeln'); self.pg.wait_for_selector('.sz-wer:has-text("(copy)")')
         self.assertEqual(len(self.daten()['figuren']), 3)
         self.pg.evaluate("location.hash = 'stueck/%s'" % self.daten()['stuecke'][1]['id'])
@@ -194,9 +194,9 @@ class SzenenwerkstattTests(unittest.TestCase):
         anfragen = []; self._strom(['Testfigur Anna: *hebt den Kopf* Wer da?', 'Nur ich.', 'Komm herein.', 'Gern.', 'Neu gesagt.'], anfragen)
         self.auf()
         for name, geheim in (('Testfigur Anna', 'GEHEIM-A'), ('Testfigur Ben', 'GEHEIM-B')):
-            self.neue_figur(); self.pg.wait_for_selector('#sz-json')
+            self.neue_figur(); self.pg.click('#sz-jsonauf'); self.pg.wait_for_selector('#sz-json')
             self.pg.fill('#sz-json', json.dumps({'name': name, 'felder': {'geheimnis': geheim}})); self.pg.click('#sz-uebernehmen'); self.pg.click('#sz-uebernehmen')
-            self.pg.wait_for_selector('.sz-wer:has-text("%s")' % name); self.pg.click('a[href="#figuren"]'); self.pg.wait_for_selector('#sz-neu')
+            self.pg.wait_for_selector('.sz-wer:has-text("%s")' % name); self.pg.click('#sz-exzu'); self.pg.click('a[href="#figuren"]'); self.pg.wait_for_selector('#sz-neu')
         self.pg.click('[data-seite="stuecke"]'); self.neues_stueck('Stück A'); self.pg.click('#sz-szene-neu'); self.pg.wait_for_selector('[data-pfad="a"]', state='attached')
         self.pg.click('[data-edit="ort"]'); self.pg.fill('#sz-ed-text', 'Klostergarten'); self.pg.click('#sz-ed-ok'); self.pg.wait_for_selector('#sz-editor', state='hidden')
         self.pg.click('[data-figblatt="a"]'); self.pg.fill('[data-pfad="heute.a"]', 'HEUTE-A'); self.pg.press('[data-pfad="heute.a"]', 'Tab'); self.pg.wait_for_timeout(200); self.pg.click('#sz-exzu'); self.pg.wait_for_selector('#sz-exblatt', state='hidden')
@@ -375,17 +375,17 @@ class SzenenwerkstattTests(unittest.TestCase):
             await M.aendern((d) => { d.einstellungen.modell = 'test/standard'; d.figuren.push(M.neueFigur('Testfigur Anna'), M.neueFigur('Testfigur Ben')); }); }""")
         self.pg.evaluate("location.hash = 'figuren'"); self.pg.click('#sz-vorschlagen'); self.pg.wait_for_selector('#sz-gv-ok')
         self.assertFalse(any(f.get('gruppe') for f in self.daten()['figuren']))      # erst nach Übernehmen
-        self.pg.select_option('[data-gv="1"][data-gk="gruppe"]', 'held'); self.pg.click('#sz-gv-ok'); self.pg.wait_for_selector('.sz-chipleiste')
+        self.pg.select_option('[data-gv="1"][data-gk="gruppe"]', 'held'); self.pg.click('#sz-gv-ok'); self.pg.wait_for_selector('.sz-filterzeile')
         self.assertEqual([(f['gruppe'], f['unterzeile']) for f in self.daten()['figuren']], [('denker', 'Werk A · Grübler'), ('held', 'Werk B')])
         self.assertEqual(self.pg.locator('#sz-vorschlagen').count(), 0)
         sichtbar = lambda: self.pg.locator('.sz-figur:visible b').all_inner_texts()
         self.pg.fill('#sz-finden', 'ben werk'); self.assertEqual(sichtbar(), ['Testfigur Ben'])
-        self.pg.fill('#sz-finden', ''); self.pg.click('[data-gruppe="denker"]'); self.pg.wait_for_selector('[data-edit="@gruppe"]'); self.assertEqual(sichtbar(), ['Testfigur Anna'])
-        self.pg.click('[data-edit="@gruppe"]'); self.pg.fill('#sz-ed-text', 'Kluge Köpfe'); self.pg.click('#sz-ed-ok'); self.pg.wait_for_selector('[data-gruppe="denker"]:has-text("Kluge Köpfe")')
+        self.pg.fill('#sz-finden', ''); self.pg.click('#sz-gfilter'); self.pg.click('[data-gruppe="denker"]'); self.pg.wait_for_selector('[data-edit="@gruppe"]'); self.assertEqual(sichtbar(), ['Testfigur Anna'])
+        self.pg.click('[data-edit="@gruppe"]'); self.pg.fill('#sz-ed-text', 'Kluge Köpfe'); self.pg.click('#sz-ed-ok'); self.pg.wait_for_selector('#sz-gfilter:has-text("Kluge Köpfe")'); self.pg.click('#sz-gfilter'); self.pg.wait_for_selector('[data-gruppe="denker"]:has-text("Kluge Köpfe")')
         self.assertLessEqual(self.pg.evaluate('document.documentElement.scrollWidth'), 426)
-        self.assertEqual(self.pg.locator('.sz-chipleiste [data-gruppe][style]').count(), 8); self.assertLess(self.pg.locator('#sz-neu').bounding_box()['y'], 250)
+        self.assertEqual(self.pg.locator('.sz-drawer [data-gruppe][style]').count(), 8); self.assertLess(self.pg.locator('#sz-neu').bounding_box()['y'], 250)
         self.assertEqual([f['geschlecht'] for f in self.daten()['figuren']], ['w', 'm'])
-        self.pg.click('[data-gruppe=""]'); self.pg.wait_for_selector('[data-gruppe=""].an')
+        self.pg.click('[data-gruppe=""]'); self.pg.wait_for_selector('#sz-gfilter:not(.an)')
         for zeichen, wer in (('♀', ['Testfigur Anna']), ('♂', ['Testfigur Ben']), ('⚥', ['Testfigur Anna', 'Testfigur Ben'])):
             self.pg.click('#sz-geschlecht'); self.pg.wait_for_selector('#sz-geschlecht:has-text("%s")' % zeichen); self.assertEqual(sichtbar(), wer)
 

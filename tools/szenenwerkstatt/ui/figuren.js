@@ -38,7 +38,7 @@ function setzen(o, pfad, wert) { const k = pfad.split('.'), letzter = k.pop(); k
 const kopf = (label, hilfe) => '<span class="fld-t">' + label + '</span>' + (hilfe ? '<small class="help">' + hilfe + '</small>' : '');
 function lese(o, pfad, label, hilfe) {
     const v = String(holen(o, pfad) || '');
-    return '<button type="button" class="sz-lese" data-edit="' + pfad + '" data-label="' + esc(label) + '">' + kopf(label, hilfe) + '<span class="pv' + (v ? '' : ' leer') + '">' + esc(v || t('leerFeld')) + '</span><svg class="i sm"><use href="/lib/icons.svg#i-expand"/></svg></button>';
+    return '<button type="button" class="sz-lese" data-edit="' + pfad + '" data-label="' + esc(label) + '">' + kopf(label, hilfe) + '<span class="pv' + (v ? '' : ' leer') + '">' + esc(v || t('leerFeld')) + '</span><svg class="i sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4L16 5l3 3L8 19z"/></svg></button>';
 }
 const schalter = (o, pfad, label) => '<div class="sz-schalter"><span>' + label + '</span><label class="sw"><input type="checkbox" aria-label="' + esc(label) + '" data-pfad="' + pfad + '"' + (holen(o, pfad) ? ' checked' : '') + '><i></i></label></div>';
 const karte = (inhalt, liste, i) => '<div class="sz-karte">' + inhalt + '<button class="pill sz-klein" type="button" data-weg="' + liste + '" data-i="' + i + '">' + t('weg') + '</button></div>';
@@ -51,34 +51,36 @@ function stufen(f, r, i) {
         '<button class="pill sz-klein" type="button" data-alle="' + i + '" aria-expanded="' + offen + '">' + t(offen ? 'stufenZu' : 'stufenAlle') + '</button>';
 }
 /* Figur als Text (JSON), wie im Companion: Anweisung kopieren, Antwort einfügen, Figur kopieren. */
-let jsonOffen = false;
-const alsText = () => '<details class="sz-auf" id="sz-jsonblock"' + (jsonOffen ? ' open' : '') + '><summary>' + t('jsonT') + ' ▾</summary><small class="help">' + t('einfH') + '</small><button class="pill sz-klein" type="button" id="sz-anweisung">' + t('einfKopie') + '</button> <button class="pill sz-klein" type="button" id="sz-ausgeben">' + t('ausKopie') + '</button>' +
-    '<textarea class="inp sz-json" rows="3" id="sz-json" aria-label="' + t('einfFeld') + '" placeholder="' + t('einfFeld') + '"></textarea><button class="pill sz-klein" type="button" id="sz-ablage">' + t('einfAblage') + '</button> <button class="pill sz-klein" type="button" id="sz-uebernehmen">' + t('einfOk') + '</button><small class="help" id="sz-einf-stand"></small></details>';
+const alsText = () => '<small class="help">' + t('einfH') + '</small><div class="sz-reihe"><button class="pill sz-klein" type="button" id="sz-anweisung">' + t('einfKopie') + '</button> <button class="pill sz-klein" type="button" id="sz-ausgeben">' + t('ausKopie') + '</button></div>' +
+    '<textarea class="inp sz-json" rows="3" id="sz-json" aria-label="' + t('einfFeld') + '" placeholder="' + t('einfFeld') + '"></textarea><div class="sz-reihe"><button class="pill sz-klein" type="button" id="sz-ablage">' + t('einfAblage') + '</button> <button class="pill sz-klein sz-ok" type="button" id="sz-uebernehmen">' + t('einfOk') + '</button></div><small class="help" id="sz-einf-stand"></small>';
+const jsonKnopf = () => '<button class="pill sz-klein sz-jsonknopf" type="button" id="sz-jsonauf"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4H5v16h3M16 4h3v16h-3"/></svg> ' + t('jsonT') + '</button>';
 // neuer Text im Einfügefeld: alte Meldung und angefangene Bestätigung zurücksetzen
-function neuerText() { const b = $('sz-uebernehmen'); delete b.dataset.sicher; b.textContent = t('einfOk'); $('sz-einf-stand').textContent = $('sz-json').value ? t('einfZeichen', { n: $('sz-json').value.length }) : ''; }
+function neuerText() { const b = $('sz-uebernehmen'); delete b.dataset.sicher; if (b.textContent !== t('einfOk')) b.textContent = t('einfOk'); $('sz-einf-stand').textContent = $('sz-json').value ? t('einfZeichen', { n: $('sz-json').value.length }) : ''; }
 const kopieren = async (b, text, meldung) => { try { await Heinz.copy(text); b.textContent = meldung; } catch (e) { $('sz-einf-stand').textContent = t('einfKeinZugriff'); } };
 /* Figurenblatt: in welchen Stücken die Figur mitspielt; Liste: Filter nach Stück. */
 const stueckNamen = (d, figId) => d.stuecke.filter((s) => s.besetzung.includes(figId)).map((s) => s.name).join(' · ');
 /* nur die eigenen Stücke als Marken; die übrigen kommen über die Auswahl mit Suchfeld dazu */
 const stueckMarken = (d, f) => {
     if (!d.stuecke.length) return '<small class="help">' + t('stueckFehlt') + '</small>';
-    return d.stuecke.filter((s) => s.besetzung.includes(f.id)).map((s) => '<span class="sz-rolle"><a href="#stueck/' + esc(s.id) + '">' + esc(s.name) + '</a><button type="button" data-aus-stueck="' + esc(s.id) + '" aria-label="' + esc(t('ausStueck', { n: s.name })) + '">×</button></span>').join('') +
-        (d.stuecke.some((s) => !s.besetzung.includes(f.id)) ? '<div><button class="pill sz-klein" type="button" id="sz-zu-stueck">' + t('zuStueck') + '</button></div>' : '');
+    return d.stuecke.filter((s) => s.besetzung.includes(f.id)).map((s) => '<span class="sz-rolle" data-stueckrolle="' + esc(s.id) + '"><a href="#stueck/' + esc(s.id) + '">' + esc(s.name) + '</a></span>').join('') +
+        (d.stuecke.some((s) => !s.besetzung.includes(f.id)) ? '<button class="sz-rolle sz-pluschip" type="button" id="sz-zu-stueck" aria-label="' + esc(t('zuStueck')) + '" title="' + esc(t('zuStueck')) + '">+</button>' : '');
 };
 const stueck = (d, id) => d.stuecke.find((s) => s.id === id);
 const BLATT = {
-    tFigur: (d, f) => '<div class="sz-paar">' + lese(f, 'name', t('name')) + lese(f, 'unterzeile', t('unterzeile'), t('unterzeileH')) + '</div>' + Gr.blattFeld(d, f) + '<h3 class="caps">' + t('tStuecke') + '</h3><div class="sz-stueckchips">' + stueckMarken(d, f) + '</div>' + alsText() +
+    tFigur: (d, f) => '<div class="sz-paar">' + lese(f, 'name', t('name')) + lese(f, 'unterzeile', t('unterzeile'), t('unterzeileH')) + '</div>' + Gr.blattFeld(d, f) + '<h3 class="caps">' + t('tStuecke') + '</h3><div class="sz-stueckchips">' + stueckMarken(d, f) + '</div><div class="sz-jsonzeile">' + jsonKnopf() + '</div>' +
         [['abWer', ['kern', 'vorgeschichte', 'wesen']], ['abSpricht', ['sprechweise', 'beispiele']], ['abLeit', ['grenzen', 'regeln', 'tabus', 'ziel', 'geheimnis']]].map(([titel, keys]) => '<h3 class="caps sz-abschnitt">' + t(titel) + '</h3>' +
             keys.filter((k) => M.FELDER.includes(k)).map((k) => '<div class="sz-fk sz-fk-' + k + '">' + lese(f, 'felder.' + k, t(k), t(k + 'H')) + '</div>').join('')).join('') +
-        '<div class="sz-aktionen"><button class="pill sz-plus" type="button" id="sz-doppeln">' + t('doppeln') + '</button> <button class="pill sz-plus sz-rot" type="button" id="sz-loeschen">' + t('wegFigur') + '</button></div>',
+        '',
     tWissen: (d, f) => '<small class="help">' + t('wissenH') + '</small>' + f.wissen.map((w, i) => karte(lese(f, 'wissen.' + i + '.titel', t('titel')) + lese(f, 'wissen.' + i + '.text', t('text')) + schalter(f, 'wissen.' + i + '.immer', t('immer')), 'wissen', i)).join('') + plus('wissen', t('wissenNeu')),
     tLeute: (d, f) => '<small class="help">' + t('leuteH') + '</small>' + f.personen.map((p, i) => karte(lese(f, 'personen.' + i + '.name', t('name')) + lese(f, 'personen.' + i + '.rolle', t('rolle')) + lese(f, 'personen.' + i + '.notiz', t('notiz')), 'personen', i)).join('') + plus('personen', t('leuteNeu')),
     tRegler: (d, f) => '<small class="help">' + t('satzH') + '</small>' + f.regler.map((r, i) => '<div class="slidercard"><div class="sc-top"><b>' + t('r_' + r.key) + '</b><output>' + t('stufe', { n: r.stufe }) + '</output></div>' +
         '<div class="sz-regler"><input type="range" min="1" max="5" step="1" value="' + r.stufe + '" aria-label="' + t('r_' + r.key) + '" data-pfad="regler.' + i + '.stufe"></div>' + stufen(f, r, i) + '</div>').join(''),
-    tModell: (d, f) => '<section class="sz-mkarte"><div class="sz-mkopf"><h3>' + t('figModell') + '</h3></div><p class="help">' + t('figModellH', { m: esc(d.einstellungen.modell || t('keines')) }) + '</p>' + Mo.feld(f, 'modell', t('figModell'), t('wieModell')) + Mo.temperatur(f, 'temperatur', t('wieStandard'), true) + '</section>'
+    tModell: (d, f) => '<section class="sz-mkarte"><div class="sz-mkopf"><h3>' + t('figModell') + '</h3></div><p class="help">' + t('figModellH', { m: esc(d.einstellungen.modell || t('keines')) }) + '</p>' + Mo.feld(f, 'modell', t('figModell'), t('wieModell')) + (f.modell ? '<button class="pill sz-klein sz-reset" type="button" id="sz-modell-reset">' + t('modellReset') + '</button>' : '') + Mo.temperatur(f, 'temperatur', t('wieStandard'), true) + '</section>'
 };
 
 const rueck = (href, name) => '<a class="sz-kik sz-zurueck" href="' + href + '" aria-label="' + esc(name) + '" title="' + esc(name) + '"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>';
+const ikon = (pfad) => '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + pfad + '</svg>';
+const aktionen = () => '<button class="sz-kik" type="button" id="sz-doppeln" aria-label="' + esc(t('doppeln')) + '" title="' + esc(t('doppeln')) + '">' + ikon('<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 012-2h9"/>') + '</button><button class="sz-kik sz-kik-rot" type="button" id="sz-loeschen" aria-label="' + esc(t('wegFigur')) + '" title="' + esc(t('wegFigur')) + '">' + ikon('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>') + '</button>';
 function liste(d) {
     const wahl = d.einstellungen.stueck;
     if (Gr.kontrolle(d)) return Gr.kontrolle(d);
@@ -96,7 +98,7 @@ function male() {
     if (o.seite === 'figur') {
         const f = M.finde(d, o.id);
         $('sz-inhalt').style.setProperty('--mc', M.farbe(d, f.id));
-        $('sz-haupt').innerHTML = rueck('#figuren', t('zurueck')) + '<b class="sz-wer sz-kopftitel" style="color:' + M.farbe(d, f.id) + '">' + esc(f.name) + '</b>';
+        $('sz-haupt').innerHTML = rueck('#figuren', t('zurueck')) + '<b class="sz-wer sz-kopftitel" style="color:' + M.farbe(d, f.id) + '">' + esc(f.name) + '</b>' + aktionen();
         $('sz-inhalt').innerHTML = '<div class="sz-reiter sz-reiter-fig" style="--mc:' + M.farbe(d, f.id) + '" role="tablist">' + REITER.map((r) => '<button type="button" role="tab" aria-selected="' + (r === o.reiter) + '" class="' + (r === o.reiter ? 'an' : '') + '" data-reiter="' + r + '">' + t(r) + '</button>').join('') + '</div>' + BLATT[o.reiter](d, f);
     } else if (o.seite === 'szene' || o.seite === 'dialog') {
         const s = ziel(d), dia = o.seite === 'dialog';
@@ -144,6 +146,7 @@ function oeffnen(pfad, label) {
     $('sz-ed-text').value = offen.alt;
     $('sz-ed-ok').textContent = t(pfad === '@regie' ? 'uebernehmen' : 'speichern'); $('sz-ed-ab').textContent = t('abbrechen'); delete $('sz-ed-ab').dataset.sicher;
     $('sz-ed-text').rows = EINZEILIG.test(pfad) ? 2 : 6; $('sz-ed-text').classList.toggle('kurz', EINZEILIG.test(pfad));
+    ed().classList.toggle('gross', ort().seite === 'figur' && !EINZEILIG.test(pfad));
     ed().hidden = false; hoehe(); history.pushState({ ed: 1 }, ''); $('sz-ed-text').focus();
 }
 function zu() { offen = null; ed().hidden = true; }
@@ -210,9 +213,11 @@ const klickAlle = async (e) => {
     const o = ort();
     if (b.dataset.edit) oeffnen(b.dataset.edit, b.dataset.label);
     else if (b.dataset.modell) Mo.oeffne(b);
+    else if (b.id === 'sz-jsonauf') Z.exBlatt(t('jsonT'), alsText(), false, true);
+    else if (b.id === 'sz-modell-reset') { await schreiben((d) => { M.finde(d, o.id).modell = ''; }); nachziehen(); }
     else if (b.id === 'sz-menue') Bl.oeffneMenue(b, o.id);
     else if (b.id === 'sz-zu-stueck') blattAuf({ figur: o.id }, t('zuStueck'));
-    else if (b.dataset.ausStueck) { await schreiben((d) => { const s = stueck(d, b.dataset.ausStueck); s.besetzung = s.besetzung.filter((x) => x !== o.id); }); nachziehen(); }
+    else if (b.dataset.ausStueck) { if (!$('sz-exblatt').hidden) history.back(); await schreiben((d) => { const s = stueck(d, b.dataset.ausStueck); s.besetzung = s.besetzung.filter((x) => x !== o.id); }); nachziehen(); }
     else if (await Gr.klick(b)) return;
     else if (await Es.klick(b)) return;
     else if (await Z.klick(b, o, e)) return;
@@ -238,7 +243,7 @@ const klickAlle = async (e) => {
         if (!j) { $('sz-einf-stand').textContent = t('einfFehler'); return; }
         if (!b.dataset.sicher) { b.dataset.sicher = '1'; b.textContent = t('einfSicher', { n: szene ? t('dieSzene') : M.finde(M.lesen(), o.id).name }); return; }
         if (!await schreiben((d) => { (szene ? S : V).uebernehmen(objekt(d, o.seite, o.id), j); })) return;
-        nachziehen(); $('sz-einf-stand').textContent = t(j.unvollstaendig ? 'einfTeil' : 'einfFertig');
+        delete b.dataset.sicher; b.textContent = t('einfOk'); nachziehen(); $('sz-einf-stand').textContent = t(j.unvollstaendig ? 'einfTeil' : 'einfFertig');
     }
     else if (b.id === 'sz-loeschen') {
         if (!sicher(b, t('wegFigurSicher', { n: M.finde(M.lesen(), o.id).name }))) return;
@@ -246,7 +251,6 @@ const klickAlle = async (e) => {
     }
 };
 document.querySelector('.sz').addEventListener('click', klickAlle);
-$('sz-inhalt').addEventListener('toggle', (e) => { if (e.target.id === 'sz-jsonblock') jsonOffen = e.target.open; }, true);
 $('sz-exblatt').addEventListener('click', klickAlle);
 /* Auswahllisten hören auf „change“ (am Handy kam bei ihnen kein „input“ an), Regler auf „input“. */
 async function feld(e) {

@@ -9,7 +9,7 @@ import { HeinzProviders as P } from '../../../lib/providers.js';
 const HOECHSTENS = 60;      // je Anfrage; der Rest folgt beim nächsten Antippen
 const esc = (s) => Heinz.esc(String(s === undefined || s === null ? '' : s));
 const lang = () => (Heinz.lang === 'de' ? 'de' : 'en');
-let ui, suche = '', vorschlag = null, laeuft = false, meldung = '';
+let ui, suche = '', vorschlag = null, laeuft = false, meldung = '', drawer = false;
 export function einrichten(bausteine) { ui = bausteine; }
 
 const passt = (d, f) => { const g = d.einstellungen.gruppe, s = d.einstellungen.geschlecht; return (!g || (g === G.OHNE_GRUPPE ? !G.gruppeVon(f) : f.gruppe === g)) && (!s || f.geschlecht === s); };
@@ -40,8 +40,10 @@ export function kopf(d, neuKnopf, stueckFilter) {
     const wahl = d.einstellungen.gruppe || '';
     const pille = (id, name, farbe) => '<button type="button" class="pill sz-klein sz-chip' + (farbe ? ' sz-gfarbe' : '') + (wahl === id ? ' an' : '') + '" aria-pressed="' + (wahl === id) + '" data-gruppe="' + id + '"' + (farbe ? ' style="--mc:' + farbe + '"' : '') + '>' + esc(name) + '</button>';
     const offen = d.figuren.filter(unfertig).length;
+    const aktiv = !wahl ? t('alleGruppen') : wahl === G.OHNE_GRUPPE ? t('ohneGruppe') : G.gruppenName(d, wahl, lang());
     return '<div class="sz-suchzeile"><input class="sel sz-finden" id="sz-finden" type="search" value="' + esc(suche) + '" placeholder="' + t('finden') + '" aria-label="' + t('finden') + '">' + geschlechtKnopf(d) + (neuKnopf || '') + '</div>' +
-        '<div class="sz-chipleiste">' + (stueckFilter || '') + pille('', t('alleGruppen')) + pille(G.OHNE_GRUPPE, t('ohneGruppe')) + G.GRUPPEN.map((g) => pille(g.id, G.gruppenName(d, g.id, lang()), g.farbe)).join('') + '</div>' +
+        '<div class="sz-filterzeile">' + (stueckFilter || '') + '<button type="button" class="sz-gfilter' + (wahl ? ' an' : '') + '" id="sz-gfilter" aria-expanded="' + drawer + '">' + t('gruppeFilter', { g: aktiv }) + ' <span aria-hidden="true">' + (drawer ? '▴' : '▾') + '</span></button></div>' +
+        (drawer ? '<div class="sz-drawer">' + pille('', t('alleGruppen')) + pille(G.OHNE_GRUPPE, t('ohneGruppe')) + G.GRUPPEN.map((g) => pille(g.id, G.gruppenName(d, g.id, lang()), g.farbe)).join('') + '</div>' : '') +
         ((wahl && wahl !== G.OHNE_GRUPPE) || offen ? '<div class="sz-gruppenrest">' +
         (wahl && wahl !== G.OHNE_GRUPPE ? '<button class="pill sz-klein" type="button" data-edit="@gruppe" data-label="' + esc(t('gruppeName')) + '" aria-label="' + esc(t('umbenennen')) + '" title="' + esc(t('umbenennen')) + '"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/></svg> ' + t('umbenennen') + '</button>' : '') +
         (offen ? '<button class="pill sz-klein" type="button" id="sz-vorschlagen"' + (laeuft ? ' disabled' : '') + '>' + (laeuft ? t('vorschlagLaeuft') : t('vorschlagen', { n: offen })) + '</button>' : '') + '</div>' : '') +
@@ -81,7 +83,8 @@ async function fragen() {
 
 /* Klicks; true, wenn erledigt */
 export async function klick(b) {
-    if (b.dataset.gruppe !== undefined) { if (await ui.schreiben((d) => { d.einstellungen.gruppe = b.dataset.gruppe; })) ui.nachziehen(); }
+    if (b.id === 'sz-gfilter') { drawer = !drawer; ui.nachziehen(); }
+    else if (b.dataset.gruppe !== undefined) { drawer = false; if (await ui.schreiben((d) => { d.einstellungen.gruppe = b.dataset.gruppe; })) ui.nachziehen(); }
     else if (b.id === 'sz-geschlecht') {
         if (await ui.schreiben((d) => { const folge = ['', 'w', 'm'].concat(d.figuren.some((f) => f.geschlecht === 'x') ? ['x'] : []); d.einstellungen.geschlecht = folge[(folge.indexOf(d.einstellungen.geschlecht || '') + 1) % folge.length]; })) ui.nachziehen();
     } else if (b.id === 'sz-vorschlagen') await fragen();

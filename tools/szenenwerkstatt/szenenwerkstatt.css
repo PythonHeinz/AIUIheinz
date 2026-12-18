@@ -449,3 +449,35 @@ select.sel[hidden] { display: none !important; }
 .sz-weiche button.offen { border-style: dashed; }
 .sz-weiche button:not(.an) { opacity: .7; }
 .sz-rot { background: transparent; border: 1px solid var(--red); color: var(--red); }
+
+/* Figuren-Sammelkorrektur (18.12.2026) */
+.sz-filterzeile { display: flex; gap: 8px; margin: 10px 0 8px; }
+.sz-filterzeile > * { flex: 1 1 0; min-width: 0; }
+.sz-filterzeile select.sel, .sz-gfilter { height: 38px; min-height: 38px; margin: 0; padding: 0 12px; border-radius: 999px; border: 1px solid var(--edge, var(--line)); background: var(--bg); color: var(--sub); font: inherit; font-size: .82rem; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+.sz-gfilter.an { color: var(--pri); border-color: var(--pri); box-shadow: 0 0 8px color-mix(in srgb, var(--pri) 40%, transparent); }
+.sz-drawer { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 10px; }
+.sz-drawer .sz-chip { width: 100%; height: 36px; min-height: 36px; margin: 0; padding: 0 10px; justify-content: flex-start; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); color: var(--sub); font-size: .8rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; gap: 6px; }
+.sz-drawer .sz-gfarbe::before { content: ''; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--mc); opacity: .55; }
+.sz-drawer .sz-chip.an { color: var(--mc, var(--pri)); border-color: var(--mc, var(--pri)); background: color-mix(in srgb, var(--mc, var(--pri)) 14%, transparent); box-shadow: 0 0 8px color-mix(in srgb, var(--mc, var(--pri)) 50%, transparent); font-weight: 700; }
+.sz-drawer .sz-gfarbe.an::before { opacity: 1; }
+/* Detailseite: OLED-Karten, Kopfaktionen, Chips */
+.sz-lese, .sz-karte, .slidercard, .sz-mkarte, .sz-mpille { background: var(--bg); border: 1px solid var(--line); }
+.sz-lese > .i { top: 14px; width: 16px; height: 16px; opacity: .7; }
+.sz-paar { align-items: start; }
+.sz-paar .sz-lese { margin-top: 0; }
+#sz-haupt .sz-kik-rot { color: var(--red); border-color: color-mix(in srgb, var(--red) 50%, var(--line)); }
+#sz-haupt .sz-kik[data-sicher] { width: auto; max-width: 60%; padding: 0 10px; font-size: .75rem; font-weight: 600; color: var(--red); border-color: var(--red); box-shadow: 0 0 8px color-mix(in srgb, var(--red) 45%, transparent); white-space: normal; line-height: 1.1; height: auto; min-height: 36px; }
+.sz-stueckchips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.sz-stueckchips .sz-rolle { margin: 0; display: inline-flex; align-items: center; min-height: 38px; user-select: none; -webkit-touch-callout: none; background: transparent; }
+.sz-stueckchips .sz-rolle a { padding: 0 12px; display: inline-flex; align-items: center; min-height: 38px; }
+.sz-stueckchips .sz-pluschip { min-width: 40px; justify-content: center; border-left-width: 1px; color: var(--pri); border-color: var(--pri); background: color-mix(in srgb, var(--pri) 10%, transparent); font: inherit; font-size: 1.2rem; cursor: pointer; padding: 0; }
+.sz-jsonzeile { margin-top: 10px; }
+.sz-jsonknopf { display: inline-flex; align-items: center; gap: 6px; background: transparent; border: 1px solid var(--edge, var(--line)); }
+.sz-reihe { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.sz-reihe .pill { background: transparent; border: 1px solid var(--edge, var(--line)); }
+.sz-reihe .sz-ok { border-color: var(--pri); color: var(--pri); box-shadow: 0 0 8px color-mix(in srgb, var(--pri) 40%, transparent); }
+.sz-reset { margin-top: 8px; background: transparent; border: 1px solid var(--edge, var(--line)); }
+/* großes Schreib-Sheet auf der Figurenseite */
+.sz-edblatt.gross .sz-mfeld { height: 90%; max-height: 90%; }
+.sz-edblatt.gross textarea.inp { flex: 1 1 auto; max-height: none; min-height: 0; field-sizing: fixed; resize: none; }
+#sz-einf-stand { display: block; min-height: 2.8em; margin-top: 8px; }

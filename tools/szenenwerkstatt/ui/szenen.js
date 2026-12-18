@@ -322,6 +322,7 @@ export const exportZu = () => {
 };
 /* Textfelder in Blättern wachsen mit ihrem Inhalt (kein innerer Scrollbalken) */
 export function autoHoehe(el) { el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px'; }
+export const exBlatt = (...a) => blattAuf(...a);
 function blattAuf(titelText, html, nachziehen, kompakt) {
     $('sz-exblatt').classList.toggle('kompakt', !!kompakt);
     $('sz-extitel').textContent = titelText; $('sz-exzu').textContent = t('schliessen');
@@ -547,13 +548,19 @@ export function antippen(zug) { if (lauf) return; const i = Number(zug.dataset.z
 
 /* Besetzung: Figur nur per Langdruck herausnehmen, mit kurzer Rückfrage im Blatt */
 let druck = null, langGedrueckt = false;
-const rolleVon = (e) => e.target.closest && e.target.closest('.sz-rolle[data-rolle]');
+const rolleVon = (e) => e.target.closest && e.target.closest('.sz-rolle[data-rolle], .sz-rolle[data-stueckrolle]');
 document.addEventListener('pointerdown', (e) => {
     const r = rolleVon(e); if (!r) return;
     clearTimeout(druck); langGedrueckt = false;
     druck = setTimeout(() => {
         langGedrueckt = true;
-        const d = M.lesen(), f = M.finde(d, r.dataset.rolle);
+        const d = M.lesen();
+        if (r.dataset.stueckrolle) {
+            const st = d.stuecke.find((x) => x.id === r.dataset.stueckrolle);
+            blattAuf(esc(t('ausStueck', { n: st.name })), '<p class="help">' + esc(t('stueckRausFrage', { n: st.name })) + '</p><button class="pill sz-rot sz-voll" type="button" id="sz-raus-ok" data-aus-stueck="' + esc(st.id) + '">' + esc(t('rausOk')) + '</button>', false, true);
+            return;
+        }
+        const f = M.finde(d, r.dataset.rolle);
         blattAuf(esc(t('raus', { n: f.name })), '<p class="help">' + esc(t('rausFrage', { n: f.name })) + '</p><button class="pill sz-rot sz-voll" type="button" id="sz-raus-ok" data-raus="' + esc(f.id) + '">' + esc(t('rausOk')) + '</button>', false, true);
     }, 550);
 });
