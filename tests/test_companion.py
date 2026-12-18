@@ -1230,13 +1230,13 @@ class CompanionPageTests(unittest.TestCase):
             return { prompt: B.anfrage(c, 'on a bench, walking with forearm crutches').prompt, weg: B.festes(c.bild.aussehen).weg,
                 ohne: B.ohneHandy('selfie taken with a smartphone, in a cafe, holding her phone, wearing headphones', 'Foto?'),
                 mit: B.ohneHandy('mirror selfie with her phone', 'Schick ein Spiegelfoto'), std: B.ohneHandy(R.FOTO_STANDARD, ''), std0: R.FOTO_STANDARD,
-                regie: R.regieFoto(true, { hinweise: 'her residual limb is covered by her skirt', vorher: ['on the sofa', 'at the window'] }), leer: R.regieFoto(false) }; }""")
+                regie: R.regieFoto(true, { hinweise: 'her scarf is tied loosely', vorher: ['on the sofa', 'at the window'] }), leer: R.regieFoto(false) }; }""")
         self.assertEqual(r['prompt'], 'woman with red hair, green eyes, on a bench, walking with forearm crutches')     # Hilfsmittel nur aus der Szene
         self.assertEqual(r['weg'], ['and a black wheelchair', 'prosthetic leg'])
         self.assertNotIn('phone,', r['ohne'] + ','); self.assertNotIn('selfie', r['ohne']); self.assertIn('headphones', r['ohne']); self.assertIn('cafe', r['ohne'])
         self.assertEqual(r['mit'], 'mirror selfie with her phone')
         self.assertNotIn('phone', r['std0']); self.assertNotIn('selfie', r['std0'])
-        for wort in ('her residual limb is covered by her skirt', 'on the sofa', 'at the window', 'Rollstuhl', 'deutlich'):
+        for wort in ('her scarf is tied loosely', 'on the sofa', 'at the window', 'Zubehör', 'deutlich'):
             self.assertIn(wort, r['regie'])
         self.assertTrue(r['regie'].endswith('⟩')); self.assertNotIn('Your last photos', r['leer'])
         self.check(ctx)

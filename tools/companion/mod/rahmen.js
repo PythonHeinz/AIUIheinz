@@ -51,8 +51,8 @@ const fotoBasis = (de) => (de
 export function regieFoto(de, o = {}) {
     const hin = String(o.hinweise || '').trim(), vor = (o.vorher || []).map((x) => String(x || '').trim()).filter(Boolean);
     const teile = [de
-        ? 'Hilfsmittel wie Rollstuhl, Krücken oder Prothese gehören nicht zum festen Aussehen: Nenne sie in der Beschreibung nur, wenn sie auf diesem Foto zu sehen sind.'
-        : 'Aids such as a wheelchair, crutches or a prosthesis are not part of your fixed looks: name them in the description only when they are visible in this photo.'];
+        ? 'Zubehör, das nur manchmal dabei ist, gehört nicht zum festen Aussehen: Nenne es in der Beschreibung nur, wenn es auf diesem Foto zu sehen ist.'
+        : 'Accessories that are only sometimes present are not part of your fixed looks: name them in the description only when they are visible in this photo.'];
     if (hin) teile.push((de
         ? 'Bildhinweise für dich. Befolge die Regeln darin, übernimm englische Sätze, die zu diesem Foto passen, wörtlich in die Beschreibung und widersprich ihnen nicht:'
         : 'Picture notes for you. Follow any rules in them, copy English sentences that fit this photo word for word into the description and do not contradict them:') + '\n' + hin);

@@ -51,7 +51,7 @@ Companions werden nicht hier eingestellt, sondern je Figur im Admin-Board, Reite
 2. Trage den Schlüssel in das Feld darunter ein und verlasse das Feld. Er bleibt in diesem Browser.
 3. Wähle das Modell `moss` oder `flux`. Für MOSS nennt die App den Listenpreis je Auflösung, für FLUX ist der Preis unbekannt.
 
-Lies den Hinweis unter dem Schlüsselfeld: Prompt und Bild gehen an WaveSpeed und bleiben dort gespeichert (laut WaveSpeed-Dashboard 7 Tage), Löschung nur auf Anfrage. Nacktheit und pornografische Inhalte sind verboten. An WaveSpeed geht nur dein Auftrag, kein Gesprächsverlauf. Bearbeiten von Fotos geht damit nicht. Ein LoRA lässt sich hier nicht eintragen; das gehört zur Figur im Werkzeug Companions.
+Lies den Hinweis unter dem Schlüsselfeld: Prompt und Bild gehen an WaveSpeed und bleiben dort gespeichert (laut WaveSpeed-Dashboard 7 Tage), Löschung nur auf Anfrage. Es gelten die Nutzungsregeln von WaveSpeed. An WaveSpeed geht nur dein Auftrag, kein Gesprächsverlauf. Bearbeiten von Fotos geht damit nicht. Ein LoRA lässt sich hier nicht eintragen; das gehört zur Figur im Werkzeug Companions.
 
 ## Woran du erkennst, dass es geklappt hat
 
