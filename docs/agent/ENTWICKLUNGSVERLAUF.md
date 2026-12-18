@@ -2751,3 +2751,6 @@ Nachtrag 16.12.2026 (Handytest Bild 3): Der Prompt steht nicht mehr unter dem Bi
 
 ### 18.12.2026 – AIUIheinz-Companion: „Neu +“ fest links im Admin-Board
 - Kachel „Neu +“ steht als erste Kachel ganz links in der Personenleiste und bleibt beim Wischen stehen (`position: sticky`); im Archiv steht dort „Zurück“. „Archiv“ bleibt am Ende. Nur simuliert getestet.
+
+### 18.12.2026 – AIUIheinz-Companion: Bilder erlaubt und festes Aussehen in der Anweisung „Person aus Text“
+- Die Anweisung fragt jetzt nach `bild.an` (Bilder erlaubt) und verlangt ein festes, konkretes `bild.aussehen` (Alter, Haare, Augen, Hautton, Körperbau, Merkmale); `bild.hinweise` nur bei Bildern. `ausgeben` und `uebernehmen` führen `bild.an` mit. Anbieter, Modell, LoRA, Seed und Limit bleiben unberührt. Nur simuliert getestet.

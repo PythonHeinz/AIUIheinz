@@ -1103,9 +1103,10 @@ class CompanionPageTests(unittest.TestCase):
         ctx, pg = self.page('/tools/companion/admin.html'); pg.wait_for_selector('.cp-taste')
         r = pg.evaluate("""async () => { const V = await import('/tools/companion/mod/vorlage.js'), m = await import('/tools/companion/mod/daten.js');
             const c = m.neu('figur', 'Test'); c.bild.aussehen = 'woman, black wheelchair'; c.bild.lora = 'https://x.test/l.safetensors'; c.bild.anbieter = 'wavespeed';
-            const j = JSON.parse(V.ausgeben(c)); const d = m.neu('figur', 'Zwei'); d.bild.lora = 'bleibt'; V.uebernehmen(d, { bild: { aussehen: 'woman, pink wheelchair', ausloeser: 'trg' } });
-            return [j.bild, d.bild.aussehen, d.bild.ausloeser || '', d.bild.lora, V.ANWEISUNG.includes('bild.aussehen')]; }""")
-        self.assertEqual(r, [{'aussehen': 'woman, black wheelchair', 'hinweise': ''}, 'woman, pink wheelchair', '', 'bleibt', True])
+            const j = JSON.parse(V.ausgeben(c)); const d = m.neu('figur', 'Zwei'); d.bild.lora = 'bleibt'; V.uebernehmen(d, { bild: { an: true, aussehen: 'woman, pink wheelchair', ausloeser: 'trg' } });
+            const e = m.neu('figur', 'Drei'); e.bild.an = true; V.uebernehmen(e, { bild: { aussehen: 'x' } });
+            return [j.bild, d.bild.aussehen, d.bild.ausloeser || '', d.bild.lora, V.ANWEISUNG.includes('bild.aussehen') && V.ANWEISUNG.includes('bild.an'), d.bild.an, e.bild.an, V.lese(V.ANWEISUNG.slice(V.ANWEISUNG.indexOf('```json'))).bild.an]; }""")
+        self.assertEqual(r, [{'an': False, 'aussehen': 'woman, black wheelchair', 'hinweise': ''}, 'woman, pink wheelchair', '', 'bleibt', True, True, True, False])
         k = pg.evaluate("""async () => { const V = await import('/tools/companion/mod/vorlage.js'), m = await import('/tools/companion/mod/daten.js');
             const c = m.neu('figur', 'Test'); c.gedaechtnis.zusammenfassung = 'GEDAECHTNIS'; c.bild.aussehen = 'x';
             const voll = V.ausgeben(c), kurz = V.ausgeben(c, true), ks = Object.keys(JSON.parse(voll));
