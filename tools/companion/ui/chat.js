@@ -203,7 +203,7 @@ function eroeffnen(c) {
 function pfeil() {
     const box = $('cp-verlauf'), p = $('cp-runter'), r = box.getBoundingClientRect();
     p.hidden = box.scrollHeight - box.scrollTop - box.clientHeight < 160;
-    p.style.top = Math.round(r.top + r.height / 2 - 20) + 'px';
+    p.style.top = Math.round(r.bottom - 52) + 'px';
 }
 $('cp-verlauf').addEventListener('scroll', pfeil);
 window.addEventListener('resize', pfeil);
