@@ -375,7 +375,7 @@ class SzenenwerkstattTests(unittest.TestCase):
             await M.aendern((d) => { d.einstellungen.modell = 'test/standard'; d.figuren.push(M.neueFigur('Testfigur Anna'), M.neueFigur('Testfigur Ben')); }); }""")
         self.pg.evaluate("location.hash = 'figuren'"); self.pg.click('#sz-vorschlagen'); self.pg.wait_for_selector('#sz-gv-ok')
         self.assertFalse(any(f.get('gruppe') for f in self.daten()['figuren']))      # erst nach Übernehmen
-        self.pg.select_option('[data-gv="1"][data-gk="gruppe"]', 'held'); self.pg.click('#sz-gv-ok'); self.pg.wait_for_selector('.sz-gruppen')
+        self.pg.select_option('[data-gv="1"][data-gk="gruppe"]', 'held'); self.pg.click('#sz-gv-ok'); self.pg.wait_for_selector('.sz-chipleiste')
         self.assertEqual([(f['gruppe'], f['unterzeile']) for f in self.daten()['figuren']], [('denker', 'Werk A · Grübler'), ('held', 'Werk B')])
         self.assertEqual(self.pg.locator('#sz-vorschlagen').count(), 0)
         sichtbar = lambda: self.pg.locator('.sz-figur:visible b').all_inner_texts()
@@ -383,9 +383,9 @@ class SzenenwerkstattTests(unittest.TestCase):
         self.pg.fill('#sz-finden', ''); self.pg.click('[data-gruppe="denker"]'); self.pg.wait_for_selector('[data-edit="@gruppe"]'); self.assertEqual(sichtbar(), ['Testfigur Anna'])
         self.pg.click('[data-edit="@gruppe"]'); self.pg.fill('#sz-ed-text', 'Kluge Köpfe'); self.pg.click('#sz-ed-ok'); self.pg.wait_for_selector('[data-gruppe="denker"]:has-text("Kluge Köpfe")')
         self.assertLessEqual(self.pg.evaluate('document.documentElement.scrollWidth'), 426)
-        self.assertEqual(self.pg.locator('.sz-gruppen [data-gruppe]').count(), 8); self.assertLess(self.pg.locator('#sz-neu').bounding_box()['y'], 250)
+        self.assertEqual(self.pg.locator('.sz-chipleiste [data-gruppe][style]').count(), 8); self.assertLess(self.pg.locator('#sz-neu').bounding_box()['y'], 250)
         self.assertEqual([f['geschlecht'] for f in self.daten()['figuren']], ['w', 'm'])
-        self.pg.click('[data-gruppe=""]'); self.pg.wait_for_selector('.sz-gruppen:not(.gewaehlt)')
+        self.pg.click('[data-gruppe=""]'); self.pg.wait_for_selector('[data-gruppe=""].an')
         for zeichen, wer in (('♀', ['Testfigur Anna']), ('♂', ['Testfigur Ben']), ('⚥', ['Testfigur Anna', 'Testfigur Ben'])):
             self.pg.click('#sz-geschlecht'); self.pg.wait_for_selector('#sz-geschlecht:has-text("%s")' % zeichen); self.assertEqual(sichtbar(), wer)
 

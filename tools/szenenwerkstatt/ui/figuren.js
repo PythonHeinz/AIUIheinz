@@ -84,7 +84,7 @@ function liste(d) {
     const figuren = Gr.filtern(d, d.figuren).filter((f) => !wahl || (wahl === M.OHNE_STUECK ? !d.stuecke.some((s) => s.besetzung.includes(f.id)) : stueck(d, wahl).besetzung.includes(f.id)));
     const filter = d.stuecke.length ? '<select class="sel sz-stueck" id="sz-filter" aria-label="' + t('stueck') + '"><option value="">' + t('alle') + '</option><option value="' + M.OHNE_STUECK + '"' + (wahl === M.OHNE_STUECK ? ' selected' : '') + '>' + t('ohneStueck') + '</option>' + d.stuecke.map((s) => '<option value="' + esc(s.id) + '"' + (s.id === wahl ? ' selected' : '') + '>' + esc(s.name) + '</option>').join('') + '</select>' : '';
     const neu = '<button class="sz-neu" type="button" id="sz-neu" aria-label="' + t('neu') + '" title="' + t('neu') + '"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M19 7v6M16 10h6"/></svg></button>';
-    return '<div class="sz-oben">' + filter + neu + '</div>' + Gr.kopf(d) + (figuren.length ? figuren.map((f) => {
+    return (d.figuren.length ? Gr.kopf(d, neu, filter) : '<div class="sz-oben">' + filter + neu + '</div>') + (figuren.length ? figuren.map((f) => {
         const in_ = stueckNamen(d, f.id);
         return '<a class="sz-figur"' + (Gr.verborgen(f) ? ' hidden' : '') + ' data-suche="' + esc(Gr.sucheText(f)) + '" href="#figur/' + esc(f.id) + '" style="--mc:' + M.farbe(d, f.id) + '"><span class="sz-kappe">' + esc((f.name || '?').trim().charAt(0).toUpperCase() || '?') + '</span><span class="tx"><b>' + esc(f.name) + '</b>' + (in_ && !String(f.unterzeile || '').toLowerCase().includes(in_.toLowerCase()) ? '<em class="sz-heimat">' + esc(in_) + '</em>' : '') + '<small>' + esc(f.unterzeile || f.felder.kern || t('ohneKern')) + '</small></span><svg class="i sm"><use href="/lib/icons.svg#i-chev-r"/></svg></a>';
     }).join('') : '<p class="help">' + t(d.figuren.length && (d.einstellungen.gruppe || d.einstellungen.geschlecht) ? 'leerGruppe' : wahl ? 'leerStueck' : 'leer') + '</p>');
@@ -115,6 +115,8 @@ function male() {
         $('sz-haupt').innerHTML = [['stuecke', 'tStuecke'], ['figuren', 'tFiguren'], ['modelle', 'tModelle'], ['einstellungen', 'tEinstellungen']].map(([s, k]) => '<button type="button" role="tab" aria-selected="' + (s === o.seite) + '" class="' + (s === o.seite ? 'an' : '') + '" data-seite="' + s + '">' + t(k) + '</button>').join('');
         $('sz-inhalt').innerHTML = o.seite === 'modelle' ? Mo.seite(d, bereit()) : o.seite === 'einstellungen' ? Es.seite(d) : o.seite === 'figuren' ? liste(d) : Z.stuecke(d);
     }
+    if (['stuecke', 'figuren', 'modelle', 'einstellungen'].includes(o.seite)) $('sz-inhalt').dataset.reg = o.seite; else delete $('sz-inhalt').dataset.reg;
+    const an = document.querySelector('.sz-chipleiste .an'); if (an) { const l = an.parentElement; l.scrollLeft = Math.max(0, an.offsetLeft - l.clientWidth / 2 + an.offsetWidth / 2); }
     Heinz.syncRanges($('sz-inhalt'));
 }
 /* neu zeichnen, ohne die Scrollposition zu verlieren */
