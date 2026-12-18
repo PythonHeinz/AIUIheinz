@@ -493,3 +493,22 @@ select.sel[hidden] { display: none !important; }
 .sz-blatt .sz-mfeld { background: var(--bg); border-color: var(--edge, var(--line)); }
 .sz-blatt .inp, .sz-blatt textarea, .sz-blatt .sz-eintrag, .sz-blatt .sz-lese, .sz-blatt select.sel { background: var(--bg); border: 1px solid var(--edge, var(--line)); border-radius: 14px; }
 .sz-blatt .sz-ed-kopf .sz-ed-x, .sz-blatt #sz-exzu { flex: none; width: 40px; min-height: 40px; padding: 0; display: inline-flex; align-items: center; justify-content: center; background: transparent; border: 1px solid var(--edge, var(--line)); margin-left: auto; }
+/* Dialog und Cockpit im OLED-Outline-Stil (18.12.2026) */
+.sz-zug { background: var(--bg); border-color: var(--line); }
+.sz-abschluss { background: var(--bg); }
+.sz-abschluss .sz-weg-knopf { background: var(--bg); border-color: var(--line); }
+.sz-abschluss .sz-glow.acc, .sz-abschluss a.acc, .sz-abschluss .sz-voll { background: color-mix(in srgb, var(--pri) 12%, var(--bg)); border: 1px solid var(--pri); color: var(--pri); box-shadow: 0 0 10px color-mix(in srgb, var(--pri) 50%, transparent), inset 0 0 8px color-mix(in srgb, var(--pri) 15%, transparent); font-weight: 700; }
+.sz-chassis { background: var(--bg); }
+.sz-taste { background: transparent; border-color: var(--line); box-shadow: none; }
+.sz-taste:active, .sz-taste[aria-expanded="true"] { border-color: var(--pri); box-shadow: 0 0 8px color-mix(in srgb, var(--pri) 40%, transparent); }
+.sz-chassis .sz-play { background: color-mix(in srgb, var(--mc, var(--pri)) 12%, var(--bg)); border-color: var(--mc, var(--pri)); box-shadow: 0 0 10px color-mix(in srgb, var(--mc, var(--pri)) 45%, transparent); }
+.sz-pullout { background: var(--bg); border-color: var(--edge, var(--line)); }
+.sz-pullout button { background: var(--bg); border-color: var(--line); }
+.sz-pullout button[aria-pressed="true"] { border-color: var(--pri); color: var(--pri); box-shadow: 0 0 8px color-mix(in srgb, var(--pri) 45%, transparent); }
+#sz-exinhalt .sz-an .pill, .sz-an .pill { background: var(--bg); border: 1px solid var(--line); }
+.sz-an .pill[aria-pressed="true"] { border-color: var(--mc, var(--pri)); color: var(--mc, var(--pri)); box-shadow: 0 0 8px color-mix(in srgb, var(--mc, var(--pri)) 45%, transparent); }
+#sz-exinhalt .sz-zeile { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+#sz-exinhalt .sz-zeile .pill { min-width: 0; width: 100%; justify-content: center; min-height: 48px; margin: 0; background: var(--bg); border: 1px solid var(--edge, var(--line)); }
+#sz-exinhalt .sz-zeile .pill.acc { background: color-mix(in srgb, var(--pri) 12%, var(--bg)); border-color: var(--pri); color: var(--pri); box-shadow: 0 0 10px color-mix(in srgb, var(--pri) 50%, transparent), inset 0 0 8px color-mix(in srgb, var(--pri) 15%, transparent); font-weight: 700; }
+#sz-exinhalt .sz-zeile + * { margin-top: 0; }
+#sz-exinhalt .sz-zeile .pill:not(.acc) { box-shadow: none; border-color: var(--edge, var(--line)); }

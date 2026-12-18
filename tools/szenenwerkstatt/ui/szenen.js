@@ -276,6 +276,7 @@ function empfaenger(d, s) {
 /* Regieblatt von unten: Empfänger, Text, „Setzen“ / „Setzen & los“; der Entwurf bleibt beim Schließen erhalten */
 export function regieAuf(id) {
     const d = M.lesen(), s = holeSzene(d, id);
+    $('sz-exblatt').classList.add('kompakt');
     $('sz-extitel').textContent = t('regie'); $('sz-exzu').setAttribute('aria-label', t('schliessen'));
     $('sz-exinhalt').innerHTML = empfaenger(d, s) + '<textarea class="inp sz-rtext sz-auto" id="sz-rtext" rows="3" aria-label="' + t('regie') + '" placeholder="' + esc(t('regieFeld')) + '"></textarea>' +
         '<div class="sz-zeile"><button class="pill sz-glow" type="button" id="sz-regie-ok">' + t('setzen') + '</button><button class="pill acc sz-glow" type="button" id="sz-regie-los">' + t('setzenLos') + '</button></div>';
