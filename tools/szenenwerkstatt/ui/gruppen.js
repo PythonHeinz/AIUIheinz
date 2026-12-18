@@ -25,14 +25,14 @@ const geschlechtOptionen = (gewaehlt) => '<option value="">' + t('ohneAngabe') +
 export function geschlechtKnopf(d) {
     const s = G.GESCHLECHTER.find((x) => x.id === d.einstellungen.geschlecht);
     const titel = t('geschlecht') + ': ' + (s ? s[lang()] : t('alleGruppen'));
-    return '<button class="sz-rund' + (s ? ' an' : '') + '" type="button" id="sz-geschlecht" aria-label="' + titel + '" title="' + titel + '">' + (s ? s.zeichen : '⚥') + '</button>';
+    return '<button class="sz-rund' + (s ? ' an' : '') + '" type="button" id="sz-geschlecht" aria-label="' + titel + '" title="' + titel + '">' + (s ? s.zeichen + ' <small>' + s[lang()] + '</small>' : '⚥') + '</button>';
 }
 
 export function optionen(d, gewaehlt) {
     return '<option value="">' + t('ohneGruppe') + '</option>' + G.GRUPPEN.map((g) => '<option value="' + g.id + '"' + (g.id === gewaehlt ? ' selected' : '') + '>' + esc(G.gruppenName(d, g.id, lang())) + '</option>').join('');
 }
-export const blattFeld = (d, f) => '<label class="sz-gruppenfeld"><span>' + t('gruppe') + '</span><select class="sel" id="sz-gruppe">' + optionen(d, f.gruppe) + '</select></label>' +
-    '<label class="sz-gruppenfeld"><span>' + t('geschlecht') + '</span><select class="sel" id="sz-geschlechtwahl">' + geschlechtOptionen(f.geschlecht) + '</select></label>';
+export const blattFeld = (d, f) => '<div class="sz-chipreihe"><label class="sz-gruppenfeld"><span>' + t('gruppe') + '</span><select class="sel" id="sz-gruppe">' + optionen(d, f.gruppe) + '</select></label>' +
+    '<label class="sz-gruppenfeld"><span>' + t('geschlecht') + '</span><select class="sel" id="sz-geschlechtwahl">' + geschlechtOptionen(f.geschlecht) + '</select></label></div>';
 
 /* Kopf der Liste: Suchfeld, Pillen, Umbenennen und Vorschlag */
 export function kopf(d) {
@@ -42,8 +42,8 @@ export function kopf(d) {
     const offen = d.figuren.filter(unfertig).length;
     return '<input class="sel sz-finden" id="sz-finden" type="search" value="' + esc(suche) + '" placeholder="' + t('finden') + '" aria-label="' + t('finden') + '">' +
         '<div class="sz-gruppen' + (wahl ? ' gewaehlt' : '') + '">' + G.GRUPPEN.map((g) => pille(g.id, G.gruppenName(d, g.id, lang()), g.farbe)).join('') + '</div>' +
-        '<div class="sz-gruppenrest">' + pille('', t('alleGruppen')) + pille(G.OHNE_GRUPPE, t('ohneGruppe')) + geschlechtKnopf(d) + '</div>' +
-        (wahl && wahl !== G.OHNE_GRUPPE ? '<button class="pill sz-klein" type="button" data-edit="@gruppe" data-label="' + esc(t('gruppeName')) + '">' + t('umbenennen') + '</button> ' : '') +
+        '<div class="sz-gruppenrest">' + pille('', t('alleGruppen')) + pille(G.OHNE_GRUPPE, t('ohneGruppe')) +
+        (wahl && wahl !== G.OHNE_GRUPPE ? '<button class="sz-rund sz-stift" type="button" data-edit="@gruppe" data-label="' + esc(t('gruppeName')) + '" aria-label="' + esc(t('umbenennen')) + '" title="' + esc(t('umbenennen')) + '"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/></svg></button>' : '') + geschlechtKnopf(d) + '</div>' +
         (offen ? '<button class="pill sz-klein" type="button" id="sz-vorschlagen"' + (laeuft ? ' disabled' : '') + '>' + (laeuft ? t('vorschlagLaeuft') : t('vorschlagen', { n: offen })) + '</button>' : '') +
         (meldung ? '<p class="help" id="sz-gruppen-meldung">' + esc(meldung) + '</p>' : '');
 }

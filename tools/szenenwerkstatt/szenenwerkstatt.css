@@ -325,3 +325,29 @@ select.sel[hidden] { display: none !important; }
 .sz-chassis .sz-play { flex-basis: 64px; width: 64px; min-height: 60px; }
 #sz-runter { bottom: 120px; }
 @media (max-height: 520px) { .sz-leiste, .sz-startleiste { position: static; transform: none; width: auto; } .sz:has(.sz-leiste), .sz:has(.sz-startleiste) { padding-bottom: 32px; } }
+
+/* Register Figuren im Outline-/Glow-Stil (18.12.2026) */
+#sz-neu { background: color-mix(in srgb, var(--pri) 14%, transparent); border: 1px solid var(--pri); color: var(--pri); box-shadow: 0 0 8px color-mix(in srgb, var(--pri) 40%, transparent); }
+#sz-filter { border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+.sz-gruppen .pill, .sz-gruppenrest .pill { background: transparent; }
+.sz-gruppen .pill.sz-gfarbe { border-color: color-mix(in srgb, var(--mc) 45%, var(--line)); background: color-mix(in srgb, var(--mc) 10%, transparent); }
+.sz-gruppen .pill.an, .sz-gruppenrest .pill.an { background: color-mix(in srgb, var(--mc, var(--pri)) 18%, transparent); border-color: var(--mc, var(--pri)); color: var(--mc, var(--pri)); box-shadow: 0 0 8px color-mix(in srgb, var(--mc, var(--pri)) 45%, transparent); }
+.sz-gruppenrest { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.sz-stift { flex: none; }
+.sz-rund.an { border-color: var(--pri); color: var(--pri); background: color-mix(in srgb, var(--pri) 14%, transparent); box-shadow: 0 0 8px color-mix(in srgb, var(--pri) 45%, transparent); width: auto; padding: 0 12px; }
+.sz-rund small { margin-left: 4px; font-size: .72rem; }
+.sz-figur .sz-kappe { background: color-mix(in srgb, var(--mc) 18%, transparent); border: 1px solid color-mix(in srgb, var(--mc) 55%, transparent); color: var(--mc); }
+.sz-reiter-fig { position: sticky; top: 105px; z-index: 8; margin: 0 -12px 8px; padding: 6px 12px; background: var(--bg); border-bottom: 1px solid var(--line); }
+.sz-reiter-fig button[aria-selected="true"] { background: color-mix(in srgb, var(--mc) 14%, transparent); border: 1px solid var(--mc); color: var(--mc); box-shadow: 0 0 8px color-mix(in srgb, var(--mc) 45%, transparent); }
+.sz-chipreihe { display: flex; gap: 8px; margin-top: 8px; }
+.sz-chipreihe .sz-gruppenfeld { flex: 1 1 0; min-width: 0; }
+.sz-chipreihe select.sel { border: 1px solid var(--mc, var(--line)); background: color-mix(in srgb, var(--mc, var(--pri)) 10%, var(--card)); border-radius: 12px; }
+.sz-stueckchips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.sz-rolle { border: 1px solid color-mix(in srgb, var(--mc, var(--pri)) 55%, transparent); background: color-mix(in srgb, var(--mc, var(--pri)) 10%, transparent); border-radius: 99px; }
+.sz-abschnitt { margin-top: 20px; padding-top: 10px; border-top: 1px solid var(--line); }
+.sz-fk-beispiele .sz-lese { border-left: 3px solid var(--mc, var(--pri)); }
+.sz-fk-tabus .sz-lese, .sz-fk-geheimnis .sz-lese { border: 1px solid color-mix(in srgb, var(--mc, var(--pri)) 55%, transparent); }
+.sz-fk-geheimnis .sz-lese .caps::before, .sz-fk-geheimnis .sz-lese > b:first-child::before { content: "🔒 "; }
+.sz-aktionen { margin-top: 28px; padding-top: 14px; border-top: 1px solid var(--line); }
+.sz-aktionen .sz-rot, #sz-loeschen { background: transparent; border: 1px solid var(--red); color: var(--red); }
+.sz-chipreihe .sz-gruppenfeld { flex-direction: column; align-items: stretch; gap: 4px; } .sz-chipreihe .sz-gruppenfeld span { font-size: .72rem; color: var(--sub); text-transform: uppercase; }

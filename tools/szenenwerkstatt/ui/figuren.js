@@ -51,8 +51,9 @@ function stufen(f, r, i) {
         '<button class="pill sz-klein" type="button" data-alle="' + i + '" aria-expanded="' + offen + '">' + t(offen ? 'stufenZu' : 'stufenAlle') + '</button>';
 }
 /* Figur als Text (JSON), wie im Companion: Anweisung kopieren, Antwort einfügen, Figur kopieren. */
-const alsText = () => '<h3 class="caps">' + t('einf') + '</h3><small class="help">' + t('einfH') + '</small><button class="pill sz-klein" type="button" id="sz-anweisung">' + t('einfKopie') + '</button> <button class="pill sz-klein" type="button" id="sz-ausgeben">' + t('ausKopie') + '</button>' +
-    '<textarea class="inp sz-json" rows="3" id="sz-json" aria-label="' + t('einfFeld') + '" placeholder="' + t('einfFeld') + '"></textarea><button class="pill sz-klein" type="button" id="sz-ablage">' + t('einfAblage') + '</button> <button class="pill sz-klein" type="button" id="sz-uebernehmen">' + t('einfOk') + '</button><small class="help" id="sz-einf-stand"></small>';
+let jsonOffen = false;
+const alsText = () => '<details class="sz-auf" id="sz-jsonblock"' + (jsonOffen ? ' open' : '') + '><summary>' + t('jsonT') + ' ▾</summary><small class="help">' + t('einfH') + '</small><button class="pill sz-klein" type="button" id="sz-anweisung">' + t('einfKopie') + '</button> <button class="pill sz-klein" type="button" id="sz-ausgeben">' + t('ausKopie') + '</button>' +
+    '<textarea class="inp sz-json" rows="3" id="sz-json" aria-label="' + t('einfFeld') + '" placeholder="' + t('einfFeld') + '"></textarea><button class="pill sz-klein" type="button" id="sz-ablage">' + t('einfAblage') + '</button> <button class="pill sz-klein" type="button" id="sz-uebernehmen">' + t('einfOk') + '</button><small class="help" id="sz-einf-stand"></small></details>';
 // neuer Text im Einfügefeld: alte Meldung und angefangene Bestätigung zurücksetzen
 function neuerText() { const b = $('sz-uebernehmen'); delete b.dataset.sicher; b.textContent = t('einfOk'); $('sz-einf-stand').textContent = $('sz-json').value ? t('einfZeichen', { n: $('sz-json').value.length }) : ''; }
 const kopieren = async (b, text, meldung) => { try { await Heinz.copy(text); b.textContent = meldung; } catch (e) { $('sz-einf-stand').textContent = t('einfKeinZugriff'); } };
@@ -66,8 +67,10 @@ const stueckMarken = (d, f) => {
 };
 const stueck = (d, id) => d.stuecke.find((s) => s.id === id);
 const BLATT = {
-    tFigur: (d, f) => lese(f, 'name', t('name')) + lese(f, 'unterzeile', t('unterzeile'), t('unterzeileH')) + Gr.blattFeld(d, f) + '<h3 class="caps">' + t('tStuecke') + '</h3>' + stueckMarken(d, f) + alsText() + '<h3 class="caps">' + t('tFigur') + '</h3>' + M.FELDER.map((k) => lese(f, 'felder.' + k, t(k), t(k + 'H'))).join('') +
-        '<button class="pill sz-plus" type="button" id="sz-doppeln">' + t('doppeln') + '</button> <button class="pill danger sz-plus" type="button" id="sz-loeschen">' + t('wegFigur') + '</button>',
+    tFigur: (d, f) => '<div class="sz-paar">' + lese(f, 'name', t('name')) + lese(f, 'unterzeile', t('unterzeile'), t('unterzeileH')) + '</div>' + Gr.blattFeld(d, f) + '<h3 class="caps">' + t('tStuecke') + '</h3><div class="sz-stueckchips">' + stueckMarken(d, f) + '</div>' + alsText() +
+        [['abWer', ['kern', 'vorgeschichte', 'wesen']], ['abSpricht', ['sprechweise', 'beispiele']], ['abLeit', ['grenzen', 'regeln', 'tabus', 'ziel', 'geheimnis']]].map(([titel, keys]) => '<h3 class="caps sz-abschnitt">' + t(titel) + '</h3>' +
+            keys.filter((k) => M.FELDER.includes(k)).map((k) => '<div class="sz-fk sz-fk-' + k + '">' + lese(f, 'felder.' + k, t(k), t(k + 'H')) + '</div>').join('')).join('') +
+        '<div class="sz-aktionen"><button class="pill sz-plus" type="button" id="sz-doppeln">' + t('doppeln') + '</button> <button class="pill sz-plus sz-rot" type="button" id="sz-loeschen">' + t('wegFigur') + '</button></div>',
     tWissen: (d, f) => '<small class="help">' + t('wissenH') + '</small>' + f.wissen.map((w, i) => karte(lese(f, 'wissen.' + i + '.titel', t('titel')) + lese(f, 'wissen.' + i + '.text', t('text')) + schalter(f, 'wissen.' + i + '.immer', t('immer')), 'wissen', i)).join('') + plus('wissen', t('wissenNeu')),
     tLeute: (d, f) => '<small class="help">' + t('leuteH') + '</small>' + f.personen.map((p, i) => karte(lese(f, 'personen.' + i + '.name', t('name')) + lese(f, 'personen.' + i + '.rolle', t('rolle')) + lese(f, 'personen.' + i + '.notiz', t('notiz')), 'personen', i)).join('') + plus('personen', t('leuteNeu')),
     tRegler: (d, f) => '<small class="help">' + t('satzH') + '</small>' + f.regler.map((r, i) => '<div class="slidercard"><div class="sc-top"><b>' + t('r_' + r.key) + '</b><output>' + t('stufe', { n: r.stufe }) + '</output></div>' +
@@ -83,7 +86,7 @@ function liste(d) {
     const neu = '<button class="sz-neu" type="button" id="sz-neu" aria-label="' + t('neu') + '" title="' + t('neu') + '"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M19 7v6M16 10h6"/></svg></button>';
     return '<div class="sz-oben">' + filter + neu + '</div>' + Gr.kopf(d) + (figuren.length ? figuren.map((f) => {
         const in_ = stueckNamen(d, f.id);
-        return '<a class="sz-figur"' + (Gr.verborgen(f) ? ' hidden' : '') + ' data-suche="' + esc(Gr.sucheText(f)) + '" href="#figur/' + esc(f.id) + '" style="--mc:' + M.farbe(d, f.id) + '"><span class="sz-kappe">' + esc((f.name || '?').trim().charAt(0).toUpperCase() || '?') + '</span><span class="tx"><b>' + esc(f.name) + '</b>' + (in_ ? '<em class="sz-heimat">' + esc(in_) + '</em>' : '') + '<small>' + esc(f.unterzeile || f.felder.kern || t('ohneKern')) + '</small></span><svg class="i sm"><use href="/lib/icons.svg#i-chev-r"/></svg></a>';
+        return '<a class="sz-figur"' + (Gr.verborgen(f) ? ' hidden' : '') + ' data-suche="' + esc(Gr.sucheText(f)) + '" href="#figur/' + esc(f.id) + '" style="--mc:' + M.farbe(d, f.id) + '"><span class="sz-kappe">' + esc((f.name || '?').trim().charAt(0).toUpperCase() || '?') + '</span><span class="tx"><b>' + esc(f.name) + '</b>' + (in_ && !String(f.unterzeile || '').toLowerCase().includes(in_.toLowerCase()) ? '<em class="sz-heimat">' + esc(in_) + '</em>' : '') + '<small>' + esc(f.unterzeile || f.felder.kern || t('ohneKern')) + '</small></span><svg class="i sm"><use href="/lib/icons.svg#i-chev-r"/></svg></a>';
     }).join('') : '<p class="help">' + t(d.figuren.length && (d.einstellungen.gruppe || d.einstellungen.geschlecht) ? 'leerGruppe' : wahl ? 'leerStueck' : 'leer') + '</p>');
 }
 function male() {
@@ -91,8 +94,9 @@ function male() {
     $('sz-haupt').classList.remove('sz-register');
     if (o.seite === 'figur') {
         const f = M.finde(d, o.id);
+        $('sz-inhalt').style.setProperty('--mc', M.farbe(d, f.id));
         $('sz-haupt').innerHTML = '<a class="pill" href="#figuren">‹ ' + t('zurueck') + '</a><b class="sz-wer" style="color:' + M.farbe(d, f.id) + '">' + esc(f.name) + '</b>';
-        $('sz-inhalt').innerHTML = '<div class="sz-reiter" role="tablist">' + REITER.map((r) => '<button type="button" role="tab" aria-selected="' + (r === o.reiter) + '" class="' + (r === o.reiter ? 'an' : '') + '" data-reiter="' + r + '">' + t(r) + '</button>').join('') + '</div>' + BLATT[o.reiter](d, f);
+        $('sz-inhalt').innerHTML = '<div class="sz-reiter sz-reiter-fig" style="--mc:' + M.farbe(d, f.id) + '" role="tablist">' + REITER.map((r) => '<button type="button" role="tab" aria-selected="' + (r === o.reiter) + '" class="' + (r === o.reiter ? 'an' : '') + '" data-reiter="' + r + '">' + t(r) + '</button>').join('') + '</div>' + BLATT[o.reiter](d, f);
     } else if (o.seite === 'szene' || o.seite === 'dialog') {
         const s = ziel(d), dia = o.seite === 'dialog';
         const kik = (pfad) => '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + pfad + '</svg>';
@@ -236,6 +240,7 @@ const klickAlle = async (e) => {
     }
 };
 document.querySelector('.sz').addEventListener('click', klickAlle);
+$('sz-inhalt').addEventListener('toggle', (e) => { if (e.target.id === 'sz-jsonblock') jsonOffen = e.target.open; }, true);
 $('sz-exblatt').addEventListener('click', klickAlle);
 /* Auswahllisten hören auf „change“ (am Handy kam bei ihnen kein „input“ an), Regler auf „input“. */
 async function feld(e) {

@@ -36,6 +36,7 @@ class SzenenwerkstattTests(unittest.TestCase):
         if not self.pg.locator('#sz-neu').count():
             self.pg.click('[data-seite="figuren"]')
         self.pg.click('#sz-neu')
+        self.pg.wait_for_selector('#sz-jsonblock', state='attached'); self.pg.evaluate("document.getElementById('sz-jsonblock').open = true")
 
     def neues_stueck(self, name):
         self.pg.click('[data-edit="@neu"]'); self.pg.fill('#sz-dlg-text', name); self.pg.click('#sz-dlg-ok'); self.pg.wait_for_selector('#sz-aufnehmen, #sz-szene-neu')
