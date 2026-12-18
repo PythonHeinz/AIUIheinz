@@ -2726,3 +2726,8 @@ Nachtrag 16.12.2026 (Handytest Bild 3): Der Prompt steht nicht mehr unter dem Bi
 - Unter erzeugten Bildern Knopf „Bild löschen“ (zweimal tippen, entfernt Nachricht und Bild, gibt einen Platz im Tageslimit frei).
 - Uhrzeit unter jeder Nachricht und Tagestrenner („Heute“, „Gestern“, Datum) wie im Messenger.
 - Pfeil nach unten, mittig über der Eingabe, sobald man hochgescrollt hat. Nur simuliert getestet (`test_chat_shows_day_and_time_a_scroll_arrow_and_deletes_one_picture`).
+### 18.12.2026 – AIUIheinz-Szenenwerkstatt: Cockpit als Konsolenplatte, Suchblätter, Kopfzeilenpfeil
+- Cockpit (`.sz-leiste`/`.sz-chassis`): Strukturlackplatte mit Fase und vier Schrauben, Tasten als Kappen in schwarzen Schächten, gedrückte Taste mit Streifen unten (Tokens wie `dashboard.html`, lokal im Werkzeug-CSS; hell: Resopal mit Messingschrauben).
+- Suchblätter „Figur hinzufügen“ und Modellwahl: Schließen jetzt als ×-Icon (`.sz-ed-x`), Modellblatt OLED.
+- Fundament (mit Freigabe): `lib/core.css` `header .ib` (Hub-Pfeil) als 38-px-Outline-Icon-Knopf mit `--bg`; wirkt in allen Werkzeugen.
+- Nur simuliert getestet (Playwright, 426 px, dunkel und hell).

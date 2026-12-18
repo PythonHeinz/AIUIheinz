@@ -560,3 +560,30 @@ body > header, #hdr > header, header { background: var(--bg) !important; }
 .sz:has(.sz-startleiste) { padding-bottom: 110px; }
 .sz-kopflinks > * { margin: 0 !important; align-self: center; }
 .sz-kopflinks h3 { line-height: 34px; }
+/* Cockpit als Konsolenplatte wie das Heinz Dashboard: Strukturlack, Fase, Schrauben, Tasten in Schaechten (18.12.2026) */
+.sz-leiste {
+  --house: #17181b; --house-edge: #2c2e33; --house-lo: #0a0a0b; --house-tex: radial-gradient(rgba(255,255,255,.045) 1px, transparent 1.3px);
+  --house-bevel: inset 0 1px 0 #34363c, inset 0 0 0 3px #131417, inset 0 0 0 4px #25272b;
+  --screw: radial-gradient(circle closest-side, #000 0 58%, #1a1b1e 66%, #43464d 74%, transparent 80%);
+  --well: #050506; --well-hi: #34363c; --cap: #25262b; --cap-hi: #3d3f46; --cap-lo: #000; --cap-down: #141518; --cap-in: inset 0 3px 5px rgba(0,0,0,.9);
+}
+:root[data-theme="lt"] .sz-leiste { --house: #ece9e1; --house-edge: #c4bfb2; --house-lo: #a9a395; --house-tex: none; --house-bevel: inset 0 1px 0 #fff, inset 0 0 0 3px #f6f4ee, inset 0 0 0 4px #cfcabd;
+  --screw: radial-gradient(circle closest-side at 35% 30%, #f3e2a8, #8a6d1f 86%, transparent 90%); --well: #cfcabd; --well-hi: #fff; --cap: #f6f4ee; --cap-hi: #fff; --cap-lo: #b9b3a5; --cap-down: #e3dfd3; --cap-in: inset 0 2px 4px rgba(0,0,0,.25); }
+@media (prefers-color-scheme: light) { :root[data-theme="auto"] .sz-leiste { --house: #ece9e1; --house-edge: #c4bfb2; --house-lo: #a9a395; --house-tex: none; --house-bevel: inset 0 1px 0 #fff, inset 0 0 0 3px #f6f4ee, inset 0 0 0 4px #cfcabd;
+  --screw: radial-gradient(circle closest-side at 35% 30%, #f3e2a8, #8a6d1f 86%, transparent 90%); --well: #cfcabd; --well-hi: #fff; --cap: #f6f4ee; --cap-hi: #fff; --cap-lo: #b9b3a5; --cap-down: #e3dfd3; --cap-in: inset 0 2px 4px rgba(0,0,0,.25); } }
+.sz-leiste { background: transparent; border-top: 0; padding: 0 6px max(6px, env(safe-area-inset-bottom)); }
+.sz-leiste .help#sz-meldung { padding: 0 12px; }
+.sz-chassis { position: relative; padding: 14px 14px 12px; gap: 10px; border: 1px solid var(--house-edge); border-bottom: 3px solid var(--house-lo); border-radius: 26px 26px 6px 6px; box-shadow: var(--house-bevel);
+  background: var(--screw) top 7px left 10px / 9px 9px no-repeat, var(--screw) top 7px right 10px / 9px 9px no-repeat, var(--screw) bottom 3px left 10px / 9px 9px no-repeat, var(--screw) bottom 3px right 10px / 9px 9px no-repeat, var(--house-tex) 0 0 / 4px 4px, var(--house); }
+.sz-tasten { gap: 9px; }
+.sz-chassis .sz-taste { min-height: 56px; border: 0; border-radius: 9px; background: var(--cap); color: var(--sub);
+  box-shadow: 0 0 0 3px var(--well), 0 1px 0 3px var(--well-hi), inset 0 1px 0 var(--cap-hi), 0 2px 0 var(--cap-lo); transition: transform .08s ease; }
+.sz-chassis .sz-taste small { color: var(--sub); }
+.sz-chassis .sz-taste:active:not(:disabled), .sz-chassis .sz-taste[aria-expanded="true"], .sz-chassis .sz-taste.an { background: var(--cap-down); transform: translateY(1px); color: var(--pri);
+  box-shadow: 0 0 0 3px var(--well), 0 1px 0 3px var(--well-hi), inset 0 -2px 0 var(--pri), var(--cap-in); }
+.sz-chassis .sz-taste:active:not(:disabled) small, .sz-chassis .sz-taste[aria-expanded="true"] small { color: var(--pri); }
+.sz-chassis .sz-play { min-height: 56px; border: 0; border-radius: 9px; background: var(--cap-down); color: var(--mc, var(--pri));
+  box-shadow: 0 0 0 3px var(--well), 0 1px 0 3px var(--well-hi), inset 0 -2px 0 var(--mc, var(--pri)), var(--cap-in), 0 0 12px color-mix(in srgb, var(--mc, var(--pri)) 35%, transparent); }
+.sz-chassis .sz-play.halt { box-shadow: 0 0 0 3px var(--well), 0 1px 0 3px var(--well-hi), inset 0 -2px 0 var(--red), var(--cap-in), 0 0 12px color-mix(in srgb, var(--red) 40%, transparent); }
+.sz:has(.sz-leiste) { padding-bottom: 150px; }
+#sz-mblatt .sz-mfeld { background: var(--bg); border-color: var(--edge, var(--line)); }

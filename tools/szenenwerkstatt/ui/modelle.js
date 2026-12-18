@@ -37,7 +37,7 @@ export function seite(d, bereit) {
 /* ---------- Blatt ---------- */
 const blatt = document.createElement('div');
 blatt.id = 'sz-mblatt'; blatt.hidden = true;
-blatt.innerHTML = '<div class="sz-mfeld" role="dialog" aria-modal="true" aria-labelledby="sz-mtitel"><span class="sz-griff"></span><div class="sz-ed-kopf"><h3 id="sz-mtitel"></h3><button class="pill" type="button" id="sz-mzu"></button></div>' +
+blatt.innerHTML = '<div class="sz-mfeld" role="dialog" aria-modal="true" aria-labelledby="sz-mtitel"><span class="sz-griff"></span><div class="sz-ed-kopf"><h3 id="sz-mtitel"></h3><button class="pill sz-ed-x" type="button" id="sz-mzu"></button></div>' +
     '<div class="sz-mwahl" id="sz-mverm"></div><input class="inp" type="text" id="sz-msuche" autocomplete="off" autocapitalize="off" spellcheck="false"><div id="sz-mliste"></div></div>';
 document.body.appendChild(blatt);
 const $ = (id) => document.getElementById(id);
@@ -88,7 +88,7 @@ export function oeffne(el) {
     const hash = location.hash || '#figuren';
     offen = { hash, pfad: el.dataset.modell, leer: el.dataset.leer, wer: 'openrouter' };
     offen.wer = M.teileModell(jetzt() || M.lesen().einstellungen.modell).vermittler;
-    $('sz-mtitel').textContent = el.dataset.label; $('sz-mzu').textContent = t('abbrechen');
+    $('sz-mtitel').textContent = el.dataset.label; $('sz-mzu').innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'; $('sz-mzu').setAttribute('aria-label', t('schliessen'));
     $('sz-msuche').value = ''; $('sz-msuche').placeholder = t('suche'); $('sz-msuche').setAttribute('aria-label', t('suche'));
     blatt.hidden = false; hoehe(); history.pushState({ blatt: 1 }, ''); wechsle(offen.wer);
 }

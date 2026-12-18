@@ -73,7 +73,7 @@ export function schliesse() { dlg = null; huelle.hidden = true; menueZu(); const
 /* ---------- „Figur hinzufügen“: Blatt von unten wie bei den Modellen ---------- */
 const blatt = document.createElement('div');
 blatt.id = 'sz-fblatt'; blatt.className = 'sz-blatt'; blatt.hidden = true;
-blatt.innerHTML = '<div class="sz-mfeld" role="dialog" aria-modal="true" aria-labelledby="sz-ftitel"><span class="sz-griff"></span><div class="sz-ed-kopf"><h3 id="sz-ftitel"></h3><button class="pill" type="button" id="sz-fzu"></button></div>' +
+blatt.innerHTML = '<div class="sz-mfeld" role="dialog" aria-modal="true" aria-labelledby="sz-ftitel"><span class="sz-griff"></span><div class="sz-ed-kopf"><h3 id="sz-ftitel"></h3><button class="pill sz-ed-x" type="button" id="sz-fzu"></button></div>' +
     '<input class="inp" type="text" id="sz-fsuche" autocomplete="off" autocapitalize="off" spellcheck="false"><div id="sz-fliste" class="sz-blattliste"></div></div>';
 document.body.appendChild(blatt);
 let ziel = '';      // Stück, dessen Besetzung ergänzt wird
@@ -91,7 +91,7 @@ function liste() {
 }
 export function figurWahl(stId) {
     ziel = stId;
-    $('sz-ftitel').textContent = t('figurDazu'); $('sz-fzu').textContent = t('abbrechen');
+    $('sz-ftitel').textContent = t('figurDazu'); $('sz-fzu').innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'; $('sz-fzu').setAttribute('aria-label', t('schliessen'));
     $('sz-fsuche').value = ''; $('sz-fsuche').placeholder = t('sucheName'); $('sz-fsuche').setAttribute('aria-label', t('sucheName'));
     liste(); blatt.hidden = false; hoehe(); $('sz-fliste').scrollTop = 0; history.pushState({ fig: 1 }, '');
 }
