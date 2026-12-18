@@ -143,8 +143,8 @@ class SzenenwerkstattTests(unittest.TestCase):
         nr = lambda: self.pg.locator('.sz-nr').all_inner_texts()
         zeigt = lambda: [h.split('/')[1] for h in self.pg.locator('.sz-kapitel a').evaluate_all('x => x.map(a => a.getAttribute("href"))')]
         self.assertEqual((zeigt(), nr()), (['x'], ['1']))      # ohne Wahl die neueste Fassung; zwei Anfänge lassen sich umschalten
-        self.pg.click('.sz-wege button:text-is("I")'); self.pg.wait_for_selector('.sz-figur[href="#szene/frei"]')
-        self.pg.click('.sz-wege button:text-is("B")'); self.pg.wait_for_selector('.sz-figur[href="#szene/b3"]')
+        self.pg.click('.sz-einstiege button:text-is("I")'); self.pg.wait_for_selector('.sz-figur[href="#szene/frei"]')
+        self.pg.click('.sz-weiche button[data-nach="b"]'); self.pg.wait_for_selector('.sz-figur[href="#szene/b3"]')
         self.assertEqual((zeigt(), nr()), (['z1', 'b', 'b3'], ['1', '2', '3']))
         self.pg.evaluate("location.hash = 'szene/a3'"); self.pg.wait_for_selector('.sz-weg'); self.pg.wait_for_timeout(200)
         self.pg.evaluate("location.hash = 'stueck/s1'"); self.pg.wait_for_selector('.sz-figur[href="#szene/a3"]')      # die geöffnete Szene bestimmt die Fassung
@@ -175,7 +175,7 @@ class SzenenwerkstattTests(unittest.TestCase):
         self.pg.evaluate("(d) => HeinzStore.set('%s', d)" % KEY, alt)
         self.pg.reload(); self.pg.wait_for_selector('.sz-figur:has-text("Altes Stück")')
         self.pg.click('.sz-figur'); self.pg.wait_for_selector('.sz-figur[href="#dialog/z1"]')
-        self.assertEqual(self.pg.locator('.sz-rolle').count(), 2); self.assertEqual(self.pg.locator('.sz-figur[href="#szene/z2"] .sz-nr').inner_text(), '2')
+        self.assertEqual(self.pg.locator('[data-rolle]').count(), 2); self.assertEqual(self.pg.locator('.sz-figur[href="#szene/z2"] .sz-nr').inner_text(), '2')
         self.pg.click('.sz-figur[href="#dialog/z1"]'); self.pg.wait_for_selector('.sz-zug:has-text("Bleibt.")'); self.assertIn('Bleibt auch.', self.pg.inner_text('#sz-folgen'))
         ohne = dict(alt, stuecke=[], figuren=[dict(f, stueck='') for f in alt['figuren']])
         d = self.pg.evaluate("async (x) => (await import('/tools/szenenwerkstatt/mod/daten.js')).angleichen(x)", ohne)
@@ -554,9 +554,9 @@ class SzenenwerkstattTests(unittest.TestCase):
             d.figuren.push(M.neueFigur('Testfigur Anna'), M.neueFigur('Testfigur Ben')); d.stuecke.push({ id: 's9', name: 'Probe', besetzung: d.figuren.map((f) => f.id) }); }); }""")
         self.pg.evaluate("location.hash = 'stueck/s9'"); self.pg.wait_for_selector('.help:has-text("No scenes yet")')
         vorher = self.daten()['stuecke'][0]['besetzung']
-        self.pg.locator('[data-raus]').first.click(); self.pg.wait_for_selector('#sz-zurueckholen:has-text("removed")')
+        box = self.pg.locator('[data-rolle]').first.bounding_box(); self.pg.mouse.move(box['x'] + 10, box['y'] + 10); self.pg.mouse.down(); self.pg.wait_for_timeout(800); self.pg.mouse.up(); self.pg.click('#sz-raus-ok'); self.pg.wait_for_selector('#sz-zurueckholen:has-text("removed")')
         self.assertEqual(self.daten()['stuecke'][0]['besetzung'], vorher[1:])
-        self.pg.click('#sz-zurueckholen button'); self.pg.wait_for_function("document.querySelectorAll('[data-raus]').length === 2")
+        self.pg.click('#sz-zurueckholen button'); self.pg.wait_for_function("document.querySelectorAll('[data-rolle]').length === 2")
         self.assertEqual(self.daten()['stuecke'][0]['besetzung'], vorher)
         self.pg.click('#sz-aufnehmen'); self.assertEqual(self.pg.locator('[data-figur]:disabled').count(), 2); self.assertIn('Already in', self.pg.inner_text('#sz-fliste'))
         self.pg.go_back(); self.pg.wait_for_selector('#sz-fblatt', state='hidden'); self.pg.wait_for_selector('#sz-menue')
@@ -577,7 +577,7 @@ class SzenenwerkstattTests(unittest.TestCase):
         self.pg.evaluate("location.hash = 'stueck/s9'"); self.pg.wait_for_selector('.sz-kapitel'); self.assertEqual(self.pg.locator('.sz-luecke').count(), 0)
         self.assertEqual(self.pg.locator('.sz-was').first.inner_text(), 'Anders.')
         self.pg.evaluate("""async () => { const M = await import('/tools/szenenwerkstatt/mod/daten.js'); await M.aendern((d) => { Object.assign(d.szenen[1], { zweig: 0, titel: 'Die Flucht' }); }); }""")
-        self.pg.reload(); self.pg.wait_for_selector('.sz-wegnamen:has-text("Die Flucht")'); self.assertIn('u', self.pg.inner_text('.sz-wegnamen'))
+        self.pg.reload(); self.pg.wait_for_selector('.sz-weiche'); self.assertIn('Die Flucht', self.pg.inner_text('.sz-kette')); self.assertEqual(self.pg.locator('.sz-weiche button.an').inner_text(), 'A')
 
     def test_scene_header_stays_and_recipient_is_a_pill_group(self):
         self.auf(); self.pg.set_viewport_size({'width': 426, 'height': 803})
@@ -629,7 +629,7 @@ class SzenenwerkstattTests(unittest.TestCase):
         self.pg.click('#sz-ende'); self.pg.wait_for_selector('.sz-weg-knopf:has-text("Weg eins neu")')
         self.assertEqual([v['titel'] for v in self.daten()['szenen'][0]['folgen']['vorschlaege']], ['Weg eins neu', 'Weg zwei'])
         self.pg.evaluate("location.hash = 'stueck/%s'" % neu['stueck']); self.pg.wait_for_selector('.sz-figur[href*="%s"]' % neu['id'])
-        self.assertEqual(self.pg.locator('.sz-wege button.an').all_inner_texts(), ['B']); self.assertEqual(self.pg.locator('.sz-wege button.offen').all_inner_texts(), ['A'])
+        self.assertEqual(self.pg.locator('.sz-weiche button.an').all_inner_texts(), ['B']); self.assertTrue(self.pg.locator('.sz-weiche button.offen').first.inner_text().startswith('A'))
 
     def test_back_gesture_leaves_editor_then_character(self):
         self.auf(); self.neue_figur(); self.pg.click('[data-edit="felder.kern"]')

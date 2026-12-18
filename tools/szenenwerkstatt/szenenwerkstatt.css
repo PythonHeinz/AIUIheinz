@@ -418,3 +418,34 @@ select.sel[hidden] { display: none !important; }
 .sz-figur { background: var(--bg); border: 1px solid var(--line); }
 .sz-figur .sz-kappe { background: transparent; border: 1px solid color-mix(in srgb, var(--mc) 60%, transparent); box-shadow: inset 0 0 6px color-mix(in srgb, var(--mc) 30%, transparent); color: var(--mc); }
 .sz-gruppenrest .pill { background: transparent; border: 1px solid var(--edge, var(--line)); }
+
+/* Szenen-Übersicht und Navigation im OLED-Outline-Stil (18.12.2026) */
+#sz-haupt .sz-kik { width: 36px; height: 36px; border-radius: 10px; background: var(--bg); border: 1px solid var(--line); color: var(--txt); }
+#sz-haupt .sz-wer.sz-kopftitel { text-align: left; font-size: .95rem; color: var(--txt); }
+#sz-haupt .sz-punkte { margin-left: auto; font-size: 1.1rem; }
+.sz-pfad { position: sticky; top: 105px; z-index: 8; display: flex; align-items: center; gap: 6px; margin: 0 -12px 8px; padding: 6px 12px; overflow-x: auto; white-space: nowrap; scrollbar-width: none; background: var(--bg); border-bottom: 1px solid var(--line); }
+.sz-pfad::-webkit-scrollbar { display: none; }
+.sz-pfad span { color: var(--muted); }
+.sz-pfad .sz-pf { flex: none; min-width: 30px; padding: 4px 9px; text-align: center; font-size: .85rem; color: var(--sub); text-decoration: none; border: 1px solid var(--line); border-radius: 999px; }
+.sz-pfad .sz-pf.an { color: var(--pri); border-color: var(--pri); box-shadow: 0 0 8px color-mix(in srgb, var(--pri) 45%, transparent); }
+.sz-besetzung { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.sz-besetzung .sz-rolle { margin: 0; user-select: none; -webkit-touch-callout: none; background: transparent; }
+.sz-besetzung .sz-rolle a { padding: 8px 12px; -webkit-touch-callout: none; }
+.sz-besetzung .sz-pluschip { min-width: 40px; min-height: 38px; justify-content: center; border-left-width: 1px; color: var(--pri); border-color: var(--pri); background: color-mix(in srgb, var(--pri) 10%, transparent); font: inherit; font-size: 1.2rem; cursor: pointer; }
+.sz-szenenkopf { margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.sz-szenenkopf h3 { margin: 0; }
+.sz-einstiege { display: flex; gap: 6px; }
+.sz-einstiege button { min-width: 40px; min-height: 34px; padding: 0 10px; font: inherit; font-weight: 700; font-size: .82rem; color: var(--sub); background: var(--bg); border: 1px solid var(--line); border-radius: 999px; cursor: pointer; }
+.sz-einstiege button.an { color: var(--pri); border-color: var(--pri); box-shadow: 0 0 8px color-mix(in srgb, var(--pri) 45%, transparent); background: color-mix(in srgb, var(--pri) 10%, transparent); }
+.sz-kette { position: relative; }
+.sz-kette::before { content: ''; position: absolute; left: 32px; top: 22px; bottom: 22px; width: 1px; background: color-mix(in srgb, var(--pri) 45%, var(--line)); }
+.sz-kette .sz-kapitel, .sz-kette .sz-weiche { position: relative; }
+.sz-kette .sz-figur { background: var(--bg); border: 1px solid var(--line); }
+.sz-kette .sz-kappe.sz-nr { background: var(--bg); box-shadow: inset 0 0 6px color-mix(in srgb, var(--mc) 30%, transparent), 0 0 0 3px var(--bg); }
+.sz-weiche { display: flex; gap: 6px; align-items: center; margin-top: 8px; padding: 2px 0 2px 12px; }
+.sz-weiche button { flex: 0 1 auto; min-width: 0; min-height: 28px; padding: 0 10px; display: inline-flex; align-items: center; gap: 4px; font: inherit; font-size: .78rem; color: var(--muted); background: var(--bg); border: 1px solid var(--line); border-radius: 999px; cursor: pointer; overflow: hidden; white-space: nowrap; }
+.sz-weiche button span { overflow: hidden; text-overflow: ellipsis; }
+.sz-weiche button.an { color: var(--pri); font-weight: 700; border-color: var(--pri); box-shadow: 0 0 8px color-mix(in srgb, var(--pri) 45%, transparent); }
+.sz-weiche button.offen { border-style: dashed; }
+.sz-weiche button:not(.an) { opacity: .7; }
+.sz-rot { background: transparent; border: 1px solid var(--red); color: var(--red); }

@@ -23,20 +23,29 @@ let ui;                   // { lese, nachziehen, schreiben, sicher, modellFehlt 
 export function einrichten(bausteine) { ui = bausteine; }
 
 export const titel = (d, s) => s.titel || D.nameVon(d, s, 'a') + ' & ' + D.nameVon(d, s, 'b');
-/* ein Kapitel der gezeigten Fassung; rechts die Wege an dieser Stelle (gestrichelt: noch nicht gespielt) */
+/* ein Kapitel der gezeigten Fassung; davor an Gabelungen die Weiche (aktiver Weg als Kürzel, die anderen mit Titel; gestrichelt: noch nicht gespielt) */
 const kapitel = (d, st, k) => {
     const s = k.s, n = s.beitraege.filter((b) => b.wer !== 'regie').length;
-    const wege = k.wege.length > 1 ? '<span class="sz-wege">' + k.wege.map((w) => '<button type="button" class="' + (w.an ? 'an' : w.id ? '' : 'offen') + '" aria-pressed="' + w.an + '" aria-label="' + esc(t(w.id ? 'wegWahl' : 'wegOffen', { n: k.kap, b: w.b })) + '" data-wahl="' + esc(k.vor) + '" data-nach="' + esc(w.id) + '">' + w.b + '</button>').join('') + '</span>' : '';
     const luecke = n && !s.folgen ? 'ohneErinnerung' : s.folgen && s.folgen.stand !== s.beitraege.length ? 'erinnerungAlt' : '';
     const was = (s.folgen || {}).aenderung;
     /* An der Gabelung: wie die Wege heißen (Titel der Szene, sonst des noch ungespielten Vorschlags) */
     const vorige = k.vor && d.szenen.find((x) => x.id === k.vor), vorschlaege = ((vorige || {}).folgen || {}).vorschlaege || [];
-    const namenWege = k.wege.length > 1 ? k.wege.map((w) => {
+    const weiche = k.vor && k.wege.length > 1 ? '<div class="sz-weiche">' + k.wege.map((w) => {
         const x = w.id && d.szenen.find((y) => y.id === w.id), v = vorschlaege['AB'.indexOf(w.b)];
-        const name = (x && x.titel) || (!w.id && v && v.titel);
-        return name ? '<span' + (w.an ? ' class="an"' : '') + '><b>' + w.b + '</b> ' + esc(name) + '</span>' : '';
-    }).join('') : '';
-    return (namenWege ? '<div class="sz-wegnamen">' + namenWege + '</div>' : '') + '<div class="sz-kapitel"><a class="sz-figur" href="#' + (s.beitraege.length ? 'dialog' : 'szene') + '/' + esc(s.id) + '" style="--mc:' + M.farbe(d, s.a) + '"><span class="sz-kappe sz-nr">' + k.kap + '</span><span class="tx"><b>' + esc(titel(d, s)) + '</b><small>' + esc([n ? t(n === 1 ? 'beitrag1' : 'beitraegeN', { n }) : t('ungespielt'), s.ort || s.lage].filter(Boolean).join(' · ')) + '</small>' + (was ? '<small class="sz-was">' + esc(was) + '</small>' : '') + (luecke ? '<em class="sz-luecke">' + t(luecke) + '</em>' : '') + '</span></a>' + wege + '</div>';
+        const name = (x && x.titel) || (!w.id && v && v.titel) || '';
+        return '<button type="button" class="' + (w.an ? 'an' : w.id ? '' : 'offen') + '" aria-pressed="' + w.an + '" aria-label="' + esc(t(w.id ? 'wegWahl' : 'wegOffen', { n: k.kap, b: w.b })) + '" data-wahl="' + esc(k.vor) + '" data-nach="' + esc(w.id) + '">' + (w.an ? w.b : '<b>' + w.b + '</b>' + (name ? ' · <span>' + esc(name) + '</span>' : '')) + '</button>';
+    }).join('') + '</div>' : '';
+    return weiche + '<div class="sz-kapitel"><a class="sz-figur" href="#' + (s.beitraege.length ? 'dialog' : 'szene') + '/' + esc(s.id) + '" style="--mc:' + M.farbe(d, s.a) + '"><span class="sz-kappe sz-nr">' + k.kap + '</span><span class="tx"><b>' + esc(titel(d, s)) + '</b><small>' + esc([n ? t(n === 1 ? 'beitrag1' : 'beitraegeN', { n }) : t('ungespielt'), s.ort || s.lage].filter(Boolean).join(' · ')) + '</small>' + (was ? '<small class="sz-was">' + esc(was) + '</small>' : '') + (luecke ? '<em class="sz-luecke">' + t(luecke) + '</em>' : '') + '</span></a></div>';
+};
+/* Pfad-Leiste: die gezeigte Fassung als Kette, z. B. I › 1 › A › 2 › 3 */
+const pfadHtml = (fassung) => {
+    const teile = [];
+    fassung.forEach((k, i) => {
+        const ziel = '#' + (k.s.beitraege.length ? 'dialog' : 'szene') + '/' + esc(k.s.id), buchstabe = (k.wege.length > 1 && (k.wege.find((w) => w.an) || {}).b) || '';
+        if (buchstabe) teile.push('<a href="' + ziel + '" class="sz-pf">' + esc(buchstabe) + '</a>');
+        teile.push('<a href="' + ziel + '" class="sz-pf' + (i === fassung.length - 1 ? ' an' : '') + '">' + k.kap + '</a>');
+    });
+    return teile.length ? '<nav class="sz-pfad" aria-label="' + t('wegL') + '">' + teile.join('<span>›</span>') + '</nav>' : '';
 };
 /* Wegzeile über einer Szene: die Vorgänger antippbar; bei langen Wegen der Anfang und die letzten drei */
 export function wegzeile(d, s) {
@@ -138,11 +147,12 @@ export async function tarnFeld(el, stueckId) {
 /* Ein Stück: Besetzung und eine Fassung als Inhaltsverzeichnis */
 export function stueckSeite(d, st) {
     const hier = d.szenen.filter((s) => s.stueck === st.id);
-    const baum = F.fassung(d, st).map((k) => kapitel(d, st, k)).join('');
+    const fassung = F.fassung(d, st), baum = fassung.map((k) => kapitel(d, st, k)).join('');
     const genug = d.figuren.length >= 2;
-    return '<h3 class="caps">' + t('besetzung') + '</h3>' + st.besetzung.map((id) => '<span class="sz-rolle" style="--mc:' + M.farbe(d, id) + '"><a href="#figur/' + esc(id) + '">' + esc(M.finde(d, id).name) + '</a><button type="button" data-raus="' + esc(id) + '" aria-label="' + esc(t('raus', { n: M.finde(d, id).name })) + '">×</button></span>').join('') +
-        (d.figuren.length ? '<div><button class="pill sz-klein" type="button" id="sz-aufnehmen">' + t('aufnehmen') + '</button></div>' : '') +
-        '<h3 class="caps">' + t('tSzenen') + '</h3>' + (hier.length ? '<small class="help">' + t('fassungH') + '</small>' : '') + (baum || '<p class="help">' + t('stueckLeer') + '</p>') + (genug ? '' : '<p class="help">' + t('zweiFiguren') + '</p>') +
+    const einstiege = fassung.length && fassung[0].wege.length > 1 ? '<div class="sz-einstiege" role="group" aria-label="' + esc(t('einstiege')) + '">' + fassung[0].wege.map((w) => '<button type="button" class="' + (w.an ? 'an' : '') + '" aria-pressed="' + w.an + '" data-wahl="" data-nach="' + esc(w.id) + '">' + esc(w.b) + '</button>').join('') + '</div>' : '';
+    return pfadHtml(fassung) + '<h3 class="caps">' + t('besetzung') + '</h3><div class="sz-besetzung">' + st.besetzung.map((id) => '<span class="sz-rolle" data-rolle="' + esc(id) + '" style="--mc:' + M.farbe(d, id) + '"><a href="#figur/' + esc(id) + '">' + esc(M.finde(d, id).name) + '</a></span>').join('') +
+        (d.figuren.length ? '<button class="sz-rolle sz-pluschip" type="button" id="sz-aufnehmen" aria-label="' + esc(t('aufnehmen')) + '" title="' + esc(t('aufnehmen')) + '">+</button>' : '') + '</div>' +
+        '<div class="sz-szenenkopf"><h3 class="caps">' + t('tSzenen') + '</h3>' + einstiege + '</div>' + (hier.length ? '<small class="help">' + t('fassungH') + '</small>' : '') + '<div class="sz-kette">' + (baum || '<p class="help">' + t('stueckLeer') + '</p>') + '</div>' + (genug ? '' : '<p class="help">' + t('zweiFiguren') + '</p>') +
         '<button class="pill sz-plus" type="button" id="sz-szene-neu"' + (genug ? '' : ' disabled') + '><svg class="i"><use href="/lib/icons.svg#i-plus"/></svg>' + t('szeneNeu') + '</button>' + tarnHtml(d, st);
 }
 
@@ -534,3 +544,19 @@ export async function klick(b, o, e) {
 }
 /* Tipp auf einen Beitrag zeigt seine Knöpfe */
 export function antippen(zug) { if (lauf) return; const i = Number(zug.dataset.zug); offen = offen === i ? -1 : i; male(); }
+
+/* Besetzung: Figur nur per Langdruck herausnehmen, mit kurzer Rückfrage im Blatt */
+let druck = null, langGedrueckt = false;
+const rolleVon = (e) => e.target.closest && e.target.closest('.sz-rolle[data-rolle]');
+document.addEventListener('pointerdown', (e) => {
+    const r = rolleVon(e); if (!r) return;
+    clearTimeout(druck); langGedrueckt = false;
+    druck = setTimeout(() => {
+        langGedrueckt = true;
+        const d = M.lesen(), f = M.finde(d, r.dataset.rolle);
+        blattAuf(esc(t('raus', { n: f.name })), '<p class="help">' + esc(t('rausFrage', { n: f.name })) + '</p><button class="pill sz-rot sz-voll" type="button" id="sz-raus-ok" data-raus="' + esc(f.id) + '">' + esc(t('rausOk')) + '</button>', false, true);
+    }, 550);
+});
+['pointerup', 'pointercancel', 'pointermove', 'scroll'].forEach((n) => document.addEventListener(n, () => clearTimeout(druck), { passive: true, capture: true }));
+document.addEventListener('contextmenu', (e) => { if (rolleVon(e)) e.preventDefault(); });
+document.addEventListener('click', (e) => { if (langGedrueckt && rolleVon(e)) { e.preventDefault(); e.stopPropagation(); } langGedrueckt = false; }, true);

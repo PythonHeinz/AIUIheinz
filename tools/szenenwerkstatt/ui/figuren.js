@@ -78,6 +78,7 @@ const BLATT = {
     tModell: (d, f) => '<section class="sz-mkarte"><div class="sz-mkopf"><h3>' + t('figModell') + '</h3></div><p class="help">' + t('figModellH', { m: esc(d.einstellungen.modell || t('keines')) }) + '</p>' + Mo.feld(f, 'modell', t('figModell'), t('wieModell')) + Mo.temperatur(f, 'temperatur', t('wieStandard'), true) + '</section>'
 };
 
+const rueck = (href, name) => '<a class="sz-kik sz-zurueck" href="' + href + '" aria-label="' + esc(name) + '" title="' + esc(name) + '"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>';
 function liste(d) {
     const wahl = d.einstellungen.stueck;
     if (Gr.kontrolle(d)) return Gr.kontrolle(d);
@@ -95,7 +96,7 @@ function male() {
     if (o.seite === 'figur') {
         const f = M.finde(d, o.id);
         $('sz-inhalt').style.setProperty('--mc', M.farbe(d, f.id));
-        $('sz-haupt').innerHTML = '<a class="pill" href="#figuren">‹ ' + t('zurueck') + '</a><b class="sz-wer" style="color:' + M.farbe(d, f.id) + '">' + esc(f.name) + '</b>';
+        $('sz-haupt').innerHTML = rueck('#figuren', t('zurueck')) + '<b class="sz-wer sz-kopftitel" style="color:' + M.farbe(d, f.id) + '">' + esc(f.name) + '</b>';
         $('sz-inhalt').innerHTML = '<div class="sz-reiter sz-reiter-fig" style="--mc:' + M.farbe(d, f.id) + '" role="tablist">' + REITER.map((r) => '<button type="button" role="tab" aria-selected="' + (r === o.reiter) + '" class="' + (r === o.reiter ? 'an' : '') + '" data-reiter="' + r + '">' + t(r) + '</button>').join('') + '</div>' + BLATT[o.reiter](d, f);
     } else if (o.seite === 'szene' || o.seite === 'dialog') {
         const s = ziel(d), dia = o.seite === 'dialog';
@@ -105,10 +106,10 @@ function male() {
         $('sz-inhalt').innerHTML = dia ? Z.dialog(d, s) : Z.vorbereiten(d, s);
         const wz = document.querySelector('.sz-weg'); if (wz) wz.scrollLeft = wz.scrollWidth;      // aktueller Stein im Blick
     } else if (o.seite === 'hilfe') {
-        $('sz-haupt').innerHTML = '<a class="pill" href="#einstellungen">‹ ' + t('tEinstellungen') + '</a><b class="sz-wer">' + t('hilfeT') + '</b>';
+        $('sz-haupt').innerHTML = rueck('#einstellungen', t('tEinstellungen')) + '<b class="sz-wer sz-kopftitel">' + t('hilfeT') + '</b>';
         $('sz-inhalt').innerHTML = hilfe(Heinz.lang === 'de' ? 'de' : 'en');
     } else if (o.seite === 'stueck') {
-        $('sz-haupt').innerHTML = '<a class="pill" href="#stuecke">‹ ' + t('tStuecke') + '</a><b class="sz-wer">' + esc(stueck(d, o.id).name) + '</b>' + Bl.menueKnopf();
+        $('sz-haupt').innerHTML = rueck('#stuecke', t('tStuecke')) + '<b class="sz-wer sz-kopftitel">' + esc(stueck(d, o.id).name) + '</b>' + Bl.menueKnopf();
         $('sz-inhalt').innerHTML = Z.stueckSeite(d, stueck(d, o.id));
     } else {
         $('sz-haupt').classList.add('sz-register');
@@ -223,7 +224,7 @@ const klickAlle = async (e) => {
         const alt = M.finde(M.lesen(), o.id), f = Object.assign(JSON.parse(JSON.stringify(alt)), { id: M.neueFigur('').id, name: t('kopieName', { n: alt.name }) });
         if (await schreiben((d) => { d.figuren.push(f); })) location.hash = 'figur/' + f.id;
     }
-    else if (b.dataset.raus) await Bl.herausnehmen(o.id, b.dataset.raus);
+    else if (b.dataset.raus) { if (!$('sz-exblatt').hidden) history.back(); await Bl.herausnehmen(o.id, b.dataset.raus); }
     else if (b.id === 'sz-aufnehmen') Bl.figurWahl(o.id);
     else if (b.dataset.neu) { await schreiben((d) => { M.finde(d, o.id)[b.dataset.neu].push(NEU[b.dataset.neu]()); }); nachziehen(); }
     else if (b.dataset.weg) { if (!sicher(b, t('sicher'))) return; await schreiben((d) => { M.finde(d, o.id)[b.dataset.weg].splice(Number(b.dataset.i), 1); }); nachziehen(); }

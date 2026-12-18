@@ -34,7 +34,7 @@ huelle.addEventListener('submit', async (e) => {
 });
 
 /* ---------- Menü „⋯“ ---------- */
-export const menueKnopf = () => '<button class="pill sz-rechts sz-punkte" type="button" id="sz-menue" aria-haspopup="true" aria-expanded="false" aria-label="' + t('menue') + '">⋯</button>';
+export const menueKnopf = () => '<button class="sz-kik sz-rechts sz-punkte" type="button" id="sz-menue" aria-haspopup="true" aria-expanded="false" aria-label="' + t('menue') + '">⋯</button>';
 const menue = document.createElement('div');
 menue.id = 'sz-mn'; menue.hidden = true; menue.setAttribute('role', 'menu');
 document.body.appendChild(menue);
