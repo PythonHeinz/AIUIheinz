@@ -92,6 +92,23 @@ class SzenenwerkstattTests(unittest.TestCase):
         self.pg.fill('#sz-json', 'kein json'); self.pg.click('#sz-uebernehmen'); self.pg.wait_for_selector('#sz-einf-stand:has-text("JSON")')
         self.pg.click('#sz-exzu'); self.pg.evaluate("id => { location.hash = 'szene/' + id; }", sz[0]['id']); self.pg.wait_for_selector('#sz-aussenauf')
 
+    def test_consequences_can_be_edited_saved_and_cleared_by_hand(self):
+        self.auf()
+        alt = {'figuren': [{'id': 'f1', 'name': 'Testfigur Anna'}, {'id': 'f2', 'name': 'Testfigur Ben'}], 'stuecke': [{'id': 's9', 'name': 'S', 'besetzung': ['f1', 'f2']}], 'einstellungen': {'stueck': 's9'},
+               'szenen': [{'id': 'z1', 'stueck': 's9', 'titel': 'Erste', 'a': 'f1', 'b': 'f2', 'beitraege': [{'wer': 'a', 'text': 'Bleibt.'}, {'wer': 'b', 'text': 'Ok.'}],
+                           'folgen': {'aenderung': 'Alt.', 'erinnerung': {'f1': 'EA', 'f2': 'EB'}, 'vorschlaege': [], 'stand': 2}}]}
+        self.pg.evaluate("(d) => HeinzStore.set('%s', d)" % KEY, alt); self.pg.reload(); self.pg.wait_for_timeout(400)
+        self.pg.evaluate("location.hash = 'dialog/z1'"); self.pg.wait_for_selector('#sz-folgenauf'); self.pg.click('#sz-folgenauf')
+        ta = self.pg.locator('#sz-exinhalt textarea'); self.assertEqual(ta.count(), 3)
+        ta.nth(0).fill('Neu getippt.'); ta.nth(2).fill('Ben merkt sich das.'); self.pg.click('#sz-folgen-ok')
+        self.pg.wait_for_selector('#sz-exblatt', state='hidden'); f = self.daten()['szenen'][0]['folgen']
+        self.assertEqual((f['aenderung'], f['erinnerung']['f1'], f['erinnerung']['f2']), ('Neu getippt.', 'EA', 'Ben merkt sich das.'))
+        self.pg.click('#sz-folgenauf'); self.pg.click('#sz-folgen-leer'); self.assertEqual(self.daten()['szenen'][0]['folgen']['aenderung'], 'Neu getippt.')
+        self.pg.click('#sz-folgen-leer'); self.pg.wait_for_function("() => [...document.querySelectorAll('#sz-exinhalt textarea')].every((x) => !x.value)")
+        f = self.daten()['szenen'][0]['folgen']; self.assertEqual((f['aenderung'], f['erinnerung']['f1'], f['erinnerung']['f2']), ('', '', ''))
+        self.pg.locator('#sz-exinhalt textarea').nth(0).fill('Ganz neu.'); self.pg.wait_for_timeout(900)
+        self.assertEqual(self.daten()['szenen'][0]['folgen']['aenderung'], 'Ganz neu.')
+
     def test_character_as_json_is_pasted_and_copied_like_in_the_companion(self):
         self.ctx.grant_permissions(['clipboard-read', 'clipboard-write'])
         self.auf(); self.neue_figur(); self.pg.click('#sz-jsonauf')

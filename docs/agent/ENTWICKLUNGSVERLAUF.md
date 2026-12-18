@@ -2744,3 +2744,7 @@ Nachtrag 16.12.2026 (Handytest Bild 3): Der Prompt steht nicht mehr unter dem Bi
 
 ### 18.12.2026 – AIUIheinz-Companion: PIN fürs Archiv im Admin-Board
 - Vierstellige PIN sperrt nur die Archivansicht im Admin-Board (Board selbst bleibt offen). Setzen, ändern, entfernen im Archiv; `Zurück`, Neuladen und Aufruf über `#<Person>` sperren wieder. Gespeichert wird nur ein Prüfwert mit Salz (`archivPin` in den Companion-Daten), nie die Ziffern. Sichtschutz, keine Verschlüsselung: die Daten liegen weiter im Browserspeicher und in Sicherungen. Nur simuliert getestet (`test_archive_pin_locks_the_archive_only`); keine Fundamentdateien berührt.
+
+### 18.12.2026 – AIUIheinz-Szenenwerkstatt: Folgen von Hand bearbeiten
+- Blatt „Folgen & Erinnerungen“: Felder werden nach 0,5 s und beim Verlassen gespeichert, Knöpfe „Speichern“ (schreibt ausdrücklich, schließt) und „Alles leeren“ (zweimal tippen). Textfelder zu niedrig berechnet (Rand fehlte in `autoHoehe`, letzte Zeile angeschnitten): behoben. Test ergänzt, Handbuch C41.
+- Nur simuliert getestet.

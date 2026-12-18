@@ -289,7 +289,11 @@ async function feld(e) {
 }
 $('sz-inhalt').addEventListener('input', (e) => { if (e.target.type === 'range' || e.target.id === 'sz-json') feld(e); else if (e.target.id === 'sz-finden') Gr.eingabe(e.target); });
 $('sz-exblatt').addEventListener('change', (e) => feld(e));
-$('sz-exblatt').addEventListener('input', (e) => { if (e.target.classList.contains('sz-auto')) Z.autoHoehe(e.target); });
+let folgenUhr = 0;
+$('sz-exblatt').addEventListener('input', (e) => {
+    if (e.target.classList.contains('sz-auto')) Z.autoHoehe(e.target);
+    if ((e.target.dataset.pfad || '').startsWith('folgen.')) { clearTimeout(folgenUhr); folgenUhr = setTimeout(() => feld(e), 500); }      // Folgen sofort mitschreiben, auch wenn das Blatt ohne Feldwechsel schließt
+});
 $('sz-inhalt').addEventListener('change', (e) => { if (e.target.type !== 'range' && e.target.id !== 'sz-json') feld(e); });
 
 /* Hinweis im Dialog, solange nichts gesendet werden kann */

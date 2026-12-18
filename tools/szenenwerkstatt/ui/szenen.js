@@ -322,7 +322,7 @@ export const exportZu = () => {
     if (n) ui.nachziehen();
 };
 /* Textfelder in Blättern wachsen mit ihrem Inhalt (kein innerer Scrollbalken) */
-export function autoHoehe(el) { el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px'; }
+export function autoHoehe(el) { el.style.height = 'auto'; el.style.height = (el.scrollHeight + el.offsetHeight - el.clientHeight) + 'px'; }
 export const exBlatt = (...a) => blattAuf(...a);
 function blattAuf(titelText, html, nachziehen, kompakt) {
     $('sz-exblatt').classList.toggle('kompakt', !!kompakt);
@@ -331,10 +331,20 @@ function blattAuf(titelText, html, nachziehen, kompakt) {
     blattNachziehen = !!nachziehen; document.querySelectorAll('#sz-exinhalt .sz-auto').forEach(autoHoehe);
 }
 const feldHtml = (label, pfad, wert) => '<label class="sz-feld"><span class="caps">' + esc(label) + '</span><textarea class="inp sz-auto" rows="1" data-pfad="' + esc(pfad) + '" aria-label="' + esc(label) + '">' + esc(wert || '') + '</textarea></label>';
+/* schreibt die Felder des Folgen-Blatts ausdrücklich (nicht nur beim Verlassen eines Feldes) */
+async function folgenSpeichern(id, leeren) {
+    const felder = [...document.querySelectorAll('#sz-exinhalt textarea[data-pfad^="folgen."]')].map((x) => [x.dataset.pfad.split('.'), x.value]);
+    await ui.schreiben((d) => {
+        const f = holeSzene(d, id).folgen;
+        if (!f) return;
+        felder.forEach(([p, v]) => { if (p[1] === 'aenderung') f.aenderung = v; else if (p[1] === 'erinnerung') { f.erinnerung = f.erinnerung || {}; f.erinnerung[p.slice(2).join('.')] = v; } });
+    });
+    if (leeren) { const m = document.getElementById('sz-meldung'); if (m) m.textContent = ''; }
+}
 function folgenAuf(id) {
     const d = M.lesen(), s = holeSzene(d, id), f = s.folgen;
     blattAuf(t('folgenErinnerungen'), (f.stand !== s.beitraege.length ? '<p class="help">' + t('folgenAlt') + '</p>' : '') + feldHtml(t('aenderung'), 'folgen.aenderung', f.aenderung) +
-        ['a', 'b'].map((x) => feldHtml(t('erinnerung', { n: D.nameVon(d, s, x) }), 'folgen.erinnerung.' + s[x], (f.erinnerung || {})[s[x]])).join('') + '<small class="help">' + t('erinnerungH') + '</small>', true);
+        ['a', 'b'].map((x) => feldHtml(t('erinnerung', { n: D.nameVon(d, s, x) }), 'folgen.erinnerung.' + s[x], (f.erinnerung || {})[s[x]])).join('') + '<small class="help">' + t('erinnerungH') + '</small>' + '<div class="sz-reihe"><button class="pill sz-klein" type="button" id="sz-folgen-leer">' + t('folgenLeeren') + '</button><button class="pill sz-klein sz-ok" type="button" id="sz-folgen-ok">' + t('speichern') + '</button></div>', true);
 }
 function wegAuf(id, i) {
     const d = M.lesen(), s = holeSzene(d, id), v = s.folgen && s.folgen.vorschlaege[i];
@@ -460,6 +470,8 @@ export async function klick(b, o, e) {
     }
     else if (b.dataset.figblatt) figurBlatt(id, b.dataset.figblatt);
     else if (b.id === 'sz-folgenauf') folgenAuf(id);
+    else if (b.id === 'sz-folgen-ok') { await folgenSpeichern(id, false); history.back(); }
+    else if (b.id === 'sz-folgen-leer') { if (!ui.sicher(b, t('folgenLeerSicher'))) return true; document.querySelectorAll('#sz-exinhalt textarea[data-pfad]').forEach((x) => { x.value = ''; autoHoehe(x); }); await folgenSpeichern(id, true); }
     else if (b.id === 'sz-mehr') mehrAuf(id);
     else if (b.dataset.an !== undefined) { adressat = b.dataset.an; getauscht = false; document.querySelectorAll('[data-an]').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.an === adressat))); }
     else if (b.dataset.laenge !== undefined) { const sel = document.querySelector('select[data-pfad="laenge"]'); sel.value = b.dataset.laenge; sel.dispatchEvent(new Event('change', { bubbles: true })); }
