@@ -2793,3 +2793,7 @@ Nachtrag 16.12.2026 (Handytest Bild 3): Der Prompt steht nicht mehr unter dem Bi
 ### 18.12.2026 – AIUIheinz-Companion: Kalender im Chat nur für die gewählte Person
 - Der Kalender im Chat zeigt nur die Termine der gerade gewählten Person (vorher: aller Personen in der Leiste). Der Export „Alle bevorstehenden“ gilt damit ebenfalls nur für sie. Hinweistext angepasst, Test ersetzt (zwei Personen im Chat, Wechsel zeigt jeweils die eigenen Termine). Nur simuliert.
 
+### 18.12.2026 – AIUIheinz-Companion: Smart-Anweisung als Gespräch überarbeitet
+- `ANWEISUNG_SMART` (`mod/vorlage.js`) ist jetzt eine eigene Fassung: Einstieg (drei Alltagsbeispiele, Datenschutzsatz, Mikrofon im Schreibfeld statt Live-Sprachmodus, „überrasch mich“), Gespräch statt Fragebogen (spiegeln, höchstens zwei Rückfragen, sieben Bereiche inklusive „was die Figur zurückhält“, keine Therapeutenrolle außer bei echter Not), Ton-Check mit Beispiel-Chat vor „fertig“, Übersetzung in Regler, Schalter und `wissen.immer`. Felder und Format kommen unverändert aus `ANWEISUNG` (eine Quelle). Vorschlag eines anderen Chats geprüft: Feldbeschreibungen, Bildregeln, Modelltipp und Sicherheitsregeln bleiben erhalten, feste Werte wurden zu Standardwerten, `gewicht` gilt nur als Sortierhilfe.
+- Schluss nach „fertig“: Modelltipp-Zeile, zwei Zeilen „in der App einfügen / oder an den Absender schicken“, ein Codeblock, darunter nichts. Test angepasst (85 grün). Wie gut verschiedene Modelle der Anweisung folgen, ist offen.
+

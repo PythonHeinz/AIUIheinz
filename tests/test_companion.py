@@ -323,10 +323,10 @@ class CompanionPageTests(unittest.TestCase):
         pg.evaluate("document.querySelector('#ad-leiste .cp-reihe').scrollLeft = 9999"); pg.wait_for_selector('#ad-leiste:not(.mehr)')
         self.check(ctx)
 
-    def test_the_smart_assistant_instruction_introduces_the_app_and_keeps_the_format(self):
+    def test_the_smart_assistant_instruction_leads_a_conversation_and_keeps_the_data_description(self):
         ctx, pg = self.page('/tools/companion/admin.html#figur1'); pg.wait_for_selector('#ad-smart')
-        r = pg.evaluate("async () => { const v = await import('/tools/companion/mod/vorlage.js'); const a = v.ANWEISUNG, b = v.ANWEISUNG_SMART; return { gleich: b.startsWith(a.slice(0, a.indexOf('Begrüße mich kurz'))), mik: b.includes('Mikrofon'), form: b.includes('```json') && b.includes('Modelltipp'), alt: b.includes('Begrüße mich kurz'), laenger: b.length > a.length, tipp: b.includes('überrasch mich'), json: !!v.lese(b.slice(b.indexOf('```json'))) }; }")
-        self.assertEqual(r, {'gleich': True, 'mik': True, 'form': True, 'alt': False, 'laenger': True, 'tipp': True, 'json': True})
+        r = pg.evaluate("async () => { const v = await import('/tools/companion/mod/vorlage.js'); const a = v.ANWEISUNG, b = v.ANWEISUNG_SMART; const j = b.slice(b.indexOf('```json')); return { mik: b.includes('Mikrofon') && b.includes('Live-Sprachmodus'), tonCheck: b.includes('TON-CHECK') && b.includes('fertig'), regler: b.includes('regler.eigen') && b.includes('immer false'), ende: b.includes('Aus Zwischenablage einfügen') && b.includes(' / oder schicke'), tipp: b.includes('Modelltipp:'), alt: b.includes('Begrüße mich kurz'), felder: ['felder.gegenueber', 'bild.aussehen', 'wissen: Themen', 'personen: Menschen'].every((k) => b.includes(k)), gleich: b.includes(a.slice(a.indexOf('Die Felder:'), a.indexOf('Die Felder:') + 400)), json: !!v.lese(j), neutral: !/Rollstuhl|Krücke|Prothese|Auto,/.test(b), ueberrasch: b.includes('überrasch mich') }; }")
+        self.assertEqual(r, {'mik': True, 'tonCheck': True, 'regler': True, 'ende': True, 'tipp': True, 'alt': False, 'felder': True, 'gleich': True, 'json': True, 'neutral': True, 'ueberrasch': True})
         self.check(ctx)
 
     def test_texts_are_read_cards_with_save_and_cancel(self):
