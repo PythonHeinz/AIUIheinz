@@ -2779,3 +2779,8 @@ Nachtrag 16.12.2026 (Handytest Bild 3): Der Prompt steht nicht mehr unter dem Bi
 - Admin-Board: `#ad-leiste` ist `position: sticky` direkt unter der Kopfzeile; beide bleiben beim Blättern stehen.
 - Texteingabe (Lesekarten antippen): kein Vollbild mehr, sondern Blatt von unten im Stil der Szenenwerkstatt (`.cp-edblatt`): Griff, Titel und Schließen-Kreuz oben, Textfeld in OLED-Schwarz mit dünner Linie und Glow in der Reiterfarbe (`--ra`), Abbrechen und Speichern unten. Die IDs bleiben (`ad-editor`, `ad-ed-text`, `ad-ed-ab`, `ad-ed-ok`), neu `ad-ed-x`. Alte Regeln `.cp-editor` entfernt.
 - Tests: Blatt statt Vollseite, Kreuz schließt, Kopfzeile und Pult bleiben stehen (`test_companion`, 82 grün). Nur simuliert, Handytest steht aus.
+
+### 18.12.2026 – AIUIheinz-Companion: „Neu“ mit Rückfrage, Pult füllt die Breite
+- Taste „Neu“ im Admin-Board legt erst beim zweiten Tipp an (erster Tipp: „Sicher?“ in Rot, nach 4 s zurück), damit keine leeren Companions mehr aus Versehen entstehen.
+- Pult im Admin-Board: bis fünf Tasten (Neu, Me, Personen, Archiv) füllen die Breite; bei mehr scrollt die Reihe, ein Doppelpfeil rechts (`#ad-leiste.mehr`) zeigt, dass es weitergeht, und verschwindet am Ende. Tests ergänzt (83 grün plus Pfeiltest), nur simuliert.
+

@@ -212,7 +212,7 @@ class CompanionPageTests(unittest.TestCase):
         self.assertEqual(pg.locator('#ad-loeschen').count(), 0)
         pg.click('[data-pfad=imChat]'); pg.wait_for_selector('#ad-leiste [data-id=ich].versteckt')
         for i in range(5):
-            pg.click('#ad-neu'); pg.wait_for_function('(n) => document.querySelectorAll("#ad-leiste [data-id]").length === n', arg=3 + i)
+            pg.click('#ad-neu'); pg.click('#ad-neu'); pg.wait_for_function('(n) => document.querySelectorAll("#ad-leiste [data-id]").length === n', arg=3 + i)
             pg.click('[data-pfad=imChat]')
         self.assertFalse(pg.is_checked('[data-pfad=imChat]'), 'the sixth place is refused')
         pg.click('#ad-chat'); pg.wait_for_selector('#cp-leiste .cp-taste')
@@ -231,7 +231,7 @@ class CompanionPageTests(unittest.TestCase):
 
     def test_add_and_delete_needs_two_taps(self):
         ctx, pg = self.page('/tools/companion/admin.html')
-        pg.click('#ad-neu'); pg.wait_for_function("document.querySelectorAll('#ad-leiste .cp-taste[data-id]').length === 3"); self.assertEqual(pg.locator('#ad-leiste .cp-taste[data-id]').count(), 3)
+        pg.click('#ad-neu'); pg.click('#ad-neu'); pg.wait_for_function("document.querySelectorAll('#ad-leiste .cp-taste[data-id]').length === 3"); self.assertEqual(pg.locator('#ad-leiste .cp-taste[data-id]').count(), 3)
         pg.click('#ad-loeschen'); self.assertEqual(pg.locator('#ad-leiste .cp-taste[data-id]').count(), 3)
         pg.click('#ad-loeschen'); pg.wait_for_function("document.querySelectorAll('#ad-leiste [data-id]').length === 2")
         self.check(ctx)
@@ -298,6 +298,29 @@ class CompanionPageTests(unittest.TestCase):
         h = pg.locator('#app-header').bounding_box(); l = pg.locator('#ad-leiste').bounding_box()
         self.assertAlmostEqual(h['y'], 0, delta=1)
         self.assertTrue(h['y'] + h['height'] - 3 <= l['y'] <= h['y'] + h['height'] + 3, 'the bar sits right below the header: %s %s' % (h, l))
+        self.check(ctx)
+
+    def test_new_needs_a_second_tap_and_a_single_tap_creates_nobody(self):
+        ctx, pg = self.page('/tools/companion/admin.html#figur1')
+        pg.wait_for_selector('#ad-neu'); n = pg.locator('#ad-leiste .cp-taste[data-id]').count()
+        pg.click('#ad-neu'); pg.wait_for_timeout(300)
+        self.assertTrue(pg.locator('#ad-neu.scharf').count() == 1)
+        self.assertEqual(pg.locator('#ad-leiste .cp-taste[data-id]').count(), n)
+        pg.click('#ad-neu'); pg.wait_for_function('(n) => document.querySelectorAll("#ad-leiste .cp-taste[data-id]").length === n + 1', arg=n)
+        self.check(ctx)
+
+    def test_the_admin_bar_fills_the_width_up_to_five_keys_and_shows_an_arrow_beyond(self):
+        ctx, pg = self.page('/tools/companion/admin.html#figur1')
+        pg.wait_for_selector('#ad-neu'); pg.wait_for_timeout(300)
+        n = pg.locator('#ad-leiste .cp-taste').count()
+        sw = lambda: pg.evaluate("(() => { const r = document.querySelector('#ad-leiste .cp-reihe'); return [r.scrollWidth, r.clientWidth]; })()")
+        if n <= 5:
+            a, b = sw(); self.assertLessEqual(a, b + 1, 'up to five keys need no scrolling')
+            self.assertEqual(pg.locator('#ad-leiste.mehr').count(), 0)
+        while pg.locator('#ad-leiste .cp-taste').count() <= 6:
+            pg.click('#ad-neu'); pg.click('#ad-neu'); pg.wait_for_timeout(250)
+        pg.wait_for_selector('#ad-leiste.mehr')
+        pg.evaluate("document.querySelector('#ad-leiste .cp-reihe').scrollLeft = 9999"); pg.wait_for_selector('#ad-leiste:not(.mehr)')
         self.check(ctx)
 
     def test_texts_are_read_cards_with_save_and_cancel(self):
@@ -377,7 +400,7 @@ class CompanionPageTests(unittest.TestCase):
             c.gedaechtnis = { zusammenfassung: 'Z', eintraege: [{ art: 'fakt', datum: '2026-01-01', text: 'Merksatz', stich: '', gewicht: '4', frei: true }] }; }); }""")
         pg.reload(); pg.click('#ad-ausgeben'); pg.wait_for_function("document.querySelector('#ad-ausgeben').textContent.startsWith('Copied')")
         alt = pg.evaluate(holen, 'figur1')
-        pg.click('#ad-neu'); pg.click('#ad-ablage'); pg.click('#ad-uebernehmen'); pg.click('#ad-uebernehmen')
+        pg.click('#ad-neu'); pg.click('#ad-neu'); pg.click('#ad-ablage'); pg.click('#ad-uebernehmen'); pg.click('#ad-uebernehmen')
         pg.wait_for_function("document.querySelector('#ad-stand').textContent === 'Applied.'")
         neu = pg.evaluate(holen, None)
         for k in ('name', 'felder', 'woche', 'personen', 'gedaechtnis', 'schalter', 'regler'):
@@ -1573,7 +1596,7 @@ class CompanionPageTests(unittest.TestCase):
         pg.evaluate("async () => { const m = await import('/tools/companion/mod/daten.js'); await m.aendern((d) => { const c = m.finde(d, 'figur1'); c.modell = 'deepseek/test-modell'; c.zdr = false; c.bild.modell = 'bild/test'; c.bild.lora = 'geheim'; c.bild.an = true; }); }")
         pg.reload(); pg.wait_for_selector('[data-reiter="tModell"]'); pg.click('[data-reiter="tModell"]')
         pg.click('#ad-std-setzen'); pg.wait_for_selector('text=deepseek/test-modell')
-        pg.click('#ad-neu'); pg.wait_for_selector('#ad-reiter')
+        pg.click('#ad-neu'); pg.click('#ad-neu'); pg.wait_for_selector('#ad-reiter')
         r = pg.evaluate("async () => { const m = await import('/tools/companion/mod/daten.js'); const d = m.lesen(), c = m.finde(d, d.aktiv); return [c.modell, c.zdr, c.bild.modell, c.bild.lora, c.bild.an]; }")
         self.assertEqual(r, ['deepseek/test-modell', False, 'bild/test', '', False])
         k = pg.evaluate("async () => { const m = await import('/tools/companion/mod/daten.js'); const d = { standard: { modell: 'x/y', zdr: true } }; const a = m.neu('figur', 'A'), b = m.neu('figur', 'B'); b.modell = 'eigen'; m.standardAnwenden(d, a); m.standardAnwenden(d, b); const o = m.neu('figur', 'O'); m.standardAnwenden({}, o); return [a.modell, b.modell, o.modell]; }")

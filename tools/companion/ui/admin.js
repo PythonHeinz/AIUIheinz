@@ -132,7 +132,11 @@ function leiste() {
     const symbol = (sy) => '<svg class="i sm"><use href="/lib/icons.svg#i-' + sy + '"/></svg>';
     $('ad-leiste').innerHTML = '<div class="cp-reihe">' + (archivSicht ? knopf('ad-zurueck', symbol('arrow-l'), t('zurueckL')) : knopf('ad-neu', symbol('plus'), t('neu'))) + (ich ? taste(d, ich) : '') + (ich && rest.length ? '<i class="cp-trenner"></i>' : '') + rest.map((x) => taste(d, x)).join('') +
         (archivSicht ? '' : knopf('ad-archiv', symbol('layers'), t('archiv'))) + '</div>';
+    const reihe = $('ad-leiste').querySelector('.cp-reihe');
+    const pfeil = () => $('ad-leiste').classList.toggle('mehr', reihe.scrollWidth - reihe.clientWidth - reihe.scrollLeft > 4);
+    reihe.addEventListener('scroll', pfeil, { passive: true }); requestAnimationFrame(pfeil);
 }
+window.addEventListener('resize', () => { const r = document.querySelector('#ad-leiste .cp-reihe'); if (r) $('ad-leiste').classList.toggle('mehr', r.scrollWidth - r.clientWidth - r.scrollLeft > 4); });
 /* Kurzzeile für die Fehlersuche: Speicherort, Serverkopie, Größe der Daten, bekannte Speicherprobleme, Bild-Einstellungen der gezeigten Person */
 function speicherInfo() {
     try {
@@ -187,6 +191,7 @@ function male() {
 
 /* Bearbeitungsblatt von unten (Szenenwerkstatt-Stil), Speichern und Abbrechen unten über der Tastatur.
  * Die Zurück-Geste schließt es wie Abbrechen. */
+let neuTimer = 0;
 let offen = null;      // { id, pfad, alt }
 const ed = () => $('ad-editor');
 function hoehe() { const v = window.visualViewport; if (v) { ed().style.height = v.height + 'px'; ed().style.top = v.offsetTop + 'px'; } }  // das Blatt sitzt über der Tastatur
@@ -285,7 +290,13 @@ document.querySelector('.cp').addEventListener('click', async (e) => {
     else if (b.dataset.mblatt) mblattOeffnen(b.dataset.mblatt);
     else if (b.id === 'ad-std-setzen') { const c = person(); await M.aendern((d) => { d.standard = { modell: c.modell, zdr: c.zdr !== false }; if (c.bild && c.bild.modell) d.standard.bild = { anbieter: c.bild.anbieter || 'openrouter', bildmodell: c.bild.bildmodell || 'moss', modell: c.bild.modell }; }); male(); }
     else if (b.id === 'ad-std-weg') { await M.aendern((d) => { delete d.standard; }); male(); }
-    else if (b.id === 'ad-neu') { const c = M.neu('figur', 'Companion'); await M.aendern((d) => { M.standardAnwenden(d, c); d.liste.push(c); d.aktiv = c.id; }); id = c.id; reiter = 'tPers'; history.replaceState(null, '', '#' + id); male(); }
+    else if (b.id === 'ad-neu') {
+        // gegen versehentliches Antippen: erst „Sicher?“, erst der zweite Tipp legt die Person an
+        const nm = b.querySelector('.nm');
+        if (!b.classList.contains('scharf')) { b.classList.add('scharf'); nm.textContent = t('akSicher'); neuTimer = setTimeout(() => { b.classList.remove('scharf'); nm.textContent = t('neu'); }, 4000); return; }
+        clearTimeout(neuTimer);
+        const c = M.neu('figur', 'Companion'); await M.aendern((d) => { M.standardAnwenden(d, c); d.liste.push(c); d.aktiv = c.id; }); id = c.id; reiter = 'tPers'; history.replaceState(null, '', '#' + id); male();
+    }
     else if (b.id === 'ad-anweisung') { await Heinz.copy(V.ANWEISUNG); b.textContent = t('einfKopiert'); }
     else if (b.id === 'ad-ausgeben-kurz') { const s = V.ausgeben(person(), true); await Heinz.copy(s); b.textContent = t('ausKopiert', { n: s.length }); }
     else if (b.id === 'ad-ausgeben') { const s = V.ausgeben(person()); await Heinz.copy(s); b.textContent = t('ausKopiert', { n: s.length }); }
