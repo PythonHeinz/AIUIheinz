@@ -271,7 +271,7 @@ class SzenenwerkstattTests(unittest.TestCase):
             with open(dl.value.path(), 'rb') as f:
                 inhalt = f.read()
             self.assertIn(kennung, inhalt)
-        self.pg.select_option('#sz-umfang', 'szene'); self.pg.wait_for_timeout(200)
+        self.pg.click('[data-seg="sz-umfang|szene"]'); self.pg.wait_for_timeout(200)
         with self.pg.expect_download() as dl:
             self.pg.click('[data-datei="md"]')
         with open(dl.value.path(), encoding='utf-8') as f:

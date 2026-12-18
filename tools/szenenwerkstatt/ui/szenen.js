@@ -70,16 +70,20 @@ export function stuecke(d) {
 }
 /* Inhalt des Export-Blatts: Skript kopieren und Datei erzeugen */
 export function exportHtml(d, s) {
-    return '<div class="sz-kopie"><label><input type="checkbox" id="sz-anfuehrung"' + (d.einstellungen.anfuehrung ? ' checked' : '') + '> ' + t('anfuehrung') + '</label><label><input type="checkbox" id="sz-mitregie"' + (d.einstellungen.mitRegie ? ' checked' : '') + '> ' + t('mitRegie') + '</label><button class="pill sz-klein" type="button" id="sz-skript">' + t('skript') + '</button>' + (F.linie(d, s).length ? '<button class="pill sz-klein" type="button" id="sz-weg-kopie">' + t('wegKopie') + '</button>' : '') + '</div>' + dateiHtml(d, s);
+    return '<div class="sz-schaltliste">' + schalter('sz-anfuehrung', d.einstellungen.anfuehrung, 'anfuehrung') + schalter('sz-mitregie', d.einstellungen.mitRegie, 'mitRegie') + '</div><div class="sz-kopie"><button class="pill sz-klein" type="button" id="sz-skript">' + t('skript') + '</button>' + (F.linie(d, s).length ? '<button class="pill sz-klein" type="button" id="sz-weg-kopie">' + t('wegKopie') + '</button>' : '') + '</div>' + dateiHtml(d, s);
 }
+/* Schalterzeile im Heinz-UI-Stil (.sw): die Zeile ist die Trefferfläche, das Kästchen bleibt für Tests und Tastatur erhalten */
+const schalter = (id, an, text) => '<label class="sz-schalterzeile"><span>' + t(text) + '</span><span class="sw"><input type="checkbox" id="' + id + '"' + (an ? ' checked' : '') + '><i></i></span></label>';
+/* Segmentwahl: das versteckte select hält den Wert (Daten wie bisher), die Knöpfe setzen ihn */
+const segment = (id, label, wert, optionen) => '<select class="sel" id="' + id + '" aria-label="' + esc(label) + '" hidden>' + optionen.map((o) => '<option value="' + o[0] + '"' + (o[0] === wert ? ' selected' : '') + '>' + esc(o[1]) + '</option>').join('') + '</select>' +
+    '<div class="sz-seg" role="group" aria-label="' + esc(label) + '">' + optionen.map((o) => '<button type="button" data-seg="' + id + '|' + o[0] + '" aria-pressed="' + (o[0] === wert) + '">' + esc(o[1]) + '</button>').join('') + '</div>';
 /* Das Skript als Datei: Umfang und Zutaten wählen, dann das Format */
 function dateiHtml(d, s) {
     const e = d.einstellungen, weg = F.linie(d, s).length;
-    const haken = (id, an, text) => '<label><input type="checkbox" id="' + id + '"' + (an ? ' checked' : '') + '> ' + t(text) + '</label>';
-    return '<h3 class="caps">' + t('dateiT') + '</h3><div class="sz-kopie">' +
-        (weg ? '<select class="sel" id="sz-umfang" aria-label="' + t('umfang') + '"><option value="weg">' + t('umfangWeg') + '</option><option value="szene"' + (e.umfang === 'szene' ? ' selected' : '') + '>' + t('umfangSzene') + '</option></select>' : '') +
-        '<select class="sel" id="sz-stil" aria-label="' + t('stil') + '"><option value="modern">' + t('stilModern') + '</option><option value="drehbuch"' + (e.stil === 'drehbuch' ? ' selected' : '') + '>' + t('stilDrehbuch') + '</option></select>' +
-        haken('sz-miterzaehler', e.mitErzaehler !== false, 'mitErzaehler') + haken('sz-mitmodelle', e.mitModelle, 'mitModelle') + '<div class="sz-formate">' +
+    return '<h3 class="caps">' + t('dateiT') + '</h3><div class="sz-dateiwahl">' +
+        (weg ? segment('sz-umfang', t('umfang'), e.umfang === 'szene' ? 'szene' : 'weg', [['weg', t('umfangWeg')], ['szene', t('umfangSzene')]]) : '') +
+        segment('sz-stil', t('stil'), e.stil === 'drehbuch' ? 'drehbuch' : 'modern', [['modern', t('segModern')], ['drehbuch', t('segDreh')]]) + '</div>' +
+        '<div class="sz-schaltliste">' + schalter('sz-miterzaehler', e.mitErzaehler !== false, 'mitErzaehler') + schalter('sz-mitmodelle', e.mitModelle, 'mitModelle') + '</div><div class="sz-kopie"><div class="sz-formate">' +
         ['epub', 'docx', 'pdf', 'md'].map((a) => '<button class="pill sz-klein" type="button" data-datei="' + a + '">' + { epub: 'EPUB', docx: 'Word', pdf: 'PDF', md: 'Markdown' }[a] + '</button>').join('') + '</div></div>';
 }
 function speichern(blob, name) {
@@ -186,11 +190,11 @@ const vonAussen = () => '<details class="sz-auf"><summary>' + t('aussen') + ' �
 export function vorbereiten(d, s) {
     const laenge = ['', 'kurz', 'mittel', 'lang'];
     return wegzeile(d, s) + folgtAuf(d, s) + figurWahl(d, s, 'a') + figurWahl(d, s, 'b') +
-        '<div class="sz-leise-karte"><label class="sz-schalter"><span>' + t('fremd') + '</span><input type="checkbox" id="sz-fremd"' + (s.fremd ? ' checked' : '') + '></label><small class="help">' + t('fremdH') + '</small></div>' + vonAussen() + '<h3 class="caps">' + t('szeneL') + '</h3>' +
+        '<div class="sz-leise-karte">' + schalter('sz-fremd', s.fremd, 'fremd') + '<small class="help">' + t('fremdH') + '</small></div>' + vonAussen() + '<h3 class="caps">' + t('szeneL') + '</h3>' +
         ui.lese(s, 'titel', t('titelSzene')) + ui.lese(s, 'ort', t('ort')) + ui.lese(s, 'zeit', t('zeit')) + ui.lese(s, 'lage', t('lage'), t('lageH')) +
         '<h3 class="caps">' + t('beitrag') + '</h3><select class="sel sz-stueck" data-pfad="laenge" aria-label="' + t('beitrag') + '" hidden>' + laenge.map((x) => '<option value="' + x + '"' + (x === (s.laenge || '') ? ' selected' : '') + '>' + t('l_' + (x || 'figur')) + '</option>').join('') + '</select>' +
-        '<div class="sz-an" role="group" aria-label="' + t('beitrag') + '">' + laenge.map((x) => '<button type="button" class="pill sz-klein" data-laenge="' + x + '" aria-pressed="' + (x === (s.laenge || '')) + '">' + t('l_' + (x || 'figur')) + '</button>').join('') + '</div>' +
-        (s.a === s.b ? '<p class="help">' + t('gleich') + '</p>' : '<a class="pill acc sz-plus" href="#dialog/' + esc(s.id) + '">' + t('dialogAuf') + '</a> ') +
+        '<div class="sz-seg" role="group" aria-label="' + t('beitrag') + '">' + laenge.map((x) => '<button type="button" data-laenge="' + x + '" aria-pressed="' + (x === (s.laenge || '')) + '">' + t('lk_' + (x || 'figur')) + '</button>').join('') + '</div><small class="help" id="sz-laenge-hilfe">' + t('l_' + (s.laenge || 'figur')) + '</small>' +
+        (s.a === s.b ? '<p class="help">' + t('gleich') + '</p>' : '<a class="pill acc sz-glow sz-voll" href="#dialog/' + esc(s.id) + '">' + t('dialogAuf') + '</a>') +
         '<p class="sz-ende"><button class="sz-leise" type="button" id="sz-szene-weg">' + t(astVon(d, s).length > 1 ? 'astWeg' : 'szeneWeg') + '</button></p>';
 }
 
@@ -229,11 +233,10 @@ function cockpit(d, s, bereit, laeuft, begonnen, runden) {
     const rn = t(runden === 0 ? 'antwort1' : runden === 1 ? 'runde' : 'runden', { n: runden });
     const aus = (h) => (bereit && !laeuft ? h : h.replace('<button ', '<button disabled '));
     return '<div class="sz-leiste"><p class="help" id="sz-meldung" aria-live="polite">' + esc(meldung) + '</p>' +
-        (rundenMenue ? '<div class="sz-pullout" role="menu">' + [0, 1, 2, 3].map((n) => '<button type="button" role="menuitem" data-runden="' + n + '" aria-pressed="' + (n === runden) + '" title="' + esc(t(n === 0 ? 'antwort1' : n === 1 ? 'runde' : 'runden', { n })) + '">' + rundenText(n) + '</button>').join('') + '</div>' : '') +
         '<div class="sz-chassis"><div class="sz-tasten">' +
         taste('sz-regie', ik('<path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/>'), t('regie'), entwurf ? ' punkt' : '') +
         aus(taste('sz-erzaehler', ik('<path d="M3 5h7a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H3z"/><path d="M21 5h-7a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h7z"/>'), t('erzaehlerZug'))) +
-        taste('sz-runden', '<b class="sz-wert">' + rundenText(runden) + '</b>', t('rundenL'), '').replace('title="' + esc(t('rundenL')) + '"', 'title="' + esc(t('rundenL') + ': ' + rn) + '" aria-expanded="' + rundenMenue + '"') +
+        '<div class="sz-rwrap">' + (rundenMenue ? '<div class="sz-pullout" id="sz-runden-pullout" role="menu">' + [3, 2, 1, 0].map((n) => '<button type="button" role="menuitem" data-runden="' + n + '" aria-pressed="' + (n === runden) + '" title="' + esc(t(n === 0 ? 'antwort1' : n === 1 ? 'runde' : 'runden', { n })) + '">' + rundenText(n) + '</button>').join('') + '</div>' : '') + taste('sz-runden', '<b class="sz-wert">' + rundenText(runden) + '</b>', t('rundenL'), '').replace('title="' + esc(t('rundenL')) + '"', 'title="' + esc(t('rundenL') + ': ' + rn) + '" aria-expanded="' + rundenMenue + '"') + '</div>' +
         (laeuft ? '' : taste('sz-tausch', ik('<path d="M7 7h12l-3-3M17 17H5l3 3"/>'), t('tauschK'), bereit ? '' : ' aus').replace('title="' + esc(t('tauschK')) + '"', 'title="' + esc(t('tausch')) + '"').replace('class="sz-taste', bereit ? 'class="sz-taste' : 'disabled class="sz-taste')) +
         '</div>' +
         (laeuft ? '<button type="button" class="sz-play halt" id="sz-halt" aria-label="' + t('halt') + '" title="' + t('halt') + '"><b>■</b></button>'
@@ -287,7 +290,7 @@ let wegTab = 0, rundenMenue = false, blattNachziehen = false;      // welcher We
 export function exportAuf(id) {
     const d = M.lesen(), s = holeSzene(d, id);
     $('sz-extitel').textContent = t('exportT'); $('sz-exzu').textContent = t('schliessen');
-    $('sz-exinhalt').innerHTML = exportHtml(d, s); $('sz-exblatt').hidden = false; history.pushState({ ex: 1 }, '');
+    $('sz-exblatt').classList.add('kompakt'); $('sz-exinhalt').innerHTML = exportHtml(d, s); $('sz-exblatt').hidden = false; history.pushState({ ex: 1 }, '');
 }
 export const exportZu = () => {
     const n = blattNachziehen; blattNachziehen = false; $('sz-exblatt').hidden = true;
@@ -295,7 +298,8 @@ export const exportZu = () => {
 };
 /* Textfelder in Blättern wachsen mit ihrem Inhalt (kein innerer Scrollbalken) */
 export function autoHoehe(el) { el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px'; }
-function blattAuf(titelText, html, nachziehen) {
+function blattAuf(titelText, html, nachziehen, kompakt) {
+    $('sz-exblatt').classList.toggle('kompakt', !!kompakt);
     $('sz-extitel').textContent = titelText; $('sz-exzu').textContent = t('schliessen');
     $('sz-exinhalt').innerHTML = html; $('sz-exblatt').hidden = false; history.pushState({ ex: 1 }, '');
     blattNachziehen = !!nachziehen; document.querySelectorAll('#sz-exinhalt .sz-auto').forEach(autoHoehe);
@@ -313,8 +317,9 @@ function wegAuf(id, i) {
     blattAuf('AB'[i] + ': ' + v.titel, feldHtml(t('erzaehlung'), p + 'text', v.text) + feldHtml(t('ort'), p + 'ort', v.ort) + feldHtml(t('zeit'), p + 'zeit', v.zeit) + feldHtml(t('naechsteLage'), p + 'lage', v.lage), true);
 }
 function mehrAuf(id) {
-    const s = holeSzene(M.lesen(), id);
-    blattAuf(t('mehr'), '<button class="pill sz-voll" type="button" id="sz-folgen-kopie">' + t('folgenKopie') + '</button><button class="pill sz-voll" type="button" id="sz-ende">' + t('folgenNeu') + '</button><small class="help">' + t('neuHinweis') + '</small>', false);
+    const eintrag = (idd, text, icon) => '<div class="sz-eintragzeile">' + ik(icon) + '<button type="button" class="sz-eintrag" id="' + idd + '">' + text + '</button></div>';
+    blattAuf(t('mehr'), eintrag('sz-folgen-kopie', t('folgenKopie'), '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/>') +
+        eintrag('sz-ende', t('folgenNeu'), '<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/>') + '<small class="help">' + t('neuHinweis') + '</small>', false, true);
 }
 const holeSzene = (d, id) => d.szenen.find((s) => s.id === id);
 /* die Szene und alles, was auf ihr aufbaut */
@@ -423,6 +428,10 @@ export async function klick(b, o, e) {
     if (b.id === 'sz-export') exportAuf(id);
     else if (b.id === 'sz-exzu') history.back();
     else if (b.dataset.wegtab !== undefined) { wegTab = Number(b.dataset.wegtab); ui.nachziehen(); wegAuf(id, wegTab); }
+    else if (b.dataset.seg) {
+        const [sid, wert] = b.dataset.seg.split('|'), sel = $(sid); sel.value = wert; sel.dispatchEvent(new Event('change', { bubbles: true }));
+        b.parentElement.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    }
     else if (b.id === 'sz-folgenauf') folgenAuf(id);
     else if (b.id === 'sz-mehr') mehrAuf(id);
     else if (b.dataset.an !== undefined) { adressat = b.dataset.an; getauscht = false; document.querySelectorAll('[data-an]').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.an === adressat))); }
@@ -476,7 +485,11 @@ export async function klick(b, o, e) {
     else if (b.id === 'sz-regie-ok') { getauscht = false; exportZu(); if (await einwerfen(id)) history.back(); }
     else if (b.id === 'sz-regie-los') { getauscht = false; const d = M.lesen(), anfang = erste(d, holeSzene(d, id)); exportZu(); history.back(); if (await einwerfen(id)) weiter(id, anfang); }
     else if (b.id === 'sz-regie') regieAuf(id);
-    else if (b.id === 'sz-runden') { rundenMenue = !rundenMenue; male(); }
+    else if (b.id === 'sz-runden') {
+        rundenMenue = !rundenMenue; male();
+        const m = document.querySelector('.sz-pullout');      // zu wenig Platz über der Taste (kurze Szene): flach nebeneinander statt senkrecht
+        if (m && m.getBoundingClientRect().top < 112) m.classList.add('quer');
+    }
     else if (b.dataset.runden !== undefined) {
         const nach = Number(b.dataset.runden); rundenMenue = false;
         await ui.schreiben((x) => { x.einstellungen.runden = nach; });

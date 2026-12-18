@@ -95,7 +95,9 @@ function male() {
         $('sz-inhalt').innerHTML = '<div class="sz-reiter" role="tablist">' + REITER.map((r) => '<button type="button" role="tab" aria-selected="' + (r === o.reiter) + '" class="' + (r === o.reiter ? 'an' : '') + '" data-reiter="' + r + '">' + t(r) + '</button>').join('') + '</div>' + BLATT[o.reiter](d, f);
     } else if (o.seite === 'szene' || o.seite === 'dialog') {
         const s = ziel(d), dia = o.seite === 'dialog';
-        $('sz-haupt').innerHTML = '<a class="pill sz-zurueck" href="#stueck/' + esc(s.stueck) + '">‹ ' + esc(stueck(d, s.stueck).name) + '</a><b class="sz-kopftitel">' + esc(Z.titel(d, s)) + '</b>' + (dia ? '<a class="pill" href="#szene/' + esc(s.id) + '">' + t('vorbereiten') + '</a>' + (s.beitraege.length ? '<button class="pill" type="button" id="sz-export">' + t('exportK') + '</button>' : '') : '');
+        const kik = (pfad) => '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + pfad + '</svg>';
+        $('sz-haupt').innerHTML = '<a class="sz-kik sz-zurueck" href="#stueck/' + esc(s.stueck) + '" aria-label="' + esc(stueck(d, s.stueck).name) + '" title="' + esc(stueck(d, s.stueck).name) + '">' + kik('<path d="M15 5l-7 7 7 7"/>') + '</a><b class="sz-kopftitel">' + esc(Z.titel(d, s)) + '</b>' +
+            (dia ? '<a class="sz-kik" href="#szene/' + esc(s.id) + '" aria-label="' + t('vorbereiten') + '" title="' + t('vorbereiten') + '">' + kik('<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>') + '</a>' + (s.beitraege.length ? '<button class="sz-kik" type="button" id="sz-export" aria-label="' + t('exportK') + '" title="' + t('exportK') + '">' + kik('<path d="M12 15V4M8 8l4-4 4 4"/><path d="M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/>') + '</button>' : '') : '');
         $('sz-inhalt').innerHTML = dia ? Z.dialog(d, s) : Z.vorbereiten(d, s);
     } else if (o.seite === 'hilfe') {
         $('sz-haupt').innerHTML = '<a class="pill" href="#einstellungen">‹ ' + t('tEinstellungen') + '</a><b class="sz-wer">' + t('hilfeT') + '</b>';
