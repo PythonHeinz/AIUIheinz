@@ -512,3 +512,35 @@ select.sel[hidden] { display: none !important; }
 #sz-exinhalt .sz-zeile .pill.acc { background: color-mix(in srgb, var(--pri) 12%, var(--bg)); border-color: var(--pri); color: var(--pri); box-shadow: 0 0 10px color-mix(in srgb, var(--pri) 50%, transparent), inset 0 0 8px color-mix(in srgb, var(--pri) 15%, transparent); font-weight: 700; }
 #sz-exinhalt .sz-zeile + * { margin-top: 0; }
 #sz-exinhalt .sz-zeile .pill:not(.acc) { box-shadow: none; border-color: var(--edge, var(--line)); }
+/* Proportionen und neutrale +-Knöpfe (18.12.2026) */
+.sz-suchzeile .sz-finden { height: 40px; min-height: 40px; }
+.sz-suchzeile .sz-rund, .sz-suchzeile .sz-neu, .sz-suchzeile .sz-rund.an { flex: none; width: 40px; min-width: 40px; height: 40px; padding: 0; border-radius: 50%; font-size: 18px; display: grid; place-items: center; background: var(--bg); border: 1px solid var(--line); color: var(--sub); box-shadow: none; }
+.sz-suchzeile .sz-rund.an { color: var(--pri); border-color: var(--pri); box-shadow: 0 0 8px color-mix(in srgb, var(--pri) 40%, transparent); }
+.sz-suchzeile .sz-neu svg { width: 20px; height: 20px; }
+#sz-neu { background: var(--bg); border: 1px solid var(--line); color: var(--sub); box-shadow: none; }
+.sz-suchzeile .sz-neu:active, .sz-suchzeile .sz-neu:focus-visible, .sz-pluschip:active, .sz-pluschip:focus-visible { border-color: var(--pri); color: var(--pri); box-shadow: 0 0 8px color-mix(in srgb, var(--pri) 45%, transparent); }
+.sz-besetzung .sz-rolle, .sz-besetzung .sz-pluschip, .sz-besetzung .sz-rolle a { min-height: 36px; height: 36px; box-sizing: border-box; padding-top: 0; padding-bottom: 0; display: inline-flex; align-items: center; }
+.sz-besetzung .sz-pluschip, .sz-szenenkopf .sz-pluschip, .sz-stueckchips .sz-pluschip { background: var(--bg); border: 1px solid var(--line); color: var(--sub); box-shadow: none; }
+.sz-besetzung .sz-pluschip { width: 36px; min-width: 36px; padding: 0; justify-content: center; }
+.sz-stueckchips .sz-rolle, .sz-stueckchips .sz-rolle a, .sz-stueckchips .sz-pluschip { min-height: 36px; height: 36px; box-sizing: border-box; }
+.sz-szenenkopf { align-items: center; }
+.sz-einstiege { align-items: center; }
+.sz-einstiege button, .sz-szenenkopf .sz-pluschip { height: 34px; min-height: 34px; box-sizing: border-box; }
+.sz-szenenkopf .sz-pluschip { width: 34px; min-width: 34px; }
+.sz-filterzeile { align-items: center; }
+.sz-filterzeile select.sel, .sz-gfilter { height: 38px; min-height: 38px; box-sizing: border-box; border-radius: 999px; background-color: var(--bg); border: 1px solid var(--edge, var(--line)); color: var(--sub); font-size: .82rem; }
+.sz-filterzeile select.sel { appearance: none; -webkit-appearance: none; padding-right: 28px; background-image: linear-gradient(45deg, transparent 50%, var(--sub) 50%), linear-gradient(135deg, var(--sub) 50%, transparent 50%); background-position: calc(100% - 17px) 50%, calc(100% - 12px) 50%; background-size: 5px 5px; background-repeat: no-repeat; }
+.sz-segr, .sz-upload, #sz-sichern { min-height: 46px; height: 46px; box-sizing: border-box; border-radius: 999px; }
+#sz-sichern { background: var(--bg); border: 1px solid var(--edge, var(--line)); color: var(--txt); margin-top: 10px; }
+.sz-weiche button:not(.an) { opacity: 1; background: var(--bg); color: var(--muted); }
+.sz-szenenkopf .sz-kopfrechts > * { margin: 0 !important; align-self: center; }
+.sz-szenenkopf .sz-kopfrechts { align-items: center; }
+.sz-filterzeile select.sel { background-color: var(--bg) !important; }
+/* Letzte Grauflächen -> --bg (im dunklen Theme reines OLED-Schwarz) */
+.sz .sw input:not(:checked) + i { background: var(--bg); border-color: var(--edge, var(--line)); }
+.sz #sz-sichern, .sz .sz-mkarte a.pill, .sz .sz-mkarte .pill.sz-klein { background: var(--bg) !important; border: 1px solid var(--edge, var(--line)) !important; box-shadow: none; }
+.sz .sz-filterzeile select.sel, .sz .sz-gfilter { background-color: var(--bg) !important; border: 1px solid var(--edge, var(--line)) !important; }
+/* Kopfleiste und EN/DE nur in dieser Seite auf OLED-Schwarz (lib/ unveraendert) */
+body > header, #hdr > header, header { background: var(--bg) !important; }
+.lang-btn { background: var(--bg) !important; border: 1px solid var(--edge, var(--line)) !important; }
+.lang-btn span.active { background: transparent !important; color: var(--pri) !important; border: 1px solid var(--pri); box-shadow: 0 0 8px color-mix(in srgb, var(--pri) 45%, transparent); padding: 6px 8px; }

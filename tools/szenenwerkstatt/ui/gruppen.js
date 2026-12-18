@@ -25,7 +25,7 @@ const geschlechtOptionen = (gewaehlt) => '<option value="">' + t('ohneAngabe') +
 export function geschlechtKnopf(d) {
     const s = G.GESCHLECHTER.find((x) => x.id === d.einstellungen.geschlecht);
     const titel = t('geschlecht') + ': ' + (s ? s[lang()] : t('alleGruppen'));
-    return '<button class="sz-rund' + (s ? ' an' : '') + '" type="button" id="sz-geschlecht" aria-label="' + titel + '" title="' + titel + '">' + (s ? s.zeichen + ' <small>' + s[lang()] + '</small>' : '⚥') + '</button>';
+    return '<button class="sz-rund' + (s ? ' an' : '') + '" type="button" id="sz-geschlecht" aria-label="' + titel + '" title="' + titel + '">' + (s ? s.zeichen : '⚥') + '</button>';
 }
 
 export function optionen(d, gewaehlt) {
