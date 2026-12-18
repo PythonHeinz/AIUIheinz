@@ -163,19 +163,32 @@ function folgenHtml(d, s) {
 /* in Auswahllisten: Name, dahinter die Unterzeile zur Orientierung */
 const mitUnterzeile = (f) => (f.unterzeile ? f.name + ' (' + f.unterzeile + ')' : f.name);
 /* Figurenwahl: zuerst die Besetzung, dann der übrige Pool (wer von dort gewählt wird, kommt in die Besetzung) */
-/* Auswahl als Blatt: sichtbar ein Knopf mit dem Namen, das versteckte select hält den Wert (Daten wie bisher über data-pfad) */
+/* Auswahl: das versteckte select hält den Wert (Daten über data-pfad), sichtbar ist ein Knopf bzw. ein Chip, der ein Blatt öffnet */
+function auswahlSelect(titelText, pfad, wert, optionen, leer) {
+    return '<select class="sel sz-stueck" data-pfad="' + pfad + '" aria-label="' + esc(titelText) + '" hidden>' + (leer || '') +
+        optionen.map((o) => '<option value="' + esc(o[0]) + '"' + (o[0] === wert ? ' selected' : '') + '>' + esc(o[1]) + '</option>').join('') + '</select>';
+}
 function wahlFeld(titelText, pfad, wert, optionen, leer) {
     const aktuell = optionen.find((o) => o[0] === wert);
-    return '<h3 class="caps">' + titelText + '</h3><select class="sel sz-stueck" data-pfad="' + pfad + '" aria-label="' + esc(titelText) + '" hidden>' + (leer || '') +
-        optionen.map((o) => '<option value="' + esc(o[0]) + '"' + (o[0] === wert ? ' selected' : '') + '>' + esc(o[1]) + '</option>').join('') + '</select>' +
+    return '<h3 class="caps">' + titelText + '</h3>' + auswahlSelect(titelText, pfad, wert, optionen, leer) +
         '<button type="button" class="sz-mein sz-wahlknopf" data-blatt="' + pfad + '"><span>' + esc(aktuell ? aktuell[1] : (leer ? t('neuerAnfang') : '')) + '</span><em>▾</em></button>';
 }
-function figurWahl(d, s, seite) {
+function figurOptionen(d, s, seite) {
     const rollen = (d.stuecke.find((x) => x.id === s.stueck) || { besetzung: [] }).besetzung;
     const name = (f) => f.name || mitUnterzeile(f);
     const opt = d.figuren.filter((f) => rollen.includes(f.id)).concat(d.figuren.filter((f) => !rollen.includes(f.id))).map((f) => [f.id, name(f)]);
     if (!M.finde(d, s[seite])) opt.unshift(['', D.nameVon(d, s, seite)]);
-    return wahlFeld(t(seite === 'a' ? 'figurA' : 'figurB'), seite, s[seite] || '', opt) + ui.lese(s, 'heute.' + seite, t('heute'), t('heuteH'));
+    return opt;
+}
+/* Kompakte Figuren-Zeile: zwei Chips mit Glow in der Figurenfarbe; Tippen öffnet Rollenwahl und „Will heute“ */
+function figurChips(d, s) {
+    return '<div class="sz-figchips">' + ['a', 'b'].map((x) => auswahlSelect(t(x === 'a' ? 'figurA' : 'figurB'), x, s[x] || '', figurOptionen(d, s, x)) +
+        '<button type="button" class="sz-figchip" data-figblatt="' + x + '" style="--mc:' + M.farbe(d, s[x]) + '"><small>' + t(x === 'a' ? 'figurA' : 'figurB') + '</small><b>' + esc(D.nameVon(d, s, x)) + '</b></button>').join('') + '</div>';
+}
+function figurBlatt(id, x) {
+    const d = M.lesen(), s = holeSzene(d, id), sel = document.querySelector('select[data-pfad="' + x + '"]');
+    blattAuf(t(x === 'a' ? 'figurA' : 'figurB'), '<div class="sz-optliste">' + [...sel.options].map((o) => '<button type="button" class="sz-mein' + (o.selected ? ' an' : '') + '" data-opt="' + esc(o.value) + '" data-optpfad="' + x + '"><span><b>' + esc(o.textContent) + '</b></span>' + (o.selected ? '<em>✓</em>' : '') + '</button>').join('') + '</div>' +
+        feldHtml(t('heute'), 'heute.' + x, (s.heute || {})[x]) + '<small class="help">' + t('heuteH') + '</small>', true, false);
 }
 /* Vorgänger wählen: jede Szene des Stücks außer dieser und ihren Fortsetzungen */
 function folgtAuf(d, s) {
@@ -189,13 +202,14 @@ const vonAussen = () => '<details class="sz-auf"><summary>' + t('aussen') + ' �
     '<textarea class="inp sz-json" rows="2" id="sz-json" aria-label="' + t('einfFeld') + '" placeholder="' + t('einfFeld') + '"></textarea><button class="pill sz-klein" type="button" id="sz-ablage">' + t('einfAblage') + '</button> <button class="pill sz-klein" type="button" id="sz-uebernehmen">' + t('einfOk') + '</button><small class="help" id="sz-einf-stand"></small></details>';
 export function vorbereiten(d, s) {
     const laenge = ['', 'kurz', 'mittel', 'lang'];
-    return wegzeile(d, s) + folgtAuf(d, s) + figurWahl(d, s, 'a') + figurWahl(d, s, 'b') +
-        '<div class="sz-leise-karte">' + schalter('sz-fremd', s.fremd, 'fremd') + '<small class="help">' + t('fremdH') + '</small></div>' + vonAussen() + '<h3 class="caps">' + t('szeneL') + '</h3>' +
-        ui.lese(s, 'titel', t('titelSzene')) + ui.lese(s, 'ort', t('ort')) + ui.lese(s, 'zeit', t('zeit')) + ui.lese(s, 'lage', t('lage'), t('lageH')) +
+    return wegzeile(d, s) + figurChips(d, s) + ui.lese(s, 'titel', t('titelSzene')) + ui.lese(s, 'lage', t('lage'), t('lageH')) +
+        '<div class="sz-paar">' + ui.lese(s, 'ort', t('ort')) + ui.lese(s, 'zeit', t('zeit')) + '</div>' +
+        folgtAuf(d, s) +
+        '<div class="sz-leise-karte">' + schalter('sz-fremd', s.fremd, 'fremd') + '<small class="help">' + t('fremdH') + '</small></div>' + vonAussen() +
         '<h3 class="caps">' + t('beitrag') + '</h3><select class="sel sz-stueck" data-pfad="laenge" aria-label="' + t('beitrag') + '" hidden>' + laenge.map((x) => '<option value="' + x + '"' + (x === (s.laenge || '') ? ' selected' : '') + '>' + t('l_' + (x || 'figur')) + '</option>').join('') + '</select>' +
         '<div class="sz-seg" role="group" aria-label="' + t('beitrag') + '">' + laenge.map((x) => '<button type="button" data-laenge="' + x + '" aria-pressed="' + (x === (s.laenge || '')) + '">' + t('lk_' + (x || 'figur')) + '</button>').join('') + '</div><small class="help" id="sz-laenge-hilfe">' + t('l_' + (s.laenge || 'figur')) + '</small>' +
-        (s.a === s.b ? '<p class="help">' + t('gleich') + '</p>' : '<a class="pill acc sz-glow sz-voll" href="#dialog/' + esc(s.id) + '">' + t('dialogAuf') + '</a>') +
-        '<p class="sz-ende"><button class="sz-leise" type="button" id="sz-szene-weg">' + t(astVon(d, s).length > 1 ? 'astWeg' : 'szeneWeg') + '</button></p>';
+        '<p class="sz-ende"><button class="sz-leise" type="button" id="sz-szene-weg">' + t(astVon(d, s).length > 1 ? 'astWeg' : 'szeneWeg') + '</button></p>' +
+        '<div class="sz-startleiste">' + (s.a === s.b ? '<p class="help">' + t('gleich') + '</p>' : '<a class="pill acc sz-glow sz-voll" href="#dialog/' + esc(s.id) + '">' + t('dialogAuf') + '</a>') + '</div>';
 }
 
 const inhaltHtml = (text) => D.teile(text).map((x) => (x.tat ? '<i>' + esc(x.text) + '</i>' : '<span>' + esc(x.text) + '</span>')).join(' ');
@@ -432,6 +446,7 @@ export async function klick(b, o, e) {
         const [sid, wert] = b.dataset.seg.split('|'), sel = $(sid); sel.value = wert; sel.dispatchEvent(new Event('change', { bubbles: true }));
         b.parentElement.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
     }
+    else if (b.dataset.figblatt) figurBlatt(id, b.dataset.figblatt);
     else if (b.id === 'sz-folgenauf') folgenAuf(id);
     else if (b.id === 'sz-mehr') mehrAuf(id);
     else if (b.dataset.an !== undefined) { adressat = b.dataset.an; getauscht = false; document.querySelectorAll('[data-an]').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.an === adressat))); }
@@ -488,7 +503,7 @@ export async function klick(b, o, e) {
     else if (b.id === 'sz-runden') {
         rundenMenue = !rundenMenue; male();
         const m = document.querySelector('.sz-pullout');      // zu wenig Platz über der Taste (kurze Szene): flach nebeneinander statt senkrecht
-        if (m && m.getBoundingClientRect().top < 112) m.classList.add('quer');
+        if (m && m.getBoundingClientRect().top < 170) m.classList.add('quer');
     }
     else if (b.dataset.runden !== undefined) {
         const nach = Number(b.dataset.runden); rundenMenue = false;

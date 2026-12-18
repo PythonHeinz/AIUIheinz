@@ -299,3 +299,29 @@ select.sel[hidden] { display: none !important; }
 .sz-kik { flex: none; width: 36px; height: 36px; padding: 0; display: inline-grid; place-items: center; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--txt); text-decoration: none; cursor: pointer; }
 #sz-haupt .sz-zurueck { max-width: none; overflow: visible; }
 #sz-haupt .sz-kopftitel { text-align: left; font-size: .92rem; color: var(--txt); }
+
+/* Szenenkette dauerhaft sichtbar, Vorbereitung gestrafft (18.12.2026) */
+.sz-weg { position: sticky; top: 105px; z-index: 8; flex-wrap: nowrap; overflow-x: auto; margin: 0 -12px 6px; padding: 6px 12px; background: var(--bg); border-bottom: 1px solid var(--line); white-space: nowrap; scrollbar-width: none; }
+.sz-weg::-webkit-scrollbar { display: none; }
+.sz-weg a { border-color: var(--line); flex: none; }
+.sz-weg > * { flex: none; }
+.sz-weg b { display: inline-grid; place-items: center; min-width: 36px; min-height: 36px; padding: 0 8px; border: 1px solid var(--pri); border-radius: 10px; color: var(--pri); box-shadow: 0 0 8px color-mix(in srgb, var(--pri) 45%, transparent); }
+.sz-figchips { display: flex; gap: 8px; margin: 8px 0; }
+.sz-figchip { flex: 1 1 0; min-width: 0; padding: 8px 12px; text-align: left; border: 1.5px solid var(--mc, var(--pri)); border-radius: 14px; background: var(--card); color: var(--txt); font: inherit; box-shadow: 0 0 10px color-mix(in srgb, var(--mc, var(--pri)) 40%, transparent); cursor: pointer; }
+.sz-figchip small { display: block; color: var(--sub); font-size: .7rem; text-transform: uppercase; letter-spacing: .04em; }
+.sz-figchip b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sz-paar { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.sz-optliste { display: flex; flex-direction: column; gap: 6px; }
+.sz-startleiste { position: sticky; bottom: 0; margin: 12px -12px 0; padding: 8px 12px max(10px, env(safe-area-inset-bottom)); background: var(--bg); border-top: 1px solid var(--line); }
+.sz-startleiste .sz-voll { margin-top: 0; }
+
+/* Cockpit und Startleiste sitzen fest am unteren Rand (18.12.2026): fixed statt sticky, der Inhalt bekommt Polster */
+.sz-leiste, .sz-startleiste { position: fixed; left: 50%; transform: translateX(-50%); bottom: 0; width: min(100%, 600px); box-sizing: border-box; margin: 0; z-index: 40; }
+.sz-leiste { padding: 6px 12px max(10px, env(safe-area-inset-bottom)); }
+.sz-startleiste { padding: 8px 12px max(10px, env(safe-area-inset-bottom)); }
+.sz:has(.sz-leiste) { padding-bottom: 170px; }
+.sz:has(.sz-startleiste) { padding-bottom: 96px; }
+.sz-taste { min-height: 60px; }
+.sz-chassis .sz-play { flex-basis: 64px; width: 64px; min-height: 60px; }
+#sz-runter { bottom: 120px; }
+@media (max-height: 520px) { .sz-leiste, .sz-startleiste { position: static; transform: none; width: auto; } .sz:has(.sz-leiste), .sz:has(.sz-startleiste) { padding-bottom: 32px; } }

@@ -99,6 +99,7 @@ function male() {
         $('sz-haupt').innerHTML = '<a class="sz-kik sz-zurueck" href="#stueck/' + esc(s.stueck) + '" aria-label="' + esc(stueck(d, s.stueck).name) + '" title="' + esc(stueck(d, s.stueck).name) + '">' + kik('<path d="M15 5l-7 7 7 7"/>') + '</a><b class="sz-kopftitel">' + esc(Z.titel(d, s)) + '</b>' +
             (dia ? '<a class="sz-kik" href="#szene/' + esc(s.id) + '" aria-label="' + t('vorbereiten') + '" title="' + t('vorbereiten') + '">' + kik('<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>') + '</a>' + (s.beitraege.length ? '<button class="sz-kik" type="button" id="sz-export" aria-label="' + t('exportK') + '" title="' + t('exportK') + '">' + kik('<path d="M12 15V4M8 8l4-4 4 4"/><path d="M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/>') + '</button>' : '') : '');
         $('sz-inhalt').innerHTML = dia ? Z.dialog(d, s) : Z.vorbereiten(d, s);
+        const wz = document.querySelector('.sz-weg'); if (wz) wz.scrollLeft = wz.scrollWidth;      // aktueller Stein im Blick
     } else if (o.seite === 'hilfe') {
         $('sz-haupt').innerHTML = '<a class="pill" href="#einstellungen">‹ ' + t('tEinstellungen') + '</a><b class="sz-wer">' + t('hilfeT') + '</b>';
         $('sz-inhalt').innerHTML = hilfe(Heinz.lang === 'de' ? 'de' : 'en');

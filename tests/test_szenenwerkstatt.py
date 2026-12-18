@@ -197,8 +197,8 @@ class SzenenwerkstattTests(unittest.TestCase):
             self.pg.fill('#sz-json', json.dumps({'name': name, 'felder': {'geheimnis': geheim}})); self.pg.click('#sz-uebernehmen'); self.pg.click('#sz-uebernehmen')
             self.pg.wait_for_selector('.sz-wer:has-text("%s")' % name); self.pg.click('a[href="#figuren"]'); self.pg.wait_for_selector('#sz-neu')
         self.pg.click('[data-seite="stuecke"]'); self.neues_stueck('Stück A'); self.pg.click('#sz-szene-neu'); self.pg.wait_for_selector('[data-pfad="a"]', state='attached')
-        for pfad, text in (('ort', 'Klostergarten'), ('heute.a', 'HEUTE-A')):
-            self.pg.click('[data-edit="%s"]' % pfad); self.pg.fill('#sz-ed-text', text); self.pg.click('#sz-ed-ok'); self.pg.wait_for_selector('#sz-editor', state='hidden')
+        self.pg.click('[data-edit="ort"]'); self.pg.fill('#sz-ed-text', 'Klostergarten'); self.pg.click('#sz-ed-ok'); self.pg.wait_for_selector('#sz-editor', state='hidden')
+        self.pg.click('[data-figblatt="a"]'); self.pg.fill('[data-pfad="heute.a"]', 'HEUTE-A'); self.pg.press('[data-pfad="heute.a"]', 'Tab'); self.pg.wait_for_timeout(200); self.pg.click('#sz-exzu'); self.pg.wait_for_selector('#sz-exblatt', state='hidden')
         self.pg.click('a.pill.acc[href^="#dialog/"]'); self.pg.wait_for_selector('#sz-weiter')
         self.assertIn('allow online', self.pg.inner_text('#sz-inhalt')); self.assertEqual(anfragen, [])
         self.pg.evaluate("""async () => { const P = (await import('/lib/providers.js')).HeinzProviders; P.setOnlineAllowed(true); P.setKey('openrouter', 'test-schluessel');
