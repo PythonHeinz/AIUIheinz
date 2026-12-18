@@ -2784,3 +2784,6 @@ Nachtrag 16.12.2026 (Handytest Bild 3): Der Prompt steht nicht mehr unter dem Bi
 - Taste „Neu“ im Admin-Board legt erst beim zweiten Tipp an (erster Tipp: „Sicher?“ in Rot, nach 4 s zurück), damit keine leeren Companions mehr aus Versehen entstehen.
 - Pult im Admin-Board: bis fünf Tasten (Neu, Me, Personen, Archiv) füllen die Breite; bei mehr scrollt die Reihe, ein Doppelpfeil rechts (`#ad-leiste.mehr`) zeigt, dass es weitergeht, und verschwindet am Ende. Tests ergänzt (83 grün plus Pfeiltest), nur simuliert.
 
+### 18.12.2026 – AIUIheinz-Companion: Personenleiste im Chat ohne Platzhalter
+- Die Leiste zeigt nur die Personen im Chat (höchstens fünf) und teilt die Breite gleich auf; die deaktivierten Platzhalter „frei“ entfallen. Ohne belegte Person steht eine einzelne inaktive Taste. Test angepasst (84 grün), nur simuliert.
+

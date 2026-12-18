@@ -484,7 +484,7 @@ async function abschicken() {
 
 function male() {
     const [d, c, sichtbar] = aktiv();
-    $('cp-leiste').innerHTML = '<div class="cp-reihe">' + Array.from({ length: M.MAX_IM_CHAT }, (_, n) => {
+    $('cp-leiste').innerHTML = '<div class="cp-reihe">' + Array.from({ length: Math.min(M.MAX_IM_CHAT, Math.max(1, sichtbar.length)) }, (_, n) => {      // nur Personen, kein Platzhalter; ohne Person eine inaktive Taste
         const x = sichtbar[n];
         if (!x) return '<button type="button" class="cp-frei" disabled aria-label="' + esc(t('platzFrei')) + '"><span class="kappe">' + esc(t('platzFrei')) + '</span><span class="nm">' + (n + 1) + '</span><span class="led-trough" aria-hidden="true"><i class="led-slit"></i></span></button>';
         return '<button type="button" role="tab" class="cp-taste' + (x === c ? ' an' : '') + (x.id === M.ICH ? ' ich' : '') + (laufend[x.id] ? ' denkt' : '') + '" aria-selected="' + (x === c) + '" data-id="' + esc(x.id) + '" style="--mc:' + M.farbe(d, x) + '"><span class="kappe">' + esc((x.name || '?').trim().charAt(0).toUpperCase() || '?') + '</span><span class="nm">' + esc(x.name) + '</span><span class="led-trough" aria-hidden="true"><i class="led-slit"></i></span></button>';

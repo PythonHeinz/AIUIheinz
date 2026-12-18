@@ -1528,16 +1528,16 @@ class CompanionPageTests(unittest.TestCase):
         self.assertIn('Heute A', pg.inner_text('#cp-verlauf'))
         self.check(ctx)
 
-    def test_chat_bar_has_five_fixed_slots_and_free_ones_are_disabled(self):
+    def test_chat_bar_shows_only_the_people_and_shares_the_width(self):
         ctx, pg = self.page('/tools/companion/index.html'); pg.wait_for_selector('#cp-leiste .cp-taste')
-        self.assertEqual(pg.locator('#cp-leiste .cp-reihe > button').count(), 5)
-        self.assertEqual(pg.locator('#cp-leiste .cp-taste').count(), 2)
-        self.assertEqual(pg.locator('#cp-leiste .cp-frei:disabled').count(), 3)
-        self.assertEqual(pg.locator('#cp-leiste .cp-taste .led-slit').count(), 2)      # jede Person hat ihre LED
-        xs = pg.eval_on_selector_all('#cp-leiste .cp-reihe > button', 'a => a.map(x => Math.round(x.getBoundingClientRect().width))')
-        self.assertTrue(max(xs) - min(xs) <= 1, xs)      # alle fünf gleich breit
-        pg.click('#cp-leiste .cp-frei >> nth=0', force=True)
-        self.assertEqual(pg.locator('#cp-leiste .cp-taste.an').count(), 1)       # ein freier Platz wählt nichts
+        n = pg.locator('#cp-leiste .cp-taste').count()
+        self.assertEqual(pg.locator('#cp-leiste .cp-reihe > button').count(), n)
+        self.assertEqual(pg.locator('#cp-leiste .cp-frei').count(), 0, 'no placeholder keys')
+        self.assertEqual(pg.locator('#cp-leiste .cp-taste .led-slit').count(), n)      # jede Person hat ihre LED
+        w = pg.eval_on_selector_all('#cp-leiste .cp-reihe > button', 'a => a.map(x => Math.round(x.getBoundingClientRect().width))')
+        self.assertTrue(max(w) - min(w) <= 1, w)
+        r = pg.eval_on_selector('#cp-leiste .cp-reihe', 'e => e.scrollWidth - e.clientWidth')
+        self.assertLessEqual(r, 1, 'the keys fill the width without scrolling')
         self.check(ctx)
 
     def test_admin_has_tab_grid_and_the_controls_sit_above_the_cards_on_every_tab(self):
