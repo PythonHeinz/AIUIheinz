@@ -2803,3 +2803,6 @@ Nachtrag 16.12.2026 (Handytest Bild 3): Der Prompt steht nicht mehr unter dem Bi
 ### 18.12.2026 – AIUIheinz-Companion: Smart-Interview geführter
 - Nach einem Testlauf mit Gemini (Wunsch „Tom Cruise“, Bild vorhanden, Interview ohne Fragen zur Testperson): Einstieg nennt den Ablauf (erzählen, skizzieren, korrigieren, Text einfügen); Reihenfolge fest (Runde 1 wen und wofür, Runde 2 immer die Testperson und die Beziehung, auch bei erfundenen und bekannten Figuren); nach jeder Runde eine Skizze in drei bis vier Zeilen; Ton-Check erst, wenn beides geklärt ist. Bekannte Persönlichkeiten: keine Kopie, Angebot einer eigenen erfundenen Figur mit ähnlicher Ausstrahlung, keine Aussagen im Namen der echten Person, Fotos werden weder verwendet noch nachgebildet. Test angepasst, nur simuliert; Wirkung auf Modelle noch zu beobachten.
 
+### 18.12.2026 – AIUIheinz-Companion: Smart-Interview fragt nach Szenen statt Eigenschaften
+- Testlauf mit „Tom Cruise“ ergab nur austauschbare Adjektive. Die Smart-Anweisung verbietet jetzt die Frage nach Eigenschaften und holt Szenen, Gewohnheiten und Widersprüche (typische Situation, was tut sie, wenn sie genervt ist, wobei kann sie nicht aufhören, sagt versus meint, Unerwartetes); bei bloßen Adjektiven um ein Beispiel bitten; fehlen Eigenheiten, zwei bis drei konkrete Vorschläge machen. Test ergänzt, nur simuliert.
+
