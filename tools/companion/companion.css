@@ -132,3 +132,39 @@
 .cp-runter[hidden] { display: none; }
 /* Admin-Board: „Neu“ bzw. „Zurück“ steht fest ganz links, die Personen scrollen daneben */
 #ad-leiste > .cp-taste.neu:first-child { position: sticky; left: 0; z-index: 2; box-shadow: 8px 0 8px -4px var(--surf); }
+
+/* Karten, „i“-Infos und Modellblatt (Muster wie in der Szenenwerkstatt, eigene Klassen) */
+.cp-mkarte { margin-top: 14px; padding: 12px; border: 1px solid var(--line); border-radius: 18px; background: var(--bg); }
+.cp-mkarte.matt { opacity: .6; }
+.cp-mkarte .cp-lese:first-of-type, .cp-mkarte .cp-schalter:first-of-type { margin-top: 0; }
+.cp-mkarte .slidercard { margin-top: 10px; }
+.cp-mkopf { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+.cp-mkopf h3 { margin: 0; font-size: 1rem; }
+.cp-info { flex: none; }
+.cp-info summary { list-style: none; width: 26px; height: 26px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--line); border-radius: 50%; color: var(--sub); font: italic 700 .85rem/1 serif; cursor: pointer; }
+.cp-info summary::-webkit-details-marker { display: none; }
+.cp-info[open] summary { color: var(--pri); border-color: var(--pri); }
+.cp-infotext { position: absolute; left: 0; right: 0; top: 34px; z-index: 5; padding: 8px 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); box-shadow: 0 8px 24px rgba(0,0,0,.5); }
+.cp-info p { margin: 0 0 8px; color: var(--sub); font-size: .85rem; line-height: 1.45; }
+.cp-mzeile .pv { -webkit-line-clamp: 2; }
+.cp-mblatt { position: fixed; left: 0; right: 0; top: 0; height: 100dvh; z-index: 90; background: rgba(0,0,0,.55); display: flex; align-items: flex-end; }
+.cp-mblatt[hidden] { display: none; }
+.cp-mfeld { width: 100%; max-height: 88%; display: flex; flex-direction: column; gap: 8px; box-sizing: border-box; padding: 8px 14px 14px; background: var(--bg); border: 1px solid var(--line); border-radius: 22px 22px 0 0; }
+.cp-griff { align-self: center; width: 40px; height: 4px; border-radius: 2px; background: var(--line); flex: none; }
+.cp-mkopf2 { display: flex; align-items: center; gap: 8px; flex: none; }
+.cp-mkopf2 h3 { flex: 1; margin: 0; font-size: 1rem; }
+.cp-mx { width: 36px; height: 36px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
+.cp-mwahl { display: flex; gap: 6px; flex: none; }
+.cp-vp { flex: 1; text-align: center; opacity: .65; }
+.cp-vp.an { opacity: 1; border-color: var(--pri); color: var(--pri); }
+.cp-msuche, .cp-meigen { display: flex; gap: 8px; flex: none; }
+.cp-msuche .inp, .cp-meigen .inp { flex: 1; min-width: 0; margin: 0; }
+.cp-meigen[hidden], #mb-laden[hidden] { display: none; }
+.cp-mliste { flex: 1; min-height: 120px; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 6px; }
+.cp-mein { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; box-sizing: border-box; padding: 9px 12px; text-align: left; font: inherit; color: var(--txt); background: var(--card); border: 1px solid var(--line); border-radius: 14px; }
+.cp-mein.an { border-color: var(--pri); }
+.cp-mein span { min-width: 0; display: flex; flex-direction: column; }
+.cp-mein b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.cp-mein small { color: var(--sub); }
+.cp-mein em { font-style: normal; color: var(--pri); }
+body.cp-mzu-lock { overflow: hidden; }

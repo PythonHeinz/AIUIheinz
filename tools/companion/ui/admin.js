@@ -6,9 +6,9 @@ import * as M from '../mod/daten.js';
 import * as V from '../mod/vorlage.js';
 import * as S from '../mod/sicherung.js';
 import * as BP from '../mod/bildplan.js';
+import * as MB from './mblatt.js';
 import { HeinzProviders as P } from '../../../lib/providers.js';
 
-let bildModelle = [], bildStand = '';      // geladene Bildmodelle (OpenRouter) und Meldung dazu
 let geladen = null;      // gewählte Sicherung, bis sie eingespielt wird
 
 const $ = (id) => document.getElementById(id);
@@ -42,11 +42,10 @@ function lese(c, pfad, label, hilfe) {
 }
 const zeile = lese, feld = lese;
 const schalter = (c, pfad, label) => '<div class="cp-schalter"><span>' + label + '</span><label class="sw"><input type="checkbox" aria-label="' + esc(label) + '" data-pfad="' + pfad + '"' + (holen(c, pfad) ? ' checked' : '') + '><i></i></label></div>';
-const bildWahl = (c, label, hilfe) => {
-    const jetzt = (c.bild && c.bild.modell) || '', liste = Array.from(new Set([jetzt].concat(bildModelle))).filter(Boolean), aus = !P.onlineAllowed() || !P.getKey('openrouter');
-    return wahl(c, 'bild.modell', t(label), (jetzt ? [] : [['', t('bildModellKein')]]).concat(liste.map((m) => [esc(m), esc(m)]))) +
-        '<button class="pill cp-klein" type="button" id="ad-bild-laden"' + (aus ? ' disabled' : '') + '>' + t('bildLaden') + '</button><small class="help">' + t(hilfe) + (aus ? ' ' + t('bildOffline') : '') + (bildStand ? ' ' + esc(bildStand) : '') + '</small>';
-};
+/* Karten: Titel, „i“ mit den Erklärungen (statt Absätzen unter jedem Feld) und der Inhalt */
+const info = (...texte) => '<details class="cp-info"><summary aria-label="' + esc(t('mehrDazu')) + '">i</summary><div class="cp-infotext">' + texte.filter(Boolean).map((x) => '<p>' + x + '</p>').join('') + '</div></details>';
+const mkarte = (titel, inhalt, infoHtml, extra) => '<section class="cp-mkarte' + (extra || '') + '"><div class="cp-mkopf"><h3>' + titel + '</h3>' + (infoHtml || '') + '</div>' + inhalt + '</section>';
+const mzeile = (ziel, label, wert, leer) => '<button type="button" class="cp-lese cp-mzeile" data-mblatt="' + ziel + '" data-label="' + esc(label) + '">' + kopf(label) + '<span class="pv' + (wert ? '' : ' leer') + '">' + esc(wert || leer) + '</span><svg class="i sm"><use href="/lib/icons.svg#i-chev-r"/></svg></button>';
 const wahl = (c, pfad, label, optionen) => '<label class="fld">' + kopf(label) + '<select class="sel" data-pfad="' + pfad + '">' + optionen.map(([v, n]) => '<option value="' + v + '"' + (holen(c, pfad) === v ? ' selected' : '') + '>' + n + '</option>').join('') + '</select></label>';
 let suche = '';
 const passt = (m) => !suche || [m.text, m.stich, m.datum].join(' ').toLowerCase().includes(suche.toLowerCase());
@@ -84,7 +83,7 @@ function temperaturRegler(c) {
     const w = M.temperatur(c.temperatur);
     return '<div class="slidercard" id="ad-temp"><div class="sc-top"><b>' + t('temp') + '</b><output>' + tempText(w) + '</output></div>' +
         '<div class="cp-regler"><input type="range" min="0" max="1.5" step="0.1" value="' + (w === null ? 1 : Math.min(w, 1.5)) + '" aria-label="' + t('temp') + '" data-pfad="temperatur"></div>' +
-        '<button class="pill cp-klein" type="button" id="ad-temp-std">' + t('tempStd') + '</button></div><small class="help">' + t('tempH') + '</small>';
+        '<button class="pill cp-klein" type="button" id="ad-temp-std">' + t('tempStd') + '</button></div>';
 }
 
 const SEITEN = {
@@ -107,15 +106,18 @@ const SEITEN = {
     tVerh: (c) => M.SCHALTER.filter((k) => !(c.id === M.ICH && k === 'erfinden')).map((k) => schalter(c, 'schalter.' + k, t(k)) + (k === 'bleibt' || k === 'merkt' || k === 'termine' || k === 'meldet' ? '<small class="help">' + t(k + 'H') + '</small>' : '')).join('') + '<small class="help">' + t('satzH') + '</small>' +
         ['wesen', 'verhalten', 'eigen'].map((g) => '<h3 class="caps">' + t(g === 'wesen' ? 'gWesen' : g === 'verhalten' ? 'gVerhalten' : 'gEigen') + '</h3>' + c.regler.map((r, i) => (r.gruppe === g ? regler(c, r, i) : '')).join('')).join('') +
         '<label class="fld">' + t('reglerName') + '<input class="inp" id="ad-regler-name" autocomplete="off"></label>' + plus('regler', t('reglerNeu')),
-    tModell: (c) => zeile(c, 'modell', t('modellHand')) + schalter(c, 'zdr', t('zdr')) + '<small class="help">' + t('zdrH') + '</small>' + standardBlock(c) + temperaturRegler(c) + wahl(c, 'nachdenken', t('denken'), [['', t('denkenStd')], ['aus', t('denkenAus')]]) + '<small class="help">' + t('denkenH') + '</small>' + zeile(c, 'stimme', t('stimme'), t('stimmeH'))
-    ,tBild: (c) => '<div class="notice"><span>' + t('bildH') + '</span></div>' + schalter(c, 'bild.an', t('bildAn')) + '<small class="help">' + t('bildAnH') + '</small>' +
-        wahl(c, 'bild.anbieter', t('bildAnb'), [['openrouter', 'OpenRouter'], ['wavespeed', 'WaveSpeed']]) + '<small class="help">' + t('bildAnbH') + '</small>' +
-        (BP.anbieter(c) === 'wavespeed' ? wahl(c, 'bild.bildmodell', t('bildBM'), BP.BILDMODELLE.map((v) => [v, v.toUpperCase()])) + '<small class="help">' + t('bildBMH') + (!P.onlineAllowed() || !P.getKey('wavespeed') ? ' ' + t('bildWsKein') : '') + '</small>' + '<details class="cp-ersatz"' + (bildStand || bildModelle.length ? ' open' : '') + '><summary>' + t('bildErsatzKopf') + '</summary>' + bildWahl(c, 'bildErsatzModell', 'bildErsatzH') + '</details>' : bildWahl(c, 'bildModell', 'bildModellH')) +
-        wahl(c, 'bild.limit', t('bildLimit'), ['3', '10', '30'].map((v) => [v, v])) + '<small class="help">' + t('bildLimitH') + '</small>' +
-        zeile(c, 'bild.lora', t('bildLora'), t('bildLoraH')) + wahl(c, 'bild.staerke', t('bildStaerke'), BP.STAERKE.map((v) => [v, v])) + '<small class="help">' + t('bildStaerkeH') + '</small>' +
-        (BP.anbieter(c) === 'wavespeed' ? zeile(c, 'bild.seed', t('bildSeed'), t('bildSeedH')) : '') +
-        zeile(c, 'bild.ausloeser', t('bildAusloeser'), t('bildAusloeserH')) + feld(c, 'bild.aussehen', t('bildAussehen'), t('bildAussehenH')) + (BP.festes(c.bild.aussehen).weg.length ? '<div class="notice warn" id="ad-hilfsmittel"><span>' + esc(t('bildWeg', { x: BP.festes(c.bild.aussehen).weg.join(', ') })) + '</span></div>' : '') +
-        feld(c, 'bild.hinweise', t('bildHinweise'), t('bildHinweiseH'))
+    tModell: (c) => mkarte(t('mTextModell'), mzeile('text', t('mModellL'), c.modell, t('mKeins')) + temperaturRegler(c) + wahl(c, 'nachdenken', t('denken'), [['', t('denkenStd')], ['aus', t('denkenAus')]]), info(t('mTextInfo'), t('tempH'), t('denkenH'))) +
+        mkarte(t('mDatenschutz'), schalter(c, 'zdr', t('zdr')), info(t('zdrH'))) + standardBlock(c) +
+        mkarte(t('stimme'), lese(c, 'stimme', t('stimme')), info(t('stimmeH')), ' matt'),
+    tBild: (c) => {
+        const ws = BP.anbieter(c) === 'wavespeed', b = c.bild, weg = BP.festes(b.aussehen).weg;
+        const bildWert = ws ? 'WaveSpeed · ' + String(b.bildmodell || 'moss').toUpperCase() : (b.modell ? 'OpenRouter · ' + b.modell : '');
+        return mkarte(t('mBilder'), schalter(c, 'bild.an', t('bildAn')) + wahl(c, 'bild.limit', t('bildLimit'), ['3', '10', '30'].map((v) => [v, v])), info(t('bildH'), t('bildAnH'), t('bildLimitH'))) +
+            mkarte(t('mAussehenK'), feld(c, 'bild.aussehen', t('bildAussehen')) + (weg.length ? '<div class="notice warn" id="ad-hilfsmittel"><span>' + esc(t('bildWeg', { x: weg.join(', ') })) + '</span></div>' : '') + feld(c, 'bild.hinweise', t('bildHinweise')), info(t('bildAussehenH'), t('bildHinweiseH'))) +
+            mkarte(t('mBildModell'), mzeile('bild', t('mModellL'), bildWert, t('mKeins')) +
+                (ws ? mzeile('ersatz', t('bildErsatzKopf'), b.modell, t('mKeins')) + zeile(c, 'bild.lora', t('bildLora')) + wahl(c, 'bild.staerke', t('bildStaerke'), BP.STAERKE.map((v) => [v, v])) + zeile(c, 'bild.ausloeser', t('bildAusloeser')) + zeile(c, 'bild.seed', t('bildSeed')) : ''),
+                info(t('bildAnbH'), t('bildBMH') + (ws && (!P.onlineAllowed() || !P.getKey('wavespeed')) ? ' ' + t('bildWsKein') : ''), t('bildModellH'), ws ? t('bildErsatzH') : '', ws ? t('bildLoraH') : '', ws ? t('bildStaerkeH') : '', ws ? t('bildAusloeserH') : '', ws ? t('bildSeedH') : ''));
+    }
 };
 
 const NEU = {
@@ -143,8 +145,8 @@ function speicherInfo() {
 }
 function standardBlock(c) {
     const st = M.lesen().standard;
-    return '<div class="notice"><span><b>' + esc(t('stdTitel')) + '</b><br><small>' + esc(t('stdH')) + '</small><br>' + (st && st.modell ? '<small>' + esc(t('stdAktuell')) + ' <b>' + esc(st.modell) + '</b> · ' + esc(t(st.zdr === false ? 'ohneZdrKurz' : 'zdrAnK')) + (st.bild ? ' · ' + esc(t('stdBild')) + ' <b>' + esc(st.bild.modell) + '</b>' : '') + '</small><br>' : '') +
-        '<button type="button" class="pill" id="ad-std-setzen"' + (c.modell ? '' : ' disabled') + '>' + esc(t('stdSetzen')) + '</button>' + (st && st.modell ? ' <button type="button" class="pill" id="ad-std-weg">' + esc(t('stdWeg')) + '</button>' : '') + '</span></div>';
+    return mkarte(t('stdTitel'), (st && st.modell ? '<p class="help">' + esc(t('stdAktuell')) + ' <b>' + esc(st.modell) + '</b> · ' + esc(t(st.zdr === false ? 'ohneZdrKurz' : 'zdrAnK')) + (st.bild ? ' · ' + esc(t('stdBild')) + ' <b>' + esc(st.bild.modell) + '</b>' : '') + '</p>' : '') +
+        '<button type="button" class="pill" id="ad-std-setzen"' + (c.modell ? '' : ' disabled') + '>' + esc(t('stdSetzen')) + '</button>' + (st && st.modell ? ' <button type="button" class="pill" id="ad-std-weg">' + esc(t('stdWeg')) + '</button>' : ''), info(esc(t('stdH'))));
 }
 function pinBlock() {
     const hat = !!M.lesen().archivPin;
@@ -197,6 +199,25 @@ $('ad-ed-ok').addEventListener('click', async () => {
     if (k) { k.classList.add('ok'); k.insertAdjacentHTML('beforeend', '<em class="cp-ok">' + t(tokenWeg ? 'tokenWeg' : 'gesichert') + '</em>'); setTimeout(() => { k.classList.remove('ok'); const e = k.querySelector('.cp-ok'); if (e) e.remove(); }, tokenWeg ? 7000 : 2500); }
 });
 
+/* Modellwahl als Suchblatt: Text (OpenRouter), Bild (OpenRouter oder WaveSpeed) und der OpenRouter-Ersatz bei WaveSpeed */
+function mblattOeffnen(ziel) {
+    const c = person(), wer = c.id, darfOr = () => P.onlineAllowed() && !!P.getKey('openrouter');
+    const sichern = (fn) => async () => { await M.aendern((d) => fn(M.finde(d, wer))); male(); };
+    if (ziel === 'text') {
+        MB.oeffne({ titel: t('mTextModell'), art: 'text', vermittler: [['openrouter', 'OpenRouter']], aktuell: c.modell, aktuellVermittler: 'openrouter', eigen: true,
+            holen: () => P.models('openrouter'), darf: darfOr, gewaehlt: (v, w) => sichern((x) => { x.modell = w; x.anbieterWahl = ''; })() });
+    } else if (ziel === 'bild') {
+        const ws = BP.anbieter(c) === 'wavespeed';
+        MB.oeffne({ titel: t('mBildModell'), art: 'bild', vermittler: [['openrouter', 'OpenRouter'], ['wavespeed', 'WaveSpeed']], vermittlerStart: ws ? 'wavespeed' : 'openrouter',
+            aktuell: ws ? String(c.bild.bildmodell || 'moss') : c.bild.modell, aktuellVermittler: ws ? 'wavespeed' : 'openrouter', eigen: true,
+            statisch: { wavespeed: BP.BILDMODELLE }, holen: async () => (await P.imageModels('openrouter')).models, darf: (v) => v === 'openrouter' && darfOr(),
+            gewaehlt: (v, w) => sichern((x) => { x.bild.anbieter = v; if (v === 'wavespeed') x.bild.bildmodell = w; else x.bild.modell = w; })() });
+    } else if (ziel === 'ersatz') {
+        MB.oeffne({ titel: t('bildErsatzKopf'), art: 'bild', vermittler: [['openrouter', 'OpenRouter']], aktuell: c.bild.modell, aktuellVermittler: 'openrouter', eigen: true,
+            holen: async () => (await P.imageModels('openrouter')).models, darf: darfOr, gewaehlt: (v, w) => sichern((x) => { x.bild.modell = w; })() });
+    }
+}
+
 let problem = '';      // letzte Meldung des Speichers (HeinzStore meldet Schreibfehler nur über diesen Weg)
 HeinzStore.onProblem((p) => { problem = p.code + (p.message ? ': ' + p.message : ''); });
 document.addEventListener('change', async (e) => {
@@ -237,12 +258,7 @@ document.querySelector('.cp').addEventListener('click', async (e) => {
         if (!hinein) archivSicht = false;
         waehle(hinein ? '' : wer); history.replaceState(null, '', location.pathname); male(); window.scrollTo(0, 0);
     }
-    else if (b.id === 'ad-bild-laden') {
-        b.disabled = true; bildStand = '';
-        try { bildModelle = (await P.imageModels('openrouter')).models.slice().sort(); bildStand = t('bildGeladen', { n: bildModelle.length }); }
-        catch (er) { bildStand = t('bgListeFehler', { e: er.message }); }
-        male();
-    }
+    else if (b.dataset.mblatt) mblattOeffnen(b.dataset.mblatt);
     else if (b.id === 'ad-std-setzen') { const c = person(); await M.aendern((d) => { d.standard = { modell: c.modell, zdr: c.zdr !== false }; if (c.bild && c.bild.modell) d.standard.bild = { anbieter: c.bild.anbieter || 'openrouter', bildmodell: c.bild.bildmodell || 'moss', modell: c.bild.modell }; }); male(); }
     else if (b.id === 'ad-std-weg') { await M.aendern((d) => { delete d.standard; }); male(); }
     else if (b.id === 'ad-neu') { const c = M.neu('figur', 'Companion'); await M.aendern((d) => { M.standardAnwenden(d, c); d.liste.push(c); d.aktiv = c.id; }); id = c.id; reiter = 'tPers'; history.replaceState(null, '', '#' + id); male(); }

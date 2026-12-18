@@ -5,6 +5,17 @@ from helpers import Server
 from playwright.sync_api import sync_playwright
 
 
+
+def bildanbieter_waehlen(pg, anbieter='wavespeed', modell='moss'):
+    """Bildanbieter wie ein Benutzer: Zeile „Bildmodell“ antippen, Vermittler-Chip, Modell."""
+    pg.click('[data-mblatt="bild"]'); pg.click('.cp-vp[data-verm="' + anbieter + '"]'); pg.click('.cp-mein[data-wert="' + modell + '"]')
+    pg.wait_for_selector('.cp-mblatt', state='hidden')
+
+
+def bildanbieter(pg):
+    return pg.evaluate("async () => { const m = await import('/tools/companion/mod/daten.js'); await m.neuLesen(); const d = m.lesen(); return m.finde(d, d.aktiv).bild.anbieter; }")
+
+
 class CompanionSicherungTests(unittest.TestCase):
     """Wie auf dem Handy: die Kopie auf dem Server ist an (Server ohne --no-speicher)."""
     @classmethod
@@ -34,11 +45,11 @@ class CompanionSicherungTests(unittest.TestCase):
         pg.wait_for_timeout(1500); pg.reload(); pg.wait_for_selector('.cp-taste'); pg.wait_for_timeout(1500)
         ids = pg.evaluate("[...document.querySelectorAll('[data-id]')].map((b) => b.dataset.id)")
         pg.click('[data-id="' + ids[0] + '"]'); pg.click('[data-reiter=tBild]')
-        pg.select_option('[data-pfad="bild.anbieter"]', 'wavespeed'); pg.wait_for_timeout(300)
+        bildanbieter_waehlen(pg); pg.wait_for_timeout(300)
         pg.click('[data-id="' + ids[1] + '"]'); pg.wait_for_timeout(300)
         pg.click('[data-id="' + ids[0] + '"]'); pg.wait_for_timeout(300); pg.click('[data-reiter=tBild]')
         print('INFO', pg.inner_text('#ad-stand'))
-        self.assertEqual(pg.locator('[data-pfad="bild.anbieter"]').input_value(), 'wavespeed')
+        self.assertEqual(bildanbieter(pg), 'wavespeed')
         ctx.close()
 
     def test_limit_survives_when_the_server_copy_cannot_be_updated(self):
@@ -1045,11 +1056,16 @@ class CompanionPageTests(unittest.TestCase):
         pg.evaluate("""() => { localStorage.setItem('heinz_online', 'true'); localStorage.setItem('heinz_keys', JSON.stringify({ openrouter: 'test-key' })); }""")
         pg.route('https://openrouter.ai/api/v1/images/models**', lambda r: r.fulfill(status=200, content_type='application/json', body=json.dumps({'data': [{'id': 'bfl/zwei'}, {'id': 'bfl/test'}]}), headers={'Access-Control-Allow-Origin': '*'}))
         pg.reload(); pg.wait_for_selector('.cp-taste'); pg.click('[data-reiter=tBild]')
-        pg.click('#ad-bild-laden'); pg.wait_for_function("document.querySelectorAll('[data-pfad=\"bild.modell\"] option').length === 3")
-        pg.select_option('[data-pfad="bild.modell"]', 'bfl/test')
+        pg.click('[data-mblatt="bild"]'); pg.wait_for_function("document.querySelectorAll('.cp-mein').length === 2")      # Liste lädt beim Öffnen von selbst
+        pg.fill('#mb-suche', 'test'); self.assertEqual(pg.locator('.cp-mein').count(), 1)
+        pg.click('.cp-mein[data-wert="bfl/test"]')
         pg.wait_for_function("(async () => { const m = await import('/tools/companion/mod/daten.js'); return m.lesen().liste.some((c) => c.bild && c.bild.modell === 'bfl/test'); })()")
         pg.reload(); pg.wait_for_selector('.cp-taste'); pg.click('[data-reiter=tBild]')
-        self.assertEqual(pg.locator('[data-pfad="bild.modell"]').input_value(), 'bfl/test')
+        self.assertIn('bfl/test', pg.inner_text('[data-mblatt="bild"]'))
+        # Kennung selbst eintragen, ohne dass sie in der Liste steht
+        pg.click('[data-mblatt="bild"]'); pg.fill('#mb-eigen-feld', 'eigen/modell'); pg.click('#mb-eigen-ok')
+        pg.wait_for_function("(async () => { const m = await import('/tools/companion/mod/daten.js'); return m.lesen().liste.some((c) => c.bild && c.bild.modell === 'eigen/modell'); })()")
+        pg.click('[data-mblatt="bild"]'); pg.click('.cp-mein[data-wert="bfl/test"]'); pg.wait_for_selector('.cp-mblatt', state='hidden')
         # dasselbe Modell steht danach im Chat-Fenster (anderer Seitenaufruf, gleiche Daten)
         pg.evaluate("async () => { const m = await import('/tools/companion/mod/daten.js'); await m.aendern((d) => { const c = m.finde(d, 'figur1'); c.bild.an = true; c.imChat = true; d.aktiv = 'figur1'; }); }")
         pg.goto(self.srv.base + '/tools/companion/index.html'); pg.wait_for_selector('.cp-taste')
@@ -1060,10 +1076,10 @@ class CompanionPageTests(unittest.TestCase):
 
     def test_admin_keeps_provider_and_daily_limit_after_a_redraw_and_reload(self):
         ctx, pg = self.page('/tools/companion/admin.html'); pg.wait_for_selector('.cp-taste'); pg.click('[data-reiter=tBild]')
-        pg.select_option('[data-pfad="bild.limit"]', '30'); pg.select_option('[data-pfad="bild.anbieter"]', 'wavespeed')
-        self.assertEqual(pg.locator('[data-pfad="bild.limit"]').input_value(), '30'); self.assertEqual(pg.locator('[data-pfad="bild.anbieter"]').input_value(), 'wavespeed')
+        pg.select_option('[data-pfad="bild.limit"]', '30'); bildanbieter_waehlen(pg)
+        self.assertEqual(pg.locator('[data-pfad="bild.limit"]').input_value(), '30'); self.assertEqual(bildanbieter(pg), 'wavespeed')
         pg.wait_for_timeout(1500); pg.reload(); pg.wait_for_selector('.cp-taste'); pg.click('[data-reiter=tBild]')
-        self.assertEqual(pg.locator('[data-pfad="bild.limit"]').input_value(), '30'); self.assertEqual(pg.locator('[data-pfad="bild.anbieter"]').input_value(), 'wavespeed')
+        self.assertEqual(pg.locator('[data-pfad="bild.limit"]').input_value(), '30'); self.assertEqual(bildanbieter(pg), 'wavespeed')
         self.check(ctx)
 
     def test_limit_survives_a_trip_to_the_chat_and_back(self):
@@ -1093,10 +1109,10 @@ class CompanionPageTests(unittest.TestCase):
         ids = pg.evaluate("[...document.querySelectorAll('[data-id]')].map((b) => b.dataset.id)")
         self.assertGreaterEqual(len(ids), 2)
         pg.click('[data-id="' + ids[0] + '"]'); pg.click('[data-reiter=tBild]')
-        pg.select_option('[data-pfad="bild.anbieter"]', 'wavespeed'); pg.wait_for_timeout(300)
+        bildanbieter_waehlen(pg); pg.wait_for_timeout(300)
         pg.click('[data-id="' + ids[1] + '"]'); pg.wait_for_timeout(300)
         pg.click('[data-id="' + ids[0] + '"]'); pg.wait_for_timeout(300); pg.click('[data-reiter=tBild]')
-        self.assertEqual(pg.locator('[data-pfad="bild.anbieter"]').input_value(), 'wavespeed')
+        self.assertEqual(bildanbieter(pg), 'wavespeed')
         self.check(ctx)
 
     def test_person_text_carries_the_picture_description_both_ways(self):
@@ -1417,9 +1433,10 @@ class CompanionPageTests(unittest.TestCase):
     def test_picture_settings_per_companion_and_prompt_plan(self):
         ctx, pg = self.page('/tools/companion/admin.html'); pg.wait_for_selector('.cp-taste')
         pg.click('[data-reiter=tBild]'); pg.wait_for_selector('[data-pfad="bild.an"]')
-        self.assertIn('invented adults', pg.inner_text('#ad-inhalt'))
+        self.assertIn('invented adults', pg.text_content('#ad-inhalt'))
         pg.locator('[data-pfad="bild.an"]').evaluate("e => { e.checked = true; e.dispatchEvent(new Event('input', { bubbles: true })); }")
-        pg.select_option('[data-pfad="bild.staerke"]', '1.0'); pg.wait_for_timeout(300)
+        bildanbieter_waehlen(pg); pg.select_option('[data-pfad="bild.staerke"]', '1.0'); pg.wait_for_timeout(300)
+        pg.evaluate("async () => { const m = await import('/tools/companion/mod/daten.js'); await m.aendern((d) => { m.finde(d, 'figur1').bild.anbieter = 'openrouter'; }); }")
         r = pg.evaluate("""async () => { const m = await import('/tools/companion/mod/daten.js'), B = await import('/tools/companion/mod/bildplan.js'), V = await import('/tools/companion/mod/vorlage.js');
             await m.aendern((d) => { const c = m.finde(d, 'figur1'); c.bild.lora = 'meine-lora'; c.bild.ausloeser = 'xyzstil'; c.bild.aussehen = 'braune Haare, blaue Jacke'; });
             const c = m.finde(m.lesen(), 'figur1');
@@ -1502,6 +1519,29 @@ class CompanionPageTests(unittest.TestCase):
         self.assertEqual(r, ['deepseek/test-modell', False, 'bild/test', '', False])
         k = pg.evaluate("async () => { const m = await import('/tools/companion/mod/daten.js'); const d = { standard: { modell: 'x/y', zdr: true } }; const a = m.neu('figur', 'A'), b = m.neu('figur', 'B'); b.modell = 'eigen'; m.standardAnwenden(d, a); m.standardAnwenden(d, b); const o = m.neu('figur', 'O'); m.standardAnwenden({}, o); return [a.modell, b.modell, o.modell]; }")
         self.assertEqual(k, ['x/y', 'eigen', ''])
+        self.check(ctx)
+
+
+    def test_text_model_sheet_loads_searches_and_takes_a_typed_id(self):
+        import json
+        ctx, pg = self.page('/tools/companion/admin.html'); pg.wait_for_selector('.cp-taste')
+        pg.click('[data-reiter=tModell]')
+        self.assertIn('Text model', pg.inner_text('#ad-reiter')); self.assertEqual(pg.locator('.cp-mkarte').count(), 4)
+        # ohne Netz und Schlüssel: Hinweis, Laden gesperrt, eigene Kennung geht trotzdem
+        pg.click('[data-mblatt="text"]'); self.assertTrue(pg.is_disabled('#mb-laden')); self.assertIn('Allow online', pg.inner_text('#mb-stand'))
+        pg.fill('#mb-eigen-feld', 'vendor/handeingabe'); pg.click('#mb-eigen-ok')
+        pg.wait_for_function("HeinzStore.get('heinz_companion', {liste: []}).liste.find((c) => c.id === 'figur1').modell === 'vendor/handeingabe'")
+        # mit Netz und Schlüssel lädt die Liste beim Öffnen; das gesetzte Modell steht oben als „nicht in der Liste“
+        pg.evaluate("""() => { localStorage.setItem('heinz_online', 'true'); localStorage.setItem('heinz_keys', JSON.stringify({ openrouter: 'test-key' })); }""")
+        pg.route('https://openrouter.ai/api/v1/models**', lambda r: r.fulfill(status=200, content_type='application/json', body=json.dumps({'data': [{'id': 'deepseek/eins'}, {'id': 'x-ai/zwei'}]}), headers={'Access-Control-Allow-Origin': '*'}))
+        pg.reload(); pg.wait_for_selector('.cp-taste'); pg.click('[data-reiter=tModell]'); pg.click('[data-mblatt="text"]')
+        pg.wait_for_function("document.querySelectorAll('.cp-mein').length === 3")
+        self.assertIn('not in the list', pg.inner_text('.cp-mein.an'))
+        pg.fill('#mb-suche', 'deep'); self.assertEqual(pg.locator('.cp-mein').count(), 1)
+        pg.click('.cp-mein[data-wert="deepseek/eins"]')
+        pg.wait_for_function("HeinzStore.get('heinz_companion', {liste: []}).liste.find((c) => c.id === 'figur1').modell === 'deepseek/eins'")
+        pg.wait_for_function("document.querySelector('[data-mblatt=text]').innerText.includes('deepseek/eins')")
+        self.outside = [u for u in self.outside if not u.startswith('https://openrouter.ai/api/v1/models')]
         self.check(ctx)
 
 

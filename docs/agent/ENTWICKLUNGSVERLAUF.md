@@ -2758,3 +2758,9 @@ Nachtrag 16.12.2026 (Handytest Bild 3): Der Prompt steht nicht mehr unter dem Bi
 ### 18.12.2026 – AIUIheinz-Companion: Standardmodell für neue Personen, Modelltipp in der Anweisung
 - Admin-Board › Modell und Stimme: Knopf „Dieses Modell als Standard“ speichert Modell und ZDR dieser Person als `standard` in den Companion-Daten; „Neu“ startet damit (`standardAnwenden`), ein vorhandenes Modell bleibt. Keine Kennung fest eingebaut. Die Anweisung „Person aus Text“ verlangt eine Zeile „Modelltipp:“ vor dem JSON, im JSON steht kein Modell. Nur simuliert getestet.
 - Standard für neue Personen umfasst auch Bildanbieter und Bildmodell (nur wenn bei der Quellperson gesetzt); „Bilder erlaubt“, LoRA, Seed und Aussehen bleiben je Person. Nur simuliert getestet.
+
+### 18.12.2026 – AIUIheinz-Companion: Reiter „Textmodell“ und „Bilder“ neu geordnet, Modellwahl als Suchblatt
+- Reiter „Modell und Stimme“ heißt jetzt „Textmodell“: Karten Textmodell (Modellzeile, Temperatur, Nachdenken), Datenschutz (ZDR), Standard für neue Personen, Stimme (matt). Reiter „Bilder“: Karten Bilder (erlaubt, Tageslimit), Aussehen (festes Aussehen, Bildhinweise), Bildmodell (Zeile, bei WaveSpeed Ersatzmodell, LoRA, Stärke, Auslöser, Seed). Erklärungen stehen hinter „i“ (`.cp-info`), nicht mehr unter jedem Feld.
+- Neues Blatt `ui/mblatt.js`: Vermittler als Chips oben, Suchleiste, Liste (lädt beim Öffnen von selbst, wenn „Online erlauben“ an und Schlüssel da ist), Feld „Kennung selbst eintragen“ (auch ohne Netz), ein Modell, das nicht in der Liste steht, erscheint oben mit Hinweis. Bildanbieter wird über den Chip im Blatt gewählt (OpenRouter oder WaveSpeed, WaveSpeed mit festen Modellen MOSS und FLUX). Die Auswahlfelder `bild.anbieter` und die Knöpfe „Bildmodelle laden“ entfallen; Datenstruktur unverändert.
+- Nur simuliert getestet (neue Tests `test_text_model_sheet_loads_searches_and_takes_a_typed_id`, angepasste Bildmodell-Tests, Screenshots bei 426 px).
+
