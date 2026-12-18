@@ -2800,3 +2800,6 @@ Nachtrag 16.12.2026 (Handytest Bild 3): Der Prompt steht nicht mehr unter dem Bi
 ### 18.12.2026 – AIUIheinz-Companion: Tasten haben feste Breite
 - Die Personentasten im Chat und im Admin-Board ändern ihre Breite nie mehr: jede Taste ist ein Fünftel der Leiste. Bei weniger Personen bleibt rechts Platz frei (Chat) bzw. die Reihe ist kürzer; bei mehr als fünf Tasten scrollt das Admin-Pult weiter mit Pfeil. Die Aussage „Personen teilen sich die Breite“ von vorhin gilt nicht mehr. Test angepasst, nur simuliert.
 
+### 18.12.2026 – AIUIheinz-Companion: Smart-Interview geführter
+- Nach einem Testlauf mit Gemini (Wunsch „Tom Cruise“, Bild vorhanden, Interview ohne Fragen zur Testperson): Einstieg nennt den Ablauf (erzählen, skizzieren, korrigieren, Text einfügen); Reihenfolge fest (Runde 1 wen und wofür, Runde 2 immer die Testperson und die Beziehung, auch bei erfundenen und bekannten Figuren); nach jeder Runde eine Skizze in drei bis vier Zeilen; Ton-Check erst, wenn beides geklärt ist. Bekannte Persönlichkeiten: keine Kopie, Angebot einer eigenen erfundenen Figur mit ähnlicher Ausstrahlung, keine Aussagen im Namen der echten Person, Fotos werden weder verwendet noch nachgebildet. Test angepasst, nur simuliert; Wirkung auf Modelle noch zu beobachten.
+
