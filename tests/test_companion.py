@@ -281,6 +281,25 @@ class CompanionPageTests(unittest.TestCase):
         self.assertEqual(pg.evaluate(anzahl), 0)
         self.check(ctx)
 
+    def test_the_editor_is_a_bottom_sheet_with_oled_field_and_the_x_closes_it(self):
+        ctx, pg = self.page('/tools/companion/admin.html#figur1')
+        pg.wait_for_selector('.cp-lese'); pg.click('[data-edit="felder.kern"]')
+        pg.wait_for_selector('#ad-editor .cp-mfeld')
+        box = pg.locator('#ad-editor .cp-mfeld').bounding_box()
+        self.assertLess(box['height'], 803 * 0.85, 'a sheet from below, not a full page')
+        self.assertGreater(box['y'], 100)
+        self.assertEqual(pg.evaluate("getComputedStyle(document.querySelector('#ad-ed-text')).backgroundColor"), pg.evaluate("getComputedStyle(document.querySelector('#ad-editor .cp-mfeld')).backgroundColor"), 'field and sheet share the page background (black in dark)')
+        pg.click('#ad-ed-x'); pg.wait_for_selector('#ad-editor', state='hidden')
+        self.check(ctx)
+
+    def test_header_and_the_bar_stay_fixed_while_the_page_scrolls(self):
+        ctx, pg = self.page('/tools/companion/admin.html#figur1')
+        pg.wait_for_selector('.cp-lese'); pg.evaluate('window.scrollTo(0, 900)'); pg.wait_for_timeout(200)
+        h = pg.locator('#app-header').bounding_box(); l = pg.locator('#ad-leiste').bounding_box()
+        self.assertAlmostEqual(h['y'], 0, delta=1)
+        self.assertTrue(h['y'] + h['height'] - 3 <= l['y'] <= h['y'] + h['height'] + 3, 'the bar sits right below the header: %s %s' % (h, l))
+        self.check(ctx)
+
     def test_texts_are_read_cards_with_save_and_cancel(self):
         ctx, pg = self.page('/tools/companion/admin.html#figur1')
         pg.wait_for_selector('.cp-lese')

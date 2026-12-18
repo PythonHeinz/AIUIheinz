@@ -185,11 +185,11 @@ function male() {
     $('ad-stand').textContent = t('gespeichert') + ' · ' + speicherInfo();
 }
 
-/* Bearbeitungsblatt (wie der Vollbild-Editor im Heinz Dashboard): Speichern und Abbrechen oben, damit die Tastatur sie nie verdeckt.
+/* Bearbeitungsblatt von unten (Szenenwerkstatt-Stil), Speichern und Abbrechen unten über der Tastatur.
  * Die Zurück-Geste schließt es wie Abbrechen. */
 let offen = null;      // { id, pfad, alt }
 const ed = () => $('ad-editor');
-function hoehe() { const v = window.visualViewport; if (v) { ed().style.height = v.height + 'px'; ed().style.top = v.offsetTop + 'px'; } }
+function hoehe() { const v = window.visualViewport; if (v) { ed().style.height = v.height + 'px'; ed().style.top = v.offsetTop + 'px'; } }  // das Blatt sitzt über der Tastatur
 if (window.visualViewport) { visualViewport.addEventListener('resize', hoehe); visualViewport.addEventListener('scroll', hoehe); }
 function oeffnen(karteEl) {
     const pfad = karteEl.dataset.edit, wert = holen(person(), pfad);
@@ -197,6 +197,7 @@ function oeffnen(karteEl) {
     $('ad-ed-titel').textContent = karteEl.dataset.label;
     $('ad-ed-text').value = offen.alt;
     $('ad-ed-ok').textContent = t('speichern'); $('ad-ed-ab').textContent = t('abbrechen'); delete $('ad-ed-ab').dataset.sicher;
+    ed().style.setProperty('--ra', getComputedStyle($('ad-inhalt')).getPropertyValue('--ra').trim() || 'var(--pri)');
     ed().hidden = false; hoehe(); history.pushState({ ed: 1 }, '');
 }
 function zu() { offen = null; ed().hidden = true; }
@@ -206,6 +207,7 @@ $('ad-ed-ab').addEventListener('click', () => {
     if ($('ad-ed-text').value !== offen.alt && !b.dataset.sicher) { b.dataset.sicher = '1'; b.textContent = t('verwerfen'); return; }
     history.back();
 });
+$('ad-ed-x').addEventListener('click', () => $('ad-ed-ab').click());
 $('ad-ed-text').addEventListener('input', () => { const b = $('ad-ed-ab'); delete b.dataset.sicher; b.textContent = t('abbrechen'); });
 $('ad-ed-ok').addEventListener('click', async () => {
     const { id: wer, pfad } = offen, roh = $('ad-ed-text').value, y = window.scrollY, wert = pfad === 'bild.lora' ? BP.ohneToken(roh) : roh, tokenWeg = wert !== roh.trim() && pfad === 'bild.lora';

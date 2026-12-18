@@ -31,12 +31,6 @@
 .cp-lese > .i { position: absolute; top: 12px; right: 12px; color: var(--sub); }
 .cp-lese.ok { border-color: var(--green); }
 .cp-ok { display: block; margin-top: 6px; font-style: normal; font-size: .8rem; font-weight: 600; color: var(--green); }
-.cp-editor { position: fixed; left: 0; right: 0; top: 0; height: 100dvh; z-index: 80; display: flex; flex-direction: column; gap: 10px; box-sizing: border-box; padding: 10px 12px max(12px, env(safe-area-inset-bottom)); background: var(--bg); overscroll-behavior: contain; }
-.cp-editor[hidden] { display: none; }
-.cp-ed-kopf { display: flex; align-items: center; gap: 8px; flex: none; }
-.cp-ed-kopf h3 { flex: 1; min-width: 0; margin: 0; font-size: 1rem; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.cp-ed-ok { background: var(--pri); border-color: var(--pri); color: var(--bg); font-weight: 600; }
-.cp-editor textarea.inp { flex: 1; min-height: 0; margin: 0; resize: none; font-size: 1.05rem; line-height: 1.5; overscroll-behavior: contain; }
 .cp .slidercard .sc-top output { font-size: .8rem; color: var(--sub); }
 .cp h3.caps { margin: 22px 0 4px; }
 .cp-karte { border: 1px solid var(--line); border-radius: 18px; padding: 2px 14px 14px; margin-top: 12px; }
@@ -237,3 +231,16 @@ body.cp-mzu-lock { overflow: hidden; }
 .cp-steuer .help { margin: 8px 0 0; }
 .cp-steuer .cp-einspielen { margin-top: 8px; }
 a.cp-ak { text-decoration: none; }
+
+/* Eingabeblatt (18.12.2026): Blatt von unten statt Vollbildseite, OLED-Schwarz, dünne Linie und Glow in der Farbe des Reiters (--ra) wie in der Szenenwerkstatt */
+.cp-edblatt { --ra: var(--pri); background: var(--scrim, rgba(0,0,0,.62)); }
+.cp-edblatt .cp-mfeld { max-height: 80dvh; gap: 10px; padding: 8px 14px max(14px, env(safe-area-inset-bottom)); background: var(--bg); border: 1px solid color-mix(in srgb, var(--ra) 55%, var(--line)); border-bottom: 0; box-shadow: 0 -6px 22px color-mix(in srgb, var(--ra) 16%, transparent); }
+.cp-edblatt .cp-griff { background: color-mix(in srgb, var(--ra) 45%, var(--line)); }
+.cp-edblatt .cp-mkopf2 h3 { font-size: 1rem; color: var(--ra); }
+.cp-edblatt .cp-mx { flex: none; width: 40px; min-height: 40px; background: transparent; border: 1px solid var(--line); color: var(--sub); }
+.cp-edblatt textarea.inp { flex: 0 1 auto; field-sizing: content; min-height: 8em; max-height: 52dvh; margin: 0; box-sizing: border-box; padding: 12px 14px; resize: none; font-size: 1.05rem; line-height: 1.5; border: 1px solid var(--ra); border-radius: 16px; background: var(--bg); box-shadow: 0 0 10px color-mix(in srgb, var(--ra) 28%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--ra) 12%, transparent); outline: none; overscroll-behavior: contain; }
+.cp-ed-fuss { display: flex; gap: 8px; flex: none; }
+.cp-ed-fuss .pill { flex: 1 1 0; min-height: 46px; justify-content: center; background: transparent; border: 1px solid var(--line); }
+.cp-ed-fuss .cp-ed-ok { background: color-mix(in srgb, var(--ra) 14%, transparent); border-color: var(--ra); color: var(--ra); font-weight: 600; box-shadow: 0 0 8px color-mix(in srgb, var(--ra) 40%, transparent); }
+/* Kopfzeile und Pult bleiben beim Blättern stehen (Admin-Board) */
+#ad-leiste { position: sticky; top: 57px; z-index: 9; margin-top: 0; box-shadow: var(--house-bevel), 0 -8px 0 var(--bg); }

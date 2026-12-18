@@ -2774,3 +2774,8 @@ Nachtrag 16.12.2026 (Handytest Bild 3): Der Prompt steht nicht mehr unter dem Bi
 
 ### 18.12.2026 – AIUIheinz-Companion: Infotexte und Anweisung neutral gehalten
 - Aus den Infotexten der Bilderreiter, der Anweisung „Person aus Text“ und dem Regiesatz für Fotos (`mod/rahmen.js`) sind alle Hinweise auf Hilfsmittel und ähnliche Beispiele entfernt; es steht dort nur noch allgemein „Zubehör“. Die Erkennung im Code (`HILFSMITTEL` in `mod/bildplan.js`) bleibt unverändert. Der Satz zu Nacktheit im Handbuch C26 ist durch den Verweis auf die Nutzungsregeln von WaveSpeed ersetzt. Offen: derselbe Satz steht im Hinweistext des Anbieters in `lib/providers.js` (Fundament, nicht angefasst).
+
+### 18.12.2026 – AIUIheinz-Companion: Pult und Kopfzeile fixiert, Eingabe als Blatt von unten
+- Admin-Board: `#ad-leiste` ist `position: sticky` direkt unter der Kopfzeile; beide bleiben beim Blättern stehen.
+- Texteingabe (Lesekarten antippen): kein Vollbild mehr, sondern Blatt von unten im Stil der Szenenwerkstatt (`.cp-edblatt`): Griff, Titel und Schließen-Kreuz oben, Textfeld in OLED-Schwarz mit dünner Linie und Glow in der Reiterfarbe (`--ra`), Abbrechen und Speichern unten. Die IDs bleiben (`ad-editor`, `ad-ed-text`, `ad-ed-ab`, `ad-ed-ok`), neu `ad-ed-x`. Alte Regeln `.cp-editor` entfernt.
+- Tests: Blatt statt Vollseite, Kreuz schließt, Kopfzeile und Pult bleiben stehen (`test_companion`, 82 grün). Nur simuliert, Handytest steht aus.
