@@ -368,3 +368,21 @@ select.sel[hidden] { display: none !important; }
 .sz .sz-segreihe .sz-segr { border: 1px solid var(--edge, var(--line)); background: transparent; }
 .sz .sz-segreihe .sz-segr:has(input:checked) { border-color: var(--pri); background: color-mix(in srgb, var(--pri) 14%, transparent); }
 .sz .sz-mkarte .sz-temp select.sel { border: 1px solid var(--edge, var(--line)); background: transparent; border-radius: 999px; }
+
+/* Bearbeitungsblatt im Heinz-Stil: Karte oben statt Vollbild-Textfläche (18.12.2026) */
+.sz-editor { background: color-mix(in srgb, var(--bg) 94%, transparent); backdrop-filter: blur(6px); padding-top: max(10px, env(safe-area-inset-top)); }
+.sz-editor .sz-ed-kopf { padding: 6px; border: 1px solid var(--edge, var(--line)); border-radius: 999px; background: var(--surf); }
+.sz-editor .sz-ed-kopf h3 { text-align: center; font-size: .95rem; color: var(--sub); }
+.sz-editor .sz-ed-kopf .pill { min-height: 40px; background: transparent; border: 1px solid var(--edge, var(--line)); }
+.sz-editor .sz-ed-kopf .sz-ed-ok { background: color-mix(in srgb, var(--pri) 16%, transparent); border-color: var(--pri); color: var(--pri); box-shadow: 0 0 8px color-mix(in srgb, var(--pri) 40%, transparent); }
+.sz-editor textarea.inp { flex: 0 1 auto; field-sizing: content; min-height: 8.5em; max-height: 100%; box-sizing: border-box; padding: 14px; border: 1px solid var(--pri); border-radius: 18px; background: var(--surf); box-shadow: 0 0 10px color-mix(in srgb, var(--pri) 25%, transparent); outline: none; }
+
+/* Bearbeitungsblatt als kompaktes Bottom Sheet (18.12.2026) */
+.sz-edblatt .sz-mfeld { height: auto; min-height: 0; max-height: 80dvh; gap: 10px; }
+.sz-edblatt .sz-ed-kopf h3 { text-align: left; font-size: 1rem; }
+.sz-edblatt .sz-ed-x { flex: none; width: 40px; min-height: 40px; padding: 0; display: inline-flex; align-items: center; justify-content: center; background: transparent; border: 1px solid var(--edge, var(--line)); }
+.sz-edblatt textarea.inp { flex: 0 1 auto; field-sizing: content; min-height: 4.2em; max-height: 55dvh; margin: 0; box-sizing: border-box; padding: 12px 14px; resize: none; font-size: 1.05rem; line-height: 1.5; border: 1px solid var(--pri); border-radius: 16px; background: var(--card); box-shadow: 0 0 10px color-mix(in srgb, var(--pri) 25%, transparent); outline: none; overscroll-behavior: contain; }
+.sz-edblatt textarea.inp.kurz { min-height: 2.9em; }
+.sz-ed-fuss { display: flex; gap: 8px; flex: none; }
+.sz-ed-fuss .pill { flex: 1 1 0; min-height: 46px; justify-content: center; background: transparent; border: 1px solid var(--edge, var(--line)); }
+.sz-ed-fuss .sz-ed-ok { background: color-mix(in srgb, var(--pri) 14%, transparent); border-color: var(--pri); color: var(--pri); box-shadow: 0 0 8px color-mix(in srgb, var(--pri) 40%, transparent); }

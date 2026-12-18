@@ -131,6 +131,7 @@ let offen = null;      // { hash, pfad, alt }
 const ed = () => $('sz-editor');
 function hoehe() { const v = window.visualViewport; if (v) { ed().style.height = v.height + 'px'; ed().style.top = v.offsetTop + 'px'; } }
 if (window.visualViewport) { visualViewport.addEventListener('resize', hoehe); visualViewport.addEventListener('scroll', hoehe); }
+const EINZEILIG = /(^|\.)(titel|ort|zeit|name|unterzeile|@gruppe)$|^@gruppe$/;
 function oeffnen(pfad, label) {
     if (pfad === '@neu' || pfad === '@name') { Bl.name(pfad === '@neu' ? '' : ort().id); return; }
     const d = M.lesen();
@@ -139,7 +140,8 @@ function oeffnen(pfad, label) {
     $('sz-ed-titel').textContent = label;
     $('sz-ed-text').value = offen.alt;
     $('sz-ed-ok').textContent = t(pfad === '@regie' ? 'uebernehmen' : 'speichern'); $('sz-ed-ab').textContent = t('abbrechen'); delete $('sz-ed-ab').dataset.sicher;
-    ed().hidden = false; hoehe(); history.pushState({ ed: 1 }, '');
+    $('sz-ed-text').rows = EINZEILIG.test(pfad) ? 2 : 6; $('sz-ed-text').classList.toggle('kurz', EINZEILIG.test(pfad));
+    ed().hidden = false; hoehe(); history.pushState({ ed: 1 }, ''); $('sz-ed-text').focus();
 }
 function zu() { offen = null; ed().hidden = true; }
 
@@ -173,6 +175,7 @@ window.addEventListener('popstate', () => { if (offen) zu(); if (wahl) wahlZu();
 /* die geöffnete Szene bestimmt, welche Fassung das Stück danach zeigt */
 function merke() { const o = ort(); if (o.seite === 'szene' || o.seite === 'dialog') schreiben((d) => merkeWeg(d, o.id)); }
 window.addEventListener('hashchange', () => { Z.verlassen(); male(); window.scrollTo(0, ort().seite === 'dialog' ? document.body.scrollHeight : 0); merke(); });
+$('sz-ed-x').addEventListener('click', () => $('sz-ed-ab').click());
 $('sz-ed-ab').addEventListener('click', () => {
     const b = $('sz-ed-ab');
     if ($('sz-ed-text').value !== offen.alt && !b.dataset.sicher) { b.dataset.sicher = '1'; b.textContent = t('verwerfen'); return; }
