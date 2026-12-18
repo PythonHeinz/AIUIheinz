@@ -1468,6 +1468,25 @@ class CompanionPageTests(unittest.TestCase):
         self.assertIn('Heute A', pg.inner_text('#cp-verlauf'))
         self.check(ctx)
 
+    def test_archive_pin_locks_the_archive_only(self):
+        ctx, pg = self.page('/tools/companion/admin.html#figur1')
+        pg.wait_for_selector('#ad-ablegen')
+        pg.click('#ad-ablegen'); pg.wait_for_selector('#ad-archiv'); pg.click('#ad-archiv'); pg.wait_for_selector('#ad-pin-neu')   # ohne PIN offen
+        pg.fill('#ad-pin-neu', '12'); pg.click('#ad-pin-setzen')
+        self.assertIn('exactly four digits', pg.inner_text('#ad-inhalt'))
+        pg.fill('#ad-pin-neu', '4711'); pg.click('#ad-pin-setzen'); pg.wait_for_selector('text=PIN saved')
+        roh = pg.evaluate("JSON.stringify(HeinzStore.get('heinz_companion', {}).archivPin || null)")
+        self.assertNotIn('4711', roh); self.assertIn('wert', roh)
+        pg.click('#ad-zurueck'); self.assertTrue(pg.locator('#ad-archiv').count() == 1)   # Board selbst bleibt offen
+        pg.click('#ad-archiv'); pg.wait_for_selector('#ad-pin')
+        self.assertEqual(pg.locator('#ad-ablegen').count(), 0); self.assertEqual(pg.locator('#ad-reiter .an').count(), 0)
+        pg.fill('#ad-pin', '0000'); pg.click('#ad-pin-ok'); pg.wait_for_selector('text=Wrong PIN')
+        pg.fill('#ad-pin', '4711'); pg.click('#ad-pin-ok'); pg.wait_for_selector('#ad-ablegen')
+        pg.evaluate("location.hash = '#figur1'"); pg.reload(); pg.wait_for_selector('#ad-pin')                           # Neuladen sperrt wieder (Adresse nennt die Person)
+        pg.fill('#ad-pin', '4711'); pg.press('#ad-pin', 'Enter'); pg.wait_for_selector('#ad-pin-weg')
+        pg.click('#ad-pin-weg'); pg.click('#ad-pin-weg'); pg.wait_for_selector('text=PIN removed')
+        self.check(ctx)
+
 
 if __name__ == '__main__':
     unittest.main()

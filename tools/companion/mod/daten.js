@@ -34,6 +34,20 @@ export function neu(typ, name) {
     };
 }
 
+/* PIN fürs Archiv im Admin-Board: nur ein Sichtschutz. Gespeichert wird ein Prüfwert mit Salz (d.archivPin), nie die Ziffern; ohne Webcrypto,
+ * damit es auch über http im Heimnetz geht. Vier Ziffern lassen sich mit Werkzeugen immer erraten: es hält Gäste aus dem Archiv, verschlüsselt nichts. */
+export const pinGueltig = (p) => /^\d{4}$/.test(String(p));
+export function pinWert(pin, salz) {
+    let h1 = 0xdeadbeef ^ 0, h2 = 0x41c6ce57 ^ 0;
+    const s = salz + ':' + pin;
+    for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); h1 = Math.imul(h1 ^ c, 2654435761); h2 = Math.imul(h2 ^ c, 1597334677); }
+    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+    return (h2 >>> 0).toString(36) + (h1 >>> 0).toString(36);
+}
+export const pinNeu = (pin) => { const salz = Math.random().toString(36).slice(2, 10); return { salz, wert: pinWert(pin, salz) }; };
+export const pinStimmt = (d, pin) => !!(d.archivPin && pinWert(String(pin), d.archivPin.salz) === d.archivPin.wert);
+
 /* Temperatur als Text aus dem Feld (Komma erlaubt): Zahl von 0 bis 2, sonst null = nicht mitschicken. */
 export function temperatur(wert) {
     const s = String(wert === undefined ? '' : wert).trim().replace(',', '.');

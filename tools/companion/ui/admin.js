@@ -14,7 +14,7 @@ let geladen = null;      // gewählte Sicherung, bis sie eingespielt wird
 const $ = (id) => document.getElementById(id);
 const esc = (s) => Heinz.esc(String(s === undefined || s === null ? '' : s));
 const REITER = ['tPers', 'tLeben', 'tWissen', 'tLeute', 'tMem', 'tVerh', 'tModell', 'tBild'];
-let reiter = 'tPers', id = '', archivSicht = false;
+let reiter = 'tPers', id = '', archivSicht = false, entsperrt = false, pinMeldung = '';
 
 Heinz.header({ sub: { en: 'Admin board', de: 'Admin-Board' }, back: '/' });
 await M.start();
@@ -141,11 +141,22 @@ function speicherInfo() {
         return [i.backend, 'Kopie ' + i.sicherung, kb + ' KB', c ? c.id + ' limit ' + (c.bild && c.bild.limit) : '', i.problems.length ? 'Probleme: ' + i.problems.map((p) => p.code + ' ' + p.key).join(', ') : ''].filter(Boolean).join(' · ');
     } catch (e) { return String(e && e.message || e); }
 }
+function pinBlock() {
+    const hat = !!M.lesen().archivPin;
+    return '<div class="notice"><span><b>' + esc(t('pinTitel')) + '</b><br><small>' + esc(t('pinH')) + '</small><br><input type="password" inputmode="numeric" maxlength="4" autocomplete="off" id="ad-pin-neu" placeholder="' + esc(t('pinNeuL')) + '"> <button type="button" class="pill" id="ad-pin-setzen">' + esc(t(hat ? 'pinAendern' : 'pinSetzen')) + '</button>' + (hat ? ' <button type="button" class="pill" id="ad-pin-weg">' + esc(t('pinEntfernen')) + '</button>' : '') + (pinMeldung ? '<br><small>' + esc(pinMeldung) + '</small>' : '') + '</span></div>';
+}
 function male() {
+    const gesperrt = archivSicht && !!M.lesen().archivPin && !entsperrt;
+    if (gesperrt) {
+        $('ad-leiste').innerHTML = '<button type="button" class="cp-taste neu" id="ad-zurueck"><span class="kappe"><svg class="i sm"><use href="/lib/icons.svg#i-arrow-l"/></svg></span><span class="nm">' + t('zurueckL') + '</span></button>';
+        $('ad-reiter').hidden = true; $('ad-reiter').innerHTML = '';
+        $('ad-inhalt').innerHTML = '<div class="notice"><span>' + esc(t('pinFrage')) + '<br><input type="password" inputmode="numeric" maxlength="4" autocomplete="off" id="ad-pin" aria-label="PIN"> <button type="button" class="pill acc" id="ad-pin-ok">' + esc(t('pinOk')) + '</button>' + (pinMeldung ? '<br><small>' + esc(pinMeldung) + '</small>' : '') + '</span></div>';
+        $('ad-stand').textContent = ''; return;
+    }
     leiste();
     $('ad-reiter').hidden = !id;
     $('ad-reiter').innerHTML = REITER.map((r) => '<button type="button" role="tab" aria-selected="' + (r === reiter) + '" class="' + (r === reiter ? 'an' : '') + '" data-reiter="' + r + '">' + t(r) + '</button>').join('');
-    $('ad-inhalt').innerHTML = id ? SEITEN[reiter](person()) : '<p class="help">' + t(archivSicht ? 'archivLeer' : 'alleArchiviert') + '</p>';
+    $('ad-inhalt').innerHTML = (archivSicht ? pinBlock() : '') + (id ? SEITEN[reiter](person()) : '<p class="help">' + t(archivSicht ? 'archivLeer' : 'alleArchiviert') + '</p>');
     Heinz.syncRanges($('ad-inhalt'));
     $('ad-stand').textContent = t('gespeichert') + ' · ' + speicherInfo();
     $('ad-chat').textContent = t('chat');
@@ -203,7 +214,17 @@ document.querySelector('.cp').addEventListener('click', async (e) => {
     else if (b.dataset.alle) { const k = id + ':' + b.dataset.alle, y = window.scrollY; if (!aufgeklappt.delete(k)) aufgeklappt.add(k); male(); window.scrollTo(0, y); }
     else if (b.dataset.id) { id = b.dataset.id; history.replaceState(null, '', '#' + id); await M.aendern((d) => { d.aktiv = id; }); male(); }
     else if (b.dataset.reiter) { reiter = b.dataset.reiter; male(); }
-    else if (b.id === 'ad-archiv' || b.id === 'ad-zurueck') { archivSicht = b.id === 'ad-archiv'; waehle(''); reiter = 'tPers'; history.replaceState(null, '', location.pathname); male(); }
+    else if (b.id === 'ad-pin-ok') {
+        if (M.pinStimmt(M.lesen(), $('ad-pin').value)) { entsperrt = true; pinMeldung = ''; } else pinMeldung = t('pinFalsch');
+        male();
+    }
+    else if (b.id === 'ad-pin-setzen') {
+        const p = $('ad-pin-neu').value;
+        if (!M.pinGueltig(p)) { pinMeldung = t('pinUngueltig'); return male(); }
+        const n = M.pinNeu(p); await M.aendern((d) => { d.archivPin = n; }); pinMeldung = t('pinGesetzt'); male();
+    }
+    else if (b.id === 'ad-pin-weg') { if (!sicher(b, t('pinEntfernenSicher'))) return; await M.aendern((d) => { delete d.archivPin; }); pinMeldung = t('pinWeg'); male(); }
+    else if (b.id === 'ad-archiv' || b.id === 'ad-zurueck') { archivSicht = b.id === 'ad-archiv'; entsperrt = false; pinMeldung = ''; waehle(''); reiter = 'tPers'; history.replaceState(null, '', location.pathname); male(); }
     else if (b.id === 'ad-ablegen') {
         const wer = id, hinein = !person().archiv;
         // beim Archivieren verlässt die Person den Chat; zurück kommt sie nur über „Im Chat zeigen“
@@ -307,3 +328,5 @@ Heinz.onLang(male);
 // aus dem Zurück-Speicher des Browsers: neu lesen, damit der Schalter „Archiv verbergen“ gilt
 window.addEventListener('pageshow', (e) => { if (e.persisted) { start(); male(); } });
 male();
+
+$('ad-inhalt').addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.id === 'ad-pin') $('ad-pin-ok').click(); });

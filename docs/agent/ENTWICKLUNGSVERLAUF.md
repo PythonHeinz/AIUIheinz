@@ -2741,3 +2741,6 @@ Nachtrag 16.12.2026 (Handytest Bild 3): Der Prompt steht nicht mehr unter dem Bi
 ### 18.12.2026 – AIUIheinz-Szenenwerkstatt: Stück mit KI anlegen
 - Neu `mod/stueckvorlage.js` und Knopf `#sz-stueckki` auf der Stücke-Seite: Blatt mit Anweisung kopieren, Antwort einfügen, Übernehmen (ein Tipp, nichts wird überschrieben). JSON: `name`, optional `szene` (titel, ort, zeit, lage, will_a, will_b, laenge). Vorhandene Figuren stehen nur als Hintergrund in der Anweisung; Besetzung und die Figuren der ersten Szene setzt der Nutzer von Hand. Neue i18n-Schlüssel stueckKi, stueckKiH, stueckAngelegt, stueckAngelegtSz. Test ergänzt, Handbuch C41.
 - Nur simuliert getestet.
+
+### 18.12.2026 – AIUIheinz-Companion: PIN fürs Archiv im Admin-Board
+- Vierstellige PIN sperrt nur die Archivansicht im Admin-Board (Board selbst bleibt offen). Setzen, ändern, entfernen im Archiv; `Zurück`, Neuladen und Aufruf über `#<Person>` sperren wieder. Gespeichert wird nur ein Prüfwert mit Salz (`archivPin` in den Companion-Daten), nie die Ziffern. Sichtschutz, keine Verschlüsselung: die Daten liegen weiter im Browserspeicher und in Sicherungen. Nur simuliert getestet (`test_archive_pin_locks_the_archive_only`); keine Fundamentdateien berührt.
