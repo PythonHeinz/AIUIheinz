@@ -143,7 +143,7 @@ function speicherInfo() {
 }
 function standardBlock(c) {
     const st = M.lesen().standard;
-    return '<div class="notice"><span><b>' + esc(t('stdTitel')) + '</b><br><small>' + esc(t('stdH')) + '</small><br>' + (st && st.modell ? '<small>' + esc(t('stdAktuell')) + ' <b>' + esc(st.modell) + '</b> · ' + esc(t(st.zdr === false ? 'ohneZdrKurz' : 'zdrAnK')) + '</small><br>' : '') +
+    return '<div class="notice"><span><b>' + esc(t('stdTitel')) + '</b><br><small>' + esc(t('stdH')) + '</small><br>' + (st && st.modell ? '<small>' + esc(t('stdAktuell')) + ' <b>' + esc(st.modell) + '</b> · ' + esc(t(st.zdr === false ? 'ohneZdrKurz' : 'zdrAnK')) + (st.bild ? ' · ' + esc(t('stdBild')) + ' <b>' + esc(st.bild.modell) + '</b>' : '') + '</small><br>' : '') +
         '<button type="button" class="pill" id="ad-std-setzen"' + (c.modell ? '' : ' disabled') + '>' + esc(t('stdSetzen')) + '</button>' + (st && st.modell ? ' <button type="button" class="pill" id="ad-std-weg">' + esc(t('stdWeg')) + '</button>' : '') + '</span></div>';
 }
 function pinBlock() {
@@ -243,7 +243,7 @@ document.querySelector('.cp').addEventListener('click', async (e) => {
         catch (er) { bildStand = t('bgListeFehler', { e: er.message }); }
         male();
     }
-    else if (b.id === 'ad-std-setzen') { const c = person(); await M.aendern((d) => { d.standard = { modell: c.modell, zdr: c.zdr !== false }; }); male(); }
+    else if (b.id === 'ad-std-setzen') { const c = person(); await M.aendern((d) => { d.standard = { modell: c.modell, zdr: c.zdr !== false }; if (c.bild && c.bild.modell) d.standard.bild = { anbieter: c.bild.anbieter || 'openrouter', bildmodell: c.bild.bildmodell || 'moss', modell: c.bild.modell }; }); male(); }
     else if (b.id === 'ad-std-weg') { await M.aendern((d) => { delete d.standard; }); male(); }
     else if (b.id === 'ad-neu') { const c = M.neu('figur', 'Companion'); await M.aendern((d) => { M.standardAnwenden(d, c); d.liste.push(c); d.aktiv = c.id; }); id = c.id; reiter = 'tPers'; history.replaceState(null, '', '#' + id); male(); }
     else if (b.id === 'ad-anweisung') { await Heinz.copy(V.ANWEISUNG); b.textContent = t('einfKopiert'); }

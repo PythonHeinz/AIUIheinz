@@ -2757,3 +2757,4 @@ Nachtrag 16.12.2026 (Handytest Bild 3): Der Prompt steht nicht mehr unter dem Bi
 
 ### 18.12.2026 – AIUIheinz-Companion: Standardmodell für neue Personen, Modelltipp in der Anweisung
 - Admin-Board › Modell und Stimme: Knopf „Dieses Modell als Standard“ speichert Modell und ZDR dieser Person als `standard` in den Companion-Daten; „Neu“ startet damit (`standardAnwenden`), ein vorhandenes Modell bleibt. Keine Kennung fest eingebaut. Die Anweisung „Person aus Text“ verlangt eine Zeile „Modelltipp:“ vor dem JSON, im JSON steht kein Modell. Nur simuliert getestet.
+- Standard für neue Personen umfasst auch Bildanbieter und Bildmodell (nur wenn bei der Quellperson gesetzt); „Bilder erlaubt“, LoRA, Seed und Aussehen bleiben je Person. Nur simuliert getestet.

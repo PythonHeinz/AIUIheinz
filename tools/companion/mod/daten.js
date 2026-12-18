@@ -34,10 +34,14 @@ export function neu(typ, name) {
     };
 }
 
-/* Standard für neue Personen (d.standard = { modell, zdr }): eine neue Person ohne eigenes Modell startet damit und ist sofort sendefähig.
+/* Standard für neue Personen (d.standard = { modell, zdr, bild: { anbieter, bildmodell, modell } }): eine neue Person ohne eigenes Modell startet damit und ist sofort sendefähig.
  * Ein Modell, das die Person schon hat, bleibt unberührt. Ohne gespeicherten Standard ändert sich nichts. */
 export function standardAnwenden(d, c) {
-    if (d && d.standard && d.standard.modell && !c.modell) { c.modell = d.standard.modell; c.zdr = d.standard.zdr !== false; }
+    const st = d && d.standard;
+    if (!st) return c;
+    if (st.modell && !c.modell) { c.modell = st.modell; c.zdr = st.zdr !== false; }
+    // Bild: nur Anbieter und Modell; „Bilder erlaubt“, LoRA, Seed und Aussehen sind je Person und bleiben leer
+    if (st.bild && st.bild.modell && c.bild && !c.bild.modell) { c.bild.anbieter = st.bild.anbieter || 'openrouter'; c.bild.bildmodell = st.bild.bildmodell || c.bild.bildmodell; c.bild.modell = st.bild.modell; }
     return c;
 }
 
