@@ -7,7 +7,8 @@ export const ANWEISUNG = `Du hilfst mir, eine Person für eine Chat-App anzulege
 
 So arbeitest du:
 - Höre zuerst zu und antworte nur kurz. Stelle höchstens zwei Rückfragen auf einmal.
-- Wenn ich „fertig“ sage, gibst du genau einen Codeblock mit JSON aus, ohne Text davor oder danach.
+- Wenn ich „fertig“ sage, schreibst du zuerst eine einzige Zeile „Modelltipp:“ und danach genau einen Codeblock mit JSON, sonst ohne Text davor oder danach.
+- Der Modelltipp nennt ein Modell bei OpenRouter, das zu Ton und Inhalt dieser Person passt (zum Beispiel für freie, wenig zurückhaltende Unterhaltung oder für ruhige Alltagsgespräche), mit der Kennung genau so, wie sie dort steht, und dem Zusatz „Kennung in der App prüfen“. Ins JSON gehört kein Modell.
 - Halte Namen und Reihenfolge der Schlüssel genau ein. Alle Texte auf Deutsch.
 - Gib das JSON kompakt aus, ohne Einrückungen: Zu langer Text wird beim Kopieren am Handy abgeschnitten.
 - Schreibe alle Texte in der Du-Form an die Person („du“ ist die Person, „ich“ bin ich).

@@ -2754,3 +2754,6 @@ Nachtrag 16.12.2026 (Handytest Bild 3): Der Prompt steht nicht mehr unter dem Bi
 
 ### 18.12.2026 – AIUIheinz-Companion: Bilder erlaubt und festes Aussehen in der Anweisung „Person aus Text“
 - Die Anweisung fragt jetzt nach `bild.an` (Bilder erlaubt) und verlangt ein festes, konkretes `bild.aussehen` (Alter, Haare, Augen, Hautton, Körperbau, Merkmale); `bild.hinweise` nur bei Bildern. `ausgeben` und `uebernehmen` führen `bild.an` mit. Anbieter, Modell, LoRA, Seed und Limit bleiben unberührt. Nur simuliert getestet.
+
+### 18.12.2026 – AIUIheinz-Companion: Standardmodell für neue Personen, Modelltipp in der Anweisung
+- Admin-Board › Modell und Stimme: Knopf „Dieses Modell als Standard“ speichert Modell und ZDR dieser Person als `standard` in den Companion-Daten; „Neu“ startet damit (`standardAnwenden`), ein vorhandenes Modell bleibt. Keine Kennung fest eingebaut. Die Anweisung „Person aus Text“ verlangt eine Zeile „Modelltipp:“ vor dem JSON, im JSON steht kein Modell. Nur simuliert getestet.

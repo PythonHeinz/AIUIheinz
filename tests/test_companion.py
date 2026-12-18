@@ -1105,7 +1105,7 @@ class CompanionPageTests(unittest.TestCase):
             const c = m.neu('figur', 'Test'); c.bild.aussehen = 'woman, black wheelchair'; c.bild.lora = 'https://x.test/l.safetensors'; c.bild.anbieter = 'wavespeed';
             const j = JSON.parse(V.ausgeben(c)); const d = m.neu('figur', 'Zwei'); d.bild.lora = 'bleibt'; V.uebernehmen(d, { bild: { an: true, aussehen: 'woman, pink wheelchair', ausloeser: 'trg' } });
             const e = m.neu('figur', 'Drei'); e.bild.an = true; V.uebernehmen(e, { bild: { aussehen: 'x' } });
-            return [j.bild, d.bild.aussehen, d.bild.ausloeser || '', d.bild.lora, V.ANWEISUNG.includes('bild.aussehen') && V.ANWEISUNG.includes('bild.an'), d.bild.an, e.bild.an, V.lese(V.ANWEISUNG.slice(V.ANWEISUNG.indexOf('```json'))).bild.an]; }""")
+            return [j.bild, d.bild.aussehen, d.bild.ausloeser || '', d.bild.lora, V.ANWEISUNG.includes('bild.aussehen') && V.ANWEISUNG.includes('bild.an') && V.ANWEISUNG.includes('Modelltipp'), d.bild.an, e.bild.an, V.lese(V.ANWEISUNG.slice(V.ANWEISUNG.indexOf('```json'))).bild.an]; }""")
         self.assertEqual(r, [{'an': False, 'aussehen': 'woman, black wheelchair', 'hinweise': ''}, 'woman, pink wheelchair', '', 'bleibt', True, True, True, False])
         k = pg.evaluate("""async () => { const V = await import('/tools/companion/mod/vorlage.js'), m = await import('/tools/companion/mod/daten.js');
             const c = m.neu('figur', 'Test'); c.gedaechtnis.zusammenfassung = 'GEDAECHTNIS'; c.bild.aussehen = 'x';
@@ -1486,6 +1486,22 @@ class CompanionPageTests(unittest.TestCase):
         pg.evaluate("location.hash = '#figur1'"); pg.reload(); pg.wait_for_selector('#ad-pin')                           # Neuladen sperrt wieder (Adresse nennt die Person)
         pg.fill('#ad-pin', '4711'); pg.press('#ad-pin', 'Enter'); pg.wait_for_selector('#ad-pin-weg')
         pg.click('#ad-pin-weg'); pg.click('#ad-pin-weg'); pg.wait_for_selector('text=PIN removed')
+        self.check(ctx)
+
+
+    def test_default_model_for_new_people(self):
+        ctx, pg = self.page('/tools/companion/admin.html#figur1')
+        pg.wait_for_selector('.cp-leiste')
+        pg.click('[data-reiter="tModell"]'); pg.wait_for_selector('#ad-std-setzen')
+        self.assertTrue(pg.is_disabled('#ad-std-setzen'))                      # ohne Modell nichts zu übernehmen
+        pg.evaluate("async () => { const m = await import('/tools/companion/mod/daten.js'); await m.aendern((d) => { const c = m.finde(d, 'figur1'); c.modell = 'deepseek/test-modell'; c.zdr = false; }); }")
+        pg.reload(); pg.wait_for_selector('[data-reiter="tModell"]'); pg.click('[data-reiter="tModell"]')
+        pg.click('#ad-std-setzen'); pg.wait_for_selector('text=deepseek/test-modell')
+        pg.click('#ad-neu'); pg.wait_for_selector('#ad-reiter')
+        r = pg.evaluate("async () => { const m = await import('/tools/companion/mod/daten.js'); const d = m.lesen(), c = m.finde(d, d.aktiv); return [c.modell, c.zdr]; }")
+        self.assertEqual(r, ['deepseek/test-modell', False])
+        k = pg.evaluate("async () => { const m = await import('/tools/companion/mod/daten.js'); const d = { standard: { modell: 'x/y', zdr: true } }; const a = m.neu('figur', 'A'), b = m.neu('figur', 'B'); b.modell = 'eigen'; m.standardAnwenden(d, a); m.standardAnwenden(d, b); const o = m.neu('figur', 'O'); m.standardAnwenden({}, o); return [a.modell, b.modell, o.modell]; }")
+        self.assertEqual(k, ['x/y', 'eigen', ''])
         self.check(ctx)
 
 

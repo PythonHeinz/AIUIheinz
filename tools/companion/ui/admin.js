@@ -107,7 +107,7 @@ const SEITEN = {
     tVerh: (c) => M.SCHALTER.filter((k) => !(c.id === M.ICH && k === 'erfinden')).map((k) => schalter(c, 'schalter.' + k, t(k)) + (k === 'bleibt' || k === 'merkt' || k === 'termine' || k === 'meldet' ? '<small class="help">' + t(k + 'H') + '</small>' : '')).join('') + '<small class="help">' + t('satzH') + '</small>' +
         ['wesen', 'verhalten', 'eigen'].map((g) => '<h3 class="caps">' + t(g === 'wesen' ? 'gWesen' : g === 'verhalten' ? 'gVerhalten' : 'gEigen') + '</h3>' + c.regler.map((r, i) => (r.gruppe === g ? regler(c, r, i) : '')).join('')).join('') +
         '<label class="fld">' + t('reglerName') + '<input class="inp" id="ad-regler-name" autocomplete="off"></label>' + plus('regler', t('reglerNeu')),
-    tModell: (c) => zeile(c, 'modell', t('modellHand')) + schalter(c, 'zdr', t('zdr')) + '<small class="help">' + t('zdrH') + '</small>' + temperaturRegler(c) + wahl(c, 'nachdenken', t('denken'), [['', t('denkenStd')], ['aus', t('denkenAus')]]) + '<small class="help">' + t('denkenH') + '</small>' + zeile(c, 'stimme', t('stimme'), t('stimmeH'))
+    tModell: (c) => zeile(c, 'modell', t('modellHand')) + schalter(c, 'zdr', t('zdr')) + '<small class="help">' + t('zdrH') + '</small>' + standardBlock(c) + temperaturRegler(c) + wahl(c, 'nachdenken', t('denken'), [['', t('denkenStd')], ['aus', t('denkenAus')]]) + '<small class="help">' + t('denkenH') + '</small>' + zeile(c, 'stimme', t('stimme'), t('stimmeH'))
     ,tBild: (c) => '<div class="notice"><span>' + t('bildH') + '</span></div>' + schalter(c, 'bild.an', t('bildAn')) + '<small class="help">' + t('bildAnH') + '</small>' +
         wahl(c, 'bild.anbieter', t('bildAnb'), [['openrouter', 'OpenRouter'], ['wavespeed', 'WaveSpeed']]) + '<small class="help">' + t('bildAnbH') + '</small>' +
         (BP.anbieter(c) === 'wavespeed' ? wahl(c, 'bild.bildmodell', t('bildBM'), BP.BILDMODELLE.map((v) => [v, v.toUpperCase()])) + '<small class="help">' + t('bildBMH') + (!P.onlineAllowed() || !P.getKey('wavespeed') ? ' ' + t('bildWsKein') : '') + '</small>' + '<details class="cp-ersatz"' + (bildStand || bildModelle.length ? ' open' : '') + '><summary>' + t('bildErsatzKopf') + '</summary>' + bildWahl(c, 'bildErsatzModell', 'bildErsatzH') + '</details>' : bildWahl(c, 'bildModell', 'bildModellH')) +
@@ -140,6 +140,11 @@ function speicherInfo() {
         const i = HeinzStore.info(), d = M.lesen(), c = d && id ? M.finde(d, id) : null, kb = d ? Math.round(JSON.stringify(d).length / 1024) : 0;
         return [i.backend, 'Kopie ' + i.sicherung, kb + ' KB', c ? c.id + ' limit ' + (c.bild && c.bild.limit) : '', i.problems.length ? 'Probleme: ' + i.problems.map((p) => p.code + ' ' + p.key).join(', ') : ''].filter(Boolean).join(' · ');
     } catch (e) { return String(e && e.message || e); }
+}
+function standardBlock(c) {
+    const st = M.lesen().standard;
+    return '<div class="notice"><span><b>' + esc(t('stdTitel')) + '</b><br><small>' + esc(t('stdH')) + '</small><br>' + (st && st.modell ? '<small>' + esc(t('stdAktuell')) + ' <b>' + esc(st.modell) + '</b> · ' + esc(t(st.zdr === false ? 'ohneZdrKurz' : 'zdrAnK')) + '</small><br>' : '') +
+        '<button type="button" class="pill" id="ad-std-setzen"' + (c.modell ? '' : ' disabled') + '>' + esc(t('stdSetzen')) + '</button>' + (st && st.modell ? ' <button type="button" class="pill" id="ad-std-weg">' + esc(t('stdWeg')) + '</button>' : '') + '</span></div>';
 }
 function pinBlock() {
     const hat = !!M.lesen().archivPin;
@@ -238,7 +243,9 @@ document.querySelector('.cp').addEventListener('click', async (e) => {
         catch (er) { bildStand = t('bgListeFehler', { e: er.message }); }
         male();
     }
-    else if (b.id === 'ad-neu') { const c = M.neu('figur', 'Companion'); await M.aendern((d) => { d.liste.push(c); d.aktiv = c.id; }); id = c.id; reiter = 'tPers'; history.replaceState(null, '', '#' + id); male(); }
+    else if (b.id === 'ad-std-setzen') { const c = person(); await M.aendern((d) => { d.standard = { modell: c.modell, zdr: c.zdr !== false }; }); male(); }
+    else if (b.id === 'ad-std-weg') { await M.aendern((d) => { delete d.standard; }); male(); }
+    else if (b.id === 'ad-neu') { const c = M.neu('figur', 'Companion'); await M.aendern((d) => { M.standardAnwenden(d, c); d.liste.push(c); d.aktiv = c.id; }); id = c.id; reiter = 'tPers'; history.replaceState(null, '', '#' + id); male(); }
     else if (b.id === 'ad-anweisung') { await Heinz.copy(V.ANWEISUNG); b.textContent = t('einfKopiert'); }
     else if (b.id === 'ad-ausgeben-kurz') { const s = V.ausgeben(person(), true); await Heinz.copy(s); b.textContent = t('ausKopiert', { n: s.length }); }
     else if (b.id === 'ad-ausgeben') { const s = V.ausgeben(person()); await Heinz.copy(s); b.textContent = t('ausKopiert', { n: s.length }); }

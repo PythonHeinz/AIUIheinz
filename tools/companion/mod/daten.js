@@ -34,6 +34,13 @@ export function neu(typ, name) {
     };
 }
 
+/* Standard für neue Personen (d.standard = { modell, zdr }): eine neue Person ohne eigenes Modell startet damit und ist sofort sendefähig.
+ * Ein Modell, das die Person schon hat, bleibt unberührt. Ohne gespeicherten Standard ändert sich nichts. */
+export function standardAnwenden(d, c) {
+    if (d && d.standard && d.standard.modell && !c.modell) { c.modell = d.standard.modell; c.zdr = d.standard.zdr !== false; }
+    return c;
+}
+
 /* PIN fürs Archiv im Admin-Board: nur ein Sichtschutz. Gespeichert wird ein Prüfwert mit Salz (d.archivPin), nie die Ziffern; ohne Webcrypto,
  * damit es auch über http im Heimnetz geht. Vier Ziffern lassen sich mit Werkzeugen immer erraten: es hält Gäste aus dem Archiv, verschlüsselt nichts. */
 export const pinGueltig = (p) => /^\d{4}$/.test(String(p));
