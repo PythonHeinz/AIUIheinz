@@ -2732,3 +2732,8 @@ Nachtrag 16.12.2026 (Handytest Bild 3): Der Prompt steht nicht mehr unter dem Bi
 - Suchblätter „Figur hinzufügen“ und Modellwahl: Schließen jetzt als ×-Icon (`.sz-ed-x`), Modellblatt OLED.
 - Fundament (mit Freigabe): `lib/core.css` `header .ib` (Hub-Pfeil) als 38-px-Outline-Icon-Knopf mit `--bg`; wirkt in allen Werkzeugen.
 - Nur simuliert getestet (Playwright, 426 px, dunkel und hell).
+
+### 18.12.2026 – AIUIheinz-Szenenwerkstatt: Symbole mittig
+- Export-Symbol sass 6 px rechts der Mitte (fremdes Button-Padding 8/13 px in `#sz-haupt .sz-kik`): Padding 0 erzwungen, außer beim Bestätigungstext.
+- Hub-Pfeil in der Kopfzeile (`lib/core.js`) ist jetzt ein SVG statt des Textzeichens ←, dadurch mittig im Knopf (wirkt in allen Werkzeugen).
+- Nur simuliert getestet (Mittelpunkt-Messung im Browser: Knopf 396, Symbol 396).
