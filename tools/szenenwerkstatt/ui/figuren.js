@@ -51,7 +51,7 @@ function stufen(f, r, i) {
         '<button class="pill sz-klein" type="button" data-alle="' + i + '" aria-expanded="' + offen + '">' + t(offen ? 'stufenZu' : 'stufenAlle') + '</button>';
 }
 /* Figur als Text (JSON), wie im Companion: Anweisung kopieren, Antwort einfügen, Figur kopieren. */
-const alsText = () => '<small class="help">' + t('einfH') + '</small><div class="sz-reihe"><button class="pill sz-klein" type="button" id="sz-anweisung">' + t('einfKopie') + '</button> <button class="pill sz-klein" type="button" id="sz-ausgeben">' + t('ausKopie') + '</button></div>' +
+const alsText = (szene) => '<small class="help">' + t(szene ? 'aussenH' : 'einfH') + '</small><div class="sz-reihe"><button class="pill sz-klein" type="button" id="sz-anweisung">' + t('einfKopie') + '</button>' + (szene ? '' : ' <button class="pill sz-klein" type="button" id="sz-ausgeben">' + t('ausKopie') + '</button>') + '</div>' +
     '<textarea class="inp sz-json" rows="3" id="sz-json" aria-label="' + t('einfFeld') + '" placeholder="' + t('einfFeld') + '"></textarea><div class="sz-reihe"><button class="pill sz-klein" type="button" id="sz-ablage">' + t('einfAblage') + '</button> <button class="pill sz-klein sz-ok" type="button" id="sz-uebernehmen">' + t('einfOk') + '</button></div><small class="help" id="sz-einf-stand"></small>';
 const jsonKnopf = () => '<button class="pill sz-klein sz-jsonknopf" type="button" id="sz-jsonauf"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4H5v16h3M16 4h3v16h-3"/></svg> ' + t('jsonT') + '</button>';
 // neuer Text im Einfügefeld: alte Meldung und angefangene Bestätigung zurücksetzen
@@ -214,6 +214,7 @@ const klickAlle = async (e) => {
     const o = ort();
     if (b.dataset.edit) oeffnen(b.dataset.edit, b.dataset.label);
     else if (b.dataset.modell) Mo.oeffne(b);
+    else if (b.id === 'sz-aussenauf') Z.exBlatt(t('aussen'), alsText(true), false, true);
     else if (b.id === 'sz-jsonauf') Z.exBlatt(t('jsonT'), alsText(), false, true);
     else if (b.id === 'sz-modell-reset') { await schreiben((d) => { M.finde(d, o.id).modell = ''; }); nachziehen(); }
     else if (b.id === 'sz-menue') Bl.oeffneMenue(b, o.id);

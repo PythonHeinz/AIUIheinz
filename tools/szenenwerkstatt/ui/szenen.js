@@ -152,7 +152,7 @@ export function stueckSeite(d, st) {
     const einstiege = fassung.length && fassung[0].wege.length > 1 ? '<div class="sz-einstiege" role="group" aria-label="' + esc(t('einstiege')) + '">' + fassung[0].wege.map((w) => '<button type="button" class="' + (w.an ? 'an' : '') + '" aria-pressed="' + w.an + '" data-wahl="" data-nach="' + esc(w.id) + '">' + esc(w.b) + '</button>').join('') + '</div>' : '';
     return pfadHtml(fassung) + '<h3 class="caps">' + t('besetzung') + '</h3><div class="sz-besetzung">' + st.besetzung.map((id) => '<span class="sz-rolle" data-rolle="' + esc(id) + '" style="--mc:' + M.farbe(d, id) + '"><a href="#figur/' + esc(id) + '">' + esc(M.finde(d, id).name) + '</a></span>').join('') +
         (d.figuren.length ? '<button class="sz-rolle sz-pluschip" type="button" id="sz-aufnehmen" aria-label="' + esc(t('aufnehmen')) + '" title="' + esc(t('aufnehmen')) + '">+</button>' : '') + '</div>' +
-        '<div class="sz-szenenkopf"><h3 class="caps">' + t('tSzenen') + '</h3><span class="sz-kopfrechts">' + einstiege + '<button class="sz-rolle sz-pluschip" type="button" id="sz-szene-neu" aria-label="' + esc(t('szeneNeu')) + '" title="' + esc(t('szeneNeu')) + '"' + (genug ? '' : ' disabled') + '>+</button></span></div>' + (hier.length ? '<small class="help">' + t('fassungH') + '</small>' : '') + '<div class="sz-kette">' + (baum || '<p class="help">' + t('stueckLeer') + '</p>') + '</div>' + (genug ? '' : '<p class="help">' + t('zweiFiguren') + '</p>') +
+        '<div class="sz-szenenkopf"><span class="sz-kopflinks"><h3 class="caps">' + t('tSzenen') + '</h3><button class="sz-szenepill" type="button" id="sz-szene-neu" aria-label="' + esc(t('szeneNeu')) + '" title="' + esc(t('szeneNeu')) + '"' + (genug ? '' : ' disabled') + '>+ ' + t('szeneKurz') + '</button></span><span class="sz-kopfrechts">' + einstiege + '</span></div>' + (hier.length ? '<small class="help">' + t('fassungH') + '</small>' : '') + '<div class="sz-kette">' + (baum || '<p class="help">' + t('stueckLeer') + '</p>') + '</div>' + (genug ? '' : '<p class="help">' + t('zweiFiguren') + '</p>') +
         tarnHtml(d, st);
 }
 
@@ -208,8 +208,7 @@ function folgtAuf(d, s) {
     return wahlFeld(t('folgtAuf'), 'eltern', s.eltern || '', moeglich.map((x) => [x.id, nr.get(x.id).nr + ' · ' + titel(d, x)]), '<option value="">' + t('neuerAnfang') + '</option>') + '<small class="help">' + t('folgtAufH') + '</small>';
 }
 /* Anweisung für ein anderes Modell und das Feld für dessen Antwort; die Knöpfe bedient figuren.js wie im Figurenblatt */
-const vonAussen = () => '<details class="sz-auf"><summary>' + t('aussen') + ' ▾</summary><small class="help">' + t('aussenH') + '</small><button class="pill sz-klein" type="button" id="sz-anweisung">' + t('einfKopie') + '</button>' +
-    '<textarea class="inp sz-json" rows="2" id="sz-json" aria-label="' + t('einfFeld') + '" placeholder="' + t('einfFeld') + '"></textarea><button class="pill sz-klein" type="button" id="sz-ablage">' + t('einfAblage') + '</button> <button class="pill sz-klein" type="button" id="sz-uebernehmen">' + t('einfOk') + '</button><small class="help" id="sz-einf-stand"></small></details>';
+const vonAussen = () => '<button class="pill sz-klein sz-jsonknopf sz-aussenknopf" type="button" id="sz-aussenauf"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4H5v16h3M16 4h3v16h-3"/></svg> ' + t('aussen') + '</button>';
 export function vorbereiten(d, s) {
     const laenge = ['', 'kurz', 'mittel', 'lang'];
     return wegzeile(d, s) + figurChips(d, s) + ui.lese(s, 'titel', t('titelSzene')) + ui.lese(s, 'lage', t('lage'), t('lageH')) +

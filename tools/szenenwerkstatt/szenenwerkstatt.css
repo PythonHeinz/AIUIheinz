@@ -544,3 +544,19 @@ select.sel[hidden] { display: none !important; }
 body > header, #hdr > header, header { background: var(--bg) !important; }
 .lang-btn { background: var(--bg) !important; border: 1px solid var(--edge, var(--line)) !important; }
 .lang-btn span.active { background: transparent !important; color: var(--pri) !important; border: 1px solid var(--pri); box-shadow: 0 0 8px color-mix(in srgb, var(--pri) 45%, transparent); padding: 6px 8px; }
+/* + Szene als eigener Pill, Szenen-Vorbereitung OLED (18.12.2026) */
+.sz-szenenkopf { flex-wrap: wrap; row-gap: 8px; }
+.sz-kopflinks { display: inline-flex; align-items: center; gap: 14px; }
+.sz-szenepill { height: 34px; padding: 0 14px; border-radius: 999px; background: var(--bg); color: var(--txt); border: 1px solid color-mix(in srgb, var(--txt) 28%, transparent); font: inherit; font-size: .85rem; font-weight: 700; cursor: pointer; }
+.sz-szenepill:active, .sz-szenepill:focus-visible { border-color: var(--pri); box-shadow: 0 0 8px color-mix(in srgb, var(--pri) 45%, transparent); outline: 0; }
+.sz-szenepill:disabled { opacity: .4; }
+.sz-aussenknopf { margin-top: 12px; width: 100%; justify-content: center; min-height: 46px; background: var(--bg); }
+.sz .sz-wahlknopf, .sz .sz-leise-karte { background: var(--bg); border: 1px solid var(--edge, var(--line)); }
+.sz-seg { background: var(--bg); border: 1px solid var(--edge, var(--line)); }
+.sz-seg button { background: transparent; }
+.sz-seg button[aria-pressed="true"] { background: color-mix(in srgb, var(--pri) 10%, var(--bg)); color: var(--pri); box-shadow: inset 0 0 0 1px var(--pri), 0 0 8px color-mix(in srgb, var(--pri) 40%, transparent); border-radius: 12px; }
+.sz-startleiste .sz-voll, .sz-startleiste a.acc { background: color-mix(in srgb, var(--pri) 12%, var(--bg)); border: 1px solid var(--pri); color: var(--pri); box-shadow: 0 0 10px color-mix(in srgb, var(--pri) 45%, transparent); }
+#sz-laenge-hilfe { display: block; margin-bottom: 24px; }
+.sz:has(.sz-startleiste) { padding-bottom: 110px; }
+.sz-kopflinks > * { margin: 0 !important; align-self: center; }
+.sz-kopflinks h3 { line-height: 34px; }

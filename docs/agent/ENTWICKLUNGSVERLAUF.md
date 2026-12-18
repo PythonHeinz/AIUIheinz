@@ -2716,3 +2716,8 @@ Nachtrag 16.12.2026 (Handytest Bild 3): Der Prompt steht nicht mehr unter dem Bi
 - Alle +-Knöpfe neutral (OLED, 1px-Outline), Höhen angeglichen (Suchzeile 40, Besetzung 36, Szenen-Kopf 34); Geschlechtsfilter rund 40×40 nur mit Symbol; Filter-Select wie Gruppen-Knopf; Weiche: inaktiver Chip deckend.
 - Letzte Grauflächen auf --bg: Kopfleiste und EN/DE-Schalter (nur im CSS dieses Werkzeugs, lib/ unverändert; aktives DE als Outline/Glow), Switch-Bahn aus, Sicherungsdatei-Knopf.
 - Nur simuliert getestet (Playwright, 426 px, helles Theme); dunkles Theme nicht geprüft.
+
+### 18.12.2026 – AIUIheinz-Szenenwerkstatt: „+ Szene“ und Szenen-Vorbereitung OLED
+- „+ Szene“ jetzt eigener Pill neben SZENEN, getrennt von den Einstiegs-Chips; Vorbereitungsseite: Karten, Wahlknopf, Beitragslänge-Segment (aktiv Outline + Glow) und „Dialog öffnen“ im OLED-Outline-Stil.
+- „Mit anderem Modell ausfüllen“ ist ein Knopf `#sz-aussenauf`, der ein Bottom-Sheet öffnet (Anweisung kopieren, einfügen, Übernehmen; gleiche Handler wie das Figurenblatt). Neuer i18n-Schlüssel szeneKurz.
+- Nur simuliert getestet (Playwright, 426 px, helles Theme).
