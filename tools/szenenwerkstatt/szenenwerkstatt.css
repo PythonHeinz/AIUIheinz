@@ -301,7 +301,7 @@ select.sel[hidden] { display: none !important; }
 #sz-haupt .sz-kopftitel { text-align: left; font-size: .92rem; color: var(--txt); }
 
 /* Szenenkette dauerhaft sichtbar, Vorbereitung gestrafft (18.12.2026) */
-.sz-weg { position: sticky; top: 105px; z-index: 8; flex-wrap: nowrap; overflow-x: auto; margin: 0 -12px 6px; padding: 6px 12px; background: var(--bg); border-bottom: 1px solid var(--line); white-space: nowrap; scrollbar-width: none; }
+.sz-weg { position: sticky; top: calc(var(--sz-kopf, 105px) - 1px); z-index: 8; flex-wrap: nowrap; overflow-x: auto; margin: 0 -12px 6px; padding: 6px 12px; background: var(--bg); border-bottom: 1px solid var(--line); white-space: nowrap; scrollbar-width: none; }
 .sz-weg::-webkit-scrollbar { display: none; }
 .sz-weg a { border-color: var(--line); flex: none; }
 .sz-weg > * { flex: none; }
@@ -337,7 +337,7 @@ select.sel[hidden] { display: none !important; }
 .sz-rund.an { border-color: var(--pri); color: var(--pri); background: color-mix(in srgb, var(--pri) 14%, transparent); box-shadow: 0 0 8px color-mix(in srgb, var(--pri) 45%, transparent); width: auto; padding: 0 12px; }
 .sz-rund small { margin-left: 4px; font-size: .72rem; }
 .sz-figur .sz-kappe { background: color-mix(in srgb, var(--mc) 18%, transparent); border: 1px solid color-mix(in srgb, var(--mc) 55%, transparent); color: var(--mc); }
-.sz-reiter-fig { position: sticky; top: 105px; z-index: 8; margin: 0 -12px 8px; padding: 6px 12px; background: var(--bg); border-bottom: 1px solid var(--line); }
+.sz-reiter-fig { position: sticky; top: calc(var(--sz-kopf, 105px) - 1px); z-index: 8; margin: 0 -12px 8px; padding: 6px 12px; background: var(--bg); border-bottom: 1px solid var(--line); }
 .sz-reiter-fig button[aria-selected="true"] { background: color-mix(in srgb, var(--mc) 14%, transparent); border: 1px solid var(--mc); color: var(--mc); box-shadow: 0 0 8px color-mix(in srgb, var(--mc) 45%, transparent); }
 .sz-chipreihe { display: flex; gap: 8px; margin-top: 8px; }
 .sz-chipreihe .sz-gruppenfeld { flex: 1 1 0; min-width: 0; }
@@ -423,7 +423,7 @@ select.sel[hidden] { display: none !important; }
 #sz-haupt .sz-kik { width: 36px; height: 36px; border-radius: 10px; background: var(--bg); border: 1px solid var(--line); color: var(--txt); }
 #sz-haupt .sz-wer.sz-kopftitel { text-align: left; font-size: .95rem; color: var(--txt); }
 #sz-haupt .sz-punkte { margin-left: auto; font-size: 1.1rem; }
-.sz-pfad { position: sticky; top: 105px; z-index: 8; display: flex; align-items: center; gap: 6px; margin: 0 -12px 8px; padding: 6px 12px; overflow-x: auto; white-space: nowrap; scrollbar-width: none; background: var(--bg); border-bottom: 1px solid var(--line); }
+.sz-pfad { position: sticky; top: calc(var(--sz-kopf, 105px) - 1px); z-index: 8; display: flex; align-items: center; gap: 6px; margin: 0 -12px 8px; padding: 6px 12px; overflow-x: auto; white-space: nowrap; scrollbar-width: none; background: var(--bg); border-bottom: 1px solid var(--line); }
 .sz-pfad::-webkit-scrollbar { display: none; }
 .sz-pfad span { color: var(--muted); }
 .sz-pfad .sz-pf { flex: none; min-width: 30px; padding: 4px 9px; text-align: center; font-size: .85rem; color: var(--sub); text-decoration: none; border: 1px solid var(--line); border-radius: 999px; }
@@ -481,3 +481,15 @@ select.sel[hidden] { display: none !important; }
 .sz-edblatt.gross .sz-mfeld { height: 90%; max-height: 90%; }
 .sz-edblatt.gross textarea.inp { flex: 1 1 auto; max-height: none; min-height: 0; field-sizing: fixed; resize: none; }
 #sz-einf-stand { display: block; min-height: 2.8em; margin-top: 8px; }
+/* Szenenmodus-Korrekturen (18.12.2026) */
+.sz-kopfrechts { display: inline-flex; align-items: center; gap: 8px; }
+.sz-szenenkopf .sz-pluschip { margin: 0; min-width: 36px; min-height: 34px; padding: 0; justify-content: center; display: inline-flex; align-items: center; border: 1px solid var(--pri); color: var(--pri); background: color-mix(in srgb, var(--pri) 10%, transparent); box-shadow: 0 0 8px color-mix(in srgb, var(--pri) 40%, transparent); border-radius: 999px; font: inherit; font-size: 1.2rem; cursor: pointer; }
+.sz-szenenkopf .sz-pluschip:disabled { opacity: .4; box-shadow: none; }
+#sz-mn { background: var(--bg); border: 1px solid var(--edge, var(--line)); box-shadow: 0 8px 24px var(--scrim), 0 0 0 1px color-mix(in srgb, var(--pri) 10%, transparent); }
+#sz-mn button { border: 1px solid transparent; }
+#sz-mn button[data-sicher] { border-color: var(--red); color: var(--red); box-shadow: 0 0 8px color-mix(in srgb, var(--red) 45%, transparent); font-weight: 600; }
+#sz-haupt:not(.sz-register) { background: var(--bg); box-shadow: 0 -12px 0 var(--bg); }
+.sz-pfad, .sz-weg, .sz-reiter-fig { background: var(--bg); }
+.sz-blatt .sz-mfeld { background: var(--bg); border-color: var(--edge, var(--line)); }
+.sz-blatt .inp, .sz-blatt textarea, .sz-blatt .sz-eintrag, .sz-blatt .sz-lese, .sz-blatt select.sel { background: var(--bg); border: 1px solid var(--edge, var(--line)); border-radius: 14px; }
+.sz-blatt .sz-ed-kopf .sz-ed-x, .sz-blatt #sz-exzu { flex: none; width: 40px; min-height: 40px; padding: 0; display: inline-flex; align-items: center; justify-content: center; background: transparent; border: 1px solid var(--edge, var(--line)); margin-left: auto; }

@@ -120,6 +120,7 @@ function male() {
     }
     if (['stuecke', 'figuren', 'modelle', 'einstellungen'].includes(o.seite)) $('sz-inhalt').dataset.reg = o.seite; else delete $('sz-inhalt').dataset.reg;
     const an = document.querySelector('.sz-chipleiste .an'); if (an) { const l = an.parentElement; l.scrollLeft = Math.max(0, an.offsetLeft - l.clientWidth / 2 + an.offsetWidth / 2); }
+    document.documentElement.style.setProperty('--sz-kopf', (56 + $('sz-haupt').offsetHeight) + 'px');
     Heinz.syncRanges($('sz-inhalt'));
 }
 /* neu zeichnen, ohne die Scrollposition zu verlieren */

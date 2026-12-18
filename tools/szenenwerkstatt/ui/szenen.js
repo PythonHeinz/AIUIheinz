@@ -152,8 +152,8 @@ export function stueckSeite(d, st) {
     const einstiege = fassung.length && fassung[0].wege.length > 1 ? '<div class="sz-einstiege" role="group" aria-label="' + esc(t('einstiege')) + '">' + fassung[0].wege.map((w) => '<button type="button" class="' + (w.an ? 'an' : '') + '" aria-pressed="' + w.an + '" data-wahl="" data-nach="' + esc(w.id) + '">' + esc(w.b) + '</button>').join('') + '</div>' : '';
     return pfadHtml(fassung) + '<h3 class="caps">' + t('besetzung') + '</h3><div class="sz-besetzung">' + st.besetzung.map((id) => '<span class="sz-rolle" data-rolle="' + esc(id) + '" style="--mc:' + M.farbe(d, id) + '"><a href="#figur/' + esc(id) + '">' + esc(M.finde(d, id).name) + '</a></span>').join('') +
         (d.figuren.length ? '<button class="sz-rolle sz-pluschip" type="button" id="sz-aufnehmen" aria-label="' + esc(t('aufnehmen')) + '" title="' + esc(t('aufnehmen')) + '">+</button>' : '') + '</div>' +
-        '<div class="sz-szenenkopf"><h3 class="caps">' + t('tSzenen') + '</h3>' + einstiege + '</div>' + (hier.length ? '<small class="help">' + t('fassungH') + '</small>' : '') + '<div class="sz-kette">' + (baum || '<p class="help">' + t('stueckLeer') + '</p>') + '</div>' + (genug ? '' : '<p class="help">' + t('zweiFiguren') + '</p>') +
-        '<button class="pill sz-plus" type="button" id="sz-szene-neu"' + (genug ? '' : ' disabled') + '><svg class="i"><use href="/lib/icons.svg#i-plus"/></svg>' + t('szeneNeu') + '</button>' + tarnHtml(d, st);
+        '<div class="sz-szenenkopf"><h3 class="caps">' + t('tSzenen') + '</h3><span class="sz-kopfrechts">' + einstiege + '<button class="sz-rolle sz-pluschip" type="button" id="sz-szene-neu" aria-label="' + esc(t('szeneNeu')) + '" title="' + esc(t('szeneNeu')) + '"' + (genug ? '' : ' disabled') + '>+</button></span></div>' + (hier.length ? '<small class="help">' + t('fassungH') + '</small>' : '') + '<div class="sz-kette">' + (baum || '<p class="help">' + t('stueckLeer') + '</p>') + '</div>' + (genug ? '' : '<p class="help">' + t('zweiFiguren') + '</p>') +
+        tarnHtml(d, st);
 }
 
 /* Folgen unter dem Dialog: alles antippbar zum Korrigieren; jeder Vorschlag wird eine eigene Fortsetzung. */
@@ -276,7 +276,7 @@ function empfaenger(d, s) {
 /* Regieblatt von unten: Empfänger, Text, „Setzen“ / „Setzen & los“; der Entwurf bleibt beim Schließen erhalten */
 export function regieAuf(id) {
     const d = M.lesen(), s = holeSzene(d, id);
-    $('sz-extitel').textContent = t('regie'); $('sz-exzu').textContent = t('schliessen');
+    $('sz-extitel').textContent = t('regie'); $('sz-exzu').setAttribute('aria-label', t('schliessen'));
     $('sz-exinhalt').innerHTML = empfaenger(d, s) + '<textarea class="inp sz-rtext sz-auto" id="sz-rtext" rows="3" aria-label="' + t('regie') + '" placeholder="' + esc(t('regieFeld')) + '"></textarea>' +
         '<div class="sz-zeile"><button class="pill sz-glow" type="button" id="sz-regie-ok">' + t('setzen') + '</button><button class="pill acc sz-glow" type="button" id="sz-regie-los">' + t('setzenLos') + '</button></div>';
     const tx = $('sz-rtext'); tx.value = entwurf;
@@ -313,7 +313,7 @@ window.addEventListener('scroll', () => {
 let wegTab = 0, rundenMenue = false, blattNachziehen = false;      // welcher Weg (A/B) im Abschluss gezeigt wird
 export function exportAuf(id) {
     const d = M.lesen(), s = holeSzene(d, id);
-    $('sz-extitel').textContent = t('exportT'); $('sz-exzu').textContent = t('schliessen');
+    $('sz-extitel').textContent = t('exportT'); $('sz-exzu').setAttribute('aria-label', t('schliessen'));
     $('sz-exblatt').classList.add('kompakt'); $('sz-exinhalt').innerHTML = exportHtml(d, s); $('sz-exblatt').hidden = false; history.pushState({ ex: 1 }, '');
 }
 export const exportZu = () => {
@@ -325,7 +325,7 @@ export function autoHoehe(el) { el.style.height = 'auto'; el.style.height = el.s
 export const exBlatt = (...a) => blattAuf(...a);
 function blattAuf(titelText, html, nachziehen, kompakt) {
     $('sz-exblatt').classList.toggle('kompakt', !!kompakt);
-    $('sz-extitel').textContent = titelText; $('sz-exzu').textContent = t('schliessen');
+    $('sz-extitel').textContent = titelText; $('sz-exzu').setAttribute('aria-label', t('schliessen'));
     $('sz-exinhalt').innerHTML = html; $('sz-exblatt').hidden = false; history.pushState({ ex: 1 }, '');
     blattNachziehen = !!nachziehen; document.querySelectorAll('#sz-exinhalt .sz-auto').forEach(autoHoehe);
 }
@@ -464,7 +464,7 @@ export async function klick(b, o, e) {
     else if (b.dataset.laenge !== undefined) { const sel = document.querySelector('select[data-pfad="laenge"]'); sel.value = b.dataset.laenge; sel.dispatchEvent(new Event('change', { bubbles: true })); }
     else if (b.dataset.blatt) {      // Auswahlblatt: Optionen des versteckten select als Liste
         const sel = document.querySelector('select[data-pfad="' + b.dataset.blatt + '"]');
-        $('sz-extitel').textContent = sel.getAttribute('aria-label'); $('sz-exzu').textContent = t('schliessen');
+        $('sz-extitel').textContent = sel.getAttribute('aria-label'); $('sz-exzu').setAttribute('aria-label', t('schliessen'));
         $('sz-exinhalt').innerHTML = [...sel.options].map((o) => '<button type="button" class="sz-mein' + (o.selected ? ' an' : '') + '" data-opt="' + esc(o.value) + '" data-optpfad="' + esc(b.dataset.blatt) + '"><span><b>' + esc(o.textContent) + '</b></span>' + (o.selected ? '<em>✓</em>' : '') + '</button>').join('');
         $('sz-exblatt').hidden = false; history.pushState({ ex: 1 }, '');
     } else if (b.dataset.opt !== undefined) {
