@@ -351,3 +351,20 @@ select.sel[hidden] { display: none !important; }
 .sz-aktionen { margin-top: 28px; padding-top: 14px; border-top: 1px solid var(--line); }
 .sz-aktionen .sz-rot, #sz-loeschen { background: transparent; border: 1px solid var(--red); color: var(--red); }
 .sz-chipreihe .sz-gruppenfeld { flex-direction: column; align-items: stretch; gap: 4px; } .sz-chipreihe .sz-gruppenfeld span { font-size: .72rem; color: var(--sub); text-transform: uppercase; }
+
+/* Modelle und Einstellungen im Karten-/Outline-Stil (18.12.2026) */
+.sz-temp .sel { border: 1px solid var(--ol); border-radius: 999px; background: transparent; padding: 0 14px; min-height: 40px; }
+.sz-mkarte.sz-zdr.aktiv { border-color: var(--green); box-shadow: 0 0 8px color-mix(in srgb, var(--green) 35%, transparent); }
+.sz-segreihe { display: flex; gap: 8px; margin-top: 10px; }
+.sz-segr { position: relative; flex: 1 1 0; display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 10px; text-align: center; font-weight: 600; font-size: .9rem; border: 1px solid var(--ol); border-radius: 999px; background: transparent; cursor: pointer; }
+.sz-segr input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.sz-segr.an, .sz-segr:has(input:checked) { border-color: var(--pri); color: var(--pri); background: color-mix(in srgb, var(--pri) 14%, transparent); box-shadow: 0 0 8px color-mix(in srgb, var(--pri) 40%, transparent); }
+.sz-mkarte .sz-voll { display: flex; width: 100%; justify-content: center; margin-top: 12px; }
+.sz-upload { position: relative; display: flex; width: 100%; box-sizing: border-box; justify-content: center; align-items: center; gap: 8px; min-height: 48px; margin-top: 10px; border: 1px solid var(--pri); color: var(--pri); background: color-mix(in srgb, var(--pri) 10%, transparent); cursor: pointer; }
+.sz-upload input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.sz-zaehler { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.sz-zaehl { padding: 6px 12px; border: 1px solid var(--edge, var(--line)); border-radius: 999px; font-size: .85rem; color: var(--sub); }
+.sz-zaehl b { color: var(--txt); font-size: 1rem; }
+.sz .sz-segreihe .sz-segr { border: 1px solid var(--edge, var(--line)); background: transparent; }
+.sz .sz-segreihe .sz-segr:has(input:checked) { border-color: var(--pri); background: color-mix(in srgb, var(--pri) 14%, transparent); }
+.sz .sz-mkarte .sz-temp select.sel { border: 1px solid var(--edge, var(--line)); background: transparent; border-radius: 999px; }

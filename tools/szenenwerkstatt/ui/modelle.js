@@ -31,7 +31,7 @@ export function seite(d, bereit) {
         karte(t('modell'), info(t('standardInfo')), '<p class="help">' + t('standardU') + '</p>' + feld(e, 'modell', t('modell'), '') + temperatur(e, 'temperatur', t('vorgabe'), true)) +
         karte(t('erzaehlerK'), '', '<p class="help">' + t('erzaehlerU') + '</p>' + feld(e, 'erzaehler', t('erzaehlerK'), t('wieModell')) + temperatur(e, 'temperaturErzaehler', t('wieStandard'), false)) +
         karte(t('datenschutz'), info(t('zdrInfo')), '<div class="sz-schalter"><span><i class="sz-punkt' + (or && e.zdr ? ' an' : '') + '"></i>' + t('zdrL') + '</span><label class="sw"><input type="checkbox" aria-label="' + esc(t('zdrL')) + '" data-pfad="zdr"' + (e.zdr ? ' checked' : '') + '><i></i></label></div>' +
-            '<p class="help">' + t('zdrKurz') + '</p>' + (or ? '' : '<p class="help">' + t('zdrKein') + '</p>'), ' sz-zdr' + (or ? '' : ' matt'));
+            '<p class="help">' + t('zdrKurz') + '</p>' + (or ? '' : '<p class="help">' + t('zdrKein') + '</p>'), ' sz-zdr' + (or ? '' : ' matt') + (or && e.zdr ? ' aktiv' : ''));
 }
 
 /* ---------- Blatt ---------- */
