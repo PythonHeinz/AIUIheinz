@@ -651,10 +651,10 @@
    "werkzeug": "szenenwerkstatt",
    "file": "C44-szenenwerkstatt-skript-export.md",
    "typ": "aufgabe",
-   "titel_de": "Szenenwerkstatt: Skript kopieren, als Datei ausgeben, Namen tauschen und sichern",
-   "titel_en": "Scene workshop: copy the script, export, swap names and back up",
+   "titel_de": "Szenenwerkstatt: Skript kopieren, als Datei ausgeben, Namen tauschen, sichern und mit dem Tablet austauschen",
+   "titel_en": "Scene workshop: copy the script, export, swap names, back up and exchange with the tablet",
    "status": "beta",
-   "stand": "2026-12-18 (Version 1.1)",
+   "stand": "2026-12-19 (Version 1.2)",
    "pfad": "Hub › Werkzeuge › Szenenwerkstatt › Stücke"
   },
   {

@@ -3,10 +3,13 @@ import { t } from './i18n.js';
 import * as M from '../mod/daten.js';
 import * as S from '../mod/sicherung.js';
 import { fileName } from '../mod/text.js';
+import * as A from '../../../lib/shared/austausch.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => Heinz.esc(String(s === undefined || s === null ? '' : s));
-let auswahl = false, gewaehlt = new Set(), datei = null, meldung = '', einMeldung = '', H = null;
+let auswahl = false, gewaehlt = new Set(), datei = null, meldung = '', einMeldung = '', tauschMeldung = '', tauschQuelle = '', H = null;
+export const WERKZEUG = 'szenenwerkstatt';      // Kennung des Pakets im Austausch (lib/shared/austausch.js)
+const tauschFehler = (e) => t({ offline: 'tauschOffline', gesperrt: 'tauschGesperrt', zugross: 'tauschZuGross', format: 'tauschFormat' }[e && e.message] || 'tauschOffline');
 
 export function einrichten(helfer) { H = helfer; }
 const haken = (attr, an, text) => '<label class="sz-haken">' + '<input ' + attr + (an ? ' checked' : '') + '> ' + text + '</label>';
@@ -29,8 +32,10 @@ export function seite(d) {
     return kartei(t('sichT'), '<small class="help">' + t('sichH') + '</small><div class="sz-segreihe" role="radiogroup">' + segm('alles', !auswahl, t('sichAlles')) + segm('auswahl', auswahl, t('sichWahl')) + '</div>' +
         (auswahl ? '<div class="sz-wahlliste">' + (d.stuecke.map((s) => haken('type="checkbox" data-sichern="' + esc(s.id) + '"', gewaehlt.has(s.id), esc(s.name))).join('') || '<small class="help">' + t('stueckH') + '</small>') + '</div>' : '') +
         '<button class="pill sz-klein sz-voll" type="button" id="sz-sichern"' + (auswahl && !gewaehlt.size ? ' disabled' : '') + '>' + t('sichDatei') + '</button><small class="help" aria-live="polite">' + esc(meldung) + '</small>') +
-        kartei(t('einT'), '<small class="help">' + t('einH') + '</small><label class="pill sz-upload"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><path d="M5 20h14"/></svg> ' + t('dateiWahl') + '<input type="file" id="sz-sichdatei" aria-label="' + t('einT') + '"></label>' + vorschau(d) +
+        kartei(t('einT'), '<small class="help">' + t('einH') + '</small><label class="pill sz-upload"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><path d="M5 20h14"/></svg> ' + t('dateiWahl') + '<input type="file" id="sz-sichdatei" aria-label="' + t('einT') + '"></label>' + (tauschQuelle ? '' : vorschau(d)) +
         '<small class="help" aria-live="polite">' + esc(einMeldung) + '</small>') +
+        kartei(t('tauschT'), '<small class="help">' + t('tauschH') + '</small><button class="pill sz-klein sz-voll" type="button" id="sz-tausch-geben"' + (auswahl && !gewaehlt.size ? ' disabled' : '') + '>' + t('tauschGeben') + '</button><button class="pill sz-klein sz-voll" type="button" id="sz-tausch-holen">' + t('tauschHolen') + '</button>' +
+            (tauschQuelle ? '<div class="notice"><span>' + esc(tauschQuelle) + '</span></div>' : '') + (tauschQuelle ? vorschau(d) : '') + '<small class="help" aria-live="polite">' + esc(tauschMeldung) + '</small>') +
         kartei(t('hilfeKurz'), '<a class="pill sz-klein" href="#hilfe">' + t('hilfeT') + '</a>') +
         kartei(t('infoT'), '<div class="sz-zaehler">' + zaehler(d.stuecke.length, t('zStuecke')) + zaehler(d.szenen.length, t('zSzenen')) + zaehler(d.figuren.length, t('zFiguren')) + '</div><p class="help">' + t('infoOrt') + '</p>');
 }
@@ -45,10 +50,24 @@ export async function klick(b) {
         setTimeout(() => URL.revokeObjectURL(u), 8000);
         meldung = t('dateiDa', { f: name }); H.nachziehen(); return true;
     }
+    if (b.id === 'sz-tausch-geben') {
+        const d = M.lesen(), p = S.packen(d, auswahl ? [...gewaehlt] : null);
+        try { await A.bereitstellen(WERKZEUG, p); tauschMeldung = t('tauschDa', { z: zahlen({ stuecke: p.stuecke.length, szenen: p.szenen.length, figuren: p.figuren.length }) }); } catch (e) { tauschMeldung = tauschFehler(e); }
+        H.nachziehen(); return true;
+    }
+    if (b.id === 'sz-tausch-holen') {
+        datei = null; tauschQuelle = ''; tauschMeldung = '';
+        try {
+            const g = await A.geraet(), p = await A.hole(A.fremdesFach(g), WERKZEUG);
+            if (!p) tauschMeldung = t('tauschNichts');
+            else { datei = S.lese(JSON.stringify(p.inhalt)); tauschQuelle = t('tauschQuelle', { g: t('tauschG_' + p.geraet), d: p.datum.slice(0, 16).replace('T', ' ') }); }
+        } catch (e) { tauschMeldung = tauschFehler(e); }
+        H.nachziehen(); return true;
+    }
     if (b.dataset.ein && datei) {
         const d0 = datei, v = S.vergleiche(M.lesen(), d0), ersetzen = b.dataset.ein === 'ersetzen';
         if (ersetzen && !H.sicher(b, t('sichSicher'))) return true;
-        if (await H.schreiben((d) => { S.einspielen(d, d0, ersetzen); })) { datei = null; einMeldung = t(ersetzen ? 'sichFertigErsetzt' : 'sichFertig', { z: zahlen(v.neu) }); }
+        if (await H.schreiben((d) => { S.einspielen(d, d0, ersetzen); })) { datei = null; einMeldung = t(ersetzen ? 'sichFertigErsetzt' : 'sichFertig', { z: zahlen(v.neu) }); if (tauschQuelle) { tauschMeldung = einMeldung; einMeldung = ''; tauschQuelle = ''; } }
         H.nachziehen(); return true;
     }
     return false;
@@ -58,7 +77,7 @@ export async function eingabe(el) {
     if (el.name === 'sz-sich') { auswahl = el.value === 'auswahl'; meldung = ''; }
     else if (el.dataset.sichern) { if (el.checked) gewaehlt.add(el.dataset.sichern); else gewaehlt.delete(el.dataset.sichern); meldung = ''; }
     else if (el.id === 'sz-sichdatei') {
-        datei = null; einMeldung = '';
+        datei = null; einMeldung = ''; tauschQuelle = '';
         if (el.files[0]) try { datei = S.lese(await el.files[0].text()); } catch (e) { einMeldung = t('sichFalsch'); }
     }
     else return false;

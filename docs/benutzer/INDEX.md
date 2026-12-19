@@ -83,7 +83,7 @@ Einstieg für das Handbuch. Kapitel, die noch nicht geschrieben sind, stehen als
 | Romanfiguren und Stücke anlegen (Szenenwerkstatt) | C41 |
 | zwei Figuren einen Dialog führen lassen, Regie geben (Szenenwerkstatt) | C42 |
 | Szene beenden, Folgen lesen, Wege wählen (Szenenwerkstatt) | C43 |
-| Szenen als Skript, EPUB oder Word ausgeben, Namen tauschen, sichern (Szenenwerkstatt) | C44 |
+| Szenen als Skript, EPUB oder Word ausgeben, Namen tauschen, sichern, mit dem Tablet austauschen (Szenenwerkstatt) | C44 |
 | mit einer selbst eingerichteten Person chatten (Companions) | C45 |
 | einen Companion einrichten, Regler, Smart-Assistent (Companion Admin-Board) | C46 |
 | Gedächtnis, Aufräumen, Selbstmelden eines Companions | C47 |

@@ -4,11 +4,11 @@
   "id": "heinz-handbuch",
   "name": "Heinz Handbuch"
  },
- "stand": "2026-12-18",
+ "stand": "2026-12-19",
  "seiten": [
   {
    "titel": "Heinz Handbuch – Inhalt",
-   "text": "Das Handbuch zu Heinz UI, Kapitel für Kapitel. Tippe ein Kapitel an. Unten in jedem Kapitel führt „Weiter“ zum nächsten.\n\n## Verstehen\n\n- [[Was ist Heinz UI, für wen, was braucht man|A1 – Was ist Heinz UI, für wen, was braucht man]]\n- [[So hängt alles zusammen|A2 – So hängt alles zusammen]]\n- [[Offline und Datenschutz|A3 – Offline und Datenschutz]]\n- [[Die Begriffe|A4 – Die Begriffe]]\n- [[Rundgang in 5 Minuten|A5 – Rundgang in 5 Minuten]]\n- [[Chat und Dashboard: wer steuert was|A6 – Chat und Dashboard: wer steuert was]]\n- [[Was ein kleines Modell kann und nicht kann|A7 – Was ein kleines Modell kann und nicht kann]]\n\n## Einrichten und betreiben\n\n- [[Voraussetzungen prüfen|B1 – Voraussetzungen prüfen]]\n- [[Termux erklären und installieren|B2 – Termux erklären und installieren]]\n- [[Termux für den Dauerbetrieb|B3 – Termux für den Dauerbetrieb]]\n- [[Heinz UI holen und starten|B4 – Heinz UI holen und starten]]\n- [[Ollama installieren, erstes Modell|B5 – Ollama installieren, erstes Modell]]\n- [[Optional: LiteRT-LM mit CORS starten|B6 – Optional: LiteRT-LM mit CORS starten]]\n- [[Alltag: starten, beenden, nach Neustart, Ports|B10 – Alltag: starten, beenden, nach Neustart, Ports]]\n- [[Aktualisieren, Version prüfen|B11 – Aktualisieren, Version prüfen]]\n- [[Fehlersuche nach Symptom|B12 – Fehlersuche nach Symptom]]\n\n## Benutzen und Werkzeuge\n\n- [[Erstes Gespräch im Chat|C1 – Erstes Gespräch im Chat]]\n- [[Unterhaltungen verwalten|C2 – Unterhaltungen verwalten]]\n- [[Konfiguration anlegen|C3 – Konfiguration anlegen]]\n- [[Konfiguration dem Chat zuweisen|C4 – Konfiguration dem Chat zuweisen]]\n- [[Konfiguration bearbeiten, umbenennen, löschen|C5 – Konfiguration bearbeiten, umbenennen, löschen]]\n- [[Konfiguration exportieren, importieren, als Modelfile|C6 – Konfiguration exportieren, importieren, als Modelfile]]\n- [[Im Dashboard ein Modell einstellen|C7 – Im Dashboard ein Modell einstellen]]\n- [[Engine oder Modell wechseln|C8 – Engine oder Modell wechseln]]\n- [[Online-Modelle nutzen (optional)|C9 – Online-Modelle nutzen (optional)]]\n- [[Tempo messen (Tempo-Test)|C10 – Tempo messen (Tempo-Test)]]\n- [[Testreihen|C11 – Testreihen]]\n- [[Das richtige Modell finden|C13 – Das richtige Modell finden]]\n- [[Sheet: Eine Tabelle führen und mit ihr sprechen|C15 – Sheet: Eine Tabelle führen und mit ihr sprechen]]\n- [[Convert2: Text, Tabellen und Bücher umwandeln|C17 – Convert2: Text, Tabellen und Bücher umwandeln]]\n- [[docHeinz: Bücher hinzufügen und lesen|C18 – docHeinz: Bücher hinzufügen und lesen]]\n- [[WikiHeinz: Wikipedia einrichten und stöbern|C19 – WikiHeinz: Wikipedia einrichten und stöbern]]\n- [[Bilder anhängen und auswerten lassen|C21 – Bilder anhängen und auswerten lassen]]\n- [[Sichern, Umziehen und Speicher von App und Browsertab|C22 – Sichern, Umziehen und Speicher von App und Browsertab]]\n- [[Bilder erzeugen|C26 – Bilder erzeugen]]\n- [[Wissen aus dem Gerät nutzen (Schalter „Wissen“)|C27 – Wissen aus dem Gerät nutzen (Schalter „Wissen“)]]\n- [[docHeinz: Markieren, Notizen und Schlagwörter|C28 – docHeinz: Markieren, Notizen und Schlagwörter]]\n- [[docHeinz: Wörter nachschlagen (Wörterbuch, WikiHeinz, Wikipedia)|C29 – docHeinz: Wörter nachschlagen (Wörterbuch, WikiHeinz, Wikipedia)]]\n- [[docHeinz: Erklären, Zusammenfassen und Fragen mit dem Modell|C30 – docHeinz: Erklären, Zusammenfassen und Fragen mit dem Modell]]\n- [[docHeinz: Buchseiten fotografieren und Text erkennen (OCR)|C31 – docHeinz: Buchseiten fotografieren und Text erkennen (OCR)]]\n- [[docHeinz: Ein Buch exportieren (EPUB, Word, Markdown, PDF)|C32 – docHeinz: Ein Buch exportieren (EPUB, Word, Markdown, PDF)]]\n- [[WikiHeinz: Fragen stellen und Antworten mit Quellen|C33 – WikiHeinz: Fragen stellen und Antworten mit Quellen]]\n- [[WikiHeinz: Das eigene Wiki „Mein Wiki“ führen|C34 – WikiHeinz: Das eigene Wiki „Mein Wiki“ führen]]\n- [[AVprompt: Einen Prompt für ein Bild- oder Videomodell bauen|C35 – AVprompt: Einen Prompt für ein Bild- oder Videomodell bauen]]\n- [[Bildstudio: zuschneiden, beschriften, anpassen und exportieren|C39 – Bildstudio: zuschneiden, beschriften, anpassen und exportieren]]\n- [[Hilfe in der App finden: fragen und das Handbuch lesen|C40 – Hilfe in der App finden: fragen und das Handbuch lesen]]\n- [[Szenenwerkstatt: Figuren und Stücke anlegen|C41 – Szenenwerkstatt: Figuren und Stücke anlegen]]\n- [[Szenenwerkstatt: einen Dialog führen und Regie geben|C42 – Szenenwerkstatt: einen Dialog führen und Regie geben]]\n- [[Szenenwerkstatt: Szene beenden, Folgen lesen und Wege wählen|C43 – Szenenwerkstatt: Szene beenden, Folgen lesen und Wege wählen]]\n- [[Szenenwerkstatt: Skript kopieren, als Datei ausgeben, Namen tauschen und sichern|C44 – Szenenwerkstatt: Skript kopieren, als Datei ausgeben, Namen tauschen und sichern]]\n- [[Companions: mit einer selbst eingerichteten Person chatten|C45 – Companions: mit einer selbst eingerichteten Person chatten]]\n- [[Companion einrichten im Admin-Board|C46 – Companion einrichten im Admin-Board]]\n- [[Companion: Gedächtnis, Aufräumen und Selbstmelden|C47 – Companion: Gedächtnis, Aufräumen und Selbstmelden]]\n- [[Companion: Termine vereinbaren, verschieben und als Kalenderdatei ausgeben|C48 – Companion: Termine vereinbaren, verschieben und als Kalenderdatei ausgeben]]\n- [[Companion: Bilder einer Person erzeugen|C49 – Companion: Bilder einer Person erzeugen]]\n- [[Companion: Person sichern, archivieren, mit PIN sperren und löschen|C50 – Companion: Person sichern, archivieren, mit PIN sperren und löschen]]",
+   "text": "Das Handbuch zu Heinz UI, Kapitel für Kapitel. Tippe ein Kapitel an. Unten in jedem Kapitel führt „Weiter“ zum nächsten.\n\n## Verstehen\n\n- [[Was ist Heinz UI, für wen, was braucht man|A1 – Was ist Heinz UI, für wen, was braucht man]]\n- [[So hängt alles zusammen|A2 – So hängt alles zusammen]]\n- [[Offline und Datenschutz|A3 – Offline und Datenschutz]]\n- [[Die Begriffe|A4 – Die Begriffe]]\n- [[Rundgang in 5 Minuten|A5 – Rundgang in 5 Minuten]]\n- [[Chat und Dashboard: wer steuert was|A6 – Chat und Dashboard: wer steuert was]]\n- [[Was ein kleines Modell kann und nicht kann|A7 – Was ein kleines Modell kann und nicht kann]]\n\n## Einrichten und betreiben\n\n- [[Voraussetzungen prüfen|B1 – Voraussetzungen prüfen]]\n- [[Termux erklären und installieren|B2 – Termux erklären und installieren]]\n- [[Termux für den Dauerbetrieb|B3 – Termux für den Dauerbetrieb]]\n- [[Heinz UI holen und starten|B4 – Heinz UI holen und starten]]\n- [[Ollama installieren, erstes Modell|B5 – Ollama installieren, erstes Modell]]\n- [[Optional: LiteRT-LM mit CORS starten|B6 – Optional: LiteRT-LM mit CORS starten]]\n- [[Alltag: starten, beenden, nach Neustart, Ports|B10 – Alltag: starten, beenden, nach Neustart, Ports]]\n- [[Aktualisieren, Version prüfen|B11 – Aktualisieren, Version prüfen]]\n- [[Fehlersuche nach Symptom|B12 – Fehlersuche nach Symptom]]\n\n## Benutzen und Werkzeuge\n\n- [[Erstes Gespräch im Chat|C1 – Erstes Gespräch im Chat]]\n- [[Unterhaltungen verwalten|C2 – Unterhaltungen verwalten]]\n- [[Konfiguration anlegen|C3 – Konfiguration anlegen]]\n- [[Konfiguration dem Chat zuweisen|C4 – Konfiguration dem Chat zuweisen]]\n- [[Konfiguration bearbeiten, umbenennen, löschen|C5 – Konfiguration bearbeiten, umbenennen, löschen]]\n- [[Konfiguration exportieren, importieren, als Modelfile|C6 – Konfiguration exportieren, importieren, als Modelfile]]\n- [[Im Dashboard ein Modell einstellen|C7 – Im Dashboard ein Modell einstellen]]\n- [[Engine oder Modell wechseln|C8 – Engine oder Modell wechseln]]\n- [[Online-Modelle nutzen (optional)|C9 – Online-Modelle nutzen (optional)]]\n- [[Tempo messen (Tempo-Test)|C10 – Tempo messen (Tempo-Test)]]\n- [[Testreihen|C11 – Testreihen]]\n- [[Das richtige Modell finden|C13 – Das richtige Modell finden]]\n- [[Sheet: Eine Tabelle führen und mit ihr sprechen|C15 – Sheet: Eine Tabelle führen und mit ihr sprechen]]\n- [[Convert2: Text, Tabellen und Bücher umwandeln|C17 – Convert2: Text, Tabellen und Bücher umwandeln]]\n- [[docHeinz: Bücher hinzufügen und lesen|C18 – docHeinz: Bücher hinzufügen und lesen]]\n- [[WikiHeinz: Wikipedia einrichten und stöbern|C19 – WikiHeinz: Wikipedia einrichten und stöbern]]\n- [[Bilder anhängen und auswerten lassen|C21 – Bilder anhängen und auswerten lassen]]\n- [[Sichern, Umziehen und Speicher von App und Browsertab|C22 – Sichern, Umziehen und Speicher von App und Browsertab]]\n- [[Bilder erzeugen|C26 – Bilder erzeugen]]\n- [[Wissen aus dem Gerät nutzen (Schalter „Wissen“)|C27 – Wissen aus dem Gerät nutzen (Schalter „Wissen“)]]\n- [[docHeinz: Markieren, Notizen und Schlagwörter|C28 – docHeinz: Markieren, Notizen und Schlagwörter]]\n- [[docHeinz: Wörter nachschlagen (Wörterbuch, WikiHeinz, Wikipedia)|C29 – docHeinz: Wörter nachschlagen (Wörterbuch, WikiHeinz, Wikipedia)]]\n- [[docHeinz: Erklären, Zusammenfassen und Fragen mit dem Modell|C30 – docHeinz: Erklären, Zusammenfassen und Fragen mit dem Modell]]\n- [[docHeinz: Buchseiten fotografieren und Text erkennen (OCR)|C31 – docHeinz: Buchseiten fotografieren und Text erkennen (OCR)]]\n- [[docHeinz: Ein Buch exportieren (EPUB, Word, Markdown, PDF)|C32 – docHeinz: Ein Buch exportieren (EPUB, Word, Markdown, PDF)]]\n- [[WikiHeinz: Fragen stellen und Antworten mit Quellen|C33 – WikiHeinz: Fragen stellen und Antworten mit Quellen]]\n- [[WikiHeinz: Das eigene Wiki „Mein Wiki“ führen|C34 – WikiHeinz: Das eigene Wiki „Mein Wiki“ führen]]\n- [[AVprompt: Einen Prompt für ein Bild- oder Videomodell bauen|C35 – AVprompt: Einen Prompt für ein Bild- oder Videomodell bauen]]\n- [[Bildstudio: zuschneiden, beschriften, anpassen und exportieren|C39 – Bildstudio: zuschneiden, beschriften, anpassen und exportieren]]\n- [[Hilfe in der App finden: fragen und das Handbuch lesen|C40 – Hilfe in der App finden: fragen und das Handbuch lesen]]\n- [[Szenenwerkstatt: Figuren und Stücke anlegen|C41 – Szenenwerkstatt: Figuren und Stücke anlegen]]\n- [[Szenenwerkstatt: einen Dialog führen und Regie geben|C42 – Szenenwerkstatt: einen Dialog führen und Regie geben]]\n- [[Szenenwerkstatt: Szene beenden, Folgen lesen und Wege wählen|C43 – Szenenwerkstatt: Szene beenden, Folgen lesen und Wege wählen]]\n- [[Szenenwerkstatt: Skript kopieren, als Datei ausgeben, Namen tauschen, sichern und mit dem Tablet austauschen|C44 – Szenenwerkstatt: Skript kopieren, als Datei ausgeben, Namen tauschen, sichern und mit dem Tablet austauschen]]\n- [[Companions: mit einer selbst eingerichteten Person chatten|C45 – Companions: mit einer selbst eingerichteten Person chatten]]\n- [[Companion einrichten im Admin-Board|C46 – Companion einrichten im Admin-Board]]\n- [[Companion: Gedächtnis, Aufräumen und Selbstmelden|C47 – Companion: Gedächtnis, Aufräumen und Selbstmelden]]\n- [[Companion: Termine vereinbaren, verschieben und als Kalenderdatei ausgeben|C48 – Companion: Termine vereinbaren, verschieben und als Kalenderdatei ausgeben]]\n- [[Companion: Bilder einer Person erzeugen|C49 – Companion: Bilder einer Person erzeugen]]\n- [[Companion: Person sichern, archivieren, mit PIN sperren und löschen|C50 – Companion: Person sichern, archivieren, mit PIN sperren und löschen]]",
    "tags": [
     "handbuch"
    ],
@@ -16,8 +16,8 @@
    "herkunft": {
     "sammlung": "Heinz Handbuch"
    },
-   "erstellt": "2026-12-18",
-   "geaendert": "2026-12-18",
+   "erstellt": "2026-12-19",
+   "geaendert": "2026-12-19",
    "typ": "begriff",
    "domaene": "it_elektronik",
    "kennzahlen": [
@@ -30,28 +30,28 @@
    "medien": [],
    "module": [
     {
-     "id": "h943",
+     "id": "h946",
      "t": "text",
      "titel": "Einleitung",
      "text": "Das Handbuch zu Heinz UI, Kapitel für Kapitel. Tippe ein Kapitel an. Unten in jedem Kapitel führt „Weiter“ zum nächsten."
     },
     {
-     "id": "h944",
+     "id": "h947",
      "t": "liste",
      "titel": "Verstehen",
      "text": "[[Was ist Heinz UI, für wen, was braucht man|A1 – Was ist Heinz UI, für wen, was braucht man]]\n[[So hängt alles zusammen|A2 – So hängt alles zusammen]]\n[[Offline und Datenschutz|A3 – Offline und Datenschutz]]\n[[Die Begriffe|A4 – Die Begriffe]]\n[[Rundgang in 5 Minuten|A5 – Rundgang in 5 Minuten]]\n[[Chat und Dashboard: wer steuert was|A6 – Chat und Dashboard: wer steuert was]]\n[[Was ein kleines Modell kann und nicht kann|A7 – Was ein kleines Modell kann und nicht kann]]"
     },
     {
-     "id": "h945",
+     "id": "h948",
      "t": "liste",
      "titel": "Einrichten und betreiben",
      "text": "[[Voraussetzungen prüfen|B1 – Voraussetzungen prüfen]]\n[[Termux erklären und installieren|B2 – Termux erklären und installieren]]\n[[Termux für den Dauerbetrieb|B3 – Termux für den Dauerbetrieb]]\n[[Heinz UI holen und starten|B4 – Heinz UI holen und starten]]\n[[Ollama installieren, erstes Modell|B5 – Ollama installieren, erstes Modell]]\n[[Optional: LiteRT-LM mit CORS starten|B6 – Optional: LiteRT-LM mit CORS starten]]\n[[Alltag: starten, beenden, nach Neustart, Ports|B10 – Alltag: starten, beenden, nach Neustart, Ports]]\n[[Aktualisieren, Version prüfen|B11 – Aktualisieren, Version prüfen]]\n[[Fehlersuche nach Symptom|B12 – Fehlersuche nach Symptom]]"
     },
     {
-     "id": "h946",
+     "id": "h949",
      "t": "liste",
      "titel": "Benutzen und Werkzeuge",
-     "text": "[[Erstes Gespräch im Chat|C1 – Erstes Gespräch im Chat]]\n[[Unterhaltungen verwalten|C2 – Unterhaltungen verwalten]]\n[[Konfiguration anlegen|C3 – Konfiguration anlegen]]\n[[Konfiguration dem Chat zuweisen|C4 – Konfiguration dem Chat zuweisen]]\n[[Konfiguration bearbeiten, umbenennen, löschen|C5 – Konfiguration bearbeiten, umbenennen, löschen]]\n[[Konfiguration exportieren, importieren, als Modelfile|C6 – Konfiguration exportieren, importieren, als Modelfile]]\n[[Im Dashboard ein Modell einstellen|C7 – Im Dashboard ein Modell einstellen]]\n[[Engine oder Modell wechseln|C8 – Engine oder Modell wechseln]]\n[[Online-Modelle nutzen (optional)|C9 – Online-Modelle nutzen (optional)]]\n[[Tempo messen (Tempo-Test)|C10 – Tempo messen (Tempo-Test)]]\n[[Testreihen|C11 – Testreihen]]\n[[Das richtige Modell finden|C13 – Das richtige Modell finden]]\n[[Sheet: Eine Tabelle führen und mit ihr sprechen|C15 – Sheet: Eine Tabelle führen und mit ihr sprechen]]\n[[Convert2: Text, Tabellen und Bücher umwandeln|C17 – Convert2: Text, Tabellen und Bücher umwandeln]]\n[[docHeinz: Bücher hinzufügen und lesen|C18 – docHeinz: Bücher hinzufügen und lesen]]\n[[WikiHeinz: Wikipedia einrichten und stöbern|C19 – WikiHeinz: Wikipedia einrichten und stöbern]]\n[[Bilder anhängen und auswerten lassen|C21 – Bilder anhängen und auswerten lassen]]\n[[Sichern, Umziehen und Speicher von App und Browsertab|C22 – Sichern, Umziehen und Speicher von App und Browsertab]]\n[[Bilder erzeugen|C26 – Bilder erzeugen]]\n[[Wissen aus dem Gerät nutzen (Schalter „Wissen“)|C27 – Wissen aus dem Gerät nutzen (Schalter „Wissen“)]]\n[[docHeinz: Markieren, Notizen und Schlagwörter|C28 – docHeinz: Markieren, Notizen und Schlagwörter]]\n[[docHeinz: Wörter nachschlagen (Wörterbuch, WikiHeinz, Wikipedia)|C29 – docHeinz: Wörter nachschlagen (Wörterbuch, WikiHeinz, Wikipedia)]]\n[[docHeinz: Erklären, Zusammenfassen und Fragen mit dem Modell|C30 – docHeinz: Erklären, Zusammenfassen und Fragen mit dem Modell]]\n[[docHeinz: Buchseiten fotografieren und Text erkennen (OCR)|C31 – docHeinz: Buchseiten fotografieren und Text erkennen (OCR)]]\n[[docHeinz: Ein Buch exportieren (EPUB, Word, Markdown, PDF)|C32 – docHeinz: Ein Buch exportieren (EPUB, Word, Markdown, PDF)]]\n[[WikiHeinz: Fragen stellen und Antworten mit Quellen|C33 – WikiHeinz: Fragen stellen und Antworten mit Quellen]]\n[[WikiHeinz: Das eigene Wiki „Mein Wiki“ führen|C34 – WikiHeinz: Das eigene Wiki „Mein Wiki“ führen]]\n[[AVprompt: Einen Prompt für ein Bild- oder Videomodell bauen|C35 – AVprompt: Einen Prompt für ein Bild- oder Videomodell bauen]]\n[[Bildstudio: zuschneiden, beschriften, anpassen und exportieren|C39 – Bildstudio: zuschneiden, beschriften, anpassen und exportieren]]\n[[Hilfe in der App finden: fragen und das Handbuch lesen|C40 – Hilfe in der App finden: fragen und das Handbuch lesen]]\n[[Szenenwerkstatt: Figuren und Stücke anlegen|C41 – Szenenwerkstatt: Figuren und Stücke anlegen]]\n[[Szenenwerkstatt: einen Dialog führen und Regie geben|C42 – Szenenwerkstatt: einen Dialog führen und Regie geben]]\n[[Szenenwerkstatt: Szene beenden, Folgen lesen und Wege wählen|C43 – Szenenwerkstatt: Szene beenden, Folgen lesen und Wege wählen]]\n[[Szenenwerkstatt: Skript kopieren, als Datei ausgeben, Namen tauschen und sichern|C44 – Szenenwerkstatt: Skript kopieren, als Datei ausgeben, Namen tauschen und sichern]]\n[[Companions: mit einer selbst eingerichteten Person chatten|C45 – Companions: mit einer selbst eingerichteten Person chatten]]\n[[Companion einrichten im Admin-Board|C46 – Companion einrichten im Admin-Board]]\n[[Companion: Gedächtnis, Aufräumen und Selbstmelden|C47 – Companion: Gedächtnis, Aufräumen und Selbstmelden]]\n[[Companion: Termine vereinbaren, verschieben und als Kalenderdatei ausgeben|C48 – Companion: Termine vereinbaren, verschieben und als Kalenderdatei ausgeben]]\n[[Companion: Bilder einer Person erzeugen|C49 – Companion: Bilder einer Person erzeugen]]\n[[Companion: Person sichern, archivieren, mit PIN sperren und löschen|C50 – Companion: Person sichern, archivieren, mit PIN sperren und löschen]]"
+     "text": "[[Erstes Gespräch im Chat|C1 – Erstes Gespräch im Chat]]\n[[Unterhaltungen verwalten|C2 – Unterhaltungen verwalten]]\n[[Konfiguration anlegen|C3 – Konfiguration anlegen]]\n[[Konfiguration dem Chat zuweisen|C4 – Konfiguration dem Chat zuweisen]]\n[[Konfiguration bearbeiten, umbenennen, löschen|C5 – Konfiguration bearbeiten, umbenennen, löschen]]\n[[Konfiguration exportieren, importieren, als Modelfile|C6 – Konfiguration exportieren, importieren, als Modelfile]]\n[[Im Dashboard ein Modell einstellen|C7 – Im Dashboard ein Modell einstellen]]\n[[Engine oder Modell wechseln|C8 – Engine oder Modell wechseln]]\n[[Online-Modelle nutzen (optional)|C9 – Online-Modelle nutzen (optional)]]\n[[Tempo messen (Tempo-Test)|C10 – Tempo messen (Tempo-Test)]]\n[[Testreihen|C11 – Testreihen]]\n[[Das richtige Modell finden|C13 – Das richtige Modell finden]]\n[[Sheet: Eine Tabelle führen und mit ihr sprechen|C15 – Sheet: Eine Tabelle führen und mit ihr sprechen]]\n[[Convert2: Text, Tabellen und Bücher umwandeln|C17 – Convert2: Text, Tabellen und Bücher umwandeln]]\n[[docHeinz: Bücher hinzufügen und lesen|C18 – docHeinz: Bücher hinzufügen und lesen]]\n[[WikiHeinz: Wikipedia einrichten und stöbern|C19 – WikiHeinz: Wikipedia einrichten und stöbern]]\n[[Bilder anhängen und auswerten lassen|C21 – Bilder anhängen und auswerten lassen]]\n[[Sichern, Umziehen und Speicher von App und Browsertab|C22 – Sichern, Umziehen und Speicher von App und Browsertab]]\n[[Bilder erzeugen|C26 – Bilder erzeugen]]\n[[Wissen aus dem Gerät nutzen (Schalter „Wissen“)|C27 – Wissen aus dem Gerät nutzen (Schalter „Wissen“)]]\n[[docHeinz: Markieren, Notizen und Schlagwörter|C28 – docHeinz: Markieren, Notizen und Schlagwörter]]\n[[docHeinz: Wörter nachschlagen (Wörterbuch, WikiHeinz, Wikipedia)|C29 – docHeinz: Wörter nachschlagen (Wörterbuch, WikiHeinz, Wikipedia)]]\n[[docHeinz: Erklären, Zusammenfassen und Fragen mit dem Modell|C30 – docHeinz: Erklären, Zusammenfassen und Fragen mit dem Modell]]\n[[docHeinz: Buchseiten fotografieren und Text erkennen (OCR)|C31 – docHeinz: Buchseiten fotografieren und Text erkennen (OCR)]]\n[[docHeinz: Ein Buch exportieren (EPUB, Word, Markdown, PDF)|C32 – docHeinz: Ein Buch exportieren (EPUB, Word, Markdown, PDF)]]\n[[WikiHeinz: Fragen stellen und Antworten mit Quellen|C33 – WikiHeinz: Fragen stellen und Antworten mit Quellen]]\n[[WikiHeinz: Das eigene Wiki „Mein Wiki“ führen|C34 – WikiHeinz: Das eigene Wiki „Mein Wiki“ führen]]\n[[AVprompt: Einen Prompt für ein Bild- oder Videomodell bauen|C35 – AVprompt: Einen Prompt für ein Bild- oder Videomodell bauen]]\n[[Bildstudio: zuschneiden, beschriften, anpassen und exportieren|C39 – Bildstudio: zuschneiden, beschriften, anpassen und exportieren]]\n[[Hilfe in der App finden: fragen und das Handbuch lesen|C40 – Hilfe in der App finden: fragen und das Handbuch lesen]]\n[[Szenenwerkstatt: Figuren und Stücke anlegen|C41 – Szenenwerkstatt: Figuren und Stücke anlegen]]\n[[Szenenwerkstatt: einen Dialog führen und Regie geben|C42 – Szenenwerkstatt: einen Dialog führen und Regie geben]]\n[[Szenenwerkstatt: Szene beenden, Folgen lesen und Wege wählen|C43 – Szenenwerkstatt: Szene beenden, Folgen lesen und Wege wählen]]\n[[Szenenwerkstatt: Skript kopieren, als Datei ausgeben, Namen tauschen, sichern und mit dem Tablet austauschen|C44 – Szenenwerkstatt: Skript kopieren, als Datei ausgeben, Namen tauschen, sichern und mit dem Tablet austauschen]]\n[[Companions: mit einer selbst eingerichteten Person chatten|C45 – Companions: mit einer selbst eingerichteten Person chatten]]\n[[Companion einrichten im Admin-Board|C46 – Companion einrichten im Admin-Board]]\n[[Companion: Gedächtnis, Aufräumen und Selbstmelden|C47 – Companion: Gedächtnis, Aufräumen und Selbstmelden]]\n[[Companion: Termine vereinbaren, verschieben und als Kalenderdatei ausgeben|C48 – Companion: Termine vereinbaren, verschieben und als Kalenderdatei ausgeben]]\n[[Companion: Bilder einer Person erzeugen|C49 – Companion: Bilder einer Person erzeugen]]\n[[Companion: Person sichern, archivieren, mit PIN sperren und löschen|C50 – Companion: Person sichern, archivieren, mit PIN sperren und löschen]]"
     }
    ],
    "roh": ""
@@ -68,8 +68,8 @@
    "herkunft": {
     "sammlung": "Heinz Handbuch"
    },
-   "erstellt": "2026-12-18",
-   "geaendert": "2026-12-18",
+   "erstellt": "2026-12-19",
+   "geaendert": "2026-12-19",
    "typ": "begriff",
    "domaene": "it_elektronik",
    "kennzahlen": [
@@ -124,7 +124,7 @@
      "text": "Was ist Heinz UI?\nBrauche ich Internet, um Heinz UI zu benutzen?\nWelches Handy brauche ich für Heinz UI?\nFür wen ist Heinz UI gedacht?"
     },
     {
-     "id": "h887",
+     "id": "h890",
      "t": "text",
      "titel": "Weiter lesen",
      "text": "Weiter: [[So hängt alles zusammen|A2 – So hängt alles zusammen]] →\nInhalt: [[Heinz Handbuch – Inhalt]]"
@@ -145,8 +145,8 @@
    "herkunft": {
     "sammlung": "Heinz Handbuch"
    },
-   "erstellt": "2026-12-18",
-   "geaendert": "2026-12-18",
+   "erstellt": "2026-12-19",
+   "geaendert": "2026-12-19",
    "typ": "begriff",
    "domaene": "it_elektronik",
    "kennzahlen": [
@@ -201,7 +201,7 @@
      "text": "Wie hängen Heinz UI, Ollama und LiteRT-LM zusammen?\nWelche Teile laufen auf dem Handy?\nWelcher Port gehört zu welchem Programm?\nWas macht der Server in Termux?"
     },
     {
-     "id": "h888",
+     "id": "h891",
      "t": "text",
      "titel": "Weiter lesen",
      "text": "← Zurück: [[Was ist Heinz UI, für wen, was braucht man|A1 – Was ist Heinz UI, für wen, was braucht man]]\nWeiter: [[Offline und Datenschutz|A3 – Offline und Datenschutz]] →\nInhalt: [[Heinz Handbuch – Inhalt]]"
@@ -222,8 +222,8 @@
    "herkunft": {
     "sammlung": "Heinz Handbuch"
    },
-   "erstellt": "2026-12-18",
-   "geaendert": "2026-12-18",
+   "erstellt": "2026-12-19",
+   "geaendert": "2026-12-19",
    "typ": "begriff",
    "domaene": "it_elektronik",
    "kennzahlen": [
@@ -289,7 +289,7 @@
      "text": "Verlassen meine Daten das Handy?\nWas bedeutet „Online erlauben“?\nWie nutze ich Heinz UI komplett offline?\nWo werden meine Unterhaltungen gespeichert?"
     },
     {
-     "id": "h889",
+     "id": "h892",
      "t": "text",
      "titel": "Weiter lesen",
      "text": "← Zurück: [[So hängt alles zusammen|A2 – So hängt alles zusammen]]\nWeiter: [[Die Begriffe|A4 – Die Begriffe]] →\nInhalt: [[Heinz Handbuch – Inhalt]]"
@@ -309,8 +309,8 @@
    "herkunft": {
     "sammlung": "Heinz Handbuch"
    },
-   "erstellt": "2026-12-18",
-   "geaendert": "2026-12-18",
+   "erstellt": "2026-12-19",
+   "geaendert": "2026-12-19",
    "typ": "begriff",
    "domaene": "it_elektronik",
    "kennzahlen": [
@@ -478,7 +478,7 @@
      "text": "Was ist eine Unterhaltung?\nWas ist der Unterschied zwischen Engine und Modell?\nWas ist das Dashboard?\nWas bedeutet Konfiguration in Heinz UI?"
     },
     {
-     "id": "h890",
+     "id": "h893",
      "t": "text",
      "titel": "Weiter lesen",
      "text": "← Zurück: [[Offline und Datenschutz|A3 – Offline und Datenschutz]]\nWeiter: [[Rundgang in 5 Minuten|A5 – Rundgang in 5 Minuten]] →\nInhalt: [[Heinz Handbuch – Inhalt]]"
@@ -499,8 +499,8 @@
    "herkunft": {
     "sammlung": "Heinz Handbuch"
    },
-   "erstellt": "2026-12-18",
-   "geaendert": "2026-12-18",
+   "erstellt": "2026-12-19",
+   "geaendert": "2026-12-19",
    "typ": "begriff",
    "domaene": "it_elektronik",
    "kennzahlen": [
@@ -566,7 +566,7 @@
      "text": "Was finde ich wo in Heinz UI?\nWie komme ich vom Hub zum Chat?\nWofür ist das Dashboard da?\nWo stelle ich Online und Offline ein?"
     },
     {
-     "id": "h891",
+     "id": "h894",
      "t": "text",
      "titel": "Weiter lesen",
      "text": "← Zurück: [[Die Begriffe|A4 – Die Begriffe]]\nWeiter: [[Chat und Dashboard: wer steuert was|A6 – Chat und Dashboard: wer steuert was]] →\nInhalt: [[Heinz Handbuch – Inhalt]]"
@@ -588,8 +588,8 @@
    "herkunft": {
     "sammlung": "Heinz Handbuch"
    },
-   "erstellt": "2026-12-18",
-   "geaendert": "2026-12-18",
+   "erstellt": "2026-12-19",
+   "geaendert": "2026-12-19",
    "typ": "begriff",
    "domaene": "it_elektronik",
    "kennzahlen": [
@@ -649,7 +649,7 @@
      "text": "Was ist der Unterschied zwischen Chat und Dashboard?\nWo stelle ich das Modell für den Chat ein?\nWarum gelten Dashboard-Einstellungen nicht im Chat?\nWer bestimmt die Konfiguration im Chat?"
     },
     {
-     "id": "h892",
+     "id": "h895",
      "t": "text",
      "titel": "Weiter lesen",
      "text": "← Zurück: [[Rundgang in 5 Minuten|A5 – Rundgang in 5 Minuten]]\nWeiter: [[Was ein kleines Modell kann und nicht kann|A7 – Was ein kleines Modell kann und nicht kann]] →\nInhalt: [[Heinz Handbuch – Inhalt]]"
@@ -670,8 +670,8 @@
    "herkunft": {
     "sammlung": "Heinz Handbuch"
    },
-   "erstellt": "2026-12-18",
-   "geaendert": "2026-12-18",
+   "erstellt": "2026-12-19",
+   "geaendert": "2026-12-19",
    "typ": "begriff",
    "domaene": "it_elektronik",
    "kennzahlen": [
@@ -726,7 +726,7 @@
      "text": "Was kann ein kleines Modell auf dem Handy?\nWarum rechnet das Modell falsch?\nWarum erfindet das Modell Antworten?\nWelche Aufgaben passen zu kleinen Modellen?"
     },
     {
-     "id": "h893",
+     "id": "h896",
      "t": "text",
      "titel": "Weiter lesen",
      "text": "← Zurück: [[Chat und Dashboard: wer steuert was|A6 – Chat und Dashboard: wer steuert was]]\nWeiter: [[Voraussetzungen prüfen|B1 – Voraussetzungen prüfen]] →\nInhalt: [[Heinz Handbuch – Inhalt]]"
@@ -745,8 +745,8 @@
    "herkunft": {
     "sammlung": "Heinz Handbuch"
    },
-   "erstellt": "2026-12-18",
-   "geaendert": "2026-12-18",
+   "erstellt": "2026-12-19",
+   "geaendert": "2026-12-19",
    "typ": "anleitung",
    "domaene": "it_elektronik",
    "kennzahlen": [
@@ -797,7 +797,7 @@
      "text": "Du kennst den freien Speicher und hast WLAN für die Einrichtung."
     },
     {
-     "id": "h894",
+     "id": "h897",
      "t": "text",
      "titel": "Weiter lesen",
      "text": "← Zurück: [[Was ein kleines Modell kann und nicht kann|A7 – Was ein kleines Modell kann und nicht kann]]\nWeiter: [[Termux erklären und installieren|B2 – Termux erklären und installieren]] →\nInhalt: [[Heinz Handbuch – Inhalt]]"
@@ -816,8 +816,8 @@
    "herkunft": {
     "sammlung": "Heinz Handbuch"
    },
-   "erstellt": "2026-12-18",
-   "geaendert": "2026-12-18",
+   "erstellt": "2026-12-19",
+   "geaendert": "2026-12-19",
    "typ": "anleitung",
    "domaene": "it_elektronik",
    "kennzahlen": [
@@ -868,7 +868,7 @@
      "text": "Die Befehle git --version und python --version melden eine Version (zu prüfen)."
     },
     {
-     "id": "h895",
+     "id": "h898",
      "t": "text",
      "titel": "Weiter lesen",
      "text": "← Zurück: [[Voraussetzungen prüfen|B1 – Voraussetzungen prüfen]]\nWeiter: [[Termux für den Dauerbetrieb|B3 – Termux für den Dauerbetrieb]] →\nInhalt: [[Heinz Handbuch – Inhalt]]"
@@ -887,8 +887,8 @@
    "herkunft": {
     "sammlung": "Heinz Handbuch"
    },
-   "erstellt": "2026-12-18",
-   "geaendert": "2026-12-18",
+   "erstellt": "2026-12-19",
+   "geaendert": "2026-12-19",
    "typ": "anleitung",
    "domaene": "it_elektronik",
    "kennzahlen": [
@@ -957,7 +957,7 @@
      "text": "Warum wird Termux im Hintergrund beendet?\nWie halte ich Termux dauerhaft am Laufen?\nWelche Android-Einstellung hilft gegen das Beenden von Termux?\nWas bedeutet Signal 9 in Termux?"
     },
     {
-     "id": "h896",
+     "id": "h899",
      "t": "text",
      "titel": "Weiter lesen",
      "text": "← Zurück: [[Termux erklären und installieren|B2 – Termux erklären und installieren]]\nWeiter: [[Heinz UI holen und starten|B4 – Heinz UI holen und starten]] →\nInhalt: [[Heinz Handbuch – Inhalt]]"
@@ -976,8 +976,8 @@
    "herkunft": {
     "sammlung": "Heinz Handbuch"
    },
-   "erstellt": "2026-12-18",
-   "geaendert": "2026-12-18",
+   "erstellt": "2026-12-19",
+   "geaendert": "2026-12-19",
    "typ": "anleitung",
    "domaene": "it_elektronik",
    "kennzahlen": [
@@ -1066,7 +1066,7 @@
      "text": "Wie starte ich Heinz UI nach einem Neustart?\nWie hole ich die neueste Version von Heinz UI?\nWas macht der Kurzbefehl heinz?\nWie starte ich den Server in Termux?"
     },
     {
-     "id": "h897",
+     "id": "h900",
      "t": "text",
      "titel": "Weiter lesen",
      "text": "← Zurück: [[Termux für den Dauerbetrieb|B3 – Termux für den Dauerbetrieb]]\nWeiter: [[Ollama installieren, erstes Modell|B5 – Ollama installieren, erstes Modell]] →\nInhalt: [[Heinz Handbuch – Inhalt]]"
@@ -1085,8 +1085,8 @@
    "herkunft": {
     "sammlung": "Heinz Handbuch"
    },
-   "erstellt": "2026-12-18",
-   "geaendert": "2026-12-18",
+   "erstellt": "2026-12-19",
+   "geaendert": "2026-12-19",
    "typ": "anleitung",
    "domaene": "it_elektronik",
    "kennzahlen": [
@@ -1137,7 +1137,7 @@
      "text": "Im Chat antwortet das Modell."
     },
     {
-     "id": "h898",
+     "id": "h901",
      "t": "text",
      "titel": "Weiter lesen",
      "text": "← Zurück: [[Heinz UI holen und starten|B4 – Heinz UI holen und starten]]\nWeiter: [[Optional: LiteRT-LM mit CORS starten|B6 – Optional: LiteRT-LM mit CORS starten]] →\nInhalt: [[Heinz Handbuch – Inhalt]]"
@@ -1156,8 +1156,8 @@
    "herkunft": {
     "sammlung": "Heinz Handbuch"
    },
-   "erstellt": "2026-12-18",
-   "geaendert": "2026-12-18",
+   "erstellt": "2026-12-19",
+   "geaendert": "2026-12-19",
    "typ": "anleitung",
    "domaene": "it_elektronik",
    "kennzahlen": [
@@ -1201,7 +1201,7 @@
      "text": "Im Dashboard erscheint LiteRT-LM als Engine."
     },
     {
-     "id": "h899",
+     "id": "h902",
      "t": "text",
      "titel": "Weiter lesen",
      "text": "← Zurück: [[Ollama installieren, erstes Modell|B5 – Ollama installieren, erstes Modell]]\nWeiter: [[Alltag: starten, beenden, nach Neustart, Ports|B10 – Alltag: starten, beenden, nach Neustart, Ports]] →\nInhalt: [[Heinz Handbuch – Inhalt]]"
@@ -1220,8 +1220,8 @@
    "herkunft": {
     "sammlung": "Heinz Handbuch"
    },
-   "erstellt": "2026-12-18",
-   "geaendert": "2026-12-18",
+   "erstellt": "2026-12-19",
+   "geaendert": "2026-12-19",
    "typ": "anleitung",
    "domaene": "it_elektronik",
    "kennzahlen": [
@@ -1291,7 +1291,7 @@
      "text": "Wie starte ich Heinz UI nach einem Neustart?\nWie beende ich den Server?\nWelche Ports nutzt Heinz UI?\nWas tue ich, wenn die Server in Termux weg sind?"
     },
     {
-     "id": "h900",
+     "id": "h903",
      "t": "text",
      "titel": "Weiter lesen",
      "text": "← Zurück: [[Optional: LiteRT-LM mit CORS starten|B6 – Optional: LiteRT-LM mit CORS starten]]\nWeiter: [[Aktualisieren, Version prüfen|B11 – Aktualisieren, Version prüfen]] →\nInhalt: [[Heinz Handbuch – Inhalt]]"
@@ -1310,8 +1310,8 @@
    "herkunft": {
     "sammlung": "Heinz Handbuch"
    },
-   "erstellt": "2026-12-18",
-   "geaendert": "2026-12-18",
+   "erstellt": "2026-12-19",
+   "geaendert": "2026-12-19",
    "typ": "anleitung",
    "domaene": "it_elektronik",
    "kennzahlen": [
@@ -1374,7 +1374,7 @@
      "text": "Wie aktualisiere ich Heinz UI?\nWie sehe ich, welche Version ich habe?\nWarum zeigt die App nach dem Update noch die alte Version?"
     },
     {
-     "id": "h901",
+     "id": "h904",
      "t": "text",
      "titel": "Weiter lesen",
      "text": "← Zurück: [[Alltag: starten, beenden, nach Neustart, Ports|B10 – Alltag: starten, beenden, nach Neustart, Ports]]\nWeiter: [[Fehlersuche nach Symptom|B12 – Fehlersuche nach Symptom]] →\nInhalt: [[Heinz Handbuch – Inhalt]]"
@@ -1393,8 +1393,8 @@
    "herkunft": {
     "sammlung": "Heinz Handbuch"
    },
-   "erstellt": "2026-12-18",
-   "geaendert": "2026-12-18",
+   "erstellt": "2026-12-19",
+   "geaendert": "2026-12-19",
    "typ": "anleitung",
    "domaene": "it_elektronik",
    "kennzahlen": [
@@ -1474,7 +1474,7 @@
      "text": "Warum antwortet das Modell nicht?\nWarum erreicht die App Ollama nicht?\nWas tue ich, wenn localhost:3000 nicht lädt?\nWas tue ich, wenn Termux die Server beendet hat?"
     },
     {
-     "id": "h902",
+     "id": "h905",
      "t": "text",
      "titel": "Weiter lesen",
      "text": "← Zurück: [[Aktualisieren, Version prüfen|B11 – Aktualisieren, Version prüfen]]\nWeiter: [[Erstes Gespräch im Chat|C1 – Erstes Gespräch im Chat]] →\nInhalt: [[Heinz Handbuch – Inhalt]]"
@@ -1495,8 +1495,8 @@
    "herkunft": {
     "sammlung": "Heinz Handbuch"
    },
-   "erstellt": "2026-12-18",
-   "geaendert": "2026-12-18",
+   "erstellt": "2026-12-19",
+   "geaendert": "2026-12-19",
    "typ": "anleitung",
    "domaene": "it_elektronik",
    "kennzahlen": [
@@ -1609,7 +1609,7 @@
      "text": "Wie stelle ich dem Modell eine Frage?\nWie starte ich eine neue Unterhaltung?\nWarum kommt keine Antwort im Chat?\nWie wähle ich ein Modell im Chat?"
     },
     {
-     "id": "h903",
+     "id": "h906",
      "t": "text",
      "titel": "Weiter lesen",
      "text": "← Zurück: [[Fehlersuche nach Symptom|B12 – Fehlersuche nach Symptom]]\nWeiter: [[Unterhaltungen verwalten|C2 – Unterhaltungen verwalten]] →\nInhalt: [[Heinz Handbuch – Inhalt]]"
@@ -1631,8 +1631,8 @@
    "herkunft": {
     "sammlung": "Heinz Handbuch"
    },
-   "erstellt": "2026-12-18",
-   "geaendert": "2026-12-18",
+   "erstellt": "2026-12-19",
+   "geaendert": "2026-12-19",
    "typ": "anleitung",
    "domaene": "it_elektronik",
    "kennzahlen": [
@@ -1753,7 +1753,7 @@
      "text": "Wie lösche ich eine Unterhaltung?\nWie benenne ich eine Unterhaltung um?\nWo finde ich alte Unterhaltungen?\nWerden Unterhaltungen automatisch gespeichert?"
     },
     {
-     "id": "h904",
+     "id": "h907",
      "t": "text",
      "titel": "Weiter lesen",
      "text": "← Zurück: [[Erstes Gespräch im Chat|C1 – Erstes Gespräch im Chat]]\nWeiter: [[Konfiguration anlegen|C3 – Konfiguration anlegen]] →\nInhalt: [[Heinz Handbuch – Inhalt]]"
@@ -1774,8 +1774,8 @@
    "herkunft": {
     "sammlung": "Heinz Handbuch"
    },
-   "erstellt": "2026-12-18",
-   "geaendert": "2026-12-18",
+   "erstellt": "2026-12-19",
+   "geaendert": "2026-12-19",
    "typ": "anleitung",
    "domaene": "it_elektronik",
    "kennzahlen": [
@@ -1875,7 +1875,7 @@
      "text": "Wie lege ich eine Konfiguration an?\nWas steckt in einer Konfiguration?\nWozu brauche ich eine Konfiguration?\nWie ändere ich Temperatur und Kontext in einer Konfiguration?"
     },
     {
-     "id": "h905",
+     "id": "h908",
      "t": "text",
      "titel": "Weiter lesen",
      "text": "← Zurück: [[Unterhaltungen verwalten|C2 – Unterhaltungen verwalten]]\nWeiter: [[Konfiguration dem Chat zuweisen|C4 – Konfiguration dem Chat zuweisen]] →\nInhalt: [[Heinz Handbuch – Inhalt]]"
@@ -1897,8 +1897,8 @@
    "herkunft": {
     "sammlung": "Heinz Handbuch"
    },
-   "erstellt": "2026-12-18",
-   "geaendert": "2026-12-18",
+   "erstellt": "2026-12-19",
+   "geaendert": "2026-12-19",
    "typ": "anleitung",
    "domaene": "it_elektronik",
    "kennzahlen": [
@@ -2005,7 +2005,7 @@
      "text": "Wie weise ich dem Chat eine Konfiguration zu?\nWie ändere ich das Modell im Chat?\nWarum nutzt der Chat nicht meine Konfiguration?\nWie setze ich eine Standardkonfiguration?"
     },
     {
-     "id": "h906",
+     "id": "h909",
      "t": "text",
      "titel": "Weiter lesen",
      "text": "← Zurück: [[Konfiguration anlegen|C3 – Konfiguration anlegen]]\nWeiter: [[Konfiguration bearbeiten, umbenennen, löschen|C5 – Konfiguration bearbeiten, umbenennen, löschen]] →\nInhalt: [[Heinz Handbuch – Inhalt]]"
@@ -2026,8 +2026,8 @@
    "herkunft": {
     "sammlung": "Heinz Handbuch"
    },
-   "erstellt": "2026-12-18",
-   "geaendert": "2026-12-18",
+   "erstellt": "2026-12-19",
+   "geaendert": "2026-12-19",
    "typ": "anleitung",
    "domaene": "it_elektronik",
    "kennzahlen": [
@@ -2121,7 +2121,7 @@
      "text": "Wie benenne ich eine Konfiguration um?\nWie lösche ich eine Konfiguration?\nWie ändere ich eine vorhandene Konfiguration?\nKann ich eine Konfiguration zurücksetzen?"
     },
     {
-     "id": "h907",
+     "id": "h910",
      "t": "text",
      "titel": "Weiter lesen",
      "text": "← Zurück: [[Konfiguration dem Chat zuweisen|C4 – Konfiguration dem Chat zuweisen]]\nWeiter: [[Konfiguration exportieren, importieren, als Modelfile|C6 – Konfiguration exportieren, importieren, als Modelfile]] →\nInhalt: [[Heinz Handbuch – Inhalt]]"
@@ -2144,8 +2144,8 @@
    "herkunft": {
     "sammlung": "Heinz Handbuch"
    },
-   "erstellt": "2026-12-18",
-   "geaendert": "2026-12-18",
+   "erstellt": "2026-12-19",
+   "geaendert": "2026-12-19",
    "typ": "anleitung",
    "domaene": "it_elektronik",
    "kennzahlen": [
@@ -2239,7 +2239,7 @@
      "text": "Wie exportiere ich eine Konfiguration?\nWie importiere ich eine Konfiguration aus einer Datei?\nWas ist ein Modelfile?\nWie übertrage ich Konfigurationen auf ein anderes Handy?"
     },
     {
-     "id": "h908",
+     "id": "h911",
      "t": "text",
      "titel": "Weiter lesen",
      "text": "← Zurück: [[Konfiguration bearbeiten, umbenennen, löschen|C5 – Konfiguration bearbeiten, umbenennen, löschen]]\nWeiter: [[Im Dashboard ein Modell einstellen|C7 – Im Dashboard ein Modell einstellen]] →\nInhalt: [[Heinz Handbuch – Inhalt]]"
@@ -2263,8 +2263,8 @@
    "herkunft": {
     "sammlung": "Heinz Handbuch"
    },
-   "erstellt": "2026-12-18",
-   "geaendert": "2026-12-18",
+   "erstellt": "2026-12-19",
+   "geaendert": "2026-12-19",
    "typ": "anleitung",
    "domaene": "it_elektronik",
    "kennzahlen": [
@@ -2406,7 +2406,7 @@
      "text": "Wie stelle ich das Modell im Dashboard ein?\nWas bedeutet Temperatur?\nWie ändere ich die Kontextlänge?\nWo finde ich Modell & Person?"
     },
     {
-     "id": "h909",
+     "id": "h912",
      "t": "text",
      "titel": "Weiter lesen",
      "text": "← Zurück: [[Konfiguration exportieren, importieren, als Modelfile|C6 – Konfiguration exportieren, importieren, als Modelfile]]\nWeiter: [[Engine oder Modell wechseln|C8 – Engine oder Modell wechseln]] →\nInhalt: [[Heinz Handbuch – Inhalt]]"
@@ -2428,8 +2428,8 @@
    "herkunft": {
     "sammlung": "Heinz Handbuch"
    },
-   "erstellt": "2026-12-18",
-   "geaendert": "2026-12-18",
+   "erstellt": "2026-12-19",
+   "geaendert": "2026-12-19",
    "typ": "anleitung",
    "domaene": "it_elektronik",
    "kennzahlen": [
@@ -2542,7 +2542,7 @@
      "text": "Wie wechsle ich von Ollama zu LiteRT-LM?\nWie wechsle ich das Modell?\nWarum fehlt mein Modell in der Liste?\nWird beim Wechsel das alte Modell entladen?"
     },
     {
-     "id": "h910",
+     "id": "h913",
      "t": "text",
      "titel": "Weiter lesen",
      "text": "← Zurück: [[Im Dashboard ein Modell einstellen|C7 – Im Dashboard ein Modell einstellen]]\nWeiter: [[Online-Modelle nutzen (optional)|C9 – Online-Modelle nutzen (optional)]] →\nInhalt: [[Heinz Handbuch – Inhalt]]"
@@ -2564,8 +2564,8 @@
    "herkunft": {
     "sammlung": "Heinz Handbuch"
    },
-   "erstellt": "2026-12-18",
-   "geaendert": "2026-12-18",
+   "erstellt": "2026-12-19",
+   "geaendert": "2026-12-19",
    "typ": "anleitung",
    "domaene": "it_elektronik",
    "kennzahlen": [
@@ -2685,7 +2685,7 @@
      "text": "Wie erlaube ich Online-Modelle?\nWo trage ich den API-Schlüssel ein?\nWas kosten Online-Modelle?\nWie schalte ich Online wieder aus?"
     },
     {
-     "id": "h911",
+     "id": "h914",
      "t": "text",
      "titel": "Weiter lesen",
      "text": "← Zurück: [[Engine oder Modell wechseln|C8 – Engine oder Modell wechseln]]\nWeiter: [[Tempo messen (Tempo-Test)|C10 – Tempo messen (Tempo-Test)]] →\nInhalt: [[Heinz Handbuch – Inhalt]]"
@@ -2707,8 +2707,8 @@
    "herkunft": {
     "sammlung": "Heinz Handbuch"
    },
-   "erstellt": "2026-12-18",
-   "geaendert": "2026-12-18",
+   "erstellt": "2026-12-19",
+   "geaendert": "2026-12-19",
    "typ": "anleitung",
    "domaene": "it_elektronik",
    "kennzahlen": [
@@ -2835,7 +2835,7 @@
      "text": "Wie schnell ist mein Modell?\nWie messe ich die Geschwindigkeit?\nWarum antwortet das Modell so langsam?\nWas bedeuten Token pro Sekunde?"
     },
     {
-     "id": "h912",
+     "id": "h915",
      "t": "text",
      "titel": "Weiter lesen",
      "text": "← Zurück: [[Online-Modelle nutzen (optional)|C9 – Online-Modelle nutzen (optional)]]\nWeiter: [[Testreihen|C11 – Testreihen]] →\nInhalt: [[Heinz Handbuch – Inhalt]]"
@@ -2857,8 +2857,8 @@
    "herkunft": {
     "sammlung": "Heinz Handbuch"
    },
-   "erstellt": "2026-12-18",
-   "geaendert": "2026-12-18",
+   "erstellt": "2026-12-19",
+   "geaendert": "2026-12-19",
    "typ": "anleitung",
    "domaene": "it_elektronik",
    "kennzahlen": [
@@ -2992,7 +2992,7 @@
      "text": "Wie vergleiche ich zwei Modelle?\nWie starte ich eine Testreihe?\nWo sehe ich die Ergebnisse einer Testreihe?\nWie lange dauert eine Testreihe?"
     },
     {
-     "id": "h913",
+     "id": "h916",
      "t": "text",
      "titel": "Weiter lesen",
      "text": "← Zurück: [[Tempo messen (Tempo-Test)|C10 – Tempo messen (Tempo-Test)]]\nWeiter: [[Das richtige Modell finden|C13 – Das richtige Modell finden]] →\nInhalt: [[Heinz Handbuch – Inhalt]]"
@@ -3014,8 +3014,8 @@
    "herkunft": {
     "sammlung": "Heinz Handbuch"
    },
-   "erstellt": "2026-12-18",
-   "geaendert": "2026-12-18",
+   "erstellt": "2026-12-19",
+   "geaendert": "2026-12-19",
    "typ": "anleitung",
    "domaene": "it_elektronik",
    "kennzahlen": [
@@ -3143,7 +3143,7 @@
      "text": "Welches Modell passt zu meinem Handy?\nWie finde ich das richtige Modell für meine Aufgabe?\nWie vergleiche ich Modelle miteinander?"
     },
     {
-     "id": "h914",
+     "id": "h917",
      "t": "text",
      "titel": "Weiter lesen",
      "text": "← Zurück: [[Testreihen|C11 – Testreihen]]\nWeiter: [[Sheet: Eine Tabelle führen und mit ihr sprechen|C15 – Sheet: Eine Tabelle führen und mit ihr sprechen]] →\nInhalt: [[Heinz Handbuch – Inhalt]]"
@@ -3165,8 +3165,8 @@
    "herkunft": {
     "sammlung": "Heinz Handbuch"
    },
-   "erstellt": "2026-12-18",
-   "geaendert": "2026-12-18",
+   "erstellt": "2026-12-19",
+   "geaendert": "2026-12-19",
    "typ": "anleitung",
    "domaene": "it_elektronik",
    "kennzahlen": [
@@ -3306,7 +3306,7 @@
      "text": "Wie lade ich eine Tabelle in Sheet?\nWie frage ich nach der Menge einer Sorte?\nWie buche ich Stückzahlen aus dem Bestand aus?\nWie mache ich eine Änderung rückgängig?\nWo wird meine Tabelle gespeichert?"
     },
     {
-     "id": "h915",
+     "id": "h918",
      "t": "text",
      "titel": "Weiter lesen",
      "text": "← Zurück: [[Das richtige Modell finden|C13 – Das richtige Modell finden]]\nWeiter: [[Convert2: Text, Tabellen und Bücher umwandeln|C17 – Convert2: Text, Tabellen und Bücher umwandeln]] →\nInhalt: [[Heinz Handbuch – Inhalt]]"
@@ -3329,8 +3329,8 @@
    "herkunft": {
     "sammlung": "Heinz Handbuch"
    },
-   "erstellt": "2026-12-18",
-   "geaendert": "2026-12-18",
+   "erstellt": "2026-12-19",
+   "geaendert": "2026-12-19",
    "typ": "anleitung",
    "domaene": "it_elektronik",
    "kennzahlen": [
@@ -3457,7 +3457,7 @@
      "text": "Wie wandle ich Text in ein EPUB um?\nWie kopiere ich eine Tabelle sauber in Sheets oder Excel?\nWelche Formate kann Convert2?\nWie bekomme ich ein PDF?\nLäuft Convert2 offline?"
     },
     {
-     "id": "h916",
+     "id": "h919",
      "t": "text",
      "titel": "Weiter lesen",
      "text": "← Zurück: [[Sheet: Eine Tabelle führen und mit ihr sprechen|C15 – Sheet: Eine Tabelle führen und mit ihr sprechen]]\nWeiter: [[docHeinz: Bücher hinzufügen und lesen|C18 – docHeinz: Bücher hinzufügen und lesen]] →\nInhalt: [[Heinz Handbuch – Inhalt]]"
@@ -3478,8 +3478,8 @@
    "herkunft": {
     "sammlung": "Heinz Handbuch"
    },
-   "erstellt": "2026-12-18",
-   "geaendert": "2026-12-18",
+   "erstellt": "2026-12-19",
+   "geaendert": "2026-12-19",
    "typ": "anleitung",
    "domaene": "it_elektronik",
    "kennzahlen": [
@@ -3619,7 +3619,7 @@
      "text": "Wie füge ich ein Buch hinzu?\nWie lese ich ein EPUB in Heinz UI?\nWo finde ich meine Bücher?\nWelche Buchformate kann docHeinz öffnen?"
     },
     {
-     "id": "h917",
+     "id": "h920",
      "t": "text",
      "titel": "Weiter lesen",
      "text": "← Zurück: [[Convert2: Text, Tabellen und Bücher umwandeln|C17 – Convert2: Text, Tabellen und Bücher umwandeln]]\nWeiter: [[WikiHeinz: Wikipedia einrichten und stöbern|C19 – WikiHeinz: Wikipedia einrichten und stöbern]] →\nInhalt: [[Heinz Handbuch – Inhalt]]"
@@ -3640,8 +3640,8 @@
    "herkunft": {
     "sammlung": "Heinz Handbuch"
    },
-   "erstellt": "2026-12-18",
-   "geaendert": "2026-12-18",
+   "erstellt": "2026-12-19",
+   "geaendert": "2026-12-19",
    "typ": "anleitung",
    "domaene": "it_elektronik",
    "kennzahlen": [
@@ -3760,7 +3760,7 @@
      "text": "Wie bekomme ich die Wikipedia aufs Handy?\nWie suche ich einen Artikel in WikiHeinz?\nWas ist eine Quelle in WikiHeinz?\nWie viel Speicher braucht die Wikipedia?"
     },
     {
-     "id": "h918",
+     "id": "h921",
      "t": "text",
      "titel": "Weiter lesen",
      "text": "← Zurück: [[docHeinz: Bücher hinzufügen und lesen|C18 – docHeinz: Bücher hinzufügen und lesen]]\nWeiter: [[Bilder anhängen und auswerten lassen|C21 – Bilder anhängen und auswerten lassen]] →\nInhalt: [[Heinz Handbuch – Inhalt]]"
@@ -3782,8 +3782,8 @@
    "herkunft": {
     "sammlung": "Heinz Handbuch"
    },
-   "erstellt": "2026-12-18",
-   "geaendert": "2026-12-18",
+   "erstellt": "2026-12-19",
+   "geaendert": "2026-12-19",
    "typ": "anleitung",
    "domaene": "it_elektronik",
    "kennzahlen": [
@@ -3910,7 +3910,7 @@
      "text": "Wie hänge ich ein Foto an?\nWelche Modelle können Bilder lesen?\nWarum erkennt das Modell mein Bild nicht?\nWie nutze ich die Kamera im Chat?"
     },
     {
-     "id": "h919",
+     "id": "h922",
      "t": "text",
      "titel": "Weiter lesen",
      "text": "← Zurück: [[WikiHeinz: Wikipedia einrichten und stöbern|C19 – WikiHeinz: Wikipedia einrichten und stöbern]]\nWeiter: [[Sichern, Umziehen und Speicher von App und Browsertab|C22 – Sichern, Umziehen und Speicher von App und Browsertab]] →\nInhalt: [[Heinz Handbuch – Inhalt]]"
@@ -3935,8 +3935,8 @@
    "herkunft": {
     "sammlung": "Heinz Handbuch"
    },
-   "erstellt": "2026-12-18",
-   "geaendert": "2026-12-18",
+   "erstellt": "2026-12-19",
+   "geaendert": "2026-12-19",
    "typ": "anleitung",
    "domaene": "it_elektronik",
    "kennzahlen": [
@@ -4116,7 +4116,7 @@
      "text": "Wie sichere ich meine Daten?\nWie ziehe ich auf ein neues Handy um?\nWas passiert beim Import der Sicherung?\nWo werden die Daten der App gespeichert?\nKann ich Chrome leeren, ohne meine Bücher und Einstellungen zu verlieren?"
     },
     {
-     "id": "h920",
+     "id": "h923",
      "t": "text",
      "titel": "Weiter lesen",
      "text": "← Zurück: [[Bilder anhängen und auswerten lassen|C21 – Bilder anhängen und auswerten lassen]]\nWeiter: [[Bilder erzeugen|C26 – Bilder erzeugen]] →\nInhalt: [[Heinz Handbuch – Inhalt]]"
@@ -4138,8 +4138,8 @@
    "herkunft": {
     "sammlung": "Heinz Handbuch"
    },
-   "erstellt": "2026-12-18",
-   "geaendert": "2026-12-18",
+   "erstellt": "2026-12-19",
+   "geaendert": "2026-12-19",
    "typ": "anleitung",
    "domaene": "it_elektronik",
    "kennzahlen": [
@@ -4271,7 +4271,7 @@
      "text": "Wie erzeuge ich ein Bild?\nWelche Anbieter erzeugen Bilder?\nWas kostet das Erzeugen eines Bildes?\nWie beende ich den Bildmodus?"
     },
     {
-     "id": "h921",
+     "id": "h924",
      "t": "text",
      "titel": "Weiter lesen",
      "text": "← Zurück: [[Sichern, Umziehen und Speicher von App und Browsertab|C22 – Sichern, Umziehen und Speicher von App und Browsertab]]\nWeiter: [[Wissen aus dem Gerät nutzen (Schalter „Wissen“)|C27 – Wissen aus dem Gerät nutzen (Schalter „Wissen“)]] →\nInhalt: [[Heinz Handbuch – Inhalt]]"
@@ -4293,8 +4293,8 @@
    "herkunft": {
     "sammlung": "Heinz Handbuch"
    },
-   "erstellt": "2026-12-18",
-   "geaendert": "2026-12-18",
+   "erstellt": "2026-12-19",
+   "geaendert": "2026-12-19",
    "typ": "anleitung",
    "domaene": "it_elektronik",
    "kennzahlen": [
@@ -4401,7 +4401,7 @@
      "text": "Wie schalte ich „Wissen“ ein?\nWoher kommen die Quellen in der Antwort?\nWarum zeigt „Wissen“ keine Treffer?\nGilt der Schalter „Wissen“ auch im Dashboard?"
     },
     {
-     "id": "h922",
+     "id": "h925",
      "t": "text",
      "titel": "Weiter lesen",
      "text": "← Zurück: [[Bilder erzeugen|C26 – Bilder erzeugen]]\nWeiter: [[docHeinz: Markieren, Notizen und Schlagwörter|C28 – docHeinz: Markieren, Notizen und Schlagwörter]] →\nInhalt: [[Heinz Handbuch – Inhalt]]"
@@ -4422,8 +4422,8 @@
    "herkunft": {
     "sammlung": "Heinz Handbuch"
    },
-   "erstellt": "2026-12-18",
-   "geaendert": "2026-12-18",
+   "erstellt": "2026-12-19",
+   "geaendert": "2026-12-19",
    "typ": "anleitung",
    "domaene": "it_elektronik",
    "kennzahlen": [
@@ -4544,7 +4544,7 @@
      "text": "Wie markiere ich Text in docHeinz?\nWie schreibe ich eine Notiz zu einer Stelle?\nWie vergebe ich Schlagwörter?\nWo finde ich meine Notizen wieder?"
     },
     {
-     "id": "h923",
+     "id": "h926",
      "t": "text",
      "titel": "Weiter lesen",
      "text": "← Zurück: [[Wissen aus dem Gerät nutzen (Schalter „Wissen“)|C27 – Wissen aus dem Gerät nutzen (Schalter „Wissen“)]]\nWeiter: [[docHeinz: Wörter nachschlagen (Wörterbuch, WikiHeinz, Wikipedia)|C29 – docHeinz: Wörter nachschlagen (Wörterbuch, WikiHeinz, Wikipedia)]] →\nInhalt: [[Heinz Handbuch – Inhalt]]"
@@ -4565,8 +4565,8 @@
    "herkunft": {
     "sammlung": "Heinz Handbuch"
    },
-   "erstellt": "2026-12-18",
-   "geaendert": "2026-12-18",
+   "erstellt": "2026-12-19",
+   "geaendert": "2026-12-19",
    "typ": "anleitung",
    "domaene": "it_elektronik",
    "kennzahlen": [
@@ -4672,7 +4672,7 @@
      "text": "Wie schlage ich ein Wort nach?\nWie installiere ich ein Wörterbuch?\nWie springe ich vom Buch zu WikiHeinz?\nFunktioniert das Nachschlagen offline?"
     },
     {
-     "id": "h924",
+     "id": "h927",
      "t": "text",
      "titel": "Weiter lesen",
      "text": "← Zurück: [[docHeinz: Markieren, Notizen und Schlagwörter|C28 – docHeinz: Markieren, Notizen und Schlagwörter]]\nWeiter: [[docHeinz: Erklären, Zusammenfassen und Fragen mit dem Modell|C30 – docHeinz: Erklären, Zusammenfassen und Fragen mit dem Modell]] →\nInhalt: [[Heinz Handbuch – Inhalt]]"
@@ -4693,8 +4693,8 @@
    "herkunft": {
     "sammlung": "Heinz Handbuch"
    },
-   "erstellt": "2026-12-18",
-   "geaendert": "2026-12-18",
+   "erstellt": "2026-12-19",
+   "geaendert": "2026-12-19",
    "typ": "anleitung",
    "domaene": "it_elektronik",
    "kennzahlen": [
@@ -4807,7 +4807,7 @@
      "text": "Wie lasse ich mir eine Textstelle erklären?\nWie fasse ich ein Kapitel zusammen?\nWie stelle ich dem Modell eine Frage zum Buch?\nWelches Modell nutzt docHeinz?"
     },
     {
-     "id": "h925",
+     "id": "h928",
      "t": "text",
      "titel": "Weiter lesen",
      "text": "← Zurück: [[docHeinz: Wörter nachschlagen (Wörterbuch, WikiHeinz, Wikipedia)|C29 – docHeinz: Wörter nachschlagen (Wörterbuch, WikiHeinz, Wikipedia)]]\nWeiter: [[docHeinz: Buchseiten fotografieren und Text erkennen (OCR)|C31 – docHeinz: Buchseiten fotografieren und Text erkennen (OCR)]] →\nInhalt: [[Heinz Handbuch – Inhalt]]"
@@ -4828,8 +4828,8 @@
    "herkunft": {
     "sammlung": "Heinz Handbuch"
    },
-   "erstellt": "2026-12-18",
-   "geaendert": "2026-12-18",
+   "erstellt": "2026-12-19",
+   "geaendert": "2026-12-19",
    "typ": "anleitung",
    "domaene": "it_elektronik",
    "kennzahlen": [
@@ -4936,7 +4936,7 @@
      "text": "Wie fotografiere ich eine Buchseite?\nWie wird aus dem Foto Text?\nWarum ist der erkannte Text fehlerhaft?"
     },
     {
-     "id": "h926",
+     "id": "h929",
      "t": "text",
      "titel": "Weiter lesen",
      "text": "← Zurück: [[docHeinz: Erklären, Zusammenfassen und Fragen mit dem Modell|C30 – docHeinz: Erklären, Zusammenfassen und Fragen mit dem Modell]]\nWeiter: [[docHeinz: Ein Buch exportieren (EPUB, Word, Markdown, PDF)|C32 – docHeinz: Ein Buch exportieren (EPUB, Word, Markdown, PDF)]] →\nInhalt: [[Heinz Handbuch – Inhalt]]"
@@ -4956,8 +4956,8 @@
    "herkunft": {
     "sammlung": "Heinz Handbuch"
    },
-   "erstellt": "2026-12-18",
-   "geaendert": "2026-12-18",
+   "erstellt": "2026-12-19",
+   "geaendert": "2026-12-19",
    "typ": "anleitung",
    "domaene": "it_elektronik",
    "kennzahlen": [
@@ -5051,7 +5051,7 @@
      "text": "Wie exportiere ich ein Buch als EPUB?\nWie bekomme ich ein Buch als Word-Datei?\nWo landet die exportierte Datei?\nKann ich eigenen Text in ein EPUB umwandeln?"
     },
     {
-     "id": "h927",
+     "id": "h930",
      "t": "text",
      "titel": "Weiter lesen",
      "text": "← Zurück: [[docHeinz: Buchseiten fotografieren und Text erkennen (OCR)|C31 – docHeinz: Buchseiten fotografieren und Text erkennen (OCR)]]\nWeiter: [[WikiHeinz: Fragen stellen und Antworten mit Quellen|C33 – WikiHeinz: Fragen stellen und Antworten mit Quellen]] →\nInhalt: [[Heinz Handbuch – Inhalt]]"
@@ -5072,8 +5072,8 @@
    "herkunft": {
     "sammlung": "Heinz Handbuch"
    },
-   "erstellt": "2026-12-18",
-   "geaendert": "2026-12-18",
+   "erstellt": "2026-12-19",
+   "geaendert": "2026-12-19",
    "typ": "anleitung",
    "domaene": "it_elektronik",
    "kennzahlen": [
@@ -5193,7 +5193,7 @@
      "text": "Wie stelle ich WikiHeinz eine Frage?\nWoran erkenne ich die Quelle einer Antwort?\nWarum steht in der Antwort, dass nichts gefunden wurde?\nWelches Modell beantwortet die Fragen?"
     },
     {
-     "id": "h928",
+     "id": "h931",
      "t": "text",
      "titel": "Weiter lesen",
      "text": "← Zurück: [[docHeinz: Ein Buch exportieren (EPUB, Word, Markdown, PDF)|C32 – docHeinz: Ein Buch exportieren (EPUB, Word, Markdown, PDF)]]\nWeiter: [[WikiHeinz: Das eigene Wiki „Mein Wiki“ führen|C34 – WikiHeinz: Das eigene Wiki „Mein Wiki“ führen]] →\nInhalt: [[Heinz Handbuch – Inhalt]]"
@@ -5214,8 +5214,8 @@
    "herkunft": {
     "sammlung": "Heinz Handbuch"
    },
-   "erstellt": "2026-12-18",
-   "geaendert": "2026-12-18",
+   "erstellt": "2026-12-19",
+   "geaendert": "2026-12-19",
    "typ": "anleitung",
    "domaene": "it_elektronik",
    "kennzahlen": [
@@ -5328,7 +5328,7 @@
      "text": "Wie lege ich eine eigene Wiki-Seite an?\nWie erfasse ich eine Anleitung aus einem Foto?\nWie exportiere ich Mein Wiki?\nWie importiere ich eine Wiki-Datei?"
     },
     {
-     "id": "h929",
+     "id": "h932",
      "t": "text",
      "titel": "Weiter lesen",
      "text": "← Zurück: [[WikiHeinz: Fragen stellen und Antworten mit Quellen|C33 – WikiHeinz: Fragen stellen und Antworten mit Quellen]]\nWeiter: [[AVprompt: Einen Prompt für ein Bild- oder Videomodell bauen|C35 – AVprompt: Einen Prompt für ein Bild- oder Videomodell bauen]] →\nInhalt: [[Heinz Handbuch – Inhalt]]"
@@ -5350,8 +5350,8 @@
    "herkunft": {
     "sammlung": "Heinz Handbuch"
    },
-   "erstellt": "2026-12-18",
-   "geaendert": "2026-12-18",
+   "erstellt": "2026-12-19",
+   "geaendert": "2026-12-19",
    "typ": "anleitung",
    "domaene": "it_elektronik",
    "kennzahlen": [
@@ -5465,7 +5465,7 @@
      "text": "Wie baue ich einen Prompt für ein Bildmodell?\nWie erstelle ich einen Videoprompt?\nBrauche ich dafür ein Modell auf dem Handy?\nWie kopiere ich den fertigen Prompt?"
     },
     {
-     "id": "h930",
+     "id": "h933",
      "t": "text",
      "titel": "Weiter lesen",
      "text": "← Zurück: [[WikiHeinz: Das eigene Wiki „Mein Wiki“ führen|C34 – WikiHeinz: Das eigene Wiki „Mein Wiki“ führen]]\nWeiter: [[Bildstudio: zuschneiden, beschriften, anpassen und exportieren|C39 – Bildstudio: zuschneiden, beschriften, anpassen und exportieren]] →\nInhalt: [[Heinz Handbuch – Inhalt]]"
@@ -5487,8 +5487,8 @@
    "herkunft": {
     "sammlung": "Heinz Handbuch"
    },
-   "erstellt": "2026-12-18",
-   "geaendert": "2026-12-18",
+   "erstellt": "2026-12-19",
+   "geaendert": "2026-12-19",
    "typ": "anleitung",
    "domaene": "it_elektronik",
    "kennzahlen": [
@@ -5627,7 +5627,7 @@
      "text": "Wie schneide ich im Bildstudio zu?\nWie schreibe ich Text auf eine Aufnahme?\nWie verkleinere ich eine Aufnahme für den Export?\nWird mein Original verändert?"
     },
     {
-     "id": "h931",
+     "id": "h934",
      "t": "text",
      "titel": "Weiter lesen",
      "text": "← Zurück: [[AVprompt: Einen Prompt für ein Bild- oder Videomodell bauen|C35 – AVprompt: Einen Prompt für ein Bild- oder Videomodell bauen]]\nWeiter: [[Hilfe in der App finden: fragen und das Handbuch lesen|C40 – Hilfe in der App finden: fragen und das Handbuch lesen]] →\nInhalt: [[Heinz Handbuch – Inhalt]]"
@@ -5650,8 +5650,8 @@
    "herkunft": {
     "sammlung": "Heinz Handbuch"
    },
-   "erstellt": "2026-12-18",
-   "geaendert": "2026-12-18",
+   "erstellt": "2026-12-19",
+   "geaendert": "2026-12-19",
    "typ": "anleitung",
    "domaene": "it_elektronik",
    "kennzahlen": [
@@ -5778,7 +5778,7 @@
      "text": "Wo finde ich das Handbuch?\nWie finde ich eine Anleitung?\nBrauche ich dafür ein Modell?\nWas macht „Suche nach Bedeutung“?\nWarum steht zu meiner Frage nichts im Handbuch?"
     },
     {
-     "id": "h932",
+     "id": "h935",
      "t": "text",
      "titel": "Weiter lesen",
      "text": "← Zurück: [[Bildstudio: zuschneiden, beschriften, anpassen und exportieren|C39 – Bildstudio: zuschneiden, beschriften, anpassen und exportieren]]\nWeiter: [[Szenenwerkstatt: Figuren und Stücke anlegen|C41 – Szenenwerkstatt: Figuren und Stücke anlegen]] →\nInhalt: [[Heinz Handbuch – Inhalt]]"
@@ -5801,8 +5801,8 @@
    "herkunft": {
     "sammlung": "Heinz Handbuch"
    },
-   "erstellt": "2026-12-18",
-   "geaendert": "2026-12-18",
+   "erstellt": "2026-12-19",
+   "geaendert": "2026-12-19",
    "typ": "anleitung",
    "domaene": "it_elektronik",
    "kennzahlen": [
@@ -5990,7 +5990,7 @@
      "text": "Wie lege ich eine Figur für meinen Roman an?\nWie bekomme ich eine Figur schneller ausgefüllt?\nKann dieselbe Figur in mehreren Stücken mitspielen?\nWie ordne ich viele Figuren?\nWie lege ich ein ganzes Stück mit KI an?"
     },
     {
-     "id": "h933",
+     "id": "h936",
      "t": "text",
      "titel": "Weiter lesen",
      "text": "← Zurück: [[Hilfe in der App finden: fragen und das Handbuch lesen|C40 – Hilfe in der App finden: fragen und das Handbuch lesen]]\nWeiter: [[Szenenwerkstatt: einen Dialog führen und Regie geben|C42 – Szenenwerkstatt: einen Dialog führen und Regie geben]] →\nInhalt: [[Heinz Handbuch – Inhalt]]"
@@ -6013,8 +6013,8 @@
    "herkunft": {
     "sammlung": "Heinz Handbuch"
    },
-   "erstellt": "2026-12-18",
-   "geaendert": "2026-12-18",
+   "erstellt": "2026-12-19",
+   "geaendert": "2026-12-19",
    "typ": "anleitung",
    "domaene": "it_elektronik",
    "kennzahlen": [
@@ -6223,7 +6223,7 @@
      "text": "Wie lasse ich zwei Figuren miteinander reden?\nWie gebe ich Regie, die nur eine Figur hört?\nWie lasse ich nur eine einzelne Antwort schreiben?\nWie bringe ich eine dritte Person in die Szene?\nWie korrigiere ich einen Beitrag?"
     },
     {
-     "id": "h934",
+     "id": "h937",
      "t": "text",
      "titel": "Weiter lesen",
      "text": "← Zurück: [[Szenenwerkstatt: Figuren und Stücke anlegen|C41 – Szenenwerkstatt: Figuren und Stücke anlegen]]\nWeiter: [[Szenenwerkstatt: Szene beenden, Folgen lesen und Wege wählen|C43 – Szenenwerkstatt: Szene beenden, Folgen lesen und Wege wählen]] →\nInhalt: [[Heinz Handbuch – Inhalt]]"
@@ -6233,7 +6233,7 @@
   },
   {
    "titel": "Szenenwerkstatt: Szene beenden, Folgen lesen und Wege wählen",
-   "text": "## Ziel\n\nDu beendest eine Szene, liest und korrigierst, was daraus folgt, wählst einen von zwei Wegen und spielst die nächste Szene.\n\n## Wozu / wann\n\nWenn eine Szene fertig ist und die Geschichte weitergehen soll. Der Erzähler schreibt, was sich geändert hat, was jede Figur mitnimmt und zwei Wege, wie es weitergehen kann. Den nicht gewählten Weg kannst du später von derselben Szene aus spielen; so entstehen zwei Fassungen mit gemeinsamem Anfang.\n\n## Voraussetzungen\n\n- Eine Szene mit einem Dialog (C42).\n- Das Erzähler-Modell: eigenes Modell im Register „Modelle“, sonst das Standardmodell (C41).\n\n## Schritte\n\n1. Tippe in der Szene auf „Szene beenden“. Du siehst nach kurzer Zeit am Ende eine schlanke Karte „Szene beendet“ mit einem Auszug.\n2. Tippe auf „Folgen & Erinnerungen ›“. Du siehst ein Blatt mit „Was sich geändert hat“ und dem, was jede Figur mitnimmt. Alles ist antippbar zum Korrigieren.\n3. Schreibe die Folgen von Hand, wenn du magst: Alle drei Felder sind frei bearbeitbar, was du tippst, wird sofort mitgeschrieben. „Speichern“ schließt das Blatt. „Alles leeren“ (zweimal tippen) löscht die drei Felder, damit du alles selbst schreibst.\n4. Sieh dir die Gabelung unter der Karte an. Du siehst „A: …“ und „B: …“, die zwei Wege.\n5. Tippe einen Weg an. Du siehst ihn markiert und sein Detailblatt mit Erzählung, Ort, Zeit und nächster Lage.\n6. Tippe auf „Diesen Weg wählen“ (oder „Diesen Weg spielen“). Du siehst die nächste Szene, vorbereitet mit den Folgen; der andere Weg bleibt liegen. Danach heißt der Knopf „Weg öffnen“.\n7. Spiele den anderen Weg später: Tippe an der alten Szene auf den anderen Weg und wähle ihn. Du siehst eine zweite Fassung mit gemeinsamem Anfang.\n8. Wechsle zwischen Wegen: Hat eine Stelle mehrere Wege, wechselst du in der kleinen Weichen-Zeile zwischen den Karten (der aktive Weg als Kürzel, die anderen mit Titel). Mehrere Einstiege I, II … stehen als Chips im Kopf „Szenen“. Die Pfad-Leiste oben zeigt den Weg als Kette (I › 1 › A › 2); gestrichelt heißt noch nicht gespielt.\n9. Lies die Nummern: Die Zahl ist das Kapitel, der Buchstabe zeigt den an dieser Stelle gewählten Weg (3A). Die Zeile über einer Szene (1 → 2B) führt zu den Vorgängern; „Weg öffnen“ springt zu einer schon gespielten Szene.\n10. Hole fehlende Erinnerungen nach: Karten mit Dialog ohne Erinnerung sind markiert, und eine Folgeszene bietet „Erinnerungen jetzt erzeugen“ an (eine Anfrage je Szene). Die Erinnerung entsteht erst mit „Szene beenden“.\n11. Rechne ein Ende neu oder schreibe Folgen neu: Das Menü „⋯“ der Karte bietet „Zusammenfassung kopieren“ und „Ende neu berechnen“ (überschreibt noch nicht gespielte Wege). „Folgen neu schreiben“ (zweimal tippen) ersetzt die Folgen; gespielte Wege behalten ihren Text. „Folgen kopieren“ gibt die Änderung und beide Wege als Notiz aus.\n12. Rufe die Hilfe auf: Im Register „Einstellungen“ erklärt „So funktioniert’s“ mit zwei Grafiken Bausteine, Fassungen, Nummern und Löschen.\n\n## Wer weiß was\n\nJede Figur kennt nur, was in ihrer Linie passiert ist, auch wenn sie in mehreren Stücken mitspielt. Auf dem Weg über 2A weiß niemand etwas von 2B.\n\n## Umschreiben und löschen\n\nÄnderst du eine Szene, bleiben spätere Szenen, wie sie sind. Prüfe dann die Folgen und was die Figuren mitnehmen. Änderst du „Folgt auf“, zieht der Ast mit um.\n\nAchtung: „Szene löschen“ entfernt auch den ganzen Ast dahinter. Der Knopf nennt die Zahl der Szenen und fragt noch einmal; das lässt sich nicht rückgängig machen.\n\n## Woran du erkennst, dass es geklappt hat\n\nUnter der Szene steht die Karte „Szene beendet“ mit Auszug und zwei Wegen. Nach „Diesen Weg wählen“ gibt es eine neue Szene mit der nächsten Nummer.\n\n## Wenn etwas nicht klappt\n\n| Meldung / Symptom | Ursache | Lösung |\n|---|---|---|\n| Keine Folgen erscheinen | Der Erzähler konnte nicht antworten (kein Modell, offline) | Standardmodell und „Online erlauben“ prüfen (C41) |\n| Karten sind mit „ohne Erinnerung“ markiert | Die Szene wurde nie beendet | In der Folgeszene „Erinnerungen jetzt erzeugen“ |\n| Die Folgen passen nicht mehr zur umgeschriebenen Szene | Spätere Szenen ändern sich nicht von selbst | „Folgen neu schreiben“ oder von Hand korrigieren |\n| Ein Weg ist verschwunden | Die Szene davor wurde gelöscht | Gelöschte Äste lassen sich nicht zurückholen; vorher das Stück duplizieren |\n\n## Auch gesucht als\n\nAbzweigung, Weg wählen, Fassung, Handlung weiterführen, was sich geändert hat, Gabelung, Erzähler\n\n## Typische Fragen\n\n- Wie beende ich eine Szene?\n- Wie spiele ich den anderen Weg später?\n- Was bedeuten die Nummern wie 3A?\n- Wie korrigiere ich die Folgen von Hand?\n- Weiß eine Figur, was auf einem anderen Weg passiert ist?\n\n## Siehe auch\n\n- C42 Dialog führen und Regie geben\n- C44 Skript kopieren, ausgeben und sichern\n\n## Stand und Status\n\nFolgen mit Erzähler und Abzweigungen am Gerät gelaufen (17.12.2026); Szenennummern, Weichen-Zeile, Pfad-Leiste, Hilfeseite und Folgen von Hand nur simuliert getestet (Status `beta`).\n\n## Weiter lesen\n\n← Zurück: [[Szenenwerkstatt: einen Dialog führen und Regie geben|C42 – Szenenwerkstatt: einen Dialog führen und Regie geben]]\n\nWeiter: [[Szenenwerkstatt: Skript kopieren, als Datei ausgeben, Namen tauschen und sichern|C44 – Szenenwerkstatt: Skript kopieren, als Datei ausgeben, Namen tauschen und sichern]] →\n\nInhalt: [[Heinz Handbuch – Inhalt]]",
+   "text": "## Ziel\n\nDu beendest eine Szene, liest und korrigierst, was daraus folgt, wählst einen von zwei Wegen und spielst die nächste Szene.\n\n## Wozu / wann\n\nWenn eine Szene fertig ist und die Geschichte weitergehen soll. Der Erzähler schreibt, was sich geändert hat, was jede Figur mitnimmt und zwei Wege, wie es weitergehen kann. Den nicht gewählten Weg kannst du später von derselben Szene aus spielen; so entstehen zwei Fassungen mit gemeinsamem Anfang.\n\n## Voraussetzungen\n\n- Eine Szene mit einem Dialog (C42).\n- Das Erzähler-Modell: eigenes Modell im Register „Modelle“, sonst das Standardmodell (C41).\n\n## Schritte\n\n1. Tippe in der Szene auf „Szene beenden“. Du siehst nach kurzer Zeit am Ende eine schlanke Karte „Szene beendet“ mit einem Auszug.\n2. Tippe auf „Folgen & Erinnerungen ›“. Du siehst ein Blatt mit „Was sich geändert hat“ und dem, was jede Figur mitnimmt. Alles ist antippbar zum Korrigieren.\n3. Schreibe die Folgen von Hand, wenn du magst: Alle drei Felder sind frei bearbeitbar, was du tippst, wird sofort mitgeschrieben. „Speichern“ schließt das Blatt. „Alles leeren“ (zweimal tippen) löscht die drei Felder, damit du alles selbst schreibst.\n4. Sieh dir die Gabelung unter der Karte an. Du siehst „A: …“ und „B: …“, die zwei Wege.\n5. Tippe einen Weg an. Du siehst ihn markiert und sein Detailblatt mit Erzählung, Ort, Zeit und nächster Lage.\n6. Tippe auf „Diesen Weg wählen“ (oder „Diesen Weg spielen“). Du siehst die nächste Szene, vorbereitet mit den Folgen; der andere Weg bleibt liegen. Danach heißt der Knopf „Weg öffnen“.\n7. Spiele den anderen Weg später: Tippe an der alten Szene auf den anderen Weg und wähle ihn. Du siehst eine zweite Fassung mit gemeinsamem Anfang.\n8. Wechsle zwischen Wegen: Hat eine Stelle mehrere Wege, wechselst du in der kleinen Weichen-Zeile zwischen den Karten (der aktive Weg als Kürzel, die anderen mit Titel). Mehrere Einstiege I, II … stehen als Chips im Kopf „Szenen“. Die Pfad-Leiste oben zeigt den Weg als Kette (I › 1 › A › 2); gestrichelt heißt noch nicht gespielt.\n9. Lies die Nummern: Die Zahl ist das Kapitel, der Buchstabe zeigt den an dieser Stelle gewählten Weg (3A). Die Zeile über einer Szene (1 → 2B) führt zu den Vorgängern; „Weg öffnen“ springt zu einer schon gespielten Szene.\n10. Hole fehlende Erinnerungen nach: Karten mit Dialog ohne Erinnerung sind markiert, und eine Folgeszene bietet „Erinnerungen jetzt erzeugen“ an (eine Anfrage je Szene). Die Erinnerung entsteht erst mit „Szene beenden“.\n11. Rechne ein Ende neu oder schreibe Folgen neu: Das Menü „⋯“ der Karte bietet „Zusammenfassung kopieren“ und „Ende neu berechnen“ (überschreibt noch nicht gespielte Wege). „Folgen neu schreiben“ (zweimal tippen) ersetzt die Folgen; gespielte Wege behalten ihren Text. „Folgen kopieren“ gibt die Änderung und beide Wege als Notiz aus.\n12. Rufe die Hilfe auf: Im Register „Einstellungen“ erklärt „So funktioniert’s“ mit zwei Grafiken Bausteine, Fassungen, Nummern und Löschen.\n\n## Wer weiß was\n\nJede Figur kennt nur, was in ihrer Linie passiert ist, auch wenn sie in mehreren Stücken mitspielt. Auf dem Weg über 2A weiß niemand etwas von 2B.\n\n## Umschreiben und löschen\n\nÄnderst du eine Szene, bleiben spätere Szenen, wie sie sind. Prüfe dann die Folgen und was die Figuren mitnehmen. Änderst du „Folgt auf“, zieht der Ast mit um.\n\nAchtung: „Szene löschen“ entfernt auch den ganzen Ast dahinter. Der Knopf nennt die Zahl der Szenen und fragt noch einmal; das lässt sich nicht rückgängig machen.\n\n## Woran du erkennst, dass es geklappt hat\n\nUnter der Szene steht die Karte „Szene beendet“ mit Auszug und zwei Wegen. Nach „Diesen Weg wählen“ gibt es eine neue Szene mit der nächsten Nummer.\n\n## Wenn etwas nicht klappt\n\n| Meldung / Symptom | Ursache | Lösung |\n|---|---|---|\n| Keine Folgen erscheinen | Der Erzähler konnte nicht antworten (kein Modell, offline) | Standardmodell und „Online erlauben“ prüfen (C41) |\n| Karten sind mit „ohne Erinnerung“ markiert | Die Szene wurde nie beendet | In der Folgeszene „Erinnerungen jetzt erzeugen“ |\n| Die Folgen passen nicht mehr zur umgeschriebenen Szene | Spätere Szenen ändern sich nicht von selbst | „Folgen neu schreiben“ oder von Hand korrigieren |\n| Ein Weg ist verschwunden | Die Szene davor wurde gelöscht | Gelöschte Äste lassen sich nicht zurückholen; vorher das Stück duplizieren |\n\n## Auch gesucht als\n\nAbzweigung, Weg wählen, Fassung, Handlung weiterführen, was sich geändert hat, Gabelung, Erzähler\n\n## Typische Fragen\n\n- Wie beende ich eine Szene?\n- Wie spiele ich den anderen Weg später?\n- Was bedeuten die Nummern wie 3A?\n- Wie korrigiere ich die Folgen von Hand?\n- Weiß eine Figur, was auf einem anderen Weg passiert ist?\n\n## Siehe auch\n\n- C42 Dialog führen und Regie geben\n- C44 Skript kopieren, ausgeben und sichern\n\n## Stand und Status\n\nFolgen mit Erzähler und Abzweigungen am Gerät gelaufen (17.12.2026); Szenennummern, Weichen-Zeile, Pfad-Leiste, Hilfeseite und Folgen von Hand nur simuliert getestet (Status `beta`).\n\n## Weiter lesen\n\n← Zurück: [[Szenenwerkstatt: einen Dialog führen und Regie geben|C42 – Szenenwerkstatt: einen Dialog führen und Regie geben]]\n\nWeiter: [[Szenenwerkstatt: Skript kopieren, als Datei ausgeben, Namen tauschen, sichern und mit dem Tablet austauschen|C44 – Szenenwerkstatt: Skript kopieren, als Datei ausgeben, Namen tauschen, sichern und mit dem Tablet austauschen]] →\n\nInhalt: [[Heinz Handbuch – Inhalt]]",
    "tags": [
     "handbuch",
     "werkzeug:szenenwerkstatt",
@@ -6247,8 +6247,8 @@
    "herkunft": {
     "sammlung": "Heinz Handbuch"
    },
-   "erstellt": "2026-12-18",
-   "geaendert": "2026-12-18",
+   "erstellt": "2026-12-19",
+   "geaendert": "2026-12-19",
    "typ": "anleitung",
    "domaene": "it_elektronik",
    "kennzahlen": [
@@ -6422,17 +6422,17 @@
      "text": "Wie beende ich eine Szene?\nWie spiele ich den anderen Weg später?\nWas bedeuten die Nummern wie 3A?\nWie korrigiere ich die Folgen von Hand?\nWeiß eine Figur, was auf einem anderen Weg passiert ist?"
     },
     {
-     "id": "h935",
+     "id": "h938",
      "t": "text",
      "titel": "Weiter lesen",
-     "text": "← Zurück: [[Szenenwerkstatt: einen Dialog führen und Regie geben|C42 – Szenenwerkstatt: einen Dialog führen und Regie geben]]\nWeiter: [[Szenenwerkstatt: Skript kopieren, als Datei ausgeben, Namen tauschen und sichern|C44 – Szenenwerkstatt: Skript kopieren, als Datei ausgeben, Namen tauschen und sichern]] →\nInhalt: [[Heinz Handbuch – Inhalt]]"
+     "text": "← Zurück: [[Szenenwerkstatt: einen Dialog führen und Regie geben|C42 – Szenenwerkstatt: einen Dialog führen und Regie geben]]\nWeiter: [[Szenenwerkstatt: Skript kopieren, als Datei ausgeben, Namen tauschen, sichern und mit dem Tablet austauschen|C44 – Szenenwerkstatt: Skript kopieren, als Datei ausgeben, Namen tauschen, sichern und mit dem Tablet austauschen]] →\nInhalt: [[Heinz Handbuch – Inhalt]]"
     }
    ],
    "roh": ""
   },
   {
-   "titel": "Szenenwerkstatt: Skript kopieren, als Datei ausgeben, Namen tauschen und sichern",
-   "text": "## Ziel\n\nDu holst deine Szenen als Text oder Datei aus der Werkstatt, schützt bekannte Namen vor dem Senden und sicherst deine Arbeit.\n\n## Wozu / wann\n\nWenn der Dialog steht und du ihn weiterverarbeiten willst: ins Manuskript, auf den E-Reader oder nach Word. Die Sätze der Figuren bleiben dabei wortgleich; der Code setzt nur Namen, Absätze und Anführungszeichen.\n\n## Voraussetzungen\n\n- Eine Szene mit Beiträgen (C42).\n- Für „Namen tauschen“ ein Stück mit Figuren und Orten (C41).\n\n## Schritte\n\n1. Tippe in der Szene auf „Skript der Szene kopieren“. Du siehst eine kurze Bestätigung. Das Skript beginnt mit einem Kopf (Titel, Ort, Zeit, Modell je Figur), setzt Namen und Absätze vor die Sätze und Handlungen in Klammern.\n2. Nimm deine Regie mit: Setze den Haken „mit Regie“. Du siehst deine Einwürfe an ihrer Stelle in eckigen Klammern.\n3. Kopiere das Stück: Tippe im Dialog einer Fortsetzung auf „Skript des Stücks bis hier kopieren“. Du siehst alle Szenen von der ersten bis zu dieser nacheinander, ohne die anderen Zweige.\n4. Gib eine Datei aus: Tippe oben auf „Export“. Du siehst ein Blatt. Wähle „Stück bis hier“ oder „Nur diese Szene“.\n5. Wähle den Stil: „Buch, modern“ oder „Drehbuch, klassisch“ (Schreibmaschinenschrift).\n6. Wähle das Format: EPUB für den E-Reader, Word zum Bearbeiten (mit eigenen Formatvorlagen, lässt sich auch in Google Docs öffnen), PDF über den Druckdialog (A4, mit Seitenzahlen) oder Markdown. Jede Szene wird ein Kapitel. Der Name steht über dem Text, Handlungen kursiv in Klammern, Ausgangslage und Erzähler im grauen Kasten, Regie gestrichelt.\n7. Setze bei Bedarf die Haken: Erzähler, Modelle nennen sowie oben Anführungszeichen und Regie. Doppelte Leerzeichen und leere Klammern fallen weg, Anführungszeichen werden vereinheitlicht und ergänzt.\n8. Schütze bekannte Namen: Schalte im Stück unten „Namen vor dem Senden tauschen“ ein. Bei bekannten Namen erzählt ein Modell sonst gern das Buch nach. Du siehst rechts Felder für Ersatznamen.\n9. Trage Ersatznamen ein oder tippe auf „♂ Vorschlag“, „♀ Vorschlag“ oder „Ort“. Mit „+ Name oder Ort“ ergänzt du Orte und Kurznamen. Das Modell bekommt nur die Ersatznamen und den Hinweis, dass es eine neue Geschichte ist; du siehst und kopierst weiter die echten Namen. Zeilen ohne Ersatzname bleiben, wie sie sind. Handlung aus dem Buch, die in den Figurenbögen steht, bleibt erhalten.\n10. Sichere deine Arbeit: Öffne das Register „Einstellungen“ und wähle „Alles“ oder „Ausgewählte Stücke“. Du bekommst eine JSON-Datei mit Stücken, Szenen und Figuren. API-Schlüssel und Modelleinstellungen sind nicht dabei.\n11. Spiele eine Sicherung ein: Wähle die Datei. Du siehst zuerst, was neu und was schon vorhanden ist. Behalte deine Fassung oder ersetze sie durch die aus der Datei (zweimal tippen). Gelöscht wird nichts.\n\n## Woran du erkennst, dass es geklappt hat\n\nDas Skript steht in der Zwischenablage oder die Datei liegt in deinen Downloads. Beim Einspielen zeigt die Vorschau neue und vorhandene Einträge.\n\n## Wenn etwas nicht klappt\n\n| Meldung / Symptom | Ursache | Lösung |\n|---|---|---|\n| Das Modell erzählt das bekannte Buch nach | Echte Namen gehen mit | „Namen vor dem Senden tauschen“ einschalten und Ersatznamen eintragen |\n| Der Export enthält keine Regie | Der Haken fehlt | „Regie“ im Export-Blatt anhaken |\n| Anführungszeichen sehen uneinheitlich aus | Das Modell hat sie gemischt | Der Export vereinheitlicht sie; Haken „Anführungszeichen“ prüfen |\n| Die Sicherungsdatei lässt sich nicht einspielen | Falsche Datei | Eine Sicherung der Szenenwerkstatt (JSON) wählen |\n| Der Schlüssel fehlt nach dem Einspielen | Schlüssel stehen nie in der Sicherung | Den Schlüssel neu hinterlegen (C9) |\n\n## Auch gesucht als\n\nDialog als Text kopieren, Skript kopieren, als EPUB exportieren, Word-Datei, PDF, Drehbuch, Namen ersetzen, anonymisieren, Szene sichern, Backup\n\n## Typische Fragen\n\n- Wie bekomme ich den Dialog als Text?\n- Wie exportiere ich mein Stück als EPUB oder Word-Datei?\n- Wie verhindere ich, dass das Modell ein bekanntes Buch nacherzählt?\n- Wie sichere ich meine Stücke und Figuren?\n- Werden meine Sätze beim Kopieren verändert?\n\n## Siehe auch\n\n- C42 Dialog führen und Regie geben\n- C43 Szene beenden, Folgen und Wege\n- C32 Ein Buch exportieren\n\n## Stand und Status\n\nKopieren am Gerät bestätigt (17.12.2026); Export als EPUB, Word, PDF und Markdown, „Namen vor dem Senden tauschen“ und Sicherung nur simuliert getestet (Status `beta`). Eine Romanfassung mit Begleitsätzen gibt es noch nicht.\n\n## Weiter lesen\n\n← Zurück: [[Szenenwerkstatt: Szene beenden, Folgen lesen und Wege wählen|C43 – Szenenwerkstatt: Szene beenden, Folgen lesen und Wege wählen]]\n\nWeiter: [[Companions: mit einer selbst eingerichteten Person chatten|C45 – Companions: mit einer selbst eingerichteten Person chatten]] →\n\nInhalt: [[Heinz Handbuch – Inhalt]]",
+   "titel": "Szenenwerkstatt: Skript kopieren, als Datei ausgeben, Namen tauschen, sichern und mit dem Tablet austauschen",
+   "text": "## Ziel\n\nDu holst deine Szenen als Text oder Datei aus der Werkstatt, schützt bekannte Namen vor dem Senden und sicherst deine Arbeit.\n\n## Wozu / wann\n\nWenn der Dialog steht und du ihn weiterverarbeiten willst: ins Manuskript, auf den E-Reader oder nach Word. Die Sätze der Figuren bleiben dabei wortgleich; der Code setzt nur Namen, Absätze und Anführungszeichen.\n\n## Voraussetzungen\n\n- Eine Szene mit Beiträgen (C42).\n- Für „Namen tauschen“ ein Stück mit Figuren und Orten (C41).\n\n## Schritte\n\n1. Tippe in der Szene auf „Skript der Szene kopieren“. Du siehst eine kurze Bestätigung. Das Skript beginnt mit einem Kopf (Titel, Ort, Zeit, Modell je Figur), setzt Namen und Absätze vor die Sätze und Handlungen in Klammern.\n2. Nimm deine Regie mit: Setze den Haken „mit Regie“. Du siehst deine Einwürfe an ihrer Stelle in eckigen Klammern.\n3. Kopiere das Stück: Tippe im Dialog einer Fortsetzung auf „Skript des Stücks bis hier kopieren“. Du siehst alle Szenen von der ersten bis zu dieser nacheinander, ohne die anderen Zweige.\n4. Gib eine Datei aus: Tippe oben auf „Export“. Du siehst ein Blatt. Wähle „Stück bis hier“ oder „Nur diese Szene“.\n5. Wähle den Stil: „Buch, modern“ oder „Drehbuch, klassisch“ (Schreibmaschinenschrift).\n6. Wähle das Format: EPUB für den E-Reader, Word zum Bearbeiten (mit eigenen Formatvorlagen, lässt sich auch in Google Docs öffnen), PDF über den Druckdialog (A4, mit Seitenzahlen) oder Markdown. Jede Szene wird ein Kapitel. Der Name steht über dem Text, Handlungen kursiv in Klammern, Ausgangslage und Erzähler im grauen Kasten, Regie gestrichelt.\n7. Setze bei Bedarf die Haken: Erzähler, Modelle nennen sowie oben Anführungszeichen und Regie. Doppelte Leerzeichen und leere Klammern fallen weg, Anführungszeichen werden vereinheitlicht und ergänzt.\n8. Schütze bekannte Namen: Schalte im Stück unten „Namen vor dem Senden tauschen“ ein. Bei bekannten Namen erzählt ein Modell sonst gern das Buch nach. Du siehst rechts Felder für Ersatznamen.\n9. Trage Ersatznamen ein oder tippe auf „♂ Vorschlag“, „♀ Vorschlag“ oder „Ort“. Mit „+ Name oder Ort“ ergänzt du Orte und Kurznamen. Das Modell bekommt nur die Ersatznamen und den Hinweis, dass es eine neue Geschichte ist; du siehst und kopierst weiter die echten Namen. Zeilen ohne Ersatzname bleiben, wie sie sind. Handlung aus dem Buch, die in den Figurenbögen steht, bleibt erhalten.\n10. Sichere deine Arbeit: Öffne das Register „Einstellungen“ und wähle „Alles“ oder „Ausgewählte Stücke“. Du bekommst eine JSON-Datei mit Stücken, Szenen und Figuren. API-Schlüssel und Modelleinstellungen sind nicht dabei.\n11. Spiele eine Sicherung ein: Wähle die Datei. Du siehst zuerst, was neu und was schon vorhanden ist. Behalte deine Fassung oder ersetze sie durch die aus der Datei (zweimal tippen). Gelöscht wird nichts.\n12. Tausche mit dem anderen Gerät: Im Register „Einstellungen“ steht die Karte „Austausch mit dem anderen Gerät“. Am Handy tippst du „Für das andere Gerät bereitstellen“ (je nach Wahl bei „Sichern“ alles oder nur ausgewählte Stücke). Am Tablet tippst du „Vom anderen Gerät holen“, siehst die Vorschau mit Neuem und Vorhandenem und behältst deine Fassung oder ersetzt sie (zweimal tippen). Was du am Tablet änderst, stellst du dort mit demselben Knopf bereit und holst es am Handy. Es geht nur Text: keine Bücher, Bilder, Schlüssel oder Modelleinstellungen. Das Tablet muss dafür das Handy erreichen (Heimnetz oder Hotspot).\n\n## Woran du erkennst, dass es geklappt hat\n\nDas Skript steht in der Zwischenablage oder die Datei liegt in deinen Downloads. Beim Einspielen zeigt die Vorschau neue und vorhandene Einträge.\n\n## Wenn etwas nicht klappt\n\n| Meldung / Symptom | Ursache | Lösung |\n|---|---|---|\n| Das Modell erzählt das bekannte Buch nach | Echte Namen gehen mit | „Namen vor dem Senden tauschen“ einschalten und Ersatznamen eintragen |\n| Der Export enthält keine Regie | Der Haken fehlt | „Regie“ im Export-Blatt anhaken |\n| Anführungszeichen sehen uneinheitlich aus | Das Modell hat sie gemischt | Der Export vereinheitlicht sie; Haken „Anführungszeichen“ prüfen |\n| Die Sicherungsdatei lässt sich nicht einspielen | Falsche Datei | Eine Sicherung der Szenenwerkstatt (JSON) wählen |\n| „Das Handy ist nicht erreichbar“ beim Austausch | Das Tablet findet das Handy nicht | Server am Handy mit `heinzfreunde` starten und im Hub „Modelle freigeben“ prüfen; Notweg: Sicherungsdatei |\n| „Das andere Gerät hat noch nichts bereitgestellt“ | Am anderen Gerät fehlt der Knopf „bereitstellen“ | Dort „Für das andere Gerät bereitstellen“ tippen |\n| Der Schlüssel fehlt nach dem Einspielen | Schlüssel stehen nie in der Sicherung | Den Schlüssel neu hinterlegen (C9) |\n\n## Auch gesucht als\n\nDialog als Text kopieren, Skript kopieren, als EPUB exportieren, Word-Datei, PDF, Drehbuch, Namen ersetzen, anonymisieren, Szene sichern, Backup, Tablet, Handy, Austausch, weiterarbeiten am Tablet\n\n## Typische Fragen\n\n- Wie bekomme ich den Dialog als Text?\n- Wie exportiere ich mein Stück als EPUB oder Word-Datei?\n- Wie verhindere ich, dass das Modell ein bekanntes Buch nacherzählt?\n- Wie sichere ich meine Stücke und Figuren oder bearbeite sie am Tablet weiter?\n\n## Siehe auch\n\n- C42 Dialog führen und Regie geben\n- C43 Szene beenden, Folgen und Wege\n- C32 Ein Buch exportieren\n\n## Stand und Status\n\nKopieren am Gerät bestätigt (17.12.2026); Export als EPUB, Word, PDF und Markdown, „Namen vor dem Senden tauschen“, Sicherung und der Austausch Handy/Tablet (19.12.2026) nur simuliert getestet (Status `beta`). Eine Romanfassung mit Begleitsätzen gibt es noch nicht.\n\n## Weiter lesen\n\n← Zurück: [[Szenenwerkstatt: Szene beenden, Folgen lesen und Wege wählen|C43 – Szenenwerkstatt: Szene beenden, Folgen lesen und Wege wählen]]\n\nWeiter: [[Companions: mit einer selbst eingerichteten Person chatten|C45 – Companions: mit einer selbst eingerichteten Person chatten]] →\n\nInhalt: [[Heinz Handbuch – Inhalt]]",
    "tags": [
     "handbuch",
     "werkzeug:szenenwerkstatt",
@@ -6441,14 +6441,16 @@
     "export",
     "epub",
     "word",
-    "sicherung"
+    "sicherung",
+    "tablet",
+    "austausch"
    ],
    "links": [],
    "herkunft": {
     "sammlung": "Heinz Handbuch"
    },
-   "erstellt": "2026-12-18",
-   "geaendert": "2026-12-18",
+   "erstellt": "2026-12-19",
+   "geaendert": "2026-12-19",
    "typ": "anleitung",
    "domaene": "it_elektronik",
    "kennzahlen": [
@@ -6562,54 +6564,73 @@
     },
     {
      "id": "h741",
+     "t": "schritt",
+     "titel": "",
+     "text": "Tausche mit dem anderen Gerät: Im Register „Einstellungen“ steht die Karte „Austausch mit dem anderen Gerät“. Am Handy tippst du „Für das andere Gerät bereitstellen“ (je nach Wahl bei „Sichern“ alles oder nur ausgewählte Stücke). Am Tablet tippst du „Vom anderen Gerät holen“, siehst die Vorschau mit Neuem und Vorhandenem und behältst deine Fassung oder ersetzt sie (zweimal tippen). Was du am Tablet änderst, stellst du dort mit demselben Knopf bereit und holst es am Handy. Es geht nur Text: keine Bücher, Bilder, Schlüssel oder Modelleinstellungen. Das Tablet muss dafür das Handy erreichen (Heimnetz oder Hotspot).",
+     "nr": 12
+    },
+    {
+     "id": "h742",
      "t": "text",
      "titel": "Woran du erkennst, dass es geklappt hat",
      "text": "Das Skript steht in der Zwischenablage oder die Datei liegt in deinen Downloads. Beim Einspielen zeigt die Vorschau neue und vorhandene Einträge."
     },
     {
-     "id": "h742",
+     "id": "h743",
      "t": "hinweis",
      "titel": "Das Modell erzählt das bekannte Buch nach",
      "text": "Ursache: Echte Namen gehen mit\nLösung: „Namen vor dem Senden tauschen“ einschalten und Ersatznamen eintragen"
     },
     {
-     "id": "h743",
+     "id": "h744",
      "t": "hinweis",
      "titel": "Der Export enthält keine Regie",
      "text": "Ursache: Der Haken fehlt\nLösung: „Regie“ im Export-Blatt anhaken"
     },
     {
-     "id": "h744",
+     "id": "h745",
      "t": "hinweis",
      "titel": "Anführungszeichen sehen uneinheitlich aus",
      "text": "Ursache: Das Modell hat sie gemischt\nLösung: Der Export vereinheitlicht sie; Haken „Anführungszeichen“ prüfen"
     },
     {
-     "id": "h745",
+     "id": "h746",
      "t": "hinweis",
      "titel": "Die Sicherungsdatei lässt sich nicht einspielen",
      "text": "Ursache: Falsche Datei\nLösung: Eine Sicherung der Szenenwerkstatt (JSON) wählen"
     },
     {
-     "id": "h746",
+     "id": "h747",
+     "t": "hinweis",
+     "titel": "„Das Handy ist nicht erreichbar“ beim Austausch",
+     "text": "Ursache: Das Tablet findet das Handy nicht\nLösung: Server am Handy mit heinzfreunde starten und im Hub „Modelle freigeben“ prüfen; Notweg: Sicherungsdatei"
+    },
+    {
+     "id": "h748",
+     "t": "hinweis",
+     "titel": "„Das andere Gerät hat noch nichts bereitgestellt“",
+     "text": "Ursache: Am anderen Gerät fehlt der Knopf „bereitstellen“\nLösung: Dort „Für das andere Gerät bereitstellen“ tippen"
+    },
+    {
+     "id": "h749",
      "t": "hinweis",
      "titel": "Der Schlüssel fehlt nach dem Einspielen",
      "text": "Ursache: Schlüssel stehen nie in der Sicherung\nLösung: Den Schlüssel neu hinterlegen (C9)"
     },
     {
-     "id": "h747",
+     "id": "h750",
      "t": "text",
      "titel": "Auch gesucht als",
-     "text": "Dialog als Text kopieren, Skript kopieren, als EPUB exportieren, Word-Datei, PDF, Drehbuch, Namen ersetzen, anonymisieren, Szene sichern, Backup"
+     "text": "Dialog als Text kopieren, Skript kopieren, als EPUB exportieren, Word-Datei, PDF, Drehbuch, Namen ersetzen, anonymisieren, Szene sichern, Backup, Tablet, Handy, Austausch, weiterarbeiten am Tablet"
     },
     {
-     "id": "h748",
+     "id": "h751",
      "t": "liste",
      "titel": "Typische Fragen",
-     "text": "Wie bekomme ich den Dialog als Text?\nWie exportiere ich mein Stück als EPUB oder Word-Datei?\nWie verhindere ich, dass das Modell ein bekanntes Buch nacherzählt?\nWie sichere ich meine Stücke und Figuren?\nWerden meine Sätze beim Kopieren verändert?"
+     "text": "Wie bekomme ich den Dialog als Text?\nWie exportiere ich mein Stück als EPUB oder Word-Datei?\nWie verhindere ich, dass das Modell ein bekanntes Buch nacherzählt?\nWie sichere ich meine Stücke und Figuren oder bearbeite sie am Tablet weiter?"
     },
     {
-     "id": "h936",
+     "id": "h939",
      "t": "text",
      "titel": "Weiter lesen",
      "text": "← Zurück: [[Szenenwerkstatt: Szene beenden, Folgen lesen und Wege wählen|C43 – Szenenwerkstatt: Szene beenden, Folgen lesen und Wege wählen]]\nWeiter: [[Companions: mit einer selbst eingerichteten Person chatten|C45 – Companions: mit einer selbst eingerichteten Person chatten]] →\nInhalt: [[Heinz Handbuch – Inhalt]]"
@@ -6619,7 +6640,7 @@
   },
   {
    "titel": "Companions: mit einer selbst eingerichteten Person chatten",
-   "text": "## Ziel\n\nDu schreibst mit einer Person, die du selbst eingerichtet hast, und weißt, wohin deine Nachrichten gehen.\n\n## Wozu / wann\n\nCompanions sind Gesprächspartner mit eigenem Wesen, Wissen und Gedächtnis, zum Beispiel zum Üben schwieriger Gespräche, zum Durchspielen eines Gesprächs vorab oder zum freien Schreiben mit einer erfundenen Figur. Für Romanszenen mit zwei Figuren ist die Szenenwerkstatt besser (C41).\n\nCompanions nutzen nur Cloud-Modelle über OpenRouter, keine lokalen. Deine Nachrichten verlassen also das Gerät. Das Gedächtnis, die Personen und die Unterhaltung bleiben auf deinem Gerät; ans Modell gehen nur das Gedächtnis und die letzten rund 20 Nachrichten.\n\n## Voraussetzungen\n\n- „Online erlauben“ ist eingeschaltet, ein OpenRouter-Schlüssel ist hinterlegt (C9).\n- Mindestens eine Person ist im Admin-Board angelegt und im Chat eingeblendet (C46).\n\n## Schritte\n\n1. Öffne `Hub › Werkzeuge › Companions`. Du siehst oben die Personenleiste mit bis zu fünf Tasten, jede mit LED in der Farbe der Person.\n2. Prüfe die Freigabe: Steht „Companions nutzen nur Cloud-Modelle. „Online erlauben“ ist aus, es wird nichts gesendet.“, tippe auf „Online erlauben“. Du siehst die Meldung verschwinden. Der Schalter gilt für die ganze App.\n3. Öffne das Menü „Einstellungen“ (oben) und trage den OpenRouter-Schlüssel ein; tippe auf „Schlüssel speichern“. Du siehst „API-Schlüssel ist hinterlegt.“ Es ist derselbe Schlüssel wie im Dashboard.\n4. Wähle im Menü das Modell: „Modell wählen“, bei Bedarf „Modellliste laden“, oder trage die Modell-ID selbst ein. Du siehst das Modell unter der Antwort. Einstellbar ist es auch im Admin-Board, Reiter „Textmodell“ (C46).\n5. Tippe auf die Taste einer Person. Du siehst ihren Verlauf und die LED leuchtet an.\n6. Schreibe unten eine Nachricht und tippe auf „Senden“. Du siehst die Antwort und darunter Uhrzeit, Modell, Anbieter und „ZDR“ oder „ohne ZDR“.\n7. Kopiere Text: Der Kopierknopf an einer Nachricht kopiert sie, das Kopiersymbol oben „Ganze Unterhaltung kopieren“ den ganzen Verlauf. Du siehst eine kurze Bestätigung.\n8. Hänge ein Bild an: Tippe auf „+“ neben dem Eingabefeld. Du siehst das Bild als Vorschau über der Eingabe.\n9. Sieh nach, was gesendet wurde: Tippe im Menü auf „Spickzettel ansehen“. Du siehst die letzte Anfrage, wie sie ans Modell ging (nur im Arbeitsspeicher, seit dem Öffnen der Seite).\n10. Beginne neu: Tippe im Menü auf „Neu beginnen“ und noch einmal zur Bestätigung. Du siehst einen leeren Verlauf; Gedächtnis und Einstellungen bleiben.\n11. Springe nach unten: Hast du hochgescrollt, erscheint mittig über der Eingabe ein Pfeil nach unten. Unter jeder Nachricht steht die Uhrzeit, Tage sind durch „Heute“, „Gestern“ oder das Datum getrennt.\n\n## Datenschutz beim Senden\n\nVor dem Senden werden Namen aus den Personenlisten, Telefonnummern, E-Mail-Adressen und Anschriften ersetzt; Passwörter, PINs und Kontonummern werden gestrichen. Namen, die in keiner Liste stehen, werden nicht erkannt.\n\nZDR (Zero Data Retention) wird mit jeder Anfrage verlangt, solange es für die Person an ist: Dann dürfen nur Anbieter antworten, die nichts speichern. Gibt es keinen, fragt die Seite nach und wechselt nie still.\n\nAchtung: Der Schalter „ZDR“ im Admin-Board hebt eine ZDR-Vorgabe in deinem OpenRouter-Konto nicht auf.\n\n## Woran du erkennst, dass es geklappt hat\n\nUnter deiner Nachricht erscheint die Antwort der Person mit Uhrzeit, Modell und Anbieter, und die Unterhaltung ist nach dem Neuladen noch da.\n\n## Wenn etwas nicht klappt\n\n| Meldung / Symptom | Ursache | Lösung |\n|---|---|---|\n| „Schalte zuerst „Online erlauben“ ein.“ | Der Schalter ist aus | Auf der Companion-Seite „Online erlauben“ antippen (oder im Dashboard unter „Verbindung & Datenschutz“, C9) |\n| „Der API-Schlüssel fehlt oder wurde abgelehnt. Siehe Menü.“ | Kein oder falscher OpenRouter-Schlüssel | Im Menü den Schlüssel neu eintragen und speichern |\n| „Wähle zuerst im Menü ein Modell.“ | Noch kein Textmodell gewählt | Menü › „Modell wählen“ |\n| „Kein Anbieter hat dieses Modell mit ZDR. An einen Anbieter ohne ZDR ging nichts.“ | Für dieses Modell gibt es keinen ZDR-Anbieter | Ein anderes Modell wählen oder „Einmal ohne ZDR senden“ |\n| „Das Modell hat keinen Text geliefert.“ | Die Antwort war leer | „Erneut senden“ oder anderes Modell |\n| „Nicht gesendet: …“ | Der Dienst hat die Anfrage abgelehnt | Meldung lesen (zum Beispiel Guthaben leer) und beheben |\n| „Keine Verbindung zu OpenRouter.“ | Kein Netz | Verbindung prüfen |\n| Die Personenleiste ist leer | Keine Person im Chat eingeblendet | Im Admin-Board „Im Chat zeigen“ einschalten |\n\n## Auch gesucht als\n\nKI-Freund, Gesprächspartner, Rollenspiel, Persona, Chat mit Figur, Gespräch üben\n\n## Typische Fragen\n\n- Wie chatte ich mit einem Companion?\n- Warum schreibt der Companion nicht zurück?\n- Gehen meine Nachrichten ins Internet?\n- Was bedeutet ZDR unter einer Antwort?\n- Wie beginne ich eine Unterhaltung neu?\n\n## Siehe auch\n\n- C46 Companion einrichten\n- C47 Gedächtnis, Aufräumen und Selbstmelden\n- C48 Termine und Kalender\n- C49 Bilder von Companions\n- C9 Online-Modelle\n\n## Stand und Status\n\nChat, Modellwahl, ZDR, Kopieren und Aufräumen am Gerät bestätigt (16.12.2026); Personenleiste mit festen Tasten, Pult-Design, Tagestrenner und Pfeil nach unten (18.12.2026) nur simuliert getestet (Status `beta`).\n\n## Weiter lesen\n\n← Zurück: [[Szenenwerkstatt: Skript kopieren, als Datei ausgeben, Namen tauschen und sichern|C44 – Szenenwerkstatt: Skript kopieren, als Datei ausgeben, Namen tauschen und sichern]]\n\nWeiter: [[Companion einrichten im Admin-Board|C46 – Companion einrichten im Admin-Board]] →\n\nInhalt: [[Heinz Handbuch – Inhalt]]",
+   "text": "## Ziel\n\nDu schreibst mit einer Person, die du selbst eingerichtet hast, und weißt, wohin deine Nachrichten gehen.\n\n## Wozu / wann\n\nCompanions sind Gesprächspartner mit eigenem Wesen, Wissen und Gedächtnis, zum Beispiel zum Üben schwieriger Gespräche, zum Durchspielen eines Gesprächs vorab oder zum freien Schreiben mit einer erfundenen Figur. Für Romanszenen mit zwei Figuren ist die Szenenwerkstatt besser (C41).\n\nCompanions nutzen nur Cloud-Modelle über OpenRouter, keine lokalen. Deine Nachrichten verlassen also das Gerät. Das Gedächtnis, die Personen und die Unterhaltung bleiben auf deinem Gerät; ans Modell gehen nur das Gedächtnis und die letzten rund 20 Nachrichten.\n\n## Voraussetzungen\n\n- „Online erlauben“ ist eingeschaltet, ein OpenRouter-Schlüssel ist hinterlegt (C9).\n- Mindestens eine Person ist im Admin-Board angelegt und im Chat eingeblendet (C46).\n\n## Schritte\n\n1. Öffne `Hub › Werkzeuge › Companions`. Du siehst oben die Personenleiste mit bis zu fünf Tasten, jede mit LED in der Farbe der Person.\n2. Prüfe die Freigabe: Steht „Companions nutzen nur Cloud-Modelle. „Online erlauben“ ist aus, es wird nichts gesendet.“, tippe auf „Online erlauben“. Du siehst die Meldung verschwinden. Der Schalter gilt für die ganze App.\n3. Öffne das Menü „Einstellungen“ (oben) und trage den OpenRouter-Schlüssel ein; tippe auf „Schlüssel speichern“. Du siehst „API-Schlüssel ist hinterlegt.“ Es ist derselbe Schlüssel wie im Dashboard.\n4. Wähle im Menü das Modell: „Modell wählen“, bei Bedarf „Modellliste laden“, oder trage die Modell-ID selbst ein. Du siehst das Modell unter der Antwort. Einstellbar ist es auch im Admin-Board, Reiter „Textmodell“ (C46).\n5. Tippe auf die Taste einer Person. Du siehst ihren Verlauf und die LED leuchtet an.\n6. Schreibe unten eine Nachricht und tippe auf „Senden“. Du siehst die Antwort und darunter Uhrzeit, Modell, Anbieter und „ZDR“ oder „ohne ZDR“.\n7. Kopiere Text: Der Kopierknopf an einer Nachricht kopiert sie, das Kopiersymbol oben „Ganze Unterhaltung kopieren“ den ganzen Verlauf. Du siehst eine kurze Bestätigung.\n8. Hänge ein Bild an: Tippe auf „+“ neben dem Eingabefeld. Du siehst das Bild als Vorschau über der Eingabe.\n9. Sieh nach, was gesendet wurde: Tippe im Menü auf „Spickzettel ansehen“. Du siehst die letzte Anfrage, wie sie ans Modell ging (nur im Arbeitsspeicher, seit dem Öffnen der Seite).\n10. Beginne neu: Tippe im Menü auf „Neu beginnen“ und noch einmal zur Bestätigung. Du siehst einen leeren Verlauf; Gedächtnis und Einstellungen bleiben.\n11. Springe nach unten: Hast du hochgescrollt, erscheint mittig über der Eingabe ein Pfeil nach unten. Unter jeder Nachricht steht die Uhrzeit, Tage sind durch „Heute“, „Gestern“ oder das Datum getrennt.\n\n## Datenschutz beim Senden\n\nVor dem Senden werden Namen aus den Personenlisten, Telefonnummern, E-Mail-Adressen und Anschriften ersetzt; Passwörter, PINs und Kontonummern werden gestrichen. Namen, die in keiner Liste stehen, werden nicht erkannt.\n\nZDR (Zero Data Retention) wird mit jeder Anfrage verlangt, solange es für die Person an ist: Dann dürfen nur Anbieter antworten, die nichts speichern. Gibt es keinen, fragt die Seite nach und wechselt nie still.\n\nAchtung: Der Schalter „ZDR“ im Admin-Board hebt eine ZDR-Vorgabe in deinem OpenRouter-Konto nicht auf.\n\n## Woran du erkennst, dass es geklappt hat\n\nUnter deiner Nachricht erscheint die Antwort der Person mit Uhrzeit, Modell und Anbieter, und die Unterhaltung ist nach dem Neuladen noch da.\n\n## Wenn etwas nicht klappt\n\n| Meldung / Symptom | Ursache | Lösung |\n|---|---|---|\n| „Schalte zuerst „Online erlauben“ ein.“ | Der Schalter ist aus | Auf der Companion-Seite „Online erlauben“ antippen (oder im Dashboard unter „Verbindung & Datenschutz“, C9) |\n| „Der API-Schlüssel fehlt oder wurde abgelehnt. Siehe Menü.“ | Kein oder falscher OpenRouter-Schlüssel | Im Menü den Schlüssel neu eintragen und speichern |\n| „Wähle zuerst im Menü ein Modell.“ | Noch kein Textmodell gewählt | Menü › „Modell wählen“ |\n| „Kein Anbieter hat dieses Modell mit ZDR. An einen Anbieter ohne ZDR ging nichts.“ | Für dieses Modell gibt es keinen ZDR-Anbieter | Ein anderes Modell wählen oder „Einmal ohne ZDR senden“ |\n| „Das Modell hat keinen Text geliefert.“ | Die Antwort war leer | „Erneut senden“ oder anderes Modell |\n| „Nicht gesendet: …“ | Der Dienst hat die Anfrage abgelehnt | Meldung lesen (zum Beispiel Guthaben leer) und beheben |\n| „Keine Verbindung zu OpenRouter.“ | Kein Netz | Verbindung prüfen |\n| Die Personenleiste ist leer | Keine Person im Chat eingeblendet | Im Admin-Board „Im Chat zeigen“ einschalten |\n\n## Auch gesucht als\n\nKI-Freund, Gesprächspartner, Rollenspiel, Persona, Chat mit Figur, Gespräch üben\n\n## Typische Fragen\n\n- Wie chatte ich mit einem Companion?\n- Warum schreibt der Companion nicht zurück?\n- Gehen meine Nachrichten ins Internet?\n- Was bedeutet ZDR unter einer Antwort?\n- Wie beginne ich eine Unterhaltung neu?\n\n## Siehe auch\n\n- C46 Companion einrichten\n- C47 Gedächtnis, Aufräumen und Selbstmelden\n- C48 Termine und Kalender\n- C49 Bilder von Companions\n- C9 Online-Modelle\n\n## Stand und Status\n\nChat, Modellwahl, ZDR, Kopieren und Aufräumen am Gerät bestätigt (16.12.2026); Personenleiste mit festen Tasten, Pult-Design, Tagestrenner und Pfeil nach unten (18.12.2026) nur simuliert getestet (Status `beta`).\n\n## Weiter lesen\n\n← Zurück: [[Szenenwerkstatt: Skript kopieren, als Datei ausgeben, Namen tauschen, sichern und mit dem Tablet austauschen|C44 – Szenenwerkstatt: Skript kopieren, als Datei ausgeben, Namen tauschen, sichern und mit dem Tablet austauschen]]\n\nWeiter: [[Companion einrichten im Admin-Board|C46 – Companion einrichten im Admin-Board]] →\n\nInhalt: [[Heinz Handbuch – Inhalt]]",
    "tags": [
     "handbuch",
     "werkzeug:companion",
@@ -6633,8 +6654,8 @@
    "herkunft": {
     "sammlung": "Heinz Handbuch"
    },
-   "erstellt": "2026-12-18",
-   "geaendert": "2026-12-18",
+   "erstellt": "2026-12-19",
+   "geaendert": "2026-12-19",
    "typ": "anleitung",
    "domaene": "it_elektronik",
    "kennzahlen": [
@@ -6652,177 +6673,177 @@
    "medien": [],
    "module": [
     {
-     "id": "h749",
+     "id": "h752",
      "t": "text",
      "titel": "Ziel",
      "text": "Du schreibst mit einer Person, die du selbst eingerichtet hast, und weißt, wohin deine Nachrichten gehen."
     },
     {
-     "id": "h750",
+     "id": "h753",
      "t": "text",
      "titel": "Wozu / wann",
      "text": "Companions sind Gesprächspartner mit eigenem Wesen, Wissen und Gedächtnis, zum Beispiel zum Üben schwieriger Gespräche, zum Durchspielen eines Gesprächs vorab oder zum freien Schreiben mit einer erfundenen Figur. Für Romanszenen mit zwei Figuren ist die Szenenwerkstatt besser (C41).\nCompanions nutzen nur Cloud-Modelle über OpenRouter, keine lokalen. Deine Nachrichten verlassen also das Gerät. Das Gedächtnis, die Personen und die Unterhaltung bleiben auf deinem Gerät; ans Modell gehen nur das Gedächtnis und die letzten rund 20 Nachrichten."
     },
     {
-     "id": "h751",
+     "id": "h754",
      "t": "liste",
      "titel": "Voraussetzungen",
      "text": "„Online erlauben“ ist eingeschaltet, ein OpenRouter-Schlüssel ist hinterlegt (C9).\nMindestens eine Person ist im Admin-Board angelegt und im Chat eingeblendet (C46)."
     },
     {
-     "id": "h752",
+     "id": "h755",
      "t": "schritt",
      "titel": "",
      "text": "Öffne Hub › Werkzeuge › Companions. Du siehst oben die Personenleiste mit bis zu fünf Tasten, jede mit LED in der Farbe der Person.",
      "nr": 1
     },
     {
-     "id": "h753",
+     "id": "h756",
      "t": "schritt",
      "titel": "",
      "text": "Prüfe die Freigabe: Steht „Companions nutzen nur Cloud-Modelle. „Online erlauben“ ist aus, es wird nichts gesendet.“, tippe auf „Online erlauben“. Du siehst die Meldung verschwinden. Der Schalter gilt für die ganze App.",
      "nr": 2
     },
     {
-     "id": "h754",
+     "id": "h757",
      "t": "schritt",
      "titel": "",
      "text": "Öffne das Menü „Einstellungen“ (oben) und trage den OpenRouter-Schlüssel ein; tippe auf „Schlüssel speichern“. Du siehst „API-Schlüssel ist hinterlegt.“ Es ist derselbe Schlüssel wie im Dashboard.",
      "nr": 3
     },
     {
-     "id": "h755",
+     "id": "h758",
      "t": "schritt",
      "titel": "",
      "text": "Wähle im Menü das Modell: „Modell wählen“, bei Bedarf „Modellliste laden“, oder trage die Modell-ID selbst ein. Du siehst das Modell unter der Antwort. Einstellbar ist es auch im Admin-Board, Reiter „Textmodell“ (C46).",
      "nr": 4
     },
     {
-     "id": "h756",
+     "id": "h759",
      "t": "schritt",
      "titel": "",
      "text": "Tippe auf die Taste einer Person. Du siehst ihren Verlauf und die LED leuchtet an.",
      "nr": 5
     },
     {
-     "id": "h757",
+     "id": "h760",
      "t": "schritt",
      "titel": "",
      "text": "Schreibe unten eine Nachricht und tippe auf „Senden“. Du siehst die Antwort und darunter Uhrzeit, Modell, Anbieter und „ZDR“ oder „ohne ZDR“.",
      "nr": 6
     },
     {
-     "id": "h758",
+     "id": "h761",
      "t": "schritt",
      "titel": "",
      "text": "Kopiere Text: Der Kopierknopf an einer Nachricht kopiert sie, das Kopiersymbol oben „Ganze Unterhaltung kopieren“ den ganzen Verlauf. Du siehst eine kurze Bestätigung.",
      "nr": 7
     },
     {
-     "id": "h759",
+     "id": "h762",
      "t": "schritt",
      "titel": "",
      "text": "Hänge ein Bild an: Tippe auf „+“ neben dem Eingabefeld. Du siehst das Bild als Vorschau über der Eingabe.",
      "nr": 8
     },
     {
-     "id": "h760",
+     "id": "h763",
      "t": "schritt",
      "titel": "",
      "text": "Sieh nach, was gesendet wurde: Tippe im Menü auf „Spickzettel ansehen“. Du siehst die letzte Anfrage, wie sie ans Modell ging (nur im Arbeitsspeicher, seit dem Öffnen der Seite).",
      "nr": 9
     },
     {
-     "id": "h761",
+     "id": "h764",
      "t": "schritt",
      "titel": "",
      "text": "Beginne neu: Tippe im Menü auf „Neu beginnen“ und noch einmal zur Bestätigung. Du siehst einen leeren Verlauf; Gedächtnis und Einstellungen bleiben.",
      "nr": 10
     },
     {
-     "id": "h762",
+     "id": "h765",
      "t": "schritt",
      "titel": "",
      "text": "Springe nach unten: Hast du hochgescrollt, erscheint mittig über der Eingabe ein Pfeil nach unten. Unter jeder Nachricht steht die Uhrzeit, Tage sind durch „Heute“, „Gestern“ oder das Datum getrennt.",
      "nr": 11
     },
     {
-     "id": "h763",
+     "id": "h766",
      "t": "text",
      "titel": "Datenschutz beim Senden",
      "text": "Vor dem Senden werden Namen aus den Personenlisten, Telefonnummern, E-Mail-Adressen und Anschriften ersetzt; Passwörter, PINs und Kontonummern werden gestrichen. Namen, die in keiner Liste stehen, werden nicht erkannt.\nZDR (Zero Data Retention) wird mit jeder Anfrage verlangt, solange es für die Person an ist: Dann dürfen nur Anbieter antworten, die nichts speichern. Gibt es keinen, fragt die Seite nach und wechselt nie still.\nAchtung: Der Schalter „ZDR“ im Admin-Board hebt eine ZDR-Vorgabe in deinem OpenRouter-Konto nicht auf."
     },
     {
-     "id": "h764",
+     "id": "h767",
      "t": "text",
      "titel": "Woran du erkennst, dass es geklappt hat",
      "text": "Unter deiner Nachricht erscheint die Antwort der Person mit Uhrzeit, Modell und Anbieter, und die Unterhaltung ist nach dem Neuladen noch da."
     },
     {
-     "id": "h765",
+     "id": "h768",
      "t": "hinweis",
      "titel": "„Schalte zuerst „Online erlauben“ ein.“",
      "text": "Ursache: Der Schalter ist aus\nLösung: Auf der Companion-Seite „Online erlauben“ antippen (oder im Dashboard unter „Verbindung & Datenschutz“, C9)"
     },
     {
-     "id": "h766",
+     "id": "h769",
      "t": "hinweis",
      "titel": "„Der API-Schlüssel fehlt oder wurde abgelehnt. Siehe Menü.“",
      "text": "Ursache: Kein oder falscher OpenRouter-Schlüssel\nLösung: Im Menü den Schlüssel neu eintragen und speichern"
     },
     {
-     "id": "h767",
+     "id": "h770",
      "t": "hinweis",
      "titel": "„Wähle zuerst im Menü ein Modell.“",
      "text": "Ursache: Noch kein Textmodell gewählt\nLösung: Menü › „Modell wählen“"
     },
     {
-     "id": "h768",
+     "id": "h771",
      "t": "hinweis",
      "titel": "„Kein Anbieter hat dieses Modell mit ZDR. An einen Anbieter ohne ZDR ging nichts.“",
      "text": "Ursache: Für dieses Modell gibt es keinen ZDR-Anbieter\nLösung: Ein anderes Modell wählen oder „Einmal ohne ZDR senden“"
     },
     {
-     "id": "h769",
+     "id": "h772",
      "t": "hinweis",
      "titel": "„Das Modell hat keinen Text geliefert.“",
      "text": "Ursache: Die Antwort war leer\nLösung: „Erneut senden“ oder anderes Modell"
     },
     {
-     "id": "h770",
+     "id": "h773",
      "t": "hinweis",
      "titel": "„Nicht gesendet: …“",
      "text": "Ursache: Der Dienst hat die Anfrage abgelehnt\nLösung: Meldung lesen (zum Beispiel Guthaben leer) und beheben"
     },
     {
-     "id": "h771",
+     "id": "h774",
      "t": "hinweis",
      "titel": "„Keine Verbindung zu OpenRouter.“",
      "text": "Ursache: Kein Netz\nLösung: Verbindung prüfen"
     },
     {
-     "id": "h772",
+     "id": "h775",
      "t": "hinweis",
      "titel": "Die Personenleiste ist leer",
      "text": "Ursache: Keine Person im Chat eingeblendet\nLösung: Im Admin-Board „Im Chat zeigen“ einschalten"
     },
     {
-     "id": "h773",
+     "id": "h776",
      "t": "text",
      "titel": "Auch gesucht als",
      "text": "KI-Freund, Gesprächspartner, Rollenspiel, Persona, Chat mit Figur, Gespräch üben"
     },
     {
-     "id": "h774",
+     "id": "h777",
      "t": "liste",
      "titel": "Typische Fragen",
      "text": "Wie chatte ich mit einem Companion?\nWarum schreibt der Companion nicht zurück?\nGehen meine Nachrichten ins Internet?\nWas bedeutet ZDR unter einer Antwort?\nWie beginne ich eine Unterhaltung neu?"
     },
     {
-     "id": "h937",
+     "id": "h940",
      "t": "text",
      "titel": "Weiter lesen",
-     "text": "← Zurück: [[Szenenwerkstatt: Skript kopieren, als Datei ausgeben, Namen tauschen und sichern|C44 – Szenenwerkstatt: Skript kopieren, als Datei ausgeben, Namen tauschen und sichern]]\nWeiter: [[Companion einrichten im Admin-Board|C46 – Companion einrichten im Admin-Board]] →\nInhalt: [[Heinz Handbuch – Inhalt]]"
+     "text": "← Zurück: [[Szenenwerkstatt: Skript kopieren, als Datei ausgeben, Namen tauschen, sichern und mit dem Tablet austauschen|C44 – Szenenwerkstatt: Skript kopieren, als Datei ausgeben, Namen tauschen, sichern und mit dem Tablet austauschen]]\nWeiter: [[Companion einrichten im Admin-Board|C46 – Companion einrichten im Admin-Board]] →\nInhalt: [[Heinz Handbuch – Inhalt]]"
     }
    ],
    "roh": ""
@@ -6843,8 +6864,8 @@
    "herkunft": {
     "sammlung": "Heinz Handbuch"
    },
-   "erstellt": "2026-12-18",
-   "geaendert": "2026-12-18",
+   "erstellt": "2026-12-19",
+   "geaendert": "2026-12-19",
    "typ": "anleitung",
    "domaene": "it_elektronik",
    "kennzahlen": [
@@ -6862,177 +6883,177 @@
    "medien": [],
    "module": [
     {
-     "id": "h775",
+     "id": "h778",
      "t": "text",
      "titel": "Ziel",
      "text": "Du hast eine neue Person angelegt, ihr Wesen, Wissen und Verhalten eingestellt und sie im Chat eingeblendet."
     },
     {
-     "id": "h776",
+     "id": "h779",
      "t": "text",
      "titel": "Wozu / wann",
      "text": "Im Admin-Board pflegst du jede Person: wer sie ist, was sie weiß, wie sie schreibt und welches Modell sie nutzt. Alles ist Text, Schalter und Regler, kein Programmieren nötig. Die Daten bleiben auf deinem Gerät."
     },
     {
-     "id": "h777",
+     "id": "h780",
      "t": "liste",
      "titel": "Voraussetzungen",
      "text": "Das Admin-Board braucht kein Netz. Zum Chatten brauchst du „Online erlauben“ und einen OpenRouter-Schlüssel (C45, C9)."
     },
     {
-     "id": "h778",
+     "id": "h781",
      "t": "schritt",
      "titel": "",
      "text": "Öffne Hub › Einrichten › Companion Admin-Board. Du siehst oben das Pult mit den Personen als Tasten und einen Steuerblock der gewählten Person.",
      "nr": 1
     },
     {
-     "id": "h779",
+     "id": "h782",
      "t": "schritt",
      "titel": "",
      "text": "Tippe links auf „Neu“. Du siehst „Sicher?“ in Rot; tippe ein zweites Mal innerhalb von vier Sekunden. Du siehst eine neue Person mit den Standardwerten; im Chat ist sie noch nicht eingeblendet (Schritt 13).",
      "nr": 2
     },
     {
-     "id": "h780",
+     "id": "h783",
      "t": "schritt",
      "titel": "",
      "text": "Wähle eine Person durch Antippen ihrer Taste. Du siehst die Reiter in einem Raster: Persönlichkeit, Leben, Wissen, Personen, Gedächtnis, Verhalten, Textmodell und Bilder.",
      "nr": 3
     },
     {
-     "id": "h781",
+     "id": "h784",
      "t": "schritt",
      "titel": "",
      "text": "Lege im Reiter „Persönlichkeit“ den Namen fest. Wähle „Figur (darf erfinden)“ oder „Ich selbst (antwortet wie ich)“. Du siehst die Felder Kern, Vorgeschichte, Das Gegenüber, Wesen, Sprechweise, Beispiele, Wissensgrenzen, Beziehung, Regeln, Wünsche, Tabus, Erste Nachricht und Stoppwort. „Erste Nachricht“ eröffnet eine neue Unterhaltung; leer heißt: du fängst an.",
      "nr": 4
     },
     {
-     "id": "h782",
+     "id": "h785",
      "t": "schritt",
      "titel": "",
      "text": "Tippe ein Feld an und schreibe. Du siehst ein Blatt von unten mit Textfeld, „Abbrechen“ und „Speichern“. Gespeichert wird auf dem Gerät („Gespeichert ✓“).",
      "nr": 5
     },
     {
-     "id": "h783",
+     "id": "h786",
      "t": "schritt",
      "titel": "",
      "text": "Lass dir von einem anderen Modell helfen: Tippe im Reiter „Persönlichkeit“ in der Karte „Person als Text (JSON)“ auf „Smart-Assistent kopieren“ und gib den Text einem KI-Chat deiner Wahl. Du erzählst ihm von der Person, es führt ein kurzes Interview mit Fragen nach typischen Szenen und Widersprüchen statt nach Eigenschaften und schickt dir am Ende einen Codeblock. „Anweisung kopieren“ gibt die kürzere Fassung ohne Interview.",
      "nr": 6
     },
     {
-     "id": "h784",
+     "id": "h787",
      "t": "schritt",
      "titel": "",
      "text": "Füge die Antwort ein: Tippe auf „Aus Zwischenablage einfügen“ (oder füge in das Feld „Antwort mit JSON einfügen“ ein) und dann auf „Übernehmen“. Du siehst „Übernommen.“ Gefüllte Angaben ersetzen die vorhandenen; bei einer schon ausgefüllten Person musst du zur Bestätigung noch einmal tippen („Nochmal tippen: … überschreiben“).",
      "nr": 7
     },
     {
-     "id": "h785",
+     "id": "h788",
      "t": "schritt",
      "titel": "",
      "text": "Stelle den Ton über Regler ein: Im Reiter „Verhalten“ stehen unter „Wesen“ und „Verhalten“ Regler, zum Beispiel zurückhaltend ↔ anhimmelnd, sanft ↔ frech, ernst ↔ albern, kurze ↔ lange Nachrichten, keine ↔ viele Emojis. Jede Stufe (1 bis 5) hat einen Satz, den du ändern kannst; dieser Satz geht ans Modell. „Eigenen Regler hinzufügen“ legt weitere an.",
      "nr": 8
     },
     {
-     "id": "h786",
+     "id": "h789",
      "t": "schritt",
      "titel": "",
      "text": "Setze Schalter im Reiter „Verhalten“: „Darf erfinden“, „Darf vergessen“, „Meldet sich von selbst“, „Darf schmollen“, „Bleibt im Gespräch“, „Merkt sich selbst“ (C47) und „Termine erkennen“ (Standard aus, C48).",
      "nr": 9
     },
     {
-     "id": "h787",
+     "id": "h790",
      "t": "schritt",
      "titel": "",
      "text": "Trage im Reiter „Wissen“ Themen ein, die die Person kennt; „Immer mitschicken“ geht mit jeder Nachricht mit. Im Reiter „Personen“ stehen Menschen, die sie kennt, mit „Wer ist das“ und Notizen. Im Reiter „Leben“ stehen Wochenplan und Handlungsbögen (Geschichten mit Anfang und Ende; halte fest, was schon erzählt ist).",
      "nr": 10
     },
     {
-     "id": "h788",
+     "id": "h791",
      "t": "schritt",
      "titel": "",
      "text": "Wähle das Textmodell im Reiter „Textmodell“: Tippe auf die Modellzeile. Du siehst ein Suchblatt mit den Vermittler-Chips oben und der Liste, die beim Öffnen von selbst lädt, wenn „Online erlauben“ an und der Schlüssel da ist. Eine Kennung kannst du auch selbst eintragen. Hier stellst du auch Temperatur und „Nachdenken“ ein sowie ZDR (C45).",
      "nr": 11
     },
     {
-     "id": "h789",
+     "id": "h792",
      "t": "schritt",
      "titel": "",
      "text": "Setze „Standard für neue Personen“, damit eine neue Person gleich das Standardmodell bekommt.",
      "nr": 12
     },
     {
-     "id": "h790",
+     "id": "h793",
      "t": "schritt",
      "titel": "",
      "text": "Blende die Person im Chat ein: Schalte im Steuerblock „Im Chat zeigen“ ein. Im Chat sind höchstens fünf Personen; ist die Grenze erreicht, meldet das Board „Im Chat sind schon fünf. Blende zuerst einen aus.“ Du siehst die Taste in der Personenleiste des Chats.",
      "nr": 13
     },
     {
-     "id": "h791",
+     "id": "h794",
      "t": "schritt",
      "titel": "",
      "text": "Kenne den Eintrag „Me“: Er ist immer da, antwortet wie du, erfindet nichts und lässt sich nicht löschen. Im Reiter „Personen“ stehen bei ihm Menschen aus deinem Leben.",
      "nr": 14
     },
     {
-     "id": "h792",
+     "id": "h795",
      "t": "text",
      "titel": "Woran du erkennst, dass es geklappt hat",
      "text": "Die Person erscheint in der Personenleiste des Chats, und ihre erste Antwort passt zu dem, was du eingestellt hast. Im Admin-Board steht unten der Speicherstand."
     },
     {
-     "id": "h793",
+     "id": "h796",
      "t": "hinweis",
      "titel": "„Kein lesbares JSON gefunden. Lass das Modell den ganzen Codeblock erneut ausgeben.“",
      "text": "Ursache: Die Antwort enthält keinen vollständigen Codeblock\nLösung: Das andere Modell den ganzen Codeblock noch einmal schreiben lassen"
     },
     {
-     "id": "h794",
+     "id": "h797",
      "t": "hinweis",
      "titel": "„Übernommen, aber der Text war abgeschnitten …“",
      "text": "Ursache: Die Antwort war zu lang\nLösung: Nur den fehlenden Teil als JSON anfordern und auch einfügen"
     },
     {
-     "id": "h795",
+     "id": "h798",
      "t": "hinweis",
      "titel": "„Kein Zugriff auf die Zwischenablage. Erlaube ihn oder füge ins Feld ein.“",
      "text": "Ursache: Das Handy blockiert die Zwischenablage\nLösung: Den Text ins Feld „Antwort mit JSON einfügen“ einfügen"
     },
     {
-     "id": "h796",
+     "id": "h799",
      "t": "hinweis",
      "titel": "„Im Chat sind schon fünf. Blende zuerst einen aus.“",
      "text": "Ursache: Fünf Personen sind schon eingeblendet\nLösung: Bei einer anderen „Im Chat zeigen“ ausschalten"
     },
     {
-     "id": "h797",
+     "id": "h800",
      "t": "hinweis",
      "titel": "Eine Person fehlt im Chat",
      "text": "Ursache: Sie ist ausgeblendet oder archiviert\nLösung: „Im Chat zeigen“ oder aus dem Archiv holen (C50)"
     },
     {
-     "id": "h798",
+     "id": "h801",
      "t": "hinweis",
      "titel": "Eine Auswahl springt zurück",
      "text": "Ursache: Der Speicher meldet ein Problem\nLösung: Das Board meldet es unten; neu laden und erneut wählen"
     },
     {
-     "id": "h799",
+     "id": "h802",
      "t": "text",
      "titel": "Auch gesucht als",
      "text": "Person anlegen, Figur erstellen, Persönlichkeit einstellen, Regler, Charakter, Smart-Assistent, Prompt für Companion"
     },
     {
-     "id": "h800",
+     "id": "h803",
      "t": "liste",
      "titel": "Typische Fragen",
      "text": "Wie lege ich einen neuen Companion an?\nWie lasse ich mir von einer KI beim Ausfüllen helfen?\nWie stelle ich ein, wie frech oder wortkarg die Person ist?\nWie wähle ich das Modell für eine Person?\nWie blende ich eine Person im Chat ein oder aus?"
     },
     {
-     "id": "h938",
+     "id": "h941",
      "t": "text",
      "titel": "Weiter lesen",
      "text": "← Zurück: [[Companions: mit einer selbst eingerichteten Person chatten|C45 – Companions: mit einer selbst eingerichteten Person chatten]]\nWeiter: [[Companion: Gedächtnis, Aufräumen und Selbstmelden|C47 – Companion: Gedächtnis, Aufräumen und Selbstmelden]] →\nInhalt: [[Heinz Handbuch – Inhalt]]"
@@ -7056,8 +7077,8 @@
    "herkunft": {
     "sammlung": "Heinz Handbuch"
    },
-   "erstellt": "2026-12-18",
-   "geaendert": "2026-12-18",
+   "erstellt": "2026-12-19",
+   "geaendert": "2026-12-19",
    "typ": "anleitung",
    "domaene": "it_elektronik",
    "kennzahlen": [
@@ -7075,150 +7096,150 @@
    "medien": [],
    "module": [
     {
-     "id": "h801",
+     "id": "h804",
      "t": "text",
      "titel": "Ziel",
      "text": "Du weißt, was sich eine Person merkt, kontrollierst ihr Gedächtnis, räumst lange Unterhaltungen auf und stellst ein, ob sie sich von selbst meldet."
     },
     {
-     "id": "h802",
+     "id": "h805",
      "t": "text",
      "titel": "Wozu / wann",
      "text": "Lange Gespräche passen nicht ganz ans Modell. Darum fasst ein Gedächtnis-Lauf das Bisherige zusammen und hält Erinnerungen fest; ans Modell gehen nur Gedächtnis und die letzten rund 20 Nachrichten. Du entscheidest, was bleibt. Das Gedächtnis liegt auf deinem Gerät."
     },
     {
-     "id": "h803",
+     "id": "h806",
      "t": "liste",
      "titel": "Voraussetzungen",
      "text": "Eine eingerichtete Person (C46) und „Online erlauben“ mit OpenRouter-Schlüssel (C45). Der Gedächtnis-Lauf ist eine zusätzliche Anfrage an das Modell der Person."
     },
     {
-     "id": "h804",
+     "id": "h807",
      "t": "schritt",
      "titel": "",
      "text": "Lass die Person selbst merken: Im Admin-Board, Reiter „Verhalten“, steht der Schalter „Merkt sich selbst“. Etwa alle 20 Nachrichten fasst das Modell zusammen und schlägt Erinnerungen vor (eine zusätzliche Anfrage). Du siehst nach dem Lauf „Gemerkt, neue Einträge: …“.",
      "nr": 1
     },
     {
-     "id": "h805",
+     "id": "h808",
      "t": "schritt",
      "titel": "",
      "text": "Löse den Lauf von Hand aus: Tippe im Menü „Einstellungen“ der Chatseite auf „Jetzt merken“. Du siehst „Merkt sich …“ und danach das Ergebnis; steht „Das Gedächtnis ist auf dem Stand.“, gibt es nichts Neues.",
      "nr": 2
     },
     {
-     "id": "h806",
+     "id": "h809",
      "t": "schritt",
      "titel": "",
      "text": "Prüfe das Gedächtnis: Öffne im Admin-Board den Reiter „Gedächtnis“. Du siehst „Aktueller Stand“ (wo wer ist und was gerade läuft; geht immer mit), „Zusammenfassung“, „Chronik“ und „Erinnerungen“ als lesbare Karten.",
      "nr": 3
     },
     {
-     "id": "h807",
+     "id": "h810",
      "t": "schritt",
      "titel": "",
      "text": "Gib Erinnerungen frei: Darf die Person nichts erfinden („Darf erfinden“ aus), warten neue Vorschläge auf deine Freigabe („Neue Vorschläge: …“). Setze an der Karte den Haken „Freigegeben“. Nur Freigegebenes wird genutzt.",
      "nr": 4
     },
     {
-     "id": "h808",
+     "id": "h811",
      "t": "schritt",
      "titel": "",
      "text": "Korrigiere von Hand: Ändere Art (Fakt oder Album), Datum, Stichwörter und Gewicht (1 bis 5) einer Erinnerung, oder entferne sie. Mit „Erinnerung hinzufügen“ legst du eigene an. Die Chronik hält wichtige Stationen eurer Geschichte; der Lauf ergänzt sie nur, schreibt sie nie um.",
      "nr": 5
     },
     {
-     "id": "h809",
+     "id": "h812",
      "t": "schritt",
      "titel": "",
      "text": "Suche im Gedächtnis: Tippe auf das Suchfeld („Gedächtnis durchsuchen“). Du siehst die Treffer, „Alle Treffer entfernen“ löscht sie.",
      "nr": 6
     },
     {
-     "id": "h810",
+     "id": "h813",
      "t": "schritt",
      "titel": "",
      "text": "Räume die Unterhaltung auf: Tippe im Menü auf „Unterhaltung durchsuchen und aufräumen“. Du siehst ein Blatt mit Suche; einzelne Nachrichten löschst du mit „Löschen“ und einem zweiten Tipp.",
      "nr": 7
     },
     {
-     "id": "h811",
+     "id": "h814",
      "t": "schritt",
      "titel": "",
      "text": "Lösche Ältere: Wähle „Älter als … Tage“ und tippe auf „… Nachrichten löschen“ (zweimal tippen). Die neuesten 10 Nachrichten bleiben immer, das Gedächtnis bleibt, wie es ist.",
      "nr": 8
     },
     {
-     "id": "h812",
+     "id": "h815",
      "t": "schritt",
      "titel": "",
      "text": "Baue das Gedächtnis neu auf: Tippe auf „Gedächtnis neu aufbauen“ und noch einmal zur Bestätigung. Das Modell liest die ganze Unterhaltung noch einmal (mehrere Anfragen, mit Kosten); Zusammenfassung und Stand werden neu geschrieben, vorhandene Erinnerungen bleiben, Ähnliches kommt nicht doppelt hinein. Du siehst „Liest … 1 von n“ und am Ende „Neu aufgebaut: … neue Einträge“.",
      "nr": 9
     },
     {
-     "id": "h813",
+     "id": "h816",
      "t": "schritt",
      "titel": "",
      "text": "Lass die Person sich melden: Schalte im Reiter „Verhalten“ „Meldet sich von selbst“ ein. Warst du 6 Stunden oder länger weg, hat die Person beim Öffnen des Chats ein paar Nachrichten geschrieben (je länger du weg warst, desto mehr, nie nachts, höchstens so viele, wie der Regler „von selbst“ erlaubt; nach 3 unbeantworteten Nachrichten schweigt sie). Das kostet eine zusätzliche Anfrage beim Öffnen.",
      "nr": 10
     },
     {
-     "id": "h814",
+     "id": "h817",
      "t": "schritt",
      "titel": "",
      "text": "Vergiss alles Gelernte, ohne die Person zu verlieren: Tippe im Steuerblock des Admin-Boards auf „Vergessen“ (zweimal tippen). Das löscht Verlauf, Zusammenfassung und alle Erinnerungen; Persönlichkeit, Wissen, Personen und Regler bleiben.",
      "nr": 11
     },
     {
-     "id": "h815",
+     "id": "h818",
      "t": "text",
      "titel": "Woran du erkennst, dass es geklappt hat",
      "text": "Nach dem Lauf stehen im Reiter „Gedächtnis“ neue Karten, die Zusammenfassung ist aktualisiert, und die Person erinnert sich im Chat an Früheres. Nach dem Aufräumen ist der Verlauf kürzer."
     },
     {
-     "id": "h816",
+     "id": "h819",
      "t": "hinweis",
      "titel": "„Nicht gemerkt: …“",
      "text": "Ursache: Die Anfrage ist gescheitert (kein Netz, Schlüssel, Guthaben)\nLösung: Meldung lesen, beheben, „Jetzt merken“ noch einmal"
     },
     {
-     "id": "h817",
+     "id": "h820",
      "t": "hinweis",
      "titel": "„… Nachrichten noch nicht im Gedächtnis.“",
      "text": "Ursache: Der Lauf ist nach einem Fehler offen geblieben\nLösung: „Jetzt merken“ antippen"
     },
     {
-     "id": "h818",
+     "id": "h821",
      "t": "hinweis",
      "titel": "Die Person kennt eine Erinnerung nicht",
      "text": "Ursache: Sie ist nicht freigegeben oder als überholt markiert\nLösung: An der Karte „Freigegeben“ setzen; „Überholt“ wird nicht mitgeschickt"
     },
     {
-     "id": "h819",
+     "id": "h822",
      "t": "hinweis",
      "titel": "„Braucht das Modell der Person, die Online-Freigabe und den OpenRouter-Schlüssel.“",
      "text": "Ursache: „Gedächtnis neu aufbauen“ ohne Netzfreigabe\nLösung: „Online erlauben“ einschalten und Schlüssel hinterlegen"
     },
     {
-     "id": "h820",
+     "id": "h823",
      "t": "hinweis",
      "titel": "Die Person meldet sich nicht",
      "text": "Ursache: Schalter aus, unter 6 Stunden weg, Nacht oder schon 3 unbeantwortete\nLösung: Schalter „Meldet sich von selbst“ prüfen und antworten"
     },
     {
-     "id": "h821",
+     "id": "h824",
      "t": "text",
      "titel": "Auch gesucht als",
      "text": "Erinnerung, vergessen, Zusammenfassung, Chronik, Verlauf löschen, Unterhaltung aufräumen, meldet sich von selbst, Nachrichten nachholen"
     },
     {
-     "id": "h822",
+     "id": "h825",
      "t": "liste",
      "titel": "Typische Fragen",
      "text": "Wie merkt sich ein Companion etwas?\nWie sehe und ändere ich, was die Person über mich weiß?\nWie lösche ich alte Nachrichten?\nWie lasse ich die Person von selbst schreiben?\nWie lösche ich das Gedächtnis, ohne die Person zu löschen?"
     },
     {
-     "id": "h939",
+     "id": "h942",
      "t": "text",
      "titel": "Weiter lesen",
      "text": "← Zurück: [[Companion einrichten im Admin-Board|C46 – Companion einrichten im Admin-Board]]\nWeiter: [[Companion: Termine vereinbaren, verschieben und als Kalenderdatei ausgeben|C48 – Companion: Termine vereinbaren, verschieben und als Kalenderdatei ausgeben]] →\nInhalt: [[Heinz Handbuch – Inhalt]]"
@@ -7242,8 +7263,8 @@
    "herkunft": {
     "sammlung": "Heinz Handbuch"
    },
-   "erstellt": "2026-12-18",
-   "geaendert": "2026-12-18",
+   "erstellt": "2026-12-19",
+   "geaendert": "2026-12-19",
    "typ": "anleitung",
    "domaene": "it_elektronik",
    "kennzahlen": [
@@ -7261,136 +7282,136 @@
    "medien": [],
    "module": [
     {
-     "id": "h823",
+     "id": "h826",
      "t": "text",
      "titel": "Ziel",
      "text": "Ein im Gespräch verabredeter Termin steht als bestätigte Karte im Chat und im Kalender, und du kannst ihn verschieben, absagen oder als Kalenderdatei ausgeben."
     },
     {
-     "id": "h824",
+     "id": "h827",
      "t": "text",
      "titel": "Wozu / wann",
      "text": "Wenn du mit einer Person ein Treffen verabredest und nichts verlorengehen soll. Die Person erfährt 7 Tage lang von Absagen und Verschiebungen. Das Datum rechnet immer der Code, nicht das Modell."
     },
     {
-     "id": "h825",
+     "id": "h828",
      "t": "liste",
      "titel": "Voraussetzungen",
      "text": "Eine eingerichtete Person (C46); „Termine erkennen“ ist nur für die automatische Erkennung nötig.\nDer Kalender gilt nur für die gerade gewählte Person der Personenleiste; „Me“ hat keinen."
     },
     {
-     "id": "h826",
+     "id": "h829",
      "t": "schritt",
      "titel": "",
      "text": "Lege eine Karte von Hand an: Tippe an der Nachricht auf das Timer-Symbol („Terminkarte anlegen“). Du siehst eine Karte mit „Terminvorschlag“ und Feldern für Was, Datum, Uhr, Bis und Ort.",
      "nr": 1
     },
     {
-     "id": "h827",
+     "id": "h830",
      "t": "schritt",
      "titel": "",
      "text": "Oder lass erkennen: Schalte im Admin-Board, Reiter „Verhalten“, „Termine erkennen“ ein (Standard aus). Nennt eine Antwort ein Datum oder eine Uhrzeit, prüft eine zusätzliche kleine Anfrage (mit den letzten 4 Nachrichten), ob ihr beide zugesagt habt. Du siehst unter der Antwort eine Vorschlagskarte.",
      "nr": 2
     },
     {
-     "id": "h828",
+     "id": "h831",
      "t": "schritt",
      "titel": "",
      "text": "Prüfe die Karte und tippe auf „Bestätigen“ (oder „Verwerfen“). Du siehst die Karte mit der Überschrift „Termin“ und darunter Datum, Uhrzeit und Ort. Erst nach dem Bestätigen ist es ein Termin. Nur ein Vorschlag lässt sich in den Feldern ändern.",
      "nr": 3
     },
     {
-     "id": "h829",
+     "id": "h832",
      "t": "schritt",
      "titel": "",
      "text": "Verschiebe oder sage ab: Tippe an der bestätigten Karte im Chat auf „Verschieben“ oder „Termin absagen“. Beim Verschieben siehst du eine neue Karte „Neuer Zeitpunkt“ mit dem alten Datum als Hinweis; die alte Karte steht danach als „Verschoben“, beim Absagen als „Abgesagt“.",
      "nr": 4
     },
     {
-     "id": "h830",
+     "id": "h833",
      "t": "schritt",
      "titel": "",
      "text": "Öffne den Kalender: Tippe oben auf das Kalendersymbol. Du siehst „Bevorstehend“ und „Vergangen“ mit den Terminen der gewählten Person.",
      "nr": 5
     },
     {
-     "id": "h831",
+     "id": "h834",
      "t": "schritt",
      "titel": "",
      "text": "Korrigiere im Kalender: „Korrigieren“ öffnet die Felder, „Speichern“ übernimmt sie. „Rückgängig“ (zweimal tippen) macht einen bestätigten Termin wieder zum Vorschlag. Verschieben und Absagen geschehen im Chat; „Verschieben oder absagen“ im Kalender zeigt dir die Karte dort.",
      "nr": 6
     },
     {
-     "id": "h832",
+     "id": "h835",
      "t": "schritt",
      "titel": "",
      "text": "Lösche Vergangenes: Bei vergangenen Terminen löscht „Endgültig löschen“ (zweimal tippen) die Karte ganz.",
      "nr": 7
     },
     {
-     "id": "h833",
+     "id": "h836",
      "t": "schritt",
      "titel": "",
      "text": "Beantworte „Wie war’s?“: Nach einem gehaltenen Termin fragt die Seite beim Öffnen „Du und … habt euch getroffen … Wie war’s?“. Beschreibe kurz und tippe auf „Speichern“, oder „Überspringen“. Was du schreibst, wird zu einer Erinnerung der Person (C47).",
      "nr": 8
     },
     {
-     "id": "h834",
+     "id": "h837",
      "t": "schritt",
      "titel": "",
      "text": "Gib eine Kalenderdatei aus: Tippe im Kalender an einem Termin auf „Kalenderdatei“ oder oben auf „Alle bevorstehenden als Kalenderdatei“. Du siehst ein Blatt: Die Datei ist Klartext, eine Kalender-App kann sie in eine Cloud synchronisieren. Standardmäßig steht nur „Treffen“ und die Zeit darin. Hake an, was sie enthalten darf (Beschreibung, Ort, Name der Person), und tippe auf „Datei erstellen“.",
      "nr": 9
     },
     {
-     "id": "h835",
+     "id": "h838",
      "t": "text",
      "titel": "Woran du erkennst, dass es geklappt hat",
      "text": "Die Karte trägt die Überschrift „Termin“, der Termin steht im Kalender unter „Bevorstehend“, und die Datei liegt nach „Datei erstellen“ in deinen Downloads."
     },
     {
-     "id": "h836",
+     "id": "h839",
      "t": "hinweis",
      "titel": "„Noch keine Termine. Lege im Chat an einer Nachricht eine Karte an und bestätige sie.“",
      "text": "Ursache: Es gibt keinen bestätigten Termin für diese Person\nLösung: Karte anlegen (Schritt 1) und bestätigen"
     },
     {
-     "id": "h837",
+     "id": "h840",
      "t": "hinweis",
      "titel": "Es kommt keine Vorschlagskarte",
      "text": "Ursache: „Termine erkennen“ ist aus oder nur einer hat zugesagt\nLösung: Schalter einschalten oder die Karte von Hand anlegen"
     },
     {
-     "id": "h838",
+     "id": "h841",
      "t": "hinweis",
      "titel": "„Nicht gespeichert: das Datum muss gültig sein und in der Zukunft liegen.“",
      "text": "Ursache: Falsches oder vergangenes Datum im Feld\nLösung: Ein gültiges, zukünftiges Datum eintragen"
     },
     {
-     "id": "h839",
+     "id": "h842",
      "t": "hinweis",
      "titel": "Der Termin einer anderen Person fehlt im Kalender",
      "text": "Ursache: Der Kalender zeigt nur die gewählte Person\nLösung: Die Person in der Leiste wählen"
     },
     {
-     "id": "h840",
+     "id": "h843",
      "t": "hinweis",
      "titel": "Die Kalender-App zeigt zu viel",
      "text": "Ursache: Die Datei enthält Beschreibung, Ort oder Name\nLösung: Beim Erstellen die Haken weglassen"
     },
     {
-     "id": "h841",
+     "id": "h844",
      "t": "text",
      "titel": "Auch gesucht als",
      "text": "Treffen verabreden, Termin absagen, Kalender, ICS, Erinnerung an Treffen, Wie war's"
     },
     {
-     "id": "h842",
+     "id": "h845",
      "t": "liste",
      "titel": "Typische Fragen",
      "text": "Wie vereinbare ich mit einem Companion einen Termin?\nWie verschiebe oder sage ich einen Termin ab?\nWie bekomme ich den Termin in meinen Handy-Kalender?\nWarum erscheint keine Terminkarte?\nWas ist „Wie war’s?“?"
     },
     {
-     "id": "h940",
+     "id": "h943",
      "t": "text",
      "titel": "Weiter lesen",
      "text": "← Zurück: [[Companion: Gedächtnis, Aufräumen und Selbstmelden|C47 – Companion: Gedächtnis, Aufräumen und Selbstmelden]]\nWeiter: [[Companion: Bilder einer Person erzeugen|C49 – Companion: Bilder einer Person erzeugen]] →\nInhalt: [[Heinz Handbuch – Inhalt]]"
@@ -7414,8 +7435,8 @@
    "herkunft": {
     "sammlung": "Heinz Handbuch"
    },
-   "erstellt": "2026-12-18",
-   "geaendert": "2026-12-18",
+   "erstellt": "2026-12-19",
+   "geaendert": "2026-12-19",
    "typ": "anleitung",
    "domaene": "it_elektronik",
    "kennzahlen": [
@@ -7433,155 +7454,155 @@
    "medien": [],
    "module": [
     {
-     "id": "h843",
+     "id": "h846",
      "t": "text",
      "titel": "Ziel",
      "text": "Eine Person darf Bilder schicken: Du hast Bildanbieter, Bildmodell und festes Aussehen eingestellt und im Chat ein Foto angefordert."
     },
     {
-     "id": "h844",
+     "id": "h847",
      "t": "text",
      "titel": "Wozu / wann",
      "text": "Wenn eine Person ein Foto von sich oder der Szene schicken soll. Das Textmodell beschreibt die Szene, ein Bildmodell erzeugt das Bild. Bilder zeigen immer erfundene Erwachsene. Die Schlüssel der Bildanbieter hinterlegst du nicht hier, sondern im Dashboard (C26)."
     },
     {
-     "id": "h845",
+     "id": "h848",
      "t": "liste",
      "titel": "Voraussetzungen",
      "text": "„Online erlauben“ und der Schlüssel des Bildanbieters (OpenRouter oder WaveSpeed, Dashboard › Bilder; siehe C26).\nEine eingerichtete Person (C46).\nWissen vorab: Bilder bleiben in keiner Sicherung. Gute Bilder lädst du selbst herunter."
     },
     {
-     "id": "h846",
+     "id": "h849",
      "t": "schritt",
      "titel": "",
      "text": "Öffne im Admin-Board die Person und den Reiter „Bilder“. Du siehst die Karten „Bilder“, „Aussehen“ und „Bildmodell“; Erklärungen stehen hinter „i“.",
      "nr": 1
     },
     {
-     "id": "h847",
+     "id": "h850",
      "t": "schritt",
      "titel": "",
      "text": "Schalte „Bilder erlaubt“ ein und wähle „Bilder pro Tag“ (3, 10 oder 30). Um Mitternacht beginnt die Zählung neu. Du siehst den Schalter an.",
      "nr": 2
     },
     {
-     "id": "h848",
+     "id": "h851",
      "t": "schritt",
      "titel": "",
      "text": "Beschreibe das feste Aussehen: Trage unter „Festes Aussehen“ eine kurze Beschreibung ein (Gesicht, Haare, Statur). Sie wird jeder Bildanfrage beigefügt, damit die Person immer gleich aussieht. Zubehör gehört nicht hierher, sondern in „Bildhinweise für die Szene“ (einer je Zeile); die Person wählt, was zur Szene passt. Erkennt das Board Zubehör im festen Aussehen, zeigt es einen Hinweis.",
      "nr": 3
     },
     {
-     "id": "h849",
+     "id": "h852",
      "t": "schritt",
      "titel": "",
      "text": "Wähle das Bildmodell: Tippe in der Karte „Bildmodell“ auf die Zeile. Du siehst das Suchblatt mit den Chips „OpenRouter“ und „WaveSpeed“. Bei OpenRouter wählst du ein Bildmodell aus der Liste (kein LoRA). Bei WaveSpeed wählst du MOSS oder FLUX.",
      "nr": 4
     },
     {
-     "id": "h850",
+     "id": "h853",
      "t": "schritt",
      "titel": "",
      "text": "Stelle bei WaveSpeed das LoRA ein, falls du eines hast: Trage die LoRA-Adresse ein (ohne Anmeldung erreichbar; ein Token in der Adresse wird beim Speichern entfernt), die Stärke (zum Start etwa 0,8), das Auslösewort (steht am Anfang jeder Bildanfrage) und optional einen Seed. Ein LoRA passt nur zum Basismodell, mit dem es trainiert wurde. Mit festem Seed siehst du Änderungen besser; unter jedem Bild steht der benutzte Wert.",
      "nr": 5
     },
     {
-     "id": "h851",
+     "id": "h854",
      "t": "schritt",
      "titel": "",
      "text": "Lege ein Ersatzmodell fest: Bei WaveSpeed ist OpenRouter der Rückfall, aber nur über „Mit OpenRouter erzeugen (ohne LoRA)“.",
      "nr": 6
     },
     {
-     "id": "h852",
+     "id": "h855",
      "t": "schritt",
      "titel": "",
      "text": "Fordere im Chat ein Foto an: Tippe neben der Eingabe auf das Kamerasymbol („Mit der nächsten Nachricht ein Foto anfordern“) und schreibe. Du siehst, dass die Person ein Bild schickt; die Anfrage ist abrufbar („Prompt kopieren“).",
      "nr": 7
     },
     {
-     "id": "h853",
+     "id": "h856",
      "t": "schritt",
      "titel": "",
      "text": "Oder erzeuge ein Bild selbst: Tippe im Menü der Chatseite auf „Bild erzeugen“, beschreibe die Szene („Was soll auf dem Bild zu sehen sein?“) und tippe auf „Erzeugen“. Du siehst „Heute noch … von … Bildern.“",
      "nr": 8
     },
     {
-     "id": "h854",
+     "id": "h857",
      "t": "schritt",
      "titel": "",
      "text": "Speichere oder lösche das Bild: Unter dem Bild stehen „Bild speichern“, „Bild teilen“ und „Bild löschen“ (zweimal tippen, gibt einen Platz im Tageslimit frei). Das Bild trägt den Hinweis „KI-erzeugt“.",
      "nr": 9
     },
     {
-     "id": "h855",
+     "id": "h858",
      "t": "schritt",
      "titel": "",
      "text": "Hole ein Ergebnis nach: Kam bei WaveSpeed kein Bild an, tippe auf „Ergebnis nachholen“. Das holt den Auftrag ohne neuen Aufruf.\nAchtung: Bei WaveSpeed gehen Prompt und Bild an den Anbieter; es gibt keine Zusage zur Nicht-Speicherung, Bilder bleiben dort 7 Tage. Es gelten die Nutzungsregeln von WaveSpeed. Die geschätzten Kosten („~“) sind Listenpreise.",
      "nr": 10
     },
     {
-     "id": "h856",
+     "id": "h859",
      "t": "text",
      "titel": "Woran du erkennst, dass es geklappt hat",
      "text": "Im Chat erscheint ein Bild mit dem Hinweis „KI-erzeugt“, und bei WaveSpeed steht unter dem Bild der benutzte Seed. Das Tageslimit zählt herunter."
     },
     {
-     "id": "h857",
+     "id": "h860",
      "t": "hinweis",
      "titel": "„Bilder sind für diese Person aus (Admin-Board, Reiter Bilder).“",
      "text": "Ursache: „Bilder erlaubt“ ist aus\nLösung: Schalter einschalten"
     },
     {
-     "id": "h858",
+     "id": "h861",
      "t": "hinweis",
      "titel": "„Kein Bildmodell eingetragen (Admin-Board, Reiter Bilder).“",
      "text": "Ursache: Es ist kein Bildmodell gewählt\nLösung: Bildmodell in der Karte „Bildmodell“ wählen"
     },
     {
-     "id": "h859",
+     "id": "h862",
      "t": "hinweis",
      "titel": "„Heute keine Bilder mehr.“",
      "text": "Ursache: Das Tageslimit ist erreicht\nLösung: Bis Mitternacht warten oder das Limit erhöhen"
     },
     {
-     "id": "h860",
+     "id": "h863",
      "t": "hinweis",
      "titel": "„Nicht verfügbar: „Online erlauben“ ist aus oder der OpenRouter-Schlüssel fehlt.“",
      "text": "Ursache: Netzfreigabe oder Schlüssel fehlt\nLösung: „Online erlauben“ einschalten, Schlüssel im Dashboard hinterlegen (C26)"
     },
     {
-     "id": "h861",
+     "id": "h864",
      "t": "hinweis",
      "titel": "„Nicht verfügbar: … der WaveSpeed-Schlüssel fehlt.“",
      "text": "Ursache: WaveSpeed ohne Schlüssel\nLösung: Schlüssel im Dashboard unter „Bilder“ hinterlegen"
     },
     {
-     "id": "h862",
+     "id": "h865",
      "t": "hinweis",
      "titel": "„Kein Bild: …“",
      "text": "Ursache: Der Anbieter hat abgelehnt oder ist ausgefallen\nLösung: Meldung lesen, noch einmal versuchen oder „Ergebnis nachholen“"
     },
     {
-     "id": "h863",
+     "id": "h866",
      "t": "hinweis",
      "titel": "Die Person sieht nicht immer gleich aus",
      "text": "Ursache: Festes Aussehen fehlt oder zu allgemein\nLösung: „Festes Aussehen“ genauer beschreiben, Seed festlegen"
     },
     {
-     "id": "h864",
+     "id": "h867",
      "t": "text",
      "titel": "Auch gesucht als",
      "text": "Companion-Bild, LoRA, WaveSpeed, MOSS, FLUX, Aussehen festlegen, Tageslimit"
     },
     {
-     "id": "h865",
+     "id": "h868",
      "t": "liste",
      "titel": "Typische Fragen",
      "text": "Wie lasse ich eine Person ein Bild schicken?\nWie sieht die Person immer gleich aus?\nWie viele Bilder pro Tag sind möglich?\nWas ist ein LoRA und wo trage ich es ein?\nWas tue ich, wenn kein Bild ankommt?"
     },
     {
-     "id": "h941",
+     "id": "h944",
      "t": "text",
      "titel": "Weiter lesen",
      "text": "← Zurück: [[Companion: Termine vereinbaren, verschieben und als Kalenderdatei ausgeben|C48 – Companion: Termine vereinbaren, verschieben und als Kalenderdatei ausgeben]]\nWeiter: [[Companion: Person sichern, archivieren, mit PIN sperren und löschen|C50 – Companion: Person sichern, archivieren, mit PIN sperren und löschen]] →\nInhalt: [[Heinz Handbuch – Inhalt]]"
@@ -7606,8 +7627,8 @@
    "herkunft": {
     "sammlung": "Heinz Handbuch"
    },
-   "erstellt": "2026-12-18",
-   "geaendert": "2026-12-18",
+   "erstellt": "2026-12-19",
+   "geaendert": "2026-12-19",
    "typ": "anleitung",
    "domaene": "it_elektronik",
    "kennzahlen": [
@@ -7625,143 +7646,143 @@
    "medien": [],
    "module": [
     {
-     "id": "h866",
+     "id": "h869",
      "t": "text",
      "titel": "Ziel",
      "text": "Du sicherst eine Person in eine Datei, legst sie ins Archiv (auf Wunsch mit PIN-Sperre) oder löschst sie."
     },
     {
-     "id": "h867",
+     "id": "h870",
      "t": "text",
      "titel": "Wozu / wann",
      "text": "Die Daten der Companions liegen im Browserspeicher deines Geräts. Eine Datei je Person schützt vor Verlust und erlaubt den Umzug. Das Archiv nimmt Personen aus dem Chat, ohne sie zu löschen. Die PIN ist ein Sichtschutz gegen Mitleser, keine Verschlüsselung."
     },
     {
-     "id": "h868",
+     "id": "h871",
      "t": "liste",
      "titel": "Voraussetzungen",
      "text": "Eine angelegte Person im Admin-Board (C46). Für den Eintrag „Me“ gibt es kein Löschen."
     },
     {
-     "id": "h869",
+     "id": "h872",
      "t": "schritt",
      "titel": "",
      "text": "Öffne Hub › Einrichten › Companion Admin-Board und wähle die Person. Über den Karten siehst du den Steuerblock mit den Tasten Chat, Sichern, Laden, Archiv, Vergessen und Löschen.",
      "nr": 1
     },
     {
-     "id": "h870",
+     "id": "h873",
      "t": "schritt",
      "titel": "",
      "text": "Sichere die Person: Tippe auf „Sichern“. Du bekommst eine Datei mit der Person, ihrem Gedächtnis (Zusammenfassung, Chronik, Erinnerungen) und der Unterhaltung, ohne Bilder.",
      "nr": 2
     },
     {
-     "id": "h871",
+     "id": "h874",
      "t": "schritt",
      "titel": "",
      "text": "Spiele sie wieder ein: Tippe auf „Laden“ und wähle die Datei. Du siehst die Person wieder, so wie sie gesichert wurde.",
      "nr": 3
     },
     {
-     "id": "h872",
+     "id": "h875",
      "t": "schritt",
      "titel": "",
      "text": "Gib die Person weiter ohne Gespräch: Tippe in der Karte „Person als Text (JSON)“ auf „Person kopieren“ (mit Gedächtnis) oder „Ohne Gedächtnis kopieren“. Du siehst „Kopiert, … Zeichen“.",
      "nr": 4
     },
     {
-     "id": "h873",
+     "id": "h876",
      "t": "schritt",
      "titel": "",
      "text": "Lege die Person ins Archiv: Tippe auf „Archiv“. Du siehst sie aus der Personenleiste und aus dem Chat verschwinden; im Archiv ist sie erhalten. Mit „Holen“ (im Archiv) kommt sie zurück.",
      "nr": 5
     },
     {
-     "id": "h874",
+     "id": "h877",
      "t": "schritt",
      "titel": "",
      "text": "Öffne das Archiv: Tippe am Ende des Pults auf „Archiv“. Du siehst die archivierten Personen; „Zurück“ führt zum Pult. Ist es leer, steht dort „Das Archiv ist leer.“",
      "nr": 6
     },
     {
-     "id": "h875",
+     "id": "h878",
      "t": "schritt",
      "titel": "",
      "text": "Sperre das Archiv mit einer PIN: Tippe im Archiv auf „PIN festlegen“ und gib vier Ziffern ein. Du siehst „PIN gespeichert.“ Beim nächsten Öffnen erscheint „Das Archiv ist gesperrt. Gib die vierstellige PIN ein.“ mit „Entsperren“. „Zurück“, Neuladen und der Aufruf über die Adresse mit #Person sperren es wieder. Ändern („PIN ändern“) und Entfernen („PIN entfernen“, zweimal tippen) kannst du sie im entsperrten Archiv.",
      "nr": 7
     },
     {
-     "id": "h876",
+     "id": "h879",
      "t": "schritt",
      "titel": "",
      "text": "Verberge das Archiv im Chat: Schalte im Menü der Chatseite „Archiv verbergen“ ein. Archivierte Personen verschwinden aus dem Chat; das ist nur ein Sichtschutz, nichts wird verschlüsselt.",
      "nr": 8
     },
     {
-     "id": "h877",
+     "id": "h880",
      "t": "schritt",
      "titel": "",
      "text": "Lösche alles Gelernte, aber nicht die Person: Tippe auf „Vergessen“ (zweimal tippen). Verlauf, Zusammenfassung und alle Erinnerungen sind weg; Persönlichkeit, Wissen, Personen und Regler bleiben.",
      "nr": 9
     },
     {
-     "id": "h878",
+     "id": "h881",
      "t": "schritt",
      "titel": "",
      "text": "Lösche die Person ganz: Tippe auf „Löschen“. Du siehst die Taste rot und die Frage „Nochmal tippen: „Name“ mit allem löschen“; tippe in vier Sekunden ein zweites Mal. Die Person ist weg.\nAchtung: Eine gesicherte Datei enthält Gespräche im Klartext. Lege sie nie in ein Repository und nie in einen Cloud-Ordner.\nAchtung: Löschen und Vergessen lassen sich nicht rückgängig machen. Sichere vorher.",
      "nr": 10
     },
     {
-     "id": "h879",
+     "id": "h882",
      "t": "text",
      "titel": "Woran du erkennst, dass es geklappt hat",
      "text": "Eine Sicherung liegt als Datei in deinen Downloads. Archivierte Personen fehlen im Chat und stehen im Archiv. Nach dem Löschen ist die Taste aus dem Pult verschwunden."
     },
     {
-     "id": "h880",
+     "id": "h883",
      "t": "hinweis",
      "titel": "„Sicher?“ in Rot, dann nichts",
      "text": "Ursache: Das zweite Tippen kam nach vier Sekunden\nLösung: Noch einmal tippen und innerhalb von vier Sekunden bestätigen"
     },
     {
-     "id": "h881",
+     "id": "h884",
      "t": "hinweis",
      "titel": "„Falsche PIN.“",
      "text": "Ursache: Falsche Ziffern eingegeben\nLösung: Die vierstellige PIN noch einmal eingeben und auf „Entsperren“ tippen"
     },
     {
-     "id": "h882",
+     "id": "h885",
      "t": "hinweis",
      "titel": "„Die PIN braucht genau vier Ziffern.“",
      "text": "Ursache: Beim Festlegen zu kurz oder zu lang\nLösung: Genau vier Ziffern eingeben"
     },
     {
-     "id": "h883",
+     "id": "h886",
      "t": "hinweis",
      "titel": "Eine archivierte Person fehlt im Chat",
      "text": "Ursache: Das ist so gewollt\nLösung: Im Archiv „Holen“ antippen"
     },
     {
-     "id": "h884",
+     "id": "h887",
      "t": "hinweis",
      "titel": "Die Sicherung enthält keine Bilder",
      "text": "Ursache: Bilder bleiben bewusst draußen\nLösung: Gute Bilder von Hand herunterladen (C49)"
     },
     {
-     "id": "h885",
+     "id": "h888",
      "t": "text",
      "titel": "Auch gesucht als",
      "text": "Backup, Person exportieren, Archiv, PIN, Sperre, Companion löschen, alles vergessen, Person wiederherstellen"
     },
     {
-     "id": "h886",
+     "id": "h889",
      "t": "liste",
      "titel": "Typische Fragen",
      "text": "Wie sichere ich einen Companion?\nWie lege ich eine Person ins Archiv?\nWie sperre ich das Archiv mit einer PIN?\nWie lösche ich einen Companion ganz?\nWie spiele ich eine Sicherung wieder ein?"
     },
     {
-     "id": "h942",
+     "id": "h945",
      "t": "text",
      "titel": "Weiter lesen",
      "text": "← Zurück: [[Companion: Bilder einer Person erzeugen|C49 – Companion: Bilder einer Person erzeugen]]\nInhalt: [[Heinz Handbuch – Inhalt]]"

@@ -351,6 +351,47 @@ class SzenenwerkstattTests(unittest.TestCase):
             self.assertEqual(self.pg.locator('[data-ein]').count(), 0)
         self.assertLessEqual(self.pg.evaluate('document.documentElement.scrollWidth'), 426)
 
+    def test_exchange_with_the_tablet_both_ways_and_the_phone_stays_closed(self):
+        from test_phoneproxy import start_proxy
+        proc, port = start_proxy(self.srv.base)
+        tablet = self.br.new_context(viewport={'width': 426, 'height': 803}); tg = tablet.new_page(); fehler = []; tg.on('pageerror', lambda e: fehler.append(str(e)))
+        try:
+            # Handy: etwas anlegen und bereitstellen
+            self.auf()
+            self.pg.evaluate("""async () => { const M = await import('/tools/szenenwerkstatt/mod/daten.js'), P = (await import('/lib/providers.js')).HeinzProviders; P.setKey('openrouter', 'test-schluessel');
+                await M.aendern((d) => { const [a, b] = ['Anna', 'Ben'].map((n) => M.neueFigur('Testfigur ' + n)); d.figuren.push(a, b);
+                    const st = M.neuesStueck('Erstes'); st.besetzung = [a.id, b.id]; d.stuecke.push(st);
+                    d.szenen.push(Object.assign(M.neueSzene(a.id, b.id), { id: 'x', stueck: st.id, titel: 'Vom Handy' })); }); }""")
+            self.pg.evaluate("location.hash = 'einstellungen'"); self.pg.click('#sz-tausch-holen'); self.pg.wait_for_selector('#sz-inhalt:has-text("anything yet"), #sz-inhalt:has-text("noch nichts")')
+            self.pg.click('#sz-tausch-geben'); self.pg.wait_for_selector('#sz-inhalt:has-text("fetch it now"), #sz-inhalt:has-text("jetzt holen")')
+            paket = os.path.join(self.srv.data, 'austausch', 'vom-handy', 'szenenwerkstatt.json')
+            with open(paket, encoding='utf-8') as f:
+                text = f.read()
+            self.assertNotIn('test-schluessel', text); self.assertNotIn('"einstellungen"', text); self.assertEqual(json.loads(text)['geraet'], 'handy')
+            # Tablet (durch den Durchreicher, eigener Browserspeicher): holen, Vorschau, übernehmen
+            tg.goto('http://localhost:%d%s' % (port, SEITE + '#einstellungen')); tg.wait_for_selector('html[data-sz=bereit]')
+            tg.click('#sz-tausch-holen'); tg.wait_for_selector('[data-ein=behalten]')
+            tg.click('[data-ein=behalten]'); tg.wait_for_selector('[data-ein]', state='detached')
+            titel = tg.evaluate("HeinzStore.get('%s', null).szenen.map((s) => s.titel)" % KEY)
+            self.assertEqual(titel, ['Vom Handy'])
+            # Tablet ändert und stellt bereit: landet nur in vom-tablet, das Handy bleibt unverändert
+            tg.evaluate("""async () => { const M = await import('/tools/szenenwerkstatt/mod/daten.js'); await M.aendern((d) => { d.szenen[0].titel = 'Vom Tablet'; }); }""")
+            tg.reload(); tg.wait_for_selector('html[data-sz=bereit]')
+            tg.click('#sz-tausch-geben'); tg.wait_for_selector('#sz-inhalt:has-text("fetch it now"), #sz-inhalt:has-text("jetzt holen")')
+            with open(os.path.join(self.srv.data, 'austausch', 'vom-tablet', 'szenenwerkstatt.json'), encoding='utf-8') as f:
+                self.assertEqual(json.loads(f.read())['geraet'], 'tablet')
+            with open(paket, encoding='utf-8') as f:
+                self.assertEqual(f.read(), text)
+            self.assertEqual([s['titel'] for s in self.daten()['szenen']], ['Vom Handy'])        # der Datenbestand des Handys ist unberührt
+            # Handy holt: Vorschau zeigt Vorhandenes, ersetzen übernimmt die Änderung
+            self.pg.reload(); self.pg.wait_for_selector('html[data-sz=bereit]'); self.pg.click('#sz-tausch-holen'); self.pg.wait_for_selector('[data-ein=ersetzen]')
+            self.assertEqual([s['titel'] for s in self.daten()['szenen']], ['Vom Handy'])        # bis zum Einspielen bleibt alles, wie es war
+            self.pg.click('[data-ein=ersetzen]'); self.pg.click('[data-ein=ersetzen]'); self.pg.wait_for_selector('[data-ein]', state='detached')
+            self.assertEqual([s['titel'] for s in self.daten()['szenen']], ['Vom Tablet'])
+            self.assertEqual(fehler, [])
+        finally:
+            tablet.close(); proc.terminate(); proc.wait(timeout=5)
+
     def test_export_tidies_text_and_every_format_is_well_formed(self):
         import base64, io, zipfile, xml.dom.minidom
         self.auf()

@@ -1,13 +1,13 @@
 ---
 id: C44
 typ: aufgabe
-titel_de: Szenenwerkstatt: Skript kopieren, als Datei ausgeben, Namen tauschen und sichern
-titel_en: Scene workshop: copy the script, export, swap names and back up
-stand: 2026-12-18 (Version 1.1)
+titel_de: Szenenwerkstatt: Skript kopieren, als Datei ausgeben, Namen tauschen, sichern und mit dem Tablet austauschen
+titel_en: Scene workshop: copy the script, export, swap names, back up and exchange with the tablet
+stand: 2026-12-19 (Version 1.2)
 status: beta
 pfad: Hub › Werkzeuge › Szenenwerkstatt › Stücke
 voraussetzungen: [C42]
-tags: [werkzeug:szenenwerkstatt, roman, skript, export, epub, word, sicherung]
+tags: [werkzeug:szenenwerkstatt, roman, skript, export, epub, word, sicherung, tablet, austausch]
 ---
 
 # Szenenwerkstatt: Skript kopieren, als Datei ausgeben, Namen tauschen und sichern
@@ -38,6 +38,7 @@ Wenn der Dialog steht und du ihn weiterverarbeiten willst: ins Manuskript, auf d
 9. Trage Ersatznamen ein oder tippe auf „♂ Vorschlag“, „♀ Vorschlag“ oder „Ort“. Mit „+ Name oder Ort“ ergänzt du Orte und Kurznamen. Das Modell bekommt nur die Ersatznamen und den Hinweis, dass es eine neue Geschichte ist; du siehst und kopierst weiter die echten Namen. Zeilen ohne Ersatzname bleiben, wie sie sind. Handlung aus dem Buch, die in den Figurenbögen steht, bleibt erhalten.
 10. Sichere deine Arbeit: Öffne das Register „Einstellungen“ und wähle „Alles“ oder „Ausgewählte Stücke“. Du bekommst eine JSON-Datei mit Stücken, Szenen und Figuren. API-Schlüssel und Modelleinstellungen sind nicht dabei.
 11. Spiele eine Sicherung ein: Wähle die Datei. Du siehst zuerst, was neu und was schon vorhanden ist. Behalte deine Fassung oder ersetze sie durch die aus der Datei (zweimal tippen). Gelöscht wird nichts.
+12. Tausche mit dem anderen Gerät: Im Register „Einstellungen“ steht die Karte „Austausch mit dem anderen Gerät“. Am Handy tippst du „Für das andere Gerät bereitstellen“ (je nach Wahl bei „Sichern“ alles oder nur ausgewählte Stücke). Am Tablet tippst du „Vom anderen Gerät holen“, siehst die Vorschau mit Neuem und Vorhandenem und behältst deine Fassung oder ersetzt sie (zweimal tippen). Was du am Tablet änderst, stellst du dort mit demselben Knopf bereit und holst es am Handy. Es geht nur Text: keine Bücher, Bilder, Schlüssel oder Modelleinstellungen. Das Tablet muss dafür das Handy erreichen (Heimnetz oder Hotspot).
 
 ## Woran du erkennst, dass es geklappt hat
 
@@ -51,19 +52,20 @@ Das Skript steht in der Zwischenablage oder die Datei liegt in deinen Downloads.
 | Der Export enthält keine Regie | Der Haken fehlt | „Regie“ im Export-Blatt anhaken |
 | Anführungszeichen sehen uneinheitlich aus | Das Modell hat sie gemischt | Der Export vereinheitlicht sie; Haken „Anführungszeichen“ prüfen |
 | Die Sicherungsdatei lässt sich nicht einspielen | Falsche Datei | Eine Sicherung der Szenenwerkstatt (JSON) wählen |
+| „Das Handy ist nicht erreichbar“ beim Austausch | Das Tablet findet das Handy nicht | Server am Handy mit `heinzfreunde` starten und im Hub „Modelle freigeben“ prüfen; Notweg: Sicherungsdatei |
+| „Das andere Gerät hat noch nichts bereitgestellt“ | Am anderen Gerät fehlt der Knopf „bereitstellen“ | Dort „Für das andere Gerät bereitstellen“ tippen |
 | Der Schlüssel fehlt nach dem Einspielen | Schlüssel stehen nie in der Sicherung | Den Schlüssel neu hinterlegen (C9) |
 
 ## Auch gesucht als
 
-Dialog als Text kopieren, Skript kopieren, als EPUB exportieren, Word-Datei, PDF, Drehbuch, Namen ersetzen, anonymisieren, Szene sichern, Backup
+Dialog als Text kopieren, Skript kopieren, als EPUB exportieren, Word-Datei, PDF, Drehbuch, Namen ersetzen, anonymisieren, Szene sichern, Backup, Tablet, Handy, Austausch, weiterarbeiten am Tablet
 
 ## Typische Fragen
 
 - Wie bekomme ich den Dialog als Text?
 - Wie exportiere ich mein Stück als EPUB oder Word-Datei?
 - Wie verhindere ich, dass das Modell ein bekanntes Buch nacherzählt?
-- Wie sichere ich meine Stücke und Figuren?
-- Werden meine Sätze beim Kopieren verändert?
+- Wie sichere ich meine Stücke und Figuren oder bearbeite sie am Tablet weiter?
 
 ## Siehe auch
 
@@ -73,4 +75,4 @@ Dialog als Text kopieren, Skript kopieren, als EPUB exportieren, Word-Datei, PDF
 
 ## Stand und Status
 
-Kopieren am Gerät bestätigt (17.12.2026); Export als EPUB, Word, PDF und Markdown, „Namen vor dem Senden tauschen“ und Sicherung nur simuliert getestet (Status `beta`). Eine Romanfassung mit Begleitsätzen gibt es noch nicht.
+Kopieren am Gerät bestätigt (17.12.2026); Export als EPUB, Word, PDF und Markdown, „Namen vor dem Senden tauschen“, Sicherung und der Austausch Handy/Tablet (19.12.2026) nur simuliert getestet (Status `beta`). Eine Romanfassung mit Begleitsätzen gibt es noch nicht.
