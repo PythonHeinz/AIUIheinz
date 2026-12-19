@@ -421,6 +421,72 @@ def speicher_delete(key):
     return True
 
 
+# ---------- Austausch von Text zwischen Pixel und Tablet (docs/agent/AUFTRAG_Austausch.md, 19.12.2026) ----------
+# Zwei Fächer: data/austausch/vom-handy/<werkzeug>.json (schreibt das Handy) und data/austausch/vom-tablet/<werkzeug>.json (schreibt das Tablet über phoneproxy.py).
+# GET /api/austausch (Liste beider Fächer), GET /api/austausch/geraet, GET/PUT /api/austausch/<fach>/<werkzeug>. Nur reiner Text als JSON-Paket
+# {art: "heinz-austausch", version: 1, werkzeug, geraet, datum, inhalt}; nichts wird gelöscht (das alte Paket bleibt in _alt/<fach>/).
+# Der Durchreicher des Tablets setzt X-Heinz-Geraet: tablet; dann darf nur in vom-tablet geschrieben werden (zweite Sperre neben der des Durchreichers).
+AUSTAUSCH_FAECHER = ("vom-handy", "vom-tablet")
+AUSTAUSCH_ART = "heinz-austausch"
+AUSTAUSCH_ID_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{0,39}$")
+AUSTAUSCH_MAX_BYTES = 8 * 1024 * 1024
+
+
+def austausch_dir():
+    return os.path.join(DATA_DIR, "austausch")
+
+
+def austausch_list():
+    out = []
+    for fach in AUSTAUSCH_FAECHER:
+        d = os.path.join(austausch_dir(), fach)
+        if not os.path.isdir(d):
+            continue
+        for n in sorted(os.listdir(d)):
+            p = os.path.join(d, n)
+            if not (n.endswith(".json") and AUSTAUSCH_ID_RE.match(n[:-5]) and os.path.isfile(p)):
+                continue
+            try:
+                with open(p, "rb") as f:
+                    x = json.loads(f.read().decode("utf-8"))
+            except (OSError, ValueError):
+                continue
+            if not isinstance(x, dict) or x.get("art") != AUSTAUSCH_ART:
+                continue
+            st = os.stat(p)
+            out.append({"fach": fach, "werkzeug": n[:-5], "datum": str(x.get("datum") or ""), "geraet": str(x.get("geraet") or ""), "size": st.st_size, "mtime": int(st.st_mtime)})
+    return out
+
+
+def austausch_put(fach, werkzeug, data):
+    """data: bytes des Pakets. Gibt None oder einen Fehlertext zurück."""
+    if fach not in AUSTAUSCH_FAECHER or not AUSTAUSCH_ID_RE.match(werkzeug):
+        return "invalid name"
+    if len(data) > AUSTAUSCH_MAX_BYTES:
+        return "too large"
+    try:
+        x = json.loads(data.decode("utf-8"))
+    except (UnicodeDecodeError, ValueError):
+        return "not valid JSON"
+    if not isinstance(x, dict) or x.get("art") != AUSTAUSCH_ART or x.get("werkzeug") != werkzeug or not isinstance(x.get("inhalt"), (dict, list)):
+        return "not an exchange package"
+    d = os.path.join(austausch_dir(), fach)
+    os.makedirs(d, exist_ok=True)
+    p = os.path.join(d, werkzeug + ".json")
+    if os.path.isfile(p):
+        alt = os.path.join(austausch_dir(), "_alt", fach)
+        os.makedirs(alt, exist_ok=True)
+        shutil.copy2(p, os.path.join(alt, "%s-%s.json" % (werkzeug, time.strftime("%Y%m%d-%H%M%S"))))
+        olds = sorted(n for n in os.listdir(alt) if n.startswith(werkzeug + "-"))
+        for n in olds[:-5]:
+            os.remove(os.path.join(alt, n))
+    tmp = p + ".tmp"
+    with open(tmp, "wb") as f:
+        f.write(data)
+    os.replace(tmp, p)
+    return None
+
+
 # ---------- sharing the local engines with other devices (08.12.2026, AIUIheinz-EInk) ----------
 # Off by default. Needs --host 0.0.0.0 (otherwise no other device reaches the server). The engines themselves stay on localhost:
 # other devices talk to this server (/engine/ollama/..., /engine/litert/...), which forwards to them. Only the device itself may switch it.
@@ -751,6 +817,26 @@ class Handler(SimpleHTTPRequestHandler):
                 return None
             ks = [k for k in parse_qs(urlparse(self.path).query).get("k", []) if k][:8]
             return self._json(200, {"eintraege": w.finde(ks)})
+        if path == "/api/austausch":
+            return self._json(200, {"pakete": austausch_list()})
+        if path == "/api/austausch/geraet":
+            return self._json(200, {"geraet": "handy"})
+        if path.startswith("/api/austausch/"):
+            teile = path[len("/api/austausch/"):].split("/")
+            if len(teile) != 2 or teile[0] not in AUSTAUSCH_FAECHER or not AUSTAUSCH_ID_RE.match(teile[1]):
+                return self._json(400, {"error": "invalid name"})
+            p = os.path.join(austausch_dir(), teile[0], teile[1] + ".json")
+            if not os.path.isfile(p):
+                return self._json(404, {"error": "not found"})
+            with open(p, "rb") as f:
+                body = f.read()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            self.wfile.write(body)
+            return
         if path == "/api/speicher":
             return self._json(200, {"aus": True, "keys": []} if SPEICHER_AUS else {"keys": speicher_list()})      # off: a quiet 200, so no error line appears in the browser console
         if path.startswith("/api/speicher/") and not SPEICHER_AUS:
@@ -803,6 +889,24 @@ class Handler(SimpleHTTPRequestHandler):
     # ---------- PUT / DELETE ----------
     def do_PUT(self):
         path = urlparse(self.path).path
+        if path.startswith("/api/austausch/"):
+            if not self._guard_write():
+                return
+            teile = path[len("/api/austausch/"):].split("/")
+            if len(teile) != 2 or teile[0] not in AUSTAUSCH_FAECHER or not AUSTAUSCH_ID_RE.match(teile[1]):
+                return self._json(400, {"error": "invalid name"})
+            if self.headers.get("X-Heinz-Geraet") == "tablet" and teile[0] != "vom-tablet":
+                return self._json(403, {"error": "the tablet writes only into vom-tablet"})
+            try:
+                length = int(self.headers.get("Content-Length", "0"))
+            except ValueError:
+                return self._json(400, {"error": "bad length"})
+            if length > AUSTAUSCH_MAX_BYTES:
+                return self._json(413, {"error": "too large"})
+            err = austausch_put(teile[0], teile[1], self.rfile.read(length))
+            if err:
+                return self._json(400 if err != "too large" else 413, {"error": err})
+            return self._json(200, {"ok": True, "fach": teile[0], "werkzeug": teile[1], "size": length})
         if path.startswith("/api/speicher/") and not SPEICHER_AUS:
             if not self._guard_write():
                 return

@@ -130,6 +130,42 @@ class ServerTest(unittest.TestCase):
         self.assertEqual(self.req("GET", "/api/speicher/heinz_settings")[0], 404)
         self.assertEqual(self.req("DELETE", "/api/speicher/heinz_settings", None, H)[0], 404)
 
+    # ---------- Austausch Pixel/Tablet: /api/austausch ----------
+    def _paket(self, wid, datum="2026-12-19T20:00:00Z", geraet="handy", inhalt=None):
+        return json.dumps({"art": "heinz-austausch", "version": 1, "werkzeug": wid, "geraet": geraet, "datum": datum, "inhalt": inhalt if inhalt is not None else {"x": 1}}).encode()
+
+    def test_austausch_roundtrip_two_compartments_and_nothing_is_lost(self):
+        self.assertEqual(json.loads(self.req("GET", "/api/austausch/geraet")[1])["geraet"], "handy")
+        self.assertEqual(self.req("GET", "/api/austausch/vom-handy/szenenwerkstatt")[0], 404)
+        self.assertEqual(self.req("PUT", "/api/austausch/vom-handy/szenenwerkstatt", self._paket("szenenwerkstatt"), H)[0], 200)
+        self.assertEqual(self.req("PUT", "/api/austausch/vom-tablet/szenenwerkstatt", self._paket("szenenwerkstatt", geraet="tablet", inhalt={"y": 2}), H)[0], 200)
+        liste = json.loads(self.req("GET", "/api/austausch")[1])["pakete"]
+        self.assertEqual(sorted((e["fach"], e["werkzeug"], e["geraet"]) for e in liste if e["werkzeug"] == "szenenwerkstatt"), [("vom-handy", "szenenwerkstatt", "handy"), ("vom-tablet", "szenenwerkstatt", "tablet")])
+        self.assertEqual(json.loads(self.req("GET", "/api/austausch/vom-handy/szenenwerkstatt")[1])["inhalt"], {"x": 1})
+        self.assertEqual(json.loads(self.req("GET", "/api/austausch/vom-tablet/szenenwerkstatt")[1])["inhalt"], {"y": 2})
+        self.assertEqual(self.req("PUT", "/api/austausch/vom-handy/szenenwerkstatt", self._paket("szenenwerkstatt", inhalt={"x": 3}), H)[0], 200)      # a newer package: the old one stays in _alt
+        alt = os.path.join(self.srv.data, "austausch", "_alt", "vom-handy")
+        self.assertTrue([n for n in os.listdir(alt) if n.startswith("szenenwerkstatt-")])
+        self.assertEqual(json.loads(self.req("GET", "/api/austausch/vom-handy/szenenwerkstatt")[1])["inhalt"], {"x": 3})
+
+    def test_austausch_rules(self):
+        self.assertEqual(self.req("PUT", "/api/austausch/vom-handy/wiki", self._paket("wiki"), {})[0], 403)                                  # needs X-Heinz
+        self.assertEqual(self.req("PUT", "/api/austausch/vom-handy/wiki", self._paket("wiki"), dict(H, Origin="http://evil.example"))[0], 403)
+        for fach, wid in (("anderes", "wiki"), ("vom-handy", "..%2Fserver"), ("vom-handy", "Wiki"), ("vom-handy", "a" * 50)):
+            self.assertEqual(self.req("PUT", "/api/austausch/%s/%s" % (fach, wid), self._paket("wiki"), H)[0], 400, (fach, wid))
+            self.assertEqual(self.req("GET", "/api/austausch/%s/%s" % (fach, wid))[0], 400, (fach, wid))
+        self.assertEqual(self.req("PUT", "/api/austausch/vom-handy/wiki", b'{"art": "heinz-austausch"', H)[0], 400)                    # damaged JSON
+        self.assertEqual(self.req("PUT", "/api/austausch/vom-handy/wiki", self._paket("anderes"), H)[0], 400)                           # name in the package differs
+        self.assertEqual(self.req("PUT", "/api/austausch/vom-handy/wiki", b'{"art": "x", "werkzeug": "wiki", "inhalt": {}}', H)[0], 400)
+        self.assertEqual(self.req("GET", "/api/austausch/vom-handy/wiki")[0], 404)
+        self.assertEqual(self.req("GET", "/data/austausch/vom-handy/wiki.json")[0], 404)                                                  # data/ is never served as a page
+
+    def test_austausch_marked_tablet_writes_only_its_own_compartment(self):
+        t = dict(H, **{"X-Heinz-Geraet": "tablet"})
+        self.assertEqual(self.req("PUT", "/api/austausch/vom-handy/gesperrt", self._paket("gesperrt"), t)[0], 403)
+        self.assertEqual(self.req("GET", "/api/austausch/vom-handy/gesperrt")[0], 404)
+        self.assertEqual(self.req("PUT", "/api/austausch/vom-tablet/gesperrt", self._paket("gesperrt", geraet="tablet"), t)[0], 200)
+
     def test_speicher_write_needs_header_and_same_origin(self):
         self.assertEqual(self.req("PUT", "/api/speicher/heinz_a", b"1", {"Content-Length": "1"})[0], 403)
         h = dict(H, Origin="http://evil.example")

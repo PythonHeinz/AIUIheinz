@@ -17,6 +17,8 @@ Protection of the phone (the phone is the master, the tablet must never change i
 - refuses every other write on /api (update, sharing switch, imports, deleting sources, files) with 403.
 The update button of the page does not touch the phone: this script answers POST /api/update itself with "git pull --ff-only" in its own folder
 (the tablet's copy of the repo, which holds only this script) and restarts itself when phoneproxy.py changed.
+Exchange of text with the phone (AIUIheinz-Austausch): the tablet may read /api/austausch (both compartments) and write ONLY /api/austausch/vom-tablet/<tool>; the proxy
+answers /api/austausch/geraet itself ("tablet") and marks every forwarded request with X-Heinz-Geraet: tablet, so the phone refuses any other compartment too.
 --allow-writes lifts the last two rules (not the backup rule and not the update rule). Test: tests/test_phoneproxy.py.
 """
 import argparse
@@ -36,6 +38,7 @@ PHONE = {"host": "", "port": 3000, "fixed": False}
 OPTS = {"allow_writes": False, "port": 3000}
 SAVE = os.environ.get("HEINZ_PHONE_FILE") or os.path.join(os.path.expanduser("~"), ".heinz_phone")
 SCAN_PORT = int(os.environ.get("HEINZ_SCAN_PORT") or 3000)
+TABLET_PUT_OK = re.compile(r"^/api/austausch/vom-tablet/[a-z0-9][a-z0-9_-]{0,39}$")      # the only write of the tablet on /api besides the update of its own copy
 ENGINE_WRITE_OK = re.compile(r"^/engine/(ollama/api/(chat|generate|embed|embeddings|show|tags|ps|version)|litert/v1/.*)$")
 HOP = {"connection", "keep-alive", "proxy-authenticate", "proxy-authorization", "te", "trailers", "transfer-encoding", "upgrade", "content-length", "host"}
 PAGE_HEAD = ("<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><title>Heinz UI</title>"
@@ -205,8 +208,12 @@ class Proxy(BaseHTTPRequestHandler):
             return None
         if path.startswith("/engine/"):
             return None if (self.command == "POST" and ENGINE_WRITE_OK.match(path)) or OPTS["allow_writes"] else "engine"
+        if path.startswith("/api/austausch/") and self.command == "PUT" and TABLET_PUT_OK.match(path):
+            return None
         if path.startswith("/api/") and not OPTS["allow_writes"]:
             return "write"
+        if path.startswith("/api/austausch/"):
+            return "austausch"          # even with --allow-writes the tablet never writes into the compartment of the phone
         return None
 
     def _forward(self):
@@ -233,6 +240,9 @@ class Proxy(BaseHTTPRequestHandler):
             self._send(code, json.dumps(res).encode(), "application/json; charset=utf-8")
             if res.get("restarting"):
                 threading.Timer(0.7, restart_self).start()
+            return
+        if path == "/api/austausch/geraet" and self.command in ("GET", "HEAD"):
+            self._send(200, b'{"geraet": "tablet"}', "application/json; charset=utf-8")
             return
         why = self._blocked(path)
         if why:
@@ -265,8 +275,9 @@ class Proxy(BaseHTTPRequestHandler):
                 # Host and Origin stay as the browser sent them (localhost): the phone only accepts writes from the page's own origin
                 conn.putheader("Host", self.headers.get("Host", "localhost"))
                 for k, v in self.headers.items():
-                    if k.lower() not in HOP:
+                    if k.lower() not in HOP and k.lower() != "x-heinz-geraet":
                         conn.putheader(k, v)
+                conn.putheader("X-Heinz-Geraet", "tablet")
                 if body is not None:
                     conn.putheader("Content-Length", str(len(body)))
                 conn.endheaders(body)

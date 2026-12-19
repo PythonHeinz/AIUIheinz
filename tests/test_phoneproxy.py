@@ -84,6 +84,32 @@ class PhoneProxyTests(unittest.TestCase):
         self.assertFalse(json.loads(self.req("GET", "/api/share", port=self.phone.port)[1])["on"])
         self.assertEqual(self.req("GET", "/api/wissen")[0], 200)                                              # reading passes
 
+    def _paket(self, wid, geraet, inhalt):
+        return json.dumps({"art": "heinz-austausch", "version": 1, "werkzeug": wid, "geraet": geraet, "datum": "2026-12-19T20:00:00Z", "inhalt": inhalt}).encode()
+
+    def test_austausch_tablet_reads_both_compartments_but_writes_only_its_own(self):
+        o = dict(H, Origin="http://127.0.0.1:%d" % self.port)
+        self.assertEqual(json.loads(self.req("GET", "/api/austausch/geraet")[1])["geraet"], "tablet")                  # the proxy answers for itself
+        self.assertEqual(json.loads(self.req("GET", "/api/austausch/geraet", port=self.phone.port)[1])["geraet"], "handy")
+        self.assertEqual(self.req("PUT", "/api/austausch/vom-handy/pt", self._paket("pt", "handy", {"a": 1}), dict(H, Origin="http://127.0.0.1:%d" % self.phone.port), port=self.phone.port)[0], 200)
+        st, d = self.req("GET", "/api/austausch/vom-handy/pt"); self.assertEqual(st, 200); self.assertEqual(json.loads(d)["inhalt"], {"a": 1})       # reading passes
+        self.assertTrue(any(e["werkzeug"] == "pt" for e in json.loads(self.req("GET", "/api/austausch")[1])["pakete"]))
+        st, d = self.req("PUT", "/api/austausch/vom-handy/pt", self._paket("pt", "tablet", {"a": 99}), o)           # the compartment of the phone is closed to the tablet
+        self.assertEqual(st, 403); self.assertEqual(json.loads(d)["kind"], "tablet_blocked")
+        self.assertEqual(json.loads(self.req("GET", "/api/austausch/vom-handy/pt", port=self.phone.port)[1])["inhalt"], {"a": 1})
+        for method, path in (("DELETE", "/api/austausch/vom-tablet/pt"), ("POST", "/api/austausch/vom-tablet/pt"), ("PUT", "/api/austausch/vom-tablet/Pt"), ("PUT", "/api/austausch/vom-tablet/a/b")):
+            self.assertEqual(self.req(method, path, b"{}", o)[0], 403, (method, path))
+        self.assertEqual(self.req("PUT", "/api/austausch/vom-tablet/pt", self._paket("pt", "tablet", {"b": 2}), o)[0], 200)      # its own compartment
+        self.assertEqual(json.loads(self.req("GET", "/api/austausch/vom-tablet/pt", port=self.phone.port)[1])["inhalt"], {"b": 2})
+        # a header forged by the page does not help: the proxy sets it itself, and with --allow-writes the compartment of the phone stays closed
+        proc, port = start_proxy(self.phone.base, ["--allow-writes"])
+        try:
+            oo = dict(H, Origin="http://127.0.0.1:%d" % port, **{"X-Heinz-Geraet": "handy"})
+            self.assertEqual(self.req("PUT", "/api/austausch/vom-handy/pt", self._paket("pt", "tablet", {"a": 99}), oo, port=port)[0], 403)
+        finally:
+            proc.terminate(); proc.wait(timeout=5)
+        self.assertEqual(json.loads(self.req("GET", "/api/austausch/vom-handy/pt", port=self.phone.port)[1])["inhalt"], {"a": 1})
+
     def test_allow_writes_lifts_the_block(self):
         proc, port = start_proxy(self.phone.base, ["--allow-writes"])
         try:
