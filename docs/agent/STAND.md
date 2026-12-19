@@ -91,6 +91,7 @@ Strangname gilt, nicht der Titel in der Chat-Liste der Claude-App. Neue Stränge
 | AIUIheinz-Assistent | Einrichtungsassistent vom frischen Handy (Konzept 18.3) | noch kein Strang; erste Aufgabe Dimensionierung, nach Modellmanager Phase 1 |
 | AIUIheinz-Fix-Threads | Korrektur: Chat sendet `num_thread`; `AUFTRAG_Fix_Threads.md` | fertig (11.11., Commit 20e9333); Handymessung offen |
 | AIUIheinz-Szenenwerkstatt | Neues Werkzeug: zwei Figuren führen Dialoge mit Regie, Folgen und Abzweigungen (Roman); `AUFTRAG_Szenenwerkstatt.md` | Schritt 1 und Stücke am Handy bestätigt; Schritt 2 am Handy bestätigt; Schritt 3 (Folgen, Abzweigungen) gebaut 17.12.2026, nur simuliert; offen: Romanfassung |
+| AIUIheinz-Austausch | Text-Austausch zwischen Pixel und Tablet in beide Richtungen (Szenenwerkstatt, Companions, Mein Wiki, Filter; keine Bücher und Bilder, keine Cloud): Ablage mit zwei Fächern auf dem Pixel-Server, „Bereitstellen“ (alle oder einzelne Werkzeuge) und „Holen“ mit Vorschau; berührt Fundament (`phoneproxy.py`, `server.py`, `lib/shared/`); `AUFTRAG_Austausch.md` | beauftragt 19.12.2026, Konzept geklärt, nichts gebaut; wartet auf das Los des Entwicklers und Rücksprache mit Root |
 | Sheet | Prüfen mit Edge-Modellen | nach dem Fundament |
 
 ## Module
