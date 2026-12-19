@@ -111,7 +111,7 @@ import * as AU from '/lib/shared/austausch.js';
             { id: 'modes', entry: '/tools/design/modus.html', symbol: 'i-sliders', k: 'modes', kd: 'modesD' }] }
     ];
     // Werkzeuge mit Anbindung an den Austausch (Anpassung je Werkzeug: tools/<id>/mod/austausch.js mit packen() und HOLEN); Reihenfolge wie in der Liste
-    var AUSTAUSCH = [{ id: 'szenenwerkstatt', mod: '/tools/szenenwerkstatt/mod/austausch.js' }];
+    var AUSTAUSCH = [{ id: 'szenenwerkstatt', mod: '/tools/szenenwerkstatt/mod/austausch.js' }, { id: 'companion', mod: '/tools/companion/mod/austausch.js' }];
     // Marks that tell a second person what to expect: planned (placeholder), old (legacy page), test (works, still being tried). Pure display, data stays in tool.json.
     var BADGES = { sheet: 'testT' };
     function badge(x) { return x.status === 'placeholder' ? t('soon') : x.legacy ? t('oldT') : BADGES[x.id] ? t(BADGES[x.id]) : ''; }

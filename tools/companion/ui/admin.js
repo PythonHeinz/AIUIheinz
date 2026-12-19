@@ -5,11 +5,15 @@ import { t } from './i18n.js';
 import * as M from '../mod/daten.js';
 import * as V from '../mod/vorlage.js';
 import * as S from '../mod/sicherung.js';
+import * as AX from '../mod/austausch.js';
+import * as A from '../../../lib/shared/austausch.js';
 import * as BP from '../mod/bildplan.js';
 import * as MB from './mblatt.js';
 import { HeinzProviders as P } from '../../../lib/providers.js';
 
 let geladen = null;      // gewählte Sicherung, bis sie eingespielt wird
+let tauschListe = [], tauschQuelle = '', tauschMeldung = '';      // Austausch Handy/Tablet: geholte Figuren, Herkunft, letzte Meldung
+const tauschFehler = (e) => t({ offline: 'tauschOffline', gesperrt: 'tauschGesperrt', zugross: 'tauschZuGross', format: 'tauschFormat' }[e && e.message] || 'tauschOffline');
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => Heinz.esc(String(s === undefined || s === null ? '' : s));
@@ -165,7 +169,16 @@ function steuer(d, c) {
         ak('ad-ablegen', c.archiv ? 'arrow-l' : 'layers', esc(t(c.archiv ? 'akHolen' : 'akArchiv'))) + ak('ad-vergessen', 'refresh', esc(t('akVergessen'))) +
         (ich ? '' : ak('ad-loeschen', 'trash', esc(t('akLoeschen')), ' rot')) + '</div>' +
         '<input type="file" id="ad-datei" hidden><p class="cp-warn" id="ad-warn" hidden></p><small class="help" id="ad-sich-stand"></small>' +
-        '<button class="pill cp-klein cp-einspielen" type="button" id="ad-einspielen"' + (geladen ? '' : ' hidden') + '>' + esc(t('sichEinsetzen')) + '</button></section>';
+        '<button class="pill cp-klein cp-einspielen" type="button" id="ad-einspielen"' + (geladen ? '' : ' hidden') + '>' + esc(t('sichEinsetzen')) + '</button>' + tauschKarte() + '</section>';
+}
+/* Karte „Austausch mit dem anderen Gerät“ (lib/shared/austausch.js): alle Figuren als Text bereitstellen, vom anderen Gerät holen und je Figur übernehmen */
+function tauschKarte() {
+    const d = M.lesen();
+    return '<div class="cp-tausch" id="ad-tausch"><b>' + esc(t('tauschT')) + '</b><small class="help">' + esc(t('tauschH')) + '</small>' +
+        '<button class="pill cp-klein" type="button" id="ad-tausch-geben">' + esc(t('tauschGeben')) + '</button> <button class="pill cp-klein" type="button" id="ad-tausch-holen">' + esc(t('tauschHolen')) + '</button>' +
+        (tauschQuelle ? '<small class="help">' + esc(tauschQuelle) + '</small>' : '') +
+        tauschListe.map((s, i) => '<div class="cp-reihe"><span>' + esc(s.figur.name) + ' · ' + esc(t('sichInfo', { n: s.figur.name, n2: s.verlauf.length, am: s.am.slice(0, 10) })) + ' ' + esc(t(S.istDa(d, s) ? 'tauschErsetzt' : 'tauschNeu')) + '</span> <button class="pill cp-klein" type="button" data-tausch-ein="' + i + '">' + esc(t('tauschEin')) + '</button></div>').join('') +
+        '<small class="help" aria-live="polite" id="ad-tausch-stand">' + esc(tauschMeldung) + '</small></div>';
 }
 function pinBlock() {
     const hat = !!M.lesen().archivPin;
@@ -306,6 +319,28 @@ document.querySelector('.cp').addEventListener('click', async (e) => {
         const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([r.text], { type: 'application/json' })); a.download = S.dateiname(c.name);
         document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
         $('ad-sich-stand').textContent = t('sichGespeichert', { n: r.nachrichten, b: r.ohneBilder });
+    }
+    else if (b.id === 'ad-tausch-geben') {
+        try { const inh = await AX.packen(); await A.bereitstellen(AX.ID, inh); tauschMeldung = t('tauschDa', { n: inh.figuren.length }); } catch (e) { tauschMeldung = tauschFehler(e); }
+        male();
+    }
+    else if (b.id === 'ad-tausch-holen') {
+        tauschListe = []; tauschQuelle = ''; tauschMeldung = '';
+        try {
+            const p = await A.hole(A.fremdesFach(await A.geraet()), AX.ID);
+            if (!p) tauschMeldung = t('tauschNichts');
+            else { A.markiereGesehen(AX.ID, p.datum); tauschListe = AX.lesen(p.inhalt); tauschQuelle = t('tauschQuelle', { g: t('tauschG_' + p.geraet), d: p.datum.slice(0, 16).replace('T', ' ') }); if (!tauschListe.length) tauschMeldung = t('tauschFormat'); }
+        } catch (e) { tauschMeldung = tauschFehler(e); }
+        male();
+    }
+    else if (b.dataset.tauschEin !== undefined) {
+        const s = tauschListe[+b.dataset.tauschEin];
+        if (!s) return;
+        if (S.istDa(M.lesen(), s) && !sicher(b, t('tauschSicher', { n: s.figur.name }))) return;
+        tauschListe = tauschListe.filter((x) => x !== s);
+        await M.aendern((d) => { S.einsetzen(d, s); });
+        await M.verlaufSetzen(s.figur.id, s.verlauf);
+        id = s.figur.id; history.replaceState(null, '', '#' + id); male(); $('ad-stand').textContent = t('sichFertig');
     }
     else if (b.id === 'ad-einspielen') {
         if (!geladen) return;

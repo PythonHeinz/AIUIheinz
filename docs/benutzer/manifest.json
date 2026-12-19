@@ -654,7 +654,7 @@
    "titel_de": "Szenenwerkstatt: Skript kopieren, als Datei ausgeben, Namen tauschen, sichern und mit dem Tablet austauschen",
    "titel_en": "Scene workshop: copy the script, export, swap names, back up and exchange with the tablet",
    "status": "beta",
-   "stand": "2026-12-19 (Version 1.2)",
+   "stand": "2026-12-20 (Version 1.3)",
    "pfad": "Hub › Werkzeuge › Szenenwerkstatt › Stücke"
   },
   {
@@ -720,7 +720,7 @@
    "titel_de": "Companion: Person sichern, archivieren, mit PIN sperren und löschen",
    "titel_en": "Companion: back up, archive, lock with a PIN and delete a person",
    "status": "beta",
-   "stand": "2026-12-18 (Version 1.0)",
+   "stand": "2026-12-20 (Version 1.1)",
    "pfad": "Hub › Einrichten › Companion Admin-Board"
   }
  ]

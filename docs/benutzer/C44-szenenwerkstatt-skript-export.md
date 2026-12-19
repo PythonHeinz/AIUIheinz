@@ -3,7 +3,7 @@ id: C44
 typ: aufgabe
 titel_de: Szenenwerkstatt: Skript kopieren, als Datei ausgeben, Namen tauschen, sichern und mit dem Tablet austauschen
 titel_en: Scene workshop: copy the script, export, swap names, back up and exchange with the tablet
-stand: 2026-12-19 (Version 1.2)
+stand: 2026-12-20 (Version 1.3)
 status: beta
 pfad: Hub › Werkzeuge › Szenenwerkstatt › Stücke
 voraussetzungen: [C42]
@@ -38,7 +38,7 @@ Wenn der Dialog steht und du ihn weiterverarbeiten willst: ins Manuskript, auf d
 9. Trage Ersatznamen ein oder tippe auf „♂ Vorschlag“, „♀ Vorschlag“ oder „Ort“. Mit „+ Name oder Ort“ ergänzt du Orte und Kurznamen. Das Modell bekommt nur die Ersatznamen und den Hinweis, dass es eine neue Geschichte ist; du siehst und kopierst weiter die echten Namen. Zeilen ohne Ersatzname bleiben, wie sie sind. Handlung aus dem Buch, die in den Figurenbögen steht, bleibt erhalten.
 10. Sichere deine Arbeit: Öffne das Register „Einstellungen“ und wähle „Alles“ oder „Ausgewählte Stücke“. Du bekommst eine JSON-Datei mit Stücken, Szenen und Figuren. API-Schlüssel und Modelleinstellungen sind nicht dabei.
 11. Spiele eine Sicherung ein: Wähle die Datei. Du siehst zuerst, was neu und was schon vorhanden ist. Behalte deine Fassung oder ersetze sie durch die aus der Datei (zweimal tippen). Gelöscht wird nichts.
-12. Tausche mit dem anderen Gerät: Im Register „Einstellungen“ steht die Karte „Austausch mit dem anderen Gerät“. Am Handy tippst du „Für das andere Gerät bereitstellen“ (je nach Wahl bei „Sichern“ alles oder nur ausgewählte Stücke). Am Tablet tippst du „Vom anderen Gerät holen“, siehst die Vorschau mit Neuem und Vorhandenem und behältst deine Fassung oder ersetzt sie (zweimal tippen). Was du am Tablet änderst, stellst du dort mit demselben Knopf bereit und holst es am Handy. Es geht nur Text: keine Bücher, Bilder, Schlüssel oder Modelleinstellungen. Das Tablet muss dafür das Handy erreichen (Heimnetz oder Hotspot).
+12. Tausche mit dem anderen Gerät: Im Register „Einstellungen“ steht die Karte „Austausch mit dem anderen Gerät“. Am Handy tippst du „Für das andere Gerät bereitstellen“ (je nach Wahl bei „Sichern“ alles oder nur ausgewählte Stücke) oder im Hub unter „Einrichten“ bei „Austausch mit dem anderen Gerät“ auf „Bereitstellen“ (dort hakst du an, welche Werkzeuge mitgehen). Am Tablet tippst du „Vom anderen Gerät holen“, siehst die Vorschau mit Neuem und Vorhandenem und behältst deine Fassung oder ersetzt sie (zweimal tippen). Was du am Tablet änderst, stellst du dort mit demselben Knopf bereit und holst es am Handy. Es geht nur Text: keine Bücher, Bilder, Schlüssel oder Modelleinstellungen. Das Tablet muss dafür das Handy erreichen (Heimnetz oder Hotspot).
 
 ## Woran du erkennst, dass es geklappt hat
 
