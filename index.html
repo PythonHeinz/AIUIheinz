@@ -76,6 +76,7 @@ html, body { min-height: 100%; }
 </div>
 <script type="module">
 import { createUpdater, readVersion } from '/lib/shared/update.js';
+import * as AU from '/lib/shared/austausch.js';
 (function () {
     var D = {
         en: { sub: 'Your private AI, on your phone.', aChat: 'Chat', aTools: 'Tools', aSetup: 'Set up',
@@ -87,6 +88,7 @@ import { createUpdater, readVersion } from '/lib/shared/update.js';
             shareClosed: 'The server only listens on this phone. Start it with: bash start.sh --host 0.0.0.0', shareOther: 'This can only be switched on the phone itself.', shareUse: '{ip} is using your AI',
             shareRemoteOff: 'This phone does not share its models yet. Switch it on at the phone: Set up, Share models with other devices.', shareErr: 'Could not change: {m}',
             gDev: 'Development', gOld: 'Older versions', design: 'Design building blocks', designD: 'Everything the pages are built from.', modes: 'Mode slider (mockup)', modesD: 'Try the new mode switch.',
+            exH: 'Exchange with the other device', exD: 'Passes your work on as text only, no books, images or keys. Tick what to provide; fetch and apply it in the tool on the other device.', exBtn: 'PROVIDE', exNone: 'nothing provided yet', exFrom: 'from the {g}, {d}', exNew: 'new', exGet: 'Fetch', exDone: 'Provided: {n}.', exFail: 'Not provided: {n}.', exNoSel: 'Tick at least one tool.', exWait: 'Waiting from the {g}:', exOpen: 'Open', exOffline: 'the phone cannot be reached', exLocked: 'refused', exBig: 'too big', exOther: 'failed', gHandy: 'phone', gTablet: 'tablet',
             foot: 'By default everything stays on this device. Only if you switch "Allow online" on, the messages of the current chat go to the engine you chose, and nothing else.' },
         de: { sub: 'Deine private KI, auf deinem Handy.', aChat: 'Chat', aTools: 'Werkzeuge', aSetup: 'Einrichten',
             updBtn: 'UPDATE', updTitle: 'Version dieser App. Tippen holt den neuesten Stand von GitHub.', pxCheck: 'PRÜFE GITHUB', pxRestart: 'SERVER STARTET NEU', pxDone: 'AKTUALISIERT', pxCurrent: 'AKTUELL', pxErr: 'FEHLER',
@@ -97,6 +99,7 @@ import { createUpdater, readVersion } from '/lib/shared/update.js';
             shareClosed: 'Der Server hört nur auf diesem Handy. Starte ihn mit: bash start.sh --host 0.0.0.0', shareOther: 'Das lässt sich nur am Handy selbst umschalten.', shareUse: '{ip} nutzt deine KI',
             shareRemoteOff: 'Dieses Handy gibt seine Modelle noch nicht frei. Schalte es am Handy ein: Einrichten, Modelle für andere Geräte freigeben.', shareErr: 'Änderung nicht möglich: {m}',
             gDev: 'Entwicklung', gOld: 'Ältere Versionen', design: 'Design-Bausteine', designD: 'Alles, woraus die Seiten gebaut sind.', modes: 'Modus-Schieberegler (Mockup)', modesD: 'Den neuen Modus-Schalter ausprobieren.',
+            exH: 'Austausch mit dem anderen Gerät', exD: 'Gibt deine Arbeit nur als Text weiter, ohne Bücher, Bilder und Schlüssel. Hake an, was bereitgestellt wird; holen und einspielen tust du im Werkzeug am anderen Gerät.', exBtn: 'BEREITSTELLEN', exNone: 'noch nichts bereitgestellt', exFrom: 'vom {g}, {d}', exNew: 'neu', exGet: 'Holen', exDone: 'Bereitgestellt: {n}.', exFail: 'Nicht bereitgestellt: {n}.', exNoSel: 'Hake mindestens ein Werkzeug an.', exWait: 'Vom {g} wartet:', exOpen: 'Öffnen', exOffline: 'das Handy ist nicht erreichbar', exLocked: 'abgelehnt', exBig: 'zu groß', exOther: 'fehlgeschlagen', gHandy: 'Handy', gTablet: 'Tablet',
             foot: 'Standardmäßig bleibt alles auf diesem Gerät. Nur wenn du „Online erlauben" einschaltest, gehen die Nachrichten des aktuellen Chats an die gewählte Engine, sonst nichts.' }
     };
     // Logical structure of the hub (data): which tool id sits in which area and group. Unknown tools land in "Tools".
@@ -107,10 +110,13 @@ import { createUpdater, readVersion } from '/lib/shared/update.js';
             { id: 'design', entry: '/tools/design/index.html', symbol: 'i-layers', k: 'design', kd: 'designD' },
             { id: 'modes', entry: '/tools/design/modus.html', symbol: 'i-sliders', k: 'modes', kd: 'modesD' }] }
     ];
+    // Werkzeuge mit Anbindung an den Austausch (Anpassung je Werkzeug: tools/<id>/mod/austausch.js mit packen() und HOLEN); Reihenfolge wie in der Liste
+    var AUSTAUSCH = [{ id: 'szenenwerkstatt', mod: '/tools/szenenwerkstatt/mod/austausch.js' }];
     // Marks that tell a second person what to expect: planned (placeholder), old (legacy page), test (works, still being tried). Pure display, data stays in tool.json.
     var BADGES = { sheet: 'testT' };
     function badge(x) { return x.status === 'placeholder' ? t('soon') : x.legacy ? t('oldT') : BADGES[x.id] ? t(BADGES[x.id]) : ''; }
     var tools = null, ollama = null, litert = null, share = null, area = 'chat';
+    var exGeraet = 'handy', exPakete = [], exAb = {}, exMsg = '', exBusy = false, exHolen = {};
     try { var sv = Heinz.lsGet('heinz_hub2', {}).area; if (AREAS.some(function (a) { return a.id === sv; })) area = sv; } catch (e) {}
     function t(k, v) { return Heinz.t(D, k, v); }
     function byId(id) { return (tools || []).filter(function (x) { return x.id === id; })[0]; }
@@ -130,6 +136,40 @@ import { createUpdater, readVersion } from '/lib/shared/update.js';
         var soon = x.status === 'placeholder';
         return '<a class="app' + (soon ? ' soon' : '') + '" href="' + Heinz.esc(x.entry) + '" data-tool="' + x.id + '" title="' + ds(x) + '"><span class="ic" style="color:var(--pri)">' + ico(x) + '</span><span>' + nm(x) + '</span>' + (badge(x) ? '<span class="tag">' + badge(x) + '</span>' : '') + '</a>';
     }
+    function exName(id) { var x = byId(id); return x ? nm(x) : Heinz.esc(id); }
+    function exStamp(p) { return Heinz.esc(t('exFrom', { g: t(p.geraet === 'tablet' ? 'gTablet' : 'gHandy'), d: String(p.datum).slice(0, 16).replace('T', ' ') })); }
+    function exBlock() {
+        var neu = AU.neue(exPakete);
+        var h = '<div class="sec" id="ex-sec"><div class="caps">' + t('exH') + '</div><div class="row"><span class="tx"><small>' + t('exD') + '</small></span></div>';
+        AUSTAUSCH.forEach(function (a) {
+            var p = exPakete.filter(function (x) { return x.werkzeug === a.id; })[0], isNew = p && neu.indexOf(p) >= 0;
+            h += '<label class="row"><span class="tx"><b>' + exName(a.id) + '</b><small>' + (p ? exStamp(p) + (isNew ? ' · ' + t('exNew') : '') : t('exNone')) + '</small></span>' +
+                (p ? '<a class="pill" data-ex-holen="' + a.id + '" href="' + Heinz.esc(exHolen[a.id] || '#') + '">' + t('exGet') + '</a>' : '') +
+                '<input type="checkbox" data-ex-tw="' + a.id + '"' + (exAb[a.id] === false ? '' : ' checked') + '></label>';
+        });
+        return h + '<div class="row"><button class="pill acc" id="ex-geben" type="button"' + (exBusy ? ' disabled' : '') + '>' + t('exBtn') + '</button><small class="help" aria-live="polite">' + Heinz.esc(exMsg) + '</small></div></div>';
+    }
+    function exLade() {
+        return AU.geraet().then(function (g) { exGeraet = g; return AU.wartende(g); }).then(function (l) { exPakete = l; render(); }).catch(function () { /* Handy nicht erreichbar: nichts anzeigen */ });
+    }
+    function exFehler(e) { return t({ offline: 'exOffline', gesperrt: 'exLocked', zugross: 'exBig' }[e && e.message] || 'exOther'); }
+    function exGeben() {
+        var ids = AUSTAUSCH.map(function (a) { return a.id; }).filter(function (id) { return exAb[id] !== false; });
+        if (!ids.length) { exMsg = t('exNoSel'); render(); return; }
+        exBusy = true; exMsg = ''; render();
+        var ok = [], fail = [];
+        ids.reduce(function (kette, id) {
+            return kette.then(function () {
+                var a = AUSTAUSCH.filter(function (x) { return x.id === id; })[0];
+                return import(a.mod).then(function (m) { return m.packen().then(function (inh) { return AU.bereitstellen(id, inh); }); })
+                    .then(function () { ok.push(exName(id)); }, function (e) { fail.push(exName(id) + ' (' + exFehler(e) + ')'); });
+            });
+        }, Promise.resolve()).then(function () {
+            exBusy = false;
+            exMsg = (ok.length ? t('exDone', { n: ok.join(', ') }) : '') + (fail.length ? ' ' + t('exFail', { n: fail.join(', ') }) : '');
+            exMsg = exMsg.replace(/\s+/g, ' ').trim(); render(); exLade();
+        });
+    }
     function pick(ids) { return ids.map(byId).filter(Boolean); }
     function render() {
         document.getElementById('sub').textContent = t('sub');
@@ -143,6 +183,7 @@ import { createUpdater, readVersion } from '/lib/shared/update.js';
                     (!share.open ? t('shareClosed') : !share.mayChange ? t('shareOther') : t('shareD')) + '</small></span>' +
                     '<button class="pill" id="share-btn" type="button"' + (dis ? ' disabled' : '') + '>' + (share.on ? t('shareBtnOn') : t('shareBtnOff')) + '</button></div></div>';
             }
+            if (A.id === 'setup') h += exBlock();
             if (A.list) h += '<div class="sec">' + pick(A.list).map(row).join('') + '</div>';
             if (A.grid) h += '<div class="grid">' + pick(A.grid).map(app).join('') + '</div>';
             if (A.extra) h += '<div class="sec"><div class="caps">' + t('gDev') + '</div>' + A.extra.map(function (x) {
@@ -158,6 +199,8 @@ import { createUpdater, readVersion } from '/lib/shared/update.js';
         document.getElementById('ring').className = 'ring-btn metal ' + (ollama && ollama.up ? 's-blue' : 's-red');
         var f = document.getElementById('first');
         f.innerHTML = (ollama && !ollama.up && !(litert && litert.up)) ? '<div class="notice warn" id="first-n"><span>' + t('first') + '<br><a class="pill acc" href="/tools/setup/index.html">' + t('firstBtn') + '</a></span></div>' : '';
+        var exNeu = AU.neue(exPakete).filter(function (p) { return AUSTAUSCH.some(function (a) { return a.id === p.werkzeug; }); });
+        if (exNeu.length) f.innerHTML += '<div class="notice"><span>' + Heinz.esc(t('exWait', { g: t(exGeraet === 'tablet' ? 'gHandy' : 'gTablet') })) + ' ' + exNeu.map(function (p) { return '<a class="pill acc" data-ex-holen="' + p.werkzeug + '" href="' + Heinz.esc(exHolen[p.werkzeug] || '#') + '">' + exName(p.werkzeug) + ' · ' + t('exOpen') + '</a>'; }).join(' ') + '</span></div>';
         if (Heinz.remote && share && share.open && !share.on) f.innerHTML += '<div class="notice warn"><span>' + Heinz.esc(t('shareRemoteOff')) + '</span></div>';
         document.getElementById('foot').textContent = t('foot');
         document.title = 'AIUIheinz';
@@ -168,7 +211,9 @@ import { createUpdater, readVersion } from '/lib/shared/update.js';
         try { var s = Heinz.lsGet('heinz_hub2', {}); s.area = area; Heinz.lsSet('heinz_hub2', s); } catch (er) {}
         render();
     });
+    document.getElementById('main').addEventListener('change', function (e) { var c = e.target.closest('[data-ex-tw]'); if (c) exAb[c.dataset.exTw] = c.checked; });
     document.getElementById('main').addEventListener('click', function (e) {
+        if (e.target.closest('#ex-geben')) { exGeben(); return; }
         var b = e.target.closest('#share-btn'); if (!b || !share) return;
         fetch('/api/share', { method: 'POST', headers: { 'X-Heinz': '1', 'Content-Type': 'application/json' }, body: JSON.stringify({ on: !share.on }) })
             .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || r.status); share = j; render(); }); })
@@ -191,6 +236,8 @@ import { createUpdater, readVersion } from '/lib/shared/update.js';
     up.setState('idle');
     readVersion().then(function (v) { document.getElementById('ver').textContent = v; up.setVersion(v); });
     function pollShare() { if (document.hidden) return; fetch('/api/share', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) { share = j; render(); }).catch(function () {}); }
+    AUSTAUSCH.forEach(function (a) { import(a.mod).then(function (m) { exHolen[a.id] = m.HOLEN; render(); }).catch(function () {}); });
+    exLade(); setInterval(function () { if (!document.hidden) exLade(); }, 10000);
     poll(); setInterval(poll, 8000); pollShare(); setInterval(pollShare, 3000);
 })();
 </script>

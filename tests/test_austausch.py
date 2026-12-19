@@ -1,0 +1,67 @@
+"""Hub: Austausch Handy/Tablet (Strang AIUIheinz-Austausch, Stufe 2): Bereitstellen mit Auswahl, wartende Pakete, Hinweisband.
+Simuliert: der Hub am Handy gegen einen echten server.py; das Paket des Tablets wird per PUT ins Fach vom-tablet gelegt."""
+import json, os, sys, unittest, urllib.request
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from helpers import Server
+from playwright.sync_api import sync_playwright
+
+SEED = """async () => { const { HeinzStore } = await import('/lib/store.js'); await HeinzStore.open();
+    await HeinzStore.set('heinz_szenenwerkstatt', { stuecke: [{ id: 's1', name: 'Erstes', besetzung: ['f1'] }], szenen: [], figuren: [{ id: 'f1', name: 'Anna', kern: 'Test' }] }); }"""
+
+
+class AustauschHubTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.server = Server(extra=["--ollama-url", "http://127.0.0.1:1", "--litert-url", "http://127.0.0.1:1"]).start()
+        cls.pw = sync_playwright().start()
+        cls.browser = cls.pw.chromium.launch()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.browser.close(); cls.pw.stop(); cls.server.stop()
+
+    def setUp(self):
+        self.ctx = self.browser.new_context(viewport={"width": 426, "height": 803}); self.pg = self.ctx.new_page()
+        self.errors = []; self.pg.on("pageerror", lambda e: self.errors.append(str(e)))
+
+    def tearDown(self):
+        self.ctx.close()
+
+    def hub(self):
+        self.pg.goto(self.server.base + "/"); self.pg.wait_for_selector("[data-area=setup]"); self.pg.click("[data-area=setup]"); self.pg.wait_for_selector("#ex-sec")
+
+    def tablet_legt_paket(self, datum):
+        paket = {"art": "heinz-austausch", "version": 1, "werkzeug": "szenenwerkstatt", "geraet": "tablet", "datum": datum, "inhalt": {"art": "heinz-szenenwerkstatt", "stuecke": [], "szenen": [], "figuren": []}}
+        req = urllib.request.Request(self.server.base + "/api/austausch/vom-tablet/szenenwerkstatt", data=json.dumps(paket).encode(), method="PUT", headers={"X-Heinz": "1", "Content-Type": "application/json"})
+        urllib.request.urlopen(req, timeout=3).read()
+
+    def test_provide_with_tick_and_the_waiting_package_with_notice(self):
+        self.pg.goto(self.server.base + "/"); self.pg.evaluate(SEED)
+        self.hub()
+        self.assertEqual(self.pg.locator("[data-ex-tw=szenenwerkstatt]").is_checked(), True)
+        self.assertEqual(self.pg.locator(".notice [data-ex-holen]").count(), 0)                     # nothing waits yet
+        self.pg.click("[data-ex-tw=szenenwerkstatt]")                                               # untick: nothing is provided
+        self.pg.click("#ex-geben"); self.pg.wait_for_function("document.querySelector('#ex-sec .help').textContent.trim() !== ''")
+        self.assertFalse(os.path.exists(os.path.join(self.server.data, "austausch", "vom-handy", "szenenwerkstatt.json")))
+        self.pg.click("[data-ex-tw=szenenwerkstatt]"); self.pg.click("#ex-geben")
+        paket = os.path.join(self.server.data, "austausch", "vom-handy", "szenenwerkstatt.json")
+        for _ in range(50):
+            if os.path.exists(paket): break
+            self.pg.wait_for_timeout(100)
+        with open(paket, encoding="utf-8") as f:
+            p = json.load(f)
+        self.assertEqual((p["geraet"], p["werkzeug"], [x["name"] for x in p["inhalt"]["figuren"]]), ("handy", "szenenwerkstatt", ["Anna"]))
+        self.assertNotIn("einstellungen", p["inhalt"])
+        # das Tablet legt ein Paket ab: der Hub zeigt Hinweisband und „neu“, nach dem Ansehen verschwindet das Band
+        self.tablet_legt_paket("2026-12-20T10:00:00.000Z")
+        self.hub(); self.pg.wait_for_selector(".notice [data-ex-holen=szenenwerkstatt]")
+        self.assertIn("/tools/szenenwerkstatt/index.html#einstellungen", self.pg.get_attribute(".notice [data-ex-holen=szenenwerkstatt]", "href"))
+        self.pg.evaluate("async () => { const A = await import('/lib/shared/austausch.js'); A.markiereGesehen('szenenwerkstatt', '2026-12-20T10:00:00.000Z'); }")
+        self.hub(); self.pg.wait_for_selector("#ex-sec [data-ex-holen=szenenwerkstatt]"); self.assertEqual(self.pg.locator(".notice [data-ex-holen]").count(), 0)
+        self.tablet_legt_paket("2026-12-20T11:00:00.000Z")                                         # ein neueres Paket meldet sich wieder
+        self.hub(); self.pg.wait_for_selector(".notice [data-ex-holen=szenenwerkstatt]")
+        self.assertEqual(self.errors, [])
+
+
+if __name__ == "__main__":
+    unittest.main()

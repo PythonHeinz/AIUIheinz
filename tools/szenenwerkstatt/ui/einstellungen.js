@@ -60,7 +60,7 @@ export async function klick(b) {
         try {
             const g = await A.geraet(), p = await A.hole(A.fremdesFach(g), WERKZEUG);
             if (!p) tauschMeldung = t('tauschNichts');
-            else { datei = S.lese(JSON.stringify(p.inhalt)); tauschQuelle = t('tauschQuelle', { g: t('tauschG_' + p.geraet), d: p.datum.slice(0, 16).replace('T', ' ') }); }
+            else { A.markiereGesehen(WERKZEUG, p.datum); datei = S.lese(JSON.stringify(p.inhalt)); tauschQuelle = t('tauschQuelle', { g: t('tauschG_' + p.geraet), d: p.datum.slice(0, 16).replace('T', ' ') }); }
         } catch (e) { tauschMeldung = tauschFehler(e); }
         H.nachziehen(); return true;
     }
