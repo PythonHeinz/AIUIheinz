@@ -35,7 +35,7 @@ Dateiname: `<id>-<kurzname>.md`, zum Beispiel `A1-was-ist-heinz-ui.md`. Jede Dat
 | `stand` | Datum und App-Version aus `VERSION.txt`, zum Beispiel `2026-11-30 (Version 1.0)` |
 | `pfad` | Ort in der App oder `außerhalb der App` |
 | `voraussetzungen` | Liste von ids, die vorher gelesen sein sollten |
-| `tags` | Schlagwörter; Werkzeug-Kapitel tragen zusätzlich `werkzeug:<id>` |
+| `tags` | Schlagwörter; jedes Kapitel zu einem Werkzeug (auch Chat, Dashboard, Sichern) trägt `werkzeug:<id>`. Die Kennung muss in `TOOLS` in `tools/handbuch/make_manifest.py` stehen; daraus entsteht die zweite Ordnung „Nach Werkzeugen“ im Leser (Liste und `?w=<id>` für ein einzelnes Werkzeug). Teil A und B tragen keines („Allgemein“) |
 
 ## Statusbedeutung
 

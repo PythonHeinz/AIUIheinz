@@ -7,7 +7,7 @@ stand: 2026-12-01 (Version 1.0)
 status: beta
 pfad: Dashboard › Verbindung & Datenschutz
 voraussetzungen: [A3, C8]
-tags: [online, engine, schlüssel]
+tags: [werkzeug:dashboard, online, engine, schlüssel]
 ---
 
 # Online-Modelle nutzen (optional)

@@ -7,7 +7,7 @@ stand: 2026-12-01 (Version 1.0)
 status: beta
 pfad: Dashboard › Konfigurationen
 voraussetzungen: [A6, C7]
-tags: [konfiguration, dashboard]
+tags: [werkzeug:dashboard, konfiguration, dashboard]
 ---
 
 # Konfiguration anlegen

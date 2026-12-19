@@ -7,7 +7,7 @@ stand: 2026-12-05 (Version 1.0)
 status: beta
 pfad: Hub › Einrichten › Sicherung; Dashboard › App › Info, Sicherung, Update
 voraussetzungen: [A2, A3]
-tags: [sicherung, speicher, umzug, chrome, cookies, websitedaten]
+tags: [werkzeug:sicherung, sicherung, speicher, umzug, chrome, cookies, websitedaten]
 ---
 
 # Sichern, Umziehen und Speicher von App und Browsertab

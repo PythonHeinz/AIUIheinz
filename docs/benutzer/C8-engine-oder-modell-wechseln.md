@@ -7,7 +7,7 @@ stand: 2026-12-01 (Version 1.0)
 status: beta
 pfad: Dashboard › Menü › Modell & Person
 voraussetzungen: [C7]
-tags: [dashboard, engine, modell]
+tags: [werkzeug:dashboard, dashboard, engine, modell]
 ---
 
 # Engine oder Modell wechseln

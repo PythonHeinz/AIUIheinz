@@ -10,6 +10,11 @@ import re
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 DIR = os.path.join(ROOT, "docs", "benutzer")
 
+# Werkzeuge in der Reihenfolge der zweiten Ordnung („Nach Werkzeugen“); die Kennung steht als Tag werkzeug:<id> im Kapitelkopf.
+TOOLS = [("chat", "Chat", "Chat"), ("dashboard", "Dashboard", "Dashboard"), ("companion", "Companions", "Companions"), ("szenenwerkstatt", "Szenenwerkstatt", "Scene workshop"),
+         ("docheinz", "docHeinz", "docHeinz"), ("wikiheinz", "WikiHeinz", "WikiHeinz"), ("sheet", "Sheet", "Sheet"), ("convert2", "Convert2", "Convert2"),
+         ("studio", "Bildstudio", "Image studio"), ("avprompt", "AVprompt", "AVprompt"), ("sicherung", "Sichern und Umziehen", "Backup and moving"), ("hilfe", "Hilfe in der App", "Help in the app")]
+
 
 def build():
     items = []
@@ -24,14 +29,19 @@ def build():
         for line in m.group(1).split("\n"):
             k, _, v = line.partition(":")
             head[k.strip()] = v.strip()
-        items.append({"id": head["id"], "file": name, "typ": head["typ"], "titel_de": head["titel_de"], "titel_en": head["titel_en"],
+        tool = ""
+        for tg in re.findall(r"[^\[\],\s]+", head.get("tags", "")):
+            if tg.startswith("werkzeug:"):
+                tool = tg.split(":", 1)[1]
+                assert tool in [x[0] for x in TOOLS], name + ": unknown tool " + tool
+        items.append({"id": head["id"], "werkzeug": tool, "file": name, "typ": head["typ"], "titel_de": head["titel_de"], "titel_en": head["titel_en"],
                       "status": head["status"], "stand": head["stand"], "pfad": head["pfad"]})
 
     def key(i):
         m = re.match(r"([A-Z]+)(\d*)", i["id"])
         return (m.group(1) != "INDEX" and 1 or 0, m.group(1), int(m.group(2) or 0))
     items.sort(key=key)
-    return {"format": 1, "chapters": items}
+    return {"format": 1, "werkzeuge": [{"id": a, "de": b, "en": c} for a, b, c in TOOLS], "chapters": items}
 
 
 if __name__ == "__main__":

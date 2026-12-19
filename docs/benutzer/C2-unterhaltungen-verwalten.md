@@ -7,7 +7,7 @@ stand: 2026-12-01 (Version 1.0)
 status: beta
 pfad: Hub › Chat › Chat
 voraussetzungen: [C1]
-tags: [unterhaltungen, heinz-chat, dashboard]
+tags: [werkzeug:chat, unterhaltungen, heinz-chat, dashboard]
 ---
 
 # Unterhaltungen verwalten

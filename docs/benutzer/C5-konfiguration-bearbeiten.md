@@ -7,7 +7,7 @@ stand: 2026-12-01 (Version 1.0)
 status: beta
 pfad: Hub › Einrichten › Konfigurationen
 voraussetzungen: [C3]
-tags: [konfiguration, verwalten]
+tags: [werkzeug:dashboard, konfiguration, verwalten]
 ---
 
 # Konfiguration bearbeiten, umbenennen, löschen

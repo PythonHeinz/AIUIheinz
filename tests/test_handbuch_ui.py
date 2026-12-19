@@ -69,6 +69,26 @@ class HandbuchUiTests(unittest.TestCase):
         self.assertEqual(self.errors, [])
         ctx.close()
 
+    def test_tool_view_groups_chapters_by_tool_and_deep_link_shows_one_tool(self):
+        ctx, page = self.page()
+        page.goto(self.server.base + "/tools/handbuch/index.html")
+        page.wait_for_selector("html[data-hb=ready]")
+        page.click("#sicht [data-sicht=tool]")
+        heads = [h.lower() for h in page.locator(".hb-h").all_inner_texts()]   # the page is English by default; CSS shows capitals
+        self.assertIn("scene workshop", heads)
+        self.assertIn("companions", heads)
+        self.assertEqual(heads.index("companions") < heads.index("scene workshop"), True)
+        self.assertGreaterEqual(page.locator(".hb-row[data-id=C41]").count(), 1)
+        page.click("#sicht [data-sicht=part]")
+        self.assertIn("a · understand", [h.lower() for h in page.locator(".hb-h").all_inner_texts()])
+        page.goto(self.server.base + "/tools/handbuch/index.html?w=szenenwerkstatt")
+        page.wait_for_selector("html[data-hb=ready]")
+        self.assertEqual([h.lower() for h in page.locator(".hb-h").all_inner_texts()], ["scene workshop"])
+        self.assertEqual(page.locator(".hb-row").count(), 4)
+        page.click("#sicht [data-sicht=all]")
+        self.assertGreater(page.locator(".hb-row").count(), 20)
+        ctx.close()
+
     def test_chapter_ids_in_the_text_are_links(self):
         ctx, page = self.page()
         page.goto(self.server.base + "/tools/handbuch/index.html?k=A3")

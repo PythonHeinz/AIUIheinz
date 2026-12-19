@@ -7,7 +7,7 @@ stand: 2026-12-16 (Version 1.0)
 status: beta
 pfad: Chat › Eingabefeld › Plus › Bild erzeugen
 voraussetzungen: [C9, C21]
-tags: [bilder, online, erzeugen]
+tags: [werkzeug:chat, bilder, online, erzeugen]
 ---
 
 # Bilder erzeugen

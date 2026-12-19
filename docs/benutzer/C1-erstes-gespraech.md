@@ -7,7 +7,7 @@ stand: 2026-12-01 (Version 1.0)
 status: beta
 pfad: Hub › Chat › Chat
 voraussetzungen: [B4, A6]
-tags: [einstieg, heinz-chat]
+tags: [werkzeug:chat, einstieg, heinz-chat]
 ---
 
 # Erstes Gespräch im Chat

@@ -6,13 +6,13 @@ import { HeinzMarkdown } from '/lib/shared/markdown.js';
 const Heinz = window.Heinz;
 const BASE = '/docs/benutzer/';
 const D = {
-    en: { sub: 'manual', ttl: 'Manual', intro: 'The manual is written in German so far. Mark a chapter as checked once you have followed it on the device, and note where the text and the app differ.', copy: 'Copy checklist', copied: 'Checklist copied.', back: 'List', done: 'Checked on the device', undone: 'Checked on the device ✓', noteL: 'Note (where text and app differ)', loading: 'Loading …', fail: 'The manual could not be loaded: {m}', stabil: 'stable', beta: 'beta', 'in-arbeit': 'in progress', partA: 'A · Understand', partB: 'B · Set up', partC: 'C · Use', partI: 'Index', partD: 'D · Reference', partE: 'E · Background', empty: 'No chapters found.', head: 'Manual checklist' },
-    de: { sub: 'handbuch', ttl: 'Handbuch', intro: 'Das Handbuch liegt bisher nur auf Deutsch vor. Markiere ein Kapitel als geprüft, sobald du es am Gerät nachvollzogen hast, und notiere, wo Text und App voneinander abweichen.', copy: 'Prüfliste kopieren', copied: 'Prüfliste kopiert.', back: 'Liste', done: 'Am Gerät geprüft', undone: 'Am Gerät geprüft ✓', noteL: 'Anmerkung (wo Text und App abweichen)', loading: 'Lade …', fail: 'Das Handbuch konnte nicht geladen werden: {m}', stabil: 'stabil', beta: 'beta', 'in-arbeit': 'in Arbeit', partA: 'A · Verstehen', partB: 'B · Einrichten', partC: 'C · Benutzen', partI: 'Index', partD: 'D · Nachschlagen', partE: 'E · Hintergrund', empty: 'Keine Kapitel gefunden.', head: 'Prüfliste Handbuch' }
+    en: { sub: 'manual', ttl: 'Manual', intro: 'The manual is written in German so far. Mark a chapter as checked once you have followed it on the device, and note where the text and the app differ.', copy: 'Copy checklist', copied: 'Checklist copied.', back: 'List', done: 'Checked on the device', undone: 'Checked on the device ✓', noteL: 'Note (where text and app differ)', loading: 'Loading …', fail: 'The manual could not be loaded: {m}', stabil: 'stable', beta: 'beta', 'in-arbeit': 'in progress', partA: 'A · Understand', partB: 'B · Set up', partC: 'C · Use', partI: 'Index', partD: 'D · Reference', partE: 'E · Background', empty: 'No chapters found.', head: 'Manual checklist', byPart: 'By part', byTool: 'By tool', general: 'General: understand and set up', allTools: 'All tools' },
+    de: { sub: 'handbuch', ttl: 'Handbuch', intro: 'Das Handbuch liegt bisher nur auf Deutsch vor. Markiere ein Kapitel als geprüft, sobald du es am Gerät nachvollzogen hast, und notiere, wo Text und App voneinander abweichen.', copy: 'Prüfliste kopieren', copied: 'Prüfliste kopiert.', back: 'Liste', done: 'Am Gerät geprüft', undone: 'Am Gerät geprüft ✓', noteL: 'Anmerkung (wo Text und App abweichen)', loading: 'Lade …', fail: 'Das Handbuch konnte nicht geladen werden: {m}', stabil: 'stabil', beta: 'beta', 'in-arbeit': 'in Arbeit', partA: 'A · Verstehen', partB: 'B · Einrichten', partC: 'C · Benutzen', partI: 'Index', partD: 'D · Nachschlagen', partE: 'E · Hintergrund', empty: 'Keine Kapitel gefunden.', head: 'Prüfliste Handbuch', byPart: 'Nach Teilen', byTool: 'Nach Werkzeugen', general: 'Allgemein: verstehen und einrichten', allTools: 'Alle Werkzeuge' }
 };
 const t = (k, v) => Heinz.t(D, k, v);
 const store = Heinz.store('handbuch');
 const $ = (id) => document.getElementById(id);
-const state = { chapters: [], cur: null };
+const state = { chapters: [], tools: [], cur: null, w: new URLSearchParams(location.search).get('w') || '' };
 const PARTS = ['INDEX', 'A', 'B', 'C', 'D', 'E'];
 const partKey = (id) => (id === 'INDEX' ? 'partI' : 'part' + id[0]);
 
@@ -26,19 +26,33 @@ function saveMark(id, patch) {
 }
 const titleOf = (c) => (Heinz.lang === 'de' ? c.titel_de : c.titel_en) || c.titel_de;
 
+const rowHtml = function (c) {
+    const m = mark(c.id);
+    return '<button type="button" class="hb-row' + (m.ok ? ' ok' : '') + '" data-id="' + Heinz.esc(c.id) + '"><span class="hb-id">' + Heinz.esc(c.id === 'INDEX' ? '≡' : c.id) + '</span><span class="hb-t">' + Heinz.esc(titleOf(c)) + '</span><span class="hb-st">' + (m.ok ? '✓ ' : '') + Heinz.esc(t(c.status)) + '</span></button>';
+};
+const nameOf = (w) => (Heinz.lang === 'de' ? w.de : w.en) || w.de;
+
 function renderList() {
     $('ttl').textContent = t('ttl'); $('intro').textContent = t('intro'); $('copy-btn').textContent = t('copy');
-    if (!state.chapters.length) { $('list').innerHTML = ''; return; }
+    if (!state.chapters.length) { $('list').innerHTML = ''; $('sicht').innerHTML = ''; return; }
+    const sicht = state.w ? 'tool' : (store.get('sicht', 'part'));
+    $('sicht').innerHTML = state.w
+        ? '<button type="button" class="pill" data-sicht="all">‹ ' + Heinz.esc(t('allTools')) + '</button>'
+        : ['part', 'tool'].map((s) => '<button type="button" class="pill' + (sicht === s ? ' on' : '') + '" data-sicht="' + s + '">' + Heinz.esc(t(s === 'part' ? 'byPart' : 'byTool')) + '</button>').join('');
     let h = '';
-    PARTS.forEach(function (p) {
-        const items = state.chapters.filter((c) => (c.id === 'INDEX' ? 'INDEX' : c.id[0]) === p);
-        if (!items.length) return;
-        h += '<div class="caps hb-h">' + Heinz.esc(t(p === 'INDEX' ? 'partI' : 'part' + p)) + '</div>';
-        items.forEach(function (c) {
-            const m = mark(c.id);
-            h += '<button type="button" class="hb-row' + (m.ok ? ' ok' : '') + '" data-id="' + Heinz.esc(c.id) + '"><span class="hb-id">' + Heinz.esc(c.id === 'INDEX' ? '≡' : c.id) + '</span><span class="hb-t">' + Heinz.esc(titleOf(c)) + '</span><span class="hb-st">' + (m.ok ? '✓ ' : '') + Heinz.esc(t(c.status)) + '</span></button>';
+    if (sicht === 'tool') {
+        state.tools.filter((w) => !state.w || w.id === state.w).concat(state.w ? [] : [{ id: '', de: t('general'), en: t('general') }]).forEach(function (w) {
+            const items = state.chapters.filter((c) => (c.werkzeug || '') === w.id);
+            if (!items.length) return;
+            h += '<div class="caps hb-h">' + Heinz.esc(nameOf(w)) + '</div>' + items.map(rowHtml).join('');
         });
-    });
+    } else {
+        PARTS.forEach(function (p) {
+            const items = state.chapters.filter((c) => (c.id === 'INDEX' ? 'INDEX' : c.id[0]) === p);
+            if (!items.length) return;
+            h += '<div class="caps hb-h">' + Heinz.esc(t(p === 'INDEX' ? 'partI' : 'part' + p)) + '</div>' + items.map(rowHtml).join('');
+        });
+    }
     $('list').innerHTML = h;
 }
 
@@ -88,6 +102,11 @@ function checklist() {
 }
 
 function wire() {
+    $('sicht').addEventListener('click', function (e) {
+        const b = e.target.closest('[data-sicht]'); if (!b) return;
+        if (b.dataset.sicht === 'all') { state.w = ''; history.replaceState(null, '', location.pathname); store.set('sicht', 'tool'); } else store.set('sicht', b.dataset.sicht);
+        renderList();
+    });
     $('list').addEventListener('click', function (e) { const b = e.target.closest('.hb-row'); if (b) openChapter(b.dataset.id); });
     $('doc').addEventListener('click', function (e) { const a = e.target.closest('.hb-ref'); if (a) { e.preventDefault(); openChapter(a.dataset.ref); } });
     // Zurück aus einem Kapitel führt zur Kapitelliste, nicht aus dem Handbuch: Knopf, Pfeil der Kopfzeile und Zurück-Taste des Geräts
@@ -116,7 +135,7 @@ async function main() {
     try {
         const r = await fetch(BASE + 'manifest.json', { cache: 'no-cache' });
         if (!r.ok) throw new Error('HTTP ' + r.status);
-        state.chapters = (await r.json()).chapters || [];
+        const mf = await r.json(); state.chapters = mf.chapters || []; state.tools = mf.werkzeuge || [];
         $('msg').textContent = state.chapters.length ? '' : t('empty');
     } catch (e) { $('msg').textContent = t('fail', { m: e.message }); }
     renderList();

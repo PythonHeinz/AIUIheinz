@@ -7,7 +7,7 @@ stand: 2026-12-01 (Version 1.0)
 status: beta
 pfad: Hub › Einrichten › Konfigurationen
 voraussetzungen: [C3]
-tags: [konfiguration, export, import, modelfile]
+tags: [werkzeug:dashboard, konfiguration, export, import, modelfile]
 ---
 
 # Konfiguration exportieren, importieren, als Modelfile

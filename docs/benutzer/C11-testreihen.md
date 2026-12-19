@@ -7,7 +7,7 @@ stand: 2026-12-01 (Version 1.0)
 status: beta
 pfad: Dashboard › Leistung › Testreihe
 voraussetzungen: [C8, C10]
-tags: [testreihe, vergleich, export]
+tags: [werkzeug:dashboard, testreihe, vergleich, export]
 ---
 
 # Testreihen

@@ -2814,3 +2814,9 @@ Nachtrag 16.12.2026 (Handytest Bild 3): Der Prompt steht nicht mehr unter dem Bi
 - Hinweis an den Strang Szenenwerkstatt: `tools/szenenwerkstatt/ui/hilfe.js` nennt im Kopf „Gleicher Inhalt wie im Handbuch C41“; die Inhalte stehen jetzt in C41 bis C44.
 - Nur Dokumente, Testdaten und erzeugte Dateien; nichts am Gerät geprüft (Handytest H, Szenenwerkstatt und Companions). Kapitel stehen auf `beta`; die Freigabe gibt der Entwickler.
 
+### 2026-12-19 – Handbuch: zweite Ordnung „Nach Werkzeugen“ (Strang AIUIheinz-Handbuch)
+- Wunsch: Inhalte auch je Werkzeug aufrufen, zum Beispiel nur die Bedienung der Szenenwerkstatt. Alle Kapitel zu Chat, Dashboard und Sichern tragen jetzt wie die Werkzeug-Kapitel ein Tag `werkzeug:<id>` (Teil A und B bleiben „Allgemein“).
+- `tools/handbuch/make_manifest.py`: Liste `TOOLS` (Kennung, Name DE/EN, Reihenfolge); `manifest.json` bekommt `werkzeuge` und je Kapitel `werkzeug`; unbekannte Kennung bricht ab.
+- Leser (`tools/handbuch/`): Umschalter „Nach Teilen / Nach Werkzeugen“ (merkt sich die Wahl); `index.html?w=<id>` zeigt nur ein Werkzeug (Knopf „Alle Werkzeuge“ zurück). Ein Kachel- oder Hilfe-Link aus dem Hub kann so direkt `?w=szenenwerkstatt` öffnen; das Hub-Verdrahten ist nicht gemacht (Fundament, anderer Strang).
+- Test `test_tool_view_groups_chapters_by_tool_and_deep_link_shows_one_tool`; Benchmark unverändert (92 %/95 %). Nur simuliert getestet.
+

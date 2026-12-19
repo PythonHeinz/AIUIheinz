@@ -7,7 +7,7 @@ stand: 2026-12-01 (Version 1.0)
 status: beta
 pfad: Chat › Eingabefeld › Plus
 voraussetzungen: [C1, C7]
-tags: [bilder, heinz-chat, dashboard]
+tags: [werkzeug:chat, bilder, heinz-chat, dashboard]
 ---
 
 # Bilder anhängen und auswerten lassen

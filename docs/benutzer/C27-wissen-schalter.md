@@ -7,7 +7,7 @@ stand: 2026-12-01 (Version 1.0)
 status: beta
 pfad: Chat › Eingabefeld › Wissen
 voraussetzungen: [C1, A3]
-tags: [wissen, heinz-chat, dashboard]
+tags: [werkzeug:chat, wissen, heinz-chat, dashboard]
 ---
 
 # Wissen aus dem Gerät nutzen (Schalter „Wissen“)

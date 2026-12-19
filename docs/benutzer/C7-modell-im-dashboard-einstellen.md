@@ -7,7 +7,7 @@ stand: 2026-12-01 (Version 1.0)
 status: beta
 pfad: Dashboard › Menü › Modell & Person
 voraussetzungen: [A4, A6]
-tags: [dashboard, person, prompt, ton, laufzeit]
+tags: [werkzeug:dashboard, dashboard, person, prompt, ton, laufzeit]
 ---
 
 # Im Dashboard ein Modell einstellen

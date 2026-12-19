@@ -7,7 +7,7 @@ stand: 2026-12-01 (Version 1.0)
 status: beta
 pfad: Dashboard › Menü › Modell & Person
 voraussetzungen: [A7, C8, C10, C11]
-tags: [modelle, vergleich, auswahl]
+tags: [werkzeug:dashboard, modelle, vergleich, auswahl]
 ---
 
 # Das richtige Modell finden

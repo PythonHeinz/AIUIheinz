@@ -1,8 +1,71 @@
 {
  "format": 1,
+ "werkzeuge": [
+  {
+   "id": "chat",
+   "de": "Chat",
+   "en": "Chat"
+  },
+  {
+   "id": "dashboard",
+   "de": "Dashboard",
+   "en": "Dashboard"
+  },
+  {
+   "id": "companion",
+   "de": "Companions",
+   "en": "Companions"
+  },
+  {
+   "id": "szenenwerkstatt",
+   "de": "Szenenwerkstatt",
+   "en": "Scene workshop"
+  },
+  {
+   "id": "docheinz",
+   "de": "docHeinz",
+   "en": "docHeinz"
+  },
+  {
+   "id": "wikiheinz",
+   "de": "WikiHeinz",
+   "en": "WikiHeinz"
+  },
+  {
+   "id": "sheet",
+   "de": "Sheet",
+   "en": "Sheet"
+  },
+  {
+   "id": "convert2",
+   "de": "Convert2",
+   "en": "Convert2"
+  },
+  {
+   "id": "studio",
+   "de": "Bildstudio",
+   "en": "Image studio"
+  },
+  {
+   "id": "avprompt",
+   "de": "AVprompt",
+   "en": "AVprompt"
+  },
+  {
+   "id": "sicherung",
+   "de": "Sichern und Umziehen",
+   "en": "Backup and moving"
+  },
+  {
+   "id": "hilfe",
+   "de": "Hilfe in der App",
+   "en": "Help in the app"
+  }
+ ],
  "chapters": [
   {
    "id": "INDEX",
+   "werkzeug": "",
    "file": "INDEX.md",
    "typ": "referenz",
    "titel_de": "Aufgabenindex",
@@ -13,6 +76,7 @@
   },
   {
    "id": "A1",
+   "werkzeug": "",
    "file": "A1-was-ist-heinz-ui.md",
    "typ": "konzept",
    "titel_de": "Was ist Heinz UI, für wen, was braucht man",
@@ -23,6 +87,7 @@
   },
   {
    "id": "A2",
+   "werkzeug": "",
    "file": "A2-so-haengt-alles-zusammen.md",
    "typ": "konzept",
    "titel_de": "So hängt alles zusammen",
@@ -33,6 +98,7 @@
   },
   {
    "id": "A3",
+   "werkzeug": "",
    "file": "A3-offline-und-datenschutz.md",
    "typ": "konzept",
    "titel_de": "Offline und Datenschutz",
@@ -43,6 +109,7 @@
   },
   {
    "id": "A4",
+   "werkzeug": "",
    "file": "A4-die-begriffe.md",
    "typ": "referenz",
    "titel_de": "Die Begriffe",
@@ -53,6 +120,7 @@
   },
   {
    "id": "A5",
+   "werkzeug": "",
    "file": "A5-rundgang-in-5-minuten.md",
    "typ": "konzept",
    "titel_de": "Rundgang in 5 Minuten",
@@ -63,6 +131,7 @@
   },
   {
    "id": "A6",
+   "werkzeug": "",
    "file": "A6-chat-und-dashboard-wer-steuert-was.md",
    "typ": "konzept",
    "titel_de": "Chat und Dashboard: wer steuert was",
@@ -73,6 +142,7 @@
   },
   {
    "id": "A7",
+   "werkzeug": "",
    "file": "A7-was-ein-kleines-modell-kann.md",
    "typ": "konzept",
    "titel_de": "Was ein kleines Modell kann und nicht kann",
@@ -83,6 +153,7 @@
   },
   {
    "id": "B1",
+   "werkzeug": "",
    "file": "B1-voraussetzungen-pruefen.md",
    "typ": "aufgabe",
    "titel_de": "Voraussetzungen prüfen",
@@ -93,6 +164,7 @@
   },
   {
    "id": "B2",
+   "werkzeug": "",
    "file": "B2-termux-installieren.md",
    "typ": "aufgabe",
    "titel_de": "Termux erklären und installieren",
@@ -103,6 +175,7 @@
   },
   {
    "id": "B3",
+   "werkzeug": "",
    "file": "B3-termux-dauerbetrieb.md",
    "typ": "aufgabe",
    "titel_de": "Termux für den Dauerbetrieb",
@@ -113,6 +186,7 @@
   },
   {
    "id": "B4",
+   "werkzeug": "",
    "file": "B4-heinz-ui-holen-und-starten.md",
    "typ": "aufgabe",
    "titel_de": "Heinz UI holen und starten",
@@ -123,6 +197,7 @@
   },
   {
    "id": "B5",
+   "werkzeug": "",
    "file": "B5-ollama-und-erstes-modell.md",
    "typ": "aufgabe",
    "titel_de": "Ollama installieren, erstes Modell",
@@ -133,6 +208,7 @@
   },
   {
    "id": "B6",
+   "werkzeug": "",
    "file": "B6-litert-lm-optional.md",
    "typ": "aufgabe",
    "titel_de": "Optional: LiteRT-LM mit CORS starten",
@@ -143,6 +219,7 @@
   },
   {
    "id": "B7",
+   "werkzeug": "",
    "file": "B7-startbildschirm.md",
    "typ": "aufgabe",
    "titel_de": "Als App auf den Startbildschirm",
@@ -153,6 +230,7 @@
   },
   {
    "id": "B8",
+   "werkzeug": "",
    "file": "B8-einrichtungsassistent.md",
    "typ": "aufgabe",
    "titel_de": "Einrichtungsassistent",
@@ -163,6 +241,7 @@
   },
   {
    "id": "B9",
+   "werkzeug": "",
    "file": "B9-erster-test.md",
    "typ": "aufgabe",
    "titel_de": "Erster Test, Prüfliste „Alles grün?“",
@@ -173,6 +252,7 @@
   },
   {
    "id": "B10",
+   "werkzeug": "",
    "file": "B10-alltag.md",
    "typ": "aufgabe",
    "titel_de": "Alltag: starten, beenden, nach Neustart, Ports",
@@ -183,6 +263,7 @@
   },
   {
    "id": "B11",
+   "werkzeug": "",
    "file": "B11-aktualisieren.md",
    "typ": "aufgabe",
    "titel_de": "Aktualisieren, Version prüfen",
@@ -193,6 +274,7 @@
   },
   {
    "id": "B12",
+   "werkzeug": "",
    "file": "B12-fehlersuche.md",
    "typ": "aufgabe",
    "titel_de": "Fehlersuche nach Symptom",
@@ -203,6 +285,7 @@
   },
   {
    "id": "C1",
+   "werkzeug": "chat",
    "file": "C1-erstes-gespraech.md",
    "typ": "aufgabe",
    "titel_de": "Erstes Gespräch im Chat",
@@ -213,6 +296,7 @@
   },
   {
    "id": "C2",
+   "werkzeug": "chat",
    "file": "C2-unterhaltungen-verwalten.md",
    "typ": "aufgabe",
    "titel_de": "Unterhaltungen verwalten",
@@ -223,6 +307,7 @@
   },
   {
    "id": "C3",
+   "werkzeug": "dashboard",
    "file": "C3-konfiguration-anlegen.md",
    "typ": "aufgabe",
    "titel_de": "Konfiguration anlegen",
@@ -233,6 +318,7 @@
   },
   {
    "id": "C4",
+   "werkzeug": "chat",
    "file": "C4-konfiguration-zuweisen.md",
    "typ": "aufgabe",
    "titel_de": "Konfiguration dem Chat zuweisen",
@@ -243,6 +329,7 @@
   },
   {
    "id": "C5",
+   "werkzeug": "dashboard",
    "file": "C5-konfiguration-bearbeiten.md",
    "typ": "aufgabe",
    "titel_de": "Konfiguration bearbeiten, umbenennen, löschen",
@@ -253,6 +340,7 @@
   },
   {
    "id": "C6",
+   "werkzeug": "dashboard",
    "file": "C6-konfiguration-export-import.md",
    "typ": "aufgabe",
    "titel_de": "Konfiguration exportieren, importieren, als Modelfile",
@@ -263,6 +351,7 @@
   },
   {
    "id": "C7",
+   "werkzeug": "dashboard",
    "file": "C7-modell-im-dashboard-einstellen.md",
    "typ": "aufgabe",
    "titel_de": "Im Dashboard ein Modell einstellen",
@@ -273,6 +362,7 @@
   },
   {
    "id": "C8",
+   "werkzeug": "dashboard",
    "file": "C8-engine-oder-modell-wechseln.md",
    "typ": "aufgabe",
    "titel_de": "Engine oder Modell wechseln",
@@ -283,6 +373,7 @@
   },
   {
    "id": "C9",
+   "werkzeug": "dashboard",
    "file": "C9-online-modelle.md",
    "typ": "aufgabe",
    "titel_de": "Online-Modelle nutzen (optional)",
@@ -293,6 +384,7 @@
   },
   {
    "id": "C10",
+   "werkzeug": "dashboard",
    "file": "C10-tempo-messen.md",
    "typ": "aufgabe",
    "titel_de": "Tempo messen (Tempo-Test)",
@@ -303,6 +395,7 @@
   },
   {
    "id": "C11",
+   "werkzeug": "dashboard",
    "file": "C11-testreihen.md",
    "typ": "aufgabe",
    "titel_de": "Testreihen",
@@ -313,6 +406,7 @@
   },
   {
    "id": "C13",
+   "werkzeug": "dashboard",
    "file": "C13-das-richtige-modell-finden.md",
    "typ": "aufgabe",
    "titel_de": "Das richtige Modell finden",
@@ -323,6 +417,7 @@
   },
   {
    "id": "C15",
+   "werkzeug": "sheet",
    "file": "C15-sheet-tabelle-fragen.md",
    "typ": "aufgabe",
    "titel_de": "Sheet: Eine Tabelle führen und mit ihr sprechen",
@@ -333,6 +428,7 @@
   },
   {
    "id": "C17",
+   "werkzeug": "convert2",
    "file": "C17-convert2-umwandeln.md",
    "typ": "aufgabe",
    "titel_de": "Convert2: Text, Tabellen und Bücher umwandeln",
@@ -343,6 +439,7 @@
   },
   {
    "id": "C18",
+   "werkzeug": "docheinz",
    "file": "C18-docheinz-buecher-lesen.md",
    "typ": "aufgabe",
    "titel_de": "docHeinz: Bücher hinzufügen und lesen",
@@ -353,6 +450,7 @@
   },
   {
    "id": "C19",
+   "werkzeug": "wikiheinz",
    "file": "C19-wikiheinz-wikipedia-einrichten.md",
    "typ": "aufgabe",
    "titel_de": "WikiHeinz: Wikipedia einrichten und stöbern",
@@ -363,6 +461,7 @@
   },
   {
    "id": "C21",
+   "werkzeug": "chat",
    "file": "C21-bilder-anhaengen.md",
    "typ": "aufgabe",
    "titel_de": "Bilder anhängen und auswerten lassen",
@@ -373,6 +472,7 @@
   },
   {
    "id": "C22",
+   "werkzeug": "sicherung",
    "file": "C22-sichern-und-umziehen.md",
    "typ": "aufgabe",
    "titel_de": "Sichern, Umziehen und Speicher von App und Browsertab",
@@ -383,6 +483,7 @@
   },
   {
    "id": "C26",
+   "werkzeug": "chat",
    "file": "C26-bilder-erzeugen.md",
    "typ": "aufgabe",
    "titel_de": "Bilder erzeugen",
@@ -393,6 +494,7 @@
   },
   {
    "id": "C27",
+   "werkzeug": "chat",
    "file": "C27-wissen-schalter.md",
    "typ": "aufgabe",
    "titel_de": "Wissen aus dem Gerät nutzen (Schalter „Wissen“)",
@@ -403,6 +505,7 @@
   },
   {
    "id": "C28",
+   "werkzeug": "docheinz",
    "file": "C28-docheinz-markieren-notizen.md",
    "typ": "aufgabe",
    "titel_de": "docHeinz: Markieren, Notizen und Schlagwörter",
@@ -413,6 +516,7 @@
   },
   {
    "id": "C29",
+   "werkzeug": "docheinz",
    "file": "C29-docheinz-nachschlagen.md",
    "typ": "aufgabe",
    "titel_de": "docHeinz: Wörter nachschlagen (Wörterbuch, WikiHeinz, Wikipedia)",
@@ -423,6 +527,7 @@
   },
   {
    "id": "C30",
+   "werkzeug": "docheinz",
    "file": "C30-docheinz-ki-im-buch.md",
    "typ": "aufgabe",
    "titel_de": "docHeinz: Erklären, Zusammenfassen und Fragen mit dem Modell",
@@ -433,6 +538,7 @@
   },
   {
    "id": "C31",
+   "werkzeug": "docheinz",
    "file": "C31-docheinz-seiten-fotografieren.md",
    "typ": "aufgabe",
    "titel_de": "docHeinz: Buchseiten fotografieren und Text erkennen (OCR)",
@@ -443,6 +549,7 @@
   },
   {
    "id": "C32",
+   "werkzeug": "docheinz",
    "file": "C32-docheinz-buch-exportieren.md",
    "typ": "aufgabe",
    "titel_de": "docHeinz: Ein Buch exportieren (EPUB, Word, Markdown, PDF)",
@@ -453,6 +560,7 @@
   },
   {
    "id": "C33",
+   "werkzeug": "wikiheinz",
    "file": "C33-wikiheinz-fragen-mit-quellen.md",
    "typ": "aufgabe",
    "titel_de": "WikiHeinz: Fragen stellen und Antworten mit Quellen",
@@ -463,6 +571,7 @@
   },
   {
    "id": "C34",
+   "werkzeug": "wikiheinz",
    "file": "C34-wikiheinz-mein-wiki.md",
    "typ": "aufgabe",
    "titel_de": "WikiHeinz: Das eigene Wiki „Mein Wiki“ führen",
@@ -473,6 +582,7 @@
   },
   {
    "id": "C35",
+   "werkzeug": "avprompt",
    "file": "C35-avprompt-prompt-bauen.md",
    "typ": "aufgabe",
    "titel_de": "AVprompt: Einen Prompt für ein Bild- oder Videomodell bauen",
@@ -483,6 +593,7 @@
   },
   {
    "id": "C39",
+   "werkzeug": "studio",
    "file": "C39-bildstudio-bilder-bearbeiten.md",
    "typ": "aufgabe",
    "titel_de": "Bildstudio: zuschneiden, beschriften, anpassen und exportieren",
@@ -493,6 +604,7 @@
   },
   {
    "id": "C40",
+   "werkzeug": "hilfe",
    "file": "C40-frag-heinz-und-handbuch.md",
    "typ": "aufgabe",
    "titel_de": "Hilfe in der App finden: fragen und das Handbuch lesen",
@@ -503,6 +615,7 @@
   },
   {
    "id": "C41",
+   "werkzeug": "szenenwerkstatt",
    "file": "C41-szenenwerkstatt-figuren-stuecke.md",
    "typ": "aufgabe",
    "titel_de": "Szenenwerkstatt: Figuren und Stücke anlegen",
@@ -513,6 +626,7 @@
   },
   {
    "id": "C42",
+   "werkzeug": "szenenwerkstatt",
    "file": "C42-szenenwerkstatt-dialog-regie.md",
    "typ": "aufgabe",
    "titel_de": "Szenenwerkstatt: einen Dialog führen und Regie geben",
@@ -523,6 +637,7 @@
   },
   {
    "id": "C43",
+   "werkzeug": "szenenwerkstatt",
    "file": "C43-szenenwerkstatt-folgen-wege.md",
    "typ": "aufgabe",
    "titel_de": "Szenenwerkstatt: Szene beenden, Folgen lesen und Wege wählen",
@@ -533,6 +648,7 @@
   },
   {
    "id": "C44",
+   "werkzeug": "szenenwerkstatt",
    "file": "C44-szenenwerkstatt-skript-export.md",
    "typ": "aufgabe",
    "titel_de": "Szenenwerkstatt: Skript kopieren, als Datei ausgeben, Namen tauschen und sichern",
@@ -543,6 +659,7 @@
   },
   {
    "id": "C45",
+   "werkzeug": "companion",
    "file": "C45-companions-chatten.md",
    "typ": "aufgabe",
    "titel_de": "Companions: mit einer selbst eingerichteten Person chatten",
@@ -553,6 +670,7 @@
   },
   {
    "id": "C46",
+   "werkzeug": "companion",
    "file": "C46-companion-einrichten.md",
    "typ": "aufgabe",
    "titel_de": "Companion einrichten im Admin-Board",
@@ -563,6 +681,7 @@
   },
   {
    "id": "C47",
+   "werkzeug": "companion",
    "file": "C47-companion-gedaechtnis.md",
    "typ": "aufgabe",
    "titel_de": "Companion: Gedächtnis, Aufräumen und Selbstmelden",
@@ -573,6 +692,7 @@
   },
   {
    "id": "C48",
+   "werkzeug": "companion",
    "file": "C48-companion-termine.md",
    "typ": "aufgabe",
    "titel_de": "Companion: Termine vereinbaren, verschieben und als Kalenderdatei ausgeben",
@@ -583,6 +703,7 @@
   },
   {
    "id": "C49",
+   "werkzeug": "companion",
    "file": "C49-companion-bilder.md",
    "typ": "aufgabe",
    "titel_de": "Companion: Bilder einer Person erzeugen",
@@ -593,6 +714,7 @@
   },
   {
    "id": "C50",
+   "werkzeug": "companion",
    "file": "C50-companion-sichern-archiv.md",
    "typ": "aufgabe",
    "titel_de": "Companion: Person sichern, archivieren, mit PIN sperren und löschen",

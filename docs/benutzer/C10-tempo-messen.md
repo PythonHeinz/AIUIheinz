@@ -7,7 +7,7 @@ stand: 2026-12-01 (Version 1.0)
 status: beta
 pfad: Dashboard › Leistung › Tempo-Test
 voraussetzungen: [C8]
-tags: [tempo, threads, leistung]
+tags: [werkzeug:dashboard, tempo, threads, leistung]
 ---
 
 # Tempo messen (Tempo-Test)
