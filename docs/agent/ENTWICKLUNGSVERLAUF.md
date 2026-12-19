@@ -2820,3 +2820,4 @@ Nachtrag 16.12.2026 (Handytest Bild 3): Der Prompt steht nicht mehr unter dem Bi
 - Leser (`tools/handbuch/`): Umschalter „Nach Teilen / Nach Werkzeugen“ (merkt sich die Wahl); `index.html?w=<id>` zeigt nur ein Werkzeug (Knopf „Alle Werkzeuge“ zurück). Ein Kachel- oder Hilfe-Link aus dem Hub kann so direkt `?w=szenenwerkstatt` öffnen; das Hub-Verdrahten ist nicht gemacht (Fundament, anderer Strang).
 - Test `test_tool_view_groups_chapters_by_tool_and_deep_link_shows_one_tool`; Benchmark unverändert (92 %/95 %). Nur simuliert getestet.
 
+- Wiki-Datei `heinz-handbuch.json`: „Stand“ (und erstellt/geändert) ist jetzt das neueste `stand:` der Kapitel statt fest 2026-12-02, damit die Anzeige in WikiHeinz › Quellen zeigt, welche Fassung importiert ist. Nur simuliert getestet.

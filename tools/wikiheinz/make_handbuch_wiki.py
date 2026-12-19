@@ -7,7 +7,18 @@ import glob, json, os, re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SRC, OUT = os.path.join(ROOT, "docs", "benutzer"), os.path.join(ROOT, "docs", "meinwiki", "heinz-handbuch.json")
-DATE = "2026-12-02"
+
+
+def neuester_stand():
+    """Neuestes Datum aus den Kopfzeilen `stand:` der Kapitel (so bleibt die Datei bei gleichem Inhalt gleich und der Test auf Aktualität stabil)."""
+    daten = []
+    for f in glob.glob(os.path.join(SRC, "*.md")):
+        with open(f, encoding="utf-8") as fh:
+            daten += re.findall(r"^stand:\s*(\d{4}-\d{2}-\d{2})", fh.read(2000), re.M)
+    return max(daten) if daten else "2026-12-02"
+
+
+DATE = neuester_stand()
 SAMMLUNG = "Heinz Handbuch"
 START = "Heinz Handbuch – Inhalt"
 GRUPPEN = {"A": "Verstehen", "B": "Einrichten und betreiben", "C": "Benutzen und Werkzeuge"}
