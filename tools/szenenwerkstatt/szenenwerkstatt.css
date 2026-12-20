@@ -590,3 +590,6 @@ body > header, #hdr > header, header { background: var(--bg) !important; }
 /* Symbole mittig: kein fremdes Button-Padding in den Kopf-Icon-Knoepfen */
 #sz-haupt .sz-kik:not([data-sicher]) { padding: 0 !important; box-sizing: border-box; }
 
+/* Mit Modell ausfuellen (Blatt) */
+.sz-modellblock textarea { margin-top: 8px; background: var(--bg); border: 1px solid var(--edge, var(--line)); border-radius: 12px; }
+.sz-trenn { border: 0; border-top: 1px solid var(--line); margin: 18px 0 10px; }

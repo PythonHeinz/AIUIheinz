@@ -52,7 +52,25 @@ function stufen(f, r, i) {
         '<button class="pill sz-klein" type="button" data-alle="' + i + '" aria-expanded="' + offen + '">' + t(offen ? 'stufenZu' : 'stufenAlle') + '</button>';
 }
 /* Figur als Text (JSON), wie im Companion: Anweisung kopieren, Antwort einfügen, Figur kopieren. */
-const alsText = (modus) => '<small class="help">' + t(modus === 'stueck' ? 'stueckKiH' : modus ? 'aussenH' : 'einfH') + '</small><div class="sz-reihe"><button class="pill sz-klein" type="button" id="sz-anweisung">' + t('einfKopie') + '</button>' + (modus ? '' : ' <button class="pill sz-klein" type="button" id="sz-ausgeben">' + t('ausKopie') + '</button>') + '</div>' +
+const EINMAL = { de: '\n\nWICHTIG: Der Nutzer beschreibt gleich in einer Nachricht, was er will. Antworte darauf sofort mit genau einem JSON-Codeblock im Format oben. Keine Rückfragen, keine Begrüßung, kein Text davor oder danach.', en: '\n\nIMPORTANT: The user describes what they want in one message. Answer right away with exactly one JSON code block in the format above. No questions, no greeting, no text before or after.' };
+const modellBlock = () => '<div class="sz-modellblock"><h3 class="caps">' + t('mitModell') + '</h3><small class="help">' + t('mitModellH') + '</small><textarea id="sz-beschr" class="sz-auto" rows="3" placeholder="' + esc(t('beschrPlatz')) + '"></textarea>' +
+    '<div class="sz-reihe"><button class="pill sz-klein sz-ok" type="button" id="sz-modell-los">' + t('mitModellKnopf') + '</button><button class="pill sz-klein" type="button" id="sz-modell-halt" hidden>' + t('abbrechen') + '</button></div><small class="help" id="sz-modell-stand" role="status"></small></div><hr class="sz-trenn"><h3 class="caps">' + t('perKopie') + '</h3>';
+let modellLauf = null;
+async function modellAusfuellen() {
+    const wunsch = $('sz-beschr').value.trim(), stand = $('sz-modell-stand'), los = $('sz-modell-los'), halt = $('sz-modell-halt'), o = ort(), d = M.lesen(), lang = Heinz.lang === 'de' ? 'de' : 'en';
+    if (!wunsch) { stand.textContent = t('beschrFehlt'); return; }
+    const anw = o.seite === 'szene' ? S.anweisung(d, ziel(d), lang) : o.seite === 'stuecke' ? K.anweisung(d, lang) : V.ANWEISUNG[lang] || V.ANWEISUNG.en;
+    const messages = [{ role: 'system', content: anw + EINMAL[lang] }, { role: 'user', content: wunsch }];
+    modellLauf = new AbortController(); los.disabled = true; halt.hidden = false; stand.textContent = t('mitModellLaeuft');
+    try {
+        const text = await Gr.anModell(messages, modellLauf.signal);
+        $('sz-json').value = text.trim(); neuerText();
+        stand.textContent = t(V.json(text) ? 'mitModellFertig' : 'mitModellKaputt');
+        $('sz-json').scrollIntoView({ block: 'nearest' });
+    } catch (e) { stand.textContent = e.name === 'AbortError' ? t('mitModellAbbruch') : Gr.fehlerText(e); }
+    modellLauf = null; los.disabled = false; halt.hidden = true;
+}
+const alsText = (modus) => modellBlock() + '<small class="help">' + t(modus === 'stueck' ? 'stueckKiH' : modus ? 'aussenH' : 'einfH') + '</small><div class="sz-reihe"><button class="pill sz-klein" type="button" id="sz-anweisung">' + t('einfKopie') + '</button>' + (modus ? '' : ' <button class="pill sz-klein" type="button" id="sz-ausgeben">' + t('ausKopie') + '</button>') + '</div>' +
     '<textarea class="inp sz-json" rows="3" id="sz-json" aria-label="' + t('einfFeld') + '" placeholder="' + t('einfFeld') + '"></textarea><div class="sz-reihe"><button class="pill sz-klein" type="button" id="sz-ablage">' + t('einfAblage') + '</button> <button class="pill sz-klein sz-ok" type="button" id="sz-uebernehmen">' + t('einfOk') + '</button></div><small class="help" id="sz-einf-stand"></small>';
 const jsonKnopf = () => '<button class="pill sz-klein sz-jsonknopf" type="button" id="sz-jsonauf"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4H5v16h3M16 4h3v16h-3"/></svg> ' + t('jsonT') + '</button>';
 // neuer Text im Einfügefeld: alte Meldung und angefangene Bestätigung zurücksetzen
@@ -237,6 +255,8 @@ const klickAlle = async (e) => {
     else if (b.id === 'sz-aufnehmen') Bl.figurWahl(o.id);
     else if (b.dataset.neu) { await schreiben((d) => { M.finde(d, o.id)[b.dataset.neu].push(NEU[b.dataset.neu]()); }); nachziehen(); }
     else if (b.dataset.weg) { if (!sicher(b, t('sicher'))) return; await schreiben((d) => { M.finde(d, o.id)[b.dataset.weg].splice(Number(b.dataset.i), 1); }); nachziehen(); }
+    else if (b.id === 'sz-modell-los') await modellAusfuellen();
+    else if (b.id === 'sz-modell-halt') { if (modellLauf) modellLauf.abort(); }
     else if (b.id === 'sz-anweisung') await kopieren(b, o.seite === 'szene' ? S.anweisung(M.lesen(), ziel(M.lesen()), Heinz.lang) : o.seite === 'stuecke' ? K.anweisung(M.lesen(), Heinz.lang) : V.ANWEISUNG[Heinz.lang] || V.ANWEISUNG.en, t('einfKopiert'));
     else if (b.id === 'sz-ausgeben') { const s = V.ausgeben(M.finde(M.lesen(), o.id)); await kopieren(b, s, t('ausKopiert', { n: s.length })); }
     else if (b.id === 'sz-ablage') {

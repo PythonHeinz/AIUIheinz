@@ -64,6 +64,15 @@ export function eingabe(el) {
     return false;
 }
 
+/* eine Anfrage an das als Erzähler eingestellte Modell (Cloud); wirft Fehler mit .art; gemeinsam für „Gruppen vorschlagen“ und „Mit Modell ausfüllen“ */
+export async function anModell(messages, signal) {
+    const d = M.lesen(), { vermittler, model } = M.teileModell(M.modellVon(d, 'erzaehler'));
+    if (!model) throw Object.assign(new Error('modell'), { art: 'modell' });
+    return vermittler === 'google' ? sendenGoogle(P, model, messages, () => {}, signal)
+        : senden(P, d.einstellungen.zdr ? { model, provider: { zdr: true } } : { model }, messages, () => {}, signal);
+}
+export const fehlerText = (e) => (t('f_' + e.art) === 'f_' + e.art ? t('f_dienst', { e: e.message }) : t('f_' + e.art, { e: e.message }));
+
 async function fragen() {
     const d = M.lesen(), figuren = d.figuren.filter(unfertig).slice(0, HOECHSTENS);
     const { vermittler, model } = M.teileModell(M.modellVon(d, 'erzaehler'));

@@ -109,6 +109,27 @@ class SzenenwerkstattTests(unittest.TestCase):
         self.pg.locator('#sz-exinhalt textarea').nth(0).fill('Ganz neu.'); self.pg.wait_for_timeout(900)
         self.assertEqual(self.daten()['szenen'][0]['folgen']['aenderung'], 'Ganz neu.')
 
+    def test_piece_and_character_are_filled_by_the_model_as_a_draft_and_copy_way_stays(self):
+        stueck = {'name': 'Kuestenwache', 'szene': {'titel': 'Nebel', 'lage': 'Der Hafen ist leer.'}}
+        figur = {'name': 'Mara', 'unterzeile': 'Lotsin', 'gruppe': 'held', 'geschlecht': 'w', 'felder': {'kern': 'Ruhige Lotsin.'}}
+        anfragen = []; self._strom(['```json\n' + json.dumps(stueck) + '\n```', 'das ist kein json'], anfragen)
+        self.auf()
+        self.pg.evaluate("""async () => { const P = (await import('/lib/providers.js')).HeinzProviders; P.setOnlineAllowed(true); P.setKey('openrouter', 'test-schluessel');
+            const M = await import('/tools/szenenwerkstatt/mod/daten.js'); await M.aendern((d) => { d.einstellungen.modell = 'test/standard'; }); }""")
+        self.pg.wait_for_selector('#sz-stueckki'); self.pg.click('#sz-stueckki')
+        self.pg.click('#sz-modell-los'); self.pg.wait_for_selector('#sz-modell-stand:has-text("Describe")')
+        self.assertEqual(anfragen, [])
+        self.pg.fill('#sz-beschr', 'Zwei Lotsen im Nebel'); self.pg.click('#sz-modell-los')
+        self.pg.wait_for_function("() => document.getElementById('sz-json').value.includes('Kuestenwache')")
+        self.assertEqual(len(anfragen), 1); self.assertEqual(self.daten()['stuecke'], [])
+        msgs = anfragen[0]['messages']; self.assertEqual(msgs[0]['role'], 'system'); self.assertIn('"szene"', msgs[0]['content']); self.assertIn('IMPORTANT', msgs[0]['content'])
+        self.assertEqual(msgs[1]['content'], 'Zwei Lotsen im Nebel')
+        self.pg.click('#sz-uebernehmen'); self.pg.wait_for_selector('#sz-einf-stand:has-text("first scene")')
+        self.assertEqual(self.daten()['stuecke'][-1]['name'], 'Kuestenwache')
+        self.pg.fill('#sz-beschr', 'noch eins'); self.pg.click('#sz-modell-los'); self.pg.wait_for_selector('#sz-modell-stand:has-text("not valid JSON")')
+        self.assertEqual(self.pg.input_value('#sz-json'), 'das ist kein json')
+        self.pg.click('#sz-anweisung')      # der Kopier-Weg bleibt
+
     def test_character_as_json_is_pasted_and_copied_like_in_the_companion(self):
         self.ctx.grant_permissions(['clipboard-read', 'clipboard-write'])
         self.auf(); self.neue_figur(); self.pg.click('#sz-jsonauf')

@@ -2841,3 +2841,9 @@ Nachtrag 16.12.2026 (Handytest Bild 3): Der Prompt steht nicht mehr unter dem Bi
 - **Tests:** neue Datei `tests/test_austausch.py` (Kerngruppe): Hub gegen echten Server (Häkchen aus: nichts geschrieben; Paket vom Tablet erzeugt Band und „neu“; nach „gesehen“ weg; neueres Paket meldet sich wieder) und Companions Handy → Durchreicher → Tablet (Archiv fehlt im Paket, Verlauf kommt mit). Nur simuliert.
 - **Offen:** Mein Wiki (nur eigene Seiten), Filter, docHeinz (nur auf Wunsch); Kapitel zum Tablet im Handbuch; Handytest beider Richtungen mit echtem Tablet.
 
+
+## 2026-12-20 – AIUIheinz-Szenenwerkstatt: „Mit Modell ausfüllen“ (Cloud)
+- **Neu:** Im Blatt für Figur, Szene („Mit anderem Modell ausfüllen“) und „Stück mit KI anlegen“ steht oben ein Beschreibungsfeld mit Knopf „Mit Modell ausfüllen“ (`#sz-beschr`, `#sz-modell-los`, `#sz-modell-halt`). Die Anweisung der jeweiligen Vorlage plus Beschreibung geht an das Erzählermodell (`anModell` in `ui/gruppen.js`, gemeinsam mit „Gruppen vorschlagen“, ZDR beachtet). Die Antwort landet als bearbeitbarer Entwurf im bestehenden Einfügefeld; gespeichert wird erst mit „Übernehmen“. Der Weg per Kopieren und Einfügen bleibt unverändert darunter.
+- **Fehler:** Ohne Online/Schlüssel/Modell kommt die bekannte Meldung `f_<art>`; ungültiges JSON bleibt als Text zum Korrigieren stehen. Abbrechen möglich.
+- **Test:** `test_piece_and_character_are_filled_by_the_model_as_a_draft_and_copy_way_stays` (simuliert, OpenRouter-Route). Handbuch C41.
+- **Offen:** lokaler Weg (Ollama/LiteRT) in Schritten; Gruppen-/Folgen-Weg als Modellfüllung.
