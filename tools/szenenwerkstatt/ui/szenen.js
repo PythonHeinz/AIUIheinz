@@ -211,12 +211,37 @@ function folgtAuf(d, s) {
 }
 /* Anweisung für ein anderes Modell und das Feld für dessen Antwort; die Knöpfe bedient figuren.js wie im Figurenblatt */
 const vonAussen = () => '<button class="pill sz-klein sz-jsonknopf sz-aussenknopf" type="button" id="sz-aussenauf"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4H5v16h3M16 4h3v16h-3"/></svg> ' + t('aussen') + '</button>';
-/* Gesprächsführung der Szene: Schalter; ohne eigene Wahl gilt der Standard */
-function gespraechKarte(d, s) {
-    const an = G.gilt(d, s), erbt = G.erbt(s);
-    return '<h3 class="caps">' + t('gespraech') + '</h3><small class="help">' + t('gespraechH') + '</small>' +
-        '<div class="sz-chips sz-gesp" role="group" aria-label="' + t('gespraech') + '">' + G.REGELN.map((r) => '<button type="button" class="sz-rolle" data-gesp="' + r.id + '" aria-pressed="' + an.includes(r.id) + '">' + (Heinz.lang === 'de' ? r.de : r.en) + '</button>').join('') + '</div>' +
-        '<div class="sz-reihe"><button class="pill sz-klein" type="button" id="sz-gesp-erbt"' + (erbt ? ' disabled' : '') + '>' + t(erbt ? 'gespStandard' : 'gespWieStandard') + '</button><button class="pill sz-klein" type="button" id="sz-gesp-merken">' + t('gespMerken') + '</button></div>';
+/* Gesprächsführung der Szene: vier Stufen, bei „Eigene“ die Einzelregeln; ohne eigene Wahl gilt der Standard */
+let gespEigen = false, gespBlatt = '';
+function gespraechKarte(d, s, imBlatt) {
+    const an = G.gilt(d, s), erbt = G.erbt(s), stufe = G.stufeVon(an), eigen = gespEigen || stufe === 'eigene', aktiv = eigen ? 'eigene' : stufe, L = G.STUFE_TEXT[lang()];
+    const regeln = eigen ? '<div class="sz-leise-karte sz-gesp">' + G.REGELN.map((r) => '<button type="button" class="sz-schalterzeile" role="switch" aria-checked="' + an.includes(r.id) + '" data-gesp="' + r.id + '"><span class="sz-gtext"><b>' + esc(lang() === 'de' ? r.de : r.en) + '</b><small>' + esc(lang() === 'de' ? r.hDe : r.hEn) + '</small></span><span class="sw"><input type="checkbox" tabindex="-1" aria-hidden="true"' + (an.includes(r.id) ? ' checked' : '') + '><i></i></span></button>').join('') + '</div>' : '';
+    return (imBlatt ? '' : '<h3 class="caps">' + t('gespraech') + '</h3>') +
+        '<div class="sz-seg" role="group" aria-label="' + t('gespraech') + '">' + G.STUFE_IDS.map((x) => '<button type="button" data-gstufe="' + x + '" aria-pressed="' + (x === aktiv) + '">' + esc(L[x][0]) + '</button>').join('') + '</div>' +
+        '<small class="help">' + esc(L[aktiv][1]) + (erbt ? ' · ' + t('gespWie') : '') + '</small>' + regeln +
+        '<div class="sz-gesp-links"><button class="sz-leise" type="button" id="sz-gesp-merken">' + t('gespMerken') + '</button>' + (erbt ? '' : '<button class="sz-leise" type="button" id="sz-gesp-erbt">' + t('gespWieStandard') + '</button>') + '</div>';
+}
+/* Gespräch ändern: speichern, bei laufender Szene eine Regie-Notiz setzen (eine vorhandene Notiz am Ende wird ersetzt), neu zeichnen */
+async function gespSetzen(id, liste) {
+    const l = lang();
+    await ui.schreiben((x) => {
+        const z = holeSzene(x, id), alt = G.gilt(x, z);
+        if (liste === null) delete z.gespraech; else z.gespraech = liste;
+        const neu = G.gilt(x, z);
+        if (z.beitraege.length && !G.gleich(alt, neu)) {
+            const text = G.notiz(neu, l), letzte = z.beitraege[z.beitraege.length - 1];
+            if (letzte && letzte.gesp) { letzte.text = text; } else z.beitraege.push({ wer: 'regie', text, gesp: true });
+        }
+    });
+    gespNeu(id);
+}
+function gespNeu(id) {
+    ui.nachziehen();
+    if (gespBlatt === id && !$('sz-exblatt').hidden) { const d = M.lesen(); $('sz-exinhalt').innerHTML = gespraechKarte(d, holeSzene(d, id), true); }
+}
+function gespBlattAuf(id) {
+    const d = M.lesen(); gespBlatt = id;
+    $('sz-exblatt').classList.add('kompakt'); $('sz-extitel').textContent = t('gespraech'); $('sz-exinhalt').innerHTML = gespraechKarte(d, holeSzene(d, id), true);
 }
 export function vorbereiten(d, s) {
     const laenge = ['', 'kurz', 'mittel', 'lang'];
@@ -286,7 +311,7 @@ export function regieAuf(id) {
     const d = M.lesen(), s = holeSzene(d, id);
     $('sz-exblatt').classList.add('kompakt');
     $('sz-extitel').textContent = t('regie'); $('sz-exzu').setAttribute('aria-label', t('schliessen'));
-    $('sz-exinhalt').innerHTML = empfaenger(d, s) + '<textarea class="inp sz-rtext sz-auto" id="sz-rtext" rows="3" aria-label="' + t('regie') + '" placeholder="' + esc(t('regieFeld')) + '"></textarea>' +
+    $('sz-exinhalt').innerHTML = '<button class="pill sz-klein sz-gespauf" type="button" id="sz-gesp-auf">' + t('gespraech') + ': ' + esc(G.STUFE_TEXT[lang()][G.stufeVon(G.gilt(d, s))][0]) + ' ›</button>' + empfaenger(d, s) + '<textarea class="inp sz-rtext sz-auto" id="sz-rtext" rows="3" aria-label="' + t('regie') + '" placeholder="' + esc(t('regieFeld')) + '"></textarea>' +
         '<div class="sz-zeile"><button class="pill sz-glow" type="button" id="sz-regie-ok">' + t('setzen') + '</button><button class="pill acc sz-glow" type="button" id="sz-regie-los">' + t('setzenLos') + '</button></div>';
     const tx = $('sz-rtext'); tx.value = entwurf;
     tx.addEventListener('input', () => { autoHoehe(tx); entwurf = tx.value; const k = $('sz-regie'); if (k) k.classList.toggle('punkt', !!entwurf.trim()); });
@@ -326,7 +351,7 @@ export function exportAuf(id) {
     $('sz-exblatt').classList.add('kompakt'); $('sz-exinhalt').innerHTML = exportHtml(d, s); $('sz-exblatt').hidden = false; history.pushState({ ex: 1 }, '');
 }
 export const exportZu = () => {
-    const n = blattNachziehen; blattNachziehen = false; $('sz-exblatt').hidden = true;
+    const n = blattNachziehen; blattNachziehen = false; gespBlatt = ''; $('sz-exblatt').hidden = true;
     if (n) ui.nachziehen();
 };
 /* Textfelder in Blättern wachsen mit ihrem Inhalt (kein innerer Scrollbalken) */
@@ -482,9 +507,11 @@ export async function klick(b, o, e) {
     else if (b.id === 'sz-folgen-leer') { if (!ui.sicher(b, t('folgenLeerSicher'))) return true; document.querySelectorAll('#sz-exinhalt textarea[data-pfad]').forEach((x) => { x.value = ''; autoHoehe(x); }); await folgenSpeichern(id, true); }
     else if (b.id === 'sz-mehr') mehrAuf(id);
     else if (b.dataset.an !== undefined) { adressat = b.dataset.an; getauscht = false; document.querySelectorAll('[data-an]').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.an === adressat))); }
-    else if (b.dataset.gesp) { await ui.schreiben((x) => { const z = holeSzene(x, id); z.gespraech = G.umschalten(G.gilt(x, z), b.dataset.gesp); }); ui.nachziehen(); }
-    else if (b.id === 'sz-gesp-erbt') { await ui.schreiben((x) => { delete holeSzene(x, id).gespraech; }); ui.nachziehen(); }
-    else if (b.id === 'sz-gesp-merken') { await ui.schreiben((x) => { x.einstellungen.gespraech = G.gilt(x, holeSzene(x, id)); delete holeSzene(x, id).gespraech; }); ui.nachziehen(); }
+    else if (b.dataset.gstufe) { if (b.dataset.gstufe === 'eigene') { gespEigen = true; gespNeu(id); } else { gespEigen = false; await gespSetzen(id, G.STUFEN[b.dataset.gstufe].slice()); } }
+    else if (b.dataset.gesp) { const x = M.lesen(); await gespSetzen(id, G.umschalten(G.gilt(x, holeSzene(x, id)), b.dataset.gesp)); }
+    else if (b.id === 'sz-gesp-erbt') { gespEigen = false; await gespSetzen(id, null); }
+    else if (b.id === 'sz-gesp-merken') { await ui.schreiben((x) => { x.einstellungen.gespraech = G.gilt(x, holeSzene(x, id)); delete holeSzene(x, id).gespraech; }); gespNeu(id); }
+    else if (b.id === 'sz-gesp-auf') gespBlattAuf(id);
     else if (b.dataset.laenge !== undefined) { const sel = document.querySelector('select[data-pfad="laenge"]'); sel.value = b.dataset.laenge; sel.dispatchEvent(new Event('change', { bubbles: true })); }
     else if (b.dataset.blatt) {      // Auswahlblatt: Optionen des versteckten select als Liste
         const sel = document.querySelector('select[data-pfad="' + b.dataset.blatt + '"]');

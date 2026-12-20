@@ -553,17 +553,36 @@ class SzenenwerkstattTests(unittest.TestCase):
         self.assertIn('Nicht jeder Beitrag', erg['s2'])
         self.assertNotIn('nie direkt aus', erg['s2']); self.assertEqual((erg['g1'], erg['g2'], erg['erbt1'], erg['erbt2'], erg['figur']), (['subtext', 'zeigen'], ['schweigen'], True, False, False))
 
-    def test_conversation_rules_are_switched_on_the_scene_page_and_kept_as_default(self):
+    def test_conversation_style_has_levels_custom_rules_default_and_a_note_when_changed_mid_scene(self):
         self.auf()
         self.pg.evaluate("""async () => { const M = await import('/tools/szenenwerkstatt/mod/daten.js'); await M.aendern((d) => { const a = M.neueFigur('Anna Beispiel'), b = M.neueFigur('Ben Muster'); d.figuren.push(a, b); const s = M.neueSzene(a.id, b.id); s.id = 'z1'; d.szenen.push(s); }); }""")
-        self.pg.evaluate("location.hash = 'szene/z1'"); self.pg.wait_for_selector('[data-gesp="subtext"]')
-        self.pg.click('[data-gesp="subtext"]'); self.pg.wait_for_selector('[data-gesp="subtext"][aria-pressed="true"]')
-        self.assertEqual(self.daten()['szenen'][0]['gespraech'], ['subtext'])
-        self.pg.click('#sz-gesp-merken'); self.pg.wait_for_selector('#sz-gesp-erbt[disabled]')
-        d = self.daten(); self.assertEqual(d['einstellungen']['gespraech'], ['subtext']); self.assertNotIn('gespraech', d['szenen'][0])
-        self.pg.click('[data-gesp="zeigen"]'); self.pg.wait_for_selector('[data-gesp="zeigen"][aria-pressed="true"]')
-        self.pg.click('#sz-gesp-erbt'); self.pg.wait_for_selector('[data-gesp="zeigen"][aria-pressed="false"]')
-        self.assertEqual(self.pg.locator('[data-gesp][aria-pressed="true"]').count(), 1)
+        self.pg.evaluate("location.hash = 'szene/z1'"); self.pg.wait_for_selector('[data-gstufe="subtext"]')
+        self.assertEqual(self.pg.locator('[data-gesp]').count(), 0)          # Einzelregeln erst unter „Eigene“
+        self.pg.click('[data-gstufe="subtext"]'); self.pg.wait_for_selector('[data-gstufe="subtext"][aria-pressed="true"]')
+        s = self.daten()['szenen'][0]; self.assertEqual(sorted(s['gespraech']), ['ausweichen', 'subtext', 'zeigen']); self.assertEqual(s['beitraege'], [])   # noch kein Beitrag: keine Notiz
+        self.pg.click('[data-gstufe="eigene"]'); self.pg.wait_for_selector('[data-gesp="subtext"]')
+        self.assertEqual(self.pg.locator('[data-gesp][aria-checked="true"]').count(), 3)
+        self.pg.click('[data-gstufe="alltag"]'); self.pg.wait_for_selector('[data-gstufe="alltag"][aria-pressed="true"]'); self.assertEqual(self.pg.locator('[data-gesp]').count(), 0)
+        self.pg.click('#sz-gesp-merken'); self.pg.wait_for_selector('#sz-gesp-erbt', state='detached')
+        d = self.daten(); self.assertEqual(sorted(d['einstellungen']['gespraech']), ['abbrueche', 'aufgreifen', 'schweigen']); self.assertNotIn('gespraech', d['szenen'][0])
+        # Szene läuft schon: ein Wechsel setzt eine Regie-Notiz, ein zweiter Wechsel ersetzt sie
+        self.pg.evaluate("""async () => { const M = await import('/tools/szenenwerkstatt/mod/daten.js'); await M.aendern((d) => { d.szenen[0].beitraege.push({ wer: 'a', text: 'Hallo.' }); }); }""")
+        self.pg.evaluate("location.hash = 'szene/z1'"); self.pg.evaluate("location.hash = 'szene/z1'"); self.pg.click('[data-gstufe="subtext"]'); self.pg.wait_for_selector('[data-gstufe="subtext"][aria-pressed="true"]')
+        b = self.daten()['szenen'][0]['beitraege']; self.assertEqual([x['wer'] for x in b], ['a', 'regie']); self.assertIn('From here on the conversation follows', b[1]['text']); self.assertIn('Evasion', b[1]['text'])
+        self.pg.click('[data-gstufe="aus"]'); self.pg.wait_for_selector('[data-gstufe="aus"][aria-pressed="true"]')
+        b = self.daten()['szenen'][0]['beitraege']; self.assertEqual(len(b), 2); self.assertIn('talk freely again', b[1]['text'])
+        self.pg.click('#sz-gesp-erbt'); self.pg.wait_for_selector('#sz-gesp-erbt', state='detached')
+        self.assertNotIn('gespraech', self.daten()['szenen'][0])
+
+    def test_conversation_style_can_be_changed_in_the_dialog_through_the_direction_sheet(self):
+        self.auf()
+        self.pg.evaluate("""async () => { const M = await import('/tools/szenenwerkstatt/mod/daten.js'); await M.aendern((d) => { const a = M.neueFigur('Anna Beispiel'), b = M.neueFigur('Ben Muster'); d.figuren.push(a, b); const s = M.neueSzene(a.id, b.id); s.id = 'z1'; s.beitraege.push({ wer: 'a', text: 'Hallo.' }); d.szenen.push(s); }); }""")
+        self.pg.evaluate("location.hash = 'dialog/z1'"); self.pg.wait_for_selector('#sz-regie'); self.pg.click('#sz-regie')
+        self.pg.wait_for_selector('#sz-gesp-auf:has-text("Off")'); self.pg.click('#sz-gesp-auf')
+        self.pg.wait_for_selector('#sz-exinhalt [data-gstufe="alltag"]'); self.pg.click('#sz-exinhalt [data-gstufe="alltag"]')
+        self.pg.wait_for_selector('#sz-exinhalt [data-gstufe="alltag"][aria-pressed="true"]')
+        b = self.daten()['szenen'][0]['beitraege']; self.assertEqual([x['wer'] for x in b], ['a', 'regie']); self.assertTrue(b[1]['gesp'])
+        self.pg.screenshot(path='/tmp/out/gesp_blatt.png')
 
     def test_repeated_gestures_are_dropped_by_code(self):
         self.auf()
