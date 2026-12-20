@@ -6,6 +6,7 @@ import * as D from '../mod/prompt.js';
 import * as T from '../mod/tarnen.js';
 import * as A from '../mod/ausgabe.js';
 import * as F from '../mod/folgen.js';
+import * as G from '../mod/gespraech.js';
 import { senden, sendenGoogle } from '../mod/senden.js';
 import { HeinzProviders as P } from '../../../lib/providers.js';
 
@@ -210,13 +211,20 @@ function folgtAuf(d, s) {
 }
 /* Anweisung für ein anderes Modell und das Feld für dessen Antwort; die Knöpfe bedient figuren.js wie im Figurenblatt */
 const vonAussen = () => '<button class="pill sz-klein sz-jsonknopf sz-aussenknopf" type="button" id="sz-aussenauf"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4H5v16h3M16 4h3v16h-3"/></svg> ' + t('aussen') + '</button>';
+/* Gesprächsführung der Szene: Schalter; ohne eigene Wahl gilt der Standard */
+function gespraechKarte(d, s) {
+    const an = G.gilt(d, s), erbt = G.erbt(s);
+    return '<h3 class="caps">' + t('gespraech') + '</h3><small class="help">' + t('gespraechH') + '</small>' +
+        '<div class="sz-chips sz-gesp" role="group" aria-label="' + t('gespraech') + '">' + G.REGELN.map((r) => '<button type="button" class="sz-rolle" data-gesp="' + r.id + '" aria-pressed="' + an.includes(r.id) + '">' + (Heinz.lang === 'de' ? r.de : r.en) + '</button>').join('') + '</div>' +
+        '<div class="sz-reihe"><button class="pill sz-klein" type="button" id="sz-gesp-erbt"' + (erbt ? ' disabled' : '') + '>' + t(erbt ? 'gespStandard' : 'gespWieStandard') + '</button><button class="pill sz-klein" type="button" id="sz-gesp-merken">' + t('gespMerken') + '</button></div>';
+}
 export function vorbereiten(d, s) {
     const laenge = ['', 'kurz', 'mittel', 'lang'];
     return wegzeile(d, s) + figurChips(d, s) + ui.lese(s, 'titel', t('titelSzene')) + ui.lese(s, 'lage', t('lage'), t('lageH')) +
         '<div class="sz-paar">' + ui.lese(s, 'ort', t('ort')) + ui.lese(s, 'zeit', t('zeit')) + '</div>' +
         folgtAuf(d, s) +
         '<div class="sz-leise-karte">' + schalter('sz-fremd', s.fremd, 'fremd') + '<small class="help">' + t('fremdH') + '</small></div>' + vonAussen() +
-        '<h3 class="caps">' + t('beitrag') + '</h3><select class="sel sz-stueck" data-pfad="laenge" aria-label="' + t('beitrag') + '" hidden>' + laenge.map((x) => '<option value="' + x + '"' + (x === (s.laenge || '') ? ' selected' : '') + '>' + t('l_' + (x || 'figur')) + '</option>').join('') + '</select>' +
+        gespraechKarte(d, s) + '<h3 class="caps">' + t('beitrag') + '</h3><select class="sel sz-stueck" data-pfad="laenge" aria-label="' + t('beitrag') + '" hidden>' + laenge.map((x) => '<option value="' + x + '"' + (x === (s.laenge || '') ? ' selected' : '') + '>' + t('l_' + (x || 'figur')) + '</option>').join('') + '</select>' +
         '<div class="sz-seg" role="group" aria-label="' + t('beitrag') + '">' + laenge.map((x) => '<button type="button" data-laenge="' + x + '" aria-pressed="' + (x === (s.laenge || '')) + '">' + t('lk_' + (x || 'figur')) + '</button>').join('') + '</div><small class="help" id="sz-laenge-hilfe">' + t('l_' + (s.laenge || 'figur')) + '</small>' +
         '<p class="sz-ende"><button class="sz-leise" type="button" id="sz-szene-weg">' + t(astVon(d, s).length > 1 ? 'astWeg' : 'szeneWeg') + '</button></p>' +
         '<div class="sz-startleiste">' + (s.a === s.b ? '<p class="help">' + t('gleich') + '</p>' : '<a class="pill acc sz-glow sz-voll" href="#dialog/' + esc(s.id) + '">' + t('dialogAuf') + '</a>') + '</div>';
@@ -474,6 +482,9 @@ export async function klick(b, o, e) {
     else if (b.id === 'sz-folgen-leer') { if (!ui.sicher(b, t('folgenLeerSicher'))) return true; document.querySelectorAll('#sz-exinhalt textarea[data-pfad]').forEach((x) => { x.value = ''; autoHoehe(x); }); await folgenSpeichern(id, true); }
     else if (b.id === 'sz-mehr') mehrAuf(id);
     else if (b.dataset.an !== undefined) { adressat = b.dataset.an; getauscht = false; document.querySelectorAll('[data-an]').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.an === adressat))); }
+    else if (b.dataset.gesp) { await ui.schreiben((x) => { const z = holeSzene(x, id); z.gespraech = G.umschalten(G.gilt(x, z), b.dataset.gesp); }); ui.nachziehen(); }
+    else if (b.id === 'sz-gesp-erbt') { await ui.schreiben((x) => { delete holeSzene(x, id).gespraech; }); ui.nachziehen(); }
+    else if (b.id === 'sz-gesp-merken') { await ui.schreiben((x) => { x.einstellungen.gespraech = G.gilt(x, holeSzene(x, id)); delete holeSzene(x, id).gespraech; }); ui.nachziehen(); }
     else if (b.dataset.laenge !== undefined) { const sel = document.querySelector('select[data-pfad="laenge"]'); sel.value = b.dataset.laenge; sel.dispatchEvent(new Event('change', { bubbles: true })); }
     else if (b.dataset.blatt) {      // Auswahlblatt: Optionen des versteckten select als Liste
         const sel = document.querySelector('select[data-pfad="' + b.dataset.blatt + '"]');

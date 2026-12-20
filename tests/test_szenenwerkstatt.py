@@ -541,6 +541,30 @@ class SzenenwerkstattTests(unittest.TestCase):
         self.assertNotIn('Anna', erg['vorher']); self.assertIn('ihr Licht ist kaputt, die Frau wartet', erg['vorher'].replace('Ihr Licht', 'ihr Licht'))
         self.assertIn('Ben Muster', erg['vorher']); self.assertNotIn('Anna', erg['geste']); self.assertIn('Ich heiße Anna.', erg['nachher'])
 
+    def test_conversation_rules_belong_to_the_scene_and_inherit_from_a_default(self):
+        self.auf()
+        erg = self.pg.evaluate("""async () => { const M = await import('/tools/szenenwerkstatt/mod/daten.js'), D = await import('/tools/szenenwerkstatt/mod/prompt.js'), G = await import('/tools/szenenwerkstatt/mod/gespraech.js');
+            const d = M.lesen(), a = M.neueFigur('Anna Beispiel'), b = M.neueFigur('Ben Muster'); d.figuren.push(a, b);
+            const s1 = M.neueSzene(a.id, b.id), s2 = M.neueSzene(a.id, b.id); d.szenen.push(s1, s2);
+            const frag = (s) => D.nachrichten(d, s, 'a', 0, 'de')[0].content, vorher = frag(s1);
+            d.einstellungen.gespraech = ['subtext', 'zeigen']; s2.gespraech = ['schweigen'];
+            return { vorher, s1: frag(s1), s2: frag(s2), g1: G.gilt(d, s1), g2: G.gilt(d, s2), erbt1: G.erbt(s1), erbt2: G.erbt(s2), figur: JSON.stringify(a).includes('subtext') }; }""")
+        self.assertNotIn('Regie)', erg['vorher']); self.assertIn('nie direkt aus', erg['s1']); self.assertNotIn('Pausen', erg['s1'])
+        self.assertIn('Nicht jeder Beitrag', erg['s2'])
+        self.assertNotIn('nie direkt aus', erg['s2']); self.assertEqual((erg['g1'], erg['g2'], erg['erbt1'], erg['erbt2'], erg['figur']), (['subtext', 'zeigen'], ['schweigen'], True, False, False))
+
+    def test_conversation_rules_are_switched_on_the_scene_page_and_kept_as_default(self):
+        self.auf()
+        self.pg.evaluate("""async () => { const M = await import('/tools/szenenwerkstatt/mod/daten.js'); await M.aendern((d) => { const a = M.neueFigur('Anna Beispiel'), b = M.neueFigur('Ben Muster'); d.figuren.push(a, b); const s = M.neueSzene(a.id, b.id); s.id = 'z1'; d.szenen.push(s); }); }""")
+        self.pg.evaluate("location.hash = 'szene/z1'"); self.pg.wait_for_selector('[data-gesp="subtext"]')
+        self.pg.click('[data-gesp="subtext"]'); self.pg.wait_for_selector('[data-gesp="subtext"][aria-pressed="true"]')
+        self.assertEqual(self.daten()['szenen'][0]['gespraech'], ['subtext'])
+        self.pg.click('#sz-gesp-merken'); self.pg.wait_for_selector('#sz-gesp-erbt[disabled]')
+        d = self.daten(); self.assertEqual(d['einstellungen']['gespraech'], ['subtext']); self.assertNotIn('gespraech', d['szenen'][0])
+        self.pg.click('[data-gesp="zeigen"]'); self.pg.wait_for_selector('[data-gesp="zeigen"][aria-pressed="true"]')
+        self.pg.click('#sz-gesp-erbt'); self.pg.wait_for_selector('[data-gesp="zeigen"][aria-pressed="false"]')
+        self.assertEqual(self.pg.locator('[data-gesp][aria-pressed="true"]').count(), 1)
+
     def test_repeated_gestures_are_dropped_by_code(self):
         self.auf()
         erg = self.pg.evaluate("""async () => { const G = await import('/tools/szenenwerkstatt/mod/gesten.js');

@@ -5,6 +5,7 @@ import { FELDER, finde } from './daten.js';
 import { erinnerungen, linie } from './folgen.js';
 import { verbergen, teileVon, muster } from './fremd.js';
 import { ohneWiederholung } from './gesten.js';
+import * as G from './gespraech.js';
 
 const TITEL = {
     de: { kern: 'Wer du bist', vorgeschichte: 'Dein Leben bisher', wesen: 'Dein Wesen', sprechweise: 'So sprichst du', beispiele: 'Tonfall (Beispiele, nicht wiederholen)', grenzen: 'Was du weißt und was nicht', regeln: 'Gilt immer', tabus: 'Kommt nie vor', ziel: 'Was du im Leben willst', geheimnis: 'Dein Geheimnis (verrate es nicht von dir aus)' },
@@ -26,6 +27,7 @@ function system(d, szene, seite, verlauf, lang) {
     const gesagt = verlauf.map((b) => b.text).join(' ').toLowerCase();
     const teile = [L.du(f.name), L.form, L.stil];
     FELDER.forEach((k) => { if (f.felder[k]) teile.push(TITEL[lang][k] + ':\n' + f.felder[k]); });
+    const gespraech = G.block(G.gilt(d, szene), lang); if (gespraech) teile.push(gespraech);
     const stufen = f.regler.filter((r) => !(szene.laenge && r.key === 'laenge')).map((r) => r.saetze[r.stufe - 1] || (r.stufe === 3 ? '' : SKALA[lang][r.key] + ': ' + r.stufe + '/5')).filter(Boolean);
     if (stufen.length) teile.push(stufen.join('\n'));
     const wissen = f.wissen.filter((w) => w.text && (w.immer || String(w.titel).toLowerCase().split(',').some((x) => x.trim() && gesagt.includes(x.trim()))));

@@ -32,7 +32,7 @@ Für eine einzelne Szene deines Stücks (ein Kapitel). Die Figuren müssen angel
 3. Wähle Figur A und Figur B. Wer nicht zur Besetzung gehört, wird dabei aufgenommen. Du siehst beide Namen.
 4. Trage Ort, Zeit und Ausgangslage ein. Du siehst die Felder gefüllt.
 5. Trage je Figur „Will heute“ ein, das Ziel dieser Begegnung. Nur diese Figur kennt es.
-6. Wähle die „Beitragslänge“ mit den vier Tasten (Figur, Kurz, Mittel, Lang; darunter steht, was sie bedeuten). Sie gilt für die Szene und geht vor dem Regler „Länge“ der Figuren.
+6. Wähle die „Beitragslänge“ mit den vier Tasten (Figur, Kurz, Mittel, Lang; darunter steht, was sie bedeuten). Sie gilt für die Szene und geht vor dem Regler „Länge“ der Figuren. Darüber steht die „Gesprächsführung“: Schalter wie „Subtext“, „Ausweichen“, „Kurz und gebrochen“, „Wort aufgreifen“, „Zeigen statt sagen“ und „Pausen“. Sie gelten nur für diese Szene und nicht für die Figuren, so kann dieselbe Figur in einem Stück offen und in einem anderen verschlossen reden. „Als Standard merken“ übernimmt deine Wahl für alle Szenen ohne eigene Wahl, „Zurück zum Standard“ nimmt sie der Szene wieder.
 7. Stelle die Temperatur ein, unter „Modelle“ für alle und im Figurenblatt unter „Modell“ für eine Figur. Niedriger ist ruhiger, höher abwechslungsreicher.
 8. Tippe auf „Dialog öffnen“ und dann auf „Dialog starten“. Du siehst, wie die Beiträge abwechselnd links (Figur A) und rechts (Figur B) erscheinen, in der Farbe der Figur. Danach heißt der Knopf „Weiter“.
 9. Lege fest, wie lange es läuft: Eine Runde heißt, beide sprechen einmal. Tippe auf „Runden“ (zeigt 1A, 1×, 2× oder 3×); „1A“ ist eine einzige Antwort, nützlich, wenn du erst lesen und dann lenken willst. Eine kurze Meldung nennt den Wert.
