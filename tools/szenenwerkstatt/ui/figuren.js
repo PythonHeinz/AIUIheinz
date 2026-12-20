@@ -5,6 +5,7 @@ import * as M from '../mod/daten.js';
 import * as V from '../mod/vorlage.js';
 import * as S from '../mod/szenenvorlage.js';
 import * as K from '../mod/stueckvorlage.js';
+import * as Lo from '../mod/lokal.js';
 import { merkeWeg } from '../mod/folgen.js';
 import * as Z from './szenen.js';
 import { hilfe } from './hilfe.js';
@@ -53,21 +54,49 @@ function stufen(f, r, i) {
 }
 /* Figur als Text (JSON), wie im Companion: Anweisung kopieren, Antwort einfügen, Figur kopieren. */
 const EINMAL = { de: '\n\nWICHTIG: Der Nutzer beschreibt gleich in einer Nachricht, was er will. Antworte darauf sofort mit genau einem JSON-Codeblock im Format oben. Keine Rückfragen, keine Begrüßung, kein Text davor oder danach.', en: '\n\nIMPORTANT: The user describes what they want in one message. Answer right away with exactly one JSON code block in the format above. No questions, no greeting, no text before or after.' };
-const modellBlock = () => '<div class="sz-modellblock"><h3 class="caps">' + t('mitModell') + '</h3><small class="help">' + t('mitModellH') + '</small><textarea id="sz-beschr" class="sz-auto" rows="3" placeholder="' + esc(t('beschrPlatz')) + '"></textarea>' +
+const modellBlock = () => '<div class="sz-modellblock"><h3 class="caps">' + t('mitModell') + '</h3><small class="help">' + t('mitModellH') + '</small>' + wegWahl() + '<textarea id="sz-beschr" class="sz-auto" rows="3" placeholder="' + esc(t('beschrPlatz')) + '"></textarea>' +
     '<div class="sz-reihe"><button class="pill sz-klein sz-ok" type="button" id="sz-modell-los">' + t('mitModellKnopf') + '</button><button class="pill sz-klein" type="button" id="sz-modell-halt" hidden>' + t('abbrechen') + '</button></div><small class="help" id="sz-modell-stand" role="status"></small></div><hr class="sz-trenn"><h3 class="caps">' + t('perKopie') + '</h3>';
+const wegWahl = () => { const e = M.lesen().einstellungen; if (e.weg === 'lokal') setTimeout(lokalModelle, 0); return '<div class="sz-reihe sz-weg"><select id="sz-weg" aria-label="' + esc(t('wegWahl')) + '"><option value="cloud"' + (e.weg === 'lokal' ? '' : ' selected') + '>' + t('wegCloud') + '</option><option value="lokal"' + (e.weg === 'lokal' ? ' selected' : '') + '>' + t('wegLokal') + '</option></select><select id="sz-lokalmodell" aria-label="' + esc(t('wegLokalModell')) + '"' + (e.weg === 'lokal' ? '' : ' hidden') + '><option value="' + esc(e.lokalModell || '') + '">' + esc(e.lokalModell || t('wegLaden')) + '</option></select></div>' + (e.weg === 'lokal' ? '' : '<small class="help" id="sz-cloudmodell">' + t('cloudModell', { m: esc(M.teileModell(M.modellVon(M.lesen(), 'erzaehler')).model || t('wegKein')) }) + '</small>'); };
+/* Modelle der lokalen Engine holen und in die Auswahl setzen; Fehler stehen im Status */
+async function lokalModelle() {
+    const sel = $('sz-lokalmodell'), stand = $('sz-modell-stand'); if (!sel) return;
+    try {
+        const liste = await P.models('litert'), aktuell = M.lesen().einstellungen.lokalModell || '';
+        if (!liste.length) { stand.textContent = t('lokalLeer'); return; }
+        sel.innerHTML = liste.map((m) => '<option value="' + esc(m) + '"' + (m === aktuell ? ' selected' : '') + '>' + esc(m) + '</option>').join('');
+        if (!liste.includes(aktuell)) await M.aendern((d) => { d.einstellungen.lokalModell = liste[0]; });
+    } catch (e) { stand.textContent = t('f_lokal'); }
+}
 let modellLauf = null;
 async function modellAusfuellen() {
     const wunsch = $('sz-beschr').value.trim(), stand = $('sz-modell-stand'), los = $('sz-modell-los'), halt = $('sz-modell-halt'), o = ort(), d = M.lesen(), lang = Heinz.lang === 'de' ? 'de' : 'en';
     if (!wunsch) { stand.textContent = t('beschrFehlt'); return; }
-    const anw = o.seite === 'szene' ? S.anweisung(d, ziel(d), lang) : o.seite === 'stuecke' ? K.anweisung(d, lang) : V.ANWEISUNG[lang] || V.ANWEISUNG.en;
-    const messages = [{ role: 'system', content: anw + EINMAL[lang] }, { role: 'user', content: wunsch }];
+    const lokal = d.einstellungen.weg === 'lokal', anw = o.seite === 'szene' ? S.anweisung(d, ziel(d), lang) : o.seite === 'stuecke' ? K.anweisung(d, lang) : V.ANWEISUNG[lang] || V.ANWEISUNG.en;
+    const figur = o.seite !== 'szene' && o.seite !== 'stuecke';
     modellLauf = new AbortController(); los.disabled = true; halt.hidden = false; stand.textContent = t('mitModellLaeuft');
+    const zeigen = (text) => { $('sz-json').value = text; neuerText(); };
     try {
-        const text = await Gr.anModell(messages, modellLauf.signal);
-        $('sz-json').value = text.trim(); neuerText();
-        stand.textContent = t(V.json(text) ? 'mitModellFertig' : 'mitModellKaputt');
+        if (!lokal) {
+            const text = await Gr.anModell([{ role: 'system', content: anw + EINMAL[lang] }, { role: 'user', content: wunsch }], modellLauf.signal);
+            zeigen(text.trim()); stand.textContent = t(V.json(text) ? 'mitModellFertig' : 'mitModellKaputt');
+        } else {
+            const model = d.einstellungen.lokalModell; if (!model) throw Object.assign(new Error('modell'), { art: 'modell' });
+            const frage = async (messages) => { let text = ''; await P.chat('litert', { model, messages, signal: modellLauf.signal, options: { temperature: 0.6 }, onDelta: (x) => { text += x; } }); return text; };
+            if (!figur) {
+                const text = await frage([{ role: 'system', content: anw + EINMAL[lang] }, { role: 'user', content: wunsch }]);
+                zeigen(text.trim()); stand.textContent = t(V.json(text) ? 'mitModellFertig' : 'mitModellKaputt');
+            } else {
+                const gesamt = {}, fehlt = [];
+                for (let i = 0; i < Lo.SCHRITT_ANZAHL; i++) {
+                    stand.textContent = t('lokalSchritt', { i: i + 1, n: Lo.SCHRITT_ANZAHL });
+                    const text = await frage(Lo.schritt(i, wunsch, lang, gesamt));
+                    if (Lo.einfuegen(i, text, gesamt)) zeigen(JSON.stringify(gesamt, null, 1)); else fehlt.push(i + 1);
+                }
+                stand.textContent = fehlt.length ? t('lokalTeil', { s: fehlt.join(', ') }) : t('mitModellFertig');
+            }
+        }
         $('sz-json').scrollIntoView({ block: 'nearest' });
-    } catch (e) { stand.textContent = e.name === 'AbortError' ? t('mitModellAbbruch') : Gr.fehlerText(e); }
+    } catch (e) { stand.textContent = e.name === 'AbortError' ? t('mitModellAbbruch') : e.art ? Gr.fehlerText(e) : t('f_lokal'); }
     modellLauf = null; los.disabled = false; halt.hidden = true;
 }
 const alsText = (modus) => modellBlock() + '<small class="help">' + t(modus === 'stueck' ? 'stueckKiH' : modus ? 'aussenH' : 'einfH') + '</small><div class="sz-reihe"><button class="pill sz-klein" type="button" id="sz-anweisung">' + t('einfKopie') + '</button>' + (modus ? '' : ' <button class="pill sz-klein" type="button" id="sz-ausgeben">' + t('ausKopie') + '</button>') + '</div>' +
@@ -285,6 +314,8 @@ $('sz-exblatt').addEventListener('click', klickAlle);
 async function feld(e) {
     const el = e.target, pfad = el.dataset.pfad;
     if (el.id === 'sz-json') return neuerText();
+    if (el.id === 'sz-weg') { await M.aendern((d) => { d.einstellungen.weg = el.value === 'lokal' ? 'lokal' : 'cloud'; }); $('sz-lokalmodell').hidden = el.value !== 'lokal'; if ($('sz-cloudmodell')) $('sz-cloudmodell').hidden = el.value === 'lokal'; $('sz-modell-stand').textContent = ''; if (el.value === 'lokal') lokalModelle(); return; }
+    if (el.id === 'sz-lokalmodell') return M.aendern((d) => { d.einstellungen.lokalModell = el.value; });
     if (el.id === 'sz-filter') { if (await schreiben((d) => { d.einstellungen.stueck = el.value; })) nachziehen(); return; }
     if (Gr.eingabe(el)) return;
     if (await Es.eingabe(el)) return;

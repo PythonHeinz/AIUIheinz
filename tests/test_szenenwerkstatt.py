@@ -130,6 +130,38 @@ class SzenenwerkstattTests(unittest.TestCase):
         self.assertEqual(self.pg.input_value('#sz-json'), 'das ist kein json')
         self.pg.click('#sz-anweisung')      # der Kopier-Weg bleibt
 
+    def test_character_is_filled_by_a_local_litert_model_in_four_steps(self):
+        antworten = [json.dumps({'name': 'Mara', 'unterzeile': 'Lotsin', 'gruppe': 'held', 'geschlecht': 'w', 'felder': {'kern': 'Ruhige Lotsin.', 'vorgeschichte': 'Aufgewachsen am Hafen.'}}),
+                     json.dumps({'felder': {'wesen': 'Gelassen.', 'sprechweise': 'Knapp.'}}),
+                     'kein json hier',
+                     json.dumps({'zurueck': 2, 'frech': 4, 'albern': 9, 'eigen': 3, 'schmollen': 1, 'laenge': 2, 'dialekt': 5})]
+        anfragen = []
+        def litert(route):
+            if route.request.method == 'OPTIONS':
+                return route.fulfill(status=204, headers={'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*'})
+            kopf = {'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*'}
+            if route.request.url.endswith('/models'):
+                return route.fulfill(status=200, headers=kopf, content_type='application/json', body=json.dumps({'data': [{'id': 'gemma-test'}]}))
+            anfragen.append(route.request.post_data_json)
+            text = antworten[min(len(anfragen), len(antworten)) - 1]
+            body = 'data: ' + json.dumps({'choices': [{'delta': {'content': text}}]}) + '\n\ndata: [DONE]\n\n'
+            route.fulfill(status=200, headers=kopf, content_type='text/event-stream', body=body)
+        self.ctx.route('**/127.0.0.1:9379/**', litert)
+        self.auf(); self.neue_figur()
+        self.pg.click('#sz-jsonauf'); self.pg.select_option('#sz-weg', 'lokal')
+        self.pg.wait_for_function("() => document.getElementById('sz-lokalmodell').value === 'gemma-test'")
+        self.pg.fill('#sz-beschr', 'Eine Lotsin am Hafen'); self.pg.click('#sz-modell-los')
+        self.pg.wait_for_selector('#sz-modell-stand:has-text("Steps 3")')
+        self.assertEqual(len(anfragen), 4); self.assertEqual(anfragen[0]['model'], 'gemma-test')
+        self.assertIn('Mara', anfragen[1]['messages'][0]['content'])      # Name und Kern gehen als Hintergrund mit
+        j = json.loads(self.pg.input_value('#sz-json'))
+        self.assertEqual(j['name'], 'Mara'); self.assertEqual(j['felder']['wesen'], 'Gelassen.'); self.assertEqual(j['felder']['kern'], 'Ruhige Lotsin.')
+        self.assertEqual(j['regler']['frech']['stufe'], 4); self.assertNotIn('saetze', j['regler']['frech'])
+        self.pg.click('#sz-uebernehmen'); self.pg.click('#sz-uebernehmen'); self.pg.wait_for_selector('#sz-einf-stand:has-text("applied")')
+        f = [x for x in self.daten()['figuren'] if x['name'] == 'Mara'][0]
+        self.assertEqual(f['felder']['wesen'], 'Gelassen.'); self.assertEqual([r['stufe'] for r in f['regler'] if r['key'] == 'frech'], [4])
+        self.assertTrue(all(len(r['saetze']) == 5 for r in f['regler']))
+
     def test_character_as_json_is_pasted_and_copied_like_in_the_companion(self):
         self.ctx.grant_permissions(['clipboard-read', 'clipboard-write'])
         self.auf(); self.neue_figur(); self.pg.click('#sz-jsonauf')

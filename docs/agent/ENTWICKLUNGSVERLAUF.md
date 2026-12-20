@@ -2847,3 +2847,9 @@ Nachtrag 16.12.2026 (Handytest Bild 3): Der Prompt steht nicht mehr unter dem Bi
 - **Fehler:** Ohne Online/Schlüssel/Modell kommt die bekannte Meldung `f_<art>`; ungültiges JSON bleibt als Text zum Korrigieren stehen. Abbrechen möglich.
 - **Test:** `test_piece_and_character_are_filled_by_the_model_as_a_draft_and_copy_way_stays` (simuliert, OpenRouter-Route). Handbuch C41.
 - **Offen:** lokaler Weg (Ollama/LiteRT) in Schritten; Gruppen-/Folgen-Weg als Modellfüllung.
+
+## 2026-12-20 – AIUIheinz-Szenenwerkstatt: „Mit Modell ausfüllen“ lokal (LiteRT-LM)
+- **Neu:** Im selben Blatt Wegwahl „Cloud / Auf diesem Gerät (LiteRT-LM)“ (`#sz-weg`, `#sz-lokalmodell`, gespeichert in `einstellungen.weg` und `einstellungen.lokalModell`); Modellliste per `P.models('litert')`. Cloud zeigt das verwendete Erzählermodell an. Ollama bewusst nicht angebunden.
+- **Lokal:** `mod/lokal.js`: Figur in vier Schritten (Kern, Wesen, Wissen/Personen, Regler-Stufen), Teile werden zu einem JSON gesetzt, Name und Kern gehen den Folgeschritten als Hintergrund mit; Regler-Sätze bleiben die Vorgaben. Szene und Stück: eine Anfrage mit der vorhandenen Anweisung. Fehlgeschlagene Schritte werden gemeldet, der Rest bleibt im Entwurf.
+- **Test:** `test_character_is_filled_by_a_local_litert_model_in_four_steps` (simuliert, Route 127.0.0.1:9379). Nicht auf dem Gerät mit einem echten Gemma getestet.
+- **Offen:** Qualität kleiner Modelle am Handy messen; Companions soll denselben Weg bekommen (anderer Strang).
