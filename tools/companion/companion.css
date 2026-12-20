@@ -250,3 +250,7 @@ a.cp-ak { text-decoration: none; }
 #ad-leiste .cp-taste { flex: 0 0 calc((100% - 35px) / 5); }   /* feste Breite: fünf Tasten füllen die Leiste, bei mehr scrollt sie */
 #ad-leiste.mehr::after { content: ""; position: absolute; right: 8px; top: 50%; width: 26px; height: 46px; margin-top: -29px; border-radius: 0 14px 14px 0; pointer-events: none;
   background: var(--house) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23999' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 6l6 6-6 6M12 6l6 6-6 6'/%3E%3C/svg%3E") center / 18px 18px no-repeat; box-shadow: -8px 0 8px var(--house); }
+
+.cp-reihe2 { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0; }
+.cp-reihe2 select { flex: 1 1 140px; min-width: 0; }
+.cp-trenn { border: 0; border-top: 1px solid var(--house-edge); margin: 12px 0; }

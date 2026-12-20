@@ -4,6 +4,8 @@
 import { t } from './i18n.js';
 import * as M from '../mod/daten.js';
 import * as V from '../mod/vorlage.js';
+import * as LO from '../mod/lokal.js';
+import { senden } from '../mod/senden.js';
 import * as S from '../mod/sicherung.js';
 import * as AX from '../mod/austausch.js';
 import * as A from '../../../lib/shared/austausch.js';
@@ -94,7 +96,7 @@ function temperaturRegler(c) {
 const SEITEN = {
     tPers: (c) => (c.id === M.ICH ? '<div class="notice"><span>' + t('ichH') + '</span></div>' : '') +
         mkarte(t('cPerson'), zeile(c, 'name', t('name')) + wahl(c, 'sprache', t('spracheL'), [['native', t('spNative')], ['de', 'Deutsch'], ['en', 'English']])) +
-        mkarte(t('einf'), '<button class="pill cp-klein" type="button" id="ad-anweisung">' + t('einfKopie') + '</button> <button class="pill cp-klein" type="button" id="ad-smart">' + t('einfSmart') + '</button> <button class="pill cp-klein" type="button" id="ad-ausgeben">' + t('ausKopie') + '</button> <button class="pill cp-klein" type="button" id="ad-ausgeben-kurz">' + t('ausKurz') + '</button><textarea class="inp cp-satz" rows="3" id="ad-json" aria-label="' + t('einfFeld') + '" placeholder="' + t('einfFeld') + '"></textarea><button class="pill cp-klein" type="button" id="ad-ablage">' + t('einfAblage') + '</button> <button class="pill cp-klein" type="button" id="ad-uebernehmen">' + t('einfOk') + '</button><small class="help" id="ad-einf-stand"></small>', info(t('einfH'))) +
+        mkarte(t('einf'), modellBlock(c) + '<button class="pill cp-klein" type="button" id="ad-anweisung">' + t('einfKopie') + '</button> <button class="pill cp-klein" type="button" id="ad-smart">' + t('einfSmart') + '</button> <button class="pill cp-klein" type="button" id="ad-ausgeben">' + t('ausKopie') + '</button> <button class="pill cp-klein" type="button" id="ad-ausgeben-kurz">' + t('ausKurz') + '</button><textarea class="inp cp-satz" rows="3" id="ad-json" aria-label="' + t('einfFeld') + '" placeholder="' + t('einfFeld') + '"></textarea><button class="pill cp-klein" type="button" id="ad-ablage">' + t('einfAblage') + '</button> <button class="pill cp-klein" type="button" id="ad-uebernehmen">' + t('einfOk') + '</button><small class="help" id="ad-einf-stand"></small>', info(t('einfH'))) +
         mkarte(t('tPers'), M.PERSOENLICHKEIT.map((k) => (k === 'stopp' ? zeile : feld)(c, 'felder.' + k, t(k), t(k + 'H'))).join('')),
     tLeben: (c) => '<h3 class="caps">' + t('wochenplan') + '</h3><small class="help">' + t('wochenplanH') + '</small>' + M.TAGE.map((d) => feld(c, 'woche.' + d, t('tag_' + d))).join('') + feld(c, 'wochenplan', t('immerPlan')) + '<h3 class="caps">' + t('boegen') + '</h3><small class="help">' + t('boegenH') + '</small>' +
         c.boegen.map((b, i) => karte(zeile(c, 'boegen.' + i + '.titel', t('titel')) + feld(c, 'boegen.' + i + '.stand', t('stand')) + feld(c, 'boegen.' + i + '.weiter', t('weiter')), 'boegen', i)).join('') + plus('boegen', t('bogenNeu')),
@@ -152,6 +154,56 @@ function standardBlock(c) {
     const st = M.lesen().standard;
     return mkarte(t('stdTitel'), (st && st.modell ? '<p class="help">' + esc(t('stdAktuell')) + ' <b>' + esc(st.modell) + '</b> · ' + esc(t(st.zdr === false ? 'ohneZdrKurz' : 'zdrAnK')) + (st.bild ? ' · ' + esc(t('stdBild')) + ' <b>' + esc(st.bild.modell) + '</b>' : '') + '</p>' : '') +
         '<button type="button" class="pill" id="ad-std-setzen"' + (c.modell ? '' : ' disabled') + '>' + esc(t('stdSetzen')) + '</button>' + (st && st.modell ? ' <button type="button" class="pill" id="ad-std-weg">' + esc(t('stdWeg')) + '</button>' : ''), info(esc(t('stdH'))));
+}
+/* „Mit Modell ausfüllen“ wie in der Szenenwerkstatt: Cloud mit dem Standardmodell (Admin-Board, „Standard für neue Personen“, sonst das Modell der Person)
+ * oder ein lokales LiteRT-LM-Modell. Das Ergebnis landet als Entwurf im Einfügefeld und wird erst mit „Übernehmen“ gespeichert. */
+const cloudModell = (d, c) => { const st = d.standard; return st && st.modell ? { modell: st.modell, zdr: st.zdr !== false } : { modell: c.modell || '', zdr: c.zdr !== false }; };
+const modellBlock = (c) => {
+    const d = M.lesen(), lokal = d.modellWeg === 'lokal', cm = cloudModell(d, c);
+    if (lokal) setTimeout(lokalModelle, 0);
+    return '<h4 class="caps">' + t('mitModell') + '</h4><small class="help">' + t('mitModellH') + '</small><div class="cp-reihe2"><select class="inp" id="ad-weg" aria-label="' + esc(t('wegWahl')) + '"><option value="cloud"' + (lokal ? '' : ' selected') + '>' + t('wegCloud') + '</option><option value="lokal"' + (lokal ? ' selected' : '') + '>' + t('wegLokal') + '</option></select>' +
+        '<select class="inp" id="ad-lokalmodell" aria-label="' + esc(t('wegLokalModell')) + '"' + (lokal ? '' : ' hidden') + '><option value="' + esc(d.lokalModell || '') + '">' + esc(d.lokalModell || t('wegLaden')) + '</option></select></div>' +
+        '<small class="help" id="ad-cloudmodell"' + (lokal ? ' hidden' : '') + '>' + t('cloudModell', { m: esc(cm.modell || t('wegKein')), z: cm.zdr ? 'ZDR' : '' }) + '</small>' +
+        '<textarea class="inp cp-satz" rows="3" id="ad-beschr" aria-label="' + esc(t('beschrPlatz')) + '" placeholder="' + esc(t('beschrPlatz')) + '"></textarea>' +
+        '<button class="pill cp-klein" type="button" id="ad-modell-los">' + t('mitModellKnopf') + '</button> <button class="pill cp-klein" type="button" id="ad-modell-halt" hidden>' + t('abbrechen') + '</button><small class="help" id="ad-modell-stand" role="status"></small><hr class="cp-trenn"><h4 class="caps">' + t('perKopie') + '</h4>';
+};
+async function lokalModelle() {
+    const sel = $('ad-lokalmodell'), stand = $('ad-modell-stand'); if (!sel) return;
+    try {
+        const liste = await P.models('litert'), aktuell = M.lesen().lokalModell || '';
+        if (!liste.length) { stand.textContent = t('lokalLeer'); return; }
+        sel.innerHTML = liste.map((m) => '<option value="' + esc(m) + '"' + (m === aktuell ? ' selected' : '') + '>' + esc(m) + '</option>').join('');
+        if (!liste.includes(aktuell)) await M.aendern((d) => { d.lokalModell = liste[0]; });
+    } catch (e) { stand.textContent = t('eLokal'); }
+}
+const MODELL_FEHLER = { zdr: 'ohneZdr', online: 'eOnline', key: 'eKey', modell: 'eModell', leer: 'eLeer', netz: 'eNetz', dienst: 'eDienst' };
+let modellLauf = null;
+async function modellAusfuellen() {
+    const wunsch = $('ad-beschr').value.trim(), stand = $('ad-modell-stand'), los = $('ad-modell-los'), halt = $('ad-modell-halt'), d = M.lesen(), lang = Heinz.lang === 'de' ? 'de' : 'en';
+    if (!wunsch) { stand.textContent = t('beschrFehlt'); return; }
+    const zeigen = (text) => { $('ad-json').value = text; neuerText(); };
+    modellLauf = new AbortController(); los.disabled = true; halt.hidden = false; stand.textContent = t('mitModellLaeuft');
+    try {
+        if (d.modellWeg !== 'lokal') {
+            const cm = cloudModell(d, person());
+            if (!cm.modell) throw Object.assign(new Error('modell'), { art: 'modell' });
+            const teil = cm.zdr ? { model: cm.modell, provider: { zdr: true } } : { model: cm.modell };
+            const r = await senden(P, teil, [{ role: 'system', content: V.ANWEISUNG + LO.EINMAL[lang] }, { role: 'user', content: wunsch }], () => {}, modellLauf.signal);
+            zeigen(r.text.trim()); stand.textContent = t(V.json(r.text) ? 'mitModellFertig' : 'mitModellKaputt');
+        } else {
+            const model = d.lokalModell; if (!model) throw Object.assign(new Error('modell'), { art: 'modell' });
+            const frage = async (messages) => { let text = ''; await P.chat('litert', { model, messages, signal: modellLauf.signal, options: { temperature: 0.6 }, onDelta: (x) => { text += x; } }); return text; };
+            const gesamt = {}, fehlt = [];
+            for (let i = 0; i < LO.SCHRITT_ANZAHL; i++) {
+                stand.textContent = t('lokalSchritt', { i: i + 1, n: LO.SCHRITT_ANZAHL });
+                const text = await frage(LO.schritt(i, wunsch, lang, gesamt));
+                if (LO.einfuegen(i, text, gesamt)) zeigen(JSON.stringify(gesamt, null, 1)); else fehlt.push(i + 1);
+            }
+            stand.textContent = fehlt.length ? t('lokalTeil', { s: fehlt.join(', ') }) : t('mitModellFertig');
+        }
+        $('ad-json').scrollIntoView({ block: 'nearest' });
+    } catch (e) { stand.textContent = e.name === 'AbortError' ? t('mitModellAbbruch') : e.art && MODELL_FEHLER[e.art] ? t(MODELL_FEHLER[e.art], { e: e.message }) : t('eLokal'); }
+    modellLauf = null; los.disabled = false; halt.hidden = true;
 }
 const AK_UP = '<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg>';
 const akSym = (sy) => '<svg class="i"><use href="/lib/icons.svg#i-' + sy + '"/></svg>';
@@ -350,6 +402,8 @@ document.querySelector('.cp').addEventListener('click', async (e) => {
         await M.verlaufSetzen(s.figur.id, s.verlauf);
         id = s.figur.id; history.replaceState(null, '', '#' + id); male(); $('ad-stand').textContent = t('sichFertig');
     }
+    else if (b.id === 'ad-modell-los') await modellAusfuellen();
+    else if (b.id === 'ad-modell-halt') { if (modellLauf) modellLauf.abort(); }
     else if (b.id === 'ad-ablage') {
         try { $('ad-json').value = await navigator.clipboard.readText(); neuerText(); }
         catch (er) { $('ad-einf-stand').textContent = t('einfKeinZugriff'); }
@@ -397,6 +451,9 @@ $('ad-inhalt').addEventListener('input', (e) => {
 const speichern = async (e) => {
     const el = e.target, pfad = el.dataset.pfad;
     if (el.id === 'ad-json') return neuerText();
+    if (el.id === 'ad-beschr') return;
+    if (el.id === 'ad-weg') { await M.aendern((d) => { d.modellWeg = el.value === 'lokal' ? 'lokal' : 'cloud'; }); $('ad-lokalmodell').hidden = el.value !== 'lokal'; $('ad-cloudmodell').hidden = el.value === 'lokal'; $('ad-modell-stand').textContent = ''; if (el.value === 'lokal') lokalModelle(); return; }
+    if (el.id === 'ad-lokalmodell') { await M.aendern((d) => { d.lokalModell = el.value; }); return; }
     if (!pfad) return;
     const wert = el.type === 'checkbox' ? el.checked : el.type === 'range' ? Number(el.value) : el.value;
     if (pfad === 'imChat' && wert && M.belegt(M.lesen()) >= M.MAX_IM_CHAT) { el.checked = false; $('ad-voll').textContent = t('imChatVoll'); return; }

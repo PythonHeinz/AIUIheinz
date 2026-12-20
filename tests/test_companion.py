@@ -332,7 +332,7 @@ class CompanionPageTests(unittest.TestCase):
     def test_texts_are_read_cards_with_save_and_cancel(self):
         ctx, pg = self.page('/tools/companion/admin.html#figur1')
         pg.wait_for_selector('.cp-lese')
-        self.assertEqual(pg.locator('#ad-inhalt textarea:not(#ad-json), #ad-inhalt input.inp').count(), 0)
+        self.assertEqual(pg.locator('#ad-inhalt textarea:not(#ad-json):not(#ad-beschr), #ad-inhalt input.inp').count(), 0)
         self.edit(pg, 'felder.kern', 'Alt')
         pg.click('[data-edit="felder.kern"]'); pg.fill('#ad-ed-text', 'Neu'); pg.click('#ad-ed-ab')
         self.assertTrue(pg.is_visible('#ad-editor'), 'changes are only discarded on the second tap')
@@ -690,6 +690,72 @@ class CompanionPageTests(unittest.TestCase):
         self.assertNotIn('temperature', pg.evaluate(anfrage))
         werte = pg.evaluate("async()=>{const m=await import('/tools/companion/mod/daten.js'); return ['', '0', '2', '2.5', '-1', 'warm'].map(m.temperatur)}")
         self.assertEqual(werte, [None, 0, 2, None, None, None])
+        self.check(ctx)
+
+    def test_person_is_filled_by_the_default_cloud_model_as_a_draft(self):
+        import json
+        ctx, pg = self.page('/tools/companion/admin.html#figur1')
+        pg.wait_for_selector('#ad-json')
+        anfragen = []
+        def fake(route):
+            anfragen.append(json.loads(route.request.post_data))
+            text = 'Hier:\n```json\n{"name":"Fährmann","felder":{"kern":"Pensionierter Kapitän."},"regler":{"frech":{"stufe":4,"saetze":["","","","",""]}}}\n```'
+            sse = 'data: ' + json.dumps({'provider': 'Anbieter-X', 'choices': [{'delta': {'content': text}}]}) + '\n\ndata: [DONE]\n\n'
+            route.fulfill(status=200, body=sse, content_type='text/event-stream', headers={'Access-Control-Allow-Origin': '*'})
+        pg.route('https://openrouter.ai/**', fake)
+        pg.evaluate("""async () => { const m = await import('/tools/companion/mod/daten.js');
+            localStorage.setItem('heinz_online', 'true'); localStorage.setItem('heinz_keys', JSON.stringify({ openrouter: 'test-key' }));
+            await m.aendern((d) => { d.standard = { modell: 'std/modell', zdr: true }; }); }""")
+        pg.reload(); pg.wait_for_selector('#ad-modell-los')
+        self.assertIn('std/modell', pg.inner_text('#ad-cloudmodell'))
+        pg.click('#ad-modell-los'); self.assertIn('Describe the person first', pg.inner_text('#ad-modell-stand'))
+        pg.fill('#ad-beschr', 'Ein pensionierter Fährkapitän'); pg.click('#ad-modell-los')
+        pg.wait_for_selector('#ad-modell-stand:has-text("Draft below")')
+        self.assertEqual(len(anfragen), 1); self.assertEqual(anfragen[0]['model'], 'std/modell'); self.assertEqual(anfragen[0]['provider'], {'zdr': True})
+        self.assertIn('Du hilfst mir', anfragen[0]['messages'][0]['content']); self.assertEqual(anfragen[0]['messages'][1]['content'], 'Ein pensionierter Fährkapitän')
+        self.assertIn('Fährmann', pg.input_value('#ad-json'))
+        vorher = pg.evaluate("async () => (await import('/tools/companion/mod/daten.js')).lesen().liste.find(x => x.id === 'figur1').name")
+        self.assertNotEqual(vorher, 'Fährmann')      # nur ein Entwurf, nichts gespeichert
+        pg.click('#ad-uebernehmen'); pg.click('#ad-uebernehmen'); pg.wait_for_function("document.querySelector('#ad-stand').textContent === 'Applied.'")
+        c = pg.evaluate("async () => (await import('/tools/companion/mod/daten.js')).lesen().liste.find(x => x.id === 'figur1')")
+        self.assertEqual((c['name'], c['felder']['kern'], [r['stufe'] for r in c['regler'] if r['key'] == 'frech']), ('Fährmann', 'Pensionierter Kapitän.', [4]))
+        self.assertEqual(c['modell'], '')      # das Standardmodell wird nicht still zum Modell der Person
+        self.assertEqual(self.outside, [])
+        self.check(ctx)
+
+    def test_person_is_filled_by_a_local_litert_model_in_four_steps(self):
+        import json
+        ctx, pg = self.page('/tools/companion/admin.html#figur1')
+        pg.wait_for_selector('#ad-json')
+        antworten = [json.dumps({'name': 'Mara', 'sprache': 'de', 'felder': {'kern': 'Ruhige Lotsin.', 'vorgeschichte': 'Aufgewachsen am Hafen.'}}),
+                     json.dumps({'felder': {'wesen': 'Gelassen.', 'sprechweise': 'Knapp.'}}),
+                     'kein json hier',
+                     json.dumps({'zurueck': 2, 'frech': 4, 'albern': 9, 'emojis': 1, 'dialekt': 5})]
+        anfragen = []
+        kopf = {'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*'}
+        def litert(route):
+            if route.request.method == 'OPTIONS':
+                return route.fulfill(status=204, headers=kopf)
+            if route.request.url.endswith('/models'):
+                return route.fulfill(status=200, headers=kopf, content_type='application/json', body=json.dumps({'data': [{'id': 'gemma-test'}]}))
+            anfragen.append(route.request.post_data_json)
+            text = antworten[min(len(anfragen), len(antworten)) - 1]
+            route.fulfill(status=200, headers=kopf, content_type='text/event-stream', body='data: ' + json.dumps({'choices': [{'delta': {'content': text}}]}) + '\n\ndata: [DONE]\n\n')
+        self.ctx_route = pg.route('**/127.0.0.1:9379/**', litert)
+        pg.select_option('#ad-weg', 'lokal')
+        pg.wait_for_function("() => document.getElementById('ad-lokalmodell').value === 'gemma-test'")
+        pg.fill('#ad-beschr', 'Eine Lotsin am Hafen'); pg.click('#ad-modell-los')
+        pg.wait_for_selector('#ad-modell-stand:has-text("Steps 3")')
+        self.assertEqual(len(anfragen), 4); self.assertEqual(anfragen[0]['model'], 'gemma-test')
+        self.assertIn('Mara', anfragen[1]['messages'][0]['content'])
+        j = json.loads(pg.input_value('#ad-json'))
+        self.assertEqual((j['name'], j['felder']['wesen'], j['felder']['kern']), ('Mara', 'Gelassen.', 'Ruhige Lotsin.'))
+        self.assertEqual((j['regler']['frech']['stufe'], j['regler']['emojis']['stufe']), (4, 1)); self.assertNotIn('albern', j['regler'])
+        pg.click('#ad-uebernehmen'); pg.click('#ad-uebernehmen'); pg.wait_for_function("document.querySelector('#ad-stand').textContent === 'Applied.'")
+        c = pg.evaluate("async () => (await import('/tools/companion/mod/daten.js')).lesen().liste.find(x => x.id === 'figur1')")
+        self.assertEqual((c['name'], c['felder']['wesen']), ('Mara', 'Gelassen.')); self.assertEqual([r['stufe'] for r in c['regler'] if r['key'] == 'frech'], [4])
+        self.assertTrue(all(len(r['saetze']) == 5 for r in c['regler']))
+        self.assertEqual(self.outside, [])
         self.check(ctx)
 
     def test_person_from_pasted_json(self):
@@ -1549,7 +1615,11 @@ class CompanionPageTests(unittest.TestCase):
     def test_admin_has_tab_grid_and_the_controls_sit_above_the_cards_on_every_tab(self):
         ctx, pg = self.page('/tools/companion/admin.html'); pg.wait_for_selector('.cp-taste')
         pg.click('#ad-leiste [data-id=figur1]'); pg.wait_for_function("(() => { const a = [...document.querySelectorAll('#ad-reiter button')]; return a.length === 8 && new Set(a.map(x => Math.round(x.getBoundingClientRect().top))).size === 2; })()")
-        ys = pg.eval_on_selector_all('#ad-reiter button', 'a => [...new Set(a.map(x => Math.round(x.getBoundingClientRect().top)))]')
+        ys = []
+        for _ in range(20):
+            ys = pg.eval_on_selector_all('#ad-reiter button', 'a => [...new Set(a.map(x => Math.round(x.getBoundingClientRect().top)))]')
+            if len(ys) == 2: break
+            pg.wait_for_timeout(150)
         self.assertEqual(len(ys), 2, ys)      # acht Reiter in zwei geordneten Zeilen
         for r in ('tPers', 'tVerh', 'tBild'):
             pg.click('[data-reiter=%s]' % r)
