@@ -200,3 +200,5 @@ Gelesen wurden die Dokumentationsseiten der Anbieter und je eine Drittseite. **N
 - EU: europeanpurpose.com/category/llm-api-providers, infrabase.ai/european
 - Preise offene Modelle und Batch: blogs.novita.ai/inference-api-providers-for-open-source-models, cloudzero.com/blog/llm-inference-providers
 - Lokal: developers.google.com/edge/litert-lm (Gemma 4, Model Management, Overview), huggingface.co/litert-community, apkmirror.com (Gallery 1.0.16), promptquorum.com/power-local-llm
+
+**CORS-Probe am Handy 21.12.2026:** `openrouter.ai/api/v1/models` HTTP 200 ohne Schlüssel; Google 403, Mistral 401, Groq 401 (erreichbar); `ollama.com/api/tags` blockiert. Die Fremdquellen für Aufgaben-Rangfolgen (Abschnitt J) sind damit noch nicht geprüft.

@@ -132,6 +132,21 @@ class KompassPageTests(unittest.TestCase):
         self.assertIn("Liste von Zeichenfolgen", t)
         self.assertIn("gespeicherte Konfigurationen".lower(), t.lower())
 
+    def test_openrouter_list_loads_without_key_only_when_online_is_allowed(self):
+        pg = self.br.new_page(viewport={"width": 426, "height": 803}); self.addCleanup(pg.close)
+        pg.route("**/localhost:11434/**", lambda r: r.fulfill(status=200, content_type="application/json", body=OLLAMA_TAGS))
+        pg.route("**/openrouter.ai/**", lambda r: r.fulfill(status=200, content_type="application/json", headers={"access-control-allow-origin": "*"},
+                 body='{"data":[{"id":"a/free-model:free","context_length":32000,"pricing":{"prompt":"0","completion":"0"},"architecture":{"input_modalities":["text"],"output_modalities":["text"]}},{"id":"b/paid","context_length":128000,"pricing":{"prompt":"0.000001","completion":"0.000003"}}]}'))
+        out = []; pg.on("request", lambda rq: out.append(rq.url))
+        pg.goto(self.srv.base + "/tools/modellkompass/index.html"); pg.wait_for_selector(".k-gh")
+        self.assertEqual([u for u in out if "openrouter" in u], [], "ohne Online erlauben keine Anfrage")
+        pg.evaluate("localStorage.setItem('heinz_online', 'true')"); pg.reload(); pg.wait_for_selector("#k-laden:not([disabled])")
+        pg.click("#k-laden")
+        pg.wait_for_selector('[data-grp="openrouter"]')
+        self.assertIn("2", pg.locator('[data-grp="openrouter"]').inner_text())
+        pg.click("#k-more")
+        self.assertEqual(pg.locator('[data-vm="openrouter"]').count(), 1)
+
     def test_own_notes_stay_local(self):
         pg = self.page()
         self.open_ollama(pg)

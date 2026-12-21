@@ -44,22 +44,32 @@ const GRENZE = 20;
 
 // ---------- Listen ----------
 function oFuer(p, id) { return { provider: p.id, baseUrl: p.baseUrl, format: p.format, model: id }; }
+function orFelder(r, id) {
+    const roh = {};
+    if (!r) return roh;
+    const pr = r.pricing || {}, num = (x) => (x === undefined || x === null || x === '' || Number(x) < 0 || isNaN(Number(x)) ? null : Number(x) * 1e6);
+    const a = num(pr.prompt), b = num(pr.completion);
+    if (a !== null && b !== null) roh.preis = { in: Math.round(a * 1e4) / 1e4, out: Math.round(b * 1e4) / 1e4 };
+    if (r.context_length) roh.ctx = r.context_length;
+    const ar = r.architecture || {};
+    if (Array.isArray(ar.input_modalities)) roh.in = ar.input_modalities;
+    if (Array.isArray(ar.output_modalities)) roh.out = ar.output_modalities;
+    if (Array.isArray(r.supported_parameters)) roh.denken = r.supported_parameters.indexOf('reasoning') >= 0 || r.supported_parameters.indexOf('include_reasoning') >= 0;
+    if (/:free$/.test(id)) roh.gratis = true;
+    if (r.expiration_date) roh.ablauf = true;
+    return roh;
+}
+// OpenRouter: Die Modellliste ist öffentlich (CORS-Probe am Handy 21.12.2026: HTTP 200 ohne Schlüssel). Ohne Schlüssel holt die Seite sie selbst, aber nur mit „Online erlauben“.
+async function openrouterOhneSchluessel(p) {
+    const r = await fetch(p.baseUrl + '/models');
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const d = await r.json();
+    return (d.data || []).filter((m) => m && m.id).map((m) => Object.assign({ v: p.id, id: m.id }, orFelder(m, m.id)));
+}
 function rohVon(p, id) {
     const roh = { v: p.id, id };
     if (p.id === 'openrouter') {
-        const r = PV.modelRecord(p.id, id);
-        if (r) {
-            const pr = r.pricing || {}, num = (x) => (x === undefined || x === null || x === '' || Number(x) < 0 || isNaN(Number(x)) ? null : Number(x) * 1e6);
-            const a = num(pr.prompt), b = num(pr.completion);
-            if (a !== null && b !== null) roh.preis = { in: Math.round(a * 1e4) / 1e4, out: Math.round(b * 1e4) / 1e4 };
-            if (r.context_length) roh.ctx = r.context_length;
-            const ar = r.architecture || {};
-            if (Array.isArray(ar.input_modalities)) roh.in = ar.input_modalities;
-            if (Array.isArray(ar.output_modalities)) roh.out = ar.output_modalities;
-            if (Array.isArray(r.supported_parameters)) roh.denken = r.supported_parameters.indexOf('reasoning') >= 0 || r.supported_parameters.indexOf('include_reasoning') >= 0;
-            if (/:free$/.test(id)) roh.gratis = true;
-            if (r.expiration_date) roh.ablauf = true;
-        }
+        Object.assign(roh, orFelder(PV.modelRecord(p.id, id), id));
     } else if (p.format === 'gemini' || String(p.baseUrl).indexOf('generativelanguage.googleapis.com') >= 0) {
         const m = PV.modelMeta(id);
         if (m) { if (m.inputTokenLimit) roh.ctx = m.inputTokenLimit; if (m.thinking !== null && m.thinking !== undefined) roh.denken = m.thinking; }
@@ -70,6 +80,14 @@ async function ladeEngine(p, onlineOk) {
     const spiegel = lies(KS.cache, {});
     const lokal = p.local || (!p.needsKey && !p.custom);
     const darf = lokal || (onlineOk && PV.getKey(p.id));
+    if (!darf && onlineOk && p.id === 'openrouter') {
+        try {
+            const roh = await openrouterOhneSchluessel(p);
+            const heute = new Date().toISOString().slice(0, 10);
+            spiegel[p.id] = { datum: heute, roh }; schreib(KS.cache, spiegel);
+            return { roh, datum: heute, quelle: 'live' };
+        } catch (e) { /* fällt auf die Kopie zurück */ }
+    }
     if (!darf) {
         const google = p.format === 'gemini' || String(p.baseUrl).indexOf('generativelanguage.googleapis.com') >= 0;
         if (spiegel[p.id]) return { roh: spiegel[p.id].roh, datum: spiegel[p.id].datum, quelle: 'kopie' };
