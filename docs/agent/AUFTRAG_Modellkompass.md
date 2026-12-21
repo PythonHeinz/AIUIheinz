@@ -49,6 +49,13 @@ Der Nutzer verliert bei Hunderten von Modellen (Text, Bild, später 3D) den Übe
 - Nur, wenn Schritt 0 brauchbare Quellen ergeben hat: Rangfolgen je Aufgabe als Fremdangabe mit Quelle und Datum, Aktualisierung bei Start der Seite (höchstens einmal je Tag, abschaltbar).
 - Eigene Tests als Datenquelle: Ergebnisse der Prüfreihen im Dashboard (Tempo, Trefferquote) mit Modellname anzeigen, wo vorhanden.
 
+## Ergänzung 21.12.2026 (Entwickler): Parameter-Hilfe und Request-JSON
+Der Kompass erklärt dem Nutzer, **was er selbst einstellen kann und was fest ist**, und dient zugleich als allgemeine Hilfe „welcher Wert steht wofür“.
+- **Abschnitt „Was du einstellen kannst“** am gewählten Modell: jeder Parameter und jeder Wert des **Request-JSON** (das vollständige JSON, das mit dem Prompt gesendet wird und das der Nutzer im Dashboard ansehen und überarbeiten kann; Begriff in `BEGRIFFE.md` aufnehmen). Je Eintrag: Name, was er bewirkt, Wertebereich, Vorgabe, **Zustand** (einstellbar, fest, ignoriert, Servereinstellung, vom Code gesetzt) und **Herkunft** (belegt, Drittquelle, vermutet).
+- **Allgemeine Hilfe:** eigene Ansicht „Werte erklärt“ (auch ohne gewähltes Modell) mit einer Kurzerklärung je Parameter, EN und DE, und dem Hinweis, wann sich eine Änderung lohnt. Texte nur aus `docs/SCHNITTSTELLEN.md` und `lib/capabilities.json` abgeleitet, mit Quelle; nichts aus dem Gedächtnis ergänzen (Regel 5).
+- **Datenbasis:** `lib/capabilities.json` (`parameters`, Zustand je Engine und Modell) über `tools/models/blatt.js`, nichts doppelt bauen. Felder des Request-JSON, die dort fehlen (z. B. Custom Overrides), **zuerst im Dashboard-Code lesen** (nur lesen, nichts ändern) und dem Entwickler als Lücke melden.
+- **Zeitpunkt:** Schritt 0 um das Erfassen der Request-JSON-Felder erweitert; gebaut wird erst nach Freigabe des Entwicklers.
+
 ## Nicht in diesem Auftrag
 Zentrale Nutzerbewertungen, Konto oder Server des Entwicklers, Modelle laden oder installieren (bleibt im Modellmanager), eigene Gesamtnote, Hilfe beim Umgehen von Inhaltsfiltern, 3D-Modelle (Datenfelder offen halten, aber nicht bauen).
 
