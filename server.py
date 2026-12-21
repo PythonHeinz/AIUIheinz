@@ -498,6 +498,13 @@ def austausch_put(fach, werkzeug, data):
 ENGINE_UP = {"ollama": "http://127.0.0.1:11434", "litert": "http://127.0.0.1:9379"}
 ENGINE_PREFIX = {"ollama": "/api/", "litert": "/v1/"}
 ENGINE_PATH = re.compile(r"^/engine/(ollama|litert)(/[^?#]*)(\?.*)?$")
+# ---------- relay to cloud providers that refuse browser access (CORS) (21.12.2026, AIUIheinz-Modelle) ----------
+# The page calls /relay/<name>/... on its own server, which forwards to ONE fixed host per name (no open relay). The key travels only inside the
+# request (Authorization) and is never stored or logged here. Wall "Allow online": the page declares it with X-Heinz-Online: 1; only the device itself may use it.
+RELAY_UP = {"wavespeed-llm": "https://llm.wavespeed.ai/v1", "wavespeed-api": "https://api.wavespeed.ai/api/v3"}
+if os.environ.get("HEINZ_RELAY_TEST_UP"):   # tests only: every name points to a fake provider on this machine
+    RELAY_UP = {k: os.environ["HEINZ_RELAY_TEST_UP"] for k in RELAY_UP}
+RELAY_PATH = re.compile(r"^/relay/(wavespeed-llm|wavespeed-api)(/[A-Za-z0-9_./:~%-]*)?(\?[^#]*)?$")
 SHARE = {"on": False, "open": False}
 ENGINES_VIA = {"via": False}   # True: this server was started with --engines-from (models of another device, e.g. the phone); pages then use /engine/... even at localhost
 _clients = {}            # ip -> {first, last, active, requests}; active = answers being generated right now (POST requests in flight)
@@ -726,6 +733,61 @@ class Handler(SimpleHTTPRequestHandler):
             if track:
                 share_end(ip)
 
+    def _relay(self):
+        m = RELAY_PATH.match(self.path)
+        if not m or ".." in (m.group(2) or ""):
+            return self._json(404, {"error": "unknown endpoint"})
+        if self.headers.get("X-Heinz") != "1" or self.headers.get("X-Heinz-Online") != "1":
+            return self._json(403, {"error": "relay needs Allow online", "kind": "online"})
+        origin = self.headers.get("Origin")
+        if origin and urlparse(origin).netloc != self.headers.get("Host", ""):
+            return self._json(403, {"error": "foreign origin"})
+        if not self._own_client():
+            return self._json(403, {"error": "only the device itself may use the relay"})
+        method = self.command
+        if method not in ("GET", "POST"):
+            return self._json(405, {"error": "method not allowed"})
+        body = None
+        if method == "POST":
+            try:
+                n = int(self.headers.get("Content-Length") or 0)
+            except ValueError:
+                n = -1
+            if n < 0 or n > 32 * 1024 * 1024:
+                return self._json(413, {"error": "body too large"})
+            body = self.rfile.read(n) if n else None
+        up = urlparse(RELAY_UP[m.group(1)])
+        upath = up.path.rstrip("/") + (m.group(2) or "") + (m.group(3) or "")
+        hdr = {k: self.headers[k] for k in ("Authorization", "Content-Type", "Accept") if self.headers.get(k)}
+        conn = None
+        try:
+            cls = http.client.HTTPSConnection if up.scheme == "https" else http.client.HTTPConnection
+            conn = cls(up.hostname, up.port, timeout=900)
+            try:
+                conn.request(method, upath, body=body, headers=hdr)
+                resp = conn.getresponse()
+            except OSError:
+                return self._json(502, {"error": "provider not reachable", "kind": "netz"})
+            self.send_response(resp.status)
+            ct = resp.getheader("Content-Type")
+            if ct:
+                self.send_header("Content-Type", ct)
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Connection", "close")
+            self.end_headers()
+            self.close_connection = True
+            while True:
+                chunk = resp.read1(8192)
+                if not chunk:
+                    break
+                self.wfile.write(chunk)
+                self.wfile.flush()
+        except OSError:
+            pass          # the page went away: closing the upstream connection ends the request
+        finally:
+            if conn:
+                conn.close()
+
     def _guard_write(self):
         """Writes must carry a custom header. A foreign web page cannot send it
         without a CORS preflight, which this server never allows."""
@@ -802,6 +864,8 @@ class Handler(SimpleHTTPRequestHandler):
         path = urlparse(self.path).path
         if path.startswith("/engine/"):
             return self._engine_proxy()
+        if path.startswith("/relay/"):
+            return self._relay()
         if path == "/api/share":
             return self._json(200, share_state(self._own_client()))
         if path == "/api/engines":
@@ -1067,6 +1131,8 @@ class Handler(SimpleHTTPRequestHandler):
         path = urlparse(self.path).path
         if path.startswith("/engine/"):
             return self._engine_proxy()
+        if path.startswith("/relay/"):
+            return self._relay()
         if path == "/teilen":
             return self._teilen_annehmen()
         if path == "/api/teilen/abholen":
