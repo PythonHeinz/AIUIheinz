@@ -605,3 +605,5 @@ body > header, #hdr > header, header { background: var(--bg) !important; }
 .sz-gesp .sw input { pointer-events: none; }
 .sz-gesp-links { display: flex; gap: 16px; margin-top: 8px; flex-wrap: wrap; }
 .sz-gespauf { width: 100%; justify-content: center; margin-bottom: 10px; }
+.sz-gespintro { display: block; margin: 0 0 8px; }
+.sz-beispiel { display: block; margin: 4px 0 0; color: var(--txt); font-size: .82rem; font-style: italic; }

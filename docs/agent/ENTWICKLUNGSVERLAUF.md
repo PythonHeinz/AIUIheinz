@@ -2870,3 +2870,7 @@ Nachtrag 16.12.2026 (Handytest Bild 3): Der Prompt steht nicht mehr unter dem Bi
 - **Geändert:** Die sechs Pillen wurden zu einer Auswahl Aus / Alltag / Subtext / Eigene (`data-gstufe`, wie „Beitragslänge“) mit Erklärzeile; unter „Eigene“ erscheinen die Einzelregeln als Schalterzeilen mit Name und Hinweis. Neue Namen: „Ziel nicht aussprechen“, „Zeigen statt erklären“. Stufen sind feste Kombinationen (`G.STUFEN`), jede andere Kombination heißt „Eigene“. „Als Standard merken“ und „Zurück zum Standard“ sind Textlinks.
 - **Dialog:** Im Regie-Blatt führt `#sz-gesp-auf` zur selben Auswahl. Der Prompt wird je Beitrag neu gebaut, die Änderung gilt also ab dem nächsten Beitrag. Bei einem Wechsel in einer Szene mit Beiträgen entsteht ein Regie-Beitrag mit `gesp: true`; ein direkt folgender Wechsel ersetzt ihn, statt weitere anzuhängen. Vor dem ersten Beitrag keine Notiz.
 - **Tests:** `test_conversation_style_has_levels_custom_rules_default_and_a_note_when_changed_mid_scene`, `test_conversation_style_can_be_changed_in_the_dialog_through_the_direction_sheet`. Handbuch C42.
+
+## 2026-12-21 – AIUIheinz-Szenenwerkstatt: Gesprächsführung erklärt sich selbst
+- **Anlass:** Test am Handy: Die Stufen sind gut, aber ohne Erklärung weiß man nicht, was man wählen soll.
+- **Neu:** Einleitung über der Auswahl (wofür, wann ändern, gilt nur für die Szene) und je Stufe eine Erklärzeile plus eine Beispielantwort auf dieselbe Frage („Warum bist du gekommen?“), damit man den Unterschied hört. Gleiche Karte in Vorbereitung und Dialog-Blatt. Handbuch C42.

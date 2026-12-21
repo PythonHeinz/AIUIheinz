@@ -558,6 +558,8 @@ class SzenenwerkstattTests(unittest.TestCase):
         self.pg.evaluate("""async () => { const M = await import('/tools/szenenwerkstatt/mod/daten.js'); await M.aendern((d) => { const a = M.neueFigur('Anna Beispiel'), b = M.neueFigur('Ben Muster'); d.figuren.push(a, b); const s = M.neueSzene(a.id, b.id); s.id = 'z1'; d.szenen.push(s); }); }""")
         self.pg.evaluate("location.hash = 'szene/z1'"); self.pg.wait_for_selector('[data-gstufe="subtext"]')
         self.assertEqual(self.pg.locator('[data-gesp]').count(), 0)          # Einzelregeln erst unter „Eigene“
+        self.pg.wait_for_selector('.sz-gespintro'); self.assertIn('how the characters talk', self.pg.inner_text('.sz-gespintro'))
+        self.pg.click('[data-gstufe="alltag"]'); self.pg.wait_for_selector('.sz-beispiel'); self.assertIn('Reply to', self.pg.inner_text('.sz-beispiel'))
         self.pg.click('[data-gstufe="subtext"]'); self.pg.wait_for_selector('[data-gstufe="subtext"][aria-pressed="true"]')
         s = self.daten()['szenen'][0]; self.assertEqual(sorted(s['gespraech']), ['ausweichen', 'subtext', 'zeigen']); self.assertEqual(s['beitraege'], [])   # noch kein Beitrag: keine Notiz
         self.pg.click('[data-gstufe="eigene"]'); self.pg.wait_for_selector('[data-gesp="subtext"]')

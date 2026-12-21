@@ -216,9 +216,10 @@ let gespEigen = false, gespBlatt = '';
 function gespraechKarte(d, s, imBlatt) {
     const an = G.gilt(d, s), erbt = G.erbt(s), stufe = G.stufeVon(an), eigen = gespEigen || stufe === 'eigene', aktiv = eigen ? 'eigene' : stufe, L = G.STUFE_TEXT[lang()];
     const regeln = eigen ? '<div class="sz-leise-karte sz-gesp">' + G.REGELN.map((r) => '<button type="button" class="sz-schalterzeile" role="switch" aria-checked="' + an.includes(r.id) + '" data-gesp="' + r.id + '"><span class="sz-gtext"><b>' + esc(lang() === 'de' ? r.de : r.en) + '</b><small>' + esc(lang() === 'de' ? r.hDe : r.hEn) + '</small></span><span class="sw"><input type="checkbox" tabindex="-1" aria-hidden="true"' + (an.includes(r.id) ? ' checked' : '') + '><i></i></span></button>').join('') + '</div>' : '';
-    return (imBlatt ? '' : '<h3 class="caps">' + t('gespraech') + '</h3>') +
+    return (imBlatt ? '' : '<h3 class="caps">' + t('gespraech') + '</h3>') + '<small class="help sz-gespintro">' + t('gespraechH') + '</small>' +
         '<div class="sz-seg" role="group" aria-label="' + t('gespraech') + '">' + G.STUFE_IDS.map((x) => '<button type="button" data-gstufe="' + x + '" aria-pressed="' + (x === aktiv) + '">' + esc(L[x][0]) + '</button>').join('') + '</div>' +
-        '<small class="help">' + esc(L[aktiv][1]) + (erbt ? ' · ' + t('gespWie') : '') + '</small>' + regeln +
+        '<small class="help">' + esc(L[aktiv][1]) + (erbt ? ' · ' + t('gespWie') : '') + '</small>' +
+        (L[aktiv][2] ? '<small class="sz-beispiel">' + t('gespBeispiel') + ' ' + esc(L[aktiv][2]) + '</small>' : '') + regeln +
         '<div class="sz-gesp-links"><button class="sz-leise" type="button" id="sz-gesp-merken">' + t('gespMerken') + '</button>' + (erbt ? '' : '<button class="sz-leise" type="button" id="sz-gesp-erbt">' + t('gespWieStandard') + '</button>') + '</div>';
 }
 /* Gespräch ändern: speichern, bei laufender Szene eine Regie-Notiz setzen (eine vorhandene Notiz am Ende wird ersetzt), neu zeichnen */
