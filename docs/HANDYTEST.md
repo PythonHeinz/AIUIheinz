@@ -800,3 +800,6 @@ Vorbereitung: `git pull`, `bash start.sh`.
 - SW9 (Fassung): Im Stück stehen die Kapitel 1 und 2 ohne Einrückung, an Kapitel 2 rechts A / B. Antippen wechselt die Szene. Eine geöffnete Szene bestimmt, welche Fassung das Stück danach zeigt. „?“ unter „Stücke“: Erklärseite mit zwei Grafiken.
 - SW10 (Namen anonymisieren): Im Stück unter „Neue Szene“ den Haken setzen, je Figur „♂ Vorschlag“, mit „+ Name oder Ort“ einen Ort ergänzen. In einer Szene „Weiter“: Dialog zeigt nur die echten Namen.
 - SW11 (Skript als Datei): In einer Szene ab Kapitel 2 unter „Skript als Datei“ nacheinander EPUB, Word, PDF. EPUB im Reader öffnen (Titel, Kapitel, Inhaltsverzeichnis), PDF: Druckdialog erscheint.
+
+### WS1 – WaveSpeed (Chat) (21.12.2026, nur simuliert getestet)
+`git pull`, `bash start.sh`, Dashboard, Engine › „WaveSpeed (Chat)“ (Haken „Online erlauben“ an). Schlüssel: derselbe wie für Bilder, falls schon eingetragen, sonst unter wavespeed.ai/accesskey holen. Prüfen: (1) wird die Modellliste geladen oder erscheint ein Fehler (Liste/CORS), (2) eine Nachricht an `anthropic/claude-opus-4.7` oder ein anderes Modell der Liste, (3) Fehlertext bei falschem Schlüssel. Ergebnis bitte nennen.

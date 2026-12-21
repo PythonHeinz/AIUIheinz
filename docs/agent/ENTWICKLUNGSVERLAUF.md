@@ -2887,3 +2887,10 @@ Nachtrag 16.12.2026 (Handytest Bild 3): Der Prompt steht nicht mehr unter dem Bi
 - **Altfehler, nicht von dieser Arbeit:** `test_wissen` (2 Tests) und `test_portierung` (1 Test) schlagen auch auf dem unveränderten Stand fehl; `test_store` scheiterte einmal beim Start des Servers (zweiter Lauf grün).
 - **Nur simuliert getestet:** alles. Nichts davon ist am Handy erprobt (echte Teilen-Liste, echte Seiten, echte Modelle).
 - **Offen:** Handytest (siehe `STAND.md`); echte Zeitungsseiten (Auszug); Qualität der Zusammenfassung mit kleinen Modellen messen; Auswahlschirm für mehrere Aufgaben beim Teilen (später).
+
+### 21.12.2026 – AIUIheinz-Modelle: WaveSpeed als Chat-Engine (Schritt 1)
+- **Anlass:** WaveSpeed fehlte in der Modellliste des Dashboards. Meine Aussage „nur Bildanbieter“ galt nur für unseren Code; der Anbieter hat auch eine OpenAI-kompatible Sprachmodell-Schnittstelle (`docs/SCHNITTSTELLEN.md` 24).
+- **Umgesetzt:** neue Engine `wavespeed-llm` in `lib/providers.js` (Basis `https://llm.wavespeed.ai/v1`), Schlüssel gemeinsam mit dem Bildanbieter (`keyId()`), zwei Tests in `tests/test_anbieter.py` (Endpunkt, Schlüssel, Modellliste, Sperre ohne „Online erlauben“).
+- **Nur simuliert getestet.** Ob `/models` eine Liste liefert und CORS erlaubt ist, ist offen (HANDYTEST WS1).
+- **Beschluss des Entwicklers (21.12.2026):** Bildmodelle von WaveSpeed später im Dashboard unter „Bilder“ frei wählbar und parametrierbar, LoRAs per Link; 3D erst nach einem Viewer. Das ist Schritt 2 (berührt das Bildmodul, vorher `AUFTRAG_Bild_LoRA.md` und Strang BildLoRA klären).
+- `test_pages` schlug in einer langen Gesamtserie einmal bei `test_the_app_starts_on_heinz_and_parks_an_open_conversation_of_another_person` fehl, einzeln dreimal grün: wackelt unter Last, nicht von dieser Änderung.
