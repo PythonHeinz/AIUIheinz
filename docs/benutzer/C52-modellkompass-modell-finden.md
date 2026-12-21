@@ -31,7 +31,7 @@ Wenn du nicht durch Ausprobieren herausfinden willst, welches Modell zu einem Zw
 3. Die Liste ist nach Vermittler gruppiert. Tippe ein Modell an: Du siehst Kontext, Preis, Datenschutz, Region und Inhaltsfilter, jeweils mit Herkunft und Datum der Angabe. Darunter „Was du einstellen kannst“ mit Zustand, Wirkung und Bereich jedes Werts sowie den Feldern des Request-JSON.
 4. „Merken“, eine Bewertung von 1 bis 5 und eine Notiz bleiben auf deinem Gerät.
 5. „Online-Listen laden“ holt die Listen der Online-Anbieter (nur mit „Online erlauben“). Die zuletzt geladene Liste bleibt mit Datum auf dem Gerät und ist auch offline sichtbar.
-6. Unten steht die „Empfehlung“. Sie nennt nur Modelle aus der von Hand geprüften Liste, mit Begründung und Quelle. Gibt es für deine Auswahl keinen geprüften Eintrag, steht dort „Keine belastbare Rangfolge“; die Liste ist dann nur nach Preis sortiert.
+6. Sobald du einen Zweck gewählt hast, erscheinen unter dem Filter bis zu 5 Vorschläge. Gibt es für den Zweck einen von Hand geprüften Eintrag, steht dort die Begründung mit Quelle. Sonst heißt der Kasten „Vorschläge nach Merkmalen“: Die Modelle passen laut Daten zu deinen Filtern, sind nur nach Preis geordnet (höchstens 2 je Vermittler) und sagen nichts über die Güte. Die Listen darunter sind zunächst zu; tippe einen Vermittler an, um ihn zu öffnen (je 20 Modelle, dann „Mehr anzeigen“).
 7. Im Reiter „Werte erklärt“ stehen alle Parameter, die Zustände (zum Beispiel „fest“ oder „unbekannt“), die Regeln des Request-JSON und die Felder je Schnittstelle. „du“ heißt: frei änderbar; „App“ heißt: die App baut den Wert, du kannst ihn im Request-JSON aber überschreiben.
 
 ## Woran du erkennst, dass es geklappt hat
@@ -45,7 +45,7 @@ Wenn du nicht durch Ausprobieren herausfinden willst, welches Modell zu einem Zw
 |---|---|---|
 | „Online erlauben“ ist aus | Schalter nicht gesetzt | Haken in den Einstellungen setzen; ohne ihn zeigt der Kompass nur die letzte Kopie |
 | „kein Schlüssel“ beim Anbieter | Schlüssel fehlt | Schlüssel in den Einstellungen eintragen |
-| Keine Empfehlung | Kein von Hand geprüfter Eintrag für deine Auswahl | Liste nutzen; die geprüfte Liste wächst nur mit Quelle |
+| „Vorschläge nach Merkmalen“ statt Empfehlung | Kein von Hand geprüfter Eintrag für den Zweck | Als Vorauswahl nutzen und selbst testen; die geprüfte Liste wächst nur mit Quelle |
 
 ## Auch gesucht als
 

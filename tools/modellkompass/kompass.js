@@ -12,8 +12,8 @@ const D = {
         fAnw: 'Purpose', fHer: 'Origin', lokal: 'Local', cloud: 'Cloud', eu: 'EU / Switzerland', zdr: 'No data retention', gratis: 'Free', denken: 'Thinks', bildEin: 'Reads images', ctx32: 'Context ≥ 32k', lora: 'LoRA', unbek: 'Show unknown',
         stufe: 'Privacy up to stage', filt: 'Content filter by provider', filtJa: 'filtered', filtNein: 'not filtered', meine: 'My list', vermittler: 'Provider',
         kein: 'No models match.', keinListe: 'No list loaded yet.', stand: 'Lists: local now; online from {d}', ohneKopie: 'No copy yet for online providers.', onlineAus: '“Allow online” is off: online lists are shown from the last copy only.', onlineNoKey: 'no key',
-        empf: 'Recommendation', empfN: '{n} suggestions', empfNone: 'No reliable ranking', empfKeineAufgabe: 'Choose a purpose to get a recommendation. The list below is only sorted by price.', empfKeineDaten: 'No reliable ranking for this combination: there is no hand-checked entry for it. The models fit your filters; the order is only by price, then name.',
-        warumGeprueft: 'checked list: {a} – {q} ({d})', entwurf: 'draft, to be checked', warumLokal: 'runs on this device, no cost', warumPreis: 'price {i} / {o} USD per M tokens ({h})', warumNote: 'your note: {n} of 5', sortiert: 'sorted by price only',
+        empf: 'Recommendation', empfN: '{n} suggestions', empfNone: 'Suggestions by features', empfKeineAufgabe: 'Choose a purpose to get suggestions.', empfKeineDaten: 'No reliable ranking: there is no hand-checked entry for this purpose. These models fit your filters by their data; the order is only by price (at most 2 per provider), not by quality.',
+        warumGeprueft: 'checked list: {a} – {q} ({d})', entwurf: 'draft, to be checked', warumLokal: 'runs on this device, no cost', warumPreis: 'price {i} / {o} USD per M tokens ({h})', warumNote: 'your note: {n} of 5', sortiert: 'fits your filters, by price only', mehrN: 'Show more ({n})', waehle: 'Choose a purpose above. The lists are closed; tap a provider to open it.',
         ja: 'yes', nein: 'no', unbekannt: 'unknown', ctx: 'Context', preis: 'Price', priv: 'Privacy', reg: 'Region', zdr_: 'No data retention', cf: 'Content filter', her: 'Origin', open: 'unknown for: {k}',
         merken: 'Remember', gemerkt: 'Remembered', note: 'My note', noteN: 'Rating (1–5)', ablauf: 'being retired', lokalTag: 'local', einst: 'What you can set', einstSub: 'Every value of the request for this model. State and origin come from the data of the app.', bildNote: 'Image models: set values on the dashboard page “Images”; the request JSON there shows everything that is sent.', keinModell: 'Open a model to see what you can set.',
         kann: 'you', app: 'app', wer: 'Who sets it', wirkung: 'Effect', range: 'Range', rjTitle: 'Request JSON of this engine', rjSub: 'The top-level keys of the request. “you” can be changed freely, “app” is built by the app, but can be overridden in the request JSON.',
@@ -22,8 +22,8 @@ const D = {
         fAnw: 'Zweck', fHer: 'Herkunft', lokal: 'Lokal', cloud: 'Cloud', eu: 'EU / Schweiz', zdr: 'Keine Speicherung', gratis: 'Kostenlos', denken: 'Denkt', bildEin: 'Liest Bilder', ctx32: 'Kontext ≥ 32k', lora: 'LoRA', unbek: 'Unbekanntes zeigen',
         stufe: 'Datenschutz bis Stufe', filt: 'Inhaltsfilter laut Anbieter', filtJa: 'gefiltert', filtNein: 'nicht gefiltert', meine: 'Meine Liste', vermittler: 'Vermittler',
         kein: 'Kein Modell passt.', keinListe: 'Noch keine Liste geladen.', stand: 'Listen: lokal jetzt; online vom {d}', ohneKopie: 'Für Online-Anbieter gibt es noch keine Kopie.', onlineAus: '„Online erlauben“ ist aus: Online-Listen erscheinen nur aus der letzten Kopie.', onlineNoKey: 'kein Schlüssel',
-        empf: 'Empfehlung', empfN: '{n} Vorschläge', empfNone: 'Keine belastbare Rangfolge', empfKeineAufgabe: 'Wähle einen Zweck, dann gibt es eine Empfehlung. Die Liste unten ist nur nach Preis sortiert.', empfKeineDaten: 'Keine belastbare Rangfolge für diese Auswahl: Es gibt dafür keinen von Hand geprüften Eintrag. Die Modelle passen zu deinen Filtern; die Reihenfolge ist nur nach Preis, dann Name.',
-        warumGeprueft: 'geprüfte Liste: {a} – {q} ({d})', entwurf: 'Entwurf, noch zu prüfen', warumLokal: 'läuft auf diesem Gerät, ohne Kosten', warumPreis: 'Preis {i} / {o} USD je Mio. Token ({h})', warumNote: 'deine Note: {n} von 5', sortiert: 'nur nach Preis sortiert',
+        empf: 'Empfehlung', empfN: '{n} Vorschläge', empfNone: 'Vorschläge nach Merkmalen', empfKeineAufgabe: 'Wähle einen Zweck, dann gibt es Vorschläge.', empfKeineDaten: 'Keine belastbare Rangfolge: Für diesen Zweck gibt es keinen von Hand geprüften Eintrag. Diese Modelle passen laut Daten zu deinen Filtern; die Reihenfolge ist nur nach Preis (höchstens 2 je Vermittler), nicht nach Güte.',
+        warumGeprueft: 'geprüfte Liste: {a} – {q} ({d})', entwurf: 'Entwurf, noch zu prüfen', warumLokal: 'läuft auf diesem Gerät, ohne Kosten', warumPreis: 'Preis {i} / {o} USD je Mio. Token ({h})', warumNote: 'deine Note: {n} von 5', sortiert: 'passt zu deinen Filtern, nur nach Preis', mehrN: 'Mehr anzeigen ({n})', waehle: 'Wähle oben einen Zweck. Die Listen sind zu; tippe einen Vermittler an, um ihn zu öffnen.',
         ja: 'ja', nein: 'nein', unbekannt: 'unbekannt', ctx: 'Kontext', preis: 'Preis', priv: 'Datenschutz', reg: 'Region', zdr_: 'Keine Speicherung', cf: 'Inhaltsfilter', her: 'Herkunft', open: 'unbekannt bei: {k}',
         merken: 'Merken', gemerkt: 'Gemerkt', note: 'Meine Notiz', noteN: 'Bewertung (1–5)', ablauf: 'läuft aus', lokalTag: 'lokal', einst: 'Was du einstellen kannst', einstSub: 'Jeder Wert der Anfrage für dieses Modell. Zustand und Herkunft stammen aus den Daten der App.', bildNote: 'Bildmodelle: Werte stellst du im Dashboard auf der Seite „Bilder“ ein; das Request-JSON dort zeigt alles, was gesendet wird.', keinModell: 'Öffne ein Modell, um zu sehen, was du einstellen kannst.',
         kann: 'du', app: 'App', wer: 'Wer setzt es', wirkung: 'Wirkung', range: 'Bereich', rjTitle: 'Request-JSON dieser Engine', rjSub: 'Die Schlüssel der obersten Ebene der Anfrage. „du“ kannst du frei ändern, „App“ baut die App, lässt sich aber im Request-JSON überschreiben.',
@@ -38,8 +38,9 @@ const KS = { cache: 'heinz_modellkompass_cache', meine: 'heinz_modellkompass_mei
 const lies = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v === null || v === undefined ? d : v; } catch (e) { return d; } };
 const schreib = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* Speicher voll oder gesperrt: die Seite läuft ohne weiter */ } };
 
-let caps = null, kd = null, daten = [], filter = FILTER_LEER(), meine = lies(KS.meine, {}), offen = {}, ansicht = 'k', mehr = false, empfOffen = false, hinweise = [];
-const zu = {};   // Vermittlergruppen zugeklappt
+let caps = null, kd = null, daten = [], filter = FILTER_LEER(), meine = lies(KS.meine, {}), offen = {}, ansicht = 'k', mehr = false, empfOffen = null, hinweise = [];
+const auf = {}, mehrG = {};   // Vermittlergruppen aufgeklappt (Standard: zu), Anzahl der gezeigten Zeilen je Gruppe
+const GRENZE = 20;
 
 // ---------- Listen ----------
 function oFuer(p, id) { return { provider: p.id, baseUrl: p.baseUrl, format: p.format, model: id }; }
@@ -172,10 +173,13 @@ function zeileHtml(tr) {
 function listeHtml(treffer) {
     if (!daten.length) return '<div class="k-empty">' + esc(t('keinListe')) + '</div>';
     if (!treffer.length) return '<div class="k-empty">' + esc(t('kein')) + '</div>';
-    const grp = {};
+    const grp = {}, suche = !!filter.suche;
     treffer.forEach((x) => { (grp[x.e.v] = grp[x.e.v] || []).push(x); });
-    return Object.keys(grp).map((v) => '<section class="k-grp"><button type="button" class="k-gh" data-grp="' + esc(v) + '" aria-expanded="' + (zu[v] ? 'false' : 'true') + '"><b>' + esc(nameVon(v)) + '</b><span>' + grp[v].length + '</span></button>'
-        + (zu[v] ? '' : grp[v].map(zeileHtml).join('')) + '</section>').join('');
+    return Object.keys(grp).map((v) => {
+        const offenG = suche || !!auf[v], n = mehrG[v] || GRENZE, ls = grp[v];
+        return '<section class="k-grp"><button type="button" class="k-gh" data-grp="' + esc(v) + '" aria-expanded="' + (offenG ? 'true' : 'false') + '"><b>' + esc(nameVon(v)) + '</b><span>' + ls.length + '</span></button>'
+            + (offenG ? ls.slice(0, n).map(zeileHtml).join('') + (ls.length > n ? '<button type="button" class="pill k-mehr" data-mehr="' + esc(v) + '">' + esc(t('mehrN', { n: ls.length - n })) + '</button>' : '') : '') + '</section>';
+    }).join('');
 }
 function warumText(w) {
     if (w.k === 'geprueft') return t('warumGeprueft', { a: w.art, q: w.quelle, d: w.stand }) + (w.entwurf ? ' · ' + t('entwurf') : '');
@@ -186,9 +190,11 @@ function warumText(w) {
 }
 function empfHtml(r) {
     const kopf = r.belastbar ? t('empfN', { n: r.items.length }) : t('empfNone');
-    let h = '<button type="button" class="k-eh" id="k-eh" aria-expanded="' + (empfOffen ? 'true' : 'false') + '"><b>' + esc(t('empf')) + '</b><span>' + esc(kopf) + '</span></button>';
-    if (empfOffen) {
+    const zeigen = empfOffen !== null ? empfOffen : filter.anwendungen.length > 0;
+    let h = '<button type="button" class="k-eh" id="k-eh" aria-expanded="' + (zeigen ? 'true' : 'false') + '"><b>' + esc(t('empf')) + '</b><span>' + esc(kopf) + '</span></button>';
+    if (zeigen) {
         if (!r.belastbar) h += '<p class="k-hint">' + esc(t(r.grund === 'keineAufgabe' ? 'empfKeineAufgabe' : 'empfKeineDaten')) + '</p>';
+        if (!r.items.length || (!r.belastbar && r.grund === 'keineAufgabe')) return h;
         h += '<ol class="k-top">' + r.items.map((i) => '<li><b>' + esc(i.e.id.replace(/^models\//, '')) + '</b> <small>' + esc(nameVon(i.e.v)) + '</small><br>' + i.warum.map((w) => '<small>' + esc(warumText(w)) + '</small>').join('<br>') + '</li>').join('') + '</ol>';
     }
     return h;
@@ -215,7 +221,7 @@ function zeichne() {
     $('k-status').innerHTML = (online ? '' : '<div class="notice warn"><span>' + esc(t('onlineAus')) + '</span></div>')
         + (hinweise.length ? '<p class="k-hint">' + esc(hinweise.join(' · ')) + '</p>' : '')
         + '<button type="button" class="pill" id="k-laden"' + (online ? '' : ' disabled') + '>' + esc(t('loadOn')) + '</button>';
-    $('k-liste').innerHTML = listeHtml(r.treffer);
+    $('k-liste').innerHTML = (filter.anwendungen.length || filter.suche ? '' : '<p class="k-hint">' + esc(t('waehle')) + '</p>') + listeHtml(r.treffer);
     $('k-empf').innerHTML = empfHtml(emp);
     if (aktiv === 'k-such') { const i = $('k-such'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }
 }
@@ -239,8 +245,9 @@ async function start() {
         if ((el = q('[data-ctx]'))) { const v = Number(el.getAttribute('data-ctx')); filter.ctxMin = filter.ctxMin === v ? null : v; setzeFilter(); return; }
         if ((el = q('[data-vm]'))) { const v = el.getAttribute('data-vm'), i = filter.vermittler.indexOf(v); if (i >= 0) filter.vermittler.splice(i, 1); else filter.vermittler.push(v); setzeFilter(); return; }
         if (q('#k-more')) { mehr = !mehr; zeichne(); return; }
-        if (q('#k-eh')) { empfOffen = !empfOffen; zeichne(); return; }
-        if ((el = q('[data-grp]'))) { const g = el.getAttribute('data-grp'); zu[g] = !zu[g]; zeichne(); return; }
+        if (q('#k-eh')) { empfOffen = !(empfOffen !== null ? empfOffen : filter.anwendungen.length > 0); zeichne(); return; }
+        if ((el = q('[data-grp]'))) { const g = el.getAttribute('data-grp'); auf[g] = !auf[g]; zeichne(); return; }
+        if ((el = q('[data-mehr]'))) { const g = el.getAttribute('data-mehr'); mehrG[g] = (mehrG[g] || GRENZE) + GRENZE; zeichne(); return; }
         if ((el = q('.k-head'))) { const k = el.getAttribute('data-k'); offen[k] = !offen[k]; zeichne(); return; }
         if ((el = q('[data-merk]'))) { const k = el.getAttribute('data-merk'); meine[k] = Object.assign({}, meine[k], { gemerkt: !(meine[k] && meine[k].gemerkt) }); sichereMeine(); zeichne(); return; }
         if (q('#k-laden')) { $('k-laden').disabled = true; $('k-laden').textContent = t('loading'); await ladeAlle(PV.onlineAllowed()); zeichne(); }

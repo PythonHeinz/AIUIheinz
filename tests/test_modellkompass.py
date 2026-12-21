@@ -60,11 +60,17 @@ class KompassPageTests(unittest.TestCase):
         if lang:
             pg.evaluate("l => { const s = JSON.parse(localStorage.getItem('heinz_settings') || '{}'); s.lang = l; localStorage.setItem('heinz_settings', JSON.stringify(s)); }", lang)
             pg.reload()
-        pg.wait_for_selector(".k-item")
+        pg.wait_for_selector(".k-gh")
         return pg
+
+    def open_ollama(self, pg):
+        pg.click('[data-grp=ollama]')
+        pg.wait_for_selector('.k-head[data-k^="ollama|"]')
 
     def test_local_models_listed_and_no_request_outside(self):
         pg = self.page()
+        self.assertEqual(pg.locator(".k-item").count(), 0, "Listen sind zunächst zu")
+        self.open_ollama(pg)
         txt = pg.locator("#k-liste").inner_text()
         self.assertIn("qwen2.5:3b", txt)
         self.assertEqual([u for u in self.out if not u.startswith(self.srv.base) and "11434" not in u and "9379" not in u], [])
@@ -78,13 +84,23 @@ class KompassPageTests(unittest.TestCase):
     def test_purpose_filter_and_recommendation_without_basis(self):
         pg = self.page()
         pg.click("[data-anw=lyrik]")
-        pg.click("#k-eh")
         txt = pg.locator("#k-empf").inner_text().lower()
         self.assertIn("no reliable ranking", txt)
         self.assertIn("price", txt)
 
+    def test_suggestions_open_by_themselves_and_show_at_most_two_per_provider(self):
+        pg = self.page()
+        self.assertEqual(pg.locator(".k-top li").count(), 0, "ohne Zweck keine Vorschläge")
+        pg.click("[data-anw=prosa]")
+        n = pg.locator(".k-top li").count()
+        self.assertTrue(1 <= n <= 5, n)
+        provs = pg.locator(".k-top li small:first-of-type").all_inner_texts()
+        for p in set(provs):
+            self.assertLessEqual(provs.count(p), 2)
+
     def test_open_model_shows_parameters_and_request_json(self):
         pg = self.page()
+        self.open_ollama(pg)
         pg.click('.k-head[data-k^="ollama|"]')
         body = pg.locator(".k-body").inner_text()
         self.assertIn("temperature", body.lower())
@@ -100,6 +116,7 @@ class KompassPageTests(unittest.TestCase):
 
     def test_own_notes_stay_local(self):
         pg = self.page()
+        self.open_ollama(pg)
         pg.click('.k-head[data-k^="ollama|"]')
         pg.click("[data-merk]")
         self.assertIn("ollama|", pg.evaluate("localStorage.getItem('heinz_modellkompass_meine')"))

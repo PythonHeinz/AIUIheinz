@@ -45,7 +45,7 @@ export function anreichern(caps, kd, roh, o) {
         v: roh.v, id: roh.id, art, lokal: !!vm.lokal, region: vm.region || null, stufe: vm.stufe === undefined ? null : vm.stufe,
         zdr: vm.zdr || 'unbekannt', inhaltsfilter: vm.inhaltsfilter || 'unbekannt',
         vermittlerHerkunft: vm.quelle ? vm.quelle + (vm.stand ? ' (' + vm.stand + ')' : '') : null, vermittlerHinweis: vm.hinweis || null,
-        kann: { text: art === 'text' ? 'ja' : (art === 'embed' ? 'nein' : hat(aus, 'text')), bild_aus: art === 'bild' ? 'ja' : hat(aus, 'image'),
+        kann: { text: art === 'text' ? 'ja' : (art === 'embed' || art === 'bild' ? 'nein' : hat(aus, 'text')), bild_aus: art === 'bild' ? 'ja' : hat(aus, 'image'),
             bild_ein: hat(ein, 'image'), audio: ein || aus ? tri((ein || []).indexOf('audio') >= 0 || (aus || []).indexOf('audio') >= 0) : 'unbekannt', embed: tri(art === 'embed') },
         denken: tri(art === 'text' ? denken : false), json: art === 'text' ? json : 'nein', ctx, preis, gratis: tri(gratis),
         lora: roh.lora === undefined || roh.lora === null ? 'unbekannt' : tri(roh.lora),
@@ -116,8 +116,11 @@ export function empfehlung(treffer, f, meine, kd) {
     }
     const reihe = treffer.filter((t) => !t.offen.length).concat(treffer.filter((t) => t.offen.length));
     reihe.sort((a, b) => ohnePreis(a.e) - ohnePreis(b.e) || a.e.id.localeCompare(b.e.id));
+    // Vorschlag nach Merkmalen (keine Rangfolge der Güte): höchstens 2 je Vermittler, damit nicht alle fünf vom selben Anbieter kommen
+    const je = {}, aus = [];
+    for (const t of reihe) { je[t.e.v] = (je[t.e.v] || 0) + 1; if (je[t.e.v] <= 2) aus.push(t); if (aus.length === 5) break; }
     return { belastbar: false, grund: sel.length ? 'keineDaten' : 'keineAufgabe',
-        items: reihe.slice(0, 5).map((t) => ({ e: t.e, warum: [{ k: 'sortiert', text: null }] })) };
+        items: aus.map((t) => ({ e: t.e, warum: [{ k: 'sortiert', text: null }] })) };
 }
 
 function warum(e, sel, meine, kd) {

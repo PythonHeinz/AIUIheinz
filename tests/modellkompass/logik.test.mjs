@@ -91,6 +91,25 @@ test('ohne belastbare Datenbasis: keine Rangfolge erfunden, nur nach Preis sorti
     assert.equal(empfehlung(filtern(l, f2, kd).treffer, f2, {}, kd).grund, 'keineAufgabe');
 });
 
+test('Bildmodelle sind keine Textmodelle: kein Vorschlag für Lyrik', () => {
+    const l = liste();
+    const f = { ...FILTER_LEER(), anwendungen: ['lyrik'] };
+    const r = empfehlung(filtern(l, f, kd).treffer, f, {}, kd);
+    assert.ok(r.items.every((i) => !['flux', 'y/bild'].includes(i.e.id) || i.e.id === 'y/bild'));
+    assert.ok(!r.items.some((i) => i.e.id === 'flux'));
+    assert.equal(l.find((e) => e.id === 'flux').kann.text, 'nein');
+});
+
+test('Vorschläge nach Merkmalen: höchstens 2 je Vermittler, höchstens 5', () => {
+    const l = liste();
+    const f = { ...FILTER_LEER(), anwendungen: ['prosa'] };
+    const r = empfehlung(filtern(l, f, kd).treffer, f, {}, kd);
+    assert.equal(r.belastbar, false);
+    assert.ok(r.items.length <= 5);
+    const je = {}; r.items.forEach((i) => { je[i.e.v] = (je[i.e.v] || 0) + 1; });
+    for (const v of Object.keys(je)) assert.ok(je[v] <= 2, v);
+});
+
 test('eigene Note ordnet innerhalb der belegten Modelle vor dem Preis', () => {
     const l = liste();
     const f = { ...FILTER_LEER(), anwendungen: ['json'], unbekanntZeigen: true };
