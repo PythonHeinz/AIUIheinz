@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { anreichern, filtern, empfehlung, parameterHilfe, FILTER_LEER } from '../../tools/modellkompass/logik.js';
+import { anreichern, filtern, empfehlung, parameterHilfe, fachBekannt, FILTER_LEER } from '../../tools/modellkompass/logik.js';
 
 const caps = JSON.parse(readFileSync(new URL('../../lib/capabilities.json', import.meta.url), 'utf8'));
 const kd = JSON.parse(readFileSync(new URL('../../tools/modellkompass/daten.json', import.meta.url), 'utf8'));
@@ -137,4 +137,27 @@ test('daten.json: alle Texte in EN und DE, jede Vermittlerzeile mit Quelle und S
     for (const a of kd.anwendungen) { assert.ok(a.label.en && a.label.de, a.id); }
     for (const [k, v] of Object.entries(kd.requestJson.formate)) for (const f of v.felder) assert.ok(f.en && f.de && ['app', 'du'].includes(f.wer), k + ' ' + f.k);
     for (const g of kd.geprueft.eintraege) assert.ok(g.quelle && g.stand && g.art, g.match);
+});
+
+test('Fachgebiet: nur Modelle aus der Fachliste mit Quelle, Rest bekannt-aber-fehlend', () => {
+    const l = liste();
+    l.push(anreichern(caps, kd, { v: 'ollama', id: 'qwen2.5-coder:7b' }, { ...OLLAMA, model: 'qwen2.5-coder:7b' }));
+    l.push(anreichern(caps, kd, { v: 'ollama', id: 'medgemma:4b' }, { ...OLLAMA, model: 'medgemma:4b' }));
+    const f = { ...FILTER_LEER(), fach: 'code' };
+    const r = filtern(l, f, kd);
+    assert.deepEqual(r.treffer.map((t) => t.e.id), ['qwen2.5-coder:7b']);
+    const emp = empfehlung(r.treffer, f, {}, kd);
+    assert.equal(emp.fach, true);
+    assert.ok(emp.items[0].warum[0].k === 'fach' && emp.items[0].warum[0].eintrag.quelle);
+    const bek = fachBekannt(kd, 'code', l).map((g) => g.name);
+    assert.ok(bek.some((n) => /Codestral/.test(n)) && !bek.some((n) => /Qwen2\.5-Coder/.test(n)));
+    assert.deepEqual(filtern(l, { ...FILTER_LEER(), fach: 'recht' }, kd).treffer, []);
+    assert.ok(fachBekannt(kd, 'recht', l).length >= 1);
+});
+
+test('Fachdaten: jedes Fachgebiet mit Hinweis EN/DE, jeder Eintrag mit Quelle, Stand und Beschreibung EN/DE', () => {
+    const ids = kd.fachgebiete.map((g) => g.id);
+    for (const g of kd.fachgebiete) { assert.ok(g.label.en && g.label.de && g.hinweis.en && g.hinweis.de && g.quelle && g.stand, g.id); }
+    for (const e of kd.fachmodelle.eintraege) { assert.ok(ids.includes(e.fach), e.name); assert.ok(e.quelle && e.stand && e.art.en && e.art.de && e.bezug.en && e.bezug.de, e.name); }
+    assert.ok(kd.fachgebiete.find((g) => g.id === 'medizin').hinweis.de.includes('Keine medizinische Beratung'));
 });

@@ -730,5 +730,163 @@
         ]
       }
     }
+  },
+  "fachgebiete": [
+    {
+      "id": "medizin",
+      "label": {
+        "en": "Medicine",
+        "de": "Medizin"
+      },
+      "hinweis": {
+        "en": "Not validated for clinical decisions: Google calls MedGemma not clinical-grade, and a guide to open medical models says none is validated. No medical advice; check every answer with a professional.",
+        "de": "Nicht für klinische Entscheidungen validiert: Google nennt MedGemma nicht klinisch einsetzbar, und eine Übersicht zu offenen Medizinmodellen sagt, dass keines validiert ist. Keine medizinische Beratung; jede Antwort von Fachleuten prüfen lassen."
+      },
+      "quelle": "developers.google.com/health-ai-developer-foundations/medgemma; dochobbs.github.io/ai101/local-models.html",
+      "stand": "2026-12-21"
+    },
+    {
+      "id": "recht",
+      "label": {
+        "en": "Law",
+        "de": "Recht"
+      },
+      "hinweis": {
+        "en": "No legal advice. The legal models listed are research models, mostly trained on English-language law; check results against the sources.",
+        "de": "Keine Rechtsberatung. Die Rechtsmodelle sind Forschungsmodelle; ob und wie gut sie deutsches Recht abdecken, ist in den Quellen nicht belegt. Ergebnisse gegen die Rechtsquellen prüfen."
+      },
+      "quelle": "arxiv.org/abs/2407.19584",
+      "stand": "2026-12-21"
+    },
+    {
+      "id": "code",
+      "label": {
+        "en": "Code",
+        "de": "Code"
+      },
+      "hinweis": {
+        "en": "Benchmark values come from the makers and from third-party comparisons; they say little about your own project.",
+        "de": "Benchmark-Werte stammen von den Herstellern und aus Vergleichen Dritter; sie sagen wenig über dein eigenes Projekt."
+      },
+      "quelle": "qwenlm.github.io/blog/qwen2.5-coder-family; arxiv.org/abs/2409.12186",
+      "stand": "2026-12-21"
+    },
+    {
+      "id": "finanzen",
+      "label": {
+        "en": "Finance",
+        "de": "Finanzen"
+      },
+      "hinweis": {
+        "en": "No investment advice. Fin-R1 is a research model with reported benchmark results on financial question sets.",
+        "de": "Keine Anlageberatung. Fin-R1 ist ein Forschungsmodell mit berichteten Benchmark-Ergebnissen auf Finanz-Fragensätzen."
+      },
+      "quelle": "arxiv.org/abs/2503.16252",
+      "stand": "2026-12-21"
+    }
+  ],
+  "fachmodelle": {
+    "note": {
+      "en": "DRAFT, to be checked by the developer. Only models with a named source. Models outside this list are general models; they may still be good in a field, but the app has no data on it.",
+      "de": "ENTWURF, vom Entwickler zu prüfen. Nur Modelle mit genannter Quelle. Modelle außerhalb der Liste sind allgemeine Modelle; sie können im Fachgebiet trotzdem gut sein, dazu hat die App aber keine Daten."
+    },
+    "eintraege": [
+      {
+        "fach": "medizin",
+        "name": "MedGemma (4B multimodal; 27B Text und 27B multimodal)",
+        "match": "medgemma",
+        "art": {
+          "en": "Google open model on Gemma 3: medical text and images",
+          "de": "Offenes Google-Modell auf Gemma 3: medizinischer Text und Bilder"
+        },
+        "bezug": {
+          "en": "Weights from Google (Health AI Developer Foundations, Hugging Face). The 4B version is the realistic one for a phone.",
+          "de": "Gewichte von Google (Health AI Developer Foundations, Hugging Face). Für ein Handy ist die 4B-Fassung realistisch."
+        },
+        "quelle": "developers.google.com/health-ai-developer-foundations/medgemma",
+        "stand": "2026-12-21",
+        "entwurf": true
+      },
+      {
+        "fach": "medizin",
+        "name": "Meditron (7B, 70B)",
+        "match": "meditron",
+        "art": {
+          "en": "EPFL and Yale: Llama 2 with continued medical pretraining",
+          "de": "EPFL und Yale: Llama 2 mit weitertrainiertem medizinischem Wissen"
+        },
+        "bezug": {
+          "en": "Open weights. 7B runs on laptops with 16 GB RAM or more (Q4); not on a phone.",
+          "de": "Offene Gewichte. 7B läuft auf Laptops ab 16 GB RAM (Q4); nicht auf dem Handy."
+        },
+        "quelle": "dochobbs.github.io/ai101/local-models.html",
+        "stand": "2026-12-21",
+        "entwurf": true
+      },
+      {
+        "fach": "recht",
+        "name": "SaulLM (7B, 54B, 141B)",
+        "match": "saul",
+        "art": {
+          "en": "Legal language model (research)",
+          "de": "Rechts-Sprachmodell (Forschung)"
+        },
+        "bezug": {
+          "en": "Research release; check the model card for the license and the language of the training law.",
+          "de": "Forschungsveröffentlichung; Lizenz und Sprache des Trainingsrechts in der Modellkarte prüfen."
+        },
+        "quelle": "arxiv.org/abs/2407.19584",
+        "stand": "2026-12-21",
+        "entwurf": true
+      },
+      {
+        "fach": "code",
+        "name": "Qwen2.5-Coder (0.5B bis 32B)",
+        "match": "qwen2\\.5-coder|qwen2\\.5coder",
+        "art": {
+          "en": "Code-specific Qwen models, trained on over 5.5 trillion tokens",
+          "de": "Code-spezifische Qwen-Modelle, trainiert mit über 5,5 Billionen Token"
+        },
+        "bezug": {
+          "en": "In the Ollama library with sizes 0.5b, 1.5b, 3b, 7b, 14b and 32b.",
+          "de": "In der Ollama-Bibliothek mit den Größen 0.5b, 1.5b, 3b, 7b, 14b und 32b."
+        },
+        "quelle": "ollama.com/library/qwen2.5-coder; arxiv.org/abs/2409.12186",
+        "stand": "2026-12-21",
+        "entwurf": true
+      },
+      {
+        "fach": "code",
+        "name": "Codestral (22B)",
+        "match": "codestral",
+        "art": {
+          "en": "Mistral code model",
+          "de": "Code-Modell von Mistral"
+        },
+        "bezug": {
+          "en": "22B: too large for a phone; licence as stated by Mistral.",
+          "de": "22B: zu groß für ein Handy; Lizenz laut Mistral."
+        },
+        "quelle": "arxiv.org/abs/2409.12186 (Vergleichsmodell); labellerr.com/blog/best-coding-llms",
+        "stand": "2026-12-21",
+        "entwurf": true
+      },
+      {
+        "fach": "finanzen",
+        "name": "Fin-R1 (7B)",
+        "match": "fin-r1|finr1",
+        "art": {
+          "en": "Reasoning model for finance",
+          "de": "Reasoning-Modell für Finanzen"
+        },
+        "bezug": {
+          "en": "Code and weights are public (GitHub SUFE-AIFLM-Lab/Fin-R1).",
+          "de": "Code und Gewichte sind öffentlich (GitHub SUFE-AIFLM-Lab/Fin-R1)."
+        },
+        "quelle": "arxiv.org/abs/2503.16252",
+        "stand": "2026-12-21",
+        "entwurf": true
+      }
+    ]
   }
 }

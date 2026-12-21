@@ -37,6 +37,7 @@ export function anreichern(caps, kd, roh, o) {
     else if (gratis === null && preis) gratis = false;
     const ctx = typeof roh.ctx === 'number' && roh.ctx > 0 ? roh.ctx : null;
     if (ctx) herkunft.ctx = 'Liste des Anbieters';
+    const fach = ((kd.fachmodelle && kd.fachmodelle.eintraege) || []).filter((g) => new RegExp(g.match, 'i').test(roh.id));
     let geprueft = null;
     for (const g of (kd.geprueft && kd.geprueft.eintraege) || []) {
         if (g.v === roh.v && new RegExp(g.match, 'i').test(roh.id)) { geprueft = g; break; }
@@ -49,7 +50,7 @@ export function anreichern(caps, kd, roh, o) {
             bild_ein: hat(ein, 'image'), audio: ein || aus ? tri((ein || []).indexOf('audio') >= 0 || (aus || []).indexOf('audio') >= 0) : 'unbekannt', embed: tri(art === 'embed') },
         denken: tri(art === 'text' ? denken : false), json: art === 'text' ? json : 'nein', ctx, preis, gratis: tri(gratis),
         lora: roh.lora === undefined || roh.lora === null ? 'unbekannt' : tri(roh.lora),
-        ablaeuft: !!(b && b.abkuendigung) || !!roh.ablauf, herkunft, geprueft,
+        ablaeuft: !!(b && b.abkuendigung) || !!roh.ablauf, herkunft, geprueft, fachEintraege: fach, faecher: fach.map((g) => g.fach),
     };
 }
 
@@ -68,7 +69,7 @@ function braucht(e, k) {
     }
 }
 
-export const FILTER_LEER = () => ({ anwendungen: [], suche: '', herkunft: '', region: '', stufeMax: null, zdr: false, gratis: false, preisMax: null,
+export const FILTER_LEER = () => ({ fach: '', anwendungen: [], suche: '', herkunft: '', region: '', stufeMax: null, zdr: false, gratis: false, preisMax: null,
     denken: false, bildEin: false, ctxMin: null, lora: false, inhaltsfilter: '', vermittler: [], nurMeine: false, unbekanntZeigen: true });
 
 export function filtern(eintraege, f, kd, meine) {
@@ -81,6 +82,7 @@ export function filtern(eintraege, f, kd, meine) {
         if (f.nurMeine && !(meine && meine[e.v + '|' + e.id] && (meine[e.v + '|' + e.id].gemerkt || meine[e.v + '|' + e.id].note))) continue;
         const pruef = []; // [name, wert]
         for (const a of anw) for (const k of a.braucht) pruef.push([a.id + ':' + k, braucht(e, k)]);
+        if (f.fach) pruef.push(['fach', tri((e.faecher || []).indexOf(f.fach) >= 0)]);
         if (f.herkunft === 'lokal') pruef.push(['lokal', tri(e.lokal)]);
         if (f.herkunft === 'cloud') pruef.push(['cloud', tri(!e.lokal)]);
         if (f.region === 'eu') pruef.push(['region', e.lokal ? 'ja' : e.region ? tri(['FR', 'DE', 'CH', 'EU', 'SE', 'AT'].indexOf(e.region) >= 0) : 'unbekannt']);
@@ -107,6 +109,12 @@ export function empfehlung(treffer, f, meine, kd) {
     const sel = f.anwendungen || [];
     const ohnePreis = (e) => (e.lokal ? 0 : FELD_KOSTEN(e) === null ? Infinity : FELD_KOSTEN(e));
     const note = (e) => ((meine && meine[e.v + '|' + e.id] && meine[e.v + '|' + e.id].note) || 0);
+    if (f.fach) {
+        // Fachmodelle: Die Zuordnung kommt aus der Liste mit Quelle (kd.fachmodelle); die Reihenfolge ist Note, lokal, Preis, Name.
+        const fm = treffer.filter((t) => (t.e.faecher || []).indexOf(f.fach) >= 0);
+        fm.sort((a, b) => note(b.e) - note(a.e) || ohnePreis(a.e) - ohnePreis(b.e) || a.e.id.localeCompare(b.e.id));
+        return { belastbar: true, grund: null, fach: true, items: fm.slice(0, 5).map((t) => ({ e: t.e, warum: [{ k: 'fach', eintrag: t.e.fachEintraege.find((g) => g.fach === f.fach) }].concat(warum(t.e, sel, meine, kd).filter((w) => w.k !== 'geprueft')) })) };
+    }
     if (sel.length) {
         const belegt = treffer.filter((t) => !t.offen.length && t.e.geprueft && sel.every((a) => (t.e.geprueft.empfohlen || []).indexOf(a) >= 0));
         if (belegt.length) {
@@ -145,3 +153,8 @@ export function parameterHilfe(caps, kd, o) {
 }
 
 export { engineFuer };
+
+/* Bekannte Fachmodelle eines Fachgebiets, die in den geladenen Listen nicht vorkommen (Hinweis „gibt es, hast du nicht“). */
+export function fachBekannt(kd, fach, eintraege) {
+    return ((kd.fachmodelle && kd.fachmodelle.eintraege) || []).filter((g) => g.fach === fach && !eintraege.some((e) => new RegExp(g.match, 'i').test(e.id)));
+}

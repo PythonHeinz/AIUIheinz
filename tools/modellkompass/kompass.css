@@ -34,7 +34,7 @@ textarea.k-in { margin-top: 6px; resize: vertical; }
 .k-mine { display: grid; gap: 6px; margin: 8px 0; }
 .k-mine label { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: center; font-size: .84rem; color: var(--sub); }
 .k-mine select.sel { margin: 0; height: 40px; }
-.k-body h5, #k-werte h5 { margin: 12px 0 4px; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--green); }
+.k-body h5, #k-werte h5, .k-empf h5 { margin: 12px 0 4px; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--green); }
 .k-body h5 small { text-transform: none; letter-spacing: 0; color: var(--sub); }
 #k-werte h3 { margin: 4px 0; font-size: 1.05rem; }
 .k-par { padding: 6px 0; border-bottom: 1px solid var(--ol); }

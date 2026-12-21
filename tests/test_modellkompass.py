@@ -104,6 +104,19 @@ class KompassPageTests(unittest.TestCase):
         for v in ("openrouter", "groq", "mistral", "google", "ollama"):
             self.assertEqual(pg.locator('[data-vm="%s"]' % v).count(), 1, v)
 
+    def test_field_filter_shows_hint_and_known_field_models(self):
+        pg = self.page()
+        pg.click('[data-fach="medizin"]')
+        t = pg.locator("#k-empf").inner_text().lower()
+        self.assertIn("not validated for clinical decisions", t)
+        self.assertIn("medgemma", t)
+        pg.click('[data-fach="medizin"]')
+        pg.click('[data-fach="code"]')
+        self.assertIn("codestral", pg.locator("#k-empf").inner_text().lower())
+        de = self.page("de")
+        de.click('[data-fach="recht"]')
+        self.assertIn("keine rechtsberatung", de.locator("#k-empf").inner_text().lower())
+
     def test_open_model_shows_parameters_and_request_json(self):
         pg = self.page()
         self.open_ollama(pg)
