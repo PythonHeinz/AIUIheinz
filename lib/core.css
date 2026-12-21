@@ -365,6 +365,9 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border: 0; bord
 .gen-panel select, .gen-panel input[type=text] { min-height: 40px; border-radius: 10px; border: 1px solid var(--ol); background: var(--bg); color: var(--txt); font: inherit; font-size: .9rem; padding: 0 10px; width: 100%; box-sizing: border-box; }
 .gen-h { display: flex; align-items: center; justify-content: space-between; }
 .gen-x { position: static; }
+.rj { margin-top: 10px; } .rj > summary { color: var(--sub); font-size: .78rem; cursor: pointer; padding: 4px 0; } .rj-dot { display: none; width: 7px; height: 7px; margin-left: 6px; border-radius: 50%; background: var(--orange); box-shadow: 0 0 5px 1px var(--orange); vertical-align: middle; } .rj-on .rj-dot { display: inline-block; }
+.rj-pre { margin: 4px 0 8px; padding: 8px; max-height: 240px; overflow: auto; white-space: pre-wrap; word-break: break-all; font-family: var(--mono); font-size: .72rem; color: var(--sub); background: var(--card); border: 1px solid var(--line); border-radius: 10px; user-select: text; }
+.rj-ta { width: 100%; box-sizing: border-box; font-family: var(--mono); font-size: .76rem; min-height: 120px; resize: vertical; } .rj .hint { margin: 4px 0; font-size: .76rem; color: var(--sub); }
 .gen-row { display: flex; gap: 8px; } .gen-row label { flex: 1; }
 .gen-panel .hint { margin: 0; font-size: .78rem; color: var(--sub); } .gen-off { color: var(--muted); }
 .gen-cost { margin: 0; padding: 0; }

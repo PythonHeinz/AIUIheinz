@@ -78,7 +78,7 @@ Seit Phase 2 (13.11.2026) gibt es **keine Kreise** mehr: Die Dateien liegen in E
 <!-- graph:begin -->
 Von einem Skript erzeugt (`python3 tests/modulegraph.py --write`), nicht von Hand ändern. Ebene 0 importiert keine Datei des Ordners; jede Datei liegt eine Ebene über ihrer höchsten Abhängigkeit, Importe gehen nur nach unten.
 
-**Dashboard** (`lib/dashboard/`, 35 Dateien)
+**Dashboard** (`lib/dashboard/`, 36 Dateien)
 
 | Ebene | Datei | importiert |
 |---|---|---|
@@ -100,6 +100,7 @@ Von einem Skript erzeugt (`python3 tests/modulegraph.py --write`), nicht von Han
 | 6 | `build.js` | `base`, `caps`, `params`, `state` |
 | 6 | `protocol.js` | `base`, `caps`, `clipboard`, `sliders`, `state` |
 | 6 | `status.js` | `base`, `caps`, `i18n`, `pixelbar`, `state` |
+| 7 | `requestjson.js` | `base`, `build`, `caps`, `hooks`, `params`, `persist`, `state` |
 | 7 | `settings.js` | `base`, `build`, `clipboard`, `hooks`, `i18n`, `params`, `persist`, `state` |
 | 8 | `config.js` | `base`, `caps`, `hooks`, `i18n`, `params`, `persist`, `settings`, `state`, `status` |
 | 9 | `engine.js` | `base`, `caps`, `config`, `hooks`, `i18n`, `menu`, `params`, `persist`, `settings`, `state`, `status` |
@@ -112,10 +113,10 @@ Von einem Skript erzeugt (`python3 tests/modulegraph.py --write`), nicht von Han
 | 12 | `conversations.js` | `base`, `caps`, `clipboard`, `config`, `hooks`, `i18n`, `menu`, `messages`, `params`, `persist`, `state` |
 | 13 | `preload.js` | `base`, `build`, `caps`, `config`, `conversations`, `engine`, `hooks`, `i18n`, `menu`, `params`, `persist`, `settings`, `speech`, `state`, `status` |
 | 14 | `entwurf.js` | `base`, `caps`, `hooks`, `meldungen`, `messages`, `params`, `persist`, `preload`, `sliders`, `state` |
-| 14 | `send.js` | `base`, `build`, `caps`, `i18n`, `meldungen`, `messages`, `persist`, `pixelbar`, `preload`, `protocol`, `state`, `status`, `wissen` |
-| 15 | `series.js` | `base`, `caps`, `clipboard`, `i18n`, `preload`, `protocol`, `send`, `state` |
+| 14 | `send.js` | `base`, `build`, `caps`, `i18n`, `meldungen`, `messages`, `persist`, `pixelbar`, `preload`, `protocol`, `requestjson`, `state`, `status`, `wissen` |
+| 15 | `series.js` | `base`, `caps`, `clipboard`, `i18n`, `preload`, `protocol`, `requestjson`, `send`, `state` |
 | 16 | `actions.js` | `base`, `caps`, `config`, `configs`, `conversations`, `engine`, `menu`, `messages`, `params`, `persist`, `preload`, `protocol`, `quick`, `send`, `series`, `settings`, `speech`, `speedtest`, `state`, `update` |
-| 16 | `init.js` | `base`, `bild`, `caps`, `config`, `configs`, `conversations`, `engine`, `entwurf`, `hooks`, `i18n`, `meldungen`, `menu`, `messages`, `params`, `persist`, `preload`, `quick`, `send`, `series`, `settings`, `sliders`, `speedtest`, `state`, `status`, `update`, `wissen` |
+| 16 | `init.js` | `base`, `bild`, `caps`, `config`, `configs`, `conversations`, `engine`, `entwurf`, `hooks`, `i18n`, `meldungen`, `menu`, `messages`, `params`, `persist`, `preload`, `quick`, `requestjson`, `send`, `series`, `settings`, `sliders`, `speedtest`, `state`, `status`, `update`, `wissen` |
 | 17 | `main.js` | `actions`, `base`, `build`, `caps`, `config`, `conversations`, `engine`, `i18n`, `init`, `menu`, `messages`, `params`, `persist`, `pixelbar`, `preload`, `protocol`, `quick`, `send`, `series`, `settings`, `speech`, `state`, `status` |
 
 **Chat** (`lib/chat/`, 15 Dateien)

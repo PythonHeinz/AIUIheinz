@@ -266,6 +266,25 @@ class AnbieterTests(unittest.TestCase):
         names = pg.evaluate("""async () => { const { HeinzProviders: P } = await import('/lib/providers.js'); return (await P.models('wavespeed-llm')).map((m) => m.id || m); }""")
         self.assertEqual(names, ["anthropic/claude-opus-4.7", "deepseek/deepseek-r1"])
 
+    def test_the_request_preview_shows_every_parameter_and_the_custom_json_wins_for_every_chat_format(self):
+        pg = self.page({})
+        r = pg.evaluate("""async () => { const { HeinzProviders: P } = await import('/lib/providers.js');
+          const req = { model: 'm1', messages: [{ role: 'system', content: 'S' }, { role: 'user', content: 'U' }], options: { temperature: 0.4, top_p: 0.8, num_predict: 50, stop: ['x'] }, reasoningEffort: 'low' };
+          const ex = '{"temperature": 1.5, "stream": false, "tools": []}';
+          return { ol: P.previewChat('ollama', Object.assign({}, req, { extra: ex })), op: P.previewChat('openrouter', Object.assign({}, req, { extra: ex })), op0: P.previewChat('openrouter', req),
+                   ge: P.previewChat('google', Object.assign({}, req, { extra: '{"generationConfig": {"topP": 0.1}}' })),
+                   bad: (() => { try { P.previewChat('openrouter', Object.assign({}, req, { extra: '{x' })); return 'no error'; } catch (e) { return e.code; } })(),
+                   parse: [P.parseExtra(''), P.parseExtra('[1]'), P.parseExtra('{"a":1}')] }; }""")
+        self.assertEqual(r["ol"]["body"]["stream"], False); self.assertEqual(r["ol"]["body"]["tools"], [])
+        self.assertTrue(r["ol"]["url"].endswith("/api/chat"))
+        self.assertEqual(r["op0"]["body"]["temperature"], 0.4); self.assertEqual(r["op0"]["body"]["reasoning_effort"], "low")
+        self.assertEqual(r["op0"]["body"]["messages"][0], {"role": "system", "content": "S"}, "the system prompt is shown, the conversation is a placeholder")
+        self.assertEqual(r["op"]["body"]["temperature"], 1.5, "the custom value replaces the app's value")
+        self.assertEqual(r["op"]["body"]["top_p"], 0.8, "everything else stays visible")
+        self.assertEqual(r["ge"]["body"]["generationConfig"], {"topP": 0.1}); self.assertIn("systemInstruction", r["ge"]["body"])
+        self.assertEqual(r["bad"], "BAD_REQUEST", "an invalid JSON stops the call")
+        self.assertEqual([x["ok"] for x in r["parse"]], [True, False, True]); self.assertTrue(r["parse"][0]["empty"])
+
     def test_wavespeed_chat_sends_nothing_while_online_is_off(self):
         pg = self.page({"**/relay/**": lambda r: r.fulfill(status=200, body="")})
         n = len(self.bodies)

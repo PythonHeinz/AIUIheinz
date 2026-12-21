@@ -188,7 +188,7 @@ class WaveSpeedTest(unittest.TestCase):
         r = self.call(model="wavespeed-ai/qwen-image/text-to-image", aspect="3:4", resolution="2k", extra={"seed": 5, "prompt": "evil", "num_inference_steps": 8})
         self.assertEqual(len(r["images"]), 1)
         self.assertTrue(self.ws.urls[0].endswith("/wavespeed-ai/qwen-image/text-to-image"))
-        self.assertEqual(self.ws.posts, [{"prompt": "a bowl of apples", "aspect_ratio": "3:4", "seed": 5, "num_inference_steps": 8}])   # no resolution, no output_format, the prompt stays
+        self.assertEqual(self.ws.posts, [{"prompt": "evil", "aspect_ratio": "3:4", "seed": 5, "num_inference_steps": 8}])   # no resolution, no output_format; no key filter: the custom JSON may replace the prompt too
         self.assertIsNone(r["cost"])   # unknown model: no price list entry
         self.ws.posts.clear()
         self.call(extra='{"seed": 9}')   # moss with parameters given as text; they win over the app's value
@@ -232,19 +232,35 @@ class WaveSpeedTest(unittest.TestCase):
         panel = page.locator(".gen-panel")
         page.wait_for_function("document.querySelector('.gen-panel').innerText.indexOf('2 image models') >= 0 || document.querySelector('.gen-panel').innerText.indexOf('2 Bildmodelle') >= 0")
         self.assertEqual(panel.locator("[data-gen^=lora-path-]").count(), 3)
-        self.assertEqual(panel.locator("[data-gen=extra]").count(), 1)
+        self.assertEqual(panel.locator(".rj-ta").count(), 1, "the Request JSON section (all image engines) replaces the old WaveSpeed field")
+        self.assertEqual(panel.locator("[data-gen=extra]").count(), 0)
         panel.locator("[data-gen=free]").fill("wavespeed-ai/some/new-model"); panel.locator("[data-gen=free]").dispatch_event("change")
         panel.locator("[data-gen=lora-path-0]").fill("https://a.test/l.safetensors?token=SECRET"); panel.locator("[data-gen=lora-path-0]").dispatch_event("change")
         panel.locator("[data-gen=lora-scale-0]").fill("9"); panel.locator("[data-gen=lora-scale-0]").dispatch_event("change")
-        panel.locator("[data-gen=extra]").fill('{"seed": 3}'); panel.locator("[data-gen=extra]").dispatch_event("change")
+        panel.locator(".rj > summary").click()
+        panel.locator(".rj-ta").fill('{"seed": 3}')
+        self.assertIn('"seed": 3', panel.locator(".rj-pre").inner_text(), "the preview of the image request shows the merge")
+        self.assertIn("/wavespeed-ai/some/new-model", panel.locator(".rj-pre").inner_text())
         s = page.evaluate("JSON.parse(localStorage.getItem('heinz_gen'))")
         self.assertEqual((s["model"], s["loras"], s["extra"]), ("wavespeed-ai/some/new-model", [{"path": "https://a.test/l.safetensors", "scale": 4}], '{"seed": 3}'))
         self.assertNotIn("SECRET", json.dumps(s))
-        panel.locator("[data-gen=extra]").fill("{bad"); panel.locator("[data-gen=extra]").dispatch_event("change")
-        self.assertIn("JSON", panel.inner_text())
+        panel.locator(".rj-ta").fill("{bad")
+        self.assertIn("Not valid JSON", panel.locator(".rj-hint").inner_text())
         panel.locator("[data-gen=gen-engine]").select_option("openrouter")
         page.wait_for_function("!document.querySelector('.gen-panel [data-gen^=lora-path-]')")
-        self.assertEqual(panel.locator("[data-gen=extra]").count(), 0)
+        self.assertEqual(panel.locator(".rj-ta").count(), 1, "the section is there for every image engine, the LoRA rows are not")
+
+    def test_every_image_engine_gets_the_custom_json_merged_without_a_filter_and_a_preview(self):
+        r = self.page.evaluate("""() => { const P = HeinzProviders, x = '{"n": 3, "prompt": "over", "extra_key": {"a": 1}}';
+          return { or: P.previewGenerate('openrouter', { model: 'm', prompt: 'p', aspect: '1:1', extra: x }),
+                   go: P.previewGenerate('google', { model: 'gemini-x-image', prompt: 'p', extra: '{"generationConfig": {"seed": 4}}' }),
+                   plain: P.previewGenerate('openrouter', { model: 'm', prompt: 'p' }),
+                   ws: P.previewGenerate('wavespeed', { model: 'flux', prompt: 'p', extra: '{"seed": 1}' }) }; }""")
+        self.assertEqual((r["or"]["body"]["n"], r["or"]["body"]["prompt"], r["or"]["body"]["extra_key"]), (3, "over", {"a": 1}))
+        self.assertTrue(r["or"]["url"].endswith("/images"))
+        self.assertEqual(r["go"]["body"]["generationConfig"], {"seed": 4}, "a top-level key replaces the whole key")
+        self.assertEqual(r["plain"]["body"], {"model": "m", "prompt": "p"})
+        self.assertEqual(r["ws"]["body"]["seed"], 1)
 
 
 if __name__ == "__main__":
