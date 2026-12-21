@@ -297,7 +297,7 @@
         .ctx-h small { color: var(--muted); font-size: .7rem; font-family: var(--mono); }
         .ctx .ibtn { width: 32px; height: 32px; }
         .ctx:not(:focus-within):not(.full) { padding-top: 5px; padding-bottom: 3px; }
-        .ctx:not(:focus-within):not(.full) .ctx-h { display: none; }
+        .ctx:not(:focus-within):not(.full):not(.has-text) .ctx-h { display: none; }   /* mit Text bleibt der Kopf (Zeichenzahl, Leeren) sichtbar: sonst wirkt das Feld leer */
         .ctx:not(:focus-within):not(.full) textarea { height: 24px; }
         .ctx textarea { transition: height .15s ease; }
         .ctx textarea { display: block; width: 100%; background: none; border: 0; outline: none; resize: none; color: var(--txt); font: inherit; font-size: .9rem; line-height: 1.4; padding: 2px 0 4px; height: 44px; max-height: 20dvh; }
@@ -461,7 +461,8 @@
         </div>
         <div class="ctx" id="context-wrapper">
             <div class="ctx-h"><span class="caps" id="ctx-label">Context · optional</span><small id="ctx-count"></small>
-                <button class="ibtn" type="button" data-click="toggleFull" data-arg="context-wrapper" data-i18n-title="expandTitle" title="Full screen editor"><svg class="i sm"><use href="lib/icons.svg#i-expand"/></svg></button></div>
+                <button class="ibtn" type="button" data-click="toggleFull" data-arg="context-wrapper" data-i18n-title="expandTitle" title="Full screen editor"><svg class="i sm"><use href="lib/icons.svg#i-expand"/></svg></button>
+                <button class="ibtn" type="button" id="ctx-clear" hidden data-click="clearContext" data-i18n-title="ctxClearTitle" title="Clear the source text"><svg class="i sm"><use href="lib/icons.svg#i-trash"/></svg></button></div>
             <textarea id="context" rows="1" placeholder="Optional context / raw text (included with every request)..." data-input="onContextInput"></textarea>
         </div>
     </div>
