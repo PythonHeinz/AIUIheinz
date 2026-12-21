@@ -17,6 +17,13 @@ class FakeWaveSpeed:
         self.image_ok = True
         page.route("https://api.wavespeed.ai/**", self.api)
         page.route("https://cdn.example.test/**", self.image)
+        self.relay_hits = []
+        self.relay_body = json.dumps({"data": [
+            {"model_id": "wavespeed-ai/qwen-image/text-to-image", "type": "text-to-image"},
+            {"model_id": "wavespeed-ai/flux-dev-lora", "type": "text-to-image"},
+            {"model_id": "wavespeed-ai/wan-2.2/i2v-480p", "type": "image-to-video"},
+            {"model_id": "elevenlabs/eleven-v3", "type": "text-to-speech"}]})
+        page.route("**/relay/wavespeed-api/**", self.relay)
 
     def api(self, route):
         r = route.request
@@ -36,6 +43,11 @@ class FakeWaveSpeed:
         data = {"id": "job1", "status": step, "outputs": ["https://cdn.example.test/a.jpg"] if step == "completed" else [],
                 "error": "rejected https://x.test/l?token=SECRETTOKEN" if step == "failed" else ""}
         return route.fulfill(headers=CORS, content_type="application/json", body=json.dumps({"data": data}))
+
+    def relay(self, route):
+        r = route.request
+        self.relay_hits.append((r.url.split("/relay/")[1], r.headers.get("authorization", ""), r.headers.get("x-heinz-online", "")))
+        route.fulfill(content_type="application/json", body=self.relay_body)
 
     def image(self, route):
         if not self.image_ok:
@@ -148,7 +160,7 @@ class WaveSpeedTest(unittest.TestCase):
         key.dispatch_event("change")
         self.assertEqual(page.evaluate("HeinzProviders.getKey('wavespeed')"), "NEWKEY")
         page.wait_for_function("document.querySelector('.gen-panel [data-gen=gen-model]')")
-        self.assertEqual(panel.locator("[data-gen=gen-model] option").all_text_contents(), ["moss", "flux"])
+        self.assertEqual(panel.locator("[data-gen=gen-model] option").all_text_contents(), ["moss", "flux", "wavespeed-ai/flux-dev-lora", "wavespeed-ai/qwen-image/text-to-image"])
         self.assertIn("0.025", panel.locator(".gen-cost").text_content().replace(",", "."))
         panel.locator("[data-gen=gen-size]").select_option("2K")
         self.assertIn("0.085", panel.locator(".gen-cost").text_content().replace(",", "."))
@@ -170,6 +182,69 @@ class WaveSpeedTest(unittest.TestCase):
         ids = self.page.evaluate("[HeinzProviders.list().map(p => p.id), HeinzProviders.imageProviders().map(p => p.id)]")
         self.assertNotIn("wavespeed", ids[0])
         self.assertEqual(ids[1], ["wavespeed"])
+
+    # ---- Schritt 2 (21.12.2026): freie Modell-ID, Modellliste, LoRA-Zeilen, Zusatzparameter ----
+    def test_a_free_model_id_is_posted_to_its_own_path_with_only_what_was_chosen(self):
+        r = self.call(model="wavespeed-ai/qwen-image/text-to-image", aspect="3:4", resolution="2k", extra={"seed": 5, "prompt": "evil", "num_inference_steps": 8})
+        self.assertEqual(len(r["images"]), 1)
+        self.assertTrue(self.ws.urls[0].endswith("/wavespeed-ai/qwen-image/text-to-image"))
+        self.assertEqual(self.ws.posts, [{"prompt": "a bowl of apples", "aspect_ratio": "3:4", "seed": 5, "num_inference_steps": 8}])   # no resolution, no output_format, the prompt stays
+        self.assertIsNone(r["cost"])   # unknown model: no price list entry
+        self.ws.posts.clear()
+        self.call(extra='{"seed": 9}')   # moss with parameters given as text; they win over the app's value
+        self.assertEqual(self.ws.posts[0]["seed"], 9)
+
+    def test_bad_model_ids_and_bad_extra_parameters_send_nothing(self):
+        for m in ("abc", "../x/y", "a/../b", "https://x.test/y", ""):
+            if m == "":
+                continue
+            e = self.call(model=m)["error"]
+            self.assertEqual((e["code"], e["kind"]), ("BAD_REQUEST", "modell"), m)
+        for x in ("{nope", "[1]", "3"):
+            e = self.call(extra=x)["error"]
+            self.assertEqual((e["code"], e["kind"]), ("BAD_REQUEST", "format"), x)
+        self.assertEqual(self.ws.posts, [])
+
+    def test_a_token_in_a_lora_link_is_removed_before_sending_and_when_saving(self):
+        self.call(loras=[{"path": "https://civitai.test/api/download/models/1?type=Model&token=SECRET&format=SafeTensor", "scale": 0.8}])
+        self.assertEqual(self.ws.posts[0]["loras"], [{"path": "https://civitai.test/api/download/models/1?type=Model&format=SafeTensor", "scale": 0.8}])
+        self.assertNotIn("SECRET", json.dumps(self.ws.posts))
+        c = self.page.evaluate("[HeinzProviders.cleanLoraUrl('https://a.test/l?token=SECRET'), HeinzProviders.cleanLoraUrl('https://a.test/l?x=1&api_key=SECRET'), HeinzProviders.cleanLoraUrl(' https://a.test/l.safetensors ')]")
+        self.assertEqual(c, ["https://a.test/l", "https://a.test/l?x=1", "https://a.test/l.safetensors"])
+
+    def test_the_model_list_comes_through_the_relay_and_keeps_only_image_models(self):
+        r = self.page.evaluate("HeinzProviders.wavespeedModelList()")
+        self.assertEqual(r["models"], ["wavespeed-ai/flux-dev-lora", "wavespeed-ai/qwen-image/text-to-image"])
+        self.assertEqual(r["total"], 4)
+        self.assertEqual(self.ws.relay_hits[-1], ("wavespeed-api/models", "Bearer WSKEY", "1"))
+        self.assertEqual(self.ws.urls, [], "the list is not fetched directly from api.wavespeed.ai")
+        self.page.evaluate("HeinzProviders.setOnlineAllowed(false)")
+        n = len(self.ws.relay_hits)
+        e = self.page.evaluate("HeinzProviders.wavespeedModelList().then(() => 'ok', (e) => e.code)")
+        self.assertEqual((e, len(self.ws.relay_hits)), ("ONLINE_BLOCKED", n))
+
+    def test_dashboard_shows_lora_rows_and_parameters_only_for_wavespeed_and_keeps_them(self):
+        page = self.page
+        page.evaluate("localStorage.setItem('heinz_gen', JSON.stringify({provider: 'wavespeed', model: 'moss'}))")
+        page.goto(self.srv.base + "/dashboard.html")
+        page.wait_for_function("window.HeinzDashboard && HeinzDashboard.ready")
+        page.dispatch_event(".gen-knopf", "click")
+        panel = page.locator(".gen-panel")
+        page.wait_for_function("document.querySelector('.gen-panel').innerText.indexOf('2 image models') >= 0 || document.querySelector('.gen-panel').innerText.indexOf('2 Bildmodelle') >= 0")
+        self.assertEqual(panel.locator("[data-gen^=lora-path-]").count(), 3)
+        self.assertEqual(panel.locator("[data-gen=extra]").count(), 1)
+        panel.locator("[data-gen=free]").fill("wavespeed-ai/some/new-model"); panel.locator("[data-gen=free]").dispatch_event("change")
+        panel.locator("[data-gen=lora-path-0]").fill("https://a.test/l.safetensors?token=SECRET"); panel.locator("[data-gen=lora-path-0]").dispatch_event("change")
+        panel.locator("[data-gen=lora-scale-0]").fill("9"); panel.locator("[data-gen=lora-scale-0]").dispatch_event("change")
+        panel.locator("[data-gen=extra]").fill('{"seed": 3}'); panel.locator("[data-gen=extra]").dispatch_event("change")
+        s = page.evaluate("JSON.parse(localStorage.getItem('heinz_gen'))")
+        self.assertEqual((s["model"], s["loras"], s["extra"]), ("wavespeed-ai/some/new-model", [{"path": "https://a.test/l.safetensors", "scale": 4}], '{"seed": 3}'))
+        self.assertNotIn("SECRET", json.dumps(s))
+        panel.locator("[data-gen=extra]").fill("{bad"); panel.locator("[data-gen=extra]").dispatch_event("change")
+        self.assertIn("JSON", panel.inner_text())
+        panel.locator("[data-gen=gen-engine]").select_option("openrouter")
+        page.wait_for_function("!document.querySelector('.gen-panel [data-gen^=lora-path-]')")
+        self.assertEqual(panel.locator("[data-gen=extra]").count(), 0)
 
 
 if __name__ == "__main__":

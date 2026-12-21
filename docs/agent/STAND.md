@@ -5,7 +5,6 @@ Projekt „Heinz UI“: Weboberfläche für lokale Modelle (Ollama in Termux, Pi
 ## Aktive Arbeit
 Jeder Strang trägt vor der ersten Änderung eine Zeile ein (Datum, Strangname, Vorhaben, berührte Dateien), pusht sofort und löscht die Zeile nach dem Push. Zeilen älter als 24 Stunden gelten als verwaist; vor dem Entfernen den Entwickler fragen.
 Aktuell:
-- 21.12.2026, AIUIheinz-Modelle (WaveSpeed Schritt 2, Freigabe des Entwicklers 14:21 für `lib/providers.js` und `lib/shared/erzeugen.js`): freie Modell-ID, Modellliste, LoRA-Zeilen und Zusatzparameter nur bei WaveSpeed: `lib/providers.js`, `lib/shared/erzeugen.js`, `lib/data/*.i18n.json` falls nötig, `tests/`, `docs/SCHNITTSTELLEN.md`.
 - 21.12.2026, AIUIheinz-Teilen (kleiner Eingriff, Freigabe des Entwicklers 21.12.2026): Knopf „Leeren“ im Quelltext-Feld des Dashboards; berührt `dashboard.html`, `lib/dashboard/actions.js`, `lib/data/dashboard.i18n.json`, `tests/`.
 - 02.12.2026, INCIheinz (Entflechtung Stufe 2 fertig und auf `main`: App aus 15 Modulen mit echten Importen, `tools/inciheinz/src/proto/werkzeuge/umverteilen.js`, `src/module.json`; Auslieferung durch Strang Portierung erfolgt am 02.12.2026 (Branch `release/inciheinz-2026-12-02` in INCIheinz-app, Build 20261202-145943, `main` per Fast-Forward auf cc700b8 am 02.12.2026 nach Hub-Test und Freigabe des Entwicklers, installierte App und Hub am Handy bestätigt 02.12.2026, 17:25: beide Version 02.12. 14:59, Speicher in Ordnung); nächste Stufe: feinere Module, Ketten, NS in der Quelle abbauen): `tools/inciheinz/`, `tests/inciheinz/`, `tests/test_rules.py`, `tests/modulegraph.py`, `tests/test_portierung.py`, `docs/MODULE.md`, `docs/inciheinz/`.
 
@@ -120,7 +119,7 @@ Strangname gilt, nicht der Titel in der Chat-Liste der Claude-App. Neue Stränge
 
 ## Nächste Aufgaben (Reihenfolge nach Wunsch des Entwicklers)
 
-- **WaveSpeed Schritt 2 (Beschluss 21.12.2026, AIUIheinz-Modelle, Bildmodul berührt):** Im Dashboard unter „Bilder“ die WaveSpeed-Bildmodelle frei wählbar (freie Modell-ID, Parameter aus dem Schema des Modells statt fest `moss`/`flux`) und LoRAs per Link mit Stärke eintragbar; 3D ausgelassen (erst Viewer). Vorher prüfen: ob der Browser die Modell- und Schema-Abfrage von WaveSpeed darf, was das Dashboard an LoRA-Feldern schon hat, Absprache mit BildLoRA. Schritt 1 (WaveSpeed Chat über `/relay/`) ist fertig und am Handy bestätigt (21.12., 14:17: Modellliste 144 Modelle, Chat mit Claude antwortet).
+- **WaveSpeed Schritt 2 (21.12.2026, AIUIheinz-Modelle):** gebaut, nur simuliert getestet, Handytest WS2. Offen: Parameter je Modell aus dem Schema der Modellseite ableiten (statt JSON von Hand), sobald die Form der Liste vom Handy bekannt ist; 3D erst nach einem Viewer.
 
 - Vorgemerkt 17.12.2026 (AIUIheinz-Szenenwerkstatt, noch nicht bauen): Die „Zurück“-Pille in den Werkzeug-Ansichten scrollt mit weg (lange Szenen), der Pfeil in der fixen Kopfzeile führt wie das Logo nur zur Heinz UI. Vorschlag: Pfeil geht eine Ebene zurück, Logo zur Heinz UI, Pille entfällt. Kopfzeile = Fundament, vorher abstimmen. Weitere Usability-Punkte zur Szenen-Ansicht folgen.
 - Vorgemerkt 17.12.2026 (Szenenwerkstatt): „Verwerfen & zurück“ für frisch angelegte Fortsetzungsszene (Stufe 3, noch offen).

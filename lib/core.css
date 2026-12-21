@@ -361,6 +361,7 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border: 0; bord
 .gen-panel { margin: 0 0 8px; padding: 12px; border-radius: 16px; background: var(--card); border: 1px solid var(--ol); display: flex; flex-direction: column; gap: 8px; }
 .gen-panel[hidden] { display: none; }
 .gen-panel label { display: flex; flex-direction: column; gap: 4px; font-size: .78rem; color: var(--sub); }
+.gen-panel textarea { min-height: 72px; border-radius: 10px; border: 1px solid var(--ol); background: var(--bg); color: var(--txt); font: inherit; font-family: ui-monospace, monospace; font-size: .82rem; padding: 8px 10px; width: 100%; box-sizing: border-box; resize: vertical; }
 .gen-panel select, .gen-panel input[type=text] { min-height: 40px; border-radius: 10px; border: 1px solid var(--ol); background: var(--bg); color: var(--txt); font: inherit; font-size: .9rem; padding: 0 10px; width: 100%; box-sizing: border-box; }
 .gen-h { display: flex; align-items: center; justify-content: space-between; }
 .gen-x { position: static; }
