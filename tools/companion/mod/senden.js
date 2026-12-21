@@ -13,7 +13,22 @@ export async function anbieterListe(P, modell) {
     return [...liste].sort((a, b) => a[1].localeCompare(b[1]));
 }
 
+/* Eine Konfiguration aus dem Dashboard (Modellfeld „config:<id>“): eigene Engine, eigenes Modell, Request-JSON, Prompt-Zusatz; Weg über HeinzProviders.chat (Beschluss 21.12.2026).
+ * ZDR (teil.provider.zdr): OpenRouter bekommt provider.zdr, lokale Engines brauchen nichts, jede andere Engine wird abgelehnt (Art „zdr“). Unteranbieter und Denkmodus der Reihe gelten dort nicht. */
+async function sendenKonfig(P, teil, messages, onText, signal) {
+    const c = P.configRef(teil.model);
+    if (!c) throw fehler('modell');
+    let text = '';
+    try { text = (await P.configChat(c, messages, { signal, temperature: teil.temperature, maxTokens: teil.max_tokens, zdr: !!(teil.provider && teil.provider.zdr), onDelta: (s) => { text += s; onText(text); } })).text || text; } catch (e) {
+        if (e.name === 'AbortError') throw e;
+        throw fehler(e.code === 'ZDR_UNAVAILABLE' ? 'zdr' : e.code === 'NO_KEY' || e.status === 401 || e.status === 403 ? 'key' : e.code === 'ONLINE_BLOCKED' ? 'online' : 'dienst', e.message);
+    }
+    if (!text) throw fehler('leer');
+    return { text, anbieter: '' };
+}
+
 export async function senden(P, teil, messages, onText, signal) {
+    if (P.isConfigRef(teil.model)) return sendenKonfig(P, teil, messages, onText, signal);
     if (!P.onlineAllowed()) throw fehler('online');
     const key = P.getKey('openrouter');
     if (!key) throw fehler('key');

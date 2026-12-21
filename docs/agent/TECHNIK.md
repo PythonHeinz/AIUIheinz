@@ -235,3 +235,7 @@ Erkenntnisse aus Handytests mit FLUX Klein und MOSS (WaveSpeed), eingebaut in `r
 - **Modul-Regel:** Nur `base.js` darf `lib/shared/*` importieren; `lib/dashboard/requestjson.js` holt `baueRequestJson` daher aus `base.js`. Der Zustand `settings.reqJson` wird bei Person- und Modellwechsel geleert (Rückkehr über `lastStand[..].json`).
 - **Tests:** Sektion in Seitentests immer per Klick auf `summary` öffnen (zugeklappt zeichnet sie nichts); `HeinzDashboard.closeAll()` vor dem nächsten `.burger-btn`.
 
+## Konfigurationen in Szenenwerkstatt und Companion (seit 21.12.2026, Strang AIUIheinz-Dashboard)
+- **Nie `config:<id>` an eine Engine geben:** jede Stelle, die ein Modell anzeigt, listet oder lädt, muss `P.isConfigRef` prüfen (Anzeige über `P.configLabel`, keine Modellliste laden, kein Anbieterfeld). Gesendet wird nur über `senden()` des Werkzeugs.
+- **ZDR:** `provider.zdr` kennt nur OpenRouter; für andere Online-Engines lehnt `P.configChat` mit `ZDR_UNAVAILABLE` ab, bevor etwas gesendet wird.
+- **Test:** `fetch`-Routen im Test für `**/127.0.0.1:9379/**` (LiteRT) nutzen; die Konfiguration per `P.saveConfig` anlegen, danach Seite neu laden.

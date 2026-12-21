@@ -94,8 +94,8 @@ export const finde = (d, id) => d.figuren.find((f) => f.id === id);
 export const farbe = (d, id) => (gruppeVon(finde(d, id)) || { farbe: GRAU }).farbe;      // die Gruppe bestimmt die Farbe
 
 /* Vermittler steckt im Modellnamen: „google:…“ geht direkt an Google, alles andere an OpenRouter. */
-export const VERMITTLER = { openrouter: 'OpenRouter', google: 'Google' };
-export const teileModell = (m) => (String(m || '').startsWith('google:') ? { vermittler: 'google', model: m.slice(7) } : { vermittler: 'openrouter', model: String(m || '') });
+export const VERMITTLER = { openrouter: 'OpenRouter', google: 'Google', config: 'Config' };      // config: eine Konfiguration aus dem Dashboard (Engine, Modell, Request-JSON, Prompt-Zusatz), Wert „config:<id>“
+export const teileModell = (m) => (String(m || '').startsWith('config:') ? { vermittler: 'config', model: String(m) } : String(m || '').startsWith('google:') ? { vermittler: 'google', model: m.slice(7) } : { vermittler: 'openrouter', model: String(m || '') });
 
 /* Temperatur: '' = nichts mitsenden (Vorgabe des Modells). Eine Figur ohne eigenen Wert nimmt den Standardwert. */
 export const TEMPERATUREN = Array.from({ length: 21 }, (x, i) => (i / 10).toFixed(1));

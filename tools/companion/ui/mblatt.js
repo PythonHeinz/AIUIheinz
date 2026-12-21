@@ -40,9 +40,11 @@ function kopf() {
 }
 function liste() {
     const l = (quelle() || []).slice(), aktuell = o.aktuell && o.aktuellVermittler === wer ? o.aktuell : '';
-    const q = suche.trim().toLowerCase(), treffer = l.filter((m) => !q || m.toLowerCase().includes(q));
+    const q = suche.trim().toLowerCase(), treffer = l.filter((m) => { if (!q) return true; const x = o.anzeige && o.anzeige(wer, m); return (x ? x.name + ' ' + x.hint : m).toLowerCase().includes(q); });
     const fremd = aktuell && !l.includes(aktuell) && !(o.statisch && o.statisch[wer]);      // Modell der Person steht nicht in der Liste: oben mit Hinweis
     const zeile = (m, an, hinweis) => {
+        const x = o.anzeige && o.anzeige(wer, m);      // Konfigurationen: Name statt Kennung
+        if (x) return '<button type="button" class="cp-mein' + (an ? ' an' : '') + '" data-wert="' + esc(m) + '"><span><b>' + esc(x.name) + '</b><small>' + esc(x.hint) + '</small></span>' + (an ? '<em aria-hidden="true">✓</em>' : '') + '</button>';
         const i = m.indexOf('/');
         return '<button type="button" class="cp-mein' + (an ? ' an' : '') + '" data-wert="' + esc(m) + '"><span><b>' + esc(i > 0 ? m.slice(i + 1) : m) + '</b><small>' + esc(hinweis || (i > 0 ? m.slice(0, i) : '')) + '</small></span>' + (an ? '<em aria-hidden="true">✓</em>' : '') + '</button>';
     };

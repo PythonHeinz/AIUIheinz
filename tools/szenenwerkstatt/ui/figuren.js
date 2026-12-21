@@ -348,7 +348,7 @@ $('sz-exblatt').addEventListener('input', (e) => {
 $('sz-inhalt').addEventListener('change', (e) => { if (e.target.type !== 'range' && e.target.id !== 'sz-json') feld(e); });
 
 /* Hinweis im Dialog, solange nichts gesendet werden kann */
-const bereit = () => { const m = M.lesen().einstellungen.modell; return !!(m && P.onlineAllowed() && P.getKey(M.teileModell(m).vermittler)); };
+const bereit = () => { const m = M.lesen().einstellungen.modell; return !!(m && (P.isConfigRef(m) ? P.configReady(P.configRef(m)) : P.onlineAllowed() && P.getKey(M.teileModell(m).vermittler))); };
 const hinweis = () => (bereit() ? '' : '<div class="notice warn"><span>' + t('nichtBereit') + ' <a href="#modelle">' + t('tModelle') + '</a></span></div>');
 Z.einrichten({ lese, nachziehen, schreiben, sicher, oeffnen, hinweis });
 Gr.einrichten({ nachziehen, schreiben });

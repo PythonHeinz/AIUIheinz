@@ -10,11 +10,12 @@ const listen = {}, stand = {};      // je Vermittler: Liste und Meldung
 let offen = null, H = null;      // offen: { hash, pfad, leer, wer }
 export function einrichten(helfer) { H = helfer; }
 
+const konfigName = (wert) => { const c = P.configRef(wert); return c ? P.configLabel(c).name : t('konfigWeg'); };      // Name der Konfiguration; gelöscht: Hinweis
 const info = (text) => '<details class="sz-info"><summary aria-label="' + t('mehrDazu') + '">i</summary><p>' + text + '</p></details>';
 const badge = (wer) => '<span class="sz-verm ' + wer + '">' + M.VERMITTLER[wer] + '</span>';
 export function feld(o, pfad, titel, leer) {
     const jetzt = o[pfad] || '', x = M.teileModell(jetzt);
-    return '<button type="button" class="pill sz-mpille" data-modell="' + pfad + '" data-label="' + esc(titel) + '" data-leer="' + esc(leer || '') + '" aria-label="' + esc(titel) + '"><span class="pv' + (jetzt ? '' : ' leer') + '">' + esc(jetzt ? x.model : leer || t('keines')) + '</span>' +
+    return '<button type="button" class="pill sz-mpille" data-modell="' + pfad + '" data-label="' + esc(titel) + '" data-leer="' + esc(leer || '') + '" aria-label="' + esc(titel) + '"><span class="pv' + (jetzt ? '' : ' leer') + '">' + esc(jetzt ? (x.vermittler === 'config' ? konfigName(jetzt) : x.model) : leer || t('keines')) + '</span>' +
         (jetzt ? badge(x.vermittler) : '') + '<svg class="i sm"><use href="/lib/icons.svg#i-chev-r"/></svg></button>';
 }
 export function temperatur(o, pfad, leer, erklaert) {
@@ -46,18 +47,26 @@ function hoehe() { const v = window.visualViewport; if (v) { blatt.style.height 
 if (window.visualViewport) { visualViewport.addEventListener('resize', hoehe); visualViewport.addEventListener('scroll', hoehe); }
 
 const jetzt = () => { const [s, id] = offen.hash.slice(1).split('/'), d = M.lesen(); return (s === 'figur' ? M.finde(d, id) : d.einstellungen)[offen.pfad] || ''; };
-const darf = () => P.onlineAllowed() && !!P.getKey(offen.wer);
+const darf = () => offen.wer === 'config' || (P.onlineAllowed() && !!P.getKey(offen.wer));
 
 function kopf() {
     $('sz-mverm').innerHTML = Object.entries(M.VERMITTLER).map(([id, n]) => '<button type="button" class="pill sz-vp ' + id + (id === offen.wer ? ' an' : '') + '" data-verm="' + id + '" aria-pressed="' + (id === offen.wer) + '">' + n + '</button>').join('') +
-        '<button type="button" class="pill sz-neuladen" id="sz-mladen" aria-label="' + t('laden') + '" title="' + t('laden') + '"' + (darf() ? '' : ' disabled') + '>↻</button>';
+        '<button type="button" class="pill sz-neuladen" id="sz-mladen" aria-label="' + t('laden') + '" title="' + t('laden') + '"' + (darf() && offen.wer !== 'config' ? '' : ' disabled') + '>↻</button>';
 }
 function eintrag(wert, name, herkunft, an) {
     return '<button type="button" class="sz-mein' + (an ? ' an' : '') + '" data-wert="' + esc(wert) + '"><span><b>' + esc(name) + '</b>' + (herkunft ? '<small>' + esc(herkunft) + '</small>' : '') + '</span>' + (an ? '<em aria-hidden="true">✓</em>' : '') + '</button>';
 }
 const teile = (m) => { const x = M.teileModell(m), i = x.model.indexOf('/'); return i > 0 ? [x.model.slice(i + 1), x.model.slice(0, i)] : [x.model, x.vermittler === 'google' ? 'google' : '']; };
 
+/* Eintragsliste „Config“: die im Dashboard gespeicherten Konfigurationen (Name, darunter Engine · Modell) */
+function konfigListe() {
+    const wahl = jetzt(), cs = P.configs(), roh = $('sz-msuche').value.trim().toLowerCase();
+    const treffer = cs.filter((c) => !roh || (P.configLabel(c).name + ' ' + P.configLabel(c).hint).toLowerCase().includes(roh));
+    $('sz-mliste').innerHTML = (offen.leer && !roh ? eintrag('', offen.leer, '', !wahl) : '') + treffer.map((c) => { const l = P.configLabel(c); return eintrag('config:' + c.id, l.name, l.hint, 'config:' + c.id === wahl); }).join('') +
+        '<small class="help">' + esc(cs.length ? t('konfigH') : t('konfigLeer')) + '</small>';
+}
 function liste() {
+    if (offen.wer === 'config') return konfigListe();
     const wer = offen.wer, name = M.VERMITTLER[wer], alle = listen[wer] || [], wahl = jetzt();
     const roh = $('sz-msuche').value.trim(), woerter = roh.toLowerCase().split(/\s+/).filter(Boolean);
     const treffer = alle.filter((m) => woerter.every((w) => M.teileModell(m).model.toLowerCase().includes(w)));
@@ -74,7 +83,7 @@ const zeige = () => { kopf(); liste(); };
 
 async function laden() {
     const wer = offen.wer, name = M.VERMITTLER[wer];
-    if (!darf()) return;
+    if (wer === 'config' || !darf()) return;
     stand[wer] = t('laedt'); liste();
     try {
         listen[wer] = (await P.models(wer)).map((x) => (typeof x === 'string' ? x : x.id || x.name)).map((x) => (wer === 'google' ? 'google:' + x.replace(/^models\//, '') : x)).sort();

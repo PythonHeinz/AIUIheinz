@@ -108,7 +108,7 @@ const SEITEN = {
         c.gedaechtnis.eintraege.map((m, i) => { if (!passt(m)) return ''; const p = 'gedaechtnis.eintraege.' + i + '.'; return karte(wahl(c, p + 'art', t('art'), [['fakt', t('fakt')], ['album', t('album')]]) + (m.veraltet && !m.frei ? '<small class="help">' + t('veraltet') + '</small>' : '') + zeile(c, p + 'datum', t('datum')) + feld(c, p + 'text', t('text')) + zeile(c, p + 'stich', t('stich')) + zeile(c, p + 'gewicht', t('gewicht')) + schalter(c, p + 'frei', t('frei')), 'gedaechtnis.eintraege', i); }).join('') + plus('gedaechtnis.eintraege', t('memNeu')),
     tVerh: (c) => mkarte(t('tVerh'), M.SCHALTER.filter((k) => !(c.id === M.ICH && k === 'erfinden')).map((k) => schalter(c, 'schalter.' + k, t(k)) + (k === 'bleibt' || k === 'merkt' || k === 'termine' || k === 'meldet' ? '<small class="help">' + t(k + 'H') + '</small>' : '')).join(''), info(t('satzH'))) +
         ['wesen', 'verhalten', 'eigen'].map((g) => { const reg = c.regler.map((r, i) => (r.gruppe === g ? regler(c, r, i) : '')).join(''); return g !== 'eigen' && !reg ? '' : mkarte(t(g === 'wesen' ? 'gWesen' : g === 'verhalten' ? 'gVerhalten' : 'gEigen'), reg + (g === 'eigen' ? '<label class="fld">' + t('reglerName') + '<input class="inp" id="ad-regler-name" autocomplete="off"></label>' + plus('regler', t('reglerNeu')) : '')); }).join(''),
-    tModell: (c) => mkarte(t('mTextModell'), mzeile('text', t('mModellL'), c.modell, t('mKeins')) + temperaturRegler(c) + wahl(c, 'nachdenken', t('denken'), [['', t('denkenStd')], ['aus', t('denkenAus')]]), info(t('mTextInfo'), t('tempH'), t('denkenH'))) +
+    tModell: (c) => mkarte(t('mTextModell'), mzeile('text', t('mModellL'), P.isConfigRef(c.modell) ? (P.configRef(c.modell) ? P.configLabel(P.configRef(c.modell)).name : t('konfigWeg')) : c.modell, t('mKeins')) + temperaturRegler(c) + wahl(c, 'nachdenken', t('denken'), [['', t('denkenStd')], ['aus', t('denkenAus')]]), info(t('mTextInfo'), t('tempH'), t('denkenH'))) +
         mkarte(t('mDatenschutz'), schalter(c, 'zdr', t('zdr')), info(t('zdrH'))) + standardBlock(c) +
         mkarte(t('stimme'), lese(c, 'stimme', t('stimme')), info(t('stimmeH')), ' matt'),
     tBild: (c) => {
@@ -152,7 +152,7 @@ function speicherInfo() {
 }
 function standardBlock(c) {
     const st = M.lesen().standard;
-    return mkarte(t('stdTitel'), (st && st.modell ? '<p class="help">' + esc(t('stdAktuell')) + ' <b>' + esc(st.modell) + '</b> · ' + esc(t(st.zdr === false ? 'ohneZdrKurz' : 'zdrAnK')) + (st.bild ? ' · ' + esc(t('stdBild')) + ' <b>' + esc(st.bild.modell) + '</b>' : '') + '</p>' : '') +
+    return mkarte(t('stdTitel'), (st && st.modell ? '<p class="help">' + esc(t('stdAktuell')) + ' <b>' + esc(P.isConfigRef(st.modell) ? (P.configRef(st.modell) ? P.configLabel(P.configRef(st.modell)).name : t('konfigWeg')) : st.modell) + '</b> · ' + esc(t(st.zdr === false ? 'ohneZdrKurz' : 'zdrAnK')) + (st.bild ? ' · ' + esc(t('stdBild')) + ' <b>' + esc(st.bild.modell) + '</b>' : '') + '</p>' : '') +
         '<button type="button" class="pill" id="ad-std-setzen"' + (c.modell ? '' : ' disabled') + '>' + esc(t('stdSetzen')) + '</button>' + (st && st.modell ? ' <button type="button" class="pill" id="ad-std-weg">' + esc(t('stdWeg')) + '</button>' : ''), info(esc(t('stdH'))));
 }
 /* „Mit Modell ausfüllen“ wie in der Szenenwerkstatt: Cloud mit dem Standardmodell (Admin-Board, „Standard für neue Personen“, sonst das Modell der Person)
@@ -292,8 +292,10 @@ function mblattOeffnen(ziel) {
     const c = person(), wer = c.id, darfOr = () => P.onlineAllowed() && !!P.getKey('openrouter');
     const sichern = (fn) => async () => { await M.aendern((d) => fn(M.finde(d, wer))); male(); };
     if (ziel === 'text') {
-        MB.oeffne({ titel: t('mTextModell'), art: 'text', vermittler: [['openrouter', 'OpenRouter']], aktuell: c.modell, aktuellVermittler: 'openrouter', eigen: true,
-            holen: () => P.models('openrouter'), darf: darfOr, gewaehlt: (v, w) => sichern((x) => { x.modell = w; x.anbieterWahl = ''; })() });
+        const istK = P.isConfigRef(c.modell), ks = P.configs().filter((k) => k.provider && k.model);
+        MB.oeffne({ titel: t('mTextModell'), art: 'text', vermittler: [['openrouter', 'OpenRouter'], ['config', t('mKonfig')]], vermittlerStart: istK ? 'config' : 'openrouter', aktuell: c.modell, aktuellVermittler: istK ? 'config' : 'openrouter', eigen: true,
+            statisch: { config: ks.map((k) => 'config:' + k.id) }, anzeige: (v, m) => { const k = v === 'config' ? P.configRef(m) : null; return k ? P.configLabel(k) : null; },
+            holen: () => P.models('openrouter'), darf: (v) => v !== 'config' && darfOr(), gewaehlt: (v, w) => sichern((x) => { x.modell = w; x.anbieterWahl = ''; })() });
     } else if (ziel === 'bild') {
         const ws = BP.anbieter(c) === 'wavespeed';
         MB.oeffne({ titel: t('mBildModell'), art: 'bild', vermittler: [['openrouter', 'OpenRouter'], ['wavespeed', 'WaveSpeed']], vermittlerStart: ws ? 'wavespeed' : 'openrouter',

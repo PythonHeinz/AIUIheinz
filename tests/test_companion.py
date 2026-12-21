@@ -174,6 +174,32 @@ class CompanionPageTests(unittest.TestCase):
         pg.click('#cp-neustart'); pg.wait_for_selector('.cp-leer')
         self.check(ctx)
 
+    def test_a_dashboard_configuration_is_chosen_as_the_model_and_keeps_names_hidden(self):
+        import json
+        ctx, pg = self.chat_with_fake([(200, 'Ok [P1].')])
+        # the configuration runs on a local engine; the companion has to reach it instead of OpenRouter
+        lok = []
+        def litert(route):
+            lok.append(json.loads(route.request.post_data))
+            sse = 'data: ' + json.dumps({'choices': [{'delta': {'content': 'Hallo [P1].'}}]}) + '\n\ndata: [DONE]\n\n'
+            route.fulfill(status=200, body=sse, content_type='text/event-stream', headers={'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*'})
+        pg.route('**/127.0.0.1:9379/**', litert)
+        kid = pg.evaluate("""async () => { const P = (await import('/lib/providers.js')).HeinzProviders, m = await import('/tools/companion/mod/daten.js');
+            const k = P.saveConfig({ name: 'Lokale Konfig', provider: 'litert', model: 'gemma-lokal', person: 'neutral', prompt: 'ZUSATZ', requestJson: '{"top_k": 7}' });
+            await m.aendern((d) => { m.finde(d, 'figur1').modell = 'config:' + k.id; }); return k.id; }""")
+        pg.reload(); pg.wait_for_selector('.cp-taste')
+        self.assertIn('Lokale Konfig', pg.inner_text('#cp-modell')); self.assertEqual(pg.input_value('#cp-modell'), 'config:' + kid)
+        pg.fill('#cp-text', 'Erika kommt. PIN: 4711'); pg.click('#cp-senden'); pg.wait_for_selector('.cp-blase.du:not(.laeuft)')
+        self.assertEqual(self.bodies, [], 'nothing went to OpenRouter')
+        b = lok[0]; sent = ' '.join(m['content'] for m in b['messages'])
+        self.assertEqual((b['model'], b['top_k']), ('gemma-lokal', 7)); self.assertIn('ZUSATZ', b['messages'][0]['content'])
+        for geheim in ('Erika', 'Mustermann', '4711'): self.assertNotIn(geheim, sent)
+        self.assertIn('Hallo Erika', pg.inner_text('.cp-blase.du'))
+        # a deleted configuration is shown as such and refuses to send
+        pg.evaluate("async () => { const P = (await import('/lib/providers.js')).HeinzProviders; P.deleteConfig(P.configs()[0].id); }")
+        pg.reload(); pg.wait_for_selector('.cp-taste'); self.assertIn('deleted', pg.inner_text('#cp-modell').lower())
+        self.check(ctx)
+
     def test_copy_one_message_and_the_whole_conversation(self):
         ctx, pg = self.chat_with_fake([(200, 'Antwort eins.')])
         ctx.grant_permissions(['clipboard-read', 'clipboard-write'])

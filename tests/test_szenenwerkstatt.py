@@ -275,6 +275,48 @@ class SzenenwerkstattTests(unittest.TestCase):
             route.fulfill(status=200, headers={'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*'}, content_type='text/event-stream', body=body)
         self.ctx.route('**/openrouter.ai/**', antwort)
 
+    def _konfig_strom(self, anfragen):
+        def antwort(route):
+            anfragen.append((route.request.url, route.request.post_data_json))
+            body = 'data: ' + json.dumps({'choices': [{'delta': {'content': 'Antwort der Konfiguration.'}}]}) + '\n\ndata: [DONE]\n\n'
+            route.fulfill(status=200, headers={'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*'}, content_type='text/event-stream', body=body)
+        self.ctx.route('**/127.0.0.1:9379/**', antwort); self.ctx.route('**/openrouter.ai/**', antwort)
+
+    def test_a_dashboard_configuration_is_a_model_entry_with_its_request_json_and_prompt_addition(self):
+        anfragen = []; self._konfig_strom(anfragen)
+        self.auf('#modelle')
+        kid = self.pg.evaluate("""async () => { const P = (await import('/lib/providers.js')).HeinzProviders;
+            return P.saveConfig({ name: 'Meine Konfig', provider: 'litert', model: 'gemma-lokal', person: 'neutral', prompt: 'ZUSATZ-PROMPT', requestJson: '{"temperature": 0.9, "x_custom": {"a": 1}}' }).id; }""")
+        self.pg.reload(); self.pg.wait_for_selector('html[data-sz=bereit]')
+        # picker: the tab Config lists it by name, the choice is stored as config:<id> and shown by name
+        self.pg.click('[data-modell="modell"]'); self.pg.click('[data-verm="config"]')
+        self.assertIn('Meine Konfig', self.pg.inner_text('#sz-mliste')); self.assertIn('gemma-lokal', self.pg.inner_text('#sz-mliste'))
+        self.pg.click('.sz-mein[data-wert="config:%s"]' % kid); self.pg.wait_for_selector('#sz-mblatt', state='hidden')
+        self.assertEqual(self.daten()['einstellungen']['modell'], 'config:' + kid)
+        self.assertIn('Meine Konfig', self.pg.inner_text('[data-modell="modell"]'))
+        self.assertNotIn('config:', self.pg.inner_text('[data-modell="modell"]'))
+        # sending: own engine and model, the JSON wins over the tool's temperature, deep merge, the prompt addition stands before the figure's prompt
+        r = self.pg.evaluate("""async (kid) => { const P = (await import('/lib/providers.js')).HeinzProviders, S = await import('/tools/szenenwerkstatt/mod/senden.js'); let live = '';
+            const text = await S.senden(P, { model: 'config:' + kid, temperature: 0.3 }, [{ role: 'system', content: 'FIGUR' }, { role: 'user', content: 'Hallo' }], (x) => { live = x; }, undefined);
+            return { text, live }; }""", kid)
+        self.assertEqual(r, {'text': 'Antwort der Konfiguration.', 'live': 'Antwort der Konfiguration.'})
+        url, body = anfragen[-1]
+        self.assertIn('127.0.0.1:9379', url); self.assertEqual(body['model'], 'gemma-lokal')
+        self.assertEqual(body['messages'][0]['content'], 'ZUSATZ-PROMPT\n\nFIGUR'); self.assertEqual(body['messages'][1]['content'], 'Hallo')
+        self.assertEqual(body['temperature'], 0.9, 'the configuration\'s JSON wins over the tool\'s temperature'); self.assertEqual(body['x_custom'], {'a': 1})
+        self.assertEqual(self.outside, [])
+        # privacy switch: a local engine needs nothing, OpenRouter gets provider.zdr, another online engine is refused and nothing is sent
+        r = self.pg.evaluate("""async () => { const P = (await import('/lib/providers.js')).HeinzProviders, S = await import('/tools/szenenwerkstatt/mod/senden.js');
+            P.setOnlineAllowed(true); P.setKey('openrouter', 'k'); P.setKey('groq', 'k');
+            const o = P.saveConfig({ name: 'OR', provider: 'openrouter', model: 'a/b', person: 'neutral', prompt: '' }), g = P.saveConfig({ name: 'GQ', provider: 'groq', model: 'x', person: 'neutral', prompt: '' });
+            const m = [{ role: 'user', content: 'Hi' }]; let art = '';
+            await S.senden(P, { model: 'config:' + o.id, provider: { zdr: true } }, m, () => {});
+            try { await S.senden(P, { model: 'config:' + g.id, provider: { zdr: true } }, m, () => {}); } catch (e) { art = e.art; }
+            return art; }""")
+        self.assertEqual(r, 'zdr')
+        self.assertEqual(anfragen[-1][1]['provider'], {'zdr': True}); self.assertIn('openrouter.ai', anfragen[-1][0]); n = len(anfragen)
+        self.assertEqual(n, 2, 'the refused request was not sent (one local, one OpenRouter)')
+
     def test_scene_dialogue_direction_knowledge_and_script(self):
         self.ctx.grant_permissions(['clipboard-read', 'clipboard-write'])
         anfragen = []; self._strom(['Testfigur Anna: *hebt den Kopf* Wer da?', 'Nur ich.', 'Komm herein.', 'Gern.', 'Neu gesagt.'], anfragen)

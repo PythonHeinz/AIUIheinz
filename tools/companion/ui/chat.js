@@ -5,6 +5,10 @@ import * as M from '../mod/daten.js';
 import { system, VERLAUF } from '../mod/prompt.js';
 import { tarnung, streichen } from '../mod/schutz.js';
 import { senden, anbieterListe } from '../mod/senden.js';
+
+/* Konfigurationen aus dem Dashboard (Modellfeld „config:<id>“): bereit, wenn Engine und Zugang passen; Anzeigename statt Kennung */
+const bereit = (c) => (P.isConfigRef(c.modell) ? P.configReady(P.configRef(c.modell)) : P.onlineAllowed() && !!P.getKey('openrouter'));
+const modellName = (m) => (P.isConfigRef(m) ? (P.configRef(m) ? P.configLabel(P.configRef(m)).name : '?') : m);
 import { baueAnhang } from '../../../lib/shared/bild.js';
 import * as B from '../mod/bilder.js';
 import * as BP from '../mod/bildplan.js';
@@ -39,7 +43,7 @@ await M.start();
 vollbildInstallieren((id) => { const [, c] = aktiv(), m = c && M.verlauf(c.id).find((x) => x.erzeugt && (x.bilder || []).includes(id)); return m ? (m.prompt || m.szene || '') : ''; });
 const anhang = baueAnhang({
     PV: P, sprache: () => Heinz.lang, knopf: $('cp-plus'), leiste: $('cp-thumbs'), hinweis: $('cp-bildfrage'),
-    wohin: () => { const c = aktiv()[1]; return { provider: 'openrouter', model: (c && c.modell) || '', zeichen: $('cp-text').value.length }; }
+    wohin: () => { const c = aktiv()[1], k = c && P.configRef(c.modell); return { provider: k ? k.provider : 'openrouter', model: k ? k.model : (c && c.modell) || '', zeichen: $('cp-text').value.length }; }
 });
 // das Menü des Bausteins verweist relativ auf die Symbole (Seiten im Wurzelverzeichnis); hier liegt die Seite zwei Ebenen tiefer
 $('cp-plus').addEventListener('click', () => document.querySelectorAll('.attach-menu use').forEach((u) => { const h = u.getAttribute('href'); if (h.indexOf('lib/') === 0) u.setAttribute('href', '/' + h); }));
@@ -188,7 +192,7 @@ async function nachholen(id) {
         const jetzt = M.verlauf(id);      // inzwischen geschrieben oder neu begonnen: dann verwerfen
         if (!texte.length || !jetzt.length || jetzt[jetzt.length - 1].zeit !== letzte.zeit || laufend[id]) return;
         await M.aendern((dd) => { const x = M.finde(dd, id); if (x) x.nachholBis = Date.now(); });
-        await M.verlaufSetzen(id, jetzt.concat(NA.nachrichten(texte, p.zeiten, { modell: teil.model, anbieter: r.anbieter, zdr: !!(teil.provider && teil.provider.zdr) })));
+        await M.verlaufSetzen(id, jetzt.concat(NA.nachrichten(texte, p.zeiten, { modell: modellName(teil.model), anbieter: r.anbieter, zdr: !!(teil.provider && teil.provider.zdr) })));
         if (gezeigt === id) maleVerlauf(true);
     } catch (e) { /* still */ } finally { holt.delete(id); }
 }
@@ -237,7 +241,7 @@ function standMerken() {
     const [, c] = aktiv(), knopf = $('cp-merken'), m = c && gemerkt[c.id];
     const n = c ? G.neue(c, M.verlauf(c.id)).length : 0;
     knopf.textContent = t('merkenJetzt');
-    knopf.disabled = !n || (m && m.laeuft) || !c.modell || !P.onlineAllowed() || !P.getKey('openrouter');
+    knopf.disabled = !n || (m && m.laeuft) || !c.modell || !bereit(c);
     $('cp-merken-h').textContent = m && m.text ? m.text : n ? t('merkenOffen', { n }) : t('merkenNichts');
 }
 /* Gedächtnis-Lauf im Hintergrund; von selbst alle 20 neuen Nachrichten, von Hand aus dem Menü. Nach einem Fehler erst 6 Nachrichten später wieder. */
@@ -350,7 +354,7 @@ function maleVl(neu) {
     const alt = $('cp-vl-alt'); alt.textContent = t('vlAltKnopf', { n }); alt.disabled = !n || !!laufend[c.id]; delete alt.dataset.sicher;
     $('cp-vl-neu-h').textContent = t('vlNeuH', { n: laeufe });
     const nb = $('cp-vl-neu'); nb.textContent = t('vlNeuKnopf'); delete nb.dataset.sicher;
-    nb.disabled = vl.laeuft || !liste.length || !c.modell || !P.onlineAllowed() || !P.getKey('openrouter');
+    nb.disabled = vl.laeuft || !liste.length || !c.modell || !bereit(c);
     $('cp-vl-neu-stand').textContent = vl.text || (nb.disabled && !vl.laeuft ? t('vlNeuOffline') : '');
 }
 async function nachrichtenWeg(id, zeiten) {
@@ -380,7 +384,7 @@ async function neuAufbauen(id) {
 const prueft = new Set();
 async function erkennen(id) {
     const d = M.lesen(), c = M.finde(d, id), liste = M.verlauf(id), anker = liste[liste.length - 1];
-    if (!c || c.typ === 'selbst' || !c.schalter.termine || !c.modell || prueft.has(id) || !P.onlineAllowed() || !P.getKey('openrouter')) return;
+    if (!c || c.typ === 'selbst' || !c.schalter.termine || !c.modell || prueft.has(id) || !bereit(c)) return;
     if (!anker || anker.rolle !== 'assistant' || !ER.verdaechtig(anker.text, anker.zeit)) return;
     prueft.add(id);
     try {
@@ -430,7 +434,7 @@ async function antworten(id, ohneZdr) {
         }
         messages.push({ role: m.rolle, content });
     }
-    const fertig = (text, anbieter) => M.verlaufSetzen(id, M.verlauf(id).concat({ rolle: 'assistant', text, zeit: Date.now(), modell: teil.model, anbieter, zdr: !!(teil.provider && teil.provider.zdr) }));
+    const fertig = (text, anbieter) => M.verlaufSetzen(id, M.verlauf(id).concat({ rolle: 'assistant', text, zeit: Date.now(), modell: modellName(teil.model), anbieter, zdr: !!(teil.provider && teil.provider.zdr) }));
     try {
         const r = await senden(P, teil, messages, (text) => { l.text = tarn.zeigen(foto ? fotoTrennen(text).text : text); if (gezeigt === id) maleVerlauf(); }, l.ab.signal);
         // nur speichern, wenn die Unterhaltung nicht inzwischen neu begonnen wurde
@@ -491,7 +495,7 @@ function male() {
     }).join('') + '</div>';
     $('cp-leiste').hidden = !c;
     const zdr = c && c.zdr !== false;
-    $('cp-status').innerHTML = c ? '<b>' + esc(c.modell || t('stKein')) + '</b><em id="cp-zdr" class="' + (zdr ? 'an' : 'aus') + '">' + t(zdr ? 'zdrAnK' : 'zdrAusK') + '</em>' : '';
+    $('cp-status').innerHTML = c ? '<b>' + esc(c.modell ? modellName(c.modell) : t('stKein')) + '</b><em id="cp-zdr" class="' + (zdr ? 'an' : 'aus') + '">' + t(zdr ? 'zdrAnK' : 'zdrAusK') + '</em>' : '';
     $('cp-hinweise').innerHTML = P.onlineAllowed() ? '' : '<div class="notice warn" id="cp-online"><span>' + t('online') + ' <small>' + t('onlineH') + '</small><br><button class="pill acc" type="button" id="cp-online-an">' + t('onlineAn') + '</button></span></div>';
     const jetzt = c ? c.id : '';
     if (jetzt !== gezeigt) {
@@ -520,14 +524,15 @@ function male() {
     $('cp-blatt-titel').textContent = c ? c.name : t('menu');
     $('cp-zu').textContent = t('schliessen');
     $('cp-kal-titel').textContent = t('kalTitel'); $('cp-kal-zu').textContent = t('schliessen'); $('cp-kal-btn').setAttribute('aria-label', t('kalTitel'));
-    const ids = c && c.modell && !modelle.includes(c.modell) ? [c.modell, ...modelle] : modelle;
-    $('cp-modell').innerHTML = '<option value="">' + t('modellWahl') + '</option>' + ids.map((m) => '<option value="' + esc(m) + '"' + (c && m === c.modell ? ' selected' : '') + '>' + esc(m) + '</option>').join('');
+    const ids = c && c.modell && !P.isConfigRef(c.modell) && !modelle.includes(c.modell) ? [c.modell, ...modelle] : modelle;
+    const konf = P.configs().filter((k) => k.provider && k.model), weg = c && P.isConfigRef(c.modell) && !P.configRef(c.modell);
+    $('cp-modell').innerHTML = '<option value="">' + t('modellWahl') + '</option>' + (konf.length || weg ? '<optgroup label="' + esc(t('konfigGruppe')) + '">' + (weg ? '<option value="' + esc(c.modell) + '" selected>' + esc(t('konfigWeg')) + '</option>' : '') + konf.map((k) => '<option value="config:' + esc(k.id) + '"' + (c && c.modell === 'config:' + k.id ? ' selected' : '') + '>' + esc(P.configLabel(k).name) + '</option>').join('') + '</optgroup>' : '') + ids.map((m) => '<option value="' + esc(m) + '"' + (c && m === c.modell ? ' selected' : '') + '>' + esc(m) + '</option>').join('');
     $('cp-modell').disabled = !c;
     $('cp-modell-l').textContent = t('modell');
     const wahl = (c && c.anbieterWahl) || '', liste = (c && anbieter[c.modell]) || [];
     const eintraege = wahl && !liste.some(([k]) => k === wahl) ? [[wahl, wahl], ...liste] : liste;
     $('cp-anbieter').innerHTML = '<option value="">' + t('anbieterAuto') + '</option>' + eintraege.map(([k, n]) => '<option value="' + esc(k) + '"' + (k === wahl ? ' selected' : '') + '>' + esc(n) + '</option>').join('');
-    $('cp-anbieter').disabled = !c;
+    $('cp-anbieter').disabled = !c || P.isConfigRef(c.modell);      // Unteranbieter gibt es nur bei OpenRouter-Modellen
     $('cp-anbieter-l').textContent = t('anbieterWahl');
     $('cp-anbieter-h').textContent = t('anbieterWahlH');
     $('cp-laden').textContent = t('modellLaden');
@@ -686,7 +691,7 @@ document.body.addEventListener('click', async (e) => {
         try {
             modelle = (await P.models('openrouter')).sort();
             const [, c] = aktiv();
-            if (c && c.modell) anbieter[c.modell] = await anbieterListe(P, c.modell);
+            if (c && c.modell && !P.isConfigRef(c.modell)) anbieter[c.modell] = await anbieterListe(P, c.modell);
             male();
         }
         catch (er) { $('cp-fehler').textContent = t('modellFehler', { e: er.message }); $('cp-fehler').hidden = false; b.disabled = false; }

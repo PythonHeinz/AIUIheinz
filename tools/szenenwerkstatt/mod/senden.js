@@ -13,7 +13,22 @@ export async function sendenGoogle(P, model, messages, onText, signal, temperatu
     return text;
 }
 
+/* Eine Konfiguration aus dem Dashboard (Modellfeld „config:<id>“): eigene Engine, eigenes Modell, Request-JSON, Prompt-Zusatz; Weg über HeinzProviders.chat (Beschluss 21.12.2026).
+ * Der Schalter „Datenschutz“ (teil.provider.zdr) gilt auch hier: OpenRouter bekommt provider.zdr, lokale Engines brauchen nichts, jede andere Engine wird abgelehnt. */
+async function sendenKonfig(P, teil, messages, onText, signal) {
+    const c = P.configRef(teil.model);
+    if (!c) throw fehler('modell');
+    let text = '';
+    try { text = (await P.configChat(c, messages, { signal, temperature: teil.temperature, zdr: !!(teil.provider && teil.provider.zdr), onDelta: (s) => { text += s; onText(text); } })).text || text; } catch (e) {
+        if (e.name === 'AbortError') throw e;
+        throw fehler(e.code === 'ZDR_UNAVAILABLE' ? 'zdr' : e.code === 'NO_KEY' || e.status === 401 || e.status === 403 ? 'key' : e.code === 'ONLINE_BLOCKED' ? 'online' : 'dienst', e.message);
+    }
+    if (!text.trim()) throw fehler('leer');
+    return text;
+}
+
 export async function senden(P, teil, messages, onText, signal) {
+    if (P.isConfigRef(teil.model)) return sendenKonfig(P, teil, messages, onText, signal);
     if (!P.onlineAllowed()) throw fehler('online');
     const key = P.getKey('openrouter');
     if (!key) throw fehler('key');
