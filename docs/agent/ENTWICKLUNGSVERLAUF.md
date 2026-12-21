@@ -2874,3 +2874,6 @@ Nachtrag 16.12.2026 (Handytest Bild 3): Der Prompt steht nicht mehr unter dem Bi
 ## 2026-12-21 – AIUIheinz-Szenenwerkstatt: Gesprächsführung erklärt sich selbst
 - **Anlass:** Test am Handy: Die Stufen sind gut, aber ohne Erklärung weiß man nicht, was man wählen soll.
 - **Neu:** Einleitung über der Auswahl (wofür, wann ändern, gilt nur für die Szene) und je Stufe eine Erklärzeile plus eine Beispielantwort auf dieselbe Frage („Warum bist du gekommen?“), damit man den Unterschied hört. Gleiche Karte in Vorbereitung und Dialog-Blatt. Handbuch C42.
+
+### 21.12.2026 – Root: Auftrag Teilen
+- Anlass: Der Entwickler legt im Dashboard (Modus Audit) oft von Hand an, was er aus Zeitungsseiten braucht: Werbung und Menütext weg, Zusammenfassung, bei Fremdsprachen auf Deutsch. Beschluss: keine neuen Knöpfe im Heinz Chat, stattdessen Teilen › Heinz UI (Android) und eine feste Person „Leser“. `AUFTRAG_Teilen.md` (Strang AIUIheinz-Teilen, Fundament-Strang, Start nach AIUIheinz-Austausch): Schritt 1 Person, Schritt 2 `share_target` mit Text, Schritt 3 Seite holen per POST mit Schutz vor Zugriffen auf private Adressen und Mauer „Online erlauben“. Auswahl mehrerer Aufgaben beim Teilen später. Zeile im Register in `STAND.md`.
