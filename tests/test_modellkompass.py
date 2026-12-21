@@ -98,6 +98,12 @@ class KompassPageTests(unittest.TestCase):
         for p in set(provs):
             self.assertLessEqual(provs.count(p), 2)
 
+    def test_every_provider_is_a_filter_even_without_a_loaded_list(self):
+        pg = self.page()
+        pg.click("#k-more")
+        for v in ("openrouter", "groq", "mistral", "google", "ollama"):
+            self.assertEqual(pg.locator('[data-vm="%s"]' % v).count(), 1, v)
+
     def test_open_model_shows_parameters_and_request_json(self):
         pg = self.page()
         self.open_ollama(pg)

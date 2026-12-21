@@ -118,7 +118,7 @@ function filterHtml() {
             + chip(f.gratis, 'data-bool="gratis"', t('gratis')) + chip(f.denken, 'data-bool="denken"', t('denken')) + chip(f.bildEin, 'data-bool="bildEin"', t('bildEin')) + chip(f.ctxMin === 32000, 'data-ctx="32000"', t('ctx32')) + chip(f.lora, 'data-bool="lora"', t('lora')) + chip(f.nurMeine, 'data-bool="nurMeine"', t('meine')) + '</div>';
         h += '<div class="k-row"><label for="k-stufe">' + esc(t('stufe')) + '</label><select class="sel" id="k-stufe"><option value="">–</option>' + [0, 1, 2, 3, 4].map((s) => '<option value="' + s + '"' + (f.stufeMax === s ? ' selected' : '') + '>' + s + '</option>').join('') + '</select></div>';
         h += '<div class="k-row"><label for="k-filt">' + esc(t('filt')) + '</label><select class="sel" id="k-filt"><option value="">–</option><option value="ja"' + (f.inhaltsfilter === 'ja' ? ' selected' : '') + '>' + esc(t('filtJa')) + '</option><option value="nein"' + (f.inhaltsfilter === 'nein' ? ' selected' : '') + '>' + esc(t('filtNein')) + '</option></select></div>';
-        const vs = Array.from(new Set(daten.map((e) => e.v)));
+        const vs = Array.from(new Set(PV.list().filter((p) => !(p.custom && !p.baseUrl)).map((p) => p.id).concat(daten.map((e) => e.v))));   // alle Vermittler, auch ohne geladene Liste
         h += '<div class="k-lab">' + esc(t('vermittler')) + '</div><div class="k-chips">' + vs.map((v) => chip(f.vermittler.indexOf(v) >= 0, 'data-vm="' + esc(v) + '"', nameVon(v))).join('') + '</div>';
         h += '<label class="chkrow"><input type="checkbox" id="k-unbek"' + (f.unbekanntZeigen ? ' checked' : '') + '><span>' + esc(t('unbek')) + '</span></label>';
     }
