@@ -18,6 +18,7 @@ Festgelegt am 12.11.2026 (Strang AIUIheinz-Aufraeumen, Wunsch des Entwicklers). 
 |---|---|
 | **Root-Strang** | Der Strang `AIUIheinz`: Konzept, Querprüfung, neue Aufträge. |
 | **Korrektur-Strang** | Strang `AIUIheinz-Fix-<Thema>`: behebt nur das gemeldete Problem. |
+| **Request-JSON** | Die vollständige Anfrage, die mit dem Prompt an die Engine geht (Adresse, Parameter, Werte), im Dashboard sichtbar und änderbar (`docs/SCHNITTSTELLEN.md` 26). Nicht „Built File“ oder „Request Body“ allein. |
 | **Fundament** | `lib/`, Hub, `server.py`, gemeinsame localStorage-Schlüssel, EN/DE-Verfahren, Kopfzeile, Engine-Aufrufe. Es ändert nur ein Strang zur Zeit. |
 | **Hub** | Startseite der App (`index.html`) mit den Reitern Chat, Werkzeuge, Einrichten. |
 | **Engine** | Ein Modellanbieter in der App: Ollama, LiteRT-LM, Google AI Studio, OpenRouter, Groq, Mistral oder eine eigene. |
