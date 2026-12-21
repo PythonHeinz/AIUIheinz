@@ -70,8 +70,8 @@
   },
   "requestJson": {
     "regeln": {
-      "en": ["You see the whole request in the dashboard (Request JSON) and can change every value or add keys.", "There is no list of allowed keys and no filter.", "The merge is flat: a key on the top level replaces the whole key (\"options\" replaces all options).", "Invalid JSON text: nothing is sent.", "The JSON belongs to engine and model; changing the person or model empties it."],
-      "de": ["Im Dashboard (Request-JSON) siehst du die ganze Anfrage und kannst jeden Wert ändern oder Schlüssel ergänzen.", "Es gibt keine Liste erlaubter Schlüssel und keinen Filter.", "Der Merge ist flach: Ein Schlüssel der obersten Ebene ersetzt den ganzen Schlüssel („options“ ersetzt alle Optionen).", "Ungültiger JSON-Text: es wird nichts gesendet.", "Das JSON gehört zu Engine und Modell; Wechsel von Person oder Modell leert es."]
+      "en": ["You see the whole request in the dashboard (Request JSON) and can change every value or add keys.", "There is no list of allowed keys and no filter.", "Objects are merged key by key (\"options\": {\"seed\": 1} changes only the seed); numbers, text and lists replace. Heinz Chat applies the Request JSON of the assigned configuration only if engine and model match.", "Invalid JSON text: nothing is sent.", "The JSON belongs to engine and model; changing the person or model empties it."],
+      "de": ["Im Dashboard (Request-JSON) siehst du die ganze Anfrage und kannst jeden Wert ändern oder Schlüssel ergänzen.", "Es gibt keine Liste erlaubter Schlüssel und keinen Filter.", "Objekte werden Schlüssel für Schlüssel zusammengeführt („options“: {„seed“: 1} ändert nur den Seed); Zahlen, Text und Listen ersetzen. Heinz Chat wendet das Request-JSON der zugewiesenen Konfiguration nur an, wenn Engine und Modell passen.", "Ungültiger JSON-Text: es wird nichts gesendet.", "Das JSON gehört zu Engine und Modell; Wechsel von Person oder Modell leert es."]
     },
     "quelle": "docs/SCHNITTSTELLEN.md 26; lib/providers.js (ollamaBody, openaiBody, geminiBody)",
     "formate": {
@@ -80,7 +80,7 @@
         { "k": "messages", "wer": "app", "en": "History and system prompt; built by the app.", "de": "Verlauf und Systemprompt; baut die App." },
         { "k": "stream", "wer": "app", "en": "true: the answer arrives piece by piece.", "de": "true: die Antwort kommt stückweise." },
         { "k": "keep_alive", "wer": "app", "en": "How long the model stays in RAM (app: 30m).", "de": "Wie lange das Modell im RAM bleibt (App: 30m)." },
-        { "k": "options", "wer": "du", "en": "Object with temperature, top_p, top_k, num_ctx, num_thread, num_predict, stop, seed. Set in the dashboard; replacing it replaces all of them.", "de": "Objekt mit temperature, top_p, top_k, num_ctx, num_thread, num_predict, stop, seed. Im Dashboard einstellbar; Ersetzen ersetzt alle." },
+        { "k": "options", "wer": "du", "en": "Object with temperature, top_p, top_k, num_ctx, num_thread, num_predict, stop, seed. Set in the dashboard; objects are merged key by key, so you can change a single one.", "de": "Objekt mit temperature, top_p, top_k, num_ctx, num_thread, num_predict, stop, seed. Im Dashboard einstellbar; Objekte werden Schlüssel für Schlüssel zusammengeführt, du kannst also einen einzelnen ändern." },
         { "k": "format", "wer": "app", "en": "JSON schema for structured output; only set by tools such as the filter.", "de": "JSON-Schema für strukturierte Ausgabe; nur von Werkzeugen wie dem Filter gesetzt." },
         { "k": "think", "wer": "du", "en": "Thinking switch; the app does not send it yet, you can add it.", "de": "Denk-Schalter; die App sendet ihn noch nicht, du kannst ihn ergänzen." }
       ] },
@@ -98,7 +98,7 @@
       "gemini": { "label": "Google native (generateContent)", "felder": [
         { "k": "contents", "wer": "app", "en": "History and images.", "de": "Verlauf und Bilder." },
         { "k": "systemInstruction", "wer": "app", "en": "System prompt.", "de": "Systemprompt." },
-        { "k": "generationConfig", "wer": "du", "en": "Object with temperature, topP, topK, maxOutputTokens, stopSequences (at most 5), thinkingConfig, responseMimeType, responseJsonSchema; replacing it replaces all of them.", "de": "Objekt mit temperature, topP, topK, maxOutputTokens, stopSequences (höchstens 5), thinkingConfig, responseMimeType, responseJsonSchema; Ersetzen ersetzt alle." }
+        { "k": "generationConfig", "wer": "du", "en": "Object with temperature, topP, topK, maxOutputTokens, stopSequences (at most 5), thinkingConfig, responseMimeType, responseJsonSchema; objects are merged key by key, so you can change a single one.", "de": "Objekt mit temperature, topP, topK, maxOutputTokens, stopSequences (höchstens 5), thinkingConfig, responseMimeType, responseJsonSchema; Objekte werden Schlüssel für Schlüssel zusammengeführt, du kannst also einen einzelnen ändern." }
       ] }
     }
   }

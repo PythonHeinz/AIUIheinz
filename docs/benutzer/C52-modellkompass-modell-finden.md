@@ -1,0 +1,67 @@
+---
+id: C52
+typ: aufgabe
+titel_de: Modellkompass: Ein passendes Modell finden und die Werte der Anfrage verstehen
+titel_en: Model compass: find a suitable model and understand the values of the request
+stand: 2026-12-21 (Version 1.0)
+status: beta
+pfad: Hub › Einrichten › Modellkompass (der Hub-Eintrag folgt nach Freigabe; bis dahin Adresse /tools/modellkompass/index.html)
+voraussetzungen: [A3]
+tags: [werkzeug:modellkompass, modell, filter, parameter, request-json]
+---
+
+# Modellkompass: Ein passendes Modell finden und die Werte der Anfrage verstehen
+
+## Ziel
+
+Du siehst alle Modelle deiner Vermittler in einer Liste, filterst nach Zweck, Datenschutz und Kosten und liest zu jedem Modell, welche Werte du einstellen kannst und was sie bewirken.
+
+## Wozu / wann
+
+Wenn du nicht durch Ausprobieren herausfinden willst, welches Modell zu einem Zweck passt, oder wenn du im Dashboard das Request-JSON siehst und wissen willst, welcher Wert wofür steht.
+
+## Voraussetzungen
+
+- Lokale Modelle erscheinen immer. Online-Listen laden nur mit gesetztem Haken „Online erlauben“ und eingetragenem Schlüssel.
+
+## Schritte
+
+1. Öffne den Modellkompass. Oben wählst du den Reiter „Kompass“ oder „Werte erklärt“.
+2. Tippe unter „Zweck“ einen oder mehrere Zwecke an (zum Beispiel „Code“ oder „Bild lesen“). Unter „Mehr Filter“ stehen Herkunft, Datenschutzstufe, Kosten, Kontext, LoRA und Inhaltsfilter.
+3. Die Liste ist nach Vermittler gruppiert. Tippe ein Modell an: Du siehst Kontext, Preis, Datenschutz, Region und Inhaltsfilter, jeweils mit Herkunft und Datum der Angabe. Darunter „Was du einstellen kannst“ mit Zustand, Wirkung und Bereich jedes Werts sowie den Feldern des Request-JSON.
+4. „Merken“, eine Bewertung von 1 bis 5 und eine Notiz bleiben auf deinem Gerät.
+5. „Online-Listen laden“ holt die Listen der Online-Anbieter (nur mit „Online erlauben“). Die zuletzt geladene Liste bleibt mit Datum auf dem Gerät und ist auch offline sichtbar.
+6. Unten steht die „Empfehlung“. Sie nennt nur Modelle aus der von Hand geprüften Liste, mit Begründung und Quelle. Gibt es für deine Auswahl keinen geprüften Eintrag, steht dort „Keine belastbare Rangfolge“; die Liste ist dann nur nach Preis sortiert.
+7. Im Reiter „Werte erklärt“ stehen alle Parameter, die Zustände (zum Beispiel „fest“ oder „unbekannt“), die Regeln des Request-JSON und die Felder je Schnittstelle. „du“ heißt: frei änderbar; „App“ heißt: die App baut den Wert, du kannst ihn im Request-JSON aber überschreiben.
+
+## Woran du erkennst, dass es geklappt hat
+
+- Die Liste ändert sich mit jedem Filter. Ohne passendes Modell steht „Kein Modell passt.“
+- Bei Angaben ohne Datenlage steht „unbekannt“, nie eine geschätzte Zahl.
+
+## Wenn etwas nicht klappt
+
+| Meldung / Symptom | Ursache | Lösung |
+|---|---|---|
+| „Online erlauben“ ist aus | Schalter nicht gesetzt | Haken in den Einstellungen setzen; ohne ihn zeigt der Kompass nur die letzte Kopie |
+| „kein Schlüssel“ beim Anbieter | Schlüssel fehlt | Schlüssel in den Einstellungen eintragen |
+| Keine Empfehlung | Kein von Hand geprüfter Eintrag für deine Auswahl | Liste nutzen; die geprüfte Liste wächst nur mit Quelle |
+
+## Auch gesucht als
+
+Modell finden, welches Modell, Modellauswahl, Parameter erklärt, Request-JSON, Temperatur, top_p
+
+## Typische Fragen
+
+- Welches Modell passt zu einem Zweck?
+- Was bedeutet ein Wert im Request-JSON?
+- Welche Werte kann ich selbst ändern?
+- Was kostet ein Modell und wohin gehen meine Daten?
+
+## Siehe auch
+
+A3, C7, C9
+
+## Stand und Status
+
+Nur simuliert getestet, nicht am Gerät (Status `beta`). Die geprüfte Liste ist ein Entwurf mit wenigen Einträgen, die Erklärtexte der Parameter sind noch nicht gegengelesen. Rangfolgen aus Fremdquellen (zum Beispiel LMArena) sind nicht eingebaut: Zugriff und Antwortform sind am Handy noch zu prüfen.

@@ -52,6 +52,11 @@
    "en": "AVprompt"
   },
   {
+   "id": "modellkompass",
+   "de": "Modellkompass",
+   "en": "Model compass"
+  },
+  {
    "id": "sicherung",
    "de": "Sichern und Umziehen",
    "en": "Backup and moving"
@@ -733,6 +738,17 @@
    "status": "beta",
    "stand": "2026-12-21 (Version 1.0)",
    "pfad": "Browser › Teilen › Heinz UI; Hub › Einrichten › Teilen geht an"
+  },
+  {
+   "id": "C52",
+   "werkzeug": "modellkompass",
+   "file": "C52-modellkompass-modell-finden.md",
+   "typ": "aufgabe",
+   "titel_de": "Modellkompass: Ein passendes Modell finden und die Werte der Anfrage verstehen",
+   "titel_en": "Model compass: find a suitable model and understand the values of the request",
+   "status": "beta",
+   "stand": "2026-12-21 (Version 1.0)",
+   "pfad": "Hub › Einrichten › Modellkompass (der Hub-Eintrag folgt nach Freigabe; bis dahin Adresse /tools/modellkompass/index.html)"
   }
  ]
 }
