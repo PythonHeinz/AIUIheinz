@@ -5,101 +5,714 @@
     "de": "Jede Aussage trägt ihre Herkunft. Eignung für einen Zweck zeigt der Kompass nur, wo sie aus der von Hand geprüften Liste (eigene Tests) oder einer genannten Quelle kommt; sonst sagt er das."
   },
   "stufen": {
-    "0": { "en": "0 offline on the device", "de": "0 offline auf dem Gerät" },
-    "1": { "en": "1 EU/Switzerland, no storage according to the provider", "de": "1 EU/Schweiz, nach Anbieterangabe keine Speicherung" },
-    "2": { "en": "2 outside the EU or stored, but no training with inputs", "de": "2 außerhalb der EU oder gespeichert, aber kein Training mit Eingaben" },
-    "3": { "en": "3 inputs may be used for training", "de": "3 Eingaben dürfen zum Training dienen" },
-    "4": { "en": "4 third-party machines or forwarded, only uncritical content", "de": "4 fremde Rechner oder weitergeleitet, nur Unkritisches" }
+    "0": {
+      "en": "0 offline on the device",
+      "de": "0 offline auf dem Gerät"
+    },
+    "1": {
+      "en": "1 EU/Switzerland, no storage according to the provider",
+      "de": "1 EU/Schweiz, nach Anbieterangabe keine Speicherung"
+    },
+    "2": {
+      "en": "2 outside the EU or stored, but no training with inputs",
+      "de": "2 außerhalb der EU oder gespeichert, aber kein Training mit Eingaben"
+    },
+    "3": {
+      "en": "3 inputs may be used for training",
+      "de": "3 Eingaben dürfen zum Training dienen"
+    },
+    "4": {
+      "en": "4 third-party machines or forwarded, only uncritical content",
+      "de": "4 fremde Rechner oder weitergeleitet, nur Unkritisches"
+    }
   },
   "vermittler": {
-    "ollama":   { "lokal": true,  "region": "lokal", "stufe": 0, "zdr": "ja", "inhaltsfilter": "unbekannt", "quelle": "MODELLQUELLEN.md A", "stand": "2026-12-21" },
-    "litert":   { "lokal": true,  "region": "lokal", "stufe": 0, "zdr": "ja", "inhaltsfilter": "unbekannt", "quelle": "MODELLQUELLEN.md A", "stand": "2026-12-21" },
-    "google":   { "lokal": false, "region": "US", "stufe": 3, "zdr": "unbekannt", "inhaltsfilter": "unbekannt", "hinweis": { "en": "Stage 3 applies to the free tier (inputs may be used for training); the paid tier is not checked.", "de": "Stufe 3 gilt für die Gratisstufe (Eingaben können zum Training dienen); die bezahlte Stufe ist nicht geprüft." }, "quelle": "MODELLQUELLEN.md C (Drittquelle), lib/providers.js region", "stand": "2026-11-09" },
-    "mistral":  { "lokal": false, "region": "FR", "stufe": 3, "zdr": "unbekannt", "inhaltsfilter": "unbekannt", "hinweis": { "en": "Stage 3 applies to the free plan (training, third-party sources); paid plan not checked.", "de": "Stufe 3 gilt für den Gratisplan (Training laut Drittquellen); bezahlter Plan nicht geprüft." }, "quelle": "MODELLQUELLEN.md C (Drittquelle), lib/providers.js note", "stand": "2026-11-09" },
-    "openrouter": { "lokal": false, "region": "US", "stufe": null, "zdr": "unbekannt", "inhaltsfilter": "unbekannt", "hinweis": { "en": "Depends on the provider the request is routed to; not known per model.", "de": "Hängt vom Anbieter ab, an den die Anfrage geleitet wird; je Modell nicht bekannt." }, "quelle": "lib/providers.js region", "stand": "2026-12-21" },
-    "groq":     { "lokal": false, "region": "US", "stufe": null, "zdr": "unbekannt", "inhaltsfilter": "unbekannt", "quelle": "lib/providers.js region", "stand": "2026-12-21" },
-    "wavespeed-llm": { "lokal": false, "region": "US", "stufe": null, "zdr": "unbekannt", "inhaltsfilter": "unbekannt", "quelle": "lib/providers.js region", "stand": "2026-12-21" },
-    "wavespeed": { "lokal": false, "region": "US", "stufe": 2, "zdr": "nein", "inhaltsfilter": "ja", "hinweis": { "en": "Images stay with the provider (7 days according to its dashboard); nudity and pornographic content are forbidden by the provider.", "de": "Bilder bleiben beim Anbieter (laut dessen Dashboard 7 Tage); Nacktheit und pornografische Inhalte sind laut Anbieter verboten." }, "quelle": "lib/providers.js note (Anbieterangabe)", "stand": "2026-12-01" }
+    "ollama": {
+      "lokal": true,
+      "region": "lokal",
+      "stufe": 0,
+      "zdr": "ja",
+      "inhaltsfilter": "unbekannt",
+      "quelle": "MODELLQUELLEN.md A",
+      "stand": "2026-12-21"
+    },
+    "litert": {
+      "lokal": true,
+      "region": "lokal",
+      "stufe": 0,
+      "zdr": "ja",
+      "inhaltsfilter": "unbekannt",
+      "quelle": "MODELLQUELLEN.md A",
+      "stand": "2026-12-21"
+    },
+    "google": {
+      "lokal": false,
+      "region": "US",
+      "stufe": 3,
+      "zdr": "unbekannt",
+      "inhaltsfilter": "unbekannt",
+      "hinweis": {
+        "en": "Stage 3 applies to the free tier (inputs may be used for training); the paid tier is not checked.",
+        "de": "Stufe 3 gilt für die Gratisstufe (Eingaben können zum Training dienen); die bezahlte Stufe ist nicht geprüft."
+      },
+      "quelle": "MODELLQUELLEN.md C (Drittquelle), lib/providers.js region",
+      "stand": "2026-11-09"
+    },
+    "mistral": {
+      "lokal": false,
+      "region": "FR",
+      "stufe": 3,
+      "zdr": "unbekannt",
+      "inhaltsfilter": "unbekannt",
+      "hinweis": {
+        "en": "Stage 3 applies to the free plan (training, third-party sources); paid plan not checked.",
+        "de": "Stufe 3 gilt für den Gratisplan (Training laut Drittquellen); bezahlter Plan nicht geprüft."
+      },
+      "quelle": "MODELLQUELLEN.md C (Drittquelle), lib/providers.js note",
+      "stand": "2026-11-09"
+    },
+    "openrouter": {
+      "lokal": false,
+      "region": "US",
+      "stufe": null,
+      "zdr": "unbekannt",
+      "inhaltsfilter": "unbekannt",
+      "hinweis": {
+        "en": "Depends on the provider the request is routed to; not known per model.",
+        "de": "Hängt vom Anbieter ab, an den die Anfrage geleitet wird; je Modell nicht bekannt."
+      },
+      "quelle": "lib/providers.js region",
+      "stand": "2026-12-21"
+    },
+    "groq": {
+      "lokal": false,
+      "region": "US",
+      "stufe": null,
+      "zdr": "unbekannt",
+      "inhaltsfilter": "unbekannt",
+      "quelle": "lib/providers.js region",
+      "stand": "2026-12-21"
+    },
+    "wavespeed-llm": {
+      "lokal": false,
+      "region": "US",
+      "stufe": null,
+      "zdr": "unbekannt",
+      "inhaltsfilter": "unbekannt",
+      "quelle": "lib/providers.js region",
+      "stand": "2026-12-21"
+    },
+    "wavespeed": {
+      "lokal": false,
+      "region": "US",
+      "stufe": 2,
+      "zdr": "nein",
+      "inhaltsfilter": "ja",
+      "hinweis": {
+        "en": "Images stay with the provider (7 days according to its dashboard); nudity and pornographic content are forbidden by the provider.",
+        "de": "Bilder bleiben beim Anbieter (laut dessen Dashboard 7 Tage); Nacktheit und pornografische Inhalte sind laut Anbieter verboten."
+      },
+      "quelle": "lib/providers.js note (Anbieterangabe)",
+      "stand": "2026-12-01"
+    }
   },
   "anwendungen": [
-    { "id": "prosa",        "label": { "en": "Prose and stories", "de": "Prosa und Geschichten" }, "braucht": ["text"] },
-    { "id": "lyrik",        "label": { "en": "Poems and lyrics", "de": "Gedichte und Lyrik" }, "braucht": ["text"] },
-    { "id": "rollenspiel",  "label": { "en": "Role play and characters", "de": "Rollenspiel und Figuren" }, "braucht": ["text"] },
-    { "id": "code",         "label": { "en": "Code", "de": "Code" }, "braucht": ["text"] },
-    { "id": "uebersetzen",  "label": { "en": "Translate", "de": "Übersetzen" }, "braucht": ["text"] },
-    { "id": "lesen_lang",   "label": { "en": "Summarise and read long texts", "de": "Zusammenfassen und lange Texte" }, "braucht": ["text", "ctx32k"] },
-    { "id": "json",         "label": { "en": "Tool and JSON output", "de": "Werkzeug- und JSON-Ausgabe" }, "braucht": ["text", "json"] },
-    { "id": "denken",       "label": { "en": "Thinking and calculating", "de": "Denken und Rechnen" }, "braucht": ["text", "denken"] },
-    { "id": "bild_erzeugen","label": { "en": "Make images", "de": "Bilder erzeugen" }, "braucht": ["bild_aus"] },
-    { "id": "bild_lesen",   "label": { "en": "Read images", "de": "Bild lesen" }, "braucht": ["bild_ein"] },
-    { "id": "sprache",      "label": { "en": "Speech in or out", "de": "Sprache (Eingabe, Ausgabe)" }, "braucht": ["audio"] },
-    { "id": "einbettung",   "label": { "en": "Embedding and search", "de": "Einbettung und Suche" }, "braucht": ["embed"] }
+    {
+      "id": "prosa",
+      "label": {
+        "en": "Prose and stories",
+        "de": "Prosa und Geschichten"
+      },
+      "braucht": [
+        "text"
+      ]
+    },
+    {
+      "id": "lyrik",
+      "label": {
+        "en": "Poems and lyrics",
+        "de": "Gedichte und Lyrik"
+      },
+      "braucht": [
+        "text"
+      ]
+    },
+    {
+      "id": "rollenspiel",
+      "label": {
+        "en": "Role play and characters",
+        "de": "Rollenspiel und Figuren"
+      },
+      "braucht": [
+        "text"
+      ]
+    },
+    {
+      "id": "code",
+      "label": {
+        "en": "Code",
+        "de": "Code"
+      },
+      "braucht": [
+        "text"
+      ]
+    },
+    {
+      "id": "uebersetzen",
+      "label": {
+        "en": "Translate",
+        "de": "Übersetzen"
+      },
+      "braucht": [
+        "text"
+      ]
+    },
+    {
+      "id": "lesen_lang",
+      "label": {
+        "en": "Summarise and read long texts",
+        "de": "Zusammenfassen und lange Texte"
+      },
+      "braucht": [
+        "text",
+        "ctx32k"
+      ]
+    },
+    {
+      "id": "json",
+      "label": {
+        "en": "Tool and JSON output",
+        "de": "Werkzeug- und JSON-Ausgabe"
+      },
+      "braucht": [
+        "text",
+        "json"
+      ]
+    },
+    {
+      "id": "denken",
+      "label": {
+        "en": "Thinking and calculating",
+        "de": "Denken und Rechnen"
+      },
+      "braucht": [
+        "text",
+        "denken"
+      ]
+    },
+    {
+      "id": "bild_erzeugen",
+      "label": {
+        "en": "Make images",
+        "de": "Bilder erzeugen"
+      },
+      "braucht": [
+        "bild_aus"
+      ]
+    },
+    {
+      "id": "bild_lesen",
+      "label": {
+        "en": "Read images",
+        "de": "Bild lesen"
+      },
+      "braucht": [
+        "bild_ein"
+      ]
+    },
+    {
+      "id": "sprache",
+      "label": {
+        "en": "Speech in or out",
+        "de": "Sprache (Eingabe, Ausgabe)"
+      },
+      "braucht": [
+        "audio"
+      ]
+    },
+    {
+      "id": "einbettung",
+      "label": {
+        "en": "Embedding and search",
+        "de": "Einbettung und Suche"
+      },
+      "braucht": [
+        "embed"
+      ]
+    }
   ],
   "geprueft": {
-    "note": { "en": "DRAFT, to be checked by the developer. Only entries with a named own test or decision. Suitability is single measurements, not a ranking of the whole market.", "de": "ENTWURF, vom Entwickler zu prüfen. Nur Einträge mit genanntem eigenem Test oder Beschluss. Die Eignung sind Einzelmessungen, keine Rangfolge des Marktes." },
+    "note": {
+      "en": "DRAFT, to be checked by the developer. Only entries with a named own test or decision. Suitability is single measurements, not a ranking of the whole market.",
+      "de": "ENTWURF, vom Entwickler zu prüfen. Nur Einträge mit genanntem eigenem Test oder Beschluss. Die Eignung sind Einzelmessungen, keine Rangfolge des Marktes."
+    },
     "eintraege": [
-      { "v": "litert", "match": "^gemma4-e4b", "empfohlen": ["rollenspiel", "json", "bild_lesen"], "quelle": "docs/LITERT_STANDARD_PHASE0.md 7 (Chat-Vergleich 04.12.2026: Deutsch 5 von 5, JSON gültig); Bild lesen am Handy bestätigt 30.11.2026", "art": "eigener Test", "stand": "2026-12-04", "entwurf": true },
-      { "v": "litert", "match": "^gemma4-e2b", "empfohlen": ["json", "bild_lesen"], "quelle": "docs/LITERT_STANDARD_PHASE0.md 7 (JSON gültig, schnell: 11 bis 14,6 T/s; Deutsch nur 3 von 5, deshalb nicht für Rollenspiel); Beschluss 04.12.2026: E2B für Abläufe", "art": "eigener Test", "stand": "2026-12-04", "entwurf": true },
-      { "v": "litert", "match": "^embeddinggemma", "empfohlen": ["einbettung"], "quelle": "docs/agent/ANFRAGE_Standardmodell_E4B.md 1 (Beschluss 04.12.2026: fest installiertes Einbettungsmodell)", "art": "Beschluss", "stand": "2026-12-04", "entwurf": true }
+      {
+        "v": "litert",
+        "match": "^gemma4-e4b",
+        "empfohlen": [
+          "rollenspiel",
+          "json",
+          "bild_lesen"
+        ],
+        "quelle": "docs/LITERT_STANDARD_PHASE0.md 7 (Chat-Vergleich 04.12.2026: Deutsch 5 von 5, JSON gültig); Bild lesen am Handy bestätigt 30.11.2026",
+        "art": "eigener Test",
+        "stand": "2026-12-04",
+        "entwurf": true
+      },
+      {
+        "v": "litert",
+        "match": "^gemma4-e2b",
+        "empfohlen": [
+          "json",
+          "bild_lesen"
+        ],
+        "quelle": "docs/LITERT_STANDARD_PHASE0.md 7 (JSON gültig, schnell: 11 bis 14,6 T/s; Deutsch nur 3 von 5, deshalb nicht für Rollenspiel); Beschluss 04.12.2026: E2B für Abläufe",
+        "art": "eigener Test",
+        "stand": "2026-12-04",
+        "entwurf": true
+      },
+      {
+        "v": "litert",
+        "match": "^embeddinggemma",
+        "empfohlen": [
+          "einbettung"
+        ],
+        "quelle": "docs/agent/ANFRAGE_Standardmodell_E4B.md 1 (Beschluss 04.12.2026: fest installiertes Einbettungsmodell)",
+        "art": "Beschluss",
+        "stand": "2026-12-04",
+        "entwurf": true
+      }
     ]
   },
   "parameter": {
-    "temperature": { "en": "Spread of the word choice. Low: predictable and repeatable, high: more varied and less safe. Near 0 the model almost always takes the most likely word.", "de": "Streuung der Wortwahl. Niedrig: vorhersehbar und wiederholbar, hoch: abwechslungsreicher und unsicherer. Nahe 0 nimmt das Modell fast immer das wahrscheinlichste Wort.", "bereich": "≥ 0; upper limit per provider (Google lists maxTemperature)" },
-    "top_p": { "en": "Only words from the smallest group whose probabilities add up to p are considered. 1 = no cut, lower = safer, more uniform text.", "de": "Es kommen nur Wörter aus der kleinsten Gruppe in Frage, deren Wahrscheinlichkeiten zusammen p ergeben. 1 = kein Schnitt, niedriger = sicherer, einheitlicherer Text.", "bereich": "0 … 1" },
-    "top_k": { "en": "Only the k most likely words are considered at each step. Small k = conservative. LiteRT-LM fills a missing top_k with 1 (always the top word), so the app sends it with it.", "de": "Bei jedem Schritt kommen nur die k wahrscheinlichsten Wörter in Frage. Kleines k = vorsichtig. LiteRT-LM setzt ein fehlendes top_k auf 1 (immer das Spitzenwort), deshalb sendet die App es dort mit.", "bereich": "≥ 1" },
-    "num_ctx": { "en": "How much text (history plus answer) the model keeps in view at once, in tokens. More = longer memory but more RAM and slower start. At cloud providers the window is fixed per model.", "de": "Wie viel Text (Verlauf plus Antwort) das Modell gleichzeitig im Blick hat, in Token. Mehr = längeres Gedächtnis, aber mehr RAM und langsamerer Start. Bei Cloud-Anbietern ist das Fenster je Modell fest.", "bereich": "Ollama: set per request; others: fixed" },
-    "num_thread": { "en": "CPU threads for local computing. The speed depends strongly on it (see the tempo test in the dashboard). Only local engines.", "de": "CPU-Threads für das lokale Rechnen. Das Tempo hängt stark davon ab (siehe Tempo-Test im Dashboard). Nur lokale Engines.", "bereich": "1 … 8 in the app" },
-    "max_tokens": { "en": "Upper limit for the length of the answer in tokens. The name differs per API: num_predict (Ollama), max_tokens, max_completion_tokens (LiteRT-LM), maxOutputTokens (Google).", "de": "Obergrenze für die Länge der Antwort in Token. Der Name unterscheidet sich je API: num_predict (Ollama), max_tokens, max_completion_tokens (LiteRT-LM), maxOutputTokens (Google).", "bereich": "≥ 1" },
-    "stop": { "en": "Character strings at which the answer ends. Google accepts at most 5.", "de": "Zeichenfolgen, bei denen die Antwort endet. Google nimmt höchstens 5.", "bereich": "list of strings" },
-    "seed": { "en": "Start value of the random choice. The same seed with the same input and settings often gives the same answer; engines differ in how strictly.", "de": "Startwert der Zufallsauswahl. Derselbe Seed mit gleicher Eingabe und gleichen Einstellungen ergibt oft dieselbe Antwort; Engines nehmen es unterschiedlich genau.", "bereich": "integer" },
-    "frequency_penalty": { "en": "Punishes words the more often they already appeared in the text. Positive = fewer repetitions.", "de": "Bestraft Wörter umso stärker, je öfter sie im Text schon vorkamen. Positiv = weniger Wiederholungen.", "bereich": "-2 … 2" },
-    "presence_penalty": { "en": "Punishes every word that has appeared at least once, regardless of how often. Positive = more new topics and words.", "de": "Bestraft jedes Wort, das mindestens einmal vorkam, unabhängig von der Anzahl. Positiv = mehr neue Themen und Wörter.", "bereich": "-2 … 2" },
-    "thinking": { "en": "Thinking mode: the model reasons before it answers. Depending on the model: on/off, levels (low, medium, high) or a token budget. Costs time and tokens.", "de": "Denkmodus: das Modell überlegt, bevor es antwortet. Je nach Modell: an/aus, Stufen (low, medium, high) oder ein Token-Budget. Kostet Zeit und Token.", "bereich": "per model rule" }
+    "temperature": {
+      "en": "Spread of the word choice. Low: predictable and repeatable, high: more varied and less safe. Near 0 the model almost always takes the most likely word.",
+      "de": "Streuung der Wortwahl. Niedrig: vorhersehbar und wiederholbar, hoch: abwechslungsreicher und unsicherer. Nahe 0 nimmt das Modell fast immer das wahrscheinlichste Wort.",
+      "bereich": {
+        "en": "≥ 0; upper limit per provider (Google lists maxTemperature)",
+        "de": "≥ 0; Obergrenze je Anbieter (Google nennt maxTemperature)"
+      }
+    },
+    "top_p": {
+      "en": "Only words from the smallest group whose probabilities add up to p are considered. 1 = no cut, lower = safer, more uniform text.",
+      "de": "Es kommen nur Wörter aus der kleinsten Gruppe in Frage, deren Wahrscheinlichkeiten zusammen p ergeben. 1 = kein Schnitt, niedriger = sicherer, einheitlicherer Text.",
+      "bereich": {
+        "en": "0 … 1",
+        "de": "0 … 1"
+      }
+    },
+    "top_k": {
+      "en": "Only the k most likely words are considered at each step. Small k = conservative. LiteRT-LM fills a missing top_k with 1 (always the top word), so the app sends it with it.",
+      "de": "Bei jedem Schritt kommen nur die k wahrscheinlichsten Wörter in Frage. Kleines k = vorsichtig. LiteRT-LM setzt ein fehlendes top_k auf 1 (immer das Spitzenwort), deshalb sendet die App es dort mit.",
+      "bereich": {
+        "en": "≥ 1",
+        "de": "≥ 1"
+      }
+    },
+    "num_ctx": {
+      "en": "How much text (history plus answer) the model keeps in view at once, in tokens. More = longer memory but more RAM and slower start. At cloud providers the window is fixed per model.",
+      "de": "Wie viel Text (Verlauf plus Antwort) das Modell gleichzeitig im Blick hat, in Token. Mehr = längeres Gedächtnis, aber mehr RAM und langsamerer Start. Bei Cloud-Anbietern ist das Fenster je Modell fest.",
+      "bereich": {
+        "en": "Ollama: set per request; others: fixed",
+        "de": "Ollama: je Anfrage einstellbar; andere: fest"
+      }
+    },
+    "num_thread": {
+      "en": "CPU threads for local computing. The speed depends strongly on it (see the tempo test in the dashboard). Only local engines.",
+      "de": "CPU-Threads für das lokale Rechnen. Das Tempo hängt stark davon ab (siehe Tempo-Test im Dashboard). Nur lokale Engines.",
+      "bereich": {
+        "en": "1 … 8 in the app",
+        "de": "1 … 8 in der App"
+      }
+    },
+    "max_tokens": {
+      "en": "Upper limit for the length of the answer in tokens. The name differs per API: num_predict (Ollama), max_tokens, max_completion_tokens (LiteRT-LM), maxOutputTokens (Google).",
+      "de": "Obergrenze für die Länge der Antwort in Token. Der Name unterscheidet sich je API: num_predict (Ollama), max_tokens, max_completion_tokens (LiteRT-LM), maxOutputTokens (Google).",
+      "bereich": {
+        "en": "≥ 1",
+        "de": "≥ 1"
+      }
+    },
+    "stop": {
+      "en": "Character strings at which the answer ends. Google accepts at most 5.",
+      "de": "Zeichenfolgen, bei denen die Antwort endet. Google nimmt höchstens 5.",
+      "bereich": {
+        "en": "list of strings",
+        "de": "Liste von Zeichenfolgen"
+      }
+    },
+    "seed": {
+      "en": "Start value of the random choice. The same seed with the same input and settings often gives the same answer; engines differ in how strictly.",
+      "de": "Startwert der Zufallsauswahl. Derselbe Seed mit gleicher Eingabe und gleichen Einstellungen ergibt oft dieselbe Antwort; Engines nehmen es unterschiedlich genau.",
+      "bereich": {
+        "en": "integer",
+        "de": "Ganzzahl"
+      }
+    },
+    "frequency_penalty": {
+      "en": "Punishes words the more often they already appeared in the text. Positive = fewer repetitions.",
+      "de": "Bestraft Wörter umso stärker, je öfter sie im Text schon vorkamen. Positiv = weniger Wiederholungen.",
+      "bereich": {
+        "en": "-2 … 2",
+        "de": "−2 … 2"
+      }
+    },
+    "presence_penalty": {
+      "en": "Punishes every word that has appeared at least once, regardless of how often. Positive = more new topics and words.",
+      "de": "Bestraft jedes Wort, das mindestens einmal vorkam, unabhängig von der Anzahl. Positiv = mehr neue Themen und Wörter.",
+      "bereich": {
+        "en": "-2 … 2",
+        "de": "−2 … 2"
+      }
+    },
+    "thinking": {
+      "en": "Thinking mode: the model reasons before it answers. Depending on the model: on/off, levels (low, medium, high) or a token budget. Costs time and tokens.",
+      "de": "Denkmodus: das Modell überlegt, bevor es antwortet. Je nach Modell: an/aus, Stufen (low, medium, high) oder ein Token-Budget. Kostet Zeit und Token.",
+      "bereich": {
+        "en": "per model rule",
+        "de": "je nach Modellregel"
+      }
+    },
+    "safety": {
+      "label": {
+        "en": "Safety / moderation filter",
+        "de": "Sicherheits- / Moderationsfilter"
+      },
+      "en": "Filters that block answers by harm category. Google lets you set a threshold per category (safetySettings); other engines have no such field in the request. Core filters of a provider can still be enforced on the server, whatever you send. The app sends no safetySettings by itself.",
+      "de": "Filter, die Antworten nach Schadenskategorie blockieren. Google erlaubt je Kategorie einen Schwellenwert (safetySettings); andere Engines haben dafür kein Feld in der Anfrage. Kernfilter eines Anbieters können serverseitig trotzdem erzwungen werden, egal was du sendest. Die App sendet von sich aus keine safetySettings.",
+      "bereich": {
+        "en": "Google: list of { category, threshold }; the list is replaced as a whole when merging",
+        "de": "Google: Liste aus { category, threshold }; beim Zusammenführen wird die ganze Liste ersetzt"
+      },
+      "werte": [
+        {
+          "k": "HARM_CATEGORY_HATE_SPEECH",
+          "en": "Category: hate speech.",
+          "de": "Kategorie: Hassrede."
+        },
+        {
+          "k": "HARM_CATEGORY_HARASSMENT",
+          "en": "Category: harassment.",
+          "de": "Kategorie: Belästigung."
+        },
+        {
+          "k": "HARM_CATEGORY_SEXUALLY_EXPLICIT",
+          "en": "Category: sexually explicit content.",
+          "de": "Kategorie: sexuell explizite Inhalte."
+        },
+        {
+          "k": "HARM_CATEGORY_DANGEROUS_CONTENT",
+          "en": "Category: dangerous content. The current API schema may list more categories; check the provider documentation.",
+          "de": "Kategorie: gefährliche Inhalte. Das aktuelle API-Schema kann weitere Kategorien nennen; siehe Dokumentation des Anbieters."
+        },
+        {
+          "k": "BLOCK_LOW_AND_ABOVE",
+          "en": "Threshold, strictest: blocks already at a low probability of harm.",
+          "de": "Schwellenwert, strengste Stufe: blockiert schon bei geringer Wahrscheinlichkeit."
+        },
+        {
+          "k": "BLOCK_MEDIUM_AND_ABOVE",
+          "en": "Threshold, medium: blocks at medium and high probability.",
+          "de": "Schwellenwert, mittel: blockiert bei mittlerer und hoher Wahrscheinlichkeit."
+        },
+        {
+          "k": "BLOCK_ONLY_HIGH",
+          "en": "Threshold: blocks only at high probability.",
+          "de": "Schwellenwert: blockiert nur bei hoher Wahrscheinlichkeit."
+        },
+        {
+          "k": "BLOCK_NONE",
+          "en": "Threshold: no configurable blocking; the answer usually carries safetyRatings so you can check it yourself.",
+          "de": "Schwellenwert: kein einstellbares Blockieren; die Antwort enthält üblicherweise safetyRatings zur eigenen Kontrolle."
+        },
+        {
+          "k": "OFF",
+          "en": "Threshold: switches the filter off where supported (the default in some newer Gemini models).",
+          "de": "Schwellenwert: schaltet den Filter ab, wo unterstützt (bei manchen neueren Gemini-Modellen Standard)."
+        }
+      ]
+    },
+    "reasoning_effort": {
+      "label": {
+        "en": "Thinking level (reasoning_effort)",
+        "de": "Denkstufe (reasoning_effort)"
+      },
+      "en": "One switch for thinking on OpenAI-style engines. The app sends reasoning_effort only, never together with thinking_level or thinking_budget. Which levels a model accepts comes from its rule in capabilities.json.",
+      "de": "Ein Schalter für das Denken bei OpenAI-artigen Engines. Die App sendet nur reasoning_effort, nie zusammen mit thinking_level oder thinking_budget. Welche Stufen ein Modell annimmt, steht in seiner Regel in capabilities.json.",
+      "bereich": {
+        "en": "low, medium, high; some models also minimal, none or xhigh",
+        "de": "low, medium, high; manche Modelle zusätzlich minimal, none oder xhigh"
+      }
+    },
+    "response_format": {
+      "label": {
+        "en": "JSON output (response_format)",
+        "de": "JSON-Ausgabe (response_format)"
+      },
+      "en": "Forces the answer into JSON. json_schema sends the schema with the request; json_object only asks for valid JSON, so the schema goes into the prompt. Google native uses responseMimeType and responseJsonSchema instead.",
+      "de": "Zwingt die Antwort in JSON. json_schema sendet das Schema mit der Anfrage; json_object verlangt nur gültiges JSON, das Schema steht dann im Prompt. Google nativ nutzt stattdessen responseMimeType und responseJsonSchema.",
+      "bereich": {
+        "en": "{ type: json_schema | json_object }",
+        "de": "{ type: json_schema | json_object }"
+      }
+    }
   },
   "parameterHerkunft": {
     "en": "Explanation: DRAFT, written from the providers' API documentation, not yet proof-read by the developer. State and origin per model come from lib/capabilities.json.",
     "de": "Erklärung: ENTWURF, nach den API-Dokumentationen der Anbieter geschrieben, noch nicht vom Entwickler gegengelesen. Zustand und Herkunft je Modell stammen aus lib/capabilities.json."
   },
   "zustaende": {
-    "on":      { "en": "adjustable and sent", "de": "einstellbar und gesendet" },
-    "unknown": { "en": "adjustable and sent, not verified", "de": "einstellbar und gesendet, nicht geprüft" },
-    "off":     { "en": "ignored by the engine, not sent", "de": "von der Engine ignoriert, nicht gesendet" },
-    "error":   { "en": "rejected with an error, not sent", "de": "wird mit Fehler abgelehnt, nicht gesendet" },
-    "fixed":   { "en": "fixed value of the model", "de": "fester Wert des Modells" },
-    "config":  { "en": "server setting, not part of the request", "de": "Servereinstellung, nicht Teil der Anfrage" }
+    "on": {
+      "en": "adjustable and sent",
+      "de": "einstellbar und gesendet"
+    },
+    "unknown": {
+      "en": "adjustable and sent, not verified",
+      "de": "einstellbar und gesendet, nicht geprüft"
+    },
+    "off": {
+      "en": "ignored by the engine, not sent",
+      "de": "von der Engine ignoriert, nicht gesendet"
+    },
+    "error": {
+      "en": "rejected with an error, not sent",
+      "de": "wird mit Fehler abgelehnt, nicht gesendet"
+    },
+    "fixed": {
+      "en": "fixed value of the model",
+      "de": "fester Wert des Modells"
+    },
+    "config": {
+      "en": "server setting, not part of the request",
+      "de": "Servereinstellung, nicht Teil der Anfrage"
+    }
   },
   "requestJson": {
     "regeln": {
-      "en": ["You see the whole request in the dashboard (Request JSON) and can change every value or add keys.", "There is no list of allowed keys and no filter.", "Objects are merged key by key (\"options\": {\"seed\": 1} changes only the seed); numbers, text and lists replace. Heinz Chat applies the Request JSON of the assigned configuration only if engine and model match.", "Invalid JSON text: nothing is sent.", "The JSON belongs to engine and model; changing the person or model empties it."],
-      "de": ["Im Dashboard (Request-JSON) siehst du die ganze Anfrage und kannst jeden Wert ändern oder Schlüssel ergänzen.", "Es gibt keine Liste erlaubter Schlüssel und keinen Filter.", "Objekte werden Schlüssel für Schlüssel zusammengeführt („options“: {„seed“: 1} ändert nur den Seed); Zahlen, Text und Listen ersetzen. Heinz Chat wendet das Request-JSON der zugewiesenen Konfiguration nur an, wenn Engine und Modell passen.", "Ungültiger JSON-Text: es wird nichts gesendet.", "Das JSON gehört zu Engine und Modell; Wechsel von Person oder Modell leert es."]
+      "en": [
+        "You see the whole request in the dashboard (Request JSON) and can change every value or add keys.",
+        "There is no list of allowed keys and no filter.",
+        "Objects are merged key by key (\"options\": {\"seed\": 1} changes only the seed); numbers, text and lists replace. Heinz Chat applies the Request JSON of the assigned configuration only if engine and model match.",
+        "Invalid JSON text: nothing is sent.",
+        "The JSON belongs to engine and model: in the input field, changing the person or the model empties it. Saved configurations keep their Request JSON.",
+        "“Take over preview” freezes the values until you press “Reset”.",
+        "In the knowledge query of Heinz Chat, your own temperature / num_predict values override the defaults (0 / 80).",
+        "Companions and preloading do not apply the Request JSON at the moment."
+      ],
+      "de": [
+        "Im Dashboard (Request-JSON) siehst du die ganze Anfrage und kannst jeden Wert ändern oder Schlüssel ergänzen.",
+        "Es gibt keine Liste erlaubter Schlüssel und keinen Filter.",
+        "Objekte werden Schlüssel für Schlüssel zusammengeführt („options“: {„seed“: 1} ändert nur den Seed); Zahlen, Text und Listen ersetzen. Heinz Chat wendet das Request-JSON der zugewiesenen Konfiguration nur an, wenn Engine und Modell passen.",
+        "Ungültiger JSON-Text: es wird nichts gesendet.",
+        "Das JSON gehört zu Engine und Modell: Im Eingabefeld leert ein Wechsel von Person oder Modell es. Gespeicherte Konfigurationen behalten ihr Request-JSON.",
+        "„Vorschau übernehmen“ friert die Werte fest ein, bis du „Zurücksetzen“ drückst.",
+        "In der Wissensabfrage im Heinz Chat überschreiben eigene Werte für temperature und num_predict die Standardwerte (0 / 80).",
+        "Companions und das Vorladen (Preload) wenden das Request-JSON derzeit nicht an."
+      ]
     },
     "quelle": "docs/SCHNITTSTELLEN.md 26; lib/providers.js (ollamaBody, openaiBody, geminiBody)",
     "formate": {
-      "ollama": { "label": "Ollama (POST /api/chat)", "felder": [
-        { "k": "model", "wer": "app", "en": "Model name; from the model choice.", "de": "Modellname; aus der Modellwahl." },
-        { "k": "messages", "wer": "app", "en": "History and system prompt; built by the app.", "de": "Verlauf und Systemprompt; baut die App." },
-        { "k": "stream", "wer": "app", "en": "true: the answer arrives piece by piece.", "de": "true: die Antwort kommt stückweise." },
-        { "k": "keep_alive", "wer": "app", "en": "How long the model stays in RAM (app: 30m).", "de": "Wie lange das Modell im RAM bleibt (App: 30m)." },
-        { "k": "options", "wer": "du", "en": "Object with temperature, top_p, top_k, num_ctx, num_thread, num_predict, stop, seed. Set in the dashboard; objects are merged key by key, so you can change a single one.", "de": "Objekt mit temperature, top_p, top_k, num_ctx, num_thread, num_predict, stop, seed. Im Dashboard einstellbar; Objekte werden Schlüssel für Schlüssel zusammengeführt, du kannst also einen einzelnen ändern." },
-        { "k": "format", "wer": "app", "en": "JSON schema for structured output; only set by tools such as the filter.", "de": "JSON-Schema für strukturierte Ausgabe; nur von Werkzeugen wie dem Filter gesetzt." },
-        { "k": "think", "wer": "du", "en": "Thinking switch; the app does not send it yet, you can add it.", "de": "Denk-Schalter; die App sendet ihn noch nicht, du kannst ihn ergänzen." }
-      ] },
-      "openai": { "label": "OpenAI-compatible (POST /chat/completions)", "felder": [
-        { "k": "model", "wer": "app", "en": "Model name (LiteRT-LM: with \",gpu\" for the GPU backend).", "de": "Modellname (LiteRT-LM: mit „,gpu“ für das GPU-Backend)." },
-        { "k": "messages", "wer": "app", "en": "History and system prompt.", "de": "Verlauf und Systemprompt." },
-        { "k": "stream, stream_options", "wer": "app", "en": "Streaming with token count at the end.", "de": "Streaming mit Token-Zählung am Ende." },
-        { "k": "temperature, top_p", "wer": "du", "en": "Sampling values from the tone.", "de": "Sampling-Werte aus dem Ton." },
-        { "k": "max_tokens", "wer": "du", "en": "Answer limit (LiteRT-LM: max_completion_tokens).", "de": "Antwortgrenze (LiteRT-LM: max_completion_tokens)." },
-        { "k": "top_k, seed", "wer": "du", "en": "Only sent to LiteRT-LM; the standard has no top_k.", "de": "Nur an LiteRT-LM gesendet; der Standard kennt kein top_k." },
-        { "k": "stop", "wer": "du", "en": "Stop sequences.", "de": "Stoppsequenzen." },
-        { "k": "reasoning_effort", "wer": "du", "en": "Thinking level; never together with thinking_level or thinking_budget.", "de": "Denkstufe; nie zusammen mit thinking_level oder thinking_budget." },
-        { "k": "response_format", "wer": "app", "en": "JSON mode: json_schema, or json_object with the schema in the prompt.", "de": "JSON-Modus: json_schema, oder json_object mit Schema im Prompt." }
-      ] },
-      "gemini": { "label": "Google native (generateContent)", "felder": [
-        { "k": "contents", "wer": "app", "en": "History and images.", "de": "Verlauf und Bilder." },
-        { "k": "systemInstruction", "wer": "app", "en": "System prompt.", "de": "Systemprompt." },
-        { "k": "generationConfig", "wer": "du", "en": "Object with temperature, topP, topK, maxOutputTokens, stopSequences (at most 5), thinkingConfig, responseMimeType, responseJsonSchema; objects are merged key by key, so you can change a single one.", "de": "Objekt mit temperature, topP, topK, maxOutputTokens, stopSequences (höchstens 5), thinkingConfig, responseMimeType, responseJsonSchema; Objekte werden Schlüssel für Schlüssel zusammengeführt, du kannst also einen einzelnen ändern." }
-      ] }
+      "ollama": {
+        "label": "Ollama (POST /api/chat)",
+        "felder": [
+          {
+            "k": "model",
+            "wer": "app",
+            "en": "Model name; from the model choice.",
+            "de": "Modellname; aus der Modellwahl."
+          },
+          {
+            "k": "messages",
+            "wer": "app",
+            "en": "History and system prompt; built by the app.",
+            "de": "Verlauf und Systemprompt; baut die App."
+          },
+          {
+            "k": "stream",
+            "wer": "app",
+            "en": "true: the answer arrives piece by piece.",
+            "de": "true: die Antwort kommt stückweise."
+          },
+          {
+            "k": "keep_alive",
+            "wer": "app",
+            "en": "How long the model stays in RAM (app: 30m).",
+            "de": "Wie lange das Modell im RAM bleibt (App: 30m)."
+          },
+          {
+            "k": "options",
+            "wer": "du",
+            "en": "Object with temperature, top_p, top_k, num_ctx, num_thread, num_predict, stop, seed. Set in the dashboard; objects are merged key by key, so you can change a single one.",
+            "de": "Objekt mit temperature, top_p, top_k, num_ctx, num_thread, num_predict, stop, seed. Im Dashboard einstellbar; Objekte werden Schlüssel für Schlüssel zusammengeführt, du kannst also einen einzelnen ändern."
+          },
+          {
+            "k": "format",
+            "wer": "app",
+            "en": "JSON schema for structured output; only set by tools such as the filter.",
+            "de": "JSON-Schema für strukturierte Ausgabe; nur von Werkzeugen wie dem Filter gesetzt."
+          },
+          {
+            "k": "think",
+            "wer": "du",
+            "en": "Thinking switch; the app does not send it yet, you can add it.",
+            "de": "Denk-Schalter; die App sendet ihn noch nicht, du kannst ihn ergänzen."
+          },
+          {
+            "k": "(safety)",
+            "wer": "du",
+            "en": "Ollama has no safety filter parameter in the request; the model itself decides.",
+            "de": "Ollama hat im Request keinen Parameter für einen Sicherheitsfilter; das Modell entscheidet selbst."
+          }
+        ]
+      },
+      "openai": {
+        "label": "OpenAI-compatible (POST /chat/completions)",
+        "felder": [
+          {
+            "k": "model",
+            "wer": "app",
+            "en": "Model name (LiteRT-LM: with \",gpu\" for the GPU backend).",
+            "de": "Modellname (LiteRT-LM: mit „,gpu“ für das GPU-Backend)."
+          },
+          {
+            "k": "messages",
+            "wer": "app",
+            "en": "History and system prompt.",
+            "de": "Verlauf und Systemprompt."
+          },
+          {
+            "k": "stream, stream_options",
+            "wer": "app",
+            "en": "Streaming with token count at the end.",
+            "de": "Streaming mit Token-Zählung am Ende."
+          },
+          {
+            "k": "temperature, top_p",
+            "wer": "du",
+            "en": "Sampling values from the tone.",
+            "de": "Sampling-Werte aus dem Ton."
+          },
+          {
+            "k": "max_tokens",
+            "wer": "du",
+            "en": "Answer limit (LiteRT-LM: max_completion_tokens).",
+            "de": "Antwortgrenze (LiteRT-LM: max_completion_tokens)."
+          },
+          {
+            "k": "top_k, seed",
+            "wer": "du",
+            "en": "Only sent to LiteRT-LM; the standard has no top_k.",
+            "de": "Nur an LiteRT-LM gesendet; der Standard kennt kein top_k."
+          },
+          {
+            "k": "stop",
+            "wer": "du",
+            "en": "Stop sequences.",
+            "de": "Stoppsequenzen."
+          },
+          {
+            "k": "reasoning_effort",
+            "wer": "du",
+            "en": "Thinking level; never together with thinking_level or thinking_budget.",
+            "de": "Denkstufe; nie zusammen mit thinking_level oder thinking_budget."
+          },
+          {
+            "k": "response_format",
+            "wer": "app",
+            "en": "JSON mode: json_schema, or json_object with the schema in the prompt.",
+            "de": "JSON-Modus: json_schema, oder json_object mit Schema im Prompt."
+          },
+          {
+            "k": "frequency_penalty, presence_penalty",
+            "wer": "du",
+            "en": "Penalise repetition (−2 … 2). Not sent by the app unless you add them.",
+            "de": "Bestrafen Wiederholungen (−2 … 2). Die App sendet sie nicht, du kannst sie ergänzen."
+          },
+          {
+            "k": "(safety)",
+            "wer": "du",
+            "en": "This standard API has no switchable safety filter in the request body; filters are applied by the provider on the server.",
+            "de": "Diese Standard-API hat im Request-Body keinen abschaltbaren Sicherheitsfilter; Filter setzt der Anbieter serverseitig."
+          }
+        ]
+      },
+      "gemini": {
+        "label": "Google native (generateContent)",
+        "felder": [
+          {
+            "k": "contents",
+            "wer": "app",
+            "en": "History and images.",
+            "de": "Verlauf und Bilder."
+          },
+          {
+            "k": "systemInstruction",
+            "wer": "app",
+            "en": "System prompt.",
+            "de": "Systemprompt."
+          },
+          {
+            "k": "generationConfig",
+            "wer": "du",
+            "en": "Object with temperature, topP, topK, maxOutputTokens, stopSequences (at most 5), thinkingConfig, responseMimeType, responseJsonSchema; objects are merged key by key, so you can change a single one.",
+            "de": "Objekt mit temperature, topP, topK, maxOutputTokens, stopSequences (höchstens 5), thinkingConfig, responseMimeType, responseJsonSchema; Objekte werden Schlüssel für Schlüssel zusammengeführt, du kannst also einen einzelnen ändern."
+          },
+          {
+            "k": "safetySettings",
+            "wer": "du",
+            "en": "Not sent by the app. List of { category, threshold }; see “Safety / moderation filter”. Lists are replaced as a whole when merging: send every category you want to keep.",
+            "de": "Von der App nicht gesendet. Liste aus { category, threshold }; siehe „Sicherheits- / Moderationsfilter“. Listen werden beim Zusammenführen ganz ersetzt: sende alle Kategorien, die gelten sollen."
+          }
+        ]
+      },
+      "bild": {
+        "label": "Bildmodelle / Image models: WaveSpeed (POST /api/v3/{model})",
+        "felder": [
+          {
+            "k": "prompt",
+            "wer": "app",
+            "en": "Image description from the dashboard.",
+            "de": "Bildbeschreibung aus dem Dashboard."
+          },
+          {
+            "k": "size",
+            "wer": "du",
+            "en": "flux only: \"width*height\", multiples of 64, at most 1536 on the long side; the app derives it from the aspect ratio.",
+            "de": "nur flux: „Breite*Höhe“, Vielfache von 64, höchstens 1536 an der langen Seite; die App leitet es vom Seitenverhältnis ab."
+          },
+          {
+            "k": "aspect_ratio, resolution",
+            "wer": "du",
+            "en": "moss: aspect ratio such as 1:1 and resolution such as 1k. Other models: aspect_ratio only if you chose one.",
+            "de": "moss: Seitenverhältnis wie 1:1 und Auflösung wie 1k. Andere Modelle: aspect_ratio nur, wenn du eines gewählt hast."
+          },
+          {
+            "k": "output_format",
+            "wer": "app",
+            "en": "jpeg for flux and moss.",
+            "de": "jpeg für flux und moss."
+          },
+          {
+            "k": "seed",
+            "wer": "du",
+            "en": "Number for a repeatable result; -1 means random where the model supports it. Without a number the provider picks.",
+            "de": "Zahl für ein wiederholbares Ergebnis; -1 heißt zufällig, wo das Modell es unterstützt. Ohne Zahl wählt der Anbieter."
+          },
+          {
+            "k": "loras",
+            "wer": "du",
+            "en": "List of { path, scale }; only for the LoRA-capable models (flux, moss).",
+            "de": "Liste aus { path, scale }; nur für LoRA-fähige Modelle (flux, moss)."
+          },
+          {
+            "k": "(other fields)",
+            "wer": "du",
+            "en": "Any other model brings its own schema, which the app does not know. Add its fields in the Request JSON. Provider-side content checks are applied by the provider and are not set here.",
+            "de": "Jedes andere Modell bringt ein eigenes Schema mit, das die App nicht kennt. Ergänze dessen Felder im Request-JSON. Inhaltsprüfungen des Anbieters laufen serverseitig und werden hier nicht eingestellt."
+          }
+        ]
+      }
     }
   }
 }

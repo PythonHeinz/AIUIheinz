@@ -120,6 +120,18 @@ class KompassPageTests(unittest.TestCase):
         self.assertIn("Request-JSON", t)
         self.assertIn("top_p", t)
 
+    def test_values_explained_is_complete_and_has_no_english_ranges_in_german(self):
+        pg = self.page("de")
+        pg.click("[data-ans=w]")
+        t = pg.locator("#k-werte").inner_text()
+        for w in ("HARM_CATEGORY_HARASSMENT", "BLOCK_ONLY_HIGH", "BLOCK_NONE", "safetySettings", "reasoning_effort", "response_format", "Bildmodelle", "seed"):
+            self.assertIn(w.lower(), t.lower())
+        self.assertNotIn("enable_safety_checker", t.lower(), "kein Weg um den Inhaltsfilter des Anbieters")
+        for en in ("per model rule", "list of strings", "upper limit per provider", "set per request", "in the app"):
+            self.assertNotIn(en, t)
+        self.assertIn("Liste von Zeichenfolgen", t)
+        self.assertIn("gespeicherte Konfigurationen".lower(), t.lower())
+
     def test_own_notes_stay_local(self):
         pg = self.page()
         self.open_ollama(pg)

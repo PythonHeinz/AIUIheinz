@@ -144,7 +144,7 @@ function einstellHtml(e) {
     const zst = (s) => pick(kd.zustaende[s] || kd.zustaende.unknown);
     let o = '<h5>' + esc(t('einst')) + ' <small>' + esc(h.engineName) + '</small></h5><p class="k-hint">' + esc(t('einstSub')) + '</p>';
     o += h.zeilen.map((z) => '<div class="k-par"><div class="k-pk"><b>' + esc(pick(z.label)) + '</b><span class="k-st ' + esc(z.state) + '">' + esc(zst(z.state)) + '</span></div>'
-        + '<div class="k-pw">' + esc(pick(z.text)) + (z.text && z.text.bereich ? ' <small>' + esc(t('range')) + ': ' + esc(z.text.bereich) + '</small>' : '') + '</div>'
+        + '<div class="k-pw">' + esc(pick(z.text)) + (z.text && z.text.bereich ? ' <small>' + esc(t('range')) + ': ' + esc(pick(z.text.bereich)) + '</small>' : '') + '</div>'
         + (z.via ? '<small class="k-via">→ ' + esc(z.via) + (z.empfohlen !== undefined ? ' · ' + esc(String(z.empfohlen)) : '') + (z.status ? ' · ' + esc(z.status) : '') + '</small>' : (z.status ? '<small class="k-via">' + esc(z.status) + '</small>' : ''))
         + (z.hint ? '<small class="k-via">' + esc(pick(z.hint)) + '</small>' : '') + '</div>').join('');
     o += '<small class="k-via">' + esc(pick(kd.parameterHerkunft)) + '</small>';
@@ -202,7 +202,10 @@ function empfHtml(r) {
 function wertHtml() {
     let h = '<h3>' + esc(t('wTitle')) + '</h3><p class="k-hint">' + esc(t('wIntro')) + '</p><h5>' + esc(t('wLegend')) + '</h5>';
     h += Object.keys(kd.zustaende).map((s) => '<div class="k-par"><div class="k-pk"><span class="k-st ' + esc(s) + '">' + esc(s) + '</span></div><div class="k-pw">' + esc(pick(kd.zustaende[s])) + '</div></div>').join('');
-    h += '<h5>' + esc(t('wParams')) + '</h5>' + Object.keys(caps.parameters).map((key) => { const p = kd.parameter[key]; return '<div class="k-par"><div class="k-pk"><b>' + esc(pick(caps.parameters[key].label)) + '</b><code>' + esc(key) + '</code></div><div class="k-pw">' + esc(pick(p)) + (p && p.bereich ? ' <small>' + esc(t('range')) + ': ' + esc(p.bereich) + '</small>' : '') + '</div></div>'; }).join('');
+    const extra = Object.keys(kd.parameter).filter((k) => !caps.parameters[k]);
+    const zeileP = (key, label) => { const p = kd.parameter[key]; return '<div class="k-par"><div class="k-pk"><b>' + esc(label) + '</b><code>' + esc(key) + '</code></div><div class="k-pw">' + esc(pick(p)) + (p && p.bereich ? ' <small>' + esc(t('range')) + ': ' + esc(pick(p.bereich)) + '</small>' : '')
+        + (p && p.werte ? '<ul class="k-ul">' + p.werte.map((w) => '<li><code>' + esc(w.k) + '</code> ' + esc(pick(w)) + '</li>').join('') + '</ul>' : '') + '</div></div>'; };
+    h += '<h5>' + esc(t('wParams')) + '</h5>' + Object.keys(caps.parameters).map((key) => zeileP(key, pick(caps.parameters[key].label))).join('') + extra.map((key) => zeileP(key, pick(kd.parameter[key].label))).join('');
     h += '<small class="k-via">' + esc(pick(kd.parameterHerkunft)) + '</small>';
     h += '<h5>' + esc(t('wRj')) + '</h5><ul class="k-ul">' + kd.requestJson.regeln[Heinz.lang === 'de' ? 'de' : 'en'].map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul><small class="k-via">' + esc(kd.requestJson.quelle) + '</small>';
     h += '<h5>' + esc(t('wFormats')) + '</h5>' + Object.keys(kd.requestJson.formate).map((f) => rjHtml(kd.requestJson.formate[f], false)).join('');
