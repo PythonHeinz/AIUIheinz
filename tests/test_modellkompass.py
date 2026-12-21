@@ -1,0 +1,110 @@
+"""Modellkompass (tools/modellkompass): Node-Tests der Logik, Strukturregeln und Seite mit simuliertem Ollama."""
+import json, os, re, shutil, subprocess, sys, unittest
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from helpers import Server
+from playwright.sync_api import sync_playwright
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+NODE = shutil.which("node")
+OLLAMA_TAGS = '{"models":[{"name":"qwen2.5:3b","size":1900000000},{"name":"gemma2:2b","size":1600000000}]}'
+
+
+@unittest.skipUnless(NODE, "node fehlt")
+class KompassNodeTests(unittest.TestCase):
+    def test_node_tests_of_the_logic_pass(self):
+        d = os.path.join(ROOT, "tests", "modellkompass")
+        files = sorted(os.path.join("tests", "modellkompass", f) for f in os.listdir(d) if f.endswith(".test.mjs"))
+        r = subprocess.run([NODE, "--test", *files], cwd=ROOT, capture_output=True, text=True, timeout=120)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
+
+class KompassRules(unittest.TestCase):
+    def read(self, n):
+        with open(os.path.join(ROOT, "tools", "modellkompass", n), encoding="utf-8") as fh:
+            return fh.read()
+
+    def test_the_logic_is_pure(self):
+        self.assertFalse(re.search(r"localStorage|sessionStorage|document\.|window\.|fetch\(", self.read("logik.js")))
+
+    def test_the_page_does_not_touch_the_foundation(self):
+        code = self.read("kompass.js")
+        self.assertNotIn("setKey", code)
+        self.assertNotIn("setOnlineAllowed", code)
+
+    def test_no_inline_script_and_no_own_colours(self):
+        self.assertNotRegex(self.read("index.html"), r"<script(?![^>]*src=)")
+        self.assertNotRegex(self.read("kompass.css"), r"#[0-9a-fA-F]{3,8}\b")
+
+    def test_data_is_valid_json_with_sources(self):
+        kd = json.loads(self.read("daten.json"))
+        for k, v in kd["vermittler"].items():
+            self.assertTrue(v.get("quelle") and v.get("stand"), k)
+
+
+class KompassPageTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.srv = Server(); cls.srv.start(); cls.pw = sync_playwright().start(); cls.br = cls.pw.chromium.launch()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.br.close(); cls.pw.stop(); cls.srv.stop()
+
+    def page(self, lang=None, h=803):
+        pg = self.br.new_page(viewport={"width": 426, "height": h})
+        self.addCleanup(pg.close)
+        pg.route("**/localhost:11434/**", lambda r: r.fulfill(status=200, content_type="application/json", body=OLLAMA_TAGS))
+        self.out = []
+        pg.on("request", lambda rq: self.out.append(rq.url))
+        pg.goto(self.srv.base + "/tools/modellkompass/index.html")
+        if lang:
+            pg.evaluate("l => { const s = JSON.parse(localStorage.getItem('heinz_settings') || '{}'); s.lang = l; localStorage.setItem('heinz_settings', JSON.stringify(s)); }", lang)
+            pg.reload()
+        pg.wait_for_selector(".k-item")
+        return pg
+
+    def test_local_models_listed_and_no_request_outside(self):
+        pg = self.page()
+        txt = pg.locator("#k-liste").inner_text()
+        self.assertIn("qwen2.5:3b", txt)
+        self.assertEqual([u for u in self.out if not u.startswith(self.srv.base) and "11434" not in u and "9379" not in u], [])
+        self.assertTrue(pg.locator("#k-laden").is_disabled(), "ohne „Online erlauben“ kein Laden")
+
+    def test_no_horizontal_overflow(self):
+        for h in (803, 400):
+            pg = self.page(h=h)
+            self.assertLessEqual(pg.evaluate("document.documentElement.scrollWidth"), 426)
+
+    def test_purpose_filter_and_recommendation_without_basis(self):
+        pg = self.page()
+        pg.click("[data-anw=lyrik]")
+        pg.click("#k-eh")
+        txt = pg.locator("#k-empf").inner_text().lower()
+        self.assertIn("no reliable ranking", txt)
+        self.assertIn("price", txt)
+
+    def test_open_model_shows_parameters_and_request_json(self):
+        pg = self.page()
+        pg.click('.k-head[data-k^="ollama|"]')
+        body = pg.locator(".k-body").inner_text()
+        self.assertIn("temperature", body.lower())
+        self.assertIn("options", body)   # Request-JSON des Ollama-Formats
+
+    def test_values_explained_tab_german(self):
+        pg = self.page("de")
+        pg.click("[data-ans=w]")
+        t = pg.locator("#k-werte").inner_text()
+        self.assertIn("Werte erklärt", t)
+        self.assertIn("Request-JSON", t)
+        self.assertIn("top_p", t)
+
+    def test_own_notes_stay_local(self):
+        pg = self.page()
+        pg.click('.k-head[data-k^="ollama|"]')
+        pg.click("[data-merk]")
+        self.assertIn("ollama|", pg.evaluate("localStorage.getItem('heinz_modellkompass_meine')"))
+        self.assertEqual([u for u in self.out if "modellkompass" in u and u.startswith("http") and not u.startswith(self.srv.base)], [])
+
+
+if __name__ == "__main__":
+    unittest.main()

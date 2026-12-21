@@ -1,0 +1,15 @@
+{
+  "id": "modellkompass",
+  "name": { "en": "Model compass", "de": "Modellkompass" },
+  "desc": {
+    "en": "Which models are worth testing? Filter by purpose, origin, privacy and price; see what you can set and what each value means.",
+    "de": "Mit welchen Modellen lohnt sich ein Test? Filter nach Zweck, Herkunft, Datenschutz und Preis; dazu was du einstellen kannst und was jeder Wert bedeutet."
+  },
+  "icon": "🧭",
+  "entry": "tools/modellkompass/index.html",
+  "color": "green",
+  "status": "beta",
+  "order": 25,
+  "area": "hub2",
+  "symbol": "i-cpu"
+}

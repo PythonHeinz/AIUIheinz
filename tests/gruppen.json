@@ -13,6 +13,7 @@
                  "seitentests": ["test_hub_opens_docheinz_from_the_tools_area"]},
     "filter": {"dateien": ["test_filter"], "ordner": ["filter"]},
     "inciheinz": {"dateien": ["test_inciheinz"], "ordner": ["inciheinz"]},
+    "modellkompass": {"dateien": ["test_modellkompass"], "ordner": ["modellkompass"]},
     "picco": {"dateien": ["test_picco", "test_picco_buch_server"], "ordner": ["picco"]},
     "szenenwerkstatt": {"dateien": ["test_szenenwerkstatt"], "ordner": []},
     "studio": {"dateien": ["test_studio"], "ordner": ["studio"]},

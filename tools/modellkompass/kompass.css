@@ -1,0 +1,56 @@
+/* Modellkompass (tools/modellkompass): nur Darstellung; Farben und Maße aus lib/core.css */
+.k-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 8px; }
+.k-tabs button { min-height: 40px; border-radius: 99px; border: 1px solid var(--ol); background: var(--card); color: var(--txt); font: inherit; font-size: .86rem; cursor: pointer; }
+.k-tabs button.on { background: var(--acc); border-color: var(--acc); color: var(--onacc); }
+.k-in { width: 100%; box-sizing: border-box; min-height: 40px; padding: 8px 12px; border-radius: 12px; border: 1px solid var(--ol); background: var(--card); color: var(--txt); font: inherit; font-size: .88rem; }
+textarea.k-in { margin-top: 6px; resize: vertical; }
+.k-suche { margin-bottom: 8px; }
+.k-lab { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--sub); margin: 8px 0 4px; }
+.k-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.k-chips .pill { min-height: 34px; padding: 0 12px; font-size: .8rem; }
+.k-more { margin: 8px 0; min-height: 34px; font-size: .8rem; }
+.k-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: center; margin: 8px 0; font-size: .84rem; color: var(--sub); }
+.k-row select.sel { margin: 0; height: 40px; font-size: .84rem; }
+#k-status { margin: 8px 0; display: grid; gap: 6px; }
+.k-hint { font-size: 11.5px; color: var(--sub); line-height: 1.4; margin: 4px 0; }
+.k-empty { padding: 24px 8px; text-align: center; color: var(--sub); font-size: .9rem; }
+.k-grp { background: var(--card); border: 1px solid var(--ol); border-radius: 14px; margin-bottom: 10px; overflow: hidden; }
+.k-gh { display: flex; justify-content: space-between; align-items: center; width: 100%; padding: 9px 12px; font: inherit; font-size: .9rem; color: var(--txt); background: color-mix(in srgb, var(--green) 10%, transparent); border: 0; border-bottom: 1px solid var(--ol); cursor: pointer; }
+.k-gh span { font-size: 11.5px; color: var(--sub); }
+.k-item { border-bottom: 1px solid var(--ol); }
+.k-item:last-child { border-bottom: 0; }
+.k-head { display: block; width: 100%; text-align: left; padding: 9px 12px 5px; font: inherit; color: var(--txt); background: none; border: 0; cursor: pointer; }
+.k-name { display: block; font-size: .9rem; font-weight: 600; word-break: break-all; }
+.k-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 3px; min-height: 4px; }
+.k-tag { font-style: normal; font-size: 10.5px; border: 1px solid var(--ol); border-radius: 8px; padding: 1px 7px; color: var(--sub); }
+.k-tag.warn { color: var(--red); border-color: color-mix(in srgb, var(--red) 50%, var(--ol)); }
+.k-offen { display: block; padding: 0 12px 7px; font-size: 10.5px; color: var(--sub); }
+.k-body { padding: 4px 12px 12px; }
+.k-eck { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 6px; }
+.k-eck div { font-size: 12.5px; min-width: 0; overflow-wrap: anywhere; }
+.k-eck span { display: block; font-size: 10.5px; color: var(--sub); text-transform: uppercase; letter-spacing: .08em; }
+.k-eck small { display: block; font-size: 10.5px; color: var(--sub); opacity: .85; }
+.k-t.ja { color: var(--green); } .k-t.nein { color: var(--red); } .k-t.unbekannt { color: var(--sub); }
+.k-mine { display: grid; gap: 6px; margin: 8px 0; }
+.k-mine label { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: center; font-size: .84rem; color: var(--sub); }
+.k-mine select.sel { margin: 0; height: 40px; }
+.k-body h5, #k-werte h5 { margin: 12px 0 4px; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--green); }
+.k-body h5 small { text-transform: none; letter-spacing: 0; color: var(--sub); }
+#k-werte h3 { margin: 4px 0; font-size: 1.05rem; }
+.k-par { padding: 6px 0; border-bottom: 1px solid var(--ol); }
+.k-par:last-child { border-bottom: 0; }
+.k-pk { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: .86rem; }
+.k-pk code, .k-par code { font-size: 11.5px; color: var(--sub); }
+.k-pw { font-size: 12.5px; line-height: 1.45; color: var(--txt); margin-top: 2px; overflow-wrap: anywhere; }
+.k-pw small, .k-via { display: block; font-size: 10.5px; color: var(--sub); }
+.k-st { display: inline-block; font-size: 10.5px; border-radius: 8px; padding: 1px 7px; border: 1px solid var(--ol); white-space: nowrap; }
+.k-st.on { color: var(--green); border-color: color-mix(in srgb, var(--green) 55%, var(--ol)); }
+.k-st.off, .k-st.error { color: var(--red); border-color: color-mix(in srgb, var(--red) 50%, var(--ol)); }
+.k-st.unknown, .k-st.config { color: var(--sub); } .k-st.fixed { color: var(--blue); }
+.k-ul { margin: 4px 0; padding-left: 18px; font-size: 12.5px; line-height: 1.45; }
+.k-empf { background: var(--card); border: 1px solid var(--ol); border-radius: 14px; margin-top: 10px; padding: 0 12px 4px; }
+.k-eh { display: flex; justify-content: space-between; align-items: center; width: 100%; min-height: 44px; font: inherit; font-size: .88rem; color: var(--txt); background: none; border: 0; cursor: pointer; }
+.k-eh span { font-size: 11.5px; color: var(--sub); }
+.k-top { margin: 0 0 6px; padding-left: 20px; font-size: 12.5px; max-height: 40vh; overflow-y: auto; }
+.k-top li { margin-bottom: 6px; }
+.k-top small { color: var(--sub); }
