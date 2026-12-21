@@ -504,7 +504,7 @@ ENGINE_PATH = re.compile(r"^/engine/(ollama|litert)(/[^?#]*)(\?.*)?$")
 RELAY_UP = {"wavespeed-llm": "https://llm.wavespeed.ai/v1", "wavespeed-api": "https://api.wavespeed.ai/api/v3"}
 if os.environ.get("HEINZ_RELAY_TEST_UP"):   # tests only: every name points to a fake provider on this machine
     RELAY_UP = {k: os.environ["HEINZ_RELAY_TEST_UP"] for k in RELAY_UP}
-RELAY_PATH = re.compile(r"^/relay/(wavespeed-llm|wavespeed-api)(/[A-Za-z0-9_./:~%-]*)?(\?[^#]*)?$")
+RELAY_PATH = re.compile(r"^/relay/(wavespeed-llm|wavespeed-api)(/[A-Za-z0-9_./:~-]*)?(\?[^#]*)?$")
 SHARE = {"on": False, "open": False}
 ENGINES_VIA = {"via": False}   # True: this server was started with --engines-from (models of another device, e.g. the phone); pages then use /engine/... even at localhost
 _clients = {}            # ip -> {first, last, active, requests}; active = answers being generated right now (POST requests in flight)

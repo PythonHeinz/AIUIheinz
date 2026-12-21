@@ -32,7 +32,7 @@ class AnbieterTests(unittest.TestCase):
         cls.br.close(); cls.pw.stop(); cls.srv.stop()
 
     def page(self, routes):
-        pg = self.br.new_page(); self.addCleanup(pg.close)
+        pg = self.br.new_context(service_workers="block").new_page(); self.addCleanup(pg.context.close)
         self.bodies = []
         def mk(fn):
             def h(route):
@@ -246,11 +246,12 @@ class AnbieterTests(unittest.TestCase):
         seen = []
         def h(route):
             seen.append((route.request.url, route.request.headers.get("authorization")))
+            self.sent_headers = getattr(self, "sent_headers", []) + [{k: route.request.headers.get(k) for k in ("x-heinz", "x-heinz-online")}]
             if route.request.url.endswith("/models"):
                 route.fulfill(status=200, content_type="application/json", body=json.dumps({"data": [{"id": "anthropic/claude-opus-4.7"}, {"id": "deepseek/deepseek-r1"}]}))
             else:
                 route.fulfill(status=200, content_type="text/event-stream", body=oai("Hi"))
-        pg = self.page({"**/llm.wavespeed.ai/**": h})
+        pg = self.page({"**/relay/wavespeed-llm/**": h})
         # the key saved for the image provider is the one the chat entry uses; saving under the chat entry writes the same slot
         r = pg.evaluate("""async () => { const { HeinzProviders: P } = await import('/lib/providers.js');
           P.setKey('wavespeed', 'ws-key'); P.setOnlineAllowed(true);
@@ -259,13 +260,14 @@ class AnbieterTests(unittest.TestCase):
         self.assertEqual(r, {"a": "ws-key", "b": "ws-key2", "listed": True, "images": ["wavespeed"]})
         r = self.call(pg, "wavespeed-llm", {"model": "anthropic/claude-opus-4.7"})
         self.assertTrue(r["ok"], r); self.assertEqual(r["text"], "Hi")
-        self.assertEqual(seen[-1], ("https://llm.wavespeed.ai/v1/chat/completions", "Bearer ws-key2"))
+        self.assertEqual(seen[-1], (self.srv.base + "/relay/wavespeed-llm/chat/completions", "Bearer ws-key2"))
+        self.assertEqual(self.sent_headers[-1], {"x-heinz": "1", "x-heinz-online": "1"})
         self.assertEqual(self.bodies[-1]["model"], "anthropic/claude-opus-4.7")
         names = pg.evaluate("""async () => { const { HeinzProviders: P } = await import('/lib/providers.js'); return (await P.models('wavespeed-llm')).map((m) => m.id || m); }""")
         self.assertEqual(names, ["anthropic/claude-opus-4.7", "deepseek/deepseek-r1"])
 
     def test_wavespeed_chat_sends_nothing_while_online_is_off(self):
-        pg = self.page({"**/llm.wavespeed.ai/**": lambda r: r.fulfill(status=200, body="")})
+        pg = self.page({"**/relay/**": lambda r: r.fulfill(status=200, body="")})
         n = len(self.bodies)
         r = pg.evaluate("""async () => { const { HeinzProviders: P } = await import('/lib/providers.js'); P.setKey('wavespeed', 'k'); P.setOnlineAllowed(false);
           try { await P.chat('wavespeed-llm', { model: 'm', messages: [{ role: 'user', content: 'x' }] }); return 'sent'; } catch (e) { return e.code; } }""")

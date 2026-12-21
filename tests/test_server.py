@@ -370,6 +370,73 @@ def git(*args, cwd):
     return subprocess.run(["git"] + list(args), cwd=cwd, check=True, capture_output=True, text=True, env=GITENV)
 
 
+class RelayTest(unittest.TestCase):
+    """/relay/<name>: forwards to one fixed provider host; only with X-Heinz and X-Heinz-Online, only for the device itself."""
+    @classmethod
+    def setUpClass(cls):
+        import http.server, threading
+        cls.seen = []
+        outer = cls
+        class Fake(http.server.BaseHTTPRequestHandler):
+            def log_message(self, *a): pass
+            def _go(self):
+                n = int(self.headers.get("Content-Length") or 0)
+                body = self.rfile.read(n) if n else b""
+                outer.seen.append((self.command, self.path, self.headers.get("Authorization"), body))
+                if self.path.endswith("/boom"):
+                    out = b'{"error":"nope"}'; code = 401
+                else:
+                    out = json.dumps({"data": [{"id": "anthropic/claude-opus-4.7"}]}).encode(); code = 200
+                self.send_response(code); self.send_header("Content-Type", "application/json"); self.send_header("Content-Length", str(len(out))); self.end_headers(); self.wfile.write(out)
+            do_GET = do_POST = _go
+        cls.fake = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Fake)
+        threading.Thread(target=cls.fake.serve_forever, daemon=True).start()
+        os.environ["HEINZ_RELAY_TEST_UP"] = "http://127.0.0.1:%d/v1" % cls.fake.server_address[1]
+        try:
+            cls.srv = Server().start()
+        finally:
+            del os.environ["HEINZ_RELAY_TEST_UP"]
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.srv.stop(); cls.fake.shutdown()
+
+    def req(self, method, path, body=None, headers=None):
+        c = http.client.HTTPConnection("127.0.0.1", self.srv.port, timeout=5)
+        c.request(method, path, body=body, headers=headers or {})
+        r = c.getresponse(); data = r.read(); c.close()
+        return r.status, data
+
+    OK = {"X-Heinz": "1", "X-Heinz-Online": "1", "Authorization": "Bearer k1"}
+
+    def test_the_service_worker_never_caches_relay_answers(self):
+        st, d = self.req("GET", "/sw.js")
+        self.assertIn(b"'/relay/'", d)   # a model list fetched with a key must not end up in the offline cache
+
+    def test_get_and_post_are_forwarded_with_the_key_and_the_upstream_status_comes_back(self):
+        st, d = self.req("GET", "/relay/wavespeed-llm/models", headers=self.OK)
+        self.assertEqual((st, json.loads(d)["data"][0]["id"]), (200, "anthropic/claude-opus-4.7"))
+        self.assertEqual(self.seen[-1][:3], ("GET", "/v1/models", "Bearer k1"))
+        st, d = self.req("POST", "/relay/wavespeed-llm/chat/completions", body=b'{"model":"m"}', headers=dict(self.OK, **{"Content-Type": "application/json"}))
+        self.assertEqual(st, 200); self.assertEqual(self.seen[-1], ("POST", "/v1/chat/completions", "Bearer k1", b'{"model":"m"}'))
+        st, d = self.req("GET", "/relay/wavespeed-llm/boom", headers=self.OK)
+        self.assertEqual(st, 401)
+
+    def test_without_the_online_declaration_nothing_is_forwarded(self):
+        n = len(self.seen)
+        for h in ({"Authorization": "Bearer k1"}, {"X-Heinz": "1"}, {"X-Heinz-Online": "1"}):
+            self.assertEqual(self.req("GET", "/relay/wavespeed-llm/models", headers=h)[0], 403)
+        self.assertEqual(self.req("GET", "/relay/wavespeed-llm/models", headers=dict(self.OK, Origin="http://evil.example"))[0], 403)
+        self.assertEqual(len(self.seen), n)
+
+    def test_only_the_named_providers_and_clean_paths(self):
+        n = len(self.seen)
+        for p in ("/relay/other/models", "/relay/wavespeed-llm/../x", "/relay/wavespeed-llm/%2e%2e/x", "/relay/"):
+            self.assertEqual(self.req("GET", p, headers=self.OK)[0], 404, p)
+        self.assertIn(self.req("DELETE", "/relay/wavespeed-llm/models", headers=self.OK)[0], (404, 405, 501))
+        self.assertEqual(len(self.seen), n)
+
+
 class UpdateTest(unittest.TestCase):
     """POST /api/update with a local 'GitHub' (bare repo), a developer clone and the 'phone' clone that runs the server."""
 
