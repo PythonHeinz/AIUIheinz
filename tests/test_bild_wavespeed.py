@@ -258,7 +258,7 @@ class WaveSpeedTest(unittest.TestCase):
                    ws: P.previewGenerate('wavespeed', { model: 'flux', prompt: 'p', extra: '{"seed": 1}' }) }; }""")
         self.assertEqual((r["or"]["body"]["n"], r["or"]["body"]["prompt"], r["or"]["body"]["extra_key"]), (3, "over", {"a": 1}))
         self.assertTrue(r["or"]["url"].endswith("/images"))
-        self.assertEqual(r["go"]["body"]["generationConfig"], {"seed": 4}, "a top-level key replaces the whole key")
+        self.assertEqual(r["go"]["body"]["generationConfig"]["seed"], 4); self.assertEqual(r["go"]["body"]["generationConfig"]["responseModalities"], ["TEXT", "IMAGE"], "deep merge keeps the app's other values")
         self.assertEqual(r["plain"]["body"], {"model": "m", "prompt": "p"})
         self.assertEqual(r["ws"]["body"]["seed"], 1)
 

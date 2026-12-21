@@ -1466,7 +1466,8 @@ class PageTest(unittest.TestCase):
         page.wait_for_function("document.querySelector('#chat-container') && document.querySelector('#chat-container').innerText.indexOf('Hello world') >= 0")
         body = self.ollama.requests[-1]
         self.assertEqual(body["keep_alive"], "7s", "existing keys are overwritten")
-        self.assertEqual(body["options"], {"temperature": 0.123}, "a top-level key replaces the whole key")
+        self.assertEqual(body["options"]["temperature"], 0.123, "nested objects are merged key by key: the custom value wins")
+        self.assertIn("num_ctx", body["options"], "the app's other options stay"); self.assertIn("top_p", body["options"])
         self.assertIs(body["think"], False, "new keys are added without a filter")
         self.assertEqual(body["messages"][-1]["content"].endswith("Hello"), True, "the conversation is untouched")
         # invalid JSON: nothing is sent, the reason is shown
@@ -1504,6 +1505,29 @@ class PageTest(unittest.TestCase):
         page.wait_for_function("document.querySelector('#chat-container').innerText.indexOf('Hello world') >= 0")
         self.assertEqual(self.ollama.requests[-1]["options"]["temperature"], 0.31)
         self.assertTrue(self.ollama.requests[-1]["messages"])
+
+    def test_the_chat_applies_the_request_json_of_its_assigned_configuration_only_for_the_matching_model(self):
+        page = self.new_page()
+        page.goto(self.srv.base + "/dashboard.html")
+        page.wait_for_function("document.querySelectorAll('#model-select option').length == 3")
+        self._prompt_tab(page)
+        page.fill("#rj-text .rj-ta", '{"keep_alive": "9s", "options": {"seed": 7}}')
+        page.evaluate("HeinzDashboard.closeAll()")
+        self._save_config(page, "RJChat")
+        page.click(".burger-btn"); page.evaluate("HeinzDashboard.showPage('cfgs')"); self.cfg_do(page, "RJChat", "chat")
+        page.goto(self.srv.base + "/chat.html")
+        page.wait_for_selector("html[data-heinz-chat=ready]", state="attached")
+        self.assertEqual(page.evaluate("HeinzProviders.chatExtra('ollama', 'gemma2:2b')"), '{"keep_alive": "9s", "options": {"seed": 7}}')
+        self.assertIsNone(page.evaluate("HeinzProviders.chatExtra('ollama', 'qwen2.5:3b')"), "another model: the JSON does not apply")
+        self.assertIsNone(page.evaluate("HeinzProviders.chatExtra('litert', 'gemma2:2b')"), "another engine: the JSON does not apply")
+        page.fill("#q", "Hello"); page.click("#send")
+        page.wait_for_function("document.querySelector('#log .msg.a') && document.querySelector('#log .msg.a').textContent.indexOf('Hello world') >= 0")
+        body = self.ollama.requests[-1]
+        self.assertEqual(body["keep_alive"], "9s")
+        self.assertEqual(body["options"]["seed"], 7, "nested option merged in")
+        self.assertGreater(len(body["options"]), 1, "the Chat's own options stay (deep merge)")
+        self.assertEqual(body["messages"][-1]["content"], "Hello")
+        self.assertEqual(self.errors, [])
 
     def test_request_json_is_part_of_configurations_last_stand_and_resets(self):
         page = self.new_page()

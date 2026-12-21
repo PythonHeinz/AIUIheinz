@@ -281,7 +281,7 @@ class AnbieterTests(unittest.TestCase):
         self.assertEqual(r["op0"]["body"]["messages"][0], {"role": "system", "content": "S"}, "the system prompt is shown, the conversation is a placeholder")
         self.assertEqual(r["op"]["body"]["temperature"], 1.5, "the custom value replaces the app's value")
         self.assertEqual(r["op"]["body"]["top_p"], 0.8, "everything else stays visible")
-        self.assertEqual(r["ge"]["body"]["generationConfig"], {"topP": 0.1}); self.assertIn("systemInstruction", r["ge"]["body"])
+        self.assertEqual(r["ge"]["body"]["generationConfig"]["topP"], 0.1); self.assertEqual(r["ge"]["body"]["generationConfig"]["temperature"], 0.4, "deep merge keeps the app's other values"); self.assertIn("systemInstruction", r["ge"]["body"])
         self.assertEqual(r["bad"], "BAD_REQUEST", "an invalid JSON stops the call")
         self.assertEqual([x["ok"] for x in r["parse"]], [True, False, True]); self.assertTrue(r["parse"][0]["empty"])
 
