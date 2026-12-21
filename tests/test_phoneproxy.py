@@ -76,7 +76,7 @@ class PhoneProxyTests(unittest.TestCase):
     def test_only_reading_and_model_requests_pass(self):
         o = dict(H, Origin="http://127.0.0.1:%d" % self.port)
         for method, path in (("POST", "/api/share"), ("POST", "/api/wissen/import"), ("DELETE", "/api/wissen/quelle/x"),
-                             ("POST", "/api/woerterbuch/import"), ("PUT", "/api/files/x.txt"), ("DELETE", "/api/files/x.txt"),
+                             ("POST", "/api/woerterbuch/import"), ("POST", "/teilen"), ("POST", "/api/teilen/abholen"), ("POST", "/api/seite"), ("PUT", "/api/files/x.txt"), ("DELETE", "/api/files/x.txt"),
                              ("POST", "/engine/ollama/api/pull"), ("POST", "/engine/ollama/api/delete"), ("DELETE", "/engine/ollama/api/delete")):
             st, d = self.req(method, path, b"{}" if method != "DELETE" else None, o)
             self.assertEqual(st, 403, (method, path)); self.assertEqual(json.loads(d)["kind"], "tablet_blocked")

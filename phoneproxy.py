@@ -210,8 +210,8 @@ class Proxy(BaseHTTPRequestHandler):
             return None if (self.command == "POST" and ENGINE_WRITE_OK.match(path)) or OPTS["allow_writes"] else "engine"
         if path.startswith("/api/austausch/") and self.command == "PUT" and TABLET_PUT_OK.match(path):
             return None
-        if path.startswith("/api/") and not OPTS["allow_writes"]:
-            return "write"
+        if (path.startswith("/api/") or path == "/teilen") and not OPTS["allow_writes"]:
+            return "write"          # /teilen is the share entry of the phone (Teilen › Heinz UI): the tablet does not feed the phone's store
         if path.startswith("/api/austausch/"):
             return "austausch"          # even with --allow-writes the tablet never writes into the compartment of the phone
         return None

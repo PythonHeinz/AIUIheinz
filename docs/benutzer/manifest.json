@@ -722,6 +722,17 @@
    "status": "beta",
    "stand": "2026-12-20 (Version 1.1)",
    "pfad": "Hub › Einrichten › Companion Admin-Board"
+  },
+  {
+   "id": "C51",
+   "werkzeug": "chat",
+   "file": "C51-teilen-artikel-zusammenfassen.md",
+   "typ": "aufgabe",
+   "titel_de": "Artikel aus dem Browser teilen und zusammenfassen lassen (Leser)",
+   "titel_en": "Share an article from the browser and have it summarised (Reader)",
+   "status": "beta",
+   "stand": "2026-12-21 (Version 1.0)",
+   "pfad": "Browser › Teilen › Heinz UI; Hub › Einrichten › Teilen geht an"
   }
  ]
 }

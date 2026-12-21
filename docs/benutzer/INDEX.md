@@ -90,6 +90,7 @@ Einstieg für das Handbuch. Kapitel, die noch nicht geschrieben sind, stehen als
 | Termine mit einem Companion, Kalenderdatei | C48 |
 | Bilder und Fotos eines Companions | C49 |
 | Companion sichern, archivieren, mit PIN sperren, löschen, aufs Tablet mitnehmen | C50 |
+| Artikel aus dem Browser teilen und zusammenfassen lassen (Person Leser) | C51 |
 
 (Weitere Werkzeuge: Filter ist zurückgestellt, Einlesen ist ein Platzhalter.)
 

@@ -43,3 +43,6 @@ Auswahlschirm für mehrere Aufgaben beim Teilen; andere Personen oder Aufgaben (
 
 ## Abschluss
 Tests grün (`bash tests/run_all.sh`), `ENTWICKLUNGSVERLAUF.md`, `STAND.md` und `TECHNIK.md` (Teilen-Eintrag, Endpunkt, Schutzregeln) ergänzen, Zeile unter „Aktive Arbeit“ entfernen. Sag dem Entwickler, was am Handy zu prüfen ist (App installiert, Teilen aus dem Browser mit Text, mit Adresse, ohne „Online erlauben“, Cloud und lokal, Seite mit Bezahlschranke) und dass bis dahin alles nur simuliert getestet ist.
+
+## Stand
+21.12.2026: Schritt 1 bis 3 gebaut, nur simuliert getestet. Abweichung: Schritt 2 mit POST im Server statt GET oder `sw.js` (Grund in `TECHNIK.md`, Abschnitt „Teilen › Heinz UI“). Handytest steht aus.
