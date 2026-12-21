@@ -19,6 +19,7 @@ import http.client
 import json
 import os
 import re
+import secrets
 import shutil
 import subprocess
 import sys
@@ -603,6 +604,42 @@ def picco_buch_weiter(ip, name, length, rfile, port=80):
     return 502, {"error": text or "HTTP %d" % r.status}
 
 
+# ---------- Teilen › Heinz UI (Strang AIUIheinz-Teilen, docs/agent/AUFTRAG_Teilen.md) ----------
+# Android schickt den geteilten Inhalt als POST (Formular) an /teilen (manifest.webmanifest, share_target). Ein Formular-POST der Seite kann keinen Header X-Heinz tragen,
+# deshalb gilt hier die Herkunftsprüfung (fremde Herkunft: abgelehnt) und die Annahme ist harmlos: Der Inhalt liegt nur kurz im Arbeitsspeicher (höchstens 8 Stück, 5 Minuten),
+# der Browser bekommt eine Weiterleitung auf den Chat mit einer Marke, und erst der Chat holt den Inhalt mit X-Heinz ab (/api/teilen/abholen, einmalig).
+# Grund für POST statt GET: Die Adresszeile des Servers ist auf 64 KB begrenzt, mit Umlauten und Leerzeichen (je 3 Zeichen) passen nur rund 20 KB Text hinein.
+TEILEN = {}
+TEILEN_LOCK = threading.Lock()
+TEILEN_MAX = 8
+TEILEN_SEKUNDEN = 300
+TEILEN_LIMIT = 1024 * 1024       # Formular insgesamt
+TEILEN_FELD = {"titel": 500, "text": 900000, "url": 2000}
+
+
+def teilen_ablegen(titel, text, url, jetzt=None):
+    """Legt einen geteilten Inhalt ab -> Marke. Zu alte und überzählige Einträge fallen weg."""
+    jetzt = time.time() if jetzt is None else jetzt
+    marke = secrets.token_urlsafe(12)
+    with TEILEN_LOCK:
+        for k in [k for k, v in TEILEN.items() if jetzt - v["ts"] > TEILEN_SEKUNDEN]:
+            del TEILEN[k]
+        while len(TEILEN) >= TEILEN_MAX:
+            del TEILEN[min(TEILEN, key=lambda k: TEILEN[k]["ts"])]
+        TEILEN[marke] = {"titel": titel, "text": text, "url": url, "ts": jetzt}
+    return marke
+
+
+def teilen_abholen(marke, jetzt=None):
+    """Holt und löscht einen Inhalt (einmalig). None: unbekannt oder abgelaufen."""
+    jetzt = time.time() if jetzt is None else jetzt
+    with TEILEN_LOCK:
+        e = TEILEN.pop(str(marke), None)
+    if not e or jetzt - e["ts"] > TEILEN_SEKUNDEN:
+        return None
+    return {"titel": e["titel"], "text": e["text"], "url": e["url"]}
+
+
 class Handler(SimpleHTTPRequestHandler):
     server_version = "HeinzServer/" + VERSION
     extensions_map = {**SimpleHTTPRequestHandler.extensions_map, ".webmanifest": "application/manifest+json", ".js": "text/javascript"}
@@ -719,6 +756,27 @@ class Handler(SimpleHTTPRequestHandler):
             self._json(200, {"aus": True, "aktiv": False, "woerterbuecher": [], "dateien": [], "import": None})
             return None
         return dictserver.woerterbuch_fuer(DATA_DIR)
+
+    def _teilen_annehmen(self):
+        """POST /teilen: Formular des Android-Teilen-Eintrags (share_target) -> Weiterleitung auf den Chat. Siehe Block TEILEN oben."""
+        origin = self.headers.get("Origin")
+        if origin and origin != "null" and urlparse(origin).netloc != self.headers.get("Host", ""):
+            return self._json(403, {"error": "foreign origin"})
+        try:
+            n = int(self.headers.get("Content-Length", "0"))
+        except ValueError:
+            n = -1
+        if n < 0 or n > TEILEN_LIMIT:
+            return self._json(413 if n > TEILEN_LIMIT else 400, {"error": "shared content too large or without length"})
+        if (self.headers.get("Content-Type") or "").split(";")[0].strip().lower() != "application/x-www-form-urlencoded":
+            return self._json(415, {"error": "expected a form (application/x-www-form-urlencoded)"})
+        form = parse_qs(self.rfile.read(n).decode("utf-8", "replace"), keep_blank_values=True)
+        feld = lambda name: (form.get("teilen_" + name) or [""])[0][:TEILEN_FELD[name]]
+        marke = teilen_ablegen(feld("titel"), feld("text"), feld("url"))
+        self.send_response(303)
+        self.send_header("Location", "/chat.html?teilen=" + marke)
+        self.send_header("Content-Length", "0")
+        self.end_headers()
 
     def _body_json(self, limit=65536):
         try:
@@ -1005,6 +1063,16 @@ class Handler(SimpleHTTPRequestHandler):
         path = urlparse(self.path).path
         if path.startswith("/engine/"):
             return self._engine_proxy()
+        if path == "/teilen":
+            return self._teilen_annehmen()
+        if path == "/api/teilen/abholen":
+            if not self._guard_write():
+                return
+            o = self._body_json(limit=512)
+            if o is None:
+                return
+            e = teilen_abholen(o.get("marke"))
+            return self._json(200, e) if e else self._json(404, {"error": "nothing shared under this mark (expired or already taken)", "kind": "weg"})
         if path == "/api/share":
             if not self._guard_write():
                 return

@@ -77,6 +77,8 @@ html, body { min-height: 100%; }
 <script type="module">
 import { createUpdater, readVersion } from '/lib/shared/update.js';
 import * as AU from '/lib/shared/austausch.js';
+import { HeinzPersonas } from '/lib/personas.js';
+import { HeinzProviders } from '/lib/providers.js';
 (function () {
     var D = {
         en: { sub: 'Your private AI, on your phone.', aChat: 'Chat', aTools: 'Tools', aSetup: 'Set up',
@@ -87,6 +89,7 @@ import * as AU from '/lib/shared/austausch.js';
             shareH: 'Share models with other devices', shareD: 'Lets your tablet use the AI models on this phone. Home network only.', shareOnT: 'shared', shareOffT: 'off', shareBtnOn: 'SWITCH OFF', shareBtnOff: 'SWITCH ON',
             shareClosed: 'The server only listens on this phone. Start it with: bash start.sh --host 0.0.0.0', shareOther: 'This can only be switched on the phone itself.', shareUse: '{ip} is using your AI',
             shareRemoteOff: 'This phone does not share its models yet. Switch it on at the phone: Set up, Share models with other devices.', shareErr: 'Could not change: {m}',
+            tpH: 'Share goes to: person', tpD: 'Who answers when you share a text or a page address to the Heinz UI from another app.', tpNeutral: 'Neutral',
             gDev: 'Development', gOld: 'Older versions', design: 'Design building blocks', designD: 'Everything the pages are built from.', modes: 'Mode slider (mockup)', modesD: 'Try the new mode switch.',
             exH: 'Exchange with the other device', exD: 'Passes your work on as text only, no books, images or keys. Tick what to provide; fetch and apply it in the tool on the other device.', exBtn: 'PROVIDE', exNone: 'nothing provided yet', exFrom: 'from the {g}, {d}', exNew: 'new', exGet: 'Fetch', exDone: 'Provided: {n}.', exFail: 'Not provided: {n}.', exNoSel: 'Tick at least one tool.', exWait: 'Waiting from the {g}:', exOpen: 'Open', exOffline: 'the phone cannot be reached', exLocked: 'refused', exBig: 'too big', exOther: 'failed', gHandy: 'phone', gTablet: 'tablet',
             foot: 'By default everything stays on this device. Only if you switch "Allow online" on, the messages of the current chat go to the engine you chose, and nothing else.' },
@@ -98,6 +101,7 @@ import * as AU from '/lib/shared/austausch.js';
             shareH: 'Modelle für andere Geräte freigeben', shareD: 'Erlaubt deinem Tablet, die KI-Modelle dieses Handys zu nutzen. Nur im Heimnetz.', shareOnT: 'freigegeben', shareOffT: 'aus', shareBtnOn: 'AUSSCHALTEN', shareBtnOff: 'EINSCHALTEN',
             shareClosed: 'Der Server hört nur auf diesem Handy. Starte ihn mit: bash start.sh --host 0.0.0.0', shareOther: 'Das lässt sich nur am Handy selbst umschalten.', shareUse: '{ip} nutzt deine KI',
             shareRemoteOff: 'Dieses Handy gibt seine Modelle noch nicht frei. Schalte es am Handy ein: Einrichten, Modelle für andere Geräte freigeben.', shareErr: 'Änderung nicht möglich: {m}',
+            tpH: 'Teilen geht an: Person', tpD: 'Wer antwortet, wenn du aus einer anderen App einen Text oder eine Seitenadresse an die Heinz UI teilst.', tpNeutral: 'Neutral',
             gDev: 'Entwicklung', gOld: 'Ältere Versionen', design: 'Design-Bausteine', designD: 'Alles, woraus die Seiten gebaut sind.', modes: 'Modus-Schieberegler (Mockup)', modesD: 'Den neuen Modus-Schalter ausprobieren.',
             exH: 'Austausch mit dem anderen Gerät', exD: 'Gibt deine Arbeit nur als Text weiter, ohne Bücher, Bilder und Schlüssel. Hake an, was bereitgestellt wird; holen und einspielen tust du im Werkzeug am anderen Gerät.', exBtn: 'BEREITSTELLEN', exNone: 'noch nichts bereitgestellt', exFrom: 'vom {g}, {d}', exNew: 'neu', exGet: 'Holen', exDone: 'Bereitgestellt: {n}.', exFail: 'Nicht bereitgestellt: {n}.', exNoSel: 'Hake mindestens ein Werkzeug an.', exWait: 'Vom {g} wartet:', exOpen: 'Öffnen', exOffline: 'das Handy ist nicht erreichbar', exLocked: 'abgelehnt', exBig: 'zu groß', exOther: 'fehlgeschlagen', gHandy: 'Handy', gTablet: 'Tablet',
             foot: 'Standardmäßig bleibt alles auf diesem Gerät. Nur wenn du „Online erlauben" einschaltest, gehen die Nachrichten des aktuellen Chats an die gewählte Engine, sonst nichts.' }
@@ -138,6 +142,21 @@ import * as AU from '/lib/shared/austausch.js';
     }
     function exName(id) { var x = byId(id); return x ? nm(x) : Heinz.esc(id); }
     function exStamp(p) { return Heinz.esc(t('exFrom', { g: t(p.geraet === 'tablet' ? 'gTablet' : 'gHandy'), d: String(p.datum).slice(0, 16).replace('T', ' ') })); }
+    // Teilen geht an: Person (Strang AIUIheinz-Teilen); Schlüssel heinz_teilen_person, Standard „reader“, gelesen von lib/chat/teilen.js
+    function tpName(id) {
+        var PV = HeinzProviders, x = HeinzPersonas.extra(id), g = x ? null : (HeinzPersonas.list().indexOf(id) >= 0 ? HeinzPersonas.get(id) : null);
+        if (id === 'neutral') return t('tpNeutral');
+        if (x) return Heinz.pick(x.name);
+        if (g) return typeof g.name === 'object' ? Heinz.pick(g.name) : g.name;
+        return PV.chatPersonName(id) || id;
+    }
+    function tpBlock() {
+        var PV = HeinzProviders;
+        var ids = PV.chatPersonIds().filter(function (i) { return i !== 'native' && PV.chatPersonData(i); }), cur = Heinz.lsGet('heinz_teilen_person', 'reader');
+        if (ids.indexOf(cur) < 0) cur = 'reader';
+        return '<div class="sec"><label class="row" id="tp-row"><span class="tx"><b>' + t('tpH') + '</b><small>' + t('tpD') + '</small></span><select id="tp-sel">' +
+            ids.map(function (i) { return '<option value="' + Heinz.esc(i) + '"' + (i === cur ? ' selected' : '') + '>' + Heinz.esc(tpName(i)) + '</option>'; }).join('') + '</select></label></div>';
+    }
     function exBlock() {
         var neu = AU.neue(exPakete);
         var h = '<div class="sec" id="ex-sec"><div class="caps">' + t('exH') + '</div><div class="row"><span class="tx"><small>' + t('exD') + '</small></span></div>';
@@ -183,7 +202,7 @@ import * as AU from '/lib/shared/austausch.js';
                     (!share.open ? t('shareClosed') : !share.mayChange ? t('shareOther') : t('shareD')) + '</small></span>' +
                     '<button class="pill" id="share-btn" type="button"' + (dis ? ' disabled' : '') + '>' + (share.on ? t('shareBtnOn') : t('shareBtnOff')) + '</button></div></div>';
             }
-            if (A.id === 'setup') h += exBlock();
+            if (A.id === 'setup') h += tpBlock() + exBlock();
             if (A.list) h += '<div class="sec">' + pick(A.list).map(row).join('') + '</div>';
             if (A.grid) h += '<div class="grid">' + pick(A.grid).map(app).join('') + '</div>';
             if (A.extra) h += '<div class="sec"><div class="caps">' + t('gDev') + '</div>' + A.extra.map(function (x) {
@@ -211,7 +230,10 @@ import * as AU from '/lib/shared/austausch.js';
         try { var s = Heinz.lsGet('heinz_hub2', {}); s.area = area; Heinz.lsSet('heinz_hub2', s); } catch (er) {}
         render();
     });
-    document.getElementById('main').addEventListener('change', function (e) { var c = e.target.closest('[data-ex-tw]'); if (c) exAb[c.dataset.exTw] = c.checked; });
+    document.getElementById('main').addEventListener('change', function (e) {
+        var c = e.target.closest('[data-ex-tw]'); if (c) exAb[c.dataset.exTw] = c.checked;
+        if (e.target.id === 'tp-sel') Heinz.lsSet('heinz_teilen_person', e.target.value);
+    });
     document.getElementById('main').addEventListener('click', function (e) {
         if (e.target.closest('#ex-geben')) { exGeben(); return; }
         var b = e.target.closest('#share-btn'); if (!b || !share) return;

@@ -25,6 +25,11 @@ body { margin: 0; background: var(--bg); color: var(--txt); font-family: var(--f
 .msg { margin: 0 0 18px; line-height: 1.65; }
 .msg.u { display: flex; justify-content: flex-end; }
 .msg.u div { max-width: 86%; background: var(--card); border: 1px solid var(--ol); border-radius: 20px 20px 6px 20px; padding: 10px 14px; white-space: pre-wrap; overflow-wrap: anywhere; }
+/* Geteilte Nachricht (Teilen › Heinz UI): Überschrift, Herkunft in klein, Text als Vorschau; Antippen klappt den Text auf (lib/chat/view.js) */
+.msg.u.share div { cursor: pointer; }
+.msg.u.share small, .msg.u.share .share-t { color: var(--sub); }
+.msg.u.share small { font-size: .78rem; }
+.msg.u.share .share-t { font-size: .88rem; line-height: 1.4; }
 .msg.a .ph { display: block; color: var(--sub); font-size: .84rem; font-family: var(--sans, inherit); }
 .msg.a .src { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .msg.a .srcl { align-self: center; color: var(--sub); font: .72rem var(--sans, inherit); }

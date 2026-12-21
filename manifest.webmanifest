@@ -5,6 +5,12 @@
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
+  "share_target": {
+    "action": "/teilen",
+    "method": "POST",
+    "enctype": "application/x-www-form-urlencoded",
+    "params": {"title": "teilen_titel", "text": "teilen_text", "url": "teilen_url"}
+  },
   "background_color": "#000000",
   "theme_color": "#121212",
   "icons": [

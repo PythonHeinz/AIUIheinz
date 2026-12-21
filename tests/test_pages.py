@@ -865,14 +865,14 @@ class PageTest(unittest.TestCase):
         page.goto(self.srv.base + "/chat.html")
         page.wait_for_selector("html[data-heinz-chat=ready]", state="attached")
         page.click(".sl-kragen"); page.click(".psw-zeile")
-        self.assertEqual(page.eval_on_selector_all(".psw-item b", "els => els.map(e => e.textContent)"), ["Neutral", "Heinz", "Wilson", "Socrates", "Role Play", "Lecture", "Native"])
+        self.assertEqual(page.eval_on_selector_all(".psw-item b", "els => els.map(e => e.textContent)"), ["Neutral", "Heinz", "Wilson", "Socrates", "Role Play", "Lecture", "Reader", "Native"])
         # prompt and tone come from lib/personas.js and replace those of the configuration
         for pid, temp, start in (("socrates", 0.7, "You are Socrates"), ("roleplay", 0.8, "You are a role-play partner"), ("lecture", 0.2, "You are a copy editor")):
             page.evaluate("HeinzProviders.setChatPerson('%s')" % pid)
             d = page.evaluate("HeinzProviders.chatPersonData('%s')" % pid)
             self.assertTrue(d["prompt"].startswith(start), pid)
             self.assertEqual(d["tone"]["temperature"], temp)
-        self.assertEqual(page.evaluate("HeinzPersonas.extras()"), ["socrates", "roleplay", "lecture"])
+        self.assertEqual(page.evaluate("HeinzPersonas.extras()"), ["socrates", "roleplay", "lecture", "reader"])
         self.assertNotIn("lecture", page.evaluate("HeinzPersonas.list()"), "the extra persons are not part of the dashboard list")
         self.assertTrue(page.evaluate("HeinzPersonas.extra('roleplay').system.includes('judge only what the user said')"))
         # Lecture: the answer is compared with the message before it
@@ -899,8 +899,8 @@ class PageTest(unittest.TestCase):
         self.assertEqual(page.inner_text(".psw-zeile small"), "Neutral", "no assignment and no choice: the neutral person")
         self.assertFalse(page.is_visible(".psw-liste"))
         page.click(".psw-zeile")
-        self.assertEqual(page.eval_on_selector_all(".psw-item", "els => els.map(e => e.dataset.person)"), ["neutral", "heinz", "wilson", "socrates", "roleplay", "lecture", "native"])
-        self.assertEqual(page.eval_on_selector_all(".psw-item b", "els => els.map(e => e.textContent)"), ["Neutral", "Heinz", "Wilson", "Socrates", "Role Play", "Lecture", "Native"])
+        self.assertEqual(page.eval_on_selector_all(".psw-item", "els => els.map(e => e.dataset.person)"), ["neutral", "heinz", "wilson", "socrates", "roleplay", "lecture", "reader", "native"])
+        self.assertEqual(page.eval_on_selector_all(".psw-item b", "els => els.map(e => e.textContent)"), ["Neutral", "Heinz", "Wilson", "Socrates", "Role Play", "Lecture", "Reader", "Native"])
         self.assertEqual(page.locator(".psw-item.on").get_attribute("data-person"), "neutral")
 
     def test_chat_person_choice_changes_prompt_and_tone_from_the_next_message(self):
@@ -988,10 +988,10 @@ class PageTest(unittest.TestCase):
         page.wait_for_selector("html[data-heinz-chat=ready]", state="attached")
         page.click(".sl-kragen"); page.click(".psw-zeile")
         ids = page.eval_on_selector_all(".psw-item", "els => els.map(e => e.dataset.person)")
-        self.assertEqual(ids[:6], ["neutral", "heinz", "wilson", "socrates", "roleplay", "lecture"]); self.assertEqual(ids[-1], "native"); self.assertEqual(len(ids), 8)   # the own person stands after the extra persons
-        own = ids[6]
+        self.assertEqual(ids[:7], ["neutral", "heinz", "wilson", "socrates", "roleplay", "lecture", "reader"]); self.assertEqual(ids[-1], "native"); self.assertEqual(len(ids), 9)   # the own person stands after the extra persons
+        own = ids[7]
         self.assertTrue(own.startswith("own-"))
-        self.assertEqual(page.eval_on_selector_all(".psw-item b", "els => els.map(e => e.textContent)")[6], "karen", "the name as typed last")
+        self.assertEqual(page.eval_on_selector_all(".psw-item b", "els => els.map(e => e.textContent)")[7], "karen", "the name as typed last")
         self.assertEqual(page.inner_text(".psw-item[data-person='%s'] .psw-init" % own), "K")
         page.click("[data-person='%s']" % own)
         self.assertEqual(page.inner_text(".psw-zeile small"), "karen")
