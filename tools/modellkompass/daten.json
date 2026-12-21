@@ -430,6 +430,16 @@
           "k": "OFF",
           "en": "Threshold: switches the filter off where supported (the default in some newer Gemini models).",
           "de": "Schwellenwert: schaltet den Filter ab, wo unterstützt (bei manchen neueren Gemini-Modellen Standard)."
+        },
+        {
+          "k": "enable_safety_checker: true",
+          "en": "Image models (WaveSpeed): the provider’s safety checker is active. This is the default.",
+          "de": "Bildmodelle (WaveSpeed): Der Safety-Checker des Anbieters ist aktiv. Das ist der Standard."
+        },
+        {
+          "k": "enable_safety_checker: false",
+          "en": "Image models (WaveSpeed): checker switched off, only if the endpoint supports the field in its schema and the server does not override it. The provider’s own rules still apply. The app never sets this field.",
+          "de": "Bildmodelle (WaveSpeed): Checker abgeschaltet, nur wenn der Endpunkt das Feld im Schema unterstützt und der Server es nicht übersteuert. Die Regeln des Anbieters gelten weiter. Die App setzt dieses Feld nie."
         }
       ]
     },
@@ -704,6 +714,12 @@
             "wer": "du",
             "en": "List of { path, scale }; only for the LoRA-capable models (flux, moss).",
             "de": "Liste aus { path, scale }; nur für LoRA-fähige Modelle (flux, moss)."
+          },
+          {
+            "k": "enable_safety_checker",
+            "wer": "du",
+            "en": "Boolean from the provider’s public API schema. true: safety checker active (default); false: deactivated, if the endpoint supports it and the server does not override it. Not sent by the app; it appears only if you add it in the Request JSON.",
+            "de": "Boolean aus dem öffentlichen API-Schema des Anbieters. true: Safety-Checker aktiv (Standard); false: deaktiviert, sofern der Endpunkt es unterstützt und der Server es nicht übersteuert. Von der App nicht gesendet; es erscheint nur, wenn du es im Request-JSON ergänzt."
           },
           {
             "k": "(other fields)",

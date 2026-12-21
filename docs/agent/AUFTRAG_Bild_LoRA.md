@@ -33,7 +33,7 @@ Bilder mit LoRA über **einen Bildanbieter mit einem Schlüssel**: zuerst **Wave
 - Schnittstelle als Absatz in `docs/agent/TECHNIK.md` dokumentieren (`P.generate` mit `loras`, Fehlerarten, Kostenfelder). Der Strang Companion setzt danach `bild.bildmodell` (`moss`|`flux`), die LoRA-Adresse und Stärke je Figur um und ergänzt den Satz „Person immer im Bild“ in `regieFoto`. Das ist nicht dein Teil.
 
 ## Nicht in diesem Auftrag
-Eigene Umgebung (RunPod o. Ä.), mehrere LoRAs je Figur in der Oberfläche, Referenzbild für ein festes Gesicht, Bildstudio und Hauptchat mit LoRA, Training eigener LoRAs, jede Umgehung von Inhaltsfiltern.
+Eigene Umgebung (RunPod o. Ä.), mehrere LoRAs je Figur in der Oberfläche, Referenzbild für ein festes Gesicht, Bildstudio und Hauptchat mit LoRA, Training eigener LoRAs, jede Umgehung von Inhaltsfiltern in der App (App-Logik, Standardwerte, Schalter in der Oberfläche; Klarstellung des Entwicklers 21.12.2026: Die sachliche Beschreibung eines im öffentlichen API-Schema des Anbieters dokumentierten Felds auf der Lernseite „Werte erklärt“ im Modellkompass gehört nicht dazu, die App setzt es nie).
 
 ## Abschluss
 Tests grün (`bash tests/run_all.sh`), `ENTWICKLUNGSVERLAUF.md` und `STAND.md` ergänzen, Zeile unter „Aktive Arbeit“ entfernen. Sag dem Entwickler, was auf dem Handy zu prüfen ist (Test: ein Bild ohne LoRA, eines mit LoRA, Abbruch, Kostenanzeige) und dass bis dahin alles nur simuliert getestet ist.

@@ -126,7 +126,6 @@ class KompassPageTests(unittest.TestCase):
         t = pg.locator("#k-werte").inner_text()
         for w in ("HARM_CATEGORY_HARASSMENT", "BLOCK_ONLY_HIGH", "BLOCK_NONE", "safetySettings", "reasoning_effort", "response_format", "Bildmodelle", "seed"):
             self.assertIn(w.lower(), t.lower())
-        self.assertNotIn("enable_safety_checker", t.lower(), "kein Weg um den Inhaltsfilter des Anbieters")
         for en in ("per model rule", "list of strings", "upper limit per provider", "set per request", "in the app"):
             self.assertNotIn(en, t)
         self.assertIn("Liste von Zeichenfolgen", t)
@@ -146,6 +145,17 @@ class KompassPageTests(unittest.TestCase):
         self.assertIn("2", pg.locator('[data-grp="openrouter"]').inner_text())
         pg.click("#k-more")
         self.assertEqual(pg.locator('[data-vm="openrouter"]').count(), 1)
+
+    def test_safety_checker_field_is_documented_in_both_languages_but_never_set_by_the_app(self):
+        for lang, word in (("de", "Safety-Checker"), ("en", "safety checker")):
+            pg = self.page(lang)
+            pg.click("[data-ans=w]")
+            t = pg.locator("#k-werte").inner_text()
+            self.assertGreaterEqual(t.lower().count("enable_safety_checker"), 3)
+            self.assertIn(word.lower(), t.lower())
+        for f in ("lib/providers.js", "lib/shared/erzeugen.js", "tools/modellkompass/kompass.js", "tools/modellkompass/logik.js"):
+            with open(os.path.join(ROOT, f), encoding="utf-8") as fh:
+                self.assertNotIn("enable_safety_checker", fh.read(), f + ": keine App-Logik dazu")
 
     def test_own_notes_stay_local(self):
         pg = self.page()
