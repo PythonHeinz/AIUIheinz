@@ -63,6 +63,9 @@ class KompassPageTests(unittest.TestCase):
         pg.wait_for_selector(".k-gh")
         return pg
 
+    def drawer(self, pg, name):
+        pg.click('#k-dr-' + name)
+
     def open_ollama(self, pg):
         pg.click('[data-grp=ollama]')
         pg.wait_for_selector('.k-head[data-k^="ollama|"]')
@@ -83,7 +86,7 @@ class KompassPageTests(unittest.TestCase):
 
     def test_purpose_filter_and_recommendation_without_basis(self):
         pg = self.page()
-        pg.click("[data-anw=lyrik]")
+        self.drawer(pg, "zweck"); pg.click("[data-anw=lyrik]")
         txt = pg.locator("#k-empf").inner_text().lower()
         self.assertIn("no reliable ranking", txt)
         self.assertIn("price", txt)
@@ -91,7 +94,7 @@ class KompassPageTests(unittest.TestCase):
     def test_suggestions_open_by_themselves_and_show_at_most_two_per_provider(self):
         pg = self.page()
         self.assertEqual(pg.locator(".k-top li").count(), 0, "ohne Zweck keine Vorschläge")
-        pg.click("[data-anw=prosa]")
+        self.drawer(pg, "zweck"); pg.click("[data-anw=prosa]")
         n = pg.locator(".k-top li").count()
         self.assertTrue(1 <= n <= 5, n)
         provs = pg.locator(".k-top li small:first-of-type").all_inner_texts()
@@ -100,12 +103,54 @@ class KompassPageTests(unittest.TestCase):
 
     def test_every_provider_is_a_filter_even_without_a_loaded_list(self):
         pg = self.page()
-        pg.click("#k-more")
+        self.drawer(pg, "filter")
         for v in ("openrouter", "groq", "mistral", "google", "ollama"):
             self.assertEqual(pg.locator('[data-vm="%s"]' % v).count(), 1, v)
 
+    def test_compact_filter_bar_with_drawers_badge_and_switch(self):
+        pg = self.page()
+        self.assertEqual(pg.locator("[data-anw]").count(), 0, "Zweck-Chips nur im Drawer")
+        self.assertEqual(pg.locator("[data-fach]").count(), 0)
+        self.drawer(pg, "zweck")
+        self.assertGreaterEqual(pg.locator("[data-anw]").count(), 10)
+        pg.click("[data-anw=prosa]")
+        self.assertIn("prose", pg.locator("#k-dr-zweck").inner_text().lower())
+        self.drawer(pg, "filter")
+        self.assertEqual(pg.locator("[data-anw]").count(), 0, "ein Drawer zur Zeit")
+        self.assertEqual(pg.locator("#k-unbek").get_attribute("type"), "checkbox")
+        self.assertTrue(pg.locator("label.k-sw .sw").count() == 1, "Schalter statt Standard-Checkbox")
+        self.assertEqual(pg.locator(".k-badge").count(), 0)
+        pg.click('[data-bool="gratis"]')
+        self.assertEqual(pg.locator(".k-badge").inner_text(), "1")
+        self.assertEqual(pg.evaluate("document.documentElement.scrollWidth <= innerWidth"), True)
+
+    def test_status_is_one_compact_line_and_details_open_on_demand(self):
+        pg = self.page()
+        txt = pg.locator("#k-status").inner_text()
+        self.assertIn("Refresh lists", txt)
+        self.assertNotIn("Failed to fetch", txt)
+        self.assertNotIn("Choose a purpose", pg.locator("#k-liste").inner_text())
+        pg.evaluate("localStorage.setItem('heinz_online', 'true')"); pg.reload(); pg.wait_for_selector("#k-laden:not([disabled])")
+        pg.click("#k-laden")
+        pg.wait_for_selector("#k-stb")
+        self.assertEqual(pg.locator(".k-stdet").count(), 0, "Details zu")
+        if pg.locator("#k-stb:not([disabled])").count():
+            pg.click("#k-stb")
+            self.assertEqual(pg.locator(".k-stdet").count(), 1)
+
+    def test_oled_surfaces_use_the_page_background_not_grey_fills(self):
+        pg = self.page()
+        pg.emulate_media(color_scheme="dark")
+        bg = pg.evaluate("getComputedStyle(document.body).backgroundColor")
+        for sel in ("#app-header header", ".k-empf", ".k-grp", ".k-in", ".k-dr"):
+            self.assertEqual(pg.evaluate("s => getComputedStyle(document.querySelector(s)).backgroundColor", sel), bg, sel)
+        self.assertEqual(pg.evaluate("getComputedStyle(document.querySelector('.k-tabs button:not(.on)')).backgroundColor"), bg)
+        on = pg.evaluate("getComputedStyle(document.querySelector('.k-tabs button.on')).backgroundColor")
+        self.assertEqual(on, bg, "aktiver Reiter nicht vollflächig gefüllt")
+
     def test_field_filter_shows_hint_and_known_field_models(self):
         pg = self.page()
+        self.drawer(pg, "filter")
         pg.click('[data-fach="medizin"]')
         t = pg.locator("#k-empf").inner_text().lower()
         self.assertIn("not validated for clinical decisions", t)
@@ -114,6 +159,7 @@ class KompassPageTests(unittest.TestCase):
         pg.click('[data-fach="code"]')
         self.assertIn("codestral", pg.locator("#k-empf").inner_text().lower())
         de = self.page("de")
+        self.drawer(de, "filter")
         de.click('[data-fach="recht"]')
         self.assertIn("keine rechtsberatung", de.locator("#k-empf").inner_text().lower())
 
@@ -156,7 +202,7 @@ class KompassPageTests(unittest.TestCase):
         pg.click("#k-laden")
         pg.wait_for_selector('[data-grp="openrouter"]')
         self.assertIn("2", pg.locator('[data-grp="openrouter"]').inner_text())
-        pg.click("#k-more")
+        self.drawer(pg, "filter")
         self.assertEqual(pg.locator('[data-vm="openrouter"]').count(), 1)
 
     def test_safety_checker_field_is_documented_in_both_languages_but_never_set_by_the_app(self):

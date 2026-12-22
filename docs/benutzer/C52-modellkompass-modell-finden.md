@@ -27,11 +27,11 @@ Wenn du nicht durch Ausprobieren herausfinden willst, welches Modell zu einem Zw
 ## Schritte
 
 1. Öffne den Modellkompass. Oben wählst du den Reiter „Kompass“ oder „Werte erklärt“.
-2. Tippe unter „Zweck“ einen oder mehrere Zwecke an (zum Beispiel „Code“ oder „Bild lesen“). Unter „Mehr Filter“ stehen Herkunft, Datenschutzstufe, Kosten, Kontext, LoRA und Inhaltsfilter.
+2. Unter der Suche stehen zwei Tasten. „Zweck“ öffnet die Zwecke (zum Beispiel „Code“ oder „Bild lesen“; mehrere möglich). „Filter“ öffnet Fachgebiet, Herkunft, Kosten, Kontext, LoRA, Datenschutzstufe, Inhaltsfilter und Vermittler; eine Zahl an der Taste zeigt die aktiven Filter. „Unbekanntes zeigen“ ist ein Schalter.
 3. Unter „Fachgebiet“ (Medizin, Recht, Code, Finanzen) zeigt der Kompass nur Modelle aus der von Hand geprüften Fachliste, mit Quelle und einem Hinweis zum Fachgebiet (zum Beispiel: nicht für klinische Entscheidungen validiert, keine Rechts- oder Anlageberatung). Bekannte Fachmodelle, die in deinen Listen fehlen, stehen darunter mit Quelle. Allgemeine Modelle können im Fach trotzdem gut sein; dazu hat die App keine Daten.
 4. Die Liste ist nach Vermittler gruppiert. Tippe ein Modell an: Du siehst Kontext, Preis, Datenschutz, Region und Inhaltsfilter, jeweils mit Herkunft und Datum der Angabe. Darunter „Was du einstellen kannst“ mit Zustand, Wirkung und Bereich jedes Werts sowie den Feldern des Request-JSON.
 5. „Merken“, eine Bewertung von 1 bis 5 und eine Notiz bleiben auf deinem Gerät.
-6. „Online-Listen laden“ holt die Listen der Online-Anbieter (nur mit „Online erlauben“). Die zuletzt geladene Liste bleibt mit Datum auf dem Gerät und ist auch offline sichtbar.
+6. „↻ Listen aktualisieren“ holt die Listen der Online-Anbieter (nur mit „Online erlauben“). Die zuletzt geladene Liste bleibt mit Datum auf dem Gerät und ist auch offline sichtbar.
 7. Sobald du einen Zweck gewählt hast, erscheinen unter dem Filter bis zu 5 Vorschläge. Gibt es für den Zweck einen von Hand geprüften Eintrag, steht dort die Begründung mit Quelle. Sonst heißt der Kasten „Vorschläge nach Merkmalen“: Die Modelle passen laut Daten zu deinen Filtern, sind nur nach Preis geordnet (höchstens 2 je Vermittler) und sagen nichts über die Güte. Die Listen darunter sind zunächst zu; tippe einen Vermittler an, um ihn zu öffnen (je 20 Modelle, dann „Mehr anzeigen“).
 8. Im Reiter „Werte erklärt“ stehen alle Parameter, die Zustände (zum Beispiel „fest“ oder „unbekannt“), die Regeln des Request-JSON und die Felder je Schnittstelle. „du“ heißt: frei änderbar; „App“ heißt: die App baut den Wert, du kannst ihn im Request-JSON aber überschreiben.
 
