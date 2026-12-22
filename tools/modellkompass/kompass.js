@@ -108,11 +108,12 @@ async function ladeEngine(p, onlineOk) {
     }
 }
 async function ladeAlle(onlineOk) {
-    hinweise = []; fehlerN = 0; standDatum = null; const neu = [];
+    hinweise = []; quelleV = {}; fehlerN = 0; standDatum = null; const neu = [];
     const engines = PV.list().filter((p) => !(p.custom && !p.baseUrl));
     for (const p of engines) {
         const r = await ladeEngine(p, onlineOk);
         if (r.datum && (!standDatum || r.datum < standDatum)) standDatum = r.datum;
+        quelleV[p.id] = r.quelle;
         if (r.quelle === 'fehler') fehlerN++;
         if (r.quelle === 'keinSchluessel') hinweise.push(p.name + ': ' + t('onlineNoKey'));
         if (r.quelle === 'fehler') hinweise.push(p.name + ': ' + r.fehler);
@@ -127,7 +128,7 @@ async function ladeAlle(onlineOk) {
 const tri = (x) => '<span class="k-t ' + esc(x) + '">' + esc(t(x)) + '</span>';
 const nameVon = (id) => { const p = PV.get(id); return p ? p.name : (id === 'wavespeed' ? 'WaveSpeed (Bild)' : id); };
 function chip(on, attr, text) { return '<button type="button" class="pill' + (on ? ' acc' : '') + '" ' + attr + ' aria-pressed="' + (on ? 'true' : 'false') + '">' + esc(text) + '</button>'; }
-let drawer = '', stZeigen = false, standDatum = null, fehlerN = 0;
+let quelleV = {}, drawer = '', stZeigen = false, standDatum = null, fehlerN = 0;
 const fmtDatum = (d) => new Date(d + 'T00:00:00').toLocaleDateString(Heinz.lang === 'de' ? 'de-DE' : 'en-US', { day: 'numeric', month: 'numeric' });
 function aktiveFilterN() {
     const f = filter, d = FILTER_LEER();
@@ -190,7 +191,7 @@ function zeileHtml(tr) {
     const e = tr.e, k = e.v + '|' + e.id, m = meine[k] || {}, isOpen = !!offen[k];
     let h = '<div class="k-item' + (isOpen ? ' open' : '') + '"><button type="button" class="k-head" data-k="' + esc(k) + '" aria-expanded="' + (isOpen ? 'true' : 'false') + '"><span class="k-name">' + esc(e.id.replace(/^models\//, '')) + '</span>'
         + '<span class="k-tags">' + (m.gemerkt ? '<i class="k-tag">★</i>' : '') + (e.lokal ? '<i class="k-tag">' + esc(t('lokalTag')) + '</i>' : '') + (e.gratis === 'ja' && !e.lokal ? '<i class="k-tag">' + esc(t('gratis')) + '</i>' : '')
-        + (e.kann.bild_ein === 'ja' ? '<i class="k-tag">' + esc(t('bildEin')) + '</i>' : '') + (e.denken === 'ja' ? '<i class="k-tag">' + esc(t('denken')) + '</i>' : '') + (e.ablaeuft ? '<i class="k-tag warn">' + esc(t('ablauf')) + '</i>' : '') + '</span></button>';
+        + (e.kann.bild_ein === 'ja' ? '<i class="k-tag cap">' + esc(t('bildEin')) + '</i>' : '') + (e.denken === 'ja' ? '<i class="k-tag cap">' + esc(t('denken')) + '</i>' : '') + (e.ablaeuft ? '<i class="k-tag warn">' + esc(t('ablauf')) + '</i>' : '') + '</span></button>';
     if (tr.offen.length) h += '<small class="k-offen">' + esc(t('open', { k: tr.offen.map((x) => x.split(':').pop()).filter((x, i, a) => a.indexOf(x) === i).join(', ') })) + '</small>';
     if (isOpen) {
         h += '<div class="k-body">' + eckdaten(e);
@@ -208,7 +209,7 @@ function listeHtml(treffer) {
     treffer.forEach((x) => { (grp[x.e.v] = grp[x.e.v] || []).push(x); });
     return Object.keys(grp).map((v) => {
         const offenG = suche || !!auf[v], n = mehrG[v] || GRENZE, ls = grp[v];
-        return '<section class="k-grp"><button type="button" class="k-gh" data-grp="' + esc(v) + '" aria-expanded="' + (offenG ? 'true' : 'false') + '"><b>' + esc(nameVon(v)) + '</b><span>' + ls.length + '</span></button>'
+        return '<section class="k-grp"><button type="button" class="k-gh' + (quelleV[v] === 'kopie' ? ' kopie' : '') + '" data-grp="' + esc(v) + '" aria-expanded="' + (offenG ? 'true' : 'false') + '"><b>' + esc(nameVon(v)) + '</b><span>' + ls.length + '</span></button>'
             + (offenG ? ls.slice(0, n).map(zeileHtml).join('') + (ls.length > n ? '<button type="button" class="pill k-mehr" data-mehr="' + esc(v) + '">' + esc(t('mehrN', { n: ls.length - n })) + '</button>' : '') : '') + '</section>';
     }).join('');
 }
@@ -255,6 +256,7 @@ function wertHtml() {
 function zeichne() {
     document.documentElement.lang = Heinz.lang === 'de' ? 'de' : 'en';
     $('k-tabs').innerHTML = '<button type="button" data-ans="k" class="' + (ansicht === 'k' ? 'on' : '') + '">' + esc(t('tabK')) + '</button><button type="button" data-ans="w" class="' + (ansicht === 'w' ? 'on' : '') + '">' + esc(t('tabW')) + '</button>';
+    document.querySelector('main').setAttribute('data-sicht', ansicht);
     $('k-kompass').hidden = ansicht !== 'k'; $('k-werte').hidden = ansicht !== 'w';
     if (ansicht === 'w') { $('k-werte').innerHTML = wertHtml(); return; }
     const aktiv = document.activeElement && document.activeElement.id;

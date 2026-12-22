@@ -41,7 +41,9 @@
 .k-mehr { display: flex; width: calc(100% - 24px); margin: 8px 12px; min-height: 36px; font-size: .8rem; }
 
 /* ---------- OLED-Umbau (Heinz-Dashboard-CI): reiner Grund, 1px-Linien, Leuchten nur bei aktiven Zuständen ---------- */
-:root { --k-fill: var(--bg); --k-glow: color-mix(in srgb, var(--pri) 45%, transparent); }
+:root { --k-fill: var(--bg); }
+main { --k-akz: var(--pri); --k-glow: color-mix(in srgb, var(--k-akz) 45%, transparent); }
+main[data-sicht="w"] { --k-akz: var(--green); }
 :root[data-theme="lt"] { --k-fill: var(--card); }
 @media (prefers-color-scheme: light) { :root[data-theme="auto"] { --k-fill: var(--card); } }
 #app-header header { background: var(--bg); }
@@ -50,8 +52,8 @@
 /* Register: Reiter sitzen auf dem Hauptrahmen, der aktive Reiter ist mit ihm verbunden */
 .k-tabs { display: flex; gap: 6px; padding: 0 10px; margin: 6px 0 0; position: relative; z-index: 1; }
 .k-tabs button { flex: 1; min-height: 40px; margin-bottom: -1px; border: 1px solid var(--line); border-bottom-color: var(--line); border-radius: 14px 14px 0 0; background: var(--bg); color: var(--sub); font: inherit; font-size: .86rem; cursor: pointer; }
-.k-tabs button.on { color: var(--pri); border-color: var(--pri); border-bottom-color: var(--bg); font-weight: 600; box-shadow: 0 -2px 10px var(--k-glow); }
-.k-haupt { border: 1px solid var(--line); border-radius: 18px; padding: 12px 10px 14px; background: var(--bg); }
+.k-tabs button.on { color: var(--k-akz); border-color: var(--k-akz); border-bottom-color: var(--bg); font-weight: 600; box-shadow: 0 -2px 10px var(--k-glow); }
+.k-haupt { border: 1px solid var(--k-akz); border-radius: 18px; padding: 12px 10px 14px; background: var(--bg); }
 .k-in { width: 100%; box-sizing: border-box; min-height: 40px; padding: 8px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--k-fill); color: var(--txt); font: inherit; font-size: .88rem; }
 .k-in:focus { outline: none; border-color: var(--pri); }
 textarea.k-in { margin-top: 6px; resize: vertical; }
@@ -67,11 +69,12 @@ textarea.k-in { margin-top: 6px; resize: vertical; }
 .k-chev::before { content: "›"; }
 [aria-expanded="true"] > .k-chev::before { content: "▾"; }
 .k-drawer { border: 1px solid var(--line); border-radius: 14px; padding: 4px 10px 10px; margin-bottom: 10px; }
-.k-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding-top: 8px; }
-.k-grid .pill { width: 100%; min-height: 36px; height: auto; padding: 6px 10px; justify-content: flex-start; text-align: left; line-height: 1.2; border-radius: 12px; }
-.k-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.k-grid, .k-drawer .k-chips { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.k-grid { padding-top: 8px; }
+.k-grid .pill, .k-drawer .k-chips .pill { display: flex; align-items: center; justify-content: flex-start; width: 100%; min-width: 0; min-height: 42px; height: auto; padding: 6px 10px; text-align: left; line-height: 1.2; font-size: .8rem; border-radius: 12px; overflow: hidden; }
+.k-grid .pill, .k-drawer .k-chips .pill { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; align-content: center; overflow-wrap: anywhere; }
+.k-drawer .k-chips { margin-bottom: 2px; }
 .k-haupt .pill { background: var(--k-fill); border-color: var(--line); color: var(--sub); box-shadow: none; }
-.k-chips .pill { min-height: 34px; padding: 0 12px; font-size: .8rem; }
 .k-haupt .pill.acc { background: color-mix(in srgb, var(--pri) 12%, transparent); border-color: var(--pri); color: var(--pri); box-shadow: 0 0 8px var(--k-glow); font-weight: 600; }
 .k-haupt .pill:disabled { opacity: .45; }
 .k-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: center; margin: 8px 0; font-size: .84rem; color: var(--sub); }
@@ -108,3 +111,7 @@ textarea.k-in { margin-top: 6px; resize: vertical; }
 .k-tag { border-color: var(--line); }
 .k-st { border-color: var(--line); }
 .k-haupt .notice { background: var(--bg); border: 1px solid var(--line); }
+
+/* Farbakzente: Blau = aktiv/Kompass, Grün = erreichbar/an und Werte, Amber = Fähigkeiten, Rot = Fehler */
+.k-tag.cap { color: var(--orange); border-color: color-mix(in srgb, var(--orange) 55%, var(--line)); }
+.k-gh.kopie::before { background: var(--muted); }
