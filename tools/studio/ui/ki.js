@@ -6,15 +6,17 @@ import { S, t, on, emit, msg } from './state.js';
 import { E } from './buehne.js';
 import { nimmBild, ladeListe } from './bibliothek.js';
 import { exportiereDokument } from '../mod/bildio.js';
-import { SEITEN, GROESSEN, pruefeKosten, schaetzung, aufrufDaten, bearbeitenMoeglich, inBlob, dateiname, herkunft } from '../mod/ki.js';
+import { vorlageFehler, SEITEN, GROESSEN, pruefeKosten, schaetzung, aufrufDaten, bearbeitenMoeglich, inBlob, dateiname, herkunft } from '../mod/ki.js';
 import { oeffneBlatt } from './dock.js';
 
 const KEY = 'heinz_studio_ki';
 const VORGABEN = { cut: 'Cut out the main subject and place it on a plain white background. Keep the subject itself unchanged.', remove: 'Remove the following from the image and fill the area naturally, change nothing else: ', bg: 'Keep the main subject unchanged and replace the background with: ' };
 const K = { modus: 'erzeugen', engine: '', modell: '', aspect: '', size: '', n: 1, modelle: {}, lade: false, laeuft: null, ergebnisse: [], bestaetigt: false };
 const usd = (v) => formatUsd(v, Heinz.lang === 'de' ? 'de' : 'en');
-const engines = () => PV.list().filter((p) => !p.local);
-const aktEngine = () => PV.get(K.engine);
+const bildAnbieter = () => (PV.imageProviders ? PV.imageProviders() : []);   // reine Bildanbieter (WaveSpeed) kennt PV.get nicht; nur zum Bearbeiten
+const engines = () => PV.list().filter((p) => !p.local).concat(K.modus === 'bearbeiten' ? bildAnbieter() : []);
+const engineVon = (id) => PV.get(id) || bildAnbieter().filter((x) => x.id === id)[0] || null;
+const aktEngine = () => engineVon(K.engine);
 const bildAllein = () => !!E.bild && !!E.dok;
 
 function lade() { const g = HeinzStore.get(KEY, {}) || {}; ['engine', 'modell', 'aspect', 'size'].forEach((k) => { if (typeof g[k] === 'string') K[k] = g[k]; }); if (g.n) K.n = aufrufDaten({ anzahl: g.n }).n; }
@@ -37,6 +39,7 @@ function grund() {   // warum der Knopf grau ist (oder null)
 async function ladeModelle() {
     const p = aktEngine();
     if (!p || !PV.onlineAllowed() || (p.needsKey && !PV.getKey(p.id)) || K.modelle[p.id]) { zeichne(); return; }
+    if (p.format === 'wavespeed') { K.modelle[p.id] = { models: PV.wavespeedEditModels(), verified: false }; if (K.modelle[p.id].models.indexOf(K.modell) < 0) K.modell = K.modelle[p.id].models[0]; zeichne(); return; }
     K.lade = true; zeichne();
     try { K.modelle[p.id] = await PV.imageModels(p.id); } catch (e) { K.modelle[p.id] = { models: [], verified: false, fehler: e && e.message ? e.message : String(e) }; }
     K.lade = false;
@@ -58,7 +61,7 @@ async function zeichne() {
     const my = ++zeichneT, p = aktEngine();
     $('ki-modus').querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.m === K.modus));
     $('ki-modushelp').textContent = t(K.modus === 'erzeugen' ? 'kiHelpCreate' : 'kiHelpEdit');
-    optionen($('ki-engine'), engines().map((e) => e.id), K.engine, (id) => (PV.get(id) || {}).name || id);
+    optionen($('ki-engine'), engines().map((e) => e.id), K.engine, (id) => (engineVon(id) || {}).name || id);
     const m = K.modelle[K.engine], liste = m ? m.models : [];
     optionen($('ki-model'), liste.length ? liste : [''], K.modell, (v) => v || (K.lade ? t('kiLoading') : t('kiNoModels')));
     $('ki-modelhelp').textContent = m && m.models.length && m.verified === false ? t('kiUnverified') : '';
@@ -68,10 +71,10 @@ async function zeichne() {
     $('row-aspect').hidden = K.modus === 'bearbeiten';
     $('ki-presets').hidden = $('ki-presethelp').hidden = K.modus !== 'bearbeiten';
     $('ki-prompt').placeholder = K.modus === 'erzeugen' ? t('kiPromptPh') : '';
-    $('ki-sum').textContent = [(PV.get(K.engine) || {}).name || K.engine, (K.modell || '').replace(/^models\//, ''), K.modus === 'erzeugen' && K.aspect ? K.aspect : '', K.size || '', K.n > 1 ? K.n + '×' : ''].filter(Boolean).join(' · ');
+    $('ki-sum').textContent = [(engineVon(K.engine) || {}).name || K.engine, (K.modell || '').replace(/^models\//, ''), K.modus === 'erzeugen' && K.aspect ? K.aspect : '', K.size || '', K.n > 1 ? K.n + '×' : ''].filter(Boolean).join(' · ');
     // Mauer-Hinweis: was verlässt das Gerät
     const leave = $('ki-leave'); leave.hidden = !p || !PV.onlineAllowed();
-    if (!leave.hidden) leave.textContent = t(K.modus === 'bearbeiten' ? 'kiLeave' : 'kiLeaveText', { e: p.name });
+    if (!leave.hidden) leave.textContent = t(K.modus === 'bearbeiten' ? 'kiLeave' : 'kiLeaveText', { e: p.name }) + (K.modus === 'bearbeiten' && p.format === 'wavespeed' ? ' ' + t('kiLeaveWs') : '');
     // Kosten
     const g = grund(), est = g ? null : await preis();
     if (my !== zeichneT) return;
@@ -125,7 +128,7 @@ async function los() {
     } catch (e) {
         if (e && (e.name === 'AbortError' || ac.signal.aborted)) meldung(t('kiCancelled'));
         else if (e && e.code === 'NO_IMAGE') meldung(t('kiRefused', { m: e.message }), 'warn');
-        else meldung(t('kiFailed', { m: e && e.message ? e.message : String(e) }), 'err');
+        else meldung(vorlageFehler(e, Heinz.lang, K.modus === 'bearbeiten') || t('kiFailed', { m: e && e.message ? e.message : String(e) }), 'err');
     } finally { K.laeuft = null; zeichne(); }
 }
 
@@ -145,7 +148,7 @@ export function initKi() {
     lade();
     const alle = engines().map((e) => e.id);
     if (alle.indexOf(K.engine) < 0) K.engine = alle.indexOf('google') >= 0 ? 'google' : (alle[0] || '');
-    $('ki-modus').addEventListener('click', (ev) => { const b = ev.target.closest('[data-m]'); if (!b) return; K.modus = b.dataset.m; K.bestaetigt = false; zeichne(); });
+    $('ki-modus').addEventListener('click', (ev) => { const b = ev.target.closest('[data-m]'); if (!b) return; K.modus = b.dataset.m; K.bestaetigt = false; if (engines().map((e) => e.id).indexOf(K.engine) < 0) { K.engine = 'google'; K.modell = ''; ladeModelle(); } else zeichne(); });
     $('ki-engine').addEventListener('change', (ev) => { K.engine = ev.target.value; K.modell = ''; K.bestaetigt = false; speichere(); ladeModelle(); });
     $('ki-model').addEventListener('change', (ev) => { K.modell = ev.target.value; K.bestaetigt = false; speichere(); zeichne(); });
     $('ki-aspect').addEventListener('change', (ev) => { K.aspect = ev.target.value; speichere(); zeichne(); });

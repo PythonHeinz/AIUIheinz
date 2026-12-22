@@ -515,6 +515,26 @@ class StudioTests(unittest.TestCase):
         finally:
             ctx.close()
 
+    def test_ai_edit_offers_wavespeed_edit_models_and_openrouter_but_creating_does_not_list_wavespeed(self):
+        ctx, page, aufrufe = self.ki_page()
+        try:
+            self.lib(page)
+            page.evaluate("HeinzProviders.setKey('wavespeed', 'WSKEY')")
+            page.click("[data-sheet='ai']")
+            page.wait_for_function("document.getElementById('ki-model').value.indexOf('flash-image') >= 0")
+            self.assertNotIn("wavespeed", page.evaluate("[...document.querySelectorAll('#ki-engine option')].map((o) => o.value)"))
+            page.click("#ki-modus [data-m='bearbeiten']")
+            self.assertIn("wavespeed", page.evaluate("[...document.querySelectorAll('#ki-engine option')].map((o) => o.value)"))
+            page.evaluate("() => { const e = document.getElementById('ki-engine'); e.value = 'wavespeed'; e.dispatchEvent(new Event('change', { bubbles: true })); }")
+            page.wait_for_function("document.getElementById('ki-model').value.indexOf('nano-banana') >= 0")
+            self.assertTrue(page.input_value("#ki-model").endswith("/edit"))
+            self.assertIn("WaveSpeed", page.inner_text("#ki-leave")); self.assertIn("zero data retention", page.inner_text("#ki-leave"))
+            page.click("#ki-modus [data-m='erzeugen']")
+            page.wait_for_function("document.getElementById('ki-engine').value !== 'wavespeed'")
+            self.assertEqual(self.errors, [])
+        finally:
+            ctx.close()
+
     def test_ai_edit_needs_an_open_image_and_google(self):
         ctx, page, aufrufe = self.ki_page()
         try:

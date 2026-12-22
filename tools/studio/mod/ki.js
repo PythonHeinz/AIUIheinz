@@ -3,10 +3,11 @@
  *                                       unbekannter Preis: 'unknown' (die Oberfläche verlangt eine zweite Bestätigung, bei Grenze 0 bleibt es gesperrt)
  *   schaetzung(daten, engine, modell, meta, { groesse, anzahl })  -> { usd|null }   Preis nur aus Anbieterangaben, nie geraten
  *   aufrufDaten(o)                   -> { n, aspect, size }   prüft und begrenzt die Eingaben (Anzahl 1 bis 4, nur bekannte Seitenverhältnisse und Größen)
- *   bearbeitenMoeglich(engine)       -> { ok, grund: null|'engine' }   Bild plus Anweisung geht nur über Google AI Studio (Fundament: EDIT_UNSUPPORTED sonst)
+ *   bearbeitenMoeglich(engine)       -> { ok, grund: null|'engine' }   Bild plus Anweisung geht über Google AI Studio, OpenRouter und WaveSpeed-Edit-Modelle (Fundament: EDIT_UNSUPPORTED sonst)
  *   inBlob(b64, mime) / endung(mime) / dateiname(prompt, i, mime)   Antwort des Anbieters unverändert in eine Datei (Metadaten und Wasserzeichen bleiben)
  *   herkunft(o)                      -> Metadaten „KI-erzeugt · Modell“ für die Bibliothek (ki: true) */
 import { preisFuer, schaetzeErzeugen } from '../../../lib/shared/kosten.js';
+export { vorlageFehler } from '../../../lib/shared/vorlage.js';
 
 export const SEITEN = ['', '1:1', '3:4', '4:3', '9:16', '16:9'];
 export const GROESSEN = ['', '512', '1K', '2K', '4K'];
@@ -34,7 +35,7 @@ export function aufrufDaten(o) {
 }
 
 export const bearbeitenMoeglich = (p) => {
-    const ok = !!p && (p.format === 'gemini' || String(p.baseUrl || '').indexOf('generativelanguage.googleapis.com') >= 0);
+    const ok = !!p && (p.format === 'gemini' || p.format === 'wavespeed' || String(p.baseUrl || '').indexOf('generativelanguage.googleapis.com') >= 0 || String(p.baseUrl || '').indexOf('openrouter.ai') >= 0);   // Google, OpenRouter (input_references), WaveSpeed edit models
     return { ok: ok, grund: ok ? null : 'engine' };
 };
 

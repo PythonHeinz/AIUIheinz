@@ -263,5 +263,53 @@ class WaveSpeedTest(unittest.TestCase):
         self.assertEqual(r["ws"]["body"]["seed"], 1)
 
 
+    def test_template_image_wavespeed_edit_model_uploads_once_and_sends_the_url(self):
+        ups = []
+        def upload(route):
+            r = route.request
+            if "media/upload/binary" in r.url:
+                ups.append((r.method, r.headers.get("content-type", ""), r.headers.get("authorization", ""), r.headers.get("x-heinz-online", ""), len(r.post_data_buffer or b"")))
+                return route.fulfill(content_type="application/json", body=json.dumps({"code": 200, "data": {"download_url": "https://cdn.example.test/vorlage.jpg"}}))
+            route.fallback()
+        self.page.route("**/relay/wavespeed-api/**", upload)
+        img = {"mime": "image/jpeg", "data": base64.b64encode(JPEG).decode()}
+        r = self.call(model="google/nano-banana-2.1/edit", prompt="make it blue", images=[img], aspect="1:1")
+        self.assertEqual(base64.b64decode(r["images"][0]["data"]), JPEG)
+        self.assertEqual(len(ups), 1); self.assertEqual(ups[0][0], "POST"); self.assertIn("multipart/form-data", ups[0][1]); self.assertEqual(ups[0][2:4], ("Bearer WSKEY", "1"))
+        self.assertEqual(self.ws.posts, [{"prompt": "make it blue", "aspect_ratio": "1:1", "images": ["https://cdn.example.test/vorlage.jpg"]}])
+        self.assertTrue(self.ws.urls[0].endswith("/google/nano-banana-2.1/edit"))
+        self.assertFalse([u for u in self.ws.urls if "WSKEY" in u])
+
+    def test_template_image_is_refused_for_text_only_models_and_without_an_upload_link(self):
+        img = {"mime": "image/jpeg", "data": base64.b64encode(JPEG).decode()}
+        r = self.call(model="moss", images=[img])
+        self.assertEqual(r["error"]["code"], "EDIT_UNSUPPORTED"); self.assertEqual(self.ws.posts, [])
+        self.page.route("**/relay/wavespeed-api/**", lambda route: route.fulfill(content_type="application/json", body=json.dumps({"data": {}})) if "upload" in route.request.url else route.fallback())
+        r = self.call(model="google/nano-banana/edit", images=[img])
+        self.assertEqual(r["error"]["code"], "UPLOAD"); self.assertEqual(self.ws.posts, [], "nothing is submitted without an image link")
+
+    def test_template_image_openrouter_input_references_preview_and_other_engines_get_a_clear_message(self):
+        got = []
+        def orr(route):
+            got.append(json.loads(route.request.post_data))
+            route.fulfill(headers=CORS, content_type="application/json", body=json.dumps({"data": [{"b64_json": base64.b64encode(JPEG).decode()}]}))
+        self.page.route("https://openrouter.ai/**", lambda route: route.fulfill(status=204, headers=CORS) if route.request.method == "OPTIONS" else orr(route))
+        r = self.page.evaluate("""async () => {
+            const P = HeinzProviders, img = { mime: 'image/png', data: 'QUJD' }; P.setKey('openrouter', 'k');
+            const prev = P.previewGenerate('openrouter', { model: 'google/gemini-2.5-flash-image', prompt: 'p', images: [img] });
+            const res = await P.generate('openrouter', { model: 'google/gemini-2.5-flash-image', prompt: 'p', images: [img] });
+            let code = '';
+            try { await P.generate('mistral', { model: 'x', prompt: 'p', images: [img] }); } catch (e) { code = e.code; }
+            return { prev: prev.body, n: res.images.length, code, no: P.editSupport('wavespeed', 'moss'), yes: P.editSupport('wavespeed', 'google/nano-banana/edit'), orYes: P.editSupport('openrouter', 'google/gemini-2.5-flash-image') }; }""")
+        self.assertEqual(got[0]["input_references"], [{"type": "image_url", "image_url": {"url": "data:image/png;base64,QUJD"}}])
+        self.assertEqual(r["prev"]["input_references"][0]["image_url"]["url"], "data:image/png;base64,…", "the preview holds no image data")
+        self.assertEqual((r["n"], r["no"], r["yes"], r["orYes"]), (1, "no", "yes", "yes"))
+        self.assertIn(r["code"], ("EDIT_UNSUPPORTED", "NO_KEY", "BAD_REQUEST"))
+        msg = self.page.evaluate("async () => (await import('/lib/shared/vorlage.js')).vorlageFehler({ code: 'EDIT_UNSUPPORTED' }, 'de', true)")
+        self.assertIn("anderes Bildmodell", msg); self.assertIn("Vermittler", msg)
+        msg = self.page.evaluate("async () => (await import('/lib/shared/vorlage.js')).vorlageFehler({ code: 'HTTP', http: 400, message: 'HTTP 400 x' }, 'en', true)")
+        self.assertIn("another provider", msg); self.assertIsNone(self.page.evaluate("import('/lib/shared/vorlage.js').then((m) => m.vorlageFehler({ code: 'HTTP', http: 400 }, 'en', false))"))
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -21,7 +21,9 @@ test('Aufrufdaten werden begrenzt', () => {
 });
 test('Bearbeiten nur über Google', () => {
     assert.equal(bearbeitenMoeglich({ format: 'gemini' }).ok, true);
-    assert.equal(bearbeitenMoeglich({ format: 'openai', baseUrl: 'https://openrouter.ai/api/v1' }).grund, 'engine');
+    assert.equal(bearbeitenMoeglich({ format: 'openai', baseUrl: 'https://openrouter.ai/api/v1' }).ok, true);
+    assert.equal(bearbeitenMoeglich({ format: 'wavespeed', baseUrl: 'https://api.wavespeed.ai/api/v3' }).ok, true);
+    assert.equal(bearbeitenMoeglich({ format: 'openai', baseUrl: 'https://api.mistral.ai/v1' }).grund, 'engine');
     assert.equal(bearbeitenMoeglich(null).ok, false);
 });
 test('Schätzung nur aus Preisdaten, sonst unbekannt', () => {

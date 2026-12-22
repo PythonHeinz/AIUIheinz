@@ -323,10 +323,17 @@ class ErzeugenTest(unittest.TestCase):
         page.fill("#q", "Thanks"); page.click("#send")
         page.wait_for_function("document.querySelectorAll('.msg.a').length > 1 && !document.querySelector('.msg.a .cur')", timeout=20000)
         self.assertTrue(all("images" not in m for m in self.ollama.requests[-1]["messages"]), "no image for the chat model")
-        # engines other than Google refuse editing
-        err = page.evaluate("HeinzProviders.generate('openrouter', { model: 'img/maker', prompt: 'x', images: [{ mime: 'image/png', data: 'AA==' }] }).then(() => 'ok', e => e.code)")
+        # engines without a template image input (local Ollama) refuse with a clear code; Google, OpenRouter, WaveSpeed edit models take it
+        err = page.evaluate("HeinzProviders.generate('ollama', { model: 'img/maker', prompt: 'x', images: [{ mime: 'image/png', data: 'AA==' }] }).then(() => 'ok', e => e.code)")
         self.assertEqual(err, "EDIT_UNSUPPORTED")
         self.assertEqual(self.errors, [])
+
+    def test_the_image_panel_says_whether_the_model_can_use_a_template_image(self):
+        page = self.go_chat(online=True)
+        page.evaluate("""() => { const P = HeinzProviders; P.setOnlineAllowed(true); P.setKey('openrouter', 'k'); P.setKey('wavespeed', 'k'); }""")
+        # panel texts for the three cases come from the provider's editSupport; checked on the panel helper through the provider
+        r = page.evaluate("""() => { const P = HeinzProviders; return [P.editSupport('wavespeed', 'moss'), P.editSupport('wavespeed', 'google/nano-banana-2.1/edit'), P.editSupport('openrouter', 'some/unknown-image-model'), P.editSupport('ollama', 'x')]; }""")
+        self.assertEqual(r, ["no", "yes", "unknown", "no"])
 
     def test_dashboard_plus_menu_holds_image_creation_and_the_plus_turns_into_an_x_while_the_mode_is_on(self):
         page = self.new_page()

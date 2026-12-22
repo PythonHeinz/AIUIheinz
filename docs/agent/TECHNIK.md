@@ -239,3 +239,8 @@ Erkenntnisse aus Handytests mit FLUX Klein und MOSS (WaveSpeed), eingebaut in `r
 - **Nie `config:<id>` an eine Engine geben:** jede Stelle, die ein Modell anzeigt, listet oder lädt, muss `P.isConfigRef` prüfen (Anzeige über `P.configLabel`, keine Modellliste laden, kein Anbieterfeld). Gesendet wird nur über `senden()` des Werkzeugs.
 - **ZDR:** `provider.zdr` kennt nur OpenRouter; für andere Online-Engines lehnt `P.configChat` mit `ZDR_UNAVAILABLE` ab, bevor etwas gesendet wird.
 - **Test:** `fetch`-Routen im Test für `**/127.0.0.1:9379/**` (LiteRT) nutzen; die Konfiguration per `P.saveConfig` anlegen, danach Seite neu laden.
+
+## Vorlagenbild (seit 22.12.2026, Strang AIUIheinz-Dashboard)
+- **WaveSpeed nimmt Eingabebilder nur als URL:** `wsGenerate` lädt vor dem Job einmal hoch (`wsUploadAll`, nie bei `jobId`-Wiederaufnahme) und legt die URLs als `req.imageUrls` in den Body. Die Vorschau zeigt Platzhalter `<uploaded image n>`, nie Bilddaten.
+- **Nie still sperren:** Fehlt die Fähigkeit, wirft der Provider `EDIT_UNSUPPORTED` und die Seite zeigt `vorlageFehler(...)`; ein neuer Pfad (Engine) braucht nur einen Zweig im Provider und einen Eintrag in `P.editSupport`.
+- **Test:** WaveSpeed-Relay im Test mit `page.route('**/relay/wavespeed-api/**', …)` und `route.fallback()` für fremde Pfade.
