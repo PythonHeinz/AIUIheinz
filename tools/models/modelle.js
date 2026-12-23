@@ -3,7 +3,7 @@
  * immer, Online-Engines nur mit „Online erlauben“ und Schlüssel). Für Google gibt es zusätzlich den Katalog aus den Daten (ohne Netz). */
 import { HeinzProviders as PV } from '/lib/providers.js';
 import { blatt, katalog, marken, preisText } from '/tools/models/blatt.js';
-import { rohText, loraInfo, bildModelle } from '/lib/shared/modellquelle.js';
+import { orFelder, rohText, loraInfo, bildModelle } from '/lib/shared/modellquelle.js';
 import { alleMeine, setzeMeine, modellKey } from '/lib/shared/modellnotizen.js';
 
 const D = {
@@ -30,6 +30,7 @@ const D = {
           lq_endpoint: 'source: LoRA endpoint in the app', lq_name: 'source: name only', lq_none: 'source: not connected in the app',
           loraNeinSchema: 'no: the schema of the provider names no LoRA field', lq_schema: 'source: schema in the provider list', lq_schemaNein: 'source: schema in the provider list',
           sSchema: 'Fields in the provider schema', sReq: 'required', sDef: 'default', rBase: 'Base price (provider list)', listQuelle: 'provider list',
+          orPublic: 'Public list of OpenRouter (no key needed to read it).',
           sParam: 'What you can set', pRange: 'Range', pWhere: 'Dashboard: Settings of the chosen engine; request name: {k}',
           src: 'source', bel: 'documented', dritt: 'third party', ver: 'assumed', unb: 'unknown', gem: 'measured', code: 'from code' },
     de: { sub: 'modelle', grpOff: 'Offline (auf diesem Gerät)', grpOn: 'Online', cmp: 'Vergleich X gegen Y', pickModel: 'Modell wählen', engine: 'Engine', model: 'Modell', rIn: 'Nimmt', rOut: 'Gibt', rCall: 'Aufruf', rThink: 'Regel', rPrice: 'Preis', rReroute: 'Umleitung', rRetire: 'Abschaltung', rEngine: 'Engine', rRule: 'Regel', none_: '–', intro: 'Ein Blatt je Modell: was es aufnimmt und ausgibt, welche Regler wirken, Preis und alles, was bekannt ist. Alles stammt aus den Daten der App; Online-Listen laden nur mit „Online erlauben“ und Schlüssel.',
@@ -55,6 +56,7 @@ const D = {
           lq_endpoint: 'Beleg: LoRA-Endpunkt in der App', lq_name: 'Beleg: nur der Name', lq_none: 'Beleg: in der App nicht angebunden',
           loraNeinSchema: 'nein: das Schema des Anbieters nennt kein LoRA-Feld', lq_schema: 'Beleg: Schema in der Liste des Anbieters', lq_schemaNein: 'Beleg: Schema in der Liste des Anbieters',
           sSchema: 'Felder im Schema des Anbieters', sReq: 'Pflicht', sDef: 'Standard', rBase: 'Grundpreis (Liste des Anbieters)', listQuelle: 'Liste des Anbieters',
+          orPublic: 'Öffentliche Liste von OpenRouter (zum Lesen ist kein Schlüssel nötig).',
           sParam: 'Was du einstellen kannst', pRange: 'Bereich', pWhere: 'Dashboard: Regler der gewählten Engine; Name in der Anfrage: {k}',
           src: 'Quelle', bel: 'belegt', dritt: 'Drittquelle', ver: 'vermutet', unb: 'unbekannt', gem: 'gemessen', code: 'aus dem Code' },
 };
@@ -87,6 +89,7 @@ const FILTER0 = { art: 'alle', ort: 'alle', kann: [] };
 let filt = (() => { try { const v = JSON.parse(localStorage.getItem(FK) || 'null'); return v && typeof v === 'object' ? Object.assign({}, FILTER0, v, { kann: Array.isArray(v.kann) ? v.kann : [] }) : Object.assign({}, FILTER0); } catch (e) { return Object.assign({}, FILTER0); } })();
 const filtSpeichern = () => { try { localStorage.setItem(FK, JSON.stringify(filt)); } catch (e) { /* storage unavailable */ } };
 let filtOffen = false;
+const orRoh = {};   // OpenRouter ohne Schlüssel: Angaben aus der öffentlichen Liste, 'openrouter|id' -> Roh-Angaben
 const bildDet = {};   // je Bildanbieter: Angaben aus dessen Liste (Schema, Grundpreis), id -> Detail
 const bildAnbieter = () => PV.imageProviders();
 const istBildAnbieter = (id) => bildAnbieter().some((x) => x.id === id);
@@ -210,8 +213,18 @@ function abschnitte(b, eng) {
 function blattFuer(sl) {
     if (!sl.model || !daten) return null;
     if (istBildAnbieter(sl.eng)) return bildBlatt(sl.eng, sl.model);
-    const p = PV.get(sl.eng);
-    return blatt(daten, { provider: p.id, baseUrl: p.baseUrl, format: p.format, model: sl.model });
+    return blattMitListe(sl.eng, sl.model);
+}
+// Blatt aus den Regeln der App, ergänzt um das, was die Liste des Anbieters selbst sagt (OpenRouter: Ein-/Ausgabearten, Denken).
+// Ohne das gäbe es bei OpenRouter keine Bildmodelle: capabilities.json kennt nur die Medien-Preisliste, nicht die ganze Liste.
+function blattMitListe(eng, id) {
+    const p = PV.get(eng), b = blatt(daten, { provider: p.id, baseUrl: p.baseUrl, format: p.format, model: id }), roh = orRoh[eng + '|' + id] || rohText(PV, p, id);
+    if (roh.in || roh.out) {
+        const m = b.medien || { in: null, out: null, call: null, status: null, excluded: false, basis: null }, un = (a, c) => (c ? (a || []).concat(c.filter((x) => (a || []).indexOf(x) < 0)) : a);
+        b.medien = Object.assign({}, m, { in: un(m.in, roh.in), out: un(m.out, roh.out) });
+    }
+    b.denkenListe = roh.denken === true;
+    return b;
 }
 function tabelle() {
     const aktiv = vergleich ? SLOTS : ['a'];
@@ -251,8 +264,9 @@ const markenCache = {};
 function markenVon(eng, id) {
     const k = eng + '|' + id;
     if (!markenCache[k]) {
-        const p = PV.get(eng);
-        markenCache[k] = marken(blatt(daten, { provider: p.id, baseUrl: p.baseUrl, format: p.format, model: id }));
+        const b = blattMitListe(eng, id), m = marken(b);
+        if (b.denkenListe && m.indexOf('think') < 0) m.push('think');
+        markenCache[k] = m;
     }
     return markenCache[k];
 }
@@ -328,7 +342,7 @@ function verwalten() {
 function zeichne() { document.documentElement.lang = Heinz.lang === 'de' ? 'de' : 'en'; zeichneKopf(); verwalten(); tabelle(); }
 async function lade(k) {
     const sl = slot[k], p = prov(sl.eng);
-    sl.liste = null; sl.hinweis = ''; sl.model = ''; zeichne();
+    sl.liste = null; sl.hinweis = ''; sl.model = ''; Object.keys(markenCache).forEach((x) => { if (x.indexOf(sl.eng + '|') === 0) delete markenCache[x]; }); zeichne();
     if (!daten) return;
     if (istBildAnbieter(sl.eng)) {
         const r = await bildModelle(PV, p, PV.onlineAllowed());
@@ -339,7 +353,15 @@ async function lade(k) {
     const live = !p.needsKey || (PV.onlineAllowed() && PV.getKey(p.id));
     if (!live) {
         if (p.format === 'gemini' || String(p.baseUrl).indexOf('generativelanguage.googleapis.com') >= 0) { sl.hinweis = t('catalog'); sl.liste = katalog(daten).map((x) => x.id); }
-        else { sl.hinweis = t('needKey'); sl.liste = []; }
+        else if (p.id === 'openrouter' && PV.onlineAllowed()) {
+            // Die Modellliste von OpenRouter ist öffentlich (kein Schlüssel nötig); nur mit „Online erlauben“, wie im Modellkompass
+            try {
+                const r = await fetch(p.baseUrl + '/models'); if (!r.ok) throw new Error('HTTP ' + r.status);
+                const d = await r.json(), l = (d.data || []).filter((m) => m && m.id);
+                l.forEach((m) => { orRoh['openrouter|' + m.id] = Object.assign({ v: 'openrouter', id: m.id }, orFelder(m, m.id)); });
+                sl.liste = l.map((m) => m.id); sl.hinweis = t('orPublic');
+            } catch (e) { sl.liste = []; sl.hinweis = t('fail', { m: e && e.message ? e.message : String(e) }); }
+        } else { sl.hinweis = t('needKey'); sl.liste = []; }
     } else {
         try { sl.liste = await PV.models(p.id); }
         catch (e) { sl.liste = []; sl.hinweis = p.needsKey ? t('fail', { m: e && e.message ? e.message : String(e) }) : t('off'); }

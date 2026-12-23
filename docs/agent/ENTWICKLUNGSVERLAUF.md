@@ -2971,3 +2971,7 @@ Nachtrag 16.12.2026 (Handytest Bild 3): Der Prompt steht nicht mehr unter dem Bi
 - **Umgesetzt:** `lib/providers.js` `wavespeedModelList()` liefert zusätzlich `details` je Bildmodell (Name, Typ, Grundpreis, Felder mit Typ/Pflicht/Standard/Bereich/Auswahl/Beschreibung, `lora` aus dem Feld `loras`). `lib/shared/modellquelle.js`: `loraInfo(p, id, detail)` – „ja“ nur mit Beleg (feste Modelle, oder Schema nennt ein LoRA-Feld), „nein“, wenn das Schema keines nennt, Namenshinweis nur ohne Schema; `bildModelle()` gibt `details` mit. Seite „Modelle“: Abschnitt „Felder im Schema des Anbieters“ und Grundpreis; Kompass nutzt dieselbe LoRA-Regel.
 - **Tests:** `tests/test_modelle.py` (Schema-Fixture, LoRA-Filter, Preis); Test `test_manage_pull_and_delete` wartet jetzt auf das Neuladen der Liste (war zeitabhängig). **Nur simuliert.**
 - **Offen:** Dashboard-Felder aus dem Schema ableiten (nur nach Bestätigung des echten Formats am Handy).
+
+### 23.12.2026 – AIUIheinz-Modelle-Fix: Filter „Bilder“ fand bei OpenRouter nichts
+- **Ursache:** Die Seite „Modelle“ erkannte Bildausgabe nur aus `capabilities.json` (Medien-Preisliste), nicht aus der Liste des Anbieters; ohne Schlüssel lud sie die OpenRouter-Liste gar nicht (der Kompass holt sie öffentlich).
+- **Behoben:** `blattMitListe()` ergänzt Ein-/Ausgabearten und Denken aus der Liste des Anbieters (`rohText`/`orFelder`); OpenRouter-Liste ohne Schlüssel nur mit „Online erlauben“ (wie im Modellkompass). Test `OpenRouterImageFilterTests`. Nur simuliert.

@@ -342,3 +342,33 @@ class KompassUsesSharedSourceTests(unittest.TestCase):
         self.assertRegex(body, r"LORA\s*\n?\s*unknown")   # nur ein Namenshinweis: der Kompass sagt nicht „ja“
         pg.click('.k-head[data-k="wavespeed|moss"]')
         self.assertRegex(pg.locator(".k-body").last.inner_text(), r"LORA\s*\n?\s*yes")
+
+
+class OpenRouterImageFilterTests(unittest.TestCase):
+    """Filter „Bilder“ findet Bildmodelle auch bei OpenRouter: Bildausgabe steht in der Liste des Anbieters, nicht in der Medienliste der App."""
+    @classmethod
+    def setUpClass(cls):
+        cls.srv = Server(); cls.srv.start(); cls.pw = sync_playwright().start(); cls.br = cls.pw.chromium.launch()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.br.close(); cls.pw.stop(); cls.srv.stop()
+
+    def test_image_filter_lists_openrouter_models_with_image_output(self):
+        ctx = self.br.new_context(viewport={"width": 426, "height": 803}, service_workers="block"); self.addCleanup(ctx.close)
+        pg = ctx.new_page()
+        pg.route("**/localhost:11434/**", lambda r: r.fulfill(status=200, content_type="application/json", body=OLLAMA_TAGS))
+        pg.route("**/openrouter.ai/**", lambda r: r.fulfill(status=200, content_type="application/json", headers={"access-control-allow-origin": "*"}, body=json.dumps({"data": [
+            {"id": "acme/draw-1", "context_length": 8000, "pricing": {"prompt": "0.000001", "completion": "0.000002"}, "architecture": {"input_modalities": ["text", "image"], "output_modalities": ["text", "image"]}},
+            {"id": "acme/chat-1", "context_length": 32000, "pricing": {"prompt": "0", "completion": "0"}, "architecture": {"input_modalities": ["text"], "output_modalities": ["text"]}}]})))
+        pg.goto(self.srv.base + "/tools/models/index.html"); pg.wait_for_selector("#sheet .m-tile")
+        pg.evaluate("HeinzProviders.setOnlineAllowed(true)")
+        pg.reload(); pg.wait_for_selector("#sheet .m-tile")
+        pg.click("#fbtn"); pg.click('#fdrawer [data-f=art] [data-v=bild]')
+        pg.select_option("#eng-a", "openrouter")
+        pg.wait_for_function("document.querySelectorAll('#mod-a option').length >= 1 && document.querySelector('#mod-a').value === 'acme/draw-1'")
+        self.assertEqual(pg.eval_on_selector_all("#mod-a option", "o => o.map(x => x.value)"), ["acme/draw-1"])
+        self.assertIn("makes images", pg.locator("#sheet").inner_text().lower())
+        pg.click('#fdrawer [data-f=art] [data-v=text]')
+        pg.wait_for_function("document.querySelector('#mod-a').value === 'acme/chat-1'")
+        self.assertEqual(pg.eval_on_selector_all("#mod-a option", "o => o.map(x => x.value)"), ["acme/chat-1"])
