@@ -351,6 +351,18 @@ def vitals_history(hours, max_points=500):
     return rows
 
 
+# ---------- Anreicherung der Modelle (scripts/sync_benchmarks.py) ----------
+# Nur lesen: data/model_enrichment.json (Seiten dürfen /data nicht lesen). Fehlt die Datei oder ist sie unlesbar: leerer Stand, kein Fehler.
+def load_anreicherung():
+    try:
+        with open(os.path.join(DATA_DIR, "model_enrichment.json"), encoding="utf-8") as f:
+            d = json.load(f)
+        d.pop("_roh", None)   # Rohdaten der Quellen sind nur für das nächste Zusammenführen
+        return d if isinstance(d, dict) else {"version": 1, "modelle": {}}
+    except (OSError, ValueError):
+        return {"version": 1, "stand": None, "quellen": {}, "aliase": {}, "modelle": {}}
+
+
 # ---------- Sicherung der Browserdaten (docs/agent/AUFTRAG_Sicherung.md) ----------
 # GET /api/speicher (list), GET/PUT/DELETE /api/speicher/<key>: the pages mirror their settings, models and conversations here, so a cleared browser loses nothing.
 # Files: data/speicher/<key>.json, written atomically; the first change of a day keeps the old file in data/speicher/_alt/<day>/ (last 7 days). Only keys that
@@ -872,6 +884,8 @@ class Handler(SimpleHTTPRequestHandler):
             return self._json(200, dict(ENGINES_VIA))
         if path == "/api/ping":
             return self._json(200, {"ok": True, "version": VERSION, "data": DATA_DIR, "app": app_version()})
+        if path == "/api/anreicherung":
+            return self._json(200, load_anreicherung())
         if path == "/api/tools":
             return self._json(200, {"tools": load_tools()})
         if path == "/api/vitals":

@@ -727,3 +727,10 @@ Die Seite Modelle liest zusätzlich `tools/modellkompass/daten.json` (Erklärtex
 
 ## 27 Eigene Angaben zu Modellen `lib/shared/modellnotizen.js` (23.12.2026, Strang AIUIheinz-Modelle)
 Gemeinsamer Speicher von „Modelle“ und „Modellkompass“, nur auf dem Gerät. Schlüssel `heinz_modell_meine`: `{ "engine|modell": { gemerkt, note (1–5, 0 = keine), text, meas: [{ text, date }] } }`. API: `modellKey(v, id)`, `alleMeine()`, `meine(v, id)`, `setzeMeine(v, id, patch)` (mischt, übrige Felder bleiben). Beim ersten Aufruf werden `heinz_modellkompass_meine` und `heinz_model_notes` einmal übernommen (Flag `heinz_modell_meine_uebernommen`); die alten Schlüssel werden nie geändert oder gelöscht.
+
+## 29 Anreicherung aus Fremdquellen `lib/shared/anreicherung.js` und `GET /api/anreicherung` (23.12.2026, Strang AIUIheinz-Modelle, Freigabe des Entwicklers 18:4x)
+- **Endpunkt:** `GET /api/anreicherung` liefert `data/model_enrichment.json` nur lesend (ohne `_roh`); fehlt die Datei: `{version:1, modelle:{}, aliase:{}}`. `data/` ist über `BLOCKED_STATIC` nicht direkt abrufbar. Geschrieben wird die Datei nur von `scripts/sync_benchmarks.py` (von Hand).
+- **Schema:** `modelle[slug] = {namen, or:{preis,ctx,modalitaet,…}, zensur:{wert: offen|moderat|streng, quelle, w10}, eignung:{zweck:{score 0–100, quelle, rang?}}}`.
+- **Modul:** `slug(id)`, `basis`, `leer`, `finde(enr, id)` (genauer Slug → Aliastabelle → ohne Größe), `eignung(x, zweck)`, `zensur(x)`, `ladeAnreicherung()` (Rückfall auf localStorage `heinz_anreicherung_stand`, ohne Datei leeres Gerüst, nie ein Fehler). Zweck-IDs: `rollenspiel, kreativ, alltag, code, denken, uebersetzen, lesen_lang, bild_erzeugen`.
+- **Regeln:** Es geht nichts nach außen; eigene Bewertung schlägt immer jede Fremdquelle. Kein Schalter und keine Sonderfelder zum Umgehen von Anbieterfiltern.
+

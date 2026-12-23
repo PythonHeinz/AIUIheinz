@@ -118,30 +118,30 @@
   },
   "anwendungen": [
     {
-      "id": "prosa",
-      "label": {
-        "en": "Prose and stories",
-        "de": "Prosa und Geschichten"
-      },
-      "braucht": [
-        "text"
-      ]
-    },
-    {
-      "id": "lyrik",
-      "label": {
-        "en": "Poems and lyrics",
-        "de": "Gedichte und Lyrik"
-      },
-      "braucht": [
-        "text"
-      ]
-    },
-    {
       "id": "rollenspiel",
       "label": {
-        "en": "Role play and characters",
-        "de": "Rollenspiel und Figuren"
+        "en": "Role play & characters",
+        "de": "Rollenspiel & Figuren"
+      },
+      "braucht": [
+        "text"
+      ]
+    },
+    {
+      "id": "kreativ",
+      "label": {
+        "en": "Creative writing",
+        "de": "Kreatives Schreiben"
+      },
+      "braucht": [
+        "text"
+      ]
+    },
+    {
+      "id": "alltag",
+      "label": {
+        "en": "Everyday & cheap",
+        "de": "Alltag & günstig"
       },
       "braucht": [
         "text"
@@ -158,6 +158,17 @@
       ]
     },
     {
+      "id": "denken",
+      "label": {
+        "en": "Thinking & calculating",
+        "de": "Denken & Rechnen"
+      },
+      "braucht": [
+        "text",
+        "denken"
+      ]
+    },
+    {
       "id": "uebersetzen",
       "label": {
         "en": "Translate",
@@ -170,34 +181,12 @@
     {
       "id": "lesen_lang",
       "label": {
-        "en": "Summarise and read long texts",
-        "de": "Zusammenfassen und lange Texte"
+        "en": "Long texts & summaries",
+        "de": "Lange Texte & Zusammenfassen"
       },
       "braucht": [
         "text",
         "ctx32k"
-      ]
-    },
-    {
-      "id": "json",
-      "label": {
-        "en": "Tool and JSON output",
-        "de": "Werkzeug- und JSON-Ausgabe"
-      },
-      "braucht": [
-        "text",
-        "json"
-      ]
-    },
-    {
-      "id": "denken",
-      "label": {
-        "en": "Thinking and calculating",
-        "de": "Denken und Rechnen"
-      },
-      "braucht": [
-        "text",
-        "denken"
       ]
     },
     {
@@ -208,36 +197,6 @@
       },
       "braucht": [
         "bild_aus"
-      ]
-    },
-    {
-      "id": "bild_lesen",
-      "label": {
-        "en": "Read images",
-        "de": "Bild lesen"
-      },
-      "braucht": [
-        "bild_ein"
-      ]
-    },
-    {
-      "id": "sprache",
-      "label": {
-        "en": "Speech in or out",
-        "de": "Sprache (Eingabe, Ausgabe)"
-      },
-      "braucht": [
-        "audio"
-      ]
-    },
-    {
-      "id": "einbettung",
-      "label": {
-        "en": "Embedding and search",
-        "de": "Einbettung und Suche"
-      },
-      "braucht": [
-        "embed"
       ]
     }
   ],
@@ -251,9 +210,7 @@
         "v": "litert",
         "match": "^gemma4-e4b",
         "empfohlen": [
-          "rollenspiel",
-          "json",
-          "bild_lesen"
+          "rollenspiel"
         ],
         "quelle": "docs/LITERT_STANDARD_PHASE0.md 7 (Chat-Vergleich 04.12.2026: Deutsch 5 von 5, JSON gültig); Bild lesen am Handy bestätigt 30.11.2026",
         "art": "eigener Test",
@@ -263,10 +220,7 @@
       {
         "v": "litert",
         "match": "^gemma4-e2b",
-        "empfohlen": [
-          "json",
-          "bild_lesen"
-        ],
+        "empfohlen": [],
         "quelle": "docs/LITERT_STANDARD_PHASE0.md 7 (JSON gültig, schnell: 11 bis 14,6 T/s; Deutsch nur 3 von 5, deshalb nicht für Rollenspiel); Beschluss 04.12.2026: E2B für Abläufe",
         "art": "eigener Test",
         "stand": "2026-12-04",
@@ -275,9 +229,7 @@
       {
         "v": "litert",
         "match": "^embeddinggemma",
-        "empfohlen": [
-          "einbettung"
-        ],
+        "empfohlen": [],
         "quelle": "docs/agent/ANFRAGE_Standardmodell_E4B.md 1 (Beschluss 04.12.2026: fest installiertes Einbettungsmodell)",
         "art": "Beschluss",
         "stand": "2026-12-04",

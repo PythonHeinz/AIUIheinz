@@ -28,9 +28,9 @@ test('Einbettungsmodell ist kein Chatmodell, Textmodell ist kein Einbettungsmode
     const l = liste();
     const emb = l.find((e) => e.id === 'embeddinggemma2');
     assert.equal(emb.art, 'embed'); assert.equal(emb.kann.text, 'nein'); assert.equal(emb.kann.embed, 'ja');
-    const f = { ...FILTER_LEER(), anwendungen: ['prosa'] };
+    const f = { ...FILTER_LEER(), anwendungen: ['kreativ'] };
     assert.ok(!ids(filtern(l, f, kd)).includes('embeddinggemma2'));
-    const g = { ...FILTER_LEER(), anwendungen: ['einbettung'] };
+    const g = { ...FILTER_LEER(), embed: true };
     assert.deepEqual(ids(filtern(l, g, kd)), ['embeddinggemma2']);
 });
 
@@ -47,7 +47,7 @@ test('Ausschluss nur aus Daten: kleines Kontextfenster fällt heraus, unbekannte
 
 test('Bild lesen: laut Anbieterliste ja, laut capabilities.json (LiteRT gemma) ja, Qwen-Textmodell unbekannt statt ja', () => {
     const l = liste();
-    const r = filtern(l, { ...FILTER_LEER(), anwendungen: ['bild_lesen'], unbekanntZeigen: false }, kd);
+    const r = filtern(l, { ...FILTER_LEER(), bildEin: true, unbekanntZeigen: false }, kd);
     assert.ok(ids(r).includes('y/bild')); assert.ok(ids(r).includes('gemma4-e4b'));
     assert.ok(!ids(r).includes('qwen2.5:3b'));
 });
@@ -74,7 +74,7 @@ test('Inhaltsfilter ist nur eine Angabe: unbekannt bleibt unbekannt', () => {
 
 test('Empfehlung: geprüfte Liste entscheidet, höchstens 5, mit „warum“ und Herkunft', () => {
     const l = liste();
-    const f = { ...FILTER_LEER(), anwendungen: ['bild_lesen'], unbekanntZeigen: true };
+    const f = { ...FILTER_LEER(), anwendungen: ['rollenspiel'], unbekanntZeigen: true };
     const r = empfehlung(filtern(l, f, kd).treffer, f, {}, kd);
     assert.equal(r.belastbar, true);
     assert.ok(r.items.length <= 5 && r.items.length >= 1);
@@ -83,7 +83,7 @@ test('Empfehlung: geprüfte Liste entscheidet, höchstens 5, mit „warum“ und
 
 test('ohne belastbare Datenbasis: keine Rangfolge erfunden, nur nach Preis sortiert und so gekennzeichnet', () => {
     const l = liste();
-    const f = { ...FILTER_LEER(), anwendungen: ['lyrik'] };
+    const f = { ...FILTER_LEER(), anwendungen: ['kreativ'] };
     const r = empfehlung(filtern(l, f, kd).treffer, f, {}, kd);
     assert.equal(r.belastbar, false); assert.equal(r.grund, 'keineDaten');
     assert.ok(r.items.every((i) => i.warum[0].k === 'sortiert'));
@@ -93,7 +93,7 @@ test('ohne belastbare Datenbasis: keine Rangfolge erfunden, nur nach Preis sorti
 
 test('Bildmodelle sind keine Textmodelle: kein Vorschlag für Lyrik', () => {
     const l = liste();
-    const f = { ...FILTER_LEER(), anwendungen: ['lyrik'] };
+    const f = { ...FILTER_LEER(), anwendungen: ['kreativ'] };
     const r = empfehlung(filtern(l, f, kd).treffer, f, {}, kd);
     assert.ok(r.items.every((i) => !['flux', 'y/bild'].includes(i.e.id) || i.e.id === 'y/bild'));
     assert.ok(!r.items.some((i) => i.e.id === 'flux'));
@@ -102,7 +102,7 @@ test('Bildmodelle sind keine Textmodelle: kein Vorschlag für Lyrik', () => {
 
 test('Vorschläge nach Merkmalen: höchstens 2 je Vermittler, höchstens 5', () => {
     const l = liste();
-    const f = { ...FILTER_LEER(), anwendungen: ['prosa'] };
+    const f = { ...FILTER_LEER(), anwendungen: ['kreativ'] };
     const r = empfehlung(filtern(l, f, kd).treffer, f, {}, kd);
     assert.equal(r.belastbar, false);
     assert.ok(r.items.length <= 5);
@@ -110,14 +110,58 @@ test('Vorschläge nach Merkmalen: höchstens 2 je Vermittler, höchstens 5', () 
     for (const v of Object.keys(je)) assert.ok(je[v] <= 2, v);
 });
 
-test('eigene Note ordnet innerhalb der belegten Modelle vor dem Preis', () => {
-    const l = liste();
-    const f = { ...FILTER_LEER(), anwendungen: ['json'], unbekanntZeigen: true };
-    const t = filtern(l, f, kd).treffer;
-    const a = empfehlung(t, f, {}, kd).items.map((i) => i.e.id);
-    const b = empfehlung(t, f, { 'litert|gemma4-e4b': { note: 5 } }, kd).items.map((i) => i.e.id);
-    assert.equal(b[0], 'gemma4-e4b');
-    assert.ok(a.includes('gemma4-e2b') && a.includes('gemma4-e4b'));
+// Anreicherung (Fremdquellen): Rangfolge eigene Bewertung > geprüfte Liste > Fremdquelle > Preis, jede Quelle benannt
+const ENR = { version: 1, aliase: {}, modelle: {
+    'vielschreiber': { eignung: { kreativ: { score: 82, quelle: 'EQ-Bench' }, rollenspiel: { score: 40, quelle: 'EQ-Bench' } }, zensur: { wert: 'offen', quelle: 'UGI', w10: 8 } },
+    'sparfuchs': { eignung: { kreativ: { score: 60, quelle: 'OpenRouter Top' } }, zensur: { wert: 'streng', quelle: 'UGI', w10: 2 } },
+    'teuer': { eignung: { kreativ: { score: 95, quelle: 'EQ-Bench' } } } } };
+function mitEnr() {
+    const mk = (id, preis) => anreichern(caps, kd, { v: 'openrouter', id, ctx: 32000, preis, in: ['text'], out: ['text'], denken: false }, { ...OR, model: id }, ENR);
+    return [mk('a/vielschreiber', { in: 1, out: 3 }), mk('b/sparfuchs', { in: 0.1, out: 0.2 }), mk('c/teuer', { in: 9, out: 30 }), mk('d/unbekannt-modell', { in: 0.05, out: 0.1 })];
+}
+test('Empfehlung nach Eignung aus Fremdquellen statt nur nach Preis; die Quelle steht dabei', () => {
+    const l = mitEnr(), f = { ...FILTER_LEER(), anwendungen: ['kreativ'], unbekanntZeigen: true };
+    const r = empfehlung(filtern(l, f, kd).treffer, f, {}, kd);
+    assert.equal(r.belastbar, true);
+    assert.deepEqual(r.items.map((i) => i.e.id), ['c/teuer', 'a/vielschreiber', 'b/sparfuchs']);      // das billigste ohne Wert (d/…) kommt nicht vor
+    assert.ok(r.items[0].warum.some((w) => w.k === 'eignung' && w.quelle === 'EQ-Bench' && w.score === 95));
+    assert.ok(r.items[2].warum.some((w) => w.k === 'eignung' && w.quelle === 'OpenRouter Top'));
+});
+test('eigene Bewertung steht über Fremdquelle und geprüfter Liste', () => {
+    const l = mitEnr(), f = { ...FILTER_LEER(), anwendungen: ['kreativ'], unbekanntZeigen: true };
+    const r = empfehlung(filtern(l, f, kd).treffer, f, { 'openrouter|b/sparfuchs': { note: 5 } }, kd);
+    assert.equal(r.items[0].e.id, 'b/sparfuchs'); assert.equal(r.items[0].warum[0].k, 'note');
+});
+test('ohne Wert aus Fremdquellen und ohne eigene Angabe fällt die Empfehlung auf den Preis zurück (nicht belastbar)', () => {
+    const l = mitEnr(), f = { ...FILTER_LEER(), anwendungen: ['code'], unbekanntZeigen: true };
+    const r = empfehlung(filtern(l, f, kd).treffer, f, {}, kd);
+    assert.equal(r.belastbar, false); assert.equal(r.items[0].e.id, 'd/unbekannt-modell');
+});
+test('Alltag & günstig: Preis ist das Maß und wird als Quelle genannt', () => {
+    const l = mitEnr(), f = { ...FILTER_LEER(), anwendungen: ['alltag'], unbekanntZeigen: true };
+    const r = empfehlung(filtern(l, f, kd).treffer, f, {}, kd);
+    assert.equal(r.belastbar, true); assert.equal(r.items[0].e.id, 'd/unbekannt-modell'); assert.ok(r.items[0].warum.some((w) => w.k === 'preis'));
+});
+test('Inhaltsfilter aus UGI vor Anbieterangabe; „Unzensiert / wenig Filter“ zeigt nur offene, unbekannte bleiben mit Hinweis', () => {
+    const l = mitEnr();
+    assert.deepEqual(l.map((e) => e.zensur.wert), ['offen', 'streng', 'unbekannt', 'unbekannt']);
+    assert.equal(l[0].zensur.quelle, 'UGI 8/10');
+    const f = { ...FILTER_LEER(), inhaltsfilter: 'offen', unbekanntZeigen: false };
+    assert.deepEqual(ids(filtern(l, f, kd)), ['a/vielschreiber']);
+    const g = { ...f, unbekanntZeigen: true };
+    assert.deepEqual(ids(filtern(l, g, kd)), ['a/vielschreiber', 'c/teuer', 'd/unbekannt-modell']);
+});
+test('Anreicherung passt auch auf lokale Ollama-Tags (Slug-Regel), ohne Datei bleibt alles wie vorher', () => {
+    const enr = { modelle: { 'gemma3-27b': { zensur: { wert: 'moderat', quelle: 'UGI', w10: 5 } } } };
+    const e = anreichern(caps, kd, { v: 'ollama', id: 'gemma3:27b' }, { ...OLLAMA, model: 'gemma3:27b' }, enr);
+    assert.equal(e.zensur.wert, 'moderat');
+    const o = anreichern(caps, kd, { v: 'ollama', id: 'gemma3:27b' }, { ...OLLAMA, model: 'gemma3:27b' });
+    assert.equal(o.zensur.wert, 'unbekannt'); assert.equal(o.enr, null);
+});
+test('Fähigkeiten sind Filter, keine Zwecke: JSON, Sprache, Einbettung, Bild lesen', () => {
+    assert.deepEqual(kd.anwendungen.map((a) => a.id), ['rollenspiel', 'kreativ', 'alltag', 'code', 'denken', 'uebersetzen', 'lesen_lang', 'bild_erzeugen']);
+    const l = liste(), f = { ...FILTER_LEER(), json: true, unbekanntZeigen: false };
+    assert.ok(ids(filtern(l, f, kd)).includes('gemma4-e4b'));
 });
 
 test('Parameter-Hilfe: alle Parameter mit Zustand, Erklärung und Request-JSON-Feldern je Format', () => {

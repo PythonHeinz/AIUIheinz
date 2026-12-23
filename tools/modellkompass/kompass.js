@@ -7,11 +7,13 @@ import { HeinzProviders as PV } from '/lib/providers.js';
 import { katalog } from '/tools/models/blatt.js';
 import { alleMeine, setzeMeine, modellKey } from '/lib/shared/modellnotizen.js';
 import { orFelder, rohText, rohBild, bildModelle } from '/lib/shared/modellquelle.js';
+import { ladeAnreicherung } from '/lib/shared/anreicherung.js';
 import { anreichern, filtern, empfehlung, parameterHilfe, fachBekannt, FILTER_LEER } from '/tools/modellkompass/logik.js';
 
 const D = {
     en: { sub: 'model compass', tabK: 'Compass', refresh: 'Refresh lists', stZ: 'As of', errN: 'Errors: {n}', alle: 'All', filterBtn: 'Filters', tabW: 'Values explained', search: 'Search by name', more: 'More filters', less: 'Fewer filters', loadOn: 'Load online lists', loading: 'Loading …',
         fAnw: 'Purpose', fFach: 'Field of expertise', fachInfo: 'Shows only models from the checked field list (with source). General models may still be good in a field; the app has no data on that.', fachBekannt: 'Known field models not in your lists', fachNichts: 'None of your listed models is a known field model for this field.', warumFach: 'field model: {a} – {q} ({d})', fHer: 'Origin', lokal: 'Local', cloud: 'Cloud', eu: 'EU / Switzerland', zdr: 'No data retention', gratis: 'Free', denken: 'Thinks', bildEin: 'Reads images', ctx32: 'Context ≥ 32k', lora: 'LoRA', unbek: 'Show unknown',
+        jsonF: 'Tool & JSON output', audioF: 'Speech (audio)', embedF: 'Embedding', filtOffen: 'Uncensored / little filtering', zOffen: 'open', zModerat: 'moderate', zStreng: 'strict', qNote: 'Own rating {n}/5', nachEignung: 'by suitability', cfAbgeleitet: 'Content filter (derived)',
         zeigenN: 'Show {n} models', zeigenEin: 'Show 1 model', zuruecksetzen: 'Reset', schliessen: 'Close', aktiv: 'Active filters', gFach: 'Field of expertise', gHer: 'Origin and protection', gFaehig: 'Abilities and price', nachPreis: 'by price', nachNote: 'by your rating', nachLokal: 'local first', nachGeprueft: 'checked list', nachFach: 'field models', empfInfo: 'No reliable ranking: the app has hand-checked entries only for some purposes. The suggestions fit your filters by their data; without a checked entry the order is only by price (at most 2 per provider), not by quality.', infoBtn: 'About the recommendation',
         stufe: 'Privacy up to stage', filt: 'Content filter by provider', filtJa: 'filtered', filtNein: 'not filtered', meine: 'My list', vermittler: 'Provider',
         kein: 'No models match.', keinListe: 'No list loaded yet.', stand: 'Lists: local now; online from {d}', ohneKopie: 'No copy yet for online providers.', onlineAus: '“Allow online” is off: online lists are shown from the last copy only.', onlineNoKey: 'no key',
@@ -23,6 +25,7 @@ const D = {
         wTitle: 'Values explained', wIntro: 'What each value of the request means and how the app treats it. Open a model in the compass to see the state for exactly that model.', wLegend: 'States', wParams: 'Parameters', wRj: 'Request JSON (dashboard)', wFormats: 'Fields by interface', wCats: 'Privacy stages' },
     de: { sub: 'modellkompass', tabK: 'Kompass', refresh: 'Listen aktualisieren', stZ: 'Stand', errN: 'Fehler: {n}', alle: 'Alle', filterBtn: 'Filter', tabW: 'Werte erklärt', search: 'Nach Namen suchen', more: 'Mehr Filter', less: 'Weniger Filter', loadOn: 'Online-Listen laden', loading: 'Lade …',
         fAnw: 'Zweck', fFach: 'Fachgebiet', fachInfo: 'Zeigt nur Modelle aus der geprüften Fachliste (mit Quelle). Allgemeine Modelle können im Fachgebiet trotzdem gut sein; dazu hat die App keine Daten.', fachBekannt: 'Bekannte Fachmodelle, die in deinen Listen fehlen', fachNichts: 'Keines deiner gelisteten Modelle ist ein bekanntes Fachmodell für dieses Fachgebiet.', warumFach: 'Fachmodell: {a} – {q} ({d})', fHer: 'Herkunft', lokal: 'Lokal', cloud: 'Cloud', eu: 'EU / Schweiz', zdr: 'Keine Speicherung', gratis: 'Kostenlos', denken: 'Denkt', bildEin: 'Liest Bilder', ctx32: 'Kontext ≥ 32k', lora: 'LoRA', unbek: 'Unbekanntes zeigen',
+        jsonF: 'Werkzeug- & JSON-Ausgabe', audioF: 'Sprache (Audio)', embedF: 'Einbettung', filtOffen: 'Unzensiert / wenig Filter', zOffen: 'offen', zModerat: 'moderat', zStreng: 'streng', qNote: 'Eigene Bewertung {n}/5', nachEignung: 'nach Eignung', cfAbgeleitet: 'Inhaltsfilter (abgeleitet)',
         zeigenN: '{n} Modelle zeigen', zeigenEin: '1 Modell zeigen', zuruecksetzen: 'Zurücksetzen', schliessen: 'Schließen', aktiv: 'Aktive Filter', gFach: 'Fachgebiet', gHer: 'Herkunft & Schutz', gFaehig: 'Fähigkeiten & Preis', nachPreis: 'nach Preis', nachNote: 'nach deiner Note', nachLokal: 'lokal zuerst', nachGeprueft: 'geprüfte Liste', nachFach: 'Fachmodelle', empfInfo: 'Keine belastbare Rangfolge: Die App hat nur für manche Zwecke von Hand geprüfte Einträge. Die Vorschläge passen laut Daten zu deinen Filtern; ohne geprüften Eintrag ist die Reihenfolge nur nach Preis (höchstens 2 je Vermittler), nicht nach Güte.', infoBtn: 'Zur Empfehlung',
         stufe: 'Datenschutz bis Stufe', filt: 'Inhaltsfilter laut Anbieter', filtJa: 'gefiltert', filtNein: 'nicht gefiltert', meine: 'Meine Liste', vermittler: 'Vermittler',
         kein: 'Kein Modell passt.', keinListe: 'Noch keine Liste geladen.', stand: 'Listen: lokal jetzt; online vom {d}', ohneKopie: 'Für Online-Anbieter gibt es noch keine Kopie.', onlineAus: '„Online erlauben“ ist aus: Online-Listen erscheinen nur aus der letzten Kopie.', onlineNoKey: 'kein Schlüssel',
@@ -42,7 +45,7 @@ const KS = { cache: 'heinz_modellkompass_cache', filter: 'heinz_modellkompass_fi
 const lies = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v === null || v === undefined ? d : v; } catch (e) { return d; } };
 const schreib = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* Speicher voll oder gesperrt: die Seite läuft ohne weiter */ } };
 
-let caps = null, kd = null, daten = [], filter = FILTER_LEER(), meine = alleMeine(), offen = {}, ansicht = 'k', mehr = false, empfOffen = null, hinweise = [];
+let caps = null, kd = null, enr = null, daten = [], filter = FILTER_LEER(), meine = alleMeine(), offen = {}, ansicht = 'k', mehr = false, empfOffen = null, hinweise = [];
 const auf = {}, mehrG = {};   // Vermittlergruppen aufgeklappt (Standard: zu), Anzahl der gezeigten Zeilen je Gruppe
 const GRENZE = 20;
 
@@ -97,14 +100,14 @@ async function ladeAlle(onlineOk) {
         if (r.quelle === 'keinSchluessel') hinweise.push(p.name + ': ' + t('onlineNoKey'));
         if (r.quelle === 'fehler') hinweise.push(p.name + ': ' + r.fehler);
         if (r.quelle === 'kopie' && r.datum) hinweise.push(p.name + ': ' + r.datum);
-        for (const roh of r.roh) neu.push(anreichern(caps, kd, roh, oFuer(p, roh.id)));
+        for (const roh of r.roh) neu.push(anreichern(caps, kd, roh, oFuer(p, roh.id), enr));
     }
     // Bildanbieter: feste Modelle, mit Schlüssel und „Online erlauben“ zusätzlich die Liste des Anbieters (gemeinsame Quelle mit der Seite „Modelle“); LoRA nur mit Beleg
     for (const ip of PV.imageProviders()) {
         const r = await bildModelle(PV, ip, onlineOk);
         quelleV[ip.id] = r.quelle;
         if (r.quelle === 'fehler') { fehlerN++; hinweise.push(ip.name + ': ' + r.fehler); }
-        for (const id of r.ids) neu.push(anreichern(caps, kd, rohBild(ip, id, (r.details || {})[id]), null));
+        for (const id of r.ids) neu.push(anreichern(caps, kd, rohBild(ip, id, (r.details || {})[id]), null, enr));
     }
     daten = neu;
 }
@@ -117,7 +120,7 @@ let quelleV = {}, sheetArt = '', stZeigen = false, standDatum = null, fehlerN = 
 const fmtDatum = (d) => new Date(d + 'T00:00:00').toLocaleDateString(Heinz.lang === 'de' ? 'de-DE' : 'en-US', { day: 'numeric', month: 'numeric' });
 function aktiveFilterN() {
     const f = filter, d = FILTER_LEER();
-    return ['fach', 'herkunft', 'region', 'zdr', 'gratis', 'denken', 'bildEin', 'ctxMin', 'lora', 'nurMeine', 'stufeMax', 'inhaltsfilter'].filter((k) => f[k] !== d[k]).length + f.vermittler.length + (f.unbekanntZeigen !== d.unbekanntZeigen ? 1 : 0);
+    return ['fach', 'herkunft', 'region', 'zdr', 'gratis', 'denken', 'bildEin', 'json', 'audio', 'embed', 'ctxMin', 'lora', 'nurMeine', 'stufeMax', 'inhaltsfilter'].filter((k) => f[k] !== d[k]).length + f.vermittler.length + (f.unbekanntZeigen !== d.unbekanntZeigen ? 1 : 0);
 }
 // aktive Filter als entfernbare Chips: [Schlüssel, Text]
 function aktivChips() {
@@ -126,10 +129,10 @@ function aktivChips() {
     if (f.fach) { const g = kd.fachgebiete.find((x) => x.id === f.fach); c.push(['fach', g ? pick(g.label) : f.fach]); }
     if (f.herkunft) c.push(['herkunft', t(f.herkunft)]);
     if (f.region) c.push(['region', t('eu')]);
-    [['zdr', 'zdr'], ['gratis', 'gratis'], ['denken', 'denken'], ['bildEin', 'bildEin'], ['lora', 'lora'], ['nurMeine', 'meine']].forEach((x) => { if (f[x[0]]) c.push([x[0], t(x[1])]); });
+    [['zdr', 'zdr'], ['gratis', 'gratis'], ['denken', 'denken'], ['bildEin', 'bildEin'], ['json', 'jsonF'], ['audio', 'audioF'], ['embed', 'embedF'], ['lora', 'lora'], ['nurMeine', 'meine']].forEach((x) => { if (f[x[0]]) c.push([x[0], t(x[1])]); });
     if (f.ctxMin) c.push(['ctxMin', t('ctx32')]);
     if (f.stufeMax !== d.stufeMax) c.push(['stufeMax', t('stufe') + ' ' + f.stufeMax]);
-    if (f.inhaltsfilter) c.push(['inhaltsfilter', t('filt') + ': ' + t(f.inhaltsfilter === 'ja' ? 'filtJa' : 'filtNein')]);
+    if (f.inhaltsfilter) c.push(['inhaltsfilter', t('filt') + ': ' + t(f.inhaltsfilter === 'ja' ? 'filtJa' : f.inhaltsfilter === 'offen' ? 'filtOffen' : 'filtNein')]);
     if (f.unbekanntZeigen !== d.unbekanntZeigen) c.push(['unbek', t('unbek')]);
     return c;
 }
@@ -153,8 +156,8 @@ function sheetHtml(nTreffer) {
         b = '<div class="k-lab">' + esc(t('gFach')) + '</div><div class="k-chips">' + kd.fachgebiete.map((g) => chip(f.fach === g.id, 'data-fach="' + g.id + '"', pick(g.label))).join('') + '</div>'
             + '<div class="k-lab">' + esc(t('gHer')) + '</div><div class="k-chips">' + chip(f.herkunft === 'lokal', 'data-her="lokal"', t('lokal')) + chip(f.herkunft === 'cloud', 'data-her="cloud"', t('cloud')) + chip(f.region === 'eu', 'data-reg="eu"', t('eu')) + chip(f.zdr, 'data-bool="zdr"', t('zdr')) + '</div>'
             + '<div class="k-row"><label for="k-stufe">' + esc(t('stufe')) + '</label><select class="sel" id="k-stufe"><option value="">–</option>' + [0, 1, 2, 3, 4].map((x) => '<option value="' + x + '"' + (f.stufeMax === x ? ' selected' : '') + '>' + x + '</option>').join('') + '</select></div>'
-            + '<div class="k-row"><label for="k-filt">' + esc(t('filt')) + '</label><select class="sel" id="k-filt"><option value="">–</option><option value="ja"' + (f.inhaltsfilter === 'ja' ? ' selected' : '') + '>' + esc(t('filtJa')) + '</option><option value="nein"' + (f.inhaltsfilter === 'nein' ? ' selected' : '') + '>' + esc(t('filtNein')) + '</option></select></div>'
-            + '<div class="k-lab">' + esc(t('gFaehig')) + '</div><div class="k-chips">' + chip(f.gratis, 'data-bool="gratis"', t('gratis')) + chip(f.denken, 'data-bool="denken"', t('denken')) + chip(f.bildEin, 'data-bool="bildEin"', t('bildEin')) + chip(f.ctxMin === 32000, 'data-ctx="32000"', t('ctx32')) + chip(f.lora, 'data-bool="lora"', t('lora')) + chip(f.nurMeine, 'data-bool="nurMeine"', t('meine')) + '</div>'
+            + '<div class="k-row"><label for="k-filt">' + esc(t('filt')) + '</label><select class="sel" id="k-filt"><option value="">–</option><option value="ja"' + (f.inhaltsfilter === 'ja' ? ' selected' : '') + '>' + esc(t('filtJa')) + '</option><option value="nein"' + (f.inhaltsfilter === 'nein' ? ' selected' : '') + '>' + esc(t('filtNein')) + '</option><option value="offen"' + (f.inhaltsfilter === 'offen' ? ' selected' : '') + '>' + esc(t('filtOffen')) + '</option></select></div>'
+            + '<div class="k-lab">' + esc(t('gFaehig')) + '</div><div class="k-chips">' + chip(f.gratis, 'data-bool="gratis"', t('gratis')) + chip(f.denken, 'data-bool="denken"', t('denken')) + chip(f.bildEin, 'data-bool="bildEin"', t('bildEin')) + chip(f.json, 'data-bool="json"', t('jsonF')) + chip(f.audio, 'data-bool="audio"', t('audioF')) + chip(f.embed, 'data-bool="embed"', t('embedF')) + chip(f.ctxMin === 32000, 'data-ctx="32000"', t('ctx32')) + chip(f.lora, 'data-bool="lora"', t('lora')) + chip(f.nurMeine, 'data-bool="nurMeine"', t('meine')) + '</div>'
             + '<label class="k-sw"><span>' + esc(t('unbek')) + '</span><span class="sw"><input type="checkbox" id="k-unbek"' + (f.unbekanntZeigen ? ' checked' : '') + '><i></i></span></label>';
     } else if (sheetArt === 'info') b = '<p class="k-hint k-info">' + esc(t('empfInfo')) + '</p>' + (f.fach ? '<p class="k-hint k-info">' + esc(t('fachInfo')) + '</p>' : '');
     else return '';
@@ -175,6 +178,7 @@ function eckdaten(e) {
     z.push([t('reg'), e.region || t('unbekannt'), e.vermittlerHerkunft]);
     z.push([t('zdr_'), t(e.zdr), e.vermittlerHerkunft]);
     z.push([t('cf'), t(e.inhaltsfilter), e.vermittlerHerkunft]);
+    if (e.art === 'text') z.push([t('cfAbgeleitet'), t(zT(e.zensur.wert)), e.zensur.quelle]);
     if (e.art === 'bild') z.push(['LoRA', t(e.lora), e.lora === 'ja' ? 'lib/providers.js' : null]);
     return '<div class="k-eck">' + z.map((r) => '<div><span>' + esc(r[0]) + '</span><b>' + esc(r[1]) + '</b>' + (r[2] ? '<small>' + esc(r[2]) + '</small>' : '') + '</div>').join('') + '</div>'
         + (e.vermittlerHinweis ? '<p class="k-hint">' + esc(pick(e.vermittlerHinweis)) + '</p>' : '');
@@ -230,18 +234,31 @@ function warumText(w) {
     if (w.k === 'lokal') return t('warumLokal');
     if (w.k === 'preis') return t('warumPreis', { i: w.preis.in, o: w.preis.out, h: w.herkunft || '' });
     if (w.k === 'note') return t('warumNote', { n: w.note });
+    if (w.k === 'eignung') return w.quelle + ' ' + w.score;
+    if (w.k === 'zensur') return w.quelle + ': ' + t(zT(w.wert));
+    if (w.k === 'ctx') return t('ctx') + ' ' + Math.round(w.ctx / 1000) + 'k';
     return t('sortiert');
+}
+const zT = (w) => ({ offen: 'zOffen', moderat: 'zModerat', streng: 'zStreng' }[w] || 'unbekannt');
+// Kurzform der Quelle für die Empfehlungszeile: Eigene Bewertung, Eigener Test, EQ-Bench 82, UGI: offen, OpenRouter Top
+function kurzQuelle(w) {
+    if (w.k === 'note') return t('qNote', { n: w.note });
+    if (w.k === 'geprueft') return w.art;
+    if (w.k === 'eignung') return w.quelle + ' ' + w.score;
+    if (w.k === 'zensur') return w.quelle + ': ' + t(zT(w.wert));
+    if (w.k === 'ctx') return t('ctx') + ' ' + Math.round(w.ctx / 1000) + 'k';
+    return null;
 }
 function krit(i) {
     const k = i && i.warum && i.warum[0] ? i.warum[0].k : '';
-    return t({ preis: 'nachPreis', note: 'nachNote', lokal: 'nachLokal', geprueft: 'nachGeprueft', fach: 'nachFach' }[k] || 'nachPreis');
+    return t({ preis: 'nachPreis', note: 'nachNote', eignung: 'nachEignung', zensur: 'nachEignung', ctx: 'nachEignung', lokal: 'nachLokal', geprueft: 'nachGeprueft', fach: 'nachFach' }[k] || 'nachPreis');
 }
 // eine Zeile: Nummer (per CSS), Name, Vermittler als Badge; Gründe nur, wenn sie mehr sagen als „nach Preis“ (geprüfte Liste, Fachmodell)
 function empfZeile(i) {
-    const bes = i.warum.filter((w) => w.k === 'geprueft' || w.k === 'fach');
+    const bes = i.warum.filter((w) => w.k === 'fach'), kq = i.warum.map(kurzQuelle).filter(Boolean);
     const gm = !!(meine[modellKey(i.e.v, i.e.id)] || {}).gemerkt;
     return '<li><span class="k-nm"><b>' + esc(i.e.id.replace(/^models\//, '')) + '</b><em class="k-vb">' + esc(nameVon(i.e.v)) + '</em></span>'
-        + '<button type="button" class="k-star' + (gm ? ' on' : '') + '" data-merk="' + esc(i.e.v + '|' + i.e.id) + '" aria-pressed="' + gm + '" aria-label="' + esc(t(gm ? 'gemerkt' : 'merken')) + '">' + (gm ? '★' : '☆') + '</button>' + bes.map((w) => '<small>' + esc(warumText(w)) + '</small>').join('') + '</li>';
+        + '<button type="button" class="k-star' + (gm ? ' on' : '') + '" data-merk="' + esc(i.e.v + '|' + i.e.id) + '" aria-pressed="' + gm + '" aria-label="' + esc(t(gm ? 'gemerkt' : 'merken')) + '">' + (gm ? '★' : '☆') + '</button>' + (kq.length ? '<small class="k-quellen">' + kq.map((x) => '<i class="k-q">' + esc(x) + '</i>').join('') + '</small>' : '') + bes.map((w) => '<small>' + esc(warumText(w)) + '</small>').join('') + '</li>';
 }
 function empfHtml(r) {
     const zeigen = empfOffen !== null ? empfOffen : (filter.anwendungen.length > 0 || !!filter.fach);
@@ -304,6 +321,7 @@ function setzeFilter() { zeichne(); }
 async function start() {
     Heinz.header({ sub: { en: D.en.sub, de: D.de.sub }, back: '/' });
     try { const r = await fetch('/lib/capabilities.json'); caps = r.ok ? await r.json() : null; } catch (e) { caps = null; }
+    enr = await ladeAnreicherung();   // Fremdquellen (scripts/sync_benchmarks.py); ohne Datei leer, ohne Fehlermeldung
     try { const r = await fetch('/tools/modellkompass/daten.json'); kd = r.ok ? await r.json() : null; } catch (e) { kd = null; }
     if (!caps || !kd) { $('k-liste').innerHTML = '<div class="k-empty">–</div>'; return; }
     const main = document.querySelector('main');

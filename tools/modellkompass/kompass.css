@@ -168,3 +168,7 @@ textarea.k-in { margin-top: 6px; resize: vertical; }
 .k-top .k-star { grid-column: 3; grid-row: 1; width: 40px; height: 36px; margin: -6px 0; background: transparent; border: 0; color: var(--sub); font-size: 20px; line-height: 1; cursor: pointer; }
 .k-top .k-star.on { color: var(--orange); }
 .k-top:not(.k-plain) > li > small { grid-column: 2 / 4; }
+
+/* Quellen in der Empfehlung: kurze Marken (Eigene Bewertung, Eigener Test, EQ-Bench 82, UGI: offen) */
+.k-top .k-quellen { grid-column: 2 / 4; display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
+.k-q { font-style: normal; font-size: .7rem; padding: 1px 8px; border-radius: 99px; border: 1px solid var(--line); color: var(--sub); }

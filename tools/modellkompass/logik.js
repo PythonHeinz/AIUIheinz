@@ -9,6 +9,7 @@
  * (kd.geprueft), keine eigene Gesamtnote, jede Aussage mit Herkunft. „unbekannt“ wird nie als „ja“ behandelt.
  */
 import { blatt, engineFuer } from '../models/blatt.js';
+import { finde, eignung, zensur as zensurVon } from '../../lib/shared/anreicherung.js';
 
 // Schlüssel der eigenen Angaben: dieselbe Form wie lib/shared/modellnotizen.js (ohne „models/“ vor der Modellkennung)
 const mk = (e) => e.v + '|' + String(e.id).replace(/^models\//, '');
@@ -19,7 +20,7 @@ const FELD_KOSTEN = (e) => (e.preis && typeof e.preis.in === 'number' ? e.preis.
 
 /* roh: { v, id, art?, ctx?, preis?: {in,out} (USD je Mio. Token), gratis?, in?, out?, denken?, lora?, ablauf? }
  * o:   { provider, baseUrl, format, model } wie für blatt(). */
-export function anreichern(caps, kd, roh, o) {
+export function anreichern(caps, kd, roh, o, enr) {
     const vm = (kd.vermittler || {})[roh.v] || {};
     const b = o && caps ? blatt(caps, o) : null;
     const medien = b && b.medien ? b.medien : null;
@@ -45,8 +46,12 @@ export function anreichern(caps, kd, roh, o) {
     for (const g of (kd.geprueft && kd.geprueft.eintraege) || []) {
         if (g.v === roh.v && new RegExp(g.match, 'i').test(roh.id)) { geprueft = g; break; }
     }
+    const ex = finde(enr, roh.id);
+    const ze = zensurVon(ex);
+    // Inhaltsfilter: Fremdquelle (UGI) vor den Angaben des Anbieters; „kein Anbieterfilter“ allein heißt nicht „offen“ (das Modell kann selbst ablehnen)
+    const zensur = ze ? { wert: ze.wert, quelle: ze.quelle + (ze.w10 !== null ? ' ' + ze.w10 + '/10' : '') } : vm.inhaltsfilter === 'nein' ? { wert: 'offen', quelle: 'Anbieter' } : vm.inhaltsfilter === 'ja' ? { wert: 'streng', quelle: 'Anbieter' } : { wert: 'unbekannt', quelle: null };
     return {
-        v: roh.v, id: roh.id, art, lokal: !!vm.lokal, region: vm.region || null, stufe: vm.stufe === undefined ? null : vm.stufe,
+        v: roh.v, id: roh.id, art, enr: ex, zensur, lokal: !!vm.lokal, region: vm.region || null, stufe: vm.stufe === undefined ? null : vm.stufe,
         zdr: vm.zdr || 'unbekannt', inhaltsfilter: vm.inhaltsfilter || 'unbekannt',
         vermittlerHerkunft: vm.quelle ? vm.quelle + (vm.stand ? ' (' + vm.stand + ')' : '') : null, vermittlerHinweis: vm.hinweis || null,
         kann: { text: art === 'text' ? 'ja' : (art === 'embed' || art === 'bild' ? 'nein' : hat(aus, 'text')), bild_aus: art === 'bild' ? 'ja' : hat(aus, 'image'),
@@ -73,7 +78,7 @@ function braucht(e, k) {
 }
 
 export const FILTER_LEER = () => ({ fach: '', anwendungen: [], suche: '', herkunft: '', region: '', stufeMax: null, zdr: false, gratis: false, preisMax: null,
-    denken: false, bildEin: false, ctxMin: null, lora: false, inhaltsfilter: '', vermittler: [], nurMeine: false, unbekanntZeigen: true });
+    denken: false, bildEin: false, json: false, audio: false, embed: false, ctxMin: null, lora: false, inhaltsfilter: '', vermittler: [], nurMeine: false, unbekanntZeigen: true });
 
 export function filtern(eintraege, f, kd, meine) {
     const anw = ((kd && kd.anwendungen) || []).filter((a) => f.anwendungen.indexOf(a.id) >= 0);
@@ -95,9 +100,13 @@ export function filtern(eintraege, f, kd, meine) {
         if (f.preisMax !== null) { const p = FELD_KOSTEN(e); pruef.push(['preis', e.lokal ? 'ja' : p === null ? 'unbekannt' : tri(p <= f.preisMax)]); }
         if (f.denken) pruef.push(['denken', e.denken]);
         if (f.bildEin) pruef.push(['bildEin', e.kann.bild_ein]);
+        if (f.json) pruef.push(['json', e.json]);
+        if (f.audio) pruef.push(['audio', e.kann.audio]);
+        if (f.embed) pruef.push(['embed', e.kann.embed]);
         if (f.ctxMin !== null) pruef.push(['ctx', e.ctx === null ? 'unbekannt' : tri(e.ctx >= f.ctxMin)]);
         if (f.lora) pruef.push(['lora', e.lora]);
-        if (f.inhaltsfilter) pruef.push(['inhaltsfilter', f.inhaltsfilter === 'ja' ? e.inhaltsfilter : (e.inhaltsfilter === 'unbekannt' ? 'unbekannt' : tri(e.inhaltsfilter === 'nein'))]);
+        if (f.inhaltsfilter === 'offen') pruef.push(['inhaltsfilter', e.zensur.wert === 'unbekannt' ? 'unbekannt' : tri(e.zensur.wert === 'offen')]);   // Unzensiert / wenig Filter: UGI, sonst Angabe des Anbieters
+        else if (f.inhaltsfilter) pruef.push(['inhaltsfilter', f.inhaltsfilter === 'ja' ? e.inhaltsfilter : (e.inhaltsfilter === 'unbekannt' ? 'unbekannt' : tri(e.inhaltsfilter === 'nein'))]);
         if (pruef.some((p) => p[1] === 'nein')) continue;
         const offen = pruef.filter((p) => p[1] === 'unbekannt').map((p) => p[0]);
         if (offen.length && !f.unbekanntZeigen) continue;
@@ -119,10 +128,15 @@ export function empfehlung(treffer, f, meine, kd) {
         return { belastbar: true, grund: null, fach: true, items: fm.slice(0, 5).map((t) => ({ e: t.e, warum: [{ k: 'fach', eintrag: t.e.fachEintraege.find((g) => g.fach === f.fach) }].concat(warum(t.e, sel, meine, kd).filter((w) => w.k !== 'geprueft')) })) };
     }
     if (sel.length) {
-        const belegt = treffer.filter((t) => !t.offen.length && t.e.geprueft && sel.every((a) => (t.e.geprueft.empfohlen || []).indexOf(a) >= 0));
+        // Rangfolge: eigene Bewertung > geprüfte Liste (eigener Test) > Fremdquelle (EQ-Bench, OpenRouter) > Preis. Jedes Glied nennt seine Quelle.
+        const punkte = (e) => { const v = sel.map((a) => eignung(e.enr, a)).filter(Boolean); return v.length === sel.length ? { score: v.reduce((x, y) => x + y.score, 0) / v.length, quelle: v[0].quelle } : null; };
+        const wirb = sel.length === 1 && (sel[0] === 'alltag' || sel[0] === 'lesen_lang') ? sel[0] : null;   // Alltag: Preis ist das Maß; lange Texte: Kontext
+        const kand = treffer.filter((t) => !t.offen.length).map((t) => ({ t, note: note(t.e), gep: !!(t.e.geprueft && sel.every((a) => (t.e.geprueft.empfohlen || []).indexOf(a) >= 0)), sc: punkte(t.e) }));
+        kand.sort((a, b) => b.note - a.note || (b.gep ? 1 : 0) - (a.gep ? 1 : 0) || (b.sc ? b.sc.score : -1) - (a.sc ? a.sc.score : -1)
+            || (wirb === 'lesen_lang' ? (b.t.e.ctx || 0) - (a.t.e.ctx || 0) : 0) || ohnePreis(a.t.e) - ohnePreis(b.t.e) || a.t.e.id.localeCompare(b.t.e.id));
+        const belegt = wirb ? kand : kand.filter((x) => x.note || x.gep || x.sc);
         if (belegt.length) {
-            belegt.sort((a, b) => note(b.e) - note(a.e) || ohnePreis(a.e) - ohnePreis(b.e) || a.e.id.localeCompare(b.e.id));
-            return { belastbar: true, grund: null, items: belegt.slice(0, 5).map((t) => ({ e: t.e, warum: warum(t.e, sel, meine, kd) })) };
+            return { belastbar: true, grund: null, items: belegt.slice(0, 5).map((x) => ({ e: x.t.e, warum: warum(x.t.e, sel, meine, kd, x, f, wirb) })) };
         }
     }
     const reihe = treffer.filter((t) => !t.offen.length).concat(treffer.filter((t) => t.offen.length));
@@ -134,14 +148,17 @@ export function empfehlung(treffer, f, meine, kd) {
         items: aus.map((t) => ({ e: t.e, warum: [{ k: 'sortiert', text: null }] })) };
 }
 
-function warum(e, sel, meine, kd) {
+function warum(e, sel, meine, kd, x, f, wirb) {
     const w = [];
-    const g = e.geprueft;
-    if (g) w.push({ k: 'geprueft', art: g.art, quelle: g.quelle, stand: g.stand, entwurf: !!g.entwurf });
-    if (e.lokal) w.push({ k: 'lokal' });
-    else if (e.preis) w.push({ k: 'preis', preis: e.preis, herkunft: e.herkunft.preis });
     const n = meine && meine[mk(e)] && meine[mk(e)].note;
     if (n) w.push({ k: 'note', note: n });
+    const g = e.geprueft;
+    if (g && (!x || x.gep)) w.push({ k: 'geprueft', art: g.art, quelle: g.quelle, stand: g.stand, entwurf: !!g.entwurf });
+    if (x && x.sc) w.push({ k: 'eignung', score: Math.round(x.sc.score), quelle: x.sc.quelle });
+    if (f && f.inhaltsfilter === 'offen' && e.zensur.quelle) w.push({ k: 'zensur', wert: e.zensur.wert, quelle: e.zensur.quelle });
+    if (wirb === 'lesen_lang' && e.ctx) w.push({ k: 'ctx', ctx: e.ctx });
+    if (e.lokal) w.push({ k: 'lokal' });
+    else if (e.preis) w.push({ k: 'preis', preis: e.preis, herkunft: e.herkunft.preis });
     return w;
 }
 

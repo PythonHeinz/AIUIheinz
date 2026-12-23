@@ -86,7 +86,7 @@ class KompassPageTests(unittest.TestCase):
 
     def test_purpose_filter_and_recommendation_without_basis(self):
         pg = self.page()
-        self.drawer(pg, "zweck"); pg.click("[data-anw=lyrik]"); pg.click(".k-zeig")
+        self.drawer(pg, "zweck"); pg.click("[data-anw=kreativ]"); pg.click(".k-zeig")
         txt = pg.locator("#k-empf").inner_text().lower()
         self.assertIn("by price", txt)          # kein Rang nach Güte, nur nach Preis
         pg.click("#k-empf [data-info]")
@@ -95,7 +95,7 @@ class KompassPageTests(unittest.TestCase):
     def test_suggestions_open_by_themselves_and_show_at_most_two_per_provider(self):
         pg = self.page()
         self.assertEqual(pg.locator(".k-top li").count(), 0, "ohne Zweck keine Vorschläge")
-        self.drawer(pg, "zweck"); pg.click("[data-anw=prosa]"); pg.click(".k-zeig")
+        self.drawer(pg, "zweck"); pg.click("[data-anw=kreativ]"); pg.click(".k-zeig")
         n = pg.locator(".k-top li").count()
         self.assertTrue(1 <= n <= 5, n)
         provs = pg.locator(".k-top li .k-vb").all_inner_texts()
@@ -115,12 +115,12 @@ class KompassPageTests(unittest.TestCase):
         total = pg.locator(".k-gh span").all_inner_texts()
         self.drawer(pg, "zweck")
         pg.wait_for_selector("#k-sheet.open")
-        self.assertGreaterEqual(pg.locator("#k-sheet [data-anw]").count(), 10)
+        self.assertEqual(pg.locator("#k-sheet [data-anw]").count(), 8)
         self.assertEqual(pg.locator("#k-sheet .k-x").count(), 1)          # × oben rechts
         before = pg.locator(".k-zeig").inner_text()
-        pg.click("[data-anw=prosa]")
-        self.assertIn("prose", pg.locator("#k-dr-zweck").inner_text().lower())
-        self.assertIn("Prose".lower(), pg.locator(".k-aktiv").inner_text().lower())   # aktive Filter als Chips
+        pg.click("[data-anw=kreativ]")
+        self.assertIn("creative", pg.locator("#k-dr-zweck").inner_text().lower())
+        self.assertIn("creative", pg.locator(".k-aktiv").inner_text().lower())   # aktive Filter als Chips
         pg.click(".k-zeig"); pg.wait_for_function("!document.querySelector('#k-sheet').classList.contains('open')")
         self.drawer(pg, "filter")
         pg.wait_for_selector("#k-sheet.open")
@@ -150,7 +150,7 @@ class KompassPageTests(unittest.TestCase):
 
     def test_recommendation_is_compact_with_info_icon_and_amber_numbers(self):
         pg = self.page()
-        self.drawer(pg, "zweck"); pg.click("[data-anw=prosa]"); pg.click(".k-zeig")
+        self.drawer(pg, "zweck"); pg.click("[data-anw=kreativ]"); pg.click(".k-zeig")
         pg.wait_for_function("!document.querySelector('#k-sheet').classList.contains('open')")
         head = pg.locator("#k-empf .k-eh").inner_text().lower()
         self.assertIn("by price", head)
@@ -162,7 +162,7 @@ class KompassPageTests(unittest.TestCase):
 
     def test_recommended_models_can_be_remembered_directly(self):
         pg = self.page()
-        self.drawer(pg, "zweck"); pg.click("[data-anw=prosa]"); pg.click(".k-zeig")
+        self.drawer(pg, "zweck"); pg.click("[data-anw=kreativ]"); pg.click(".k-zeig")
         pg.wait_for_function("!document.querySelector('#k-sheet').classList.contains('open')")
         st = pg.locator("#k-empf .k-star").first
         self.assertEqual(st.get_attribute("aria-pressed"), "false")
@@ -170,6 +170,39 @@ class KompassPageTests(unittest.TestCase):
         self.assertEqual(pg.locator("#k-empf .k-star").first.get_attribute("aria-pressed"), "true")
         store = json.loads(pg.evaluate("localStorage.getItem('heinz_modell_meine')"))
         self.assertTrue(any(v.get("gemerkt") for v in store.values()))
+
+    def test_purposes_are_the_eight_real_uses_and_abilities_moved_to_the_filter(self):
+        pg = self.page()
+        self.drawer(pg, "zweck")
+        self.assertEqual(pg.eval_on_selector_all("#k-sheet [data-anw]", "e => e.map(x => x.getAttribute('data-anw'))"),
+                         ["rollenspiel", "kreativ", "alltag", "code", "denken", "uebersetzen", "lesen_lang", "bild_erzeugen"])
+        pg.click("#k-sheet [data-szu].k-x"); pg.wait_for_function("!document.querySelector('#k-sheet').classList.contains('open')")
+        self.drawer(pg, "filter")
+        for k in ("json", "audio", "embed", "bildEin", "denken", "lora", "gratis"): self.assertEqual(pg.locator('#k-sheet [data-bool="%s"]' % k).count(), 1, k)
+        self.assertEqual(pg.locator("#k-filt option[value=offen]").count(), 1)
+
+    def test_enrichment_file_orders_the_recommendation_and_names_the_source_and_works_without_it(self):
+        srv = Server(); srv.start()
+        try:
+            enr = {"version": 1, "stand": "t", "quellen": {}, "aliase": {}, "modelle": {
+                "gemma2-2b": {"eignung": {"kreativ": {"score": 90, "quelle": "EQ-Bench"}}, "zensur": {"wert": "offen", "quelle": "UGI", "w10": 8}},
+                "gpt-oss-20b": {"eignung": {"kreativ": {"score": 50, "quelle": "OpenRouter Top"}}}}}
+            json.dump(enr, open(os.path.join(srv.data, "model_enrichment.json"), "w"))
+            pg = self.br.new_page(viewport={"width": 426, "height": 803}); self.addCleanup(pg.close)
+            pg.route("**/localhost:11434/**", lambda r: r.fulfill(status=200, content_type="application/json", body=OLLAMA_TAGS))
+            pg.goto(srv.base + "/tools/modellkompass/index.html"); pg.wait_for_selector("#k-dr-zweck")
+            pg.click("#k-dr-zweck"); pg.click("[data-anw=kreativ]"); pg.click(".k-zeig")
+            pg.wait_for_function("!document.querySelector('#k-sheet').classList.contains('open')")
+            first = pg.locator("#k-empf .k-top li").first
+            self.assertIn("gemma2:2b", first.inner_text()); self.assertIn("EQ-Bench 90", first.inner_text())
+            self.assertIn("by suitability", pg.locator("#k-empf .k-eh").inner_text().lower())
+            pg.click("#k-dr-filter"); pg.select_option("#k-filt", "offen"); pg.click(".k-zeig")
+            self.assertIn("UGI 8/10: open", pg.locator("#k-empf").inner_text())
+        finally:
+            srv.stop()
+        pg = self.page()   # ohne Datei: kein Fehler, Empfehlung wie vorher
+        self.drawer(pg, "zweck"); pg.click("[data-anw=kreativ]"); pg.click(".k-zeig")
+        self.assertNotIn("EQ-Bench", pg.locator("#k-empf").inner_text())
 
     def test_status_line_sits_below_the_provider_lists(self):
         pg = self.page()

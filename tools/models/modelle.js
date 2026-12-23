@@ -5,6 +5,7 @@ import { HeinzProviders as PV } from '/lib/providers.js';
 import { blatt, katalog, marken, preisText } from '/tools/models/blatt.js';
 import { orFelder, rohText, loraInfo, bildModelle } from '/lib/shared/modellquelle.js';
 import { alleMeine, setzeMeine, modellKey } from '/lib/shared/modellnotizen.js';
+import { ladeAnreicherung, finde, zensur as zensurVon, eignung as eignungVon } from '/lib/shared/anreicherung.js';
 
 const D = {
     en: { sub: 'models', grpOff: 'Offline (on this device)', grpOn: 'Online', cmp: 'Compare X vs Y', pickModel: 'Choose a model', engine: 'Engine', model: 'Model', rIn: 'Takes', rOut: 'Gives', rCall: 'Call', rThink: 'Rule', rPrice: 'Price', rReroute: 'Reroute', rRetire: 'Retirement', rEngine: 'Engine', rRule: 'Rule', none_: '–', intro: 'One sheet per model: what it takes and gives, which settings work, price, and what is known about it. Everything is read from the app’s data; online lists only load with “Allow online” and a key.',
@@ -22,7 +23,7 @@ const D = {
           reroute_: 'From {d} requests go to {to} and are billed at its rates.', retire_: 'Shutdown {d}, replacement {to}.',
           merken: 'Remember', gemerkt: 'Remembered', noteN: 'Rating (1–5)',
           fPrice: 'Price & protection', fCheap: 'Cheap / free', fPriv: 'Privacy', fOpenF: 'Content filter: open', fCount: 'Show {n} models', fCount1: 'Show 1 model', fClose: 'Close',
-          cfLab: 'Content filter', cfOffen: 'open', cfStreng: 'strict', cfUnb: 'unknown', cfLokal: 'On the device there is no provider filter; the model can still refuse by itself.', cfNote: 'Per provider, as stated in the data of the Model Compass.',
+          cfLab: 'Content filter', cfOffen: 'open', cfModerat: 'moderate', cfAnbieter: 'provider', cfStreng: 'strict', cfUnb: 'unknown', cfLokal: 'On the device there is no provider filter; the model can still refuse by itself.', cfNote: 'Per provider, as stated in the data of the Model Compass.',
           tPrice: 'Price', tPriv: 'Privacy & region', tCaps: 'Abilities & context', free: 'free', lokalTag: 'local', noStore: 'no storage', stufeUnb: 'level unknown', perImg: 'image', ctxK: 'Context {n}', tok: 'tokens',
           sApi: 'Settings & API details', infoI: 'Info', mineHead: 'My notes', regionUnb: 'region unknown',
           fBtn: 'Filter', fArt: 'Kind', fOrt: 'Where it runs', fKann: 'Can do', fAlle: 'All', fText: 'Text', fBild: 'Images', fOff: 'Offline', fOn: 'Online', fLora: 'LoRA', fThink: 'Thinks', fImgIn: 'Reads images', fReset: 'Reset filters',
@@ -52,7 +53,7 @@ const D = {
           reroute_: 'Ab {d} gehen Anfragen an {to} und werden zu dessen Preisen abgerechnet.', retire_: 'Abschaltung {d}, Ersatz {to}.',
           merken: 'Merken', gemerkt: 'Gemerkt', noteN: 'Bewertung (1–5)',
           fPrice: 'Preis & Schutz', fCheap: 'Günstig / Kostenlos', fPriv: 'Datenschutz', fOpenF: 'Inhaltsfilter offen', fCount: '{n} Modelle zeigen', fCount1: '1 Modell zeigen', fClose: 'Schließen',
-          cfLab: 'Inhaltsfilter', cfOffen: 'offen', cfStreng: 'streng', cfUnb: 'unbekannt', cfLokal: 'Auf dem Gerät gibt es keinen Anbieterfilter; das Modell kann trotzdem selbst ablehnen.', cfNote: 'Je Anbieter, laut Angabe in den Daten des Modellkompass.',
+          cfLab: 'Inhaltsfilter', cfOffen: 'offen', cfModerat: 'moderat', cfAnbieter: 'Anbieter', cfStreng: 'streng', cfUnb: 'unbekannt', cfLokal: 'Auf dem Gerät gibt es keinen Anbieterfilter; das Modell kann trotzdem selbst ablehnen.', cfNote: 'Je Anbieter, laut Angabe in den Daten des Modellkompass.',
           tPrice: 'Preis', tPriv: 'Datenschutz & Region', tCaps: 'Fähigkeiten & Kontext', free: 'kostenlos', lokalTag: 'lokal', noStore: 'Keine Speicherung', stufeUnb: 'Stufe unbekannt', perImg: 'Bild', ctxK: 'Kontext {n}', tok: 'Token',
           sApi: 'Regler & API-Details', infoI: 'Info', mineHead: 'Meine Notizen', regionUnb: 'Region unbekannt',
           fBtn: 'Filter', fArt: 'Art', fOrt: 'Wo es läuft', fKann: 'Kann', fAlle: 'Alle', fText: 'Text', fBild: 'Bilder', fOff: 'Offline', fOn: 'Online', fLora: 'LoRA', fThink: 'Denkt', fImgIn: 'Liest Bilder', fReset: 'Filter zurücksetzen',
@@ -93,7 +94,7 @@ function meineHtml(b, eng) {
         + '<div class="m-src">' + esc(t('mStore')) + '</div>';
 }
 const slot = { a: { eng: 'ollama', model: '', liste: null, hinweis: '' }, b: { eng: 'ollama', model: '', liste: null, hinweis: '' } };
-let daten = null, kd = null, vergleich = false;
+let daten = null, kd = null, enr = null, vergleich = false;
 const cache = {};
 // Filter (nur diese Seite, dieses Gerät): Art, Ort, Fähigkeiten
 const FK = 'heinz_models_filter';
@@ -229,6 +230,17 @@ function engInfo(eng) {
     const filter = lokal ? 'offen' : v && v.inhaltsfilter === 'ja' ? 'streng' : v && v.inhaltsfilter === 'nein' ? 'offen' : 'unbekannt';
     return { lokal, stufe, filter, region: (v && v.region) || '', zdr: v ? v.zdr : (lokal ? 'ja' : 'unbekannt') };
 }
+// Inhaltsfilter eines Modells: Fremdquelle (UGI, in der Anreicherung) vor der Angabe des Anbieters
+function zensurFuer(eng, id) {
+    const z = zensurVon(finde(enr, id)), e = engInfo(eng);
+    return z ? { wert: z.wert, quelle: z.quelle + (z.w10 !== null ? ' ' + z.w10 + '/10' : '') } : { wert: e.filter === 'offen' ? 'offen' : e.filter === 'streng' ? 'streng' : 'unbekannt', quelle: e.lokal ? '' : (e.filter === 'unbekannt' ? '' : t('cfAnbieter')) };
+}
+const ZT = { offen: 'cfOffen', moderat: 'cfModerat', streng: 'cfStreng', unbekannt: 'cfUnb' };
+function eignungsTags(b) {
+    const x = finde(enr, b.model), anw = (kd && kd.anwendungen) || [];
+    return anw.map((a) => ({ a, e: eignungVon(x, a.id) })).filter((r) => r.e && r.e.score >= 70).sort((p, q) => q.e.score - p.e.score).slice(0, 3)
+        .map((r) => '<span class="m-tag m-tag-g">' + esc(Heinz.pick(r.a.label) + ' · ' + r.e.quelle + ' ' + Math.round(r.e.score)) + '</span>').join('');
+}
 function preisInfo(b, eng, id) {
     const lokal = engInfo(eng).lokal;
     if (lokal) return { cls: 'ok', text: t('free') + ' · ' + t('lokalTag'), gunstig: true };
@@ -244,8 +256,8 @@ function ctxKurz(n) { n = Number(n); if (!n) return ''; if (n >= 1e6) return (Ma
 const MARKE_TXT = (m) => t(m === 'excluded' ? 'excludedTag' : m === 'lora' ? 'fLora' : m);
 function steckbrief(b, eng) {
     const e = engInfo(eng), pi = preisInfo(b, eng, b.model);
-    const cfCls = { offen: 'ok', streng: 'bad', unbekannt: 'unk' }[e.filter];
-    const cf = '<span class="m-sb-v ' + cfCls + '">' + esc(t({ offen: 'cfOffen', streng: 'cfStreng', unbekannt: 'cfUnb' }[e.filter])) + '</span>' + (e.lokal ? '<span class="m-src">' + esc(t('cfLokal')) + '</span>' : '');
+    const zf = zensurFuer(eng, b.model), cfCls = { offen: 'ok', moderat: '', streng: 'bad', unbekannt: 'unk' }[zf.wert];
+    const cf = '<span class="m-sb-v ' + cfCls + '">' + esc(t(ZT[zf.wert]) + (zf.quelle ? ' · ' + zf.quelle : '')) + '</span>' + (e.lokal && zf.wert === 'offen' ? '<span class="m-src">' + esc(t('cfLokal')) + '</span>' : '');
     const stufeTxt = e.stufe === null ? t('stufeUnb') : (kd && kd.stufen && kd.stufen[String(e.stufe)] ? Heinz.pick(kd.stufen[String(e.stufe)]) : String(e.stufe));
     const pcls = e.stufe === null ? 'unk' : e.stufe <= 1 ? 'ok' : e.stufe >= 3 ? 'bad' : '';
     const priv = '<span class="m-sb-v ' + pcls + '">' + esc(stufeTxt) + '</span><span class="m-src">' + esc(e.region || (e.lokal ? t('lokalTag') : t('regionUnb'))) + '</span>' + (e.zdr === 'ja' ? '<span class="m-tag m-tag-ok">' + esc(t('noStore')) + '</span>' : '');
@@ -253,7 +265,7 @@ function steckbrief(b, eng) {
     const ms = (b.bild ? b.marken : marken(b)).slice(), bad = { excluded: 1, retire: 1 };
     if (!b.bild && b.denkenListe && ms.indexOf('think') < 0) ms.push('think');
     const tags = ms.map((m) => '<span class="m-tag ' + (bad[m] ? 'm-tag-w' : 'm-tag-g') + '">' + esc(MARKE_TXT(m)) + '</span>').join('')
-        + (ctx ? '<span class="m-tag">' + esc(t('ctxK', { n: ctxKurz(ctx) + ' ' + t('tok') })) + '</span>' : '');
+        + eignungsTags(b) + (ctx ? '<span class="m-tag">' + esc(t('ctxK', { n: ctxKurz(ctx) + ' ' + t('tok') })) + '</span>' : '');
     const cell = (lab, body, a) => '<div class="m-sb-c m-a-' + a + '"><small>' + esc(t(lab)) + '</small>' + body + '</div>';
     return '<div class="m-sb">' + cell('cfLab', cf, 'cf') + cell('tPrice', '<span class="m-sb-v ' + pi.cls + '">' + esc(pi.text) + '</span>', 'pr') + cell('tPriv', priv, 'dp') + cell('tCaps', tags || '<span class="m-src">–</span>', 'ca') + '</div>';
 }
@@ -312,7 +324,7 @@ function engineListe() {
     if (filt.ort === 'online') l = l.filter((x) => x.grp !== 'off');
     if (filt.kann.indexOf('lora') >= 0) l = l.filter((x) => x.grp === 'img');
     if (filt.kann.indexOf('privat') >= 0) l = l.filter((x) => { const i = engInfo(x.p.id); return i.stufe !== null && i.stufe <= 2; });   // Stufe 0 bis 2: kein Training mit Eingaben
-    if (filt.kann.indexOf('offen') >= 0) l = l.filter((x) => engInfo(x.p.id).filter === 'offen');
+    if (filt.kann.indexOf('offen') >= 0) l = l.filter((x) => engInfo(x.p.id).filter !== 'streng');
     return l;
 }
 const markenCache = {};
@@ -328,15 +340,19 @@ function markenVon(eng, id) {
 }
 const KANN = ['lora', 'think', 'imgIn'];
 function sichtbar(sl) {
-    const ids = sl.liste || [], k = filt.kann, caps = k.filter((x) => KANN.indexOf(x) >= 0), guenstig = k.indexOf('cheap') >= 0;
+    let ids = sl.liste || [];
+    const k = filt.kann, caps = k.filter((x) => KANN.indexOf(x) >= 0), guenstig = k.indexOf('cheap') >= 0;
+    const nurOffen = k.indexOf('offen') >= 0;
     if (istBildAnbieter(sl.eng)) {
         if (k.indexOf('think') >= 0 || k.indexOf('imgIn') >= 0) return [];
-        let r = ids;
+        let r = nurOffen ? ids.filter((id) => zensurFuer(sl.eng, id).wert === 'offen') : ids;
         if (k.indexOf('lora') >= 0) r = r.filter((id) => { const w = loraInfo(prov(sl.eng), id, (bildDet[sl.eng] || {})[id]).wert; return w === 'ja' || w === 'wahrscheinlich'; });
         if (guenstig) r = r.filter((id) => preisInfo({ bild: true }, sl.eng, id).gunstig);
         return r;
     }
     if (k.indexOf('lora') >= 0) return [];
+    if (nurOffen) ids = ids.filter((id) => zensurFuer(sl.eng, id).wert === 'offen');
+    if (nurOffen && !caps.length && !guenstig && filt.art === 'alle') return ids;
     if (filt.art === 'alle' && !caps.length && !guenstig) return ids;
     if (!daten) return ids;
     return ids.filter((id) => {
@@ -487,6 +503,7 @@ async function start() {
     // Bereichsfarben: die Personenfarben des Katalogs (lib/data/modes.json, Anzeige in tools/design); hier nur gelesen und als --p-<name> gesetzt
     try { const r = await fetch('/lib/data/modes.json'); const m = r.ok ? await r.json() : null; Object.keys((m && m.presets) || {}).forEach((n) => document.documentElement.style.setProperty('--p-' + n, m.presets[n].color)); } catch (e) { /* ohne Datei: Bereiche bleiben grau */ }
     try { const r = await fetch('/lib/capabilities.json'); daten = r.ok ? await r.json() : null; } catch (e) { daten = null; }
+    try { enr = await ladeAnreicherung(); } catch (e) { enr = null; }   // Fremdquellen (UGI, EQ-Bench …); ohne Datei bleibt alles wie vorher
     try { const r = await fetch('/tools/modellkompass/daten.json'); kd = r.ok ? await r.json() : null; } catch (e) { kd = null; }   // nur lesen: Erklärtexte und Anbieterangaben pflegt der Modellkompass
     $('fbtn').addEventListener('click', () => { filtOffen = true; zeichneFilterSheet(); Heinz.sheetOpen('m-fsheet'); zeichneFilter(); });
     $('m-fsheet').addEventListener('click', (e) => {

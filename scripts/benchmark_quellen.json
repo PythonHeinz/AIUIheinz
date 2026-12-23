@@ -1,0 +1,8 @@
+{
+  "hinweis": "Adressen der Quellen. Leer = nicht abgerufen (dann --datei quelle=pfad). Nur openrouter hat ein dokumentiertes Format; ugi ist nach dem CSV-Aufbau des Leaderboards gebaut, EQ-Bench und Ranglisten sind nicht gegen die echte Quelle geprüft.",
+  "openrouter": { "url": "https://openrouter.ai/api/v1/models" },
+  "ugi": { "url": "https://huggingface.co/spaces/DontPlanToEnd/UGI-Leaderboard/resolve/main/ugi-leaderboard-data.csv" },
+  "eq_kreativ": { "url": "" },
+  "eq_rollen": { "url": "" },
+  "rangliste": { "url": "" }
+}

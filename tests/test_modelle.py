@@ -68,6 +68,19 @@ class ModelsPageTests(unittest.TestCase):
         self.assertEqual(pg.locator("#eng-a optgroup").count(), 3)   # offline, online, image providers
         pg.close()
 
+    def test_enrichment_shows_derived_content_filter_and_best_uses_in_the_fact_sheet(self):
+        enr = {"version": 1, "modelle": {"gpt-oss-20b": {"zensur": {"wert": "moderat", "quelle": "UGI", "w10": 5},
+               "eignung": {"rollenspiel": {"score": 82, "quelle": "EQ-Bench"}, "code": {"score": 40, "quelle": "EQ-Bench"}}}}}
+        pg = self.br.new_page(viewport={"width": 426, "height": 803}); self.addCleanup(pg.close)
+        pg.route("**/localhost:11434/**", lambda r: r.fulfill(status=200, content_type="application/json", body=OLLAMA_TAGS))
+        pg.route("**/api/anreicherung", lambda r: r.fulfill(status=200, content_type="application/json", body=json.dumps(enr)))
+        pg.goto(self.srv.base + "/tools/models/index.html")
+        pg.wait_for_selector("#sheet .m-tile")
+        txt = pg.locator("#sheet").inner_text()
+        self.assertIn("UGI 5/10", txt)
+        self.assertIn("EQ-Bench 82", txt)
+        self.assertNotIn("EQ-Bench 40", txt)   # nur gute Eignung (ab 70) wird genannt
+
     def test_choose_another_model_and_compare(self):
         pg = self.page()
         pg.wait_for_selector("#sheet .m-tile")
