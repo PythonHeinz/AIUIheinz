@@ -48,7 +48,8 @@ main[data-sicht="w"] { --k-akz: var(--green); }
 @media (prefers-color-scheme: light) { :root[data-theme="auto"] { --k-fill: var(--card); } }
 #app-header header { background: var(--bg); }
 .lang-btn { background: var(--bg); border: 1px solid var(--line); }
-.lang-btn span.active { background: transparent; color: var(--pri); box-shadow: 0 0 0 1px var(--pri), 0 0 10px var(--k-glow); }
+.lang-btn { padding: 3px; overflow: visible; }
+.lang-btn span.active { background: color-mix(in srgb, var(--pri) 16%, transparent); color: var(--pri); font-weight: 700; box-shadow: 0 0 0 1px var(--pri), inset 0 0 0 1px var(--pri), 0 0 12px var(--k-glow); position: relative; z-index: 1; }
 /* Register: Reiter sitzen auf dem Hauptrahmen, der aktive Reiter ist mit ihm verbunden */
 .k-tabs { display: flex; gap: 6px; padding: 0 10px; margin: 6px 0 0; position: relative; z-index: 1; }
 .k-tabs button { flex: 1; min-height: 40px; margin-bottom: -1px; border: 1px solid var(--line); border-bottom-color: var(--line); border-radius: 14px 14px 0 0; background: var(--bg); color: var(--sub); font: inherit; font-size: .86rem; cursor: pointer; }
@@ -121,7 +122,7 @@ textarea.k-in { margin-top: 6px; resize: vertical; }
 .k-sheet { background: var(--bg); border-color: var(--line); --k-glow: color-mix(in srgb, var(--pri) 45%, transparent); }
 .k-sheet .bs-h h3 { color: var(--txt); }
 .k-sheet .k-x { font-size: 1.5rem; line-height: 1; color: var(--sub); }
-.k-sheet .bs-b { padding-bottom: 28px; }
+.k-sheet .bs-b { padding-bottom: 48px; }
 .k-sheet .k-grid, .k-sheet .k-chips { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .k-sheet .k-grid .pill, .k-sheet .k-chips .pill { display: flex; align-items: center; justify-content: flex-start; width: 100%; min-width: 0; min-height: 42px; height: auto; padding: 6px 12px; text-align: left; line-height: 1.2; font-size: .82rem; background: var(--bg); border-color: var(--line); color: var(--sub); box-shadow: none; overflow-wrap: anywhere; }
 .k-sheet .pill.acc { background: color-mix(in srgb, var(--pri) 12%, transparent); border-color: var(--pri); color: var(--pri); box-shadow: 0 0 8px var(--k-glow); font-weight: 600; }
@@ -172,3 +173,9 @@ textarea.k-in { margin-top: 6px; resize: vertical; }
 /* Quellen in der Empfehlung: kurze Marken (Eigene Bewertung, Eigener Test, EQ-Bench 82, UGI: offen) */
 .k-top .k-quellen { grid-column: 2 / 4; display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
 .k-q { font-style: normal; font-size: .7rem; padding: 1px 8px; border-radius: 99px; border: 1px solid var(--line); color: var(--sub); }
+
+.k-presets { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 4px; }
+.k-presets .k-pre { min-height: 42px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--txt); font: inherit; font-size: .84rem; cursor: pointer; }
+.k-presets .k-pre:active { border-color: var(--pri); color: var(--pri); }
+.k-nm a.k-go { color: inherit; text-decoration: none; min-width: 0; }
+.k-go-p { display: inline-block; margin: 8px 0 4px; text-decoration: none; color: var(--pri); border-color: var(--pri); }

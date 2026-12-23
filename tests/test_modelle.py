@@ -81,6 +81,30 @@ class ModelsPageTests(unittest.TestCase):
         self.assertIn("EQ-Bench 82", txt)
         self.assertNotIn("EQ-Bench 40", txt)   # nur gute Eignung (ab 70) wird genannt
 
+    def test_jump_from_the_compass_opens_the_fact_sheet_of_that_model(self):
+        pg = self.br.new_page(viewport={"width": 426, "height": 803}); self.addCleanup(pg.close)
+        pg.route("**/localhost:11434/**", lambda r: r.fulfill(status=200, content_type="application/json", body=OLLAMA_TAGS))
+        pg.goto(self.srv.base + "/tools/models/index.html?e=ollama&m=qwen2.5%3A3b")
+        pg.wait_for_selector("#sheet .m-tile")
+        self.assertIn("qwen2.5:3b", pg.locator(".m-name b").first.inner_text())
+
+    def test_quick_test_sends_the_prompt_shows_answer_and_time_and_keeps_a_measurement(self):
+        pg = self.page(); pg.wait_for_selector("#sheet .m-tile")
+        sent = []
+        def chat(r):
+            sent.append(r.request.post_data or "")
+            r.fulfill(status=200, content_type="application/json", body=json.dumps({"model": "x", "message": {"role": "assistant", "content": "Paris."}, "done": True, "eval_count": 3}))
+        pg.route("**/localhost:11434/api/chat", chat)
+        pg.fill("#m-probe-in", "Sag Hallo")
+        pg.click("#m-probe-go"); pg.wait_for_selector(".m-answer")
+        self.assertIn("Paris.", pg.locator(".m-answer").inner_text())
+        self.assertRegex(pg.locator(".m-probe").inner_text(), r"\d+\.\d s")
+        self.assertTrue(any("Sag Hallo" in x for x in sent))
+        pg.click("#m-probe-keep")
+        self.assertIn("Quick test", pg.locator("#sheet").inner_text())
+        pg.reload(); pg.wait_for_selector("#m-probe-in")
+        self.assertEqual(pg.input_value("#m-probe-in"), "Sag Hallo")
+
     def test_choose_another_model_and_compare(self):
         pg = self.page()
         pg.wait_for_selector("#sheet .m-tile")
@@ -254,6 +278,8 @@ class ModelsImagePageTests(unittest.TestCase):
         self.assertIn("What to draw", pg.locator("#sheet").text_content()); self.assertIn("1024*1024", t)   # Beschreibung steht hinter dem i; self.assertIn("$0.040", t)
         pg.select_option("#mod-a", "acme/with-lora")
         self.assertRegex(pg.locator("#sheet").inner_text().lower(), r"lora\s*\n?\s*yes")
+        self.assertIn("Accepted schema fields", pg.locator("#sheet").text_content())
+        self.assertEqual(pg.locator(".m-fld").all_inner_texts(), ["prompt", "loras"])   # nur informativ: Namen der Felder aus dem Schema
 
     def test_filter_drawer_is_grouped_and_lora_filter_narrows_the_list(self):
         pg = self.page(online=True)

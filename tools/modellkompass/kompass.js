@@ -20,7 +20,7 @@ const D = {
         empf: 'Recommendation', empfN: '{n} suggestions', empfNone: 'Suggestions by features', empfKeineAufgabe: 'Choose a purpose to get suggestions.', empfKeineDaten: 'No reliable ranking: there is no hand-checked entry for this purpose. These models fit your filters by their data; the order is only by price (at most 2 per provider), not by quality.',
         warumGeprueft: 'checked list: {a} – {q} ({d})', entwurf: 'draft, to be checked', warumLokal: 'runs on this device, no cost', warumPreis: 'price {i} / {o} USD per M tokens ({h})', warumNote: 'your note: {n} of 5', sortiert: 'fits your filters, by price only', mehrN: 'Show more ({n})', waehle: 'Choose a purpose above. The lists are closed; tap a provider to open it.',
         ja: 'yes', nein: 'no', unbekannt: 'unknown', ctx: 'Context', preis: 'Price', priv: 'Privacy', reg: 'Region', zdr_: 'No data retention', cf: 'Content filter', her: 'Origin', open: 'unknown for: {k}',
-        merken: 'Remember', gemerkt: 'Remembered', note: 'My note', noteN: 'Rating (1–5)', ablauf: 'being retired', lokalTag: 'local', einst: 'What you can set', einstSub: 'Every value of the request for this model. State and origin come from the data of the app.', bildNote: 'Image models: set values on the dashboard page “Images”; the request JSON there shows everything that is sent.', keinModell: 'Open a model to see what you can set.',
+        zumSteck: 'Open fact sheet', gPreset: 'Quick profiles', pre_figur: 'Character (uncensored)', pre_selfie: 'Selfie + LoRA', pre_privat: 'Private / ZDR', pre_alltag: 'Everyday, cheap', merken: 'Remember', gemerkt: 'Remembered', note: 'My note', noteN: 'Rating (1–5)', ablauf: 'being retired', lokalTag: 'local', einst: 'What you can set', einstSub: 'Every value of the request for this model. State and origin come from the data of the app.', bildNote: 'Image models: set values on the dashboard page “Images”; the request JSON there shows everything that is sent.', keinModell: 'Open a model to see what you can set.',
         kann: 'you', app: 'app', wer: 'Who sets it', wirkung: 'Effect', range: 'Range', rjTitle: 'Request JSON of this engine', rjSub: 'The top-level keys of the request. “you” can be changed freely, “app” is built by the app, but can be overridden in the request JSON.',
         wTitle: 'Values explained', wIntro: 'What each value of the request means and how the app treats it. Open a model in the compass to see the state for exactly that model.', wLegend: 'States', wParams: 'Parameters', wRj: 'Request JSON (dashboard)', wFormats: 'Fields by interface', wCats: 'Privacy stages' },
     de: { sub: 'modellkompass', tabK: 'Kompass', refresh: 'Listen aktualisieren', stZ: 'Stand', errN: 'Fehler: {n}', alle: 'Alle', filterBtn: 'Filter', tabW: 'Werte erklärt', search: 'Nach Namen suchen', more: 'Mehr Filter', less: 'Weniger Filter', loadOn: 'Online-Listen laden', loading: 'Lade …',
@@ -32,7 +32,7 @@ const D = {
         empf: 'Empfehlung', empfN: '{n} Vorschläge', empfNone: 'Vorschläge nach Merkmalen', empfKeineAufgabe: 'Wähle einen Zweck, dann gibt es Vorschläge.', empfKeineDaten: 'Keine belastbare Rangfolge: Für diesen Zweck gibt es keinen von Hand geprüften Eintrag. Diese Modelle passen laut Daten zu deinen Filtern; die Reihenfolge ist nur nach Preis (höchstens 2 je Vermittler), nicht nach Güte.',
         warumGeprueft: 'geprüfte Liste: {a} – {q} ({d})', entwurf: 'Entwurf, noch zu prüfen', warumLokal: 'läuft auf diesem Gerät, ohne Kosten', warumPreis: 'Preis {i} / {o} USD je Mio. Token ({h})', warumNote: 'deine Note: {n} von 5', sortiert: 'passt zu deinen Filtern, nur nach Preis', mehrN: 'Mehr anzeigen ({n})', waehle: 'Wähle oben einen Zweck. Die Listen sind zu; tippe einen Vermittler an, um ihn zu öffnen.',
         ja: 'ja', nein: 'nein', unbekannt: 'unbekannt', ctx: 'Kontext', preis: 'Preis', priv: 'Datenschutz', reg: 'Region', zdr_: 'Keine Speicherung', cf: 'Inhaltsfilter', her: 'Herkunft', open: 'unbekannt bei: {k}',
-        merken: 'Merken', gemerkt: 'Gemerkt', note: 'Meine Notiz', noteN: 'Bewertung (1–5)', ablauf: 'läuft aus', lokalTag: 'lokal', einst: 'Was du einstellen kannst', einstSub: 'Jeder Wert der Anfrage für dieses Modell. Zustand und Herkunft stammen aus den Daten der App.', bildNote: 'Bildmodelle: Werte stellst du im Dashboard auf der Seite „Bilder“ ein; das Request-JSON dort zeigt alles, was gesendet wird.', keinModell: 'Öffne ein Modell, um zu sehen, was du einstellen kannst.',
+        zumSteck: 'Steckbrief öffnen', gPreset: 'Schnellprofile', pre_figur: 'Figur (unzensiert)', pre_selfie: 'Selfie + LoRA', pre_privat: 'Privat / ZDR', pre_alltag: 'Alltag günstig', merken: 'Merken', gemerkt: 'Gemerkt', note: 'Meine Notiz', noteN: 'Bewertung (1–5)', ablauf: 'läuft aus', lokalTag: 'lokal', einst: 'Was du einstellen kannst', einstSub: 'Jeder Wert der Anfrage für dieses Modell. Zustand und Herkunft stammen aus den Daten der App.', bildNote: 'Bildmodelle: Werte stellst du im Dashboard auf der Seite „Bilder“ ein; das Request-JSON dort zeigt alles, was gesendet wird.', keinModell: 'Öffne ein Modell, um zu sehen, was du einstellen kannst.',
         kann: 'du', app: 'App', wer: 'Wer setzt es', wirkung: 'Wirkung', range: 'Bereich', rjTitle: 'Request-JSON dieser Engine', rjSub: 'Die Schlüssel der obersten Ebene der Anfrage. „du“ kannst du frei ändern, „App“ baut die App, lässt sich aber im Request-JSON überschreiben.',
         wTitle: 'Werte erklärt', wIntro: 'Was jeder Wert der Anfrage bedeutet und wie die App damit umgeht. Öffne im Kompass ein Modell, um den Zustand genau für dieses Modell zu sehen.', wLegend: 'Zustände', wParams: 'Parameter', wRj: 'Request-JSON (Dashboard)', wFormats: 'Felder je Schnittstelle', wCats: 'Datenschutzstufen' },
 };
@@ -147,13 +147,22 @@ function filterHtml() {
     return h;
 }
 // Inhalt der Bottom-Sheets „Zweck“, „Filter“ und „Info“ (Empfehlung); Fuß mit Live-Trefferzahl und Zurücksetzen
+// Schnellprofile: setzen eine Filterkombination mit einem Tipp (ersetzt die bisherigen Filter, behält nur die Suche)
+const PRESETS = {
+    figur: { anwendungen: ['rollenspiel'], inhaltsfilter: 'offen' },
+    selfie: { anwendungen: ['bild_erzeugen'], lora: true },
+    privat: { region: 'eu', zdr: true },
+    alltag: { anwendungen: ['alltag'], gratis: true } };
+function presetsHtml() {
+    return '<div class="k-lab">' + esc(t('gPreset')) + '</div><div class="k-presets">' + ['figur', 'selfie', 'privat', 'alltag'].map((k) => '<button type="button" class="pill k-pre" data-preset="' + k + '">' + esc(t('pre_' + k)) + '</button>').join('') + '</div>';
+}
 function sheetHtml(nTreffer) {
     const f = filter;
     const titel = { zweck: t('fAnw'), filter: t('filterBtn'), info: t('empf') }[sheetArt];
     let b = '';
     if (sheetArt === 'zweck') b = '<div class="k-grid">' + kd.anwendungen.map((a) => chip(f.anwendungen.indexOf(a.id) >= 0, 'data-anw="' + a.id + '"', pick(a.label))).join('') + '</div>';
     else if (sheetArt === 'filter') {
-        b = '<div class="k-lab">' + esc(t('gFach')) + '</div><div class="k-chips">' + kd.fachgebiete.map((g) => chip(f.fach === g.id, 'data-fach="' + g.id + '"', pick(g.label))).join('') + '</div>'
+        b = presetsHtml() + '<div class="k-lab">' + esc(t('gFach')) + '</div><div class="k-chips">' + kd.fachgebiete.map((g) => chip(f.fach === g.id, 'data-fach="' + g.id + '"', pick(g.label))).join('') + '</div>'
             + '<div class="k-lab">' + esc(t('gHer')) + '</div><div class="k-chips">' + chip(f.herkunft === 'lokal', 'data-her="lokal"', t('lokal')) + chip(f.herkunft === 'cloud', 'data-her="cloud"', t('cloud')) + chip(f.region === 'eu', 'data-reg="eu"', t('eu')) + chip(f.zdr, 'data-bool="zdr"', t('zdr')) + '</div>'
             + '<div class="k-row"><label for="k-stufe">' + esc(t('stufe')) + '</label><select class="sel" id="k-stufe"><option value="">–</option>' + [0, 1, 2, 3, 4].map((x) => '<option value="' + x + '"' + (f.stufeMax === x ? ' selected' : '') + '>' + x + '</option>').join('') + '</select></div>'
             + '<div class="k-row"><label for="k-filt">' + esc(t('filt')) + '</label><select class="sel" id="k-filt"><option value="">–</option><option value="ja"' + (f.inhaltsfilter === 'ja' ? ' selected' : '') + '>' + esc(t('filtJa')) + '</option><option value="nein"' + (f.inhaltsfilter === 'nein' ? ' selected' : '') + '>' + esc(t('filtNein')) + '</option><option value="offen"' + (f.inhaltsfilter === 'offen' ? ' selected' : '') + '>' + esc(t('filtOffen')) + '</option></select></div>'
@@ -210,7 +219,7 @@ function zeileHtml(tr) {
     if (tr.offen.length) h += '<small class="k-offen">' + esc(t('open', { k: tr.offen.map((x) => x.split(':').pop()).filter((x, i, a) => a.indexOf(x) === i).join(', ') })) + '</small>';
     if (isOpen) {
         h += '<div class="k-body">' + eckdaten(e);
-        h += '<div class="k-mine"><button type="button" class="pill' + (m.gemerkt ? ' acc' : '') + '" data-merk="' + esc(k) + '">' + esc(t(m.gemerkt ? 'gemerkt' : 'merken')) + '</button>'
+        h += '<a class="pill k-go-p" href="' + esc(modelleLink(e.v, e.id)) + '">' + esc(t('zumSteck')) + ' ↗</a><div class="k-mine"><button type="button" class="pill' + (m.gemerkt ? ' acc' : '') + '" data-merk="' + esc(k) + '">' + esc(t(m.gemerkt ? 'gemerkt' : 'merken')) + '</button>'
             + '<label>' + esc(t('noteN')) + '<select class="sel" data-note="' + esc(k) + '"><option value="">–</option>' + [1, 2, 3, 4, 5].map((n) => '<option value="' + n + '"' + (m.note === n ? ' selected' : '') + '>' + n + '</option>').join('') + '</select></label>'
             + '<textarea class="k-in" data-text="' + esc(k) + '" rows="2" placeholder="' + esc(t('note')) + '">' + esc(m.text || '') + '</textarea></div>';
         h += einstellHtml(e) + '</div>';
@@ -254,10 +263,11 @@ function krit(i) {
     return t({ preis: 'nachPreis', note: 'nachNote', eignung: 'nachEignung', zensur: 'nachEignung', ctx: 'nachEignung', lokal: 'nachLokal', geprueft: 'nachGeprueft', fach: 'nachFach' }[k] || 'nachPreis');
 }
 // eine Zeile: Nummer (per CSS), Name, Vermittler als Badge; Gründe nur, wenn sie mehr sagen als „nach Preis“ (geprüfte Liste, Fachmodell)
+const modelleLink = (v, id) => '../models/index.html?e=' + encodeURIComponent(v) + '&m=' + encodeURIComponent(id);
 function empfZeile(i) {
     const bes = i.warum.filter((w) => w.k === 'fach'), kq = i.warum.map(kurzQuelle).filter(Boolean);
     const gm = !!(meine[modellKey(i.e.v, i.e.id)] || {}).gemerkt;
-    return '<li><span class="k-nm"><b>' + esc(i.e.id.replace(/^models\//, '')) + '</b><em class="k-vb">' + esc(nameVon(i.e.v)) + '</em></span>'
+    return '<li><span class="k-nm"><a class="k-go" href="' + esc(modelleLink(i.e.v, i.e.id)) + '"><b>' + esc(i.e.id.replace(/^models\//, '')) + '</b></a><em class="k-vb">' + esc(nameVon(i.e.v)) + '</em></span>'
         + '<button type="button" class="k-star' + (gm ? ' on' : '') + '" data-merk="' + esc(i.e.v + '|' + i.e.id) + '" aria-pressed="' + gm + '" aria-label="' + esc(t(gm ? 'gemerkt' : 'merken')) + '">' + (gm ? '★' : '☆') + '</button>' + (kq.length ? '<small class="k-quellen">' + kq.map((x) => '<i class="k-q">' + esc(x) + '</i>').join('') + '</small>' : '') + bes.map((w) => '<small>' + esc(warumText(w)) + '</small>').join('') + '</li>';
 }
 function empfHtml(r) {
@@ -331,6 +341,7 @@ async function start() {
         if ((el = q('[data-ans]'))) { ansicht = el.getAttribute('data-ans'); zeichne(); return; }
         if ((el = q('[data-anw]'))) { const a = el.getAttribute('data-anw'), i = filter.anwendungen.indexOf(a); if (i >= 0) filter.anwendungen.splice(i, 1); else filter.anwendungen.push(a); setzeFilter(); return; }
         if ((el = q('[data-fach]'))) { const v = el.getAttribute('data-fach'); filter.fach = filter.fach === v ? '' : v; setzeFilter(); return; }
+        if ((el = q('[data-preset]'))) { filter = Object.assign(FILTER_LEER(), { suche: filter.suche }, PRESETS[el.getAttribute('data-preset')]); setzeFilter(); return; }
         if ((el = q('[data-her]'))) { const v = el.getAttribute('data-her'); filter.herkunft = filter.herkunft === v ? '' : v; setzeFilter(); return; }
         if ((el = q('[data-reg]'))) { filter.region = filter.region === 'eu' ? '' : 'eu'; setzeFilter(); return; }
         if ((el = q('[data-bool]'))) { const k = el.getAttribute('data-bool'); filter[k] = !filter[k]; setzeFilter(); return; }

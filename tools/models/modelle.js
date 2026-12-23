@@ -34,7 +34,7 @@ const D = {
           listFest: 'Fixed list of the app. With a key and “Allow online” the provider list is added.', listLive: 'Provider list: {n} image models (of {m}).', listFail: 'Provider list failed: {m}', listUnl: 'Provider list could not be read (unknown format); fixed list shown.',
           lq_endpoint: 'source: LoRA endpoint in the app', lq_name: 'source: name only', lq_none: 'source: not connected in the app',
           loraNeinSchema: 'no: the schema of the provider names no LoRA field', lq_schema: 'source: schema in the provider list', lq_schemaNein: 'source: schema in the provider list',
-          sSchema: 'Fields in the provider schema', sReq: 'required', sDef: 'default', rBase: 'Base price (provider list)', listQuelle: 'provider list',
+          probeHead: 'Quick test', probeDefault: 'Answer in one sentence: what is the capital of France?', probeGo: 'Test briefly', probeBusy: 'Testing …', probeTime: 'Answer time {s} s (incl. loading the model, if needed)', probeTok: '{n} tokens', probeKeep: 'Keep time as measurement', probeMeas: 'Quick test: {s} s', probeFail: 'Test failed: {m}', probeNote: 'Sends the prompt to the chosen engine. Cloud engines need “Allow online” and a key. Stored: only your prompt, on this device.', sSchema: 'Fields in the provider schema', sFields: 'Accepted schema fields', sReq: 'required', sDef: 'default', rBase: 'Base price (provider list)', listQuelle: 'provider list',
           orPublic: 'Public list of OpenRouter (no key needed to read it).',
           sParam: 'What you can set', pRange: 'Range', pWhere: 'Dashboard: Settings of the chosen engine; request name: {k}',
           src: 'source', bel: 'documented', dritt: 'third party', ver: 'assumed', unb: 'unknown', gem: 'measured', code: 'from code' },
@@ -64,7 +64,7 @@ const D = {
           listFest: 'Feste Liste der App. Mit Schlüssel und „Online erlauben“ kommt die Liste des Anbieters dazu.', listLive: 'Liste des Anbieters: {n} Bildmodelle (von {m}).', listFail: 'Liste des Anbieters fehlgeschlagen: {m}', listUnl: 'Liste des Anbieters nicht lesbar (unbekanntes Format); feste Liste gezeigt.',
           lq_endpoint: 'Beleg: LoRA-Endpunkt in der App', lq_name: 'Beleg: nur der Name', lq_none: 'Beleg: in der App nicht angebunden',
           loraNeinSchema: 'nein: das Schema des Anbieters nennt kein LoRA-Feld', lq_schema: 'Beleg: Schema in der Liste des Anbieters', lq_schemaNein: 'Beleg: Schema in der Liste des Anbieters',
-          sSchema: 'Felder im Schema des Anbieters', sReq: 'Pflicht', sDef: 'Standard', rBase: 'Grundpreis (Liste des Anbieters)', listQuelle: 'Liste des Anbieters',
+          probeHead: 'Kurz testen', probeDefault: 'Antworte in einem Satz: Was ist die Hauptstadt von Frankreich?', probeGo: 'Kurz testen', probeBusy: 'Teste …', probeTime: 'Antwortzeit {s} s (bei Bedarf inkl. Laden des Modells)', probeTok: '{n} Token', probeKeep: 'Zeit als Messwert merken', probeMeas: 'Kurztest: {s} s', probeFail: 'Test fehlgeschlagen: {m}', probeNote: 'Schickt den Prompt an die gewählte Engine. Cloud-Engines brauchen „Online erlauben“ und einen Schlüssel. Gespeichert wird nur dein Prompt, auf diesem Gerät.', sSchema: 'Felder im Schema des Anbieters', sFields: 'Akzeptierte Schema-Felder', sReq: 'Pflicht', sDef: 'Standard', rBase: 'Grundpreis (Liste des Anbieters)', listQuelle: 'Liste des Anbieters',
           orPublic: 'Öffentliche Liste von OpenRouter (zum Lesen ist kein Schlüssel nötig).',
           sParam: 'Was du einstellen kannst', pRange: 'Bereich', pWhere: 'Dashboard: Regler der gewählten Engine; Name in der Anfrage: {k}',
           src: 'Quelle', bel: 'belegt', dritt: 'Drittquelle', ver: 'vermutet', unb: 'unbekannt', gem: 'gemessen', code: 'aus dem Code' },
@@ -184,7 +184,7 @@ function bildBlatt(eng, model) {
     ];
     if (det && det.price !== null && det.price !== undefined) out[1].rows.push({ k: 'bp', label: t('rBase'), html: '<b>' + esc('$' + Number(det.price).toFixed(3)) + '</b> <span class="m-src">' + esc(t('listQuelle')) + '</span>' });
     if (det && det.params && det.params.length) {
-        out.splice(3, 0, { id: 'schema', title: t('sSchema'), rows: det.params.map((x, i) => ({ k: 's' + i, label: x.k, html: schemaZeile(x) })) });
+        out.splice(3, 0, { id: 'schema', title: t('sSchema'), rows: [{ k: 'sfl', label: t('sFields'), html: det.params.map((x) => '<code class="m-fld">' + esc(x.k) + '</code>').join(' ') }].concat(det.params.map((x, i) => ({ k: 's' + i, label: x.k, html: schemaZeile(x) }))) });
     }
     const pv = privHtml(eng);
     if (pv) out.push({ id: 'priv', title: t('sPriv'), rows: pv });
@@ -285,6 +285,32 @@ function blattMitListe(eng, id) {
     b.denkenListe = roh.denken === true;
     return b;
 }
+// ---------- Kurz testen: ein kurzer Prompt an das gewählte Textmodell, Antwort und Zeit in der Karte ----------
+const PK = 'heinz_models_probe';   // nur diese Seite: eigener Testprompt
+const probePrompt = () => { try { const v = localStorage.getItem(PK); if (v) return v; } catch (e) { /* storage unavailable */ } return t('probeDefault'); };
+let probe = null;   // { k, busy, text, ms, tokens, err }
+function probeHtml(eng, model) {
+    const k = nkey(eng, model), p = probe && probe.k === k ? probe : null;
+    let o = '<section class="m-tile m-probe"><h4>' + esc(t('probeHead')) + '</h4><textarea id="m-probe-in" class="m-probe-ta" rows="2">' + esc(probePrompt()) + '</textarea>'
+        + '<div class="m-addrow"><button type="button" class="m-pbtn" id="m-probe-go"' + (p && p.busy ? ' disabled' : '') + '>' + esc(p && p.busy ? t('probeBusy') : t('probeGo')) + '</button></div>';
+    if (p && p.err) o += '<div class="m-src m-err">' + esc(p.err) + '</div>';
+    if (p && !p.busy && !p.err && p.text !== undefined) {
+        o += '<div class="m-answer">' + esc(p.text || '–') + '</div><div class="m-src">' + esc(t('probeTime', { s: (p.ms / 1000).toFixed(1) })) + (p.tokens ? ' · ' + esc(t('probeTok', { n: p.tokens })) : '') + '</div>'
+            + '<div class="m-addrow"><button type="button" class="m-pbtn" id="m-probe-keep">' + esc(t('probeKeep')) + '</button></div>';
+    }
+    return o + '<div class="m-src">' + esc(t('probeNote')) + '</div></section>';
+}
+async function probeStart(eng, model) {
+    const k = nkey(eng, model), inp = $('m-probe-in');
+    const prompt = (inp && inp.value.trim()) || probePrompt();
+    probe = { k, busy: true }; tabelle();
+    const t0 = performance.now();
+    try {
+        const r = await PV.chat(eng, { model, messages: [{ role: 'user', content: prompt }], stream: false, options: {}, timeoutMs: 90000 });
+        probe = { k, text: String((r && r.text) || '').trim().slice(0, 1200), ms: performance.now() - t0, tokens: r && r.stats && (r.stats.evalCount || r.stats.completionTokens || r.stats.tokens) || 0 };
+    } catch (e) { probe = { k, err: t('probeFail', { m: e && e.message ? e.message : String(e) }) }; }
+    tabelle();
+}
 let detOffen = false;
 function tabelle() {
     const aktiv = vergleich ? SLOTS : ['a'];
@@ -309,6 +335,7 @@ function tabelle() {
         });
         return o + '</section>';
     };
+    if (!vergleich && bl[0] && !bl[0].bild && !istBildAnbieter(slot.a.eng) && slot.a.model) h += probeHtml(slot.a.eng, slot.a.model);
     if (ids.indexOf('mine') >= 0) h += tile('mine');
     if (ids.indexOf('life') >= 0) h += tile('life');
     const rest = ids.filter((x) => x !== 'mine' && x !== 'life');
@@ -484,10 +511,16 @@ async function start() {
         if (ta) { const [v, id] = teile(ta.getAttribute('data-k')); setzeMeine(v, id, { text: ta.value }); }
         else if (sel) { const [v, id] = teile(sel.getAttribute('data-k')); setzeMeine(v, id, { note: sel.value === '' ? 0 : Number(sel.value) }); }
     });
+    sheet.addEventListener('input', (e) => { if (e.target && e.target.id === 'm-probe-in') { try { localStorage.setItem(PK, e.target.value); } catch (x) { /* storage unavailable */ } } });
     sheet.addEventListener('toggle', (e) => { if (e.target && e.target.id === 'm-det') detOffen = e.target.open; }, true);
     sheet.addEventListener('click', (e) => {
         const ib = e.target.closest && e.target.closest('[data-hint]');
         if (ib) { const h = ib.parentNode.querySelector('.m-hint'); if (h) { h.hidden = !h.hidden; ib.classList.toggle('on', !h.hidden); } return; }
+        if (e.target.closest && e.target.closest('#m-probe-go')) { probeStart(slot.a.eng, slot.a.model); return; }
+        if (e.target.closest && e.target.closest('#m-probe-keep') && probe && probe.k === nkey(slot.a.eng, slot.a.model)) {
+            const k = probe.k, [v, id] = teile(k), meas = ((alleMeine()[k] || {}).meas || []).slice();
+            meas.push({ text: t('probeMeas', { s: (probe.ms / 1000).toFixed(1) }), date: new Date().toISOString().slice(0, 10) }); setzeMeine(v, id, { meas }); tabelle(); return;
+        }
         const add = e.target.closest && e.target.closest('.m-add'), del = e.target.closest && e.target.closest('.m-del'), mer = e.target.closest && e.target.closest('.m-merk');
         if (mer) { const [v, id] = teile(mer.getAttribute('data-k')); setzeMeine(v, id, { gemerkt: !(alleMeine()[mer.getAttribute('data-k')] || {}).gemerkt }); tabelle(); return; }
         if (!add && !del) return;
@@ -517,7 +550,12 @@ async function start() {
     });
     $('bscrim').addEventListener('click', () => { filtOffen = false; zeichneFilter(); });
     { const el = engineListe(); if (el.length && !el.some((x) => x.p.id === slot.a.eng)) slot.a.eng = el[0].p.id; }
+    const qs = new URLSearchParams(location.search), qe = qs.get('e'), qm = qs.get('m');
+    if (qe && qm) filt = Object.assign({}, FILTER0, { kann: [] });
+    const sprung = !!(qe && qm && engineListe().some((x) => x.p.id === qe));
+    if (sprung) slot.a.eng = qe;   // Sprung aus dem Kompass: kein Filter darf das Modell verdecken (wird nicht gespeichert)
     await lade('a');
+    if (sprung) { if (!(slot.a.liste || []).includes(qm)) slot.a.liste = (slot.a.liste || []).concat([qm]); slot.a.model = qm; }
     slot.b.eng = slot.a.eng; slot.b.liste = slot.a.liste; slot.b.model = (slot.a.liste || [])[1] || (slot.a.liste || [])[0] || ''; slot.b.hinweis = slot.a.hinweis;
     zeichne();
 }

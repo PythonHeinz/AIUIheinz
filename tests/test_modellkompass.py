@@ -127,7 +127,7 @@ class KompassPageTests(unittest.TestCase):
         self.assertEqual(pg.locator("#k-sheet [data-anw]").count(), 0, "ein Sheet zur Zeit")
         self.assertEqual(pg.locator("#k-unbek").get_attribute("type"), "checkbox")
         self.assertTrue(pg.locator("label.k-sw .sw").count() == 1, "Schalter statt Standard-Checkbox")
-        self.assertEqual(pg.locator("#k-sheet .k-lab").all_inner_texts(), ["FIELD OF EXPERTISE", "ORIGIN AND PROTECTION", "ABILITIES AND PRICE"])
+        self.assertEqual(pg.locator("#k-sheet .k-lab").all_inner_texts(), ["QUICK PROFILES", "FIELD OF EXPERTISE", "ORIGIN AND PROTECTION", "ABILITIES AND PRICE"])
         self.assertEqual(pg.locator("#k-sheet .k-chips").first.evaluate("e => getComputedStyle(e).gridTemplateColumns.split(' ').length"), 2)
         n0 = int(re.search(r"\d+", pg.locator(".k-zeig").inner_text()).group())
         pg.click('[data-bool="gratis"]')
@@ -203,6 +203,26 @@ class KompassPageTests(unittest.TestCase):
         pg = self.page()   # ohne Datei: kein Fehler, Empfehlung wie vorher
         self.drawer(pg, "zweck"); pg.click("[data-anw=kreativ]"); pg.click(".k-zeig")
         self.assertNotIn("EQ-Bench", pg.locator("#k-empf").inner_text())
+
+    def test_quick_profiles_set_filter_combinations_with_one_tap(self):
+        pg = self.page()
+        self.drawer(pg, "filter")
+        self.assertEqual(pg.locator("#k-sheet [data-preset]").count(), 4)
+        pg.click('[data-preset=privat]')
+        self.assertEqual(pg.locator('#k-sheet [data-reg].acc, #k-sheet [data-reg].on').count() + pg.locator('#k-sheet [data-bool=zdr].acc, #k-sheet [data-bool=zdr].on').count() >= 1, True)
+        pg.click('[data-preset=figur]')
+        self.assertEqual(pg.eval_on_selector("#k-filt", "e => e.value"), "offen")
+        pg.click('[data-preset=selfie]')
+        self.assertEqual(pg.eval_on_selector("#k-filt", "e => e.value"), "")   # ein Profil ersetzt die vorigen Filter
+        pg.click('[data-preset=alltag]')
+        pg.click(".k-zeig")
+        self.assertIn("alltag", pg.locator(".k-aktiv").inner_text().lower().replace("everyday", "alltag"))
+
+    def test_models_in_the_compass_link_to_the_fact_sheet_page(self):
+        pg = self.page(); self.open_ollama(pg)
+        pg.click('.k-head[data-k^="ollama|"]')
+        href = pg.locator(".k-go-p").first.get_attribute("href")
+        self.assertRegex(href, r"^\.\./models/index\.html\?e=ollama&m=")
 
     def test_status_line_sits_below_the_provider_lists(self):
         pg = self.page()
