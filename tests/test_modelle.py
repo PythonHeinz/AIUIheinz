@@ -242,7 +242,7 @@ class ModelsImagePageTests(unittest.TestCase):
             pg.route("**/relay/wavespeed-api/models", lambda r: r.fulfill(status=200, content_type="application/json", body=json.dumps({"data": [
                 {"model_id": "wavespeed-ai/flux-dev-lora", "type": "text-to-image"}, {"model_id": "acme/portrait-lora", "type": "text-to-image"},
                 {"model_id": "acme/plain-image", "type": "text-to-image", "base_price": 0.04, "api_schema": {"api_schemas": [{"type": "model_run", "request_schema": {"properties": {"prompt": {"type": "string", "description": "What to draw"}, "size": {"type": "string", "default": "1024*1024"}}, "required": ["prompt"]}}]}},
-                {"model_id": "acme/with-lora", "type": "text-to-image", "api_schema": {"api_schemas": [{"request_schema": {"properties": {"prompt": {"type": "string"}, "loras": {"type": "array"}, "enable_safety_checker": {"type": "boolean", "default": true}}}}]}},
+                {"model_id": "acme/with-lora", "type": "text-to-image", "api_schema": {"api_schemas": [{"request_schema": {"properties": {"prompt": {"type": "string"}, "loras": {"type": "array"}, "enable_safety_checker": {"type": "boolean", "default": True}}}}]}},
                 {"model_id": "acme/clip", "type": "image-to-video"}]})))
         return pg
 
