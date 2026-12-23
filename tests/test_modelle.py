@@ -58,7 +58,7 @@ class ModelsPageTests(unittest.TestCase):
         self.assertIn("gpt-oss:20b", pg.locator(".m-name").first.inner_text())
         self.assertGreater(pg.locator(".m-row").count(), 8)
         self.assertIn("SETTINGS", pg.locator("#sheet").inner_text().upper())
-        self.assertEqual(pg.locator("#eng-a optgroup").count(), 2)
+        self.assertEqual(pg.locator("#eng-a optgroup").count(), 3)   # offline, online, image providers
         pg.close()
 
     def test_choose_another_model_and_compare(self):
@@ -170,3 +170,85 @@ class ModelsPageTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ModelsImagePageTests(unittest.TestCase):
+    """Seite Modelle mit Bildmodellen (Bildanbieter WaveSpeed), Filterschublade und den Angaben aus dem Modellkompass. Nur simuliert."""
+    @classmethod
+    def setUpClass(cls):
+        cls.srv = Server(); cls.srv.start(); cls.pw = sync_playwright().start(); cls.br = cls.pw.chromium.launch()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.br.close(); cls.pw.stop(); cls.srv.stop()
+
+    def page(self, online=False):
+        ctx = self.br.new_context(viewport={"width": 426, "height": 803}, service_workers="block")
+        self.addCleanup(ctx.close)
+        pg = ctx.new_page()
+        pg.route("**/localhost:11434/**", lambda r: r.fulfill(status=200, content_type="application/json", body=OLLAMA_TAGS))
+        self.out = []
+        pg.on("request", lambda rq: self.out.append(rq.url))
+        pg.goto(self.srv.base + "/tools/models/index.html")
+        pg.wait_for_selector("#sheet .m-tile")
+        if online:
+            pg.evaluate("HeinzProviders.setOnlineAllowed(true); HeinzProviders.setKey('wavespeed', 'WSKEY')")
+            pg.route("**/relay/wavespeed-api/models", lambda r: r.fulfill(status=200, content_type="application/json", body=json.dumps({"data": [
+                {"model_id": "wavespeed-ai/flux-dev-lora", "type": "text-to-image"}, {"model_id": "acme/portrait-lora", "type": "text-to-image"},
+                {"model_id": "acme/plain-image", "type": "text-to-image"}, {"model_id": "acme/clip", "type": "image-to-video"}]})))
+        return pg
+
+    def pick_engine(self, pg, eng):
+        pg.select_option("#eng-a", eng); pg.wait_for_timeout(300)
+
+    def test_image_provider_shows_fixed_models_with_a_lora_row_and_privacy(self):
+        pg = self.page()
+        self.pick_engine(pg, "wavespeed")
+        pg.wait_for_function("document.querySelectorAll('#mod-a option').length >= 2")
+        self.assertEqual(pg.eval_on_selector_all("#mod-a option", "o => o.map(x => x.value)"), ["moss", "flux"])
+        t = pg.locator("#sheet").inner_text()
+        self.assertIn("LORA", t.upper()); self.assertIn("moss-image/text-to-image-lora", t)
+        self.assertIn("PROVIDER AND PRIVACY", t.upper())
+        self.assertIn("seed", t)
+        self.assertGreaterEqual(pg.locator(".m-tag").count(), 2)   # image out + LoRA
+
+    def test_the_list_of_the_provider_is_added_with_key_and_online(self):
+        pg = self.page(online=True)
+        self.pick_engine(pg, "wavespeed")
+        pg.wait_for_function("document.querySelectorAll('#mod-a option').length > 2")
+        ids = pg.eval_on_selector_all("#mod-a option", "o => o.map(x => x.value)")
+        self.assertIn("acme/portrait-lora", ids); self.assertNotIn("acme/clip", ids)
+        pg.select_option("#mod-a", "acme/portrait-lora")
+        self.assertIn("probably", pg.locator("#sheet").inner_text().lower())   # Namenshinweis, nicht bestätigt
+        pg.select_option("#mod-a", "acme/plain-image")
+        self.assertIn("unknown", pg.locator("#sheet").inner_text().lower())
+
+    def test_filter_drawer_is_grouped_and_lora_filter_narrows_the_list(self):
+        pg = self.page(online=True)
+        pg.click("#fbtn")
+        self.assertEqual(pg.locator("#fdrawer .m-fg").count(), 3)   # Art, Ort, Kann: Gruppen statt loser Pillen
+        colours = pg.locator("#fdrawer .m-fl").evaluate_all("e => e.map(x => getComputedStyle(x).color)")
+        self.assertEqual(len(set(colours)), 3)   # jede Gruppe hat ihre eigene Auszeichnungsfarbe
+        pg.click('#fdrawer [data-f=art] [data-v=bild]')
+        pg.click('#fdrawer [data-kann=lora]')
+        pg.wait_for_function("document.querySelector('#eng-a').value === 'wavespeed'")
+        pg.wait_for_function("document.querySelectorAll('#mod-a option').length >= 3")
+        ids = pg.eval_on_selector_all("#mod-a option", "o => o.map(x => x.value)")
+        self.assertEqual(sorted(ids), ["acme/portrait-lora", "flux", "moss", "wavespeed-ai/flux-dev-lora"])
+        self.assertEqual(pg.locator("#fbtn .cnt").inner_text(), "2")
+        pg.click("[data-reset]")
+        self.assertEqual(pg.locator("#fbtn .cnt").count(), 0)
+
+    def test_text_models_get_context_privacy_and_parameter_explanations(self):
+        pg = self.page()
+        t = pg.locator("#sheet").inner_text()
+        self.assertIn("PROVIDER AND PRIVACY", t.upper())
+        self.assertIn("offline", t.lower())
+        self.assertIn("Spread of the word choice", t)   # Erklärung aus dem Modellkompass
+
+    def test_nothing_leaves_the_device_without_online_and_page_stays_read_only(self):
+        pg = self.page()
+        self.pick_engine(pg, "wavespeed")
+        pg.wait_for_timeout(300)
+        self.assertEqual([u for u in self.out if u.startswith("http") and not u.startswith(self.srv.base) and "11434" not in u], [])
+        self.assertEqual([u for u in self.out if "/relay/" in u], [])

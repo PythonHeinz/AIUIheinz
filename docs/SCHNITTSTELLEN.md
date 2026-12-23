@@ -715,3 +715,12 @@ Hintergrund und Belege: Abschnitt 2.2 („KORREKTUR und Auflösung“, Quellcode
 - **Meldung statt stiller Sperre:** `lib/shared/vorlage.js` `vorlageFehler(e, spr, hatBild)` liefert den Text (EN/DE), der sagt: anderes Bildmodell oder anderen Vermittler wählen oder das Bild entfernen. Gilt für `EDIT_UNSUPPORTED`, HTTP 400/404/415/422 und `UPLOAD` mit angehängtem Bild. Jeder Vermittler und jedes Bildmodell bleibt zum Erzeugen wählbar.
 - **Datenschutz:** WaveSpeed behält hochgeladene Bilder (keine Null-Speicherung); die Rückfrage „Foto verlässt das Gerät“ gilt jetzt auch für reine Bildanbieter (`lib/shared/bild.js` `fragen`), das Bildstudio nennt es im Hinweis.
 - **Offen (am Handy prüfen):** Antwortform des Uploads, ob der Upload über das Relay mit echtem Schlüssel klappt, Anzahl erlaubter Bilder je Modell.
+
+## 26 Gemeinsame Modellquelle `lib/shared/modellquelle.js` (23.12.2026, Strang AIUIheinz-Modelle, Freigabe des Entwicklers 11:42)
+Reine Funktionen für die Seiten „Modelle“ und (folgend) „Modellkompass“; kein DOM, Netz nur über `HeinzProviders`.
+- `orFelder(record, id)`: Roh-Angaben aus einem OpenRouter-Listeneintrag (Preis je Mio. Token, Kontext, Ein-/Ausgabearten, Denken, gratis, Ablauf).
+- `rohText(PV, p, id)`: Roh-Angaben eines Textmodells (OpenRouter-Eintrag, Google-Metadaten).
+- `loraInfo(p, id)` → `{ wert: 'ja'|'wahrscheinlich'|'unbekannt'|'nein', quelle: 'endpoint'|'name'|'none'|null }`. Nur die festen Modelle eines Bildanbieters mit `lora:true` sind „ja“.
+- `rohBild(p, id)`: Roh-Angaben für `anreichern()` des Modellkompass (`art:'bild'`, `lora`).
+- `bildModelle(PV, p, online)` → `{ ids, quelle: 'fest'|'live'|'fehler'|'unlesbar', anzahl, gesamt, fehler, felder }`: feste Liste, mit Schlüssel und „Online erlauben“ plus `P.wavespeedModelList()`.
+Die Seite Modelle liest zusätzlich `tools/modellkompass/daten.json` (Erklärtexte, Anbieterangaben, Request-Felder) nur lesend.

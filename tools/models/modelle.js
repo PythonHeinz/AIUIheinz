@@ -3,6 +3,7 @@
  * immer, Online-Engines nur mit „Online erlauben“ und Schlüssel). Für Google gibt es zusätzlich den Katalog aus den Daten (ohne Netz). */
 import { HeinzProviders as PV } from '/lib/providers.js';
 import { blatt, katalog, marken, preisText } from '/tools/models/blatt.js';
+import { rohText, loraInfo, bildModelle } from '/lib/shared/modellquelle.js';
 
 const D = {
     en: { sub: 'models', grpOff: 'Offline (on this device)', grpOn: 'Online', cmp: 'Compare X vs Y', pickModel: 'Choose a model', engine: 'Engine', model: 'Model', rIn: 'Takes', rOut: 'Gives', rCall: 'Call', rThink: 'Rule', rPrice: 'Price', rReroute: 'Reroute', rRetire: 'Retirement', rEngine: 'Engine', rRule: 'Rule', none_: '–', intro: 'One sheet per model: what it takes and gives, which settings work, price, and what is known about it. Everything is read from the app’s data; online lists only load with “Allow online” and a key.',
@@ -18,6 +19,14 @@ const D = {
           levels: 'levels', toggle: 'on/off', budget: 'token budget', canOff: 'can be switched off', cannotOff: 'cannot be switched off',
           promo: 'cheaper until {d}: {p}', after: 'Shown price is the one after the offer, so a cost estimate is never too low.', long: 'higher price for long prompts, see note',
           reroute_: 'From {d} requests go to {to} and are billed at its rates.', retire_: 'Shutdown {d}, replacement {to}.',
+          fBtn: 'Filter', fArt: 'Kind', fOrt: 'Where it runs', fKann: 'Can do', fAlle: 'All', fText: 'Text', fBild: 'Images', fOff: 'Offline', fOn: 'Online', fLora: 'LoRA', fThink: 'Thinks', fImgIn: 'Reads images', fReset: 'Reset filters',
+          grpImg: 'Image providers', fNone: 'No model matches the filters.', fNoEng: 'No engine matches the filters.',
+          sPriv: 'Provider and privacy', rStufe: 'Privacy stage', rRegion: 'Region', rZdr: 'No data retention', rFilt: 'Content filter', rHint: 'Note', rCtx: 'Context', ctxTok: '{n} tokens', ja: 'yes', nein: 'no',
+          sImg: 'Image request', rLora: 'LoRA', loraJa: 'yes, you can add LoRA links in the dashboard', loraWahr: 'probably (name says LoRA); not confirmed by the app', loraUnb: 'unknown: the app has no schema of this model', loraNein: 'no: the app does not pass LoRA to this way',
+          rFields: 'Fields', fWho_du: 'you', fWho_app: 'app', rImgPrice: 'Price per image (1k)', imgPriceUnk: 'unknown for this model', imgPath: 'Endpoint',
+          listFest: 'Fixed list of the app. With a key and “Allow online” the provider list is added.', listLive: 'Provider list: {n} image models (of {m}).', listFail: 'Provider list failed: {m}', listUnl: 'Provider list could not be read (unknown format); fixed list shown.',
+          lq_endpoint: 'source: LoRA endpoint in the app', lq_name: 'source: name only', lq_none: 'source: not connected in the app',
+          sParam: 'What you can set', pRange: 'Range', pWhere: 'Dashboard: Settings of the chosen engine; request name: {k}',
           src: 'source', bel: 'documented', dritt: 'third party', ver: 'assumed', unb: 'unknown', gem: 'measured', code: 'from code' },
     de: { sub: 'modelle', grpOff: 'Offline (auf diesem Gerät)', grpOn: 'Online', cmp: 'Vergleich X gegen Y', pickModel: 'Modell wählen', engine: 'Engine', model: 'Modell', rIn: 'Nimmt', rOut: 'Gibt', rCall: 'Aufruf', rThink: 'Regel', rPrice: 'Preis', rReroute: 'Umleitung', rRetire: 'Abschaltung', rEngine: 'Engine', rRule: 'Regel', none_: '–', intro: 'Ein Blatt je Modell: was es aufnimmt und ausgibt, welche Regler wirken, Preis und alles, was bekannt ist. Alles stammt aus den Daten der App; Online-Listen laden nur mit „Online erlauben“ und Schlüssel.',
           off: 'Die Engine ist nicht erreichbar.', none: 'Keine Modelle gefunden.', needKey: 'Für diese Engine fehlt der Schlüssel, oder „Online erlauben“ ist aus. Es wurde nichts angefragt.',
@@ -32,6 +41,14 @@ const D = {
           levels: 'Stufen', toggle: 'an/aus', budget: 'Token-Budget', canOff: 'abschaltbar', cannotOff: 'nicht abschaltbar',
           promo: 'günstiger bis {d}: {p}', after: 'Gezeigt wird der Preis nach der Aktion, damit eine Kostenschätzung nie zu niedrig ist.', long: 'höherer Preis bei langen Prompts, siehe Hinweis',
           reroute_: 'Ab {d} gehen Anfragen an {to} und werden zu dessen Preisen abgerechnet.', retire_: 'Abschaltung {d}, Ersatz {to}.',
+          fBtn: 'Filter', fArt: 'Art', fOrt: 'Wo es läuft', fKann: 'Kann', fAlle: 'Alle', fText: 'Text', fBild: 'Bilder', fOff: 'Offline', fOn: 'Online', fLora: 'LoRA', fThink: 'Denkt', fImgIn: 'Liest Bilder', fReset: 'Filter zurücksetzen',
+          grpImg: 'Bildanbieter', fNone: 'Kein Modell passt zu den Filtern.', fNoEng: 'Keine Engine passt zu den Filtern.',
+          sPriv: 'Anbieter und Datenschutz', rStufe: 'Datenschutzstufe', rRegion: 'Region', rZdr: 'Keine Speicherung', rFilt: 'Inhaltsfilter', rHint: 'Hinweis', rCtx: 'Kontext', ctxTok: '{n} Token', ja: 'ja', nein: 'nein',
+          sImg: 'Bild-Anfrage', rLora: 'LoRA', loraJa: 'ja, im Dashboard kannst du LoRA-Links angeben', loraWahr: 'wahrscheinlich (der Name sagt LoRA); von der App nicht bestätigt', loraUnb: 'unbekannt: die App kennt das Schema dieses Modells nicht', loraNein: 'nein: die App reicht auf diesem Weg kein LoRA durch',
+          rFields: 'Felder', fWho_du: 'du', fWho_app: 'App', rImgPrice: 'Preis je Bild (1k)', imgPriceUnk: 'für dieses Modell unbekannt', imgPath: 'Endpunkt',
+          listFest: 'Feste Liste der App. Mit Schlüssel und „Online erlauben“ kommt die Liste des Anbieters dazu.', listLive: 'Liste des Anbieters: {n} Bildmodelle (von {m}).', listFail: 'Liste des Anbieters fehlgeschlagen: {m}', listUnl: 'Liste des Anbieters nicht lesbar (unbekanntes Format); feste Liste gezeigt.',
+          lq_endpoint: 'Beleg: LoRA-Endpunkt in der App', lq_name: 'Beleg: nur der Name', lq_none: 'Beleg: in der App nicht angebunden',
+          sParam: 'Was du einstellen kannst', pRange: 'Bereich', pWhere: 'Dashboard: Regler der gewählten Engine; Name in der Anfrage: {k}',
           src: 'Quelle', bel: 'belegt', dritt: 'Drittquelle', ver: 'vermutet', unb: 'unbekannt', gem: 'gemessen', code: 'aus dem Code' },
 };
 const t = (k, v) => Heinz.t(D, k, v);
@@ -55,8 +72,17 @@ function meineHtml(b, eng) {
         + '<div class="m-src">' + esc(t('mStore')) + '</div>';
 }
 const slot = { a: { eng: 'ollama', model: '', liste: null, hinweis: '' }, b: { eng: 'ollama', model: '', liste: null, hinweis: '' } };
-let daten = null, vergleich = false;
+let daten = null, kd = null, vergleich = false;
 const cache = {};
+// Filter (nur diese Seite, dieses Gerät): Art, Ort, Fähigkeiten
+const FK = 'heinz_models_filter';
+const FILTER0 = { art: 'alle', ort: 'alle', kann: [] };
+let filt = (() => { try { const v = JSON.parse(localStorage.getItem(FK) || 'null'); return v && typeof v === 'object' ? Object.assign({}, FILTER0, v, { kann: Array.isArray(v.kann) ? v.kann : [] }) : Object.assign({}, FILTER0); } catch (e) { return Object.assign({}, FILTER0); } })();
+const filtSpeichern = () => { try { localStorage.setItem(FK, JSON.stringify(filt)); } catch (e) { /* storage unavailable */ } };
+let filtOffen = false;
+const bildAnbieter = () => PV.imageProviders();
+const istBildAnbieter = (id) => bildAnbieter().some((x) => x.id === id);
+const prov = (id) => bildAnbieter().find((x) => x.id === id) || PV.get(id);
 const $ = (id) => document.getElementById(id);
 
 const istOnline = (p) => !!(p.needsKey || (p.custom && p.local === false));
@@ -85,6 +111,52 @@ function preisHtml(b) {
     if (p.note) h += '<br><span class="m-src">' + esc(p.note) + '</span>';
     return h + '<br><span class="m-src">' + esc(t('src')) + ': ' + esc(stat(p.status)) + '</span>';
 }
+function loraHtml(l) {
+    const k = { ja: 'loraJa', wahrscheinlich: 'loraWahr', unbekannt: 'loraUnb', nein: 'loraNein' }[l.wert];
+    return '<span class="m-st ' + (l.wert === 'ja' ? 'on' : l.wert === 'nein' ? 'off' : 'unknown') + '">' + esc(t(l.wert === 'ja' ? 'ja' : l.wert === 'nein' ? 'nein' : 'st_unknown')) + '</span>' + esc(t(k))
+        + (l.quelle ? ' <span class="m-src">' + esc(t('lq_' + l.quelle)) + '</span>' : '');
+}
+// Erklärung und Bereich je Wert aus den Daten des Modellkompass (dort gepflegt, hier nur gelesen)
+function paramHilfe(key) {
+    const x = kd && kd.parameter && kd.parameter[key];
+    if (!x) return '';
+    const txt = Heinz.pick(x), r = x.bereich ? Heinz.pick(x.bereich) : '';
+    return (txt ? '<div class="m-hint">' + esc(txt) + '</div>' : '') + (r ? '<div class="m-src">' + esc(t('pRange')) + ': ' + esc(r) + '</div>' : '');
+}
+// Anbieter und Datenschutz (Tabelle „vermittler“ des Modellkompass; Hinweis und Quelle stehen dort)
+function privHtml(eng) {
+    const v = kd && kd.vermittler && kd.vermittler[eng];
+    if (!v) return null;
+    const stufe = kd.stufen && kd.stufen[String(v.stufe)] ? Heinz.pick(kd.stufen[String(v.stufe)]) : String(v.stufe);
+    const ja = (x) => (x === 'ja' ? t('ja') : x === 'nein' ? t('nein') : t('unknown'));
+    const rows = [
+        { k: 'pv1', label: t('rStufe'), html: '<b>' + esc(stufe) + '</b>' },
+        { k: 'pv2', label: t('rRegion'), html: esc(v.region || '–') },
+        { k: 'pv3', label: t('rZdr'), html: esc(ja(v.zdr)) },
+        { k: 'pv4', label: t('rFilt'), html: esc(v.inhaltsfilter === 'ja' ? t('ja') : v.inhaltsfilter === 'nein' ? t('nein') : t('unknown')) },
+    ];
+    if (v.hinweis) rows.push({ k: 'pv5', label: t('rHint'), html: esc(Heinz.pick(v.hinweis)) });
+    if (v.quelle) rows.push({ k: 'pv6', label: t('src'), html: '<span class="m-src">' + esc(v.quelle + (v.stand ? ' (' + v.stand + ')' : '')) + '</span>' });
+    return rows;
+}
+// Blatt eines Bildmodells eines Bildanbieters (kein Chat-Blatt: andere Werte, eigene Anfrage)
+function bildBlatt(eng, model) {
+    const p = prov(eng), l = loraInfo(p, model), felder = ((kd && kd.requestJson && kd.requestJson.formate && kd.requestJson.formate.bild) || {}).felder || [];
+    const pfad = PV.wavespeedPath ? PV.wavespeedPath(model) : '';
+    const preis = PV.imagePrice(eng, model, { resolution: '1k' });
+    const out = [
+        { id: 'cap', title: t('sCap'), rows: [
+            { k: 'in', label: t('rIn'), html: '<span class="m-k">text</span>' }, { k: 'out', label: t('rOut'), html: '<span class="m-k">image</span>' },
+            { k: 'call', label: t('rCall'), html: pfad ? '<span class="m-k">POST /' + esc(pfad) + '</span>' : '–' },
+            { k: 'lora', label: t('rLora'), html: loraHtml(l) } ] },
+        { id: 'price', title: t('sPrice'), rows: [{ k: 'pr', label: t('rImgPrice'), html: preis ? '<b>' + esc('$' + preis.usd.toFixed(3)) + '</b> <span class="m-src">' + esc(preis.stand) + '</span>' : esc(t('imgPriceUnk')) }] },
+        { id: 'img', title: t('sImg'), rows: felder.map((f, i) => ({ k: 'f' + i, label: f.k, html: '<span class="m-st ' + (f.wer === 'du' ? 'on' : 'fixed') + '">' + esc(t('fWho_' + f.wer)) + '</span>' + esc(Heinz.pick(f)) })) },
+    ];
+    const pv = privHtml(eng);
+    if (pv) out.push({ id: 'priv', title: t('sPriv'), rows: pv });
+    out.push({ id: 'mine', title: t('sMine'), rows: [{ k: 'mine', label: '', html: meineHtml({ model }, eng) }] });
+    return { model, engineName: p.name, bild: true, marken: ['imgOut'].concat(l.wert === 'ja' || l.wert === 'wahrscheinlich' ? ['lora'] : []), secs: out };
+}
 // one model -> sections with rows {k (merge key), label, html}
 function abschnitte(b, eng) {
     const m = aufnahme(b.medien);
@@ -92,12 +164,16 @@ function abschnitte(b, eng) {
     if (b.medien && b.medien.excluded) cap.push({ k: 'ex', label: '', html: '<span class="m-warn">' + esc(t('excluded')) + '</span>' });
     const set = b.params.map((p) => {
         const hint = p.hint ? Heinz.pick(p.hint) : '';
+        const ph = paramHilfe(p.key);
         return { k: 'p:' + p.key, label: Heinz.pick(p.label), html: '<span class="m-st ' + esc(p.state) + '">' + esc(t('st_' + p.state)) + '</span>'
-            + (p.recommended !== undefined ? '<b>' + esc(String(p.recommended)) + '</b> ' : '') + '<span class="m-src">' + esc(stat(p.status)) + '</span>' + (hint ? '<div class="m-hint">' + esc(hint) + '</div>' : '') };
+            + (p.recommended !== undefined ? '<b>' + esc(String(p.recommended)) + '</b> ' : '') + '<span class="m-src">' + esc(stat(p.status)) + '</span>' + (hint ? '<div class="m-hint">' + esc(hint) + '</div>' : '') + ph };
     });
     const life = [];
     if (b.umleitung) life.push({ k: 'rr', label: t('rReroute'), html: esc(t('reroute_', { d: b.umleitung.from, to: b.umleitung.to })) });
     if (b.abkuendigung) life.push({ k: 'rt', label: t('rRetire'), html: esc(t('retire_', { d: b.abkuendigung.shutdown, to: b.abkuendigung.replacement })) + ' <span class="m-src">' + esc(stat(b.abkuendigung.status)) + '</span>' });
+    const ctx = rohText(PV, prov(eng), b.model).ctx;
+    if (ctx) cap.push({ k: 'ctx', label: t('rCtx'), html: esc(t('ctxTok', { n: Number(ctx).toLocaleString(Heinz.lang === 'de' ? 'de-DE' : 'en-US') })) });
+    if (b.medien && b.medien.out && b.medien.out.indexOf('image') >= 0) cap.push({ k: 'lora', label: t('rLora'), html: loraHtml(loraInfo(prov(eng), b.model)) });
     const out = [
         { id: 'cap', title: t('sCap'), rows: cap },
         { id: 'set', title: t('sSet'), rows: set },
@@ -105,6 +181,8 @@ function abschnitte(b, eng) {
         { id: 'price', title: t('sPrice'), rows: [{ k: 'pr', label: t('rPrice'), html: preisHtml(b) }] },
     ];
     if (life.length) out.push({ id: 'life', title: t('sLife'), rows: life });
+    const pv = privHtml(eng);
+    if (pv) out.push({ id: 'priv', title: t('sPriv'), rows: pv });
     out.push({ id: 'src', title: t('sRule'), rows: [
         { k: 'en', label: t('rEngine'), html: esc(b.engineName) },
         { k: 'ru', label: t('rRule'), html: b.regel ? esc(b.regel.id) + ' <span class="m-src">' + esc(stat(b.regel.status)) + '</span>' : esc(t('noRule')) },
@@ -114,6 +192,7 @@ function abschnitte(b, eng) {
 }
 function blattFuer(sl) {
     if (!sl.model || !daten) return null;
+    if (istBildAnbieter(sl.eng)) return bildBlatt(sl.eng, sl.model);
     const p = PV.get(sl.eng);
     return blatt(daten, { provider: p.id, baseUrl: p.baseUrl, format: p.format, model: sl.model });
 }
@@ -122,10 +201,10 @@ function tabelle() {
     const bl = aktiv.map((k) => blattFuer(slot[k]));
     const host = $('sheet');
     if (!bl[0] && !(vergleich && bl[1])) { host.innerHTML = '<div class="m-empty">' + esc(t('pickModel')) + '</div>'; return; }
-    const secs = bl.map((b, i) => (b ? abschnitte(b, slot[aktiv[i]].eng) : []));
+    const secs = bl.map((b, i) => (b ? (b.bild ? b.secs : abschnitte(b, slot[aktiv[i]].eng)) : []));
     const cols = aktiv.length;
     let h = '<div class="m-cols c' + cols + ' m-names">' + bl.map((b, i) => '<div class="m-name"><small>' + (cols > 1 ? (i ? 'Y' : 'X') + ' · ' : '') + esc(b ? b.engineName : '') + '</small><b>' + esc(b ? b.model : '–') + '</b>'
-        + (b ? '<div>' + marken(b).map((m) => '<span class="m-tag">' + esc(t(m === 'excluded' ? 'excludedTag' : m)) + '</span>').join('') + '</div>' : '') + '</div>').join('') + '</div>';
+        + (b ? '<div>' + (b.bild ? b.marken : marken(b)).map((m) => '<span class="m-tag' + (m === 'lora' || m === 'imgOut' ? ' m-tag-g' : '') + '">' + esc(t(m === 'excluded' ? 'excludedTag' : m === 'lora' ? 'fLora' : m)) + '</span>').join('') + '</div>' : '') + '</div>').join('') + '</div>';
     const ids = [];
     secs.forEach((ss) => ss.forEach((x) => { if (ids.indexOf(x.id) < 0) ids.push(x.id); }));
     ids.forEach((id) => {
@@ -141,16 +220,78 @@ function tabelle() {
     });
     host.innerHTML = h;
 }
-function zeichneKopf() {
-    const eng = PV.list();
-    const opt = (list, sel) => list.map((p) => '<option value="' + esc(p.id) + '"' + (p.id === sel ? ' selected' : '') + '>' + esc(p.name) + '</option>').join('');
+// ---------- Filter: Engines und Modelle nach Art, Ort und Fähigkeit ----------
+function engineListe() {
+    const chat = PV.list().map((p) => ({ p, grp: istOnline(p) ? 'on' : 'off' }));
+    const bild = bildAnbieter().map((p) => ({ p, grp: 'img' }));
+    let l = filt.art === 'text' ? chat : filt.art === 'bild' ? chat.filter((x) => x.grp === 'on').concat(bild) : chat.concat(bild);
+    if (filt.ort === 'offline') l = l.filter((x) => x.grp === 'off');
+    if (filt.ort === 'online') l = l.filter((x) => x.grp !== 'off');
+    if (filt.kann.indexOf('lora') >= 0) l = l.filter((x) => x.grp === 'img');
+    return l;
+}
+const markenCache = {};
+function markenVon(eng, id) {
+    const k = eng + '|' + id;
+    if (!markenCache[k]) {
+        const p = PV.get(eng);
+        markenCache[k] = marken(blatt(daten, { provider: p.id, baseUrl: p.baseUrl, format: p.format, model: id }));
+    }
+    return markenCache[k];
+}
+function sichtbar(sl) {
+    const ids = sl.liste || [], k = filt.kann;
+    if (istBildAnbieter(sl.eng)) {
+        if (k.indexOf('think') >= 0 || k.indexOf('imgIn') >= 0) return [];
+        return k.indexOf('lora') >= 0 ? ids.filter((id) => loraInfo(prov(sl.eng), id).wert !== 'unbekannt' && loraInfo(prov(sl.eng), id).wert !== 'nein') : ids;
+    }
+    if (k.indexOf('lora') >= 0) return [];
+    if (filt.art === 'alle' && !k.length) return ids;
+    if (!daten) return ids;
+    return ids.filter((id) => {
+        const m = markenVon(sl.eng, id), bild = m.indexOf('imgOut') >= 0;
+        if (filt.art === 'bild' && !bild) return false;
+        if (filt.art === 'text' && bild) return false;
+        return k.every((x) => m.indexOf(x === 'think' ? 'think' : 'imgIn') >= 0);
+    });
+}
+const filtAnzahl = () => (filt.art !== 'alle' ? 1 : 0) + (filt.ort !== 'alle' ? 1 : 0) + filt.kann.length;
+function zeichneFilter() {
+    const seg = (key, opts) => '<div class="m-seg" data-f="' + key + '">' + opts.map((o) => '<button type="button" data-v="' + o[0] + '" class="' + (filt[key] === o[0] ? 'on' : '') + '">' + esc(t(o[1])) + '</button>').join('') + '</div>';
+    const kann = [['lora', 'fLora'], ['think', 'fThink'], ['imgIn', 'fImgIn']];
+    const grp = (g, label, body) => '<div class="m-fg" style="--g:' + g + '"><div class="m-fl"><i></i>' + esc(t(label)) + '</div>' + body + '</div>';
+    const n = filtAnzahl();
+    $('fbtn').innerHTML = esc(t('fBtn')) + (n ? '<span class="cnt">' + n + '</span>' : '');
+    $('fbtn').classList.toggle('acc', filtOffen || n > 0);
+    $('fbtn').setAttribute('aria-expanded', filtOffen ? 'true' : 'false');
+    const d = $('fdrawer'); d.hidden = !filtOffen;
+    if (!filtOffen) return;
+    d.innerHTML = grp('var(--acc)', 'fArt', seg('art', [['alle', 'fAlle'], ['text', 'fText'], ['bild', 'fBild']]))
+        + grp('var(--green)', 'fOrt', seg('ort', [['alle', 'fAlle'], ['offline', 'fOff'], ['online', 'fOn']]))
+        + grp('var(--orange)', 'fKann', '<div class="m-chips">' + kann.map((c) => '<button type="button" data-kann="' + c[0] + '" class="m-chip' + (filt.kann.indexOf(c[0]) >= 0 ? ' on' : '') + '">' + esc(t(c[1])) + '</button>').join('') + '</div>')
+        + (n ? '<button type="button" class="m-reset" data-reset="1">' + esc(t('fReset')) + '</button>' : '');
+}
+function filterAnwenden() {
+    filtSpeichern();
+    const el = engineListe();
     SLOTS.forEach((k) => {
-        const sl = slot[k];
-        $('eng-' + k).innerHTML = '<optgroup label="' + esc(t('grpOff')) + '">' + opt(eng.filter((p) => !istOnline(p)), sl.eng) + '</optgroup><optgroup label="' + esc(t('grpOn')) + '">' + opt(eng.filter(istOnline), sl.eng) + '</optgroup>';
-        const ms = sl.liste || [];
-        $('mod-' + k).innerHTML = (ms.length ? '' : '<option value="">' + esc(sl.liste === null ? t('loading') : t('pickModel')) + '</option>')
+        if (el.length && !el.some((x) => x.p.id === slot[k].eng)) { slot[k].eng = el[0].p.id; if (k === 'a') { delArm = false; verwMsg = ''; } if (k === 'a' || vergleich) lade(k); }
+    });
+    zeichne();
+}
+function zeichneKopf() {
+    const el = engineListe();
+    const opt = (list, sel) => list.map((x) => '<option value="' + esc(x.p.id) + '"' + (x.p.id === sel ? ' selected' : '') + '>' + esc(x.p.name) + '</option>').join('');
+    const grpHtml = (g, label, sel) => { const l = el.filter((x) => x.grp === g); return l.length ? '<optgroup label="' + esc(t(label)) + '">' + opt(l, sel) + '</optgroup>' : ''; };
+    SLOTS.forEach((k) => {
+        const sl = slot[k], ms = sichtbar(sl);
+        if (ms.length && ms.indexOf(sl.model) < 0) sl.model = ms[0];
+        if (!ms.length && sl.liste && sl.liste.length) sl.model = '';
+        $('eng-' + k).innerHTML = grpHtml('off', 'grpOff', sl.eng) + grpHtml('on', 'grpOn', sl.eng) + grpHtml('img', 'grpImg', sl.eng) + (el.length ? '' : '<option value="">' + esc(t('fNoEng')) + '</option>');
+        $('mod-' + k).innerHTML = (ms.length ? '' : '<option value="">' + esc(sl.liste === null ? t('loading') : (sl.liste && sl.liste.length ? t('fNone') : t('pickModel'))) + '</option>')
             + ms.map((id) => '<option value="' + esc(id) + '"' + (id === sl.model ? ' selected' : '') + '>' + esc(id) + '</option>').join('');
     });
+    zeichneFilter();
     $('row-b').hidden = !vergleich;
     $('cmp').checked = vergleich;
     $('cmp-l').textContent = t('cmp');
@@ -169,9 +310,15 @@ function verwalten() {
 }
 function zeichne() { document.documentElement.lang = Heinz.lang === 'de' ? 'de' : 'en'; zeichneKopf(); verwalten(); tabelle(); }
 async function lade(k) {
-    const sl = slot[k], p = PV.get(sl.eng);
+    const sl = slot[k], p = prov(sl.eng);
     sl.liste = null; sl.hinweis = ''; sl.model = ''; zeichne();
     if (!daten) return;
+    if (istBildAnbieter(sl.eng)) {
+        const r = await bildModelle(PV, p, PV.onlineAllowed());
+        sl.liste = r.ids; sl.model = r.ids[0] || '';
+        sl.hinweis = r.quelle === 'live' ? t('listLive', { n: r.anzahl, m: r.gesamt }) : r.quelle === 'fehler' ? t('listFail', { m: r.fehler }) : r.quelle === 'unlesbar' ? t('listUnl') : t('listFest');
+        zeichne(); return;
+    }
     const live = !p.needsKey || (PV.onlineAllowed() && PV.getKey(p.id));
     if (!live) {
         if (p.format === 'gemini' || String(p.baseUrl).indexOf('generativelanguage.googleapis.com') >= 0) { sl.hinweis = t('catalog'); sl.liste = katalog(daten).map((x) => x.id); }
@@ -224,6 +371,17 @@ async function start() {
     Heinz.enhanceSelects();
     Heinz.onLang(zeichne);
     try { const r = await fetch('/lib/capabilities.json'); daten = r.ok ? await r.json() : null; } catch (e) { daten = null; }
+    try { const r = await fetch('/tools/modellkompass/daten.json'); kd = r.ok ? await r.json() : null; } catch (e) { kd = null; }   // nur lesen: Erklärtexte und Anbieterangaben pflegt der Modellkompass
+    $('fbtn').addEventListener('click', () => { filtOffen = !filtOffen; zeichneFilter(); });
+    $('fdrawer').addEventListener('click', (e) => {
+        const sg = e.target.closest('.m-seg button'), ch = e.target.closest('[data-kann]'), rs = e.target.closest('[data-reset]');
+        if (sg) filt[sg.parentNode.getAttribute('data-f')] = sg.getAttribute('data-v');
+        else if (ch) { const v = ch.getAttribute('data-kann'), i = filt.kann.indexOf(v); if (i >= 0) filt.kann.splice(i, 1); else filt.kann.push(v); }
+        else if (rs) filt = Object.assign({}, FILTER0, { kann: [] });
+        else return;
+        filterAnwenden();
+    });
+    { const el = engineListe(); if (el.length && !el.some((x) => x.p.id === slot.a.eng)) slot.a.eng = el[0].p.id; }
     await lade('a');
     slot.b.eng = slot.a.eng; slot.b.liste = slot.a.liste; slot.b.model = (slot.a.liste || [])[1] || (slot.a.liste || [])[0] || ''; slot.b.hinweis = slot.a.hinweis;
     zeichne();
