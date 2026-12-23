@@ -66,3 +66,75 @@
 .m-mrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
 .m-rate { display: flex; align-items: center; gap: 8px; font-size: .82rem; color: var(--sub); }
 .m-rate select.sel { width: 72px; height: 38px; margin: 0; }
+
+/* ---------- Umbau 23.12.2026: Steckbrief, Filter-Sheet, 4-Farben-Schema (Grund --bg = OLED-Schwarz im dunklen Modus) ---------- */
+/* Blau = Steuerung (--pri), Amber = Fähigkeiten und Favoriten (--orange), Grün = sicher/offen/gratis (--green), Rot = Warnung (--red) */
+:root, main { --m-glow: color-mix(in srgb, var(--pri) 45%, transparent); }
+.lang-btn { background: var(--bg); border: 1px solid var(--line); }
+.lang-btn span.active { background: transparent; color: var(--pri); box-shadow: 0 0 0 1px var(--pri), 0 0 10px var(--m-glow); }
+.m-fbtn { background: var(--bg); border: 1px solid var(--pri); color: var(--pri); box-shadow: 0 0 8px var(--m-glow); }
+.m-fbtn.acc { background: var(--bg); color: var(--pri); }
+.m-fbtn .cnt { background: transparent; border: 1px solid var(--pri); color: var(--pri); border-radius: 99px; min-width: 20px; height: 20px; font-size: .72rem; }
+.m-pick { border-bottom-color: var(--line); }
+.m-tile, .m-det, .m-name, .m-sb-c { background: var(--bg); border: 1px solid var(--line); border-radius: 14px; }
+.m-tile > h4, .m-manage > h4 { background: transparent; color: var(--sub); border-bottom: 1px solid var(--line); }
+.m-row { border-bottom-color: var(--line); }
+.m-name small { color: var(--sub); }
+.m-name b { font-size: 1.05rem; }
+.m-k { background: transparent; border: 1px solid var(--line); color: var(--txt); }
+.m-add { border-color: var(--pri); background: transparent; color: var(--pri); }
+.m-tag { border-color: var(--line); }
+.m-tag-g { color: var(--orange); border-color: color-mix(in srgb, var(--orange) 55%, var(--line)); }
+.m-tag-ok { color: var(--green); border-color: color-mix(in srgb, var(--green) 55%, var(--line)); }
+.m-tag-w { color: var(--red); border-color: color-mix(in srgb, var(--red) 55%, var(--line)); }
+.m-st.on { background: transparent; }
+.m-st.fixed { color: var(--pri); }
+.m-note-in, .m-meas-in { border-color: var(--line); }
+.m-meas, .m-del { border-color: var(--line); }
+.m-fsheet .m-x:focus-visible, .m-ib:focus-visible { outline: 1px solid var(--pri); }
+
+/* Kopf: Name, Anbieter, Merken und Bewertung nebeneinander */
+.m-name { padding: 10px 12px 8px; }
+.m-name .m-mrow { margin: 6px 0 0; flex-wrap: wrap; gap: 8px; }
+.m-merk { min-height: 36px; padding: 0 14px; background: var(--bg); border: 1px solid var(--line); color: var(--sub); }
+.m-merk.on { border-color: var(--orange); color: var(--orange); box-shadow: 0 0 8px color-mix(in srgb, var(--orange) 40%, transparent); }
+.m-rate select.sel { background: var(--bg); border: 1px solid var(--line); }
+.m-rate.on { color: var(--orange); }
+.m-rate.on select.sel { border-color: var(--orange); color: var(--orange); }
+
+/* Steckbrief: 2×2 */
+.m-sbs { margin-bottom: 10px; }
+.m-sb { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.m-sb-c { padding: 8px 10px; min-width: 0; display: flex; flex-direction: column; gap: 3px; border-radius: 12px; }
+.m-sb-c > small { font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--sub); }
+.m-sb-v { font-size: .84rem; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+.m-sb-v.ok { color: var(--green); } .m-sb-v.bad { color: var(--red); } .m-sb-v.unk { color: var(--sub); font-weight: 500; }
+.m-sb-c .m-tag { margin: 0 4px 3px 0; align-self: flex-start; }
+.m-sb-c .m-src { line-height: 1.3; }
+
+/* eingeklappte Technik */
+.m-det { margin-bottom: 10px; }
+.m-det > summary { list-style: none; cursor: pointer; padding: 12px; font-size: .88rem; font-weight: 600; color: var(--txt); display: flex; justify-content: space-between; align-items: center; }
+.m-det > summary::-webkit-details-marker { display: none; }
+.m-det > summary::after { content: "›"; color: var(--pri); font-size: 1.2rem; transition: transform .15s; }
+.m-det[open] > summary::after { transform: rotate(90deg); }
+.m-det > .m-tile { margin: 0 10px 10px; }
+.m-ib { width: 20px; height: 20px; border-radius: 50%; border: 1px solid var(--line); background: none; color: var(--sub); font: italic 600 .72rem serif; margin-left: 6px; vertical-align: middle; cursor: pointer; padding: 0; }
+.m-ib.on { border-color: var(--pri); color: var(--pri); }
+.m-hint[hidden] { display: none; }
+.m-hint { white-space: pre-line; }
+
+/* Filter-Sheet */
+.m-fsheet { background: var(--bg); border-color: var(--line); }
+.m-fsheet .bs-b { padding-bottom: 28px; }
+.m-x { flex: none; width: 40px; height: 40px; border: 0; background: none; color: var(--sub); font-size: 1.5rem; line-height: 1; cursor: pointer; }
+.m-fg { border-bottom: 0; padding: 6px 0 4px; }
+.m-fl { color: var(--sub); }
+.m-fl i { display: none; }
+.m-fgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.m-fgrid .m-chip { min-height: 42px; padding: 6px 12px; text-align: left; border-radius: 999px; border: 1px solid var(--line); background: var(--bg); color: var(--sub); font: inherit; font-size: .82rem; cursor: pointer; }
+.m-fgrid .m-chip.on { border-color: var(--pri); color: var(--pri); background: color-mix(in srgb, var(--pri) 12%, transparent); box-shadow: 0 0 8px var(--m-glow); font-weight: 600; }
+.m-fnote { margin: 10px 2px 0; }
+.m-fsheet .bs-f { flex: none; display: flex; align-items: center; gap: 10px; padding: 10px 16px max(14px, env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: var(--bg); }
+.m-zeig { flex: 1; min-height: 46px; border-radius: 999px; border: 1px solid var(--pri); background: var(--bg); color: var(--pri); font: inherit; font-size: .92rem; font-weight: 600; box-shadow: 0 0 10px var(--m-glow); cursor: pointer; }
+.m-resetb { flex: none; min-height: 46px; padding: 0 14px; border: 0; background: none; color: var(--sub); font: inherit; font-size: .84rem; cursor: pointer; }

@@ -21,6 +21,10 @@ const D = {
           promo: 'cheaper until {d}: {p}', after: 'Shown price is the one after the offer, so a cost estimate is never too low.', long: 'higher price for long prompts, see note',
           reroute_: 'From {d} requests go to {to} and are billed at its rates.', retire_: 'Shutdown {d}, replacement {to}.',
           merken: 'Remember', gemerkt: 'Remembered', noteN: 'Rating (1–5)',
+          fPrice: 'Price & protection', fCheap: 'Cheap / free', fPriv: 'Privacy', fOpenF: 'Content filter: open', fCount: 'Show {n} models', fCount1: 'Show 1 model', fClose: 'Close',
+          cfLab: 'Content filter', cfOffen: 'open', cfStreng: 'strict', cfUnb: 'unknown', cfLokal: 'On the device there is no provider filter; the model can still refuse by itself.', cfNote: 'Per provider, as stated in the data of the Model Compass.',
+          tPrice: 'Price', tPriv: 'Privacy & region', tCaps: 'Abilities & context', free: 'free', lokalTag: 'local', noStore: 'no storage', stufeUnb: 'level unknown', perImg: 'image', ctxK: 'Context {n}', tok: 'tokens',
+          sApi: 'Settings & API details', infoI: 'Info', mineHead: 'My notes', regionUnb: 'region unknown',
           fBtn: 'Filter', fArt: 'Kind', fOrt: 'Where it runs', fKann: 'Can do', fAlle: 'All', fText: 'Text', fBild: 'Images', fOff: 'Offline', fOn: 'Online', fLora: 'LoRA', fThink: 'Thinks', fImgIn: 'Reads images', fReset: 'Reset filters',
           grpImg: 'Image providers', fNone: 'No model matches the filters.', fNoEng: 'No engine matches the filters.',
           sPriv: 'Provider and privacy', rStufe: 'Privacy stage', rRegion: 'Region', rZdr: 'No data retention', rFilt: 'Content filter', rHint: 'Note', rCtx: 'Context', ctxTok: '{n} tokens', ja: 'yes', nein: 'no',
@@ -47,6 +51,10 @@ const D = {
           promo: 'günstiger bis {d}: {p}', after: 'Gezeigt wird der Preis nach der Aktion, damit eine Kostenschätzung nie zu niedrig ist.', long: 'höherer Preis bei langen Prompts, siehe Hinweis',
           reroute_: 'Ab {d} gehen Anfragen an {to} und werden zu dessen Preisen abgerechnet.', retire_: 'Abschaltung {d}, Ersatz {to}.',
           merken: 'Merken', gemerkt: 'Gemerkt', noteN: 'Bewertung (1–5)',
+          fPrice: 'Preis & Schutz', fCheap: 'Günstig / Kostenlos', fPriv: 'Datenschutz', fOpenF: 'Inhaltsfilter offen', fCount: '{n} Modelle zeigen', fCount1: '1 Modell zeigen', fClose: 'Schließen',
+          cfLab: 'Inhaltsfilter', cfOffen: 'offen', cfStreng: 'streng', cfUnb: 'unbekannt', cfLokal: 'Auf dem Gerät gibt es keinen Anbieterfilter; das Modell kann trotzdem selbst ablehnen.', cfNote: 'Je Anbieter, laut Angabe in den Daten des Modellkompass.',
+          tPrice: 'Preis', tPriv: 'Datenschutz & Region', tCaps: 'Fähigkeiten & Kontext', free: 'kostenlos', lokalTag: 'lokal', noStore: 'Keine Speicherung', stufeUnb: 'Stufe unbekannt', perImg: 'Bild', ctxK: 'Kontext {n}', tok: 'Token',
+          sApi: 'Regler & API-Details', infoI: 'Info', mineHead: 'Meine Notizen', regionUnb: 'Region unbekannt',
           fBtn: 'Filter', fArt: 'Art', fOrt: 'Wo es läuft', fKann: 'Kann', fAlle: 'Alle', fText: 'Text', fBild: 'Bilder', fOff: 'Offline', fOn: 'Online', fLora: 'LoRA', fThink: 'Denkt', fImgIn: 'Liest Bilder', fReset: 'Filter zurücksetzen',
           grpImg: 'Bildanbieter', fNone: 'Kein Modell passt zu den Filtern.', fNoEng: 'Keine Engine passt zu den Filtern.',
           sPriv: 'Anbieter und Datenschutz', rStufe: 'Datenschutzstufe', rRegion: 'Region', rZdr: 'Keine Speicherung', rFilt: 'Inhaltsfilter', rHint: 'Hinweis', rCtx: 'Kontext', ctxTok: '{n} Token', ja: 'ja', nein: 'nein',
@@ -70,11 +78,15 @@ const SLOTS = ['a', 'b'];
 // own notes and measurements per model (page-own key, this device only)
 // eigene Angaben: gemeinsamer Speicher mit dem Modellkompass (lib/shared/modellnotizen.js), je Engine und Modell
 const nkey = (eng, model) => modellKey(eng, model);
+function aktionenHtml(model, eng) {
+    const k = nkey(eng, model), n = alleMeine()[k] || {};
+    return '<div class="m-mrow"><button type="button" class="pill m-merk' + (n.gemerkt ? ' on' : '') + '" data-k="' + esc(k) + '" aria-pressed="' + (n.gemerkt ? 'true' : 'false') + '">' + (n.gemerkt ? '★ ' : '☆ ') + esc(t(n.gemerkt ? 'gemerkt' : 'merken')) + '</button>'
+        + '<label class="m-rate' + (n.note ? ' on' : '') + '">' + esc(t('noteN')) + '<select class="sel m-note-sel" data-k="' + esc(k) + '"><option value="">–</option>' + [1, 2, 3, 4, 5].map((x) => '<option value="' + x + '"' + (n.note === x ? ' selected' : '') + '>' + x + '</option>').join('') + '</select></label></div>';
+}
 function meineHtml(b, eng) {
     const k = nkey(eng, b.model), n = alleMeine()[k] || {};
     const ms = (n.meas || []).map((m, i) => '<div class="m-meas"><span>' + esc(m.text) + ' <span class="m-src">' + esc(m.date || '') + ' · ' + esc(t('mMeasured')) + '</span></span><button type="button" class="m-del" data-k="' + esc(k) + '" data-i="' + i + '" aria-label="' + esc(t('mDel')) + '">×</button></div>').join('') || '<span class="m-src">' + esc(t('mNone')) + '</span>';
-    return '<div class="m-mrow"><button type="button" class="pill m-merk' + (n.gemerkt ? ' acc' : '') + '" data-k="' + esc(k) + '">' + esc(t(n.gemerkt ? 'gemerkt' : 'merken')) + '</button>'
-        + '<label class="m-rate">' + esc(t('noteN')) + '<select class="sel m-note-sel" data-k="' + esc(k) + '"><option value="">–</option>' + [1, 2, 3, 4, 5].map((x) => '<option value="' + x + '"' + (n.note === x ? ' selected' : '') + '>' + x + '</option>').join('') + '</select></label></div>'
+    return ''
         + '<textarea class="m-note-in" data-k="' + esc(k) + '" rows="2" placeholder="' + esc(t('mNotePh')) + '">' + esc(n.text || '') + '</textarea>'
         + '<div class="m-lab">' + esc(t('mMeas')) + '</div>' + ms
         + '<div class="m-addrow"><input class="m-meas-in" data-k="' + esc(k) + '" type="text" placeholder="' + esc(t('mPh')) + '"><button type="button" class="m-add" data-k="' + esc(k) + '">' + esc(t('mAdd')) + '</button></div>'
@@ -128,11 +140,12 @@ function loraHtml(l) {
         + (l.quelle ? ' <span class="m-src">' + esc(t('lq_' + l.quelle)) + '</span>' : '');
 }
 // Erklärung und Bereich je Wert aus den Daten des Modellkompass (dort gepflegt, hier nur gelesen)
-function paramHilfe(key) {
+// Erklärtexte stehen hinter einem i (Tipp öffnet sie); der Bereich bleibt sichtbar
+function iHint(txt) { return txt ? '<button type="button" class="m-ib" data-hint aria-label="' + esc(t('infoI')) + '">i</button><div class="m-hint" hidden>' + esc(txt) + '</div>' : ''; }
+function paramHilfe(key, hint) {
     const x = kd && kd.parameter && kd.parameter[key];
-    if (!x) return '';
-    const txt = Heinz.pick(x), r = x.bereich ? Heinz.pick(x.bereich) : '';
-    return (txt ? '<div class="m-hint">' + esc(txt) + '</div>' : '') + (r ? '<div class="m-src">' + esc(t('pRange')) + ': ' + esc(r) + '</div>' : '');
+    const txt = [hint, x ? Heinz.pick(x) : ''].filter(Boolean).join('\n\n'), r = x && x.bereich ? Heinz.pick(x.bereich) : '';
+    return iHint(txt) + (r ? '<div class="m-src">' + esc(t('pRange')) + ': ' + esc(r) + '</div>' : '');
 }
 // Anbieter und Datenschutz (Tabelle „vermittler“ des Modellkompass; Hinweis und Quelle stehen dort)
 function privHtml(eng) {
@@ -153,7 +166,7 @@ function privHtml(eng) {
 // eine Zeile des Anfrage-Schemas aus der Liste des Anbieters: Typ, Pflicht, Standard, Bereich, Auswahl, Beschreibung
 function schemaZeile(x) {
     const teile = [x.type, x.required ? t('sReq') : '', x.def !== null && x.def !== undefined && typeof x.def !== 'object' ? t('sDef') + ' ' + x.def : '', x.min !== null || x.max !== null ? (x.min !== null ? x.min : '') + '…' + (x.max !== null ? x.max : '') : '', x.enum ? x.enum.join(' | ') : ''].filter(Boolean);
-    return '<span class="m-src">' + esc(teile.join(' · ')) + '</span>' + (x.desc ? '<div class="m-hint">' + esc(x.desc) + '</div>' : '');
+    return '<span class="m-src">' + esc(teile.join(' · ')) + '</span>' + iHint(x.desc);
 }
 // Blatt eines Bildmodells eines Bildanbieters (kein Chat-Blatt: andere Werte, eigene Anfrage)
 function bildBlatt(eng, model) {
@@ -184,10 +197,9 @@ function abschnitte(b, eng) {
     if (b.medien && b.medien.excluded) cap.push({ k: 'ex', label: '', html: '<span class="m-warn">' + esc(t('excluded')) + '</span>' });
     const set = b.params.map((p) => {
         const hint = p.hint ? Heinz.pick(p.hint) : '';
-        const ph = paramHilfe(p.key);
         return { k: 'p:' + p.key, label: Heinz.pick(p.label), html: '<span class="m-st ' + esc(p.state) + '">' + esc(t('st_' + p.state)) + '</span>'
-            + (p.recommended !== undefined ? '<b>' + esc(String(p.recommended)) + '</b> ' : '') + '<span class="m-src">' + esc(stat(p.status)) + '</span>' + (hint ? '<div class="m-hint">' + esc(hint) + '</div>' : '') + ph };
-    });
+            + (p.recommended !== undefined ? '<b>' + esc(String(p.recommended)) + '</b> ' : '') + '<span class="m-src">' + esc(stat(p.status)) + '</span>' + paramHilfe(p.key, hint) };
+    }).filter((r) => r.k !== 'p:thinking');   // Denken steht einmal, in der Zeile unten (nicht zusätzlich als Regler)
     const life = [];
     if (b.umleitung) life.push({ k: 'rr', label: t('rReroute'), html: esc(t('reroute_', { d: b.umleitung.from, to: b.umleitung.to })) });
     if (b.abkuendigung) life.push({ k: 'rt', label: t('rRetire'), html: esc(t('retire_', { d: b.abkuendigung.shutdown, to: b.abkuendigung.replacement })) + ' <span class="m-src">' + esc(stat(b.abkuendigung.status)) + '</span>' });
@@ -196,8 +208,7 @@ function abschnitte(b, eng) {
     if (b.medien && b.medien.out && b.medien.out.indexOf('image') >= 0) cap.push({ k: 'lora', label: t('rLora'), html: loraHtml(loraInfo(prov(eng), b.model, (bildDet[eng] || {})[b.model])) });
     const out = [
         { id: 'cap', title: t('sCap'), rows: cap },
-        { id: 'set', title: t('sSet'), rows: set },
-        { id: 'think', title: t('sThink'), rows: [{ k: 'th', label: t('rThink'), html: denkenText(b) }, { k: 'js', label: t('rJson'), html: jsonText(b) }] },
+        { id: 'set', title: t('sSet'), rows: set.concat([{ k: 'th', label: t('sThink'), html: denkenText(b) }, { k: 'js', label: t('rJson'), html: jsonText(b) }]) },
         { id: 'price', title: t('sPrice'), rows: [{ k: 'pr', label: t('rPrice'), html: preisHtml(b) }] },
     ];
     if (life.length) out.push({ id: 'life', title: t('sLife'), rows: life });
@@ -209,6 +220,42 @@ function abschnitte(b, eng) {
     ] });
     out.push({ id: 'mine', title: t('sMine'), rows: [{ k: 'mine', label: '', html: meineHtml(b, eng) }] });
     return out;
+}
+// ---------- Steckbrief: Inhaltsfilter, Preis, Datenschutz, Fähigkeiten auf einen Blick ----------
+const GUENSTIG_TEXT = { in: 0.3, out: 1.5 }, GUENSTIG_BILD = 0.03;   // Schwellen für „günstig“ (USD je Mio. Token bzw. je Bild)
+function engInfo(eng) {
+    const p = prov(eng), v = kd && kd.vermittler && kd.vermittler[eng], lokal = !!p && !istOnline(p);
+    const stufe = v && typeof v.stufe === 'number' ? v.stufe : (lokal ? 0 : null);
+    const filter = lokal ? 'offen' : v && v.inhaltsfilter === 'ja' ? 'streng' : v && v.inhaltsfilter === 'nein' ? 'offen' : 'unbekannt';
+    return { lokal, stufe, filter, region: (v && v.region) || '', zdr: v ? v.zdr : (lokal ? 'ja' : 'unbekannt') };
+}
+function preisInfo(b, eng, id) {
+    const lokal = engInfo(eng).lokal;
+    if (lokal) return { cls: 'ok', text: t('free') + ' · ' + t('lokalTag'), gunstig: true };
+    if (/:free$/.test(id)) return { cls: 'ok', text: t('free'), gunstig: true };
+    if (b && b.bild) { const pr = PV.imagePrice(eng, id, { resolution: '1k' }); if (pr) return { cls: pr.usd <= GUENSTIG_BILD ? 'ok' : '', text: '$' + pr.usd.toFixed(3) + ' / ' + t('perImg'), gunstig: pr.usd <= GUENSTIG_BILD }; }
+    else if (b && b.preis) {
+        const tx = preisText(b.preis, Heinz.lang), u = b.preis.usd || {};
+        if (tx) { const g = u.in !== undefined && u.out !== undefined && u.in <= GUENSTIG_TEXT.in && u.out <= GUENSTIG_TEXT.out; return { cls: g ? 'ok' : '', text: tx, gunstig: g }; }
+    }
+    return { cls: 'unk', text: t('unknown'), gunstig: false };
+}
+function ctxKurz(n) { n = Number(n); if (!n) return ''; if (n >= 1e6) return (Math.round(n / 1e5) / 10).toString().replace(/\.0$/, '') + 'M'; return n >= 1000 ? Math.round(n / 1000) + 'k' : String(n); }
+const MARKE_TXT = (m) => t(m === 'excluded' ? 'excludedTag' : m === 'lora' ? 'fLora' : m);
+function steckbrief(b, eng) {
+    const e = engInfo(eng), pi = preisInfo(b, eng, b.model);
+    const cfCls = { offen: 'ok', streng: 'bad', unbekannt: 'unk' }[e.filter];
+    const cf = '<span class="m-sb-v ' + cfCls + '">' + esc(t({ offen: 'cfOffen', streng: 'cfStreng', unbekannt: 'cfUnb' }[e.filter])) + '</span>' + (e.lokal ? '<span class="m-src">' + esc(t('cfLokal')) + '</span>' : '');
+    const stufeTxt = e.stufe === null ? t('stufeUnb') : (kd && kd.stufen && kd.stufen[String(e.stufe)] ? Heinz.pick(kd.stufen[String(e.stufe)]) : String(e.stufe));
+    const pcls = e.stufe === null ? 'unk' : e.stufe <= 1 ? 'ok' : e.stufe >= 3 ? 'bad' : '';
+    const priv = '<span class="m-sb-v ' + pcls + '">' + esc(stufeTxt) + '</span><span class="m-src">' + esc(e.region || (e.lokal ? t('lokalTag') : t('regionUnb'))) + '</span>' + (e.zdr === 'ja' ? '<span class="m-tag m-tag-ok">' + esc(t('noStore')) + '</span>' : '');
+    const ctx = b.bild ? '' : rohText(PV, prov(eng), b.model).ctx;
+    const ms = (b.bild ? b.marken : marken(b)).slice(), bad = { excluded: 1, retire: 1 };
+    if (!b.bild && b.denkenListe && ms.indexOf('think') < 0) ms.push('think');
+    const tags = ms.map((m) => '<span class="m-tag ' + (bad[m] ? 'm-tag-w' : 'm-tag-g') + '">' + esc(MARKE_TXT(m)) + '</span>').join('')
+        + (ctx ? '<span class="m-tag">' + esc(t('ctxK', { n: ctxKurz(ctx) + ' ' + t('tok') })) + '</span>' : '');
+    const cell = (lab, body) => '<div class="m-sb-c"><small>' + esc(t(lab)) + '</small>' + body + '</div>';
+    return '<div class="m-sb">' + cell('cfLab', cf) + cell('tPrice', '<span class="m-sb-v ' + pi.cls + '">' + esc(pi.text) + '</span>') + cell('tPriv', priv) + cell('tCaps', tags || '<span class="m-src">–</span>') + '</div>';
 }
 function blattFuer(sl) {
     if (!sl.model || !daten) return null;
@@ -226,6 +273,7 @@ function blattMitListe(eng, id) {
     b.denkenListe = roh.denken === true;
     return b;
 }
+let detOffen = false;
 function tabelle() {
     const aktiv = vergleich ? SLOTS : ['a'];
     const bl = aktiv.map((k) => blattFuer(slot[k]));
@@ -234,20 +282,25 @@ function tabelle() {
     const secs = bl.map((b, i) => (b ? (b.bild ? b.secs : abschnitte(b, slot[aktiv[i]].eng)) : []));
     const cols = aktiv.length;
     let h = '<div class="m-cols c' + cols + ' m-names">' + bl.map((b, i) => '<div class="m-name"><small>' + (cols > 1 ? (i ? 'Y' : 'X') + ' · ' : '') + esc(b ? b.engineName : '') + '</small><b>' + esc(b ? b.model : '–') + '</b>'
-        + (b ? '<div>' + (b.bild ? b.marken : marken(b)).map((m) => '<span class="m-tag' + (m === 'lora' || m === 'imgOut' ? ' m-tag-g' : '') + '">' + esc(t(m === 'excluded' ? 'excludedTag' : m === 'lora' ? 'fLora' : m)) + '</span>').join('') + '</div>' : '') + '</div>').join('') + '</div>';
+        + (b ? aktionenHtml(b.model, slot[aktiv[i]].eng) : '') + '</div>').join('') + '</div>';
+    h += '<div class="m-cols c' + cols + ' m-sbs">' + bl.map((b, i) => '<div>' + (b ? steckbrief(b, slot[aktiv[i]].eng) : '') + '</div>').join('') + '</div>';
     const ids = [];
     secs.forEach((ss) => ss.forEach((x) => { if (ids.indexOf(x.id) < 0) ids.push(x.id); }));
-    ids.forEach((id) => {
+    const tile = (id) => {
         const per = secs.map((ss) => ss.find((x) => x.id === id));
         const keys = [], labels = {};
         per.forEach((x) => { if (x) x.rows.forEach((r) => { if (keys.indexOf(r.k) < 0) keys.push(r.k); if (r.label && !labels[r.k]) labels[r.k] = r.label; }); });
-        h += '<section class="m-tile m-' + id + '"><h4>' + esc(per.find(Boolean).title) + '</h4>';
+        let o = '<section class="m-tile m-' + id + '"><h4>' + esc(id === 'mine' ? t('mineHead') : per.find(Boolean).title) + '</h4>';
         keys.forEach((k) => {
-            h += '<div class="m-row">' + (labels[k] ? '<div class="m-lab">' + esc(labels[k]) + '</div>' : '') + '<div class="m-cols c' + cols + '">'
+            o += '<div class="m-row">' + (labels[k] ? '<div class="m-lab">' + esc(labels[k]) + '</div>' : '') + '<div class="m-cols c' + cols + '">'
                 + per.map((x) => { const r = x && x.rows.find((q) => q.k === k); return '<div class="m-cell">' + (r ? r.html : '<span class="m-src">–</span>') + '</div>'; }).join('') + '</div></div>';
         });
-        h += '</section>';
-    });
+        return o + '</section>';
+    };
+    if (ids.indexOf('mine') >= 0) h += tile('mine');
+    if (ids.indexOf('life') >= 0) h += tile('life');
+    const rest = ids.filter((x) => x !== 'mine' && x !== 'life');
+    h += '<details class="m-det" id="m-det"' + (detOffen ? ' open' : '') + '><summary>' + esc(t('sApi')) + '</summary>' + rest.map(tile).join('') + '</details>';
     host.innerHTML = h;
 }
 // ---------- Filter: Engines und Modelle nach Art, Ort und Fähigkeit ----------
@@ -258,6 +311,8 @@ function engineListe() {
     if (filt.ort === 'offline') l = l.filter((x) => x.grp === 'off');
     if (filt.ort === 'online') l = l.filter((x) => x.grp !== 'off');
     if (filt.kann.indexOf('lora') >= 0) l = l.filter((x) => x.grp === 'img');
+    if (filt.kann.indexOf('privat') >= 0) l = l.filter((x) => { const i = engInfo(x.p.id); return i.stufe !== null && i.stufe <= 2; });   // Stufe 0 bis 2: kein Training mit Eingaben
+    if (filt.kann.indexOf('offen') >= 0) l = l.filter((x) => engInfo(x.p.id).filter === 'offen');
     return l;
 }
 const markenCache = {};
@@ -266,41 +321,55 @@ function markenVon(eng, id) {
     if (!markenCache[k]) {
         const b = blattMitListe(eng, id), m = marken(b);
         if (b.denkenListe && m.indexOf('think') < 0) m.push('think');
+        if (preisInfo(b, eng, id).gunstig) m.push('cheap');
         markenCache[k] = m;
     }
     return markenCache[k];
 }
+const KANN = ['lora', 'think', 'imgIn'];
 function sichtbar(sl) {
-    const ids = sl.liste || [], k = filt.kann;
+    const ids = sl.liste || [], k = filt.kann, caps = k.filter((x) => KANN.indexOf(x) >= 0), guenstig = k.indexOf('cheap') >= 0;
     if (istBildAnbieter(sl.eng)) {
         if (k.indexOf('think') >= 0 || k.indexOf('imgIn') >= 0) return [];
-        return k.indexOf('lora') >= 0 ? ids.filter((id) => { const w = loraInfo(prov(sl.eng), id, (bildDet[sl.eng] || {})[id]).wert; return w === 'ja' || w === 'wahrscheinlich'; }) : ids;
+        let r = ids;
+        if (k.indexOf('lora') >= 0) r = r.filter((id) => { const w = loraInfo(prov(sl.eng), id, (bildDet[sl.eng] || {})[id]).wert; return w === 'ja' || w === 'wahrscheinlich'; });
+        if (guenstig) r = r.filter((id) => preisInfo({ bild: true }, sl.eng, id).gunstig);
+        return r;
     }
     if (k.indexOf('lora') >= 0) return [];
-    if (filt.art === 'alle' && !k.length) return ids;
+    if (filt.art === 'alle' && !caps.length && !guenstig) return ids;
     if (!daten) return ids;
     return ids.filter((id) => {
         const m = markenVon(sl.eng, id), bild = m.indexOf('imgOut') >= 0;
         if (filt.art === 'bild' && !bild) return false;
         if (filt.art === 'text' && bild) return false;
-        return k.every((x) => m.indexOf(x === 'think' ? 'think' : 'imgIn') >= 0);
+        if (guenstig && m.indexOf('cheap') < 0) return false;
+        return caps.every((x) => m.indexOf(x === 'think' ? 'think' : 'imgIn') >= 0);
     });
 }
 const filtAnzahl = () => (filt.art !== 'alle' ? 1 : 0) + (filt.ort !== 'alle' ? 1 : 0) + filt.kann.length;
 function zeichneFilter() {
-    const seg = (key, opts) => '<div class="m-seg" data-f="' + key + '">' + opts.map((o) => '<button type="button" data-v="' + o[0] + '" class="' + (filt[key] === o[0] ? 'on' : '') + '">' + esc(t(o[1])) + '</button>').join('') + '</div>';
-    const kann = [['lora', 'fLora'], ['think', 'fThink'], ['imgIn', 'fImgIn']];
-    const grp = (g, label, body) => '<div class="m-fg" style="--g:' + g + '"><div class="m-fl"><i></i>' + esc(t(label)) + '</div>' + body + '</div>';
     const n = filtAnzahl();
     $('fbtn').innerHTML = esc(t('fBtn')) + (n ? '<span class="cnt">' + n + '</span>' : '');
     $('fbtn').classList.toggle('acc', filtOffen || n > 0);
     $('fbtn').setAttribute('aria-expanded', filtOffen ? 'true' : 'false');
-    const d = $('fdrawer'); d.hidden = !filtOffen;
-    if (!filtOffen) return;
-    d.innerHTML = grp('var(--acc)', 'fArt', seg('art', [['alle', 'fAlle'], ['text', 'fText'], ['bild', 'fBild']]))
-        + grp('var(--green)', 'fOrt', seg('ort', [['alle', 'fAlle'], ['offline', 'fOff'], ['online', 'fOn']]))
-        + grp('var(--orange)', 'fKann', '<div class="m-chips">' + kann.map((c) => '<button type="button" data-kann="' + c[0] + '" class="m-chip' + (filt.kann.indexOf(c[0]) >= 0 ? ' on' : '') + '">' + esc(t(c[1])) + '</button>').join('') + '</div>')
-        + (n ? '<button type="button" class="m-reset" data-reset="1">' + esc(t('fReset')) + '</button>' : '');
+    zeichneFilterSheet();
+}
+// Filter als Bottom-Sheet: Gruppen im 2-Spalten-Raster, fester Fuß mit Live-Trefferzahl und Zurücksetzen
+function zeichneFilterSheet() {
+    const sh = $('m-fsheet'); if (!sh) return;
+    const one = (key, opts) => '<div class="m-fgrid" data-f="' + key + '">' + opts.map((o) => '<button type="button" data-v="' + o[0] + '" class="m-chip' + (filt[key] === o[0] ? ' on' : '') + '">' + esc(t(o[1])) + '</button>').join('') + '</div>';
+    const multi = (opts) => '<div class="m-fgrid">' + opts.map((c) => '<button type="button" data-kann="' + c[0] + '" class="m-chip' + (filt.kann.indexOf(c[0]) >= 0 ? ' on' : '') + '">' + esc(t(c[1])) + '</button>').join('') + '</div>';
+    const grp = (label, body) => '<div class="m-fg"><div class="m-fl">' + esc(t(label)) + '</div>' + body + '</div>';
+    const n = filtAnzahl(), treffer = sichtbar(slot.a).length;
+    sh.innerHTML = '<div class="grab"></div><div class="bs-h"><h3>' + esc(t('fBtn')) + '</h3><button type="button" class="m-x" data-szu aria-label="' + esc(t('fClose')) + '">×</button></div><div class="bs-b">'
+        + grp('fArt', one('art', [['alle', 'fAlle'], ['text', 'fText'], ['bild', 'fBild']]))
+        + grp('fOrt', one('ort', [['alle', 'fAlle'], ['offline', 'fOff'], ['online', 'fOn']]))
+        + grp('fKann', multi([['lora', 'fLora'], ['think', 'fThink'], ['imgIn', 'fImgIn']]))
+        + grp('fPrice', multi([['cheap', 'fCheap'], ['privat', 'fPriv'], ['offen', 'fOpenF']]))
+        + '<p class="m-src m-fnote">' + esc(t('cfNote')) + '</p></div>'
+        + '<div class="bs-f"><button type="button" class="m-zeig" data-szu>' + esc(treffer === 1 ? t('fCount1') : t('fCount', { n: treffer })) + '</button>'
+        + (n ? '<button type="button" class="m-resetb" data-reset="1">' + esc(t('fReset')) + '</button>' : '') + '</div>';
 }
 function filterAnwenden() {
     filtSpeichern();
@@ -399,7 +468,10 @@ async function start() {
         if (ta) { const [v, id] = teile(ta.getAttribute('data-k')); setzeMeine(v, id, { text: ta.value }); }
         else if (sel) { const [v, id] = teile(sel.getAttribute('data-k')); setzeMeine(v, id, { note: sel.value === '' ? 0 : Number(sel.value) }); }
     });
+    sheet.addEventListener('toggle', (e) => { if (e.target && e.target.id === 'm-det') detOffen = e.target.open; }, true);
     sheet.addEventListener('click', (e) => {
+        const ib = e.target.closest && e.target.closest('[data-hint]');
+        if (ib) { const h = ib.parentNode.querySelector('.m-hint'); if (h) { h.hidden = !h.hidden; ib.classList.toggle('on', !h.hidden); } return; }
         const add = e.target.closest && e.target.closest('.m-add'), del = e.target.closest && e.target.closest('.m-del'), mer = e.target.closest && e.target.closest('.m-merk');
         if (mer) { const [v, id] = teile(mer.getAttribute('data-k')); setzeMeine(v, id, { gemerkt: !(alleMeine()[mer.getAttribute('data-k')] || {}).gemerkt }); tabelle(); return; }
         if (!add && !del) return;
@@ -414,15 +486,17 @@ async function start() {
     Heinz.onLang(zeichne);
     try { const r = await fetch('/lib/capabilities.json'); daten = r.ok ? await r.json() : null; } catch (e) { daten = null; }
     try { const r = await fetch('/tools/modellkompass/daten.json'); kd = r.ok ? await r.json() : null; } catch (e) { kd = null; }   // nur lesen: Erklärtexte und Anbieterangaben pflegt der Modellkompass
-    $('fbtn').addEventListener('click', () => { filtOffen = !filtOffen; zeichneFilter(); });
-    $('fdrawer').addEventListener('click', (e) => {
-        const sg = e.target.closest('.m-seg button'), ch = e.target.closest('[data-kann]'), rs = e.target.closest('[data-reset]');
+    $('fbtn').addEventListener('click', () => { filtOffen = true; zeichneFilterSheet(); Heinz.sheetOpen('m-fsheet'); zeichneFilter(); });
+    $('m-fsheet').addEventListener('click', (e) => {
+        if (e.target.closest('[data-szu]')) { filtOffen = false; Heinz.sheetClose(); zeichneFilter(); return; }
+        const sg = e.target.closest('[data-f] [data-v]'), ch = e.target.closest('[data-kann]'), rs = e.target.closest('[data-reset]');
         if (sg) filt[sg.parentNode.getAttribute('data-f')] = sg.getAttribute('data-v');
         else if (ch) { const v = ch.getAttribute('data-kann'), i = filt.kann.indexOf(v); if (i >= 0) filt.kann.splice(i, 1); else filt.kann.push(v); }
         else if (rs) filt = Object.assign({}, FILTER0, { kann: [] });
         else return;
         filterAnwenden();
     });
+    $('bscrim').addEventListener('click', () => { filtOffen = false; zeichneFilter(); });
     { const el = engineListe(); if (el.length && !el.some((x) => x.p.id === slot.a.eng)) slot.a.eng = el[0].p.id; }
     await lade('a');
     slot.b.eng = slot.a.eng; slot.b.liste = slot.a.liste; slot.b.model = (slot.a.liste || [])[1] || (slot.a.liste || [])[0] || ''; slot.b.hinweis = slot.a.hinweis;

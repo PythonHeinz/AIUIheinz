@@ -8,6 +8,13 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 NODE = shutil.which("node")
 
 
+def oeffne_details(pg):
+    # die Technik (Regler, Daten, Datenschutz) ist eingeklappt; öffnen wie ein Nutzer
+    pg.wait_for_selector("#m-det")
+    if not pg.evaluate("document.querySelector('#m-det').open"):
+        pg.click("#m-det > summary")
+
+
 @unittest.skipUnless(NODE, "node fehlt")
 class BlattNodeTests(unittest.TestCase):
     def test_node_tests_of_the_sheet_logic_pass(self):
@@ -95,7 +102,9 @@ class ModelsPageTests(unittest.TestCase):
         pg = self.page()
         pg.evaluate("() => { const s = JSON.parse(localStorage.getItem('heinz_settings') || '{}'); s.lang = 'de'; localStorage.setItem('heinz_settings', JSON.stringify(s)); }")
         pg.reload(); pg.wait_for_selector("#sheet .m-tile")
+        oeffne_details(pg)
         self.assertIn("DENKEN", pg.locator("#sheet").inner_text().upper())
+        self.assertIn("INHALTSFILTER", pg.locator("#sheet").inner_text().upper())   # Steckbrief steht oben
         pg.close()
 
     def test_own_notes_and_measurements_stay_on_the_device(self):
@@ -200,6 +209,9 @@ class ModelsImagePageTests(unittest.TestCase):
                 {"model_id": "acme/clip", "type": "image-to-video"}]})))
         return pg
 
+    def details(self, pg):
+        oeffne_details(pg)
+
     def pick_engine(self, pg, eng):
         pg.select_option("#eng-a", eng); pg.wait_for_timeout(300)
 
@@ -208,6 +220,7 @@ class ModelsImagePageTests(unittest.TestCase):
         self.pick_engine(pg, "wavespeed")
         pg.wait_for_function("document.querySelectorAll('#mod-a option').length >= 2")
         self.assertEqual(pg.eval_on_selector_all("#mod-a option", "o => o.map(x => x.value)"), ["moss", "flux"])
+        self.details(pg)
         t = pg.locator("#sheet").inner_text()
         self.assertIn("LORA", t.upper()); self.assertIn("moss-image/text-to-image-lora", t)
         self.assertIn("PROVIDER AND PRIVACY", t.upper())
@@ -220,37 +233,69 @@ class ModelsImagePageTests(unittest.TestCase):
         pg.wait_for_function("document.querySelectorAll('#mod-a option').length > 2")
         ids = pg.eval_on_selector_all("#mod-a option", "o => o.map(x => x.value)")
         self.assertIn("acme/portrait-lora", ids); self.assertNotIn("acme/clip", ids)
-        pg.select_option("#mod-a", "acme/portrait-lora")
+        pg.select_option("#mod-a", "acme/portrait-lora"); self.details(pg)
         self.assertIn("probably", pg.locator("#sheet").inner_text().lower())   # Namenshinweis, nicht bestätigt
         pg.select_option("#mod-a", "acme/plain-image")
         t = pg.locator("#sheet").inner_text()
         self.assertIn("names no lora field", t.lower())     # Schema liegt vor und nennt kein LoRA-Feld
-        self.assertIn("What to draw", t); self.assertIn("1024*1024", t); self.assertIn("$0.040", t)
+        self.assertIn("What to draw", pg.locator("#sheet").text_content()); self.assertIn("1024*1024", t)   # Beschreibung steht hinter dem i; self.assertIn("$0.040", t)
         pg.select_option("#mod-a", "acme/with-lora")
         self.assertRegex(pg.locator("#sheet").inner_text().lower(), r"lora\s*\n?\s*yes")
 
     def test_filter_drawer_is_grouped_and_lora_filter_narrows_the_list(self):
         pg = self.page(online=True)
         pg.click("#fbtn")
-        self.assertEqual(pg.locator("#fdrawer .m-fg").count(), 3)   # Art, Ort, Kann: Gruppen statt loser Pillen
-        colours = pg.locator("#fdrawer .m-fl").evaluate_all("e => e.map(x => getComputedStyle(x).color)")
-        self.assertEqual(len(set(colours)), 3)   # jede Gruppe hat ihre eigene Auszeichnungsfarbe
-        pg.click('#fdrawer [data-f=art] [data-v=bild]')
-        pg.click('#fdrawer [data-kann=lora]')
+        pg.wait_for_selector("#m-fsheet.open")
+        self.assertEqual(pg.locator("#m-fsheet .m-fg").count(), 4)   # Art, Ort, Kann, Preis & Schutz: Gruppen im 2-Spalten-Raster
+        self.assertEqual(pg.locator("#m-fsheet .m-fgrid").first.evaluate("e => getComputedStyle(e).gridTemplateColumns.split(' ').length"), 2)
+        self.assertEqual(pg.locator("#m-fsheet .m-x").count(), 1)
+        for k in ("cheap", "privat", "offen"): self.assertEqual(pg.locator('#m-fsheet [data-kann=%s]' % k).count(), 1)
+        pg.click('#m-fsheet [data-f=art] [data-v=bild]')
+        pg.click('#m-fsheet [data-kann=lora]')
         pg.wait_for_function("document.querySelector('#eng-a').value === 'wavespeed'")
         pg.wait_for_function("document.querySelectorAll('#mod-a option').length >= 3")
         ids = pg.eval_on_selector_all("#mod-a option", "o => o.map(x => x.value)")
         self.assertEqual(sorted(ids), ["acme/portrait-lora", "acme/with-lora", "flux", "moss", "wavespeed-ai/flux-dev-lora"])   # with-lora: Schema nennt das Feld
         self.assertEqual(pg.locator("#fbtn .cnt").inner_text(), "2")
-        pg.click("[data-reset]")
+        self.assertRegex(pg.locator("#m-fsheet .m-zeig").inner_text(), r"Show \d+ model")   # Live-Trefferzahl im Fuß
+        pg.click("#m-fsheet [data-reset]")
         self.assertEqual(pg.locator("#fbtn .cnt").count(), 0)
 
     def test_text_models_get_context_privacy_and_parameter_explanations(self):
-        pg = self.page()
+        pg = self.page(); self.details(pg)
         t = pg.locator("#sheet").inner_text()
         self.assertIn("PROVIDER AND PRIVACY", t.upper())
         self.assertIn("offline", t.lower())
-        self.assertIn("Spread of the word choice", t)   # Erklärung aus dem Modellkompass
+        self.assertNotIn("Spread of the word choice", t)   # Erklärung steht hinter dem i, nicht offen
+        pg.locator("#sheet .m-ib").first.click()
+        self.assertIn("Spread of the word choice", pg.locator("#sheet .m-hint:not([hidden])").first.inner_text())
+
+    def test_steckbrief_sits_on_top_with_remember_rating_and_four_cells(self):
+        pg = self.page()
+        pos = lambda sel: pg.locator(sel).first.bounding_box()["y"]
+        self.assertLess(pos(".m-name"), pos(".m-sb")); self.assertLess(pos(".m-sb"), pos(".m-mine")); self.assertLess(pos(".m-mine"), pos("#m-det"))
+        self.assertEqual(pg.locator(".m-sb .m-sb-c").count(), 4)
+        self.assertEqual(pg.locator(".m-name .m-merk").count(), 1); self.assertEqual(pg.locator(".m-name .m-note-sel").count(), 1)
+        self.assertEqual(pg.evaluate("document.querySelector('#m-det').open"), False)      # Technik eingeklappt
+        txt = pg.locator(".m-sb").inner_text().lower()
+        self.assertNotIn("null", txt)
+        pg.click(".m-merk"); pg.wait_for_selector(".m-merk.on")
+        self.assertEqual(pg.locator(".m-merk").evaluate("e => getComputedStyle(e).color"), pg.evaluate("(() => { const d = document.createElement('i'); d.style.color = 'var(--orange)'; document.body.appendChild(d); const c = getComputedStyle(d).color; d.remove(); return c; })()"))   # Amber
+
+    def test_thinking_appears_once_in_the_technical_block(self):
+        pg = self.page(); oeffne_details(pg)
+        rows = pg.locator("#m-det .m-lab").all_inner_texts()
+        self.assertEqual([r for r in rows if r.lower() in ("thinking", "denken")].__len__(), 1)
+        self.assertEqual(pg.locator("#m-det .m-set .m-lab:text-is('Thinking')").count(), 1)
+
+    def test_filter_has_price_privacy_and_content_filter_and_they_narrow_engines(self):
+        pg = self.page(online=True)
+        pg.click("#fbtn"); pg.click("#m-fsheet [data-kann=privat]")
+        pg.wait_for_function("[...document.querySelectorAll('#eng-a option')].every(o => ['ollama','litert','wavespeed'].includes(o.value))")
+        pg.click("#m-fsheet [data-kann=offen]")
+        pg.wait_for_function("[...document.querySelectorAll('#eng-a option')].every(o => ['ollama','litert'].includes(o.value))")   # WaveSpeed: Filter laut Daten „ja“ -> nicht offen
+        pg.click("#m-fsheet [data-reset]"); pg.click("#m-fsheet [data-kann=cheap]")
+        self.assertEqual(pg.locator("#fbtn .cnt").inner_text(), "1")
 
     def test_nothing_leaves_the_device_without_online_and_page_stays_read_only(self):
         pg = self.page()
@@ -364,11 +409,11 @@ class OpenRouterImageFilterTests(unittest.TestCase):
         pg.goto(self.srv.base + "/tools/models/index.html"); pg.wait_for_selector("#sheet .m-tile")
         pg.evaluate("HeinzProviders.setOnlineAllowed(true)")
         pg.reload(); pg.wait_for_selector("#sheet .m-tile")
-        pg.click("#fbtn"); pg.click('#fdrawer [data-f=art] [data-v=bild]')
+        pg.click("#fbtn"); pg.click('#m-fsheet [data-f=art] [data-v=bild]'); pg.click("#m-fsheet .m-zeig")
         pg.select_option("#eng-a", "openrouter")
         pg.wait_for_function("document.querySelectorAll('#mod-a option').length >= 1 && document.querySelector('#mod-a').value === 'acme/draw-1'")
         self.assertEqual(pg.eval_on_selector_all("#mod-a option", "o => o.map(x => x.value)"), ["acme/draw-1"])
         self.assertIn("makes images", pg.locator("#sheet").inner_text().lower())
-        pg.click('#fdrawer [data-f=art] [data-v=text]')
+        pg.click("#fbtn"); pg.click('#m-fsheet [data-f=art] [data-v=text]'); pg.click("#m-fsheet .m-zeig")
         pg.wait_for_function("document.querySelector('#mod-a').value === 'acme/chat-1'")
         self.assertEqual(pg.eval_on_selector_all("#mod-a option", "o => o.map(x => x.value)"), ["acme/chat-1"])
