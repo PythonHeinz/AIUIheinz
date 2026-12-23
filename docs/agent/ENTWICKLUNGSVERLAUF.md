@@ -2975,3 +2975,11 @@ Nachtrag 16.12.2026 (Handytest Bild 3): Der Prompt steht nicht mehr unter dem Bi
 ### 23.12.2026 – AIUIheinz-Modelle-Fix: Filter „Bilder“ fand bei OpenRouter nichts
 - **Ursache:** Die Seite „Modelle“ erkannte Bildausgabe nur aus `capabilities.json` (Medien-Preisliste), nicht aus der Liste des Anbieters; ohne Schlüssel lud sie die OpenRouter-Liste gar nicht (der Kompass holt sie öffentlich).
 - **Behoben:** `blattMitListe()` ergänzt Ein-/Ausgabearten und Denken aus der Liste des Anbieters (`rohText`/`orFelder`); OpenRouter-Liste ohne Schlüssel nur mit „Online erlauben“ (wie im Modellkompass). Test `OpenRouterImageFilterTests`. Nur simuliert.
+
+### 23.12.2026 – AIUIheinz-Modelle (Auftrag des Entwicklers 16:10): Umbau der Seite „Kompass“
+- **Bottom-Sheets:** „Zweck“ und „Filter“ öffnen als Bottom-Sheet (`#k-sheet`, `Heinz.sheetOpen`; × oben rechts, Schließen per Tipp auf den Scrim) statt inline; fester Fuß mit Live-Trefferzahl („N Modelle zeigen“, Rand und Leuchten in Blau) und „Zurücksetzen“ (behält die Suche). Aktive Filter als entfernbare Chips unter Suche und Leiste (`data-weg`).
+- **Gruppen im Filter-Sheet (2-Spalten-Raster, 42 px):** Fachgebiet · Herkunft & Schutz (Lokal, Cloud, EU/Schweiz, Keine Speicherung, zwei Auswahlfelder) · Fähigkeiten & Preis (Kostenlos, Denkt, Liest Bilder, Kontext ≥ 32k, LoRA, Meine Liste) · Schalter „Unbekanntes zeigen“. Der Vermittler-Filter ist entfallen (die Liste ist nach Vermittlern gruppiert; ein alter Vermittler-Filter wird beim Start geleert). Logik in `logik.js` unverändert.
+- **Empfehlung:** Kopf „Empfehlung · N Vorschläge · nach Preis“, Hinweistext hinter dem `i` (Sheet), Zeilen nur Nummer (Amber), Name, Vermittler als Badge; Gründe nur bei geprüfter Liste/Fachmodell.
+- **Statuszeile** (Aktualisieren, Stand, Fehler) steht jetzt unter den Vermittlerlisten.
+- **Farben:** Blau = Steuerung (Tab, aktive Chips, Zähler-Taste), Amber = Empfehlung und Fähigkeits-Marken, Grün = erreichbarer Vermittler, Lokal/EU/Kostenlos, Tab „Werte erklärt“, Rot = Fehler, „läuft aus“. Alle Farben aus den Variablen von `lib/core.css` (Grund `--bg`).
+- **Tests:** `tests/test_modellkompass.py` (Sheets, Zähler, Chips, Empfehlung, Statuszeile). **Nur simuliert getestet**, Aussehen nur im Browser des Containers geprüft (Pixel-9-Pro-Breite, helles Theme).

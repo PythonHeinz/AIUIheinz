@@ -115,3 +115,52 @@ textarea.k-in { margin-top: 6px; resize: vertical; }
 /* Farbakzente: Blau = aktiv/Kompass, Grün = erreichbar/an und Werte, Amber = Fähigkeiten, Rot = Fehler */
 .k-tag.cap { color: var(--orange); border-color: color-mix(in srgb, var(--orange) 55%, var(--line)); }
 .k-gh.kopie::before { background: var(--muted); }
+
+/* ---------- Umbau 23.12.2026: Bottom-Sheets, aktive Filter, Empfehlung, 4-Farben-Schema (OLED-Schwarz = --bg) ---------- */
+/* Blau = Steuerung (--pri), Amber = Highlights (--orange), Grün = sicher/verfügbar (--green), Rot = Warnung (--red) */
+.k-sheet { background: var(--bg); border-color: var(--line); --k-glow: color-mix(in srgb, var(--pri) 45%, transparent); }
+.k-sheet .bs-h h3 { color: var(--txt); }
+.k-sheet .k-x { font-size: 1.5rem; line-height: 1; color: var(--sub); }
+.k-sheet .bs-b { padding-bottom: 8px; }
+.k-sheet .k-grid, .k-sheet .k-chips { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.k-sheet .k-grid .pill, .k-sheet .k-chips .pill { display: flex; align-items: center; justify-content: flex-start; width: 100%; min-width: 0; min-height: 42px; height: auto; padding: 6px 12px; text-align: left; line-height: 1.2; font-size: .82rem; background: var(--bg); border-color: var(--line); color: var(--sub); box-shadow: none; overflow-wrap: anywhere; }
+.k-sheet .pill.acc { background: color-mix(in srgb, var(--pri) 12%, transparent); border-color: var(--pri); color: var(--pri); box-shadow: 0 0 8px var(--k-glow); font-weight: 600; }
+.k-sheet .k-lab { margin: 14px 0 6px; color: var(--sub); }
+.k-sheet .k-lab:first-child { margin-top: 4px; }
+.k-sheet .k-row { grid-template-columns: 1fr 1fr; margin: 8px 0; }
+.k-sheet .k-row select.sel { margin: 0; height: 42px; font-size: .84rem; background: var(--bg); border: 1px solid var(--line); }
+.k-sheet .sw i { background: var(--bg); border-color: var(--line); }
+.k-sheet .sw input:checked + i { background: transparent; border-color: var(--pri); box-shadow: 0 0 8px var(--k-glow); }
+.k-sheet .sw input:checked + i::after { background: var(--pri); }
+.k-sheet .k-info { font-size: .86rem; line-height: 1.5; color: var(--txt); }
+/* fester Fuß: Trefferzahl + Zurücksetzen */
+.k-sheet .bs-f { flex: none; display: flex; align-items: center; gap: 10px; padding: 10px 16px max(14px, env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: var(--bg); }
+.k-zeig { flex: 1; min-height: 46px; border-radius: 999px; border: 1px solid var(--pri); background: var(--bg); color: var(--pri); font: inherit; font-size: .92rem; font-weight: 600; box-shadow: 0 0 10px var(--k-glow); cursor: pointer; }
+.k-reset { flex: none; min-height: 46px; padding: 0 14px; border: 0; background: none; color: var(--sub); font: inherit; font-size: .84rem; cursor: pointer; }
+/* aktive Filter unter Suche und Leiste */
+.k-aktiv { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+.k-haupt .k-ac { min-height: 30px; height: 30px; padding: 0 10px; font-size: .76rem; display: inline-flex; align-items: center; gap: 6px; }
+.k-ac i { font-style: normal; opacity: .8; }
+/* Empfehlung: Amber */
+.k-empf { border-color: color-mix(in srgb, var(--orange) 70%, var(--line)); }
+.k-ehw { display: flex; align-items: center; gap: 6px; }
+.k-ehw .k-eh { flex: 1; min-width: 0; }
+.k-eh b { color: var(--orange); flex: none; }
+.k-eh span { flex: 1; min-width: 0; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.k-i { flex: none; width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--line); background: none; color: var(--sub); font: italic 600 .8rem serif; cursor: pointer; }
+.k-top { list-style: none; padding-left: 0; counter-reset: k; margin: 0 0 6px; }
+.k-top.k-plain { list-style: disc; padding-left: 18px; }
+.k-top:not(.k-plain) > li { counter-increment: k; display: grid; grid-template-columns: 26px minmax(0, 1fr); column-gap: 4px; align-items: baseline; padding: 6px 0; border-top: 1px solid var(--line); }
+.k-top:not(.k-plain) > li::before { content: counter(k) "."; color: var(--orange); font-weight: 700; font-size: .86rem; }
+.k-top small { grid-column: 2; display: block; }
+.k-nm { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
+.k-nm b { min-width: 0; overflow-wrap: anywhere; font-size: .88rem; }
+.k-vb { flex: none; font-style: normal; font-size: 10.5px; padding: 1px 8px; border: 1px solid var(--line); border-radius: 99px; color: var(--sub); }
+/* Farben der Marken in der Liste */
+.k-tag.ok { color: var(--green); border-color: color-mix(in srgb, var(--green) 55%, var(--line)); }
+.k-tag.cap { color: var(--orange); }
+.k-tag.warn { color: var(--red); }
+.k-tabs button[data-ans="w"] { color: color-mix(in srgb, var(--green) 70%, var(--sub)); }
+/* Status ganz unten, nach den Vermittlerlisten */
+#k-status { margin-top: 10px; }
+.k-stb.warn span { color: var(--red); }

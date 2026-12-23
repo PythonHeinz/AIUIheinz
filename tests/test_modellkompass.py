@@ -86,43 +86,84 @@ class KompassPageTests(unittest.TestCase):
 
     def test_purpose_filter_and_recommendation_without_basis(self):
         pg = self.page()
-        self.drawer(pg, "zweck"); pg.click("[data-anw=lyrik]")
+        self.drawer(pg, "zweck"); pg.click("[data-anw=lyrik]"); pg.click(".k-zeig")
         txt = pg.locator("#k-empf").inner_text().lower()
-        self.assertIn("no reliable ranking", txt)
-        self.assertIn("price", txt)
+        self.assertIn("by price", txt)          # kein Rang nach Güte, nur nach Preis
+        pg.click("#k-empf [data-info]")
+        self.assertIn("no reliable ranking", pg.locator("#k-sheet").inner_text().lower())
 
     def test_suggestions_open_by_themselves_and_show_at_most_two_per_provider(self):
         pg = self.page()
         self.assertEqual(pg.locator(".k-top li").count(), 0, "ohne Zweck keine Vorschläge")
-        self.drawer(pg, "zweck"); pg.click("[data-anw=prosa]")
+        self.drawer(pg, "zweck"); pg.click("[data-anw=prosa]"); pg.click(".k-zeig")
         n = pg.locator(".k-top li").count()
         self.assertTrue(1 <= n <= 5, n)
-        provs = pg.locator(".k-top li small:first-of-type").all_inner_texts()
+        provs = pg.locator(".k-top li .k-vb").all_inner_texts()
         for p in set(provs):
             self.assertLessEqual(provs.count(p), 2)
 
-    def test_every_provider_is_a_filter_even_without_a_loaded_list(self):
+    def test_provider_filter_is_gone_because_the_list_is_grouped_by_provider(self):
         pg = self.page()
         self.drawer(pg, "filter")
-        for v in ("openrouter", "groq", "mistral", "google", "ollama"):
-            self.assertEqual(pg.locator('[data-vm="%s"]' % v).count(), 1, v)
+        self.assertEqual(pg.locator("[data-vm]").count(), 0)
+        self.assertGreaterEqual(pg.locator(".k-gh").count(), 1)
 
-    def test_compact_filter_bar_with_drawers_badge_and_switch(self):
+    def test_purpose_and_filter_open_as_bottom_sheets_with_live_count_and_reset(self):
         pg = self.page()
-        self.assertEqual(pg.locator("[data-anw]").count(), 0, "Zweck-Chips nur im Drawer")
+        self.assertEqual(pg.locator("[data-anw]").count(), 0, "Zweck-Chips nur im Sheet")
         self.assertEqual(pg.locator("[data-fach]").count(), 0)
+        total = pg.locator(".k-gh span").all_inner_texts()
         self.drawer(pg, "zweck")
-        self.assertGreaterEqual(pg.locator("[data-anw]").count(), 10)
+        pg.wait_for_selector("#k-sheet.open")
+        self.assertGreaterEqual(pg.locator("#k-sheet [data-anw]").count(), 10)
+        self.assertEqual(pg.locator("#k-sheet .k-x").count(), 1)          # × oben rechts
+        before = pg.locator(".k-zeig").inner_text()
         pg.click("[data-anw=prosa]")
         self.assertIn("prose", pg.locator("#k-dr-zweck").inner_text().lower())
+        self.assertIn("Prose".lower(), pg.locator(".k-aktiv").inner_text().lower())   # aktive Filter als Chips
+        pg.click(".k-zeig"); pg.wait_for_function("!document.querySelector('#k-sheet').classList.contains('open')")
         self.drawer(pg, "filter")
-        self.assertEqual(pg.locator("[data-anw]").count(), 0, "ein Drawer zur Zeit")
+        pg.wait_for_selector("#k-sheet.open")
+        self.assertEqual(pg.locator("#k-sheet [data-anw]").count(), 0, "ein Sheet zur Zeit")
         self.assertEqual(pg.locator("#k-unbek").get_attribute("type"), "checkbox")
         self.assertTrue(pg.locator("label.k-sw .sw").count() == 1, "Schalter statt Standard-Checkbox")
-        self.assertEqual(pg.locator(".k-badge").count(), 0)
+        self.assertEqual(pg.locator("#k-sheet .k-lab").all_inner_texts(), ["FIELD OF EXPERTISE", "ORIGIN AND PROTECTION", "ABILITIES AND PRICE"])
+        self.assertEqual(pg.locator("#k-sheet .k-chips").first.evaluate("e => getComputedStyle(e).gridTemplateColumns.split(' ').length"), 2)
+        n0 = int(re.search(r"\d+", pg.locator(".k-zeig").inner_text()).group())
         pg.click('[data-bool="gratis"]')
-        self.assertEqual(pg.locator(".k-badge").inner_text(), "1")
+        n1 = int(re.search(r"\d+", pg.locator(".k-zeig").inner_text()).group())
+        self.assertLessEqual(n1, n0)                                       # Live-Zähler folgt dem Filter
+        self.assertEqual(pg.locator(".k-badge").inner_text(), "1")   # Zweck zählt nicht mit, er hat eine eigene Taste
+        pg.click("#k-sheet [data-reset]")
+        self.assertEqual(pg.locator(".k-badge").count(), 0)
+        self.assertEqual(pg.locator(".k-aktiv").count(), 0)
         self.assertEqual(pg.evaluate("document.documentElement.scrollWidth <= innerWidth"), True)
+
+    def test_active_filter_chips_can_be_removed(self):
+        pg = self.page()
+        self.drawer(pg, "filter"); pg.click('[data-bool="gratis"]'); pg.click("[data-szu].k-zeig")
+        pg.wait_for_function("!document.querySelector('#k-sheet').classList.contains('open')")
+        self.assertEqual(pg.locator(".k-ac").count(), 1)
+        pg.click(".k-ac")
+        self.assertEqual(pg.locator(".k-ac").count(), 0)
+        self.assertEqual(pg.locator(".k-badge").count(), 0)
+
+    def test_recommendation_is_compact_with_info_icon_and_amber_numbers(self):
+        pg = self.page()
+        self.drawer(pg, "zweck"); pg.click("[data-anw=prosa]"); pg.click(".k-zeig")
+        pg.wait_for_function("!document.querySelector('#k-sheet').classList.contains('open')")
+        head = pg.locator("#k-empf .k-eh").inner_text().lower()
+        self.assertIn("by price", head)
+        self.assertNotIn("no reliable ranking", pg.locator("#k-empf").inner_text().lower())   # Hinweis steht hinter dem i
+        self.assertEqual(pg.locator("#k-empf").inner_text().lower().count("fits your filters"), 0)
+        self.assertGreaterEqual(pg.locator("#k-empf .k-top li .k-vb").count(), 1)
+        pg.click("#k-empf [data-info]"); pg.wait_for_selector("#k-sheet.open")
+        self.assertIn("no reliable ranking", pg.locator("#k-sheet").inner_text().lower())
+
+    def test_status_line_sits_below_the_provider_lists(self):
+        pg = self.page()
+        y = lambda sel: pg.locator(sel).bounding_box()["y"]
+        self.assertGreater(y("#k-status"), y("#k-liste"))
 
     def test_status_is_one_compact_line_and_details_open_on_demand(self):
         pg = self.page()
@@ -203,7 +244,7 @@ class KompassPageTests(unittest.TestCase):
         pg.wait_for_selector('[data-grp="openrouter"]')
         self.assertIn("2", pg.locator('[data-grp="openrouter"]').inner_text())
         self.drawer(pg, "filter")
-        self.assertEqual(pg.locator('[data-vm="openrouter"]').count(), 1)
+        self.assertEqual(pg.locator('[data-grp="openrouter"]').count(), 1)
 
     def test_safety_checker_field_is_documented_in_both_languages_but_never_set_by_the_app(self):
         for lang, word in (("de", "Safety-Checker"), ("en", "safety checker")):
