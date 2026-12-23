@@ -254,8 +254,8 @@ function steckbrief(b, eng) {
     if (!b.bild && b.denkenListe && ms.indexOf('think') < 0) ms.push('think');
     const tags = ms.map((m) => '<span class="m-tag ' + (bad[m] ? 'm-tag-w' : 'm-tag-g') + '">' + esc(MARKE_TXT(m)) + '</span>').join('')
         + (ctx ? '<span class="m-tag">' + esc(t('ctxK', { n: ctxKurz(ctx) + ' ' + t('tok') })) + '</span>' : '');
-    const cell = (lab, body) => '<div class="m-sb-c"><small>' + esc(t(lab)) + '</small>' + body + '</div>';
-    return '<div class="m-sb">' + cell('cfLab', cf) + cell('tPrice', '<span class="m-sb-v ' + pi.cls + '">' + esc(pi.text) + '</span>') + cell('tPriv', priv) + cell('tCaps', tags || '<span class="m-src">–</span>') + '</div>';
+    const cell = (lab, body, a) => '<div class="m-sb-c m-a-' + a + '"><small>' + esc(t(lab)) + '</small>' + body + '</div>';
+    return '<div class="m-sb">' + cell('cfLab', cf, 'cf') + cell('tPrice', '<span class="m-sb-v ' + pi.cls + '">' + esc(pi.text) + '</span>', 'pr') + cell('tPriv', priv, 'dp') + cell('tCaps', tags || '<span class="m-src">–</span>', 'ca') + '</div>';
 }
 function blattFuer(sl) {
     if (!sl.model || !daten) return null;
@@ -484,6 +484,8 @@ async function start() {
     });
     Heinz.enhanceSelects();
     Heinz.onLang(zeichne);
+    // Bereichsfarben: die Personenfarben des Katalogs (lib/data/modes.json, Anzeige in tools/design); hier nur gelesen und als --p-<name> gesetzt
+    try { const r = await fetch('/lib/data/modes.json'); const m = r.ok ? await r.json() : null; Object.keys((m && m.presets) || {}).forEach((n) => document.documentElement.style.setProperty('--p-' + n, m.presets[n].color)); } catch (e) { /* ohne Datei: Bereiche bleiben grau */ }
     try { const r = await fetch('/lib/capabilities.json'); daten = r.ok ? await r.json() : null; } catch (e) { daten = null; }
     try { const r = await fetch('/tools/modellkompass/daten.json'); kd = r.ok ? await r.json() : null; } catch (e) { kd = null; }   // nur lesen: Erklärtexte und Anbieterangaben pflegt der Modellkompass
     $('fbtn').addEventListener('click', () => { filtOffen = true; zeichneFilterSheet(); Heinz.sheetOpen('m-fsheet'); zeichneFilter(); });

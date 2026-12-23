@@ -138,3 +138,16 @@
 .m-fsheet .bs-f { flex: none; display: flex; align-items: center; gap: 10px; padding: 10px 16px max(14px, env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: var(--bg); }
 .m-zeig { flex: 1; min-height: 46px; border-radius: 999px; border: 1px solid var(--pri); background: var(--bg); color: var(--pri); font: inherit; font-size: .92rem; font-weight: 600; box-shadow: 0 0 10px var(--m-glow); cursor: pointer; }
 .m-resetb { flex: none; min-height: 46px; padding: 0 14px; border: 0; background: none; color: var(--sub); font: inherit; font-size: .84rem; cursor: pointer; }
+
+/* Bereichsfarben aus dem Katalog (Personenfarben, lib/data/modes.json -> --p-<name>): grenzen Bereiche ab, Werte behalten ihre Statusfarben */
+.m-a-cf { --a: var(--p-heinz, var(--sub)); }
+.m-a-pr, .m-tile.m-price { --a: var(--p-audit, var(--sub)); }
+.m-a-dp, .m-tile.m-priv { --a: var(--p-wilson, var(--sub)); }
+.m-a-ca, .m-tile.m-cap { --a: var(--p-creative, var(--sub)); }
+.m-tile.m-mine { --a: var(--p-code, var(--sub)); }
+.m-tile.m-life { --a: var(--red); }
+.m-sb-c { border-top: 2px solid var(--a, var(--line)); }
+.m-sb-c > small { color: color-mix(in srgb, var(--a, var(--sub)) 75%, var(--txt)); }
+.m-tile { border-top: 2px solid var(--a, var(--line)); }
+.m-tile > h4 { color: color-mix(in srgb, var(--a, var(--sub)) 75%, var(--txt)); }
+.m-tile.m-mine { background: color-mix(in srgb, var(--a) 5%, var(--bg)); }
