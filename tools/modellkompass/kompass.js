@@ -239,7 +239,9 @@ function krit(i) {
 // eine Zeile: Nummer (per CSS), Name, Vermittler als Badge; Gründe nur, wenn sie mehr sagen als „nach Preis“ (geprüfte Liste, Fachmodell)
 function empfZeile(i) {
     const bes = i.warum.filter((w) => w.k === 'geprueft' || w.k === 'fach');
-    return '<li><span class="k-nm"><b>' + esc(i.e.id.replace(/^models\//, '')) + '</b><em class="k-vb">' + esc(nameVon(i.e.v)) + '</em></span>' + bes.map((w) => '<small>' + esc(warumText(w)) + '</small>').join('') + '</li>';
+    const gm = !!(meine[modellKey(i.e.v, i.e.id)] || {}).gemerkt;
+    return '<li><span class="k-nm"><b>' + esc(i.e.id.replace(/^models\//, '')) + '</b><em class="k-vb">' + esc(nameVon(i.e.v)) + '</em></span>'
+        + '<button type="button" class="k-star' + (gm ? ' on' : '') + '" data-merk="' + esc(i.e.v + '|' + i.e.id) + '" aria-pressed="' + gm + '" aria-label="' + esc(t(gm ? 'gemerkt' : 'merken')) + '">' + (gm ? '★' : '☆') + '</button>' + bes.map((w) => '<small>' + esc(warumText(w)) + '</small>').join('') + '</li>';
 }
 function empfHtml(r) {
     const zeigen = empfOffen !== null ? empfOffen : (filter.anwendungen.length > 0 || !!filter.fach);

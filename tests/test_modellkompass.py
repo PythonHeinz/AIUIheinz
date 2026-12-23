@@ -160,6 +160,17 @@ class KompassPageTests(unittest.TestCase):
         pg.click("#k-empf [data-info]"); pg.wait_for_selector("#k-sheet.open")
         self.assertIn("no reliable ranking", pg.locator("#k-sheet").inner_text().lower())
 
+    def test_recommended_models_can_be_remembered_directly(self):
+        pg = self.page()
+        self.drawer(pg, "zweck"); pg.click("[data-anw=prosa]"); pg.click(".k-zeig")
+        pg.wait_for_function("!document.querySelector('#k-sheet').classList.contains('open')")
+        st = pg.locator("#k-empf .k-star").first
+        self.assertEqual(st.get_attribute("aria-pressed"), "false")
+        st.click()
+        self.assertEqual(pg.locator("#k-empf .k-star").first.get_attribute("aria-pressed"), "true")
+        store = json.loads(pg.evaluate("localStorage.getItem('heinz_modell_meine')"))
+        self.assertTrue(any(v.get("gemerkt") for v in store.values()))
+
     def test_status_line_sits_below_the_provider_lists(self):
         pg = self.page()
         y = lambda sel: pg.locator(sel).bounding_box()["y"]

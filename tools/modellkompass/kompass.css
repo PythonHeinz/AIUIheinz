@@ -150,9 +150,9 @@ textarea.k-in { margin-top: 6px; resize: vertical; }
 .k-i { flex: none; width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--line); background: none; color: var(--sub); font: italic 600 .8rem serif; cursor: pointer; }
 .k-top { list-style: none; padding-left: 0; counter-reset: k; margin: 0 0 6px; }
 .k-top.k-plain { list-style: disc; padding-left: 18px; }
-.k-top:not(.k-plain) > li { counter-increment: k; display: grid; grid-template-columns: 26px minmax(0, 1fr); column-gap: 4px; align-items: baseline; padding: 6px 0; border-top: 1px solid var(--line); }
+.k-top:not(.k-plain) > li { counter-increment: k; display: grid; grid-template-columns: 26px minmax(0, 1fr) 40px; column-gap: 4px; align-items: baseline; padding: 6px 0; border-top: 1px solid var(--line); }
 .k-top:not(.k-plain) > li::before { content: counter(k) "."; color: var(--orange); font-weight: 700; font-size: .86rem; }
-.k-top small { grid-column: 2; display: block; }
+.k-top small { grid-column: 2 / 4; display: block; }
 .k-nm { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
 .k-nm b { min-width: 0; overflow-wrap: anywhere; font-size: .88rem; }
 .k-vb { flex: none; font-style: normal; font-size: 10.5px; padding: 1px 8px; border: 1px solid var(--line); border-radius: 99px; color: var(--sub); }
@@ -164,3 +164,7 @@ textarea.k-in { margin-top: 6px; resize: vertical; }
 /* Status ganz unten, nach den Vermittlerlisten */
 #k-status { margin-top: 10px; }
 .k-stb.warn span { color: var(--red); }
+
+.k-top .k-star { grid-column: 3; grid-row: 1; width: 40px; height: 36px; margin: -6px 0; background: transparent; border: 0; color: var(--sub); font-size: 20px; line-height: 1; cursor: pointer; }
+.k-top .k-star.on { color: var(--orange); }
+.k-top:not(.k-plain) > li > small { grid-column: 2 / 4; }
