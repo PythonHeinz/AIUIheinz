@@ -252,3 +252,87 @@ class ModelsImagePageTests(unittest.TestCase):
         pg.wait_for_timeout(300)
         self.assertEqual([u for u in self.out if u.startswith("http") and not u.startswith(self.srv.base) and "11434" not in u], [])
         self.assertEqual([u for u in self.out if "/relay/" in u], [])
+
+
+class SharedNotesTests(unittest.TestCase):
+    """Gemeinsamer Speicher für Merken, Note, Notiz und Messungen (lib/shared/modellnotizen.js): beide Seiten, alte Speicher werden einmal übernommen."""
+    @classmethod
+    def setUpClass(cls):
+        cls.srv = Server(); cls.srv.start(); cls.pw = sync_playwright().start(); cls.br = cls.pw.chromium.launch()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.br.close(); cls.pw.stop(); cls.srv.stop()
+
+    def ctx(self):
+        c = self.br.new_context(viewport={"width": 426, "height": 803}, service_workers="block")
+        self.addCleanup(c.close)
+        c.route("**/localhost:11434/**", lambda r: r.fulfill(status=200, content_type="application/json", body=OLLAMA_TAGS))
+        return c
+
+    def test_old_stores_are_taken_over_once_and_left_in_place(self):
+        c = self.ctx(); pg = c.new_page()
+        pg.goto(self.srv.base + "/tools/models/index.html")
+        pg.evaluate("""() => { localStorage.removeItem('heinz_modell_meine'); localStorage.removeItem('heinz_modell_meine_uebernommen');
+            localStorage.setItem('heinz_modellkompass_meine', JSON.stringify({'ollama|gpt-oss:20b': {gemerkt: true, note: 4, text: 'aus dem Kompass'}}));
+            localStorage.setItem('heinz_model_notes', JSON.stringify({'ollama|gpt-oss:20b': {note: 'von Modelle', meas: [{text: '12 t/s', date: '2026-12-01'}]}})); }""")
+        pg.reload(); pg.wait_for_selector(".m-note-in")
+        self.assertEqual(pg.locator(".m-note-in").first.input_value(), "aus dem Kompass\nvon Modelle")
+        self.assertIn("12 t/s", pg.locator("#sheet").inner_text())
+        self.assertEqual(pg.locator(".m-note-sel").first.input_value(), "4")
+        self.assertEqual(pg.evaluate("JSON.parse(localStorage.getItem('heinz_modellkompass_meine'))['ollama|gpt-oss:20b'].note"), 4)   # alt bleibt liegen
+
+    def test_a_rating_on_models_shows_in_the_compass_and_back(self):
+        c = self.ctx(); pg = c.new_page()
+        pg.goto(self.srv.base + "/tools/models/index.html"); pg.wait_for_selector(".m-merk")
+        pg.click(".m-merk"); pg.select_option(".m-note-sel", "5")
+        pg.fill(".m-note-in", "läuft flott"); pg.dispatch_event(".m-note-in", "change")
+        d = pg.evaluate("JSON.parse(localStorage.getItem('heinz_modell_meine'))['ollama|gpt-oss:20b']")
+        self.assertEqual((d["gemerkt"], d["note"], d["text"]), (True, 5, "läuft flott"))
+        k = c.new_page(); k.goto(self.srv.base + "/tools/modellkompass/index.html"); k.wait_for_selector(".k-gh")
+        k.click("[data-grp=ollama]"); k.wait_for_selector('.k-head[data-k="ollama|gpt-oss:20b"]')
+        k.click('.k-head[data-k="ollama|gpt-oss:20b"]')
+        self.assertEqual(k.locator("[data-note]").first.input_value(), "5")
+        self.assertIn("läuft flott", k.locator("[data-text]").first.input_value())
+        k.select_option("[data-note]", "2")
+        d = k.evaluate("JSON.parse(localStorage.getItem('heinz_modell_meine'))['ollama|gpt-oss:20b']")
+        self.assertEqual((d["note"], d["gemerkt"]), (2, True))   # Merken bleibt, nur die Note ändert sich
+
+    def test_measurements_survive_a_change_in_the_compass(self):
+        c = self.ctx(); pg = c.new_page()
+        pg.goto(self.srv.base + "/tools/models/index.html"); pg.wait_for_selector("#sheet .m-meas-in")
+        pg.fill("#sheet .m-meas-in", "9 t/s"); pg.click("#sheet .m-add")
+        k = c.new_page(); k.goto(self.srv.base + "/tools/modellkompass/index.html"); k.wait_for_selector(".k-gh")
+        k.click("[data-grp=ollama]"); k.wait_for_selector('.k-head[data-k="ollama|gpt-oss:20b"]')
+        k.click('.k-head[data-k="ollama|gpt-oss:20b"]'); k.click("[data-merk]")
+        self.assertEqual(k.evaluate("JSON.parse(localStorage.getItem('heinz_modell_meine'))['ollama|gpt-oss:20b'].meas[0].text"), "9 t/s")
+
+
+class KompassUsesSharedSourceTests(unittest.TestCase):
+    """Der Modellkompass nimmt die Bildmodelle der WaveSpeed-Liste aus der gemeinsamen Quelle; LoRA nur mit Beleg."""
+    @classmethod
+    def setUpClass(cls):
+        cls.srv = Server(); cls.srv.start(); cls.pw = sync_playwright().start(); cls.br = cls.pw.chromium.launch()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.br.close(); cls.pw.stop(); cls.srv.stop()
+
+    def test_list_models_appear_and_lora_is_only_yes_for_the_fixed_ones(self):
+        ctx = self.br.new_context(viewport={"width": 426, "height": 803}, service_workers="block"); self.addCleanup(ctx.close)
+        pg = ctx.new_page()
+        pg.route("**/localhost:11434/**", lambda r: r.fulfill(status=200, content_type="application/json", body=OLLAMA_TAGS))
+        pg.route("**/relay/wavespeed-api/models", lambda r: r.fulfill(status=200, content_type="application/json", body=json.dumps({"data": [
+            {"model_id": "acme/portrait-lora", "type": "text-to-image"}, {"model_id": "acme/clip", "type": "image-to-video"}]})))
+        pg.goto(self.srv.base + "/tools/modellkompass/index.html"); pg.wait_for_selector(".k-gh")
+        pg.evaluate("HeinzProviders.setOnlineAllowed(true); HeinzProviders.setKey('wavespeed', 'WSKEY')")
+        pg.reload(); pg.wait_for_selector(".k-gh")
+        if pg.locator("#k-laden").count(): pg.click("#k-laden"); pg.wait_for_timeout(600)
+        pg.click("[data-grp=wavespeed]")
+        names = pg.locator('.k-head[data-k^="wavespeed|"] .k-name').all_inner_texts()
+        self.assertEqual(sorted(names), ["acme/portrait-lora", "flux", "moss"])
+        pg.click('.k-head[data-k="wavespeed|acme/portrait-lora"]')
+        body = pg.locator(".k-body").inner_text()
+        self.assertRegex(body, r"LORA\s*\n?\s*unknown")   # nur ein Namenshinweis: der Kompass sagt nicht „ja“
+        pg.click('.k-head[data-k="wavespeed|moss"]')
+        self.assertRegex(pg.locator(".k-body").last.inner_text(), r"LORA\s*\n?\s*yes")

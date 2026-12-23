@@ -2958,3 +2958,10 @@ Nachtrag 16.12.2026 (Handytest Bild 3): Der Prompt steht nicht mehr unter dem Bi
 - **Fundament / Fremdmodule:** nur neue Datei in `lib/shared/`; `tools/modellkompass/daten.json` wird nur gelesen. Der Modellkompass ist noch nicht umgestellt (folgt).
 - **Tests:** `tests/test_modelle.py` (5 neue in `ModelsImagePageTests`, 1 angepasst). **Nur simuliert getestet**; die echte Antwort von `api.wavespeed.ai/api/v3/models` ist weiter ungeprüft.
 - **Offen (Teil 2):** gemeinsamer Bewertungsspeicher (merken, Note, Notiz) für Text und Bild in beiden Seiten; Modellkompass auf `modellquelle.js` umstellen (WaveSpeed-Listenmodelle, Filter „kann LoRA“, Gruppenfilter im Stil der Seite Modelle).
+
+### 23.12.2026 – AIUIheinz-Modelle: gemeinsamer Speicher für eigene Angaben, Modellkompass auf gemeinsamer Quelle (Teil 2)
+- **Auftrag (Entwickler 13:27, „Ja“):** Merken, Note, Notiz und Messungen in beiden Seiten für Text- und Bildmodelle; Modellkompass nimmt die gemeinsame Quelle.
+- **Umgesetzt:** `lib/shared/modellnotizen.js` (neu; Schlüssel `heinz_modell_meine`, je `engine|modell` ohne „models/“; `alleMeine`, `meine`, `setzeMeine` mischt Felder, nichts geht verloren; einmalige Übernahme von `heinz_modellkompass_meine` und `heinz_model_notes`, die alten Speicher bleiben unverändert liegen). Seite „Modelle“: Merken, Note 1–5, Notiz, Messungen im Abschnitt „Meine“. Modellkompass: liest und schreibt denselben Speicher (`logik.js` nutzt den normalisierten Schlüssel `mk(e)`), nimmt `orFelder`/`rohText`/`rohBild`/`bildModelle` aus `lib/shared/modellquelle.js` (WaveSpeed-Listenmodelle erscheinen, LoRA „ja“ nur mit Beleg, sonst „unbekannt“), neue Eckdaten-Zeile „LoRA“ bei Bildmodellen.
+- **Fundament / Fremdmodule:** neue Datei in `lib/shared/`, neuer gemeinsamer localStorage-Schlüssel `heinz_modell_meine`, `tools/modellkompass/*` geändert (alles vom Entwickler am 23.12. 11:42 freigegeben).
+- **Tests:** `tests/test_modelle.py` (`SharedNotesTests`, `KompassUsesSharedSourceTests`), `test_modellkompass.py` (Schlüssel angepasst). **Nur simuliert getestet.**
+- **Offen:** echte Antwort von `api.wavespeed.ai/api/v3/models`; Parameter je WaveSpeed-Modell aus dem Schema.

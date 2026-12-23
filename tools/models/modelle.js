@@ -4,6 +4,7 @@
 import { HeinzProviders as PV } from '/lib/providers.js';
 import { blatt, katalog, marken, preisText } from '/tools/models/blatt.js';
 import { rohText, loraInfo, bildModelle } from '/lib/shared/modellquelle.js';
+import { alleMeine, setzeMeine, modellKey } from '/lib/shared/modellnotizen.js';
 
 const D = {
     en: { sub: 'models', grpOff: 'Offline (on this device)', grpOn: 'Online', cmp: 'Compare X vs Y', pickModel: 'Choose a model', engine: 'Engine', model: 'Model', rIn: 'Takes', rOut: 'Gives', rCall: 'Call', rThink: 'Rule', rPrice: 'Price', rReroute: 'Reroute', rRetire: 'Retirement', rEngine: 'Engine', rRule: 'Rule', none_: '–', intro: 'One sheet per model: what it takes and gives, which settings work, price, and what is known about it. Everything is read from the app’s data; online lists only load with “Allow online” and a key.',
@@ -19,6 +20,7 @@ const D = {
           levels: 'levels', toggle: 'on/off', budget: 'token budget', canOff: 'can be switched off', cannotOff: 'cannot be switched off',
           promo: 'cheaper until {d}: {p}', after: 'Shown price is the one after the offer, so a cost estimate is never too low.', long: 'higher price for long prompts, see note',
           reroute_: 'From {d} requests go to {to} and are billed at its rates.', retire_: 'Shutdown {d}, replacement {to}.',
+          merken: 'Remember', gemerkt: 'Remembered', noteN: 'Rating (1–5)',
           fBtn: 'Filter', fArt: 'Kind', fOrt: 'Where it runs', fKann: 'Can do', fAlle: 'All', fText: 'Text', fBild: 'Images', fOff: 'Offline', fOn: 'Online', fLora: 'LoRA', fThink: 'Thinks', fImgIn: 'Reads images', fReset: 'Reset filters',
           grpImg: 'Image providers', fNone: 'No model matches the filters.', fNoEng: 'No engine matches the filters.',
           sPriv: 'Provider and privacy', rStufe: 'Privacy stage', rRegion: 'Region', rZdr: 'No data retention', rFilt: 'Content filter', rHint: 'Note', rCtx: 'Context', ctxTok: '{n} tokens', ja: 'yes', nein: 'no',
@@ -41,6 +43,7 @@ const D = {
           levels: 'Stufen', toggle: 'an/aus', budget: 'Token-Budget', canOff: 'abschaltbar', cannotOff: 'nicht abschaltbar',
           promo: 'günstiger bis {d}: {p}', after: 'Gezeigt wird der Preis nach der Aktion, damit eine Kostenschätzung nie zu niedrig ist.', long: 'höherer Preis bei langen Prompts, siehe Hinweis',
           reroute_: 'Ab {d} gehen Anfragen an {to} und werden zu dessen Preisen abgerechnet.', retire_: 'Abschaltung {d}, Ersatz {to}.',
+          merken: 'Merken', gemerkt: 'Gemerkt', noteN: 'Bewertung (1–5)',
           fBtn: 'Filter', fArt: 'Art', fOrt: 'Wo es läuft', fKann: 'Kann', fAlle: 'Alle', fText: 'Text', fBild: 'Bilder', fOff: 'Offline', fOn: 'Online', fLora: 'LoRA', fThink: 'Denkt', fImgIn: 'Liest Bilder', fReset: 'Filter zurücksetzen',
           grpImg: 'Bildanbieter', fNone: 'Kein Modell passt zu den Filtern.', fNoEng: 'Keine Engine passt zu den Filtern.',
           sPriv: 'Anbieter und Datenschutz', rStufe: 'Datenschutzstufe', rRegion: 'Region', rZdr: 'Keine Speicherung', rFilt: 'Inhaltsfilter', rHint: 'Hinweis', rCtx: 'Kontext', ctxTok: '{n} Token', ja: 'ja', nein: 'nein',
@@ -59,14 +62,14 @@ const stat = (s) => (s && STATUS[String(s).split(' ')[0]]) ? t(STATUS[String(s).
 
 const SLOTS = ['a', 'b'];
 // own notes and measurements per model (page-own key, this device only)
-const NK = 'heinz_model_notes';
-const notizen = () => { try { return JSON.parse(localStorage.getItem(NK) || '{}') || {}; } catch (e) { return {}; } };
-const speichere = (all) => { try { localStorage.setItem(NK, JSON.stringify(all)); } catch (e) { /* storage unavailable */ } };
-const nkey = (eng, model) => eng + '|' + String(model || '').replace(/^models\//, '');
+// eigene Angaben: gemeinsamer Speicher mit dem Modellkompass (lib/shared/modellnotizen.js), je Engine und Modell
+const nkey = (eng, model) => modellKey(eng, model);
 function meineHtml(b, eng) {
-    const k = nkey(eng, b.model), n = notizen()[k] || { note: '', meas: [] };
+    const k = nkey(eng, b.model), n = alleMeine()[k] || {};
     const ms = (n.meas || []).map((m, i) => '<div class="m-meas"><span>' + esc(m.text) + ' <span class="m-src">' + esc(m.date || '') + ' · ' + esc(t('mMeasured')) + '</span></span><button type="button" class="m-del" data-k="' + esc(k) + '" data-i="' + i + '" aria-label="' + esc(t('mDel')) + '">×</button></div>').join('') || '<span class="m-src">' + esc(t('mNone')) + '</span>';
-    return '<textarea class="m-note-in" data-k="' + esc(k) + '" rows="2" placeholder="' + esc(t('mNotePh')) + '">' + esc(n.note || '') + '</textarea>'
+    return '<div class="m-mrow"><button type="button" class="pill m-merk' + (n.gemerkt ? ' acc' : '') + '" data-k="' + esc(k) + '">' + esc(t(n.gemerkt ? 'gemerkt' : 'merken')) + '</button>'
+        + '<label class="m-rate">' + esc(t('noteN')) + '<select class="sel m-note-sel" data-k="' + esc(k) + '"><option value="">–</option>' + [1, 2, 3, 4, 5].map((x) => '<option value="' + x + '"' + (n.note === x ? ' selected' : '') + '>' + x + '</option>').join('') + '</select></label></div>'
+        + '<textarea class="m-note-in" data-k="' + esc(k) + '" rows="2" placeholder="' + esc(t('mNotePh')) + '">' + esc(n.text || '') + '</textarea>'
         + '<div class="m-lab">' + esc(t('mMeas')) + '</div>' + ms
         + '<div class="m-addrow"><input class="m-meas-in" data-k="' + esc(k) + '" type="text" placeholder="' + esc(t('mPh')) + '"><button type="button" class="m-add" data-k="' + esc(k) + '">' + esc(t('mAdd')) + '</button></div>'
         + '<div class="m-src">' + esc(t('mStore')) + '</div>';
@@ -354,19 +357,22 @@ async function start() {
     });
     $('mod-a').addEventListener('change', () => { delArm = false; verwalten(); });
     const sheet = $('sheet');
+    const teile = (k) => { const i = k.indexOf('|'); return [k.slice(0, i), k.slice(i + 1)]; };
     sheet.addEventListener('change', (e) => {
-        const ta = e.target.closest && e.target.closest('.m-note-in'); if (!ta) return;
-        const all = notizen(), k = ta.getAttribute('data-k'); all[k] = all[k] || { note: '', meas: [] }; all[k].note = ta.value; speichere(all);
+        const ta = e.target.closest && e.target.closest('.m-note-in'), sel = e.target.closest && e.target.closest('.m-note-sel');
+        if (ta) { const [v, id] = teile(ta.getAttribute('data-k')); setzeMeine(v, id, { text: ta.value }); }
+        else if (sel) { const [v, id] = teile(sel.getAttribute('data-k')); setzeMeine(v, id, { note: sel.value === '' ? 0 : Number(sel.value) }); }
     });
     sheet.addEventListener('click', (e) => {
-        const add = e.target.closest && e.target.closest('.m-add'), del = e.target.closest && e.target.closest('.m-del');
+        const add = e.target.closest && e.target.closest('.m-add'), del = e.target.closest && e.target.closest('.m-del'), mer = e.target.closest && e.target.closest('.m-merk');
+        if (mer) { const [v, id] = teile(mer.getAttribute('data-k')); setzeMeine(v, id, { gemerkt: !(alleMeine()[mer.getAttribute('data-k')] || {}).gemerkt }); tabelle(); return; }
         if (!add && !del) return;
-        const all = notizen(), k = (add || del).getAttribute('data-k'); all[k] = all[k] || { note: '', meas: [] };
+        const k = (add || del).getAttribute('data-k'), [v, id] = teile(k), meas = ((alleMeine()[k] || {}).meas || []).slice();
         if (add) {
-            const inp = add.parentNode.querySelector('.m-meas-in'), v = inp.value.trim(); if (!v) return;
-            all[k].meas.push({ text: v, date: new Date().toISOString().slice(0, 10) });
-        } else all[k].meas.splice(Number(del.getAttribute('data-i')), 1);
-        speichere(all); tabelle();
+            const inp = add.parentNode.querySelector('.m-meas-in'), x = inp.value.trim(); if (!x) return;
+            meas.push({ text: x, date: new Date().toISOString().slice(0, 10) });
+        } else meas.splice(Number(del.getAttribute('data-i')), 1);
+        setzeMeine(v, id, { meas }); tabelle();
     });
     Heinz.enhanceSelects();
     Heinz.onLang(zeichne);

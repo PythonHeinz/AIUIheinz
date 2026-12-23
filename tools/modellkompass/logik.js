@@ -10,6 +10,9 @@
  */
 import { blatt, engineFuer } from '../models/blatt.js';
 
+// Schlüssel der eigenen Angaben: dieselbe Form wie lib/shared/modellnotizen.js (ohne „models/“ vor der Modellkennung)
+const mk = (e) => e.v + '|' + String(e.id).replace(/^models\//, '');
+
 export const tri = (b) => (b === true ? 'ja' : b === false ? 'nein' : 'unbekannt');
 const hat = (liste, x) => (Array.isArray(liste) ? tri(liste.indexOf(x) >= 0) : 'unbekannt');
 const FELD_KOSTEN = (e) => (e.preis && typeof e.preis.in === 'number' ? e.preis.in + (typeof e.preis.out === 'number' ? e.preis.out : 0) : null);
@@ -79,7 +82,7 @@ export function filtern(eintraege, f, kd, meine) {
     for (const e of eintraege) {
         if (such && (e.id + ' ' + e.v).toLowerCase().indexOf(such) < 0) continue;
         if (f.vermittler.length && f.vermittler.indexOf(e.v) < 0) continue;
-        if (f.nurMeine && !(meine && meine[e.v + '|' + e.id] && (meine[e.v + '|' + e.id].gemerkt || meine[e.v + '|' + e.id].note))) continue;
+        if (f.nurMeine && !(meine && meine[mk(e)] && (meine[mk(e)].gemerkt || meine[mk(e)].note))) continue;
         const pruef = []; // [name, wert]
         for (const a of anw) for (const k of a.braucht) pruef.push([a.id + ':' + k, braucht(e, k)]);
         if (f.fach) pruef.push(['fach', tri((e.faecher || []).indexOf(f.fach) >= 0)]);
@@ -108,7 +111,7 @@ export function filtern(eintraege, f, kd, meine) {
 export function empfehlung(treffer, f, meine, kd) {
     const sel = f.anwendungen || [];
     const ohnePreis = (e) => (e.lokal ? 0 : FELD_KOSTEN(e) === null ? Infinity : FELD_KOSTEN(e));
-    const note = (e) => ((meine && meine[e.v + '|' + e.id] && meine[e.v + '|' + e.id].note) || 0);
+    const note = (e) => ((meine && meine[mk(e)] && meine[mk(e)].note) || 0);
     if (f.fach) {
         // Fachmodelle: Die Zuordnung kommt aus der Liste mit Quelle (kd.fachmodelle); die Reihenfolge ist Note, lokal, Preis, Name.
         const fm = treffer.filter((t) => (t.e.faecher || []).indexOf(f.fach) >= 0);
@@ -137,7 +140,7 @@ function warum(e, sel, meine, kd) {
     if (g) w.push({ k: 'geprueft', art: g.art, quelle: g.quelle, stand: g.stand, entwurf: !!g.entwurf });
     if (e.lokal) w.push({ k: 'lokal' });
     else if (e.preis) w.push({ k: 'preis', preis: e.preis, herkunft: e.herkunft.preis });
-    const n = meine && meine[e.v + '|' + e.id] && meine[e.v + '|' + e.id].note;
+    const n = meine && meine[mk(e)] && meine[mk(e)].note;
     if (n) w.push({ k: 'note', note: n });
     return w;
 }

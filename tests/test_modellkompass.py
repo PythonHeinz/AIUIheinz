@@ -221,7 +221,7 @@ class KompassPageTests(unittest.TestCase):
         self.open_ollama(pg)
         pg.click('.k-head[data-k^="ollama|"]')
         pg.click("[data-merk]")
-        self.assertIn("ollama|", pg.evaluate("localStorage.getItem('heinz_modellkompass_meine')"))
+        self.assertIn("ollama|", pg.evaluate("localStorage.getItem('heinz_modell_meine')"))
         self.assertEqual([u for u in self.out if "modellkompass" in u and u.startswith("http") and not u.startswith(self.srv.base)], [])
 
 

@@ -5,7 +5,6 @@ Projekt „Heinz UI“: Weboberfläche für lokale Modelle (Ollama in Termux, Pi
 ## Aktive Arbeit
 Jeder Strang trägt vor der ersten Änderung eine Zeile ein (Datum, Strangname, Vorhaben, berührte Dateien), pusht sofort und löscht die Zeile nach dem Push. Zeilen älter als 24 Stunden gelten als verwaist; vor dem Entfernen den Entwickler fragen.
 Aktuell:
-- 23.12.2026, AIUIheinz-Modelle (Freigabe des Entwicklers 11:42): Teil 1 (Seite „Modelle“ mit Bildmodellen, Gruppenfilter, mehr Angaben im Blatt, `lib/shared/modellquelle.js`) fertig; jetzt noch gemeinsame Bewertung und Anpassung des Modellkompass (Quelle, Filter „kann LoRA“): `tools/models/*`, `lib/shared/modellquelle.js`, später `tools/modellkompass/*`, Notizspeicher.
 - 02.12.2026, INCIheinz (Entflechtung Stufe 2 fertig und auf `main`: App aus 15 Modulen mit echten Importen, `tools/inciheinz/src/proto/werkzeuge/umverteilen.js`, `src/module.json`; Auslieferung durch Strang Portierung erfolgt am 02.12.2026 (Branch `release/inciheinz-2026-12-02` in INCIheinz-app, Build 20261202-145943, `main` per Fast-Forward auf cc700b8 am 02.12.2026 nach Hub-Test und Freigabe des Entwicklers, installierte App und Hub am Handy bestätigt 02.12.2026, 17:25: beide Version 02.12. 14:59, Speicher in Ordnung); nächste Stufe: feinere Module, Ketten, NS in der Quelle abbauen): `tools/inciheinz/`, `tests/inciheinz/`, `tests/test_rules.py`, `tests/modulegraph.py`, `tests/test_portierung.py`, `docs/MODULE.md`, `docs/inciheinz/`.
 
 **Handytest-Bestätigungen 30.11.2026 (Entwickler, 19:32):** Bild (Z bis Z4), Fix-Zustand (Y35, App-Wechsel), Menü des Dashboards im jetzigen Zustand freigegeben (Y29 bis Y34; kann sich weiter ändern), Schalter „Wissen“ in Chat und Dashboard (Y26/Y27), Heller Modus (vom Designer überarbeitet), Seite Konfigurationen (V), docHeinz (alles Vorhandene bestätigt; Überarbeitungen kommen laufend). **Filter wird derzeit nicht weiterverfolgt.** Details je Test in `docs/HANDYTEST.md`.
@@ -120,7 +119,7 @@ Strangname gilt, nicht der Titel in der Chat-Liste der Claude-App. Neue Stränge
 
 ## Nächste Aufgaben (Reihenfolge nach Wunsch des Entwicklers)
 
-- **Modelle/Kompass Teil 2 (AIUIheinz-Modelle, freigegeben 23.12.):** Seite „Modelle“ zeigt Bildmodelle, LoRA-Zeile, Datenschutz, Gruppenfilter (fertig, nur simuliert). Offen: gemeinsamer Bewertungsspeicher (merken, Note, Notiz) für Text und Bild in beiden Seiten mit einmaliger Übernahme von `heinz_modellkompass_meine`; Modellkompass auf `lib/shared/modellquelle.js` umstellen (WaveSpeed-Listenmodelle, Filter „kann LoRA“, Gruppenfilter wie auf der Seite Modelle).
+- **Modelle/Kompass (AIUIheinz-Modelle, freigegeben 23.12.):** fertig, nur simuliert getestet: Seite „Modelle“ mit Bildmodellen, LoRA-Zeile, Datenschutz, Gruppenfilter; gemeinsamer Speicher `heinz_modell_meine` und Modellkompass auf `lib/shared/modellquelle.js`. Offen: echte Antwort der WaveSpeed-Liste prüfen; Parameter je WaveSpeed-Modell aus dem Schema; Gruppenfilter des Modellkompass bei Bedarf an den Stil der Seite Modelle angleichen.
 
 - **WaveSpeed Schritt 2 (21.12.2026, AIUIheinz-Modelle):** gebaut, nur simuliert getestet, Handytest WS2. Offen: Parameter je Modell aus dem Schema der Modellseite ableiten (statt JSON von Hand), sobald die Form der Liste vom Handy bekannt ist; 3D erst nach einem Viewer.
 

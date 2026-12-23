@@ -5,6 +5,8 @@
  * Diese Seite schaltet weder Schlüssel noch den Schalter für Online um und ändert kein Fundament. Logik: logik.js (rein). */
 import { HeinzProviders as PV } from '/lib/providers.js';
 import { katalog } from '/tools/models/blatt.js';
+import { alleMeine, setzeMeine, modellKey } from '/lib/shared/modellnotizen.js';
+import { orFelder, rohText, rohBild, bildModelle } from '/lib/shared/modellquelle.js';
 import { anreichern, filtern, empfehlung, parameterHilfe, fachBekannt, FILTER_LEER } from '/tools/modellkompass/logik.js';
 
 const D = {
@@ -34,47 +36,22 @@ const esc = (s) => Heinz.esc(s);
 const $ = (id) => document.getElementById(id);
 const pick = (o) => (o ? (Heinz.lang === 'de' ? o.de : o.en) || o.en || '' : '');
 
-const KS = { cache: 'heinz_modellkompass_cache', meine: 'heinz_modellkompass_meine', filter: 'heinz_modellkompass_filter' };
+const KS = { cache: 'heinz_modellkompass_cache', filter: 'heinz_modellkompass_filter' };
 const lies = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v === null || v === undefined ? d : v; } catch (e) { return d; } };
 const schreib = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* Speicher voll oder gesperrt: die Seite läuft ohne weiter */ } };
 
-let caps = null, kd = null, daten = [], filter = FILTER_LEER(), meine = lies(KS.meine, {}), offen = {}, ansicht = 'k', mehr = false, empfOffen = null, hinweise = [];
+let caps = null, kd = null, daten = [], filter = FILTER_LEER(), meine = alleMeine(), offen = {}, ansicht = 'k', mehr = false, empfOffen = null, hinweise = [];
 const auf = {}, mehrG = {};   // Vermittlergruppen aufgeklappt (Standard: zu), Anzahl der gezeigten Zeilen je Gruppe
 const GRENZE = 20;
 
 // ---------- Listen ----------
 function oFuer(p, id) { return { provider: p.id, baseUrl: p.baseUrl, format: p.format, model: id }; }
-function orFelder(r, id) {
-    const roh = {};
-    if (!r) return roh;
-    const pr = r.pricing || {}, num = (x) => (x === undefined || x === null || x === '' || Number(x) < 0 || isNaN(Number(x)) ? null : Number(x) * 1e6);
-    const a = num(pr.prompt), b = num(pr.completion);
-    if (a !== null && b !== null) roh.preis = { in: Math.round(a * 1e4) / 1e4, out: Math.round(b * 1e4) / 1e4 };
-    if (r.context_length) roh.ctx = r.context_length;
-    const ar = r.architecture || {};
-    if (Array.isArray(ar.input_modalities)) roh.in = ar.input_modalities;
-    if (Array.isArray(ar.output_modalities)) roh.out = ar.output_modalities;
-    if (Array.isArray(r.supported_parameters)) roh.denken = r.supported_parameters.indexOf('reasoning') >= 0 || r.supported_parameters.indexOf('include_reasoning') >= 0;
-    if (/:free$/.test(id)) roh.gratis = true;
-    if (r.expiration_date) roh.ablauf = true;
-    return roh;
-}
 // OpenRouter: Die Modellliste ist öffentlich (CORS-Probe am Handy 21.12.2026: HTTP 200 ohne Schlüssel). Ohne Schlüssel holt die Seite sie selbst, aber nur mit „Online erlauben“.
 async function openrouterOhneSchluessel(p) {
     const r = await fetch(p.baseUrl + '/models');
     if (!r.ok) throw new Error('HTTP ' + r.status);
     const d = await r.json();
     return (d.data || []).filter((m) => m && m.id).map((m) => Object.assign({ v: p.id, id: m.id }, orFelder(m, m.id)));
-}
-function rohVon(p, id) {
-    const roh = { v: p.id, id };
-    if (p.id === 'openrouter') {
-        Object.assign(roh, orFelder(PV.modelRecord(p.id, id), id));
-    } else if (p.format === 'gemini' || String(p.baseUrl).indexOf('generativelanguage.googleapis.com') >= 0) {
-        const m = PV.modelMeta(id);
-        if (m) { if (m.inputTokenLimit) roh.ctx = m.inputTokenLimit; if (m.thinking !== null && m.thinking !== undefined) roh.denken = m.thinking; }
-    }
-    return roh;
 }
 async function ladeEngine(p, onlineOk) {
     const spiegel = lies(KS.cache, {});
@@ -99,7 +76,7 @@ async function ladeEngine(p, onlineOk) {
     }
     try {
         const ids = await PV.models(p.id);
-        const roh = ids.map((id) => rohVon(p, id));
+        const roh = ids.map((id) => rohText(PV, p, id));
         if (!lokal) { spiegel[p.id] = { datum: new Date().toISOString().slice(0, 10), roh }; schreib(KS.cache, spiegel); }
         return { roh, datum: lokal ? null : new Date().toISOString().slice(0, 10), quelle: 'live' };
     } catch (e) {
@@ -120,7 +97,13 @@ async function ladeAlle(onlineOk) {
         if (r.quelle === 'kopie' && r.datum) hinweise.push(p.name + ': ' + r.datum);
         for (const roh of r.roh) neu.push(anreichern(caps, kd, roh, oFuer(p, roh.id)));
     }
-    for (const ip of PV.imageProviders()) for (const m of ip.models || []) neu.push(anreichern(caps, kd, { v: ip.id, id: m, art: 'bild', lora: !!ip.lora }, null));
+    // Bildanbieter: feste Modelle, mit Schlüssel und „Online erlauben“ zusätzlich die Liste des Anbieters (gemeinsame Quelle mit der Seite „Modelle“); LoRA nur mit Beleg
+    for (const ip of PV.imageProviders()) {
+        const r = await bildModelle(PV, ip, onlineOk);
+        quelleV[ip.id] = r.quelle;
+        if (r.quelle === 'fehler') { fehlerN++; hinweise.push(ip.name + ': ' + r.fehler); }
+        for (const id of r.ids) neu.push(anreichern(caps, kd, rohBild(ip, id), null));
+    }
     daten = neu;
 }
 
@@ -165,6 +148,7 @@ function eckdaten(e) {
     z.push([t('reg'), e.region || t('unbekannt'), e.vermittlerHerkunft]);
     z.push([t('zdr_'), t(e.zdr), e.vermittlerHerkunft]);
     z.push([t('cf'), t(e.inhaltsfilter), e.vermittlerHerkunft]);
+    if (e.art === 'bild') z.push(['LoRA', t(e.lora), e.lora === 'ja' ? 'lib/providers.js' : null]);
     return '<div class="k-eck">' + z.map((r) => '<div><span>' + esc(r[0]) + '</span><b>' + esc(r[1]) + '</b>' + (r[2] ? '<small>' + esc(r[2]) + '</small>' : '') + '</div>').join('') + '</div>'
         + (e.vermittlerHinweis ? '<p class="k-hint">' + esc(pick(e.vermittlerHinweis)) + '</p>' : '');
 }
@@ -188,7 +172,7 @@ function rjHtml(req, kurz) {
         + req.felder.map((f) => '<div class="k-par"><div class="k-pk"><code>' + esc(f.k) + '</code><span class="k-st ' + (f.wer === 'du' ? 'on' : 'fixed') + '">' + esc(f.wer === 'du' ? t('kann') : t('app')) + '</span></div><div class="k-pw">' + esc(pick(f)) + '</div></div>').join('');
 }
 function zeileHtml(tr) {
-    const e = tr.e, k = e.v + '|' + e.id, m = meine[k] || {}, isOpen = !!offen[k];
+    const e = tr.e, k = e.v + '|' + e.id, m = meine[modellKey(e.v, e.id)] || {}, isOpen = !!offen[k];
     let h = '<div class="k-item' + (isOpen ? ' open' : '') + '"><button type="button" class="k-head" data-k="' + esc(k) + '" aria-expanded="' + (isOpen ? 'true' : 'false') + '"><span class="k-name">' + esc(e.id.replace(/^models\//, '')) + '</span>'
         + '<span class="k-tags">' + (m.gemerkt ? '<i class="k-tag">★</i>' : '') + (e.lokal ? '<i class="k-tag">' + esc(t('lokalTag')) + '</i>' : '') + (e.gratis === 'ja' && !e.lokal ? '<i class="k-tag">' + esc(t('gratis')) + '</i>' : '')
         + (e.kann.bild_ein === 'ja' ? '<i class="k-tag cap">' + esc(t('bildEin')) + '</i>' : '') + (e.denken === 'ja' ? '<i class="k-tag cap">' + esc(t('denken')) + '</i>' : '') + (e.ablaeuft ? '<i class="k-tag warn">' + esc(t('ablauf')) + '</i>' : '') + '</span></button>';
@@ -272,7 +256,8 @@ function zeichne() {
     $('k-empf').innerHTML = empfHtml(emp);
     if (aktiv === 'k-such') { const i = $('k-such'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }
 }
-function sichereMeine() { schreib(KS.meine, meine); }
+// eigene Angaben: gemeinsamer Speicher mit der Seite „Modelle“ (lib/shared/modellnotizen.js); die Felder, die diese Seite nicht kennt (Messungen), bleiben erhalten
+function setzeEigene(k, patch) { const i = k.indexOf('|'); setzeMeine(k.slice(0, i), k.slice(i + 1), patch); meine = alleMeine(); }
 function setzeFilter() { zeichne(); }
 
 async function start() {
@@ -298,7 +283,7 @@ async function start() {
         if ((el = q('[data-grp]'))) { const g = el.getAttribute('data-grp'); auf[g] = !auf[g]; zeichne(); return; }
         if ((el = q('[data-mehr]'))) { const g = el.getAttribute('data-mehr'); mehrG[g] = (mehrG[g] || GRENZE) + GRENZE; zeichne(); return; }
         if ((el = q('.k-head'))) { const k = el.getAttribute('data-k'); offen[k] = !offen[k]; zeichne(); return; }
-        if ((el = q('[data-merk]'))) { const k = el.getAttribute('data-merk'); meine[k] = Object.assign({}, meine[k], { gemerkt: !(meine[k] && meine[k].gemerkt) }); sichereMeine(); zeichne(); return; }
+        if ((el = q('[data-merk]'))) { const k = el.getAttribute('data-merk'); { const i = k.indexOf('|'); setzeEigene(k, { gemerkt: !(meine[modellKey(k.slice(0, i), k.slice(i + 1))] || {}).gemerkt }); } zeichne(); return; }
         if (q('#k-laden')) { $('k-laden').disabled = true; $('k-laden').textContent = t('loading'); await ladeAlle(PV.onlineAllowed()); zeichne(); }
     });
     main.addEventListener('input', (ev) => { if (ev.target.id === 'k-such') { filter.suche = ev.target.value; zeichne(); } });
@@ -307,8 +292,8 @@ async function start() {
         if (el.id === 'k-stufe') { filter.stufeMax = el.value === '' ? null : Number(el.value); setzeFilter(); }
         else if (el.id === 'k-filt') { filter.inhaltsfilter = el.value; setzeFilter(); }
         else if (el.id === 'k-unbek') { filter.unbekanntZeigen = el.checked; setzeFilter(); }
-        else if (el.getAttribute && el.getAttribute('data-note')) { const k = el.getAttribute('data-note'); meine[k] = Object.assign({}, meine[k], { note: el.value === '' ? 0 : Number(el.value) }); sichereMeine(); zeichne(); }
-        else if (el.getAttribute && el.getAttribute('data-text')) { const k = el.getAttribute('data-text'); meine[k] = Object.assign({}, meine[k], { text: el.value }); sichereMeine(); }
+        else if (el.getAttribute && el.getAttribute('data-note')) { const k = el.getAttribute('data-note'); setzeEigene(k, { note: el.value === '' ? 0 : Number(el.value) }); zeichne(); }
+        else if (el.getAttribute && el.getAttribute('data-text')) { const k = el.getAttribute('data-text'); setzeEigene(k, { text: el.value }); }
     });
     Heinz.enhanceSelects();
     Heinz.onLang(zeichne);

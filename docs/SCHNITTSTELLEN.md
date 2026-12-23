@@ -724,3 +724,6 @@ Reine Funktionen für die Seiten „Modelle“ und (folgend) „Modellkompass“
 - `rohBild(p, id)`: Roh-Angaben für `anreichern()` des Modellkompass (`art:'bild'`, `lora`).
 - `bildModelle(PV, p, online)` → `{ ids, quelle: 'fest'|'live'|'fehler'|'unlesbar', anzahl, gesamt, fehler, felder }`: feste Liste, mit Schlüssel und „Online erlauben“ plus `P.wavespeedModelList()`.
 Die Seite Modelle liest zusätzlich `tools/modellkompass/daten.json` (Erklärtexte, Anbieterangaben, Request-Felder) nur lesend.
+
+## 27 Eigene Angaben zu Modellen `lib/shared/modellnotizen.js` (23.12.2026, Strang AIUIheinz-Modelle)
+Gemeinsamer Speicher von „Modelle“ und „Modellkompass“, nur auf dem Gerät. Schlüssel `heinz_modell_meine`: `{ "engine|modell": { gemerkt, note (1–5, 0 = keine), text, meas: [{ text, date }] } }`. API: `modellKey(v, id)`, `alleMeine()`, `meine(v, id)`, `setzeMeine(v, id, patch)` (mischt, übrige Felder bleiben). Beim ersten Aufruf werden `heinz_modellkompass_meine` und `heinz_model_notes` einmal übernommen (Flag `heinz_modell_meine_uebernommen`); die alten Schlüssel werden nie geändert oder gelöscht.
