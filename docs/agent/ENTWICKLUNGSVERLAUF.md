@@ -2965,3 +2965,9 @@ Nachtrag 16.12.2026 (Handytest Bild 3): Der Prompt steht nicht mehr unter dem Bi
 - **Fundament / Fremdmodule:** neue Datei in `lib/shared/`, neuer gemeinsamer localStorage-Schlüssel `heinz_modell_meine`, `tools/modellkompass/*` geändert (alles vom Entwickler am 23.12. 11:42 freigegeben).
 - **Tests:** `tests/test_modelle.py` (`SharedNotesTests`, `KompassUsesSharedSourceTests`), `test_modellkompass.py` (Schlüssel angepasst). **Nur simuliert getestet.**
 - **Offen:** echte Antwort von `api.wavespeed.ai/api/v3/models`; Parameter je WaveSpeed-Modell aus dem Schema.
+
+### 23.12.2026 – AIUIheinz-Modelle: WaveSpeed-Schema je Modell (Teil 3)
+- **Grundlage:** Dokumentation `wavespeed.ai/docs/docs-common-api/models` (gelesen 23.12.): Eintrag je Modell mit `model_id`, `name`, `base_price`, `description`, `type`, `api_schema.api_schemas[].request_schema { properties, required }`. Die echte Antwort ist am Handy noch nicht bestätigt; fehlt das Schema, bleibt alles „unbekannt“.
+- **Umgesetzt:** `lib/providers.js` `wavespeedModelList()` liefert zusätzlich `details` je Bildmodell (Name, Typ, Grundpreis, Felder mit Typ/Pflicht/Standard/Bereich/Auswahl/Beschreibung, `lora` aus dem Feld `loras`). `lib/shared/modellquelle.js`: `loraInfo(p, id, detail)` – „ja“ nur mit Beleg (feste Modelle, oder Schema nennt ein LoRA-Feld), „nein“, wenn das Schema keines nennt, Namenshinweis nur ohne Schema; `bildModelle()` gibt `details` mit. Seite „Modelle“: Abschnitt „Felder im Schema des Anbieters“ und Grundpreis; Kompass nutzt dieselbe LoRA-Regel.
+- **Tests:** `tests/test_modelle.py` (Schema-Fixture, LoRA-Filter, Preis); Test `test_manage_pull_and_delete` wartet jetzt auf das Neuladen der Liste (war zeitabhängig). **Nur simuliert.**
+- **Offen:** Dashboard-Felder aus dem Schema ableiten (nur nach Bestätigung des echten Formats am Handy).

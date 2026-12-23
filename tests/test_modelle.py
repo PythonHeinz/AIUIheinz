@@ -132,7 +132,7 @@ class ModelsPageTests(unittest.TestCase):
         pg.evaluate("localStorage.setItem('heinz_online', 'true')")
         pg.fill("#pull-name", "new:1b"); pg.click("#pull-go")
         pg.wait_for_function("document.querySelector('#verw-msg').textContent.includes('loaded')")
-        self.assertEqual(pg.input_value("#mod-a"), "new:1b")
+        pg.wait_for_function("document.querySelector('#mod-a').value === 'new:1b'")   # the list reloads after the message appears
         pg.click("#del-go")
         self.assertIn("Tap again", pg.locator("#del-go").inner_text()); self.assertEqual(seen, ["pull"])   # first tap only arms it
         pg.click("#del-go")
@@ -195,7 +195,9 @@ class ModelsImagePageTests(unittest.TestCase):
             pg.evaluate("HeinzProviders.setOnlineAllowed(true); HeinzProviders.setKey('wavespeed', 'WSKEY')")
             pg.route("**/relay/wavespeed-api/models", lambda r: r.fulfill(status=200, content_type="application/json", body=json.dumps({"data": [
                 {"model_id": "wavespeed-ai/flux-dev-lora", "type": "text-to-image"}, {"model_id": "acme/portrait-lora", "type": "text-to-image"},
-                {"model_id": "acme/plain-image", "type": "text-to-image"}, {"model_id": "acme/clip", "type": "image-to-video"}]})))
+                {"model_id": "acme/plain-image", "type": "text-to-image", "base_price": 0.04, "api_schema": {"api_schemas": [{"type": "model_run", "request_schema": {"properties": {"prompt": {"type": "string", "description": "What to draw"}, "size": {"type": "string", "default": "1024*1024"}}, "required": ["prompt"]}}]}},
+                {"model_id": "acme/with-lora", "type": "text-to-image", "api_schema": {"api_schemas": [{"request_schema": {"properties": {"prompt": {"type": "string"}, "loras": {"type": "array"}}}}]}},
+                {"model_id": "acme/clip", "type": "image-to-video"}]})))
         return pg
 
     def pick_engine(self, pg, eng):
@@ -221,7 +223,11 @@ class ModelsImagePageTests(unittest.TestCase):
         pg.select_option("#mod-a", "acme/portrait-lora")
         self.assertIn("probably", pg.locator("#sheet").inner_text().lower())   # Namenshinweis, nicht bestätigt
         pg.select_option("#mod-a", "acme/plain-image")
-        self.assertIn("unknown", pg.locator("#sheet").inner_text().lower())
+        t = pg.locator("#sheet").inner_text()
+        self.assertIn("names no lora field", t.lower())     # Schema liegt vor und nennt kein LoRA-Feld
+        self.assertIn("What to draw", t); self.assertIn("1024*1024", t); self.assertIn("$0.040", t)
+        pg.select_option("#mod-a", "acme/with-lora")
+        self.assertRegex(pg.locator("#sheet").inner_text().lower(), r"lora\s*\n?\s*yes")
 
     def test_filter_drawer_is_grouped_and_lora_filter_narrows_the_list(self):
         pg = self.page(online=True)
@@ -234,7 +240,7 @@ class ModelsImagePageTests(unittest.TestCase):
         pg.wait_for_function("document.querySelector('#eng-a').value === 'wavespeed'")
         pg.wait_for_function("document.querySelectorAll('#mod-a option').length >= 3")
         ids = pg.eval_on_selector_all("#mod-a option", "o => o.map(x => x.value)")
-        self.assertEqual(sorted(ids), ["acme/portrait-lora", "flux", "moss", "wavespeed-ai/flux-dev-lora"])
+        self.assertEqual(sorted(ids), ["acme/portrait-lora", "acme/with-lora", "flux", "moss", "wavespeed-ai/flux-dev-lora"])   # with-lora: Schema nennt das Feld
         self.assertEqual(pg.locator("#fbtn .cnt").inner_text(), "2")
         pg.click("[data-reset]")
         self.assertEqual(pg.locator("#fbtn .cnt").count(), 0)
@@ -330,7 +336,7 @@ class KompassUsesSharedSourceTests(unittest.TestCase):
         if pg.locator("#k-laden").count(): pg.click("#k-laden"); pg.wait_for_timeout(600)
         pg.click("[data-grp=wavespeed]")
         names = pg.locator('.k-head[data-k^="wavespeed|"] .k-name').all_inner_texts()
-        self.assertEqual(sorted(names), ["acme/portrait-lora", "flux", "moss"])
+        self.assertEqual(sorted(names), ["acme/portrait-lora", "flux", "moss"])   # ohne Schema im Fixture: Namenshinweis bleibt „unbekannt“ im Kompass
         pg.click('.k-head[data-k="wavespeed|acme/portrait-lora"]')
         body = pg.locator(".k-body").inner_text()
         self.assertRegex(body, r"LORA\s*\n?\s*unknown")   # nur ein Namenshinweis: der Kompass sagt nicht „ja“

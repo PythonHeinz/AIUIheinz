@@ -102,7 +102,7 @@ async function ladeAlle(onlineOk) {
         const r = await bildModelle(PV, ip, onlineOk);
         quelleV[ip.id] = r.quelle;
         if (r.quelle === 'fehler') { fehlerN++; hinweise.push(ip.name + ': ' + r.fehler); }
-        for (const id of r.ids) neu.push(anreichern(caps, kd, rohBild(ip, id), null));
+        for (const id of r.ids) neu.push(anreichern(caps, kd, rohBild(ip, id, (r.details || {})[id]), null));
     }
     daten = neu;
 }
