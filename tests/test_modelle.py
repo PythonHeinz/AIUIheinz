@@ -242,7 +242,7 @@ class ModelsImagePageTests(unittest.TestCase):
             pg.route("**/relay/wavespeed-api/models", lambda r: r.fulfill(status=200, content_type="application/json", body=json.dumps({"data": [
                 {"model_id": "wavespeed-ai/flux-dev-lora", "type": "text-to-image"}, {"model_id": "acme/portrait-lora", "type": "text-to-image"},
                 {"model_id": "acme/plain-image", "type": "text-to-image", "base_price": 0.04, "api_schema": {"api_schemas": [{"type": "model_run", "request_schema": {"properties": {"prompt": {"type": "string", "description": "What to draw"}, "size": {"type": "string", "default": "1024*1024"}}, "required": ["prompt"]}}]}},
-                {"model_id": "acme/with-lora", "type": "text-to-image", "api_schema": {"api_schemas": [{"request_schema": {"properties": {"prompt": {"type": "string"}, "loras": {"type": "array"}}}}]}},
+                {"model_id": "acme/with-lora", "type": "text-to-image", "api_schema": {"api_schemas": [{"request_schema": {"properties": {"prompt": {"type": "string"}, "loras": {"type": "array"}, "enable_safety_checker": {"type": "boolean", "default": true}}}}]}},
                 {"model_id": "acme/clip", "type": "image-to-video"}]})))
         return pg
 
@@ -279,7 +279,7 @@ class ModelsImagePageTests(unittest.TestCase):
         pg.select_option("#mod-a", "acme/with-lora")
         self.assertRegex(pg.locator("#sheet").inner_text().lower(), r"lora\s*\n?\s*yes")
         self.assertIn("Accepted schema fields", pg.locator("#sheet").text_content())
-        self.assertEqual(pg.locator(".m-fld").all_inner_texts(), ["prompt", "loras"])   # nur informativ: Namen der Felder aus dem Schema
+        self.assertEqual(pg.locator(".m-fld").all_inner_texts(), ["prompt", "loras", "enable_safety_checker"])   # nur informativ und ungefiltert: jedes Feld des Schemas, ohne Sonderbehandlung
 
     def test_filter_drawer_is_grouped_and_lora_filter_narrows_the_list(self):
         pg = self.page(online=True)

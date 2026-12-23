@@ -152,7 +152,7 @@ function paramHilfe(key, hint) {
 function privHtml(eng) {
     const v = kd && kd.vermittler && kd.vermittler[eng];
     if (!v) return null;
-    const stufe = kd.stufen && kd.stufen[String(v.stufe)] ? Heinz.pick(kd.stufen[String(v.stufe)]) : String(v.stufe);
+    const stufe = kd.stufen && kd.stufen[String(v.stufe)] ? Heinz.pick(kd.stufen[String(v.stufe)]) : v.stufe === null || v.stufe === undefined ? t('unknown') : String(v.stufe);
     const ja = (x) => (x === 'ja' ? t('ja') : x === 'nein' ? t('nein') : t('unknown'));
     const rows = [
         { k: 'pv1', label: t('rStufe'), html: '<b>' + esc(stufe) + '</b>' },

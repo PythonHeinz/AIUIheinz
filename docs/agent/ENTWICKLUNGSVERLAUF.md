@@ -3009,3 +3009,8 @@ Nachtrag 16.12.2026 (Handytest Bild 3): Der Prompt steht nicht mehr unter dem Bi
 - **Offen (Rückfrage):** „Für Figur / Chat übernehmen“ / „Als Standard setzen“ schreibt in die Chat-Konfiguration (Fundament, anderer Strang); erst nach Freigabe.
 - **Tests:** `tests/test_modellkompass.py`, `tests/test_modelle.py` (Profile, Link, Sprung, Kurztest, Schema-Felder). Nur simuliert getestet.
 
+### 23.12.2026 – AIUIheinz-Modelle (Nachtrag 19:56): Kanten, Schnittstelle
+- **Behoben:** Hinweistext in der Karte „Kurz testen“ hat jetzt seitlichen Innenabstand; unter „Anbieter und Datenschutz“ steht bei fehlender Datenschutzstufe „unbekannt“ statt `null`.
+- **Schnittstelle:** `HeinzProviders.takeoverTargets(provider, model)` (nur lesend) für einen späteren Übernehmen-Knopf; der Schreibweg gehört dem Chat-/Dashboard-Strang (`docs/SCHNITTSTELLEN.md` Abschnitt 30). Test in `tests/test_anbieter.py`.
+- **Schema-Felder:** „Akzeptierte Schema-Felder“ nennt jedes Feld des Anbieter-Schemas ungefiltert und ohne Sonderbehandlung (der Test enthält absichtlich `enable_safety_checker`). Es gibt dazu weiterhin keinen Schalter, keinen Filter und kein abgeleitetes Merkmal.
+

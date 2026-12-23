@@ -47,6 +47,18 @@ class AnbieterTests(unittest.TestCase):
     def call(self, pg, id, req=None, key=None):
         return pg.evaluate(CALL, [id, req or {}, {"key": key} if key else None])
 
+    def test_takeover_targets_only_reads(self):
+        pg = self.page({})
+        r = pg.evaluate("""async () => { const { HeinzProviders: P } = await import('/lib/providers.js');
+            localStorage.setItem('heinz_configs', JSON.stringify([{ id: 'c1', name: 'Figur', provider: 'ollama', model: 'qwen2.5:3b', person: 'heinz' }, { id: 'c2', name: 'Alltag', provider: 'ollama', model: 'x', person: 'wilson' }]));
+            localStorage.setItem("heinz_chat_config", JSON.stringify("c2"));
+            const snap = () => JSON.stringify(['heinz_configs', 'heinz_chat_config', 'heinz_chat_default'].map((k) => localStorage.getItem(k))), before = snap();
+            const a = P.takeoverTargets('ollama', 'qwen2.5:3b'), b = P.takeoverTargets('wavespeed', 'flux');
+            return { a, b, unchanged: before === snap() }; }""")
+        self.assertTrue(r["unchanged"])
+        self.assertTrue(r["a"]["usable"]); self.assertEqual([c["same"] for c in r["a"]["configs"]], [True, False]); self.assertEqual(r["a"]["assigned"]["id"], "c2")
+        self.assertFalse(r["b"]["usable"])   # reiner Bildanbieter: kein Chat
+
     # ---- schema in the body, per wire format ----
     def test_schema_ollama(self):
         pg = self.page({"**/localhost:11434/api/chat": lambda r: r.fulfill(status=200, body=OLLAMA_OK)})

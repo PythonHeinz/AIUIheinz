@@ -734,3 +734,7 @@ Gemeinsamer Speicher von „Modelle“ und „Modellkompass“, nur auf dem Ger�
 - **Modul:** `slug(id)`, `basis`, `leer`, `finde(enr, id)` (genauer Slug → Aliastabelle → ohne Größe), `eignung(x, zweck)`, `zensur(x)`, `ladeAnreicherung()` (Rückfall auf localStorage `heinz_anreicherung_stand`, ohne Datei leeres Gerüst, nie ein Fehler). Zweck-IDs: `rollenspiel, kreativ, alltag, code, denken, uebersetzen, lesen_lang, bild_erzeugen`.
 - **Regeln:** Es geht nichts nach außen; eigene Bewertung schlägt immer jede Fremdquelle. Kein Schalter und keine Sonderfelder zum Umgehen von Anbieterfiltern.
 
+## 30 Lesende Schnittstelle für „Modell übernehmen“: `HeinzProviders.takeoverTargets` (23.12.2026, Strang AIUIheinz-Modelle, Freigabe des Entwicklers 19:56)
+- `P.takeoverTargets(provider, model)` schreibt nichts und liefert `{ usable, default, assigned, configs }`: `usable` = die Engine kann chatten (reiner Bildanbieter: nein); `default` = Standardmodell des Chats `{provider, model, same}`; `assigned` = die dem Chat zugewiesene Konfiguration `{id, name, provider, model, person, same}` oder `null`; `configs` = alle gespeicherten Konfigurationen im selben Format (`same` = nutzt dieses Modell bereits).
+- Der Schreib-Knopf („Für Figur / Chat übernehmen“, „Als Standard setzen“) gehört dem Chat-/Dashboard-Strang. Er nutzt die vorhandenen Schreibwege `P.setChatDefaultModel(provider, model)`, `P.saveConfig(c)` und `P.setChatConfig(id)`; die Seite „Modelle“ baut dafür nichts.
+
