@@ -3024,3 +3024,4 @@ Nachtrag 16.12.2026 (Handytest Bild 3): Der Prompt steht nicht mehr unter dem Bi
 
 ### 24.12.2026 – AIUIheinz-Modelle: Filter-Sheet der Seite Modelle
 - Jede Gruppe steht in einer Zeile mit drei gleich großen, zentrierten Knöpfen (`.m-fgrid`: drei Spalten, Text darf in zwei Zeilen umbrechen). Nur Darstellung.
+- Filter-Sheet des Modellkompass ebenfalls mit drei gleich großen, zentrierten Knöpfen je Zeile (`.k-sheet .k-chips`); Gruppen mit mehr als drei Einträgen laufen in die nächste Zeile; Schnellprofile (2×2) und Zweck-Raster bleiben zweispaltig.

@@ -123,7 +123,8 @@ textarea.k-in { margin-top: 6px; resize: vertical; }
 .k-sheet .bs-h h3 { color: var(--txt); }
 .k-sheet .k-x { font-size: 1.5rem; line-height: 1; color: var(--sub); }
 .k-sheet .bs-b { padding-bottom: 48px; }
-.k-sheet .k-grid, .k-sheet .k-chips { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.k-sheet .k-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.k-sheet .k-chips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }   /* Filter: drei gleich große Knöpfe je Zeile */
 .k-sheet .k-grid .pill, .k-sheet .k-chips .pill { display: flex; align-items: center; justify-content: flex-start; width: 100%; min-width: 0; min-height: 42px; height: auto; padding: 6px 12px; text-align: left; line-height: 1.2; font-size: .82rem; background: var(--bg); border-color: var(--line); color: var(--sub); box-shadow: none; overflow-wrap: anywhere; }
 .k-sheet .pill.acc { background: color-mix(in srgb, var(--pri) 12%, transparent); border-color: var(--pri); color: var(--pri); box-shadow: 0 0 8px var(--k-glow); font-weight: 600; }
 .k-sheet .k-lab { margin: 14px 0 6px; color: var(--sub); }
@@ -179,3 +180,5 @@ textarea.k-in { margin-top: 6px; resize: vertical; }
 .k-presets .k-pre:active { border-color: var(--pri); color: var(--pri); }
 .k-nm a.k-go { color: inherit; text-decoration: none; min-width: 0; }
 .k-go-p { display: inline-block; margin: 8px 0 4px; text-decoration: none; color: var(--pri); border-color: var(--pri); }
+
+.k-sheet .k-chips .pill { justify-content: center; text-align: center; padding: 4px 6px; font-size: .82rem; line-height: 1.15; }
