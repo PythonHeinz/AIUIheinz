@@ -105,6 +105,33 @@ class ModelsPageTests(unittest.TestCase):
         pg.reload(); pg.wait_for_selector("#m-probe-in")
         self.assertEqual(pg.input_value("#m-probe-in"), "Sag Hallo")
 
+    def test_json_builder_blocks_switch_on_and_off_without_residue_and_start_empty(self):
+        pg = self.page(); pg.wait_for_selector("#bk-text")
+        self.assertEqual(pg.locator(".m-bk-chip").count(), 0)          # keine festen Bausteine
+        pg.click("#bk-new"); pg.fill("#bk-name", "Seed"); pg.fill("#bk-json", '{"options": {"seed": 7}}'); pg.click("#bk-save")
+        self.assertEqual(pg.locator(".m-bk-chip").count(), 1)
+        pg.fill("#bk-text", '{"options": {"top_k": 40}, "keep_alive": "5m"}')
+        pg.click("[data-bk-tog]")
+        self.assertEqual(json.loads(pg.input_value("#bk-text")), {"options": {"top_k": 40, "seed": 7}, "keep_alive": "5m"})
+        pg.click("[data-bk-tog]")
+        self.assertEqual(json.loads(pg.input_value("#bk-text")), {"options": {"top_k": 40}, "keep_alive": "5m"})
+        pg.reload(); pg.wait_for_selector("#bk-text")
+        self.assertEqual(pg.locator(".m-bk-chip").count(), 1)          # Baustein bleibt lokal gespeichert
+        pg.click("[data-bk-edit]"); pg.click("#bk-del"); self.assertEqual(pg.locator(".m-bk-chip").count(), 0)
+
+    def test_json_builder_status_format_clear_copy_and_field_assistant(self):
+        pg = self.page(); pg.wait_for_selector("#bk-text")
+        pg.fill("#bk-text", '{"a": 1,}')
+        self.assertIn("bad", pg.get_attribute("#bk-status", "class")); self.assertIn("line 1", pg.inner_text("#bk-status"))
+        pg.fill("#bk-text", '{"a":[1]}')
+        self.assertIn("ok", pg.get_attribute("#bk-status", "class")); self.assertEqual(pg.inner_text("#bk-status"), "Valid JSON")
+        pg.click("#bk-fmt"); self.assertEqual(pg.input_value("#bk-text"), '{\n  "a": [\n    1\n  ]\n}')
+        pg.select_option("#bk-field", "options")
+        self.assertEqual(json.loads(pg.input_value("#bk-text")), {"a": [1], "options": {}})
+        pg.select_option("#bk-field", "options"); self.assertIn("already", pg.inner_text("#bk-status"))
+        pg.click("#bk-copy"); pg.wait_for_function("document.querySelector('#bk-copy').textContent === 'Copied'")
+        pg.click("#bk-clear"); self.assertEqual(pg.input_value("#bk-text"), "")
+
     def test_choose_another_model_and_compare(self):
         pg = self.page()
         pg.wait_for_selector("#sheet .m-tile")

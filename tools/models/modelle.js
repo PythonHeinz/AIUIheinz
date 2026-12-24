@@ -5,6 +5,7 @@ import { HeinzProviders as PV } from '/lib/providers.js';
 import { blatt, katalog, marken, preisText } from '/tools/models/blatt.js';
 import { orFelder, rohText, loraInfo, bildModelle } from '/lib/shared/modellquelle.js';
 import { alleMeine, setzeMeine, modellKey } from '/lib/shared/modellnotizen.js';
+import { pruefe, mische, entmische, platzhalter, feldEinfuegen, formatiere, pruefeBaustein, felderAus } from './jsonbaukasten.js';
 import { ladeAnreicherung, finde, zensur as zensurVon, eignung as eignungVon } from '/lib/shared/anreicherung.js';
 
 const D = {
@@ -34,7 +35,7 @@ const D = {
           listFest: 'Fixed list of the app. With a key and “Allow online” the provider list is added.', listLive: 'Provider list: {n} image models (of {m}).', listFail: 'Provider list failed: {m}', listUnl: 'Provider list could not be read (unknown format); fixed list shown.',
           lq_endpoint: 'source: LoRA endpoint in the app', lq_name: 'source: name only', lq_none: 'source: not connected in the app',
           loraNeinSchema: 'no: the schema of the provider names no LoRA field', lq_schema: 'source: schema in the provider list', lq_schemaNein: 'source: schema in the provider list',
-          probeHead: 'Quick test', probeDefault: 'Answer in one sentence: what is the capital of France?', probeGo: 'Test briefly', probeBusy: 'Testing …', probeTime: 'Answer time {s} s (incl. loading the model, if needed)', probeTok: '{n} tokens', probeKeep: 'Keep time as measurement', probeMeas: 'Quick test: {s} s', probeFail: 'Test failed: {m}', probeNote: 'Sends the prompt to the chosen engine. Cloud engines need “Allow online” and a key. Stored: only your prompt, on this device.', sSchema: 'Fields in the provider schema', sFields: 'Accepted schema fields', sReq: 'required', sDef: 'default', rBase: 'Base price (provider list)', listQuelle: 'provider list',
+          bkHead: 'Request JSON builder', bkNew: 'Block', bkEdit: 'Edit block', bkName: 'Name', bkAlle: 'All engines', bkNur: 'Only {e}', bkSave: 'Save', bkCancel: 'Cancel', bkDel: 'Delete', bkFeld: 'Field', bkLeer: 'Empty – no JSON yet', bkOk: 'Valid JSON', bkObj: 'Must be an object { … }', bkFehler: 'Syntax error: {m} (line {z}, column {s})', bkFmt: 'Format', bkClear: 'Clear', bkCopy: 'Copy', bkCopied: 'Copied', bkCopyFail: 'Copy failed', bkErstGueltig: 'Fix the JSON first, then switch blocks or add fields.', bkDa: '“{k}” is already in the JSON.', bkNeedName: 'Give the block a name.', bkNeedJson: 'The block needs valid JSON as an object { … }.', bkNote: 'Your own blocks stay on this device. Nothing is sent and nothing is written into a configuration: copy the result and paste it into the Request JSON.', probeHead: 'Quick test', probeDefault: 'Answer in one sentence: what is the capital of France?', probeGo: 'Test briefly', probeBusy: 'Testing …', probeTime: 'Answer time {s} s (incl. loading the model, if needed)', probeTok: '{n} tokens', probeKeep: 'Keep time as measurement', probeMeas: 'Quick test: {s} s', probeFail: 'Test failed: {m}', probeNote: 'Sends the prompt to the chosen engine. Cloud engines need “Allow online” and a key. Stored: only your prompt, on this device.', sSchema: 'Fields in the provider schema', sFields: 'Accepted schema fields', sReq: 'required', sDef: 'default', rBase: 'Base price (provider list)', listQuelle: 'provider list',
           orPublic: 'Public list of OpenRouter (no key needed to read it).',
           sParam: 'What you can set', pRange: 'Range', pWhere: 'Dashboard: Settings of the chosen engine; request name: {k}',
           src: 'source', bel: 'documented', dritt: 'third party', ver: 'assumed', unb: 'unknown', gem: 'measured', code: 'from code' },
@@ -64,7 +65,7 @@ const D = {
           listFest: 'Feste Liste der App. Mit Schlüssel und „Online erlauben“ kommt die Liste des Anbieters dazu.', listLive: 'Liste des Anbieters: {n} Bildmodelle (von {m}).', listFail: 'Liste des Anbieters fehlgeschlagen: {m}', listUnl: 'Liste des Anbieters nicht lesbar (unbekanntes Format); feste Liste gezeigt.',
           lq_endpoint: 'Beleg: LoRA-Endpunkt in der App', lq_name: 'Beleg: nur der Name', lq_none: 'Beleg: in der App nicht angebunden',
           loraNeinSchema: 'nein: das Schema des Anbieters nennt kein LoRA-Feld', lq_schema: 'Beleg: Schema in der Liste des Anbieters', lq_schemaNein: 'Beleg: Schema in der Liste des Anbieters',
-          probeHead: 'Kurz testen', probeDefault: 'Antworte in einem Satz: Was ist die Hauptstadt von Frankreich?', probeGo: 'Kurz testen', probeBusy: 'Teste …', probeTime: 'Antwortzeit {s} s (bei Bedarf inkl. Laden des Modells)', probeTok: '{n} Token', probeKeep: 'Zeit als Messwert merken', probeMeas: 'Kurztest: {s} s', probeFail: 'Test fehlgeschlagen: {m}', probeNote: 'Schickt den Prompt an die gewählte Engine. Cloud-Engines brauchen „Online erlauben“ und einen Schlüssel. Gespeichert wird nur dein Prompt, auf diesem Gerät.', sSchema: 'Felder im Schema des Anbieters', sFields: 'Akzeptierte Schema-Felder', sReq: 'Pflicht', sDef: 'Standard', rBase: 'Grundpreis (Liste des Anbieters)', listQuelle: 'Liste des Anbieters',
+          bkHead: 'Request-JSON-Baukasten', bkNew: 'Baustein', bkEdit: 'Baustein bearbeiten', bkName: 'Name', bkAlle: 'Alle Engines', bkNur: 'Nur {e}', bkSave: 'Speichern', bkCancel: 'Abbrechen', bkDel: 'Löschen', bkFeld: 'Feld', bkLeer: 'Leer – noch kein JSON', bkOk: 'Gültiges JSON', bkObj: 'Muss ein Objekt { … } sein', bkFehler: 'Syntaxfehler: {m} (Zeile {z}, Spalte {s})', bkFmt: 'Formatieren', bkClear: 'Leeren', bkCopy: 'Kopieren', bkCopied: 'Kopiert', bkCopyFail: 'Kopieren fehlgeschlagen', bkErstGueltig: 'Erst das JSON reparieren, dann Bausteine wechseln oder Felder ergänzen.', bkDa: '„{k}“ steht schon im JSON.', bkNeedName: 'Gib dem Baustein einen Namen.', bkNeedJson: 'Der Baustein braucht gültiges JSON als Objekt { … }.', bkNote: 'Deine Bausteine bleiben auf diesem Gerät. Nichts wird gesendet und nichts in eine Konfiguration geschrieben: Ergebnis kopieren und ins Request-JSON einfügen.', probeHead: 'Kurz testen', probeDefault: 'Antworte in einem Satz: Was ist die Hauptstadt von Frankreich?', probeGo: 'Kurz testen', probeBusy: 'Teste …', probeTime: 'Antwortzeit {s} s (bei Bedarf inkl. Laden des Modells)', probeTok: '{n} Token', probeKeep: 'Zeit als Messwert merken', probeMeas: 'Kurztest: {s} s', probeFail: 'Test fehlgeschlagen: {m}', probeNote: 'Schickt den Prompt an die gewählte Engine. Cloud-Engines brauchen „Online erlauben“ und einen Schlüssel. Gespeichert wird nur dein Prompt, auf diesem Gerät.', sSchema: 'Felder im Schema des Anbieters', sFields: 'Akzeptierte Schema-Felder', sReq: 'Pflicht', sDef: 'Standard', rBase: 'Grundpreis (Liste des Anbieters)', listQuelle: 'Liste des Anbieters',
           orPublic: 'Öffentliche Liste von OpenRouter (zum Lesen ist kein Schlüssel nötig).',
           sParam: 'Was du einstellen kannst', pRange: 'Bereich', pWhere: 'Dashboard: Regler der gewählten Engine; Name in der Anfrage: {k}',
           src: 'Quelle', bel: 'belegt', dritt: 'Drittquelle', ver: 'vermutet', unb: 'unbekannt', gem: 'gemessen', code: 'aus dem Code' },
@@ -311,6 +312,93 @@ async function probeStart(eng, model) {
     } catch (e) { probe = { k, err: t('probeFail', { m: e && e.message ? e.message : String(e) }) }; }
     tabelle();
 }
+// ---------- Request-JSON-Baukasten: Zusatz-JSON zusammenklicken, prüfen, formatieren, kopieren (lokal; schreibt nirgends in die Chat-Konfiguration) ----------
+const BK = 'heinz_models_bausteine';   // nur diese Seite: eigene Bausteine [{ id, name, json, eng }]; die Liste startet leer
+const bausteine = () => { try { const l = JSON.parse(localStorage.getItem(BK) || '[]'); return Array.isArray(l) ? l.filter((b) => b && b.id && b.name && b.json) : []; } catch (e) { return []; } };
+const bausteineSpeichern = (l) => { try { localStorage.setItem(BK, JSON.stringify(l)); } catch (e) { /* storage unavailable */ } };
+const bk = { text: {}, aktiv: {}, edit: null, hinweis: '' };   // Text und eingeschaltete Bausteine je Modell (nur im Speicher)
+const bkKey = () => nkey(slot.a.eng, slot.a.model);
+function bkFelder(eng, model) {
+    const det = (bildDet[eng] || {})[model];
+    if (istBildAnbieter(eng) && det && det.params && det.params.length) return felderAus(det.params);
+    const fmt = istBildAnbieter(eng) ? 'bild' : (prov(eng) && prov(eng).format) || 'openai';
+    const f = (kd && kd.requestJson && kd.requestJson.formate && kd.requestJson.formate[fmt]) || {};
+    return felderAus((f.felder || []).map((x) => ({ k: x.k })));
+}
+function bkStatus(text) {
+    const r = pruefe(text);
+    if (r.leer) return { cls: 'unk', txt: t('bkLeer') };
+    if (r.ok) return { cls: 'ok', txt: t('bkOk') };
+    if (r.art === 'kein-objekt') return { cls: 'bad', txt: t('bkObj') };
+    return { cls: 'bad', txt: t('bkFehler', { m: r.fehler, z: r.zeile || '?', s: r.spalte || '?' }) };
+}
+function bkHtml(eng, model) {
+    const k = nkey(eng, model), text = bk.text[k] || '', aktiv = bk.aktiv[k] || {}, st = bkStatus(text);
+    const chips = bausteine().filter((b) => !b.eng || b.eng === eng).map((b) => '<span class="m-bk-chip' + (aktiv[b.id] ? ' on' : '') + '"><button type="button" class="m-bk-tg" data-bk-tog="' + esc(b.id) + '" aria-pressed="' + (aktiv[b.id] ? 'true' : 'false') + '">' + esc(b.name) + '</button><button type="button" class="m-bk-ed" data-bk-edit="' + esc(b.id) + '" aria-label="' + esc(t('bkEdit')) + '">✎</button></span>').join('');
+    let o = '<section class="m-tile m-bk" id="m-bk"><h4>' + esc(t('bkHead')) + '</h4><div class="m-bk-in"><div class="m-bk-chips">' + chips + '<button type="button" class="m-bk-new" id="bk-new">+ ' + esc(t('bkNew')) + '</button></div>';
+    if (bk.edit) {
+        const e = bk.edit;
+        o += '<div class="m-bk-form"><input id="bk-name" class="m-bk-fi" placeholder="' + esc(t('bkName')) + '" value="' + esc(e.name) + '"><textarea id="bk-json" class="m-bk-ta" rows="4" spellcheck="false" placeholder="{ }">' + esc(e.json) + '</textarea>'
+            + '<select id="bk-eng" class="m-bk-fi"><option value="">' + esc(t('bkAlle')) + '</option><option value="' + esc(eng) + '"' + (e.eng ? ' selected' : '') + '>' + esc(t('bkNur', { e: (prov(eng) && prov(eng).name) || eng })) + '</option></select>'
+            + (e.err ? '<div class="m-bk-st bad">' + esc(e.err) + '</div>' : '')
+            + '<div class="m-bk-act"><button type="button" class="m-pbtn" id="bk-save">' + esc(t('bkSave')) + '</button><button type="button" class="m-pbtn" id="bk-cancel">' + esc(t('bkCancel')) + '</button>' + (e.id ? '<button type="button" class="m-pbtn m-bk-del" id="bk-del">' + esc(t('bkDel')) + '</button>' : '') + '</div></div>';
+    }
+    const fe = bkFelder(eng, model);
+    o += '<select id="bk-field" class="m-bk-fi"><option value="">+ ' + esc(t('bkFeld')) + '</option>' + fe.map((f) => '<option value="' + esc(f.k) + '">' + esc(f.k + (f.type ? ' · ' + f.type : '')) + '</option>').join('') + '</select>'
+        + '<textarea id="bk-text" class="m-bk-ta" rows="8" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="{ }">' + esc(text) + '</textarea>'
+        + '<div id="bk-status" class="m-bk-st ' + st.cls + '">' + esc(bk.hinweis || st.txt) + '</div>'
+        + '<div class="m-bk-act"><button type="button" class="m-pbtn" id="bk-fmt">' + esc(t('bkFmt')) + '</button><button type="button" class="m-pbtn" id="bk-clear">' + esc(t('bkClear')) + '</button><button type="button" class="m-pbtn" id="bk-copy">' + esc(t('bkCopy')) + '</button></div>'
+        + '<div class="m-src">' + esc(t('bkNote')) + '</div></div></section>';
+    bk.hinweis = '';
+    return o;
+}
+function bkAktion(e) {
+    const el = (sel) => e.target.closest && e.target.closest(sel);
+    const k = bkKey(), text = () => bk.text[k] || '';
+    let x;
+    if ((x = el('[data-bk-tog]'))) {
+        const id = x.getAttribute('data-bk-tog'), b = bausteine().filter((y) => y.id === id)[0], r = pruefe(text()), akt = bk.aktiv[k] = bk.aktiv[k] || {};
+        if (!b) return true;
+        if (r.fehler) { bk.hinweis = t('bkErstGueltig'); tabelle(); return true; }
+        const obj = r.ok ? r.wert : {};
+        if (akt[id]) { const neu = entmische(obj, akt[id]); delete akt[id]; bk.text[k] = Object.keys(neu).length ? JSON.stringify(neu, null, 2) : ''; }
+        else { const m = mische(obj, JSON.parse(b.json)); akt[id] = m.undo; bk.text[k] = JSON.stringify(m.ergebnis, null, 2); }
+        tabelle(); return true;
+    }
+    if (el('#bk-new')) { bk.edit = { id: '', name: '', json: '', eng: '' }; tabelle(); return true; }
+    if ((x = el('[data-bk-edit]'))) { const b = bausteine().filter((y) => y.id === x.getAttribute('data-bk-edit'))[0]; if (b) { bk.edit = { id: b.id, name: b.name, json: JSON.stringify(JSON.parse(b.json), null, 2), eng: b.eng }; tabelle(); } return true; }
+    if (el('#bk-cancel')) { bk.edit = null; tabelle(); return true; }
+    if (el('#bk-del')) {
+        const id = bk.edit.id; bausteineSpeichern(bausteine().filter((y) => y.id !== id));
+        Object.keys(bk.aktiv).forEach((m) => { const a = bk.aktiv[m]; if (a && a[id]) { const r = pruefe(bk.text[m]); if (r.ok) { const neu = entmische(r.wert, a[id]); bk.text[m] = Object.keys(neu).length ? JSON.stringify(neu, null, 2) : ''; } delete a[id]; } });
+        bk.edit = null; tabelle(); return true;
+    }
+    if (el('#bk-save')) {
+        const e = bk.edit; e.name = $('bk-name').value; e.json = $('bk-json').value; e.eng = $('bk-eng').value;
+        const v = pruefeBaustein({ id: e.id || 'b' + Date.now().toString(36), name: e.name, json: e.json, eng: e.eng });
+        if (!v.ok) { e.err = v.fehler === 'name' ? t('bkNeedName') : t('bkNeedJson'); tabelle(); return true; }
+        const l = bausteine(), i = l.findIndex((y) => y.id === v.ok.id);
+        if (i >= 0) l[i] = v.ok; else l.push(v.ok);
+        bausteineSpeichern(l); if (i >= 0) Object.keys(bk.aktiv).forEach((m) => { delete (bk.aktiv[m] || {})[v.ok.id]; });   // geänderter Baustein: Zustand „an“ neu beginnen
+        bk.edit = null; tabelle(); return true;
+    }
+    if (el('#bk-fmt')) { const f = formatiere(text()); if (f !== null) { bk.text[k] = f; tabelle(); } return true; }
+    if (el('#bk-clear')) { bk.text[k] = ''; bk.aktiv[k] = {}; tabelle(); return true; }
+    if (el('#bk-copy')) {
+        const btn = $('bk-copy'), val = text(), fertig = () => { btn.textContent = t('bkCopied'); setTimeout(() => { btn.textContent = t('bkCopy'); }, 1500); };
+        const alt = () => { const ta = $('bk-text'); ta.focus(); ta.select(); try { document.execCommand('copy'); fertig(); } catch (x2) { btn.textContent = t('bkCopyFail'); } };
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(val).then(fertig, alt); else alt();
+        return true;
+    }
+    return false;
+}
+function bkFeldWahl(sel) {
+    const k = bkKey(), name = sel.value; sel.value = ''; if (!name) return;
+    const f = bkFelder(slot.a.eng, slot.a.model).filter((y) => y.k === name)[0] || { k: name };
+    const r = feldEinfuegen(bk.text[k] || '', name, platzhalter(f.type, f.def));
+    if (r.fehler === 'ungueltig') bk.hinweis = t('bkErstGueltig'); else if (r.fehler === 'vorhanden') bk.hinweis = t('bkDa', { k: name }); else bk.text[k] = r.text;
+    tabelle();
+}
 let detOffen = false;
 function tabelle() {
     const aktiv = vergleich ? SLOTS : ['a'];
@@ -340,6 +428,7 @@ function tabelle() {
     if (ids.indexOf('life') >= 0) h += tile('life');
     const rest = ids.filter((x) => x !== 'mine' && x !== 'life');
     h += '<details class="m-det" id="m-det"' + (detOffen ? ' open' : '') + '><summary>' + esc(t('sApi')) + '</summary>' + rest.map(tile).join('') + '</details>';
+    if (!vergleich && slot.a.model) h += bkHtml(slot.a.eng, slot.a.model);
     host.innerHTML = h;
 }
 // ---------- Filter: Engines und Modelle nach Art, Ort und Fähigkeit ----------
@@ -511,11 +600,14 @@ async function start() {
         if (ta) { const [v, id] = teile(ta.getAttribute('data-k')); setzeMeine(v, id, { text: ta.value }); }
         else if (sel) { const [v, id] = teile(sel.getAttribute('data-k')); setzeMeine(v, id, { note: sel.value === '' ? 0 : Number(sel.value) }); }
     });
-    sheet.addEventListener('input', (e) => { if (e.target && e.target.id === 'm-probe-in') { try { localStorage.setItem(PK, e.target.value); } catch (x) { /* storage unavailable */ } } });
+    sheet.addEventListener('input', (e) => {
+        if (e.target && e.target.id === 'bk-text') { bk.text[bkKey()] = e.target.value; const st = bkStatus(e.target.value), el = $('bk-status'); if (el) { el.className = 'm-bk-st ' + st.cls; el.textContent = st.txt; } return; } if (e.target && e.target.id === 'm-probe-in') { try { localStorage.setItem(PK, e.target.value); } catch (x) { /* storage unavailable */ } } });
+    sheet.addEventListener('change', (e) => { if (e.target && e.target.id === 'bk-field') bkFeldWahl(e.target); });
     sheet.addEventListener('toggle', (e) => { if (e.target && e.target.id === 'm-det') detOffen = e.target.open; }, true);
     sheet.addEventListener('click', (e) => {
         const ib = e.target.closest && e.target.closest('[data-hint]');
         if (ib) { const h = ib.parentNode.querySelector('.m-hint'); if (h) { h.hidden = !h.hidden; ib.classList.toggle('on', !h.hidden); } return; }
+        if (bkAktion(e)) return;
         if (e.target.closest && e.target.closest('#m-probe-go')) { probeStart(slot.a.eng, slot.a.model); return; }
         if (e.target.closest && e.target.closest('#m-probe-keep') && probe && probe.k === nkey(slot.a.eng, slot.a.model)) {
             const k = probe.k, [v, id] = teile(k), meas = ((alleMeine()[k] || {}).meas || []).slice();
