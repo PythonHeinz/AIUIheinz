@@ -128,7 +128,7 @@ class KompassPageTests(unittest.TestCase):
         self.assertEqual(pg.locator("#k-unbek").get_attribute("type"), "checkbox")
         self.assertTrue(pg.locator("label.k-sw .sw").count() == 1, "Schalter statt Standard-Checkbox")
         self.assertEqual(pg.locator("#k-sheet .k-lab").all_inner_texts(), ["QUICK PROFILES", "FIELD OF EXPERTISE", "ORIGIN AND PROTECTION", "ABILITIES AND PRICE"])
-        self.assertEqual(pg.locator("#k-sheet .k-chips").first.evaluate("e => getComputedStyle(e).gridTemplateColumns.split(' ').length"), 2)
+        self.assertEqual(pg.locator("#k-sheet .k-chips").first.evaluate("e => getComputedStyle(e).gridTemplateColumns.split(' ').length"), 3)
         n0 = int(re.search(r"\d+", pg.locator(".k-zeig").inner_text()).group())
         pg.click('[data-bool="gratis"]')
         n1 = int(re.search(r"\d+", pg.locator(".k-zeig").inner_text()).group())
