@@ -312,8 +312,8 @@ class ModelsImagePageTests(unittest.TestCase):
         pg = self.page(online=True)
         pg.click("#fbtn")
         pg.wait_for_selector("#m-fsheet.open")
-        self.assertEqual(pg.locator("#m-fsheet .m-fg").count(), 4)   # Art, Ort, Kann, Preis & Schutz: Gruppen im 2-Spalten-Raster
-        self.assertEqual(pg.locator("#m-fsheet .m-fgrid").first.evaluate("e => getComputedStyle(e).gridTemplateColumns.split(' ').length"), 2)
+        self.assertEqual(pg.locator("#m-fsheet .m-fg").count(), 4)   # Art, Ort, Kann, Preis & Schutz: Gruppen im 3-Spalten-Raster (eine Zeile je Gruppe)
+        self.assertEqual(pg.locator("#m-fsheet .m-fgrid").first.evaluate("e => getComputedStyle(e).gridTemplateColumns.split(' ').length"), 3)
         self.assertEqual(pg.locator("#m-fsheet .m-x").count(), 1)
         for k in ("cheap", "privat", "offen"): self.assertEqual(pg.locator('#m-fsheet [data-kann=%s]' % k).count(), 1)
         pg.click('#m-fsheet [data-f=art] [data-v=bild]')
