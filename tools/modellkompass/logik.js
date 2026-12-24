@@ -117,7 +117,14 @@ export function filtern(eintraege, f, kd, meine) {
 }
 
 // Empfehlung: die geprüfte Liste entscheidet; ohne belastbare Datenbasis steht das so da und die Reihenfolge ist nur Preis, dann Name.
-export function empfehlung(treffer, f, meine, kd) {
+// Stärke ohne Benchmark: neueres Modell (Erscheinungsdatum aus der Anreicherung), größerer Kontext, mehr Fähigkeiten; der Preis entscheidet nur zuletzt
+const faehigkeiten = (e) => [e.denken, e.kann && e.kann.bild_ein, e.json === 'ja', e.kann && e.kann.audio].filter((x) => x === true).length;
+const erstellt = (e) => (e.enr && e.enr.or && e.enr.or.erstellt) || 0;
+const staerke = (a, b, ohnePreis) => erstellt(b) - erstellt(a) || (b.ctx || 0) - (a.ctx || 0) || faehigkeiten(b) - faehigkeiten(a) || ohnePreis(a) - ohnePreis(b) || a.id.localeCompare(b.id);
+
+// opt.sortierung: 'eignung' (Standard) oder 'preis' (aufsteigend); Preis ist nur beim Zweck „Alltag & günstig“ von sich aus das Maß
+export function empfehlung(treffer, f, meine, kd, opt) {
+    const preisSort = !!(opt && opt.sortierung === 'preis');
     const sel = f.anwendungen || [];
     const ohnePreis = (e) => (e.lokal ? 0 : FELD_KOSTEN(e) === null ? Infinity : FELD_KOSTEN(e));
     const note = (e) => ((meine && meine[mk(e)] && meine[mk(e)].note) || 0);
@@ -134,17 +141,27 @@ export function empfehlung(treffer, f, meine, kd) {
         const kand = treffer.filter((t) => !t.offen.length).map((t) => ({ t, note: note(t.e), gep: !!(t.e.geprueft && sel.every((a) => (t.e.geprueft.empfohlen || []).indexOf(a) >= 0)), sc: punkte(t.e) }));
         kand.sort((a, b) => b.note - a.note || (b.gep ? 1 : 0) - (a.gep ? 1 : 0) || (b.sc ? b.sc.score : -1) - (a.sc ? a.sc.score : -1)
             || (wirb === 'lesen_lang' ? (b.t.e.ctx || 0) - (a.t.e.ctx || 0) : 0) || ohnePreis(a.t.e) - ohnePreis(b.t.e) || a.t.e.id.localeCompare(b.t.e.id));
+        if (preisSort) {   // eigene Sortierung: eigene Note zuerst, dann Preis aufsteigend, bei Gleichstand die bessere Eignung
+            kand.sort((a, b) => b.note - a.note || ohnePreis(a.t.e) - ohnePreis(b.t.e) || (b.sc ? b.sc.score : -1) - (a.sc ? a.sc.score : -1) || a.t.e.id.localeCompare(b.t.e.id));
+            if (kand.length) return { belastbar: true, grund: null, sortierung: 'preis', items: kand.slice(0, 5).map((x) => ({ e: x.t.e, warum: warum(x.t.e, sel, meine, kd, x, f, 'alltag').filter((w) => w.k !== 'ctx') })) };
+        }
         const belegt = wirb ? kand : kand.filter((x) => x.note || x.gep || x.sc);
         if (belegt.length) {
             return { belastbar: true, grund: null, items: belegt.slice(0, 5).map((x) => ({ e: x.t.e, warum: warum(x.t.e, sel, meine, kd, x, f, wirb) })) };
         }
     }
     const reihe = treffer.filter((t) => !t.offen.length).concat(treffer.filter((t) => t.offen.length));
+    if (sel.length && !preisSort) {   // keine Benchmark-Werte für diesen Zweck: nach Stärke (neu, Kontext, Fähigkeiten), nicht nach Preis
+        const st = reihe.slice().sort((a, b) => (a.offen.length ? 1 : 0) - (b.offen.length ? 1 : 0) || staerke(a.e, b.e, ohnePreis));
+        const je2 = {}, aus2 = [];
+        for (const t of st) { je2[t.e.v] = (je2[t.e.v] || 0) + 1; if (je2[t.e.v] <= 2) aus2.push(t); if (aus2.length === 5) break; }
+        return { belastbar: false, grund: 'keineDaten', sortierung: 'staerke', items: aus2.map((t) => ({ e: t.e, warum: [{ k: 'staerke' }].concat(t.e.lokal ? [{ k: 'lokal' }] : t.e.preis ? [{ k: 'preis', preis: t.e.preis, herkunft: t.e.herkunft.preis }] : []) })) };
+    }
     reihe.sort((a, b) => ohnePreis(a.e) - ohnePreis(b.e) || a.e.id.localeCompare(b.e.id));
     // Vorschlag nach Merkmalen (keine Rangfolge der Güte): höchstens 2 je Vermittler, damit nicht alle fünf vom selben Anbieter kommen
     const je = {}, aus = [];
     for (const t of reihe) { je[t.e.v] = (je[t.e.v] || 0) + 1; if (je[t.e.v] <= 2) aus.push(t); if (aus.length === 5) break; }
-    return { belastbar: false, grund: sel.length ? 'keineDaten' : 'keineAufgabe',
+    return { belastbar: false, sortierung: preisSort ? 'preis' : null, grund: sel.length ? 'keineDaten' : 'keineAufgabe',
         items: aus.map((t) => ({ e: t.e, warum: [{ k: 'sortiert', text: null }] })) };
 }
 

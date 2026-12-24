@@ -14,10 +14,10 @@ const D = {
     en: { sub: 'model compass', tabK: 'Compass', refresh: 'Refresh lists', stZ: 'As of', errN: 'Errors: {n}', alle: 'All', filterBtn: 'Filters', tabW: 'Values explained', search: 'Search by name', more: 'More filters', less: 'Fewer filters', loadOn: 'Load online lists', loading: 'Loading …',
         fAnw: 'Purpose', fFach: 'Field of expertise', fachInfo: 'Shows only models from the checked field list (with source). General models may still be good in a field; the app has no data on that.', fachBekannt: 'Known field models not in your lists', fachNichts: 'None of your listed models is a known field model for this field.', warumFach: 'field model: {a} – {q} ({d})', fHer: 'Origin', lokal: 'Local', cloud: 'Cloud', eu: 'EU / Switzerland', zdr: 'No data retention', gratis: 'Free', denken: 'Thinks', bildEin: 'Reads images', ctx32: 'Context ≥ 32k', lora: 'LoRA', unbek: 'Show unknown',
         jsonF: 'Tool & JSON output', audioF: 'Speech (audio)', embedF: 'Embedding', filtOffen: 'Uncensored / little filtering', zOffen: 'open', zModerat: 'moderate', zStreng: 'strict', qNote: 'Own rating {n}/5', nachEignung: 'by suitability', cfAbgeleitet: 'Content filter (derived)',
-        zeigenN: 'Show {n} models', zeigenEin: 'Show 1 model', zuruecksetzen: 'Reset', schliessen: 'Close', aktiv: 'Active filters', gFach: 'Field of expertise', gHer: 'Origin and protection', gFaehig: 'Abilities and price', nachPreis: 'by price', nachNote: 'by your rating', nachLokal: 'local first', nachGeprueft: 'checked list', nachFach: 'field models', empfInfo: 'No reliable ranking: the app has hand-checked entries only for some purposes. The suggestions fit your filters by their data; without a checked entry the order is only by price (at most 2 per provider), not by quality.', infoBtn: 'About the recommendation',
+        zeigenN: 'Show {n} models', zeigenEin: 'Show 1 model', zuruecksetzen: 'Reset', schliessen: 'Close', aktiv: 'Active filters', gFach: 'Field of expertise', gHer: 'Origin and protection', gFaehig: 'Abilities and price', nachPreis: 'by price', nachNote: 'by your rating', nachLokal: 'local first', nachGeprueft: 'checked list', nachFach: 'field models', empfInfo: 'No reliable ranking: the app has hand-checked entries only for some purposes. The suggestions fit your filters by their data; without a checked entry the order is by newness, context and abilities (at most 2 per provider), not by price or quality. Sync benchmark data for real values, or sort by price.', infoBtn: 'About the recommendation',
         stufe: 'Privacy up to stage', filt: 'Content filter by provider', filtJa: 'filtered', filtNein: 'not filtered', meine: 'My list', vermittler: 'Provider',
         kein: 'No models match.', keinListe: 'No list loaded yet.', stand: 'Lists: local now; online from {d}', ohneKopie: 'No copy yet for online providers.', onlineAus: '“Allow online” is off: online lists are shown from the last copy only.', onlineNoKey: 'no key',
-        empf: 'Recommendation', empfN: '{n} suggestions', empfNone: 'Suggestions by features', empfKeineAufgabe: 'Choose a purpose to get suggestions.', empfKeineDaten: 'No reliable ranking: there is no hand-checked entry for this purpose. These models fit your filters by their data; the order is only by price (at most 2 per provider), not by quality.',
+        sortLab: 'Sort order', sort_eignung: 'Fit', sort_preis: 'Price', nachStaerke: 'by newness, context, abilities', empf: 'Recommendation', empfN: '{n} suggestions', empfNone: 'Suggestions by features', empfKeineAufgabe: 'Choose a purpose to get suggestions.', empfKeineDaten: 'No reliable ranking: there is no hand-checked entry for this purpose. These models fit your filters by their data; the order is by newness, context and abilities (at most 2 per provider), not by price or quality. Sync benchmark data for real values, or sort by price.',
         warumGeprueft: 'checked list: {a} – {q} ({d})', entwurf: 'draft, to be checked', warumLokal: 'runs on this device, no cost', warumPreis: 'price {i} / {o} USD per M tokens ({h})', warumNote: 'your note: {n} of 5', sortiert: 'fits your filters, by price only', mehrN: 'Show more ({n})', waehle: 'Choose a purpose above. The lists are closed; tap a provider to open it.',
         ja: 'yes', nein: 'no', unbekannt: 'unknown', ctx: 'Context', preis: 'Price', priv: 'Privacy', reg: 'Region', zdr_: 'No data retention', cf: 'Content filter', her: 'Origin', open: 'unknown for: {k}',
         zumSteck: 'Open fact sheet', gPreset: 'Quick profiles', pre_figur: 'Character (uncensored)', pre_selfie: 'Selfie + LoRA', pre_privat: 'Private / ZDR', pre_alltag: 'Everyday, cheap', merken: 'Remember', gemerkt: 'Remembered', note: 'My note', noteN: 'Rating (1–5)', ablauf: 'being retired', lokalTag: 'local', einst: 'What you can set', einstSub: 'Every value of the request for this model. State and origin come from the data of the app.', bildNote: 'Image models: set values on the dashboard page “Images”; the request JSON there shows everything that is sent.', keinModell: 'Open a model to see what you can set.',
@@ -29,7 +29,7 @@ const D = {
         zeigenN: '{n} Modelle zeigen', zeigenEin: '1 Modell zeigen', zuruecksetzen: 'Zurücksetzen', schliessen: 'Schließen', aktiv: 'Aktive Filter', gFach: 'Fachgebiet', gHer: 'Herkunft & Schutz', gFaehig: 'Fähigkeiten & Preis', nachPreis: 'nach Preis', nachNote: 'nach deiner Note', nachLokal: 'lokal zuerst', nachGeprueft: 'geprüfte Liste', nachFach: 'Fachmodelle', empfInfo: 'Keine belastbare Rangfolge: Die App hat nur für manche Zwecke von Hand geprüfte Einträge. Die Vorschläge passen laut Daten zu deinen Filtern; ohne geprüften Eintrag ist die Reihenfolge nur nach Preis (höchstens 2 je Vermittler), nicht nach Güte.', infoBtn: 'Zur Empfehlung',
         stufe: 'Datenschutz bis Stufe', filt: 'Inhaltsfilter laut Anbieter', filtJa: 'gefiltert', filtNein: 'nicht gefiltert', meine: 'Meine Liste', vermittler: 'Vermittler',
         kein: 'Kein Modell passt.', keinListe: 'Noch keine Liste geladen.', stand: 'Listen: lokal jetzt; online vom {d}', ohneKopie: 'Für Online-Anbieter gibt es noch keine Kopie.', onlineAus: '„Online erlauben“ ist aus: Online-Listen erscheinen nur aus der letzten Kopie.', onlineNoKey: 'kein Schlüssel',
-        empf: 'Empfehlung', empfN: '{n} Vorschläge', empfNone: 'Vorschläge nach Merkmalen', empfKeineAufgabe: 'Wähle einen Zweck, dann gibt es Vorschläge.', empfKeineDaten: 'Keine belastbare Rangfolge: Für diesen Zweck gibt es keinen von Hand geprüften Eintrag. Diese Modelle passen laut Daten zu deinen Filtern; die Reihenfolge ist nur nach Preis (höchstens 2 je Vermittler), nicht nach Güte.',
+        sortLab: 'Sortierung', sort_eignung: 'Eignung', sort_preis: 'Preis', nachStaerke: 'nach Neuheit, Kontext, Fähigkeiten', empf: 'Empfehlung', empfN: '{n} Vorschläge', empfNone: 'Vorschläge nach Merkmalen', empfKeineAufgabe: 'Wähle einen Zweck, dann gibt es Vorschläge.', empfKeineDaten: 'Keine belastbare Rangfolge: Für diesen Zweck gibt es keinen von Hand geprüften Eintrag. Diese Modelle passen laut Daten zu deinen Filtern; die Reihenfolge ist nach Neuheit, Kontext und Fähigkeiten (höchstens 2 je Vermittler), nicht nach Preis oder Güte. Für echte Werte die Benchmark-Daten abgleichen oder nach Preis sortieren.',
         warumGeprueft: 'geprüfte Liste: {a} – {q} ({d})', entwurf: 'Entwurf, noch zu prüfen', warumLokal: 'läuft auf diesem Gerät, ohne Kosten', warumPreis: 'Preis {i} / {o} USD je Mio. Token ({h})', warumNote: 'deine Note: {n} von 5', sortiert: 'passt zu deinen Filtern, nur nach Preis', mehrN: 'Mehr anzeigen ({n})', waehle: 'Wähle oben einen Zweck. Die Listen sind zu; tippe einen Vermittler an, um ihn zu öffnen.',
         ja: 'ja', nein: 'nein', unbekannt: 'unbekannt', ctx: 'Kontext', preis: 'Preis', priv: 'Datenschutz', reg: 'Region', zdr_: 'Keine Speicherung', cf: 'Inhaltsfilter', her: 'Herkunft', open: 'unbekannt bei: {k}',
         zumSteck: 'Steckbrief öffnen', gPreset: 'Schnellprofile', pre_figur: 'Figur (unzensiert)', pre_selfie: 'Selfie + LoRA', pre_privat: 'Privat / ZDR', pre_alltag: 'Alltag günstig', merken: 'Merken', gemerkt: 'Gemerkt', note: 'Meine Notiz', noteN: 'Bewertung (1–5)', ablauf: 'läuft aus', lokalTag: 'lokal', einst: 'Was du einstellen kannst', einstSub: 'Jeder Wert der Anfrage für dieses Modell. Zustand und Herkunft stammen aus den Daten der App.', bildNote: 'Bildmodelle: Werte stellst du im Dashboard auf der Seite „Bilder“ ein; das Request-JSON dort zeigt alles, was gesendet wird.', keinModell: 'Öffne ein Modell, um zu sehen, was du einstellen kannst.',
@@ -246,6 +246,7 @@ function warumText(w) {
     if (w.k === 'eignung') return w.quelle + ' ' + w.score;
     if (w.k === 'zensur') return w.quelle + ': ' + t(zT(w.wert));
     if (w.k === 'ctx') return t('ctx') + ' ' + Math.round(w.ctx / 1000) + 'k';
+    if (w.k === 'staerke') return t('nachStaerke');
     return t('sortiert');
 }
 const zT = (w) => ({ offen: 'zOffen', moderat: 'zModerat', streng: 'zStreng' }[w] || 'unbekannt');
@@ -260,7 +261,7 @@ function kurzQuelle(w) {
 }
 function krit(i) {
     const k = i && i.warum && i.warum[0] ? i.warum[0].k : '';
-    return t({ preis: 'nachPreis', note: 'nachNote', eignung: 'nachEignung', zensur: 'nachEignung', ctx: 'nachEignung', lokal: 'nachLokal', geprueft: 'nachGeprueft', fach: 'nachFach' }[k] || 'nachPreis');
+    return t({ staerke: 'nachStaerke', preis: 'nachPreis', note: 'nachNote', eignung: 'nachEignung', zensur: 'nachEignung', ctx: 'nachEignung', lokal: 'nachLokal', geprueft: 'nachGeprueft', fach: 'nachFach' }[k] || 'nachPreis');
 }
 // eine Zeile: Nummer (per CSS), Name, Vermittler als Badge; Gründe nur, wenn sie mehr sagen als „nach Preis“ (geprüfte Liste, Fachmodell)
 const modelleLink = (v, id) => '../models/index.html?e=' + encodeURIComponent(v) + '&m=' + encodeURIComponent(id);
@@ -270,12 +271,17 @@ function empfZeile(i) {
     return '<li><span class="k-nm"><a class="k-go" href="' + esc(modelleLink(i.e.v, i.e.id)) + '"><b>' + esc(i.e.id.replace(/^models\//, '')) + '</b></a><em class="k-vb">' + esc(nameVon(i.e.v)) + '</em></span>'
         + '<button type="button" class="k-star' + (gm ? ' on' : '') + '" data-merk="' + esc(i.e.v + '|' + i.e.id) + '" aria-pressed="' + gm + '" aria-label="' + esc(t(gm ? 'gemerkt' : 'merken')) + '">' + (gm ? '★' : '☆') + '</button>' + (kq.length ? '<small class="k-quellen">' + kq.map((x) => '<i class="k-q">' + esc(x) + '</i>').join('') + '</small>' : '') + bes.map((w) => '<small>' + esc(warumText(w)) + '</small>').join('') + '</li>';
 }
+let sortierung = 'eignung';   // Empfehlung: 'eignung' (Standard) oder 'preis'; nur diese Seite, nicht gespeichert
+function sortHtml() {
+    if (!filter.anwendungen.length) return '';
+    return '<span class="k-sort" role="group" aria-label="' + esc(t('sortLab')) + '">' + ['eignung', 'preis'].map((k) => '<button type="button" class="k-sb' + (sortierung === k ? ' on' : '') + '" data-sort="' + k + '" aria-pressed="' + (sortierung === k) + '">' + esc(t('sort_' + k)) + '</button>').join('') + '</span>';
+}
 function empfHtml(r) {
     const zeigen = empfOffen !== null ? empfOffen : (filter.anwendungen.length > 0 || !!filter.fach);
-    const nach = r.items.length ? (r.fach ? t('nachFach') : krit(r.items[0])) : '';
+    const nach = r.items.length ? (r.fach ? t('nachFach') : r.sortierung === 'preis' && (r.items[0].warum[0] || {}).k !== 'note' ? t('nachPreis') : krit(r.items[0])) : '';
     const kopf = r.fach ? (r.items.length ? t('empfN', { n: r.items.length }) : t('fFach')) : (r.items.length ? t('empfN', { n: r.items.length }) + ' · ' + nach : t('empfNone'));
     let h = '<div class="k-ehw"><button type="button" class="k-eh" id="k-eh" aria-expanded="' + (zeigen ? 'true' : 'false') + '"><b>' + esc(t('empf')) + '</b><span>' + esc(kopf) + '</span></button>'
-        + '<button type="button" class="k-i" data-info="1" aria-label="' + esc(t('infoBtn')) + '">i</button></div>';
+        + (zeigen && !filter.fach ? sortHtml() : '') + '<button type="button" class="k-i" data-info="1" aria-label="' + esc(t('infoBtn')) + '">i</button></div>';
     if (!zeigen) return h;
     if (filter.fach) {
         const g = kd.fachgebiete.find((x) => x.id === filter.fach);
@@ -312,7 +318,7 @@ function zeichne() {
     if (ansicht === 'w') { $('k-werte').innerHTML = wertHtml(); return; }
     const aktiv = document.activeElement && document.activeElement.id;
     $('k-filter').innerHTML = filterHtml();
-    const r = filtern(daten, filter, kd, meine), emp = empfehlung(r.treffer, filter, meine, kd);
+    const r = filtern(daten, filter, kd, meine), emp = empfehlung(r.treffer, filter, meine, kd, { sortierung: sortierung });
     const online = PV.onlineAllowed();
     const ind = t('stZ') + ': ' + (standDatum ? fmtDatum(standDatum) : '–') + (fehlerN ? ' · ' + t('errN', { n: fehlerN }) : '');
     $('k-status').innerHTML = '<div class="k-stz"><button type="button" class="k-ref" id="k-laden"' + (online ? '' : ' disabled') + '>↻ ' + esc(t('refresh')) + '</button>'
@@ -358,6 +364,7 @@ async function start() {
         if (q('[data-szu]')) { Heinz.sheetClose(); return; }
         if (q('[data-reset]')) { filter = Object.assign(FILTER_LEER(), { suche: filter.suche }); setzeFilter(); return; }
         if (q('#k-stb')) { stZeigen = !stZeigen; zeichne(); return; }
+        if ((el = q('[data-sort]'))) { sortierung = el.getAttribute('data-sort'); zeichne(); return; }
         if (q('#k-eh')) { empfOffen = !(empfOffen !== null ? empfOffen : (filter.anwendungen.length > 0 || !!filter.fach)); zeichne(); return; }
         if ((el = q('[data-grp]'))) { const g = el.getAttribute('data-grp'); auf[g] = !auf[g]; zeichne(); return; }
         if ((el = q('[data-mehr]'))) { const g = el.getAttribute('data-mehr'); mehrG[g] = (mehrG[g] || GRENZE) + GRENZE; zeichne(); return; }

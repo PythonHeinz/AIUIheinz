@@ -81,12 +81,12 @@ test('Empfehlung: geprüfte Liste entscheidet, höchstens 5, mit „warum“ und
     for (const it of r.items) { assert.ok(it.e.geprueft); assert.ok(it.warum.some((w) => w.k === 'geprueft' && w.quelle)); }
 });
 
-test('ohne belastbare Datenbasis: keine Rangfolge erfunden, nur nach Preis sortiert und so gekennzeichnet', () => {
+test('ohne belastbare Datenbasis: keine Rangfolge erfunden, nicht nach Preis, sondern nach Neuheit/Kontext/Fähigkeiten und so gekennzeichnet', () => {
     const l = liste();
     const f = { ...FILTER_LEER(), anwendungen: ['kreativ'] };
     const r = empfehlung(filtern(l, f, kd).treffer, f, {}, kd);
     assert.equal(r.belastbar, false); assert.equal(r.grund, 'keineDaten');
-    assert.ok(r.items.every((i) => i.warum[0].k === 'sortiert'));
+    assert.equal(r.sortierung, 'staerke'); assert.ok(r.items.every((i) => i.warum[0].k === 'staerke'));
     const f2 = FILTER_LEER();
     assert.equal(empfehlung(filtern(l, f2, kd).treffer, f2, {}, kd).grund, 'keineAufgabe');
 });
@@ -204,4 +204,26 @@ test('Fachdaten: jedes Fachgebiet mit Hinweis EN/DE, jeder Eintrag mit Quelle, S
     for (const g of kd.fachgebiete) { assert.ok(g.label.en && g.label.de && g.hinweis.en && g.hinweis.de && g.quelle && g.stand, g.id); }
     for (const e of kd.fachmodelle.eintraege) { assert.ok(ids.includes(e.fach), e.name); assert.ok(e.quelle && e.stand && e.art.en && e.art.de && e.bezug.en && e.bezug.de, e.name); }
     assert.ok(kd.fachgebiete.find((g) => g.id === 'medizin').hinweis.de.includes('Keine medizinische Beratung'));
+});
+
+test('Empfehlung nach Eignung: das teurere Modell mit Eignung schlägt das billige ohne; ohne Daten entscheidet nicht der Preis', () => {
+    const l = mitEnr(), f = { ...FILTER_LEER(), anwendungen: ['rollenspiel'], unbekanntZeigen: true };
+    const t = filtern(l, f, kd).treffer;
+    const ohne = empfehlung(t, f, {}, kd);   // rollenspiel: nur a/vielschreiber hat einen Wert (40) -> belegt
+    assert.equal(ohne.items[0].e.id, 'a/vielschreiber');
+    const f2 = { ...FILTER_LEER(), anwendungen: ['code'], unbekanntZeigen: true };
+    const r = empfehlung(filtern(l, f2, kd).treffer, f2, {}, kd);
+    assert.equal(r.sortierung, 'staerke');   // c/teuer, a/…, b/…, d/… haben gleiche Kontextgröße und Fähigkeiten: erst dann entscheidet der Preis
+    const mitKontext = l.map((e) => (e.id === 'c/teuer' ? { ...e, ctx: 1000000 } : e));
+    assert.equal(empfehlung(filtern(mitKontext, f2, kd).treffer, f2, {}, kd).items[0].e.id, 'c/teuer');
+});
+
+test('Sortierung nach Preis: eigene Note zuerst, dann aufsteigend nach Preis; Standard bleibt Eignung', () => {
+    const l = mitEnr(), f = { ...FILTER_LEER(), anwendungen: ['kreativ'], unbekanntZeigen: true }, t = filtern(l, f, kd).treffer;
+    assert.equal(empfehlung(t, f, {}, kd).items[0].e.id, 'c/teuer');
+    const p = empfehlung(t, f, {}, kd, { sortierung: 'preis' });
+    assert.deepEqual(p.items.map((i) => i.e.id), ['d/unbekannt-modell', 'b/sparfuchs', 'a/vielschreiber', 'c/teuer']);
+    assert.equal(p.sortierung, 'preis');
+    const n = empfehlung(t, f, { 'openrouter|c/teuer': { note: 5 } }, kd, { sortierung: 'preis' });
+    assert.equal(n.items[0].e.id, 'c/teuer');
 });

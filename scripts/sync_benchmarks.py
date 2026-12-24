@@ -73,7 +73,8 @@ def parse_openrouter(text):
             "preis": {"in": None if pin is None else round(pin * 1e6, 4), "out": None if pout is None else round(pout * 1e6, 4)},
             "ctx": m.get("context_length"), "modalitaet": arch.get("modality"),
             "eingabe": arch.get("input_modalities"), "ausgabe": arch.get("output_modalities"),
-            "moderiert": (m.get("top_provider") or {}).get("is_moderated"), "parameter": m.get("supported_parameters") or []}}
+            "moderiert": (m.get("top_provider") or {}).get("is_moderated"), "parameter": m.get("supported_parameters") or [],
+            "erstellt": m.get("created") if isinstance(m.get("created"), int) else None}}
     return out
 
 

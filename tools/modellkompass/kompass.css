@@ -182,3 +182,7 @@ textarea.k-in { margin-top: 6px; resize: vertical; }
 .k-go-p { display: inline-block; margin: 8px 0 4px; text-decoration: none; color: var(--pri); border-color: var(--pri); }
 
 .k-sheet .k-chips .pill { justify-content: center; text-align: center; padding: 4px 6px; font-size: .82rem; line-height: 1.15; }
+
+.k-sort { display: inline-flex; flex: none; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
+.k-sort .k-sb { background: transparent; border: 0; color: var(--sub); font: inherit; font-size: 11.5px; min-height: 30px; padding: 0 10px; cursor: pointer; }
+.k-sort .k-sb.on { color: var(--pri); background: color-mix(in srgb, var(--pri) 14%, transparent); font-weight: 600; box-shadow: inset 0 0 0 1px var(--pri); border-radius: 999px; }

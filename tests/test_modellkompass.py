@@ -88,7 +88,7 @@ class KompassPageTests(unittest.TestCase):
         pg = self.page()
         self.drawer(pg, "zweck"); pg.click("[data-anw=kreativ]"); pg.click(".k-zeig")
         txt = pg.locator("#k-empf").inner_text().lower()
-        self.assertIn("by price", txt)          # kein Rang nach Güte, nur nach Preis
+        self.assertIn("by newness", txt)        # kein Rang nach Güte, nicht nach Preis: Neuheit, Kontext, Fähigkeiten
         pg.click("#k-empf [data-info]")
         self.assertIn("no reliable ranking", pg.locator("#k-sheet").inner_text().lower())
 
@@ -153,7 +153,7 @@ class KompassPageTests(unittest.TestCase):
         self.drawer(pg, "zweck"); pg.click("[data-anw=kreativ]"); pg.click(".k-zeig")
         pg.wait_for_function("!document.querySelector('#k-sheet').classList.contains('open')")
         head = pg.locator("#k-empf .k-eh").inner_text().lower()
-        self.assertIn("by price", head)
+        self.assertIn("by newness", head)
         self.assertNotIn("no reliable ranking", pg.locator("#k-empf").inner_text().lower())   # Hinweis steht hinter dem i
         self.assertEqual(pg.locator("#k-empf").inner_text().lower().count("fits your filters"), 0)
         self.assertGreaterEqual(pg.locator("#k-empf .k-top li .k-vb").count(), 1)
@@ -223,6 +223,17 @@ class KompassPageTests(unittest.TestCase):
         pg.click('.k-head[data-k^="ollama|"]')
         href = pg.locator(".k-go-p").first.get_attribute("href")
         self.assertRegex(href, r"^\.\./models/index\.html\?e=ollama&m=")
+
+    def test_recommendation_sorts_by_fit_by_default_and_switches_to_price(self):
+        pg = self.page()
+        self.drawer(pg, "zweck"); pg.click("[data-anw=rollenspiel]"); pg.click(".k-zeig")
+        pg.wait_for_function("!document.querySelector('#k-sheet').classList.contains('open')")
+        self.assertEqual(pg.get_attribute("[data-sort=eignung]", "aria-pressed"), "true")
+        pg.click("[data-sort=preis]")
+        self.assertEqual(pg.get_attribute("[data-sort=preis]", "aria-pressed"), "true")
+        self.assertIn("by price", pg.locator("#k-eh").inner_text().lower())
+        pg.click("[data-sort=eignung]")
+        self.assertNotIn("by price", pg.locator("#k-eh").inner_text().lower())
 
     def test_status_line_sits_below_the_provider_lists(self):
         pg = self.page()
