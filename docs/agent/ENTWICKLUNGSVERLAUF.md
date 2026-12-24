@@ -3032,3 +3032,4 @@ Nachtrag 16.12.2026 (Handytest Bild 3): Der Prompt steht nicht mehr unter dem Bi
 - **Gegenprüfung „Unzensiert / wenig Filter“:** Die Filterlogik ist richtig: ein Modell mit unbekanntem Inhaltsfilter (z. B. `gemini-2.5-flash-lite` über „Custom (OpenAI-compatible)“, dort gibt es keine Anbieterangabe, `vermittler` kennt Custom nicht) wird nur gezeigt, wenn „Unbekanntes zeigen“ an ist – und das ist **Standard**. In die Empfehlung kommt es nie (nur Modelle ohne offene Werte). Mit ausgeschaltetem „Unbekanntes zeigen“ ist es weg (Test vorhanden). Standardwert bewusst nicht geändert.
 - Tests: `tests/modellkompass/logik.test.mjs`, `tests/test_modellkompass.py`.
 
+- Modelle: Zustand „Regler & API-Details offen“ wird vor jedem Neuzeichnen direkt gelesen (das `toggle`-Ereignis kommt asynchron; schnelle Modellwechsel klappten die Details sonst zu).

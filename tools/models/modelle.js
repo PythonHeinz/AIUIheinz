@@ -401,6 +401,7 @@ function bkFeldWahl(sel) {
 }
 let detOffen = false;
 function tabelle() {
+    { const d = $('m-det'); if (d) detOffen = d.open; }   // aktuellen Zustand lesen, bevor neu gezeichnet wird (das toggle-Ereignis kommt asynchron)
     const aktiv = vergleich ? SLOTS : ['a'];
     const bl = aktiv.map((k) => blattFuer(slot[k]));
     const host = $('sheet');
