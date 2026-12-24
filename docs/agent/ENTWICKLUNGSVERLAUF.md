@@ -3021,3 +3021,6 @@ Nachtrag 16.12.2026 (Handytest Bild 3): Der Prompt steht nicht mehr unter dem Bi
 - **Prüfung:** Statuszeile grün „Gültiges JSON“ / rot mit Fehlertext, Zeile und Spalte (Hinweis des Browsers); Formatieren, Leeren, Kopieren („Kopiert“). Bausteine und Felder sind bei ungültigem JSON gesperrt (Hinweis statt Zerstörung).
 - **Code:** reine Logik in `tools/models/jsonbaukasten.js`, Oberfläche in `tools/models/modelle.js`. Tests: `tests/modelle/jsonbaukasten.test.mjs`, `tests/test_modelle.py`. Nur simuliert getestet.
 
+
+### 24.12.2026 – AIUIheinz-Modelle: Filter-Sheet der Seite Modelle
+- Jede Gruppe steht in einer Zeile mit drei gleich großen, zentrierten Knöpfen (`.m-fgrid`: drei Spalten, Text darf in zwei Zeilen umbrechen). Nur Darstellung.

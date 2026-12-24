@@ -131,8 +131,8 @@
 .m-fg { border-bottom: 0; padding: 6px 0 4px; }
 .m-fl { color: var(--sub); }
 .m-fl i { display: none; }
-.m-fgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.m-fgrid .m-chip { min-height: 42px; padding: 6px 12px; text-align: left; border-radius: 999px; border: 1px solid var(--line); background: var(--bg); color: var(--sub); font: inherit; font-size: .82rem; cursor: pointer; }
+.m-fgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }   /* je Gruppe eine Zeile, drei gleich große Knöpfe */
+.m-fgrid .m-chip { min-height: 46px; padding: 4px 6px; text-align: center; line-height: 1.15; overflow-wrap: anywhere; hyphens: auto; display: flex; align-items: center; justify-content: center; border-radius: 999px; border: 1px solid var(--line); background: var(--bg); color: var(--sub); font: inherit; font-size: .82rem; cursor: pointer; }
 .m-fgrid .m-chip.on { border-color: var(--pri); color: var(--pri); background: color-mix(in srgb, var(--pri) 12%, transparent); box-shadow: 0 0 8px var(--m-glow); font-weight: 600; }
 .m-fnote { margin: 10px 2px 0; }
 .m-fsheet .bs-f { flex: none; display: flex; align-items: center; gap: 10px; padding: 10px 16px max(14px, env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: var(--bg); }
