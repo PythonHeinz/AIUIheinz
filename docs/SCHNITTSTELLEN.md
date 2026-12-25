@@ -761,3 +761,8 @@ Nicht prüfbar aus dem Container. Probe ohne Schlüssel in Termux: `curl -si -X 
 ### 31.4 Offen (braucht Schlüssel und Ohr)
 Deutsch-Qualität je Modell, ZDR mit Klonmodell, Datennutzung der Referenzaufnahme bei Fish, HeyGen und ByteDance, Google-Replikation aus Deutschland.
 
+### 31.5 CORS OpenRouter (Probe des Entwicklers in Termux, 25.12.2026 23:14)
+`OPTIONS /api/v1/audio/speech` mit `Origin: http://localhost:3000`: HTTP 204, `access-control-allow-origin: *`, `Authorization` erlaubt. Kein Durchreicher in `server.py` nötig (die eigentliche Anfrage aus dem Browser ist noch nicht geprüft).
+
+### 31.6 Entscheidungen des Entwicklers (25.12.2026, 23:14)
+Google (Weg A) zurückgestellt, nur OpenRouter. Ablage `heinz_stimmen` ohne Sicherung, Seite „Stimmen“, einstellbare Tagesgrenze mit Start 20.000 Zeichen (kommt mit Schritt 3). Hub-Eintrag „Stimmen“ freigegeben.

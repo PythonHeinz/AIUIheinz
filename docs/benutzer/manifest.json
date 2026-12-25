@@ -65,6 +65,11 @@
    "id": "hilfe",
    "de": "Hilfe in der App",
    "en": "Help in the app"
+  },
+  {
+   "id": "stimmen",
+   "de": "Stimmen",
+   "en": "Voices"
   }
  ],
  "chapters": [
@@ -749,6 +754,17 @@
    "status": "beta",
    "stand": "2026-12-21 (Version 1.0)",
    "pfad": "Hub › Einrichten › Modellkompass (der Hub-Eintrag folgt nach Freigabe; bis dahin Adresse /tools/modellkompass/index.html)"
+  },
+  {
+   "id": "C53",
+   "werkzeug": "stimmen",
+   "file": "C53-stimmen-sprachausgabe.md",
+   "typ": "aufgabe",
+   "titel_de": "Stimmen: Standardstimme wählen und ausprobieren",
+   "titel_en": "Voices: choose and try the default voice",
+   "status": "beta",
+   "stand": "2026-12-25 (Version 1.0)",
+   "pfad": "Hub › Einrichten › Stimmen"
   }
  ]
 }

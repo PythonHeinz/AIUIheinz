@@ -3044,3 +3044,5 @@ Nachtrag 16.12.2026 (Handytest Bild 3): Der Prompt steht nicht mehr unter dem Bi
 ## 25.12.2026 AIUIheinz-Sprache, Schritt 0 (nur Dokumente)
 Anbieterdokus zur Sprachausgabe mit eigenen Stimmen gelesen, Ergebnis in `docs/SCHNITTSTELLEN.md` 31. Kein Code, keine Anfrage an einen Dienst. Offen: Entscheidungen des Entwicklers vor Schritt 1.
 
+## 25.12.2026 AIUIheinz-Sprache, Schritt 1
+`HeinzProviders.voices/speak/stopSpeaking` mit Adapter Browser (`lib/providers.js`), Platz `tts` in `capabilities.json`, Ablage `lib/shared/stimmen.js`, Seite `tools/stimmen/`, Hub-Eintrag unter Einrichten, Handbuch C53, `heinz_stimmen` von der Gesamtsicherung ausgenommen. Tests `tests/test_stimmen.py` (simulierte Sprachausgabe). Am Gerät nichts geprüft.

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#121212">
+<link rel="manifest" href="/manifest.webmanifest">
+<title>AIUIheinz · Voices</title>
+<link rel="stylesheet" href="/lib/core.css">
+<link rel="stylesheet" href="stimmen.css">
+<script src="/lib/core.js"></script>
+</head>
+<body>
+<div id="app-header"></div>
+<main class="page">
+    <label class="caps st-h" for="text" data-i="test"></label>
+    <textarea id="text" class="inp st-text" rows="3"></textarea>
+    <div class="st-line">
+        <label for="rate" data-i="rate"></label>
+        <input type="range" id="rate" min="0.5" max="2" step="0.1">
+        <output id="rate-v"></output>
+    </div>
+    <div class="st-line">
+        <button type="button" class="pill acc" id="say" data-i="say"></button>
+        <button type="button" class="pill" id="stop" data-i="stop"></button>
+    </div>
+    <small class="help" id="msg" role="status"></small>
+
+    <div class="caps st-h" data-i="std"></div>
+    <div id="voices" class="st-list"></div>
+    <label class="st-check"><input type="checkbox" id="all"> <span data-i="all"></span></label>
+
+    <div class="caps st-h" id="own-h"></div>
+    <div id="own" class="st-list"></div>
+    <p class="help" id="store"></p>
+    <p class="help" data-i="ownHelp"></p>
+</main>
+<script type="module" src="stimmen.js"></script>
+</body>
+</html>

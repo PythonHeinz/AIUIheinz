@@ -244,3 +244,9 @@ Erkenntnisse aus Handytests mit FLUX Klein und MOSS (WaveSpeed), eingebaut in `r
 - **WaveSpeed nimmt Eingabebilder nur als URL:** `wsGenerate` lädt vor dem Job einmal hoch (`wsUploadAll`, nie bei `jobId`-Wiederaufnahme) und legt die URLs als `req.imageUrls` in den Body. Die Vorschau zeigt Platzhalter `<uploaded image n>`, nie Bilddaten.
 - **Nie still sperren:** Fehlt die Fähigkeit, wirft der Provider `EDIT_UNSUPPORTED` und die Seite zeigt `vorlageFehler(...)`; ein neuer Pfad (Engine) braucht nur einen Zweig im Provider und einen Eintrag in `P.editSupport`.
 - **Test:** WaveSpeed-Relay im Test mit `page.route('**/relay/wavespeed-api/**', …)` und `route.fallback()` für fremde Pfade.
+
+## Sprachausgabe und Stimmen (seit 25.12.2026, Strang AIUIheinz-Sprache)
+- Verbraucher rufen nur `HeinzProviders.speak(voiceId, text, opts)` und `.voices()` auf. Ohne `voiceId` gilt die Standardstimme (`heinz_stimmen_standard`); passt ihre Sprache nicht zu `opts.lang`, wird automatisch gewählt.
+- **Mauer:** Browser-Stimmen mit `localService: false` sind Netzstimmen und ohne „Online erlauben“ gesperrt. Meldet der Browser keine Stimmen, spricht er mit seiner Vorgabe (ob die lokal ist, ist am Gerät offen).
+- Eigene Aufnahmen: IndexedDB `heinz_stimmen` (`lib/shared/stimmen.js`), steht in `NIE` der Gesamtsicherung. Zustimmung (`zustimmung.bestaetigt`) ist Pflicht beim Anlegen.
+- Android: Stimmliste kommt verzögert (`voiceschanged`), lange Äußerungen brechen ab (deshalb Stücke bis 200 Zeichen und Zeitwächter).

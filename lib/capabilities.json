@@ -475,10 +475,12 @@
           "de": "Sprachausgabe (Text zu Audio)"
         },
         "google": "generateContent with audio response modality and speechConfig",
-        "status": "vermutet",
+        "openai": "POST <base>/audio/speech with model, input, voice or input_references (OpenRouter); adapter not built yet",
+        "browser": "speechSynthesis (HeinzProviders.speak); voices with localService=false count as online",
+        "status": "belegt",
         "check": {
-          "en": "Details in SCHNITTSTELLEN section 12 (to be written).",
-          "de": "Einzelheiten: SCHNITTSTELLEN Abschnitt 12 (folgt)."
+          "en": "Documentation only, see SCHNITTSTELLEN section 31. In the app only the browser adapter exists, simulated tests only.",
+          "de": "Nur Doku, siehe SCHNITTSTELLEN Abschnitt 31. In der App gibt es nur den Browser-Adapter, nur simuliert getestet."
         }
       },
       "transcribe": {

@@ -1,0 +1,118 @@
+"""Seite „Stimmen“ und HeinzProviders.speak (Browser-Adapter) mit nachgebauter speechSynthesis. Echte Stimmen gibt es nur am Gerät."""
+import json, os, sys, unittest
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from helpers import Server
+from playwright.sync_api import sync_playwright
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+URL = "/tools/stimmen/index.html"
+FAKE = """
+window.__said = []; window.__voices = [
+  {voiceURI: 'de-lokal', name: 'Anna', lang: 'de_DE', localService: true},
+  {voiceURI: 'de-netz', name: 'Berta Netz', lang: 'de-DE', localService: false},
+  {voiceURI: 'en-lokal', name: 'Carol', lang: 'en-US', localService: true}];
+const fake = { getVoices: () => window.__voices, addEventListener() {}, removeEventListener() {}, cancel() {},
+  speak(u) { window.__said.push({ text: u.text, voice: u.voice && u.voice.voiceURI, rate: u.rate }); setTimeout(() => u.onend && u.onend(), 5); } };
+Object.defineProperty(window, 'speechSynthesis', { value: fake, configurable: true });
+window.SpeechSynthesisUtterance = function (t) { this.text = t; };
+"""
+SPEAK = """async ([voice, text, opts]) => { const m = await import('/lib/providers.js');
+  try { return await m.HeinzProviders.speak(voice, text, opts); } catch (e) { return { code: e.code }; } }"""
+
+
+class StimmenTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.server = Server(); cls.server.start()
+        cls.pw = sync_playwright().start()
+        cls.browser = cls.pw.chromium.launch()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.browser.close(); cls.pw.stop(); cls.server.stop()
+
+    def setUp(self):
+        self.ctx = self.browser.new_context(viewport={"width": 426, "height": 803})
+        self.ctx.add_init_script(FAKE)
+        self.ctx.add_init_script("localStorage.getItem('heinz_settings') || localStorage.setItem('heinz_settings', JSON.stringify({lang: 'de'}))")
+        self.page = self.ctx.new_page()
+        self.errors, self.outside = [], []
+        self.page.on("pageerror", lambda e: self.errors.append(str(e)))
+        self.page.on("request", lambda r: None if r.url.startswith(self.server.base) else self.outside.append(r.url))
+        self.page.goto(self.server.base + URL)
+        self.page.wait_for_selector("#voices .st-voice")
+
+    def tearDown(self):
+        self.ctx.close()
+        self.assertEqual(self.errors, [])
+        self.assertEqual(self.outside, [])
+
+    def said(self):
+        return self.page.evaluate("window.__said")
+
+    def test_tool_json_and_hub_entry(self):
+        with open(os.path.join(ROOT, "tools", "stimmen", "tool.json"), encoding="utf-8") as fh:
+            tool = json.load(fh)
+        self.assertEqual(tool["id"], "stimmen")
+        with open(os.path.join(ROOT, "index.html"), encoding="utf-8") as fh:
+            self.assertIn("'stimmen'", fh.read())
+
+    def test_automatic_takes_the_offline_voice_and_the_rate(self):
+        self.page.fill("#rate", "1.5")
+        self.page.fill("#text", "Hallo. Noch ein Satz.")
+        self.page.click("#say")
+        self.page.wait_for_function("window.__said.length > 0")
+        self.assertEqual(self.said()[0], {"text": "Hallo. Noch ein Satz.", "voice": "de-lokal", "rate": 1.5})
+
+    def test_network_voice_is_blocked_without_allow_online(self):
+        r = self.page.evaluate(SPEAK, ["browser:de-netz", "Hallo", {}])
+        self.assertEqual(r, {"code": "ONLINE_BLOCKED"})
+        self.assertEqual(self.said(), [])
+        self.page.evaluate("localStorage.setItem('heinz_online', 'true')")
+        self.page.evaluate(SPEAK, ["browser:de-netz", "Hallo", {}])
+        self.assertEqual(self.said()[0]["voice"], "de-netz")
+
+    def test_no_offline_voice_for_the_language(self):
+        r = self.page.evaluate(SPEAK, [None, "Bonjour", {"lang": "fr"}])
+        self.assertEqual(r, {"code": "NO_LOCAL_VOICE"})
+        self.assertEqual(self.said(), [])
+
+    def test_default_voice_is_kept(self):
+        self.page.check("#all")
+        self.page.check("input[value='browser:en-lokal']")
+        self.page.reload()
+        self.page.wait_for_selector("#voices .st-voice")
+        self.assertTrue(self.page.is_checked("input[value='browser:en-lokal']"))
+        self.page.click("#say")
+        self.page.wait_for_function("window.__said.length > 0")
+        self.assertEqual(self.said()[0]["voice"], "en-lokal")
+
+    def test_long_text_is_split(self):
+        self.page.evaluate(SPEAK, [None, "Das ist ein Satz mit etwas Text. " * 20, {"lang": "de"}])
+        said = self.said()
+        self.assertGreater(len(said), 1)
+        self.assertTrue(all(len(x["text"]) <= 200 for x in said))
+
+    def test_own_voices_limit_consent_and_delete(self):
+        r = self.page.evaluate("""async () => {
+          const m = await import('/lib/shared/stimmen.js'), S = m.HeinzStimmen, out = [];
+          const v = (n) => ({ name: 'Stimme ' + n, sprache: 'de-DE', dienst: 'openrouter', clips: [{ blob: new Blob([new Uint8Array(1000)], { type: 'audio/wav' }), vorlage: 'x', sekunden: 10 }],
+                              zustimmung: { eigene: true, bestaetigt: true, datum: '2026-12-25' } });
+          const nein = v(0); delete nein.zustimmung;
+          try { await S.legen(nein); } catch (e) { out.push(e.code); }
+          const alle = await Promise.allSettled([1, 2, 3, 4, 5, 6].map((n) => S.legen(v(n))));
+          out.push(alle.filter((x) => x.status === 'fulfilled').length, alle.filter((x) => x.status === 'rejected')[0].reason.code);
+          const sich = await import('/lib/shared/sicherung.js');
+          out.push((await sich.HeinzSicherung.uebersicht()).dbs.some((d) => d.name === 'heinz_stimmen'));
+          return out; }""")
+        self.assertEqual(r, ["NO_CONSENT", 5, "VOICES_FULL", False])
+        self.page.reload()
+        self.page.wait_for_selector("#own .st-voice")
+        self.assertIn("5/5", self.page.inner_text("#own-h"))
+        knopf = self.page.locator("#own .st-voice button").first
+        knopf.click(); self.page.locator("#own .st-voice button").first.click()
+        self.page.wait_for_function("document.querySelectorAll('#own .st-voice').length === 4")
+
+
+if __name__ == "__main__":
+    unittest.main()

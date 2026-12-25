@@ -1,0 +1,13 @@
+/* tools/stimmen/stimmen.css – nur was nur dieses Werkzeug braucht, Klassen mit Präfix st-. */
+.st-h { display: block; margin: 18px 4px 8px; }
+.st-h:first-child { margin-top: 0; }
+.st-text { display: block; width: 100%; box-sizing: border-box; resize: vertical; font: inherit; }
+.st-line { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+.st-line input[type=range] { flex: 1; min-width: 0; accent-color: var(--acc); }
+.st-list { display: flex; flex-direction: column; gap: 6px; }
+.st-voice { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 6px 12px; border: 1px solid var(--ol); border-radius: 14px; background: var(--card); }
+.st-voice.on { border-color: var(--acc); background: color-mix(in srgb, var(--acc) 12%, var(--surf)); }
+.st-voice label { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; cursor: pointer; overflow-wrap: anywhere; }
+.st-voice input { accent-color: var(--acc); }
+.st-voice small { display: block; color: var(--sub); font-size: .74rem; }
+.st-check { display: flex; align-items: center; gap: 8px; margin: 10px 4px; font-size: .82rem; color: var(--sub); }

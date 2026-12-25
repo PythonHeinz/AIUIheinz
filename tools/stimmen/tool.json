@@ -1,0 +1,15 @@
+{
+  "id": "stimmen",
+  "name": { "en": "Voices", "de": "Stimmen" },
+  "desc": {
+    "en": "Speech output: choose the default voice and try it. Your own voices stay on this device.",
+    "de": "Sprachausgabe: Standardstimme wählen und ausprobieren. Eigene Stimmen bleiben auf diesem Gerät."
+  },
+  "icon": "•",
+  "entry": "tools/stimmen/index.html",
+  "color": "green",
+  "status": "beta",
+  "order": 34,
+  "area": "hub2",
+  "symbol": "i-volume"
+}
