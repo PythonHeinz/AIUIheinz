@@ -814,5 +814,8 @@ Vorbereitung: `git pull`, `bash start.sh`.
 
 **MK1 Nachtrag (OLED-Umbau 22.12.2026, nur simuliert getestet):** Schwarzer Grund ohne graue Flächen in Kopf, Reitern, Karten und Eingabefeldern; aktiver Reiter und aktive Filter leuchten nur als Umriss. „Zweck“ und „Filter“ öffnen je eine Schublade (nur eine zur Zeit, kein seitliches Scrollen), „Filter“ trägt eine Zahl für aktive Filter. Statuszeile: „↻ Listen aktualisieren“ und „Stand: Datum · Fehler: n“; Antippen der Stand-Taste klappt die Einzelheiten auf. Vermittler: schwarze Karte mit grünem Punkt, Zähler und Pfeil.
 
+### ST2 – Aufnahmeassistent (26.12.2026, Strang AIUIheinz-Sprache, nur simuliert getestet)
+`git pull`, `bash start.sh`, Hub › Einrichten › Stimmen › „Neue Stimme aufnehmen“. Prüfen: (1) fragt der Browser nach dem Mikrofon; (2) bewegt sich der Pegel beim Sprechen; (3) Aufnahme etwa 20 s nach Vorlage, „Anhören“: klar, richtige Lautstärke, Anfang und Ende vollständig; (4) stimmen die Hinweise (leiser Raum ohne „Störgeräusche“, lauter Raum mit); (5) einmal mit Rauschfilter vergleichen; (6) speichern, neu laden, „Anhören“, dann löschen; (7) während der Aufnahme App wechseln: Aufnahme endet; (8) Flugmodus: alles geht.
+
 ### ST1 – Stimmen, Browser-Stimmen (25.12.2026, Strang AIUIheinz-Sprache, nur simuliert getestet)
 `git pull`, `bash start.sh`, Hub › Einrichten › Stimmen. Prüfen: (1) welche Stimmen erscheinen für Deutsch und Englisch, mit „auf diesem Gerät“ oder „Netzstimme“; (2) „Sprechen“ mit „Automatisch“ und mit einer gewählten Stimme; (3) Tempo ändern; (4) „Stopp“ bei einem langen Text; (5) Flugmodus: spricht die Offline-Stimme; (6) Standardstimme bleibt nach Neuladen.

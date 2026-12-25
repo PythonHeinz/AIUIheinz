@@ -760,10 +760,10 @@
    "werkzeug": "stimmen",
    "file": "C53-stimmen-sprachausgabe.md",
    "typ": "aufgabe",
-   "titel_de": "Stimmen: Standardstimme wählen und ausprobieren",
-   "titel_en": "Voices: choose and try the default voice",
+   "titel_de": "Stimmen: Standardstimme wählen und eigene Stimme aufnehmen",
+   "titel_en": "Voices: choose the default voice and record your own",
    "status": "beta",
-   "stand": "2026-12-25 (Version 1.0)",
+   "stand": "2026-12-26 (Version 1.1)",
    "pfad": "Hub › Einrichten › Stimmen"
   }
  ]

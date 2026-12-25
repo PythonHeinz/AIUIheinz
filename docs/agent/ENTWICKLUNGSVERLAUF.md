@@ -3046,3 +3046,6 @@ Anbieterdokus zur Sprachausgabe mit eigenen Stimmen gelesen, Ergebnis in `docs/S
 
 ## 25.12.2026 AIUIheinz-Sprache, Schritt 1
 `HeinzProviders.voices/speak/stopSpeaking` mit Adapter Browser (`lib/providers.js`), Platz `tts` in `capabilities.json`, Ablage `lib/shared/stimmen.js`, Seite `tools/stimmen/`, Hub-Eintrag unter Einrichten, Handbuch C53, `heinz_stimmen` von der Gesamtsicherung ausgenommen. Tests `tests/test_stimmen.py` (simulierte Sprachausgabe). Am Gerät nichts geprüft.
+
+## 26.12.2026 AIUIheinz-Sprache, Schritt 2 (Aufnahmeassistent)
+Handytest ST1 vom Entwickler bestätigt (26.12., 00:44). Neu: `tools/stimmen/aufnahme.js` und `ton.js` (bis zu 3 Aufnahmen je 10 bis 30 s, Vorlesetexte DE/EN, Pegel, Hinweise zu Länge, Lautstärke, Rauschen, Anhören, Verwerfen, Zustimmung mit Datum, Speichern als WAV 24 kHz in `heinz_stimmen`), „Anhören“ bei gespeicherten Stimmen, Handbuch C53 Version 1.1, Handytest ST2. Nichts geht nach außen. Nur simuliert getestet (Chromium mit nachgebautem Mikrofon).

@@ -11,3 +11,10 @@
 .st-voice input { accent-color: var(--acc); }
 .st-voice small { display: block; color: var(--sub); font-size: .74rem; }
 .st-check { display: flex; align-items: center; gap: 8px; margin: 10px 4px; font-size: .82rem; color: var(--sub); }
+.st-text select, select.st-text, input.st-text { display: block; width: 100%; box-sizing: border-box; }
+.st-grow { flex: 1; min-width: 0; font-size: .82rem; }
+.st-lies { display: block; margin: 8px 4px 0; font-size: .86rem; }
+.st-vorlage { margin: 8px 0; padding: 12px; border-left: 3px solid var(--acc); background: var(--card); border-radius: 8px; font-size: 1.05rem; line-height: 1.6; }
+.st-line meter { flex: 1; min-width: 0; height: 14px; }
+.st-line output { min-width: 4.5em; font-size: .8rem; color: var(--sub); }
+#wizard .st-list { margin-bottom: 8px; }

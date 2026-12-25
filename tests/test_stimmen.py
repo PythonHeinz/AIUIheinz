@@ -109,9 +109,66 @@ class StimmenTests(unittest.TestCase):
         self.page.reload()
         self.page.wait_for_selector("#own .st-voice")
         self.assertIn("5/5", self.page.inner_text("#own-h"))
-        knopf = self.page.locator("#own .st-voice button").first
-        knopf.click(); self.page.locator("#own .st-voice button").first.click()
+        self.assertTrue(self.page.is_disabled("#a-open"))
+        self.page.locator("#own .st-del").first.click(); self.page.locator("#own .st-del").first.click()
         self.page.wait_for_function("document.querySelectorAll('#own .st-voice').length === 4")
+
+    def test_wav_and_quality_check(self):
+        r = self.page.evaluate("""async () => { const T = await import('/tools/stimmen/ton.js');
+          const x = new Float32Array(T.RATE * 12); for (let i = T.RATE; i < x.length; i++) x[i] = 0.3 * Math.sin(i / 8);
+          const b = T.wav(x), v = new DataView(await b.arrayBuffer()), y = await T.dekodiere(b);
+          return [v.getUint32(24, true), v.getUint16(22, true), v.getUint16(34, true), b.size, y.length,
+                  T.pruefe(x).warnungen, T.pruefe(new Float32Array(T.RATE * 3)).warnungen, T.pruefe(x.map(() => 0.02)).warnungen.includes('rauschen')]; }""")
+        self.assertEqual(r, [24000, 1, 16, 44 + 576000, 288000, [], ["kurz", "leise", "rauschen"], True])
+
+
+class AufnahmeTests(unittest.TestCase):
+    """Echter MediaRecorder mit dem nachgebauten Mikrofon von Chromium; das Handy-Mikrofon prüft nur der Entwickler."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.server = Server(); cls.server.start()
+        cls.pw = sync_playwright().start()
+        cls.browser = cls.pw.chromium.launch(args=["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"])
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.browser.close(); cls.pw.stop(); cls.server.stop()
+
+    def test_record_save_and_stays_on_the_device(self):
+        ctx = self.browser.new_context(viewport={"width": 426, "height": 803}, permissions=["microphone"])
+        ctx.add_init_script("localStorage.setItem('heinz_settings', JSON.stringify({lang: 'de'}))")
+        page = ctx.new_page()
+        errors, outside = [], []
+        page.on("pageerror", lambda e: errors.append(str(e)))
+        page.on("request", lambda r: None if r.url.startswith((self.server.base, "blob:")) else outside.append(r.url))
+        page.goto(self.server.base + URL)
+        page.click("#a-open")
+        page.click("#a-rec"); page.wait_for_timeout(1500); page.click("#a-rec")          # zu kurz
+        page.wait_for_function("document.getElementById('a-msg').textContent.includes('Zu kurz')")
+        self.assertEqual(page.locator("#a-clips .st-voice").count(), 0)
+        page.click("#a-rec"); page.wait_for_timeout(11000); page.click("#a-rec")
+        page.wait_for_selector("#a-clips .st-voice")
+        self.assertIn("2 von 3", page.inner_text("#a-lies"))
+        page.click("#a-clips .a-play")
+        page.click("#a-save")
+        self.assertIn("Namen", page.inner_text("#a-msg"))
+        page.fill("#a-name", "Heinz")
+        page.click("#a-save")
+        self.assertIn("Zustimmung", page.inner_text("#a-msg"))
+        page.check("#a-ok")
+        page.click("#a-save")
+        page.wait_for_selector("#own .st-voice")
+        v = page.evaluate("""async () => { const S = (await import('/lib/shared/stimmen.js')).HeinzStimmen;
+          const r = await S.holen((await S.liste())[0].id), h = new DataView(await r.clips[0].blob.arrayBuffer());
+          return [r.name, r.sprache, r.zustimmung.eigene, h.getUint32(24, true), r.clips[0].sekunden > 9.5, r.clips[0].vorlage.length > 50]; }""")
+        self.assertEqual(v, ["Heinz", "de-DE", True, 24000, True, True])
+        self.assertTrue(page.is_hidden("#wizard"))
+        page.click("#a-open")
+        page.screenshot(path="/tmp/stimmen-aufnahme.png", full_page=True)
+        ctx.close()
+        self.assertEqual(errors, [])
+        self.assertEqual(outside, [])
 
 
 if __name__ == "__main__":
