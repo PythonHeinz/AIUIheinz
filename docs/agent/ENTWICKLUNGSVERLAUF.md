@@ -3034,3 +3034,8 @@ Nachtrag 16.12.2026 (Handytest Bild 3): Der Prompt steht nicht mehr unter dem Bi
 
 - Modelle: Zustand „Regler & API-Details offen“ wird vor jedem Neuzeichnen direkt gelesen (das `toggle`-Ereignis kommt asynchron; schnelle Modellwechsel klappten die Details sonst zu).
 - Kompass: Der Filter „Unzensiert / wenig Filter“ (und das Schnellprofil „Figur (unzensiert)“) schaltet „Unbekanntes zeigen“ automatisch aus; beim Verlassen des Filters kommt es zurück, wenn es automatisch ausgeschaltet wurde. Alle anderen Filter lassen den Standard unverändert.
+
+### 25.12.2026 – Root: Auftrag Sprache
+- Wunsch des Entwicklers: Sprachausgabe mit **eigenen aufgenommenen Stimmen**, alles am Handy, Cloud erlaubt, Aufnahme lokal bis zum Löschen. Neuer Auftrag `docs/agent/AUFTRAG_Sprache.md` (Strang `AIUIheinz-Sprache`, Fundament: Grundfunktion „Sprechen“ in `lib/providers.js`, Platz `tts`, Seite „Stimmen“ unter Einrichten).
+- Beschlüsse: Weg B (OpenRouter `audio/speech`, zustandslos mit Referenzaufnahme in `input_references`) zuerst, Weg A (Google Stimmreplikation; 7 Tage ohne Speichern, 1 Jahr gespeichert, Einwilligungsaufnahme nötig) danach; Browser-Stimmen bleiben Standard und Rückfall; Kennzeichnung „KI-Stimme“, Zustimmung bei fremden Stimmen; lokales Training am PC entfällt. Schritt 0 prüft CORS, ZDR, Preise, Deutsch-Qualität; Hörprobe 20 s gegen mehr Aufnahme.
+- Quellen der Vorrecherche: OpenRouter-Doku zu `audio/speech`, Google-Doku zur Stimmreplikation (beide am 25.12.2026 gelesen); Preise und Bedingungen unbestätigt.
