@@ -3040,3 +3040,7 @@ Nachtrag 16.12.2026 (Handytest Bild 3): Der Prompt steht nicht mehr unter dem Bi
 - Beschlüsse: Weg B (OpenRouter `audio/speech`, zustandslos mit Referenzaufnahme in `input_references`) zuerst, Weg A (Google Stimmreplikation; 7 Tage ohne Speichern, 1 Jahr gespeichert, Einwilligungsaufnahme nötig) danach; Browser-Stimmen bleiben Standard und Rückfall; Kennzeichnung „KI-Stimme“, Zustimmung bei fremden Stimmen; lokales Training am PC entfällt. Schritt 0 prüft CORS, ZDR, Preise, Deutsch-Qualität; Hörprobe 20 s gegen mehr Aufnahme.
 - Quellen der Vorrecherche: OpenRouter-Doku zu `audio/speech`, Google-Doku zur Stimmreplikation (beide am 25.12.2026 gelesen); Preise und Bedingungen unbestätigt.
 - Nachtrag: Bis zu 5 Stimmen gleichzeitig speicherbar (Wunsch des Entwicklers, 20:50).
+
+## 25.12.2026 AIUIheinz-Sprache, Schritt 0 (nur Dokumente)
+Anbieterdokus zur Sprachausgabe mit eigenen Stimmen gelesen, Ergebnis in `docs/SCHNITTSTELLEN.md` 31. Kein Code, keine Anfrage an einen Dienst. Offen: Entscheidungen des Entwicklers vor Schritt 1.
+

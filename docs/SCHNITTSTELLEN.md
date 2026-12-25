@@ -738,3 +738,26 @@ Gemeinsamer Speicher von „Modelle“ und „Modellkompass“, nur auf dem Ger�
 - `P.takeoverTargets(provider, model)` schreibt nichts und liefert `{ usable, default, assigned, configs }`: `usable` = die Engine kann chatten (reiner Bildanbieter: nein); `default` = Standardmodell des Chats `{provider, model, same}`; `assigned` = die dem Chat zugewiesene Konfiguration `{id, name, provider, model, person, same}` oder `null`; `configs` = alle gespeicherten Konfigurationen im selben Format (`same` = nutzt dieses Modell bereits).
 - Der Schreib-Knopf („Für Figur / Chat übernehmen“, „Als Standard setzen“) gehört dem Chat-/Dashboard-Strang. Er nutzt die vorhandenen Schreibwege `P.setChatDefaultModel(provider, model)`, `P.saveConfig(c)` und `P.setChatConfig(id)`; die Seite „Modelle“ baut dafür nichts.
 
+## 31 Sprache: Sprachausgabe mit eigenen Stimmen (25.12.2026, Strang AIUIheinz-Sprache, Schritt 0; nur Doku gelesen, keine Anfrage an einen Dienst, nichts am Gerät)
+
+### 31.1 OpenRouter `POST /api/v1/audio/speech` (Weg B)
+Quelle: openrouter.ai/docs/guides/overview/multimodal/tts, `GET /api/v1/audio/speech/models` (abgerufen 25.12.2026).
+- Antwort: rohe Audiodaten; `response_format` mp3, pcm (Standard), wav, opus, flac, je Anbieter eingeschränkt. Streaming: `stream_format: "sse"`, nur manche Modelle. Asynchrone Aufträge lehnen ZDR ab.
+- Klonen: 1 bis 3 `input_references`, höchstens 15 MiB je Referenz. Fähigkeit: `supports_voice_cloning`, `supports_multiple_audio_references` an der Endpunkt-Schnittstelle (im Katalog unter `audio/speech/models` stehen diese Felder nicht; dort Grenzen für `references`).
+- Referenzen laut Katalog: `fish-audio/s2.1-pro` und `s2-pro` genau 1; `bytedance-seed/seed-audio-1-0` 1 bis 3. `heygen/heygen-voice-1`: widersprüchlich (Modellseite: Klone nur mit eigenem HeyGen-Schlüssel), am Gerät prüfen. `mistralai/voxtral-mini-tts-3-0`: im Katalog keine Referenzen.
+- Preis: Fish s2.1-pro 15 USD je 1 Mio. UTF-8-Bytes (500 Zeichen rund 0,75 US-Cent), `fish-audio/s2.1-pro-free:free` kostenlos ohne Zusage zur Verfügbarkeit; HeyGen 15 USD je 1 Mio. Zeichen; Seed Audio 1.0 je erzeugter Audiosekunde (Katalog 0,0025 USD).
+- ZDR: `provider.zdr: true` leitet laut Doku nur an ZDR-Endpunkte. **Ob ein Klonmodell dann übrig bleibt, ist offen** (in den gelesenen Teilen der ZDR-Liste kein Fish-, HeyGen- oder Seed-Endpunkt; Liste nicht vollständig gelesen). Prüfung mit Schlüssel: dieselbe Anfrage mit `zdr: true`.
+
+### 31.2 Google Gemini Stimmreplikation (Weg A)
+Quellen: ai.google.dev/gemini-api/docs/voice-replication; Forum discuss.ai.google.dev/t/196380; Presseberichte zur Ankündigung vom 23.09.2026.
+- Referenz 10 bis 30 s plus Einwilligungsaufnahme (deutscher Satz vorhanden), 24 kHz mono 16 Bit WAV. `voicekey_` 7 Tage, gespeicherte `voice_` 1 Jahr ab letzter Nutzung.
+- Erneuern mit denselben Clips: nicht ausdrücklich beantwortet; jeder `voices.create` prüft beide Aufnahmen neu.
+- **Gebiete:** Laut Ankündigung (Drittquellen) ist die Replikation **in AI Studio** im EWR, in UK und der Schweiz nicht verfügbar. Für die API steht auf der Doku-Seite keine Einschränkung; verbindlich nicht geklärt.
+- Preis Ausgabe je 1 Mio. Audio-Token: Flash 9 USD, Flash-Lite 6 USD bis 31.12.2026, danach 18 und 12 USD (Drittquellen).
+
+### 31.3 CORS
+Nicht prüfbar aus dem Container. Probe ohne Schlüssel in Termux: `curl -si -X OPTIONS` auf den Endpunkt mit `Origin: http://localhost:3000`; erwartet wird `access-control-allow-origin`. Fehlt er: Durchreicher in `server.py` (`/relay/`, erst fragen).
+
+### 31.4 Offen (braucht Schlüssel und Ohr)
+Deutsch-Qualität je Modell, ZDR mit Klonmodell, Datennutzung der Referenzaufnahme bei Fish, HeyGen und ByteDance, Google-Replikation aus Deutschland.
+
