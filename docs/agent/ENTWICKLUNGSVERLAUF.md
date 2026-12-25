@@ -3033,3 +3033,4 @@ Nachtrag 16.12.2026 (Handytest Bild 3): Der Prompt steht nicht mehr unter dem Bi
 - Tests: `tests/modellkompass/logik.test.mjs`, `tests/test_modellkompass.py`.
 
 - Modelle: Zustand „Regler & API-Details offen“ wird vor jedem Neuzeichnen direkt gelesen (das `toggle`-Ereignis kommt asynchron; schnelle Modellwechsel klappten die Details sonst zu).
+- Kompass: Der Filter „Unzensiert / wenig Filter“ (und das Schnellprofil „Figur (unzensiert)“) schaltet „Unbekanntes zeigen“ automatisch aus; beim Verlassen des Filters kommt es zurück, wenn es automatisch ausgeschaltet wurde. Alle anderen Filter lassen den Standard unverändert.

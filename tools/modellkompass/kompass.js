@@ -153,6 +153,14 @@ const PRESETS = {
     selfie: { anwendungen: ['bild_erzeugen'], lora: true },
     privat: { region: 'eu', zdr: true },
     alltag: { anwendungen: ['alltag'], gratis: true } };
+// „Unzensiert / wenig Filter“ schaltet „Unbekanntes zeigen“ aus (unbekannte Werte sind dort kein Treffer); beim Verlassen kommt es zurück, wenn wir es ausgeschaltet haben
+let unbekanntAuto = false;
+function setzeInhaltsfilter(v) {
+    const war = filter.inhaltsfilter;
+    filter.inhaltsfilter = v;
+    if (v === 'offen' && war !== 'offen') { unbekanntAuto = !!filter.unbekanntZeigen; filter.unbekanntZeigen = false; }
+    else if (war === 'offen' && v !== 'offen') { if (unbekanntAuto) filter.unbekanntZeigen = true; unbekanntAuto = false; }
+}
 function presetsHtml() {
     return '<div class="k-lab">' + esc(t('gPreset')) + '</div><div class="k-presets">' + ['figur', 'selfie', 'privat', 'alltag'].map((k) => '<button type="button" class="pill k-pre" data-preset="' + k + '">' + esc(t('pre_' + k)) + '</button>').join('') + '</div>';
 }
@@ -347,7 +355,7 @@ async function start() {
         if ((el = q('[data-ans]'))) { ansicht = el.getAttribute('data-ans'); zeichne(); return; }
         if ((el = q('[data-anw]'))) { const a = el.getAttribute('data-anw'), i = filter.anwendungen.indexOf(a); if (i >= 0) filter.anwendungen.splice(i, 1); else filter.anwendungen.push(a); setzeFilter(); return; }
         if ((el = q('[data-fach]'))) { const v = el.getAttribute('data-fach'); filter.fach = filter.fach === v ? '' : v; setzeFilter(); return; }
-        if ((el = q('[data-preset]'))) { filter = Object.assign(FILTER_LEER(), { suche: filter.suche }, PRESETS[el.getAttribute('data-preset')]); setzeFilter(); return; }
+        if ((el = q('[data-preset]'))) { const p = PRESETS[el.getAttribute('data-preset')]; unbekanntAuto = false; filter = Object.assign(FILTER_LEER(), { suche: filter.suche }, p); if (p.inhaltsfilter === 'offen') { unbekanntAuto = true; filter.unbekanntZeigen = false; } setzeFilter(); return; }
         if ((el = q('[data-her]'))) { const v = el.getAttribute('data-her'); filter.herkunft = filter.herkunft === v ? '' : v; setzeFilter(); return; }
         if ((el = q('[data-reg]'))) { filter.region = filter.region === 'eu' ? '' : 'eu'; setzeFilter(); return; }
         if ((el = q('[data-bool]'))) { const k = el.getAttribute('data-bool'); filter[k] = !filter[k]; setzeFilter(); return; }
@@ -355,7 +363,8 @@ async function start() {
         if ((el = q('[data-weg]'))) {
             const k = el.getAttribute('data-weg'), d = FILTER_LEER();
             if (k.indexOf('anw:') === 0) filter.anwendungen = filter.anwendungen.filter((x) => x !== k.slice(4));
-            else if (k === 'unbek') filter.unbekanntZeigen = d.unbekanntZeigen;
+            else if (k === 'unbek') { filter.unbekanntZeigen = d.unbekanntZeigen; unbekanntAuto = false; }
+            else if (k === 'inhaltsfilter') setzeInhaltsfilter(d[k]);
             else filter[k] = d[k];
             setzeFilter(); return;
         }
@@ -377,8 +386,8 @@ async function start() {
     const aendern = (ev) => {
         const el = ev.target;
         if (el.id === 'k-stufe') { filter.stufeMax = el.value === '' ? null : Number(el.value); setzeFilter(); }
-        else if (el.id === 'k-filt') { filter.inhaltsfilter = el.value; setzeFilter(); }
-        else if (el.id === 'k-unbek') { filter.unbekanntZeigen = el.checked; setzeFilter(); }
+        else if (el.id === 'k-filt') { setzeInhaltsfilter(el.value); setzeFilter(); }
+        else if (el.id === 'k-unbek') { filter.unbekanntZeigen = el.checked; unbekanntAuto = false; setzeFilter(); }
         else if (el.getAttribute && el.getAttribute('data-note')) { const k = el.getAttribute('data-note'); setzeEigene(k, { note: el.value === '' ? 0 : Number(el.value) }); zeichne(); }
         else if (el.getAttribute && el.getAttribute('data-text')) { const k = el.getAttribute('data-text'); setzeEigene(k, { text: el.value }); }
     };

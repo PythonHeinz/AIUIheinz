@@ -235,6 +235,16 @@ class KompassPageTests(unittest.TestCase):
         pg.click("[data-sort=eignung]")
         self.assertNotIn("by price", pg.locator("#k-eh").inner_text().lower())
 
+    def test_uncensored_filter_switches_off_show_unknown_and_restores_it(self):
+        pg = self.page()
+        self.drawer(pg, "filter")
+        on = lambda: pg.is_checked('#k-unbek')
+        self.assertTrue(on())
+        pg.select_option("#k-filt", "offen"); self.assertFalse(on())          # unbekannte Werte sind dort kein Treffer
+        pg.select_option("#k-filt", "ja"); self.assertTrue(on())              # wieder da, weil automatisch ausgeschaltet
+        pg.click('[data-preset=figur]'); self.assertFalse(on())
+        pg.click('[data-preset=privat]'); self.assertTrue(on())               # andere Filter: Standard bleibt
+
     def test_status_line_sits_below_the_provider_lists(self):
         pg = self.page()
         y = lambda sel: pg.locator(sel).bounding_box()["y"]
