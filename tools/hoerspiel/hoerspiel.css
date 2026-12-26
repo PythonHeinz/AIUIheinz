@@ -1,0 +1,19 @@
+/* tools/hoerspiel/hoerspiel.css – nur was nur dieses Werkzeug braucht, Präfix hs-. */
+[hidden] { display: none !important; }
+.hs-card { margin-bottom: 12px; padding: 14px; border: 1px solid var(--ol); border-radius: 16px; background: color-mix(in srgb, var(--card) 45%, var(--surf)); }
+.hs-card > h2 { margin: 0 0 4px; }
+.hs-h { display: block; margin: 16px 4px 0; }
+.hs-rolle { margin-top: 8px; padding: 10px 12px; border: 1px solid var(--ol); border-radius: 14px; background: var(--card); }
+.hs-kopf { display: flex; align-items: center; gap: 8px; font-size: .9rem; font-weight: 600; overflow-wrap: anywhere; }
+.hs-kopf small { margin-left: auto; font-weight: 400; color: var(--sub); white-space: nowrap; }
+.hs-led { flex: none; width: 10px; height: 10px; border-radius: 50%; border: 1px solid var(--ol); background: transparent; }
+.hs-led.an { border-color: var(--green, #46c878); background: var(--green, #46c878); box-shadow: 0 0 6px var(--green, #46c878); }
+#takes { list-style: none; margin: 8px 0 0; padding: 0; }
+#takes li { display: flex; gap: 8px; padding: 8px 2px; border-top: 1px solid var(--ol); font-size: .82rem; line-height: 1.4; }
+#takes li .hs-led { margin-top: 4px; }
+#takes li b { display: block; font-size: .72rem; color: var(--sub); }
+#takes li.hs-pause { color: var(--sub); }
+#takes-auf summary { cursor: pointer; min-height: 40px; display: flex; align-items: center; font-size: .86rem; }
+#schaetzung { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 14px 4px; font-size: .86rem; }
+#schaetzung dt { color: var(--sub); }
+#schaetzung dd { margin: 0; text-align: right; }

@@ -14,7 +14,7 @@ DIR = os.path.join(ROOT, "docs", "benutzer")
 TOOLS = [("chat", "Chat", "Chat"), ("dashboard", "Dashboard", "Dashboard"), ("companion", "Companions", "Companions"), ("szenenwerkstatt", "Szenenwerkstatt", "Scene workshop"),
          ("docheinz", "docHeinz", "docHeinz"), ("wikiheinz", "WikiHeinz", "WikiHeinz"), ("sheet", "Sheet", "Sheet"), ("convert2", "Convert2", "Convert2"),
          ("studio", "Bildstudio", "Image studio"), ("avprompt", "AVprompt", "AVprompt"), ("modellkompass", "Modellkompass", "Model compass"), ("sicherung", "Sichern und Umziehen", "Backup and moving"), ("hilfe", "Hilfe in der App", "Help in the app"),
-         ("stimmen", "Stimmen", "Voices")]
+         ("stimmen", "Stimmen", "Voices"), ("hoerspiel", "Hörspiel", "Radio play")]
 
 
 def build():

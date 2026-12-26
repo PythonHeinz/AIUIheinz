@@ -3107,3 +3107,6 @@ Handytest 12:18: Reihenfolge war starr. Die drei Felder sind jetzt Knöpfe; aufg
 
 ## 26.12.2026 AIUIheinz-Sprache, Strang abgeschlossen
 Handytest 12:20: eigene Stimme funktioniert in docHeinz und im Heinz Chat. Voller Testlauf: `test_teilen` hatte einen Wettlauf im Test (Antwortblase steht vor der Anfrage beim Server, 4 von 10 Läufen rot), Test wartet jetzt auf die Anfrage. Weiter rot, auch schon vor dem Vorlese-Knopf: `test_wissen` (Seitenleiste), `test_portierung` (Startseite zu convert2). `test_bild_slots` und `test_companion` nur unter Last rot, einzeln grün.
+
+## 26.12.2026 AIUIheinz-Hoerspiel, Schritt 1
+Neu `tools/hoerspiel/` (`mod/takes.js`: Takes bis 600 Zeichen, `[pause:x]`, Klammern und Handlungen abschaltbar; `mod/daten.js`: Szenenwerkstatt nur lesend, eigener Schlüssel `heinz_hoerspiel_v1`; `ui/main.js`), Symbol `i-cassette` (Wunsch 12:27), Hub-Eintrag unter Werkzeuge, Handbuch C54. Tests `tests/test_hoerspiel.py`, angepasst `test_server`, `test_pages` (Werkzeugliste). Voller Lauf: rot bleiben nur `test_portierung` und `test_wissen`, beide ebenso auf `main` ohne diese Änderungen; `test_companion` brach im Gesamtlauf ab und lief einzeln grün. Kein Erzeugen, keine Anfrage nach außen. Am Gerät nichts geprüft.

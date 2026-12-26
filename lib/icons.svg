@@ -13,6 +13,7 @@
 <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8.500h3l1.500-2.500h7L17 8.500h3a1 1 0 011 1v9a1 1 0 01-1 1H4a1 1 0 01-1-1v-9a1 1 0 011-1z"/><circle cx="12" cy="13.500" r="3.500"/></symbol>
 <symbol id="i-send" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
 <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></symbol>
+<symbol id="i-cassette" viewBox="0 0 24 24"><rect x="2.500" y="5" width="19" height="14" rx="2.200"/><circle cx="8" cy="11" r="1.800"/><circle cx="16" cy="11" r="1.800"/><path d="M9.8 11h4.4M6.500 19l1.500-3.500h8l1.500 3.500"/></symbol>
 <symbol id="i-volume" viewBox="0 0 24 24"><path d="M4 9.5h3l5-4v13l-5-4H4z"/><path d="M15.8 9.2a4 4 0 0 1 0 5.6M18.6 6.4a8 8 0 0 1 0 11.2"/></symbol>
 <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2.5"/></symbol>
 <symbol id="i-chev-l" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>

@@ -1,0 +1,16 @@
+{
+  "id": "hoerspiel",
+  "name": { "en": "Radio play", "de": "Hörspiel" },
+  "desc": {
+    "en": "Cast a piece from the scene workshop with your own AI voices.",
+    "de": "Ein Stück der Szenenwerkstatt mit eigenen KI-Stimmen besetzen."
+  },
+  "icon": "▭",
+  "entry": "tools/hoerspiel/index.html",
+  "color": "green",
+  "status": "beta",
+  "order": 32,
+  "area": "tools",
+  "symbol": "i-cassette",
+  "deps": ["lib/core.js", "lib/core.css", "lib/store.js", "lib/providers.js", "lib/shared/stimmen.js", "lib/shared/tts.js", "tools/szenenwerkstatt/mod/aufbereiten.js"]
+}

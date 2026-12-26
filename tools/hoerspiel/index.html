@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en" translate="no">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#121212">
+<meta name="google" content="notranslate">
+<link rel="manifest" href="/manifest.webmanifest">
+<title>AIUIheinz · Radio play</title>
+<link rel="stylesheet" href="/lib/core.css">
+<link rel="stylesheet" href="hoerspiel.css">
+<script src="/lib/core.js"></script>
+</head>
+<body>
+<div id="app-header"></div>
+<main class="page">
+    <section class="hs-card" id="k-wahl">
+        <h2 class="caps" data-i="k1"></h2>
+        <p class="help" id="leer" hidden></p>
+        <div id="wahl">
+            <label class="caps hs-h" for="stueck" data-i="stueck"></label>
+            <select id="stueck" class="sel"></select>
+            <div class="caps hs-h" data-i="szenen"></div>
+            <label class="chkrow"><input type="checkbox" id="alle"> <span data-i="ganz"></span></label>
+            <div id="szenen"></div>
+            <div class="caps hs-h" data-i="rollen"></div>
+            <div id="rollen"></div>
+            <p class="help" id="keine" hidden></p>
+            <label class="caps hs-h" for="regie" data-i="regie"></label>
+            <select id="regie" class="sel"><option value="stumm" data-i="rStumm"></option><option value="erz" data-i="rErz"></option><option value="eigen" data-i="rEigen"></option></select>
+            <label class="chkrow"><input type="checkbox" id="klammern"> <span data-i="klammern"></span></label>
+        </div>
+    </section>
+    <section class="hs-card" id="k-takes">
+        <h2 class="caps" data-i="k2"></h2>
+        <p class="help" id="takes-sum"></p>
+        <details id="takes-auf"><summary data-i="zeigen"></summary><ol id="takes"></ol></details>
+    </section>
+    <section class="hs-card" id="k-export">
+        <h2 class="caps" data-i="k3"></h2>
+        <label class="caps hs-h" for="referenz" data-i="ref"></label>
+        <select id="referenz" class="sel"><option value="20" data-i="ref20"></option><option value="alles" data-i="refAlles"></option></select>
+        <dl id="schaetzung"></dl>
+        <p class="help" data-i="hinweis"></p>
+        <p class="help" data-i="folgt"></p>
+    </section>
+</main>
+<script type="module" src="ui/main.js"></script>
+</body>
+</html>

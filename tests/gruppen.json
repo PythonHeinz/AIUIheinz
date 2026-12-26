@@ -17,6 +17,7 @@
     "picco": {"dateien": ["test_picco", "test_picco_buch_server"], "ordner": ["picco"]},
     "szenenwerkstatt": {"dateien": ["test_szenenwerkstatt"], "ordner": []},
     "stimmen": {"dateien": ["test_stimmen"], "ordner": []},
+    "hoerspiel": {"dateien": ["test_hoerspiel"], "ordner": []},
     "studio": {"dateien": ["test_studio"], "ordner": ["studio"]},
     "wikiheinz": {"dateien": ["test_wikiheinz", "test_wikizim", "test_wikiholen"], "ordner": ["wikiheinz"]}
   }

@@ -70,6 +70,11 @@
    "id": "stimmen",
    "de": "Stimmen",
    "en": "Voices"
+  },
+  {
+   "id": "hoerspiel",
+   "de": "Hörspiel",
+   "en": "Radio play"
   }
  ],
  "chapters": [
@@ -765,6 +770,17 @@
    "status": "beta",
    "stand": "2026-12-26 (Version 2.4)",
    "pfad": "Hub › Einrichten › Stimmen"
+  },
+  {
+   "id": "C54",
+   "werkzeug": "hoerspiel",
+   "file": "C54-hoerspiel-besetzen.md",
+   "typ": "aufgabe",
+   "titel_de": "Hörspiel: ein Stück mit eigenen Stimmen besetzen",
+   "titel_en": "Radio play: cast a piece with your own voices",
+   "status": "beta",
+   "stand": "2026-12-26 (Version 1.0)",
+   "pfad": "Hub › Werkzeuge › Hörspiel"
   }
  ]
 }
