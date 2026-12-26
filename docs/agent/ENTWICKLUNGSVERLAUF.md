@@ -3093,3 +3093,14 @@ Handytest 12:18: Reihenfolge war starr. Die drei Felder sind jetzt Knöpfe; aufg
 ### 26.12.2026 – Root: Auftrag Hörspiel
 - Idee des Entwicklers: Stücke der Szenenwerkstatt mit eigenen KI-Stimmen vertonen und als MP3 exportieren. Neuer Auftrag `docs/agent/AUFTRAG_Hoerspiel.md` (Strang `AIUIheinz-Hoerspiel`, eigenes Werkzeug `tools/hoerspiel/`, Szenenwerkstatt nur lesend).
 - Beschlüsse: Regie optional stumm, vom Erzähler oder mit eigener Stimme; Figuren mit eigenen Stimmen besetzbar; MP3 mono, bis etwa 60 Minuten, optional Teile an Kapitelgrenzen; Kostenhinweis immer, Tagesgrenze nur mit einmaliger Rückfrage statt Sperre (Option in `lib/shared/tts.js`); Browser-Stimmen nicht exportierbar; Export Take für Take, Wake Lock, Fortsetzen.
+
+## 26.12.2026 AIUIheinz-Hoerspiel, Schritt 0 (nur Prüfung, kein Code)
+- **MP3:** `@breezystack/lamejs` 1.2.7 (LGPL-3.0, reines JS, IIFE 169 KB). Messung im Container (Node, nicht am Handy): 60 s Testsignal 24 kHz mono in 1,1 bis 1,3 s; 64 kbit/s = 28,8 MB je Stunde. Das Paket bringt keine Lizenzdatei mit: beim Einbau LGPL- und GPL-Text, Quellenlink und NOTICE-Eintrag, Datei unverändert und austauschbar.
+- **Dekodieren:** je Take, nie die ganze Datei. Chromium im Container: 45 s MP3 in rund 60 ms, 4,3 MB Float32 bei 24 kHz.
+- **`speed`:** laut OpenRouter-Doku nur bei manchen Anbietern, sonst still ignoriert; für die Klonmodelle nicht belegt. Kein Tempo im Hörspiel.
+- **Schnittstelle:** `P.synthesize` gibt es nicht (nur in der Kopfzeile von `tts.js` erwähnt). Für Audio ohne Wiedergabe braucht `lib/providers.js` eine kleine Funktion (Mauer, Schlüssel, Kostenhinweis bleiben dort). Noch nicht freigegeben.
+- **Zwischenspeicher:** `heinz_tts` hält höchstens 200 Ergebnisse für alle Verbraucher; das Hörspiel braucht eine eigene IndexedDB.
+- **Referenz:** WAV 48 kB/s; bei Modellen mit einem Clip werden alle Aufnahmen aneinandergehängt und gehen mit jedem Take mit (bei 90 s rund 5,8 MB als Base64).
+- **Stücke lesen:** `lesen()` aus `mod/daten.js`, Linie über `fassung()` aus `mod/folgen.js`, `aufbereiten()`; nichts wird geschrieben.
+- **Offen im Auftrag:** Handlungen innerhalb eines Dialogbeitrags (`*…*`, Teile mit `tat`).
+
