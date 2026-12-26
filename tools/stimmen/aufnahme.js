@@ -18,13 +18,13 @@ const VORLAGEN = {
 };
 const D = {
     en: { neu: 'Record a new voice', zu: 'Cancel', voll: 'All {max} places are taken. Delete a voice first.', name: 'Name', sprache: 'Language of the recording', filter: 'Browser noise filter (only if the room is noisy)',
-        lies: 'Recording {n} of 3: stay silent for one second, then read aloud.', andere: 'You can also say your own words.', start: 'Record', stopp: 'Done', weg: 'Remove', play: 'Listen', halt: 'Stop', nochmal: 'Each recording: {min} to {max} seconds. One is enough, more may sound better.',
+        lies: 'Recording {n} of 3: stay silent for one second, then read aloud.', andere: 'Speak freely (dialect too), no reading text', freilies: 'Recording {n} of 3: stay silent for one second, then speak.', frei: 'free', start: 'Record', stopp: 'Done', weg: 'Remove', play: 'Listen', halt: 'Stop', nochmal: 'Each recording: {min} to {max} seconds. One is enough, more may sound better.',
         kurz: 'Too short (under {min} s), not kept.', leise: 'Very quiet: move closer to the microphone.', laut: 'Distorted: speak more softly or move away.', rauschen: 'Background noise: find a quieter room.', gut: 'Sounds usable.',
         wer: 'Whose voice is this?', eigene: 'My own voice', fremde: 'Another person who has agreed to this', ok: 'I confirm that this recording may be used to generate speech.',
         hin: 'The recordings stay on this phone. Later, when speaking with this voice through an online service, they are sent along with every request.', save: 'Save voice', saved: 'Voice saved.',
         eMic: 'No microphone access. Allow it in the browser settings for this page.', eRec: 'Recording failed.', eName: 'Enter a name.', eClip: 'Record at least once.', eOk: 'Please confirm the consent.', eSave: 'Saving failed.' },
     de: { neu: 'Neue Stimme aufnehmen', zu: 'Abbrechen', voll: 'Alle {max} Plätze sind belegt. Lösche zuerst eine Stimme.', name: 'Name', sprache: 'Sprache der Aufnahme', filter: 'Rauschfilter des Browsers (nur bei lauter Umgebung)',
-        lies: 'Aufnahme {n} von 3: eine Sekunde still sein, dann vorlesen.', andere: 'Du kannst auch frei sprechen.', start: 'Aufnehmen', stopp: 'Fertig', weg: 'Verwerfen', play: 'Anhören', halt: 'Stopp', nochmal: 'Je Aufnahme {min} bis {max} Sekunden. Eine reicht, mehr kann besser klingen.',
+        lies: 'Aufnahme {n} von 3: eine Sekunde still sein, dann vorlesen.', andere: 'Frei sprechen (auch Dialekt), ohne Vorlesetext', freilies: 'Aufnahme {n} von 3: eine Sekunde still sein, dann sprechen.', frei: 'frei', start: 'Aufnehmen', stopp: 'Fertig', weg: 'Verwerfen', play: 'Anhören', halt: 'Stopp', nochmal: 'Je Aufnahme {min} bis {max} Sekunden. Eine reicht, mehr kann besser klingen.',
         kurz: 'Zu kurz (unter {min} s), nicht übernommen.', leise: 'Sehr leise: näher ans Mikrofon.', laut: 'Übersteuert: leiser sprechen oder Abstand halten.', rauschen: 'Störgeräusche: ein ruhigerer Raum hilft.', gut: 'Klingt brauchbar.',
         wer: 'Wessen Stimme ist das?', eigene: 'Meine eigene Stimme', fremde: 'Eine andere Person, die zugestimmt hat', ok: 'Ich bestätige, dass diese Aufnahme zur Sprachausgabe verwendet werden darf.',
         hin: 'Die Aufnahmen bleiben auf diesem Handy. Wird diese Stimme später über einen Online-Dienst gesprochen, gehen sie bei jeder Anfrage mit.', save: 'Stimme speichern', saved: 'Stimme gespeichert.',
@@ -68,7 +68,10 @@ function zeichne() {
     $('wizard').hidden = !A.offen;
     const n = A.clips.length, lang = $('a-lang').value;
     $('a-take').hidden = n >= ST.MAX_CLIPS;
-    $('a-lies').textContent = t('lies', { n: n + 1 });
+    const frei = $('a-frei').checked;
+    $('a-lies').textContent = t(frei ? 'freilies' : 'lies', { n: n + 1 });
+    $('a-text').hidden = frei;
+    $('a-frei').disabled = !!A.rec || A.belegt;
     $('a-text').textContent = VORLAGEN[lang][n] || '';
     $('a-rec').textContent = t(A.rec ? 'stopp' : 'start');
     $('a-rec').classList.toggle('danger', !!A.rec);
@@ -76,7 +79,7 @@ function zeichne() {
     $('a-save').disabled = !!A.rec || A.belegt;
     $('a-clips').replaceChildren(...A.clips.map((c, i) => {
         const zeile = Object.assign(document.createElement('div'), { className: 'st-voice' });
-        const info = Object.assign(document.createElement('span'), { className: 'st-grow', textContent: (i + 1) + ' · ' + Math.round(c.sekunden) + ' s · ' + (c.warnungen.length ? c.warnungen.map((w) => t(w)).join(' ') : t('gut')) });
+        const info = Object.assign(document.createElement('span'), { className: 'st-grow', textContent: (i + 1) + ' · ' + Math.round(c.sekunden) + ' s · ' + (c.vorlage ? '' : t('frei') + ' · ') + (c.warnungen.length ? c.warnungen.map((w) => t(w)).join(' ') : t('gut')) });
         const knopf = (cls, icon, label, fn) => {
             const b = Object.assign(document.createElement('button'), { type: 'button', className: 'ibtn ' + cls, title: label });
             b.setAttribute('aria-label', label);
@@ -102,6 +105,7 @@ async function starte() {
         const mr = new MediaRecorder(strom), teile = [], ac = new AudioContext(), an = ac.createAnalyser();
         an.fftSize = 2048; ac.createMediaStreamSource(strom).connect(an);
         const x = new Float32Array(an.fftSize), t0 = performance.now(), eigener = strom;
+        const vorlage = $('a-frei').checked ? '' : VORLAGEN[$('a-lang').value][A.clips.length];   // frei gesprochen: kein Text, er passte nicht zum Ton
         const rec = { mr, verwerfen: false }, gen = A.gen;
         const takt = setInterval(() => {
             an.getFloatTimeDomainData(x);
@@ -120,7 +124,7 @@ async function starte() {
                 const pcm = await dekodiere(new Blob(teile, { type: mr.mimeType })), g = pruefe(pcm);
                 if (gen !== A.gen) return;
                 if (g.warnungen.includes('kurz')) meldung('kurz');
-                else A.clips.push({ blob: wav(pcm), vorlage: VORLAGEN[$('a-lang').value][A.clips.length], sekunden: g.sekunden, warnungen: g.warnungen });
+                else A.clips.push({ blob: wav(pcm), vorlage, sekunden: g.sekunden, warnungen: g.warnungen });
             } catch { meldung('eRec'); }
             A.belegt = false; zeichne();
         };
@@ -141,7 +145,7 @@ function stoppe(verwerfen) {
 }
 function leere() {
     A.gen++; stoppe(true); stumm(); A.clips = []; A.offen = false; A.belegt = false;
-    $('a-name').value = ''; $('a-ok').checked = false; $('a-own').checked = true; meldung();
+    $('a-name').value = ''; $('a-ok').checked = false; $('a-own').checked = true; $('a-frei').checked = false; meldung();
 }
 async function speichere() {
     if (!$('a-name').value.trim()) return meldung('eName');
@@ -165,6 +169,7 @@ export function start(nachSpeichern) {
     $('a-open').addEventListener('click', () => { if (A.offen) leere(); else { A.offen = true; meldung(); $('a-lang').value = H.lang === 'de' ? 'de-DE' : 'en-US'; } zeichne(); });
     $('a-rec').addEventListener('click', () => { if (A.rec) stoppe(false); else if (!A.belegt) starte(); });
     $('a-lang').addEventListener('change', zeichne);
+    $('a-frei').addEventListener('change', zeichne);
     $('a-save').addEventListener('click', speichere);
     document.addEventListener('visibilitychange', () => { if (document.hidden) stoppe(false); });
     window.addEventListener('pagehide', () => { stoppe(true); stumm(); });

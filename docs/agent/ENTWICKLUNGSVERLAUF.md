@@ -3066,3 +3066,6 @@ Wunsch vom Handy (10:09). Der Vorlese-Knopf im Heinz Dashboard und das Vorlesen 
 Wunsch vom Handy (10:31, Abweichung von Beschluss 7 des Auftrags): unter der letzten Antwort ein Vorlese-Knopf wie im Heinz Dashboard. Gemeinsamer Ablauf in `lib/shared/antwort_vorlesen.js`, beide Seiten nutzen ihn. Nur simuliert getestet.
 Handytest 26.12. (10:39): Dashboard spricht mit der eigenen Stimme; in docHeinz wählbar, aber kein Ton. Im Test nicht nachstellbar. docHeinz zeigt jetzt „KI-Stimme wird erzeugt …“; Ursache noch offen.
 Nachtrag 10:43: docHeinz meldet „Failed to fetch“ (Verbindung zu OpenRouter abgebrochen, Ursache nicht belegt). Jetzt ein zweiter Versuch nach 1,5 s (`lib/shared/tts.js`), und docHeinz holt den nächsten Abschnitt erst, wenn der laufende zu hören ist. Nur simuliert.
+
+## 26.12.2026 AIUIheinz-Sprache, Aufnahme „frei gesprochen“
+Frage des Entwicklers nach Dialekt (11:01). Bisher ging zu jeder Aufnahme der Vorlesetext mit, auch bei freiem Sprechen. Neuer Haken im Aufnahmeassistenten: frei gesprochen = ohne Text. Vorhandene Stimmen bleiben unverändert. Nur simuliert getestet.

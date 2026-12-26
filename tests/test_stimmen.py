@@ -314,6 +314,11 @@ class AufnahmeTests(unittest.TestCase):
         self.assertEqual(page.get_attribute("#a-clips .a-play", "aria-pressed"), "true")
         page.click("#a-clips .a-play")                                                  # zweites Tippen hält an
         self.assertEqual(page.get_attribute("#a-clips .a-play", "aria-pressed"), "false")
+        page.check("#a-frei")                                                           # zweite Aufnahme frei gesprochen: ohne Vorlesetext
+        self.assertTrue(page.is_hidden("#a-text"))
+        page.click("#a-rec"); page.wait_for_timeout(11000); page.click("#a-rec")
+        page.wait_for_function("document.querySelectorAll('#a-clips .st-voice').length === 2")
+        self.assertIn("frei", page.inner_text("#a-clips .st-voice >> nth=1"))
         page.click("#a-save")
         self.assertIn("Namen", page.inner_text("#a-msg"))
         page.fill("#a-name", "Heinz")
@@ -324,8 +329,8 @@ class AufnahmeTests(unittest.TestCase):
         page.wait_for_selector("#own .st-voice")
         v = page.evaluate("""async () => { const S = (await import('/lib/shared/stimmen.js')).HeinzStimmen;
           const r = await S.holen((await S.liste())[0].id), h = new DataView(await r.clips[0].blob.arrayBuffer());
-          return [r.name, r.sprache, r.zustimmung.eigene, h.getUint32(24, true), r.clips[0].sekunden > 9.5, r.clips[0].vorlage.length > 50]; }""")
-        self.assertEqual(v, ["Heinz", "de-DE", True, 24000, True, True])
+          return [r.name, r.sprache, r.zustimmung.eigene, h.getUint32(24, true), r.clips[0].sekunden > 9.5, r.clips[0].vorlage.length > 50, r.clips[1].vorlage]; }""")
+        self.assertEqual(v, ["Heinz", "de-DE", True, 24000, True, True, ""])
         self.assertTrue(page.is_hidden("#wizard"))
         page.click("#own .st-play")
         page.wait_for_function("document.querySelector('#own .st-play').textContent === 'Stopp'")

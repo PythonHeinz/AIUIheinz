@@ -814,6 +814,9 @@ Vorbereitung: `git pull`, `bash start.sh`.
 
 **MK1 Nachtrag (OLED-Umbau 22.12.2026, nur simuliert getestet):** Schwarzer Grund ohne graue Flächen in Kopf, Reitern, Karten und Eingabefeldern; aktiver Reiter und aktive Filter leuchten nur als Umriss. „Zweck“ und „Filter“ öffnen je eine Schublade (nur eine zur Zeit, kein seitliches Scrollen), „Filter“ trägt eine Zahl für aktive Filter. Statuszeile: „↻ Listen aktualisieren“ und „Stand: Datum · Fehler: n“; Antippen der Stand-Taste klappt die Einzelheiten auf. Vermittler: schwarze Karte mit grünem Punkt, Zähler und Pfeil.
 
+### ST7 – Frei gesprochene Aufnahme (26.12.2026, Strang AIUIheinz-Sprache, nur simuliert getestet)
+`git pull`, `bash start.sh`, Stimmen › neue Stimme: Haken „Frei sprechen“, im Dialekt aufnehmen, speichern, Hörprobe mit Dialekttext („I gang jetzt hoim“). Klingt es nach dir und nach Allgäu? Mit `[strong Allgäu accent]` vergleichen.
+
 ### ST4 – Eigene Stimme im Dashboard und in docHeinz (26.12.2026, Strang AIUIheinz-Sprache, nur simuliert getestet)
 `git pull`, `bash start.sh`; „me“ unter Stimmen als Standardstimme. Prüfen: (1) Dashboard, lange Antwort, Vorlese-Knopf: Frage mit Kosten, Ton, „KI-Stimme“; hörbare Pausen zwischen den Abschnitten?; (2) derselbe Knopf hält an; (3) docHeinz, „Vorlesen“: Stimme, Seitenblättern, Pausen; Pause und Fortsetzen; (4) in docHeinz eine Gerätestimme wählen und zurück; (5) Heinz Chat: Lautsprecher unter der letzten Antwort, sonst wie (1) und (2); neue Nachricht während des Vorlesens hält an; (5a) Flugmodus: docHeinz meldet den Fehler und liest mit der Gerätestimme weiter; (6) Kosten bei OpenRouter ansehen.
 
