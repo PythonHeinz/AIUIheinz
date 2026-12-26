@@ -3,7 +3,7 @@ id: C53
 typ: aufgabe
 titel_de: Stimmen: Standardstimme, eigene Stimme aufnehmen und als KI-Stimme nutzen
 titel_en: Voices: default voice, record your own and use it as AI voice
-stand: 2026-12-26 (Version 1.3)
+stand: 2026-12-26 (Version 1.4)
 status: beta
 pfad: Hub › Einrichten › Stimmen
 voraussetzungen: [A3]
@@ -53,7 +53,7 @@ Bei jeder neuen Anfrage gehen deine Aufnahme und der Text an OpenRouter und den 
 
 1. Schreib oben einen Testsatz.
 2. Wähle unter „Hörprobe“ die Stimme, die Modelle und die Länge der mitgeschickten Aufnahme (erste Aufnahme, erste 20 Sekunden oder alle).
-3. Tippe „Hörprobe starten“. Die Modelle sprechen nacheinander; jedes wird einzeln berechnet.
+3. Tippe „Hörprobe starten“. Die Modelle sprechen nacheinander; jedes wird einzeln berechnet. Beim ersten Mal erscheint vorher der Kostenhinweis direkt unter dem Knopf. Mit „Anhören“ spielst du ein Beispiel noch einmal ab, ohne neue Kosten.
 4. Gefällt eines, tippe „Dieses Modell nehmen“.
 
 ## Woran du erkennst, dass es geklappt hat
@@ -71,6 +71,7 @@ Bei jeder neuen Anfrage gehen deine Aufnahme und der Text an OpenRouter und den 
 | „Zu kurz“ | Aufnahme unter 10 Sekunden | länger sprechen |
 | „Störgeräusche“ oder „Sehr leise“ | lauter Raum oder zu weit weg | ruhiger Raum, näher ans Mikrofon; notfalls den Rauschfilter einschalten |
 | „Dieses Modell kann keine Stimme nachbilden“ | der Anbieter bietet das Klonen nicht an | anderes Modell wählen |
+| „Keine Antwort in 90 Sekunden“ | Dienst oder Netz hängt | später noch einmal; berechnet werden kann die Anfrage trotzdem |
 | „Gescheitert: HTTP …“ | Antwort des Dienstes, z. B. Schlüssel falsch oder Guthaben leer | Meldung lesen, Schlüssel und Guthaben bei OpenRouter prüfen; mit dem Haken „ohne Datenspeicherung“ ihn ausschalten |
 | Nichts zu hören | Medienlautstärke aus | Lautstärke prüfen |
 

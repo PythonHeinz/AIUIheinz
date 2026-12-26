@@ -22,3 +22,5 @@
 .st-cost p { margin: 6px 0; font-size: .9rem; line-height: 1.5; }
 .st-grow small { display: block; color: var(--sub); }
 #k-limit { width: 7.5em; }
+.st-row { flex-wrap: wrap; }
+.st-row .st-grow { flex-basis: 100%; }

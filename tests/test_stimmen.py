@@ -205,6 +205,50 @@ class StimmenTests(unittest.TestCase):
         self.assertEqual(rest, [])
         self.outside.clear()                                      # hier ist „Online erlauben“ an; nur OpenRouter wurde angesprochen
 
+    def test_listening_test_restarted_while_the_cost_notice_is_open(self):
+        """Gemeldet am 26.12.: zweites „Hörprobe starten“ bei offenem Kostenhinweis ließ die erste Zeile verschwinden. Dazu Zeitlimit und erneutes Anhören."""
+        wav = self.page.evaluate("""async () => { const T = await import('/tools/stimmen/ton.js');
+          const S = (await import('/lib/shared/stimmen.js')).HeinzStimmen, x = new Float32Array(T.RATE * 11);
+          await S.legen({ name: 'me', sprache: 'de-DE', dienst: 'openrouter', clips: [{ blob: T.wav(x), vorlage: 'v', sekunden: 11 }], zustimmung: { eigene: true, bestaetigt: true, datum: '2026-12-26' } });
+          localStorage.setItem('heinz_online', 'true'); localStorage.setItem('heinz_keys', JSON.stringify({openrouter: 'test-key'}));
+          return Array.from(new Uint8Array(await T.wav(x.slice(0, 2400)).arrayBuffer())); }""")
+        sent, haengt = [], []
+
+        def route(r):
+            cors = {"Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "*"}
+            if r.request.url.endswith("/endpoints"):
+                return r.fulfill(json={"data": {"endpoints": [{"supports_voice_cloning": True}]}}, headers=cors)
+            if r.request.method == "OPTIONS":
+                return r.fulfill(status=204, headers=cors)
+            sent.append(r.request.post_data_json["model"])
+            if haengt:
+                return                                            # keine Antwort: das Zeitlimit muss greifen
+            r.fulfill(body=bytes(wav), content_type="audio/wav", headers=cors)
+
+        self.page.route("https://openrouter.ai/**", route)
+        self.page.reload()
+        self.page.wait_for_selector("#k-who option", state="attached")
+        self.page.click("#k-run")
+        self.page.wait_for_selector("#k-cost", state="visible")
+        self.assertIn("wartet auf Bestätigung", self.page.inner_text("#k-rows"))
+        self.assertEqual(self.page.evaluate("document.getElementById('k-cost').nextElementSibling.id"), "k-rows")
+        self.page.click("#k-run")                                 # zweites Mal, Hinweis noch offen
+        self.page.wait_for_selector("#k-cost", state="visible")
+        self.page.click("#k-send")
+        self.page.wait_for_function("document.getElementById('k-rows').textContent.split('fertig').length === 4", timeout=20000)
+        self.assertEqual(self.page.locator("#k-rows .st-voice").count(), 3)
+        self.assertEqual(len(sent), 3)
+        self.page.locator("#k-rows .k-again").first.click()       # nochmal hören: aus dem Speicher
+        self.page.wait_for_timeout(500)
+        self.assertEqual(len(sent), 3)
+        haengt.append(True)
+        code = self.page.evaluate("""async () => { const P = (await import('/lib/providers.js')).HeinzProviders, v = (await P.voices()).find((x) => x.own);
+          try { await P.speak(v.id, 'Neuer Satz.', { timeoutMs: 400 }); return 'ok'; } catch (e) { return e.code; } }""")
+        self.assertEqual(code, "TIMEOUT")
+        rest = [u for u in self.outside if not u.startswith(("https://openrouter.ai/", "blob:"))]
+        self.assertEqual(rest, [])
+        self.outside.clear()
+
 
 
 class AufnahmeTests(unittest.TestCase):

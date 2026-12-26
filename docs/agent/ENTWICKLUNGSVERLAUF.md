@@ -3055,3 +3055,6 @@ Handytest ST2 bestätigt (09:33), Stimme „me“ aufgenommen. Gemeldet: Wiederg
 
 ## 26.12.2026 AIUIheinz-Sprache, Schritt 3
 Auf Freigabe (09:35): Adapter OpenRouter `lib/shared/tts.js`, `P.speak` spricht eigene Stimmen (Mauer, Kostenhinweis je Sitzung, Zwischenspeicher `heinz_tts`, Tagesgrenze 20.000 Zeichen, Rückfall auf den Browser), Hörprobe und „KI-Stimme“ auf der Seite Stimmen, `heinz_tts` nicht in der Sicherung, Handbuch C53 Version 1.3, SCHNITTSTELLEN 31.7, Handytest ST3. Nur mit simuliertem Dienst getestet.
+
+## 26.12.2026 AIUIheinz-Sprache, Hörprobe nachgebessert
+Vom Handy (10:04): nur zwei von drei Beispielen. Ursache: zweiter Start bei offenem Kostenhinweis, der alte Lauf löschte die erste Zeile des neuen (im Test nachgestellt, behoben). Außerdem Kostenhinweis direkt am auslösenden Knopf, Status „wartet auf Bestätigung“, Abbruch nach 90 s (`TIMEOUT`), „Anhören“ je Zeile. Handbuch C53 1.4. Am Handy belegt: HeyGen Voice 1 und Seed Audio 1.0 liefern mit dem Schlüssel Ergebnisse.
