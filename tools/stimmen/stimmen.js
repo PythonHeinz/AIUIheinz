@@ -51,7 +51,8 @@ function drawOwn() {
             load();
         });
         const p = el('button', { type: 'button', className: 'pill st-play', textContent: t('play') });
-        p.addEventListener('click', async () => { try { PV.stopSpeaking(); const rec = await ST.holen(v.id); if (rec) AUF.spiele(rec.clips[0].blob); } catch { say('eStore'); } });
+        p.dataset.play = v.id; p.dataset.label = t('play');
+        p.addEventListener('click', async () => { try { PV.stopSpeaking(); const rec = await ST.holen(v.id); if (rec) AUF.spiele(rec.clips[0].blob, v.id); } catch { say('eStore'); } });
         return el('div', { className: 'st-voice' }, el('label', {}, el('span', {}, v.name, el('small', { textContent: v.sprache + ' · ' + v.clips + '× · ' + t('soon') }))), p, b);
     }) : [el('p', { className: 'help', textContent: t('none') })]));
     const i = S.info;
@@ -68,6 +69,7 @@ async function load() {
     try { S.own = await ST.liste(); S.info = await ST.speicher(); } catch { S.own = []; S.info = null; say('eStore'); }
     draw();
     AUF.setzeStand(S.own.length);
+    AUF.markiere();
     if (!window.speechSynthesis) say('noTts'); else if (!S.voices.some((v) => !v.own)) say('noVoices');
 }
 
@@ -76,10 +78,11 @@ $('text').addEventListener('input', () => { S.edited = true; });
 $('rate').addEventListener('input', () => { PV.setSpeechRate($('rate').value); $('rate-v').textContent = PV.speechRate().toFixed(1) + '×'; });
 $('all').addEventListener('change', drawVoices);
 $('say').addEventListener('click', async () => {
+    AUF.stumm();
     say('');
     try { await PV.speak(null, $('text').value); } catch (e) { say(ERR[e.code] || 'eFail'); }
 });
-$('stop').addEventListener('click', () => PV.stopSpeaking());
+$('stop').addEventListener('click', () => { PV.stopSpeaking(); AUF.stumm(); });
 window.addEventListener('pagehide', () => PV.stopSpeaking());
 try { window.speechSynthesis.addEventListener('voiceschanged', load); } catch { /* ohne Ereignis */ }
 H.onLang(() => { draw(); AUF.sprachwechsel(); });

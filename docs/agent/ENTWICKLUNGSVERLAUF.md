@@ -3049,3 +3049,6 @@ Anbieterdokus zur Sprachausgabe mit eigenen Stimmen gelesen, Ergebnis in `docs/S
 
 ## 26.12.2026 AIUIheinz-Sprache, Schritt 2 (Aufnahmeassistent)
 Handytest ST1 vom Entwickler bestätigt (26.12., 00:44). Neu: `tools/stimmen/aufnahme.js` und `ton.js` (bis zu 3 Aufnahmen je 10 bis 30 s, Vorlesetexte DE/EN, Pegel, Hinweise zu Länge, Lautstärke, Rauschen, Anhören, Verwerfen, Zustimmung mit Datum, Speichern als WAV 24 kHz in `heinz_stimmen`), „Anhören“ bei gespeicherten Stimmen, Handbuch C53 Version 1.1, Handytest ST2. Nichts geht nach außen. Nur simuliert getestet (Chromium mit nachgebautem Mikrofon).
+
+## 26.12.2026 AIUIheinz-Sprache, Handytest ST2 und Korrektur
+Handytest ST2 bestätigt (09:33), Stimme „me“ aufgenommen. Gemeldet: Wiedergabe nach „Anhören“ nicht anzuhalten. Jetzt Umschalter „Anhören“/„Stopp“ (auch bei den Aufnahmen im Assistenten); „Stopp“ und „Sprechen“ oben halten die Wiedergabe ebenfalls an. Handbuch C53 Version 1.2. Nur simuliert getestet.

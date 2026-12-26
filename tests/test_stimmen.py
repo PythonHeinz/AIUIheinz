@@ -151,6 +151,9 @@ class AufnahmeTests(unittest.TestCase):
         page.wait_for_selector("#a-clips .st-voice")
         self.assertIn("2 von 3", page.inner_text("#a-lies"))
         page.click("#a-clips .a-play")
+        self.assertEqual(page.get_attribute("#a-clips .a-play", "aria-pressed"), "true")
+        page.click("#a-clips .a-play")                                                  # zweites Tippen hält an
+        self.assertEqual(page.get_attribute("#a-clips .a-play", "aria-pressed"), "false")
         page.click("#a-save")
         self.assertIn("Namen", page.inner_text("#a-msg"))
         page.fill("#a-name", "Heinz")
@@ -164,6 +167,13 @@ class AufnahmeTests(unittest.TestCase):
           return [r.name, r.sprache, r.zustimmung.eigene, h.getUint32(24, true), r.clips[0].sekunden > 9.5, r.clips[0].vorlage.length > 50]; }""")
         self.assertEqual(v, ["Heinz", "de-DE", True, 24000, True, True])
         self.assertTrue(page.is_hidden("#wizard"))
+        page.click("#own .st-play")
+        page.wait_for_function("document.querySelector('#own .st-play').textContent === 'Stopp'")
+        page.click("#own .st-play")
+        page.wait_for_function("document.querySelector('#own .st-play').textContent === 'Anhören'")
+        page.click("#own .st-play")                                                     # Ende der Aufnahme setzt den Knopf zurück
+        page.wait_for_function("document.querySelector('#own .st-play').textContent === 'Stopp'")
+        page.wait_for_function("document.querySelector('#own .st-play').textContent === 'Anhören'", timeout=20000)
         page.click("#a-open")
         page.screenshot(path="/tmp/stimmen-aufnahme.png", full_page=True)
         ctx.close()

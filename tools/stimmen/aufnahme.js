@@ -18,13 +18,13 @@ const VORLAGEN = {
 };
 const D = {
     en: { neu: 'Record a new voice', zu: 'Cancel', voll: 'All {max} places are taken. Delete a voice first.', name: 'Name', sprache: 'Language of the recording', filter: 'Browser noise filter (only if the room is noisy)',
-        lies: 'Recording {n} of 3: stay silent for one second, then read aloud.', andere: 'You can also say your own words.', start: 'Record', stopp: 'Done', weg: 'Remove', play: 'Listen', nochmal: 'Each recording: {min} to {max} seconds. One is enough, more may sound better.',
+        lies: 'Recording {n} of 3: stay silent for one second, then read aloud.', andere: 'You can also say your own words.', start: 'Record', stopp: 'Done', weg: 'Remove', play: 'Listen', halt: 'Stop', nochmal: 'Each recording: {min} to {max} seconds. One is enough, more may sound better.',
         kurz: 'Too short (under {min} s), not kept.', leise: 'Very quiet: move closer to the microphone.', laut: 'Distorted: speak more softly or move away.', rauschen: 'Background noise: find a quieter room.', gut: 'Sounds usable.',
         wer: 'Whose voice is this?', eigene: 'My own voice', fremde: 'Another person who has agreed to this', ok: 'I confirm that this recording may be used to generate speech.',
         hin: 'The recordings stay on this phone. Later, when speaking with this voice through an online service, they are sent along with every request.', save: 'Save voice', saved: 'Voice saved.',
         eMic: 'No microphone access. Allow it in the browser settings for this page.', eRec: 'Recording failed.', eName: 'Enter a name.', eClip: 'Record at least once.', eOk: 'Please confirm the consent.', eSave: 'Saving failed.' },
     de: { neu: 'Neue Stimme aufnehmen', zu: 'Abbrechen', voll: 'Alle {max} Plätze sind belegt. Lösche zuerst eine Stimme.', name: 'Name', sprache: 'Sprache der Aufnahme', filter: 'Rauschfilter des Browsers (nur bei lauter Umgebung)',
-        lies: 'Aufnahme {n} von 3: eine Sekunde still sein, dann vorlesen.', andere: 'Du kannst auch frei sprechen.', start: 'Aufnehmen', stopp: 'Fertig', weg: 'Verwerfen', play: 'Anhören', nochmal: 'Je Aufnahme {min} bis {max} Sekunden. Eine reicht, mehr kann besser klingen.',
+        lies: 'Aufnahme {n} von 3: eine Sekunde still sein, dann vorlesen.', andere: 'Du kannst auch frei sprechen.', start: 'Aufnehmen', stopp: 'Fertig', weg: 'Verwerfen', play: 'Anhören', halt: 'Stopp', nochmal: 'Je Aufnahme {min} bis {max} Sekunden. Eine reicht, mehr kann besser klingen.',
         kurz: 'Zu kurz (unter {min} s), nicht übernommen.', leise: 'Sehr leise: näher ans Mikrofon.', laut: 'Übersteuert: leiser sprechen oder Abstand halten.', rauschen: 'Störgeräusche: ein ruhigerer Raum hilft.', gut: 'Klingt brauchbar.',
         wer: 'Wessen Stimme ist das?', eigene: 'Meine eigene Stimme', fremde: 'Eine andere Person, die zugestimmt hat', ok: 'Ich bestätige, dass diese Aufnahme zur Sprachausgabe verwendet werden darf.',
         hin: 'Die Aufnahmen bleiben auf diesem Handy. Wird diese Stimme später über einen Online-Dienst gesprochen, gehen sie bei jeder Anfrage mit.', save: 'Stimme speichern', saved: 'Stimme gespeichert.',
@@ -32,15 +32,33 @@ const D = {
 };
 const $ = (id) => document.getElementById(id);
 const t = (k, v) => H.t(D, k, v);
-const A = { offen: false, clips: [], rec: null, msg: [], voll: false, belegt: false, audio: null, url: '', gen: 0 };                  // gen: zählt Abbrüche, damit eine späte Aufnahme nicht in den nächsten Versuch rutscht
+const A = { offen: false, clips: [], rec: null, msg: [], voll: false, belegt: false, audio: null, url: '', key: '', gen: 0 };                  // gen: zählt Abbrüche, damit eine späte Aufnahme nicht in den nächsten Versuch rutscht
 let fertig = () => {};
 
 function meldung(...keys) { A.msg = keys; $('a-msg').textContent = keys.map((k) => t(k, { min: MIN_S })).join(' '); }
-export function spiele(blob) {
+/* Wiedergabe einer Aufnahme. Jeder „Anhören“-Knopf trägt data-play=<Schlüssel>; derselbe Knopf hält wieder an. */
+export function spiele(blob, key) {
+    const gleich = A.key === key;
     stumm();
-    A.url = URL.createObjectURL(blob); A.audio = new Audio(A.url); A.audio.play().catch(() => meldung('eRec'));
+    if (gleich) return;
+    A.url = URL.createObjectURL(blob); A.audio = new Audio(A.url); A.key = key;
+    A.audio.addEventListener('ended', stumm);
+    A.audio.play().catch((e) => { if (e.name !== 'AbortError') { stumm(); meldung('eRec'); } });
+    markiere();
 }
-export function stumm() { if (A.audio) A.audio.pause(); if (A.url) URL.revokeObjectURL(A.url); A.audio = null; A.url = ''; }
+export function stumm() {
+    if (A.audio) { A.audio.removeEventListener('ended', stumm); A.audio.pause(); }
+    if (A.url) URL.revokeObjectURL(A.url);
+    A.audio = null; A.url = ''; A.key = ''; markiere();
+}
+export function markiere() {
+    document.querySelectorAll('[data-play]').forEach((b) => {
+        const laeuft = b.dataset.play === A.key, label = laeuft ? t('halt') : b.dataset.label;
+        b.title = label; b.setAttribute('aria-label', label); b.setAttribute('aria-pressed', String(laeuft));
+        const use = b.querySelector('use');
+        if (use) use.setAttribute('href', '/lib/icons.svg#' + (laeuft ? 'i-stop' : 'i-volume')); else b.textContent = laeuft ? t('halt') : t('play');
+    });
+}
 
 function zeichne() {
     document.querySelectorAll('[data-a]').forEach((e) => { e.textContent = t(e.dataset.a, { min: MIN_S, max: MAX_S }); });
@@ -65,9 +83,12 @@ function zeichne() {
             b.innerHTML = '<svg class="i"><use href="/lib/icons.svg#' + icon + '"/></svg>';
             b.disabled = !!A.rec; b.addEventListener('click', fn); return b;
         };
-        zeile.append(info, knopf('a-play', 'i-volume', t('play') + ' ' + (i + 1), () => spiele(c.blob)), knopf('a-del', 'i-trash', t('weg'), () => { stumm(); A.clips.splice(i, 1); zeichne(); }));
+        const p = knopf('a-play', 'i-volume', t('play') + ' ' + (i + 1), () => spiele(c.blob, 'clip' + i));
+        p.dataset.play = 'clip' + i; p.dataset.label = p.title;
+        zeile.append(info, p, knopf('a-del', 'i-trash', t('weg'), () => { stumm(); A.clips.splice(i, 1); zeichne(); }));
         return zeile;
     }));
+    markiere();
 }
 
 async function starte() {
