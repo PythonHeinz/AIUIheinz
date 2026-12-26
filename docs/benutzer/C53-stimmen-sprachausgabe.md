@@ -3,7 +3,7 @@ id: C53
 typ: aufgabe
 titel_de: Stimmen: Standardstimme, eigene Stimme aufnehmen und als KI-Stimme nutzen
 titel_en: Voices: default voice, record your own and use it as AI voice
-stand: 2026-12-26 (Version 2.0)
+stand: 2026-12-26 (Version 2.1)
 status: beta
 pfad: Hub › Einrichten › Stimmen
 voraussetzungen: [A3]
@@ -73,6 +73,19 @@ In docHeinz geht der Buchtext Abschnitt für Abschnitt an OpenRouter und kostet 
 2. Wähle unter „Hörprobe“ die Stimme, die Modelle und die Länge der mitgeschickten Aufnahme (alle Aufnahmen, nur die erste oder die ersten 20 Sekunden).
 3. Tippe „Hörprobe starten“. Die Modelle sprechen nacheinander; jedes wird einzeln berechnet. Beim ersten Mal erscheint vorher der Kostenhinweis direkt unter dem Knopf. Mit „Anhören“ spielst du ein Beispiel noch einmal ab, ohne neue Kosten.
 4. Gefällt eines, tippe „Dieses Modell nehmen“.
+
+### Deutsch oder Englisch
+
+Ein eigener Sprachschalter für die Wiedergabe fehlt. Was gilt, hängt von der Stimme ab:
+
+| Stimme | Welche Sprache |
+|---|---|
+| Eigene Stimme (KI-Stimme) | die Sprache des Textes; der Schalter EN/DE ändert daran nichts. Englischer Text wird englisch gesprochen, ein Akzent ist möglich (nicht am Handy geprüft) |
+| „Automatisch“ auf der Seite „Stimmen“, Vorlese-Knopf in Chat und Dashboard | folgt dem Schalter EN/DE oben rechts, nicht dem Text |
+| Fest gewählte Gerätestimme auf der Seite „Stimmen“ | ihre eigene Sprache |
+| docHeinz | die Sprache des Buchs, wenn bekannt, sonst der Schalter |
+
+Für einen englischen Text mit Gerätestimme stellst du also vor dem Vorlesen auf EN, oder du wählst auf der Seite „Stimmen“ eine englische Stimme („Alle Sprachen zeigen“). „Sprache der Aufnahme“ bestimmt nur, welche Vorlesetexte du beim Aufnehmen bekommst.
 
 ## Woran du erkennst, dass es geklappt hat
 
