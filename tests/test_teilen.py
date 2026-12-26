@@ -282,8 +282,12 @@ class TeilenChat(unittest.TestCase):
         self.assertEqual(page.evaluate("localStorage.getItem('heinz_teilen_zurueck')"), None, "the marker is gone")
         self.assertEqual(page.locator(".psw-zeile small").inner_text() if page.locator(".psw-zeile small").count() else "Wilson", "Wilson") if False else None
         # a following question uses the previous person again (Wilson), the conversation continues
+        vorher = len(self.ollama.requests)
         page.fill("#q", "Und was heißt das?"); page.click("#send")
         page.wait_for_function("document.querySelectorAll('#log .msg.a').length >= 2")
+        for _ in range(200):   # die Blase steht schon, bevor die Anfrage beim Server ist
+            if len(self.ollama.requests) > vorher: break
+            page.wait_for_timeout(50)
         self.assertFalse(self.ollama.requests[-1]["messages"][0]["content"].startswith("You are a careful reader"))
         self.assertEqual(len(self.ollama.requests[-1]["messages"]), 4, "the follow-up sees the shared text and the summary")
 

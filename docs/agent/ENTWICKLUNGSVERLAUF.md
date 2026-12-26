@@ -3104,3 +3104,6 @@ Handytest 12:18: Reihenfolge war starr. Die drei Felder sind jetzt Knöpfe; aufg
 - **Stücke lesen:** `lesen()` aus `mod/daten.js`, Linie über `fassung()` aus `mod/folgen.js`, `aufbereiten()`; nichts wird geschrieben.
 - **Offen im Auftrag:** Handlungen innerhalb eines Dialogbeitrags (`*…*`, Teile mit `tat`).
 
+
+## 26.12.2026 AIUIheinz-Sprache, Strang abgeschlossen
+Handytest 12:20: eigene Stimme funktioniert in docHeinz und im Heinz Chat. Voller Testlauf: `test_teilen` hatte einen Wettlauf im Test (Antwortblase steht vor der Anfrage beim Server, 4 von 10 Läufen rot), Test wartet jetzt auf die Anfrage. Weiter rot, auch schon vor dem Vorlese-Knopf: `test_wissen` (Seitenleiste), `test_portierung` (Startseite zu convert2). `test_bild_slots` und `test_companion` nur unter Last rot, einzeln grün.
