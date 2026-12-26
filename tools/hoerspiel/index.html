@@ -42,6 +42,16 @@
         <select id="referenz" class="sel"><option value="20" data-i="ref20"></option><option value="alles" data-i="refAlles"></option></select>
         <dl id="schaetzung"></dl>
         <p class="help" data-i="hinweis"></p>
+        <div class="hs-frage" id="frage" role="alertdialog" aria-labelledby="frage-text" hidden>
+            <p id="frage-text"></p>
+            <button type="button" class="pill acc" id="frage-ja"></button> <button type="button" class="pill" id="frage-nein"></button>
+        </div>
+        <button type="button" class="pill acc" id="alle-erzeugen" hidden></button>
+        <p class="help" id="fortschritt" role="status"></p>
+        <button type="button" class="pill" id="abbruch" data-i="abbrechen" hidden></button>
+        <p class="help" id="ohne-stimme"></p>
+        <p class="help" id="meldung" role="status"></p>
+        <p class="help" id="wach"></p>
         <p class="help" data-i="folgt"></p>
     </section>
 </main>

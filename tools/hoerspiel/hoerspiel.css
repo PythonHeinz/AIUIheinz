@@ -17,3 +17,14 @@
 #schaetzung { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 14px 4px; font-size: .86rem; }
 #schaetzung dt { color: var(--sub); }
 #schaetzung dd { margin: 0; text-align: right; }
+#takes li .hs-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+#takes li em { display: block; font-style: normal; color: var(--red, #ff6b6b); }
+.hs-led.holt { border-color: var(--amber, #f0b429); background: var(--amber, #f0b429); }
+.hs-led.rot { border-color: var(--red, #ff6b6b); background: var(--red, #ff6b6b); }
+.hs-knoepfe { display: flex; align-items: flex-start; gap: 6px; flex: none; }
+.hs-knopf { width: 40px; height: 40px; display: grid; place-items: center; border: 1px solid var(--ol); border-radius: 12px; background: var(--card); color: inherit; cursor: pointer; }
+.hs-knopf svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.hs-knopf:disabled { opacity: .35; cursor: default; }
+.hs-frage { margin: 10px 0; padding: 12px; border: 1px solid var(--amber, #f0b429); border-radius: 14px; font-size: .86rem; }
+.hs-frage p { margin: 0 0 10px; }
+.page p.help:empty { display: none; }

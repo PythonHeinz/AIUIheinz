@@ -258,3 +258,9 @@ Erkenntnisse aus Handytests mit FLUX Klein und MOSS (WaveSpeed), eingebaut in `r
 - **Mauer:** Browser-Stimmen mit `localService: false` sind Netzstimmen und ohne „Online erlauben“ gesperrt. Meldet der Browser keine Stimmen, spricht er mit seiner Vorgabe (ob die lokal ist, ist am Gerät offen).
 - Eigene Aufnahmen: IndexedDB `heinz_stimmen` (`lib/shared/stimmen.js`), steht in `NIE` der Gesamtsicherung. Zustimmung (`zustimmung.bestaetigt`) ist Pflicht beim Anlegen.
 - Android: Stimmliste kommt verzögert (`voiceschanged`), lange Äußerungen brechen ab (deshalb Stücke bis 200 Zeichen und Zeitwächter).
+
+## Hörspiel (tools/hoerspiel)
+- Takes liegen in der eigenen IndexedDB `heinz_hoerspiel_audio` (`mod/lager.js`), nicht in `heinz_tts` (dort höchstens 200 Ergebnisse für alle). Schlüssel: `schluessel()` aus tts.js (Text, Stimme samt `ts`, Modell, Probenlänge, ZDR). Nicht in der Sicherung.
+- `P.synthesize` (providers.js) liefert den Blob ohne Wiedergabe und ohne Zwischenspeicher; `overLimit` wird zu `ueberGrenze` in `anfrage` und zählt trotzdem mit.
+- OpenRouter meldet beim Sprechen keinen Preis zurück: die Angabe nach dem Lauf ist aus der Preisliste gerechnet.
+- Wach halten: `mod/wach.js` (eigene Sperre, meldet die Ablehnung; `haptik.haltWach` hängt am Vibrationsschalter und passt hier nicht).

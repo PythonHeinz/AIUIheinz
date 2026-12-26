@@ -1,8 +1,8 @@
 ---
 id: C54
 typ: aufgabe
-titel_de: Hörspiel: ein Stück mit eigenen Stimmen besetzen
-titel_en: Radio play: cast a piece with your own voices
+titel_de: Hörspiel: ein Stück besetzen und erzeugen
+titel_en: Radio play: cast a piece and generate it
 stand: 2026-12-26 (Version 1.0)
 status: beta
 pfad: Hub › Werkzeuge › Hörspiel
@@ -10,20 +10,21 @@ voraussetzungen: [C41, C53]
 tags: [werkzeug:hoerspiel, hoerspiel, stimme, szenenwerkstatt]
 ---
 
-# Hörspiel: ein Stück mit eigenen Stimmen besetzen
+# Hörspiel: ein Stück besetzen und erzeugen
 
 ## Ziel
 
-Du wählst ein Stück der Szenenwerkstatt, gibst jeder Rolle eine eigene Stimme und siehst, wie viel zu sprechen ist und was es etwa kostet.
+Du wählst ein Stück der Szenenwerkstatt, gibst jeder Rolle eine eigene Stimme, siehst, was es etwa kostet, und lässt die Takes sprechen.
 
 ## Wozu / wann
 
-Zur Vorbereitung eines Hörspiels. Das Erzeugen der Sprache und der MP3-Download sind noch nicht gebaut: Eine MP3 kannst du noch nicht herunterladen.
+Zum Erzeugen und Anhören eines Hörspiels, Take für Take. Der MP3-Download ist noch nicht gebaut: Eine MP3 kannst du noch nicht herunterladen.
 
 ## Voraussetzungen
 
 - Ein Stück mit mindestens einer Szene (C41).
 - Mindestens eine eigene Stimme (C53).
+- Zum Erzeugen: „Online erlauben“ und ein OpenRouter-Schlüssel. Deine Stimmaufnahme geht mit jedem Take in die Cloud, und jeder Take kostet Geld.
 
 ## Schritte
 
@@ -35,6 +36,9 @@ Zur Vorbereitung eines Hörspiels. Das Erzeugen der Sprache und der MP3-Download
 6. Handlungen und Text in (Klammern) werden nur gesprochen, wenn du den Haken darunter setzt.
 7. Tippe auf „Takes anzeigen“. Du siehst, wer was nacheinander spricht. Ein Take ist ein Stück Text, das in einem Zug erzeugt wird.
 8. Unter „Export“ siehst du Länge, Kosten und Datenmenge. Alle Angaben sind grobe Schätzungen.
+9. Tippe unter „Takes anzeigen“ auf ▶ bei einem Take. Er wird erzeugt und sofort abgespielt. Beim ersten Mal fragt die App, ob sie erzeugen darf.
+10. Oder tippe unter „Export“ auf „Alle erzeugen“. Du siehst „Take 3 von 17“ und kannst abbrechen. Fertige Takes bleiben gespeichert, auch nach dem Schließen; „Rest erzeugen“ macht weiter.
+11. Gefällt dir ein Take nicht, tippe daneben auf die zwei Pfeile. Er wird neu erzeugt und kostet erneut.
 
 ## Woran du erkennst, dass es geklappt hat
 
@@ -47,6 +51,9 @@ Zur Vorbereitung eines Hörspiels. Das Erzeugen der Sprache und der MP3-Download
 | „Noch kein Stück da“ | Die Szenenwerkstatt ist leer | Dort ein Stück mit Szene anlegen |
 | Keine Stimme wählbar | Noch keine eigene Stimme | Unter Einrichten › Stimmen aufnehmen |
 | Eine Szene fehlt | Sie liegt in einer anderen Fassung | In der Szenenwerkstatt den anderen Weg wählen |
+| „„Online erlauben“ ist aus“ | Der Haken fehlt | Dashboard › Verbindung & Datenschutz |
+| „Die Tagesgrenze … ist erreicht“ | Sehr viel Text an einem Tag | „Für dieses Stück fortfahren“ tippen oder morgen weitermachen |
+| Punkt rot | Der Take ist gescheitert | ▶ erneut tippen |
 
 ## Auch gesucht als
 
@@ -65,4 +72,4 @@ C41, C53
 
 ## Stand und Status
 
-Status `beta`. Nur simuliert getestet.
+Status `beta`. Erzeugen und Abspielen nur simuliert getestet.
