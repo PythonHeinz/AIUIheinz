@@ -834,4 +834,5 @@ Vorbereitung: `git pull`, `bash start.sh`.
 1. `git pull`, `bash start.sh`, Stimmen öffnen: Tab „Vorlesen“ ist offen, „Sprechen“ geht.
 2. „Meine Stimmen“: Lautsprecher spielt und hält an; Papierkorb fragt erst nach.
 3. „Neue Stimme aufnehmen“: Liste verschwindet, Aufnehmen wird rot, Punkte und Laufzeit laufen mit; „Abbrechen“ führt zurück.
-4. „KI & Hörprobe“: Testsatz ändern, er steht auch unter „Vorlesen“; Kostenhinweis erscheint beim Start sichtbar.
+4. Bei einer Stimme mit einer Aufnahme „Verbessern“: Text 2 (Zischlaute) erscheint; aufnehmen, speichern, „2/3 Aufnahmen“. Danach klingt „Sprechen“ (mit Netz) mit beiden; in der Hörprobe gegen „nur erste Aufnahme“ vergleichen.
+5. „KI & Hörprobe“: Testsatz ändern, er steht auch unter „Vorlesen“; Kostenhinweis erscheint beim Start sichtbar.

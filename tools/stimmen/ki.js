@@ -6,13 +6,13 @@ const H = window.Heinz;
 const D = {
     en: { head: 'AI voice (OpenRouter)', leaves: 'When one of your own voices speaks, its recording and the text are sent to OpenRouter and the model provider with every new request. Saved results play without network.',
         noKey: 'No OpenRouter key yet. Enter it in the Dashboard under Models; “Allow online” is under Connection & privacy.', noOnline: '“Allow online” is off: own voices cannot create new speech.', model: 'Model', zdr: 'Only providers without data retention (may leave no model)',
-        limit: 'Daily limit (characters)', used: 'Used today: {n} / {max}', satz: 'Test sentence', probe: 'Listening test', probeHelp: 'One model after another.', who: 'Voice', len: 'Recording sent', len0: 'first recording', len20: 'first 20 seconds', lenAll: 'all recordings',
+        limit: 'Daily limit (characters)', used: 'Used today: {n} / {max}', satz: 'Test sentence', probe: 'Listening test', probeHelp: 'One model after another.', who: 'Voice', len: 'Recording sent', len0: 'first recording only', len20: 'first 20 seconds', lenAll: 'all recordings',
         text: 'Also send the reading text (off if you spoke freely)', run: 'Start test', stop: 'Stop', none: 'Record a voice first.', pick: 'Choose at least one model.', wait: 'creating …', play: 'playing', cached: 'from memory', confirm: 'waiting for your confirmation', again: 'Listen', done: 'done', use: 'Use this model', used1: 'in use',
         costT: 'This costs money', cost: 'Recording and text ({n} characters) go to OpenRouter. Estimated: {usd}. Asked once per session.', send: 'Send', cancel: 'Cancel', unknown: 'price unknown', free: 'free',
         eKey: 'No OpenRouter key.', eOnline: '“Allow online” is off.', eDaily: 'Daily limit reached.', eClone: 'This model cannot copy a voice.', eLong: 'Text too long (at most 2000 characters).', eEmpty: 'Enter a text first.', eNet: 'No connection to the service.', eTime: 'No answer within 90 seconds. It may still be billed.', eFail: 'Failed: ' },
     de: { head: 'KI-Stimme (OpenRouter)', leaves: 'Spricht eine eigene Stimme, gehen ihre Aufnahme und der Text bei jeder neuen Anfrage an OpenRouter und den Modellanbieter. Gespeicherte Ergebnisse laufen ohne Netz.',
         noKey: 'Noch kein OpenRouter-Schlüssel. Trag ihn im Dashboard unter Modelle ein; „Online erlauben“ steht unter Verbindung & Datenschutz.', noOnline: '„Online erlauben“ ist aus: Eigene Stimmen können nichts Neues erzeugen.', model: 'Modell', zdr: 'Nur Anbieter ohne Datenspeicherung (vielleicht bleibt kein Modell)',
-        limit: 'Tagesgrenze (Zeichen)', used: 'Heute verbraucht: {n} / {max}', satz: 'Testsatz', probe: 'Hörprobe', probeHelp: 'Ein Modell nach dem anderen.', who: 'Stimme', len: 'Mitgeschickte Aufnahme', len0: 'erste Aufnahme', len20: 'erste 20 Sekunden', lenAll: 'alle Aufnahmen',
+        limit: 'Tagesgrenze (Zeichen)', used: 'Heute verbraucht: {n} / {max}', satz: 'Testsatz', probe: 'Hörprobe', probeHelp: 'Ein Modell nach dem anderen.', who: 'Stimme', len: 'Mitgeschickte Aufnahme', len0: 'nur erste Aufnahme', len20: 'erste 20 Sekunden', lenAll: 'alle Aufnahmen',
         text: 'Vorlesetext mitschicken (aus, wenn du frei gesprochen hast)', run: 'Hörprobe starten', stop: 'Stopp', none: 'Nimm zuerst eine Stimme auf.', pick: 'Wähle mindestens ein Modell.', wait: 'wird erzeugt …', play: 'läuft', cached: 'aus dem Speicher', confirm: 'wartet auf Bestätigung', again: 'Anhören', done: 'fertig', use: 'Dieses Modell nehmen', used1: 'gewählt',
         costT: 'Das kostet Geld', cost: 'Aufnahme und Text ({n} Zeichen) gehen an OpenRouter. Geschätzt: {usd}. Wird je Sitzung einmal gefragt.', send: 'Senden', cancel: 'Abbrechen', unknown: 'Preis unbekannt', free: 'kostenlos',
         eKey: 'Kein OpenRouter-Schlüssel.', eOnline: '„Online erlauben“ ist aus.', eDaily: 'Tagesgrenze erreicht.', eClone: 'Dieses Modell kann keine Stimme nachbilden.', eLong: 'Text zu lang (höchstens 2000 Zeichen).', eEmpty: 'Gib zuerst einen Text ein.', eNet: 'Keine Verbindung zum Dienst.', eTime: 'Keine Antwort in 90 Sekunden. Berechnet werden kann es trotzdem.', eFail: 'Gescheitert: ' },
@@ -87,7 +87,7 @@ async function hoerprobe() {
         if (lauf !== K.lauf) break;
         const z = { modell, stand: 'wait', zeichen: text.length, cached: false, fehler: null, stimme: 'own:' + id, text };
         zeilen.push(z); zeichneZeilen();
-        z.opts = { model: modell, withText: $('k-text').checked, seconds: +$('k-len').value };
+        z.opts = { model: modell, withText: $('k-text').checked, seconds: $('k-len').value === 'erste' ? 'erste' : +$('k-len').value };
         const sprich = () => PV.speak(z.stimme, text, { ...z.opts, onAudio: (a) => { z.cached = a.cached; z.stand = 'play'; zeichneZeilen(); } });
         try {
             try { await sprich(); }

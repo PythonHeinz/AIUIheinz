@@ -6,7 +6,7 @@ import * as KI from './ki.js';
 
 const H = window.Heinz;
 const D = {
-    en: { sub: 'voices', tabRead: 'Read aloud', tabAi: 'AI & test', local: 'On device', netz: 'Network', test: 'Test sentence', sample: 'This is a test. Can you hear me well? Then this voice works.', rate: 'Speed', say: 'Speak', stop: 'Stop',
+    en: { sub: 'voices', tabRead: 'Read aloud', tabAi: 'AI & test', local: 'On device', nclips: '{n}/3 recordings', mehr: 'Add recording to improve', edit: 'Edit recordings', netz: 'Network', test: 'Test sentence', sample: 'This is a test. Can you hear me well? Then this voice works.', rate: 'Speed', say: 'Speak', stop: 'Stop',
         std: 'Default voice', auto: 'Automatic', autoD: 'an offline voice in the app language', all: 'Show all languages', off: 'on this device', net: 'network voice, needs “Allow online”',
         own: 'My voices', none: 'No own voice yet.', play: 'Listen', del: 'Delete', del2: 'Really delete?', soon: 'AI voice via OpenRouter', ai: 'AI voice', fallback: 'The own voice was not available (key, “Allow online” or service): browser voice used.', soonNo: 'cannot speak yet',
         ownHelp: 'Own voices are stored only in this browser and are not part of backups. Clearing the browser data removes them.',
@@ -14,7 +14,7 @@ const D = {
         noTts: 'This browser has no speech output.', noVoices: 'The browser reports no voices. “Speak” uses its default.',
         eOnline: 'This voice needs the network. “Allow online” is off.', eLocal: 'No offline voice for this language on this device.', eMissing: 'This voice is not on this device.',
         eEmpty: 'Enter a sentence first.', eFail: 'Speech output failed.', eStore: 'The voice storage is not available.' },
-    de: { sub: 'Stimmen', tabRead: 'Vorlesen', tabAi: 'KI & Hörprobe', local: 'Lokal', netz: 'Netz', test: 'Testsatz', sample: 'Das ist ein Test. Kannst du mich gut verstehen? Dann passt diese Stimme.', rate: 'Tempo', say: 'Sprechen', stop: 'Stopp',
+    de: { sub: 'Stimmen', tabRead: 'Vorlesen', tabAi: 'KI & Hörprobe', local: 'Lokal', nclips: '{n}/3 Aufnahmen', mehr: 'Verbessern: Aufnahme hinzufügen', edit: 'Aufnahmen bearbeiten', netz: 'Netz', test: 'Testsatz', sample: 'Das ist ein Test. Kannst du mich gut verstehen? Dann passt diese Stimme.', rate: 'Tempo', say: 'Sprechen', stop: 'Stopp',
         std: 'Standardstimme', auto: 'Automatisch', autoD: 'eine Offline-Stimme in der App-Sprache', all: 'Alle Sprachen zeigen', off: 'auf diesem Gerät', net: 'Netzstimme, braucht „Online erlauben“',
         own: 'Meine Stimmen', none: 'Noch keine eigene Stimme.', play: 'Anhören', del: 'Löschen', del2: 'Wirklich löschen?', soon: 'KI-Stimme über OpenRouter', ai: 'KI-Stimme', fallback: 'Die eigene Stimme ging nicht (Schlüssel, „Online erlauben“ oder Dienst): Browser-Stimme benutzt.', soonNo: 'kann noch nicht sprechen',
         ownHelp: 'Eigene Stimmen liegen nur in diesem Browser und sind nicht Teil der Sicherungen. Wer die Browserdaten löscht, löscht auch sie.',
@@ -61,7 +61,9 @@ function drawOwn() {
         const p = symbol(el('button', { type: 'button', className: 'ibtn st-play' }), 'i-volume', t('play'));
         p.dataset.play = v.id; p.dataset.label = t('play');
         p.addEventListener('click', async () => { try { PV.stopSpeaking(); const rec = await ST.holen(v.id); if (rec) AUF.spiele(rec.clips[0].blob, v.id); } catch { say('eStore'); } });
-        return el('div', { className: 'st-voice' }, el('span', { className: 'st-grow' }, v.name, badges(kurz(v.sprache), v.clips + '×', v.dienst === 'openrouter' ? 'OpenRouter' : t('soonNo'))), p, b);
+        const m = el('button', { type: 'button', className: 'pill st-mehr', textContent: t(v.clips < ST.MAX_CLIPS ? 'mehr' : 'edit') });
+        m.addEventListener('click', async () => { try { PV.stopSpeaking(); await AUF.bearbeite(v.id); } catch { say('eStore'); } });
+        return el('div', { className: 'st-voice' }, el('span', { className: 'st-grow' }, v.name, badges(kurz(v.sprache), t('nclips', { n: v.clips }), v.dienst === 'openrouter' ? 'OpenRouter' : t('soonNo'))), p, b, m);
     }) : [el('p', { className: 'help', textContent: t('none') })]));
     AUF.markiere();
     const i = S.info;
@@ -118,5 +120,5 @@ $('stop').addEventListener('click', () => { KI.stoppe(); PV.stopSpeaking(); AUF.
 window.addEventListener('pagehide', () => PV.stopSpeaking());
 try { window.speechSynthesis.addEventListener('voiceschanged', load); } catch { /* ohne Ereignis */ }
 H.onLang(() => { draw(); AUF.sprachwechsel(); KI.sprachwechsel(); });
-AUF.start(load);
+AUF.start(async (geaendert) => { if (geaendert) await KI.vergiss(geaendert); await load(); });   // geänderte Stimme: alte Ergebnisse gelten nicht mehr
 load();

@@ -60,6 +60,7 @@
 
         <div id="wizard" hidden>
             <div class="st-card">
+                <b class="st-lies" id="a-titel" hidden></b>
                 <label class="caps st-h" for="a-name" data-a="name"></label>
                 <input type="text" id="a-name" class="inp st-text" maxlength="40" autocomplete="off">
                 <label class="caps st-h" for="a-lang" data-a="sprache"></label>
@@ -67,12 +68,13 @@
                 <label class="st-check"><input type="checkbox" id="a-filter"> <span data-a="filter"></span></label>
             </div>
             <div class="st-card">
-                <ol class="st-steps" id="a-steps"><li>1</li><li>2</li><li>3</li></ol>
+                <ol class="st-steps" id="a-steps"><li></li><li></li><li></li></ol>
+                <p class="help" data-a="drei"></p>
                 <div id="a-clips" class="st-list"></div>
                 <div id="a-take">
                     <label class="st-check"><input type="checkbox" id="a-frei"> <span data-a="andere"></span></label>
                     <b class="st-lies" id="a-lies"></b>
-                    <textarea class="st-vorlage inp st-text" id="a-text" rows="7" maxlength="600"></textarea>
+                    <textarea class="st-vorlage inp st-text" id="a-text" rows="9" maxlength="600"></textarea>
                     <small class="help" id="a-eigener" data-a="eigener"></small>
                     <button type="button" class="pill acc st-rec" id="a-rec"><svg class="i"><use href="/lib/icons.svg#i-mic"/></svg><span></span></button>
                     <div class="st-line" id="a-pegel"><meter id="a-level" min="0" max="1" low="0.35" high="0.95" optimum="0.7" value="0"></meter><output id="a-time"></output></div>
@@ -111,7 +113,7 @@
             <label class="caps st-h" for="k-who" data-k="who"></label>
             <select id="k-who" class="sel st-text"></select>
             <label class="caps st-h" for="k-len" data-k="len"></label>
-            <select id="k-len" class="sel st-text"><option value="0" data-n="len0"></option><option value="20" data-n="len20"></option><option value="120" data-n="lenAll"></option></select>
+            <select id="k-len" class="sel st-text"><option value="0" data-n="lenAll"></option><option value="erste" data-n="len0"></option><option value="20" data-n="len20"></option></select>
             <div id="k-models" class="st-group"></div>
             <label class="st-check st-sep"><input type="checkbox" id="k-text" checked> <span data-k="text"></span></label>
             <div class="st-line"><button type="button" class="pill acc st-main" id="k-run" data-k="run"></button><button type="button" class="pill" id="k-stop" data-k="stop"></button></div>

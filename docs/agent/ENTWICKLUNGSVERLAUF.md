@@ -3073,3 +3073,4 @@ Nachtrag 11:04: Der Vorlesetext ist jetzt ein Textfeld (änderbar, höchstens 60
 
 ## 26.12.2026 AIUIheinz-Sprache, Seite „Stimmen“ auf drei Tabs
 Vorgabe des Entwicklers (11:20): „Vorlesen“, „Meine Stimmen“, „KI & Hörprobe“; Aufnahme als eigene Unteransicht in drei Karten, Icon-Knöpfe, Balken für Plätze und Tagesverbrauch, Testsatz auch bei der Hörprobe, „Speichern“ erst mit Aufnahme und Zustimmung. Nur `tools/stimmen/`, Tests und Doku; Funktionen unverändert. Nur simuliert getestet.
+Nachtrag 11:26: Gespeicherte Stimmen lassen sich bearbeiten (Aufnahmen ergänzen/ersetzen, Name). Drei Vorlesetexte mit eigenem Schwerpunkt, Platz je Clip in `nr`. `lib/shared/tts.js`: Modelle mit nur einem Clip bekommen jetzt alle Aufnahmen aneinandergehängt samt Texten (vorher ging nur die erste mit). Ob das besser klingt, ist offen.

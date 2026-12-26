@@ -3,7 +3,7 @@ id: C53
 typ: aufgabe
 titel_de: Stimmen: Standardstimme, eigene Stimme aufnehmen und als KI-Stimme nutzen
 titel_en: Voices: default voice, record your own and use it as AI voice
-stand: 2026-12-26 (Version 1.9)
+stand: 2026-12-26 (Version 2.0)
 status: beta
 pfad: Hub › Einrichten › Stimmen
 voraussetzungen: [A3]
@@ -36,11 +36,20 @@ Wenn die automatisch gewählte Stimme nicht gefällt oder zu schnell spricht. Ei
 
 1. Wechsle in den Tab „Meine Stimmen“, tippe „Neue Stimme aufnehmen“, gib einen Namen ein und wähle die Sprache.
 2. Such dir einen ruhigen Raum. Tippe „Aufnehmen“, erlaube das Mikrofon, sei eine Sekunde still und lies den angezeigten Text vor. Du kannst den Text im Feld ändern oder durch eigenen ersetzen, auch in Dialektschreibung; schreib ihn so, wie du ihn sprichst. Willst du frei oder im Dialekt sprechen, setz vorher den Haken „Frei sprechen“: dann geht zu dieser Aufnahme kein Vorlesetext mit. Tippe „Fertig“. Je Aufnahme 10 bis 30 Sekunden; die Laufzeit steht unter dem Knopf, die Punkte 1 bis 3 zeigen den Stand.
-3. Hör die Aufnahme an; der Knopf wird dabei zu „Stopp“ und hält die Wiedergabe an. Passt sie nicht, verwirf sie und nimm neu auf. Bis zu drei Aufnahmen sind möglich, eine reicht.
+3. Hör die Aufnahme an; der Knopf wird dabei zu „Stopp“ und hält die Wiedergabe an. Passt sie nicht, verwirf sie und nimm neu auf. Bis zu drei Aufnahmen sind möglich, eine reicht zum Speichern. Jede hat ihren eigenen Vorlesetext: 1 „Melodie“, 2 „Zischlaute“, 3 „Harte Laute“ (mit Zahlen). Nach jeder Aufnahme erscheint der nächste Text.
 4. Gib an, wessen Stimme es ist, bestätige die Zustimmung und tippe „Stimme speichern“. Der Knopf ist erst nutzbar, wenn eine Aufnahme da und der Haken gesetzt ist. „Abbrechen“ führt ohne Speichern zurück zur Liste.
 5. In der Liste spielt der Lautsprecher die Aufnahme ab, der Papierkorb löscht die Stimme (zweimal tippen).
 
 Nimm nur deine eigene Stimme auf oder die einer Person, die zugestimmt hat. Die Aufnahmen bleiben auf dem Handy. Wird später über einen Online-Dienst mit dieser Stimme gesprochen, gehen sie bei jeder Anfrage mit. Es passen bis zu fünf Stimmen hinein. Sie sind nicht Teil der Sicherungen.
+
+### Eine gespeicherte Stimme verbessern
+
+1. Im Tab „Meine Stimmen“ zeigt jede Stimme, wie viele Aufnahmen sie hat (zum Beispiel „1/3 Aufnahmen“).
+2. Tippe „Verbessern: Aufnahme hinzufügen“ (bei drei Aufnahmen: „Aufnahmen bearbeiten“).
+3. Nimm die fehlenden Texte auf oder verwirf eine Aufnahme mit dem Papierkorb und sprich sie neu. Du kannst auch den Namen ändern.
+4. Bestätige die Zustimmung erneut und tippe „Änderungen speichern“. „Abbrechen“ lässt die Stimme, wie sie war.
+
+Beim Sprechen gehen alle Aufnahmen der Stimme mit. Nimmt ein Modell nur einen Clip, werden sie aneinandergehängt. Die Anfrage wird dadurch größer. Ob drei Aufnahmen hörbar besser klingen als eine, ist nicht belegt; vergleiche in der Hörprobe.
 
 ### Mit der eigenen Stimme sprechen (KI-Stimme)
 
@@ -61,7 +70,7 @@ In docHeinz geht der Buchtext Abschnitt für Abschnitt an OpenRouter und kostet 
 ### Hörprobe
 
 1. Öffne den Tab „KI & Hörprobe“ und schreib dort einen Testsatz (derselbe wie unter „Vorlesen“).
-2. Wähle unter „Hörprobe“ die Stimme, die Modelle und die Länge der mitgeschickten Aufnahme (erste Aufnahme, erste 20 Sekunden oder alle).
+2. Wähle unter „Hörprobe“ die Stimme, die Modelle und die Länge der mitgeschickten Aufnahme (alle Aufnahmen, nur die erste oder die ersten 20 Sekunden).
 3. Tippe „Hörprobe starten“. Die Modelle sprechen nacheinander; jedes wird einzeln berechnet. Beim ersten Mal erscheint vorher der Kostenhinweis direkt unter dem Knopf. Mit „Anhören“ spielst du ein Beispiel noch einmal ab, ohne neue Kosten.
 4. Gefällt eines, tippe „Dieses Modell nehmen“.
 

@@ -93,6 +93,33 @@ class StimmenTests(unittest.TestCase):
         self.assertGreater(len(said), 1)
         self.assertTrue(all(len(x["text"]) <= 200 for x in said))
 
+    def test_a_saved_voice_gets_more_recordings(self):
+        p = self.page
+        p.evaluate("""async () => { const T = await import('/tools/stimmen/ton.js'), S = (await import('/lib/shared/stimmen.js')).HeinzStimmen;
+          await S.legen({ id: 'vx', ts: 5, name: 'Me', sprache: 'de-DE', dienst: 'openrouter', clips: [{ blob: T.wav(new Float32Array(T.RATE * 11)), vorlage: 'alt', sekunden: 11 }],
+            zustimmung: { eigene: true, bestaetigt: true, datum: '2026-12-25' } }); }""")
+        p.reload()
+        p.click("#tab-own")
+        self.assertIn("1/3 Aufnahmen", p.inner_text("#own"))
+        p.click("#own .st-mehr")
+        p.wait_for_selector("#wizard")
+        self.assertEqual((p.input_value("#a-name"), p.inner_text("#a-save")), ("Me", "Änderungen speichern"))
+        self.assertIn("2 von 3", p.inner_text("#a-lies"))
+        self.assertIn("Zwischen den Sträuchern", p.input_value("#a-text"))
+        self.assertTrue(p.is_disabled("#a-save"))                  # neue Zustimmung nötig
+        p.click("#a-clips .a-del")                                 # Platz 1 wird frei: wieder der erste Text
+        self.assertIn("Nebel", p.input_value("#a-text"))
+        p.click("#a-open")                                         # Abbrechen lässt die Stimme, wie sie war
+        self.assertIn("1/3 Aufnahmen", p.inner_text("#own"))
+        p.click("#own .st-mehr")
+        p.wait_for_selector("#wizard")
+        p.fill("#a-name", "Me neu")
+        p.check("#a-ok")
+        p.click("#a-save")
+        p.wait_for_function("document.querySelector('#own').textContent.includes('Me neu')")
+        r = p.evaluate("async () => { const S = (await import('/lib/shared/stimmen.js')).HeinzStimmen; return (await S.liste()).map((v) => [v.id, v.ts, v.clips]); }")
+        self.assertEqual(r, [["vx", 5, 1]])                        # dieselbe Stimme, keine zweite
+
     def test_three_tabs_show_one_area_at_a_time(self):
         p = self.page
         sichtbar = lambda: [n for n in ("read", "own", "ai") if p.is_visible(f"#t-{n}")]
@@ -175,7 +202,7 @@ class StimmenTests(unittest.TestCase):
         self.assertEqual([p["type"] for p in ref], ["input_audio", "text"])
         self.assertTrue(ref[0]["input_audio"]["data"].startswith("data:audio/wav;base64,UklGR"))
         self.assertEqual((sent[0]["model"], sent[0]["response_format"], ref[1]["text"], "voice" in sent[0], "provider" in sent[0]),
-                         ("fish-audio/s2.1-pro", "mp3", "Vorlage eins", False, False))
+                         ("fish-audio/s2.1-pro", "mp3", "Vorlage eins Vorlage zwei", False, False))
         self.page.wait_for_timeout(400)
         self.page.click("#say")                                   # zweites Mal aus dem Speicher
         self.page.wait_for_timeout(600)
@@ -198,14 +225,15 @@ class StimmenTests(unittest.TestCase):
         self.assertEqual(sent[1]["response_format"], "pcm")
         self.page.locator("#k-rows .k-use:not([disabled])").first.click()
         self.assertEqual(self.page.input_value("#k-model"), "heygen/heygen-voice-1")
-        # alle Aufnahmen als ein Clip, ohne Text
+        # nur die erste 20 Sekunden als ein Clip, ohne Text
         for m in ("fish-audio/s2.1-pro-free:free", "heygen/heygen-voice-1"):
             self.page.uncheck(f"#k-models input[value='{m}']")
-        self.page.select_option("#k-len", "120")
+        self.page.select_option("#k-len", "20")
         self.page.click("#k-run")
         self.page.wait_for_function("document.getElementById('k-rows').textContent.includes('fertig')", timeout=20000)
         self.assertEqual([p["type"] for p in sent[-1]["input_references"]], ["input_audio"])
-        self.assertGreater(len(sent[-1]["input_references"][0]["input_audio"]["data"]), 1_400_000)
+        self.assertGreater(len(sent[-1]["input_references"][0]["input_audio"]["data"]), 1_200_000)
+        self.assertGreater(len(ref[0]["input_audio"]["data"]), 1_400_000)      # normal: beide Aufnahmen aneinander
         # Tagesgrenze
         self.page.fill("#k-limit", "10")
         self.page.locator("#k-limit").dispatch_event("change")

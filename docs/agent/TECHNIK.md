@@ -247,6 +247,8 @@ Erkenntnisse aus Handytests mit FLUX Klein und MOSS (WaveSpeed), eingebaut in `r
 
 ## Sprachausgabe und Stimmen
 
+- Referenzen: Fish und HeyGen nehmen einen Clip, Seed drei. Mehrere Aufnahmen werden für Ein-Clip-Modelle aneinandergehängt (höchstens 120 s, rund 6 MB je Anfrage bei 90 s). Ohne das wäre nur die erste Aufnahme wirksam. Mit echtem Schlüssel nicht geprüft.
+
 - `P.speak` mit eigener Stimme teilt lange Texte in Abschnitte (≤ 1500 Zeichen) und holt den nächsten vorab; `P.prepareSpeech` holt einen Abschnitt ohne Wiedergabe. Laufende Anfragen teilen sich Vorholen und Sprechen; `P.stopSpeaking()` bricht sie ab. Wer anhalten will, ruft immer `P.stopSpeaking()`, `speechSynthesis.cancel()` allein hält die eigene Stimme nicht an.
 - Verbraucher: Vorlese-Knopf in Heinz Chat (`lib/chat/vorlesen.js`) und Heinz Dashboard (`lib/dashboard/speech.js`) über `lib/shared/antwort_vorlesen.js` und `tools/docheinz/ui/vorlesen.js` (Sätze zu Blöcken bis 300 Zeichen; `pref().own` überstimmt die Standardstimme). Test-Hilfe: `own_voice(page)` in `tests/helpers.py`.
 
