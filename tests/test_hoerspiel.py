@@ -55,6 +55,10 @@ class HoerspielTests(unittest.TestCase):
     def wert(self, name):
         return self.page.inner_text("[data-wert=%s]" % name)
 
+    def warte(self, name, text):
+        """Die Seite zeichnet nach einer Änderung erst nach dem Lesen des Speichers neu."""
+        self.page.wait_for_function("([n, t]) => (document.querySelector('[data-wert=' + n + ']') || {}).innerText === t", arg=[name, text])
+
     def test_empty(self):
         self.page.wait_for_selector("#leer:not([hidden])")
         self.assertIn("Szenenwerkstatt", self.page.inner_text("#leer"))
@@ -81,10 +85,10 @@ class HoerspielTests(unittest.TestCase):
         self.assertEqual(self.wert("daten"), "–")
         for r in ("erz", "f1", "f2"):
             self.page.select_option("select[data-rolle=%s][data-feld=stimme]" % r, "v1")
-        self.assertEqual(self.wert("bereit"), "3 von 3")
-        self.assertEqual(self.wert("daten"), "7 MB")            # 5 Takes × 20 s × 48 kB × 4/3
+        self.warte("bereit", "3 von 3")
+        self.warte("daten", "7 MB")            # 5 Takes × 20 s × 48 kB × 4/3
         self.page.select_option("#referenz", "alles")
-        self.assertEqual(self.wert("daten"), "10 MB")
+        self.warte("daten", "10 MB")
         self.page.uncheck("input[data-szene=z2]")
         self.page.reload()
         self.page.wait_for_selector("#rollen .hs-rolle")
