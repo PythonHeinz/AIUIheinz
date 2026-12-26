@@ -25,3 +25,31 @@ textarea.st-vorlage { box-sizing: border-box; width: 100%; height: auto; resize:
 #k-limit { width: 7.5em; }
 .st-row { flex-wrap: wrap; }
 .st-row .st-grow { flex-basis: 100%; }
+
+/* Tabs und Karten */
+[hidden] { display: none !important; }
+.st-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; margin-bottom: 12px; border-radius: 14px; background: var(--card); position: sticky; top: 0; z-index: 5; }
+.st-tabs button { min-height: 40px; padding: 4px 2px; border: 0; border-radius: 10px; background: none; color: var(--sub); font: inherit; font-size: .78rem; cursor: pointer; }
+.st-tabs button[aria-selected="true"] { background: var(--surf); color: var(--txt); font-weight: 600; box-shadow: inset 0 -2px 0 var(--acc); }
+.st-card { margin-bottom: 12px; padding: 14px; border: 1px solid var(--ol); border-radius: 16px; background: color-mix(in srgb, var(--card) 45%, var(--surf)); }
+.st-card > .st-h:first-child { margin-top: 0; }
+.st-line.st-first { margin-top: 0; }
+.st-wide { display: block; width: 100%; box-sizing: border-box; }
+.st-main { flex: 1; }
+.st-info { margin: 8px 0; padding: 8px 10px; border-left: 3px solid var(--ol); border-radius: 8px; background: var(--card); color: var(--sub); font-size: .76rem; line-height: 1.45; }
+.st-badges { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 3px; }
+.st-badge { padding: 1px 7px; border: 1px solid var(--ol); border-radius: 999px; color: var(--sub); font-size: .68rem; }
+.st-voice .ibtn { flex: none; }
+.st-voice .st-del:not(.danger) { color: var(--red); opacity: .55; }
+progress { height: 8px; accent-color: var(--acc); }
+.st-line progress { flex: 1; min-width: 0; }
+progress.st-wide { margin-top: 10px; }
+.st-steps { display: flex; gap: 8px; margin: 0 0 8px; padding: 0; list-style: none; }
+.st-steps li { display: grid; place-items: center; width: 28px; height: 28px; border: 1px solid var(--ol); border-radius: 50%; color: var(--sub); font-size: .78rem; }
+.st-steps li.done { background: var(--acc); border-color: var(--acc); color: var(--onacc); }
+.st-steps li.on { border-color: var(--acc); border-width: 2px; color: var(--txt); font-weight: 600; }
+.st-rec { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 56px; margin-top: 10px; font-size: 1rem; }
+.st-rec.danger { background: var(--red); border-color: var(--red); color: #fff; }
+.st-group { margin-top: 10px; padding: 2px 10px; border: 1px solid var(--ol); border-radius: 12px; }
+.st-sep { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--ol); }
+#t-ai .st-list { margin-top: 8px; }

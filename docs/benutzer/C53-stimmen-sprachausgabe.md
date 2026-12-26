@@ -3,7 +3,7 @@ id: C53
 typ: aufgabe
 titel_de: Stimmen: Standardstimme, eigene Stimme aufnehmen und als KI-Stimme nutzen
 titel_en: Voices: default voice, record your own and use it as AI voice
-stand: 2026-12-26 (Version 1.8)
+stand: 2026-12-26 (Version 1.9)
 status: beta
 pfad: Hub › Einrichten › Stimmen
 voraussetzungen: [A3]
@@ -27,17 +27,18 @@ Wenn die automatisch gewählte Stimme nicht gefällt oder zu schnell spricht. Ei
 
 ## Schritte
 
-1. Öffne `Hub › Einrichten › Stimmen`.
+1. Öffne `Hub › Einrichten › Stimmen`. Die Seite hat drei Tabs: „Vorlesen“ (Start), „Meine Stimmen“ und „KI & Hörprobe“.
 2. Passe bei Bedarf den Testsatz an und stelle das Tempo mit dem Regler ein.
 3. Wähle unter „Standardstimme“ eine Stimme oder „Automatisch“. „Alle Sprachen zeigen“ blendet auch Stimmen anderer Sprachen ein.
 4. Tippe „Sprechen“. „Stopp“ bricht ab.
 
 ### Eigene Stimme aufnehmen
 
-1. Tippe „Neue Stimme aufnehmen“, gib einen Namen ein und wähle die Sprache.
-2. Such dir einen ruhigen Raum. Tippe „Aufnehmen“, erlaube das Mikrofon, sei eine Sekunde still und lies den angezeigten Text vor. Du kannst den Text im Feld ändern oder durch eigenen ersetzen, auch in Dialektschreibung; schreib ihn so, wie du ihn sprichst. Willst du frei oder im Dialekt sprechen, setz vorher den Haken „Frei sprechen“: dann geht zu dieser Aufnahme kein Vorlesetext mit. Tippe „Fertig“. Je Aufnahme 10 bis 30 Sekunden.
+1. Wechsle in den Tab „Meine Stimmen“, tippe „Neue Stimme aufnehmen“, gib einen Namen ein und wähle die Sprache.
+2. Such dir einen ruhigen Raum. Tippe „Aufnehmen“, erlaube das Mikrofon, sei eine Sekunde still und lies den angezeigten Text vor. Du kannst den Text im Feld ändern oder durch eigenen ersetzen, auch in Dialektschreibung; schreib ihn so, wie du ihn sprichst. Willst du frei oder im Dialekt sprechen, setz vorher den Haken „Frei sprechen“: dann geht zu dieser Aufnahme kein Vorlesetext mit. Tippe „Fertig“. Je Aufnahme 10 bis 30 Sekunden; die Laufzeit steht unter dem Knopf, die Punkte 1 bis 3 zeigen den Stand.
 3. Hör die Aufnahme an; der Knopf wird dabei zu „Stopp“ und hält die Wiedergabe an. Passt sie nicht, verwirf sie und nimm neu auf. Bis zu drei Aufnahmen sind möglich, eine reicht.
-4. Gib an, wessen Stimme es ist, bestätige die Zustimmung und tippe „Stimme speichern“.
+4. Gib an, wessen Stimme es ist, bestätige die Zustimmung und tippe „Stimme speichern“. Der Knopf ist erst nutzbar, wenn eine Aufnahme da und der Haken gesetzt ist. „Abbrechen“ führt ohne Speichern zurück zur Liste.
+5. In der Liste spielt der Lautsprecher die Aufnahme ab, der Papierkorb löscht die Stimme (zweimal tippen).
 
 Nimm nur deine eigene Stimme auf oder die einer Person, die zugestimmt hat. Die Aufnahmen bleiben auf dem Handy. Wird später über einen Online-Dienst mit dieser Stimme gesprochen, gehen sie bei jeder Anfrage mit. Es passen bis zu fünf Stimmen hinein. Sie sind nicht Teil der Sicherungen.
 
@@ -47,7 +48,7 @@ Nimm nur deine eigene Stimme auf oder die einer Person, die zugestimmt hat. Die 
 2. Beim ersten Mal je Sitzung erscheint der Kostenhinweis mit Schätzung. Tippe „Senden“.
 3. Während der Wiedergabe steht „KI-Stimme“ unter den Knöpfen. Derselbe Text kommt beim nächsten Mal aus dem Speicher: ohne Netz und ohne neue Kosten.
 
-Bei jeder neuen Anfrage gehen deine Aufnahme und der Text an OpenRouter und den Anbieter des Modells. Wie diese die Aufnahme behandeln, ist nicht geprüft. Ohne „Online erlauben“ oder ohne Schlüssel spricht stattdessen eine Browser-Stimme. Lange Texte werden satzweise in Abschnitte geteilt und nacheinander gesprochen. Je Tag sind standardmäßig 20.000 Zeichen möglich (einstellbar), etwa 20 Minuten Sprache.
+Bei jeder neuen Anfrage gehen deine Aufnahme und der Text an OpenRouter und den Anbieter des Modells. Wie diese die Aufnahme behandeln, ist nicht geprüft. Ohne „Online erlauben“ oder ohne Schlüssel spricht stattdessen eine Browser-Stimme. Lange Texte werden satzweise in Abschnitte geteilt und nacheinander gesprochen. Je Tag sind standardmäßig 20.000 Zeichen möglich (einstellbar im Tab „KI & Hörprobe“, dort mit Balken für den Verbrauch), etwa 20 Minuten Sprache.
 
 ### Im Chat, im Dashboard und in docHeinz
 
@@ -59,7 +60,7 @@ In docHeinz geht der Buchtext Abschnitt für Abschnitt an OpenRouter und kostet 
 
 ### Hörprobe
 
-1. Schreib oben einen Testsatz.
+1. Öffne den Tab „KI & Hörprobe“ und schreib dort einen Testsatz (derselbe wie unter „Vorlesen“).
 2. Wähle unter „Hörprobe“ die Stimme, die Modelle und die Länge der mitgeschickten Aufnahme (erste Aufnahme, erste 20 Sekunden oder alle).
 3. Tippe „Hörprobe starten“. Die Modelle sprechen nacheinander; jedes wird einzeln berechnet. Beim ersten Mal erscheint vorher der Kostenhinweis direkt unter dem Knopf. Mit „Anhören“ spielst du ein Beispiel noch einmal ab, ohne neue Kosten.
 4. Gefällt eines, tippe „Dieses Modell nehmen“.
@@ -67,13 +68,13 @@ In docHeinz geht der Buchtext Abschnitt für Abschnitt an OpenRouter und kostet 
 ## Woran du erkennst, dass es geklappt hat
 
 - Du hörst den Testsatz mit der gewählten Stimme und dem gewählten Tempo.
-- Eine neue Stimme steht unter „Meine Stimmen“, und „Anhören“ spielt ihre Aufnahme ab („Stopp“ hält an).
+- Eine neue Stimme steht unter „Meine Stimmen“, und der Lautsprecher daneben spielt ihre Aufnahme ab (nochmal tippen hält an).
 
 ## Wenn etwas nicht klappt
 
 | Meldung / Symptom | Ursache | Lösung |
 |---|---|---|
-| „braucht das Netz“ | gewählte Stimme ist eine Netzstimme und „Online erlauben“ ist aus | Stimme mit „auf diesem Gerät“ wählen |
+| „braucht das Netz“ | gewählte Stimme ist eine Netzstimme und „Online erlauben“ ist aus | Stimme mit dem Kennzeichen „Lokal“ wählen |
 | „keine Offline-Stimme“ | für die Sprache ist keine Stimme installiert | Stimmpaket in Android laden |
 | „Kein Zugriff aufs Mikrofon“ | Erlaubnis abgelehnt | in den Website-Einstellungen des Browsers das Mikrofon erlauben |
 | „Zu kurz“ | Aufnahme unter 10 Sekunden | länger sprechen |

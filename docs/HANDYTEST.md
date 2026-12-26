@@ -828,3 +828,10 @@ Vorbereitung: `git pull`, `bash start.sh`.
 
 ### ST1 – Stimmen, Browser-Stimmen (25.12.2026, Strang AIUIheinz-Sprache, nur simuliert getestet)
 `git pull`, `bash start.sh`, Hub › Einrichten › Stimmen. Prüfen: (1) welche Stimmen erscheinen für Deutsch und Englisch, mit „auf diesem Gerät“ oder „Netzstimme“; (2) „Sprechen“ mit „Automatisch“ und mit einer gewählten Stimme; (3) Tempo ändern; (4) „Stopp“ bei einem langen Text; (5) Flugmodus: spricht die Offline-Stimme; (6) Standardstimme bleibt nach Neuladen.
+
+## ST8 – Seite „Stimmen“ mit drei Tabs (AIUIheinz-Sprache, 26.12.2026, nur simuliert getestet)
+
+1. `git pull`, `bash start.sh`, Stimmen öffnen: Tab „Vorlesen“ ist offen, „Sprechen“ geht.
+2. „Meine Stimmen“: Lautsprecher spielt und hält an; Papierkorb fragt erst nach.
+3. „Neue Stimme aufnehmen“: Liste verschwindet, Aufnehmen wird rot, Punkte und Laufzeit laufen mit; „Abbrechen“ führt zurück.
+4. „KI & Hörprobe“: Testsatz ändern, er steht auch unter „Vorlesen“; Kostenhinweis erscheint beim Start sichtbar.

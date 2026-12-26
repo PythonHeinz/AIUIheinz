@@ -93,6 +93,21 @@ class StimmenTests(unittest.TestCase):
         self.assertGreater(len(said), 1)
         self.assertTrue(all(len(x["text"]) <= 200 for x in said))
 
+    def test_three_tabs_show_one_area_at_a_time(self):
+        p = self.page
+        sichtbar = lambda: [n for n in ("read", "own", "ai") if p.is_visible(f"#t-{n}")]
+        self.assertEqual(sichtbar(), ["read"])
+        p.click("#tab-own")
+        self.assertEqual(sichtbar(), ["own"])
+        self.assertIn("0/5", p.inner_text("#tab-own"))
+        p.click("#a-open")                                        # Unteransicht: Liste weg, Formular da
+        self.assertEqual((p.is_visible("#wizard"), p.is_visible("#own-view"), p.inner_text("#a-open")), (True, False, "Abbrechen"))
+        self.assertTrue(p.is_disabled("#a-save"))
+        p.click("#a-open")
+        self.assertEqual((p.is_visible("#wizard"), p.is_visible("#own-view")), (False, True))
+        p.click("#tab-ai")
+        self.assertEqual(sichtbar(), ["ai"])
+
     def test_own_voices_limit_consent_and_delete(self):
         r = self.page.evaluate("""async () => {
           const m = await import('/lib/shared/stimmen.js'), S = m.HeinzStimmen, out = [];
@@ -107,6 +122,7 @@ class StimmenTests(unittest.TestCase):
           return out; }""")
         self.assertEqual(r, ["NO_CONSENT", 5, "VOICES_FULL", False])
         self.page.reload()
+        self.page.click("#tab-own")
         self.page.wait_for_selector("#own .st-voice")
         self.assertIn("5/5", self.page.inner_text("#own-h"))
         self.assertTrue(self.page.is_disabled("#a-open"))
@@ -167,6 +183,8 @@ class StimmenTests(unittest.TestCase):
         n = len(self.page.input_value("#text"))
         self.assertIn(str(n), self.page.inner_text("#k-used"))
         # Hörprobe: drei Modelle, eines davon schon gespeichert, eines ohne Klonfähigkeit
+        self.page.click("#tab-ai")
+        self.assertEqual(self.page.input_value("#k-satz"), self.page.input_value("#text"))
         for box in self.page.locator("#k-models input").all():
             box.uncheck()
         for m in ("fish-audio/s2.1-pro", "fish-audio/s2.1-pro-free:free", "heygen/heygen-voice-1"):
@@ -191,12 +209,13 @@ class StimmenTests(unittest.TestCase):
         # Tagesgrenze
         self.page.fill("#k-limit", "10")
         self.page.locator("#k-limit").dispatch_event("change")
-        self.page.fill("#text", "Ein ganz neuer Satz.")
+        self.page.fill("#k-satz", "Ein ganz neuer Satz.")
+        self.assertEqual(self.page.input_value("#text"), "Ein ganz neuer Satz.")
         count = len(sent)
         self.page.click("#k-run")
         self.page.wait_for_function("document.getElementById('k-rows').textContent.includes('Tagesgrenze')")
         self.assertEqual(len(sent), count)
-        self.page.screenshot(path="/tmp/stimmen-ki.png", full_page=True)
+        self.page.click("#tab-own")
         self.page.locator("#own .st-del").first.click(); self.page.locator("#own .st-del").first.click()
         self.page.wait_for_function("!document.querySelector('#own .st-voice')")
         self.assertEqual(self.page.evaluate("""() => new Promise((ok) => { const r = indexedDB.open('heinz_tts'); r.onsuccess = () => {
@@ -259,6 +278,7 @@ class StimmenTests(unittest.TestCase):
         self.page.route("https://openrouter.ai/**", route)
         self.page.reload()
         self.page.wait_for_selector("#k-who option", state="attached")
+        self.page.click("#tab-ai")
         self.page.click("#k-run")
         self.page.wait_for_selector("#k-cost", state="visible")
         self.assertIn("wartet auf Bestätigung", self.page.inner_text("#k-rows"))
@@ -303,6 +323,7 @@ class AufnahmeTests(unittest.TestCase):
         page.on("pageerror", lambda e: errors.append(str(e)))
         page.on("request", lambda r: None if r.url.startswith((self.server.base, "blob:")) else outside.append(r.url))
         page.goto(self.server.base + URL)
+        page.click("#tab-own")
         page.click("#a-open")
         page.click("#a-rec"); page.wait_for_timeout(1500); page.click("#a-rec")          # zu kurz
         page.wait_for_function("document.getElementById('a-msg').textContent.includes('Zu kurz')")
@@ -321,11 +342,13 @@ class AufnahmeTests(unittest.TestCase):
         page.click("#a-rec"); page.wait_for_timeout(11000); page.click("#a-rec")
         page.wait_for_function("document.querySelectorAll('#a-clips .st-voice').length === 2")
         self.assertIn("frei", page.inner_text("#a-clips .st-voice >> nth=1"))
+        self.assertTrue(page.is_disabled("#a-save"))
+        page.check("#a-ok")
         page.click("#a-save")
         self.assertIn("Namen", page.inner_text("#a-msg"))
         page.fill("#a-name", "Heinz")
-        page.click("#a-save")
-        self.assertIn("Zustimmung", page.inner_text("#a-msg"))
+        page.uncheck("#a-ok")
+        self.assertTrue(page.is_disabled("#a-save"))                                    # ohne Zustimmung nicht speicherbar
         page.check("#a-ok")
         page.click("#a-save")
         page.wait_for_selector("#own .st-voice")
@@ -335,12 +358,12 @@ class AufnahmeTests(unittest.TestCase):
         self.assertEqual(v, ["Heinz", "de-DE", True, 24000, True, "I gang jetzt hoim und trink no a Tass Kaffee.", ""])
         self.assertTrue(page.is_hidden("#wizard"))
         page.click("#own .st-play")
-        page.wait_for_function("document.querySelector('#own .st-play').textContent === 'Stopp'")
+        page.wait_for_function("document.querySelector('#own .st-play').getAttribute('aria-pressed') === 'true'")
         page.click("#own .st-play")
-        page.wait_for_function("document.querySelector('#own .st-play').textContent === 'Anhören'")
+        page.wait_for_function("document.querySelector('#own .st-play').getAttribute('aria-pressed') === 'false'")
         page.click("#own .st-play")                                                     # Ende der Aufnahme setzt den Knopf zurück
-        page.wait_for_function("document.querySelector('#own .st-play').textContent === 'Stopp'")
-        page.wait_for_function("document.querySelector('#own .st-play').textContent === 'Anhören'", timeout=20000)
+        page.wait_for_function("document.querySelector('#own .st-play').getAttribute('aria-pressed') === 'true'")
+        page.wait_for_function("document.querySelector('#own .st-play').getAttribute('aria-pressed') === 'false'", timeout=20000)
         page.click("#a-open")
         page.screenshot(path="/tmp/stimmen-aufnahme.png", full_page=True)
         ctx.close()

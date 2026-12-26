@@ -13,80 +13,112 @@
 <body>
 <div id="app-header"></div>
 <main class="page">
-    <label class="caps st-h" for="text" data-i="test"></label>
-    <textarea id="text" class="inp st-text" rows="3"></textarea>
-    <div class="st-line">
-        <label for="rate" data-i="rate"></label>
-        <input type="range" id="rate" min="0.5" max="2" step="0.1">
-        <output id="rate-v"></output>
-    </div>
-    <div class="st-line">
-        <button type="button" class="pill acc" id="say" data-i="say"></button>
-        <button type="button" class="pill" id="stop" data-i="stop"></button>
-    </div>
-    <small class="help" id="msg" role="status"></small>
-    <div id="k-cost" class="st-cost" role="alertdialog" aria-labelledby="k-cost-t" hidden>
-        <b id="k-cost-t"></b>
-        <p id="k-cost-p"></p>
-        <div class="st-line"><button type="button" class="pill acc" id="k-send"></button><button type="button" class="pill" id="k-cancel"></button></div>
-    </div>
+    <nav class="st-tabs" role="tablist">
+        <button type="button" role="tab" id="tab-read" data-tab="read" aria-controls="t-read" aria-selected="true" data-i="tabRead"></button>
+        <button type="button" role="tab" id="tab-own" data-tab="own" aria-controls="t-own" aria-selected="false"><span id="own-h"></span></button>
+        <button type="button" role="tab" id="tab-ai" data-tab="ai" aria-controls="t-ai" aria-selected="false" data-i="tabAi"></button>
+    </nav>
 
-    <div class="caps st-h" data-i="std"></div>
-    <div id="voices" class="st-list"></div>
-    <label class="st-check"><input type="checkbox" id="all"> <span data-i="all"></span></label>
-
-    <div class="caps st-h" id="own-h"></div>
-    <div id="own" class="st-list"></div>
-    <p class="help" id="store"></p>
-    <p class="help" data-i="ownHelp"></p>
-
-    <button type="button" class="pill acc" id="a-open"></button>
-    <small class="help" id="a-full"></small>
-    <small class="help" id="a-msg" role="status"></small>
-    <section id="wizard" hidden>
-        <p class="help" data-a="hin"></p>
-        <label class="caps st-h" for="a-name" data-a="name"></label>
-        <input type="text" id="a-name" class="inp st-text" maxlength="40" autocomplete="off">
-        <label class="caps st-h" for="a-lang" data-a="sprache"></label>
-        <select id="a-lang" class="sel st-text"><option value="de-DE">Deutsch</option><option value="en-US">English</option></select>
-        <label class="st-check"><input type="checkbox" id="a-filter"> <span data-a="filter"></span></label>
-        <div id="a-clips" class="st-list"></div>
-        <div id="a-take">
-            <p class="help" data-a="nochmal"></p>
-            <label class="st-check"><input type="checkbox" id="a-frei"> <span data-a="andere"></span></label>
-            <b class="st-lies" id="a-lies"></b>
-            <textarea class="st-vorlage inp st-text" id="a-text" rows="7" maxlength="600"></textarea>
-            <small class="help" id="a-eigener" data-a="eigener"></small>
-            <div class="st-line"><button type="button" class="pill" id="a-rec"></button><meter id="a-level" min="0" max="1" low="0.35" high="0.95" optimum="0.7" value="0"></meter><output id="a-time"></output></div>
+    <section id="t-read" role="tabpanel" aria-labelledby="tab-read">
+        <div class="st-card">
+            <label class="caps st-h" for="text" data-i="test"></label>
+            <textarea id="text" class="inp st-text" rows="3"></textarea>
+            <div class="st-line">
+                <label for="rate" data-i="rate"></label>
+                <input type="range" id="rate" min="0.5" max="2" step="0.1">
+                <output id="rate-v"></output>
+            </div>
+            <div class="st-line">
+                <button type="button" class="pill acc st-main" id="say" data-i="say"></button>
+                <button type="button" class="pill" id="stop" data-i="stop"></button>
+            </div>
+            <small class="help" id="msg" role="status"></small>
+            <div id="k-cost" class="st-cost" role="alertdialog" aria-labelledby="k-cost-t" hidden>
+                <b id="k-cost-t"></b>
+                <p id="k-cost-p"></p>
+                <div class="st-line"><button type="button" class="pill acc" id="k-send"></button><button type="button" class="pill" id="k-cancel"></button></div>
+            </div>
         </div>
-        <div class="caps st-h" data-a="wer"></div>
-        <label class="st-check"><input type="radio" name="wer" id="a-own" checked> <span data-a="eigene"></span></label>
-        <label class="st-check"><input type="radio" name="wer" id="a-other"> <span data-a="fremde"></span></label>
-        <label class="st-check"><input type="checkbox" id="a-ok"> <span data-a="ok"></span></label>
-        <button type="button" class="pill acc" id="a-save" data-a="save"></button>
+        <div class="st-card">
+            <div class="caps st-h" data-i="std"></div>
+            <div id="voices" class="st-list"></div>
+            <label class="st-check"><input type="checkbox" id="all"> <span data-i="all"></span></label>
+        </div>
     </section>
 
-    <div class="caps st-h" data-k="head"></div>
-    <p class="help" data-k="leaves"></p>
-    <small class="help" id="k-warn"></small>
-    <label class="caps st-h" for="k-model" data-k="model"></label>
-    <select id="k-model" class="sel st-text"></select>
-    <label class="st-check"><input type="checkbox" id="k-zdr"> <span data-k="zdr"></span></label>
-    <div class="st-line"><label for="k-limit" data-k="limit"></label><input type="number" id="k-limit" class="inp" min="0" step="1000" inputmode="numeric"></div>
-    <p class="help" id="k-used"></p>
+    <section id="t-own" role="tabpanel" aria-labelledby="tab-own" hidden>
+        <button type="button" class="pill acc st-wide" id="a-open"></button>
+        <small class="help" id="a-msg" role="status"></small>
+        <div id="own-view">
+            <div class="st-card">
+                <div class="st-line st-first"><progress id="own-bar" value="0" max="5"></progress><output id="own-n"></output></div>
+                <p class="help" id="store"></p>
+                <div id="own" class="st-list"></div>
+            </div>
+            <p class="st-info" data-i="ownHelp"></p>
+        </div>
 
-    <div class="caps st-h" data-k="probe"></div>
-    <p class="help" data-k="probeHelp"></p>
-    <small class="help" id="k-none"></small>
-    <label class="caps st-h" for="k-who" data-k="who"></label>
-    <select id="k-who" class="sel st-text"></select>
-    <label class="caps st-h" for="k-len" data-k="len"></label>
-    <select id="k-len" class="sel st-text"><option value="0" data-n="len0"></option><option value="20" data-n="len20"></option><option value="120" data-n="lenAll"></option></select>
-    <div id="k-models"></div>
-    <label class="st-check"><input type="checkbox" id="k-text" checked> <span data-k="text"></span></label>
-    <div class="st-line"><button type="button" class="pill acc" id="k-run" data-k="run"></button><button type="button" class="pill" id="k-stop" data-k="stop"></button></div>
-    <small class="help" id="k-msg" role="status"></small>
-    <div id="k-rows" class="st-list"></div>
+        <div id="wizard" hidden>
+            <div class="st-card">
+                <label class="caps st-h" for="a-name" data-a="name"></label>
+                <input type="text" id="a-name" class="inp st-text" maxlength="40" autocomplete="off">
+                <label class="caps st-h" for="a-lang" data-a="sprache"></label>
+                <select id="a-lang" class="sel st-text"><option value="de-DE">Deutsch</option><option value="en-US">English</option></select>
+                <label class="st-check"><input type="checkbox" id="a-filter"> <span data-a="filter"></span></label>
+            </div>
+            <div class="st-card">
+                <ol class="st-steps" id="a-steps"><li>1</li><li>2</li><li>3</li></ol>
+                <div id="a-clips" class="st-list"></div>
+                <div id="a-take">
+                    <label class="st-check"><input type="checkbox" id="a-frei"> <span data-a="andere"></span></label>
+                    <b class="st-lies" id="a-lies"></b>
+                    <textarea class="st-vorlage inp st-text" id="a-text" rows="7" maxlength="600"></textarea>
+                    <small class="help" id="a-eigener" data-a="eigener"></small>
+                    <button type="button" class="pill acc st-rec" id="a-rec"><svg class="i"><use href="/lib/icons.svg#i-mic"/></svg><span></span></button>
+                    <div class="st-line" id="a-pegel"><meter id="a-level" min="0" max="1" low="0.35" high="0.95" optimum="0.7" value="0"></meter><output id="a-time"></output></div>
+                    <small class="help" data-a="nochmal"></small>
+                </div>
+            </div>
+            <div class="st-card">
+                <div class="caps st-h" data-a="wer"></div>
+                <label class="st-check"><input type="radio" name="wer" id="a-own" checked> <span data-a="eigene"></span></label>
+                <label class="st-check"><input type="radio" name="wer" id="a-other"> <span data-a="fremde"></span></label>
+                <label class="st-check"><input type="checkbox" id="a-ok"> <span data-a="ok"></span></label>
+                <p class="st-info" data-a="hin"></p>
+                <button type="button" class="pill acc st-wide" id="a-save" data-a="save"></button>
+            </div>
+        </div>
+    </section>
+
+    <section id="t-ai" role="tabpanel" aria-labelledby="tab-ai" hidden>
+        <div class="st-card">
+            <div class="caps st-h" data-k="head"></div>
+            <p class="st-info" data-k="leaves"></p>
+            <small class="help" id="k-warn"></small>
+            <label class="caps st-h" for="k-model" data-k="model"></label>
+            <select id="k-model" class="sel st-text"></select>
+            <label class="st-check"><input type="checkbox" id="k-zdr"> <span data-k="zdr"></span></label>
+            <div class="st-line"><label for="k-limit" data-k="limit"></label><input type="number" id="k-limit" class="inp" min="0" step="1000" inputmode="numeric"></div>
+            <progress id="k-bar" class="st-wide" value="0" max="1"></progress>
+            <p class="help" id="k-used"></p>
+        </div>
+        <div class="st-card">
+            <div class="caps st-h" data-k="probe"></div>
+            <p class="help" data-k="probeHelp"></p>
+            <label class="caps st-h" for="k-satz" data-k="satz"></label>
+            <textarea id="k-satz" class="inp st-text" rows="2"></textarea>
+            <small class="help" id="k-none"></small>
+            <label class="caps st-h" for="k-who" data-k="who"></label>
+            <select id="k-who" class="sel st-text"></select>
+            <label class="caps st-h" for="k-len" data-k="len"></label>
+            <select id="k-len" class="sel st-text"><option value="0" data-n="len0"></option><option value="20" data-n="len20"></option><option value="120" data-n="lenAll"></option></select>
+            <div id="k-models" class="st-group"></div>
+            <label class="st-check st-sep"><input type="checkbox" id="k-text" checked> <span data-k="text"></span></label>
+            <div class="st-line"><button type="button" class="pill acc st-main" id="k-run" data-k="run"></button><button type="button" class="pill" id="k-stop" data-k="stop"></button></div>
+            <small class="help" id="k-msg" role="status"></small>
+            <div id="k-rows" class="st-list"></div>
+        </div>
+    </section>
 </main>
 <script type="module" src="stimmen.js"></script>
 </body>
