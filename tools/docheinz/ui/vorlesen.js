@@ -8,7 +8,7 @@ import { splitSentences, pickVoice, RATES } from '../mod/vorlesen.js';
 import { HeinzProviders as PV } from '../../../lib/providers.js';
 
 const KEY = 'heinz_docheinz_tts';
-const R = { env: null, on: false, paused: false, text: '', segs: [], sents: [], idx: 0, run: 0, wired: false, voices: [], ownOff: false };
+const R = { env: null, on: false, paused: false, text: '', segs: [], sents: [], idx: 0, run: 0, wired: false, voices: [], ownOff: false, eigene: null };
 export const supported = () => !!(window.speechSynthesis && window.SpeechSynthesisUtterance);
 export const isReading = () => R.on;
 const pref = () => { const p = HeinzStore.get(KEY, null); return p && typeof p === 'object' ? p : {}; };
@@ -54,7 +54,18 @@ const pageOfSentence = (i) => { const r = R.sents[i] && rangeOf(R.sents[i]); if 
 
 // ---------- Sprechen ----------
 /* Eigene Stimme (Seite „Stimmen“): pref().own = 'own:<id>' hier gewählt, '' = hier eine Gerätestimme gewählt, undefined = der Standardstimme folgen. */
-const ownId = () => { const p = pref(), id = p.own !== undefined ? p.own : PV.defaultVoice(); return !R.ownOff && String(id).startsWith('own:') ? id : ''; };
+// Eine gemerkte, inzwischen gelöschte Stimme zählt nicht: dann gilt wieder die Standardstimme.
+const vorhanden = (id) => String(id).startsWith('own:') && (!R.eigene || R.eigene.has(id));
+const ownId = () => {
+    const p = pref();
+    let id = p.own !== undefined ? p.own : PV.defaultVoice();
+    if (p.own && !vorhanden(p.own)) id = PV.defaultVoice();
+    return !R.ownOff && vorhanden(id) ? id : '';
+};
+async function pruefeStimmen() {
+    try { R.eigene = new Set((await PV.voices()).filter((v) => v.own).map((v) => v.id)); } catch { R.eigene = null; return; }
+    if (pref().own && !R.eigene.has(pref().own)) savePref({ own: undefined });
+}
 const BLOCK_ZEICHEN = 300;                                      // Sätze zu Abschnitten bündeln: weniger Pausen, die Seite blättert trotzdem mit
 function blockAb(i) {
     const first = R.sents[i]; let n = i, last = first;
@@ -178,7 +189,10 @@ export function startReading() {
     R.ownOff = false;
     build();
     if (!R.sents.length) return;
-    loop(firstOnPage());
+    const los = () => loop(firstOnPage());
+    if (!String(pref().own || PV.defaultVoice()).startsWith('own:')) return los();
+    const vor = R.run;
+    pruefeStimmen().then(() => { if (vor === R.run && R.env.isOpen()) { fillBar(); los(); } });
 }
 export function afterTurn(newText) {              // von Hand geblättert: ab der ersten Zeile der neuen Seite weiterlesen (bei Pause nur den Platz merken)
     if (!R.on || !R.env.isOpen()) return;

@@ -795,6 +795,22 @@ class DocHeinzUiTests(DocHeinzBase):
         self.assertEqual(p.errors, [])
         p.external.clear()
 
+    def test_a_deleted_voice_remembered_by_the_reader_gives_way_to_the_default(self):
+        """Gemeldet am 26.12. (11:49): „This voice is not on this device“, weil docHeinz sich eine gelöschte Stimme gemerkt hatte."""
+        p = self.open(lang="de")
+        p.add_init_script(self.FAKE_TTS)
+        p.reload(); p.wait_for_selector("html[data-dh=ready]")
+        self.start_book(p, "a.md", "text/markdown", "# Kapitel A\n\nEin kurzer Satz.".encode())
+        sent, asked = own_voice(p), []
+        p.evaluate("() => window.HeinzStore.set('heinz_docheinz_tts', { own: 'own:geloescht' })")
+        p.on("dialog", lambda d: (asked.append(d.message), d.accept()))
+        self.tap(p, "top"); p.click("#r-set-b"); p.click("#r-set [data-tts]")
+        p.wait_for_selector("#tts-ai:not([hidden])")
+        p.wait_for_selector("#r-tts", state="hidden", timeout=15000)
+        self.assertEqual((len(sent), len(asked)), (1, 1))                 # nur die Kostenfrage, keine Fehlermeldung
+        self.assertEqual(p.evaluate("() => window.__said"), [])
+        p.external.clear()
+
     def test_read_aloud_turns_the_pages_along_and_manual_turn_continues_there(self):
         p = self.open(lang="en")
         p.add_init_script(self.FAKE_TTS)
