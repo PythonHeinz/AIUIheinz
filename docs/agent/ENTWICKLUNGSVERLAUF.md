@@ -3069,3 +3069,4 @@ Nachtrag 10:43: docHeinz meldet „Failed to fetch“ (Verbindung zu OpenRouter 
 
 ## 26.12.2026 AIUIheinz-Sprache, Aufnahme „frei gesprochen“
 Frage des Entwicklers nach Dialekt (11:01). Bisher ging zu jeder Aufnahme der Vorlesetext mit, auch bei freiem Sprechen. Neuer Haken im Aufnahmeassistenten: frei gesprochen = ohne Text. Vorhandene Stimmen bleiben unverändert. Nur simuliert getestet.
+Nachtrag 11:04: Der Vorlesetext ist jetzt ein Textfeld (änderbar, höchstens 600 Zeichen); gespeichert wird, was darin steht. Nur simuliert.

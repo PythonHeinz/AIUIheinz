@@ -14,7 +14,8 @@
 .st-text select, select.st-text, input.st-text { display: block; width: 100%; box-sizing: border-box; }
 .st-grow { flex: 1; min-width: 0; font-size: .82rem; }
 .st-lies { display: block; margin: 8px 4px 0; font-size: .86rem; }
-.st-vorlage { margin: 8px 0; padding: 12px; border-left: 3px solid var(--acc); background: var(--card); border-radius: 8px; font-size: 1.05rem; line-height: 1.6; }
+textarea.st-vorlage[hidden] { display: none; }
+textarea.st-vorlage { box-sizing: border-box; width: 100%; height: auto; resize: vertical; color: var(--txt); font-family: inherit; margin: 8px 0; padding: 12px; border-left: 3px solid var(--acc); background: var(--card); border-radius: 8px; font-size: 1.05rem; line-height: 1.6; }
 .st-line meter { flex: 1; min-width: 0; height: 14px; }
 .st-line output { min-width: 4.5em; font-size: .8rem; color: var(--sub); }
 #wizard .st-list { margin-bottom: 8px; }

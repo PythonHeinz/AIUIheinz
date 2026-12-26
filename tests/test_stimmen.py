@@ -307,8 +307,10 @@ class AufnahmeTests(unittest.TestCase):
         page.click("#a-rec"); page.wait_for_timeout(1500); page.click("#a-rec")          # zu kurz
         page.wait_for_function("document.getElementById('a-msg').textContent.includes('Zu kurz')")
         self.assertEqual(page.locator("#a-clips .st-voice").count(), 0)
+        page.fill("#a-text", "I gang jetzt hoim und trink no a Tass Kaffee.")             # eigener Text statt des Vorschlags
         page.click("#a-rec"); page.wait_for_timeout(11000); page.click("#a-rec")
         page.wait_for_selector("#a-clips .st-voice")
+        self.assertNotIn("hoim", page.input_value("#a-text"))                           # nächste Aufnahme: neuer Vorschlag
         self.assertIn("2 von 3", page.inner_text("#a-lies"))
         page.click("#a-clips .a-play")
         self.assertEqual(page.get_attribute("#a-clips .a-play", "aria-pressed"), "true")
@@ -329,8 +331,8 @@ class AufnahmeTests(unittest.TestCase):
         page.wait_for_selector("#own .st-voice")
         v = page.evaluate("""async () => { const S = (await import('/lib/shared/stimmen.js')).HeinzStimmen;
           const r = await S.holen((await S.liste())[0].id), h = new DataView(await r.clips[0].blob.arrayBuffer());
-          return [r.name, r.sprache, r.zustimmung.eigene, h.getUint32(24, true), r.clips[0].sekunden > 9.5, r.clips[0].vorlage.length > 50, r.clips[1].vorlage]; }""")
-        self.assertEqual(v, ["Heinz", "de-DE", True, 24000, True, True, ""])
+          return [r.name, r.sprache, r.zustimmung.eigene, h.getUint32(24, true), r.clips[0].sekunden > 9.5, r.clips[0].vorlage, r.clips[1].vorlage]; }""")
+        self.assertEqual(v, ["Heinz", "de-DE", True, 24000, True, "I gang jetzt hoim und trink no a Tass Kaffee.", ""])
         self.assertTrue(page.is_hidden("#wizard"))
         page.click("#own .st-play")
         page.wait_for_function("document.querySelector('#own .st-play').textContent === 'Stopp'")

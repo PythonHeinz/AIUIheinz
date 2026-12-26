@@ -3,7 +3,7 @@ id: C53
 typ: aufgabe
 titel_de: Stimmen: Standardstimme, eigene Stimme aufnehmen und als KI-Stimme nutzen
 titel_en: Voices: default voice, record your own and use it as AI voice
-stand: 2026-12-26 (Version 1.7)
+stand: 2026-12-26 (Version 1.8)
 status: beta
 pfad: Hub › Einrichten › Stimmen
 voraussetzungen: [A3]
@@ -35,7 +35,7 @@ Wenn die automatisch gewählte Stimme nicht gefällt oder zu schnell spricht. Ei
 ### Eigene Stimme aufnehmen
 
 1. Tippe „Neue Stimme aufnehmen“, gib einen Namen ein und wähle die Sprache.
-2. Such dir einen ruhigen Raum. Tippe „Aufnehmen“, erlaube das Mikrofon, sei eine Sekunde still und lies den angezeigten Text vor. Willst du frei oder im Dialekt sprechen, setz vorher den Haken „Frei sprechen“: dann geht zu dieser Aufnahme kein Vorlesetext mit. Tippe „Fertig“. Je Aufnahme 10 bis 30 Sekunden.
+2. Such dir einen ruhigen Raum. Tippe „Aufnehmen“, erlaube das Mikrofon, sei eine Sekunde still und lies den angezeigten Text vor. Du kannst den Text im Feld ändern oder durch eigenen ersetzen, auch in Dialektschreibung; schreib ihn so, wie du ihn sprichst. Willst du frei oder im Dialekt sprechen, setz vorher den Haken „Frei sprechen“: dann geht zu dieser Aufnahme kein Vorlesetext mit. Tippe „Fertig“. Je Aufnahme 10 bis 30 Sekunden.
 3. Hör die Aufnahme an; der Knopf wird dabei zu „Stopp“ und hält die Wiedergabe an. Passt sie nicht, verwirf sie und nimm neu auf. Bis zu drei Aufnahmen sind möglich, eine reicht.
 4. Gib an, wessen Stimme es ist, bestätige die Zustimmung und tippe „Stimme speichern“.
 
