@@ -126,7 +126,7 @@ class StimmenTests(unittest.TestCase):
         self.assertEqual(sichtbar(), ["read"])
         p.click("#tab-own")
         self.assertEqual(sichtbar(), ["own"])
-        self.assertIn("0/5", p.inner_text("#tab-own"))
+        self.assertIn("0/20", p.inner_text("#tab-own"))
         p.click("#a-open")                                        # Unteransicht: Liste weg, Formular da
         self.assertEqual((p.is_visible("#wizard"), p.is_visible("#own-view"), p.inner_text("#a-open")), (True, False, "Abbrechen"))
         self.assertTrue(p.is_disabled("#a-save"))
@@ -142,19 +142,19 @@ class StimmenTests(unittest.TestCase):
                               zustimmung: { eigene: true, bestaetigt: true, datum: '2026-12-25' } });
           const nein = v(0); delete nein.zustimmung;
           try { await S.legen(nein); } catch (e) { out.push(e.code); }
-          const alle = await Promise.allSettled([1, 2, 3, 4, 5, 6].map((n) => S.legen(v(n))));
+          const alle = await Promise.allSettled(Array.from({ length: 21 }, (x, i) => i + 1).map((n) => S.legen(v(n))));
           out.push(alle.filter((x) => x.status === 'fulfilled').length, alle.filter((x) => x.status === 'rejected')[0].reason.code);
           const sich = await import('/lib/shared/sicherung.js');
           out.push((await sich.HeinzSicherung.uebersicht()).dbs.some((d) => d.name === 'heinz_stimmen'));
           return out; }""")
-        self.assertEqual(r, ["NO_CONSENT", 5, "VOICES_FULL", False])
+        self.assertEqual(r, ["NO_CONSENT", 20, "VOICES_FULL", False])
         self.page.reload()
         self.page.click("#tab-own")
         self.page.wait_for_selector("#own .st-voice")
-        self.assertIn("5/5", self.page.inner_text("#own-h"))
+        self.assertIn("20/20", self.page.inner_text("#own-h"))
         self.assertTrue(self.page.is_disabled("#a-open"))
         self.page.locator("#own .st-del").first.click(); self.page.locator("#own .st-del").first.click()
-        self.page.wait_for_function("document.querySelectorAll('#own .st-voice').length === 4")
+        self.page.wait_for_function("document.querySelectorAll('#own .st-voice').length === 19")
 
     def test_wav_and_quality_check(self):
         r = self.page.evaluate("""async () => { const T = await import('/tools/stimmen/ton.js');

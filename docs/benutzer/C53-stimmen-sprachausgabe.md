@@ -3,7 +3,7 @@ id: C53
 typ: aufgabe
 titel_de: Stimmen: Standardstimme, eigene Stimme aufnehmen und als KI-Stimme nutzen
 titel_en: Voices: default voice, record your own and use it as AI voice
-stand: 2026-12-26 (Version 2.1)
+stand: 2026-12-26 (Version 2.2)
 status: beta
 pfad: Hub › Einrichten › Stimmen
 voraussetzungen: [A3]
@@ -40,7 +40,7 @@ Wenn die automatisch gewählte Stimme nicht gefällt oder zu schnell spricht. Ei
 4. Gib an, wessen Stimme es ist, bestätige die Zustimmung und tippe „Stimme speichern“. Der Knopf ist erst nutzbar, wenn eine Aufnahme da und der Haken gesetzt ist. „Abbrechen“ führt ohne Speichern zurück zur Liste.
 5. In der Liste spielt der Lautsprecher die Aufnahme ab, der Papierkorb löscht die Stimme (zweimal tippen).
 
-Nimm nur deine eigene Stimme auf oder die einer Person, die zugestimmt hat. Die Aufnahmen bleiben auf dem Handy. Wird später über einen Online-Dienst mit dieser Stimme gesprochen, gehen sie bei jeder Anfrage mit. Es passen bis zu fünf Stimmen hinein. Sie sind nicht Teil der Sicherungen.
+Nimm nur deine eigene Stimme auf oder die einer Person, die zugestimmt hat. Die Aufnahmen bleiben auf dem Handy. Wird später über einen Online-Dienst mit dieser Stimme gesprochen, gehen sie bei jeder Anfrage mit. Es passen bis zu 20 Stimmen hinein. Sie sind nicht Teil der Sicherungen.
 
 ### Eine gespeicherte Stimme verbessern
 
