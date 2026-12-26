@@ -3089,3 +3089,7 @@ Wunsch 12:12: „Alle Sprachen zeigen“ ergab eine lange Liste. Jetzt Gruppen: 
 
 ## 26.12.2026 AIUIheinz-Sprache, Aufnahmefelder antippbar
 Handytest 12:18: Reihenfolge war starr. Die drei Felder sind jetzt Knöpfe; aufgenommene lassen sich ersetzen. Nur simuliert.
+
+### 26.12.2026 – Root: Auftrag Hörspiel
+- Idee des Entwicklers: Stücke der Szenenwerkstatt mit eigenen KI-Stimmen vertonen und als MP3 exportieren. Neuer Auftrag `docs/agent/AUFTRAG_Hoerspiel.md` (Strang `AIUIheinz-Hoerspiel`, eigenes Werkzeug `tools/hoerspiel/`, Szenenwerkstatt nur lesend).
+- Beschlüsse: Regie optional stumm, vom Erzähler oder mit eigener Stimme; Figuren mit eigenen Stimmen besetzbar; MP3 mono, bis etwa 60 Minuten, optional Teile an Kapitelgrenzen; Kostenhinweis immer, Tagesgrenze nur mit einmaliger Rückfrage statt Sperre (Option in `lib/shared/tts.js`); Browser-Stimmen nicht exportierbar; Export Take für Take, Wake Lock, Fortsetzen.
