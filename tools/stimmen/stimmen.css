@@ -55,3 +55,9 @@ progress.st-wide { margin-top: 10px; }
 #own .st-voice { flex-wrap: wrap; }
 .st-mehr { flex-basis: 100%; }
 #t-ai .st-list { margin-top: 8px; }
+
+/* Stimmenliste nach Sprache */
+.st-sprache { margin: 10px 4px 0; color: var(--sub); font-size: .76rem; font-weight: 600; }
+.st-lang { border: 1px solid var(--ol); border-radius: 12px; }
+.st-lang summary { min-height: 44px; padding: 12px; box-sizing: border-box; cursor: pointer; font-size: .9rem; }
+.st-lang .st-list { padding: 0 6px 6px; }

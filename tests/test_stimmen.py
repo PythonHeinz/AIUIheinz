@@ -79,6 +79,7 @@ class StimmenTests(unittest.TestCase):
 
     def test_default_voice_is_kept(self):
         self.page.check("#all")
+        self.page.click("#voices details[data-sprache='en'] summary")     # weitere Sprachen stehen zugeklappt
         self.page.check("input[value='browser:en-lokal']")
         self.page.reload()
         self.page.wait_for_selector("#voices .st-voice")

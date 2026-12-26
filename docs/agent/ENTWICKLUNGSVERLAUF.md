@@ -3083,3 +3083,6 @@ Rückmeldung 12:02: Mit der Aufnahme einer Dialekt-Muttersprachlerin klingt die 
 
 ## 26.12.2026 AIUIheinz-Sprache, bis zu 20 Stimmen
 Entwickler 12:08: 5 Stimmen sind zu wenig. Grenze auf 20 (Abweichung von Beschluss 2 des Auftrags). Nur simuliert.
+
+## 26.12.2026 AIUIheinz-Sprache, Stimmenliste nach Sprache
+Wunsch 12:12: „Alle Sprachen zeigen“ ergab eine lange Liste. Jetzt Gruppen: eigene Stimmen, App-Sprache, weitere Sprachen zugeklappt. Nur simuliert.

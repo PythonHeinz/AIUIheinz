@@ -3,7 +3,7 @@ id: C53
 typ: aufgabe
 titel_de: Stimmen: Standardstimme, eigene Stimme aufnehmen und als KI-Stimme nutzen
 titel_en: Voices: default voice, record your own and use it as AI voice
-stand: 2026-12-26 (Version 2.2)
+stand: 2026-12-26 (Version 2.3)
 status: beta
 pfad: Hub › Einrichten › Stimmen
 voraussetzungen: [A3]
@@ -29,7 +29,7 @@ Wenn die automatisch gewählte Stimme nicht gefällt oder zu schnell spricht. Ei
 
 1. Öffne `Hub › Einrichten › Stimmen`. Die Seite hat drei Tabs: „Vorlesen“ (Start), „Meine Stimmen“ und „KI & Hörprobe“.
 2. Passe bei Bedarf den Testsatz an und stelle das Tempo mit dem Regler ein.
-3. Wähle unter „Standardstimme“ eine Stimme oder „Automatisch“. „Alle Sprachen zeigen“ blendet auch Stimmen anderer Sprachen ein.
+3. Wähle unter „Standardstimme“ eine Stimme oder „Automatisch“. Oben stehen „Automatisch“ und deine Stimmen, darunter die Gerätestimmen der App-Sprache. „Alle Sprachen zeigen“ ergänzt jede weitere Sprache als zugeklappte Zeile mit Anzahl; antippen zum Öffnen.
 4. Tippe „Sprechen“. „Stopp“ bricht ab.
 
 ### Eigene Stimme aufnehmen

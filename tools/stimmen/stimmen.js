@@ -6,7 +6,7 @@ import * as KI from './ki.js';
 
 const H = window.Heinz;
 const D = {
-    en: { sub: 'voices', tabRead: 'Read aloud', tabAi: 'AI & test', local: 'On device', nclips: '{n}/3 recordings', mehr: 'Add recording to improve', edit: 'Edit recordings', netz: 'Network', test: 'Test sentence', sample: 'This is a test. Can you hear me well? Then this voice works.', rate: 'Speed', say: 'Speak', stop: 'Stop',
+    en: { sub: 'voices', tabRead: 'Read aloud', tabAi: 'AI & test', local: 'On device', geraet: 'Device voices: {s}', nclips: '{n}/3 recordings', mehr: 'Add recording to improve', edit: 'Edit recordings', netz: 'Network', test: 'Test sentence', sample: 'This is a test. Can you hear me well? Then this voice works.', rate: 'Speed', say: 'Speak', stop: 'Stop',
         std: 'Default voice', auto: 'Automatic', autoD: 'an offline voice in the app language', all: 'Show all languages', off: 'on this device', net: 'network voice, needs “Allow online”',
         own: 'My voices', none: 'No own voice yet.', play: 'Listen', del: 'Delete', del2: 'Really delete?', soon: 'AI voice via OpenRouter', ai: 'AI voice', fallback: 'The own voice was not available (key, “Allow online” or service): browser voice used.', soonNo: 'cannot speak yet',
         ownHelp: 'Own voices are stored only in this browser and are not part of backups. Clearing the browser data removes them.',
@@ -14,7 +14,7 @@ const D = {
         noTts: 'This browser has no speech output.', noVoices: 'The browser reports no voices. “Speak” uses its default.',
         eOnline: 'This voice needs the network. “Allow online” is off.', eLocal: 'No offline voice for this language on this device.', eMissing: 'This voice is not on this device.',
         eEmpty: 'Enter a sentence first.', eFail: 'Speech output failed.', eStore: 'The voice storage is not available.' },
-    de: { sub: 'Stimmen', tabRead: 'Vorlesen', tabAi: 'KI & Hörprobe', local: 'Lokal', nclips: '{n}/3 Aufnahmen', mehr: 'Verbessern: Aufnahme hinzufügen', edit: 'Aufnahmen bearbeiten', netz: 'Netz', test: 'Testsatz', sample: 'Das ist ein Test. Kannst du mich gut verstehen? Dann passt diese Stimme.', rate: 'Tempo', say: 'Sprechen', stop: 'Stopp',
+    de: { sub: 'Stimmen', tabRead: 'Vorlesen', tabAi: 'KI & Hörprobe', local: 'Lokal', geraet: 'Gerätestimmen: {s}', nclips: '{n}/3 Aufnahmen', mehr: 'Verbessern: Aufnahme hinzufügen', edit: 'Aufnahmen bearbeiten', netz: 'Netz', test: 'Testsatz', sample: 'Das ist ein Test. Kannst du mich gut verstehen? Dann passt diese Stimme.', rate: 'Tempo', say: 'Sprechen', stop: 'Stopp',
         std: 'Standardstimme', auto: 'Automatisch', autoD: 'eine Offline-Stimme in der App-Sprache', all: 'Alle Sprachen zeigen', off: 'auf diesem Gerät', net: 'Netzstimme, braucht „Online erlauben“',
         own: 'Meine Stimmen', none: 'Noch keine eigene Stimme.', play: 'Anhören', del: 'Löschen', del2: 'Wirklich löschen?', soon: 'KI-Stimme über OpenRouter', ai: 'KI-Stimme', fallback: 'Die eigene Stimme ging nicht (Schlüssel, „Online erlauben“ oder Dienst): Browser-Stimme benutzt.', soonNo: 'kann noch nicht sprechen',
         ownHelp: 'Eigene Stimmen liegen nur in diesem Browser und sind nicht Teil der Sicherungen. Wer die Browserdaten löscht, löscht auch sie.',
@@ -37,12 +37,30 @@ function row(id, name, info, checked) {
     radio.addEventListener('change', () => { PV.setDefaultVoice(id); say(''); drawVoices(); });
     return el('div', { className: 'st-voice' + (checked ? ' on' : '') }, el('label', {}, radio, el('span', {}, name, Array.isArray(info) ? badges(...info) : el('small', { textContent: info }))));
 }
+const offen = new Set();                                          // aufgeklappte Sprachen bleiben beim Neuzeichnen offen
+const basis = (l) => String(l).slice(0, 2).toLowerCase();
+function sprachName(code) { try { return new Intl.DisplayNames([H.lang], { type: 'language' }).of(code) || code; } catch { return code; } }
 function drawVoices() {
-    const std = PV.defaultVoice(), browser = S.voices.filter((v) => !v.own);
-    const fit = browser.filter((v) => $('all').checked || v.lang.slice(0, 2).toLowerCase() === H.lang || v.id === std);
+    const std = PV.defaultVoice(), browser = S.voices.filter((v) => !v.own), own = S.voices.filter((v) => v.own && v.service === 'openrouter');
+    const geraet = (v) => row(v.id, v.name, [v.lang, t(v.local ? 'local' : 'netz')], v.id === std);
+    const titel = (text) => el('div', { className: 'st-sprache', textContent: text });
+    const gruppen = new Map();
+    browser.forEach((v) => { const c = basis(v.lang) || '?'; if (!gruppen.has(c)) gruppen.set(c, []); gruppen.get(c).push(v); });
+    const hier = gruppen.get(H.lang) || [];
+    gruppen.delete(H.lang);
+    // ohne „Alle Sprachen zeigen“ steht eine gewählte fremde Stimme trotzdem da
+    const fremd = $('all').checked ? [] : browser.filter((v) => v.id === std && basis(v.lang) !== H.lang);
+    const weitere = $('all').checked ? [...gruppen].sort(([x], [y]) => ['de', 'en'].includes(y) - ['de', 'en'].includes(x) || sprachName(x).localeCompare(sprachName(y))) : [];
     $('voices').replaceChildren(row('', t('auto'), t('autoD'), !S.voices.some((v) => v.id === std)),
-        ...S.voices.filter((v) => v.own && v.service === 'openrouter').map((v) => row(v.id, v.name, [kurz(v.lang), 'OpenRouter'], v.id === std)),
-        ...fit.map((v) => row(v.id, v.name, [kurz(v.lang), t(v.local ? 'local' : 'netz')], v.id === std)));
+        ...(own.length ? [titel(t('own')), ...own.map((v) => row(v.id, v.name, [kurz(v.lang), 'OpenRouter'], v.id === std))] : []),
+        ...(hier.length || fremd.length ? [titel(t('geraet', { s: sprachName(H.lang) })), ...hier.map(geraet), ...fremd.map(geraet)] : []),
+        ...weitere.map(([code, liste]) => {
+            const d = el('details', { className: 'st-lang', open: offen.has(code) || liste.some((v) => v.id === std) },
+                el('summary', { textContent: sprachName(code) + ' (' + liste.length + ')' }), el('div', { className: 'st-list' }, ...liste.map(geraet)));
+            d.dataset.sprache = code;
+            d.addEventListener('toggle', () => { if (d.open) offen.add(code); else offen.delete(code); });
+            return d;
+        }));
 }
 const symbol = (b, icon, label) => { b.title = label; b.setAttribute('aria-label', label); b.innerHTML = '<svg class="i"><use href="/lib/icons.svg#' + icon + '"/></svg>'; return b; };
 function drawOwn() {
