@@ -37,6 +37,11 @@ tesseract.js und tesseract.js-core, Apache-2.0; Tesseract-Sprachdaten
   tools/inciheinz/ocr/ (tesseract.min.js.LICENSE.txt, worker.min.js.LICENSE.txt;
   darin enthalten: regenerator-runtime, MIT)
 
+lamejs (@breezystack/lamejs 1.2.7, MP3-Kodierer nach LAME, https://lame.sourceforge.net,
+https://github.com/shijinyu/lamejs), LGPL-3.0, unverändert und austauschbar
+  tools/hoerspiel/vendor/ (LICENSE-lamejs.txt, LICENSE-LGPL-3.0.txt,
+  LICENSE-GPL-3.0.txt)
+
 Schriften, SIL Open Font License 1.1 / Fonts, SIL Open Font License 1.1
   Inter, Lora, Literata, Atkinson Hyperlegible: tools/docheinz/fonts/ (OFL-*.txt)
 

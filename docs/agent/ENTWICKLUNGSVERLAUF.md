@@ -3113,3 +3113,8 @@ Neu `tools/hoerspiel/` (`mod/takes.js`: Takes bis 600 Zeichen, `[pause:x]`, Klam
 
 ## 26.12.2026 · Hörspiel, Schritt 2: Erzeugen und Anhören
 Handytest 1 (Schritt 1) bestanden; Wunsch: Takes sofort wiedergeben. Gebaut: ▶ je Take (erzeugt und spielt sofort, danach aus dem Speicher), neu erzeugen, „Alle erzeugen“/„Rest erzeugen“ mit Fortschritt und Abbrechen, Kostenhinweis vor dem ersten Senden, Rückfrage bei Tagesgrenze je Stück und Tag, Wake Lock. Neu: `P.synthesize`, Option `ueberGrenze` in tts.js, Symbol `i-play`. Nur mit simuliertem OpenRouter getestet. Offen: alte Takes (nach Textänderung) bleiben im Speicher, noch kein Aufräumen.
+
+## 26.12.2026 · Hörspiel: Sprechfassung mit Signalwörtern, Schritt 3 (MP3)
+Handytest 2 bestanden (Stimme erzeugt und abgespielt). Befunde: die Stimme „Bazi“ klingt im Hörspiel fremd statt bayerisch (Vermutung: Vorgabe 20 s Stimmprobe ohne Vorlesetext; Gegentest mit „ganze Aufnahme“ steht aus). Wunsch: Signalwörter in eckigen Klammern zur Steuerung.
+Gebaut: Sprechfassung je Take (Editor, Signalwörter, Vorschlag durch das gewählte Sprachmodell, zurücknehmbar); MP3-Export mit Pausen, Lautstärkeangleich, ID3 „KI-Stimmen“, Ansage (aus), Datei je Szene (aus). Nur simuliert getestet.
+Nächster Wunsch des Entwicklers: Die Seite soll viel mehr wie ein Studio zum Steuern aussehen (erst Entwurf zeigen).

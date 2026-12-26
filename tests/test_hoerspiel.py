@@ -196,6 +196,87 @@ class HoerspielTests(unittest.TestCase):
         self.meldung("Fertig.")
         self.assertEqual(len(sent), 5)
 
+    # ---- Sprechfassung ----
+    def test_spoken_version_is_sent_and_original_restores(self):
+        sent = self.cast()
+        self.takes()
+        self.page.click("#takes [data-tat=stift] >> nth=0")
+        self.page.fill("#takes .hs-editor textarea", "Es regnet.")
+        self.page.eval_on_selector("#takes .hs-editor textarea", "f => f.setSelectionRange(0, 0)")
+        self.page.click("#takes .hs-chips button:has-text('[whispering]')")
+        self.page.click("#takes .hs-editor button:has-text('Speichern')")
+        self.page.wait_for_function("() => document.querySelector('#takes .hs-text').textContent.includes('[whispering]')")
+        self.page.click("#takes [data-tat=spielen] >> nth=0")
+        self.page.click("#frage-ja")
+        self.page.wait_for_selector("#takes .hs-led.an")
+        self.assertEqual(sent, ["[whispering] Es regnet."])
+        self.page.click("#takes [data-tat=stift] >> nth=0")
+        self.page.click("#takes .hs-editor button:has-text('Originaltext')")
+        self.page.wait_for_function("() => !document.querySelector('#takes .hs-text').textContent.includes('[')")
+
+    def test_suggestions_cannot_change_words_and_can_be_undone(self):
+        self.load()
+        self.takes()
+        self.page.evaluate("localStorage.setItem('heinz_active', JSON.stringify({provider: 'ollama', model: 'test:1b'}))")
+        self.outside_ok = True
+        antwort = json.dumps({"takes": [{"nr": 1, "signal": "sad", "text": "erfunden"}, {"nr": 2, "signal": "rm -rf"}, {"nr": 99, "signal": "sad"}]})
+        cors = {"Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "*"}
+
+        def ollama(r):
+            if r.request.url.endswith("/api/chat"):
+                return r.fulfill(body=json.dumps({"message": {"content": antwort}, "done": True}) + "\n", headers=cors)
+            r.fulfill(json={"models": []}, headers=cors)
+        self.page.context.route("http://localhost:11434/**", ollama)
+        self.page.click("#vorschlagen")
+        self.page.wait_for_function("() => document.getElementById('vorschlag-meldung').textContent.includes('gesetzt: 1')")
+        text = " ".join(self.takes())
+        self.assertIn("[sad] Es regnet.", text)
+        self.assertNotIn("erfunden", text)
+        self.assertNotIn("rm -rf", text)
+        self.page.click("#vorschlag-zurueck")
+        self.page.wait_for_function("() => !document.querySelector('#takes .hs-text').textContent.includes('[sad]')")
+        self.outside = [u for u in self.outside if not u.startswith("http://localhost:11434/")]
+
+    # ---- Schritt 3: Mischen und MP3 ----
+    def test_mix_pauses_and_level(self):
+        r = self.page.evaluate("""async () => { const m = await import('/tools/hoerspiel/mod/mix.js');
+          const T = (rolle, szene) => ({ typ: 'take', rolle, szene, text: 'x' });
+          const s = m.folge([T('erz', 1), T('a', 1), T('b', 1), T('b', 1), { typ: 'pause', sekunden: 1.5 }, T('a', 1), T('a', 2)], { wechsel: 0.4, erzaehler: 0.8 });
+          const sinus = (amp) => Float32Array.from({ length: 24000 }, (_, i) => amp * Math.sin(i / 8));
+          const rms = (x) => Math.sqrt(x.reduce((n, v) => n + (v / 32767) ** 2, 0) / x.length);
+          return [s.map((x) => x.stille), rms(m.angleichen(sinus(0.2))), rms(m.angleichen(sinus(0.9))), Math.max(...m.angleichen(sinus(0.9))),
+                  m.dateiname('Narziss & Goldmund: #1', '02')]; }""")
+        self.assertEqual(r[0], [0, 0.8, 0.4, 0.2, 1.5, 0.8])
+        self.assertAlmostEqual(r[1], 0.1, delta=0.01)
+        self.assertAlmostEqual(r[2], 0.1, delta=0.01)
+        self.assertLess(r[3], 32768)
+        self.assertEqual(r[4], "Narziss Goldmund 1 02.mp3")
+
+    def test_export_mp3(self):
+        sent = self.cast()
+        self.assertTrue(self.page.is_disabled("#mp3"))
+        self.page.click("#alle-erzeugen")
+        self.page.click("#frage-ja")
+        self.meldung("Fertig.")
+        self.page.click("#mp3")
+        self.page.wait_for_selector("#mp3-liste a")
+        self.assertEqual(self.page.get_attribute("#mp3-liste a", "download"), "Hafen.mp3")
+        kopf, sekunden = self.page.evaluate("""async () => { const b = await (await fetch(document.querySelector('#mp3-liste a').href)).blob();
+          const x = await (await import('/tools/hoerspiel/mod/mix.js')).dekodiere(b);
+          return [Array.from(new Uint8Array(await b.slice(0, 3).arrayBuffer())), x.length / 24000]; }""")
+        self.assertEqual(bytes(kopf), b"ID3")
+        self.assertGreater(sekunden, 3.5)                        # 5 × 0,1 s + Pausen 0,8 + 1,5 + 0,4 + 0,8
+        self.page.check("#teile")
+        self.page.click("#mp3")
+        self.page.wait_for_function("() => document.querySelectorAll('#mp3-liste a').length === 2")
+        self.assertEqual(len(sent), 5)
+
+    def test_spoken_intro(self):
+        sent = self.cast()
+        self.page.check("#ansage")
+        self.page.wait_for_function("() => document.querySelector('[data-wert=fertig]').textContent === '0 von 6'")
+        self.assertIn("Hafen. Ein Hörspiel mit KI-Stimmen.", self.takes()[0])
+
 
 if __name__ == "__main__":
     unittest.main()

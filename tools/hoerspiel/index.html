@@ -34,7 +34,13 @@
     <section class="hs-card" id="k-takes">
         <h2 class="caps" data-i="k2"></h2>
         <p class="help" id="takes-sum"></p>
-        <details id="takes-auf"><summary data-i="zeigen"></summary><ol id="takes"></ol></details>
+        <details id="takes-auf">
+            <summary data-i="zeigen"></summary>
+            <p class="help" data-i="sfHilfe"></p>
+            <div class="hs-reihe"><button type="button" class="pill" id="vorschlagen"></button> <button type="button" class="pill" id="vorschlag-zurueck" data-i="zurueck" hidden></button></div>
+            <p class="help" id="vorschlag-meldung" role="status"></p>
+            <ol id="takes"></ol>
+        </details>
     </section>
     <section class="hs-card" id="k-export">
         <h2 class="caps" data-i="k3"></h2>
@@ -52,7 +58,15 @@
         <p class="help" id="ohne-stimme"></p>
         <p class="help" id="meldung" role="status"></p>
         <p class="help" id="wach"></p>
-        <p class="help" data-i="folgt"></p>
+        <div class="caps hs-h">MP3</div>
+        <label class="hs-feld"><span data-i="pauseW"></span> <select id="pauseW" class="sel"></select></label>
+        <label class="hs-feld"><span data-i="pauseE"></span> <select id="pauseE" class="sel"></select></label>
+        <label class="chkrow"><input type="checkbox" id="ansage"> <span data-i="ansage"></span></label>
+        <label class="chkrow"><input type="checkbox" id="teile"> <span data-i="teile"></span></label>
+        <button type="button" class="pill acc" id="mp3"></button>
+        <button type="button" class="pill" id="mp3-abbruch" data-i="abbrechen" hidden></button>
+        <p class="help" id="mp3-status" role="status"></p>
+        <div id="mp3-liste"></div>
     </section>
 </main>
 <script type="module" src="ui/main.js"></script>

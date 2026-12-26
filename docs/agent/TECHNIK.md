@@ -264,3 +264,5 @@ Erkenntnisse aus Handytests mit FLUX Klein und MOSS (WaveSpeed), eingebaut in `r
 - `P.synthesize` (providers.js) liefert den Blob ohne Wiedergabe und ohne Zwischenspeicher; `overLimit` wird zu `ueberGrenze` in `anfrage` und zählt trotzdem mit.
 - OpenRouter meldet beim Sprechen keinen Preis zurück: die Angabe nach dem Lauf ist aus der Preisliste gerechnet.
 - Wach halten: `mod/wach.js` (eigene Sperre, meldet die Ablehnung; `haptik.haltWach` hängt am Vibrationsschalter und passt hier nicht).
+- Sprechfassung: `stuecke[id].fassung["rolle\nOriginaltext"]`; ändert sich der Originaltext, fällt sie weg. Beim Vorschlagen wählt das Modell nur aus `SIGNALE` (`mod/signale.js`).
+- MP3: `vendor/lamejs.js` (ES-Modul, LGPL-3.0, unverändert, Lizenztexte daneben, NOTICE), wird erst beim Export geladen (klassische Scripts verbietet test_rules). `mod/mix.js` dekodiert je Take und kodiert sofort. 24 kHz mono 64 kbit/s, rund 29 MB je Stunde.

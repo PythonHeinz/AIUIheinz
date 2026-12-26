@@ -776,8 +776,8 @@
    "werkzeug": "hoerspiel",
    "file": "C54-hoerspiel-besetzen.md",
    "typ": "aufgabe",
-   "titel_de": "Hörspiel: ein Stück besetzen und erzeugen",
-   "titel_en": "Radio play: cast a piece and generate it",
+   "titel_de": "Hörspiel: ein Stück besetzen, erzeugen und als MP3 speichern",
+   "titel_en": "Radio play: cast, generate and export a piece as MP3",
    "status": "beta",
    "stand": "2026-12-26 (Version 1.0)",
    "pfad": "Hub › Werkzeuge › Hörspiel"

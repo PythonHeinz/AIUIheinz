@@ -28,3 +28,13 @@
 .hs-frage { margin: 10px 0; padding: 12px; border: 1px solid var(--amber, #f0b429); border-radius: 14px; font-size: .86rem; }
 .hs-frage p { margin: 0 0 10px; }
 .page p.help:empty { display: none; }
+#takes li { flex-wrap: wrap; }
+.hs-knoepfe { width: 100%; justify-content: flex-end; flex-direction: row; }
+.hs-editor { width: 100%; }
+.hs-editor textarea { box-sizing: border-box; width: 100%; min-height: 96px; }
+.hs-reihe, .hs-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+.hs-chips .pill { min-height: 34px; padding: 0 10px; font-size: .76rem; }
+.hs-feld { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 8px 4px; font-size: .86rem; }
+.hs-feld .sel { width: auto; flex: none; }
+#mp3-liste audio { width: 100%; margin: 10px 0 4px; }
+#mp3-liste a { text-decoration: none; }

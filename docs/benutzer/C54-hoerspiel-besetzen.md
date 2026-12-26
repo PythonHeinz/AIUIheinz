@@ -1,8 +1,8 @@
 ---
 id: C54
 typ: aufgabe
-titel_de: Hörspiel: ein Stück besetzen und erzeugen
-titel_en: Radio play: cast a piece and generate it
+titel_de: Hörspiel: ein Stück besetzen, erzeugen und als MP3 speichern
+titel_en: Radio play: cast, generate and export a piece as MP3
 stand: 2026-12-26 (Version 1.0)
 status: beta
 pfad: Hub › Werkzeuge › Hörspiel
@@ -10,7 +10,7 @@ voraussetzungen: [C41, C53]
 tags: [werkzeug:hoerspiel, hoerspiel, stimme, szenenwerkstatt]
 ---
 
-# Hörspiel: ein Stück besetzen und erzeugen
+# Hörspiel: ein Stück besetzen, erzeugen und als MP3 speichern
 
 ## Ziel
 
@@ -18,7 +18,7 @@ Du wählst ein Stück der Szenenwerkstatt, gibst jeder Rolle eine eigene Stimme,
 
 ## Wozu / wann
 
-Zum Erzeugen und Anhören eines Hörspiels, Take für Take. Der MP3-Download ist noch nicht gebaut: Eine MP3 kannst du noch nicht herunterladen.
+Zum Erzeugen eines Hörspiels, Take für Take, und zum Speichern als MP3 (mono).
 
 ## Voraussetzungen
 
@@ -39,6 +39,10 @@ Zum Erzeugen und Anhören eines Hörspiels, Take für Take. Der MP3-Download ist
 9. Tippe unter „Takes anzeigen“ auf ▶ bei einem Take. Er wird erzeugt und sofort abgespielt. Beim ersten Mal fragt die App, ob sie erzeugen darf.
 10. Oder tippe unter „Export“ auf „Alle erzeugen“. Du siehst „Take 3 von 17“ und kannst abbrechen. Fertige Takes bleiben gespeichert, auch nach dem Schließen; „Rest erzeugen“ macht weiter.
 11. Gefällt dir ein Take nicht, tippe daneben auf die zwei Pfeile. Er wird neu erzeugt und kostet erneut.
+12. Sprechfassung: Tippe beim Take auf den Stift, ändere den Text oder tippe ein Signalwort wie `[whispering]` an und dann auf „Speichern“. „Originaltext“ stellt ihn wieder her. Dein Stück in der Szenenwerkstatt bleibt unverändert.
+13. „Signalwörter vorschlagen“ lässt das im Dashboard gewählte Sprachmodell je Take höchstens ein Signalwort wählen. Takes mit eigener Sprechfassung bleiben, wie sie sind. „Vorschläge zurücknehmen“ macht es rückgängig. Ist es ein Cloud-Modell, geht der Text der Takes dorthin.
+14. Unter „MP3“ stellst du die Pausen ein, wählst bei Bedarf die gesprochene Ansage oder „Je Szene eine Datei“ und tippst auf „MP3 exportieren“. Dazu müssen alle Takes erzeugt sein.
+15. Hör dir das Ergebnis im Abspieler an und tippe auf „… speichern“. Die Datei liegt dann bei deinen Downloads.
 
 ## Woran du erkennst, dass es geklappt hat
 
@@ -54,6 +58,9 @@ Zum Erzeugen und Anhören eines Hörspiels, Take für Take. Der MP3-Download ist
 | „„Online erlauben“ ist aus“ | Der Haken fehlt | Dashboard › Verbindung & Datenschutz |
 | „Die Tagesgrenze … ist erreicht“ | Sehr viel Text an einem Tag | „Für dieses Stück fortfahren“ tippen oder morgen weitermachen |
 | Punkt rot | Der Take ist gescheitert | ▶ erneut tippen |
+| „Es fehlen noch Takes“ | Nicht alles erzeugt oder eine Rolle ohne Stimme | Rollen besetzen, „Rest erzeugen“ |
+| Stimme klingt anders, Dialekt fehlt | Nur 20 Sekunden Stimmprobe ohne Vorlesetext | „Stimmprobe“ auf „ganze Aufnahme“ stellen |
+| Das Modell spricht die Klammern mit | Kein Fish-S2-Modell | Anderes Modell wählen oder Originaltext |
 
 ## Auch gesucht als
 
@@ -64,7 +71,8 @@ Hörbuch, vertonen, vorlesen lassen, MP3, Kassette.
 - Wie besetze ich eine Figur?
 - Wird die Regie mitgesprochen?
 - Was kostet das Hörspiel?
-- Kann ich schon eine MP3 herunterladen?
+- Wie speichere ich das Hörspiel als MP3?
+- Wie steuere ich, wie ein Satz gesprochen wird?
 
 ## Siehe auch
 
@@ -72,4 +80,4 @@ C41, C53
 
 ## Stand und Status
 
-Status `beta`. Erzeugen und Abspielen nur simuliert getestet.
+Status `beta`. Sprechfassung, Vorschläge und MP3 nur simuliert getestet.

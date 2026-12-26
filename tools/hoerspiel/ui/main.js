@@ -1,4 +1,4 @@
-/* tools/hoerspiel/ui/main.js – Stück und Umfang wählen, Rollen besetzen, Takes erzeugen und anhören (Schritt 2). MP3 folgt in Schritt 3.
+/* tools/hoerspiel/ui/main.js – Stück und Umfang wählen, Rollen besetzen, Sprechfassung, Takes erzeugen und anhören, MP3 exportieren.
  * Anfragen nach außen nur über P.synthesize und erst nach „Online erlauben“ und dem Kostenhinweis. */
 import { HeinzStore } from '../../../lib/store.js';
 import { HeinzStimmen } from '../../../lib/shared/stimmen.js';
@@ -7,6 +7,8 @@ import { HeinzProviders as P } from '../../../lib/providers.js';
 import { haltWach } from '../mod/wach.js';
 import * as M from '../mod/daten.js';
 import * as L from '../mod/lager.js';
+import { SIGNALE, GRUPPE, schluesselVon, mitSignal, vorschlaege } from '../mod/signale.js';
+import { folge, alsMp3, dateiname } from '../mod/mix.js';
 
 const H = window.Heinz;
 const D = {
@@ -14,7 +16,11 @@ const D = {
         leer: 'No pieces yet. Write one in the scene workshop first.', ohneSzene: 'This piece has no scene yet.', erz: 'Narrator', regieName: 'Stage directions', stumm: 'silent here', stimme: 'Voice', modell: 'Model', ohne: '– no voice –', keine: 'You have no own voice yet. Record one under Set up › Voices.',
         summe: '{n} takes, {z} characters', nichts: 'Nothing to speak with this selection.', zeigen: 'Show takes', pause: 'Pause {s} s', ref: 'Voice sample sent with each take', ref20: 'first 20 seconds (less data)', refAlles: 'whole recording (more data)',
         dauer: 'Length, roughly', min: '{n} min', kosten: 'Cost, estimated', unbekannt: 'unknown', wenig: 'under US$ 0.01', ungefaehr: 'about US$ {x}', daten: 'Upload, up to', mb: '{n} MB', bereit: 'Roles ready', von: '{a} of {b}',
-        hinweis: 'Generating costs money at OpenRouter. Your voice recording is sent to the cloud with every take.', folgt: 'The MP3 download is not built yet.',
+        hinweis: 'Generating costs money at OpenRouter. Your voice recording is sent to the cloud with every take.', sfHilfe: 'The pencil opens the spoken version of a take. Cues in [square brackets] steer the delivery (Fish S2 models).', vorschlagen: 'Suggest cues ({m})', ohneModell: 'Suggest cues', zurueck: 'Undo suggestions',
+        keinModell: 'Choose a model in the Dashboard first.', sfLaeuft: 'Asking the model, {a} of {b} …', sfFertig: 'Cues added: {n}. Takes with a new cue must be generated again.', sfFehler: 'The model did not give a usable answer: ',
+        bearbeiten: 'Edit spoken version of take {n}', speichern: 'Save', original: 'Original text', nurFish: 'This model may read the brackets aloud.',
+        pauseW: 'Pause between speakers', pauseE: 'Pause at narrator and new scene', ansage: 'Spoken intro “AI voices” (narrator)', teile: 'One file per scene', ansageText: '{t}. A radio play with AI voices.', kiStimmen: 'AI voices',
+        mp3: 'Export MP3', mp3Fehlt: 'Takes still missing: {n}', mp3Laeuft: 'Exporting MP3, take {a} of {b} …', mp3Datei: 'Save {n} ({mb} MB)', mp3Fehler: 'Export failed: ', mp3Ab: 'Export cancelled.',
         fertig: 'Already generated', alle: 'Generate all', weiter: 'Generate the rest ({n})', nichtsOffen: 'Everything is generated', abbrechen: 'Cancel', laeuft: 'Take {a} of {b}', ohneStimme: 'Takes without a voice, left out: {n}',
         spielen: 'Play take {n}', halten: 'Stop', neu: 'Generate take {n} again', ok: 'I understand, generate', nein: 'Not now', limit: 'The daily limit of {n} characters is reached.', limitJa: 'Continue for this piece',
         gesendet: 'Sent: {z} characters, by the price list {k}', fehler: 'Failed takes: {n}. Tap ▶ to try again.', abgebrochen: 'Cancelled. Finished takes are kept.', durch: 'Done.', wach: 'The screen could not be kept awake. Leave the page open and the screen on.',
@@ -24,7 +30,11 @@ const D = {
         leer: 'Noch kein Stück da. Schreib zuerst eines in der Szenenwerkstatt.', ohneSzene: 'Dieses Stück hat noch keine Szene.', erz: 'Erzähler', regieName: 'Regie', stumm: 'hier stumm', stimme: 'Stimme', modell: 'Modell', ohne: '– keine Stimme –', keine: 'Du hast noch keine eigene Stimme. Nimm eine auf unter Einrichten › Stimmen.',
         summe: '{n} Takes, {z} Zeichen', nichts: 'Bei dieser Auswahl gibt es nichts zu sprechen.', zeigen: 'Takes anzeigen', pause: 'Pause {s} s', ref: 'Stimmprobe, die mit jedem Take mitgeht', ref20: 'die ersten 20 Sekunden (weniger Daten)', refAlles: 'ganze Aufnahme (mehr Daten)',
         dauer: 'Länge, grob', min: '{n} Min.', kosten: 'Kosten, geschätzt', unbekannt: 'unbekannt', wenig: 'unter 0,01 US$', ungefaehr: 'rund {x} US$', daten: 'Upload, bis zu', mb: '{n} MB', bereit: 'Rollen besetzt', von: '{a} von {b}',
-        hinweis: 'Das Erzeugen kostet bei OpenRouter Geld. Deine Stimmaufnahme geht mit jedem Take in die Cloud.', folgt: 'Der MP3-Download ist noch nicht gebaut.',
+        hinweis: 'Das Erzeugen kostet bei OpenRouter Geld. Deine Stimmaufnahme geht mit jedem Take in die Cloud.', sfHilfe: 'Der Stift öffnet die Sprechfassung eines Takes. Signalwörter in [eckigen Klammern] steuern den Vortrag (Fish-S2-Modelle).', vorschlagen: 'Signalwörter vorschlagen ({m})', ohneModell: 'Signalwörter vorschlagen', zurueck: 'Vorschläge zurücknehmen',
+        keinModell: 'Wähle zuerst im Dashboard ein Modell.', sfLaeuft: 'Das Modell wird gefragt, {a} von {b} …', sfFertig: 'Signalwörter gesetzt: {n}. Takes mit neuem Signalwort müssen neu erzeugt werden.', sfFehler: 'Das Modell hat nichts Brauchbares geliefert: ',
+        bearbeiten: 'Sprechfassung von Take {n} bearbeiten', speichern: 'Speichern', original: 'Originaltext', nurFish: 'Dieses Modell liest die Klammern vielleicht mit vor.',
+        pauseW: 'Pause beim Sprecherwechsel', pauseE: 'Pause bei Erzähler und Szene', ansage: 'Gesprochene Ansage „KI-Stimmen“ (Erzähler)', teile: 'Je Szene eine Datei', ansageText: '{t}. Ein Hörspiel mit KI-Stimmen.', kiStimmen: 'KI-Stimmen',
+        mp3: 'MP3 exportieren', mp3Fehlt: 'Es fehlen noch Takes: {n}', mp3Laeuft: 'Exportiere MP3, Take {a} von {b} …', mp3Datei: '{n} speichern ({mb} MB)', mp3Fehler: 'Export gescheitert: ', mp3Ab: 'Export abgebrochen.',
         fertig: 'Schon erzeugt', alle: 'Alle erzeugen', weiter: 'Rest erzeugen ({n})', nichtsOffen: 'Alles ist erzeugt', abbrechen: 'Abbrechen', laeuft: 'Take {a} von {b}', ohneStimme: 'Takes ohne Stimme, werden ausgelassen: {n}',
         spielen: 'Take {n} abspielen', halten: 'Anhalten', neu: 'Take {n} neu erzeugen', ok: 'Verstanden, erzeugen', nein: 'Jetzt nicht', limit: 'Die Tagesgrenze von {n} Zeichen ist erreicht.', limitJa: 'Für dieses Stück fortfahren',
         gesendet: 'Gesendet: {z} Zeichen, laut Preisliste {k}', fehler: 'Gescheiterte Takes: {n}. Tipp auf ▶ für einen neuen Versuch.', abgebrochen: 'Abgebrochen. Fertige Takes bleiben erhalten.', durch: 'Fertig.', wach: 'Der Bildschirm ließ sich nicht wach halten. Lass die Seite offen und den Bildschirm an.',
@@ -38,6 +48,7 @@ const zahl = (n) => n.toLocaleString(H.lang);
 let stimmen = [], stand = null, stueck = null, d = null;
 let jobs = [], da = new Set(), lauf = null, ton = null;          // jobs[i] gehört zu stand.takes[i]; da = gespeicherte Schlüssel
 const fehler = new Map();                                        // Schlüssel -> Meldung
+let stift = -1, rueckgaengig = null, dateien = [];               // offene Sprechfassung, letzte Vorschläge, fertige MP3
 const usdText = (usd, offen) => (offen ? t('unbekannt') : usd > 0 && usd < 0.01 ? t('wenig') : t('ungefaehr', { x: usd.toLocaleString(H.lang, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) }));
 const modellVon = (ein, id) => { const m = (ein.rollen[id] || {}).modell; return MODELLE.some((x) => x.id === m) ? m : STANDARD; };
 
@@ -70,6 +81,13 @@ async function zeichne() {
     $('stueck').replaceChildren(...s.liste.map((x) => el('option', { value: x.id, textContent: x.name })));
     const ein = stueck ? M.jeStueck(stueck.id) : M.jeStueck('');
     stand = stueck ? M.bereite(d, stueck, ein) : { szenen: [], rollen: [], takes: [] };
+    if (stueck && ein.ansage && stand.takes.length) {
+        const erste = stand.takes[0].szene;
+        stand.takes = [{ typ: 'take', rolle: 'erz', text: t('ansageText', { t: stueck.name }), szene: erste }, ...stand.takes];
+        const erz = stand.rollen.find((r) => r.id === 'erz');
+        if (erz) erz.spricht = true;
+    }
+    stand.takes = stand.takes.map((x) => (x.typ === 'take' ? Object.assign({}, x, { orig: x.text, text: ein.fassung[schluesselVon(x.rolle, x.text)] || x.text }) : x));
     if (stueck) $('stueck').value = stueck.id;
     $('alle').checked = !ein.umfang;
     $('szenen').replaceChildren(...(stueck ? stueck.linie : []).map((sz, i) => {
@@ -83,6 +101,12 @@ async function zeichne() {
     $('regie').value = ein.regie;
     $('klammern').checked = ein.klammern;
     $('referenz').value = E.referenz;
+    ['pauseW', 'pauseE'].forEach((id) => {
+        $(id).replaceChildren(...[0.2, 0.4, 0.6, 0.8, 1, 1.5, 2].map((s) => el('option', { value: String(s), textContent: zahl(s) + ' s' })));
+        $(id).value = String(E[id]);
+    });
+    $('ansage').checked = ein.ansage;
+    $('teile').checked = ein.teile;
     const zdr = P.speechZdr();
     const neu = await Promise.all(stand.takes.map(async (x) => {
         const v = x.typ === 'take' ? besetzt(ein, x.rolle) : null;
@@ -99,10 +123,42 @@ async function zeichne() {
     zeichneLauf();
 }
 
+function editor(x, i) {
+    const feld = el('textarea', { className: 'sel', value: x.text, maxLength: 1200 });
+    feld.setAttribute('aria-label', t('bearbeiten', { n: i + 1 }));
+    const chips = el('div', { className: 'hs-chips' }, ...SIGNALE.map((s) => {
+        const b = el('button', { type: 'button', className: 'pill', textContent: '[' + s + ']' });
+        b.onclick = () => { feld.setRangeText('[' + s + '] ', feld.selectionStart, feld.selectionEnd, 'end'); feld.focus(); };
+        return b;
+    }));
+    const tat = (name, klasse, wert) => {
+        const b = el('button', { type: 'button', className: klasse, textContent: t(name) });
+        b.onclick = () => { setzeFassung(x, wert()); stift = -1; zeichne(); };
+        return b;
+    };
+    const div = el('div', { className: 'hs-editor' }, feld, chips, el('div', { className: 'hs-reihe' }, tat('speichern', 'pill acc', () => feld.value), tat('original', 'pill', () => '')));
+    const modell = modellVon(M.jeStueck(stueck.id), x.rolle);
+    if (!modell.startsWith('fish-audio/')) div.append(el('p', { className: 'help', textContent: t('nurFish') }));
+    return div;
+}
+/* leer oder gleich dem Original: Sprechfassung entfernen */
+function setzeFassung(x, neu) {
+    const text = String(neu).replace(/\s+/g, ' ').trim();
+    M.setzeStueck(stueck.id, (s) => {
+        const k = schluesselVon(x.rolle, x.orig);
+        if (text && text !== x.orig) s.fassung[k] = text; else delete s.fassung[k];
+    });
+    rueckgaengig = null; leereDateien();
+}
+
 function zeichneTakes() {
     const takes = stand.takes.filter((x) => x.typ === 'take');
     $('takes-sum').textContent = takes.length ? t('summe', { n: zahl(takes.length), z: zahl(takes.reduce((n, x) => n + x.text.length, 0)) }) : t('nichts');
     $('takes-auf').hidden = !takes.length;
+    const a = P.activeModel();
+    $('vorschlagen').textContent = a ? t('vorschlagen', { m: a.model.split('/').pop() }) : t('ohneModell');
+    $('vorschlagen').disabled = !!lauf;
+    $('vorschlag-zurueck').hidden = !rueckgaengig || !!lauf;
     if (!$('takes-auf').open) { $('takes').replaceChildren(); return; }
     let nr = 0;
     $('takes').replaceChildren(...stand.takes.map((x, i) => {
@@ -121,7 +177,10 @@ function zeichneTakes() {
         if (meldung) text.append(el('em', { textContent: meldung }));
         const knoepfe = el('span', { className: 'hs-knoepfe' }, knopf('spielen', spielt ? 'i-stop' : 'i-play', spielt ? t('halten') : t('spielen', { n: nr }), !j || (!!lauf && !(k && da.has(k)))));
         if (k && da.has(k)) knoepfe.append(knopf('neu', 'i-refresh', t('neu', { n: nr }), !!lauf));
-        return el('li', {}, el('span', { className: 'hs-led' + klasse }), text, knoepfe);
+        knoepfe.prepend(knopf('stift', 'i-pencil', t('bearbeiten', { n: nr }), !!lauf));
+        const li = el('li', {}, el('span', { className: 'hs-led' + klasse }), text, knoepfe);
+        if (stift === i && !lauf) li.append(editor(x, i));
+        return li;
     }));
 }
 
@@ -160,7 +219,12 @@ function zeichneLauf() {
     $('fortschritt').textContent = lauf && lauf.alle ? t('laeuft', { a: lauf.nr, b: lauf.von }) : '';
     $('ohne-stimme').textContent = ohne && jobs.some(Boolean) ? t('ohneStimme', { n: ohne }) : '';
     $('k-wahl').inert = !!lauf;
-    $('referenz').disabled = !!lauf;
+    ['referenz', 'pauseW', 'pauseE', 'ansage', 'teile'].forEach((id) => { $(id).disabled = !!lauf; });
+    const takes = stand.takes.filter((x) => x.typ === 'take').length, fehlt = takes - jobs.filter((j) => j && da.has(j.key)).length;
+    $('mp3').hidden = !takes || !!lauf;
+    $('mp3').disabled = fehlt > 0;
+    $('mp3').textContent = fehlt ? t('mp3Fehlt', { n: fehlt }) : t('mp3');
+    $('mp3-abbruch').hidden = !(lauf && lauf.mp3);
 }
 const melde = (text) => { $('meldung').textContent = text; };
 function halt() { if (!ton) return; ton.audio.pause(); URL.revokeObjectURL(ton.url); ton = null; }
@@ -204,7 +268,7 @@ async function erzeugeListe(indizes, alle) {
     if (lauf) return;
     const liste = indizes.map((i) => ({ i, job: jobs[i] })), ac = new AbortController();
     lauf = { ac, alle, i: -1, nr: 0, von: liste.length };
-    melde('');
+    melde(''); leereDateien(); $('wach').textContent = '';
     halt();
     const frei = alle ? haltWach(() => { $('wach').textContent = t('wach'); }) : null;
     let gescheitert = 0, zeichen = 0, usd = 0, offen = false, ende = '', reihe = 0;
@@ -238,6 +302,91 @@ async function erzeugeListe(indizes, alle) {
     melde(teile.join(' '));
     if (!alle && !gescheitert && zeichen) await spiele(liste[0].i);     // ein einzelner Take: sofort hören
 }
+/* ---- Signalwörter vorschlagen: nur für Takes ohne eigene Sprechfassung ---- */
+async function schlageVor() {
+    const a = P.activeModel(), sag = (s) => { $('vorschlag-meldung').textContent = s; };
+    if (lauf) return;
+    if (!a) { sag(t('keinModell')); return; }
+    const offen = stand.takes.filter((x) => x.typ === 'take' && x.text === x.orig);
+    const ac = new AbortController(), neu = [];
+    lauf = { ac, sf: true, i: -1 };
+    halt(); stift = -1; zeichneLauf(); zeichneTakes();
+    let ende = '';
+    try {
+        const rt = P.runtime(a.provider, a.model) || {};
+        await P.prepare(a.provider, a.model);
+        const frage = async (messages, schema) => (await P.chat(a.provider, { model: a.model, messages, schema, options: Object.assign({}, rt.options, { temperature: 0 }),
+            keepAlive: rt.keepAlive, signal: ac.signal, timeoutMs: 180000, onDelta: () => { } })).text;
+        for (let i = 0; i < offen.length; i += GRUPPE) {
+            sag(t('sfLaeuft', { a: Math.floor(i / GRUPPE) + 1, b: Math.ceil(offen.length / GRUPPE) }));
+            const gruppe = offen.slice(i, i + GRUPPE);
+            const zeilen = gruppe.map((x) => ({ wer: rollenName(stand.rollen.find((r) => r.id === x.rolle) || { id: x.rolle, name: x.rolle }), text: x.text }));
+            (await vorschlaege(zeilen, frage)).forEach((signal, k) => neu.push({ k: schluesselVon(gruppe[k].rolle, gruppe[k].orig), text: mitSignal(signal, gruppe[k].orig) }));
+        }
+    } catch (e) {
+        if (e.name !== 'AbortError') ende = e.code === 'ONLINE_BLOCKED' ? t('eOnline') : t('sfFehler') + e.message;
+    }
+    lauf = null;
+    const id = stueck.id;
+    if (neu.length) {
+        M.setzeStueck(id, (s) => { neu.forEach((x) => { s.fassung[x.k] = x.text; }); });
+        rueckgaengig = { id, schluessel: neu.map((x) => x.k) };
+        leereDateien();
+    }
+    await zeichne();
+    sag([ende, neu.length || !ende ? t('sfFertig', { n: neu.length }) : ''].filter(Boolean).join(' '));
+}
+$('vorschlagen').addEventListener('click', schlageVor);
+$('vorschlag-zurueck').addEventListener('click', () => {
+    if (!rueckgaengig) return;
+    M.setzeStueck(rueckgaengig.id, (s) => { rueckgaengig.schluessel.forEach((k) => { delete s.fassung[k]; }); });
+    rueckgaengig = null; leereDateien(); $('vorschlag-meldung').textContent = '';
+    zeichne();
+});
+
+/* ---- MP3 ---- */
+function leereDateien() {
+    dateien.forEach((u) => URL.revokeObjectURL(u));
+    dateien = [];
+    $('mp3-liste').replaceChildren();
+    $('mp3-status').textContent = '';
+}
+async function exportiere() {
+    if (lauf) return;
+    const E = M.einstellungen(), ein = M.jeStueck(stueck.id), ac = new AbortController();
+    const schluessel = new Map(stand.takes.map((x, i) => [x, jobs[i] && jobs[i].key]));
+    const gruppen = !ein.teile ? [stand.takes] : [...new Set(stand.takes.map((x) => x.szene))].map((s) => stand.takes.filter((x) => x.szene === s));
+    lauf = { ac, mp3: true, i: -1 };
+    halt(); stift = -1; leereDateien(); $('wach').textContent = ''; zeichneLauf(); zeichneTakes();
+    const frei = haltWach(() => { $('wach').textContent = t('wach'); });
+    const gesamt = stand.takes.filter((x) => x.typ === 'take').length, fertig = [];
+    let davor = 0, ende = '';
+    try {
+        for (let g = 0; g < gruppen.length; g++) {
+            const schritte = folge(gruppen[g], { wechsel: +E.pauseW, erzaehler: +E.pauseE });
+            if (!schritte.length) continue;
+            const name = dateiname(stueck.name, gruppen.length > 1 ? String(g + 1).padStart(2, '0') : '');
+            const blob = await alsMp3(schritte, { hole: (x) => L.holen(schluessel.get(x)), titel: name.slice(0, -4), kommentar: t('kiStimmen'), signal: ac.signal,
+                schritt: (a) => { $('mp3-status').textContent = t('mp3Laeuft', { a: davor + a, b: gesamt }); } });
+            davor += schritte.length;
+            fertig.push({ name, blob });
+        }
+    } catch (e) { ende = e.name === 'AbortError' ? t('mp3Ab') : t('mp3Fehler') + e.message; }
+    frei();
+    lauf = null;
+    zeichneLauf(); zeichneTakes();
+    $('mp3-status').textContent = ende;
+    if (ende) return;
+    fertig.forEach((f) => {
+        const url = URL.createObjectURL(f.blob);
+        dateien.push(url);
+        $('mp3-liste').append(el('audio', { controls: true, src: url, preload: 'metadata' }),
+            el('a', { className: 'pill acc', href: url, download: f.name, textContent: t('mp3Datei', { n: f.name, mb: (f.blob.size / 1e6).toLocaleString(H.lang, { maximumFractionDigits: 1 }) }) }));
+    });
+}
+$('mp3').addEventListener('click', exportiere);
+$('mp3-abbruch').addEventListener('click', () => { if (lauf) lauf.ac.abort(); });
+
 document.querySelector('main').addEventListener('click', (ev) => {
     const b = ev.target.closest('button');
     if (!b) return;
@@ -245,7 +394,8 @@ document.querySelector('main').addEventListener('click', (ev) => {
     else if (b.id === 'abbruch') { if (lauf) { lauf.ac.abort(); $('frage-nein').click(); } }
     else if (b.dataset.tat) {
         const i = +b.dataset.nr;
-        if (b.dataset.tat === 'neu') erzeugeListe([i], false);
+        if (b.dataset.tat === 'stift') { stift = stift === i ? -1 : i; zeichneTakes(); }
+        else if (b.dataset.tat === 'neu') erzeugeListe([i], false);
         else if (ton && ton.i === i) { halt(); zeichneTakes(); }
         else if (da.has(jobs[i].key)) spiele(i);
         else erzeugeListe([i], false);
@@ -256,6 +406,8 @@ document.querySelector('main').addEventListener('change', (ev) => {
     const e = ev.target;
     if (e.id === 'stueck') M.setze((x) => { x.stueck = e.value; });
     else if (e.id === 'referenz') M.setze((x) => { x.referenz = e.value; });
+    else if (e.id === 'pauseW' || e.id === 'pauseE') M.setze((x) => { x[e.id] = +e.value; });
+    else if (e.id === 'ansage' || e.id === 'teile') M.setzeStueck(stueck.id, (s) => { s[e.id] = e.checked; });
     else if (e.id === 'alle') M.setzeStueck(stueck.id, (s) => { s.umfang = e.checked ? null : []; });
     else if (e.dataset.szene) M.setzeStueck(stueck.id, (s) => {
         const an = [...$('szenen').querySelectorAll('input:checked')].map((i) => i.dataset.szene);
@@ -265,6 +417,7 @@ document.querySelector('main').addEventListener('change', (ev) => {
     else if (e.id === 'klammern') M.setzeStueck(stueck.id, (s) => { s.klammern = e.checked; });
     else if (e.dataset.rolle) M.setzeStueck(stueck.id, (s) => { s.rollen[e.dataset.rolle] = Object.assign({}, s.rollen[e.dataset.rolle], { [e.dataset.feld]: e.value }); });
     else return;
+    stift = -1; rueckgaengig = null; leereDateien();
     zeichne();
 });
 $('takes-auf').addEventListener('toggle', () => { if (stand) zeichneTakes(); });
