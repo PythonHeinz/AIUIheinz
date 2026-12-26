@@ -2,7 +2,7 @@
 Echte Dateiauswahl des Handys, Hintergrund und Rückkehr, Speicherdruck gibt es nur am Gerät."""
 import io, json, os, shutil, subprocess, sys, unittest, zipfile
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from helpers import Server
+from helpers import Server, own_voice
 from playwright.sync_api import sync_playwright
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -759,6 +759,34 @@ class DocHeinzUiTests(DocHeinzBase):
         p.wait_for_selector("#r-tts", state="hidden")
         self.assertEqual(p.errors, [])
         self.assertEqual(p.external, [])
+
+    def test_read_aloud_uses_the_own_default_voice_in_blocks(self):
+        p = self.open(lang="de")
+        p.add_init_script(self.FAKE_TTS)
+        p.reload(); p.wait_for_selector("html[data-dh=ready]")
+        self.start_book(p, "a.md", "text/markdown", "# Kapitel A\n\nDr. Müller kam an. Er ging nach Hause!\n\nZweiter Absatz ohne Punkt\n\n# Kapitel B\n\nNoch ein Satz im zweiten Kapitel.".encode())
+        sent, asked = own_voice(p), []
+        p.on("dialog", lambda d: (asked.append(d.message), d.accept()))
+        self.tap(p, "top"); p.click("#r-set-b"); p.click("#r-set [data-tts]")
+        p.wait_for_selector("#tts-ai:not([hidden])")
+        p.wait_for_selector("#r-tts", state="hidden", timeout=15000)
+        self.assertEqual(len(sent), 2)                                  # je Kapitel ein Abschnitt statt Satz für Satz
+        self.assertIn("Er ging nach Hause!", sent[0])
+        self.assertEqual(len(asked), 1)
+        self.assertEqual(p.evaluate("() => window.__said"), [])         # keine Gerätestimme
+        # hier eine Gerätestimme wählen: sie gilt, die eigene bleibt wählbar
+        p.evaluate("() => { window.__speed = 3000; }")
+        sent.clear()
+        self.tap(p, "top"); p.click("#r-set-b"); p.click("#r-set [data-tts]")
+        p.wait_for_selector("#r-tts:not([hidden])")
+        p.click("#tts-play")
+        p.wait_for_selector("#tts-voice option[value^='own:']", state="attached")
+        p.select_option("#tts-voice", "off")
+        p.click("#tts-play")
+        p.wait_for_function("() => window.__said.length >= 1", timeout=8000)
+        p.click("#tts-stop")
+        self.assertEqual(p.errors, [])
+        p.external.clear()
 
     def test_read_aloud_turns_the_pages_along_and_manual_turn_continues_there(self):
         p = self.open(lang="en")

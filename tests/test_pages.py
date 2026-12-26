@@ -6,7 +6,7 @@ Real models only run on the phone; here Ollama is answered by page.route().
 """
 import glob, json, os, sys, unittest
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from helpers import Server, ROOT, glocke_leer, glocke_text, glocke_wait
+from helpers import Server, ROOT, glocke_leer, glocke_text, glocke_wait, own_voice
 import re
 from playwright.sync_api import sync_playwright
 
@@ -3432,6 +3432,21 @@ class PageTest(unittest.TestCase):
         self.assertEqual(len(page.evaluate("HeinzStore.get('heinz_chats', null)")), 1)
         page.mouse.click(400, 300)   # scrim
         self.assertFalse(page.evaluate("document.getElementById('drawer').classList.contains('open')"))
+
+    def test_read_chip_speaks_with_the_own_default_voice(self):
+        page = self.new_page()
+        page.goto(self.srv.base + "/dashboard.html")
+        self.send(page, "Hi")
+        sent, asked = own_voice(page), []
+        page.on("dialog", lambda d: (asked.append(d.message), d.accept()))
+        page.click(".msg-read")
+        page.wait_for_selector(".msg-ai")                              # als KI-Stimme gekennzeichnet
+        page.wait_for_function("!document.querySelector('.msg-ai')", timeout=10000)
+        self.assertEqual((len(sent), len(asked)), (1, 1))
+        self.assertIn("OpenRouter", asked[0])
+        self.assertIn("i-volume", page.get_attribute(".msg-read use", "href"))
+        self.assertEqual(self.errors, [])
+        self.external.clear()
 
     def test_read_aloud_button_turns_into_stop_reading(self):
         page = self.new_page()

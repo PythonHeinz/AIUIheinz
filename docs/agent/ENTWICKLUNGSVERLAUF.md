@@ -3058,3 +3058,6 @@ Auf Freigabe (09:35): Adapter OpenRouter `lib/shared/tts.js`, `P.speak` spricht 
 
 ## 26.12.2026 AIUIheinz-Sprache, Hörprobe nachgebessert
 Vom Handy (10:04): nur zwei von drei Beispielen. Ursache: zweiter Start bei offenem Kostenhinweis, der alte Lauf löschte die erste Zeile des neuen (im Test nachgestellt, behoben). Außerdem Kostenhinweis direkt am auslösenden Knopf, Status „wartet auf Bestätigung“, Abbruch nach 90 s (`TIMEOUT`), „Anhören“ je Zeile. Handbuch C53 1.4. Am Handy belegt: HeyGen Voice 1 und Seed Audio 1.0 liefern mit dem Schlüssel Ergebnisse.
+
+## 26.12.2026 AIUIheinz-Sprache, eigene Stimme im Dashboard und in docHeinz
+Wunsch vom Handy (10:09). Der Vorlese-Knopf im Heinz Dashboard und das Vorlesen in docHeinz sprechen mit der eigenen Standardstimme (KI-Stimme, Kostenhinweis je Sitzung); ohne eigene Standardstimme unverändert. `P.speak` teilt lange Texte und holt vorab, neu `P.prepareSpeech`. Heinz Chat unverändert (kein Vorlese-Knopf vorhanden, Beschluss 7). Nur simuliert getestet.

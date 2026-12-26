@@ -3,7 +3,7 @@ id: C53
 typ: aufgabe
 titel_de: Stimmen: Standardstimme, eigene Stimme aufnehmen und als KI-Stimme nutzen
 titel_en: Voices: default voice, record your own and use it as AI voice
-stand: 2026-12-26 (Version 1.4)
+stand: 2026-12-26 (Version 1.5)
 status: beta
 pfad: Hub › Einrichten › Stimmen
 voraussetzungen: [A3]
@@ -18,7 +18,7 @@ Du legst fest, mit welcher Stimme die Heinz UI spricht, und hörst sie an einem 
 
 ## Wozu / wann
 
-Wenn die automatisch gewählte Stimme nicht gefällt oder zu schnell spricht. Eine eigene Stimme kann jeden Text als KI-Stimme sprechen; dafür braucht es das Netz und kostet meist etwas. docHeinz hat beim Vorlesen derzeit noch seine eigene Stimmenwahl.
+Wenn die automatisch gewählte Stimme nicht gefällt oder zu schnell spricht. Eine eigene Stimme kann jeden Text als KI-Stimme sprechen; dafür braucht es das Netz und kostet meist etwas. Ist deine eigene Stimme die Standardstimme, sprechen auch der Vorlese-Knopf im Dashboard und das Vorlesen in docHeinz mit ihr.
 
 ## Voraussetzungen
 
@@ -47,7 +47,15 @@ Nimm nur deine eigene Stimme auf oder die einer Person, die zugestimmt hat. Die 
 2. Beim ersten Mal je Sitzung erscheint der Kostenhinweis mit Schätzung. Tippe „Senden“.
 3. Während der Wiedergabe steht „KI-Stimme“ unter den Knöpfen. Derselbe Text kommt beim nächsten Mal aus dem Speicher: ohne Netz und ohne neue Kosten.
 
-Bei jeder neuen Anfrage gehen deine Aufnahme und der Text an OpenRouter und den Anbieter des Modells. Wie diese die Aufnahme behandeln, ist nicht geprüft. Ohne „Online erlauben“ oder ohne Schlüssel spricht stattdessen eine Browser-Stimme. Je Anfrage sind 2000 Zeichen möglich, je Tag standardmäßig 20.000 (einstellbar).
+Bei jeder neuen Anfrage gehen deine Aufnahme und der Text an OpenRouter und den Anbieter des Modells. Wie diese die Aufnahme behandeln, ist nicht geprüft. Ohne „Online erlauben“ oder ohne Schlüssel spricht stattdessen eine Browser-Stimme. Lange Texte werden satzweise in Abschnitte geteilt und nacheinander gesprochen. Je Tag sind standardmäßig 20.000 Zeichen möglich (einstellbar), etwa 20 Minuten Sprache.
+
+### Im Dashboard und in docHeinz
+
+1. Wähle hier unter „Standardstimme“ deine eigene Stimme.
+2. **Dashboard:** Tippe unter der letzten Antwort auf den Vorlese-Knopf (der letzte). Beim ersten Mal je Sitzung fragt die App, ob gesendet werden darf. Daneben steht „KI-Stimme“, derselbe Knopf hält an.
+3. **docHeinz:** Im Buch die Leseeinstellungen öffnen und „Vorlesen“ antippen. Die Leiste zeigt „KI-Stimme“. Willst du für Bücher lieber eine Gerätestimme, halte an und wähle sie in der Stimmenliste; die Wahl gilt nur für docHeinz.
+
+In docHeinz geht der Buchtext Abschnitt für Abschnitt an OpenRouter und kostet Geld: je nach Modell grob 0,15 USD für 10.000 Zeichen (rund 10 Minuten), ein ganzes Buch also mehrere Dollar. Springen mit „Voriger“ oder „Nächster Satz“ erzeugt neue Abschnitte und damit neue Kosten. Im Chat gibt es keinen Vorlese-Knopf.
 
 ### Hörprobe
 

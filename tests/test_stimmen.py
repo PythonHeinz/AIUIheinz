@@ -1,7 +1,7 @@
 """Seite „Stimmen“ und HeinzProviders.speak (Browser-Adapter) mit nachgebauter speechSynthesis. Echte Stimmen gibt es nur am Gerät."""
 import json, os, sys, unittest
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from helpers import Server
+from helpers import Server, own_voice
 from playwright.sync_api import sync_playwright
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -204,6 +204,20 @@ class StimmenTests(unittest.TestCase):
         rest = [u for u in self.outside if not u.startswith(("https://openrouter.ai/", "blob:"))]
         self.assertEqual(rest, [])
         self.outside.clear()                                      # hier ist „Online erlauben“ an; nur OpenRouter wurde angesprochen
+
+    def test_long_text_with_own_voice_goes_in_parts_and_can_be_stopped(self):
+        sent = own_voice(self.page)
+        self.page.reload()
+        r = self.page.evaluate("""async () => { const P = window.HeinzProviders; P.confirmSpeechCost();
+          const text = Array.from({ length: 90 }, (v, i) => 'Satz ' + i + ' mit einigen Wörtern darin und mehr. ').join('');
+          const a = await P.speak(null, text, { lang: 'de' });
+          const p = P.speak(null, text + 'Noch einer.', { lang: 'de', onAudio: () => P.stopSpeaking() });
+          return [a.stopped, (await p).stopped]; }""")
+        self.assertEqual(r, [False, True])
+        self.assertEqual(len(sent[:3]), 3)                        # rund 3900 Zeichen: drei Abschnitte
+        self.assertTrue(all(len(x) <= 1500 for x in sent))
+        self.page.wait_for_timeout(300)
+        self.outside.clear()
 
     def test_listening_test_restarted_while_the_cost_notice_is_open(self):
         """Gemeldet am 26.12.: zweites „Hörprobe starten“ bei offenem Kostenhinweis ließ die erste Zeile verschwinden. Dazu Zeitlimit und erneutes Anhören."""

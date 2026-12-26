@@ -5,9 +5,10 @@
  *   supported(), startReading(), stopReading(), isReading() */
 import { $, HeinzStore } from './base.js';
 import { splitSentences, pickVoice, RATES } from '../mod/vorlesen.js';
+import { HeinzProviders as PV } from '../../../lib/providers.js';
 
 const KEY = 'heinz_docheinz_tts';
-const R = { env: null, on: false, paused: false, text: '', segs: [], sents: [], idx: 0, run: 0, wired: false, voices: [] };
+const R = { env: null, on: false, paused: false, text: '', segs: [], sents: [], idx: 0, run: 0, wired: false, voices: [], ownOff: false };
 export const supported = () => !!(window.speechSynthesis && window.SpeechSynthesisUtterance);
 export const isReading = () => R.on;
 const pref = () => { const p = HeinzStore.get(KEY, null); return p && typeof p === 'object' ? p : {}; };
@@ -52,6 +53,33 @@ function firstOnPage() {
 const pageOfSentence = (i) => { const r = R.sents[i] && rangeOf(R.sents[i]); if (!r) return -1; const { step } = R.env.pageInfo(); return Math.floor((rectLeft(r) - R.env.body().getBoundingClientRect().left + 1) / step); };
 
 // ---------- Sprechen ----------
+/* Eigene Stimme (Seite „Stimmen“): pref().own = 'own:<id>' hier gewählt, '' = hier eine Gerätestimme gewählt, undefined = der Standardstimme folgen. */
+const ownId = () => { const p = pref(), id = p.own !== undefined ? p.own : PV.defaultVoice(); return !R.ownOff && String(id).startsWith('own:') ? id : ''; };
+const BLOCK_ZEICHEN = 300;                                      // Sätze zu Abschnitten bündeln: weniger Pausen, die Seite blättert trotzdem mit
+function blockAb(i) {
+    const first = R.sents[i]; let n = i, last = first;
+    while (R.sents[n + 1] && R.sents[n + 1].start + R.sents[n + 1].len - first.start <= BLOCK_ZEICHEN) last = R.sents[++n];
+    return { bis: n, start: first.start, len: last.start + last.len - first.start };
+}
+const textVon = (b) => R.text.slice(b.start, b.start + b.len).trim();
+async function sayOwn(id, str, my) {
+    const opts = { lang: lang(), rate: +pref().rate || 1 };
+    const sprich = () => PV.speak(id, str, opts);
+    try {
+        try { await sprich(); }
+        catch (e) {
+            if (e.code !== 'CONFIRM_NEEDED') throw e;
+            const je = e.usd === null ? '?' : ((e.usd / e.chars) * 10000).toFixed(2) + ' $';
+            if (my !== R.run) return true;
+            if (!window.confirm(t('tts_ownAsk', { usd: je }))) return false;
+            PV.confirmSpeechCost(); if (my === R.run) await sprich();
+        }
+        return true;
+    } catch (e) {
+        if (my === R.run) window.alert(t('tts_ownFail', { why: e.message || e.code }));
+        return false;
+    }
+}
 function voiceFor() { return pickVoice(R.voices, lang(), pref().voice); }
 function say(str) {
     return new Promise((ok) => {
@@ -74,12 +102,20 @@ async function loop(from) {
             build(); R.idx = 0;
             continue;
         }
-        const r = rangeOf(sn);
+        const id = ownId(), block = id ? blockAb(R.idx) : null;
+        const r = rangeOf(block || sn);
         if (r) R.env.follow(r);
-        const str = R.text.slice(sn.start, sn.start + sn.len);
-        if (/[\p{L}\p{N}]/u.test(str)) await say(str);
+        const str = block ? textVon(block) : R.text.slice(sn.start, sn.start + sn.len);
+        $('tts-ai').hidden = !id;
+        if (/[\p{L}\p{N}]/u.test(str)) {
+            if (!id) await say(str);
+            else {
+                if (R.sents[block.bis + 1]) setTimeout(() => { if (my === R.run && PV.speechCostConfirmed()) PV.prepareSpeech(id, textVon(blockAb(block.bis + 1)), { lang: lang() }); }, 50);
+                if (!(await sayOwn(id, str, my))) { if (my === R.run) { R.ownOff = true; continue; } return; }   // weiter mit der Gerätestimme
+            }
+        }
         if (my !== R.run) return;
-        R.idx++;
+        R.idx = block ? block.bis + 1 : R.idx + 1;
     }
 }
 
@@ -104,6 +140,13 @@ function fillBar() {
     list.forEach(v => vs.appendChild(Object.assign(document.createElement('option'), { value: v.voiceURI, textContent: v.name + (v.localService ? ' · ' + t('tts_offline') : '') })));
     const cur = voiceFor(); if (cur) vs.value = cur.voiceURI;
     vs.hidden = list.length < 1;
+    PV.voices().then((all) => {                                  // eigene Stimmen nachtragen
+        const own = all.filter((v) => v.own && v.service === 'openrouter');
+        if (!own.length || vs.querySelector('option[value^="own:"]')) return;
+        own.forEach((v) => vs.prepend(Object.assign(document.createElement('option'), { value: v.id, textContent: v.name + ' · ' + t('tts_ai') })));
+        const id = ownId(); if (id) vs.value = id;
+        vs.hidden = false;
+    }).catch(() => { /* ohne eigene Stimmen */ });
 }
 function loadVoices() { try { R.voices = speechSynthesis.getVoices() || []; } catch { R.voices = []; } }
 function wire() {
@@ -113,12 +156,12 @@ function wire() {
     $('tts-next').addEventListener('click', () => { if (R.on) restart(R.idx + 1); });
     $('tts-play').addEventListener('click', () => {
         if (!R.on) return;
-        if (!R.paused) { R.run++; try { speechSynthesis.cancel(); } catch { /* weiter */ } R.paused = true; fillBar(); bar(); return; }
+        if (!R.paused) { R.run++; PV.stopSpeaking(); try { speechSynthesis.cancel(); } catch { /* weiter */ } R.paused = true; fillBar(); bar(); return; }
         restart(pageOfSentence(R.idx) === R.env.pageInfo().page ? R.idx : firstOnPage());
     });
     $('tts-stop').addEventListener('click', stopReading);
     $('tts-rate').addEventListener('change', (e) => { savePref({ rate: +e.target.value }); if (R.on && !R.paused) restart(R.idx); });
-    $('tts-voice').addEventListener('change', (e) => { savePref({ voice: e.target.value }); });
+    $('tts-voice').addEventListener('change', (e) => { const v = e.target.value; R.ownOff = false; savePref(v.startsWith('own:') ? { own: v } : { own: '', voice: v }); });
     try { speechSynthesis.addEventListener('voiceschanged', () => { loadVoices(); if (R.on) fillBar(); }); } catch { /* ohne Ereignis */ }
 }
 export function initVorlesen(env) { R.env = env; wire(); }
@@ -126,6 +169,7 @@ export function startReading() {
     if (!supported() || !R.env || !R.env.isOpen()) return;
     R.env.ready();
     loadVoices(); fillBar();
+    R.ownOff = false;
     build();
     if (!R.sents.length) return;
     loop(firstOnPage());
@@ -139,6 +183,7 @@ export function afterTurn(newText) {              // von Hand geblättert: ab de
 }
 export function stopReading() {
     R.run++;
+    if (R.on) PV.stopSpeaking();
     try { if (supported()) speechSynthesis.cancel(); } catch { /* weiter */ }
     R.on = false; R.paused = false;
     try { if (window.CSS && CSS.highlights) CSS.highlights.delete('dh-read'); } catch { /* ohne Hervorhebung */ }

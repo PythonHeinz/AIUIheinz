@@ -109,13 +109,13 @@ Von einem Skript erzeugt (`python3 tests/modulegraph.py --write`), nicht von Han
 | 9 | `speedtest.js` | `base`, `clipboard`, `config`, `i18n`, `persist`, `settings`, `state` |
 | 10 | `bild.js` | `base`, `caps`, `engine`, `i18n`, `meldungen`, `menu`, `persist`, `state` |
 | 10 | `quick.js` | `base`, `caps`, `engine`, `menu`, `state` |
-| 10 | `speech.js` | `caps`, `engine`, `i18n`, `state` |
+| 10 | `speech.js` | `base`, `caps`, `engine`, `i18n`, `state` |
 | 11 | `configs.js` | `base`, `bild`, `build`, `hooks`, `i18n`, `meldungen`, `params`, `persist`, `settings`, `sliders`, `state` |
 | 11 | `messages.js` | `base`, `caps`, `clipboard`, `i18n`, `menu`, `pixelbar`, `speech`, `state` |
 | 12 | `conversations.js` | `base`, `caps`, `clipboard`, `config`, `hooks`, `i18n`, `menu`, `messages`, `params`, `persist`, `state` |
 | 13 | `preload.js` | `base`, `build`, `caps`, `config`, `conversations`, `engine`, `hooks`, `i18n`, `menu`, `params`, `persist`, `settings`, `speech`, `state`, `status` |
 | 14 | `entwurf.js` | `base`, `caps`, `hooks`, `meldungen`, `messages`, `params`, `persist`, `preload`, `sliders`, `state` |
-| 14 | `send.js` | `base`, `build`, `caps`, `i18n`, `meldungen`, `messages`, `persist`, `pixelbar`, `preload`, `protocol`, `requestjson`, `state`, `status`, `wissen` |
+| 14 | `send.js` | `base`, `build`, `caps`, `i18n`, `meldungen`, `messages`, `persist`, `pixelbar`, `preload`, `protocol`, `requestjson`, `speech`, `state`, `status`, `wissen` |
 | 15 | `series.js` | `base`, `caps`, `clipboard`, `i18n`, `preload`, `protocol`, `requestjson`, `send`, `state` |
 | 16 | `actions.js` | `base`, `caps`, `config`, `configs`, `conversations`, `engine`, `menu`, `messages`, `params`, `persist`, `preload`, `protocol`, `quick`, `send`, `series`, `settings`, `speech`, `speedtest`, `state`, `update` |
 | 16 | `init.js` | `base`, `bild`, `caps`, `config`, `configs`, `conversations`, `engine`, `entwurf`, `hooks`, `i18n`, `meldungen`, `menu`, `messages`, `params`, `persist`, `preload`, `quick`, `requestjson`, `send`, `series`, `settings`, `sliders`, `speedtest`, `state`, `status`, `update`, `wissen` |
