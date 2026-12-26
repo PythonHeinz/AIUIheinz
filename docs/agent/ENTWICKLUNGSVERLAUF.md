@@ -3077,3 +3077,6 @@ Nachtrag 11:26: Gespeicherte Stimmen lassen sich bearbeiten (Aufnahmen ergänzen
 
 ## 26.12.2026 AIUIheinz-Sprache, docHeinz und gelöschte Stimme
 Handytest 11:49: „This voice is not on this device“. docHeinz merkt sich die im Leser gewählte Stimme (`heinz_docheinz_tts.own`); wurde sie gelöscht, blieb der alte Verweis. Jetzt wird vor dem Vorlesen geprüft, der Verweis verworfen und die Standardstimme genommen. Ursache aus Code und Meldung geschlossen, am Gerät noch nicht bestätigt.
+
+## 26.12.2026 AIUIheinz-Sprache, Dialekt am Handy bestätigt
+Rückmeldung 12:02: Mit der Aufnahme einer Dialekt-Muttersprachlerin klingt die KI-Stimme auch bei vorgelesenen Texten bayrisch/allgäuerisch (rollendes r). Der Akzent kommt also aus der Aufnahme. Verwendetes Modell nicht genannt.
