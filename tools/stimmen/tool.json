@@ -2,8 +2,8 @@
   "id": "stimmen",
   "name": { "en": "Voices", "de": "Stimmen" },
   "desc": {
-    "en": "Speech output: choose the default voice and try it. Your own voices stay on this device.",
-    "de": "Sprachausgabe: Standardstimme wählen und ausprobieren. Eigene Stimmen bleiben auf diesem Gerät."
+    "en": "Speech output: choose the default voice and try it. Record your own voice; it can speak as an AI voice via OpenRouter (online).",
+    "de": "Sprachausgabe: Standardstimme wählen und ausprobieren. Eigene Stimme aufnehmen; sie spricht als KI-Stimme über OpenRouter (online)."
   },
   "icon": "•",
   "entry": "tools/stimmen/index.html",

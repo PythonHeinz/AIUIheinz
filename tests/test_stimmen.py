@@ -121,6 +121,91 @@ class StimmenTests(unittest.TestCase):
                   T.pruefe(x).warnungen, T.pruefe(new Float32Array(T.RATE * 3)).warnungen, T.pruefe(x.map(() => 0.02)).warnungen.includes('rauschen')]; }""")
         self.assertEqual(r, [24000, 1, 16, 44 + 576000, 288000, [], ["kurz", "leise", "rauschen"], True])
 
+    def test_own_voice_through_openrouter_is_simulated(self):
+        """Simulierter OpenRouter: Mauer, Kostenhinweis, Referenz in der Anfrage, Zwischenspeicher, Tagesgrenze, Hörprobe."""
+        sent = []
+        wav = self.page.evaluate("""async () => { const T = await import('/tools/stimmen/ton.js');
+          const S = (await import('/lib/shared/stimmen.js')).HeinzStimmen;
+          const x = new Float32Array(T.RATE * 12).map((v, i) => 0.3 * Math.sin(i / 8));
+          await S.legen({ name: 'me', sprache: 'de-DE', dienst: 'openrouter', clips: [{ blob: T.wav(x), vorlage: 'Vorlage eins', sekunden: 12 }, { blob: T.wav(x), vorlage: 'Vorlage zwei', sekunden: 12 }],
+            zustimmung: { eigene: true, bestaetigt: true, datum: '2026-12-26' } });
+          return Array.from(new Uint8Array(await T.wav(x.slice(0, 2400)).arrayBuffer())); }""")
+
+        def route(r):
+            if r.request.url.endswith("/endpoints"):
+                can = "no-clone" not in r.request.url and "s2.1-pro-free" not in r.request.url
+                return r.fulfill(json={"data": {"endpoints": [{"supports_voice_cloning": can}]}}, headers={"Access-Control-Allow-Origin": "*"})
+            if r.request.method == "OPTIONS":
+                return r.fulfill(status=204, headers={"Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "*"})
+            body = r.request.post_data_json
+            sent.append(body)
+            data = bytes(2400) if body["response_format"] == "pcm" else bytes(wav)
+            r.fulfill(body=data, content_type="audio/pcm" if body["response_format"] == "pcm" else "audio/wav", headers={"Access-Control-Allow-Origin": "*"})
+
+        self.page.route("https://openrouter.ai/**", route)
+        self.page.reload()
+        self.page.check("#voices input[value^='own:']")
+        self.page.click("#say")                                   # „Online erlauben“ aus: Browser-Stimme als Rückfall, nichts geht hinaus
+        self.page.wait_for_function("document.getElementById('msg').textContent.includes('Browser-Stimme benutzt')")
+        self.assertEqual(sent, [])
+        self.page.evaluate("() => { localStorage.setItem('heinz_online', 'true'); localStorage.setItem('heinz_keys', JSON.stringify({openrouter: 'test-key'})); }")
+        self.page.click("#say")
+        self.page.wait_for_selector("#k-cost", state="visible")
+        self.assertEqual(sent, [])
+        self.page.click("#k-send")
+        self.page.wait_for_function("document.getElementById('msg').textContent === 'KI-Stimme'")
+        self.assertEqual(len(sent), 1)
+        ref = sent[0]["input_references"]
+        self.assertEqual([p["type"] for p in ref], ["input_audio", "text"])
+        self.assertTrue(ref[0]["input_audio"]["data"].startswith("data:audio/wav;base64,UklGR"))
+        self.assertEqual((sent[0]["model"], sent[0]["response_format"], ref[1]["text"], "voice" in sent[0], "provider" in sent[0]),
+                         ("fish-audio/s2.1-pro", "mp3", "Vorlage eins", False, False))
+        self.page.wait_for_timeout(400)
+        self.page.click("#say")                                   # zweites Mal aus dem Speicher
+        self.page.wait_for_timeout(600)
+        self.assertEqual(len(sent), 1)
+        n = len(self.page.input_value("#text"))
+        self.assertIn(str(n), self.page.inner_text("#k-used"))
+        # Hörprobe: drei Modelle, eines davon schon gespeichert, eines ohne Klonfähigkeit
+        for box in self.page.locator("#k-models input").all():
+            box.uncheck()
+        for m in ("fish-audio/s2.1-pro", "fish-audio/s2.1-pro-free:free", "heygen/heygen-voice-1"):
+            self.page.check(f"#k-models input[value='{m}']")
+        self.page.click("#k-run")
+        self.page.wait_for_function("document.querySelectorAll('#k-rows .st-voice').length === 3 && document.getElementById('k-rows').textContent.split('fertig').length === 3", timeout=20000)
+        rows = self.page.inner_text("#k-rows")
+        self.assertIn("aus dem Speicher", rows)
+        self.assertIn("keine Stimme nachbilden", rows)
+        self.assertEqual([b["model"] for b in sent], ["fish-audio/s2.1-pro", "heygen/heygen-voice-1"])
+        self.assertEqual(sent[1]["response_format"], "pcm")
+        self.page.locator("#k-rows .k-use:not([disabled])").first.click()
+        self.assertEqual(self.page.input_value("#k-model"), "heygen/heygen-voice-1")
+        # alle Aufnahmen als ein Clip, ohne Text
+        for m in ("fish-audio/s2.1-pro-free:free", "heygen/heygen-voice-1"):
+            self.page.uncheck(f"#k-models input[value='{m}']")
+        self.page.select_option("#k-len", "120")
+        self.page.click("#k-run")
+        self.page.wait_for_function("document.getElementById('k-rows').textContent.includes('fertig')", timeout=20000)
+        self.assertEqual([p["type"] for p in sent[-1]["input_references"]], ["input_audio"])
+        self.assertGreater(len(sent[-1]["input_references"][0]["input_audio"]["data"]), 1_400_000)
+        # Tagesgrenze
+        self.page.fill("#k-limit", "10")
+        self.page.locator("#k-limit").dispatch_event("change")
+        self.page.fill("#text", "Ein ganz neuer Satz.")
+        count = len(sent)
+        self.page.click("#k-run")
+        self.page.wait_for_function("document.getElementById('k-rows').textContent.includes('Tagesgrenze')")
+        self.assertEqual(len(sent), count)
+        self.page.screenshot(path="/tmp/stimmen-ki.png", full_page=True)
+        self.page.locator("#own .st-del").first.click(); self.page.locator("#own .st-del").first.click()
+        self.page.wait_for_function("!document.querySelector('#own .st-voice')")
+        self.assertEqual(self.page.evaluate("""() => new Promise((ok) => { const r = indexedDB.open('heinz_tts'); r.onsuccess = () => {
+          const q = r.result.transaction('audio').objectStore('audio').count(); q.onsuccess = () => ok(q.result); }; })"""), 0)
+        rest = [u for u in self.outside if not u.startswith(("https://openrouter.ai/", "blob:"))]
+        self.assertEqual(rest, [])
+        self.outside.clear()                                      # hier ist „Online erlauben“ an; nur OpenRouter wurde angesprochen
+
+
 
 class AufnahmeTests(unittest.TestCase):
     """Echter MediaRecorder mit dem nachgebauten Mikrofon von Chromium; das Handy-Mikrofon prüft nur der Entwickler."""

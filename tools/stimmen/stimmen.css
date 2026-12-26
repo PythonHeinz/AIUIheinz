@@ -18,3 +18,7 @@
 .st-line meter { flex: 1; min-width: 0; height: 14px; }
 .st-line output { min-width: 4.5em; font-size: .8rem; color: var(--sub); }
 #wizard .st-list { margin-bottom: 8px; }
+.st-cost { margin: 8px 0; padding: 12px; border: 1px solid var(--acc); border-radius: 12px; background: var(--card); }
+.st-cost p { margin: 6px 0; font-size: .9rem; line-height: 1.5; }
+.st-grow small { display: block; color: var(--sub); }
+#k-limit { width: 7.5em; }

@@ -247,6 +247,7 @@ Erkenntnisse aus Handytests mit FLUX Klein und MOSS (WaveSpeed), eingebaut in `r
 
 ## Sprachausgabe und Stimmen
 
+- KI-Stimme (`lib/shared/tts.js`): `P.speak` mit eigener Stimme wirft vor dem ersten Senden je Sitzung `CONFIRM_NEEDED`; jeder Verbraucher muss den Kostenhinweis zeigen, `P.confirmSpeechCost()` rufen und die Ausgabe als „KI-Stimme“ kennzeichnen (`result.ai`). `el.play()` erst nach Netzwartezeit kann der Browser ohne Fingertipp ablehnen (am Gerät prüfen). Zwischenspeicher `heinz_tts` ist nie in der Sicherung.
 - Aufnahme (`tools/stimmen/aufnahme.js`, `ton.js`): Der `MediaRecorder` liefert webm/opus; gespeichert wird nur das umgerechnete WAV (24 kHz mono 16 Bit, über `OfflineAudioContext`). Die Browser-Filter (Echo, Rauschen, Pegelautomatik) sind aus, weil sie die Stimme verfärben; per Haken zuschaltbar. Die Rauschschätzung nimmt die stillsten 2 % als Ruhe und braucht deshalb die Sekunde Stille am Anfang; Schwellen nicht am Gerät abgestimmt. Playwright: echtes Mikrofon-Ersatzgerät mit `--use-fake-device-for-media-stream` und `permissions=['microphone']`. (seit 25.12.2026, Strang AIUIheinz-Sprache)
 - Verbraucher rufen nur `HeinzProviders.speak(voiceId, text, opts)` und `.voices()` auf. Ohne `voiceId` gilt die Standardstimme (`heinz_stimmen_standard`); passt ihre Sprache nicht zu `opts.lang`, wird automatisch gewählt.
 - **Mauer:** Browser-Stimmen mit `localService: false` sind Netzstimmen und ohne „Online erlauben“ gesperrt. Meldet der Browser keine Stimmen, spricht er mit seiner Vorgabe (ob die lokal ist, ist am Gerät offen).

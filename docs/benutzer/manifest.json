@@ -760,10 +760,10 @@
    "werkzeug": "stimmen",
    "file": "C53-stimmen-sprachausgabe.md",
    "typ": "aufgabe",
-   "titel_de": "Stimmen: Standardstimme wählen und eigene Stimme aufnehmen",
-   "titel_en": "Voices: choose the default voice and record your own",
+   "titel_de": "Stimmen: Standardstimme, eigene Stimme aufnehmen und als KI-Stimme nutzen",
+   "titel_en": "Voices: default voice, record your own and use it as AI voice",
    "status": "beta",
-   "stand": "2026-12-26 (Version 1.2)",
+   "stand": "2026-12-26 (Version 1.3)",
    "pfad": "Hub › Einrichten › Stimmen"
   }
  ]

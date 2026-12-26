@@ -1,16 +1,16 @@
 ---
 id: C53
 typ: aufgabe
-titel_de: Stimmen: Standardstimme wählen und eigene Stimme aufnehmen
-titel_en: Voices: choose the default voice and record your own
-stand: 2026-12-26 (Version 1.2)
+titel_de: Stimmen: Standardstimme, eigene Stimme aufnehmen und als KI-Stimme nutzen
+titel_en: Voices: default voice, record your own and use it as AI voice
+stand: 2026-12-26 (Version 1.3)
 status: beta
 pfad: Hub › Einrichten › Stimmen
 voraussetzungen: [A3]
 tags: [werkzeug:stimmen, stimme, sprachausgabe, vorlesen]
 ---
 
-# Stimmen: Standardstimme wählen und eigene Stimme aufnehmen
+# Stimmen: Standardstimme, eigene Stimme aufnehmen und als KI-Stimme nutzen
 
 ## Ziel
 
@@ -18,11 +18,12 @@ Du legst fest, mit welcher Stimme die Heinz UI spricht, und hörst sie an einem 
 
 ## Wozu / wann
 
-Wenn die automatisch gewählte Stimme nicht gefällt oder zu schnell spricht. Eigene Stimmen kannst du aufnehmen und anhören; mit ihnen sprechen kann die Heinz UI noch nicht, das kommt in einem späteren Schritt. docHeinz hat beim Vorlesen derzeit noch seine eigene Stimmenwahl.
+Wenn die automatisch gewählte Stimme nicht gefällt oder zu schnell spricht. Eine eigene Stimme kann jeden Text als KI-Stimme sprechen; dafür braucht es das Netz und kostet meist etwas. docHeinz hat beim Vorlesen derzeit noch seine eigene Stimmenwahl.
 
 ## Voraussetzungen
 
 - Ein Browser mit Sprachausgabe und mindestens eine installierte Stimme (Android: Einstellungen für die Text-in-Sprache-Ausgabe).
+- Für die KI-Stimme: „Online erlauben“ (Dashboard, Verbindung & Datenschutz) und ein OpenRouter-Schlüssel (Dashboard › Modelle).
 
 ## Schritte
 
@@ -40,6 +41,21 @@ Wenn die automatisch gewählte Stimme nicht gefällt oder zu schnell spricht. Ei
 
 Nimm nur deine eigene Stimme auf oder die einer Person, die zugestimmt hat. Die Aufnahmen bleiben auf dem Handy. Wird später über einen Online-Dienst mit dieser Stimme gesprochen, gehen sie bei jeder Anfrage mit. Es passen bis zu fünf Stimmen hinein. Sie sind nicht Teil der Sicherungen.
 
+### Mit der eigenen Stimme sprechen (KI-Stimme)
+
+1. Wähle unter „Standardstimme“ deine Stimme und tippe „Sprechen“.
+2. Beim ersten Mal je Sitzung erscheint der Kostenhinweis mit Schätzung. Tippe „Senden“.
+3. Während der Wiedergabe steht „KI-Stimme“ unter den Knöpfen. Derselbe Text kommt beim nächsten Mal aus dem Speicher: ohne Netz und ohne neue Kosten.
+
+Bei jeder neuen Anfrage gehen deine Aufnahme und der Text an OpenRouter und den Anbieter des Modells. Wie diese die Aufnahme behandeln, ist nicht geprüft. Ohne „Online erlauben“ oder ohne Schlüssel spricht stattdessen eine Browser-Stimme. Je Anfrage sind 2000 Zeichen möglich, je Tag standardmäßig 20.000 (einstellbar).
+
+### Hörprobe
+
+1. Schreib oben einen Testsatz.
+2. Wähle unter „Hörprobe“ die Stimme, die Modelle und die Länge der mitgeschickten Aufnahme (erste Aufnahme, erste 20 Sekunden oder alle).
+3. Tippe „Hörprobe starten“. Die Modelle sprechen nacheinander; jedes wird einzeln berechnet.
+4. Gefällt eines, tippe „Dieses Modell nehmen“.
+
 ## Woran du erkennst, dass es geklappt hat
 
 - Du hörst den Testsatz mit der gewählten Stimme und dem gewählten Tempo.
@@ -54,6 +70,8 @@ Nimm nur deine eigene Stimme auf oder die einer Person, die zugestimmt hat. Die 
 | „Kein Zugriff aufs Mikrofon“ | Erlaubnis abgelehnt | in den Website-Einstellungen des Browsers das Mikrofon erlauben |
 | „Zu kurz“ | Aufnahme unter 10 Sekunden | länger sprechen |
 | „Störgeräusche“ oder „Sehr leise“ | lauter Raum oder zu weit weg | ruhiger Raum, näher ans Mikrofon; notfalls den Rauschfilter einschalten |
+| „Dieses Modell kann keine Stimme nachbilden“ | der Anbieter bietet das Klonen nicht an | anderes Modell wählen |
+| „Gescheitert: HTTP …“ | Antwort des Dienstes, z. B. Schlüssel falsch oder Guthaben leer | Meldung lesen, Schlüssel und Guthaben bei OpenRouter prüfen; mit dem Haken „ohne Datenspeicherung“ ihn ausschalten |
 | Nichts zu hören | Medienlautstärke aus | Lautstärke prüfen |
 
 Netzstimmen des Browsers schicken den Text an ihren Anbieter. Ohne „Online erlauben“ verwendet die Heinz UI sie nicht.
@@ -75,4 +93,4 @@ A3, C18
 
 ## Stand und Status
 
-Status `beta`. Die Auswahl und Ausgabe der Browser-Stimmen hat der Entwickler am 26.12.2026 am Handy bestätigt. Auch das Aufnehmen hat er am 26.12.2026 am Handy bestätigt. Das Anhalten der Wiedergabe ist nur simuliert getestet.
+Status `beta`. Browser-Stimmen und Aufnahme hat der Entwickler am 26.12.2026 am Handy bestätigt. Die KI-Stimme und die Hörprobe sind nur simuliert getestet, nie mit einem Schlüssel; die Modellliste stammt aus der Doku vom 26.12.2026.

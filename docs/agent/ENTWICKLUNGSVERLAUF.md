@@ -3052,3 +3052,6 @@ Handytest ST1 vom Entwickler bestätigt (26.12., 00:44). Neu: `tools/stimmen/auf
 
 ## 26.12.2026 AIUIheinz-Sprache, Handytest ST2 und Korrektur
 Handytest ST2 bestätigt (09:33), Stimme „me“ aufgenommen. Gemeldet: Wiedergabe nach „Anhören“ nicht anzuhalten. Jetzt Umschalter „Anhören“/„Stopp“ (auch bei den Aufnahmen im Assistenten); „Stopp“ und „Sprechen“ oben halten die Wiedergabe ebenfalls an. Handbuch C53 Version 1.2. Nur simuliert getestet.
+
+## 26.12.2026 AIUIheinz-Sprache, Schritt 3
+Auf Freigabe (09:35): Adapter OpenRouter `lib/shared/tts.js`, `P.speak` spricht eigene Stimmen (Mauer, Kostenhinweis je Sitzung, Zwischenspeicher `heinz_tts`, Tagesgrenze 20.000 Zeichen, Rückfall auf den Browser), Hörprobe und „KI-Stimme“ auf der Seite Stimmen, `heinz_tts` nicht in der Sicherung, Handbuch C53 Version 1.3, SCHNITTSTELLEN 31.7, Handytest ST3. Nur mit simuliertem Dienst getestet.

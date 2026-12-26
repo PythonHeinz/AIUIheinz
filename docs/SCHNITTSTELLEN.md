@@ -766,3 +766,6 @@ Deutsch-Qualität je Modell, ZDR mit Klonmodell, Datennutzung der Referenzaufnah
 
 ### 31.6 Entscheidungen des Entwicklers (25.12.2026, 23:14)
 Google (Weg A) zurückgestellt, nur OpenRouter. Ablage `heinz_stimmen` ohne Sicherung, Seite „Stimmen“, einstellbare Tagesgrenze mit Start 20.000 Zeichen (kommt mit Schritt 3). Hub-Eintrag „Stimmen“ freigegeben.
+
+### 31.7 Adapter OpenRouter (26.12.2026, `lib/shared/tts.js`; nur simuliert, nie mit Schlüssel)
+`GET /api/v1/models/{id}/endpoints` → `data.endpoints[].supports_voice_cloning` (gesperrt nur bei klarem Nein). Anfrage: `{ model, input, response_format, input_references: [{type:'input_audio', input_audio:{data:'data:audio/wav;base64,…'}}, {type:'text', text}], provider?: {zdr:true} }`, ohne `voice`. `response_format` mp3, HeyGen pcm (Abtastrate für HeyGen nicht belegt: 24 kHz angenommen, `rate=` im Content-Type hätte Vorrang). Modelle mit Klonen laut Katalog vom 25./26.12.: Fish s1, s2-pro, s2.1-pro(-free), s3-pro, drama-3; HeyGen voice-1(-turbo); Seed Audio 1.0/1.5; Qwen audio-3.1-tts-next. In der App: s2.1-pro, s2.1-pro-free, s3-pro, heygen-voice-1, seed-audio-1-0. Preis für s3-pro und die übrigen aus der Modellliste; offen, ob die App-Liste später live aus dem Katalog kommen soll.
