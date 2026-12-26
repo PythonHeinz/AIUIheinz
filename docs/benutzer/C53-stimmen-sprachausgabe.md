@@ -3,7 +3,7 @@ id: C53
 typ: aufgabe
 titel_de: Stimmen: Standardstimme, eigene Stimme aufnehmen und als KI-Stimme nutzen
 titel_en: Voices: default voice, record your own and use it as AI voice
-stand: 2026-12-26 (Version 2.3)
+stand: 2026-12-26 (Version 2.4)
 status: beta
 pfad: Hub › Einrichten › Stimmen
 voraussetzungen: [A3]
@@ -36,7 +36,7 @@ Wenn die automatisch gewählte Stimme nicht gefällt oder zu schnell spricht. Ei
 
 1. Wechsle in den Tab „Meine Stimmen“, tippe „Neue Stimme aufnehmen“, gib einen Namen ein und wähle die Sprache.
 2. Such dir einen ruhigen Raum. Tippe „Aufnehmen“, erlaube das Mikrofon, sei eine Sekunde still und lies den angezeigten Text vor. Du kannst den Text im Feld ändern oder durch eigenen ersetzen, auch in Dialektschreibung; schreib ihn so, wie du ihn sprichst. Willst du frei oder im Dialekt sprechen, setz vorher den Haken „Frei sprechen“: dann geht zu dieser Aufnahme kein Vorlesetext mit. Tippe „Fertig“. Je Aufnahme 10 bis 30 Sekunden; die Laufzeit steht unter dem Knopf, die Punkte 1 bis 3 zeigen den Stand.
-3. Hör die Aufnahme an; der Knopf wird dabei zu „Stopp“ und hält die Wiedergabe an. Passt sie nicht, verwirf sie und nimm neu auf. Bis zu drei Aufnahmen sind möglich, eine reicht zum Speichern. Jede hat ihren eigenen Vorlesetext: 1 „Melodie“, 2 „Zischlaute“, 3 „Harte Laute“ (mit Zahlen). Nach jeder Aufnahme erscheint der nächste Text.
+3. Hör die Aufnahme an; der Knopf wird dabei zu „Stopp“ und hält die Wiedergabe an. Passt sie nicht, verwirf sie und nimm neu auf. Bis zu drei Aufnahmen sind möglich, eine reicht zum Speichern. Jede hat ihren eigenen Vorlesetext: 1 „Melodie“, 2 „Zischlaute“, 3 „Harte Laute“ (mit Zahlen). Nach jeder Aufnahme erscheint der nächste Text. Die Reihenfolge ist frei: Tipp eines der drei Felder an. Bei einem schon aufgenommenen Feld ersetzt „Neu aufnehmen“ die alte Aufnahme, erst wenn die neue geklappt hat.
 4. Gib an, wessen Stimme es ist, bestätige die Zustimmung und tippe „Stimme speichern“. Der Knopf ist erst nutzbar, wenn eine Aufnahme da und der Haken gesetzt ist. „Abbrechen“ führt ohne Speichern zurück zur Liste.
 5. In der Liste spielt der Lautsprecher die Aufnahme ab, der Papierkorb löscht die Stimme (zweimal tippen).
 

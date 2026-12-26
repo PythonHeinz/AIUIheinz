@@ -110,6 +110,14 @@ class StimmenTests(unittest.TestCase):
         self.assertTrue(p.is_disabled("#a-save"))                  # neue Zustimmung nötig
         p.click("#a-clips .a-del")                                 # Platz 1 wird frei: wieder der erste Text
         self.assertIn("Nebel", p.input_value("#a-text"))
+        p.locator("#a-steps button").nth(2).click()                # Felder antippen: Reihenfolge frei
+        self.assertIn("Peter packt", p.input_value("#a-text"))
+        self.assertIn("3 von 3", p.inner_text("#a-lies"))
+        p.fill("#a-text", "Mein eigener Satz.")
+        p.locator("#a-steps button").nth(1).click()
+        self.assertIn("Zwischen", p.input_value("#a-text"))
+        p.locator("#a-steps button").nth(2).click()
+        self.assertEqual(p.input_value("#a-text"), "Mein eigener Satz.")
         p.click("#a-open")                                         # Abbrechen lässt die Stimme, wie sie war
         self.assertIn("1/3 Aufnahmen", p.inner_text("#own"))
         p.click("#own .st-mehr")

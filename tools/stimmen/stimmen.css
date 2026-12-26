@@ -45,9 +45,9 @@ progress { height: 8px; accent-color: var(--acc); }
 .st-line progress { flex: 1; min-width: 0; }
 progress.st-wide { margin-top: 10px; }
 .st-steps { display: flex; gap: 6px; margin: 0 0 8px; padding: 0; list-style: none; }
-.st-steps li { flex: 1; display: grid; place-items: center; min-height: 34px; padding: 2px 4px; text-align: center; border: 1px solid var(--ol); border-radius: 10px; color: var(--sub); font-size: .78rem; }
-.st-steps li.done { background: var(--acc); border-color: var(--acc); color: var(--onacc); }
-.st-steps li.on { border-color: var(--acc); border-width: 2px; color: var(--txt); font-weight: 600; }
+.st-steps button { flex: 1; min-height: 44px; background: none; font: inherit; cursor: pointer; display: grid; place-items: center; padding: 2px 4px; text-align: center; border: 1px solid var(--ol); border-radius: 10px; color: var(--sub); font-size: .78rem; }
+.st-steps button.done { background: var(--acc); border-color: var(--acc); color: var(--onacc); }
+.st-steps button.on { border-color: var(--acc); border-width: 2px; color: var(--txt); font-weight: 600; }
 .st-rec { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 56px; margin-top: 10px; font-size: 1rem; }
 .st-rec.danger { background: var(--red); border-color: var(--red); color: #fff; }
 .st-group { margin-top: 10px; padding: 2px 10px; border: 1px solid var(--ol); border-radius: 12px; }
@@ -61,3 +61,4 @@ progress.st-wide { margin-top: 10px; }
 .st-lang { border: 1px solid var(--ol); border-radius: 12px; }
 .st-lang summary { min-height: 44px; padding: 12px; box-sizing: border-box; cursor: pointer; font-size: .9rem; }
 .st-lang .st-list { padding: 0 6px 6px; }
+.st-steps button.done.on { box-shadow: 0 0 0 3px color-mix(in srgb, var(--acc) 45%, transparent); }

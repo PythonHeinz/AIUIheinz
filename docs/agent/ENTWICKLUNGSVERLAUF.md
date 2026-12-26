@@ -3086,3 +3086,6 @@ Entwickler 12:08: 5 Stimmen sind zu wenig. Grenze auf 20 (Abweichung von Beschlu
 
 ## 26.12.2026 AIUIheinz-Sprache, Stimmenliste nach Sprache
 Wunsch 12:12: „Alle Sprachen zeigen“ ergab eine lange Liste. Jetzt Gruppen: eigene Stimmen, App-Sprache, weitere Sprachen zugeklappt. Nur simuliert.
+
+## 26.12.2026 AIUIheinz-Sprache, Aufnahmefelder antippbar
+Handytest 12:18: Reihenfolge war starr. Die drei Felder sind jetzt Knöpfe; aufgenommene lassen sich ersetzen. Nur simuliert.
