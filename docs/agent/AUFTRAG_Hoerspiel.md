@@ -8,7 +8,7 @@ Angelegt 26.12.2026 im Root-Strang, Idee und Beschlüsse des Entwicklers vom sel
 Ein Stück der Szenenwerkstatt mit **eigenen KI-Stimmen** vertonen (Erzähler und Figuren, optional Regie) und als **MP3** (mono) herunterladen, am Handy, ohne PC. Ein Stück darf beliebig lang sein, **höchstens etwa 60 Minuten**, bei Bedarf in mehreren Teilen. **Immer Hinweis auf Kosten, aber möglichst ohne Einschränkung für den Autor.**
 
 ## Beschlüsse
-1. **Eigenes Werkzeug**, kein Tab der Szenenwerkstatt. Es liest Stücke und Szenen lesend und legt nichts in deren Daten ab; eigene Daten (Besetzung, Takes, Einstellungen) unter eigenen Schlüsseln (`heinz_hoerspiel_*`, Audio in IndexedDB).
+1. **Geschrieben wird weiter nur in der Szenenwerkstatt**; das Hörspiel ist ein reiner Audio-Export. **Auswahl:** eine einzelne Szene, mehrere gewählte Szenen oder das ganze Stück (alle Szenen der gewählten Linie in Lesereihenfolge, wie `aufbereiten(d, szenen, o)` sie erwartet). Besetzung und erzeugte Takes gelten je Stück und werden bei jeder Auswahl wiederverwendet. Eigenes Werkzeug, kein Tab der Szenenwerkstatt. Es liest Stücke und Szenen lesend und legt nichts in deren Daten ab; eigene Daten (Besetzung, Takes, Einstellungen) unter eigenen Schlüsseln (`heinz_hoerspiel_*`, Audio in IndexedDB).
 2. **Rollen:** Erzähler, jede Figur, **Regie** als eigener Rollenplatz. Regie je Stück: **stumm**, **vom Erzähler gesprochen** oder **mit eigener Stimme**. Standard stumm.
 3. **Besetzung:** je Rolle eine **eigene aufgenommene Stimme** (Seite „Stimmen“, bis zu 20), ein Modell aus `MODELLE` in `tts.js` und optional ein Tempo (nur wenn die Anfrage es nachweislich unterstützt, sonst weglassen, Schritt 0). Mehrere Rollen dürfen dieselbe Stimme mit verschiedenen Modellen nutzen. Besetzung wird **je Stück gespeichert**.
 4. **Nur Stimmen, die eine Audiodatei liefern.** Browser- und Geräte-Stimmen (`speechSynthesis`) lassen sich nicht in eine Datei aufnehmen und kommen im Export **nicht** vor; sie sind für das Probehören einzelner Takes zulässig, nie für den Export. Das steht in der Besetzung klar da (Rolle ohne eigene Stimme = nicht exportierbar).
@@ -31,7 +31,7 @@ Ein Stück der Szenenwerkstatt mit **eigenen KI-Stimmen** vertonen (Erzähler un
 - Zuschnitt der drei Karten und der Besetzung **dem Entwickler vorlegen, bevor gebaut wird**.
 
 ### Schritt 1: Werkzeug, Stück wählen, Besetzung, Take-Liste
-- `tools/hoerspiel/` mit `tool.json` (Hub-Eintrag nach Beschluss des Entwicklers, Bereich Werkzeuge), Stückauswahl, Rollenerkennung, Besetzung je Stück, Zerlegung in Takes nach Beschluss 5, Schätzung der Zeichen und Kosten. Noch kein Rendern.
+- `tools/hoerspiel/` mit `tool.json` (Hub-Eintrag nach Beschluss des Entwicklers, Bereich Werkzeuge), Auswahl (Szene, mehrere Szenen oder ganzes Stück), Rollenerkennung, Besetzung je Stück, Zerlegung in Takes nach Beschluss 5, Schätzung der Zeichen und Kosten. Noch kein Rendern.
 
 ### Schritt 2: Rendern, Zwischenspeicher, Einzelsteuerung
 - Takes nacheinander erzeugen, einzeln abspielen, neu erzeugen, wiederholen; Fortschritt, Abbrechen, Fortsetzen, Wake Lock, Tagesgrenze mit Rückfrage und Option in `tts.js`. Tests mit **simuliertem Server** (Route auf `openrouter.ai/api/v1/audio/speech`): Fehler bei einem Take, Abbruch und Fortsetzen, Grenze überschritten.
