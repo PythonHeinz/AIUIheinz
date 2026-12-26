@@ -149,3 +149,9 @@ Stand 04.12.2026, nur Dokumentation. Quelle: `docs/BENCHMARKS.md`, `docs/VULKAN_
 **Folgerung (Entwickler, 04.12.2026):** Für die Entscheidung „LiteRT-LM als Offline-Basis“ ist der Fork nicht nötig. Vulkan wäre eine Verfeinerung für die Rolle Ollama als Labor, **nicht akut**, nach den LiteRT-Messreihen (Threadzahl `cpu_thread_count`, Dauerlast).
 **Billigster eigener Test vorab:** `gemma4:e2b` auf dem vorhandenen Ollama (2 Threads) gegen die LiteRT-Gemma-Datei, gleiche Frage, gleicher Seed. Erwartung laut Autor: etwa 2,4 T/s auf der CPU bei 4 Threads.
 **Offen:** eigene Messung des Forks (Installation neben dem vorhandenen Ollama klären, `~/.ollama` vorher sichern, kleines Modell zuerst, Arbeitsspeicher und Wärme beobachten, Abbruch bei Absturz).
+
+## Sprachausgabe mit eigener Stimme: Höreindruck am Handy (26.12.2026, AIUIheinz-Sprache)
+
+- Fish S2.1 Pro (`fish-audio/s2.1-pro`, Vorgabe) lieferte immer die besten Ergebnisse, auch mit Dialekt (Aufnahme einer Muttersprachlerin: rollendes r).
+- HeyGen Voice 1 beachtet den Dialekt nicht und kommt auch bei Hochdeutsch der Originalstimme am wenigsten nahe.
+- Höreindruck des Entwicklers, keine Messung.
