@@ -3118,3 +3118,6 @@ Handytest 1 (Schritt 1) bestanden; Wunsch: Takes sofort wiedergeben. Gebaut: ▶
 Handytest 2 bestanden (Stimme erzeugt und abgespielt). Befunde: die Stimme „Bazi“ klingt im Hörspiel fremd statt bayerisch (Vermutung: Vorgabe 20 s Stimmprobe ohne Vorlesetext; Gegentest mit „ganze Aufnahme“ steht aus). Wunsch: Signalwörter in eckigen Klammern zur Steuerung.
 Gebaut: Sprechfassung je Take (Editor, Signalwörter, Vorschlag durch das gewählte Sprachmodell, zurücknehmbar); MP3-Export mit Pausen, Lautstärkeangleich, ID3 „KI-Stimmen“, Ansage (aus), Datei je Szene (aus). Nur simuliert getestet.
 Nächster Wunsch des Entwicklers: Die Seite soll viel mehr wie ein Studio zum Steuern aussehen (erst Entwurf zeigen).
+
+## 26.12.2026 · Hörspiel: alle Signalwörter als Chips
+Befund am Handy: Chips fehlten (z. B. Räuspern). Jetzt die Liste aus der Fish-Doku (ohne Publikumsgeräusche), gruppiert, deutsche Aufschrift, eingesetzt wird das englische Wort; ohne gesetzten Cursor an den Anfang. Nur simuliert getestet.

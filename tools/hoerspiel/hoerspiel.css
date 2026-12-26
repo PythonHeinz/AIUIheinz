@@ -38,3 +38,6 @@
 .hs-feld .sel { width: auto; flex: none; }
 #mp3-liste audio { width: 100%; margin: 10px 0 4px; }
 #mp3-liste a { text-decoration: none; }
+.hs-gruppe summary { cursor: pointer; min-height: 40px; display: flex; align-items: center; font-size: .82rem; color: var(--sub); }
+.hs-gruppe summary::after { content: '▾'; margin-left: 8px; }
+.hs-gruppe:not([open]) summary::after { content: '▸'; }

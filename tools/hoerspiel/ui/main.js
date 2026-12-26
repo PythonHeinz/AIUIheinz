@@ -7,7 +7,7 @@ import { HeinzProviders as P } from '../../../lib/providers.js';
 import { haltWach } from '../mod/wach.js';
 import * as M from '../mod/daten.js';
 import * as L from '../mod/lager.js';
-import { SIGNALE, GRUPPE, schluesselVon, mitSignal, vorschlaege } from '../mod/signale.js';
+import { CHIPS, GRUPPE, schluesselVon, mitSignal, vorschlaege } from '../mod/signale.js';
 import { folge, alsMp3, dateiname } from '../mod/mix.js';
 
 const H = window.Heinz;
@@ -18,7 +18,7 @@ const D = {
         dauer: 'Length, roughly', min: '{n} min', kosten: 'Cost, estimated', unbekannt: 'unknown', wenig: 'under US$ 0.01', ungefaehr: 'about US$ {x}', daten: 'Upload, up to', mb: '{n} MB', bereit: 'Roles ready', von: '{a} of {b}',
         hinweis: 'Generating costs money at OpenRouter. Your voice recording is sent to the cloud with every take.', sfHilfe: 'The pencil opens the spoken version of a take. Cues in [square brackets] steer the delivery (Fish S2 models).', vorschlagen: 'Suggest cues ({m})', ohneModell: 'Suggest cues', zurueck: 'Undo suggestions',
         keinModell: 'Choose a model in the Dashboard first.', sfLaeuft: 'Asking the model, {a} of {b} …', sfFertig: 'Cues added: {n}. Takes with a new cue must be generated again.', sfFehler: 'The model did not give a usable answer: ',
-        bearbeiten: 'Edit spoken version of take {n}', speichern: 'Save', original: 'Original text', nurFish: 'This model may read the brackets aloud.',
+        g_laute: 'Sounds', g_ton: 'Tone and pauses', g_gefuehl: 'Feelings', g_mehr: 'More feelings', eigenes: 'You can also write your own cue, e.g. [whispering nervously].', bearbeiten: 'Edit spoken version of take {n}', speichern: 'Save', original: 'Original text', nurFish: 'This model may read the brackets aloud.',
         pauseW: 'Pause between speakers', pauseE: 'Pause at narrator and new scene', ansage: 'Spoken intro “AI voices” (narrator)', teile: 'One file per scene', ansageText: '{t}. A radio play with AI voices.', kiStimmen: 'AI voices',
         mp3: 'Export MP3', mp3Fehlt: 'Takes still missing: {n}', mp3Laeuft: 'Exporting MP3, take {a} of {b} …', mp3Datei: 'Save {n} ({mb} MB)', mp3Fehler: 'Export failed: ', mp3Ab: 'Export cancelled.',
         fertig: 'Already generated', alle: 'Generate all', weiter: 'Generate the rest ({n})', nichtsOffen: 'Everything is generated', abbrechen: 'Cancel', laeuft: 'Take {a} of {b}', ohneStimme: 'Takes without a voice, left out: {n}',
@@ -32,7 +32,7 @@ const D = {
         dauer: 'Länge, grob', min: '{n} Min.', kosten: 'Kosten, geschätzt', unbekannt: 'unbekannt', wenig: 'unter 0,01 US$', ungefaehr: 'rund {x} US$', daten: 'Upload, bis zu', mb: '{n} MB', bereit: 'Rollen besetzt', von: '{a} von {b}',
         hinweis: 'Das Erzeugen kostet bei OpenRouter Geld. Deine Stimmaufnahme geht mit jedem Take in die Cloud.', sfHilfe: 'Der Stift öffnet die Sprechfassung eines Takes. Signalwörter in [eckigen Klammern] steuern den Vortrag (Fish-S2-Modelle).', vorschlagen: 'Signalwörter vorschlagen ({m})', ohneModell: 'Signalwörter vorschlagen', zurueck: 'Vorschläge zurücknehmen',
         keinModell: 'Wähle zuerst im Dashboard ein Modell.', sfLaeuft: 'Das Modell wird gefragt, {a} von {b} …', sfFertig: 'Signalwörter gesetzt: {n}. Takes mit neuem Signalwort müssen neu erzeugt werden.', sfFehler: 'Das Modell hat nichts Brauchbares geliefert: ',
-        bearbeiten: 'Sprechfassung von Take {n} bearbeiten', speichern: 'Speichern', original: 'Originaltext', nurFish: 'Dieses Modell liest die Klammern vielleicht mit vor.',
+        g_laute: 'Laute', g_ton: 'Ton und Pausen', g_gefuehl: 'Gefühle', g_mehr: 'Weitere Gefühle', eigenes: 'Eigene Hinweise gehen auch, am besten auf Englisch, z. B. [whispering nervously].', bearbeiten: 'Sprechfassung von Take {n} bearbeiten', speichern: 'Speichern', original: 'Originaltext', nurFish: 'Dieses Modell liest die Klammern vielleicht mit vor.',
         pauseW: 'Pause beim Sprecherwechsel', pauseE: 'Pause bei Erzähler und Szene', ansage: 'Gesprochene Ansage „KI-Stimmen“ (Erzähler)', teile: 'Je Szene eine Datei', ansageText: '{t}. Ein Hörspiel mit KI-Stimmen.', kiStimmen: 'KI-Stimmen',
         mp3: 'MP3 exportieren', mp3Fehlt: 'Es fehlen noch Takes: {n}', mp3Laeuft: 'Exportiere MP3, Take {a} von {b} …', mp3Datei: '{n} speichern ({mb} MB)', mp3Fehler: 'Export gescheitert: ', mp3Ab: 'Export abgebrochen.',
         fertig: 'Schon erzeugt', alle: 'Alle erzeugen', weiter: 'Rest erzeugen ({n})', nichtsOffen: 'Alles ist erzeugt', abbrechen: 'Abbrechen', laeuft: 'Take {a} von {b}', ohneStimme: 'Takes ohne Stimme, werden ausgelassen: {n}',
@@ -126,11 +126,19 @@ async function zeichne() {
 function editor(x, i) {
     const feld = el('textarea', { className: 'sel', value: x.text, maxLength: 1200 });
     feld.setAttribute('aria-label', t('bearbeiten', { n: i + 1 }));
-    const chips = el('div', { className: 'hs-chips' }, ...SIGNALE.map((s) => {
-        const b = el('button', { type: 'button', className: 'pill', textContent: '[' + s + ']' });
-        b.onclick = () => { feld.setRangeText('[' + s + '] ', feld.selectionStart, feld.selectionEnd, 'end'); feld.focus(); };
+    let gesetzt = false;                                          // ohne gesetzten Cursor kommt das erste Signalwort an den Anfang
+    ['pointerup', 'keyup', 'input'].forEach((n) => feld.addEventListener(n, () => { gesetzt = true; }));
+    const chip = ([wort, deutsch]) => {
+        const b = el('button', { type: 'button', className: 'pill', textContent: H.lang === 'de' ? deutsch : wort, title: '[' + wort + ']' });
+        b.dataset.wort = wort;
+        b.onclick = () => {
+            if (!gesetzt) { feld.setSelectionRange(0, 0); gesetzt = true; }
+            feld.setRangeText('[' + wort + '] ', feld.selectionStart, feld.selectionEnd, 'end');
+        };
         return b;
-    }));
+    };
+    const chips = el('div', {}, ...Object.entries(CHIPS).map(([gruppe, liste]) => el('details', { className: 'hs-gruppe', open: gruppe === 'laute' || gruppe === 'ton' },
+        el('summary', { textContent: t('g_' + gruppe) }), el('div', { className: 'hs-chips' }, ...liste.map(chip)))), el('p', { className: 'help', textContent: t('eigenes') }));
     const tat = (name, klasse, wert) => {
         const b = el('button', { type: 'button', className: klasse, textContent: t(name) });
         b.onclick = () => { setzeFassung(x, wert()); stift = -1; zeichne(); };

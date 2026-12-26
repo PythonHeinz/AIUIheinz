@@ -207,7 +207,7 @@ class HoerspielTests(unittest.TestCase):
         self.page.click("#takes [data-tat=stift] >> nth=0")
         self.page.fill("#takes .hs-editor textarea", "Es regnet.")
         self.page.eval_on_selector("#takes .hs-editor textarea", "f => f.setSelectionRange(0, 0)")
-        self.page.click("#takes .hs-chips button:has-text('[whispering]')")
+        self.page.click("#takes .hs-chips button[data-wort=whispering]")
         self.page.click("#takes .hs-editor button:has-text('Speichern')")
         self.page.wait_for_function("() => document.querySelector('#takes .hs-text').textContent.includes('[whispering]')")
         self.page.click("#takes [data-tat=spielen] >> nth=0")
