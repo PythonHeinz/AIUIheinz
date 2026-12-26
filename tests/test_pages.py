@@ -3448,6 +3448,24 @@ class PageTest(unittest.TestCase):
         self.assertEqual(self.errors, [])
         self.external.clear()
 
+    def test_chat_has_a_read_chip_under_the_last_answer_with_the_own_voice(self):
+        page = self.new_page()
+        page.goto(self.srv.base + "/chat.html")
+        page.wait_for_selector("html[data-heinz-chat=ready]", state="attached")
+        sent, asked = own_voice(page), []
+        page.on("dialog", lambda d: (asked.append(d.message), d.accept()))
+        for text in ("Hi", "Und noch eine Frage"):
+            page.fill("#q", text); page.click("#send")
+            page.wait_for_function("(n) => document.querySelectorAll('#log [data-cp]').length >= n && document.querySelector('#log [data-vl]') && !document.querySelector('#log .cur')", arg=1 if text == "Hi" else 2)
+        self.assertEqual(page.locator("#log [data-vl]").count(), 1, "nur unter der letzten Antwort")
+        page.click("#log [data-vl]")
+        page.wait_for_selector("#log .vl-ai")
+        page.wait_for_function("!document.querySelector('#log .vl-ai')", timeout=10000)
+        self.assertEqual((len(sent), len(asked)), (1, 1))
+        self.assertIn("i-volume", page.get_attribute("#log [data-vl] use", "href"))
+        self.assertEqual(self.errors, [])
+        self.external.clear()
+
     def test_read_aloud_button_turns_into_stop_reading(self):
         page = self.new_page()
         page.goto(self.srv.base + "/dashboard.html")

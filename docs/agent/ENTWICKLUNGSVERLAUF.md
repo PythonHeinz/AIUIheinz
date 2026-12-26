@@ -3061,3 +3061,8 @@ Vom Handy (10:04): nur zwei von drei Beispielen. Ursache: zweiter Start bei offe
 
 ## 26.12.2026 AIUIheinz-Sprache, eigene Stimme im Dashboard und in docHeinz
 Wunsch vom Handy (10:09). Der Vorlese-Knopf im Heinz Dashboard und das Vorlesen in docHeinz sprechen mit der eigenen Standardstimme (KI-Stimme, Kostenhinweis je Sitzung); ohne eigene Standardstimme unverändert. `P.speak` teilt lange Texte und holt vorab, neu `P.prepareSpeech`. Heinz Chat unverändert (kein Vorlese-Knopf vorhanden, Beschluss 7). Nur simuliert getestet.
+
+## 26.12.2026 AIUIheinz-Sprache, Vorlese-Knopf im Heinz Chat
+Wunsch vom Handy (10:31, Abweichung von Beschluss 7 des Auftrags): unter der letzten Antwort ein Vorlese-Knopf wie im Heinz Dashboard. Gemeinsamer Ablauf in `lib/shared/antwort_vorlesen.js`, beide Seiten nutzen ihn. Nur simuliert getestet.
+Handytest 26.12. (10:39): Dashboard spricht mit der eigenen Stimme; in docHeinz wählbar, aber kein Ton. Im Test nicht nachstellbar. docHeinz zeigt jetzt „KI-Stimme wird erzeugt …“; Ursache noch offen.
+Nachtrag 10:43: docHeinz meldet „Failed to fetch“ (Verbindung zu OpenRouter abgebrochen, Ursache nicht belegt). Jetzt ein zweiter Versuch nach 1,5 s (`lib/shared/tts.js`), und docHeinz holt den nächsten Abschnitt erst, wenn der laufende zu hören ist. Nur simuliert.

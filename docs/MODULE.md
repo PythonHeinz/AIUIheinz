@@ -29,6 +29,7 @@ Angelegt am 12.11.2026 im Strang AIUIheinz-Fundament (`docs/agent/AUFTRAG_Fundam
 | `lib/shared/postfach.js` | `HeinzPostfach`: Briefkasten zwischen Werkzeugen (Merkzettel), Ablage in `HeinzStore` (`heinz_postfach`), BroadcastChannel für neue Einträge; importiert nur `../store.js` | Modul (Ordner `lib/shared/`, kennt weder Dashboard noch Chat); Werkzeuge holen es über ihre `base.js` |
 | `lib/shared/sicherung.js` | `HeinzSicherung`: Gesamtsicherung der IndexedDB-Datenbanken `heinz*` und `docheinz` in eine Datei (Format `HEINZ-SICHERUNG 1`) und Einspielen; Seite `tools/sicherung/`; importiert nur `../store.js` | Modul (Ordner `lib/shared/`, kennt weder Dashboard noch Chat; Strang AIUIheinz-Sicherung) |
 | `lib/shared/stimmen.js` | `HeinzStimmen`: eigene Stimmen (IndexedDB `heinz_stimmen`, höchstens 5, nie in der Gesamtsicherung); Seite `tools/stimmen/`; importiert nichts. `lib/providers.js` lädt es erst bei Bedarf (`import()` in `voices()`) | Modul (Ordner `lib/shared/`; Strang AIUIheinz-Sprache) |
+| `lib/shared/antwort_vorlesen.js` | Eine Antwort vorlesen (eigene Standardstimme als KI-Stimme, sonst Browser-Stimme), Kostenfrage, Anhalten; genutzt von `lib/chat/vorlesen.js` und `lib/dashboard/speech.js` | Modul (Ordner `lib/shared/`; Strang AIUIheinz-Sprache) |
 | `lib/shared/tts.js` | Sprechen mit eigener Stimme über OpenRouter: Modellliste, Anfrage, Zwischenspeicher `heinz_tts`, Tagesgrenze; nur von `lib/providers.js` (bei Bedarf, `import()`) und der Seite `tools/stimmen/`; importiert nichts | Modul (Ordner `lib/shared/`; Strang AIUIheinz-Sprache) |
 | `lib/shared/austausch.js` | `HeinzAustausch`-Logik ohne DOM: Pakete zwischen Handy und Tablet bereitstellen, auflisten, holen (`/api/austausch`, zwei Fächer `vom-handy` und `vom-tablet`); importiert nichts; die Werkzeuge rufen sie auf (Szenenwerkstatt zuerst) | Modul (Ordner `lib/shared/`; Strang AIUIheinz-Austausch, `docs/agent/TECHNIK.md` „Text-Austausch“) |
 | `lib/shared/teilen.js` | Logik für „Teilen › Heinz UI“ ohne DOM: Adresse oder Text trennen, Sprache (deutsch ja/nein), Grenze und Kürzung, Zeilen für das Modell; importiert nichts (`tests/test_teilen.py`) | Chat (`lib/chat/teilen.js`) |
@@ -121,7 +122,7 @@ Von einem Skript erzeugt (`python3 tests/modulegraph.py --write`), nicht von Han
 | 16 | `init.js` | `base`, `bild`, `caps`, `config`, `configs`, `conversations`, `engine`, `entwurf`, `hooks`, `i18n`, `meldungen`, `menu`, `messages`, `params`, `persist`, `preload`, `quick`, `requestjson`, `send`, `series`, `settings`, `sliders`, `speedtest`, `state`, `status`, `update`, `wissen` |
 | 17 | `main.js` | `actions`, `base`, `build`, `caps`, `config`, `conversations`, `engine`, `i18n`, `init`, `menu`, `messages`, `params`, `persist`, `pixelbar`, `preload`, `protocol`, `quick`, `send`, `series`, `settings`, `speech`, `state`, `status` |
 
-**Chat** (`lib/chat/`, 15 Dateien)
+**Chat** (`lib/chat/`, 16 Dateien)
 
 | Ebene | Datei | importiert |
 |---|---|---|
@@ -129,17 +130,18 @@ Von einem Skript erzeugt (`python3 tests/modulegraph.py --write`), nicht von Han
 | 0 | `state.js` | – |
 | 1 | `actions.js` | `base` |
 | 1 | `i18n.js` | `base` |
+| 1 | `vorlesen.js` | `base`, `state` |
 | 2 | `meldungen.js` | `base`, `i18n` |
 | 2 | `status.js` | `base`, `i18n`, `state` |
 | 2 | `wissen.js` | `base`, `i18n`, `state` |
-| 3 | `view.js` | `base`, `i18n`, `meldungen`, `state`, `status` |
+| 3 | `view.js` | `base`, `i18n`, `meldungen`, `state`, `status`, `vorlesen` |
 | 4 | `conversations.js` | `base`, `i18n`, `state`, `view` |
 | 5 | `model.js` | `base`, `conversations`, `i18n`, `state`, `view` |
 | 6 | `person.js` | `base`, `conversations`, `i18n`, `model`, `state`, `view` |
 | 6 | `send.js` | `base`, `conversations`, `i18n`, `model`, `state`, `status`, `view` |
 | 7 | `entwurf.js` | `base`, `meldungen`, `send`, `state` |
 | 8 | `teilen.js` | `base`, `conversations`, `entwurf`, `i18n`, `model`, `send`, `state`, `status`, `view` |
-| 9 | `main.js` | `actions`, `base`, `conversations`, `entwurf`, `i18n`, `meldungen`, `model`, `person`, `send`, `state`, `status`, `teilen`, `view`, `wissen` |
+| 9 | `main.js` | `actions`, `base`, `conversations`, `entwurf`, `i18n`, `meldungen`, `model`, `person`, `send`, `state`, `status`, `teilen`, `view`, `vorlesen`, `wissen` |
 
 **INCIheinz** (`tools/inciheinz/js/`, 15 Dateien)
 

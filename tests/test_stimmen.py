@@ -219,6 +219,23 @@ class StimmenTests(unittest.TestCase):
         self.page.wait_for_timeout(300)
         self.outside.clear()
 
+    def test_a_broken_connection_is_tried_once_more(self):
+        sent = own_voice(self.page)
+        kaputt = []
+
+        def einmal(r):
+            if r.request.method == "POST" and not kaputt:
+                kaputt.append(1)
+                return r.abort()
+            r.fallback()
+
+        self.page.context.route("https://openrouter.ai/**/audio/speech", einmal)
+        self.page.reload()
+        ok = self.page.evaluate("async () => { const P = window.HeinzProviders; P.confirmSpeechCost(); return (await P.speak(null, 'Ein kurzer Satz.', { lang: 'de' })).stopped; }")
+        self.assertEqual((ok, len(kaputt), len(sent)), (False, 1, 1))
+        self.page.wait_for_timeout(300)
+        self.outside.clear()
+
     def test_listening_test_restarted_while_the_cost_notice_is_open(self):
         """Gemeldet am 26.12.: zweites „Hörprobe starten“ bei offenem Kostenhinweis ließ die erste Zeile verschwinden. Dazu Zeitlimit und erneutes Anhören."""
         wav = self.page.evaluate("""async () => { const T = await import('/tools/stimmen/ton.js');

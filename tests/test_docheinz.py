@@ -784,7 +784,14 @@ class DocHeinzUiTests(DocHeinzBase):
         p.select_option("#tts-voice", "off")
         p.click("#tts-play")
         p.wait_for_function("() => window.__said.length >= 1", timeout=8000)
-        p.click("#tts-stop")
+        # und wieder zur eigenen Stimme zurück: nach „Fortsetzen“ spricht sie
+        p.click("#tts-play")
+        p.wait_for_selector("#tts-voice-row:not([hidden])")
+        p.wait_for_selector("#tts-voice option[value^='own:']", state="attached")
+        p.select_option("#tts-voice", p.get_attribute("#tts-voice option[value^='own:']", "value"))
+        p.evaluate("() => { window.__played = 0; const o = HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play = function () { window.__played++; return o.call(this); }; }")
+        p.click("#tts-play")
+        p.wait_for_function("() => window.__played >= 1", timeout=8000)
         self.assertEqual(p.errors, [])
         p.external.clear()
 

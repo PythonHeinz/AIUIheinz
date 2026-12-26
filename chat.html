@@ -41,6 +41,7 @@ body { margin: 0; background: var(--bg); color: var(--txt); font-family: var(--f
 .msg.a .cur { display: inline-block; width: .5em; height: 1em; background: var(--pri); vertical-align: -.12em; animation: bl 1s steps(2) infinite; }
 @keyframes bl { 50% { opacity: 0; } }
 .msg .cp { display: inline-flex; margin-top: 2px; width: 34px; height: 34px; }
+.msg .vl-ai { display: inline-block; vertical-align: top; line-height: 34px; margin-left: 4px; font-size: .72rem; color: var(--muted); }
 .comp { flex: none; display: flex; align-items: flex-end; gap: 8px; padding: 8px 8px 8px 16px; margin: 0 0 max(8px, env(safe-area-inset-bottom)); border-radius: 28px; background: var(--surf); border: 1.5px solid var(--edge); }
 .comp textarea { flex: 1; min-width: 0; background: none; border: 0; outline: none; resize: none; color: var(--txt); font: inherit; font-size: 1rem; line-height: 1.45; padding: 9px 0; max-height: 34vh; }
 .comp textarea::placeholder { color: var(--muted); }

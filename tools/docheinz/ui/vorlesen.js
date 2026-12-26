@@ -62,8 +62,14 @@ function blockAb(i) {
     return { bis: n, start: first.start, len: last.start + last.len - first.start };
 }
 const textVon = (b) => R.text.slice(b.start, b.start + b.len).trim();
-async function sayOwn(id, str, my) {
+async function sayOwn(id, str, my, naechster) {
+    const zeige = (k) => { if (my === R.run) $('tts-ai').textContent = t(k); };                        // das Erzeugen dauert: sichtbar machen, sonst wirkt es stumm
     const opts = { lang: lang(), rate: +pref().rate || 1 };
+    opts.onAudio = () => {                                                  // erst wenn dieser Abschnitt läuft, den nächsten holen: nie zwei große Anfragen zugleich
+        zeige('tts_ai');
+        if (naechster) PV.prepareSpeech(id, naechster, { lang: lang() });
+    };
+    zeige('tts_aiWait');
     const sprich = () => PV.speak(id, str, opts);
     try {
         try { await sprich(); }
@@ -110,8 +116,8 @@ async function loop(from) {
         if (/[\p{L}\p{N}]/u.test(str)) {
             if (!id) await say(str);
             else {
-                if (R.sents[block.bis + 1]) setTimeout(() => { if (my === R.run && PV.speechCostConfirmed()) PV.prepareSpeech(id, textVon(blockAb(block.bis + 1)), { lang: lang() }); }, 50);
-                if (!(await sayOwn(id, str, my))) { if (my === R.run) { R.ownOff = true; continue; } return; }   // weiter mit der Gerätestimme
+                const naechster = R.sents[block.bis + 1] ? textVon(blockAb(block.bis + 1)) : '';
+                if (!(await sayOwn(id, str, my, naechster))) { if (my === R.run) { R.ownOff = true; continue; } return; }   // weiter mit der Gerätestimme
             }
         }
         if (my !== R.run) return;
