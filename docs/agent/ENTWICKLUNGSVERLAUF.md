@@ -3125,3 +3125,6 @@ Befund am Handy: Chips fehlten (z. B. Räuspern). Jetzt die Liste aus der Fish-D
 ### 27.12.2026 – Root: Auftrag Buchfrage
 - Wunsch des Entwicklers: privates RAG als neues Werkzeug, ganzes eBook als Quelle für große Cloud-Modelle, alle Bücher zugelassen (private Nutzung). Neuer Auftrag `docs/agent/AUFTRAG_Buchfrage.md` (Strang `AIUIheinz-Buchfrage`, Arbeitsname, neues Werkzeug `tools/buchfrage/`, andere Module nur lesend).
 - Beschlüsse: zwei Wege je Quelle (A ganzes Buch mit Kontextprüfung durch den Code, B Fundstellen mit lokalem Index, Wortsuche zuerst, Bedeutungssuche zuschaltbar); Kostenhinweis immer, keine Sperre; Belegprüfung durch den Code; kein Cloud-Embedding privater Quellen; Anschluss an Personen (Wilson) erst nach Weg B und Rückfrage. Schritt 0 prüft die Überschneidung mit WikiHeinz und docHeinz.
+
+### 27.12.2026 – Buchfrage: Schritt 0
+- Überschneidung, Zugriff auf die docHeinz-Bibliothek, Kontextfenster, Preise und Prompt-Caching geprüft: `docs/BUCHFRAGE_SCHRITT0.md`. Empfehlung eigenes Werkzeug. Kein Code, keine Tests gelaufen (nur Dokumente).
