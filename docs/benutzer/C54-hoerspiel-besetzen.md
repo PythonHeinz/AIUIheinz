@@ -3,7 +3,7 @@ id: C54
 typ: aufgabe
 titel_de: Hörspiel: ein Stück besetzen, erzeugen und als MP3 speichern
 titel_en: Radio play: cast, generate and export a piece as MP3
-stand: 2026-12-26 (Version 1.0)
+stand: 2026-12-27 (Version 1.0)
 status: beta
 pfad: Hub › Werkzeuge › Hörspiel
 voraussetzungen: [C41, C53]
@@ -28,25 +28,24 @@ Zum Erzeugen eines Hörspiels, Take für Take, und zum Speichern als MP3 (mono).
 
 ## Schritte
 
-1. Öffne `Hub › Werkzeuge › Hörspiel` (Kassettensymbol). Du siehst drei Karten: Stück und Besetzung, Takes, Export.
-2. Wähle unter „Stück“ dein Stück. Du siehst darunter seine Szenen. Gezeigt wird die Fassung, die in der Szenenwerkstatt gewählt ist.
-3. Lass „Ganzes Stück“ angehakt oder hake einzelne Szenen an.
-4. Wähle unter „Besetzung“ je Rolle eine Stimme und ein Modell. Der Punkt vor dem Namen wird grün.
-5. Wähle unter „Regie“: stumm, vom Erzähler gesprochen oder eigene Stimme.
-6. Handlungen und Text in (Klammern) werden nur gesprochen, wenn du den Haken darunter setzt.
-7. Tippe auf „Takes anzeigen“. Du siehst, wer was nacheinander spricht. Ein Take ist ein Stück Text, das in einem Zug erzeugt wird.
-8. Unter „Export“ siehst du Länge, Kosten und Datenmenge. Alle Angaben sind grobe Schätzungen.
-9. Tippe unter „Takes anzeigen“ auf ▶ bei einem Take. Er wird erzeugt und sofort abgespielt. Beim ersten Mal fragt die App, ob sie erzeugen darf.
-10. Oder tippe unter „Export“ auf „Alle erzeugen“. Du siehst „Take 3 von 17“ und kannst abbrechen. Fertige Takes bleiben gespeichert, auch nach dem Schließen; „Rest erzeugen“ macht weiter.
-11. Gefällt dir ein Take nicht, tippe daneben auf die zwei Pfeile. Er wird neu erzeugt und kostet erneut.
-12. Sprechfassung: Tippe beim Take auf den Stift, ändere den Text oder tippe ein Signalwort an und dann auf „Speichern“. Die Chips sind nach Laute (z. B. räuspern → `[clear throat]`), Ton und Pausen sowie Gefühle sortiert; die Gefühle klappst du auf. Ohne gesetzten Cursor landet das Signalwort am Anfang. Eigene Hinweise kannst du selbst in eckige Klammern schreiben. „Originaltext“ stellt ihn wieder her. Dein Stück in der Szenenwerkstatt bleibt unverändert.
-13. „Signalwörter vorschlagen“ lässt das im Dashboard gewählte Sprachmodell je Take höchstens ein Signalwort wählen. Takes mit eigener Sprechfassung bleiben, wie sie sind. „Vorschläge zurücknehmen“ macht es rückgängig. Ist es ein Cloud-Modell, geht der Text der Takes dorthin.
-14. Unter „MP3“ stellst du die Pausen ein, wählst bei Bedarf die gesprochene Ansage oder „Je Szene eine Datei“ und tippst auf „MP3 exportieren“. Dazu müssen alle Takes erzeugt sein.
-15. Hör dir das Ergebnis im Abspieler an und tippe auf „… speichern“. Die Datei liegt dann bei deinen Downloads.
+1. Öffne `Hub › Werkzeuge › Hörspiel` (Kassettensymbol). Oben sind drei Reiter: Besetzung, Takes und Export. Ein Take ist ein Stück Text, das in einem Zug erzeugt wird.
+2. Wähle unter „Besetzung“ dein „Stück“. Gezeigt wird die Fassung, die in der Szenenwerkstatt gewählt ist.
+3. „Szenen“ zeigt, wie viele gewählt sind. Tippe darauf und hake einzelne an oder ab. „Ganzes Stück“ wählt wieder alle.
+4. Wähle je Rolle eine Stimme und ein Modell. Rechts steht dann „Besetzt“ statt „Keine Stimme“.
+5. Wähle unter „Regie“: stumm, vom Erzähler gesprochen oder eigene Stimme. Bei eigener Stimme erscheint darunter die Auswahl. Handlungen und Text in (Klammern) werden nur mit dem Haken gesprochen.
+6. Die Leiste unten zeigt, wie viele Takes erzeugt sind und was der Rest etwa kostet. „Zu Export“ springt zum dritten Reiter.
+7. Unter „Takes“ siehst du, wer was nacheinander spricht. Lange Texte klappst du durch Antippen auf. Die Filter oben zeigen alle, offene, erzeugte oder Takes ohne Stimme.
+8. Tippe bei einem Take auf ▶. Er wird erzeugt und sofort abgespielt; beim ersten Mal fragt die App. Die zwei Pfeile erzeugen ihn neu und kosten erneut.
+9. Sprechfassung: Der Stift öffnet ein Blatt von unten. Ändere den Text oder tippe Signalwörter an (Laute, Ton und Pausen, Gefühle; z. B. räuspern → `[clear throat]`). Ohne gesetzten Cursor landet das Signalwort am Anfang. „Speichern“ übernimmt, „Abbrechen“ verwirft, „Originaltext“ stellt den Text wieder her. Dein Stück in der Szenenwerkstatt bleibt unverändert.
+10. „Signalwörter vorschlagen“ (aufklappen): Wähle das Sprachmodell. Voreingestellt ist das aus dem Dashboard, dazu kommen deine lokalen Modelle und bei „Online erlauben“ günstige OpenRouter-Modelle. Es wählt je Take höchstens ein Signalwort. „Vorschläge zurücknehmen“ macht es rückgängig. Bei einem Cloud-Modell geht der Text der Takes dorthin.
+11. Unter „Export“ stehen vier Kacheln: besetzte Rollen, Länge, Kosten und Upload. Alle Angaben sind grobe Schätzungen.
+12. Tippe auf „Alle erzeugen“. Der Balken zeigt den Stand, du kannst abbrechen. Fertige Takes bleiben gespeichert, auch nach dem Schließen; „Rest erzeugen“ macht weiter.
+13. Im Kasten „MP3“ stellst du Stimmprobe und Pausen ein, wählst bei Bedarf die gesprochene Ansage oder „Je Szene eine Datei“ und tippst auf „MP3 exportieren“. Dazu müssen alle Takes mit Stimme erzeugt sein. Takes ohne Stimme werden ausgelassen.
+14. Hör dir das Ergebnis im Abspieler an und tippe auf „… speichern“. Die Datei liegt dann bei deinen Downloads.
 
 ## Woran du erkennst, dass es geklappt hat
 
-„Rollen besetzt“ zeigt zum Beispiel „3 von 3“. Nach dem Neuladen steht die Besetzung noch da.
+Unter „Export“ zeigt „Rollen besetzt“ zum Beispiel „3 von 3“. Nach dem Neuladen steht die Besetzung noch da.
 
 ## Wenn etwas nicht klappt
 
@@ -57,8 +56,10 @@ Zum Erzeugen eines Hörspiels, Take für Take, und zum Speichern als MP3 (mono).
 | Eine Szene fehlt | Sie liegt in einer anderen Fassung | In der Szenenwerkstatt den anderen Weg wählen |
 | „„Online erlauben“ ist aus“ | Der Haken fehlt | Dashboard › Verbindung & Datenschutz |
 | „Die Tagesgrenze … ist erreicht“ | Sehr viel Text an einem Tag | „Für dieses Stück fortfahren“ tippen oder morgen weitermachen |
-| Punkt rot | Der Take ist gescheitert | ▶ erneut tippen |
-| „Es fehlen noch Takes“ | Nicht alles erzeugt oder eine Rolle ohne Stimme | Rollen besetzen, „Rest erzeugen“ |
+| „Fehler“ am Take | Der Take ist gescheitert | ▶ erneut tippen |
+| Im MP3 fehlen Sätze | Eine Rolle hat keine Stimme, ihre Takes wurden übersprungen | Unter „Takes“ den Filter „Ohne Stimme“ prüfen, Rolle besetzen |
+| „Dieses Modell gibt es … nicht mehr“ | Der Anbieter hat das Modell entfernt | Bei „Signalwörter vorschlagen“ ein anderes wählen |
+| „Es fehlen noch Takes“ | Nicht alles erzeugt | „Rest erzeugen“ |
 | Stimme klingt anders, Dialekt fehlt | Nur 20 Sekunden Stimmprobe ohne Vorlesetext | „Stimmprobe“ auf „ganze Aufnahme“ stellen |
 | Das Modell spricht die Klammern mit | Kein Fish-S2-Modell | Anderes Modell wählen oder Originaltext |
 
@@ -80,4 +81,4 @@ C41, C53
 
 ## Stand und Status
 
-Status `beta`. Sprechfassung, Vorschläge und MP3 nur simuliert getestet.
+Status `beta`. Erzeugen, Abspielen und Sprechfassung am Handy bestätigt (26.12.2026). MP3 und die Ansicht mit drei Reitern nur simuliert getestet.

@@ -3128,3 +3128,10 @@ Befund am Handy: Chips fehlten (z. B. Räuspern). Jetzt die Liste aus der Fish-D
 
 ### 27.12.2026 – Buchfrage: Schritt 0
 - Überschneidung, Zugriff auf die docHeinz-Bibliothek, Kontextfenster, Preise und Prompt-Caching geprüft: `docs/BUCHFRAGE_SCHRITT0.md`. Empfehlung eigenes Werkzeug. Kein Code, keine Tests gelaufen (nur Dokumente).
+
+## 27.12.2026 – AIUIheinz-Hoerspiel: Oberfläche in drei Reitern
+- Handy (26.12.2026) bestätigt: Stimmen wählbar, Erzeugen und Abspielen, Sprechfassung mit Chips. MP3-Export am Handy noch offen.
+- Umbau nach Vorgabe des Entwicklers: Reiter Besetzung / Takes / Export, Leiste unten, kompakte Rollen- und Take-Karten mit Statustext, Filter, Editor als Blatt mit „Abbrechen“, Export mit vier Kacheln und Balken.
+- Geändertes Verhalten: Takes ohne Stimme werden beim Export ausgelassen (vorher blieb der Export gesperrt). Leerzeichen vor `[Signalwort]`. Fehler als Satz statt Antworttext.
+- Vorschläge: Modell wählbar (`sfModell`), Standard bleibt das Dashboard-Modell. Ein fest eingebautes `hermes-4-405b` gab es nicht; die 404 kam vom im Dashboard gewählten Modell.
+- Tests: `test_hoerspiel` 20, alles simuliert.

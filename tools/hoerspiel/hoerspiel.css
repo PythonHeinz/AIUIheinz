@@ -1,37 +1,6 @@
 /* tools/hoerspiel/hoerspiel.css – nur was nur dieses Werkzeug braucht, Präfix hs-. */
 [hidden] { display: none !important; }
-.hs-card { margin-bottom: 12px; padding: 14px; border: 1px solid var(--ol); border-radius: 16px; background: color-mix(in srgb, var(--card) 45%, var(--surf)); }
-.hs-card > h2 { margin: 0 0 4px; }
-.hs-h { display: block; margin: 16px 4px 0; }
-.hs-rolle { margin-top: 8px; padding: 10px 12px; border: 1px solid var(--ol); border-radius: 14px; background: var(--card); }
-.hs-kopf { display: flex; align-items: center; gap: 8px; font-size: .9rem; font-weight: 600; overflow-wrap: anywhere; }
-.hs-kopf small { margin-left: auto; font-weight: 400; color: var(--sub); white-space: nowrap; }
-.hs-led { flex: none; width: 10px; height: 10px; border-radius: 50%; border: 1px solid var(--ol); background: transparent; }
-.hs-led.an { border-color: var(--green, #46c878); background: var(--green, #46c878); box-shadow: 0 0 6px var(--green, #46c878); }
-#takes { list-style: none; margin: 8px 0 0; padding: 0; }
-#takes li { display: flex; gap: 8px; padding: 8px 2px; border-top: 1px solid var(--ol); font-size: .82rem; line-height: 1.4; }
-#takes li .hs-led { margin-top: 4px; }
-#takes li b { display: block; font-size: .72rem; color: var(--sub); }
-#takes li.hs-pause { color: var(--sub); }
-#takes-auf summary { cursor: pointer; min-height: 40px; display: flex; align-items: center; font-size: .86rem; }
-#schaetzung { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 14px 4px; font-size: .86rem; }
-#schaetzung dt { color: var(--sub); }
-#schaetzung dd { margin: 0; text-align: right; }
-#takes li .hs-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-#takes li em { display: block; font-style: normal; color: var(--red, #ff6b6b); }
-.hs-led.holt { border-color: var(--amber, #f0b429); background: var(--amber, #f0b429); }
-.hs-led.rot { border-color: var(--red, #ff6b6b); background: var(--red, #ff6b6b); }
-.hs-knoepfe { display: flex; align-items: flex-start; gap: 6px; flex: none; }
-.hs-knopf { width: 40px; height: 40px; display: grid; place-items: center; border: 1px solid var(--ol); border-radius: 12px; background: var(--card); color: inherit; cursor: pointer; }
-.hs-knopf svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.hs-knopf:disabled { opacity: .35; cursor: default; }
-.hs-frage { margin: 10px 0; padding: 12px; border: 1px solid var(--amber, #f0b429); border-radius: 14px; font-size: .86rem; }
-.hs-frage p { margin: 0 0 10px; }
 .page p.help:empty { display: none; }
-#takes li { flex-wrap: wrap; }
-.hs-knoepfe { width: 100%; justify-content: flex-end; flex-direction: row; }
-.hs-editor { width: 100%; }
-.hs-editor textarea { box-sizing: border-box; width: 100%; min-height: 96px; }
 .hs-reihe, .hs-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
 .hs-chips .pill { min-height: 34px; padding: 0 10px; font-size: .76rem; }
 .hs-feld { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 8px 4px; font-size: .86rem; }
@@ -41,3 +10,57 @@
 .hs-gruppe summary { cursor: pointer; min-height: 40px; display: flex; align-items: center; font-size: .82rem; color: var(--sub); }
 .hs-gruppe summary::after { content: '▾'; margin-left: 8px; }
 .hs-gruppe:not([open]) summary::after { content: '▸'; }
+.hs-page { padding-bottom: 96px; }
+.hs-tabs { position: sticky; top: 59px; z-index: 9; display: grid; grid-template-columns: repeat(3, 1fr); background: var(--surf); border-bottom: 1px solid var(--ol); }
+.hs-tabs button { min-height: 44px; border: 0; border-bottom: 3px solid transparent; background: none; color: var(--sub); font-size: .84rem; font-weight: 600; cursor: pointer; }
+.hs-tabs button[aria-selected=true] { color: var(--txt); border-bottom-color: var(--acc); }
+.hs-h { display: block; margin: 14px 4px 4px; }
+.hs-card { margin-top: 12px; padding: 12px; border: 1px solid var(--ol); border-radius: 16px; background: color-mix(in srgb, var(--card) 45%, var(--surf)); }
+.hs-card > .caps { display: block; margin-bottom: 4px; }
+.hs-szenen { margin-top: 10px; border: 1px solid var(--ol); border-radius: 14px; padding: 0 12px; }
+.hs-szenen summary { min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer; font-size: .84rem; }
+.hs-szenen summary::after { content: '▸'; color: var(--sub); }
+.hs-szenen[open] summary::after { content: '▾'; }
+#szenen-zahl { margin-left: auto; }
+#alle { margin-top: 8px; min-height: 34px; font-size: .78rem; }
+.hs-rolle { margin-top: 8px; padding: 10px; border: 1px solid var(--ol); border-radius: 14px; background: var(--card); }
+.hs-kopf { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-size: .9rem; font-weight: 600; }
+.hs-name { min-width: 0; overflow-wrap: anywhere; }
+.hs-kopf .hs-status { margin-left: auto; }
+.hs-kopf small { font-weight: 400; color: var(--sub); white-space: nowrap; }
+.hs-paar { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.hs-paar .sel { min-width: 0; width: 100%; margin: 0; }
+.hs-status { flex: none; padding: 2px 8px; border: 1px solid var(--ol); border-radius: 99px; font-size: .7rem; font-weight: 600; color: var(--sub); white-space: nowrap; }
+.hs-status.an { border-color: var(--green, #46c878); color: var(--green, #46c878); }
+.hs-status.holt { border-color: var(--amber, #f0b429); color: var(--amber, #f0b429); }
+.hs-status.rot { border-color: var(--red, #ff6b6b); color: var(--red, #ff6b6b); }
+.hs-filter { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.hs-filter .pill { min-height: 34px; padding: 0 11px; font-size: .76rem; }
+.hs-vorschlag { margin: 4px 0 0; }
+.hs-vorschlag summary { min-height: 30px; cursor: pointer; font-size: .86rem; font-weight: 600; display: flex; align-items: center; }
+.hs-vorschlag summary::before { content: '✦'; margin-right: 8px; color: var(--acc); }
+#takes { list-style: none; margin: 8px 0 0; padding: 0; }
+#takes li { margin-top: 8px; padding: 10px; border: 1px solid var(--ol); border-radius: 14px; background: var(--card); font-size: .84rem; line-height: 1.45; }
+#takes li.hs-pause { padding: 0 10px; border: 0; background: none; color: var(--sub); font-size: .74rem; text-align: center; }
+#takes .hs-kopf { margin-bottom: 4px; font-size: .76rem; color: var(--sub); }
+#takes .hs-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; margin: 0; overflow-wrap: anywhere; cursor: pointer; }
+#takes .hs-text.offen { display: block; }
+#takes em { display: block; margin-top: 4px; font-style: normal; color: var(--red, #ff6b6b); }
+.hs-knoepfe { display: flex; justify-content: flex-end; gap: 6px; margin-top: 8px; }
+.hs-knopf { width: 40px; height: 40px; display: grid; place-items: center; border: 1px solid var(--ol); border-radius: 12px; background: var(--surf); color: inherit; cursor: pointer; }
+.hs-knopf svg, .hs-ico { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.hs-knopf:disabled { opacity: .35; cursor: default; }
+#schaetzung { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0 0; }
+#schaetzung div { padding: 10px 12px; border: 1px solid var(--ol); border-radius: 14px; background: var(--card); }
+#schaetzung dt { color: var(--sub); font-size: .72rem; }
+#schaetzung dd { margin: 2px 0 0; font-size: 1.05rem; font-weight: 600; }
+.hs-balken { height: 8px; border-radius: 99px; background: var(--card); overflow: hidden; }
+.hs-balken i { display: block; height: 100%; width: 0; background: var(--acc); }
+.hs-breit { width: 100%; min-height: 48px; margin-top: 6px; font-weight: 600; }
+.hs-leiste { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: flex; align-items: center; justify-content: space-between; gap: 10px; max-width: 640px; margin: 0 auto; padding: 10px 14px max(10px, env(safe-area-inset-bottom)); background: var(--surf); border-top: 1px solid var(--ol); font-size: .84rem; }
+.hs-frage { position: fixed; left: 10px; right: 10px; bottom: 10px; z-index: 80; max-width: 620px; margin: 0 auto; padding: 14px; border: 1px solid var(--amber, #f0b429); border-radius: 16px; background: var(--surf); box-shadow: 0 8px 30px rgba(0,0,0,.5); font-size: .86rem; }
+.hs-frage p { margin: 0 0 10px; }
+.hs-editor textarea { box-sizing: border-box; width: 100%; min-height: 110px; font-family: inherit; font-size: .95rem; }
+.hs-fuss { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 16px; border-top: 1px solid var(--ol); }
+.hs-fuss .acc { flex: 1; }
+.hs-leise { background: none; border-color: transparent; color: var(--sub); }

@@ -12,30 +12,30 @@ import { folge, alsMp3, dateiname } from '../mod/mix.js';
 
 const H = window.Heinz;
 const D = {
-    en: { sub: 'Radio play', k1: '1 · Piece and cast', k2: '2 · Takes', k3: '3 · Export', stueck: 'Piece', szenen: 'Scenes', ganz: 'Whole piece', rollen: 'Cast', regie: 'Stage directions (Regie)', rStumm: 'silent', rErz: 'read by the narrator', rEigen: 'own voice', klammern: 'Also speak actions and (brackets)',
+    en: { sub: 'Radio play', tCast: 'Cast', tTakes: 'Takes ({n})', tExport: 'Export', gewaehlt: '{a} of {b} selected', besetzt: 'Cast', nichtBesetzt: 'No voice', zuExport: 'To export', leiste: '{a}/{b} generated · {k}', fAlle: 'All', fOffen: 'Open', fErzeugt: 'Generated', fOhne: 'No voice', filterLeer: 'No take matches this filter.', stBereit: 'Ready', stOffen: 'Open', stOhne: 'No voice', stLaedt: 'Generating', stFehler: 'Failed', mehr: 'Show more or less of take {n}', stueck: 'Piece', szenen: 'Scenes', ganz: 'Whole piece', rollen: 'Cast', regie: 'Stage directions (Regie)', rStumm: 'silent', rErz: 'read by the narrator', rEigen: 'own voice', klammern: 'Also speak actions and (brackets)',
         leer: 'No pieces yet. Write one in the scene workshop first.', ohneSzene: 'This piece has no scene yet.', erz: 'Narrator', regieName: 'Stage directions', stumm: 'silent here', stimme: 'Voice', modell: 'Model', ohne: '– no voice –', keine: 'You have no own voice yet. Record one under Set up › Voices.',
-        summe: '{n} takes, {z} characters', nichts: 'Nothing to speak with this selection.', zeigen: 'Show takes', pause: 'Pause {s} s', ref: 'Voice sample sent with each take', ref20: 'first 20 seconds (less data)', refAlles: 'whole recording (more data)',
-        dauer: 'Length, roughly', min: '{n} min', kosten: 'Cost, estimated', unbekannt: 'unknown', wenig: 'under US$ 0.01', ungefaehr: 'about US$ {x}', daten: 'Upload, up to', mb: '{n} MB', bereit: 'Roles ready', von: '{a} of {b}',
-        hinweis: 'Generating costs money at OpenRouter. Your voice recording is sent to the cloud with every take.', sfHilfe: 'The pencil opens the spoken version of a take. Cues in [square brackets] steer the delivery (Fish S2 models).', vorschlagen: 'Suggest cues ({m})', ohneModell: 'Suggest cues', zurueck: 'Undo suggestions',
-        keinModell: 'Choose a model in the Dashboard first.', sfLaeuft: 'Asking the model, {a} of {b} …', sfFertig: 'Cues added: {n}. Takes with a new cue must be generated again.', sfFehler: 'The model did not give a usable answer: ',
+        summe: '{n} takes, {z} characters', nichts: 'Nothing to speak with this selection.', pause: 'Pause {s} s', ref: 'Voice sample sent with each take', ref20: 'first 20 seconds (less data)', refAlles: 'whole recording (more data)',
+        dauer: 'Length, roughly', min: '{n} min', kosten: 'Cost, estimated', unbekannt: 'unknown', wenig: 'under US$ 0.01', ungefaehr: '~US$ {x}', daten: 'Upload, up to', mb: '{n} MB', bereit: 'Roles ready', von: '{a} of {b}',
+        hinweis: 'Generating costs money at OpenRouter. Your voice recording is sent to the cloud with every take.', sfCloud: 'This model is in the cloud: the text of the takes is sent there.', sfHilfe: 'The pencil opens the spoken version of a take. Cues in [square brackets] steer the delivery (Fish S2 models).', vorschlagen: 'Suggest cues', dashboard: 'Dashboard: {m}', keinDashboard: 'Dashboard model (none chosen)', zurueck: 'Undo suggestions',
+        keinModell: 'Choose a model first.', sfLaeuft: 'Asking the model, {a} of {b} …', sfFertig: 'Cues added: {n}. Takes with a new cue must be generated again.', sfFehler: 'The model did not give a usable answer. Choose another one.', f404: 'The provider no longer has this model. Choose another one.', f401: 'The provider rejects the key. Check it in the Dashboard.', f402: 'No credit left at the provider.', f429: 'Too many requests. Wait a moment or choose another model.', fHttp: 'The service reports error {n}. Try again or choose another model.',
         g_laute: 'Sounds', g_ton: 'Tone and pauses', g_gefuehl: 'Feelings', g_mehr: 'More feelings', eigenes: 'You can also write your own cue, e.g. [whispering nervously].', bearbeiten: 'Edit spoken version of take {n}', speichern: 'Save', original: 'Original text', nurFish: 'This model may read the brackets aloud.',
         pauseW: 'Pause between speakers', pauseE: 'Pause at narrator and new scene', ansage: 'Spoken intro “AI voices” (narrator)', teile: 'One file per scene', ansageText: '{t}. A radio play with AI voices.', kiStimmen: 'AI voices',
         mp3: 'Export MP3', mp3Fehlt: 'Takes still missing: {n}', mp3Laeuft: 'Exporting MP3, take {a} of {b} …', mp3Datei: 'Save {n} ({mb} MB)', mp3Fehler: 'Export failed: ', mp3Ab: 'Export cancelled.',
-        fertig: 'Already generated', alle: 'Generate all', weiter: 'Generate the rest ({n})', nichtsOffen: 'Everything is generated', abbrechen: 'Cancel', laeuft: 'Take {a} of {b}', ohneStimme: 'Takes without a voice, left out: {n}',
+        standZeile: '{a} of {b} generated', offenZahl: '{n} open', uebersprungen: '{n} without voice (skipped)', alle: 'Generate all', weiter: 'Generate the rest ({n})', nichtsOffen: 'Everything is generated', abbrechen: 'Cancel', laeuft: 'Take {a} of {b}', 
         spielen: 'Play take {n}', halten: 'Stop', neu: 'Generate take {n} again', ok: 'I understand, generate', nein: 'Not now', limit: 'The daily limit of {n} characters is reached.', limitJa: 'Continue for this piece',
         gesendet: 'Sent: {z} characters, by the price list {k}', fehler: 'Failed takes: {n}. Tap ▶ to try again.', abgebrochen: 'Cancelled. Finished takes are kept.', durch: 'Done.', wach: 'The screen could not be kept awake. Leave the page open and the screen on.',
         eOnline: '“Allow online” is off. Switch it on in the Dashboard under Connection & privacy.', eKey: 'No OpenRouter key. Enter it in the Dashboard under Models.', eDaily: 'Daily limit reached.', eClone: 'This model cannot copy a voice.',
         eNet: 'No connection to the service.', eTime: 'No answer within 90 seconds. It may still be billed.', eFull: 'No space left to keep the recording.', eFail: 'Failed: ' },
-    de: { sub: 'Hörspiel', k1: '1 · Stück und Besetzung', k2: '2 · Takes', k3: '3 · Export', stueck: 'Stück', szenen: 'Szenen', ganz: 'Ganzes Stück', rollen: 'Besetzung', regie: 'Regie', rStumm: 'stumm', rErz: 'vom Erzähler gesprochen', rEigen: 'eigene Stimme', klammern: 'Handlungen und (Klammern) mitsprechen',
+    de: { sub: 'Hörspiel', tCast: 'Besetzung', tTakes: 'Takes ({n})', tExport: 'Export', gewaehlt: '{a} von {b} gewählt', besetzt: 'Besetzt', nichtBesetzt: 'Keine Stimme', zuExport: 'Zu Export', leiste: '{a}/{b} erzeugt · {k}', fAlle: 'Alle', fOffen: 'Offen', fErzeugt: 'Erzeugt', fOhne: 'Ohne Stimme', filterLeer: 'Kein Take passt zu diesem Filter.', stBereit: 'Bereit', stOffen: 'Offen', stOhne: 'Keine Stimme', stLaedt: 'Wird erzeugt', stFehler: 'Fehler', mehr: 'Take {n} auf- oder zuklappen', stueck: 'Stück', szenen: 'Szenen', ganz: 'Ganzes Stück', rollen: 'Besetzung', regie: 'Regie', rStumm: 'stumm', rErz: 'vom Erzähler gesprochen', rEigen: 'eigene Stimme', klammern: 'Handlungen und (Klammern) mitsprechen',
         leer: 'Noch kein Stück da. Schreib zuerst eines in der Szenenwerkstatt.', ohneSzene: 'Dieses Stück hat noch keine Szene.', erz: 'Erzähler', regieName: 'Regie', stumm: 'hier stumm', stimme: 'Stimme', modell: 'Modell', ohne: '– keine Stimme –', keine: 'Du hast noch keine eigene Stimme. Nimm eine auf unter Einrichten › Stimmen.',
-        summe: '{n} Takes, {z} Zeichen', nichts: 'Bei dieser Auswahl gibt es nichts zu sprechen.', zeigen: 'Takes anzeigen', pause: 'Pause {s} s', ref: 'Stimmprobe, die mit jedem Take mitgeht', ref20: 'die ersten 20 Sekunden (weniger Daten)', refAlles: 'ganze Aufnahme (mehr Daten)',
-        dauer: 'Länge, grob', min: '{n} Min.', kosten: 'Kosten, geschätzt', unbekannt: 'unbekannt', wenig: 'unter 0,01 US$', ungefaehr: 'rund {x} US$', daten: 'Upload, bis zu', mb: '{n} MB', bereit: 'Rollen besetzt', von: '{a} von {b}',
-        hinweis: 'Das Erzeugen kostet bei OpenRouter Geld. Deine Stimmaufnahme geht mit jedem Take in die Cloud.', sfHilfe: 'Der Stift öffnet die Sprechfassung eines Takes. Signalwörter in [eckigen Klammern] steuern den Vortrag (Fish-S2-Modelle).', vorschlagen: 'Signalwörter vorschlagen ({m})', ohneModell: 'Signalwörter vorschlagen', zurueck: 'Vorschläge zurücknehmen',
-        keinModell: 'Wähle zuerst im Dashboard ein Modell.', sfLaeuft: 'Das Modell wird gefragt, {a} von {b} …', sfFertig: 'Signalwörter gesetzt: {n}. Takes mit neuem Signalwort müssen neu erzeugt werden.', sfFehler: 'Das Modell hat nichts Brauchbares geliefert: ',
+        summe: '{n} Takes, {z} Zeichen', nichts: 'Bei dieser Auswahl gibt es nichts zu sprechen.', pause: 'Pause {s} s', ref: 'Stimmprobe, die mit jedem Take mitgeht', ref20: 'die ersten 20 Sekunden (weniger Daten)', refAlles: 'ganze Aufnahme (mehr Daten)',
+        dauer: 'Länge, grob', min: '{n} Min.', kosten: 'Kosten, geschätzt', unbekannt: 'unbekannt', wenig: 'unter 0,01 US$', ungefaehr: '~{x} US$', daten: 'Upload, bis zu', mb: '{n} MB', bereit: 'Rollen besetzt', von: '{a} von {b}',
+        hinweis: 'Das Erzeugen kostet bei OpenRouter Geld. Deine Stimmaufnahme geht mit jedem Take in die Cloud.', sfCloud: 'Dieses Modell läuft in der Cloud: Der Text der Takes geht dorthin.', sfHilfe: 'Der Stift öffnet die Sprechfassung eines Takes. Signalwörter in [eckigen Klammern] steuern den Vortrag (Fish-S2-Modelle).', vorschlagen: 'Signalwörter vorschlagen', dashboard: 'Dashboard: {m}', keinDashboard: 'Dashboard-Modell (keines gewählt)', zurueck: 'Vorschläge zurücknehmen',
+        keinModell: 'Wähle zuerst ein Modell.', sfLaeuft: 'Das Modell wird gefragt, {a} von {b} …', sfFertig: 'Signalwörter gesetzt: {n}. Takes mit neuem Signalwort müssen neu erzeugt werden.', sfFehler: 'Das Modell hat nichts Brauchbares geliefert. Wähle ein anderes.', f404: 'Dieses Modell gibt es beim Anbieter nicht mehr. Wähle ein anderes.', f401: 'Der Anbieter lehnt den Schlüssel ab. Prüfe ihn im Dashboard.', f402: 'Beim Anbieter ist kein Guthaben mehr.', f429: 'Zu viele Anfragen. Warte kurz oder wähle ein anderes Modell.', fHttp: 'Der Dienst meldet Fehler {n}. Versuch es noch einmal oder wähle ein anderes Modell.',
         g_laute: 'Laute', g_ton: 'Ton und Pausen', g_gefuehl: 'Gefühle', g_mehr: 'Weitere Gefühle', eigenes: 'Eigene Hinweise gehen auch, am besten auf Englisch, z. B. [whispering nervously].', bearbeiten: 'Sprechfassung von Take {n} bearbeiten', speichern: 'Speichern', original: 'Originaltext', nurFish: 'Dieses Modell liest die Klammern vielleicht mit vor.',
         pauseW: 'Pause beim Sprecherwechsel', pauseE: 'Pause bei Erzähler und Szene', ansage: 'Gesprochene Ansage „KI-Stimmen“ (Erzähler)', teile: 'Je Szene eine Datei', ansageText: '{t}. Ein Hörspiel mit KI-Stimmen.', kiStimmen: 'KI-Stimmen',
         mp3: 'MP3 exportieren', mp3Fehlt: 'Es fehlen noch Takes: {n}', mp3Laeuft: 'Exportiere MP3, Take {a} von {b} …', mp3Datei: '{n} speichern ({mb} MB)', mp3Fehler: 'Export gescheitert: ', mp3Ab: 'Export abgebrochen.',
-        fertig: 'Schon erzeugt', alle: 'Alle erzeugen', weiter: 'Rest erzeugen ({n})', nichtsOffen: 'Alles ist erzeugt', abbrechen: 'Abbrechen', laeuft: 'Take {a} von {b}', ohneStimme: 'Takes ohne Stimme, werden ausgelassen: {n}',
+        standZeile: '{a} von {b} erzeugt', offenZahl: '{n} offen', uebersprungen: '{n} ohne Stimme (wird übersprungen)', alle: 'Alle erzeugen', weiter: 'Rest erzeugen ({n})', nichtsOffen: 'Alles ist erzeugt', abbrechen: 'Abbrechen', laeuft: 'Take {a} von {b}', 
         spielen: 'Take {n} abspielen', halten: 'Anhalten', neu: 'Take {n} neu erzeugen', ok: 'Verstanden, erzeugen', nein: 'Jetzt nicht', limit: 'Die Tagesgrenze von {n} Zeichen ist erreicht.', limitJa: 'Für dieses Stück fortfahren',
         gesendet: 'Gesendet: {z} Zeichen, laut Preisliste {k}', fehler: 'Gescheiterte Takes: {n}. Tipp auf ▶ für einen neuen Versuch.', abgebrochen: 'Abgebrochen. Fertige Takes bleiben erhalten.', durch: 'Fertig.', wach: 'Der Bildschirm ließ sich nicht wach halten. Lass die Seite offen und den Bildschirm an.',
         eOnline: '„Online erlauben“ ist aus. Schalte es im Dashboard unter Verbindung & Datenschutz ein.', eKey: 'Kein OpenRouter-Schlüssel. Trag ihn im Dashboard unter Modelle ein.', eDaily: 'Tagesgrenze erreicht.', eClone: 'Dieses Modell kann keine Stimme nachbilden.',
@@ -47,8 +47,13 @@ const el = (tag, props, ...kinder) => { const e = Object.assign(document.createE
 const zahl = (n) => n.toLocaleString(H.lang);
 let stimmen = [], stand = null, stueck = null, d = null;
 let jobs = [], da = new Set(), lauf = null, ton = null;          // jobs[i] gehört zu stand.takes[i]; da = gespeicherte Schlüssel
-const fehler = new Map();                                        // Schlüssel -> Meldung
-let stift = -1, rueckgaengig = null, dateien = [];               // offene Sprechfassung, letzte Vorschläge, fertige MP3
+const fehler = new Map();
+let kosten = '';                                        // Schlüssel -> Meldung
+let rueckgaengig = null, dateien = [];                          // letzte Vorschläge, fertige MP3
+let tab = 'wahl', filter = 'alle';
+const offenTexte = new Set();                                    // aufgeklappte Takes
+let modelle = null;                                              // Auswahl für die Vorschläge, beim ersten Öffnen von Takes geholt
+const fehlerDienst = (e) => ([401, 402, 404, 429].includes(e.http) ? t('f' + e.http) : e.http ? t('fHttp', { n: e.http }) : '');
 const usdText = (usd, offen) => (offen ? t('unbekannt') : usd > 0 && usd < 0.01 ? t('wenig') : t('ungefaehr', { x: usd.toLocaleString(H.lang, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) }));
 const modellVon = (ein, id) => { const m = (ein.rollen[id] || {}).modell; return MODELLE.some((x) => x.id === m) ? m : STANDARD; };
 
@@ -62,10 +67,12 @@ function rolle(r, ein) {
         s.value = wert; s.setAttribute('aria-label', rollenName(r) + ': ' + label); s.dataset.feld = feld; s.dataset.rolle = r.id;
         return s;
     };
-    const led = el('span', { className: 'hs-led' + (besetzt(ein, r.id) ? ' an' : '') });
-    return el('div', { className: 'hs-rolle' }, el('div', { className: 'hs-kopf' }, led, el('span', { textContent: rollenName(r) }), el('small', { textContent: r.spricht ? '' : t('stumm') })),
-        auswahl(t('stimme'), besetzt(ein, r.id) ? w.stimme : '', [['', t('ohne')], ...stimmen.map((v) => [v.id, v.name])], 'stimme'),
-        auswahl(t('modell'), MODELLE.some((m) => m.id === w.modell) ? w.modell : STANDARD, MODELLE.map((m) => [m.id, m.name]), 'modell'));
+    const ok = !!besetzt(ein, r.id);
+    return el('div', { className: 'hs-rolle' }, el('div', { className: 'hs-kopf' }, el('span', { className: 'hs-name', textContent: rollenName(r) }),
+        el('small', { textContent: r.spricht ? '' : t('stumm') }), el('span', { className: 'hs-status' + (ok ? ' an' : ''), textContent: t(ok ? 'besetzt' : 'nichtBesetzt') })),
+    el('div', { className: 'hs-paar' },
+        auswahl(t('stimme'), ok ? w.stimme : '', [['', t('ohne')], ...stimmen.map((v) => [v.id, v.name])], 'stimme'),
+        auswahl(t('modell'), MODELLE.some((m) => m.id === w.modell) ? w.modell : STANDARD, MODELLE.map((m) => [m.id, m.name]), 'modell')));
 }
 
 let zug = 0;
@@ -89,13 +96,16 @@ async function zeichne() {
     }
     stand.takes = stand.takes.map((x) => (x.typ === 'take' ? Object.assign({}, x, { orig: x.text, text: ein.fassung[schluesselVon(x.rolle, x.text)] || x.text }) : x));
     if (stueck) $('stueck').value = stueck.id;
-    $('alle').checked = !ein.umfang;
+    const linie = stueck ? stueck.linie : [], an = linie.filter((sz) => !ein.umfang || ein.umfang.includes(sz.id)).length;
+    $('szenen-zahl').textContent = t('gewaehlt', { a: an, b: linie.length });
+    $('alle').disabled = an === linie.length;
     $('szenen').replaceChildren(...(stueck ? stueck.linie : []).map((sz, i) => {
         const haken = el('input', { type: 'checkbox', checked: !ein.umfang || ein.umfang.includes(sz.id) });
         haken.dataset.szene = sz.id;
         return el('label', { className: 'chkrow' }, haken, el('span', { textContent: (i + 1) + ' · ' + (sz.titel || sz.ort || '…') }));
     }));
-    $('rollen').replaceChildren(...stand.rollen.filter((r) => r.id !== 'regie' || ein.regie === 'eigen').map((r) => rolle(r, ein)));
+    $('rollen').replaceChildren(...stand.rollen.filter((r) => r.id !== 'regie').map((r) => rolle(r, ein)));
+    $('regie-rolle').replaceChildren(...stand.rollen.filter((r) => r.id === 'regie' && ein.regie === 'eigen').map((r) => rolle(r, ein)));
     $('keine').hidden = stimmen.length > 0;
     $('keine').textContent = t('keine');
     $('regie').value = ein.regie;
@@ -123,9 +133,9 @@ async function zeichne() {
     zeichneLauf();
 }
 
-function editor(x, i) {
+function editor(x, nr) {
     const feld = el('textarea', { className: 'sel', value: x.text, maxLength: 1200 });
-    feld.setAttribute('aria-label', t('bearbeiten', { n: i + 1 }));
+    feld.setAttribute('aria-label', t('bearbeiten', { n: nr }));
     let gesetzt = false;                                          // ohne gesetzten Cursor kommt das erste Signalwort an den Anfang
     ['pointerup', 'keyup', 'input'].forEach((n) => feld.addEventListener(n, () => { gesetzt = true; }));
     const chip = ([wort, deutsch]) => {
@@ -133,25 +143,27 @@ function editor(x, i) {
         b.dataset.wort = wort;
         b.onclick = () => {
             if (!gesetzt) { feld.setSelectionRange(0, 0); gesetzt = true; }
-            feld.setRangeText('[' + wort + '] ', feld.selectionStart, feld.selectionEnd, 'end');
+            const davor = feld.value.slice(0, feld.selectionStart);
+            feld.setRangeText((/\S$/.test(davor) ? ' ' : '') + '[' + wort + '] ', feld.selectionStart, feld.selectionEnd, 'end');
         };
         return b;
     };
-    const chips = el('div', {}, ...Object.entries(CHIPS).map(([gruppe, liste]) => el('details', { className: 'hs-gruppe', open: gruppe === 'laute' || gruppe === 'ton' },
-        el('summary', { textContent: t('g_' + gruppe) }), el('div', { className: 'hs-chips' }, ...liste.map(chip)))), el('p', { className: 'help', textContent: t('eigenes') }));
-    const tat = (name, klasse, wert) => {
-        const b = el('button', { type: 'button', className: klasse, textContent: t(name) });
-        b.onclick = () => { setzeFassung(x, wert()); stift = -1; zeichne(); };
-        return b;
-    };
-    const div = el('div', { className: 'hs-editor' }, feld, chips, el('div', { className: 'hs-reihe' }, tat('speichern', 'pill acc', () => feld.value), tat('original', 'pill', () => '')));
-    const modell = modellVon(M.jeStueck(stueck.id), x.rolle);
-    if (!modell.startsWith('fish-audio/')) div.append(el('p', { className: 'help', textContent: t('nurFish') }));
-    return div;
+    const chips = Object.entries(CHIPS).map(([gruppe, liste]) => el('details', { className: 'hs-gruppe', open: gruppe === 'laute' || gruppe === 'ton' },
+        el('summary', { textContent: t('g_' + gruppe) }), el('div', { className: 'hs-chips' }, ...liste.map(chip))));
+    const inhalt = el('div', { className: 'hs-editor' }, feld, ...chips, el('p', { className: 'help', textContent: t('eigenes') }));
+    if (!modellVon(M.jeStueck(stueck.id), x.rolle).startsWith('fish-audio/')) inhalt.append(el('p', { className: 'help', textContent: t('nurFish') }));
+    const tat = (name, klasse, fn) => { const b = el('button', { type: 'button', className: klasse, textContent: t(name) }); b.onclick = fn; return b; };
+    const fertig = (wert) => { setzeFassung(x, wert); H.sheetClose(); zeichne(); };
+    $('blatt-titel').textContent = 'Take ' + nr + ' · ' + rollenName(stand.rollen.find((r) => r.id === x.rolle) || { id: x.rolle, name: x.rolle });
+    $('blatt-inhalt').replaceChildren(inhalt);
+    $('blatt-fuss').replaceChildren(tat('speichern', 'pill acc', () => fertig(feld.value)), tat('abbrechen', 'pill', H.sheetClose), tat('original', 'pill hs-leise', () => fertig('')));
+    $('blatt-x').setAttribute('aria-label', t('abbrechen'));
+    H.sheetOpen('blatt');
+    $('blatt-inhalt').scrollTop = 0;
 }
 /* leer oder gleich dem Original: Sprechfassung entfernen */
 function setzeFassung(x, neu) {
-    const text = String(neu).replace(/\s+/g, ' ').trim();
+    const text = String(neu).replace(/([^\s\[])\[/g, '$1 [').replace(/\](?=[\p{L}\p{N}])/gu, '] ').replace(/\s+/g, ' ').trim();
     M.setzeStueck(stueck.id, (s) => {
         const k = schluesselVon(x.rolle, x.orig);
         if (text && text !== x.orig) s.fassung[k] = text; else delete s.fassung[k];
@@ -159,78 +171,155 @@ function setzeFassung(x, neu) {
     rueckgaengig = null; leereDateien();
 }
 
+/* -> an (gespeichert) | holt | rot (gescheitert) | offen | ohne (keine Stimme) */
+function zustand(i) {
+    const j = jobs[i];
+    if (!j) return 'ohne';
+    if (lauf && lauf.i === i) return 'holt';
+    return fehler.get(j.key) ? 'rot' : da.has(j.key) ? 'an' : 'offen';
+}
+const STATUS = { an: 'stBereit', holt: 'stLaedt', rot: 'stFehler', offen: 'stOffen', ohne: 'stOhne' };
+const FILTER = { alle: () => true, offen: (z) => z === 'offen' || z === 'rot' || z === 'holt', an: (z) => z === 'an', ohne: (z) => z === 'ohne' };
+function zahlen() {
+    const alle = stand.takes.map((x, i) => (x.typ === 'take' ? zustand(i) : null)).filter(Boolean);
+    const n = (f) => alle.filter(FILTER[f]).length;
+    return { alle: alle.length, offen: n('offen'), an: n('an'), ohne: n('ohne') };
+}
 function zeichneTakes() {
-    const takes = stand.takes.filter((x) => x.typ === 'take');
+    const takes = stand.takes.filter((x) => x.typ === 'take'), z = zahlen();
+    $('t-takes').textContent = t('tTakes', { n: takes.length });
     $('takes-sum').textContent = takes.length ? t('summe', { n: zahl(takes.length), z: zahl(takes.reduce((n, x) => n + x.text.length, 0)) }) : t('nichts');
-    $('takes-auf').hidden = !takes.length;
-    const a = P.activeModel();
-    $('vorschlagen').textContent = a ? t('vorschlagen', { m: a.model.split('/').pop() }) : t('ohneModell');
+    $('filter').replaceChildren(...[['alle', 'fAlle'], ['offen', 'fOffen'], ['an', 'fErzeugt'], ['ohne', 'fOhne']].map(([f, name]) => {
+        const b = el('button', { type: 'button', className: 'pill' + (filter === f ? ' acc' : ''), textContent: t(name) + ' ' + z[f] });
+        b.dataset.filter = f; b.setAttribute('aria-pressed', filter === f);
+        return b;
+    }));
+    zeichneModelle();
     $('vorschlagen').disabled = !!lauf;
     $('vorschlag-zurueck').hidden = !rueckgaengig || !!lauf;
-    if (!$('takes-auf').open) { $('takes').replaceChildren(); return; }
     let nr = 0;
-    $('takes').replaceChildren(...stand.takes.map((x, i) => {
-        if (x.typ === 'pause') return el('li', { className: 'hs-pause', textContent: t('pause', { s: x.sekunden }) });
+    const liste = [];
+    stand.takes.forEach((x, i) => {
+        if (x.typ === 'pause') { if (filter === 'alle') liste.push(el('li', { className: 'hs-pause', textContent: t('pause', { s: x.sekunden }) })); return; }
         nr += 1;
+        const zu = zustand(i);
+        if (!FILTER[filter](zu)) return;
         const r = stand.rollen.find((y) => y.id === x.rolle), j = jobs[i], k = j && j.key;
-        const spielt = !!(ton && ton.i === i), holt = !!(lauf && lauf.i === i), meldung = k && fehler.get(k);
-        const klasse = holt ? ' holt' : meldung ? ' rot' : k && da.has(k) ? ' an' : '';
+        const spielt = !!(ton && ton.i === i), meldung = k && fehler.get(k), n = nr;
         const knopf = (tat, symbol, name, aus) => {
             const b = el('button', { type: 'button', className: 'hs-knopf', disabled: aus });
             b.innerHTML = '<svg class="hz-ico" aria-hidden="true"><use href="/lib/icons.svg#' + symbol + '"></use></svg>';
-            b.dataset.tat = tat; b.dataset.nr = i; b.setAttribute('aria-label', name); b.title = name;
+            b.dataset.tat = tat; b.dataset.nr = i; b.dataset.take = n; b.setAttribute('aria-label', name); b.title = name;
             return b;
         };
-        const text = el('span', { className: 'hs-text' }, el('b', { textContent: r ? rollenName(r) : x.rolle }), x.text);
-        if (meldung) text.append(el('em', { textContent: meldung }));
-        const knoepfe = el('span', { className: 'hs-knoepfe' }, knopf('spielen', spielt ? 'i-stop' : 'i-play', spielt ? t('halten') : t('spielen', { n: nr }), !j || (!!lauf && !(k && da.has(k)))));
-        if (k && da.has(k)) knoepfe.append(knopf('neu', 'i-refresh', t('neu', { n: nr }), !!lauf));
-        knoepfe.prepend(knopf('stift', 'i-pencil', t('bearbeiten', { n: nr }), !!lauf));
-        const li = el('li', {}, el('span', { className: 'hs-led' + klasse }), text, knoepfe);
-        if (stift === i && !lauf) li.append(editor(x, i));
-        return li;
-    }));
+        const text = el('p', { className: 'hs-text' + (offenTexte.has(i) ? ' offen' : ''), textContent: x.text, title: t('mehr', { n }) });
+        text.onclick = () => { if (offenTexte.delete(i) === false) offenTexte.add(i); text.classList.toggle('offen'); };
+        const knoepfe = el('div', { className: 'hs-knoepfe' }, knopf('stift', 'i-pencil', t('bearbeiten', { n }), !!lauf),
+            knopf('spielen', spielt ? 'i-stop' : 'i-play', spielt ? t('halten') : t('spielen', { n }), !j || (!!lauf && !(k && da.has(k)))));
+        if (k && da.has(k)) knoepfe.append(knopf('neu', 'i-refresh', t('neu', { n }), !!lauf));
+        const li = el('li', {}, el('div', { className: 'hs-kopf' }, el('b', { textContent: r ? rollenName(r) : x.rolle }), el('span', { className: 'hs-status ' + zu, textContent: t(STATUS[zu]) })), text);
+        if (meldung) li.append(el('em', { textContent: meldung }));
+        li.append(knoepfe);
+        liste.push(li);
+    });
+    $('takes').replaceChildren(...liste);
+    $('filter-leer').hidden = !takes.length || liste.length > 0;
+}
+
+/* ---- Modell für die Vorschläge: Dashboard-Modell (Standard), lokale Modelle, günstige OpenRouter-Modelle ---- */
+const kurz = (m) => m.split('/').pop();
+function gewaehlt() {
+    const w = M.einstellungen().sfModell;
+    if (!w) return P.activeModel();
+    const i = w.indexOf('|');
+    return { provider: w.slice(0, i), model: w.slice(i + 1) };
+}
+/* nur OpenRouter: strukturierte Antwort möglich und höchstens 1 US$ je Million Ausgabe-Token */
+function guenstig(id) {
+    const r = P.modelRecord('openrouter', id), preis = r && r.pricing ? Number(r.pricing.completion) : NaN;
+    return preis > 0 && preis <= 1e-6 && (r.supported_parameters || []).includes('structured_outputs');
+}
+async function holeModelle() {
+    if (modelle) return;
+    modelle = [];
+    for (const id of ['ollama', 'litert', 'openrouter']) {
+        try {
+            let namen = await P.models(id);                       // wirft ohne „Online erlauben“ oder Schlüssel, ohne Anfrage
+            if (id === 'openrouter') namen = namen.filter(guenstig).sort();
+            if (namen.length) modelle.push([id, namen]);
+        } catch { /* dieser Anbieter steht gerade nicht zur Wahl */ }
+    }
+    zeichneModelle();
+}
+function zeichneModelle() {
+    const a = P.activeModel(), s = $('sf-modell'), wahl = M.einstellungen().sfModell || '';
+    const opt = (v, n) => el('option', { value: v, textContent: n });
+    const gruppen = (modelle || []).map(([id, namen]) => el('optgroup', { label: P.get(id).name }, ...namen.map((m) => opt(id + '|' + m, kurz(m)))));
+    s.replaceChildren(opt('', a ? t('dashboard', { m: kurz(a.model) }) : t('keinDashboard')), ...gruppen);
+    if (wahl && ![...s.options].some((o) => o.value === wahl)) s.append(opt(wahl, kurz(wahl.split('|')[1] || wahl)));
+    s.value = wahl;
+    s.disabled = !!lauf;
+    const g = gewaehlt(), p = g && P.get(g.provider);
+    $('sf-cloud').hidden = !p || p.local;
 }
 
 /* Stimmprobe als Base64 je Anfrage: WAV 24 kHz mono 16 Bit = 48 000 Byte je Sekunde */
 const probe = (v, ref) => ((ref === '20' ? Math.min(v.bytes, 20 * 48000) : v.bytes) * 4) / 3;
 function zeichneSchaetzung(ein, ref) {
     const takes = stand.takes.filter((x) => x.typ === 'take'), zeichen = takes.reduce((n, x) => n + x.text.length, 0);
-    let usd = 0, offen = false, bytes = 0, fertig = 0;
+    let usd = 0, offen = false, bytes = 0;
     stand.takes.forEach((x, i) => {
         if (x.typ !== 'take') return;
         const j = jobs[i];
-        if (j && da.has(j.key)) { fertig += 1; return; }          // kostet nichts mehr
+        if (j && da.has(j.key)) return;                          // kostet nichts mehr
         const k = schaetze(modellVon(ein, x.rolle), x.text.length);
         if (k === null) offen = true; else usd += k;
         if (j) bytes += probe(j.stimme, ref);
     });
+    kosten = usdText(usd, offen);
     const sprechen = stand.rollen.filter((r) => r.spricht);
     const zeilen = [
         ['bereit', t('von', { a: sprechen.filter((r) => besetzt(ein, r.id)).length, b: sprechen.length })],
         ['dauer', t('min', { n: zahl(Math.ceil(zeichen / 900)) })],
-        ['fertig', t('von', { a: fertig, b: takes.length })],
-        ['kosten', usdText(usd, offen)],
+        ['kosten', kosten],
         ['daten', jobs.some(Boolean) ? t('mb', { n: zahl(Math.ceil(bytes / 1e6)) }) : '–'],
     ];
-    $('schaetzung').replaceChildren(...zeilen.flatMap(([k, v]) => { const dd = el('dd', { textContent: v }); dd.dataset.wert = k; return [el('dt', { textContent: t(k) }), dd]; }));
+    $('schaetzung').replaceChildren(...zeilen.map(([k, v]) => { const dd = el('dd', { textContent: v }); dd.dataset.wert = k; return el('div', {}, el('dt', { textContent: t(k) }), dd); }));
+}
+
+/* ---- Tabs und Leiste ---- */
+function zeigeTab(name) {
+    tab = name;
+    ['wahl', 'takes', 'export'].forEach((n) => { $('k-' + n).hidden = n !== name; $('t-' + n).setAttribute('aria-selected', n === name); });
+    zeichneLeiste();
+    if (name === 'takes') holeModelle();
+    window.scrollTo(0, 0);
+}
+function zeichneLeiste() {
+    const z = stand ? zahlen() : { alle: 0 };
+    $('leiste').hidden = tab === 'export' || !z.alle;
+    if (z.alle) $('leiste-text').textContent = lauf && lauf.alle ? t('laeuft', { a: lauf.nr, b: lauf.von }) : t('leiste', { a: z.an, b: z.alle, k: kosten });
 }
 
 /* ---- Erzeugen und Abspielen ---- */
 const offene = () => jobs.map((j, i) => (j && !da.has(j.key) ? i : -1)).filter((i) => i >= 0);
 function zeichneLauf() {
-    const offen = offene(), ohne = stand.takes.filter((x, i) => x.typ === 'take' && !jobs[i]).length, b = $('alle-erzeugen');
+    const offen = offene(), z = zahlen(), b = $('alle-erzeugen');
+    $('t-wahl').textContent = t('tCast'); $('t-export').textContent = t('tExport');
+    $('balken').style.width = z.alle ? (100 * z.an / z.alle) + '%' : '0';
+    $('stand').textContent = z.alle ? [t('standZeile', { a: z.an, b: z.alle }), z.offen && t('offenZahl', { n: z.offen }), z.ohne && t('uebersprungen', { n: z.ohne })].filter(Boolean).join(' · ') : '';
+    $('stand').dataset.wert = 'fertig';
+    zeichneLeiste();
     b.hidden = !!lauf || !jobs.some(Boolean);
     b.disabled = !offen.length;
     b.textContent = !offen.length ? t('nichtsOffen') : offen.length < jobs.filter(Boolean).length ? t('weiter', { n: offen.length }) : t('alle');
     $('abbruch').hidden = !(lauf && lauf.alle);
     $('fortschritt').textContent = lauf && lauf.alle ? t('laeuft', { a: lauf.nr, b: lauf.von }) : '';
-    $('ohne-stimme').textContent = ohne && jobs.some(Boolean) ? t('ohneStimme', { n: ohne }) : '';
     $('k-wahl').inert = !!lauf;
     ['referenz', 'pauseW', 'pauseE', 'ansage', 'teile'].forEach((id) => { $(id).disabled = !!lauf; });
-    const takes = stand.takes.filter((x) => x.typ === 'take').length, fehlt = takes - jobs.filter((j) => j && da.has(j.key)).length;
-    $('mp3').hidden = !takes || !!lauf;
-    $('mp3').disabled = fehlt > 0;
+    const fehlt = offen.length;                                  // Takes ohne Stimme werden ausgelassen
+    $('mp3').hidden = !z.alle || !!lauf;
+    $('mp3').disabled = fehlt > 0 || !z.an;
     $('mp3').textContent = fehlt ? t('mp3Fehlt', { n: fehlt }) : t('mp3');
     $('mp3-abbruch').hidden = !(lauf && lauf.mp3);
 }
@@ -253,7 +342,7 @@ function frage(text, ja) {
     k.hidden = false; k.scrollIntoView({ block: 'center' });
     return new Promise((ok) => { const zu = (w) => { k.hidden = true; ok(w); }; $('frage-ja').onclick = () => zu(true); $('frage-nein').onclick = () => zu(false); });
 }
-const fehlerText = (e) => ({ ONLINE_BLOCKED: t('eOnline'), NO_KEY: t('eKey'), DAILY_LIMIT: t('eDaily'), NO_CLONING: t('eClone'), NETWORK: t('eNet'), TIMEOUT: t('eTime'), QuotaExceededError: t('eFull') }[e.code || e.name] || t('eFail') + e.message);
+const fehlerText = (e) => ({ ONLINE_BLOCKED: t('eOnline'), NO_KEY: t('eKey'), DAILY_LIMIT: t('eDaily'), NO_CLONING: t('eClone'), NETWORK: t('eNet'), TIMEOUT: t('eTime'), QuotaExceededError: t('eFull') }[e.code || e.name] || fehlerDienst(e) || t('eFail') + e.message);
 const allesStoppt = (e) => ['ONLINE_BLOCKED', 'NO_KEY', 'NETWORK', 'DAILY_LIMIT'].includes(e.code) || [401, 402, 403].includes(e.http) || e.name === 'QuotaExceededError';
 const heute = () => new Date().toLocaleDateString('sv');
 /* Ein Take: vom Dienst holen und speichern. Fragt bei Kostenhinweis und Tagesgrenze nach. false = Nutzer will nicht. */
@@ -312,13 +401,13 @@ async function erzeugeListe(indizes, alle) {
 }
 /* ---- Signalwörter vorschlagen: nur für Takes ohne eigene Sprechfassung ---- */
 async function schlageVor() {
-    const a = P.activeModel(), sag = (s) => { $('vorschlag-meldung').textContent = s; };
+    const a = gewaehlt(), sag = (s) => { $('vorschlag-meldung').textContent = s; };
     if (lauf) return;
     if (!a) { sag(t('keinModell')); return; }
     const offen = stand.takes.filter((x) => x.typ === 'take' && x.text === x.orig);
     const ac = new AbortController(), neu = [];
     lauf = { ac, sf: true, i: -1 };
-    halt(); stift = -1; zeichneLauf(); zeichneTakes();
+    halt(); zeichneLauf(); zeichneTakes();
     let ende = '';
     try {
         const rt = P.runtime(a.provider, a.model) || {};
@@ -332,7 +421,7 @@ async function schlageVor() {
             (await vorschlaege(zeilen, frage)).forEach((signal, k) => neu.push({ k: schluesselVon(gruppe[k].rolle, gruppe[k].orig), text: mitSignal(signal, gruppe[k].orig) }));
         }
     } catch (e) {
-        if (e.name !== 'AbortError') ende = e.code === 'ONLINE_BLOCKED' ? t('eOnline') : t('sfFehler') + e.message;
+        if (e.name !== 'AbortError') ende = { ONLINE_BLOCKED: t('eOnline'), NO_KEY: t('eKey'), NETWORK: t('eNet'), TIMEOUT: t('eTime') }[e.code] || fehlerDienst(e) || t('sfFehler');
     }
     lauf = null;
     const id = stueck.id;
@@ -363,11 +452,12 @@ async function exportiere() {
     if (lauf) return;
     const E = M.einstellungen(), ein = M.jeStueck(stueck.id), ac = new AbortController();
     const schluessel = new Map(stand.takes.map((x, i) => [x, jobs[i] && jobs[i].key]));
-    const gruppen = !ein.teile ? [stand.takes] : [...new Set(stand.takes.map((x) => x.szene))].map((s) => stand.takes.filter((x) => x.szene === s));
+    const mitStimme = stand.takes.filter((x) => x.typ !== 'take' || schluessel.get(x));
+    const gruppen = !ein.teile ? [mitStimme] : [...new Set(mitStimme.map((x) => x.szene))].map((s) => mitStimme.filter((x) => x.szene === s));
     lauf = { ac, mp3: true, i: -1 };
-    halt(); stift = -1; leereDateien(); $('wach').textContent = ''; zeichneLauf(); zeichneTakes();
+    halt(); leereDateien(); $('wach').textContent = ''; zeichneLauf(); zeichneTakes();
     const frei = haltWach(() => { $('wach').textContent = t('wach'); });
-    const gesamt = stand.takes.filter((x) => x.typ === 'take').length, fertig = [];
+    const gesamt = mitStimme.filter((x) => x.typ === 'take').length, fertig = [];
     let davor = 0, ende = '';
     try {
         for (let g = 0; g < gruppen.length; g++) {
@@ -400,9 +490,11 @@ document.querySelector('main').addEventListener('click', (ev) => {
     if (!b) return;
     if (b.id === 'alle-erzeugen') erzeugeListe(offene(), true);
     else if (b.id === 'abbruch') { if (lauf) { lauf.ac.abort(); $('frage-nein').click(); } }
+    else if (b.id === 'alle') { M.setzeStueck(stueck.id, (s) => { s.umfang = null; }); rueckgaengig = null; leereDateien(); zeichne(); }
+    else if (b.dataset.filter) { filter = b.dataset.filter; zeichneTakes(); }
     else if (b.dataset.tat) {
         const i = +b.dataset.nr;
-        if (b.dataset.tat === 'stift') { stift = stift === i ? -1 : i; zeichneTakes(); }
+        if (b.dataset.tat === 'stift') editor(stand.takes[i], +b.dataset.take);
         else if (b.dataset.tat === 'neu') erzeugeListe([i], false);
         else if (ton && ton.i === i) { halt(); zeichneTakes(); }
         else if (da.has(jobs[i].key)) spiele(i);
@@ -416,7 +508,7 @@ document.querySelector('main').addEventListener('change', (ev) => {
     else if (e.id === 'referenz') M.setze((x) => { x.referenz = e.value; });
     else if (e.id === 'pauseW' || e.id === 'pauseE') M.setze((x) => { x[e.id] = +e.value; });
     else if (e.id === 'ansage' || e.id === 'teile') M.setzeStueck(stueck.id, (s) => { s[e.id] = e.checked; });
-    else if (e.id === 'alle') M.setzeStueck(stueck.id, (s) => { s.umfang = e.checked ? null : []; });
+    else if (e.id === 'sf-modell') { M.setze((x) => { x.sfModell = e.value; }); $('vorschlag-meldung').textContent = ''; zeichneModelle(); return; }
     else if (e.dataset.szene) M.setzeStueck(stueck.id, (s) => {
         const an = [...$('szenen').querySelectorAll('input:checked')].map((i) => i.dataset.szene);
         s.umfang = an.length === stueck.linie.length ? null : an;
@@ -425,10 +517,13 @@ document.querySelector('main').addEventListener('change', (ev) => {
     else if (e.id === 'klammern') M.setzeStueck(stueck.id, (s) => { s.klammern = e.checked; });
     else if (e.dataset.rolle) M.setzeStueck(stueck.id, (s) => { s.rollen[e.dataset.rolle] = Object.assign({}, s.rollen[e.dataset.rolle], { [e.dataset.feld]: e.value }); });
     else return;
-    stift = -1; rueckgaengig = null; leereDateien();
+    if (e.id === 'stueck') { offenTexte.clear(); filter = 'alle'; }
+    rueckgaengig = null; leereDateien();
     zeichne();
 });
-$('takes-auf').addEventListener('toggle', () => { if (stand) zeichneTakes(); });
+$('tabs').addEventListener('click', (ev) => { const b = ev.target.closest('button'); if (b) zeigeTab(b.dataset.tab); });
+$('zu-export').addEventListener('click', () => zeigeTab('export'));
+$('blatt-x').addEventListener('click', H.sheetClose);
 
 H.header({ sub: { en: D.en.sub, de: D.de.sub }, back: '/' });
 H.onLang(zeichne);

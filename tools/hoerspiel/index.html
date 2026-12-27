@@ -13,62 +13,86 @@
 </head>
 <body>
 <div id="app-header"></div>
-<main class="page">
-    <section class="hs-card" id="k-wahl">
-        <h2 class="caps" data-i="k1"></h2>
+<nav class="hs-tabs" id="tabs" role="tablist">
+    <button type="button" role="tab" id="t-wahl" data-tab="wahl" aria-selected="true" aria-controls="k-wahl"></button>
+    <button type="button" role="tab" id="t-takes" data-tab="takes" aria-selected="false" aria-controls="k-takes"></button>
+    <button type="button" role="tab" id="t-export" data-tab="export" aria-selected="false" aria-controls="k-export"></button>
+</nav>
+<main class="page hs-page">
+    <p class="help" id="meldung" role="status"></p>
+    <p class="help" id="wach"></p>
+    <section id="k-wahl" role="tabpanel" aria-labelledby="t-wahl">
         <p class="help" id="leer" hidden></p>
         <div id="wahl">
             <label class="caps hs-h" for="stueck" data-i="stueck"></label>
             <select id="stueck" class="sel"></select>
-            <div class="caps hs-h" data-i="szenen"></div>
-            <label class="chkrow"><input type="checkbox" id="alle"> <span data-i="ganz"></span></label>
-            <div id="szenen"></div>
+            <details class="hs-szenen" id="szenen-auf">
+                <summary><span class="caps" data-i="szenen"></span> <span id="szenen-zahl"></span></summary>
+                <div id="szenen"></div>
+            </details>
+            <button type="button" class="pill" id="alle" data-i="ganz"></button>
             <div class="caps hs-h" data-i="rollen"></div>
             <div id="rollen"></div>
             <p class="help" id="keine" hidden></p>
-            <label class="caps hs-h" for="regie" data-i="regie"></label>
-            <select id="regie" class="sel"><option value="stumm" data-i="rStumm"></option><option value="erz" data-i="rErz"></option><option value="eigen" data-i="rEigen"></option></select>
-            <label class="chkrow"><input type="checkbox" id="klammern"> <span data-i="klammern"></span></label>
+            <div class="hs-card hs-regie">
+                <label class="caps" for="regie" data-i="regie"></label>
+                <select id="regie" class="sel"><option value="stumm" data-i="rStumm"></option><option value="erz" data-i="rErz"></option><option value="eigen" data-i="rEigen"></option></select>
+                <label class="chkrow"><input type="checkbox" id="klammern"> <span data-i="klammern"></span></label>
+                <div id="regie-rolle"></div>
+            </div>
         </div>
     </section>
-    <section class="hs-card" id="k-takes">
-        <h2 class="caps" data-i="k2"></h2>
+    <section id="k-takes" role="tabpanel" aria-labelledby="t-takes" hidden>
+        <div class="hs-filter" id="filter"></div>
         <p class="help" id="takes-sum"></p>
-        <details id="takes-auf">
-            <summary data-i="zeigen"></summary>
+        <details class="hs-card hs-vorschlag">
+            <summary data-i="vorschlagen"></summary>
+            <label class="caps" for="sf-modell" data-i="modell"></label>
+            <select id="sf-modell" class="sel"></select>
+            <p class="help" id="sf-cloud" data-i="sfCloud" hidden></p>
             <p class="help" data-i="sfHilfe"></p>
-            <div class="hs-reihe"><button type="button" class="pill" id="vorschlagen"></button> <button type="button" class="pill" id="vorschlag-zurueck" data-i="zurueck" hidden></button></div>
+            <div class="hs-reihe"><button type="button" class="pill" id="vorschlagen" data-i="vorschlagen"></button> <button type="button" class="pill" id="vorschlag-zurueck" data-i="zurueck" hidden></button></div>
             <p class="help" id="vorschlag-meldung" role="status"></p>
-            <ol id="takes"></ol>
         </details>
+        <p class="help" id="filter-leer" data-i="filterLeer" hidden></p>
+        <ol id="takes"></ol>
     </section>
-    <section class="hs-card" id="k-export">
-        <h2 class="caps" data-i="k3"></h2>
-        <label class="caps hs-h" for="referenz" data-i="ref"></label>
-        <select id="referenz" class="sel"><option value="20" data-i="ref20"></option><option value="alles" data-i="refAlles"></option></select>
+    <section id="k-export" role="tabpanel" aria-labelledby="t-export" hidden>
         <dl id="schaetzung"></dl>
-        <p class="help" data-i="hinweis"></p>
-        <div class="hs-frage" id="frage" role="alertdialog" aria-labelledby="frage-text" hidden>
-            <p id="frage-text"></p>
-            <button type="button" class="pill acc" id="frage-ja"></button> <button type="button" class="pill" id="frage-nein"></button>
+        <div class="hs-card">
+            <div class="hs-balken" aria-hidden="true"><i id="balken"></i></div>
+            <p class="help" id="stand"></p>
+            <button type="button" class="pill acc hs-breit" id="alle-erzeugen" hidden></button>
+            <p class="help" id="fortschritt" role="status"></p>
+            <button type="button" class="pill" id="abbruch" data-i="abbrechen" hidden></button>
+            <p class="help" data-i="hinweis"></p>
         </div>
-        <button type="button" class="pill acc" id="alle-erzeugen" hidden></button>
-        <p class="help" id="fortschritt" role="status"></p>
-        <button type="button" class="pill" id="abbruch" data-i="abbrechen" hidden></button>
-        <p class="help" id="ohne-stimme"></p>
-        <p class="help" id="meldung" role="status"></p>
-        <p class="help" id="wach"></p>
-        <div class="caps hs-h">MP3</div>
-        <label class="hs-feld"><span data-i="pauseW"></span> <select id="pauseW" class="sel"></select></label>
-        <label class="hs-feld"><span data-i="pauseE"></span> <select id="pauseE" class="sel"></select></label>
-        <label class="chkrow"><input type="checkbox" id="ansage"> <span data-i="ansage"></span></label>
-        <label class="chkrow"><input type="checkbox" id="teile"> <span data-i="teile"></span></label>
-        <button type="button" class="pill acc" id="mp3"></button>
-        <button type="button" class="pill" id="mp3-abbruch" data-i="abbrechen" hidden></button>
-        <p class="help" id="mp3-status" role="status"></p>
-        <div id="mp3-liste"></div>
+        <div class="hs-card">
+            <div class="caps">MP3</div>
+            <label class="caps hs-h" for="referenz" data-i="ref"></label>
+            <select id="referenz" class="sel"><option value="20" data-i="ref20"></option><option value="alles" data-i="refAlles"></option></select>
+            <label class="hs-feld"><span data-i="pauseW"></span> <select id="pauseW" class="sel"></select></label>
+            <label class="hs-feld"><span data-i="pauseE"></span> <select id="pauseE" class="sel"></select></label>
+            <label class="chkrow"><input type="checkbox" id="ansage"> <span data-i="ansage"></span></label>
+            <label class="chkrow"><input type="checkbox" id="teile"> <span data-i="teile"></span></label>
+            <button type="button" class="pill acc hs-breit" id="mp3"></button>
+            <button type="button" class="pill" id="mp3-abbruch" data-i="abbrechen" hidden></button>
+            <p class="help" id="mp3-status" role="status"></p>
+            <div id="mp3-liste"></div>
+        </div>
     </section>
 </main>
+<div class="hs-leiste" id="leiste" hidden><span id="leiste-text"></span><button type="button" class="pill acc" id="zu-export" data-i="zuExport"></button></div>
+<div class="hs-frage" id="frage" role="alertdialog" aria-labelledby="frage-text" hidden>
+    <p id="frage-text"></p>
+    <button type="button" class="pill acc" id="frage-ja"></button> <button type="button" class="pill" id="frage-nein"></button>
+</div>
+<div class="bscrim" id="bscrim"></div>
+<div class="bsheet" id="blatt" role="dialog" aria-labelledby="blatt-titel"><div class="grab"></div>
+    <div class="bs-h"><h3 id="blatt-titel"></h3><button class="ibtn" type="button" id="blatt-x"><svg class="hz-ico hs-ico" aria-hidden="true"><use href="/lib/icons.svg#i-x"></use></svg></button></div>
+    <div class="bs-b" id="blatt-inhalt"></div>
+    <div class="hs-fuss" id="blatt-fuss"></div>
+</div>
 <script type="module" src="ui/main.js"></script>
 </body>
 </html>
