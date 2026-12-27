@@ -843,3 +843,6 @@ Vorbereitung: `git pull`, `bash start.sh`.
 2. Ein günstiges Modell mit großem Fenster wählen, Frage stellen: Kostenschätzung vor dem Senden, Kosten danach.
 3. Antwort: „Zitate im Buch gefunden“ oder „NICHT BELEGT“? Antippen eines Zitats öffnet die Stelle mit Markierung.
 4. Ein PDF importieren (Seitenzahlen), eine Nachfrage stellen (Cache-Anteil in der Kostenzeile).
+
+## BF2 – Buchfrage: Fundstellen (27.12.2026, nur simuliert getestet)
+`git pull`, Buchfrage neu laden. Einzeln prüfen: (1) „Fundstellen“, mehrere Bücher ankreuzen: erscheint „… Bücher bereit“? Wie lange dauert es? (2) Frage mit Wörtern aus dem Buch: passen die Stellen unter „Das bekommt die KI zu sehen“? (3) Kosten danach.

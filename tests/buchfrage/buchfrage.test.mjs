@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { auswahl, buchText, nachrichten, tokens, grenzen, passt } from '../../tools/buchfrage/mod/rechnen.js';
+import { index, suche, zerlege } from '../../tools/buchfrage/mod/fundstellen.js';
 import { pruefe, finde } from '../../tools/buchfrage/mod/beleg.js';
 
 const BUCH = [
@@ -53,3 +54,15 @@ test('Buchtitel und andere Satzzeichen sind kein Fehlalarm', () => {
     assert.equal(p.status, 'belegt');
 });
 test('nicht gefunden', () => assert.equal(pruefe(' NOT_FOUND. ', T).status, 'nichtGefunden'));
+
+test('Stücke und Wortsuche über mehrere Bücher', () => {
+    const lang = 'Ein Satz über Wolken und Wind. '.repeat(100);
+    const s = zerlege(lang, 500);
+    assert.ok(s.length > 5 && s.every(x => x.length <= 500));
+    const ix = index([{ titel: 'Fuchs', abschnitte: BUCH }, { titel: 'Wetter', abschnitte: [{ titel: 'W', text: lang }] }]);
+    const t1 = suche(ix, 'Wo sammelt der Fuchs seine Silbernüsse?', 3);
+    assert.equal(t1[0].titel, 'Fuchs · Seite 2');
+    assert.equal(t1[0].nr, 1);
+    assert.equal(suche(ix, 'und der die das', 3).length, 0);
+    assert.match(nachrichten('', t1, [{ frage: 'a', antwort: 'x [S3].\nBELEG [S3]: "y"' }], 'b', 'de', true)[2].content, /^x\.$/);
+});

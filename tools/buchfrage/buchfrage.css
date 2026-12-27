@@ -19,3 +19,5 @@
 .bf-beleg.falsch { border-left-color: var(--red); cursor: default; }
 .bf-wo { display: block; font-size: .72rem; opacity: .6; }
 .bf-text { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .9rem; line-height: 1.55; color: var(--txt); }
+#mehrere { max-height: 240px; overflow-y: auto; }
+#mehrere span { overflow-wrap: anywhere; }

@@ -3147,3 +3147,7 @@ Befund am Handy: Chips fehlten (z. B. Räuspern). Jetzt die Liste aus der Fish-D
 - Antwort als Markdown, [S…] als antippbare Nummern, gefundene Belege eingeklappt. Zitate im Antworttext: Buch- und Abschnittstitel gelten, Satzzeichen zählen nicht; bleibt eines unbekannt, Status „teilweise“ statt „NICHT BELEGT“.
 - Messwert: 196.156 Zeichen (deutsch, alte Rechtschreibung) plus Frage ergaben 94.222 Token bei Claude Sonnet, rund 2 Zeichen je Token. Standard von 3 auf 2 (Schätzung vorher 0,17 $ zu niedrig gegenüber 0,209 $ tatsächlich).
 - Neue Darstellung nur simuliert getestet.
+
+## 27.12.2026 – AIUIheinz-Buchfrage: Schritt 2 (Fundstellen)
+- Auf Wunsch des Entwicklers (ganzes Buch je Frage zu teuer, nur eine Quelle): Umschalter „Fundstellen / Ganzes Buch“, mehrere Bücher ankreuzen, Wortsuche (BM25, `mod/fundstellen.js`) am Gerät, 8 Stellen je Frage (Regler). Standard ist jetzt „Fundstellen“.
+- Noch nicht: Suche nach Bedeutung (lokale Einbettung). Nur simuliert getestet.

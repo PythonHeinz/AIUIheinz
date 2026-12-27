@@ -373,6 +373,7 @@ Kein `tool.json`, erscheint nicht in `/api/tools` (Test). `paket.py <id>` erzeug
 | Datei | Inhalt |
 |---|---|
 | `mod/rechnen.js` | Auswahl, Token, Kontextfenster, Nachrichten an das Modell (rein, Node-Test) |
+| `mod/fundstellen.js` | Stücke, Wortsuche BM25 (rein, Node-Test) |
 | `mod/beleg.js` | Zitate im Buch suchen, Status belegt/nicht belegt/nicht gefunden (rein, Node-Test) |
 | `mod/db.js` | IndexedDB `buchfrage` (importierte Bücher als Text) |
 | `mod/quelle.js` | Text aus Datei oder docHeinz (nur lesend; nutzt `docheinz/mod/db.js`, `buch.js`, `lib/embed/pdf.js`) |

@@ -275,3 +275,4 @@ Erkenntnisse aus Handytests mit FLUX Klein und MOSS (WaveSpeed), eingebaut in `r
 - Belegprüfung (`mod/beleg.js`) prüft nur den Wortlaut, nicht ob er die Aussage trägt. Zitate unter 12 Zeichen zählen als nicht belegt.
 - `.pill` überschreibt `[hidden]`; die Seite setzt `.bf [hidden]`.
 - Ein neues Werkzeug im Hub: auch die Listen in `test_pages.py` (`test_hub_areas_switch_and_persist`) und `test_server.py` (`test_tools_listing`) ergänzen.
+- Fundstellen: Stücke von rund 1200 Zeichen, Wörter auf 6 Zeichen gekürzt (grobe Beugung), Index nur im Speicher. IndexedDB `buchfrage` Version 2: `auszug` hält den gelesenen Text der docHeinz-Bücher (neu gelesen, wenn Name, Größe oder OCR-Länge abweichen), `stellen` die gesendeten Stücke je Frage (nicht in der Sicherung).

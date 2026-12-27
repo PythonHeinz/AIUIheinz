@@ -40,7 +40,7 @@ export async function liesDatei(blob, name, { ocr, onSeite } = {}) {
 
 export async function docheinzListe() {
     const db = await openDb();
-    try { return (await db.list()).map(r => ({ id: r.id, titel: r.title, autor: r.author || '' })).sort((a, b) => a.titel.localeCompare(b.titel)); }
+    try { return (await db.list()).map(r => ({ id: r.id, titel: r.title, autor: r.author || '', stand: [r.name, r.size, (r.ocr || []).join('').length].join('|') })).sort((a, b) => a.titel.localeCompare(b.titel)); }
     finally { db.close(); }
 }
 

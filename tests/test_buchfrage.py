@@ -28,7 +28,7 @@ class BuchfrageUiTests(unittest.TestCase):
     def tearDownClass(cls):
         cls.browser.close(); cls.pw.stop(); cls.server.stop()
 
-    def open(self, online=True, context=100000):
+    def open(self, online=True, context=100000, weg="ganz"):
         self.antwort, self.status, self.sent, self.outside = "", 200, [], []
         self.ctx = self.browser.new_context(viewport={"width": 426, "height": 803}, color_scheme="dark")
         self.addCleanup(self.ctx.close)
@@ -51,6 +51,7 @@ class BuchfrageUiTests(unittest.TestCase):
         self.page.route("https://openrouter.ai/**", route)
         self.page.goto(self.server.base + URL)
         self.page.wait_for_selector("html[data-buchfrage=ready]", state="attached")
+        self.page.click("[data-weg=%s]" % weg)
         self.addCleanup(lambda: self.assertEqual(self.errors, []))
 
     def buch(self, inhalt=BUCH, name="fuchs.md"):
@@ -86,6 +87,29 @@ class BuchfrageUiTests(unittest.TestCase):
         self.assertEqual(len(self.sent[1]["messages"]), 4)
         self.page.reload()
         self.page.wait_for_function("document.querySelectorAll('.bf-runde').length === 2")
+
+    def test_passages_from_two_books_send_only_the_hits(self):
+        self.open(weg="stellen")
+        self.page.set_input_files("#datei", files=[{"name": "fuchs.md", "mimeType": "text/markdown", "buffer": BUCH.encode()}])
+        self.page.wait_for_function("document.getElementById('groesse').textContent.startsWith('1 ')")
+        self.page.set_input_files("#datei", files=[{"name": "wetter.md", "mimeType": "text/markdown", "buffer": ("# Wolken\n\n" + "Regen fällt leise. " * 300).encode()}])
+        self.page.wait_for_function("document.getElementById('groesse').textContent.startsWith('2 ')")
+        self.frage('Unter der Brücke [S1].\nBELEG [S1]: "sammelt er Silbernüsse unter der alten Brücke"', "Wo sammelt er Silbernüsse?")
+        self.page.wait_for_selector(".bf-runde")
+        self.assertIn("Zitate im Buch gefunden", self.page.inner_text(".bf-runde"))
+        system = self.sent[0]["messages"][0]["content"]
+        self.assertIn("EXCERPTS", system)
+        self.assertNotIn("Regen", system)
+        self.page.reload()
+        self.page.wait_for_selector(".bf-runde")
+        self.page.click(".bf-runde summary")
+        self.page.click("button.bf-beleg")
+        self.assertEqual(self.page.inner_text("#blatt mark"), "sammelt er Silbernüsse unter der alten Brücke")
+        self.page.click("#blatt-zu")
+        self.page.click("#leeren")
+        self.page.fill("#frage", "Quantenphysik?")
+        self.assertIn("Keine Stelle", self.page.inner_text("#kosten"))
+        self.assertTrue(self.page.is_disabled("#senden"))
 
     def test_wrong_quote_is_marked(self):
         self.open(); self.buch()
