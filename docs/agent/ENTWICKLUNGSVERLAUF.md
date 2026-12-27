@@ -3121,3 +3121,7 @@ Nächster Wunsch des Entwicklers: Die Seite soll viel mehr wie ein Studio zum St
 
 ## 26.12.2026 · Hörspiel: alle Signalwörter als Chips
 Befund am Handy: Chips fehlten (z. B. Räuspern). Jetzt die Liste aus der Fish-Doku (ohne Publikumsgeräusche), gruppiert, deutsche Aufschrift, eingesetzt wird das englische Wort; ohne gesetzten Cursor an den Anfang. Nur simuliert getestet.
+
+### 27.12.2026 – Root: Auftrag Buchfrage
+- Wunsch des Entwicklers: privates RAG als neues Werkzeug, ganzes eBook als Quelle für große Cloud-Modelle, alle Bücher zugelassen (private Nutzung). Neuer Auftrag `docs/agent/AUFTRAG_Buchfrage.md` (Strang `AIUIheinz-Buchfrage`, Arbeitsname, neues Werkzeug `tools/buchfrage/`, andere Module nur lesend).
+- Beschlüsse: zwei Wege je Quelle (A ganzes Buch mit Kontextprüfung durch den Code, B Fundstellen mit lokalem Index, Wortsuche zuerst, Bedeutungssuche zuschaltbar); Kostenhinweis immer, keine Sperre; Belegprüfung durch den Code; kein Cloud-Embedding privater Quellen; Anschluss an Personen (Wilson) erst nach Weg B und Rückfrage. Schritt 0 prüft die Überschneidung mit WikiHeinz und docHeinz.
