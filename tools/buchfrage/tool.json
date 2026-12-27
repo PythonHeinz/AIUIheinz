@@ -1,0 +1,15 @@
+{
+  "id": "buchfrage",
+  "name": { "en": "Buchfrage", "de": "Buchfrage" },
+  "desc": {
+    "en": "Ask a whole e-book or PDF: a large cloud model answers, the app shows cost first and checks every quote.",
+    "de": "Ein ganzes eBook oder PDF befragen: ein großes Cloud-Modell antwortet, die App zeigt vorher die Kosten und prüft jedes Zitat."
+  },
+  "icon": "•",
+  "entry": "tools/buchfrage/index.html",
+  "color": "blue",
+  "status": "beta",
+  "order": 23,
+  "area": "tools",
+  "symbol": "i-book"
+}

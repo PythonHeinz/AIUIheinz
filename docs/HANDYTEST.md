@@ -836,3 +836,10 @@ Vorbereitung: `git pull`, `bash start.sh`.
 3. „Neue Stimme aufnehmen“: Liste verschwindet, Aufnehmen wird rot, Punkte und Laufzeit laufen mit; „Abbrechen“ führt zurück.
 4. Bei einer Stimme mit einer Aufnahme „Verbessern“: Text 2 (Zischlaute) erscheint; aufnehmen, speichern, „2/3 Aufnahmen“. Danach klingt „Sprechen“ (mit Netz) mit beiden; in der Hörprobe gegen „nur erste Aufnahme“ vergleichen.
 5. „KI & Hörprobe“: Testsatz ändern, er steht auch unter „Vorlesen“; Kostenhinweis erscheint beim Start sichtbar.
+
+## BF1 – Buchfrage: ganzes Buch fragen (27.12.2026, Strang AIUIheinz-Buchfrage, nur simuliert getestet)
+`git pull`, `bash start.sh`, Hub › Werkzeuge › Buchfrage. „Online erlauben“ an, OpenRouter-Schlüssel gesetzt. Prüfen, einzeln:
+1. Ein Buch aus docHeinz wählen: erscheinen Abschnitte, Zeichen und Token?
+2. Ein günstiges Modell mit großem Fenster wählen, Frage stellen: Kostenschätzung vor dem Senden, Kosten danach.
+3. Antwort: „Zitate im Buch gefunden“ oder „NICHT BELEGT“? Antippen eines Zitats öffnet die Stelle mit Markierung.
+4. Ein PDF importieren (Seitenzahlen), eine Nachfrage stellen (Cache-Anteil in der Kostenzeile).

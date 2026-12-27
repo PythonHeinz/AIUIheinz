@@ -6,6 +6,7 @@
   },
   "werkzeuge": {
     "avprompt": {"dateien": ["test_avprompt", "test_avprompt_ui"], "ordner": ["avprompt"]},
+    "buchfrage": {"dateien": ["test_buchfrage"], "ordner": ["buchfrage"]},
     "companion": {"dateien": ["test_companion"], "ordner": []},
     "convert2": {"dateien": ["test_convert2", "test_convert2_dom", "test_convert2_ui"], "ordner": ["convert2"],
                  "seitentests": ["test_hub_opens_convert2_from_the_tools_area"]},

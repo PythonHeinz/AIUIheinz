@@ -32,3 +32,6 @@ Am Handy gemessen (02.12.2026): LiteRT-LM `embeddinggemma2` 0,16 s je 1.200 Zeic
 ## 6. Offen
 - Zuschnitt: Entscheidung des Entwicklers.
 - Hub-Eintrag: `server.py` liest jede `tools/<id>/tool.json`; die Datei anzulegen **ist** der Hub-Eintrag (laut Auftrag nur nach Rückfrage).
+
+## Nachtrag 27.12.2026: Entscheidung und Schritt 1
+Entwickler: eigenes Werkzeug mit eigener Kachel. Schritt 1 ist gebaut (`tools/buchfrage/`), Fallstricke in `docs/agent/TECHNIK.md`, Handytest BF1. Buchtexte sind nicht Teil der Sicherung; wenn er das auf Wunsch will, braucht es eine Änderung am Werkzeug Sicherung (vorher fragen).

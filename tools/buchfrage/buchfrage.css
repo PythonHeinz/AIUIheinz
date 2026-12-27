@@ -1,0 +1,14 @@
+.bf [hidden] { display: none !important; }
+.bf-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.bf-zwei { display: grid; grid-template-columns: 1fr 1fr; column-gap: 10px; }
+.bf details { margin-top: 10px; }
+.bf summary { cursor: pointer; min-height: 32px; display: flex; align-items: center; color: var(--txt); font-size: .86rem; }
+.bf-ta { width: 100%; box-sizing: border-box; border-radius: 14px; border: 1px solid var(--ol); background: var(--bg); color: var(--txt); font: inherit; padding: 10px 12px; margin-top: 6px; resize: vertical; }
+.bf-kosten { margin: 10px 0; color: var(--txt); white-space: pre-line; }
+.bf-kosten:empty { display: none; }
+.bf-runde { border-top: 1px solid var(--ol); padding: 10px 0; color: var(--txt); }
+.bf-q { font-weight: 600; }
+.bf-a { white-space: pre-wrap; overflow-wrap: anywhere; margin: 6px 0; }
+.bf-beleg { display: block; width: 100%; text-align: left; font: inherit; font-size: .82rem; color: var(--txt); background: var(--bg); border: 1px solid var(--ol); border-left: 3px solid var(--green); border-radius: 10px; padding: 8px 10px; margin-top: 6px; cursor: pointer; overflow-wrap: anywhere; }
+.bf-beleg.falsch { border-left-color: var(--red); cursor: default; }
+.bf-text { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .9rem; line-height: 1.55; color: var(--txt); }

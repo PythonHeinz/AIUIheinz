@@ -155,3 +155,6 @@ Stand 04.12.2026, nur Dokumentation. Quelle: `docs/BENCHMARKS.md`, `docs/VULKAN_
 - Fish S2.1 Pro (`fish-audio/s2.1-pro`, Vorgabe) lieferte immer die besten Ergebnisse, auch mit Dialekt (Aufnahme einer Muttersprachlerin: rollendes r).
 - HeyGen Voice 1 beachtet den Dialekt nicht und kommt auch bei Hochdeutsch der Originalstimme am wenigsten nahe.
 - Höreindruck des Entwicklers, keine Messung.
+
+## Buchfrage (27.12.2026)
+Nur Cloud-Anbieter (kein lokales Modell, kein Ollama-Aufruf), nur mit „Online erlauben“, über `HeinzProviders.chat`. Freie Modellwahl; bisher mit keinem echten Modell getestet.

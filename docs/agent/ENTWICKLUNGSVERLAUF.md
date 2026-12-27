@@ -3135,3 +3135,9 @@ Befund am Handy: Chips fehlten (z. B. Räuspern). Jetzt die Liste aus der Fish-D
 - Geändertes Verhalten: Takes ohne Stimme werden beim Export ausgelassen (vorher blieb der Export gesperrt). Leerzeichen vor `[Signalwort]`. Fehler als Satz statt Antworttext.
 - Vorschläge: Modell wählbar (`sfModell`), Standard bleibt das Dashboard-Modell. Ein fest eingebautes `hermes-4-405b` gab es nicht; die 404 kam vom im Dashboard gewählten Modell.
 - Tests: `test_hoerspiel` 20, alles simuliert.
+
+## 27.12.2026 – AIUIheinz-Buchfrage: Schritt 1 (Quelle und Weg A)
+- Entwickler: eigene Kachel im Hub. Neu `tools/buchfrage/`; docHeinz, `lib/embed/pdf.js`, `providers.js`, `kosten.js` nur genutzt, nicht geändert. Fundament: nur `AREAS` in `index.html`.
+- Buch aus der docHeinz-Bibliothek oder als Datei (EPUB, PDF, TXT, Markdown, HTML), Abschnittsbereich, Cloud-Anbieter und Modell, Kontextfenster aus den Anbieterdaten, Kostenschätzung, Antwort mit Zitaten, die der Code im Buch sucht.
+- Noch nicht: Weg B, mehrere Bücher zugleich, Handbuchseite (Schritt 4), Buchtexte in der Sicherung.
+- Tests: `test_buchfrage` 8 (mit 7 Node-Tests), Hub- und Werkzeuglisten in `test_pages`/`test_server` nachgezogen. Gesamtlauf: nur die bekannten Fehler aus „Offen“ (`test_portierung`, zwei in `test_wissen`). Alles simuliert.

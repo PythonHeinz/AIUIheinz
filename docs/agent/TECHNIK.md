@@ -267,3 +267,11 @@ Erkenntnisse aus Handytests mit FLUX Klein und MOSS (WaveSpeed), eingebaut in `r
 - Sprechfassung: `stuecke[id].fassung["rolle\nOriginaltext"]`; ändert sich der Originaltext, fällt sie weg. Beim Vorschlagen wählt das Modell nur aus `SIGNALE` (`mod/signale.js`).
 - Oberfläche: drei Reiter, Leiste unten, Editor als `.bsheet` (core.css, `Heinz.sheetOpen`). Takes ohne Stimme lässt der Export aus. Die Modellliste für die Vorschläge wird erst beim Öffnen von „Takes“ geholt (`holeModelle`); OpenRouter nur mit „Online erlauben“ und Schlüssel, gefiltert auf strukturierte Antwort und höchstens 1 US$ je Million Ausgabe-Token.
 - MP3: `vendor/lamejs.js` (ES-Modul, LGPL-3.0, unverändert, Lizenztexte daneben, NOTICE), wird erst beim Export geladen (klassische Scripts verbietet test_rules). `mod/mix.js` dekodiert je Take und kodiert sofort. 24 kHz mono 64 kbit/s, rund 29 MB je Stunde.
+
+## Buchfrage (tools/buchfrage, seit 27.12.2026)
+- Buchtexte liegen in der IndexedDB `buchfrage`. Der Name beginnt absichtlich nicht mit `heinz`, damit die Sicherung sie nicht von selbst mitnimmt; „Browserdaten löschen“ entfernt sie. Unterhaltungen: HeinzStore `heinz_buchfrage_gespraeche` (20 Runden je Buch, 10 Bücher; in der Sicherung).
+- Kontextfenster: OpenRouter `context_length` (Eingabe und Antwort), Google `inputTokenLimit` (nur Eingabe), sonst „unbekannt“ mit Warnung. Token sind eine Schätzung aus Zeichen (Regler, Standard 3).
+- Buch steht zuerst, die Frage zuletzt (Prompt-Caching). Die Kostenschätzung rechnet ohne Cache-Rabatt.
+- Belegprüfung (`mod/beleg.js`) prüft nur den Wortlaut, nicht ob er die Aussage trägt. Zitate unter 12 Zeichen zählen als nicht belegt.
+- `.pill` überschreibt `[hidden]`; die Seite setzt `.bf [hidden]`.
+- Ein neues Werkzeug im Hub: auch die Listen in `test_pages.py` (`test_hub_areas_switch_and_persist`) und `test_server.py` (`test_tools_listing`) ergänzen.

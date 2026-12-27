@@ -367,3 +367,13 @@ Kein `tool.json`, erscheint nicht in `/api/tools` (Test). `paket.py <id>` erzeug
 
 ## Modellkompass (Strang AIUIheinz-Modellkompass, 21.12.2026, nur simuliert getestet)
 - `tools/modellkompass/logik.js` (rein, ohne DOM, Speicher und Netz; importiert `tools/models/blatt.js`), `kompass.js` (Seite, einziges Einstiegsmodul, liest `HeinzProviders`, schaltet weder Schlüssel noch „Online erlauben“), `daten.json` (Vermittler, Zwecke, geprüfte Liste, Erklärtexte, Request-JSON-Felder; jede Angabe mit Quelle und Stand), `kompass.css`, `index.html`. Speicher: `heinz_modellkompass_cache`, `heinz_modellkompass_meine`. Tests: `tests/modellkompass/`, `tests/test_modellkompass.py`.
+
+## Werkzeug Buchfrage (`tools/buchfrage/`, seit 27.12.2026)
+
+| Datei | Inhalt |
+|---|---|
+| `mod/rechnen.js` | Auswahl, Token, Kontextfenster, Nachrichten an das Modell (rein, Node-Test) |
+| `mod/beleg.js` | Zitate im Buch suchen, Status belegt/nicht belegt/nicht gefunden (rein, Node-Test) |
+| `mod/db.js` | IndexedDB `buchfrage` (importierte Bücher als Text) |
+| `mod/quelle.js` | Text aus Datei oder docHeinz (nur lesend; nutzt `docheinz/mod/db.js`, `buch.js`, `lib/embed/pdf.js`) |
+| `ui/main.js` | Seite |
