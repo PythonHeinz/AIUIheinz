@@ -3141,3 +3141,9 @@ Befund am Handy: Chips fehlten (z. B. Räuspern). Jetzt die Liste aus der Fish-D
 - Buch aus der docHeinz-Bibliothek oder als Datei (EPUB, PDF, TXT, Markdown, HTML), Abschnittsbereich, Cloud-Anbieter und Modell, Kontextfenster aus den Anbieterdaten, Kostenschätzung, Antwort mit Zitaten, die der Code im Buch sucht.
 - Noch nicht: Weg B, mehrere Bücher zugleich, Handbuchseite (Schritt 4), Buchtexte in der Sicherung.
 - Tests: `test_buchfrage` 8 (mit 7 Node-Tests), Hub- und Werkzeuglisten in `test_pages`/`test_server` nachgezogen. Gesamtlauf: nur die bekannten Fehler aus „Offen“ (`test_portierung`, zwei in `test_wissen`). Alles simuliert.
+
+## 27.12.2026 – AIUIheinz-Buchfrage: Darstellung nach erstem Handytest
+- Handy (Entwickler, 14:54): Frage an ein echtes Modell über ein Buch aus docHeinz funktioniert; Darstellung „sieht nicht schön aus“.
+- Antwort als Markdown, [S…] als antippbare Nummern, gefundene Belege eingeklappt. Zitate im Antworttext: Buch- und Abschnittstitel gelten, Satzzeichen zählen nicht; bleibt eines unbekannt, Status „teilweise“ statt „NICHT BELEGT“.
+- Messwert: 196.156 Zeichen (deutsch, alte Rechtschreibung) plus Frage ergaben 94.222 Token bei Claude Sonnet, rund 2 Zeichen je Token. Standard von 3 auf 2 (Schätzung vorher 0,17 $ zu niedrig gegenüber 0,209 $ tatsächlich).
+- Neue Darstellung nur simuliert getestet.

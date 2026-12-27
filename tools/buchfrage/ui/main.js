@@ -2,6 +2,7 @@
  * Nichts geht ohne „Online erlauben“ und ohne Tipp auf „Senden“ nach außen; vorher stehen Umfang und Kostenschätzung da. */
 import { HeinzProviders as P, HeinzCaps } from '../../../lib/providers.js';
 import { HeinzStore } from '../../../lib/store.js';
+import { HeinzMarkdown } from '../../../lib/shared/markdown.js';
 import { preisFuer, schaetzeLesen, kostenNachher, formatUsd } from '../../../lib/shared/kosten.js';
 import * as DB from '../mod/db.js';
 import { liesDatei, docheinzListe, docheinzBuch } from '../mod/quelle.js';
@@ -19,7 +20,7 @@ const D = {
         geht: 'Leaves the device: the whole text of “{titel}” ({z} characters, about {t} tokens), your question{v}. It goes out again with every question.', gehtTeil: 'Leaves the device: a part of “{titel}” ({z} characters, about {t} tokens), your question{v}. It goes out again with every question.', mitVerlauf: ' and {n} earlier questions with answers',
         kosten: 'Estimate: {k} per question (input, plus up to {a} answer tokens). Without cache discount.', zuGross: 'Too big for this model: about {t} tokens, limit {g}. Choose a model with a larger window or send only a part.', unbekannt: 'The provider names no context window for this model. It may refuse the book or cut it.',
         wartet: 'The model is reading …', belegt: 'Quotes found in the book', nichtBelegt: 'NOT PROVEN: no quote, or a quote is not in the book', nichtGefunden: 'The model found no answer in the book.', hinweisPruef: 'The app checks the wording only, not whether it supports the statement.',
-        falsch: 'not in the book', fremd: 'Quoted in the answer but not in the book', danach: 'Cost: {k} · {i} tokens in, {o} out{c} · {m}', cache: ', {n} from cache', abbruch: 'Stopped.', fehler: 'Not answered: {e}', abgeschnitten: 'The answer was cut off by the length limit. Raise “Max. answer tokens”.',
+        falsch: 'not in the book', teilweise: 'Sources found, but something quoted in the answer is not worded like that in the book', belege: 'Sources from the book ({n})', fremd: 'Quoted in the answer', danach: 'Cost: {k} · {i} tokens in, {o} out{c} · {m}', cache: ', {n} from cache', abbruch: 'Stopped.', fehler: 'Not answered: {e}', abgeschnitten: 'The answer was cut off by the length limit. Raise “Max. answer tokens”.',
         e_drm: 'This book is copy-protected (DRM) and cannot be read.', e_scanned: 'This PDF has no text, only images.', e_empty: 'No text found in this file.', e_unsupported: 'This file type is not supported.', e_gone: 'This book is no longer in the library.', e_andere: 'Could not read: {e}', entferntFrage: 'Tap again to remove', speicher: 'Not saved: {e}', alles: 'The whole book goes to the model.',
     },
     de: {
@@ -31,7 +32,7 @@ const D = {
         geht: 'Verlässt das Gerät: der ganze Text von „{titel}“ ({z} Zeichen, rund {t} Token), deine Frage{v}. Er geht bei jeder Frage wieder mit.', gehtTeil: 'Verlässt das Gerät: ein Teil von „{titel}“ ({z} Zeichen, rund {t} Token), deine Frage{v}. Er geht bei jeder Frage wieder mit.', mitVerlauf: ' und {n} frühere Fragen mit Antworten',
         kosten: 'Schätzung: {k} je Frage (Eingabe und bis zu {a} Antwort-Token). Ohne Cache-Rabatt.', zuGross: 'Zu groß für dieses Modell: rund {t} Token, Grenze {g}. Wähle ein Modell mit größerem Fenster oder sende nur einen Teil.', unbekannt: 'Der Anbieter nennt für dieses Modell kein Kontextfenster. Er kann das Buch ablehnen oder kürzen.',
         wartet: 'Das Modell liest …', belegt: 'Zitate im Buch gefunden', nichtBelegt: 'NICHT BELEGT: kein Zitat, oder ein Zitat steht nicht im Buch', nichtGefunden: 'Das Modell hat im Buch keine Antwort gefunden.', hinweisPruef: 'Die App prüft nur den Wortlaut, nicht ob er die Aussage trägt.',
-        falsch: 'steht nicht im Buch', fremd: 'In der Antwort zitiert, steht aber nicht im Buch', danach: 'Kosten: {k} · {i} Token rein, {o} raus{c} · {m}', cache: ', davon {n} aus dem Cache', abbruch: 'Gestoppt.', fehler: 'Nicht beantwortet: {e}', abgeschnitten: 'Die Antwort wurde an der Längengrenze abgeschnitten. Erhöhe „Max. Antwort-Token“.',
+        falsch: 'steht nicht im Buch', teilweise: 'Belege gefunden, aber ein Zitat in der Antwort steht so nicht im Buch', belege: 'Belege aus dem Buch ({n})', fremd: 'In der Antwort zitiert', danach: 'Kosten: {k} · {i} Token rein, {o} raus{c} · {m}', cache: ', davon {n} aus dem Cache', abbruch: 'Gestoppt.', fehler: 'Nicht beantwortet: {e}', abgeschnitten: 'Die Antwort wurde an der Längengrenze abgeschnitten. Erhöhe „Max. Antwort-Token“.',
         e_drm: 'Dieses Buch ist kopiergeschützt (DRM) und kann nicht gelesen werden.', e_scanned: 'Dieses PDF hat keinen Text, nur Bilder.', e_empty: 'In der Datei steht kein Text.', e_unsupported: 'Dieser Dateityp wird nicht unterstützt.', e_gone: 'Dieses Buch ist nicht mehr in der Bibliothek.', e_andere: 'Nicht lesbar: {e}', entferntFrage: 'Zum Entfernen nochmal tippen', speicher: 'Nicht gespeichert: {e}', alles: 'Das ganze Buch geht an das Modell.',
     },
 };
@@ -47,7 +48,7 @@ let set = {};
 /* ---- Meldung, Einstellungen, Gespräche ---- */
 function meldung(text, art = '') { const m = $('msg'); m.className = 'notice' + (art ? ' ' + art : ''); m.textContent = text; m.hidden = !text; }
 function merke() {
-    set = { buch: S.buch ? S.buch.id : set.buch || '', anbieter: $('anbieter').value, modell: $('modell').value || set.modell || '', zdr: $('zdr').checked, temp: $('temp').value, maxtok: $('maxtok').value, jetoken: $('jetoken').value };
+    set = { buch: S.buch ? S.buch.id : set.buch || '', anbieter: $('anbieter').value, modell: $('modell').value || set.modell || '', zdr: $('zdr').checked, temp: $('temp').value, maxtok: $('maxtok').value, zjt: $('jetoken').value };
     HeinzStore.set(SET, set);
 }
 const alleGespraeche = () => HeinzStore.get(GESPR, {}) || {};
@@ -178,22 +179,44 @@ function zeichne() {
     zeichneVerlauf();
 }
 
+/** Antwort als Markdown (HeinzMarkdown maskiert HTML); [S12] wird zum antippbaren Verweis auf den Abschnitt. */
+function antwort(text) {
+    const box = el('div', { className: 'bf-a', innerHTML: HeinzMarkdown.parse(text) });
+    const w = document.createTreeWalker(box, NodeFilter.SHOW_TEXT), knoten = [];
+    while (w.nextNode()) if (/\[S\d+\]/.test(w.currentNode.data)) knoten.push(w.currentNode);
+    for (const k of knoten) {
+        k.replaceWith(...k.data.split(/\[S(\d+)\]/).map((x, i) => {
+            if (!(i % 2)) return x;
+            const ref = el('button', { type: 'button', className: 'bf-ref', textContent: x });
+            ref.onclick = () => zeigeStelle({ nr: Number(x), zitat: '' });
+            return ref;
+        }));
+    }
+    return box;
+}
+function karte(b) {
+    const k = el('button', { type: 'button', className: 'bf-beleg' + (b.ok ? '' : ' falsch') },
+        el('span', { className: 'bf-wo', textContent: b.ok ? b.titel : t('falsch') }), el('span', { textContent: '„' + b.zitat + '“' }));
+    if (b.ok) k.onclick = () => zeigeStelle(b);
+    return k;
+}
 function zeichneVerlauf() {
     const l = runden();
     $('leeren').hidden = !l.length || !!S.lauf;
-    $('verlauf').replaceChildren(...l.map(r => {
+    const offen = new Set([...$('verlauf').querySelectorAll('details[open]')].map(d => d.dataset.n));
+    $('verlauf').replaceChildren(...l.map((r, n) => {
         const box = el('div', { className: 'bf-runde' }, el('div', { className: 'bf-q', textContent: r.frage }));
-        const art = r.status === 'belegt' ? 'ok' : 'warn';
-        if (r.status !== 'nichtGefunden') box.append(el('div', { className: 'bf-a', textContent: r.text }));
-        box.append(el('div', { className: 'notice ' + art, textContent: t(r.status) }));
-        for (const b of r.belege) {
-            const k = el('button', { type: 'button', className: 'bf-beleg' + (b.ok ? '' : ' falsch'), textContent: (b.ok ? b.titel + ' · ' : t('falsch') + ' · ') + '„' + b.zitat + '“' });
-            if (b.ok) k.onclick = () => zeigeStelle(b);
-            box.append(k);
+        if (r.status !== 'nichtGefunden') box.append(antwort(r.text));
+        box.append(el('div', { className: 'notice ' + (r.status === 'belegt' ? 'ok' : 'warn'), textContent: t(r.status) }));
+        for (const b of r.belege.filter(b => !b.ok)) box.append(karte(b));
+        for (const f of r.fremd) box.append(el('div', { className: 'bf-beleg falsch' }, el('span', { className: 'bf-wo', textContent: t('fremd') }), el('span', { textContent: '„' + f + '“' })));
+        const gut = r.belege.filter(b => b.ok);
+        if (gut.length) {
+            const d = el('details', { open: offen.has(String(n)) }, el('summary', { textContent: t('belege', { n: gut.length }) }), el('div', { className: 'help', textContent: t('hinweisPruef') }), ...gut.map(karte));
+            d.dataset.n = n;
+            box.append(d);
         }
-        for (const f of r.fremd) box.append(el('div', { className: 'bf-beleg falsch', textContent: t('fremd') + ': „' + f + '“' }));
         if (r.abgeschnitten) box.append(el('div', { className: 'help', textContent: t('abgeschnitten') }));
-        if (r.status === 'belegt') box.append(el('div', { className: 'help', textContent: t('hinweisPruef') }));
         box.append(el('div', { className: 'help', textContent: t('danach', { k: formatUsd(r.usd, H.lang), i: zahl(r.tokensIn), o: zahl(r.tokensOut), c: r.cache ? t('cache', { n: zahl(r.cache) }) : '', m: r.modell }) }));
         return box;
     }));
@@ -206,7 +229,7 @@ function zeigeStelle(beleg) {
     if (!a) return;
     // Zitat im Originaltext suchen (Leerraum und Groß/Klein frei); klappt das nicht, steht die Stelle ohne Markierung da.
     const muster = beleg.zitat.trim().split(/\s+/).map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('\\s+');
-    const m = new RegExp(muster, 'i').exec(a.text);
+    const m = muster ? new RegExp(muster, 'i').exec(a.text) : null;
     const mark = m ? el('mark', { textContent: m[0] }) : null;
     blatt(a.titel, m ? [a.text.slice(0, m.index), mark, a.text.slice(m.index + m[0].length)] : [a.text]);
     if (mark) requestAnimationFrame(() => mark.scrollIntoView({ block: 'center' }));
@@ -228,7 +251,7 @@ async function senden() {
         if (!res.text) throw new Error('empty');
         const u = (P.lastExchange && P.lastExchange.usage) || {}, st = res.stats || {};
         const nach = kostenNachher(preis(s.anbieter, s.modell), st, u);
-        const p = pruefe(res.text, s.tl);
+        const p = pruefe(res.text, s.tl, [buch.titel]);
         await speichere(buch.id, buch.titel, {
             frage, antwort: res.text, status: p.status, text: p.text, belege: p.belege, fremd: p.fremd, usd: nach.usd,
             tokensIn: st.promptTokens || 0, tokensOut: st.outputTokens || 0, cache: (u.prompt_tokens_details && u.prompt_tokens_details.cached_tokens) || u.cachedContentTokenCount || 0,
@@ -253,7 +276,7 @@ async function start() {
     $('zdr').checked = set.zdr !== false;
     $('temp').value = set.temp !== undefined && set.temp !== '' ? set.temp : 0.2;
     $('maxtok').value = set.maxtok || AUSGABE;
-    $('jetoken').value = set.jetoken || ZEICHEN_JE_TOKEN;
+    $('jetoken').value = set.zjt || ZEICHEN_JE_TOKEN;
     zeichneAnbieter();
     sprache();
     H.onLang(sprache);

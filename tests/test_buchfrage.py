@@ -66,7 +66,7 @@ class BuchfrageUiTests(unittest.TestCase):
 
     def test_answer_with_checked_quote_cost_and_follow_up(self):
         self.open(); self.buch()
-        self.frage('Aus Moos [S1].\nBELEG [S1]: "baut seinen Bau aus blauem Moos"')
+        self.frage('**Aus Moos** [S1].\nBELEG [S1]: "baut seinen Bau aus blauem Moos"')
         self.page.wait_for_selector(".bf-runde")
         runde = self.page.inner_text(".bf-runde")
         self.assertIn("Zitate im Buch gefunden", runde)
@@ -74,6 +74,10 @@ class BuchfrageUiTests(unittest.TestCase):
         self.assertEqual(self.sent[0]["provider"], {"zdr": True})
         self.assertIn("Silbernüsse", self.sent[0]["messages"][0]["content"])
         self.assertIn("ganze Text", self.page.inner_text("#kosten"))
+        self.assertEqual(self.page.inner_text(".bf-a strong"), "Aus Moos")
+        self.page.click("button.bf-ref")
+        self.page.click("#blatt-zu")
+        self.page.click(".bf-runde summary")
         self.page.click("button.bf-beleg")
         self.assertEqual(self.page.inner_text("#blatt mark"), "baut seinen Bau aus blauem Moos")
         self.page.click("#blatt-zu")

@@ -6,9 +6,16 @@
 .bf-ta { width: 100%; box-sizing: border-box; border-radius: 14px; border: 1px solid var(--ol); background: var(--bg); color: var(--txt); font: inherit; padding: 10px 12px; margin-top: 6px; resize: vertical; }
 .bf-kosten { margin: 10px 0; color: var(--txt); white-space: pre-line; }
 .bf-kosten:empty { display: none; }
-.bf-runde { border-top: 1px solid var(--ol); padding: 10px 0; color: var(--txt); }
-.bf-q { font-weight: 600; }
-.bf-a { white-space: pre-wrap; overflow-wrap: anywhere; margin: 6px 0; }
-.bf-beleg { display: block; width: 100%; text-align: left; font: inherit; font-size: .82rem; color: var(--txt); background: var(--bg); border: 1px solid var(--ol); border-left: 3px solid var(--green); border-radius: 10px; padding: 8px 10px; margin-top: 6px; cursor: pointer; overflow-wrap: anywhere; }
+.bf-runde { border-top: 1px solid var(--ol); padding: 12px 0; color: var(--txt); }
+.bf-q { font-weight: 600; border-left: 3px solid var(--acc); padding-left: 10px; }
+.bf-a { overflow-wrap: anywhere; margin: 8px 0 12px; line-height: 1.55; }
+.bf-a p { margin: 0 0 10px; }
+.bf-a ul, .bf-a ol { margin: 0 0 10px; padding-left: 20px; }
+.bf-a li { margin-bottom: 6px; }
+.bf-a h1, .bf-a h2, .bf-a h3, .bf-a h4 { font-size: 1rem; margin: 14px 0 6px; }
+.bf-a p > strong:only-child { display: block; margin-top: 4px; }
+.bf-ref { font: inherit; font-size: .7rem; line-height: 1; min-width: 22px; padding: 3px 5px; margin: 0 1px; vertical-align: 2px; color: var(--acc); background: transparent; border: 1px solid var(--ol); border-radius: 8px; cursor: pointer; }
+.bf-beleg { display: block; width: 100%; text-align: left; font: inherit; font-size: .82rem; line-height: 1.45; color: var(--txt); background: transparent; border: 0; border-left: 2px solid var(--green); border-radius: 0; padding: 2px 0 2px 10px; margin-top: 12px; cursor: pointer; overflow-wrap: anywhere; }
 .bf-beleg.falsch { border-left-color: var(--red); cursor: default; }
+.bf-wo { display: block; font-size: .72rem; opacity: .6; }
 .bf-text { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .9rem; line-height: 1.55; color: var(--txt); }

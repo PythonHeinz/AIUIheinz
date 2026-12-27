@@ -45,7 +45,11 @@ test('nicht belegt: kein Zitat, falsches Zitat, erfundenes Zitat im Text', () =>
     assert.equal(pruefe('Er nutzt Moos.', T).status, 'nichtBelegt');
     assert.equal(pruefe('x\n- **BELEG** [S1]: „baut seinen Bau aus rotem Laub“', T).status, 'nichtBelegt');
     const p = pruefe('Im Buch steht „er fliegt nachts über das Meer“.\nBELEG [S1]: "baut seinen Bau aus blauem Moos"', T);
-    assert.equal(p.status, 'nichtBelegt');
+    assert.equal(p.status, 'teilweise');
     assert.equal(p.fremd.length, 1);
+});
+test('Buchtitel und andere Satzzeichen sind kein Fehlalarm', () => {
+    const p = pruefe('„Der Fuchs. Wie man lebt“ und „baut seinen Bau, aus blauem Moos“.\nBELEG [S1]: "baut seinen Bau aus blauem Moos"', T, ['Der Fuchs – Wie man lebt']);
+    assert.equal(p.status, 'belegt');
 });
 test('nicht gefunden', () => assert.equal(pruefe(' NOT_FOUND. ', T).status, 'nichtGefunden'));

@@ -1,6 +1,6 @@
 /* tools/buchfrage/mod/rechnen.js – Zeichen, Token, Kontextfenster und die Nachrichten an das Modell (reine Funktionen, kein DOM, kein Netz).
  * Das Modell antwortet nur; gezählt und geprüft wird hier. */
-export const ZEICHEN_JE_TOKEN = 3, AUSGABE = 4000, MAX_RUNDEN = 6;
+export const ZEICHEN_JE_TOKEN = 2, AUSGABE = 4000, MAX_RUNDEN = 6;
 
 export const zeichenVon = abschnitte => abschnitte.reduce((n, a) => n + a.text.length, 0);
 
