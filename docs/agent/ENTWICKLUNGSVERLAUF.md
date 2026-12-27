@@ -3151,3 +3151,4 @@ Befund am Handy: Chips fehlten (z. B. Räuspern). Jetzt die Liste aus der Fish-D
 ## 27.12.2026 – AIUIheinz-Buchfrage: Schritt 2 (Fundstellen)
 - Auf Wunsch des Entwicklers (ganzes Buch je Frage zu teuer, nur eine Quelle): Umschalter „Fundstellen / Ganzes Buch“, mehrere Bücher ankreuzen, Wortsuche (BM25, `mod/fundstellen.js`) am Gerät, 8 Stellen je Frage (Regler). Standard ist jetzt „Fundstellen“.
 - Noch nicht: Suche nach Bedeutung (lokale Einbettung). Nur simuliert getestet.
+- Handy (Entwickler, 15:26): getestet und funktioniert (Ladezeit und Trefferqualität nicht einzeln berichtet).
