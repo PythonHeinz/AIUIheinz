@@ -107,6 +107,7 @@ class BuchfrageUiTests(unittest.TestCase):
         self.assertEqual(self.page.inner_text("#blatt mark"), "sammelt er Silbernüsse unter der alten Brücke")
         self.page.click("#blatt-zu")
         self.page.click("#leeren")
+        self.page.wait_for_function("!document.querySelector('.bf-runde')")
         self.page.fill("#frage", "Quantenphysik?")
         self.assertIn("Keine Stelle", self.page.inner_text("#kosten"))
         self.assertTrue(self.page.is_disabled("#senden"))
