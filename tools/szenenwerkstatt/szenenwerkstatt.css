@@ -235,7 +235,6 @@ select.sel[hidden] { display: none !important; }
 .sz-play:disabled { opacity: .45; cursor: default; }
 .sz-play.halt { background: var(--red); }
 .sz-an-voll { margin-bottom: 8px; }
-.sz-an-voll .pill[aria-pressed="true"] { border-color: var(--mc, var(--pri)); color: var(--mc, var(--pri)); }
 .sz-rtext { width: 100%; min-height: 96px; margin-bottom: 8px; }
 
 /* Cockpit als Chassis (18.12.2026) */
@@ -506,7 +505,8 @@ select.sel[hidden] { display: none !important; }
 .sz-pullout button { background: var(--bg); border-color: var(--line); }
 .sz-pullout button[aria-pressed="true"] { border-color: var(--pri); color: var(--pri); box-shadow: 0 0 8px color-mix(in srgb, var(--pri) 45%, transparent); }
 #sz-exinhalt .sz-an .pill, .sz-an .pill { background: var(--bg); border: 1px solid var(--line); }
-.sz-an .pill[aria-pressed="true"] { border-color: var(--mc, var(--pri)); color: var(--mc, var(--pri)); box-shadow: 0 0 8px color-mix(in srgb, var(--mc, var(--pri)) 45%, transparent); }
+.sz-an .pill { color: var(--muted); }      /* nicht gewählt: gedämpft, ohne Leuchten */
+.sz-an .pill[aria-pressed="true"] { border-color: var(--pri); color: var(--pri); font-weight: 700; background: color-mix(in srgb, var(--pri) 14%, var(--bg)); box-shadow: 0 0 8px color-mix(in srgb, var(--pri) 45%, transparent); }      /* gewählt: Akzentfarbe, nicht die (oft graue) Figurenfarbe */
 #sz-exinhalt .sz-zeile { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
 #sz-exinhalt .sz-zeile .pill { min-width: 0; width: 100%; justify-content: center; min-height: 48px; margin: 0; background: var(--bg); border: 1px solid var(--edge, var(--line)); }
 #sz-exinhalt .sz-zeile .pill.acc { background: color-mix(in srgb, var(--pri) 12%, var(--bg)); border-color: var(--pri); color: var(--pri); box-shadow: 0 0 10px color-mix(in srgb, var(--pri) 50%, transparent), inset 0 0 8px color-mix(in srgb, var(--pri) 15%, transparent); font-weight: 700; }

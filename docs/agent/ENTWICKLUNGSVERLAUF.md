@@ -3179,3 +3179,8 @@ Befund am Handy: Chips fehlten (z. B. Räuspern). Jetzt die Liste aus der Fish-D
 - Handy-Befund: Eine neue Szene in einem Stück ohne Besetzung bekam still die ersten beiden Figuren der ganzen Liste (bei ihm die alten Testfiguren Narziss und Goldmund) und trug sie ins Stück ein.
 - Behebung (`ui/szenen.js`, Knopf `sz-szene-neu`): Die Szene nimmt nur die Besetzung des Stücks (Platz 1 und 2); fehlt jemand, bleibt der Platz leer und zeigt „Choose character“ / „Figur wählen“ (neuer Schlüssel `figurWaehlen`), auch im Auswahlblatt. Gewählt wird in der Szene; wer von dort gewählt wird, kommt in die Besetzung. Ohne zwei Figuren ist der Dialogstart gesperrt (wie bisher bei fehlender Figur).
 - Tests: neuer `test_new_scene_in_empty_piece_does_not_pull_figures_from_the_pool`; zwei Tests an das neue Verhalten angepasst (Besetzung wird vorher aufgenommen / Pool füllt nicht auf). `tests.test_szenenwerkstatt`: 48 OK. Nur simuliert.
+
+### 28.12.2026 – Szenenwerkstatt: Empfängerwahl der Regie, gewählt und nicht gewählt vertauscht wirkend (Strang AIUIheinz-Szenenwerkstatt)
+- Handy-Befund: Im Regieblatt („Beide / Reiner / Renate“) leuchteten die nicht gewählten Knöpfe, der gewählte wirkte dunkler.
+- Ursache: Der gewählte Knopf nahm die Figurenfarbe (bei Figuren ohne Gruppe Grau) für Rahmen, Schrift und Schein; die ungewählten blieben in heller Standardschrift. `szenenwerkstatt.css`: ungewählt jetzt gedämpft (`--muted`), gewählt in der Akzentfarbe `--pri` mit leichter Tönung, fetter Schrift und Schein, unabhängig von der Figurenfarbe. Nur Aussehen, kein Code.
+- Nur am Bild geprüft, nicht am Gerät.
