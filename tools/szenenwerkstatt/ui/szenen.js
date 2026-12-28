@@ -286,8 +286,16 @@ export function dialog(d, s) {
 const ik = (pfad) => '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + pfad + '</svg>';
 const rundenText = (n) => (n === 0 ? '1A' : n + '×');
 const taste = (id, inhalt, label, klasse) => '<button type="button" class="sz-taste' + (klasse || '') + '" id="' + id + '" aria-label="' + esc(label) + '" title="' + esc(label) + '">' + inhalt + '<small>' + esc(label) + '</small></button>';
+/* Kürzel für den Startknopf: so viele Buchstaben, wie nötig sind, um die andere Figur der Szene zu unterscheiden (Reiner/Renate: Rei/Ren), höchstens 3 */
+function kuerzel(name, andere) {
+    const w = Array.from(name || '?'), o = Array.from(andere || '').join('').toLowerCase();
+    let n = 1;
+    while (n < 3 && n < w.length && o.startsWith(w.slice(0, n).join('').toLowerCase())) n++;
+    const k = w.slice(0, n);
+    return k[0].toUpperCase() + k.slice(1).join('').toLowerCase();
+}
 function cockpit(d, s, bereit, laeuft, begonnen, runden) {
-    const seite = erste(d, s), init = Array.from(D.rufname(D.nameVon(d, s, seite)) || '?')[0].toUpperCase();
+    const seite = erste(d, s), init = kuerzel(D.rufname(D.nameVon(d, s, seite)), D.rufname(D.nameVon(d, s, seite === 'a' ? 'b' : 'a')));
     const rn = t(runden === 0 ? 'antwort1' : runden === 1 ? 'runde' : 'runden', { n: runden });
     const aus = (h) => (bereit && !laeuft ? h : h.replace('<button ', '<button disabled '));
     return '<div class="sz-leiste"><p class="help" id="sz-meldung" aria-live="polite">' + esc(meldung) + '</p>' +

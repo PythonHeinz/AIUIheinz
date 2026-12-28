@@ -660,6 +660,18 @@ class SzenenwerkstattTests(unittest.TestCase):
             return [n(sagt('b'), regie('Ein Polizist: „Herr Muster, Ihre Papiere.“')), n(sagt('a'), regie('Bens Auto rollt weg.')), n(sagt('b'), regie('Anna und Ben warten.')), n(sagt('a'), regie('Los.', 'a')), n(sagt('a'), sagt('b'))]; }""")
         self.assertEqual(erg, ['b', 'b', 'a', 'a', 'a'])
 
+    def test_start_button_shows_enough_letters_to_tell_similar_names_apart(self):
+        self.auf()
+        self.pg.evaluate("""async () => { const M = await import('/tools/szenenwerkstatt/mod/daten.js');
+            await M.aendern((d) => { d.figuren.push(M.neueFigur('Reiner'), M.neueFigur('Renate'), M.neueFigur('Anna')); const s = M.neueSzene(d.figuren[0].id, d.figuren[1].id); s.id = 'z1'; d.szenen.push(s);
+                const u = M.neueSzene(d.figuren[2].id, d.figuren[1].id); u.id = 'z2'; d.szenen.push(u); }); }""")
+        self.pg.evaluate("location.hash = 'dialog/z1'"); self.pg.wait_for_selector('#sz-weiter')
+        erste = self.pg.inner_text('#sz-weiter b').strip()
+        self.pg.click('#sz-tausch'); self.pg.wait_for_function("document.querySelector('#sz-weiter b').textContent.trim() !== '%s'" % erste)
+        zweite = self.pg.inner_text('#sz-weiter b').strip()
+        self.pg.evaluate("location.hash = 'dialog/z2'"); self.pg.wait_for_function("document.querySelector('#sz-weiter b').textContent.trim() === 'A'")
+        self.assertEqual((erste, zweite), ('Rei', 'Ren'))
+
     def test_one_answer_lets_only_the_addressed_one_speak(self):
         anfragen = []; self._strom(['Ja.', 'Nein.'], anfragen)
         self.auf()

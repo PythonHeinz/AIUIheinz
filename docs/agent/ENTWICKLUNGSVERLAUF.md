@@ -3169,3 +3169,8 @@ Befund am Handy: Chips fehlten (z. B. Räuspern). Jetzt die Liste aus der Fish-D
 - Ursache: `ui/szenen.js` schloss das Auswahlblatt zuerst (`exportZu()`, zeichnet die Seite neu) und meldete die Änderung danach am versteckten `select`, das da schon aus dem Dokument gelöst war. Die Änderung erreichte nie den Speicher. Beim Vorgänger-Blatt („Folgt auf“) trat das nicht auf, weil es nicht neu zeichnet.
 - Änderung: erst `change` melden, dann Blatt schließen. Figuren außerhalb der Besetzung kommen dabei wie vorgesehen in die Besetzung des Stücks.
 - Test: `test_scene_character_can_be_changed_to_one_outside_the_cast` (46 grün). Nur simuliert.
+
+### 28.12.2026 – Szenenwerkstatt: Startknopf unterscheidet ähnliche Namen (Strang AIUIheinz-Szenenwerkstatt)
+- Handy-Befund: Der Startknopf im Dialog (Figur, die als Nächste spricht) zeigte nur den Anfangsbuchstaben, bei Reiner und Renate beide „R“.
+- Behebung in `ui/szenen.js` (`kuerzel`): Der Knopf zeigt so viele Buchstaben, wie nötig sind, um die andere Figur der Szene zu unterscheiden, höchstens 3 („Rei“ / „Ren“; bei Anna und Renate weiter „A“ / „R“). Nur Anzeige, Aria-Label mit vollem Namen unverändert.
+- Test `test_start_button_shows_enough_letters_to_tell_similar_names_apart`; `tests.test_szenenwerkstatt`: 47 OK. Nur simuliert, am Gerät nicht geprüft.
