@@ -525,6 +525,7 @@ class SzenenwerkstattTests(unittest.TestCase):
             const neu = Object.assign(M.neueSzene(b, a), { id: 'y', eltern: 'x', beitraege: [{ wer: 'b', text: '*lacht* Gut. *winkt*' }] });
             d.szenen.push(alt, neu); return P.nachrichten(d, neu, 'b', 1, 'de')[0].content; }""")
         self.assertIn('dritten Person', system)
+        self.assertRegex(system, r'Testfigur (Anna|Ben) tritt näher')      # Handlungen mit dem Namen der Figur: „Reiner steht auf“, nicht „Ich stehe auf“
         gesten = system.split('Diese Gesten hattest du schon')[1]
         self.assertEqual((gesten.count('- winkt'), gesten.count('- lacht'), gesten.count('- nickt')), (1, 1, 0))
 

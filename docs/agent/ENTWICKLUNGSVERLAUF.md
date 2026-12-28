@@ -3152,3 +3152,10 @@ Befund am Handy: Chips fehlten (z. B. Räuspern). Jetzt die Liste aus der Fish-D
 - Auf Wunsch des Entwicklers (ganzes Buch je Frage zu teuer, nur eine Quelle): Umschalter „Fundstellen / Ganzes Buch“, mehrere Bücher ankreuzen, Wortsuche (BM25, `mod/fundstellen.js`) am Gerät, 8 Stellen je Frage (Regler). Standard ist jetzt „Fundstellen“.
 - Noch nicht: Suche nach Bedeutung (lokale Einbettung). Nur simuliert getestet.
 - Handy (Entwickler, 15:26): getestet und funktioniert (Ladezeit und Trefferqualität nicht einzeln berichtet).
+
+## 28.12.2026 – AIUIheinz-Szenenwerkstatt: Handlungen mit dem Namen der Figur
+- Wunsch des Entwicklers (Probelauf mit Reiner und Renate am Handy): Handlungen als Erzählung („Reiner steht vom Stuhl auf“), nicht in der Ich-Form („Ich sitze am Küchentisch“).
+- `mod/prompt.js`: Der Stilsatz verlangt jetzt die dritte Person mit dem Namen der Figur als Subjekt, nie Ich- oder Du-Form (vorher „ohne Namen“). `stil` ist eine Funktion des Namens, deutsch und englisch.
+- Test: `test_szenenwerkstatt` 45 (die Prüfung der Stilregeln prüft den Namen). `test_rules`, `test_handbuch`, `test_hilfe` grün. Nur der Prompt ist geändert, ob ein echtes Modell sich daran hält, ist am Handy zu prüfen; es gibt keine nachträgliche Umformung der Ich-Form.
+- Außerdem: Familie als Figuren (Reiner, Renate, Andreas im Aufbau) liegen nur als Importdateien beim Entwickler, nicht im Repo (echte persönliche Daten). Einzelne Figuren lassen sich nur per Text einfügen, eine Datei nur über „Einspielen“ unter Einstellungen (Sicherungsformat); ein Datei-Import je Figur ist nicht gebaut.
+
