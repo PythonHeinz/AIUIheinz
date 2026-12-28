@@ -3159,3 +3159,7 @@ Befund am Handy: Chips fehlten (z. B. Räuspern). Jetzt die Liste aus der Fish-D
 - Test: `test_szenenwerkstatt` 45 (die Prüfung der Stilregeln prüft den Namen). `test_rules`, `test_handbuch`, `test_hilfe` grün. Nur der Prompt ist geändert, ob ein echtes Modell sich daran hält, ist am Handy zu prüfen; es gibt keine nachträgliche Umformung der Ich-Form.
 - Außerdem: Familie als Figuren (Reiner, Renate, Andreas im Aufbau) liegen nur als Importdateien beim Entwickler, nicht im Repo (echte persönliche Daten). Einzelne Figuren lassen sich nur per Text einfügen, eine Datei nur über „Einspielen“ unter Einstellungen (Sicherungsformat); ein Datei-Import je Figur ist nicht gebaut.
 
+## 28.12.2026 – AIUIheinz-Szenenwerkstatt: Figuren im Stück direkt herausnehmen
+- Meldung vom Handy: Langdruck auf eine Figur in der Besetzung reagierte nicht; gewünscht war direktes Hinzufügen und Entfernen im Stück.
+- Änderung: Im Blatt „Figur hinzufügen“ (`ui/blaetter.js`) trägt jede Figur, die schon dabei ist, den Knopf „Herausnehmen“ (statt ausgegraut); danach „Rückgängig“-Leiste, das Blatt bleibt offen. Langdruck (`ui/szenen.js`) bricht nicht mehr bei jeder Bewegung ab, sondern erst ab 12 px.
+- Test: `test_szenenwerkstatt` (45 grün) um das Herausnehmen im Blatt ergänzt. Nur simuliert; ob der Langdruck am Handy jetzt greift, ist offen.

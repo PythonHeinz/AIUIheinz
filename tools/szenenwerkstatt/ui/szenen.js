@@ -601,9 +601,10 @@ export function antippen(zug) { if (lauf) return; const i = Number(zug.dataset.z
 /* Besetzung: Figur nur per Langdruck herausnehmen, mit kurzer Rückfrage im Blatt */
 let druck = null, langGedrueckt = false;
 const rolleVon = (e) => e.target.closest && e.target.closest('.sz-rolle[data-rolle], .sz-rolle[data-stueckrolle]');
+let startX = 0, startY = 0;
 document.addEventListener('pointerdown', (e) => {
     const r = rolleVon(e); if (!r) return;
-    clearTimeout(druck); langGedrueckt = false;
+    clearTimeout(druck); langGedrueckt = false; startX = e.clientX; startY = e.clientY;
     druck = setTimeout(() => {
         langGedrueckt = true;
         const d = M.lesen();
@@ -616,6 +617,8 @@ document.addEventListener('pointerdown', (e) => {
         blattAuf(esc(t('raus', { n: f.name })), '<p class="help">' + esc(t('rausFrage', { n: f.name })) + '</p><button class="pill sz-rot sz-voll" type="button" id="sz-raus-ok" data-raus="' + esc(f.id) + '">' + esc(t('rausOk')) + '</button>', false, true);
     }, 550);
 });
-['pointerup', 'pointercancel', 'pointermove', 'scroll'].forEach((n) => document.addEventListener(n, () => clearTimeout(druck), { passive: true, capture: true }));
+['pointerup', 'pointercancel', 'scroll'].forEach((n) => document.addEventListener(n, () => clearTimeout(druck), { passive: true, capture: true }));
+/* Finger zittern: erst ab 12 px Bewegung gilt es nicht mehr als Langdruck */
+document.addEventListener('pointermove', (e) => { if (Math.hypot(e.clientX - startX, e.clientY - startY) > 12) clearTimeout(druck); }, { passive: true, capture: true });
 document.addEventListener('contextmenu', (e) => { if (rolleVon(e)) e.preventDefault(); });
 document.addEventListener('click', (e) => { if (langGedrueckt && rolleVon(e)) { e.preventDefault(); e.stopPropagation(); } langGedrueckt = false; }, true);

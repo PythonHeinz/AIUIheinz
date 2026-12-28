@@ -773,7 +773,8 @@ class SzenenwerkstattTests(unittest.TestCase):
         self.assertEqual(self.daten()['stuecke'][0]['besetzung'], vorher[1:])
         self.pg.click('#sz-zurueckholen button'); self.pg.wait_for_function("document.querySelectorAll('[data-rolle]').length === 2")
         self.assertEqual(self.daten()['stuecke'][0]['besetzung'], vorher)
-        self.pg.click('#sz-aufnehmen'); self.assertEqual(self.pg.locator('[data-figur]:disabled').count(), 2); self.assertIn('Already in', self.pg.inner_text('#sz-fliste'))
+        self.pg.click('#sz-aufnehmen'); self.assertEqual(self.pg.locator('[data-figur-raus]').count(), 2); self.assertIn('Already in', self.pg.inner_text('#sz-fliste'))
+        self.pg.click('[data-figur-raus]'); self.pg.wait_for_selector('#sz-zurueckholen:has-text("removed")'); self.assertEqual(self.pg.locator('[data-figur-raus]').count(), 1)      # direkt im Auswahlblatt herausnehmen
         self.pg.go_back(); self.pg.wait_for_selector('#sz-fblatt', state='hidden'); self.pg.wait_for_selector('#sz-menue')
 
     def test_missing_memory_is_shown_and_fetched_on_tap_only(self):

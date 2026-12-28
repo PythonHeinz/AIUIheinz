@@ -607,3 +607,7 @@ body > header, #hdr > header, header { background: var(--bg) !important; }
 .sz-gespauf { width: 100%; justify-content: center; margin-bottom: 10px; }
 .sz-gespintro { display: block; margin: 0 0 8px; }
 .sz-beispiel { display: block; margin: 4px 0 0; color: var(--txt); font-size: .82rem; font-style: italic; }
+
+/* Figurenwahl im Stück: wer schon dabei ist, lässt sich hier direkt herausnehmen */
+.sz-mein.sz-drin { border-color: color-mix(in srgb, var(--mc, var(--pri)) 45%, transparent); }
+.sz-rausk { font-style: normal; font-size: .8rem; color: var(--sub); border: 1px solid var(--ol); border-radius: 99px; padding: 4px 12px; flex: none; }

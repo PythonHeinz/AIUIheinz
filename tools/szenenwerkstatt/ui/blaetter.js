@@ -86,7 +86,7 @@ function liste() {
     const treffer = d.figuren.filter((f) => woerter.every((w) => (f.name + ' ' + (f.unterzeile || '')).toLowerCase().includes(w))).sort((a, b) => dabei.includes(a.id) - dabei.includes(b.id));
     $('sz-fliste').innerHTML = treffer.map((f) => {
         const drin = dabei.includes(f.id), unter = [f.unterzeile, drin ? t('bereits') : ''].filter(Boolean).join(' · ');
-        return '<button type="button" class="sz-mein" data-figur="' + esc(f.id) + '"' + (drin ? ' disabled' : '') + '><i class="sz-farbpunkt" style="--mc:' + M.farbe(d, f.id) + '"></i><span><b>' + esc(f.name) + '</b>' + (unter ? '<small>' + esc(unter) + '</small>' : '') + '</span></button>';
+        return '<button type="button" class="sz-mein' + (drin ? ' sz-drin' : '') + '" data-' + (drin ? 'figur-raus' : 'figur') + '="' + esc(f.id) + '"><i class="sz-farbpunkt" style="--mc:' + M.farbe(d, f.id) + '"></i><span><b>' + esc(f.name) + '</b>' + (unter ? '<small>' + esc(unter) + '</small>' : '') + '</span>' + (drin ? '<em class="sz-rausk">' + esc(t('rausK')) + '</em>' : '') + '</button>';
     }).join('') || '<small class="help">' + t('keinTreffer') + '</small>';
 }
 export function figurWahl(stId) {
@@ -98,6 +98,8 @@ export function figurWahl(stId) {
 $('sz-fsuche').addEventListener('input', () => { liste(); $('sz-fliste').scrollTop = 0; });
 blatt.addEventListener('click', async (e) => {
     if (e.target === blatt || e.target.closest('#sz-fzu')) { history.back(); return; }
+    const r = e.target.closest('[data-figur-raus]');
+    if (r) { await herausnehmen(ziel, r.dataset.figurRaus); liste(); return; }
     const b = e.target.closest('[data-figur]');
     if (!b || b.disabled) return;
     if (!await H.schreiben((d) => { M.besetze(d, ziel, b.dataset.figur); })) return;
