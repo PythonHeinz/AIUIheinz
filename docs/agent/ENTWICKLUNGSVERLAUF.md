@@ -3163,3 +3163,9 @@ Befund am Handy: Chips fehlten (z. B. Räuspern). Jetzt die Liste aus der Fish-D
 - Meldung vom Handy: Langdruck auf eine Figur in der Besetzung reagierte nicht; gewünscht war direktes Hinzufügen und Entfernen im Stück.
 - Änderung: Im Blatt „Figur hinzufügen“ (`ui/blaetter.js`) trägt jede Figur, die schon dabei ist, den Knopf „Herausnehmen“ (statt ausgegraut); danach „Rückgängig“-Leiste, das Blatt bleibt offen. Langdruck (`ui/szenen.js`) bricht nicht mehr bei jeder Bewegung ab, sondern erst ab 12 px.
 - Test: `test_szenenwerkstatt` (45 grün) um das Herausnehmen im Blatt ergänzt. Nur simuliert; ob der Langdruck am Handy jetzt greift, ist offen.
+
+## 28.12.2026 – AIUIheinz-Szenenwerkstatt: Figurenwahl in der Szene wurde nicht gespeichert
+- Meldung vom Handy: In der Szene (Figur A/B antippen) ließ sich keine andere Figur wählen, die Wahl wurde nicht übernommen.
+- Ursache: `ui/szenen.js` schloss das Auswahlblatt zuerst (`exportZu()`, zeichnet die Seite neu) und meldete die Änderung danach am versteckten `select`, das da schon aus dem Dokument gelöst war. Die Änderung erreichte nie den Speicher. Beim Vorgänger-Blatt („Folgt auf“) trat das nicht auf, weil es nicht neu zeichnet.
+- Änderung: erst `change` melden, dann Blatt schließen. Figuren außerhalb der Besetzung kommen dabei wie vorgesehen in die Besetzung des Stücks.
+- Test: `test_scene_character_can_be_changed_to_one_outside_the_cast` (46 grün). Nur simuliert.

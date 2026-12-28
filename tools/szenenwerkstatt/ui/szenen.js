@@ -520,7 +520,7 @@ export async function klick(b, o, e) {
         $('sz-exinhalt').innerHTML = [...sel.options].map((o) => '<button type="button" class="sz-mein' + (o.selected ? ' an' : '') + '" data-opt="' + esc(o.value) + '" data-optpfad="' + esc(b.dataset.blatt) + '"><span><b>' + esc(o.textContent) + '</b></span>' + (o.selected ? '<em>✓</em>' : '') + '</button>').join('');
         $('sz-exblatt').hidden = false; history.pushState({ ex: 1 }, '');
     } else if (b.dataset.opt !== undefined) {
-        const sel = document.querySelector('select[data-pfad="' + b.dataset.optpfad + '"]'); sel.value = b.dataset.opt; exportZu(); sel.dispatchEvent(new Event('change', { bubbles: true }));
+        const sel = document.querySelector('select[data-pfad="' + b.dataset.optpfad + '"]'); sel.value = b.dataset.opt; sel.dispatchEvent(new Event('change', { bubbles: true })); exportZu();      // erst melden, dann das Blatt schließen: schließen zeichnet die Seite neu und löste das select vom Dokument
     }
     else if (b.dataset.erinnern) await erinnern(b.dataset.erinnern);
     else if (b.id === 'sz-tarn-neu') { if (await tarnAendern(id, (z) => z.push({ klar: '', ersatz: '' }))) ui.nachziehen(); }

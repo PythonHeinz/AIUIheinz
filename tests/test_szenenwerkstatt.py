@@ -777,6 +777,19 @@ class SzenenwerkstattTests(unittest.TestCase):
         self.pg.click('[data-figur-raus]'); self.pg.wait_for_selector('#sz-zurueckholen:has-text("removed")'); self.assertEqual(self.pg.locator('[data-figur-raus]').count(), 1)      # direkt im Auswahlblatt herausnehmen
         self.pg.go_back(); self.pg.wait_for_selector('#sz-fblatt', state='hidden'); self.pg.wait_for_selector('#sz-menue')
 
+    def test_scene_character_can_be_changed_to_one_outside_the_cast(self):
+        self.auf()
+        self.pg.evaluate("""async () => { const M = await import('/tools/szenenwerkstatt/mod/daten.js'); await M.aendern((d) => {
+            d.figuren.push(M.neueFigur('Testfigur Anna'), M.neueFigur('Testfigur Ben'), M.neueFigur('Testfigur Cara'));
+            d.stuecke.push({ id: 's9', name: 'Probe', besetzung: [d.figuren[0].id, d.figuren[1].id] });
+            d.szenen.push(Object.assign(M.neueSzene ? M.neueSzene('s9') : { id: 'z1', stueck: 's9', titel: 'X', beitraege: [], eltern: '' }, { id: 'z1', stueck: 's9', a: d.figuren[0].id, b: d.figuren[1].id })); }); }""")
+        cara = self.daten()['figuren'][2]['id']
+        self.pg.evaluate("location.hash = 'szene/z1'"); self.pg.wait_for_selector('[data-figblatt="a"]')
+        self.pg.click('[data-figblatt="a"]'); self.pg.click('[data-opt="%s"]' % cara); self.pg.wait_for_selector('#sz-exblatt', state='hidden'); self.pg.wait_for_timeout(300)
+        d = self.daten()
+        self.assertEqual(d['szenen'][0]['a'], cara); self.assertIn(cara, d['stuecke'][0]['besetzung'])
+        self.assertIn('Testfigur Cara', self.pg.inner_text('[data-figblatt="a"]'))
+
     def test_missing_memory_is_shown_and_fetched_on_tap_only(self):
         folgen = {'aenderung': 'Anders.', 'erinnerung': {'a': 'ERINNERT-A', 'b': 'ERINNERT-B'}, 'vorschlaege': [{'titel': 'x', 'text': 'y', 'lage': 'z'}, {'titel': 'u', 'text': 'v', 'lage': 'w'}]}
         anfragen = []; self._strom([json.dumps(folgen)], anfragen)
