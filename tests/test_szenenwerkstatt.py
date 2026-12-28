@@ -193,7 +193,7 @@ class SzenenwerkstattTests(unittest.TestCase):
         sid = self.daten()['stuecke'][0]['id']; ids = [f['id'] for f in self.daten()['figuren']]
         self.aufnehmen(ids[0]); self.pg.wait_for_selector('.sz-rolle')
         self.pg.click('#sz-szene-neu'); self.pg.wait_for_selector('[data-pfad="a"]', state='attached')
-        d = self.daten(); self.assertEqual((d['szenen'][0]['stueck'], d['stuecke'][0]['besetzung']), (sid, ids))      # wer spielt, steht in der Besetzung
+        d = self.daten(); self.assertEqual((d['szenen'][0]['stueck'], d['szenen'][0]['a'], d['szenen'][0]['b'], d['stuecke'][0]['besetzung']), (sid, ids[0], '', [ids[0]]))      # nur die Besetzung spielt, der Pool füllt nicht auf
         self.pg.click('#sz-haupt a'); self.pg.wait_for_selector('#sz-szene-neu'); self.assertEqual(self.pg.locator('#sz-menue').count(), 1)
         self.pg.click('#sz-szene-neu'); self.pg.wait_for_selector('[data-pfad="eltern"]', state='attached')
         self.pg.click('[data-blatt="eltern"]'); self.pg.wait_for_selector('#sz-exblatt:not([hidden])'); self.pg.click('[data-opt="%s"]' % d['szenen'][0]['id']); self.pg.wait_for_selector('#sz-exblatt', state='hidden'); self.pg.wait_for_timeout(200)
@@ -325,7 +325,9 @@ class SzenenwerkstattTests(unittest.TestCase):
             self.neue_figur(); self.pg.click('#sz-jsonauf'); self.pg.wait_for_selector('#sz-json')
             self.pg.fill('#sz-json', json.dumps({'name': name, 'felder': {'geheimnis': geheim}})); self.pg.click('#sz-uebernehmen'); self.pg.click('#sz-uebernehmen')
             self.pg.wait_for_selector('.sz-wer:has-text("%s")' % name); self.pg.click('#sz-exzu'); self.pg.click('a[href="#figuren"]'); self.pg.wait_for_selector('#sz-neu')
-        self.pg.click('[data-seite="stuecke"]'); self.neues_stueck('Stück A'); self.pg.click('#sz-szene-neu'); self.pg.wait_for_selector('[data-pfad="a"]', state='attached')
+        self.pg.click('[data-seite="stuecke"]'); self.neues_stueck('Stück A')
+        for f in self.daten()['figuren'][:2]: self.aufnehmen(f['id'])
+        self.pg.click('#sz-szene-neu'); self.pg.wait_for_selector('[data-pfad="a"]', state='attached')
         self.pg.click('[data-edit="ort"]'); self.pg.fill('#sz-ed-text', 'Klostergarten'); self.pg.click('#sz-ed-ok'); self.pg.wait_for_selector('#sz-editor', state='hidden')
         self.pg.click('[data-figblatt="a"]'); self.pg.fill('[data-pfad="heute.a"]', 'HEUTE-A'); self.pg.press('[data-pfad="heute.a"]', 'Tab'); self.pg.wait_for_timeout(200); self.pg.click('#sz-exzu'); self.pg.wait_for_selector('#sz-exblatt', state='hidden')
         self.pg.click('a.pill.acc[href^="#dialog/"]'); self.pg.wait_for_selector('#sz-weiter')
@@ -671,6 +673,15 @@ class SzenenwerkstattTests(unittest.TestCase):
         zweite = self.pg.inner_text('#sz-weiter b').strip()
         self.pg.evaluate("location.hash = 'dialog/z2'"); self.pg.wait_for_function("document.querySelector('#sz-weiter b').textContent.trim() === 'A'")
         self.assertEqual((erste, zweite), ('Rei', 'Ren'))
+
+    def test_new_scene_in_empty_piece_does_not_pull_figures_from_the_pool(self):
+        self.auf()
+        self.pg.evaluate("""async () => { const M = await import('/tools/szenenwerkstatt/mod/daten.js');
+            await M.aendern((d) => { d.figuren.push(M.neueFigur('Alt Eins'), M.neueFigur('Alt Zwei')); }); }""")
+        self.pg.click('[data-seite="stuecke"]'); self.neues_stueck('Leeres Stück'); self.pg.click('#sz-szene-neu'); self.pg.wait_for_selector('[data-figblatt="a"]')
+        d = self.daten(); s = d['szenen'][-1]; st = d['stuecke'][-1]
+        chips = [self.pg.inner_text('[data-figblatt="%s"] b' % x).strip() for x in 'ab']
+        self.assertEqual((s['a'], s['b'], st['besetzung'], chips), ('', '', [], ['Choose character', 'Choose character']))
 
     def test_one_answer_lets_only_the_addressed_one_speak(self):
         anfragen = []; self._strom(['Ja.', 'Nein.'], anfragen)

@@ -189,13 +189,13 @@ function figurOptionen(d, s, seite) {
     const rollen = (d.stuecke.find((x) => x.id === s.stueck) || { besetzung: [] }).besetzung;
     const name = (f) => f.name || mitUnterzeile(f);
     const opt = d.figuren.filter((f) => rollen.includes(f.id)).concat(d.figuren.filter((f) => !rollen.includes(f.id))).map((f) => [f.id, name(f)]);
-    if (!M.finde(d, s[seite])) opt.unshift(['', D.nameVon(d, s, seite)]);
+    if (!M.finde(d, s[seite])) opt.unshift(['', M.finde(d, s[seite]) ? D.nameVon(d, s, seite) : t('figurWaehlen')]);
     return opt;
 }
 /* Kompakte Figuren-Zeile: zwei Chips mit Glow in der Figurenfarbe; Tippen öffnet Rollenwahl und „Will heute“ */
 function figurChips(d, s) {
     return '<div class="sz-figchips">' + ['a', 'b'].map((x) => auswahlSelect(t(x === 'a' ? 'figurA' : 'figurB'), x, s[x] || '', figurOptionen(d, s, x)) +
-        '<button type="button" class="sz-figchip" data-figblatt="' + x + '" style="--mc:' + M.farbe(d, s[x]) + '"><small>' + t(x === 'a' ? 'figurA' : 'figurB') + '</small><b>' + esc(D.nameVon(d, s, x)) + '</b></button>').join('') + '</div>';
+        '<button type="button" class="sz-figchip" data-figblatt="' + x + '" style="--mc:' + M.farbe(d, s[x]) + '"><small>' + t(x === 'a' ? 'figurA' : 'figurB') + '</small><b>' + esc(M.finde(d, s[x]) ? D.nameVon(d, s, x) : t('figurWaehlen')) + '</b></button>').join('') + '</div>';
 }
 function figurBlatt(id, x) {
     const d = M.lesen(), s = holeSzene(d, id), sel = document.querySelector('select[data-pfad="' + x + '"]');
@@ -541,8 +541,7 @@ export async function klick(b, o, e) {
     } else if (b.dataset.tnWeg !== undefined) { if (await tarnAendern(id, (z) => z.splice(Number(b.dataset.tnWeg), 1))) ui.nachziehen(); }
     else if (b.id === 'sz-szene-neu') {
         const d = M.lesen(), rollen = d.stuecke.find((x) => x.id === id).besetzung;
-        const erste = rollen.concat(d.figuren.map((f) => f.id).filter((x) => !rollen.includes(x)));
-        const s = Object.assign(M.neueSzene(erste[0], erste[1]), { stueck: id });
+        const s = Object.assign(M.neueSzene(rollen[0] || '', rollen[1] || ''), { stueck: id });      // nur die Besetzung des Stücks; fehlt jemand, wählt man ihn in der Szene (kein stilles Auffüllen aus dem Pool)
         if (await ui.schreiben((dd) => { dd.szenen.push(s); M.besetze(dd, id, s.a); M.besetze(dd, id, s.b); })) location.hash = 'szene/' + s.id;
     } else if (b.id === 'sz-szene-weg') {      // mit der Szene geht ihr ganzer Ast (Beschluss 17.12.2026)
         const d = M.lesen(), ast = astVon(d, holeSzene(d, id)), zurueck = 'stueck/' + holeSzene(d, id).stueck;
