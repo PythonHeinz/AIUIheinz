@@ -1,4 +1,4 @@
-/* tools/rezeptblock/ui/main.js – Seite Rezeptblock (Auftrag docs/agent/AUFTRAG_Rezeptblock.md, Schritt 1: Foto, Einlesen, Prüfen, Speichern).
+/* tools/rezeptblock/ui/main.js – Seite Rezeptblock (Auftrag docs/agent/AUFTRAG_Rezeptblock.md, Schritt 1: Foto, Einlesen, Prüfen, Speichern; Schritt 2: Suche, Leseansicht, Ordner, Export).
  * Nichts geht ohne „Online erlauben“ und ohne Tipp auf „Einlesen“ nach außen; nichts wird ohne „Speichern“ abgelegt. */
 import { HeinzProviders as P, HeinzCaps } from '../../../lib/providers.js';
 import { HeinzStore } from '../../../lib/store.js';
@@ -6,15 +6,18 @@ import { verkleinern } from '../../../lib/shared/bild.js';
 import { preisFuer, schaetzeLesen, kostenNachher, formatUsd } from '../../../lib/shared/kosten.js';
 import * as DB from '../mod/db.js';
 import * as L from '../mod/lesen.js';
+import * as SU from '../mod/suche.js';
 
 const H = window.Heinz;
 const D = {
     en: {
         sub: 'handwritten notes', foto: 'Photograph note', galerie: 'From gallery', weiteresFoto: 'Another photo', hFotos: 'Photos of this note', hModell: 'Model', leser: 'Provider (reads the handwriting)', modell: 'Model', modellWahl: 'Choose a model …',
         anbieter2: 'Provider for sorting', gleich: 'Same as reading', modell2: 'Model for sorting', regler: 'Settings', temp: 'Temperature', kante: 'Image size (longest side, px)', zdr: 'Zero data retention (OpenRouter)',
-        lesen: 'Read in', stopp: 'Stop', verwerfen: 'Discard', sicher: 'Tap again to discard', roh: 'Text as read', neugliedern: 'Sort again from this text', titel: 'Title', ordner: 'Folder (sub-folder with /)', art: 'Kind', worte: 'Keywords (comma separated)',
+        lesen: 'Read in', stopp: 'Stop', verwerfen: 'Discard', sicher: 'Tap again to discard', roh: 'Text as read', neugliedern: 'Sort again from this text', titel: 'Title', ordner: 'Folder (sub-folder with /)', ordnerKurz: 'Folder', worteKurz: 'Keywords', art: 'Kind', worte: 'Keywords (comma separated)',
         kosmetik: 'Cosmetics', koch: 'Cooking', anleitung: 'Instructions', sonst: 'Other', modul: 'Module', modulName: 'Module name', rueck: 'Undo', speichern: 'Save', loeschen: 'Delete note', loeschSicher: 'Tap again to delete for good', zuruecktext: 'Back without saving',
         zutat: 'Ingredient', schritt: 'Step', notiz: 'Note', menge: 'Amount', einheit: 'Unit', name: 'Name', merge: 'Join with module above', hoch: 'Up', runter: 'Down', weg: 'Remove', rest: 'Not assigned', alles: 'Note',
+        suche: 'Search notes …', alleArten: 'All kinds', alleWorte: 'All keywords', treffer: '{n} found', nichts: 'Nothing found.', ordnen: 'Organise folders', altOrdner: 'Rename folder', neuOrdner: 'New path (empty: dissolve folder)', umbenennen: 'Rename', hVerschieben: 'Move notes', ziel: 'Into folder (empty: without folder)', verschieben: 'Move selected', umbenannt: '{n} note(s) moved.', nichtsGewaehlt: 'Nothing selected.',
+        zurListe: 'Back to list', bearbeiten: 'Edit', export: 'Save as Markdown', kopieren: 'Copy', kopiert: 'Copied.', kopierFehler: 'Copying is not possible here.', ohneFotos: 'Markdown contains the text, not the photos.', weiter: 'Continue unsaved note: {n}', ersetzt: 'There is an unsaved note. A new one replaces it.',
         leer: 'No notes yet.', ohneOrdner: 'Without folder', ohneTitel: 'Untitled', gespeichert: 'Saved.', geloescht: 'Deleted.', speicher: 'Not saved: {e}', bildFehler: 'This picture cannot be read.', maxFotos: 'At most {n} photos per note.',
         online: '“Allow online” is off. Switch it on in the Heinz Dashboard, or choose a model on the device.', key: 'No API key for this provider. Enter it in the Heinz Dashboard.', listeFehler: 'Model list not loaded: {e}', keinModell: 'No model that reads images found here.', ungewiss: 'image reading not confirmed',
         geht: 'Leaves the device: {n} photo(s). Handwriting can contain personal things.', geht2: 'Sorting also sends the text that was read.', lokal: 'Stays on the device. Whether this model can read your handwriting has not been tested yet.',
@@ -24,9 +27,11 @@ const D = {
     de: {
         sub: 'handschriftliche Zettel', foto: 'Zettel fotografieren', galerie: 'Aus der Galerie', weiteresFoto: 'Weiteres Foto', hFotos: 'Fotos dieser Notiz', hModell: 'Modell', leser: 'Anbieter (liest die Handschrift)', modell: 'Modell', modellWahl: 'Modell wählen …',
         anbieter2: 'Anbieter fürs Gliedern', gleich: 'Wie beim Lesen', modell2: 'Modell fürs Gliedern', regler: 'Regler', temp: 'Temperatur', kante: 'Bildgröße (längste Seite, px)', zdr: 'Zero Data Retention (OpenRouter)',
-        lesen: 'Einlesen', stopp: 'Stopp', verwerfen: 'Verwerfen', sicher: 'Zum Verwerfen nochmal tippen', roh: 'Gelesener Text', neugliedern: 'Aus diesem Text neu gliedern', titel: 'Titel', ordner: 'Ordner (Unterordner mit /)', art: 'Art', worte: 'Schlagwörter (mit Komma)',
+        lesen: 'Einlesen', stopp: 'Stopp', verwerfen: 'Verwerfen', sicher: 'Zum Verwerfen nochmal tippen', roh: 'Gelesener Text', neugliedern: 'Aus diesem Text neu gliedern', titel: 'Titel', ordner: 'Ordner (Unterordner mit /)', ordnerKurz: 'Ordner', worteKurz: 'Schlagwörter', art: 'Art', worte: 'Schlagwörter (mit Komma)',
         kosmetik: 'Naturkosmetik', koch: 'Kochen', anleitung: 'Anleitung', sonst: 'Sonstiges', modul: 'Modul', modulName: 'Modulname', rueck: 'Rückgängig', speichern: 'Speichern', loeschen: 'Notiz löschen', loeschSicher: 'Nochmal tippen: endgültig löschen', zuruecktext: 'Zurück ohne Speichern',
         zutat: 'Zutat', schritt: 'Schritt', notiz: 'Notiz', menge: 'Menge', einheit: 'Einheit', name: 'Name', merge: 'Mit Modul darüber zusammenführen', hoch: 'Nach oben', runter: 'Nach unten', weg: 'Entfernen', rest: 'Nicht zugeordnet', alles: 'Notiz',
+        suche: 'Notizen durchsuchen …', alleArten: 'Alle Arten', alleWorte: 'Alle Schlagwörter', treffer: '{n} gefunden', nichts: 'Nichts gefunden.', ordnen: 'Ordner verwalten', altOrdner: 'Ordner umbenennen', neuOrdner: 'Neuer Pfad (leer: Ordner auflösen)', umbenennen: 'Umbenennen', hVerschieben: 'Notizen verschieben', ziel: 'In Ordner (leer: ohne Ordner)', verschieben: 'Ausgewählte verschieben', umbenannt: '{n} Notiz(en) verschoben.', nichtsGewaehlt: 'Nichts ausgewählt.',
+        zurListe: 'Zur Liste', bearbeiten: 'Bearbeiten', export: 'Als Markdown speichern', kopieren: 'Kopieren', kopiert: 'Kopiert.', kopierFehler: 'Kopieren geht hier nicht.', ohneFotos: 'Markdown enthält den Text, nicht die Fotos.', weiter: 'Ungespeicherte Notiz weiterbearbeiten: {n}', ersetzt: 'Es gibt eine ungespeicherte Notiz. Eine neue ersetzt sie.',
         leer: 'Noch keine Notizen.', ohneOrdner: 'Ohne Ordner', ohneTitel: 'Ohne Titel', gespeichert: 'Gespeichert.', geloescht: 'Gelöscht.', speicher: 'Nicht gespeichert: {e}', bildFehler: 'Dieses Bild ist nicht lesbar.', maxFotos: 'Höchstens {n} Fotos je Notiz.',
         online: '„Online erlauben“ ist aus. Schalte es im Heinz Dashboard ein oder wähle ein Modell auf dem Gerät.', key: 'Für diesen Anbieter fehlt der API-Schlüssel. Trage ihn im Heinz Dashboard ein.', listeFehler: 'Modellliste nicht geladen: {e}', keinModell: 'Hier gibt es kein Modell, das Bilder liest.', ungewiss: 'Bilderlesen nicht bestätigt',
         geht: 'Verlässt das Gerät: {n} Foto(s). Handschrift kann Persönliches enthalten.', geht2: 'Zum Gliedern geht auch der gelesene Text raus.', lokal: 'Bleibt auf dem Gerät. Ob dieses Modell deine Handschrift lesen kann, ist noch nicht geprüft.',
@@ -39,14 +44,14 @@ const $ = (id) => document.getElementById(id);
 const el = (tag, props, ...kinder) => { const e = Object.assign(document.createElement(tag), props); e.append(...kinder); return e; };
 const SET = 'heinz_rezeptblock_einstellungen', MAX_FOTOS = 6;
 
-const S = { ansicht: 'liste', notizen: [], fotos: [], entwurf: null, stapel: [], lauf: null, listen: {}, urls: [] };
+const S = { ansicht: 'liste', notizen: [], fotos: [], entwurf: null, stapel: [], lauf: null, listen: {}, urls: [], notiz: null, rest: null, eigen: false };   // eigen = der gespeicherte Entwurf gehört zur offenen Notiz
 let set = {};
 
 function meldung(text, art = '') { const m = $('msg'); m.className = 'notice' + (art ? ' ' + art : ''); m.textContent = text; m.hidden = !text; if (text) m.scrollIntoView({ block: 'nearest' }); }
 const url = (blob) => { const u = URL.createObjectURL(blob); S.urls.push(u); return u; };
 function zeige(ansicht) {
     S.ansicht = ansicht;
-    for (const a of ['liste', 'neu', 'pruefen']) $('v-' + a).hidden = a !== ansicht;
+    for (const a of ['liste', 'lesen', 'neu', 'pruefen']) $('v-' + a).hidden = a !== ansicht;
     window.scrollTo(0, 0);
 }
 function merke() {
@@ -56,25 +61,123 @@ function merke() {
 
 /* ---- Liste ---- */
 async function ladeNotizen() {
-    try { S.notizen = await DB.alle(); } catch (e) { S.notizen = []; meldung(t('speicher', { e: e.message }), 'err'); }
+    try {
+        const alle = await DB.alle();
+        S.rest = alle.find((n) => n.id === DB.ENTWURF) || null;
+        S.notizen = alle.filter((n) => n.id !== DB.ENTWURF);
+    } catch (e) { S.notizen = []; meldung(t('speicher', { e: e.message }), 'err'); }
     zeichneListe();
 }
-const ordnerNamen = () => [...new Set(S.notizen.map((n) => n.ordner).filter(Boolean))].sort((a, b) => a.localeCompare(b, H.lang));
-function knopfNotiz(n) {
+const ordnerNamen = () => SU.ordnerBaum(S.notizen);
+const pfadText = (o) => o.split('/').join(' › ');
+const datum = (ts) => new Date(ts).toLocaleDateString(H.lang === 'de' ? 'de-DE' : 'en-GB');
+function knopfNotiz(n, mitOrdner) {
     const b = el('button', { type: 'button', className: 'rb-notiz' }, el('b', { textContent: n.titel || t('ohneTitel') }),
-        el('small', { textContent: t(n.art) + ' · ' + new Date(n.ts).toLocaleDateString(H.lang === 'de' ? 'de-DE' : 'en-GB') }));
-    b.onclick = () => oeffne(n);
+        el('small', { textContent: [t(n.art), datum(n.ts), mitOrdner && n.ordner ? pfadText(n.ordner) : ''].filter(Boolean).join(' · ') }));
+    b.onclick = () => zeigeNotiz(n);
     return b;
 }
+function fuelleWahl(select, werte, leer) {
+    const vorher = select.value;
+    select.replaceChildren(el('option', { value: '', textContent: leer }), ...werte.map(([value, textContent]) => el('option', { value, textContent })));
+    select.value = werte.some(([w]) => w === vorher) ? vorher : '';
+}
 function zeichneListe() {
-    const box = $('notizen');
-    $('ordnerliste').replaceChildren(...ordnerNamen().map((o) => el('option', { value: o })));
-    if (!S.notizen.length) { box.replaceChildren(el('div', { className: 'help', textContent: t('leer') })); return; }
     const ordner = ordnerNamen();
-    if (!ordner.length) { box.replaceChildren(...S.notizen.map(knopfNotiz)); return; }
-    const gruppe = (name, l) => el('details', { className: 'rb-ordner', open: true }, el('summary', { textContent: name + ' (' + l.length + ')' }), ...l.map(knopfNotiz));
-    const ohne = S.notizen.filter((n) => !n.ordner);
-    box.replaceChildren(...ordner.map((o) => gruppe(o.split('/').join(' › '), S.notizen.filter((n) => n.ordner === o))), ...(ohne.length ? [gruppe(t('ohneOrdner'), ohne)] : []));
+    $('ordnerliste').replaceChildren(...ordner.map((o) => el('option', { value: o })));
+    $('entwurfbox').hidden = !S.rest;
+    if (S.rest) $('weitertext').textContent = t('weiter', { n: S.rest.titel || t('ohneTitel') });
+    $('suchbox').hidden = $('ordnen').hidden = !S.notizen.length;
+    $('suche').placeholder = t('suche'); $('suche').setAttribute('aria-label', t('suche'));
+    fuelleWahl($('fart'), L.ARTEN.map((a) => [a, t(a)]), t('alleArten'));
+    fuelleWahl($('fwort'), SU.schlagworte(S.notizen).map((s) => [s, s]), t('alleWorte'));
+    fuelleWahl($('von'), ordner.map((o) => [o, pfadText(o)]), '–');
+    const gewaehlt = new Set([...$('wahl').querySelectorAll('input:checked')].map((c) => c.value));
+    $('wahl').replaceChildren(...S.notizen.map((n) => el('label', { className: 'chkrow' }, el('input', { type: 'checkbox', value: n.id, checked: gewaehlt.has(n.id) }),
+        el('span', { textContent: (n.titel || t('ohneTitel')) + (n.ordner ? ' · ' + pfadText(n.ordner) : '') }))));
+    zeichneTreffer();
+}
+function zeichneTreffer() {
+    const box = $('notizen'), frage = $('suche').value.trim(), art = $('fart').value, wort = $('fwort').value;
+    $('treffer').textContent = '';
+    if (!S.notizen.length) { box.replaceChildren(el('div', { className: 'help', textContent: t('leer') })); return; }
+    if (frage || art || wort) {   // Suche und Filter: flache Trefferliste
+        const l = SU.finde(S.notizen, frage, art, wort);
+        $('treffer').textContent = l.length ? t('treffer', { n: l.length }) : t('nichts');
+        box.replaceChildren(...l.map((n) => knopfNotiz(n, true)));
+        return;
+    }
+    const ordner = ordnerNamen();
+    if (!ordner.length) { box.replaceChildren(...S.notizen.map((n) => knopfNotiz(n))); return; }
+    const gruppe = (name, l) => el('details', { className: 'rb-ordner', open: true }, el('summary', { textContent: name + ' (' + l.length + ')' }), ...l.map((n) => knopfNotiz(n)));
+    const ohne = S.notizen.filter((n) => !n.ordner), mit = ordner.map((o) => [o, S.notizen.filter((n) => n.ordner === o)]).filter(([, l]) => l.length);
+    box.replaceChildren(...mit.map(([o, l]) => gruppe(pfadText(o), l)), ...(ohne.length ? [gruppe(t('ohneOrdner'), ohne)] : []));
+}
+/** Ordner mehrerer Notizen ändern. `neu(notiz)` liefert den neuen Pfad. */
+async function legeUm(neu) {
+    let n = 0;
+    try {
+        for (const x of S.notizen) {
+            const o = neu(x);
+            if (o === x.ordner) continue;
+            await DB.lege({ ...x, ordner: o, geaendert: Date.now() }); n++;
+        }
+    } catch (e) { meldung(t('speicher', { e: e.message }), 'err'); }
+    for (const c of $('wahl').querySelectorAll('input')) c.checked = false;
+    await ladeNotizen();
+    if (n) meldung(t('umbenannt', { n })); else meldung(t('nichtsGewaehlt'), 'warn');
+}
+
+/* ---- Lesen ---- */
+function zeigeNotiz(n) {
+    for (const u of S.urls.splice(0)) URL.revokeObjectURL(u);
+    S.notiz = n; meldung(''); zeichneBlatt(); zeige('lesen');
+}
+function zeichneBlatt() {
+    const n = S.notiz;
+    const kopf = el('div', { className: 'panel' }, el('h2', { textContent: n.titel || t('ohneTitel') }),
+        el('small', { textContent: [t(n.art), datum(n.ts), n.ordner ? pfadText(n.ordner) : ''].filter(Boolean).join(' · ') }),
+        ...(n.schlagworte.length ? [el('div', { className: 'help', textContent: n.schlagworte.join(', ') })] : []),
+        el('div', { className: 'rb-bilder' }, ...n.fotos.map(vorschau)));
+    const modul = (m) => el('div', { className: 'panel rb-blatt' },
+        ...(m.name ? [el('h3', { textContent: m.name })] : []),
+        ...(m.zutaten.length ? [el('ul', {}, ...m.zutaten.map((z) => el('li', { textContent: SU.zutatText(z) })))] : []),
+        ...(m.schritte.length ? [el('ol', {}, ...m.schritte.map((s) => el('li', { textContent: s })))] : []),
+        ...(m.notiz ? [el('p', { textContent: m.notiz })] : []));
+    const roh = el('details', { className: 'panel' }, el('summary', { textContent: t('roh') }), el('p', { className: 'rb-rohtext', textContent: n.rohtext }));
+    $('blatt').replaceChildren(kopf, ...n.module.map(modul), roh);
+}
+const alsMarkdown = (n) => SU.markdown(n, { ohneTitel: t('ohneTitel'), art: t('art'), artName: t(n.art), ordner: t('ordnerKurz'), worte: t('worteKurz'), roh: t('roh') });
+function exportiere() {
+    const a = el('a', { href: URL.createObjectURL(new Blob([alsMarkdown(S.notiz)], { type: 'text/markdown' })), download: SU.dateiName(S.notiz.titel) });
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+}
+async function kopiere() {
+    try { await navigator.clipboard.writeText(alsMarkdown(S.notiz)); meldung(t('kopiert')); }
+    catch { meldung(t('kopierFehler'), 'warn'); }
+}
+
+/* ---- Entwurf: eine ungespeicherte Notiz übersteht das Schließen der Seite ---- */
+let entwurfUhr = 0;
+async function schreibeEntwurf() {
+    clearTimeout(entwurfUhr); entwurfUhr = 0;
+    const e = S.entwurf;
+    if (!e || S.ansicht !== 'pruefen' || (e.id && !S.geaendert)) return;
+    liesKopf();
+    const rest = { ...e, id: DB.ENTWURF, notizId: e.id, ts: e.ts || Date.now() };
+    S.rest = rest; S.eigen = true;
+    try { await DB.lege(rest); } catch { /* voller Speicher meldet sich beim Speichern */ }
+}
+function merkeEntwurf() { clearTimeout(entwurfUhr); entwurfUhr = setTimeout(schreibeEntwurf, 500); }
+async function vergissEntwurf() {
+    clearTimeout(entwurfUhr); entwurfUhr = 0; S.rest = null; S.eigen = false;
+    try { await DB.loesche(DB.ENTWURF); } catch { /* bleibt liegen */ }
+}
+function setzeFort() {
+    const { notizId, ...rest } = S.rest;
+    S.entwurf = { ...rest, id: notizId, ts: notizId ? rest.ts : 0 }; S.stapel = []; S.eigen = true;
+    meldung(''); zeichnePruefen(); S.geaendert = true; zeige('pruefen');
 }
 
 /* ---- Fotos ---- */
@@ -89,6 +192,7 @@ async function nimmDateien(dateien) {
     }
     if (!S.fotos.length) return;
     zeige('neu'); zeichneFotos(); zeichneModellwahl();
+    if (S.rest) meldung(t('ersetzt'), 'warn');
 }
 const tausche = (a, i, j) => { if (j < 0 || j >= a.length) return; [a[i], a[j]] = [a[j], a[i]]; };
 function mini(zeichen, titel, tun, aus) {
@@ -225,9 +329,9 @@ async function einlesen() {
         try { const g = await gliedere(roh, ac.signal); erg = g.erg; usd = summe(usd, g.usd); if (!erg) warum = 'JSON'; }
         catch (e) { if (ac.signal.aborted) throw e; warum = fehlertext(e); usd = null; }
         S.entwurf = { id: null, ordner: '', ...(erg || L.rueckfall(l, t('alles'))), rohtext: roh, fotos: S.fotos, modelle: { lesen: id + ' · ' + model, gliedern: id2() + ' · ' + modell2() }, usd };
-        S.stapel = [];
+        S.stapel = []; S.eigen = false;
         meldung(warum ? t('gliederFehler', { e: warum }) : t('pruefen'), warum ? 'warn' : '');
-        zeichnePruefen(); zeige('pruefen');
+        zeichnePruefen(); zeige('pruefen'); await schreibeEntwurf();
     } catch (e) {
         meldung(ac.signal.aborted ? t('abbruch') : t('fehler', { e: fehlertext(e) }), ac.signal.aborted ? 'warn' : 'err');
     } finally {
@@ -236,7 +340,7 @@ async function einlesen() {
 }
 
 /* ---- Prüfen ---- */
-function sichere() { S.stapel.push(JSON.stringify(S.entwurf.module)); if (S.stapel.length > 30) S.stapel.shift(); $('zurueck').disabled = false; S.geaendert = true; }
+function sichere() { S.stapel.push(JSON.stringify(S.entwurf.module)); if (S.stapel.length > 30) S.stapel.shift(); $('zurueck').disabled = false; S.geaendert = true; merkeEntwurf(); }
 function aendere(f) { sichere(); f(); zeichneModule(); }
 function feld(cls, wert, hinweis, setze, mehrzeilig) {
     const e = el(mehrzeilig ? 'textarea' : 'input', { className: (mehrzeilig ? 'rb-ta ' : 'inp ') + cls, value: wert, placeholder: hinweis });
@@ -297,24 +401,36 @@ function liesKopf() {
     e.titel = $('titel').value.trim(); e.ordner = L.ordnerPfad($('ordner').value); e.art = $('art').value; e.rohtext = $('roh').value;
     e.schlagworte = $('worte').value.split(',').map((s) => s.trim()).filter(Boolean);
 }
-function oeffne(n) {
+function bearbeite(n) {
     S.entwurf = JSON.parse(JSON.stringify({ ...n, fotos: [] }));
-    S.entwurf.fotos = n.fotos; S.stapel = [];
-    meldung(''); zeichnePruefen(); zeige('pruefen');
+    S.entwurf.fotos = n.fotos; S.stapel = []; S.eigen = false;
+    meldung(S.rest ? t('ersetzt') : '', 'warn'); zeichnePruefen(); zeige('pruefen');
 }
-function ende(text) {
-    S.entwurf = null; S.fotos = []; S.stapel = []; S.geaendert = false;
+/** Arbeit am Entwurf beenden: zur Leseansicht von `notiz`, sonst zur Liste. */
+function ende(text, notiz) {
+    clearTimeout(entwurfUhr); entwurfUhr = 0;
+    S.entwurf = null; S.fotos = []; S.stapel = []; S.geaendert = false; S.eigen = false;
     for (const u of S.urls.splice(0)) URL.revokeObjectURL(u);
-    meldung(text || ''); zeichneListe(); zeige('liste');
+    zeichneListe();
+    if (notiz) zeigeNotiz(notiz); else { S.notiz = null; zeige('liste'); }
+    meldung(text || '');
+}
+/** Verwerfen oder ohne Änderung zurück: eine gespeicherte Notiz bleibt, wie sie war. */
+async function verlasse() {
+    const e = S.entwurf;
+    if (S.eigen) await vergissEntwurf();
+    ende('', e && e.id ? S.notizen.find((n) => n.id === e.id) : null);
 }
 async function speichern() {
     liesKopf();
-    const e = S.entwurf, jetzt = Date.now();
+    const e = S.entwurf, jetzt = Date.now(), neu = !e.id;
     const n = { ...e, id: e.id || 'n' + jetzt.toString(36) + Math.floor(Math.random() * 1296).toString(36), ts: e.ts || jetzt, geaendert: jetzt };
+    clearTimeout(entwurfUhr);
     try { await DB.lege(n); } catch (x) { meldung(t('speicher', { e: (x && x.message) || x }), 'err'); return; }
     DB.dauerhaft();
+    if (S.eigen) await vergissEntwurf();
     await ladeNotizen();
-    ende(t('gespeichert'));
+    ende(t('gespeichert'), neu ? null : n);
 }
 /** Zweimal tippen für alles, was nicht zurückzuholen ist. */
 function zweimal(knopf, schrift, frageKey, tun) {
@@ -341,7 +457,7 @@ async function neuGliedern() {
         sichere();
         Object.assign(e, { module: g.erg.module, art: g.erg.art, schlagworte: g.erg.schlagworte, titel: e.titel || g.erg.titel, usd: summe(e.usd === undefined ? 0 : e.usd, g.usd) });
         const stapel = S.stapel.slice();
-        zeichnePruefen(); S.stapel = stapel; $('zurueck').disabled = false; meldung(t('pruefen'));
+        zeichnePruefen(); S.stapel = stapel; $('zurueck').disabled = false; S.geaendert = true; merkeEntwurf(); meldung(t('pruefen'));
     } catch (x) { meldung(t('fehler', { e: fehlertext(x) }), 'err'); }
     finally { S.lauf = null; $('neugliedern').disabled = false; }
 }
@@ -351,6 +467,7 @@ function sprache() {
     H.header({ sub: { en: D.en.sub, de: D.de.sub }, back: '/' });
     for (const e of document.querySelectorAll('[data-i]')) e.textContent = t(e.dataset.i);
     zeichneListe();
+    if (S.ansicht === 'lesen') zeichneBlatt();
     if (S.ansicht === 'neu') zeichneModellwahl();
     if (S.ansicht === 'pruefen') { liesKopf(); const g = S.geaendert; zeichnePruefen(); S.geaendert = g; }
 }
@@ -375,20 +492,32 @@ async function start() {
     $('stopp').onclick = () => S.lauf && S.lauf.abort();
     zweimal($('abbrechen'), $('abbrechen').querySelector('span'), 'sicher', () => { if (S.lauf) S.lauf.abort(); ende(); });
     const verwerfen = $('verwerfen');
-    zweimal(verwerfen, $('verwerftext'), 'sicher', () => ende());
+    zweimal(verwerfen, $('verwerftext'), 'sicher', verlasse);
     const fragen = verwerfen.onclick;
-    verwerfen.onclick = () => (S.entwurf.id && !S.geaendert ? ende() : fragen());
+    verwerfen.onclick = () => (S.entwurf.id && !S.geaendert ? verlasse() : fragen());
     zweimal($('loeschen'), $('loeschen').querySelector('span'), 'loeschSicher', async () => {
         try { await DB.loesche(S.entwurf.id); } catch (x) { meldung(t('speicher', { e: x.message }), 'err'); return; }
+        if (S.eigen || (S.rest && S.rest.notizId === S.entwurf.id)) await vergissEntwurf();
         await ladeNotizen(); ende(t('geloescht'));
     });
     for (const id of ['titel', 'ordner', 'worte', 'roh', 'art']) $(id).addEventListener('input', () => { S.geaendert = true; });
+    $('v-pruefen').addEventListener('input', () => { S.geaendert = true; merkeEntwurf(); });
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && entwurfUhr) schreibeEntwurf(); });
+    $('suche').oninput = zeichneTreffer; $('fart').onchange = zeichneTreffer; $('fwort').onchange = zeichneTreffer;
+    $('von').onchange = () => { $('nach').value = $('von').value; };
+    $('umbenennen').onclick = () => { const alt = $('von').value; if (!alt) return meldung(t('nichtsGewaehlt'), 'warn'); legeUm((n) => SU.umbenannt(n.ordner, alt, L.ordnerPfad($('nach').value))); };
+    $('verschieben').onclick = () => { const ids = new Set([...$('wahl').querySelectorAll('input:checked')].map((c) => c.value)); legeUm((n) => (ids.has(n.id) ? L.ordnerPfad($('ziel').value) : n.ordner)); };
+    $('zurliste').onclick = () => ende();
+    $('bearbeiten').onclick = () => bearbeite(S.notiz);
+    $('export').onclick = exportiere;
+    $('kopieren').onclick = kopiere;
+    $('weiter').onclick = setzeFort;
     $('neumodul').onclick = () => aendere(() => S.entwurf.module.push({ name: '', zutaten: [], schritte: [], notiz: '' }));
-    $('zurueck').onclick = () => { if (!S.stapel.length) return; S.entwurf.module = JSON.parse(S.stapel.pop()); $('zurueck').disabled = !S.stapel.length; zeichneModule(); };
+    $('zurueck').onclick = () => { if (!S.stapel.length) return; S.entwurf.module = JSON.parse(S.stapel.pop()); $('zurueck').disabled = !S.stapel.length; zeichneModule(); merkeEntwurf(); };
     $('neugliedern').onclick = neuGliedern;
     $('speichern').onclick = speichern;
     $('voll').onclick = () => { $('voll').hidden = true; };
-    window.addEventListener('beforeunload', (e) => { if (S.entwurf && (!S.entwurf.id || S.geaendert)) e.preventDefault(); });
+    window.addEventListener('beforeunload', (e) => { if (S.entwurf && (!S.entwurf.id || S.geaendert)) { schreibeEntwurf(); e.preventDefault(); } });
 
     await ladeNotizen();
     document.documentElement.dataset.rezeptblock = 'ready';

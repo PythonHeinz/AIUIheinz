@@ -33,11 +33,11 @@ Für Naturkosmetik- und Kochrezepte auf Papier, auch für andere Zettel. Die App
 5. Vergleiche mit dem Foto, besonders Zahlen und „?“ (unleserlich). Foto antippen zeigt es groß. Alle Felder sind änderbar; Zeilen und Module lassen sich verschieben, entfernen und zusammenführen, „Rückgängig“ nimmt das zurück.
 6. Stimmt der gelesene Text nicht, öffne „Gelesener Text“, verbessere ihn und tippe auf „Aus diesem Text neu gliedern“.
 7. Trage bei Bedarf einen Ordner ein, zum Beispiel „Sonja Rezepte“ oder mit Unterordner „Sonja Rezepte/Seifen“.
-8. Tippe auf „Speichern“. Ohne „Speichern“ wird nichts abgelegt.
+8. Tippe auf „Speichern“. Erst dann steht die Notiz in der Liste. Verlässt du die Seite vorher, hält das Gerät sie als eine ungespeicherte Notiz zum Weiterbearbeiten fest (nur eine; eine neue ersetzt sie).
 
 ## Woran du erkennst, dass es geklappt hat
 
-Die Notiz steht in der Liste unter ihrem Ordner. Antippen öffnet sie mit Foto und allen Feldern.
+Die Notiz steht in der Liste unter ihrem Ordner. Antippen öffnet sie zum Lesen (siehe C56).
 
 ## Wenn etwas nicht klappt
 
@@ -61,6 +61,7 @@ Notizzettel, Rezept abfotografieren, Handschrift lesen, Rezeptordner.
 
 ## Siehe auch
 
+- C56
 - C21
 
 ## Stand und Status

@@ -1,6 +1,7 @@
 /* tools/rezeptblock/mod/db.js – eigener Speicher des Werkzeugs: IndexedDB `heinz_rezeptblock`, Store `notizen` (Fotos als Blob).
  * Nur auf dem Gerät, nicht in der Sicherung. */
 const NAME = 'heinz_rezeptblock', STORE = 'notizen';
+export const ENTWURF = '_entwurf';   // die eine ungespeicherte Notiz, keine Notiz der Liste
 let db = null;
 function oeffne() {
     if (db) return db;

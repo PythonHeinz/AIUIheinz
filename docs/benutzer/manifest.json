@@ -797,6 +797,17 @@
    "status": "beta",
    "stand": "2026-12-29 (Version 1.1)",
    "pfad": "Hub › Werkzeuge › Rezeptblock"
+  },
+  {
+   "id": "C56",
+   "werkzeug": "rezeptblock",
+   "file": "C56-rezeptblock-notizen-wiederfinden.md",
+   "typ": "aufgabe",
+   "titel_de": "Rezeptblock: Notizen suchen, ordnen und exportieren",
+   "titel_en": "Recipe pad: search, organise and export notes",
+   "status": "beta",
+   "stand": "2026-12-29 (Version 1.1)",
+   "pfad": "Hub › Werkzeuge › Rezeptblock"
   }
  ]
 }

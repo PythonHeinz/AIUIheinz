@@ -376,7 +376,8 @@ Kein `tool.json`, erscheint nicht in `/api/tools` (Test). `paket.py <id>` erzeug
 | Datei | Inhalt |
 |---|---|
 | `mod/lesen.js` | Prompts, Schema, Zeilen, Zutatenzerlegung, Zusammensetzen aus Zeilennummern, Ordnerpfad (rein, Node-Test) |
-| `mod/db.js` | IndexedDB `heinz_rezeptblock` (Notizen mit Fotos als Blob) |
+| `mod/suche.js` | Suche, Filter, Ordner umbenennen, Markdown (rein, Node-Test; nutzt `lib/hilfe/rank.js` und `lib/wissen/schluessel.js` nur lesend) |
+| `mod/db.js` | IndexedDB `heinz_rezeptblock` (Notizen mit Fotos als Blob, ein Entwurf unter `_entwurf`) |
 | `ui/main.js` | Seite; nutzt `lib/providers.js`, `lib/shared/bild.js` (`verkleinern`), `lib/shared/kosten.js` nur lesend |
 
 ## Werkzeug Buchfrage (`tools/buchfrage/`, seit 27.12.2026)

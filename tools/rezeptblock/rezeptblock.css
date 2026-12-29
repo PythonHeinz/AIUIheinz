@@ -23,3 +23,11 @@
 .rb-voll { position: fixed; inset: 0; z-index: 500; background: #000; overflow: auto; display: flex; }
 .rb-voll[hidden] { display: none; }
 .rb-voll img { margin: auto; max-width: 100%; }
+.rb-suche { width: 100%; box-sizing: border-box; margin: 4px 0 8px; }
+.rb-filter { display: flex; gap: 8px; margin-bottom: 8px; }
+.rb-filter > * { flex: 1; min-width: 0; }
+.rb-wahl { max-height: 34vh; overflow-y: auto; }
+.rb-blatt h3 { margin-top: 0; }
+.rb-blatt p, .rb-rohtext { white-space: pre-wrap; overflow-wrap: anywhere; }
+.rb-blatt li { margin: 4px 0; }
+#ordnen .pill { margin: 4px 0 12px; }

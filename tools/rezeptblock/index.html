@@ -18,7 +18,41 @@
     <section id="v-liste">
         <button type="button" class="pill acc rb-gross" id="foto"><svg class="i"><use href="../../lib/icons.svg#i-camera"/></svg><span data-i="foto"></span></button>
         <button type="button" class="pill rb-gross" id="galerie"><svg class="i"><use href="../../lib/icons.svg#i-image"/></svg><span data-i="galerie"></span></button>
+        <div class="rb-entwurf" id="entwurfbox" hidden>
+            <button type="button" class="pill rb-gross" id="weiter"><svg class="i sm"><use href="../../lib/icons.svg#i-pencil"/></svg><span id="weitertext"></span></button>
+        </div>
+        <div id="suchbox" hidden>
+            <input id="suche" class="inp rb-suche" type="search" autocomplete="off">
+            <div class="rb-filter">
+                <select id="fart" class="sel"></select>
+                <select id="fwort" class="sel"></select>
+            </div>
+            <div class="help" id="treffer"></div>
+        </div>
         <div id="notizen"></div>
+        <details class="panel" id="ordnen" hidden>
+            <summary data-i="ordnen"></summary>
+            <label class="fld"><span data-i="altOrdner"></span><select id="von" class="sel"></select></label>
+            <label class="fld"><span data-i="neuOrdner"></span><input id="nach" class="inp" type="text" autocomplete="off"></label>
+            <button type="button" class="pill" id="umbenennen"><span data-i="umbenennen"></span></button>
+            <h3 data-i="hVerschieben"></h3>
+            <div id="wahl" class="rb-wahl"></div>
+            <label class="fld"><span data-i="ziel"></span><input id="ziel" class="inp" type="text" list="ordnerliste" autocomplete="off"></label>
+            <button type="button" class="pill" id="verschieben"><span data-i="verschieben"></span></button>
+        </details>
+    </section>
+
+    <section id="v-lesen" hidden>
+        <div class="rb-row">
+            <button type="button" class="pill" id="zurliste"><span data-i="zurListe"></span></button>
+            <button type="button" class="pill acc" id="bearbeiten"><svg class="i sm"><use href="../../lib/icons.svg#i-pencil"/></svg><span data-i="bearbeiten"></span></button>
+        </div>
+        <div id="blatt"></div>
+        <div class="rb-row">
+            <button type="button" class="pill" id="export"><svg class="i sm"><use href="../../lib/icons.svg#i-download"/></svg><span data-i="export"></span></button>
+            <button type="button" class="pill" id="kopieren"><svg class="i sm"><use href="../../lib/icons.svg#i-copy"/></svg><span data-i="kopieren"></span></button>
+        </div>
+        <div class="help" data-i="ohneFotos"></div>
     </section>
 
     <section id="v-neu" hidden>

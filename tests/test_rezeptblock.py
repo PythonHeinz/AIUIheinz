@@ -87,7 +87,7 @@ class RezeptblockUiTests(unittest.TestCase):
 
     def notizen(self):
         return self.page.evaluate("""() => new Promise(ok => { const r = indexedDB.open('heinz_rezeptblock', 1); r.onupgradeneeded = () => r.result.createObjectStore('notizen', {keyPath: 'id'});
-            r.onsuccess = () => { const q = r.result.transaction('notizen').objectStore('notizen').getAll(); q.onsuccess = () => ok(q.result.map(n => ({...n, fotos: n.fotos.map(f => f.blob.size > 0)}))); }; })""")
+            r.onsuccess = () => { const q = r.result.transaction('notizen').objectStore('notizen').getAll(); q.onsuccess = () => ok(q.result.filter(n => n.id !== '_entwurf').map(n => ({...n, fotos: n.fotos.map(f => f.blob.size > 0)}))); }; })""")
 
     def test_read_check_save_and_reopen_with_folder(self):
         self.open(); self.fotos(2)
@@ -117,11 +117,65 @@ class RezeptblockUiTests(unittest.TestCase):
         self.page.wait_for_selector("html[data-rezeptblock=ready]", state="attached")
         self.assertIn("Sonja Rezepte › Salben (1)", self.page.inner_text("#notizen"))
         self.page.click(".rb-notiz")
+        self.assertIn("10 g Bienenwachs", self.page.inner_text("#blatt"))
+        self.page.click("#bearbeiten")
         self.assertEqual(self.page.input_value(".rb-zutat .rb-name >> nth=0"), "Bienenwachs")
         self.page.click("#loeschen"); self.assertEqual(len(self.notizen()), 1)
         self.page.click("#loeschen")
         self.page.wait_for_selector("#v-liste:not([hidden])")
         self.assertEqual(self.notizen(), [])
+
+    def sae(self, *notizen):
+        self.page.evaluate("""async (l) => { const DB = await import('/tools/rezeptblock/mod/db.js'); for (const n of l) await DB.lege(n); }""", [
+            {"id": i, "ts": k + 1, "geaendert": 1, "titel": titel, "ordner": ordner, "art": art, "schlagworte": [wort], "rohtext": "roh " + titel, "fotos": [],
+             "module": [{"name": "Teil", "zutaten": [{"menge": "5", "einheit": "g", "name": zutat}], "schritte": ["rühren"], "notiz": ""}], "modelle": {}, "usd": 0}
+            for k, (i, titel, ordner, art, wort, zutat) in enumerate(notizen)])
+        self.page.reload()
+        self.page.wait_for_selector("html[data-rezeptblock=ready]", state="attached")
+
+    def test_search_filter_read_and_export(self):
+        self.open()
+        self.sae(("a", "Salbe", "Sonja/Salben", "kosmetik", "Haut", "Bienenwachs"), ("b", "Pfannkuchen", "", "koch", "Süß", "Mehl"))
+        self.page.fill("#suche", "wachs")
+        self.assertEqual(self.page.locator(".rb-notiz b").all_inner_texts(), ["Salbe"])
+        self.page.fill("#suche", "")
+        self.page.select_option("#fart", "koch")
+        self.assertEqual(self.page.locator(".rb-notiz b").all_inner_texts(), ["Pfannkuchen"])
+        self.page.select_option("#fart", ""); self.page.select_option("#fwort", "Haut")
+        self.page.click(".rb-notiz")
+        self.assertIn("5 g Bienenwachs", self.page.inner_text("#blatt"))
+        with self.page.expect_download() as d:
+            self.page.click("#export")
+        self.assertEqual(d.value.suggested_filename, "Salbe.md")
+        with open(d.value.path(), encoding="utf-8") as f:
+            self.assertIn("- 5 g Bienenwachs", f.read())
+        self.assertEqual(self.outside, [])
+
+    def test_rename_folder_and_move_notes(self):
+        self.open()
+        self.sae(("a", "Salbe", "Sonja/Salben", "kosmetik", "Haut", "Wachs"), ("b", "Kuchen", "", "koch", "Süß", "Mehl"))
+        self.page.click("#ordnen summary")
+        self.page.select_option("#von", "Sonja"); self.page.fill("#nach", "Sonja Rezepte"); self.page.click("#umbenennen")
+        self.page.wait_for_function("document.getElementById('notizen').textContent.includes('Sonja Rezepte › Salben (1)')")
+        self.page.check("#wahl input[value=b]"); self.page.fill("#ziel", "Sonja Rezepte"); self.page.click("#verschieben")
+        self.page.wait_for_function("document.getElementById('notizen').textContent.includes('Sonja Rezepte (1)')")
+        self.assertEqual(sorted(n["ordner"] for n in self.notizen()), ["Sonja Rezepte", "Sonja Rezepte/Salben"])
+
+    def test_unsaved_note_survives_a_restart(self):
+        self.open(); self.fotos(); self.lesen()
+        self.page.wait_for_selector("#v-pruefen:not([hidden])")
+        self.page.fill("#titel", "Mein Entwurf")
+        self.page.wait_for_timeout(900)
+        self.page.on("dialog", lambda d: d.accept())
+        self.page.reload()
+        self.page.wait_for_selector("html[data-rezeptblock=ready]", state="attached")
+        self.assertEqual(self.notizen(), [])
+        self.page.click("#weiter")
+        self.assertEqual(self.page.input_value("#titel"), "Mein Entwurf")
+        self.page.click("#speichern")
+        self.page.wait_for_selector("#v-liste:not([hidden]) .rb-notiz")
+        self.assertTrue(self.page.is_hidden("#entwurfbox"))
+        self.assertEqual(len(self.notizen()), 1)
 
     def test_bad_json_falls_back_to_the_text_and_can_be_sorted_again(self):
         self.open(); self.fotos(); self.antworten = [ROH, "kein json", GLIEDERUNG]

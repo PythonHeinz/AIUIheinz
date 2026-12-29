@@ -869,7 +869,9 @@ Vorbereitung: `git pull`, `bash start.sh`.
 1. `git pull`, `bash start.sh`, Hörspiel › Takes › Stift: die Gruppe „Mit deiner Stimme geprüft“ ist offen.
 2. Mitten in einen Take „Pause 2 s“ setzen, speichern: der Take ist geteilt, dazwischen „Pause 2 s“. Beide Teile erzeugen, MP3 exportieren: ist die Stille zu hören?
 
-## RB1 – Rezeptblock: erster Zettel (AIUIheinz-Rezeptblock, 29.12.2026, nur simuliert getestet)
+## RB1 – Rezeptblock: erster Zettel – Rückmeldung 29.12.2026, 20:14: „funktioniert alles super“
+
+### Prüfpunkte RB1 (AIUIheinz-Rezeptblock, 29.12.2026, nur simuliert getestet)
 
 1. `git pull`, `bash start.sh`, Hub › Werkzeuge: Rezeptblock ist da; „Hörspiel“ liegt auf Seite 2 (wischen und Punkte antippen).
 2. „Zettel fotografieren“: öffnet die Kamera, das Foto steht richtig herum?
@@ -877,3 +879,11 @@ Vorbereitung: `git pull`, `bash start.sh`.
 4. Lokal: `gemma4-e2b` (LiteRT-LM, `litert-lm serve --cors-origin http://localhost:3000`) und, falls angeboten, `gemma4:e2b` in Ollama: liest es deine Handschrift?
 5. Zwei Fotos zu einer Notiz, Ordner „Sonja Rezepte“, speichern, App neu laden: Notiz und Fotos noch da?
 6. „Online erlauben“ aus mit Cloud-Modell: Einlesen ist gesperrt.
+
+## RB2 – Rezeptblock: suchen, ordnen, exportieren (29.12.2026, nur simuliert getestet)
+
+1. `git pull`, Rezeptblock neu laden: die bisherigen Notizen sind noch da.
+2. Suche mit einem Wortteil (z. B. „wachs“), dazu Art und Schlagwort filtern.
+3. Notiz antippen: Leseansicht mit Fotos; „Als Markdown speichern“ (wo landet die Datei?) und „Kopieren“.
+4. „Ordner verwalten“: Ordner umbenennen, zwei Notizen verschieben.
+5. Neue Notiz einlesen, ohne Speichern die App wechseln und die Seite neu laden: „Ungespeicherte Notiz weiterbearbeiten“ erscheint?
