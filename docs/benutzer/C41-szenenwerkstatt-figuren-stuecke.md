@@ -3,7 +3,7 @@ id: C41
 typ: aufgabe
 titel_de: Szenenwerkstatt: Figuren und Stücke anlegen
 titel_en: Scene workshop: create characters and pieces
-stand: 2026-12-18 (Version 1.1)
+stand: 2026-12-29 (Version 1.2)
 status: beta
 pfad: Hub › Werkzeuge › Szenenwerkstatt › Figuren
 voraussetzungen: [C9]
@@ -35,7 +35,7 @@ Eine **Figur** ist eine Person mit ihrem Bogen; alle Figuren bilden einen gemein
 
 1. Öffne `Hub › Werkzeuge › Szenenwerkstatt`. Du siehst oben die Register „Figuren“, „Stücke“, „Modelle“ und „Einstellungen“.
 2. Tippe im Register „Modelle“ beim Standardmodell auf die Modellzeile. Du siehst von unten die Auswahl: oben „OpenRouter“ oder „Google“, darunter die Suche (zum Beispiel „gemma“). Die Liste lädt selbst, ↻ lädt sie neu. Fehlen „Online erlauben“ oder der Schlüssel, fragt die Auswahl danach. Der Erzähler nimmt ohne eigene Wahl das Standardmodell.
-3. Tippe im Register „Figuren“ auf den runden Knopf oben rechts („Neue Figur“). Du siehst das Figurenblatt mit Name, Kern, Vorgeschichte, Wesen, Sprechweise, Wissensgrenzen, Regeln, Tabus, Ziel und Geheimnis; dazu die Rubriken Wissen, Leute (auch Beziehungen), Regler und Modell. Ziel ist, was die Figur im ganzen Roman will; das Geheimnis kennt nur sie. Bilder gibt es hier nicht.
+3. Tippe im Register „Figuren“ auf den runden Knopf oben rechts („Neue Figur“). Du siehst das Figurenblatt mit Name, Kern, Vorgeschichte, Wesen, Sprechweise, Wissensgrenzen, Regeln, Tabus, Ziel und Geheimnis; dazu die Rubriken Wissen, Leute (auch Beziehungen), Regler und Modell. In der Rubrik Regler steht über den Reglerkarten ein Pad für „sanft ↔ frech“ (waagerecht) und „nachgiebig ↔ eigensinnig“ (senkrecht); der Griff rastet auf den fünf Stufen ein, gespeichert wird beim Loslassen, und die beiden Einzelregler darunter bewegen sich mit. Ziel ist, was die Figur im ganzen Roman will; das Geheimnis kennt nur sie. Bilder gibt es hier nicht.
 4. Lass dir beim Ausfüllen von einem anderen Modell helfen: Tippe im Figurenblatt auf „Anweisung kopieren“, gib sie einem KI-Chat deiner Wahl, erzähle ihm von der Figur und füge seine Antwort ein. Du siehst die Felder gefüllt. „Person kopieren“ gibt die Figur als Text (JSON) aus, zum Sichern oder Weitergeben; einfügen kannst du ihn im selben Blatt.
 5. Oder lass das Modell direkt ausfüllen: Im selben Blatt (Figur, Szene, „Stück mit KI anlegen“) beschreibst du oben in eigenen Worten, was du willst, und tippst „Mit Modell ausfüllen“. Es antwortet das unter „Modelle“ als Erzähler eingestellte Cloud-Modell (nur mit „Online erlauben“ und Schlüssel). Den Entwurf siehst du im Einfügefeld, änderst ihn und tippst „Übernehmen“. Gesendet wird nur deine Beschreibung und die Anweisung. Das Kopieren aus anderen Quellen bleibt daneben bestehen.
 6. Unter „Welches Modell“ wählst du den Weg: „Cloud“ nimmt das Erzählermodell (ohne eigenes: das Standardmodell), „Auf diesem Gerät“ nutzt LiteRT-LM, das in Termux laufen muss (`litert-lm serve --cors-origin http://localhost:3000`). Eine Figur entsteht lokal in vier kleinen Schritten (Kern, Wesen, Wissen und Personen, Regler-Stufen); die Regler-Sätze bleiben die Vorgaben. Szene und Stück laufen in einem Schritt. Schlägt ein Schritt fehl, bleibt der Rest im Entwurf stehen.
@@ -85,4 +85,4 @@ Roman schreiben, Figur erfinden, Charakter anlegen, Besetzung, Buch planen, Roll
 
 ## Stand und Status
 
-Figuren, Stücke und Modellwahl am Gerät bestätigt (17.12.2026); Gruppen mit Farben, Suche, KI-Vorschlag, Unterzeile und „Stück mit KI anlegen“ nur simuliert getestet (Status `beta`).
+Figuren, Stücke und Modellwahl am Gerät bestätigt (17.12.2026); Gruppen mit Farben, Suche, KI-Vorschlag, Unterzeile und „Stück mit KI anlegen“ sowie das Pad für frech und eigensinnig (29.12.2026) nur simuliert getestet (Status `beta`).

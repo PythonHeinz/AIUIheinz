@@ -3,7 +3,7 @@ id: C46
 typ: aufgabe
 titel_de: Companion einrichten im Admin-Board
 titel_en: Set up a companion in the admin board
-stand: 2026-12-18 (Version 1.0)
+stand: 2026-12-29 (Version 1.1)
 status: beta
 pfad: Hub › Einrichten › Companion Admin-Board
 voraussetzungen: [C9]
@@ -33,7 +33,7 @@ Im Admin-Board pflegst du jede Person: wer sie ist, was sie weiß, wie sie schre
 5. Tippe ein Feld an und schreibe. Du siehst ein Blatt von unten mit Textfeld, „Abbrechen“ und „Speichern“. Gespeichert wird auf dem Gerät („Gespeichert ✓“).
 6. Lass dir von einem anderen Modell helfen: Tippe im Reiter „Persönlichkeit“ in der Karte „Person als Text (JSON)“ auf „Smart-Assistent kopieren“ und gib den Text einem KI-Chat deiner Wahl. Du erzählst ihm von der Person, es führt ein kurzes Interview mit Fragen nach typischen Szenen und Widersprüchen statt nach Eigenschaften und schickt dir am Ende einen Codeblock. „Anweisung kopieren“ gibt die kürzere Fassung ohne Interview. Ohne Umweg geht es direkt in der App: Die Karte beginnt mit „Mit Modell erstellen“. Wähle „Cloud (Standardmodell)“ oder „Auf diesem Gerät (LiteRT-LM)“, beschreibe die Person in wenigen Sätzen und tippe auf „Mit Modell ausfüllen“. Du siehst den Entwurf im Feld darunter; gespeichert wird erst mit „Übernehmen“. Cloud nutzt das Modell aus „Standard für neue Personen“ (sonst das der Person) mit seiner ZDR-Einstellung; lokal läuft in vier kurzen Schritten und braucht `litert-lm serve --cors-origin http://localhost:3000` in Termux.
 7. Füge die Antwort ein: Tippe auf „Aus Zwischenablage einfügen“ (oder füge in das Feld „Antwort mit JSON einfügen“ ein) und dann auf „Übernehmen“. Du siehst „Übernommen.“ Gefüllte Angaben ersetzen die vorhandenen; bei einer schon ausgefüllten Person musst du zur Bestätigung noch einmal tippen („Nochmal tippen: … überschreiben“).
-8. Stelle den Ton über Regler ein: Im Reiter „Verhalten“ stehen unter „Wesen“ und „Verhalten“ Regler, zum Beispiel zurückhaltend ↔ anhimmelnd, sanft ↔ frech, ernst ↔ albern, kurze ↔ lange Nachrichten, keine ↔ viele Emojis. Jede Stufe (1 bis 5) hat einen Satz, den du ändern kannst; dieser Satz geht ans Modell. „Eigenen Regler hinzufügen“ legt weitere an.
+8. Stelle den Ton über Regler ein: Im Reiter „Verhalten“ stehen unter „Wesen“ und „Verhalten“ Regler, zum Beispiel zurückhaltend ↔ anhimmelnd, sanft ↔ frech, ernst ↔ albern, kurze ↔ lange Nachrichten, keine ↔ viele Emojis. Jede Stufe (1 bis 5) hat einen Satz, den du ändern kannst; dieser Satz geht ans Modell. „Eigenen Regler hinzufügen“ legt weitere an. Über den Reglern des Blocks „Wesen“ steht ein Pad für „sanft ↔ frech“ (waagerecht) und „nachgiebig ↔ eigensinnig“ (senkrecht): Ziehe den Griff, beide Regler springen auf die fünf Stufen und werden beim Loslassen gespeichert. Bewegst du einen der beiden Regler von Hand, wandert der Griff mit.
 9. Setze Schalter im Reiter „Verhalten“: „Darf erfinden“, „Darf vergessen“, „Meldet sich von selbst“, „Darf schmollen“, „Bleibt im Gespräch“, „Merkt sich selbst“ (C47) und „Termine erkennen“ (Standard aus, C48).
 10. Trage im Reiter „Wissen“ Themen ein, die die Person kennt; „Immer mitschicken“ geht mit jeder Nachricht mit. Im Reiter „Personen“ stehen Menschen, die sie kennt, mit „Wer ist das“ und Notizen. Im Reiter „Leben“ stehen Wochenplan und Handlungsbögen (Geschichten mit Anfang und Ende; halte fest, was schon erzählt ist).
 11. Wähle das Textmodell im Reiter „Textmodell“: Tippe auf die Modellzeile. Du siehst ein Suchblatt mit den Vermittler-Chips oben und der Liste, die beim Öffnen von selbst lädt, wenn „Online erlauben“ an und der Schlüssel da ist. Eine Kennung kannst du auch selbst eintragen. Hier stellst du auch Temperatur und „Nachdenken“ ein sowie ZDR (C45).
@@ -78,4 +78,4 @@ Person anlegen, Figur erstellen, Persönlichkeit einstellen, Regler, Charakter, 
 
 ## Stand und Status
 
-Felder, Regler, Person als Text, Textmodell und Schalter am Gerät bestätigt (16.12.2026); das neue Pult mit Reiterraster, der Smart-Assistent mit Interview, das Suchblatt für Modelle und das Eingabeblatt (18.12.2026) und „Mit Modell ausfüllen“ (20.12.2026) nur simuliert getestet (Status `beta`).
+Felder, Regler, Person als Text, Textmodell und Schalter am Gerät bestätigt (16.12.2026); das neue Pult mit Reiterraster, der Smart-Assistent mit Interview, das Suchblatt für Modelle und das Eingabeblatt (18.12.2026) und „Mit Modell ausfüllen“ (20.12.2026) und das Pad für frech und eigensinnig (29.12.2026) nur simuliert getestet (Status `beta`).

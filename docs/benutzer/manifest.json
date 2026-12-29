@@ -372,7 +372,7 @@
    "titel_de": "Im Dashboard ein Modell einstellen",
    "titel_en": "Tune a model in the dashboard",
    "status": "beta",
-   "stand": "2026-12-01 (Version 1.0)",
+   "stand": "2026-12-29 (Version 1.1)",
    "pfad": "Dashboard › Menü › Modell & Person"
   },
   {
@@ -636,7 +636,7 @@
    "titel_de": "Szenenwerkstatt: Figuren und Stücke anlegen",
    "titel_en": "Scene workshop: create characters and pieces",
    "status": "beta",
-   "stand": "2026-12-18 (Version 1.1)",
+   "stand": "2026-12-29 (Version 1.2)",
    "pfad": "Hub › Werkzeuge › Szenenwerkstatt › Figuren"
   },
   {
@@ -691,7 +691,7 @@
    "titel_de": "Companion einrichten im Admin-Board",
    "titel_en": "Set up a companion in the admin board",
    "status": "beta",
-   "stand": "2026-12-18 (Version 1.0)",
+   "stand": "2026-12-29 (Version 1.1)",
    "pfad": "Hub › Einrichten › Companion Admin-Board"
   },
   {

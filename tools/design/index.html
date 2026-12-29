@@ -94,6 +94,7 @@ p.note{color:var(--sub);font-size:.85rem;margin:6px 0 0;line-height:1.45}
 
 <script type="module">
 import '../../lib/pixel.js';   // adds Heinz.Pixel
+import { baueXYPad } from '../../lib/shared/xypad.js';
 Heinz.iconBase = '../../lib/';
 /* ---- texts of the page itself ---- */
 var T = {
@@ -120,11 +121,11 @@ de:{title:'Design-Katalog',intro:'Alles, woraus die Seiten gebaut sind. Zuerst h
 };
 /* ---- texts inside the examples ---- */
 var X = {
-en:{cap:'Group title',scope:'this model',primary:'Primary',plain:'Plain',danger:'Stop',off:'Disabled',row1:'Engine',row1s:'Ollama · localhost:11434',row2:'Allow online',row2s:'Off: nothing leaves this device',row3:'Needs online',row3s:'Greyed out while online is off',
+en:{xl:'gentle',xr:'bold',xt:'stubborn',xb:'yielding',xa:'XY pad: bold and stubborn',cap:'Group title',scope:'this model',primary:'Primary',plain:'Plain',danger:'Stop',off:'Disabled',row1:'Engine',row1s:'Ollama · localhost:11434',row2:'Allow online',row2s:'Off: nothing leaves this device',row3:'Needs online',row3s:'Greyed out while online is off',
  temp:'Temperature',tempS:'Higher = more varied',n1:'Information',n2:'Warning',n3:'Error',n4:'Done',retry:'Retry',fld:'Field label',help:'Short help under a field.',ph:'Type here',chk:'Include answers in the export',
  seg1:'Fast',seg2:'Deep',tab1:'Model',tab2:'Mode',tab3:'Mine',blocked:'Blocked',blockedS:'Greyed out, the reason stands below.',unk:'Not clarified',capExp:'Reason or explanation under the slider.',
  stat:'Ollama reachable',step1:'Install Ollama',step1p:'One sentence of explanation.',busy:'Working…',openB:'Open quick sheet',openS:'Open sheet',o1:'Ollama',o2:'LiteRT-LM',o3:'Own engine',hidden:'Hidden text for screen readers',sepT:'Above and below: separator',card:'Card',panel:'Panel with a short text.'},
-de:{cap:'Gruppentitel',scope:'dieses Modell',primary:'Primär',plain:'Neutral',danger:'Stopp',off:'Gesperrt',row1:'Engine',row1s:'Ollama · localhost:11434',row2:'Online erlauben',row2s:'Aus: nichts verlässt das Gerät',row3:'Braucht Online',row3s:'Ausgegraut, solange Online aus ist',
+de:{xl:'sanft',xr:'frech',xt:'eigensinnig',xb:'nachgiebig',xa:'XY-Pad: frech und eigensinnig',cap:'Gruppentitel',scope:'dieses Modell',primary:'Primär',plain:'Neutral',danger:'Stopp',off:'Gesperrt',row1:'Engine',row1s:'Ollama · localhost:11434',row2:'Online erlauben',row2s:'Aus: nichts verlässt das Gerät',row3:'Braucht Online',row3s:'Ausgegraut, solange Online aus ist',
  temp:'Temperatur',tempS:'Höher = abwechslungsreicher',n1:'Information',n2:'Warnung',n3:'Fehler',n4:'Erledigt',retry:'Nochmal',fld:'Feldname',help:'Kurze Hilfe unter einem Feld.',ph:'Hier eingeben',chk:'Antworten in den Export aufnehmen',
  seg1:'Schnell',seg2:'Tief',tab1:'Modell',tab2:'Modus',tab3:'Meine',blocked:'Gesperrt',blockedS:'Ausgegraut, der Grund steht darunter.',unk:'Ungeklärt',capExp:'Grund oder Erklärung unter dem Regler.',
  stat:'Ollama erreichbar',step1:'Ollama installieren',step1p:'Ein Satz Erklärung.',busy:'Arbeitet …',openB:'Schnellblatt öffnen',openS:'Blatt öffnen',o1:'Ollama',o2:'LiteRT-LM',o3:'Eigene Engine',hidden:'Versteckter Text für Screenreader',sepT:'Darüber und darunter: Trennlinie',card:'Karte',panel:'Feld mit kurzem Text.'}
@@ -139,6 +140,8 @@ var CATALOG = [
  h:'<div class="box"><button class="pill">{{i:copy}}<span>{{plain}}</span></button><button class="pill acc">{{primary}}</button><button class="pill danger">{{i:stop}}<span>{{danger}}</span></button><button class="pill" disabled>{{off}}</button></div>'},
 {id:'mdout',cls:['code-wrap','code-lang','code-copy','md-table'],where:'Dashboard, Chat (lib/shared/markdown.js, lib/core.css)',en:['Markdown output','Answer text rendered by HeinzMarkdown: code block with language label and copy button, table, syntax colours .tok-*. Styled in lib/core.css inside .msg-assistant / .msg.a.'],de:['Markdown-Ausgabe','Antworttext, von HeinzMarkdown erzeugt: Codeblock mit Sprachetikett und Kopierknopf, Tabelle, Syntaxfarben .tok-*. Gestaltet in lib/core.css innerhalb von .msg-assistant / .msg.a.'],
  h:'<div class="msg-assistant"><div class="code-wrap"><div class="code-lang">python</div><button class="code-copy">Copy</button><pre><code>print(1)</code></pre></div><div class="md-table-wrap"><table class="md-table"><tr><th>a</th><th>b</th></tr><tr><td>1</td><td>2</td></tr></table></div></div>'},
+{id:'xypad',cls:['xypad','xypad-grid','xypad-lbl','xypad-puck'],where:'Dashboard, Szenenwerkstatt, Companion (lib/shared/xypad.js)',en:['XY pad','Two values with one thumb: horizontal x, vertical y (0 at the bottom). Built by baueXYPad() from lib/shared/xypad.js; snap 0 = continuous, snap 5 = five steps per axis. A locked axis (.lock-x, .lock-y) stays frozen.'],de:['XY-Pad','Zwei Werte mit einem Daumen: waagerecht x, senkrecht y (0 unten). Gebaut von baueXYPad() aus lib/shared/xypad.js; snap 0 = stufenlos, snap 5 = fünf Stufen je Achse. Eine gesperrte Achse (.lock-x, .lock-y) bleibt eingefroren.'],
+ h:'<div class="xypad" data-bind-xypad tabindex="0" role="group" aria-label="{{xa}}"><div class="xypad-grid"></div><span class="xypad-lbl l">{{xl}}</span><span class="xypad-lbl r">{{xr}}</span><span class="xypad-lbl t">{{xt}}</span><span class="xypad-lbl b">{{xb}}</span><div class="xypad-puck" style="left:75%;top:25%"></div></div>'},
 {id:'round',cls:['round','acc'],where:'Dashboard, Chat',en:['Round button','44 px round, one symbol. .acc for the send button.'],de:['Runder Knopf','44 px rund, ein Symbol. .acc für den Sendeknopf.'],
  h:'<div class="box"><button class="round">{{i:mic}}</button><button class="round acc">{{i:send}}</button></div>'},
 {id:'ibtn',cls:['ibtn'],where:'Dashboard, Hub, Chat, Setup',en:['Icon button','44 px touch target without frame, for toolbars and sheet headers.'],de:['Symbolknopf','44 px Tippfläche ohne Rahmen, für Leisten und Blattköpfe.'],
@@ -236,7 +239,7 @@ de:['Auswahlliste mit Filterfeld (lange Modelllisten).','Eine einheitliche Fähi
 function $(s){return document.querySelector(s)}
 function $$(s){return Array.prototype.slice.call(document.querySelectorAll(s))}
 function esc(s){return Heinz.esc(s)}
-function fill(h,abs){var x=X[Heinz.lang];if(abs)h=h.replace(/ data-(bind-switch|bind-slider|seg)(="[^"]*")?/g,'');return h.replace(/\{\{i:([a-z0-9-]+)\}\}/g,function(_,n){return '<svg class="i"><use href="'+(abs?'/lib/':'../../lib/')+'icons.svg#i-'+n+'"/></svg>'}).replace(/\{\{([a-zA-Z0-9]+)\}\}/g,function(_,k){return x[k]!==undefined?x[k]:k})}
+function fill(h,abs){var x=X[Heinz.lang];if(abs)h=h.replace(/ data-(bind-switch|bind-slider|bind-xypad|seg)(="[^"]*")?/g,'');return h.replace(/\{\{i:([a-z0-9-]+)\}\}/g,function(_,n){return '<svg class="i"><use href="'+(abs?'/lib/':'../../lib/')+'icons.svg#i-'+n+'"/></svg>'}).replace(/\{\{([a-zA-Z0-9]+)\}\}/g,function(_,k){return x[k]!==undefined?x[k]:k})}
 var DEMO_STORE=Heinz.store('design');
 function renderBlocks(){
  var l=Heinz.lang,t=T[l],h='';
@@ -251,6 +254,7 @@ function renderBlocks(){
  $$('#blocks [data-copy]').forEach(function(b){b.onclick=function(){Heinz.copy(fill(CATALOG[+b.dataset.copy].h,true))}});
  $$('#blocks [data-bind-switch]').forEach(function(i){Heinz.bindSwitch(i,i.dataset.bindSwitch,{store:DEMO_STORE})});
  $$('#blocks [data-bind-slider]').forEach(function(c){Heinz.bindSlider(c,{fmt:function(v){return v.toFixed(1)}})});
+ $$('#blocks [data-bind-xypad]').forEach(function(old){var X2=X[Heinz.lang];var pad=baueXYPad({x:0.75,y:0.75,snap:5,labels:{left:X2.xl,right:X2.xr,top:X2.xt,bottom:X2.xb},ariaLabel:X2.xa});old.replaceWith(pad.el)});
  $$('#blocks [data-seg]').forEach(function(g){Array.prototype.forEach.call(g.querySelectorAll('button'),function(b){b.onclick=function(){Array.prototype.forEach.call(g.querySelectorAll('button'),function(o){o.classList.toggle('on',o===b)})}})});
  $('#open-sheet').onclick=function(){sheet(true)};
  $('#open-bsheet').onclick=function(){Heinz.sheetOpen('demo-bsheet')};

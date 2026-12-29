@@ -855,6 +855,15 @@ Vorbereitung: `git pull`, `bash start.sh`.
 3. Bewerten, Seite neu laden: Wertung bleibt, „Bisher brauchbar“ und „Kopieren“ gehen.
 4. Welche Schreibweise klappt je Geräusch? Bitte die Liste aus „Bisher brauchbar“ schicken. **Am Handy durchgeführt 29.12.2026** (Liste in `OLLAMA_UND_MODELLE.md`).
 
+## XY1 – XY-Pad (AIUIheinz-Design, 29.12.2026, nur simuliert getestet, Maus statt Daumen)
+`git pull`, `bash start.sh`. Einzeln prüfen:
+1. Dashboard › Menü › Modell & Person › Ton: Pad oben. Mit dem Daumen ziehen: scrollt die Seite dabei mit (soll nicht)? Folgen Top-P (waagerecht) und T° (senkrecht) live, bleiben sie nach dem Loslassen stehen, leuchtet die LED am Reiter „Ton“?
+2. Person wechseln (Wilson, Code): springt der Griff auf die Werte der Person? Reglerkarte von Hand verschieben: wandert der Griff mit?
+3. Modell mit gesperrtem Parameter wählen (zum Beispiel Cloud-Modell ohne Top-P, falls vorhanden): ist die Achse am Pad gedimmt und eingefroren?
+4. Szenenwerkstatt › Figur › Regler: Pad über den Reglerkarten, Griff rastet auf fünf Stufen (kurze Vibration beim Stufenwechsel?). Zahlen und Lesekarten darunter folgen; nach Neuladen steht der Griff wieder auf den Stufen.
+5. Companion Admin › Verhalten › Wesen: dasselbe Pad für frech und eigensinnig; Stufensätze unter den Reglern folgen.
+6. Hub › Werkzeuge › Design-Katalog: Baustein „XY-Pad“ in Dunkel und Hell, EN und DE, ohne seitliches Scrollen.
+
 ## ST10 – Hörspiel: geprüfte Signalwörter und Pausen (AIUIheinz-Sprache, 29.12.2026, nur simuliert getestet)
 
 1. `git pull`, `bash start.sh`, Hörspiel › Takes › Stift: die Gruppe „Mit deiner Stimme geprüft“ ist offen.

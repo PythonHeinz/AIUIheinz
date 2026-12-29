@@ -10,6 +10,7 @@ import { merkeWeg } from '../mod/folgen.js';
 import * as Z from './szenen.js';
 import { hilfe } from './hilfe.js';
 import * as Gr from './gruppen.js';
+import { baueXYPad } from '../../../lib/shared/xypad.js';
 import * as Es from './einstellungen.js';
 import * as Mo from './modelle.js';
 import * as Bl from './blaetter.js';
@@ -114,6 +115,41 @@ const stueckMarken = (d, f) => {
         (d.stuecke.some((s) => !s.besetzung.includes(f.id)) ? '<button class="sz-rolle sz-pluschip" type="button" id="sz-zu-stueck" aria-label="' + esc(t('zuStueck')) + '" title="' + esc(t('zuStueck')) + '">+</button>' : '');
 };
 const stueck = (d, id) => d.stuecke.find((s) => s.id === id);
+/* XY-Pad über den Reglern: frech (waagerecht) und eigensinnig (senkrecht), fünf Stufen je Achse (lib/shared/xypad.js). Die Regler darunter bleiben die Wahrheit. */
+const xyIndex = (f) => { const x = f.regler.findIndex((r) => r.key === 'frech'), y = f.regler.findIndex((r) => r.key === 'eigen'); return x >= 0 && y >= 0 ? { x, y } : null; };
+const stufeZuPad = (s) => (s - 1) / 4, padZuStufe = (v) => Math.round(v * 4) + 1;
+let xy = null;
+function kartePflegen(i, f) {      // Zahl, Regler und Lesekarten einer Reglerkarte nach einer Änderung von außen auf den Stand der Figur bringen
+    const k = document.querySelector('[data-pfad="regler.' + i + '.stufe"]');
+    if (!k) return;
+    const karte = k.closest('.slidercard'), n = f.regler[i].stufe;
+    k.value = n; karte.querySelector('output').textContent = t('stufe', { n });
+    while (karte.lastElementChild && !karte.lastElementChild.classList.contains('sz-regler')) karte.lastElementChild.remove();
+    karte.insertAdjacentHTML('beforeend', stufen(f, f.regler[i], i));
+}
+function xyBauen(f) {
+    xy = null;
+    const ix = xyIndex(f), host = $('sz-xy');
+    if (!ix || !host) return;
+    const id = f.id, zeige = (a, b) => [[ix.x, a], [ix.y, b]].forEach(([i, s]) => {
+        const r = document.querySelector('[data-pfad="regler.' + i + '.stufe"]');
+        if (r) { r.value = s; r.closest('.slidercard').querySelector('output').textContent = t('stufe', { n: s }); }
+    });
+    xy = { ix, pad: baueXYPad({
+        x: stufeZuPad(f.regler[ix.x].stufe), y: stufeZuPad(f.regler[ix.y].stufe), snap: 5, ariaLabel: t('xyAria'),
+        labels: { left: t('xyL'), right: t('xyR'), top: t('xyT'), bottom: t('xyB') },
+        onTick: () => { try { navigator.vibrate && navigator.vibrate(8); } catch (e) { /* ohne Haptik */ } },
+        onInput: (p) => zeige(padZuStufe(p.x), padZuStufe(p.y)),
+        onChange: async (p) => {
+            const sx = padZuStufe(p.x), sy = padZuStufe(p.y);
+            if (!await schreiben((d) => { const g = M.finde(d, id); g.regler[ix.x].stufe = sx; g.regler[ix.y].stufe = sy; })) return;
+            const g = M.finde(M.lesen(), id);
+            kartePflegen(ix.x, g); kartePflegen(ix.y, g);
+        }
+    }) };
+    host.appendChild(xy.pad.el);
+}
+function xySync(f) { if (xy) xy.pad.set(stufeZuPad(f.regler[xy.ix.x].stufe), stufeZuPad(f.regler[xy.ix.y].stufe)); }
 const BLATT = {
     tFigur: (d, f) => '<div class="sz-paar">' + lese(f, 'name', t('name')) + lese(f, 'unterzeile', t('unterzeile'), t('unterzeileH')) + '</div>' + Gr.blattFeld(d, f) + '<h3 class="caps">' + t('tStuecke') + '</h3><div class="sz-stueckchips">' + stueckMarken(d, f) + '</div><div class="sz-jsonzeile">' + jsonKnopf() + '</div>' +
         [['abWer', ['kern', 'vorgeschichte', 'wesen']], ['abSpricht', ['sprechweise', 'beispiele']], ['abLeit', ['grenzen', 'regeln', 'tabus', 'ziel', 'geheimnis']]].map(([titel, keys]) => '<h3 class="caps sz-abschnitt">' + t(titel) + '</h3>' +
@@ -121,7 +157,7 @@ const BLATT = {
         '',
     tWissen: (d, f) => '<small class="help">' + t('wissenH') + '</small>' + f.wissen.map((w, i) => karte(lese(f, 'wissen.' + i + '.titel', t('titel')) + lese(f, 'wissen.' + i + '.text', t('text')) + schalter(f, 'wissen.' + i + '.immer', t('immer')), 'wissen', i)).join('') + plus('wissen', t('wissenNeu')),
     tLeute: (d, f) => '<small class="help">' + t('leuteH') + '</small>' + f.personen.map((p, i) => karte(lese(f, 'personen.' + i + '.name', t('name')) + lese(f, 'personen.' + i + '.rolle', t('rolle')) + lese(f, 'personen.' + i + '.notiz', t('notiz')), 'personen', i)).join('') + plus('personen', t('leuteNeu')),
-    tRegler: (d, f) => '<small class="help">' + t('satzH') + '</small>' + f.regler.map((r, i) => '<div class="slidercard"><div class="sc-top"><b>' + t('r_' + r.key) + '</b><output>' + t('stufe', { n: r.stufe }) + '</output></div>' +
+    tRegler: (d, f) => '<small class="help">' + t('satzH') + '</small>' + (xyIndex(f) ? '<div id="sz-xy"></div>' : '') + f.regler.map((r, i) => '<div class="slidercard"><div class="sc-top"><b>' + t('r_' + r.key) + '</b><output>' + t('stufe', { n: r.stufe }) + '</output></div>' +
         '<div class="sz-regler"><input type="range" min="1" max="5" step="1" value="' + r.stufe + '" aria-label="' + t('r_' + r.key) + '" data-pfad="regler.' + i + '.stufe"></div>' + stufen(f, r, i) + '</div>').join(''),
     tModell: (d, f) => '<section class="sz-mkarte"><div class="sz-mkopf"><h3>' + t('figModell') + '</h3></div><p class="help">' + t('figModellH', { m: esc(d.einstellungen.modell || t('keines')) }) + '</p>' + Mo.feld(f, 'modell', t('figModell'), t('wieModell')) + (f.modell ? '<button class="pill sz-klein sz-reset" type="button" id="sz-modell-reset">' + t('modellReset') + '</button>' : '') + Mo.temperatur(f, 'temperatur', t('wieStandard'), true) + '</section>'
 };
@@ -148,6 +184,7 @@ function male() {
         $('sz-inhalt').style.setProperty('--mc', M.farbe(d, f.id));
         $('sz-haupt').innerHTML = rueck('#figuren', t('zurueck')) + '<b class="sz-wer sz-kopftitel" style="color:' + M.farbe(d, f.id) + '">' + esc(f.name) + '</b>' + aktionen();
         $('sz-inhalt').innerHTML = '<div class="sz-reiter sz-reiter-fig" style="--mc:' + M.farbe(d, f.id) + '" role="tablist">' + REITER.map((r) => '<button type="button" role="tab" aria-selected="' + (r === o.reiter) + '" class="' + (r === o.reiter ? 'an' : '') + '" data-reiter="' + r + '">' + t(r) + '</button>').join('') + '</div>' + BLATT[o.reiter](d, f);
+        xy = null; if (o.reiter === 'tRegler') xyBauen(f);
     } else if (o.seite === 'szene' || o.seite === 'dialog') {
         const s = ziel(d), dia = o.seite === 'dialog';
         const kik = (pfad) => '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + pfad + '</svg>';
@@ -336,6 +373,7 @@ async function feld(e) {
         k.querySelector('output').textContent = t('stufe', { n: wert });
         while (k.lastElementChild && !k.lastElementChild.classList.contains('sz-regler')) k.lastElementChild.remove();
         k.insertAdjacentHTML('beforeend', stufen(f, f.regler[i], i));
+        xySync(f);
     } else if (el.tagName === 'SELECT') nachziehen();
 }
 $('sz-inhalt').addEventListener('input', (e) => { if (e.target.type === 'range' || e.target.id === 'sz-json') feld(e); else if (e.target.id === 'sz-finden') Gr.eingabe(e.target); });

@@ -447,3 +447,20 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border: 0; bord
 .msg.a .dif-alt { color: light-dark(#a33, #e88); text-decoration: line-through; background: light-dark(#fbe9e9, #3a1f1f); border-radius: 3px; padding: 0 2px; }
 .msg.a .dif-neu { color: light-dark(#165a2a, #8fd9a0); text-decoration: none; background: light-dark(#e4f5e8, #1c3322); border-radius: 3px; padding: 0 2px; }
 .msg.a .dif-n { margin: 0; font-size: .8em; opacity: .7; }
+
+/* XY-Pad (lib/shared/xypad.js, Strang AIUIheinz-Design 29.12.2026): zwei Werte auf einer Fläche; y = 0 unten. Puck-Radius 11 px = RAND in xypad.js */
+.xypad { position: relative; width: 100%; max-width: 240px; aspect-ratio: 1 / 1; touch-action: none; user-select: none; -webkit-user-select: none; border-radius: 16px; border: 1px solid var(--edge); background: var(--card); margin: 8px auto; box-sizing: border-box; cursor: grab; outline: none; }
+.xypad:focus-visible { border-color: var(--acc); }
+.xypad-grid { position: absolute; inset: 11px; pointer-events: none; background: linear-gradient(var(--line), var(--line)) center / 1px 100% no-repeat, linear-gradient(var(--line), var(--line)) center / 100% 1px no-repeat; }
+.xypad-grid i { position: absolute; width: 4px; height: 4px; margin: -2px 0 0 -2px; border-radius: 50%; background: var(--edge); }
+.xypad-lbl { position: absolute; font-size: .62rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--sub); pointer-events: none; line-height: 1; }
+.xypad-lbl.l { left: 6px; top: 50%; transform: translateY(-50%) translateY(14px); }
+.xypad-lbl.r { right: 6px; top: 50%; transform: translateY(-50%) translateY(14px); }
+.xypad-lbl.t { top: 6px; left: 50%; transform: translateX(-50%); }
+.xypad-lbl.b { bottom: 6px; left: 50%; transform: translateX(-50%); }
+.xypad-puck { position: absolute; width: 22px; height: 22px; box-sizing: border-box; border-radius: 50%; border: 2px solid var(--acc); background: var(--bg); box-shadow: 0 0 10px color-mix(in srgb, var(--acc) 45%, transparent); transform: translate(-50%, -50%); pointer-events: none; }
+.xypad.lock-x .xypad-grid { background: linear-gradient(var(--line), var(--line)) center / 100% 1px no-repeat; }
+.xypad.lock-y .xypad-grid { background: linear-gradient(var(--line), var(--line)) center / 1px 100% no-repeat; }
+.xypad.lock-x .xypad-lbl.l, .xypad.lock-x .xypad-lbl.r, .xypad.lock-y .xypad-lbl.t, .xypad.lock-y .xypad-lbl.b { opacity: .35; }
+.xypad.lock-x, .xypad.lock-y { cursor: not-allowed; }
+.xypad.lock-x.lock-y { opacity: .5; }

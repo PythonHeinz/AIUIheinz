@@ -12,6 +12,7 @@ import * as A from '../../../lib/shared/austausch.js';
 import * as BP from '../mod/bildplan.js';
 import * as MB from './mblatt.js';
 import { HeinzProviders as P } from '../../../lib/providers.js';
+import { baueXYPad } from '../../../lib/shared/xypad.js';
 
 let geladen = null;      // gewählte Sicherung, bis sie eingespielt wird
 let tauschListe = [], tauschQuelle = '', tauschMeldung = '';      // Austausch Handy/Tablet: geholte Figuren, Herkunft, letzte Meldung
@@ -75,6 +76,37 @@ function stufen(c, r, i) {
     if (!aufgeklappt.has(c.id + ':' + i)) return '';
     return r.saetze.map((s, n) => '<button type="button" class="cp-stufe' + (n === r.stufe - 1 ? ' an' : '') + '" data-edit="regler.' + i + '.saetze.' + n + '" data-label="' + esc(t('stufe', { n: n + 1 })) + '"><b>' + (n + 1) + '</b><span class="pv' + (s ? '' : ' leer') + '">' + esc(s || t('leerFeld')) + '</span></button>').join('');
 }
+/* XY-Pad über den Wesensreglern: frech (waagerecht) und eigensinnig (senkrecht), fünf Stufen je Achse (lib/shared/xypad.js). Die Regler darunter bleiben die Wahrheit. */
+const xyIndex = (c) => { const x = c.regler.findIndex((r) => r.key === 'frech'), y = c.regler.findIndex((r) => r.key === 'eigen'); return x >= 0 && y >= 0 ? { x, y } : null; };
+const stufeZuPad = (s) => (s - 1) / 4, padZuStufe = (v) => Math.round(v * 4) + 1;
+let xy = null;
+const reglerEl = (i) => document.querySelector('[data-pfad="regler.' + i + '.stufe"]');
+function kartePflegen(i, wert) {      // Zahl, Satz-Lesekarte und markierte Stufe einer Reglerkarte auf einen Wert bringen
+    const el = reglerEl(i); if (!el) return;
+    const karteEl = el.closest('.slidercard'), satz = karteEl.querySelector('.cp-lese'), neuPfad = 'regler.' + i + '.saetze.' + (wert - 1);
+    el.value = wert; karteEl.querySelector('output').textContent = stufenText(wert);
+    if (satz) satz.outerHTML = lese(person(), neuPfad, t('satz'));
+    karteEl.querySelectorAll('.cp-stufe').forEach((z, n) => z.classList.toggle('an', n === wert - 1));
+}
+function xyBauen(c) {
+    xy = null;
+    const ix = xyIndex(c), host = $('ad-xy');
+    if (!ix || !host) return;
+    const cid = c.id;
+    xy = { ix, pad: baueXYPad({
+        x: stufeZuPad(c.regler[ix.x].stufe), y: stufeZuPad(c.regler[ix.y].stufe), snap: 5, ariaLabel: t('xyAria'),
+        labels: { left: t('xyL'), right: t('xyR'), top: t('xyT'), bottom: t('xyB') },
+        onTick: () => { try { navigator.vibrate && navigator.vibrate(8); } catch (e) { /* ohne Haptik */ } },
+        onInput: (p) => { [[ix.x, padZuStufe(p.x)], [ix.y, padZuStufe(p.y)]].forEach(([i, s]) => { const el = reglerEl(i); if (el) { el.value = s; el.closest('.slidercard').querySelector('output').textContent = stufenText(s); } }); },
+        onChange: async (p) => {
+            const sx = padZuStufe(p.x), sy = padZuStufe(p.y);
+            try { await M.aendern((d) => { const g = M.finde(d, cid); g.regler[ix.x].stufe = sx; g.regler[ix.y].stufe = sy; }); await M.neuLesen(); } catch (er) { $('ad-stand').textContent = t('speicherFehler', { e: er && er.message ? er.message : String(er) }); return; }
+            kartePflegen(ix.x, sx); kartePflegen(ix.y, sy);
+        }
+    }) };
+    host.appendChild(xy.pad.el);
+}
+function xySync(c) { if (xy) xy.pad.set(stufeZuPad(c.regler[xy.ix.x].stufe), stufeZuPad(c.regler[xy.ix.y].stufe)); }
 function regler(c, r, i) {
     const name = r.key ? t('r_' + r.key) : r.name, n = r.stufe - 1;
     return '<div class="slidercard"><div class="sc-top"><b>' + esc(name) + '</b><output>' + stufenText(r.stufe) + '</output></div>' +
@@ -107,7 +139,7 @@ const SEITEN = {
     tMem: (c) => memKopf(c) + feld(c, 'gedaechtnis.stand', t('standL'), t('standH')) + feld(c, 'gedaechtnis.zusammenfassung', t('zus'), t('zusH')) + '<h3 class="caps">' + t('chronik') + ' · ' + (c.gedaechtnis.chronik || []).length + '</h3><small class="help">' + t('chronikH') + '</small>' + (c.gedaechtnis.chronik || []).map((m, i) => !passt(m) ? '' : karte(zeile(c, 'gedaechtnis.chronik.' + i + '.datum', t('datum')) + feld(c, 'gedaechtnis.chronik.' + i + '.text', t('text')), 'gedaechtnis.chronik', i)).join('') + plus('gedaechtnis.chronik', t('chronikNeu')) + '<h3 class="caps">' + t('erinn') + ' · ' + c.gedaechtnis.eintraege.length + '</h3><small class="help">' + t('memH') + '</small>' +
         c.gedaechtnis.eintraege.map((m, i) => { if (!passt(m)) return ''; const p = 'gedaechtnis.eintraege.' + i + '.'; return karte(wahl(c, p + 'art', t('art'), [['fakt', t('fakt')], ['album', t('album')]]) + (m.veraltet && !m.frei ? '<small class="help">' + t('veraltet') + '</small>' : '') + zeile(c, p + 'datum', t('datum')) + feld(c, p + 'text', t('text')) + zeile(c, p + 'stich', t('stich')) + zeile(c, p + 'gewicht', t('gewicht')) + schalter(c, p + 'frei', t('frei')), 'gedaechtnis.eintraege', i); }).join('') + plus('gedaechtnis.eintraege', t('memNeu')),
     tVerh: (c) => mkarte(t('tVerh'), M.SCHALTER.filter((k) => !(c.id === M.ICH && k === 'erfinden')).map((k) => schalter(c, 'schalter.' + k, t(k)) + (k === 'bleibt' || k === 'merkt' || k === 'termine' || k === 'meldet' ? '<small class="help">' + t(k + 'H') + '</small>' : '')).join(''), info(t('satzH'))) +
-        ['wesen', 'verhalten', 'eigen'].map((g) => { const reg = c.regler.map((r, i) => (r.gruppe === g ? regler(c, r, i) : '')).join(''); return g !== 'eigen' && !reg ? '' : mkarte(t(g === 'wesen' ? 'gWesen' : g === 'verhalten' ? 'gVerhalten' : 'gEigen'), reg + (g === 'eigen' ? '<label class="fld">' + t('reglerName') + '<input class="inp" id="ad-regler-name" autocomplete="off"></label>' + plus('regler', t('reglerNeu')) : '')); }).join(''),
+        ['wesen', 'verhalten', 'eigen'].map((g) => { const reg = (g === 'wesen' && xyIndex(c) ? '<div id="ad-xy"></div>' : '') + c.regler.map((r, i) => (r.gruppe === g ? regler(c, r, i) : '')).join(''); return g !== 'eigen' && !reg ? '' : mkarte(t(g === 'wesen' ? 'gWesen' : g === 'verhalten' ? 'gVerhalten' : 'gEigen'), reg + (g === 'eigen' ? '<label class="fld">' + t('reglerName') + '<input class="inp" id="ad-regler-name" autocomplete="off"></label>' + plus('regler', t('reglerNeu')) : '')); }).join(''),
     tModell: (c) => mkarte(t('mTextModell'), mzeile('text', t('mModellL'), P.isConfigRef(c.modell) ? (P.configRef(c.modell) ? P.configLabel(P.configRef(c.modell)).name : t('konfigWeg')) : c.modell, t('mKeins')) + temperaturRegler(c) + wahl(c, 'nachdenken', t('denken'), [['', t('denkenStd')], ['aus', t('denkenAus')]]), info(t('mTextInfo'), t('tempH'), t('denkenH'))) +
         mkarte(t('mDatenschutz'), schalter(c, 'zdr', t('zdr')), info(t('zdrH'))) + standardBlock(c) +
         mkarte(t('stimme'), lese(c, 'stimme', t('stimme')), info(t('stimmeH')), ' matt'),
@@ -250,6 +282,7 @@ function male() {
     $('ad-reiter').innerHTML = REITER.map((r) => '<button type="button" role="tab" aria-selected="' + (r === reiter) + '" class="' + (r === reiter ? 'an' : '') + '" data-reiter="' + r + '" style="--ra:' + RFARBE[r] + '">' + t(r) + '</button>').join('');
     $('ad-inhalt').style.setProperty('--ra', RFARBE[reiter]);
     $('ad-inhalt').innerHTML = (archivSicht ? pinBlock() : '') + (id ? SEITEN[reiter](person()) : '<p class="help">' + t(archivSicht ? 'archivLeer' : 'alleArchiviert') + '</p>');
+    xy = null; if (id && reiter === 'tVerh') xyBauen(person());
     Heinz.syncRanges($('ad-inhalt'));
     $('ad-stand').textContent = t('gespeichert') + ' · ' + speicherInfo();
 }
@@ -469,10 +502,8 @@ const speichern = async (e) => {
     if (pfad === 'imChat') { $('ad-voll').textContent = t('imChatH', { n: M.belegt(M.lesen()) }); leiste(); return; }
     if (pfad === 'temperatur') { el.closest('.slidercard').querySelector('output').textContent = tempText(wert); return; }
     if (el.type === 'range') {      // nur die Karte nachziehen, der Regler bleibt unter dem Finger
-        const i = Number(pfad.split('.')[1]), karteEl = el.closest('.slidercard'), satz = karteEl.querySelector('.cp-lese'), neuPfad = 'regler.' + i + '.saetze.' + (wert - 1);
-        karteEl.querySelector('output').textContent = stufenText(wert);
-        if (satz) satz.outerHTML = lese(person(), neuPfad, t('satz'));
-        karteEl.querySelectorAll('.cp-stufe').forEach((z, n) => z.classList.toggle('an', n === wert - 1));
+        kartePflegen(Number(pfad.split('.')[1]), wert);
+        xySync(person());
     }
 };
 for (const feldId of ['ad-inhalt', 'ad-steuer']) {

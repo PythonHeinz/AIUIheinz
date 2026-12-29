@@ -32,6 +32,7 @@ Angelegt am 12.11.2026 im Strang AIUIheinz-Fundament (`docs/agent/AUFTRAG_Fundam
 | `lib/shared/antwort_vorlesen.js` | Eine Antwort vorlesen (eigene Standardstimme als KI-Stimme, sonst Browser-Stimme), Kostenfrage, Anhalten; genutzt von `lib/chat/vorlesen.js` und `lib/dashboard/speech.js` | Modul (Ordner `lib/shared/`; Strang AIUIheinz-Sprache) |
 | `lib/shared/tts.js` | Sprechen mit eigener Stimme über OpenRouter: Modellliste, Anfrage, Zwischenspeicher `heinz_tts`, Tagesgrenze; nur von `lib/providers.js` (bei Bedarf, `import()`) und der Seite `tools/stimmen/`; importiert nichts | Modul (Ordner `lib/shared/`; Strang AIUIheinz-Sprache) |
 | `lib/shared/austausch.js` | `HeinzAustausch`-Logik ohne DOM: Pakete zwischen Handy und Tablet bereitstellen, auflisten, holen (`/api/austausch`, zwei Fächer `vom-handy` und `vom-tablet`); importiert nichts; die Werkzeuge rufen sie auf (Szenenwerkstatt zuerst) | Modul (Ordner `lib/shared/`; Strang AIUIheinz-Austausch, `docs/agent/TECHNIK.md` „Text-Austausch“) |
+| `lib/shared/xypad.js` | `baueXYPad(opts)`: XY-Pad mit Griff (x, y von 0 bis 1, y = 0 unten), Raster `snap`, gesperrte Achse, Tastatur; `onInput` beim Ziehen, `onChange` beim Loslassen; importiert nichts. Aussehen `.xypad` in `lib/core.css`; benutzt vom Dashboard (`lib/dashboard/pad.js`), von Szenenwerkstatt und Companion (frech/eigensinnig) und im Design-Katalog |
 | `lib/shared/teilen.js` | Logik für „Teilen › Heinz UI“ ohne DOM: Adresse oder Text trennen, Sprache (deutsch ja/nein), Grenze und Kürzung, Zeilen für das Modell; importiert nichts (`tests/test_teilen.py`) | Chat (`lib/chat/teilen.js`) |
 | `lib/wissen/*.js` | Wissensbaustein `HeinzWissen` (Wikipedia aus IndexedDB und ZIM, „Mein Wiki“); Einstieg `index.js`, die übrigen Dateien (`db`, `eigene`, `erfassen`, `karte`, `frage`, `import`, `quelle`, `schluessel`, `speicher`, `suche`, `volltext`, `zip`) sind die reinen Module, die bis 26.11.2026 unter `tools/wikiheinz/mod/` lagen | Module; importieren nur Dateien ihres Ordners (`./name.js`), nie ein Werkzeug, nie `lib/providers.js`; kein Modellaufruf, kein fremdes Netz (Test `tests/test_wissen.py`) |
 | `lib/hilfe/*.js` (auch `antwort.js`: Antwort mit Modell, `chat` von außen) | Handbuchsuche „Frag Heinz“ `HeinzHilfe` (Einstieg `index.js`; `parse.js` zerlegt Kapitel, `rank.js` Wortstämme und Wertung); Index im Arbeitsspeicher aus `docs/benutzer/`, ohne Modell | Module; importieren nur Dateien ihres Ordners und `lib/wissen/schluessel.js`, nie ein Werkzeug; nur Lesen der eigenen Adresse (Test `tests/test_hilfe.py`) |
@@ -61,6 +62,7 @@ Seit Phase 2 (13.11.2026) gibt es **keine Kreise** mehr: Die Dateien liegen in E
 | `pixelbar.js` | Pixelanzeigen, Equalizer, Modellchip |
 | `menu.js` | Menü, Seiten, Sicherung, Export |
 | `caps.js` | Fähigkeitszellen, Regler-Zustände, Modellblatt |
+| `pad.js` | XY-Pad im Reiter Ton (Top-P waagerecht, Temperatur senkrecht): `initPad`, `syncPad`, `padLock`, `repaintPad`; Blatt unter `sliders.js`, `params.js`, `caps.js` (nutzt `lib/shared/xypad.js` über `base.js`) |
 | `config.js` | Modellliste, Modell laden |
 | `engine.js` | Engine-Wahl, Online, Verbindungsdaten |
 | `settings.js` | Threads, Systemprompt, „In den Chat übernehmen“, Schnelleinstellungen |
@@ -81,7 +83,7 @@ Seit Phase 2 (13.11.2026) gibt es **keine Kreise** mehr: Die Dateien liegen in E
 <!-- graph:begin -->
 Von einem Skript erzeugt (`python3 tests/modulegraph.py --write`), nicht von Hand ändern. Ebene 0 importiert keine Datei des Ordners; jede Datei liegt eine Ebene über ihrer höchsten Abhängigkeit, Importe gehen nur nach unten.
 
-**Dashboard** (`lib/dashboard/`, 36 Dateien)
+**Dashboard** (`lib/dashboard/`, 37 Dateien)
 
 | Ebene | Datei | importiert |
 |---|---|---|
@@ -91,14 +93,15 @@ Von einem Skript erzeugt (`python3 tests/modulegraph.py --write`), nicht von Han
 | 0 | `hooks.js` | – |
 | 0 | `state.js` | – |
 | 1 | `i18n.js` | `base`, `hooks`, `state` |
-| 1 | `sliders.js` | `base` |
 | 2 | `meldungen.js` | `base`, `i18n`, `state` |
+| 2 | `pad.js` | `base`, `i18n` |
 | 2 | `pixelbar.js` | `base`, `i18n`, `state` |
 | 2 | `update.js` | `base`, `i18n`, `state` |
 | 3 | `persist.js` | `base`, `hooks`, `i18n`, `meldungen`, `state` |
+| 3 | `sliders.js` | `base`, `pad` |
 | 4 | `menu.js` | `base`, `hooks`, `i18n`, `persist`, `state`, `update` |
-| 4 | `params.js` | `base`, `hooks`, `persist`, `sliders`, `state` |
-| 5 | `caps.js` | `base`, `hooks`, `i18n`, `menu`, `params`, `persist`, `pixelbar`, `state` |
+| 4 | `params.js` | `base`, `hooks`, `pad`, `persist`, `sliders`, `state` |
+| 5 | `caps.js` | `base`, `hooks`, `i18n`, `menu`, `pad`, `params`, `persist`, `pixelbar`, `state` |
 | 5 | `wissen.js` | `base`, `i18n`, `menu`, `state` |
 | 6 | `build.js` | `base`, `caps`, `params`, `state` |
 | 6 | `protocol.js` | `base`, `caps`, `clipboard`, `sliders`, `state` |
@@ -119,7 +122,7 @@ Von einem Skript erzeugt (`python3 tests/modulegraph.py --write`), nicht von Han
 | 14 | `send.js` | `base`, `build`, `caps`, `i18n`, `meldungen`, `messages`, `persist`, `pixelbar`, `preload`, `protocol`, `requestjson`, `speech`, `state`, `status`, `wissen` |
 | 15 | `series.js` | `base`, `caps`, `clipboard`, `i18n`, `preload`, `protocol`, `requestjson`, `send`, `state` |
 | 16 | `actions.js` | `base`, `caps`, `config`, `configs`, `conversations`, `engine`, `menu`, `messages`, `params`, `persist`, `preload`, `protocol`, `quick`, `send`, `series`, `settings`, `speech`, `speedtest`, `state`, `update` |
-| 16 | `init.js` | `base`, `bild`, `caps`, `config`, `configs`, `conversations`, `engine`, `entwurf`, `hooks`, `i18n`, `meldungen`, `menu`, `messages`, `params`, `persist`, `preload`, `quick`, `requestjson`, `send`, `series`, `settings`, `sliders`, `speedtest`, `state`, `status`, `update`, `wissen` |
+| 16 | `init.js` | `base`, `bild`, `caps`, `config`, `configs`, `conversations`, `engine`, `entwurf`, `hooks`, `i18n`, `meldungen`, `menu`, `messages`, `pad`, `params`, `persist`, `preload`, `quick`, `requestjson`, `send`, `series`, `settings`, `sliders`, `speedtest`, `state`, `status`, `update`, `wissen` |
 | 17 | `main.js` | `actions`, `base`, `build`, `caps`, `config`, `conversations`, `engine`, `i18n`, `init`, `menu`, `messages`, `params`, `persist`, `pixelbar`, `preload`, `protocol`, `quick`, `send`, `series`, `settings`, `speech`, `state`, `status` |
 
 **Chat** (`lib/chat/`, 16 Dateien)
