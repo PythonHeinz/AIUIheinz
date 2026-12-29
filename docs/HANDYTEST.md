@@ -890,7 +890,7 @@ Vorbereitung: `git pull`, `bash start.sh`.
 
 ## RB3 – Rezeptblock: ganze Buchseite (29.12.2026, nur simuliert getestet)
 
-Befund 21:10: bei einer zweispaltigen Kochbuchseite kam nur die linke Spalte (Zutaten) an; Titel, Einleitung, Anleitung und Kasten fehlten.
+Befund 21:10: bei einer zweispaltigen Kochbuchseite kam nur die linke Spalte (Zutaten) an; Titel, Einleitung, Anleitung und Kasten fehlten. Modell: Gemini 3.5 Flash (Entwickler 21:15), mit dem alten Leseauftrag.
 
 1. `git pull`, Rezeptblock neu laden, die Notiz öffnen: „Bearbeiten“ › „Fotos neu einlesen“ › „Einlesen“.
 2. Stehen Titel, Anleitung (alle Absätze als Schritte), beide Soßen und der Kasten da?
