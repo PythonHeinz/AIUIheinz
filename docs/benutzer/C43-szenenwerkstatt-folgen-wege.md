@@ -3,7 +3,7 @@ id: C43
 typ: aufgabe
 titel_de: Szenenwerkstatt: Szene beenden, Folgen lesen und Wege wählen
 titel_en: Scene workshop: end a scene, read the consequences and choose a way
-stand: 2026-12-29 (Version 1.2)
+stand: 2026-12-29 (Version 1.3)
 status: beta
 pfad: Hub › Werkzeuge › Szenenwerkstatt › Stücke
 voraussetzungen: [C42]
@@ -38,7 +38,7 @@ Wenn eine Szene fertig ist und die Geschichte weitergehen soll. Der Erzähler sc
 9. Lies die Nummern: Die Zahl ist das Kapitel, der Buchstabe zeigt den an dieser Stelle gewählten Weg (3A). Die Zeile über einer Szene (1 → 2B) führt zu den Vorgängern; „Weg öffnen“ springt zu einer schon gespielten Szene.
 10. Hole fehlende Erinnerungen nach: Karten mit Dialog ohne Erinnerung sind markiert, und eine Folgeszene bietet „Erinnerungen jetzt erzeugen“ an (eine Anfrage je Szene). Die Erinnerung entsteht erst mit „Szene beenden“.
 11. Rechne ein Ende neu oder schreibe Folgen neu: Das Menü „⋯“ der Karte bietet „Zusammenfassung kopieren“ und „Ende neu berechnen“ (überschreibt noch nicht gespielte Wege). „Folgen neu schreiben“ (zweimal tippen) ersetzt die Folgen; gespielte Wege behalten ihren Text. „Folgen kopieren“ gibt die Änderung und beide Wege als Notiz aus.
-12. Zeige die Verzweigungen als Gleisnetz: Auf der Stück-Seite stehen unter „Szenen“ die Knöpfe „Liste“ und „Gleisnetz“ (die Wahl bleibt gespeichert). Du siehst jede Szene als Kästchen, die Fortsetzungen als Linien; der aktive Weg leuchtet hell, noch nicht gespielte Wege sind gestrichelt („+ B“). Tippe ein gespieltes Kästchen an, um den Dialog (oder bei leeren Szenen die Vorbereitung) zu öffnen. Tippe ein gestricheltes Kästchen an, um diesen Weg sofort anzulegen. Ein orangefarbener Punkt markiert fehlende oder veraltete Erinnerungen. Breite Netze wischst du im Rahmen zur Seite; die Seite selbst bleibt stehen.
+12. Zeige die Verzweigungen als Gleisnetz: Auf der Stück-Seite stehen unter „Szenen“ die Knöpfe „Liste“ und „Gleisnetz“ (die Wahl bleibt gespeichert). Du siehst jede Szene als Kästchen, die Fortsetzungen als Linien; der aktive Weg leuchtet hell, noch nicht gespielte Wege sind gestrichelt („+ B“). Tippe ein Kästchen, das nicht auf dem aktiven Weg liegt, einmal an: Der Weg bis dorthin wird aktiv (die Linie leuchtet kurz auf), nichts verschiebt sich. Tippe dasselbe Kästchen noch einmal an (oder ein Kästchen, das schon leuchtet), um den Dialog zu öffnen, bei leeren Szenen die Vorbereitung. Tippe ein gestricheltes Kästchen an, um diesen Weg sofort anzulegen. Das Netz bleibt so schmal wie möglich: Ohne gespielte Nebenäste braucht es nur zwei Spalten. Ein orangefarbener Punkt markiert fehlende oder veraltete Erinnerungen. Breite Netze wischst du im Rahmen zur Seite; die Seite selbst bleibt stehen.
 13. Verwirf eine frisch angelegte Fortsetzung: Auf ihrer Vorbereitungsseite steht „Verwerfen & zurück“, solange sie noch leer ist und du sie eben erst angelegt hast. Hast du Felder geändert, fragt der Knopf einmal nach („Nochmal tippen: Änderungen verwerfen“). Du landest wieder dort, wo du angelegt hast.
 14. Rufe die Hilfe auf: Im Register „Einstellungen“ erklärt „So funktioniert’s“ mit zwei Grafiken Bausteine, Fassungen, Nummern und Löschen.
 

@@ -638,3 +638,12 @@ body > header, #hdr > header, header { background: var(--bg) !important; }
     :root[data-theme="auto"] .sz-netz-glow { opacity: .10; }
     :root[data-theme="auto"] .sz-netz-knoten.an { box-shadow: 0 0 10px color-mix(in srgb, var(--txt) 8%, transparent); }
 }
+
+/* Weg gewählt: nur neu aktive Drähte leuchten einmal kurz auf */
+@keyframes szNetzNeu { from { stroke-opacity: 0; } to { stroke-opacity: 1; } }
+.sz-netz-glow.neu, .sz-netz-kern.neu { animation: szNetzNeu .32s ease-out; }
+@media (prefers-reduced-motion: reduce) { .sz-netz-glow.neu, .sz-netz-kern.neu { animation: none; } }
+.sz-netz-knoten.offen { justify-content: center; }
+.sz-netz-knoten { flex-direction: row; align-items: center; gap: 8px; padding: 4px 10px; }
+.sz-netz-knoten .nr { flex: none; }
+.sz-netz-knoten .tit { min-width: 0; flex: 1 1 auto; overflow-wrap: anywhere; }

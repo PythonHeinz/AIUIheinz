@@ -2,7 +2,7 @@
  * Vorschläge des Erzählers als gestrichelte „offene“ Knoten. Rein rechnend: Knoten mit Koordinaten, Kanten mit Pfaddaten, Maße der Zeichenfläche. */
 import { imStueck, fortsetzungen, fassung, nummern } from './folgen.js';
 
-export const MASSE = { w: 136, h: 56, gapX: 20, gapY: 36, pad: 16 };
+export const MASSE = { w: 162, h: 52, hOffen: 44, gapX: 20, gapY: 28, pad: 12 };
 
 /* d: Daten, st: das Stück, opt: Maße überschreiben */
 export function baue(d, st, opt) {
@@ -26,22 +26,28 @@ export function baue(d, st, opt) {
             if (s.folgen && Array.isArray(s.folgen.vorschlaege)) {
                 s.folgen.vorschlaege.forEach((v, i) => {
                     if (belegt.has(i)) return;      // dieser Zweig ist schon gespielt
-                    n.kinder.push({ art: 'offen', id: 'offen:' + s.id + ':' + i, vorId: s.id, zweig: i, b: 'AB'[i] || String(i + 1), row: kap, col: 0, x: 0, y: 0, w: m.w, h: m.h, titel: (v && v.titel) || '', ort: (v && v.ort) || '', aktiv: false, kinder: [] });
+                    n.kinder.push({ art: 'offen', id: 'offen:' + s.id + ':' + i, vorId: s.id, zweig: i, b: 'AB'[i] || String(i + 1), row: kap, col: 0, x: 0, y: 0, w: m.w, h: m.hOffen, titel: (v && v.titel) || '', ort: (v && v.ort) || '', aktiv: false, kinder: [] });
                 });
             }
             stufe.push(n);
         });
         return stufe;
     };
-    /* 2. Spalten: Blätter (auch offene Knoten) fortlaufend, Eltern mittig über ihren Kindern; mehrere Anfänge nebeneinander */
-    let spalte = 0;
-    const setze = (n) => {
-        if (!n.kinder.length) { n.col = spalte++; return; }
-        n.kinder.forEach(setze);
-        n.col = (n.kinder[0].col + n.kinder[n.kinder.length - 1].col) / 2;
+        /* 2. Spuren (topologisch, unabhängig vom gewählten Weg): Reihe = Kapitel; Pass 1 legt die gespielten Szenen, Pass 2 die ungespielten Stummel in die kleinste freie Spalte */
+    const belegt = new Map();
+    const frei = (row, c) => !(belegt.get(row) || new Set()).has(c);
+    const nimm = (row, c) => { if (!belegt.has(row)) belegt.set(row, new Set()); belegt.get(row).add(c); };
+    const freiAb = (row, c) => { while (!frei(row, c)) c++; return c; };
+    const legeSzene = (n, c) => {
+        n.col = freiAb(n.row, c); nimm(n.row, n.col);
+        n.kinder.filter((k) => k.art === 'szene').forEach((k) => legeSzene(k, n.col));
     };
     const wurzeln = gehe('', 1);
-    wurzeln.forEach(setze);
+    wurzeln.forEach((n, i) => legeSzene(n, i === 0 ? 0 : 1));
+    const legeOffen = (n) => {
+        n.kinder.forEach((k) => { if (k.art === 'offen') { k.col = freiAb(k.row, n.col); nimm(k.row, k.col); } else legeOffen(k); });
+    };
+    wurzeln.forEach(legeOffen);
     /* 3. Knoten und Kanten in Lesereihenfolge herauslösen */
     const sammle = (n) => {
         knoten.push(n);
@@ -49,7 +55,7 @@ export function baue(d, st, opt) {
     };
     wurzeln.forEach(sammle);
     let maxReihe = -1;
-    knoten.forEach((n) => { n.x = m.pad + n.col * (m.w + m.gapX); n.y = m.pad + n.row * (m.h + m.gapY); if (n.row > maxReihe) maxReihe = n.row; delete n.kinder; });
+    knoten.forEach((n) => { n.x = m.pad + n.col * (m.w + m.gapX); n.y = m.pad + n.row * (m.h + m.gapY) + (m.h - n.h) / 2; if (n.row > maxReihe) maxReihe = n.row; delete n.kinder; });
     const nach = new Map(knoten.map((n) => [n.id, n]));
     kanten.forEach((k) => {
         const a = nach.get(k.von), b = nach.get(k.nach), x1 = a.x + a.w / 2, y1 = a.y + a.h, x2 = b.x + b.w / 2, y2 = b.y, my = (y1 + y2) / 2;

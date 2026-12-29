@@ -1036,13 +1036,72 @@ class SzenenwerkstattTests(unittest.TestCase):
         self.assertEqual(self.pg.locator('.sz-weiche button').count(), 1); self.assertEqual(self.pg.locator('.sz-weiche button.an').count(), 0)
 
     def test_track_map_active_wire_glows_in_the_text_colour_in_both_themes(self):
-        self._netz_stueck(); self.pg.click('[data-stueckansicht=netz]'); self.pg.wait_for_selector('.sz-netz-kern')
+        self._netz_stueck(); self.pg.click('[data-stueckansicht=netz]'); self.pg.wait_for_selector('.sz-netz-kern', state='attached')
         for thema in ('dk', 'lt'):
             self.pg.evaluate("document.documentElement.setAttribute('data-theme', '%s')" % thema)
             farben = self.pg.evaluate("""() => { const f = (q, p) => getComputedStyle(document.querySelector(q))[p], t = getComputedStyle(document.documentElement).getPropertyValue('--txt').trim();
                 const probe = document.createElement('i'); probe.style.color = t; document.body.appendChild(probe); const txt = getComputedStyle(probe).color; probe.remove();
                 return [f('.sz-netz-kern', 'stroke'), f('.sz-netz-glow', 'stroke'), txt, f('.sz-netz-knoten.an', 'borderTopColor')]; }""")
             self.assertEqual(farben[0], farben[2], thema); self.assertEqual(farben[1], farben[2], thema); self.assertEqual(farben[3], farben[2], thema)
+
+
+    # ---- Gleisnetz Feinschliff: Spur-Layout und Zwei-Tipp-Weiche (AUFTRAG_Gleisnetz_Feinschliff) ----
+    def test_track_map_layout_is_compact_stable_and_free_of_overlaps(self):
+        self.auf()
+        r = self.pg.evaluate("""async () => { const G = await import('/tools/szenenwerkstatt/mod/gleisnetz.js'), M = await import('/tools/szenenwerkstatt/mod/daten.js');
+            const vs = (n) => ({ stand: 0, aenderung: '', erinnerung: {}, vorschlaege: Array.from({ length: n }, (_, i) => ({ titel: 'V' + i, text: '', ort: '', zeit: '', lage: '' })) });
+            const mk = (id, eltern, zweig, extra) => Object.assign(M.neueSzene('f1', 'f2'), { id, stueck: 'st', eltern: eltern || '', zweig, beitraege: [] }, extra || {});
+            const lauf = (szenen, wahl) => { const d = { szenen, stuecke: [{ id: 'st', wahl: wahl || {} }], figuren: [], einstellungen: {} }; return G.baue(d, d.stuecke[0]); };
+            const frei = (r) => r.knoten.every((a, i) => r.knoten.every((b, j) => i >= j || a.x + a.w <= b.x || b.x + b.w <= a.x || a.y + a.h <= b.y || b.y + b.h <= a.y));
+            const kette = lauf([mk('z1', '', undefined, { folgen: vs(2) }), mk('z2', 'z1', 0, { folgen: vs(2) }), mk('z3', 'z2', 0, { folgen: vs(2) }), mk('z4', 'z3', 0, { folgen: vs(2) })]);
+            const baum = () => [mk('z1', '', undefined, { folgen: vs(2) }), mk('z2a', 'z1', 0, { folgen: vs(2) }), mk('z2b', 'z1', 1, { folgen: vs(2) }), mk('z3a', 'z2a', 0), mk('z3b', 'z2b', 0)];
+            const w1 = lauf(baum(), { '': 'z1', z1: 'z2a' }), w2 = lauf(baum(), { '': 'z1', z1: 'z2b' });
+            const pos = (r) => r.knoten.map((n) => [n.id, n.x, n.y, n.w, n.h].join(':'));
+            const zyklus = lauf([mk('a', 'b', 0), mk('b', 'a', 0)]);
+            return { spalten: Math.max(...kette.knoten.map((n) => n.col)) + 1, breite: kette.breite, offen: kette.knoten.filter((n) => n.art === 'offen').length, hOffen: kette.knoten.filter((n) => n.art === 'offen').map((n) => n.h),
+                stabil: JSON.stringify(pos(w1)) === JSON.stringify(pos(w2)), aktivAnders: JSON.stringify(w1.knoten.map((n) => n.aktiv)) !== JSON.stringify(w2.knoten.map((n) => n.aktiv)),
+                frei: [frei(kette), frei(w1), frei(w2)], zyklus: zyklus.knoten.length, wohin: Object.fromEntries(w1.knoten.map((n) => [n.id, [n.row, n.col]])) }; }""")
+        self.assertEqual(r['spalten'], 2); self.assertLessEqual(r['breite'], 390); self.assertEqual(r['offen'], 5); self.assertEqual(set(r['hOffen']), {44})      # z1 bis z3: je +B, z4: +A und +B
+        self.assertTrue(r['stabil']); self.assertTrue(r['aktivAnders']); self.assertEqual(r['frei'], [True] * 3); self.assertEqual(r['zyklus'], 0)
+        self.assertEqual(r['wohin']['z2a'], [1, 0]); self.assertEqual(r['wohin']['z2b'], [1, 1]); self.assertEqual(r['wohin']['z3a'], [2, 0]); self.assertEqual(r['wohin']['z3b'], [2, 1])
+
+    def _netz_zwei_wege(self):
+        """z1 mit den Fortsetzungen z2 (Weg A, aktiv) und z3 (Weg B, inaktiv), beide gespielt; zusätzlich z4, z5 als freie Nebenäste (macht das Netz breit)."""
+        self._netz_stueck(kinder=0)
+        self.pg.evaluate("""async () => { const M = await import('/tools/szenenwerkstatt/mod/daten.js'); await M.aendern((d) => { const z1 = d.szenen[0];
+            const mk = (id, zweig) => Object.assign(M.neueSzene(z1.a, z1.b), { id, stueck: 's9', eltern: 'z1', zweig, titel: 'T' + id, beitraege: [{ wer: 'a', text: 'x.' }] });
+            d.szenen.push(mk('z2', 0), mk('z3', 1), mk('z4', -1), mk('z5', -1)); d.stuecke[0].wahl = { '': 'z1', z1: 'z2' }; d.einstellungen.stueckAnsicht = 'netz'; }); }""")
+        self.pg.reload(); self.pg.wait_for_selector('.sz-netz-wrap')
+
+    def test_track_map_first_tap_selects_the_way_in_place_second_tap_opens(self):
+        self._netz_zwei_wege()
+        box = lambda i: self.pg.evaluate("(i) => { const e = document.querySelector('[data-netz-szene=' + i + ']'); return [e.style.left, e.style.top]; }", i)
+        vorher = {i: box(i) for i in ('z1', 'z2', 'z3', 'z5')}
+        self.assertEqual(self.pg.evaluate("[...document.querySelectorAll('.sz-netz-knoten.an')].map((e) => e.dataset.netzSzene)"), ['z1', 'z2'])
+        self.assertGreater(self.pg.evaluate("(() => { const w = document.querySelector('.sz-netz-wrap'); return w.scrollWidth - w.clientWidth; })()"), 0)
+        self.pg.evaluate("document.querySelector('.sz-netz-wrap').scrollLeft = 60")
+        sl = self.pg.evaluate("document.querySelector('.sz-netz-wrap').scrollLeft"); self.assertGreater(sl, 0)
+        self.pg.evaluate("document.querySelector('[data-netz-szene=z3]').click()")
+        self.pg.wait_for_function("document.querySelector('[data-netz-szene=z3]').classList.contains('an')")
+        self.assertEqual(self.pg.evaluate('location.hash'), '#stueck/s9'); self.assertEqual(self.daten()['stuecke'][0]['wahl']['z1'], 'z3')
+        self.assertEqual(self.pg.evaluate("[...document.querySelectorAll('.sz-netz-knoten.an')].map((e) => e.dataset.netzSzene)"), ['z1', 'z3'])
+        self.assertEqual({i: box(i) for i in vorher}, vorher)      # kein Kästchen wandert unter dem Finger
+        self.assertEqual(self.pg.evaluate("document.querySelector('.sz-netz-wrap').scrollLeft"), sl)
+        self.assertGreaterEqual(self.pg.locator('.sz-netz-kern.neu').count(), 1)      # nur der neu aktive Draht leuchtet auf
+        self.assertEqual(self.pg.evaluate("document.querySelector('.sz-pfad a:last-child').getAttribute('href')"), '#dialog/z3')
+        self.assertEqual(self.pg.evaluate("document.querySelector('[data-netz-szene=z3]').getAttribute('aria-current')"), 'true')
+        self.pg.evaluate("document.querySelector('[data-netz-szene=z3]').click()"); self.pg.wait_for_function("location.hash === '#dialog/z3'")
+        self.pg.evaluate("location.hash = 'stueck/s9'"); self.pg.wait_for_selector('.sz-netz-wrap')
+        self.pg.evaluate("document.querySelector('[data-netz-szene=z1]').click()"); self.pg.wait_for_function("location.hash === '#dialog/z1'")      # schon aktiv: sofort öffnen
+
+    def test_track_map_with_one_open_stub_per_scene_needs_no_sideways_scroll(self):
+        self._netz_stueck(kinder=0)
+        self.pg.evaluate("""async () => { const M = await import('/tools/szenenwerkstatt/mod/daten.js'); await M.aendern((d) => { let vor = d.szenen[0];
+            for (const id of ['z2', 'z3', 'z4']) { const k = Object.assign(M.neueSzene(vor.a, vor.b), { id, stueck: 's9', eltern: vor.id, zweig: 0, beitraege: [{ wer: 'a', text: 'x.' }] });
+                if (id !== 'z4') k.folgen = JSON.parse(JSON.stringify(d.szenen[0].folgen)); d.szenen.push(k); vor = k; } d.einstellungen.stueckAnsicht = 'netz'; }); }""")
+        self.pg.reload(); self.pg.wait_for_selector('.sz-netz-wrap'); self.assertEqual(self.pg.locator('[data-netz-neu]').count(), 3)
+        self.assertTrue(self.pg.evaluate("(() => { const w = document.querySelector('.sz-netz-wrap'); return w.scrollWidth <= w.clientWidth; })()"))
+        self.assertEqual(self.pg.evaluate('document.documentElement.scrollWidth <= 426'), True)
 
 
 if __name__ == '__main__':

@@ -21,6 +21,7 @@ let entwurf = '';         // Regie, noch nicht eingeworfen
 let adressat = '';        // an wen sie geht
 let getauscht = false;    // ⇄: die andere Figur antwortet zuerst
 let meldung = '';
+let zuletztAktiv = null;  // Gleisnetz: { stueck, kanten:Set } vor dem letzten Wegwechsel – nur neu aktive Drähte leuchten kurz auf
 let frisch = null;        // frisch angelegte Fortsetzung: { id, zurueck (Hash), snap } – nur für „Verwerfen & zurück“
 let ui;                   // { lese, nachziehen, schreiben, sicher, modellFehlt }
 export function einrichten(bausteine) { ui = bausteine; }
@@ -149,23 +150,27 @@ export async function tarnFeld(el, stueckId) {
 }
 
 /* Gleisnetz: Szenen als Knoten, Fortsetzungen als Drähte; der aktive Weg leuchtet neutral, ungespielte Vorschläge sind gestrichelt */
-function netzHtml(d, netz) {
-    const px = (n) => 'left:' + n.x + 'px;top:' + n.y + 'px;width:' + n.w + 'px;min-height:' + n.h + 'px;';
+function netzHtml(d, netz, stId) {
+    const px = (n) => 'left:' + n.x + 'px;top:' + n.y + 'px;width:' + n.w + 'px;height:' + n.h + 'px;';
     const draht = (k) => '<path d="' + k.d + '"';
     const aktive = netz.kanten.filter((k) => k.aktiv), offene = netz.kanten.filter((k) => k.offen), stille = netz.kanten.filter((k) => !k.aktiv && !k.offen);
     const svg = '<svg class="sz-netz-svg" width="' + netz.breite + '" height="' + netz.hoehe + '" viewBox="0 0 ' + netz.breite + ' ' + netz.hoehe + '" aria-hidden="true">' +
         stille.map((k) => draht(k) + ' class="sz-netz-still"/>').join('') + offene.map((k) => draht(k) + ' class="sz-netz-offen"/>').join('') +
-        aktive.map((k) => draht(k) + ' class="sz-netz-glow"/>').join('') + aktive.map((k) => draht(k) + ' class="sz-netz-kern"/>').join('') + '</svg>';
+        aktive.map((k) => draht(k) + ' class="sz-netz-glow' + neuKlasse(k, stId) + '"/>').join('') + aktive.map((k) => draht(k) + ' class="sz-netz-kern' + neuKlasse(k, stId) + '"/>').join('') + '</svg>';
     const knoten = netz.knoten.map((n) => {
         if (n.art === 'offen') {
             const name = n.titel || t('wegN', { n: n.b });
             return '<button type="button" class="sz-netz-knoten offen" style="' + px(n) + '" data-netz-neu="' + esc(n.vorId) + '|' + n.zweig + '" aria-label="' + esc(t('netzNeuLabel', { b: n.b, t: name })) + '"><b class="nr">+ ' + esc(n.b) + '</b><span class="tit">' + esc(name) + '</span></button>';
         }
         const s = d.szenen.find((x) => x.id === n.id), name = s ? titel(d, s) : n.titel;
-        return '<button type="button" class="sz-netz-knoten' + (n.aktiv ? ' an' : '') + '" style="' + px(n) + '" data-netz-szene="' + esc(n.id) + '" aria-label="' + esc(t('kapitelN', { n: n.nr }) + ': ' + name + (n.luecke ? ', ' + t(n.luecke) : '')) + '"><b class="nr">' + esc(n.nr) + '</b><span class="tit">' + esc(name) + '</span>' + (n.luecke ? '<i class="sz-netz-punkt" aria-hidden="true"></i>' : '') + '</button>';
+        const label = t(n.aktiv ? 'netzOeffnen' : 'netzWegAktivieren', { nr: n.nr, t: name }) + (n.luecke ? ', ' + t(n.luecke) : '');
+        return '<button type="button" class="sz-netz-knoten' + (n.aktiv ? ' an' : '') + '" style="' + px(n) + '" data-netz-szene="' + esc(n.id) + '"' + (n.aktiv ? ' aria-current="true"' : '') + ' aria-label="' + esc(label) + '"><b class="nr">' + esc(n.nr) + '</b><span class="tit">' + esc(name) + '</span>' + (n.luecke ? '<i class="sz-netz-punkt" aria-hidden="true"></i>' : '') + '</button>';
     }).join('');
     return '<div class="sz-netz-wrap" role="group" aria-label="' + esc(t('netzLabel')) + '"><div class="sz-netz-buehne" style="width:' + netz.breite + 'px;height:' + netz.hoehe + 'px">' + svg + knoten + '</div></div><small class="help">' + t('netzLegende') + '</small>';
 }
+const kantenKey = (k) => k.von + '>' + k.nach;
+const aktiveKanten = (netz) => new Set(netz.kanten.filter((k) => k.aktiv).map(kantenKey));
+const neuKlasse = (k, stId) => (zuletztAktiv && zuletztAktiv.stueck === stId && !zuletztAktiv.kanten.has(kantenKey(k)) ? ' neu' : '');
 const snapVon = (s) => JSON.stringify(['titel', 'ort', 'zeit', 'lage', 'a', 'b', 'heute', 'laenge', 'fremd', 'gespraech'].map((k) => s[k]));
 /* Eine noch ungespielte Fortsetzung anlegen (oder, falls es sie schon gibt, nur öffnen) und deren Vorbereitung zeigen */
 async function spieleWeg(vorId, i, zurueck) {
@@ -194,7 +199,7 @@ export function stueckSeite(d, st) {
     const einstiege = fassung.length && fassung[0].wege.length > 1 ? '<div class="sz-einstiege" role="group" aria-label="' + esc(t('einstiege')) + '">' + fassung[0].wege.map((w) => '<button type="button" class="' + (w.an ? 'an' : '') + '" aria-pressed="' + w.an + '" data-wahl="" data-nach="' + esc(w.id) + '">' + esc(w.b) + '</button>').join('') + '</div>' : '';
     return pfadHtml(fassung) + '<h3 class="caps">' + t('besetzung') + '</h3><div class="sz-besetzung">' + st.besetzung.map((id) => '<span class="sz-rolle" data-rolle="' + esc(id) + '" style="--mc:' + M.farbe(d, id) + '"><a href="#figur/' + esc(id) + '">' + esc(M.finde(d, id).name) + '</a></span>').join('') +
         (d.figuren.length ? '<button class="sz-rolle sz-pluschip" type="button" id="sz-aufnehmen" aria-label="' + esc(t('aufnehmen')) + '" title="' + esc(t('aufnehmen')) + '">+</button>' : '') + '</div>' +
-        '<div class="sz-szenenkopf"><span class="sz-kopflinks"><h3 class="caps">' + t('tSzenen') + '</h3><button class="sz-szenepill" type="button" id="sz-szene-neu" aria-label="' + esc(t('szeneNeu')) + '" title="' + esc(t('szeneNeu')) + '"' + (genug ? '' : ' disabled') + '>+ ' + t('szeneKurz') + '</button></span><span class="sz-kopfrechts">' + einstiege + '</span></div>' + schalterAnsicht + (ansicht === 'netz' ? netzHtml(d, netz) : (hKey ? '<small class="help">' + t(hKey) + '</small>' : '') + '<div class="sz-kette">' + (baum || '<p class="help">' + t('stueckLeer') + '</p>') + '</div>') + (genug ? '' : '<p class="help">' + t('zweiFiguren') + '</p>') +
+        '<div class="sz-szenenkopf"><span class="sz-kopflinks"><h3 class="caps">' + t('tSzenen') + '</h3><button class="sz-szenepill" type="button" id="sz-szene-neu" aria-label="' + esc(t('szeneNeu')) + '" title="' + esc(t('szeneNeu')) + '"' + (genug ? '' : ' disabled') + '>+ ' + t('szeneKurz') + '</button></span><span class="sz-kopfrechts">' + einstiege + '</span></div>' + schalterAnsicht + (ansicht === 'netz' ? netzHtml(d, netz, st.id) : (hKey ? '<small class="help">' + t(hKey) + '</small>' : '') + '<div class="sz-kette">' + (baum || '<p class="help">' + t('stueckLeer') + '</p>') + '</div>') + (genug ? '' : '<p class="help">' + t('zweiFiguren') + '</p>') +
         tarnHtml(d, st);
 }
 
@@ -383,7 +388,7 @@ async function einwerfen(id) {
     return true;
 }
 export function halt() { if (lauf) lauf.ab.abort(); lauf = null; }
-export function verlassen() { if (frisch && location.hash !== '#szene/' + frisch.id) frisch = null; halt(); wegTab = 0; blattNachziehen = false; exportZu(); runter.hidden = true; rundenMenue = false; offen = -1; meldung = ''; entwurf = ''; adressat = ''; getauscht = false; }
+export function verlassen() { zuletztAktiv = null; if (frisch && location.hash !== '#szene/' + frisch.id) frisch = null; halt(); wegTab = 0; blattNachziehen = false; exportZu(); runter.hidden = true; rundenMenue = false; offen = -1; meldung = ''; entwurf = ''; adressat = ''; getauscht = false; }
 
 /* Schwebender „Zum Ende“-Knopf: Wer während der Erzeugung nach oben liest, wird nicht mehr nach unten gezogen (zeigen() scrollt nur am Ende mit) */
 const runter = document.createElement('button');
@@ -594,8 +599,18 @@ export async function klick(b, o, e) {
         else if (await ui.schreiben((d) => { const st = d.stuecke.find((x) => x.id === id); st.wahl = Object.assign({}, st.wahl, { [vor]: nach }); })) ui.nachziehen();
     } else if (b.id === 'sz-ende') { if (!holeSzene(M.lesen(), id).folgen || ui.sicher(b, t('neuSchreibenSicher'))) { if (!$('sz-exblatt').hidden) { blattNachziehen = false; history.back(); } beenden(id); } }
     else if (b.dataset.wegSpielen) await spieleWeg(id, Number(b.dataset.wegSpielen), '#dialog/' + id);
-    else if (b.dataset.stueckansicht) { await ui.schreiben((dd) => { dd.einstellungen.stueckAnsicht = b.dataset.stueckansicht === 'netz' ? 'netz' : 'liste'; }); ui.nachziehen(); }
-    else if (b.dataset.netzSzene) { const x = holeSzene(M.lesen(), b.dataset.netzSzene); if (x) location.hash = (x.beitraege.length ? 'dialog' : 'szene') + '/' + x.id; }
+    else if (b.dataset.stueckansicht) { zuletztAktiv = null; await ui.schreiben((dd) => { dd.einstellungen.stueckAnsicht = b.dataset.stueckansicht === 'netz' ? 'netz' : 'liste'; }); ui.nachziehen(); }
+    else if (b.dataset.netzSzene) {
+        const d = M.lesen(), x = holeSzene(d, b.dataset.netzSzene), st = x && d.stuecke.find((y) => y.id === x.stueck);
+        if (!x || !st) return true;
+        if (b.classList.contains('an')) { location.hash = (x.beitraege.length ? 'dialog' : 'szene') + '/' + x.id; return true; }
+        /* 1. Tipp auf einen nicht aktiven Knoten: Weg wählen (Netz bleibt stehen, nur der Glanz wandert); 2. Tipp öffnet */
+        const sl = (document.querySelector('.sz-netz-wrap') || {}).scrollLeft || 0, vorher = aktiveKanten(N.baue(d, st));
+        if (!await ui.schreiben((dd) => { F.merkeWeg(dd, x.id); })) return true;
+        zuletztAktiv = { stueck: st.id, kanten: vorher }; ui.nachziehen();
+        const w = document.querySelector('.sz-netz-wrap'); if (w) w.scrollLeft = sl;
+        setTimeout(() => { zuletztAktiv = null; }, 600);
+    }
     else if (b.dataset.netzNeu) { const [vorId, idx] = b.dataset.netzNeu.split('|'), i = Number(idx); if (vorId && Number.isInteger(i) && i >= 0) await spieleWeg(vorId, i, '#stueck/' + id); }
     else if (b.id === 'sz-verwerfen') {
         const d = M.lesen(), x = holeSzene(d, id);

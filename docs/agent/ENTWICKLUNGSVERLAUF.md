@@ -3202,6 +3202,11 @@ Befund am Handy: Chips fehlten (z. B. Räuspern). Jetzt die Liste aus der Fish-D
 - „Verwerfen & zurück“ in der Vorbereitung einer frisch angelegten, noch leeren Fortsetzung (Rückfrage nur bei geänderten Feldern; entfernt die Szene und den `wahl`-Eintrag; zurück zum Ausgangsort). `verlassen()` löscht den Merker nicht beim Wechsel auf die neue Szene.
 - Tests: `test_track_map_*`, `test_discard_*`, `test_list_hint_*`; `tests.test_szenenwerkstatt`: 56 OK. Handbuch C43 (Version 1.2, `beta`), `HANDYTEST.md` SW12. Nur simuliert, am Gerät nicht geprüft; Fundament unberührt.
 
+### 29.12.2026 – Szenenwerkstatt: Gleisnetz Feinschliff (Zwei-Tipp-Weiche, Spur-Layout; `AUFTRAG_Gleisnetz_Feinschliff.md`)
+- `mod/gleisnetz.js`: Layout jetzt topologisch und unabhängig von `st.wahl` (Reihe = Kapitel; gespielte Szenen zuerst in die kleinste freie Spalte ab der Spalte des Elternknotens, danach die ungespielten Stummel). Maße `w=162, gapX=20, pad=12`, gespielt `h=52`, offen `h=44` (mittig), `gapY=28`: eine Hauptkette mit je einem offenen Ast braucht zwei Spalten (368 px). Knotenhöhe jetzt fest, Nummer und Titel nebeneinander.
+- `ui/szenen.js`: 1. Tipp auf einen nicht aktiven gespielten Knoten wählt den Weg (`F.merkeWeg`), die Seite bleibt stehen, `scrollLeft` des Netzes bleibt erhalten, nur neu aktive Drähte bekommen kurz `.neu` (Animation 320 ms, bei reduzierter Bewegung aus; Merker `zuletztAktiv` wird beim Verlassen geleert). Aktiver Knoten öffnet sofort. A11y: `aria-current`, `netzWegAktivieren`, `netzOeffnen`; Legende `netzLegende` neu.
+- Tests (`tests.test_szenenwerkstatt`: 59 OK): Layout (2 Spalten, Position unabhängig von `wahl`, keine Überlappung, Zyklus), Zwei-Tipp inklusive Position und Wischposition, kein Überlauf bei Hauptkette mit offenen Ästen. Handbuch C43 1.3, `HANDYTEST.md` SW12 erweitert. Nur simuliert, am Gerät nicht geprüft.
+
 ## 29.12.2026 AIUIheinz-Sprache, Testblatt für Laut-Hinweise
 Handytest 15:54: `[laughing]` und `[inhale]` wirken, andere Hinweise klingen gleich oder fehlen, Pausen werden nicht beachtet. Neuer Tab „Testblatt“ (`tools/stimmen/testblatt.js`): Hinweise in Schreibweisen einzeln erzeugen, mit klappt/halb/nein bewerten, je Stimme und Modell in `localStorage` (`heinz_stimmen_testblatt`, nicht in Sicherungen). Nur simuliert.
 
