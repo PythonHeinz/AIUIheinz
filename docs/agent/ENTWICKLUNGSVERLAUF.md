@@ -3210,6 +3210,9 @@ Befund am Handy: Chips fehlten (z. B. Räuspern). Jetzt die Liste aus der Fish-D
 ## 29.12.2026 AIUIheinz-Design, XY-Pad (`AUFTRAG_XYPad.md`)
 Neuer Baustein `lib/shared/xypad.js` (`baueXYPad`: Griff auf quadratischer Fläche, `snap`, gesperrte Achse, Pfeiltasten, `onInput`/`onChange`/`onTick`) mit Klassen in `lib/core.css` und Katalogeintrag `xypad` samt lebender Demo. Eingebaut: Dashboard Reiter Ton (Top-P waagerecht, Temperatur senkrecht, stufenlos, neues Blatt `lib/dashboard/pad.js`, Sperre über `capSendable`, Griff folgt `setSliders`/`syncSliders`/Obergrenze), Szenenwerkstatt Reiter Regler und Companion Reiter Verhalten (frech/eigensinnig, fünf Stufen, ein Speichern beim Loslassen, Lesekarten ziehen nach). Handbuch C7, C41, C46 (`beta`), `HANDYTEST.md` XY1, `MODULE.md`, `TECHNIK.md`. Nur simuliert getestet (Maus statt Daumen): `tests/test_xypad.py` (16 Tests). Handytest offen (Scrollen beim Ziehen, Vibration beim Stufenwechsel).
 
+### 29.12.2026 – Szenenwerkstatt: Gleisnetz glüht in Bernstein (Korrektur)
+- Aktiver Draht und aktive Knoten statt neutral in Bernstein: lokaler Token `--netz-aktiv` an `.sz-netz-wrap` (dunkel `var(--led-halo, #fbbf24)`, hell `#d97706`), Glow-Deckkraft 0,36 / hell 0,20, Knoten mit äußerem und innerem Glow. Fundament (`lib/core.css`) unberührt. Legende „Leuchtende Linie“ / „Glowing line“. Test auf Bernstein umgestellt. Nur simuliert, am Gerät nicht geprüft.
+
 ## 29.12.2026 AIUIheinz-Sprache, Testblatt für Laut-Hinweise
 Handytest 15:54: `[laughing]` und `[inhale]` wirken, andere Hinweise klingen gleich oder fehlen, Pausen werden nicht beachtet. Neuer Tab „Testblatt“ (`tools/stimmen/testblatt.js`): Hinweise in Schreibweisen einzeln erzeugen, mit klappt/halb/nein bewerten, je Stimme und Modell in `localStorage` (`heinz_stimmen_testblatt`, nicht in Sicherungen). Nur simuliert.
 

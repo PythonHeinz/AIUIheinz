@@ -1035,15 +1035,15 @@ class SzenenwerkstattTests(unittest.TestCase):
         self.pg.reload(); self.pg.wait_for_selector('.sz-weiche'); self.assertIn('A / B switches the branch', self.pg.inner_text('#sz-inhalt')); self.assertNotIn('I / II', self.pg.inner_text('#sz-inhalt'))
         self.assertEqual(self.pg.locator('.sz-weiche button').count(), 1); self.assertEqual(self.pg.locator('.sz-weiche button.an').count(), 0)
 
-    def test_track_map_active_wire_glows_in_the_text_colour_in_both_themes(self):
+    def test_track_map_active_wire_and_node_glow_amber_in_both_themes(self):
         self._netz_stueck(); self.pg.click('[data-stueckansicht=netz]'); self.pg.wait_for_selector('.sz-netz-kern', state='attached')
+        erwartet = {'dk': 'rgb(251, 191, 36)', 'lt': 'rgb(217, 119, 6)'}
         for thema in ('dk', 'lt'):
             self.pg.evaluate("document.documentElement.setAttribute('data-theme', '%s')" % thema)
-            farben = self.pg.evaluate("""() => { const f = (q, p) => getComputedStyle(document.querySelector(q))[p], t = getComputedStyle(document.documentElement).getPropertyValue('--txt').trim();
-                const probe = document.createElement('i'); probe.style.color = t; document.body.appendChild(probe); const txt = getComputedStyle(probe).color; probe.remove();
-                return [f('.sz-netz-kern', 'stroke'), f('.sz-netz-glow', 'stroke'), txt, f('.sz-netz-knoten.an', 'borderTopColor')]; }""")
-            self.assertEqual(farben[0], farben[2], thema); self.assertEqual(farben[1], farben[2], thema); self.assertEqual(farben[3], farben[2], thema)
-
+            farben = self.pg.evaluate("""() => { const f = (q, p) => getComputedStyle(document.querySelector(q))[p];
+                return [f('.sz-netz-kern', 'stroke'), f('.sz-netz-glow', 'stroke'), f('.sz-netz-knoten.an', 'borderTopColor'), f('.sz-netz-glow', 'strokeOpacity'), f('.sz-netz-kern', 'strokeOpacity')]; }""")
+            self.assertEqual(farben[:3], [erwartet[thema]] * 3, thema)
+            self.assertEqual(farben[3], '0.36' if thema == 'dk' else '0.2', thema); self.assertEqual(farben[4], '1', thema)
 
     # ---- Gleisnetz Feinschliff: Spur-Layout und Zwei-Tipp-Weiche (AUFTRAG_Gleisnetz_Feinschliff) ----
     def test_track_map_layout_is_compact_stable_and_free_of_overlaps(self):

@@ -624,23 +624,26 @@ body > header, #hdr > header, header { background: var(--bg) !important; }
 .sz-netz-svg path { fill: none; stroke-linecap: round; }
 .sz-netz-still { stroke: var(--edge); stroke-width: 1.5; }
 .sz-netz-offen { stroke: var(--sub); stroke-width: 1.5; stroke-dasharray: 5 4; opacity: .7; }
-.sz-netz-glow { stroke: var(--txt); stroke-width: 8; opacity: .24; }
-.sz-netz-kern { stroke: var(--txt); stroke-width: 2.5; }
+.sz-netz-wrap { --netz-aktiv: var(--led-halo, #fbbf24); }
+.sz-netz-glow { stroke: var(--netz-aktiv); stroke-width: 8; stroke-opacity: .36; }
+.sz-netz-kern { stroke: var(--netz-aktiv); stroke-width: 2.5; }
 .sz-netz-knoten { position: absolute; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; gap: 2px; padding: 6px 10px; text-align: left; font: inherit; font-size: .82rem; line-height: 1.2; background: var(--bg); color: var(--txt); border: 1px solid var(--edge); border-radius: 12px; cursor: pointer; overflow: hidden; }
 .sz-netz-knoten .nr { font-weight: 700; font-size: .78rem; color: var(--sub); }
 .sz-netz-knoten .tit { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.sz-netz-knoten.an { border: 1.5px solid var(--txt); box-shadow: 0 0 10px color-mix(in srgb, var(--txt) 22%, transparent); }
+.sz-netz-knoten.an { border: 1.5px solid var(--netz-aktiv); box-shadow: 0 0 10px color-mix(in srgb, var(--netz-aktiv) 45%, transparent), inset 0 0 6px color-mix(in srgb, var(--netz-aktiv) 16%, transparent); }
 .sz-netz-knoten.offen { border: 1px dashed var(--sub); color: var(--sub); }
 .sz-netz-punkt { position: absolute; top: 6px; right: 6px; width: 7px; height: 7px; border-radius: 50%; background: var(--orange); }
-:root[data-theme="lt"] .sz-netz-glow { opacity: .10; }
-:root[data-theme="lt"] .sz-netz-knoten.an { box-shadow: 0 0 10px color-mix(in srgb, var(--txt) 8%, transparent); }
+:root[data-theme="lt"] .sz-netz-wrap { --netz-aktiv: #d97706; }
+:root[data-theme="lt"] .sz-netz-glow { stroke-opacity: .20; }
+:root[data-theme="lt"] .sz-netz-knoten.an { box-shadow: 0 0 10px color-mix(in srgb, var(--netz-aktiv) 22%, transparent), inset 0 0 6px color-mix(in srgb, var(--netz-aktiv) 16%, transparent); }
 @media (prefers-color-scheme: light) {
-    :root[data-theme="auto"] .sz-netz-glow { opacity: .10; }
-    :root[data-theme="auto"] .sz-netz-knoten.an { box-shadow: 0 0 10px color-mix(in srgb, var(--txt) 8%, transparent); }
+    :root[data-theme="auto"] .sz-netz-wrap { --netz-aktiv: #d97706; }
+    :root[data-theme="auto"] .sz-netz-glow { stroke-opacity: .20; }
+    :root[data-theme="auto"] .sz-netz-knoten.an { box-shadow: 0 0 10px color-mix(in srgb, var(--netz-aktiv) 22%, transparent), inset 0 0 6px color-mix(in srgb, var(--netz-aktiv) 16%, transparent); }
 }
 
 /* Weg gewählt: nur neu aktive Drähte leuchten einmal kurz auf */
-@keyframes szNetzNeu { from { stroke-opacity: 0; } to { stroke-opacity: 1; } }
+@keyframes szNetzNeu { from { stroke-opacity: 0; } }
 .sz-netz-glow.neu, .sz-netz-kern.neu { animation: szNetzNeu .32s ease-out; }
 @media (prefers-reduced-motion: reduce) { .sz-netz-glow.neu, .sz-netz-kern.neu { animation: none; } }
 .sz-netz-knoten.offen { justify-content: center; }
