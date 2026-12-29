@@ -131,7 +131,7 @@ class StimmenTests(unittest.TestCase):
 
     def test_three_tabs_show_one_area_at_a_time(self):
         p = self.page
-        sichtbar = lambda: [n for n in ("read", "own", "ai") if p.is_visible(f"#t-{n}")]
+        sichtbar = lambda: [n for n in ("read", "own", "ai", "probe") if p.is_visible(f"#t-{n}")]
         self.assertEqual(sichtbar(), ["read"])
         p.click("#tab-own")
         self.assertEqual(sichtbar(), ["own"])
@@ -143,6 +143,8 @@ class StimmenTests(unittest.TestCase):
         self.assertEqual((p.is_visible("#wizard"), p.is_visible("#own-view")), (False, True))
         p.click("#tab-ai")
         self.assertEqual(sichtbar(), ["ai"])
+        p.click("#tab-probe")
+        self.assertEqual(sichtbar(), ["probe"])
 
     def test_own_voices_limit_consent_and_delete(self):
         r = self.page.evaluate("""async () => {
@@ -260,6 +262,31 @@ class StimmenTests(unittest.TestCase):
         rest = [u for u in self.outside if not u.startswith(("https://openrouter.ai/", "blob:"))]
         self.assertEqual(rest, [])
         self.outside.clear()                                      # hier ist „Online erlauben“ an; nur OpenRouter wurde angesprochen
+
+    def test_the_test_sheet_creates_single_hints_and_keeps_the_rating(self):
+        sent = own_voice(self.page)
+        self.page.reload()
+        p = self.page
+        p.click("#tab-probe")
+        self.assertIn("0 von", p.inner_text("#p-count"))
+        lachen = p.locator('.st-var[data-hinweis="[laughing]"]')
+        lachen.locator(".st-play").click()
+        p.wait_for_selector("#k-cost", state="visible")
+        self.assertEqual(sent, [])
+        p.click("#k-send")
+        p.wait_for_function("!document.querySelector('.st-var small')")
+        self.assertEqual(sent, ["Also, pass auf. [laughing] Jetzt geht es weiter."])
+        lachen.locator('[data-note="ja"]').click()
+        self.assertEqual(p.inner_text("#p-res"), "[laughing]")
+        p.reload(); p.click("#tab-probe")
+        self.assertEqual(lachen.locator('[data-note="ja"]').get_attribute("aria-pressed"), "true")
+        p.select_option("#p-model", "heygen/heygen-voice-1")       # je Modell eigene Wertungen
+        self.assertEqual(lachen.locator('[data-note="ja"]').get_attribute("aria-pressed"), "false")
+        p.select_option("#p-model", "fish-audio/s2.1-pro")
+        lachen.locator('[data-note="ja"]').click()                 # zweites Tippen nimmt zurück
+        self.assertIn("Noch nichts", p.inner_text("#p-res"))
+        self.assertLessEqual(p.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth"), 0)
+        self.outside.clear()                                       # „Online erlauben“ an: nur der simulierte OpenRouter
 
     def test_long_text_with_own_voice_goes_in_parts_and_can_be_stopped(self):
         sent = own_voice(self.page)

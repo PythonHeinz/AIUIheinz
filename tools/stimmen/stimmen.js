@@ -3,10 +3,11 @@ import { HeinzProviders as PV } from '../../lib/providers.js';
 import { HeinzStimmen as ST } from '../../lib/shared/stimmen.js';
 import * as AUF from './aufnahme.js';
 import * as KI from './ki.js';
+import * as PB from './testblatt.js';
 
 const H = window.Heinz;
 const D = {
-    en: { sub: 'voices', tabRead: 'Read aloud', tabAi: 'AI & test', local: 'On device', geraet: 'Device voices: {s}', nclips: '{n}/3 recordings', mehr: 'Add recording to improve', edit: 'Edit recordings', netz: 'Network', test: 'Test sentence', sample: 'This is a test. Can you hear me well? Then this voice works.', rate: 'Speed', say: 'Speak', stop: 'Stop',
+    en: { sub: 'voices', tabRead: 'Read aloud', tabAi: 'AI & test', tabProbe: 'Test sheet', local: 'On device', geraet: 'Device voices: {s}', nclips: '{n}/3 recordings', mehr: 'Add recording to improve', edit: 'Edit recordings', netz: 'Network', test: 'Test sentence', sample: 'This is a test. Can you hear me well? Then this voice works.', rate: 'Speed', say: 'Speak', stop: 'Stop',
         std: 'Default voice', auto: 'Automatic', autoD: 'an offline voice in the app language', all: 'Show all languages', off: 'on this device', net: 'network voice, needs “Allow online”',
         own: 'My voices', none: 'No own voice yet.', play: 'Listen', del: 'Delete', del2: 'Really delete?', soon: 'AI voice via OpenRouter', ai: 'AI voice', fallback: 'The own voice was not available (key, “Allow online” or service): browser voice used.', soonNo: 'cannot speak yet',
         ownHelp: 'Own voices are stored only in this browser and are not part of backups. Clearing the browser data removes them.',
@@ -14,7 +15,7 @@ const D = {
         noTts: 'This browser has no speech output.', noVoices: 'The browser reports no voices. “Speak” uses its default.',
         eOnline: 'This voice needs the network. “Allow online” is off.', eLocal: 'No offline voice for this language on this device.', eMissing: 'This voice is not on this device.',
         eEmpty: 'Enter a sentence first.', eFail: 'Speech output failed.', eStore: 'The voice storage is not available.' },
-    de: { sub: 'Stimmen', tabRead: 'Vorlesen', tabAi: 'KI & Hörprobe', local: 'Lokal', geraet: 'Gerätestimmen: {s}', nclips: '{n}/3 Aufnahmen', mehr: 'Verbessern: Aufnahme hinzufügen', edit: 'Aufnahmen bearbeiten', netz: 'Netz', test: 'Testsatz', sample: 'Das ist ein Test. Kannst du mich gut verstehen? Dann passt diese Stimme.', rate: 'Tempo', say: 'Sprechen', stop: 'Stopp',
+    de: { sub: 'Stimmen', tabRead: 'Vorlesen', tabAi: 'KI & Hörprobe', tabProbe: 'Testblatt', local: 'Lokal', geraet: 'Gerätestimmen: {s}', nclips: '{n}/3 Aufnahmen', mehr: 'Verbessern: Aufnahme hinzufügen', edit: 'Aufnahmen bearbeiten', netz: 'Netz', test: 'Testsatz', sample: 'Das ist ein Test. Kannst du mich gut verstehen? Dann passt diese Stimme.', rate: 'Tempo', say: 'Sprechen', stop: 'Stopp',
         std: 'Standardstimme', auto: 'Automatisch', autoD: 'eine Offline-Stimme in der App-Sprache', all: 'Alle Sprachen zeigen', off: 'auf diesem Gerät', net: 'Netzstimme, braucht „Online erlauben“',
         own: 'Meine Stimmen', none: 'Noch keine eigene Stimme.', play: 'Anhören', del: 'Löschen', del2: 'Wirklich löschen?', soon: 'KI-Stimme über OpenRouter', ai: 'KI-Stimme', fallback: 'Die eigene Stimme ging nicht (Schlüssel, „Online erlauben“ oder Dienst): Browser-Stimme benutzt.', soonNo: 'kann noch nicht sprechen',
         ownHelp: 'Eigene Stimmen liegen nur in diesem Browser und sind nicht Teil der Sicherungen. Wer die Browserdaten löscht, löscht auch sie.',
@@ -100,6 +101,7 @@ async function load() {
     draw();
     AUF.setzeStand(S.own.length);
     KI.setzeStimmen(S.own);
+    PB.setzeStimmen(S.own);
     AUF.markiere();
     if (!window.speechSynthesis) say('noTts'); else if (!S.voices.some((v) => !v.own)) say('noVoices');
 }
@@ -112,6 +114,7 @@ function zeigeTab(name) {
     AUF.pause(); AUF.stumm();
     document.querySelectorAll('[data-tab]').forEach((b) => { const an = b.dataset.tab === name; b.setAttribute('aria-selected', String(an)); $('t-' + b.dataset.tab).hidden = !an; });
     if (name === 'ai') KI.zeichne();                                // Verbrauch und Kostenhinweis-Stand auffrischen
+    if (name === 'probe') PB.zeichne();                             // Modell kann in „KI & Hörprobe“ gewechselt worden sein
 }
 document.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => zeigeTab(b.dataset.tab)));
 $('rate').addEventListener('input', () => { PV.setSpeechRate($('rate').value); $('rate-v').textContent = PV.speechRate().toFixed(1) + '×'; });
@@ -137,6 +140,6 @@ $('say').addEventListener('click', async () => {
 $('stop').addEventListener('click', () => { KI.stoppe(); PV.stopSpeaking(); AUF.stumm(); });
 window.addEventListener('pagehide', () => PV.stopSpeaking());
 try { window.speechSynthesis.addEventListener('voiceschanged', load); } catch { /* ohne Ereignis */ }
-H.onLang(() => { draw(); AUF.sprachwechsel(); KI.sprachwechsel(); });
+H.onLang(() => { draw(); AUF.sprachwechsel(); KI.sprachwechsel(); PB.zeichne(); });
 AUF.start(async (geaendert) => { if (geaendert) await KI.vergiss(geaendert); await load(); });   // geänderte Stimme: alte Ergebnisse gelten nicht mehr
 load();

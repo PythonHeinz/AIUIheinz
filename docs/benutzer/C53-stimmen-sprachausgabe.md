@@ -3,7 +3,7 @@ id: C53
 typ: aufgabe
 titel_de: Stimmen: Standardstimme, eigene Stimme aufnehmen und als KI-Stimme nutzen
 titel_en: Voices: default voice, record your own and use it as AI voice
-stand: 2026-12-26 (Version 2.4)
+stand: 2026-12-29 (Version 2.5)
 status: beta
 pfad: Hub › Einrichten › Stimmen
 voraussetzungen: [A3]
@@ -27,7 +27,7 @@ Wenn die automatisch gewählte Stimme nicht gefällt oder zu schnell spricht. Ei
 
 ## Schritte
 
-1. Öffne `Hub › Einrichten › Stimmen`. Die Seite hat drei Tabs: „Vorlesen“ (Start), „Meine Stimmen“ und „KI & Hörprobe“.
+1. Öffne `Hub › Einrichten › Stimmen`. Die Seite hat vier Tabs: „Vorlesen“ (Start), „Meine Stimmen“, „KI & Hörprobe“ und „Testblatt“.
 2. Passe bei Bedarf den Testsatz an und stelle das Tempo mit dem Regler ein.
 3. Wähle unter „Standardstimme“ eine Stimme oder „Automatisch“. Oben stehen „Automatisch“ und deine Stimmen, darunter die Gerätestimmen der App-Sprache. „Alle Sprachen zeigen“ ergänzt jede weitere Sprache als zugeklappte Zeile mit Anzahl; antippen zum Öffnen.
 4. Tippe „Sprechen“. „Stopp“ bricht ab.
@@ -73,6 +73,17 @@ In docHeinz geht der Buchtext Abschnitt für Abschnitt an OpenRouter und kostet 
 2. Wähle unter „Hörprobe“ die Stimme, die Modelle und die Länge der mitgeschickten Aufnahme (alle Aufnahmen, nur die erste oder die ersten 20 Sekunden).
 3. Tippe „Hörprobe starten“. Die Modelle sprechen nacheinander; jedes wird einzeln berechnet. Beim ersten Mal erscheint vorher der Kostenhinweis direkt unter dem Knopf. Mit „Anhören“ spielst du ein Beispiel noch einmal ab, ohne neue Kosten.
 4. Gefällt eines, tippe „Dieses Modell nehmen“.
+
+### Testblatt: welche Laut-Hinweise klappen
+
+Hinweise wie `[laughing]` oder `[sigh]` im Text sind Vorschläge an das Modell, keine festen Befehle.
+
+1. Öffne den Tab „Testblatt“ und wähle Stimme und Modell. Das Modell gilt dann auch sonst beim Sprechen.
+2. Tippe bei einem Hinweis auf den Lautsprecher. Ein kurzer Satz wird erzeugt und abgespielt; jede neue Erzeugung kostet Geld, beim ersten Mal erscheint der Kostenhinweis.
+3. Bewerte mit „klappt“, „halb“ oder „nein“. Ein zweites Tippen nimmt die Wertung zurück.
+4. Unter „Bisher brauchbar“ stehen die Hinweise mit „klappt“, mit „Kopieren“ übernimmst du sie.
+
+Die Wertungen werden je Stimme und Modell nur in diesem Browser gespeichert. Im Hörspiel erzeugt `[pause: 2]` immer zwei Sekunden Stille, weil die App sie selbst einsetzt.
 
 ### Deutsch oder Englisch
 

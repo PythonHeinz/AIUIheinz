@@ -846,3 +846,10 @@ Vorbereitung: `git pull`, `bash start.sh`.
 
 ## BF2 – Buchfrage: Fundstellen (27.12.2026) – am Handy bestätigt 27.12.2026, 15:26 (Entwickler: „funktioniert“)
 `git pull`, Buchfrage neu laden. Einzeln prüfen: (1) „Fundstellen“, mehrere Bücher ankreuzen: erscheint „… Bücher bereit“? Wie lange dauert es? (2) Frage mit Wörtern aus dem Buch: passen die Stellen unter „Das bekommt die KI zu sehen“? (3) Kosten danach.
+
+## ST9 – Testblatt für Laut-Hinweise (AIUIheinz-Sprache, 29.12.2026, nur simuliert getestet)
+
+1. `git pull`, `bash start.sh`, Stimmen › „Testblatt“: passen die vier Tabs nebeneinander?
+2. „Online erlauben“ an, eigene Stimme und Fish S2.1 Pro wählen, Lautsprecher bei „Lachen“: Kostenhinweis, dann Ton.
+3. Bewerten, Seite neu laden: Wertung bleibt, „Bisher brauchbar“ und „Kopieren“ gehen.
+4. Welche Schreibweise klappt je Geräusch? Bitte die Liste aus „Bisher brauchbar“ schicken.

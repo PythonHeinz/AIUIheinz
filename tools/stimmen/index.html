@@ -17,6 +17,7 @@
         <button type="button" role="tab" id="tab-read" data-tab="read" aria-controls="t-read" aria-selected="true" data-i="tabRead"></button>
         <button type="button" role="tab" id="tab-own" data-tab="own" aria-controls="t-own" aria-selected="false"><span id="own-h"></span></button>
         <button type="button" role="tab" id="tab-ai" data-tab="ai" aria-controls="t-ai" aria-selected="false" data-i="tabAi"></button>
+        <button type="button" role="tab" id="tab-probe" data-tab="probe" aria-controls="t-probe" aria-selected="false" data-i="tabProbe"></button>
     </nav>
 
     <section id="t-read" role="tabpanel" aria-labelledby="tab-read">
@@ -119,6 +120,25 @@
             <div class="st-line"><button type="button" class="pill acc st-main" id="k-run" data-k="run"></button><button type="button" class="pill" id="k-stop" data-k="stop"></button></div>
             <small class="help" id="k-msg" role="status"></small>
             <div id="k-rows" class="st-list"></div>
+        </div>
+    </section>
+
+    <section id="t-probe" role="tabpanel" aria-labelledby="tab-probe" hidden>
+        <div class="st-card">
+            <p class="st-info" data-p="help"></p>
+            <label class="caps st-h" for="p-who" data-p="who"></label>
+            <select id="p-who" class="sel st-text"></select>
+            <label class="caps st-h" for="p-model" data-p="model"></label>
+            <select id="p-model" class="sel st-text"></select>
+            <p class="help" id="p-count"></p>
+            <small class="help" id="p-msg" role="status"></small>
+        </div>
+        <div id="p-list"></div>
+        <div class="st-card">
+            <div class="caps st-h" data-p="res"></div>
+            <pre id="p-res" class="st-res"></pre>
+            <button type="button" class="pill" id="p-copy" data-p="copy" hidden></button>
+            <p class="st-info" data-p="pause"></p>
         </div>
     </section>
 </main>

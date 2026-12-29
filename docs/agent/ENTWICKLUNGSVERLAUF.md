@@ -3194,3 +3194,6 @@ Befund am Handy: Chips fehlten (z. B. Räuspern). Jetzt die Liste aus der Fish-D
 - Erkennung (`mod/prompt.js` `handlungMarkieren`, aufgerufen aus `saeubern`): Fehlen die Sternchen ganz und beginnt der Beitrag mit einem Satz „<Name> <Kleinbuchstabe …>.“, wird dieser erste Satz als Handlung markiert. Gilt nur für neu erzeugte Beiträge, ältere bleiben, wie sie sind. Handlungen mitten im Text ohne Sternchen werden nicht erkannt.
 - Test `test_action_and_speech_are_set_apart_and_unmarked_action_is_found`; `tests.test_szenenwerkstatt`: 49 OK. Nur simuliert, am Gerät nicht geprüft.
 - Nachtrag 29.12.2026: Die Handlungserkennung (`handlungMarkieren`) läuft jetzt auch beim Anzeigen (`inhaltHtml(text, name)`), nicht nur beim Speichern. Grund: Ein am Handy gezeigter älterer Narziss-Beitrag ohne Sternchen blieb Rede. Ältere Beiträge werden dadurch beim Anzeigen erkannt, der gespeicherte Text bleibt unverändert. Test erweitert; 49 OK, nur simuliert.
+
+## 29.12.2026 AIUIheinz-Sprache, Testblatt für Laut-Hinweise
+Handytest 15:54: `[laughing]` und `[inhale]` wirken, andere Hinweise klingen gleich oder fehlen, Pausen werden nicht beachtet. Neuer Tab „Testblatt“ (`tools/stimmen/testblatt.js`): Hinweise in Schreibweisen einzeln erzeugen, mit klappt/halb/nein bewerten, je Stimme und Modell in `localStorage` (`heinz_stimmen_testblatt`, nicht in Sicherungen). Nur simuliert.
