@@ -615,3 +615,26 @@ body > header, #hdr > header, header { background: var(--bg) !important; }
 .sz-zug .sz-tat { display: block; color: var(--sub); font-style: italic; margin: 0 0 6px; }
 .sz-zug .sz-rede { display: block; }
 .sz-zug .sz-rede + .sz-tat { margin-top: 8px; }
+
+/* Gleisnetz der Stück-Seite: Umschalter Liste/Gleisnetz, Knoten, Drähte (aktiver Weg leuchtet neutral in --txt) */
+.sz-ansicht { margin: 8px 0 10px; }
+.sz-netz-wrap { overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; padding: 6px 0 10px; border: 1px solid var(--line); border-radius: 16px; background: var(--bg); }
+.sz-netz-buehne { position: relative; min-width: 100%; margin: 0 auto; }
+.sz-netz-svg { position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible; }
+.sz-netz-svg path { fill: none; stroke-linecap: round; }
+.sz-netz-still { stroke: var(--edge); stroke-width: 1.5; }
+.sz-netz-offen { stroke: var(--sub); stroke-width: 1.5; stroke-dasharray: 5 4; opacity: .7; }
+.sz-netz-glow { stroke: var(--txt); stroke-width: 8; opacity: .24; }
+.sz-netz-kern { stroke: var(--txt); stroke-width: 2.5; }
+.sz-netz-knoten { position: absolute; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; gap: 2px; padding: 6px 10px; text-align: left; font: inherit; font-size: .82rem; line-height: 1.2; background: var(--bg); color: var(--txt); border: 1px solid var(--edge); border-radius: 12px; cursor: pointer; overflow: hidden; }
+.sz-netz-knoten .nr { font-weight: 700; font-size: .78rem; color: var(--sub); }
+.sz-netz-knoten .tit { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.sz-netz-knoten.an { border: 1.5px solid var(--txt); box-shadow: 0 0 10px color-mix(in srgb, var(--txt) 22%, transparent); }
+.sz-netz-knoten.offen { border: 1px dashed var(--sub); color: var(--sub); }
+.sz-netz-punkt { position: absolute; top: 6px; right: 6px; width: 7px; height: 7px; border-radius: 50%; background: var(--orange); }
+:root[data-theme="lt"] .sz-netz-glow { opacity: .10; }
+:root[data-theme="lt"] .sz-netz-knoten.an { box-shadow: 0 0 10px color-mix(in srgb, var(--txt) 8%, transparent); }
+@media (prefers-color-scheme: light) {
+    :root[data-theme="auto"] .sz-netz-glow { opacity: .10; }
+    :root[data-theme="auto"] .sz-netz-knoten.an { box-shadow: 0 0 10px color-mix(in srgb, var(--txt) 8%, transparent); }
+}

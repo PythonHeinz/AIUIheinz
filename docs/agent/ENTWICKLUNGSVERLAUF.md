@@ -3195,6 +3195,13 @@ Befund am Handy: Chips fehlten (z. B. Räuspern). Jetzt die Liste aus der Fish-D
 - Test `test_action_and_speech_are_set_apart_and_unmarked_action_is_found`; `tests.test_szenenwerkstatt`: 49 OK. Nur simuliert, am Gerät nicht geprüft.
 - Nachtrag 29.12.2026: Die Handlungserkennung (`handlungMarkieren`) läuft jetzt auch beim Anzeigen (`inhaltHtml(text, name)`), nicht nur beim Speichern. Grund: Ein am Handy gezeigter älterer Narziss-Beitrag ohne Sternchen blieb Rede. Ältere Beiträge werden dadurch beim Anzeigen erkannt, der gespeicherte Text bleibt unverändert. Test erweitert; 49 OK, nur simuliert.
 
+### 29.12.2026 – Szenenwerkstatt: Gleisnetz und offene Punkte der Stück-Seite (Strang AIUIheinz-Szenenwerkstatt, `AUFTRAG_Gleisnetz.md`)
+- Neu `mod/gleisnetz.js` (rein rechnend, ohne DOM): `baue(d, st, opt)` liefert Knoten (Szenen und offene Vorschläge `offen:<id>:<i>`), Kanten (Bézier-Pfade, `aktiv`/`offen`), Maße und Flags (`hatStartWeiche`, `hatListenWeiche`, `hatOffeneWege`, `hatVerzweigung`). `mod/folgen.js` exportiert dafür `imStueck` und `fortsetzungen`.
+- Stück-Seite: Umschalter Liste / Gleisnetz unter „Szenen“ (`d.einstellungen.stueckAnsicht`, nur beim Umschalten gespeichert, nicht in `angleichen()`). Knoten antippen: Dialog (leere Szene: Vorbereitung); gestrichelter Knoten legt die Fortsetzung sofort an (`spieleWeg`, gemeinsam mit „Diesen Weg spielen“, Schutz gegen Doppeltippen). Aktiver Weg leuchtet neutral in `--txt`, hell und dunkel.
+- Listenansicht: Hinweis über der Szenenliste nur bei Verzweigung (`fassungHStart` / `fassungH` / `fassungHBeide`); Weichen-Zeile zeigt nur die inaktiven Alternativen (zwei Testbehauptungen angepasst).
+- „Verwerfen & zurück“ in der Vorbereitung einer frisch angelegten, noch leeren Fortsetzung (Rückfrage nur bei geänderten Feldern; entfernt die Szene und den `wahl`-Eintrag; zurück zum Ausgangsort). `verlassen()` löscht den Merker nicht beim Wechsel auf die neue Szene.
+- Tests: `test_track_map_*`, `test_discard_*`, `test_list_hint_*`; `tests.test_szenenwerkstatt`: 56 OK. Handbuch C43 (Version 1.2, `beta`), `HANDYTEST.md` SW12. Nur simuliert, am Gerät nicht geprüft; Fundament unberührt.
+
 ## 29.12.2026 AIUIheinz-Sprache, Testblatt für Laut-Hinweise
 Handytest 15:54: `[laughing]` und `[inhale]` wirken, andere Hinweise klingen gleich oder fehlen, Pausen werden nicht beachtet. Neuer Tab „Testblatt“ (`tools/stimmen/testblatt.js`): Hinweise in Schreibweisen einzeln erzeugen, mit klappt/halb/nein bewerten, je Stimme und Modell in `localStorage` (`heinz_stimmen_testblatt`, nicht in Sicherungen). Nur simuliert.
 

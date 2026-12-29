@@ -3,7 +3,7 @@ id: C43
 typ: aufgabe
 titel_de: Szenenwerkstatt: Szene beenden, Folgen lesen und Wege wählen
 titel_en: Scene workshop: end a scene, read the consequences and choose a way
-stand: 2026-12-18 (Version 1.1)
+stand: 2026-12-29 (Version 1.2)
 status: beta
 pfad: Hub › Werkzeuge › Szenenwerkstatt › Stücke
 voraussetzungen: [C42]
@@ -34,11 +34,13 @@ Wenn eine Szene fertig ist und die Geschichte weitergehen soll. Der Erzähler sc
 5. Tippe einen Weg an. Du siehst ihn markiert und sein Detailblatt mit Erzählung, Ort, Zeit und nächster Lage.
 6. Tippe auf „Diesen Weg wählen“ (oder „Diesen Weg spielen“). Du siehst die nächste Szene, vorbereitet mit den Folgen; der andere Weg bleibt liegen. Danach heißt der Knopf „Weg öffnen“.
 7. Spiele den anderen Weg später: Tippe an der alten Szene auf den anderen Weg und wähle ihn. Du siehst eine zweite Fassung mit gemeinsamem Anfang.
-8. Wechsle zwischen Wegen: Hat eine Stelle mehrere Wege, wechselst du in der kleinen Weichen-Zeile zwischen den Karten (der aktive Weg als Kürzel, die anderen mit Titel). Mehrere Einstiege I, II … stehen als Chips im Kopf „Szenen“. Die Pfad-Leiste oben zeigt den Weg als Kette (I › 1 › A › 2); gestrichelt heißt noch nicht gespielt.
+8. Wechsle zwischen Wegen: Hat eine Stelle mehrere Wege, wechselst du in der kleinen Weichen-Zeile zwischen den Karten (sie zeigt nur die anderen Wege mit Titel, gestrichelt: noch nicht gespielt; der aktive Weg ist die Fassung darunter). Mehrere Einstiege I, II … stehen als Chips im Kopf „Szenen“. Die Pfad-Leiste oben zeigt den Weg als Kette (I › 1 › A › 2); gestrichelt heißt noch nicht gespielt.
 9. Lies die Nummern: Die Zahl ist das Kapitel, der Buchstabe zeigt den an dieser Stelle gewählten Weg (3A). Die Zeile über einer Szene (1 → 2B) führt zu den Vorgängern; „Weg öffnen“ springt zu einer schon gespielten Szene.
 10. Hole fehlende Erinnerungen nach: Karten mit Dialog ohne Erinnerung sind markiert, und eine Folgeszene bietet „Erinnerungen jetzt erzeugen“ an (eine Anfrage je Szene). Die Erinnerung entsteht erst mit „Szene beenden“.
 11. Rechne ein Ende neu oder schreibe Folgen neu: Das Menü „⋯“ der Karte bietet „Zusammenfassung kopieren“ und „Ende neu berechnen“ (überschreibt noch nicht gespielte Wege). „Folgen neu schreiben“ (zweimal tippen) ersetzt die Folgen; gespielte Wege behalten ihren Text. „Folgen kopieren“ gibt die Änderung und beide Wege als Notiz aus.
-12. Rufe die Hilfe auf: Im Register „Einstellungen“ erklärt „So funktioniert’s“ mit zwei Grafiken Bausteine, Fassungen, Nummern und Löschen.
+12. Zeige die Verzweigungen als Gleisnetz: Auf der Stück-Seite stehen unter „Szenen“ die Knöpfe „Liste“ und „Gleisnetz“ (die Wahl bleibt gespeichert). Du siehst jede Szene als Kästchen, die Fortsetzungen als Linien; der aktive Weg leuchtet hell, noch nicht gespielte Wege sind gestrichelt („+ B“). Tippe ein gespieltes Kästchen an, um den Dialog (oder bei leeren Szenen die Vorbereitung) zu öffnen. Tippe ein gestricheltes Kästchen an, um diesen Weg sofort anzulegen. Ein orangefarbener Punkt markiert fehlende oder veraltete Erinnerungen. Breite Netze wischst du im Rahmen zur Seite; die Seite selbst bleibt stehen.
+13. Verwirf eine frisch angelegte Fortsetzung: Auf ihrer Vorbereitungsseite steht „Verwerfen & zurück“, solange sie noch leer ist und du sie eben erst angelegt hast. Hast du Felder geändert, fragt der Knopf einmal nach („Nochmal tippen: Änderungen verwerfen“). Du landest wieder dort, wo du angelegt hast.
+14. Rufe die Hilfe auf: Im Register „Einstellungen“ erklärt „So funktioniert’s“ mit zwei Grafiken Bausteine, Fassungen, Nummern und Löschen.
 
 ## Wer weiß was
 
@@ -82,4 +84,4 @@ Abzweigung, Weg wählen, Fassung, Handlung weiterführen, was sich geändert hat
 
 ## Stand und Status
 
-Folgen mit Erzähler und Abzweigungen am Gerät gelaufen (17.12.2026); Szenennummern, Weichen-Zeile, Pfad-Leiste, Hilfeseite und Folgen von Hand nur simuliert getestet (Status `beta`).
+Folgen mit Erzähler und Abzweigungen am Gerät gelaufen (17.12.2026); Szenennummern, Weichen-Zeile, Pfad-Leiste, Hilfeseite und Folgen von Hand nur simuliert getestet (Status `beta`). Gleisnetz-Ansicht und „Verwerfen & zurück“ (29.12.2026) nur simuliert getestet, am Handy noch nicht bestätigt.

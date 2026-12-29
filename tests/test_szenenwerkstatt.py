@@ -849,7 +849,7 @@ class SzenenwerkstattTests(unittest.TestCase):
         self.pg.evaluate("location.hash = 'stueck/s9'"); self.pg.wait_for_selector('.sz-kapitel'); self.assertEqual(self.pg.locator('.sz-luecke').count(), 0)
         self.assertEqual(self.pg.locator('.sz-was').first.inner_text(), 'Anders.')
         self.pg.evaluate("""async () => { const M = await import('/tools/szenenwerkstatt/mod/daten.js'); await M.aendern((d) => { Object.assign(d.szenen[1], { zweig: 0, titel: 'Die Flucht' }); }); }""")
-        self.pg.reload(); self.pg.wait_for_selector('.sz-weiche'); self.assertIn('Die Flucht', self.pg.inner_text('.sz-kette')); self.assertEqual(self.pg.locator('.sz-weiche button.an').inner_text(), 'A')
+        self.pg.reload(); self.pg.wait_for_selector('.sz-weiche'); self.assertIn('Die Flucht', self.pg.inner_text('.sz-kette')); self.assertEqual(self.pg.locator('.sz-weiche button.an').count(), 0); self.assertEqual(self.pg.locator('.sz-weiche button.offen').count(), 1)      # die Weiche zeigt nur die inaktive Alternative
 
     def test_scene_header_stays_and_recipient_is_a_pill_group(self):
         self.auf(); self.pg.set_viewport_size({'width': 426, 'height': 803})
@@ -901,7 +901,7 @@ class SzenenwerkstattTests(unittest.TestCase):
         self.pg.click('#sz-ende'); self.pg.wait_for_selector('.sz-weg-knopf:has-text("Weg eins neu")')
         self.assertEqual([v['titel'] for v in self.daten()['szenen'][0]['folgen']['vorschlaege']], ['Weg eins neu', 'Weg zwei'])
         self.pg.evaluate("location.hash = 'stueck/%s'" % neu['stueck']); self.pg.wait_for_selector('.sz-figur[href*="%s"]' % neu['id'])
-        self.assertEqual(self.pg.locator('.sz-weiche button.an').all_inner_texts(), ['B']); self.assertTrue(self.pg.locator('.sz-weiche button.offen').first.inner_text().startswith('A'))
+        self.assertEqual(self.pg.locator('.sz-weiche button.an').count(), 0); self.assertTrue(self.pg.locator('.sz-weiche button.offen').first.inner_text().startswith('A'))
 
     def test_back_gesture_leaves_editor_then_character(self):
         self.auf(); self.neue_figur(); self.pg.click('[data-edit="felder.kern"]')
@@ -944,6 +944,105 @@ class SzenenwerkstattTests(unittest.TestCase):
         for r in ('tFigur', 'tRegler', 'tModell'):
             self.pg.click('[data-reiter=%s]' % r)
             self.assertLessEqual(self.pg.evaluate('document.documentElement.scrollWidth'), 426)
+
+
+    # ---- Gleisnetz der Stück-Seite (AUFTRAG_Gleisnetz) ----
+    def _netz_stueck(self, mit_folgen=True, kinder=1):
+        """Stück s9: z1 mit Dialog und (optional) zwei Vorschlägen; kinder=1 spielt Weg A (z2, noch leer), 0 spielt keinen."""
+        self.auf()
+        self.pg.evaluate("""async ([mitFolgen, kinder]) => { const M = await import('/tools/szenenwerkstatt/mod/daten.js'); await M.aendern((d) => {
+            d.figuren.push(M.neueFigur('Anna'), M.neueFigur('Ben')); d.stuecke.push({ id: 's9', name: 'Probe', besetzung: d.figuren.map((f) => f.id), wahl: {} });
+            const s = M.neueSzene(d.figuren[0].id, d.figuren[1].id); Object.assign(s, { id: 'z1', stueck: 's9', titel: 'Anfang', beitraege: [{ wer: 'a', text: 'Eins.' }] });
+            if (mitFolgen) s.folgen = { aenderung: 'x', erinnerung: {}, stand: 1, vorschlaege: [{ titel: 'Weg eins', text: 't', ort: 'Hof', zeit: '', lage: 'L1' }, { titel: 'Weg zwei', text: 't', ort: 'Haus', zeit: '', lage: 'L2' }] };
+            d.szenen.push(s);
+            if (kinder) { const k = M.neueSzene(s.a, s.b); Object.assign(k, { id: 'z2', stueck: 's9', eltern: 'z1', zweig: 0, titel: 'Weg eins' }); d.szenen.push(k); } }); }""", [mit_folgen, kinder])
+        self.pg.evaluate("location.hash = 'stueck/s9'"); self.pg.wait_for_selector('.sz-kette')
+
+    def test_track_map_module_computes_nodes_wires_and_flags(self):
+        self.auf()
+        r = self.pg.evaluate("""async () => { const G = await import('/tools/szenenwerkstatt/mod/gleisnetz.js'), M = await import('/tools/szenenwerkstatt/mod/daten.js');
+            const mk = (id, eltern, zweig, extra) => Object.assign(M.neueSzene('f1', 'f2'), { id, stueck: 'st', eltern: eltern || '', zweig, beitraege: [] }, extra || {});
+            const vs = (n) => ({ stand: 0, aenderung: '', erinnerung: {}, vorschlaege: Array.from({ length: n }, (_, i) => ({ titel: 'V' + i, text: '', ort: '', zeit: '', lage: '' })) });
+            const lauf = (szenen) => { const d = { szenen, stuecke: [{ id: 'st', wahl: {} }], figuren: [], einstellungen: {} }; return G.baue(d, d.stuecke[0]); };
+            const frei = (r) => r.knoten.every((a, i) => r.knoten.every((b, j) => i >= j || a.x + a.w <= b.x || b.x + b.w <= a.x || a.y + a.h <= b.y || b.y + b.h <= a.y));
+            const aus = {};
+            aus.leer = lauf([]);
+            aus.linie = lauf([mk('a', '', undefined), mk('b', 'a', 0), mk('c', 'b', 0)]);
+            aus.starts = lauf([mk('a', '', undefined), mk('b', '', undefined)]);
+            aus.gemischt = lauf([mk('a', '', undefined, { folgen: vs(2) }), mk('b', 'a', 0)]);
+            aus.drei = lauf([mk('a', '', undefined), mk('b', 'a', -1), mk('c', 'a', -1), mk('d', 'a', -1)]);
+            aus.zyklus = lauf([mk('a', 'b', 0), mk('b', 'a', 0)]);
+            return Object.fromEntries(Object.entries(aus).map(([k, v]) => [k, { n: v.knoten.map((x) => x.id + ':' + x.art), k: v.kanten.length, offen: v.kanten.filter((x) => x.offen).length, aktiv: v.kanten.filter((x) => x.aktiv).length,
+                flags: [v.hatStartWeiche, v.hatListenWeiche, v.hatOffeneWege, v.hatVerzweigung], frei: frei(v), breite: v.breite, hoehe: v.hoehe, cols: v.knoten.map((x) => x.col) }])); }""")
+        self.assertEqual(r['leer']['n'], []); self.assertEqual(r['leer']['flags'], [False] * 4)
+        self.assertEqual(r['linie']['n'], ['a:szene', 'b:szene', 'c:szene']); self.assertFalse(r['linie']['flags'][3]); self.assertEqual(r['linie']['aktiv'], 2)
+        self.assertEqual(r['starts']['k'], 0); self.assertTrue(r['starts']['flags'][0]); self.assertEqual(r['starts']['cols'], [0, 1])
+        self.assertEqual(r['gemischt']['n'], ['a:szene', 'b:szene', 'offen:a:1:offen']); self.assertEqual(r['gemischt']['offen'], 1); self.assertTrue(r['gemischt']['flags'][1] and r['gemischt']['flags'][2])
+        self.assertEqual(len(r['drei']['n']), 4); self.assertTrue(r['drei']['flags'][1])
+        self.assertEqual(len(r['zyklus']['n']), 0)      # ein reiner Kreis hat keinen Anfang und bleibt leer, ohne zu hängen
+        for k, v in r.items(): self.assertTrue(v['frei'], k)
+
+    def test_track_map_switch_is_saved_and_sideways_scroll_stays_inside(self):
+        self._netz_stueck()
+        self.assertEqual(self.pg.locator('.sz-ansicht button[aria-pressed=true]').inner_text(), 'List'); self.assertEqual(self.pg.locator('.sz-netz-wrap').count(), 0)
+        self.assertIsNone(self.daten()['einstellungen'].get('stueckAnsicht'))
+        self.pg.click('[data-stueckansicht=netz]'); self.pg.wait_for_selector('.sz-netz-wrap'); self.assertEqual(self.daten()['einstellungen']['stueckAnsicht'], 'netz')
+        self.pg.reload(); self.pg.wait_for_selector('.sz-netz-wrap'); self.assertEqual(self.pg.locator('.sz-kette').count(), 0)
+        self.pg.evaluate("""async () => { const M = await import('/tools/szenenwerkstatt/mod/daten.js'); await M.aendern((d) => { for (const id of ['z3', 'z4', 'z5']) d.szenen.push(Object.assign(M.neueSzene(d.szenen[0].a, d.szenen[0].b), { id, stueck: 's9', eltern: 'z1', zweig: -1, titel: id })); }); }""")
+        self.pg.reload(); self.pg.wait_for_selector('.sz-netz-wrap')
+        self.assertLessEqual(self.pg.evaluate('document.documentElement.scrollWidth'), 426)
+        self.assertGreater(self.pg.evaluate("document.querySelector('.sz-netz-wrap').scrollWidth"), 426)
+        self.pg.click('[data-stueckansicht=liste]'); self.pg.wait_for_selector('.sz-kette'); self.assertEqual(self.daten()['einstellungen']['stueckAnsicht'], 'liste')
+
+    def test_track_map_node_taps_open_the_scene_or_the_preparation(self):
+        self._netz_stueck(); self.pg.click('[data-stueckansicht=netz]'); self.pg.wait_for_selector('.sz-netz-wrap')
+        self.pg.click('[data-netz-szene=z1]'); self.pg.wait_for_function("location.hash === '#dialog/z1'")
+        self.pg.evaluate("location.hash = 'stueck/s9'"); self.pg.wait_for_selector('.sz-netz-wrap')
+        self.pg.click('[data-netz-szene=z2]'); self.pg.wait_for_function("location.hash === '#szene/z2'")
+
+    def test_track_map_unplayed_node_creates_the_branch_once_and_discard_goes_back(self):
+        self._netz_stueck(kinder=0); self.pg.click('[data-stueckansicht=netz]'); self.pg.wait_for_selector('[data-netz-neu="z1|0"]')
+        self.assertEqual(self.pg.locator('[data-netz-neu]').count(), 2)
+        self.pg.click('[data-netz-neu="z1|0"]'); self.pg.wait_for_function("location.hash.startsWith('#szene/') && location.hash !== '#szene/z1'")
+        szenen = self.daten()['szenen']; self.assertEqual(len(szenen), 2); neu = szenen[1]; self.assertEqual((neu['eltern'], neu['zweig'], neu['titel']), ('z1', 0, 'Weg eins'))
+        self.pg.wait_for_selector('#sz-verwerfen')
+        self.pg.click('#sz-verwerfen'); self.pg.wait_for_function("location.hash === '#stueck/s9'")      # unverändert: sofort weg
+        self.assertEqual(len(self.daten()['szenen']), 1)
+        self.pg.wait_for_selector('[data-netz-neu="z1|1"]'); self.pg.click('[data-netz-neu="z1|1"]'); self.pg.wait_for_selector('#sz-verwerfen')      # zweiter Zweig, Index 1
+        self.assertEqual(len(self.daten()['szenen']), 2); self.assertEqual(self.daten()['szenen'][1]['zweig'], 1)
+        self.edit('titel', 'Geändert'); self.pg.click('#sz-verwerfen'); self.assertEqual(len(self.daten()['szenen']), 2)      # erst Rückfrage
+        self.assertIn('Tap again', self.pg.inner_text('#sz-verwerfen')); self.pg.click('#sz-verwerfen'); self.pg.wait_for_function("location.hash === '#stueck/s9'")
+        self.assertEqual(len(self.daten()['szenen']), 1)
+
+    def test_discard_removes_the_choice_and_is_hidden_on_a_scene_opened_otherwise(self):
+        self._netz_stueck(kinder=0)
+        self.pg.evaluate("location.hash = 'dialog/z1'"); self.pg.wait_for_selector('[data-weg-spielen="0"]'); self.pg.click('[data-weg-spielen="0"]'); self.pg.wait_for_selector('#sz-verwerfen')
+        neu = self.daten()['szenen'][1]; self.pg.evaluate("async (id) => { const M = await import('/tools/szenenwerkstatt/mod/daten.js'); await M.aendern((d) => { d.stuecke[0].wahl = { z1: id }; }); }", neu['id'])
+        self.pg.click('#sz-verwerfen'); self.pg.wait_for_function("location.hash === '#dialog/z1'")
+        self.assertEqual(len(self.daten()['szenen']), 1); self.assertNotIn(neu['id'], self.daten()['stuecke'][0]['wahl'].values()); self.assertNotIn('z1', self.daten()['stuecke'][0]['wahl'])
+        self.pg.click('[data-weg-spielen="0"]'); self.pg.wait_for_selector('#sz-verwerfen'); nid = self.daten()['szenen'][1]['id']
+        self.pg.evaluate("location.hash = 'stueck/s9'"); self.pg.wait_for_selector('.sz-kette'); self.pg.evaluate("location.hash = 'szene/%s'" % nid); self.pg.wait_for_selector('#sz-szene-weg')
+        self.assertEqual(self.pg.locator('#sz-verwerfen').count(), 0)
+
+    def test_list_hint_and_branch_switch_follow_the_forks(self):
+        self._netz_stueck(mit_folgen=False, kinder=0); self.assertEqual(self.pg.locator('.sz-kette').locator('xpath=preceding-sibling::small[1]').count(), 0)
+        self.assertNotIn('Active way', self.pg.inner_text('#sz-inhalt'))      # linear: kein Hinweis
+        self.pg.evaluate("""async () => { const M = await import('/tools/szenenwerkstatt/mod/daten.js'); await M.aendern((d) => { d.szenen.push(Object.assign(M.neueSzene(d.szenen[0].a, d.szenen[0].b), { id: 'zz', stueck: 's9', titel: 'Zweiter Anfang' })); }); }""")
+        self.pg.reload(); self.pg.wait_for_selector('.sz-einstiege'); self.assertIn('I / II switches the starting scene', self.pg.inner_text('#sz-inhalt'))
+        self.assertNotIn('A / B', self.pg.inner_text('#sz-inhalt'))
+        self.pg.evaluate("""async () => { const M = await import('/tools/szenenwerkstatt/mod/daten.js'); await M.aendern((d) => { d.szenen = d.szenen.filter((s) => s.id !== 'zz'); const s = d.szenen[0]; s.folgen = { aenderung: '', erinnerung: {}, stand: 1, vorschlaege: [{ titel: 'P', text: '', ort: '', zeit: '', lage: '' }, { titel: 'Q', text: '', ort: '', zeit: '', lage: '' }] };
+            d.szenen.push(Object.assign(M.neueSzene(s.a, s.b), { id: 'z2', stueck: 's9', eltern: 'z1', zweig: 0 })); }); }""")
+        self.pg.reload(); self.pg.wait_for_selector('.sz-weiche'); self.assertIn('A / B switches the branch', self.pg.inner_text('#sz-inhalt')); self.assertNotIn('I / II', self.pg.inner_text('#sz-inhalt'))
+        self.assertEqual(self.pg.locator('.sz-weiche button').count(), 1); self.assertEqual(self.pg.locator('.sz-weiche button.an').count(), 0)
+
+    def test_track_map_active_wire_glows_in_the_text_colour_in_both_themes(self):
+        self._netz_stueck(); self.pg.click('[data-stueckansicht=netz]'); self.pg.wait_for_selector('.sz-netz-kern')
+        for thema in ('dk', 'lt'):
+            self.pg.evaluate("document.documentElement.setAttribute('data-theme', '%s')" % thema)
+            farben = self.pg.evaluate("""() => { const f = (q, p) => getComputedStyle(document.querySelector(q))[p], t = getComputedStyle(document.documentElement).getPropertyValue('--txt').trim();
+                const probe = document.createElement('i'); probe.style.color = t; document.body.appendChild(probe); const txt = getComputedStyle(probe).color; probe.remove();
+                return [f('.sz-netz-kern', 'stroke'), f('.sz-netz-glow', 'stroke'), txt, f('.sz-netz-knoten.an', 'borderTopColor')]; }""")
+            self.assertEqual(farben[0], farben[2], thema); self.assertEqual(farben[1], farben[2], thema); self.assertEqual(farben[3], farben[2], thema)
 
 
 if __name__ == '__main__':

@@ -26,9 +26,9 @@ export function linie(d, szene) {
 }
 /* Nummern eines Stücks: Kapitel = Tiefe, Buchstabe = Wahl an dieser Stelle (A/B vom Erzähler, sonst fortlaufend, wenn es mehrere Fortsetzungen
  * gibt). Die Buchstaben häufen sich nicht an, damit die Nummer auch bei 20 Kapiteln kurz bleibt. */
-const imStueck = (d, stueckId) => d.szenen.filter((s) => s.stueck === stueckId);
+export const imStueck = (d, stueckId) => d.szenen.filter((s) => s.stueck === stueckId);
 /* Fortsetzungen einer Szene ('' = Anfänge) mit ihrem Buchstaben, nach Buchstaben geordnet; `neueste` ist die zuletzt angelegte */
-function fortsetzungen(hier, id) {
+export function fortsetzungen(hier, id) {
     const kinder = hier.filter((k) => (id ? k.eltern === id : !hier.some((v) => v.id === k.eltern)));
     const belegt = new Set(id ? kinder.map((k) => 'AB'[k.zweig]).filter(Boolean) : []);
     const liste = kinder.map((k, i) => {
