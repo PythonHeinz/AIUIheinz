@@ -1,0 +1,15 @@
+{
+  "id": "rezeptblock",
+  "name": { "en": "Recipe pad", "de": "Rezeptblock" },
+  "desc": {
+    "en": "Photograph handwritten notes: the AI reads and sorts them, you check and keep them in folders.",
+    "de": "Handschriftliche Zettel fotografieren: die KI liest und gliedert, du prüfst und legst sie in Ordner."
+  },
+  "icon": "•",
+  "entry": "tools/rezeptblock/index.html",
+  "color": "yellow",
+  "status": "beta",
+  "order": 24,
+  "area": "tools",
+  "symbol": "i-camera"
+}

@@ -1,0 +1,171 @@
+"""Werkzeug Rezeptblock: Node-Tests (Zeilen, Gliederung) und die Seite mit erfundenen Zetteln und simuliertem Google, OpenRouter und Ollama. Nichts davon lief mit einem echten Modell."""
+import base64, json, os, shutil, subprocess, sys, unittest
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from helpers import Server
+from playwright.sync_api import sync_playwright
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+NODE = shutil.which("node")
+URL = "/tools/rezeptblock/index.html"
+PNG = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhWpDZQAAAABJRU5ErkJggg==")
+ROH = "Ringelblumensalbe\nFettphase\n10 g Bienenwachs\n50 ml Olivenöl\nim Wasserbad schmelzen"
+GLIEDERUNG = json.dumps({"titel": "Ringelblumensalbe", "art": "kosmetik", "schlagworte": ["Salbe", "Ringelblume"],
+                         "module": [{"name": "Fettphase", "zutaten": [3, 4], "schritte": [[5]], "notiz": []}]})
+
+
+@unittest.skipUnless(NODE, "node fehlt")
+class RezeptblockNodeTests(unittest.TestCase):
+    def test_node_tests_pass(self):
+        r = subprocess.run([NODE, "--test", "tests/rezeptblock/lesen.test.mjs"], cwd=ROOT, capture_output=True, text=True, timeout=120)
+        self.assertEqual(r.returncode, 0, r.stdout[-3000:] + r.stderr)
+
+
+class RezeptblockUiTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.server = Server(); cls.server.start()
+        cls.pw = sync_playwright().start()
+        cls.browser = cls.pw.chromium.launch()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.browser.close(); cls.pw.stop(); cls.server.stop()
+
+    def open(self, online=True, anbieter="openrouter", vision=("vision",)):
+        self.antworten, self.status, self.sent, self.outside = [ROH, GLIEDERUNG], 200, [], []
+        self.ctx = self.browser.new_context(viewport={"width": 426, "height": 803}, color_scheme="dark")
+        self.addCleanup(self.ctx.close)
+        self.ctx.add_init_script("""if (!localStorage.getItem('heinz_settings')) { localStorage.setItem('heinz_settings', JSON.stringify({lang: 'de'}));
+            localStorage.setItem('heinz_online', '%s'); localStorage.setItem('heinz_keys', JSON.stringify({openrouter: 'test-key'}));
+            localStorage.setItem('heinz_rezeptblock_einstellungen', JSON.stringify({anbieter: '%s'})); }""" % ("true" if online else "false", anbieter))
+        self.page = self.ctx.new_page()
+        self.errors = []
+        self.page.on("pageerror", lambda e: self.errors.append(str(e)))
+        self.page.on("request", lambda r: None if r.url.startswith((self.server.base, "blob:", "data:", "http://localhost:11434")) else self.outside.append(r.url))
+
+        def router(rt):
+            if rt.request.url.endswith("/models"):
+                return rt.fulfill(status=200, content_type="application/json", body=json.dumps({"data": [
+                    {"id": "test/sieht", "architecture": {"input_modalities": ["text", "image"]}, "pricing": {"prompt": "0.000001", "completion": "0.000002"}},
+                    {"id": "test/blind", "architecture": {"input_modalities": ["text"]}}]}))
+            self.sent.append(json.loads(rt.request.post_data))
+            if self.status != 200:
+                return rt.fulfill(status=self.status, content_type="application/json", body='{"error":{"message":"kaputt"}}')
+            chunks = [{"choices": [{"delta": {"content": self.antworten.pop(0)}, "finish_reason": "stop"}]}, {"choices": [], "usage": {"prompt_tokens": 900, "completion_tokens": 90, "cost": 0.002}}]
+            rt.fulfill(status=200, content_type="text/event-stream", body="".join("data: %s\n\n" % json.dumps(c) for c in chunks) + "data: [DONE]\n\n")
+
+        def ollama(rt):
+            u = rt.request.url
+            body = json.loads(rt.request.post_data) if rt.request.post_data else {}
+            if u.endswith("/api/tags"):
+                out = {"models": [{"name": "vision"}, {"name": "blind"}]}
+            elif u.endswith("/api/show"):
+                out = {"capabilities": ["completion"] + (["vision"] if body.get("model") in vision else [])}
+            elif u.endswith("/api/ps"):
+                out = {"models": []}
+            elif u.endswith("/api/chat"):
+                self.sent.append(body)
+                out = {"message": {"content": self.antworten.pop(0)}, "done": True, "done_reason": "stop"}
+                return rt.fulfill(status=200, content_type="application/x-ndjson", body=json.dumps(out) + "\n")
+            else:
+                out = {}
+            rt.fulfill(status=200, content_type="application/json", body=json.dumps(out))
+        self.page.route("https://openrouter.ai/**", router)
+        self.page.route("**/localhost:11434/**", ollama)
+        self.page.goto(self.server.base + URL)
+        self.page.wait_for_selector("html[data-rezeptblock=ready]", state="attached")
+        self.addCleanup(lambda: self.assertEqual(self.errors, []))
+
+    def fotos(self, n=1):
+        self.page.set_input_files("#ein-galerie", files=[{"name": "z%d.png" % i, "mimeType": "image/png", "buffer": PNG} for i in range(n)])
+        self.page.wait_for_function("document.querySelectorAll('.rb-foto').length === %d" % n)
+
+    def lesen(self, modell="test/sieht"):
+        self.page.wait_for_selector("#modell option[value='%s']" % modell, state="attached")
+        self.page.select_option("#modell", modell)
+        self.page.click("#lesen")
+
+    def notizen(self):
+        return self.page.evaluate("""() => new Promise(ok => { const r = indexedDB.open('heinz_rezeptblock', 1); r.onupgradeneeded = () => r.result.createObjectStore('notizen', {keyPath: 'id'});
+            r.onsuccess = () => { const q = r.result.transaction('notizen').objectStore('notizen').getAll(); q.onsuccess = () => ok(q.result.map(n => ({...n, fotos: n.fotos.map(f => f.blob.size > 0)}))); }; })""")
+
+    def test_read_check_save_and_reopen_with_folder(self):
+        self.open(); self.fotos(2)
+        self.page.wait_for_selector("#modell option[value='test/sieht']", state="attached")
+        self.assertEqual(self.page.locator("#modell option[value='test/blind']").count(), 0)
+        self.page.select_option("#modell", "test/sieht")
+        self.assertIn("Verlässt das Gerät: 2 Foto(s)", self.page.inner_text("#kosten"))
+        self.page.click("#lesen")
+        self.page.wait_for_selector("#v-pruefen:not([hidden])")
+        self.assertEqual(len(self.sent), 2)
+        self.assertEqual(len([p for p in self.sent[0]["messages"][1]["content"] if p["type"] == "image_url"]), 2)
+        self.assertEqual(self.sent[0]["provider"], {"zdr": True})
+        self.assertNotIn("image_url", json.dumps(self.sent[1]))
+        self.assertEqual(self.page.input_value("#titel"), "Ringelblumensalbe")
+        self.assertEqual([self.page.locator(".rb-zutat .rb-menge").nth(i).input_value() for i in range(2)], ["10", "50"])
+        self.assertEqual(self.notizen(), [])   # nichts ohne Speichern
+        self.page.fill("#ordner", "Sonja Rezepte / Salben")
+        self.page.locator(".rb-zutat").first.locator("[title=Entfernen]").click()
+        self.assertEqual(self.page.locator(".rb-zutat").count(), 1)
+        self.page.click("#zurueck")
+        self.assertEqual(self.page.locator(".rb-zutat").count(), 2)
+        self.page.click("#speichern")
+        self.page.wait_for_selector("#v-liste:not([hidden]) .rb-notiz")
+        n = self.notizen()[0]
+        self.assertEqual((n["ordner"], n["rohtext"], n["fotos"]), ("Sonja Rezepte/Salben", ROH, [True, True]))
+        self.page.reload()
+        self.page.wait_for_selector("html[data-rezeptblock=ready]", state="attached")
+        self.assertIn("Sonja Rezepte › Salben (1)", self.page.inner_text("#notizen"))
+        self.page.click(".rb-notiz")
+        self.assertEqual(self.page.input_value(".rb-zutat .rb-name >> nth=0"), "Bienenwachs")
+        self.page.click("#loeschen"); self.assertEqual(len(self.notizen()), 1)
+        self.page.click("#loeschen")
+        self.page.wait_for_selector("#v-liste:not([hidden])")
+        self.assertEqual(self.notizen(), [])
+
+    def test_bad_json_falls_back_to_the_text_and_can_be_sorted_again(self):
+        self.open(); self.fotos(); self.antworten = [ROH, "kein json", GLIEDERUNG]
+        self.lesen()
+        self.page.wait_for_selector("#v-pruefen:not([hidden])")
+        self.assertIn("Gliedern misslungen", self.page.inner_text("#msg"))
+        self.assertIn("10 g Bienenwachs", self.page.input_value(".rb-notizfeld"))
+        self.page.click("#rohbox summary"); self.page.click("#neugliedern")
+        self.page.wait_for_selector(".rb-zutat")
+
+    def test_send_error_keeps_the_photos(self):
+        self.open(); self.fotos(); self.status = 500
+        self.lesen()
+        self.page.wait_for_selector("#msg.err")
+        self.assertEqual(self.page.locator(".rb-foto").count(), 1)
+
+    def test_online_off_sends_nothing(self):
+        self.open(online=False); self.fotos()
+        self.page.wait_for_selector("#hinweis:not([hidden])")
+        self.assertIn("Online erlauben", self.page.inner_text("#hinweis"))
+        self.assertTrue(self.page.is_disabled("#lesen"))
+        self.assertEqual(self.outside, [])
+
+    def test_local_offers_only_models_that_read_images(self):
+        self.open(online=False, anbieter="ollama"); self.fotos()
+        self.page.wait_for_selector("#modell option[value=vision]", state="attached")
+        self.assertEqual(self.page.locator("#modell option[value=blind]").count(), 0)
+        self.lesen("vision")
+        self.page.wait_for_selector("#v-pruefen:not([hidden])")
+        chats = [b for b in self.sent if b.get("messages")]
+        self.assertTrue(chats[0]["messages"][1]["images"])
+        self.assertIn("format", chats[1])
+        self.assertEqual(self.outside, [])
+
+    def test_local_without_vision_model_says_so(self):
+        self.open(online=False, anbieter="ollama", vision=()); self.fotos()
+        self.page.wait_for_function("document.getElementById('hinweis').textContent.includes('kein Modell')")
+
+    def test_hub_shows_the_tile(self):
+        self.open()
+        self.page.goto(self.server.base + "/")
+        self.page.click("[data-area=tools]")
+        self.page.wait_for_selector("[data-tool=rezeptblock]")
+
+
+if __name__ == "__main__":
+    unittest.main()

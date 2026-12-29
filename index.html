@@ -36,6 +36,14 @@ a.row .tile { color: var(--pri); }
 .row .tag { font-size: .68rem; color: var(--sub); border: 1px solid var(--edge); border-radius: 99px; padding: 2px 8px; flex: none; }
 .row.soon { opacity: .55; pointer-events: none; }
 .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px 8px; padding: 18px 0 4px; }
+/* Werkzeuge: mehr als 12 Kacheln -> Seiten nebeneinander, wischen oder Punkte antippen (alle Kacheln bleiben im Dokument) */
+.pager { display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; }
+.pager::-webkit-scrollbar { display: none; }
+.pager .grid { flex: 0 0 100%; align-content: start; scroll-snap-align: start; }
+.dots { display: flex; justify-content: center; }
+.dots button { width: 40px; height: 32px; border: 0; background: none; padding: 0; cursor: pointer; }
+.dots button::before { content: ""; display: block; width: 8px; height: 8px; margin: auto; border-radius: 50%; background: var(--muted); opacity: .5; }
+.dots button.on::before { background: var(--pri); opacity: 1; }
 .app { position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; text-decoration: none; color: var(--txt); font-size: .78rem; text-align: center; }
 .app .ic { width: 68px; height: 68px; border-radius: 20px; background: var(--card); display: flex; align-items: center; justify-content: center; }
 .app .ic .i { width: 30px; height: 30px; }
@@ -109,7 +117,7 @@ import { HeinzProviders } from '/lib/providers.js';
     // Logical structure of the hub (data): which tool id sits in which area and group. Unknown tools land in "Tools".
     var AREAS = [
         { id: 'chat', k: 'aChat', main: ['chat'], list: ['dashboard'], old: ['vitals'] },
-        { id: 'tools', k: 'aTools', grid: ['convert2', 'docheinz', 'wikiheinz', 'buchfrage', 'filter', 'studio', 'avprompt', 'inciheinz', 'picco', 'companion', 'szenenwerkstatt', 'hoerspiel'] },
+        { id: 'tools', k: 'aTools', grid: ['convert2', 'docheinz', 'wikiheinz', 'buchfrage', 'filter', 'rezeptblock', 'studio', 'avprompt', 'inciheinz', 'picco', 'companion', 'szenenwerkstatt', 'hoerspiel'] },
         { id: 'setup', k: 'aSetup', list: ['setup', 'configs', 'models', 'modellkompass', 'companionadmin', 'stimmen', 'sicherung', 'handbuch', 'hilfe'], extra: [
             { id: 'design', entry: '/tools/design/index.html', symbol: 'i-layers', k: 'design', kd: 'designD' },
             { id: 'modes', entry: '/tools/design/modus.html', symbol: 'i-sliders', k: 'modes', kd: 'modesD' }] }
@@ -139,6 +147,22 @@ import { HeinzProviders } from '/lib/providers.js';
     function app(x) {
         var soon = x.status === 'placeholder';
         return '<a class="app' + (soon ? ' soon' : '') + '" href="' + Heinz.esc(x.entry) + '" data-tool="' + x.id + '" title="' + ds(x) + '"><span class="ic" style="color:var(--pri)">' + ico(x) + '</span><span>' + nm(x) + '</span>' + (badge(x) ? '<span class="tag">' + badge(x) + '</span>' : '') + '</a>';
+    }
+    var JE_SEITE = 12, gridSeite = 0;   // 4 Reihen zu 3 passen beim Pixel 9 Pro über den Update-Knopf
+    function seiten(l) {
+        var g = [], i;
+        for (i = 0; i < l.length; i += JE_SEITE) g.push('<div class="grid">' + l.slice(i, i + JE_SEITE).map(app).join('') + '</div>');
+        if (g.length < 2) return g.join('');
+        return '<div class="pager">' + g.join('') + '</div><div class="dots">' + g.map(function (x, n) { return '<button type="button" data-seite="' + n + '" aria-label="' + (n + 1) + ' / ' + g.length + '"></button>'; }).join('') + '</div>';
+    }
+    function punkte() { Array.prototype.forEach.call(document.querySelectorAll('.dots button'), function (b, n) { b.classList.toggle('on', n === gridSeite); }); }
+    function pager() {
+        var p = document.querySelector('.pager'); if (!p) return;
+        var breit = function () { return p.clientWidth + 16; };
+        p.scrollLeft = gridSeite * breit();
+        p.onscroll = function () { gridSeite = Math.round(p.scrollLeft / breit()); punkte(); };
+        Array.prototype.forEach.call(document.querySelectorAll('.dots button'), function (b) { b.onclick = function () { p.scrollTo({ left: +b.getAttribute('data-seite') * breit(), behavior: 'smooth' }); }; });
+        punkte();
     }
     function exName(id) { var x = byId(id); return x ? nm(x) : Heinz.esc(id); }
     function exStamp(p) { return Heinz.esc(t('exFrom', { g: t(p.geraet === 'tablet' ? 'gTablet' : 'gHandy'), d: String(p.datum).slice(0, 16).replace('T', ' ') })); }
@@ -204,12 +228,13 @@ import { HeinzProviders } from '/lib/providers.js';
             }
             if (A.id === 'setup') h += tpBlock() + exBlock();
             if (A.list) h += '<div class="sec">' + pick(A.list).map(row).join('') + '</div>';
-            if (A.grid) h += '<div class="grid">' + pick(A.grid).map(app).join('') + '</div>';
+            if (A.grid) h += seiten(pick(A.grid));
             if (A.extra) h += '<div class="sec"><div class="caps">' + t('gDev') + '</div>' + A.extra.map(function (x) {
                 return '<a class="row" href="' + x.entry + '" data-tool="' + x.id + '"><span class="tile">' + ico(x) + '</span><span class="tx"><b>' + t(x.k) + '</b><small>' + t(x.kd) + '</small></span><svg class="i sm go"><use href="/lib/icons.svg#i-chev-r"/></svg></a>'; }).join('') + '</div>';
             if (A.old) { var o = pick(A.old); if (o.length) h += '<div class="sec"><div class="caps">' + t('gOld') + '</div>' + o.map(row).join('') + '</div>'; }
         }
         document.getElementById('main').innerHTML = h;
+        pager();
         var st = '';
         st += '<span class="' + (ollama && ollama.up ? 'up' : '') + '"><i></i>Ollama ' + (ollama ? (ollama.up ? t('up') + ' · ' + t('models', { n: ollama.models.length }) : t('down')) : '…') + '</span>';
         st += '<span class="' + (litert && litert.up ? 'up' : '') + '"><i></i>LiteRT-LM ' + (litert ? (litert.up ? t('up') : t('down')) : '…') + '</span>';

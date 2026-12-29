@@ -20,6 +20,9 @@ Ein **einfacher, schneller Assistent**, der **handschriftliche Notizzettel per F
 10. **Oberfläche:** mobile-first (Pixel 9 Pro rund 426 × 803 px), EN und DE, Designregeln `docs/DESIGN.md`. Hauptansicht: **Liste der Notizen** (Suche oben, Filter, großer Knopf „Zettel fotografieren“). Ablauf **Foto, Einlesen, Prüfen, Speichern** in wenigen Schritten, kein Assistent mit vielen Seiten. Destruktive Aktionen (Löschen) zurücknehmbar oder mit Bestätigung. Export einer Notiz als Markdown und Foto-Anzeige im Vollbild.
 11. **Name:** „Rezeptblock“ (Entwickler), Ordner `tools/rezeptblock/`, Werkzeug-Id `rezeptblock`. Hub-Eintrag nur nach Rückfrage.
 
+12. **Ordner (Entwickler 29.12.2026):** Notizen liegen in einer Ordnerstruktur (z. B. „Sonja Rezepte“, Unterordner mit „/“). Schritt 1: Feld je Notiz und gruppierte Liste (gebaut); Schritt 2: Ordner umbenennen und Notizen verschieben.
+13. **Gliederung über Zeilennummern (29.12.2026, Entwickler einverstanden):** zwei Aufrufe (abschreiben, dann zuordnen); das Schema aus Beschluss 3 beschreibt die gespeicherte Form.
+
 ## Schritte (nach jedem Schritt Zwischenstand an den Entwickler)
 ### Schritt 0: Prüfen und vorlegen
 - Was liefert INCIheinz bei „Rezept aus Foto“ heute (Aufbau, Prompt, JSON, Fehlerfälle) und was davon ist ohne Umbau wiederverwendbar? **Zuschnitt vorlegen, bevor gebaut wird.**

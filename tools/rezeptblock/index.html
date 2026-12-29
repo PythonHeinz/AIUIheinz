@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
+<meta name="theme-color" content="#121212">
+<link rel="manifest" href="/manifest.webmanifest">
+<title>AIUIheinz · Rezeptblock</title>
+<link rel="stylesheet" href="../../lib/core.css">
+<link rel="stylesheet" href="rezeptblock.css">
+<script src="../../lib/core.js"></script>
+</head>
+<body>
+<div id="app-header"></div>
+<main class="page rb">
+    <div class="notice" id="msg" role="status" hidden></div>
+
+    <section id="v-liste">
+        <button type="button" class="pill acc rb-gross" id="foto"><svg class="i"><use href="../../lib/icons.svg#i-camera"/></svg><span data-i="foto"></span></button>
+        <button type="button" class="pill rb-gross" id="galerie"><svg class="i"><use href="../../lib/icons.svg#i-image"/></svg><span data-i="galerie"></span></button>
+        <div id="notizen"></div>
+    </section>
+
+    <section id="v-neu" hidden>
+        <div class="panel">
+            <h3 data-i="hFotos"></h3>
+            <div id="fotos"></div>
+            <div class="rb-row">
+                <button type="button" class="pill" id="mehrfoto"><svg class="i sm"><use href="../../lib/icons.svg#i-camera"/></svg><span data-i="weiteresFoto"></span></button>
+                <button type="button" class="pill" id="mehrgalerie"><svg class="i sm"><use href="../../lib/icons.svg#i-image"/></svg><span data-i="galerie"></span></button>
+            </div>
+        </div>
+        <div class="panel">
+            <h3 data-i="hModell"></h3>
+            <label class="fld"><span data-i="leser"></span><select id="anbieter" class="sel"></select></label>
+            <label class="fld"><span data-i="modell"></span><select id="modell" class="sel"></select></label>
+            <details>
+                <summary data-i="regler"></summary>
+                <label class="fld"><span data-i="anbieter2"></span><select id="anbieter2" class="sel"></select></label>
+                <label class="fld" id="m2feld"><span data-i="modell2"></span><select id="modell2" class="sel"></select></label>
+                <label class="fld"><span data-i="temp"></span><input id="temp" class="inp" type="number" min="0" max="2" step="0.1" inputmode="decimal"></label>
+                <label class="fld"><span data-i="kante"></span><input id="kante" class="inp" type="number" min="600" max="2400" step="100" inputmode="numeric"></label>
+            </details>
+            <label class="chkrow" id="zdrzeile" hidden><input type="checkbox" id="zdr" checked><span data-i="zdr"></span></label>
+            <div class="notice warn" id="hinweis" hidden></div>
+            <div class="rb-kosten" id="kosten"></div>
+        </div>
+        <button type="button" class="pill acc rb-gross" id="lesen"><span data-i="lesen"></span></button>
+        <button type="button" class="pill rb-gross" id="stopp" hidden><svg class="i sm"><use href="../../lib/icons.svg#i-stop"/></svg><span data-i="stopp"></span></button>
+        <button type="button" class="pill rb-gross" id="abbrechen"><span data-i="verwerfen"></span></button>
+    </section>
+
+    <section id="v-pruefen" hidden>
+        <div class="panel">
+            <div class="rb-bilder" id="bilder"></div>
+            <details id="rohbox">
+                <summary data-i="roh"></summary>
+                <textarea id="roh" class="rb-ta" rows="8"></textarea>
+                <button type="button" class="pill" id="neugliedern"><svg class="i sm"><use href="../../lib/icons.svg#i-refresh"/></svg><span data-i="neugliedern"></span></button>
+            </details>
+            <div class="help" id="danach"></div>
+        </div>
+        <div class="panel">
+            <label class="fld"><span data-i="titel"></span><input id="titel" class="inp" type="text"></label>
+            <label class="fld"><span data-i="ordner"></span><input id="ordner" class="inp" type="text" list="ordnerliste" autocomplete="off"></label>
+            <datalist id="ordnerliste"></datalist>
+            <label class="fld"><span data-i="art"></span><select id="art" class="sel"></select></label>
+            <label class="fld"><span data-i="worte"></span><input id="worte" class="inp" type="text"></label>
+        </div>
+        <div id="module"></div>
+        <div class="rb-row">
+            <button type="button" class="pill" id="neumodul"><svg class="i sm"><use href="../../lib/icons.svg#i-plus"/></svg><span data-i="modul"></span></button>
+            <button type="button" class="pill" id="zurueck" disabled><span data-i="rueck"></span></button>
+        </div>
+        <button type="button" class="pill acc rb-gross" id="speichern"><svg class="i sm"><use href="../../lib/icons.svg#i-save"/></svg><span data-i="speichern"></span></button>
+        <button type="button" class="pill rb-gross" id="verwerfen"><span id="verwerftext"></span></button>
+        <button type="button" class="pill danger rb-gross" id="loeschen" hidden><svg class="i sm"><use href="../../lib/icons.svg#i-trash"/></svg><span data-i="loeschen"></span></button>
+    </section>
+
+    <input type="file" id="ein-kamera" class="sr-only" accept="image/*" capture="environment">
+    <input type="file" id="ein-galerie" class="sr-only" accept="image/*" multiple>
+</main>
+<div class="rb-voll" id="voll" hidden><img id="vollbild" alt=""></div>
+<script type="module" src="ui/main.js"></script>
+</body>
+</html>

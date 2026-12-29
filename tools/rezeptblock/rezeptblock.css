@@ -1,0 +1,25 @@
+.rb section[hidden], .rb [hidden] { display: none; }
+.rb-gross { width: 100%; min-height: 52px; margin: 0 0 10px; }
+.rb-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+.rb-foto { display: flex; gap: 8px; align-items: center; margin: 8px 0; }
+.rb-foto img { width: 76px; height: 76px; object-fit: cover; border-radius: 10px; border: 1px solid var(--ol); }
+.rb-foto span { flex: 1; }
+.rb-bilder { display: flex; gap: 8px; overflow-x: auto; }
+.rb-bilder img { max-height: 34vh; max-width: 100%; border-radius: 10px; border: 1px solid var(--ol); }
+.rb-ta { width: 100%; box-sizing: border-box; margin: 8px 0; border-radius: 12px; border: 1px solid var(--ol); background: var(--card); color: var(--txt); padding: 10px; font: inherit; font-size: .9rem; resize: vertical; }
+.rb-kosten { margin-top: 10px; white-space: pre-line; }
+.rb-kopf { display: flex; gap: 6px; align-items: center; }
+.rb-kopf .inp, .rb-zeile .inp, .rb-zeile .rb-ta { margin: 0; }
+.rb-zeile { display: flex; gap: 4px; align-items: center; margin: 6px 0; }
+.rb-zeile .inp { height: 38px; min-width: 0; padding: 0 8px; border-radius: 10px; }
+.rb-zeile .rb-menge { flex: 0 0 56px; }
+.rb-zeile .rb-einheit { flex: 0 0 48px; }
+.rb-zeile .rb-ta { flex: 1; min-width: 0; }
+.rb-mini { flex: 0 0 30px; height: 34px; border-radius: 8px; border: 1px solid var(--ol); background: var(--card); color: var(--txt); cursor: pointer; padding: 0; }
+.rb-mini:disabled { opacity: .35; }
+.rb-ordner > summary { padding: 12px 0; font-weight: 600; color: var(--txt); cursor: pointer; }
+.rb-notiz { display: block; width: 100%; text-align: left; margin: 0 0 8px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--ol); background: var(--card); color: var(--txt); font: inherit; cursor: pointer; }
+.rb-notiz small { display: block; color: var(--sub); margin-top: 2px; }
+.rb-voll { position: fixed; inset: 0; z-index: 500; background: #000; overflow: auto; display: flex; }
+.rb-voll[hidden] { display: none; }
+.rb-voll img { margin: auto; max-width: 100%; }

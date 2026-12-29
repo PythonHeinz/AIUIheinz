@@ -282,3 +282,8 @@ Erkenntnisse aus Handytests mit FLUX Klein und MOSS (WaveSpeed), eingebaut in `r
 - `.pill` überschreibt `[hidden]`; die Seite setzt `.bf [hidden]`.
 - Ein neues Werkzeug im Hub: auch die Listen in `test_pages.py` (`test_hub_areas_switch_and_persist`) und `test_server.py` (`test_tools_listing`) ergänzen.
 - Fundstellen: Stücke von rund 1200 Zeichen, Wörter auf 6 Zeichen gekürzt (grobe Beugung), Index nur im Speicher. IndexedDB `buchfrage` Version 2: `auszug` hält den gelesenen Text der docHeinz-Bücher (neu gelesen, wenn Name, Größe oder OCR-Länge abweichen), `stellen` die gesendeten Stücke je Frage (nicht in der Sicherung).
+
+## Rezeptblock (`tools/rezeptblock/`, 29.12.2026)
+- Fotos: `verkleinern()` aus `lib/shared/bild.js` (längste Seite Vorgabe 1600 px, JPEG 0,85, ohne EXIF), als Blob in IndexedDB `heinz_rezeptblock`/`notizen`. Nicht in Sicherungen.
+- Das Gliederungsmodell liefert nur Zeilennummern; Text kommt immer aus `rohtext`. Zutaten werden nur zerschnitten (`zutat()`), nie umgeschrieben. Nicht zugeordnete Zeilen landen in „Nicht zugeordnet“.
+- Lokale Anbieter: nur Modelle mit `vision() === 'yes'` werden fürs Lesen angeboten; Laufzeit über `runtime`/`prepare`.

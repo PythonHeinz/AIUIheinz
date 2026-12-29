@@ -868,3 +868,12 @@ Vorbereitung: `git pull`, `bash start.sh`.
 
 1. `git pull`, `bash start.sh`, Hörspiel › Takes › Stift: die Gruppe „Mit deiner Stimme geprüft“ ist offen.
 2. Mitten in einen Take „Pause 2 s“ setzen, speichern: der Take ist geteilt, dazwischen „Pause 2 s“. Beide Teile erzeugen, MP3 exportieren: ist die Stille zu hören?
+
+## RB1 – Rezeptblock: erster Zettel (AIUIheinz-Rezeptblock, 29.12.2026, nur simuliert getestet)
+
+1. `git pull`, `bash start.sh`, Hub › Werkzeuge: Rezeptblock ist da; „Hörspiel“ liegt auf Seite 2 (wischen und Punkte antippen).
+2. „Zettel fotografieren“: öffnet die Kamera, das Foto steht richtig herum?
+3. Cloud-Modell wählen (Online an): denselben Zettel mit zwei bis drei Modellen lesen. Je Modell notieren: Lesefehler (vor allem Zahlen), Dauer, Kosten.
+4. Lokal: `gemma4-e2b` (LiteRT-LM, `litert-lm serve --cors-origin http://localhost:3000`) und, falls angeboten, `gemma4:e2b` in Ollama: liest es deine Handschrift?
+5. Zwei Fotos zu einer Notiz, Ordner „Sonja Rezepte“, speichern, App neu laden: Notiz und Fotos noch da?
+6. „Online erlauben“ aus mit Cloud-Modell: Einlesen ist gesperrt.

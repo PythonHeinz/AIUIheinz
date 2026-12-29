@@ -75,6 +75,11 @@
    "id": "hoerspiel",
    "de": "Hörspiel",
    "en": "Radio play"
+  },
+  {
+   "id": "rezeptblock",
+   "de": "Rezeptblock",
+   "en": "Recipe pad"
   }
  ],
  "chapters": [
@@ -781,6 +786,17 @@
    "status": "beta",
    "stand": "2026-12-29 (Version 1.1)",
    "pfad": "Hub › Werkzeuge › Hörspiel"
+  },
+  {
+   "id": "C55",
+   "werkzeug": "rezeptblock",
+   "file": "C55-rezeptblock-zettel-einlesen.md",
+   "typ": "aufgabe",
+   "titel_de": "Rezeptblock: handschriftliche Zettel fotografieren und ablegen",
+   "titel_en": "Recipe pad: photograph handwritten notes and keep them",
+   "status": "beta",
+   "stand": "2026-12-29 (Version 1.1)",
+   "pfad": "Hub › Werkzeuge › Rezeptblock"
   }
  ]
 }
