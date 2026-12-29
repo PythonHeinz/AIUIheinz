@@ -3184,3 +3184,6 @@ Befund am Handy: Chips fehlten (z. B. Räuspern). Jetzt die Liste aus der Fish-D
 - Handy-Befund: Im Regieblatt („Beide / Reiner / Renate“) leuchteten die nicht gewählten Knöpfe, der gewählte wirkte dunkler.
 - Ursache: Der gewählte Knopf nahm die Figurenfarbe (bei Figuren ohne Gruppe Grau) für Rahmen, Schrift und Schein; die ungewählten blieben in heller Standardschrift. `szenenwerkstatt.css`: ungewählt jetzt gedämpft (`--muted`), gewählt in der Akzentfarbe `--pri` mit leichter Tönung, fetter Schrift und Schein, unabhängig von der Figurenfarbe. Nur Aussehen, kein Code.
 - Nur am Bild geprüft, nicht am Gerät.
+
+### 29.12.2026 – Neuer Strang AIUIheinz-Figuren (Szenenwerkstatt)
+- Wunsch des Entwicklers: eigener Strang für die Entwicklung der Figuren. Angelegt: `docs/agent/AUFTRAG_Figuren.md` (Ziel, Ablageregel „echte Figuren nie im Repo“, Prompt-Mechanik von Feldern und Wissen, Inhaltsregeln, Dosierung von Dauerthemen, Ablauf mit Einspielen und Probeszene, offene Punkte) und Zeile im Register in `STAND.md`. Kein Code geändert.
