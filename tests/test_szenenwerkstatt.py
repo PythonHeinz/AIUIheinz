@@ -695,12 +695,13 @@ class SzenenwerkstattTests(unittest.TestCase):
                              'Narziss, wir haben kein Bier. Er lacht.', '*Narziss nickt.* Wasser gibt es.', '*Narziss tritt ein.*', 'Ich bin Narziss. Willkommen.'])
         self.pg.evaluate("""async () => { const M = await import('/tools/szenenwerkstatt/mod/daten.js');
             await M.aendern((d) => { d.figuren.push(M.neueFigur('Reiner'), M.neueFigur('Renate')); const s = M.neueSzene(d.figuren[0].id, d.figuren[1].id); s.id = 'z1';
-                s.beitraege.push({ wer: 'a', text: '*Reiner legt die Gabel hin.* Gegen uns? Der hat keine Ahnung.' }, { wer: 'b', text: 'Nein, wirklich nicht.' }); d.szenen.push(s); }); }""")
+                s.beitraege.push({ wer: 'a', text: '*Reiner legt die Gabel hin.* Gegen uns? Der hat keine Ahnung.' }, { wer: 'b', text: 'Nein, wirklich nicht.' }, { wer: 'a', text: 'Reiner schiebt die Tür auf. Das ist doch kein Vergleich.' }); d.szenen.push(s); }); }""")
         self.pg.evaluate("location.hash = 'dialog/z1'"); self.pg.wait_for_selector('.sz-zug .sz-tat')
         self.assertEqual(self.pg.inner_text('.sz-zug.a .sz-tat').strip(), 'Reiner legt die Gabel hin.')
         self.assertEqual(self.pg.inner_text('.sz-zug.a .sz-rede').strip(), '„Gegen uns? Der hat keine Ahnung.“')
         self.assertEqual(self.pg.inner_text('.sz-zug.b .sz-rede').strip(), '„Nein, wirklich nicht.“')
         self.assertEqual(self.pg.evaluate("getComputedStyle(document.querySelector('.sz-zug.a .sz-tat')).display"), 'block')
+        self.assertEqual(self.pg.inner_text('[data-zug="2"] .sz-tat').strip(), 'Reiner schiebt die Tür auf.')      # ältere Beiträge ohne Sternchen werden beim Anzeigen erkannt
 
     def test_one_answer_lets_only_the_addressed_one_speak(self):
         anfragen = []; self._strom(['Ja.', 'Nein.'], anfragen)

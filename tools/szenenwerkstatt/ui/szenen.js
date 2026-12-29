@@ -257,11 +257,11 @@ export function vorbereiten(d, s) {
 }
 
 /* Handlung kursiv und gedämpft in eigener Zeile, Rede darunter in Anführungszeichen (nur Anzeige, der gespeicherte Text bleibt unverändert) */
-const inhaltHtml = (text) => D.teile(text).map((x) => (x.tat ? '<i class="sz-tat">' + esc(x.text) + '</i>' : '<span class="sz-rede">' + (/^["„“»]/.test(x.text) ? esc(x.text) : '„' + esc(x.text) + '“') + '</span>')).join('');
+const inhaltHtml = (text, name) => D.teile(D.handlungMarkieren(text, name)).map((x) => (x.tat ? '<i class="sz-tat">' + esc(x.text) + '</i>' : '<span class="sz-rede">' + (/^["„“»]/.test(x.text) ? esc(x.text) : '„' + esc(x.text) + '“') + '</span>')).join('');
 function beitrag(d, s, b, i) {
     const werkzeug = i === offen && !lauf ? '<div class="sz-tun"><button class="pill sz-klein" type="button" data-b="text">' + t('bearbeiten') + '</button>' + (b.wer !== 'regie' || b.von ? '<button class="pill sz-klein" type="button" data-b="neu">' + t('neuErzeugen') + '</button>' : '') + (b.wer !== 'regie' ? '<button class="pill sz-klein" type="button" data-b="kopie">' + t('kopieren') + '</button>' : '') + '<button class="pill danger sz-klein" type="button" data-b="weg">' + t('weg') + '</button></div>' : '';
     if (b.wer === 'regie') return '<div class="sz-zug regie" data-zug="' + i + '"><small>' + (b.von ? t('erzaehlerZug') : b.an ? t('nurAn', { n: esc(D.nameVon(d, s, b.an)) }) : t('regie')) + '</small><div>' + esc(b.text) + '</div>' + werkzeug + '</div>';
-    return '<div class="sz-zug ' + b.wer + '" data-zug="' + i + '" style="--mc:' + M.farbe(d, s[b.wer]) + '"><small>' + esc(D.nameVon(d, s, b.wer)) + '</small><div>' + inhaltHtml(b.text) + '</div>' + werkzeug + '</div>';
+    return '<div class="sz-zug ' + b.wer + '" data-zug="' + i + '" style="--mc:' + M.farbe(d, s[b.wer]) + '"><small>' + esc(D.nameVon(d, s, b.wer)) + '</small><div>' + inhaltHtml(b.text, D.nameVon(d, s, b.wer)) + '</div>' + werkzeug + '</div>';
 }
 /* wer bei „Weiter“ anfängt; ein noch nicht eingeworfener Entwurf zählt schon mit */
 function erste(d, s) {
@@ -275,7 +275,7 @@ export function dialog(d, s) {
     const runden = d.einstellungen.runden, begonnen = s.beitraege.some((b) => b.wer !== 'regie');
     return wegzeile(d, s) + '<small class="help">' + esc([s.ort, s.zeit].filter(Boolean).join(' · ')) + '</small><div id="sz-verlauf">' + s.beitraege.map((b, i) => beitrag(d, s, b, i)).join('') +
         (laeuft && lauf.seite === 'r' ? '<div class="sz-zug regie laeuft"><small>' + t('erzaehlerZug') + '</small><div id="sz-strom">' + (lauf.text ? esc(lauf.text) : t('schreibt')) + '</div></div>' : '') +
-        (laeuft && lauf.seite !== 'e' && lauf.seite !== 'r' ? '<div class="sz-zug ' + lauf.seite + ' laeuft" style="--mc:' + M.farbe(d, s[lauf.seite]) + '"><small>' + esc(D.nameVon(d, s, lauf.seite)) + '</small><div id="sz-strom">' + (lauf.text ? inhaltHtml(lauf.text) : t('schreibt')) + '</div></div>' : '') +
+        (laeuft && lauf.seite !== 'e' && lauf.seite !== 'r' ? '<div class="sz-zug ' + lauf.seite + ' laeuft" style="--mc:' + M.farbe(d, s[lauf.seite]) + '"><small>' + esc(D.nameVon(d, s, lauf.seite)) + '</small><div id="sz-strom">' + (lauf.text ? inhaltHtml(lauf.text, D.nameVon(d, s, lauf.seite)) : t('schreibt')) + '</div></div>' : '') +
         '</div>' + '' +
         (laeuft && lauf.seite === 'e' ? '<p class="help">' + t('erzaehlerSchreibt') + '</p>' : folgenHtml(d, s)) +
         (bereit && !laeuft && ['a', 'b'].every((x) => s.beitraege.some((b) => b.wer === x)) ? (s.folgen ? '' : '<button class="pill sz-plus" type="button" id="sz-ende">' + t('szeneEnde') + '</button>') : '') +
@@ -431,7 +431,7 @@ async function erzeugen(mein, id, seite, index) {
     const zeigen = (x) => {
         mein.text = x;
         const el = $('sz-strom');
-        if (el && lauf === mein) { const amEnde = window.innerHeight + window.scrollY >= document.body.scrollHeight - 80; el.innerHTML = inhaltHtml(x); if (amEnde) window.scrollTo(0, document.body.scrollHeight); }
+        if (el && lauf === mein) { const amEnde = window.innerHeight + window.scrollY >= document.body.scrollHeight - 80; el.innerHTML = inhaltHtml(x, D.nameVon(d, s, seite)); if (amEnde) window.scrollTo(0, document.body.scrollHeight); }
     };
     const text = await anfragen(d, s, s[seite], messages, zeigen, mein.ab.signal);
     if (lauf !== mein) return false;
