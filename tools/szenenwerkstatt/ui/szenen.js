@@ -256,7 +256,8 @@ export function vorbereiten(d, s) {
         '<div class="sz-startleiste">' + (s.a === s.b ? '<p class="help">' + t('gleich') + '</p>' : '<a class="pill acc sz-glow sz-voll" href="#dialog/' + esc(s.id) + '">' + t('dialogAuf') + '</a>') + '</div>';
 }
 
-const inhaltHtml = (text) => D.teile(text).map((x) => (x.tat ? '<i>' + esc(x.text) + '</i>' : '<span>' + esc(x.text) + '</span>')).join(' ');
+/* Handlung kursiv und gedämpft in eigener Zeile, Rede darunter in Anführungszeichen (nur Anzeige, der gespeicherte Text bleibt unverändert) */
+const inhaltHtml = (text) => D.teile(text).map((x) => (x.tat ? '<i class="sz-tat">' + esc(x.text) + '</i>' : '<span class="sz-rede">' + (/^["„“»]/.test(x.text) ? esc(x.text) : '„' + esc(x.text) + '“') + '</span>')).join('');
 function beitrag(d, s, b, i) {
     const werkzeug = i === offen && !lauf ? '<div class="sz-tun"><button class="pill sz-klein" type="button" data-b="text">' + t('bearbeiten') + '</button>' + (b.wer !== 'regie' || b.von ? '<button class="pill sz-klein" type="button" data-b="neu">' + t('neuErzeugen') + '</button>' : '') + (b.wer !== 'regie' ? '<button class="pill sz-klein" type="button" data-b="kopie">' + t('kopieren') + '</button>' : '') + '<button class="pill danger sz-klein" type="button" data-b="weg">' + t('weg') + '</button></div>' : '';
     if (b.wer === 'regie') return '<div class="sz-zug regie" data-zug="' + i + '"><small>' + (b.von ? t('erzaehlerZug') : b.an ? t('nurAn', { n: esc(D.nameVon(d, s, b.an)) }) : t('regie')) + '</small><div>' + esc(b.text) + '</div>' + werkzeug + '</div>';

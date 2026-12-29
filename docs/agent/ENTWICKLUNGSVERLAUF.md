@@ -3187,3 +3187,9 @@ Befund am Handy: Chips fehlten (z. B. Räuspern). Jetzt die Liste aus der Fish-D
 
 ### 29.12.2026 – Neuer Strang AIUIheinz-Figuren (Szenenwerkstatt)
 - Wunsch des Entwicklers: eigener Strang für die Entwicklung der Figuren. Angelegt: `docs/agent/AUFTRAG_Figuren.md` (Ziel, Ablageregel „echte Figuren nie im Repo“, Prompt-Mechanik von Feldern und Wissen, Inhaltsregeln, Dosierung von Dauerthemen, Ablauf mit Einspielen und Probeszene, offene Punkte) und Zeile im Register in `STAND.md`. Kein Code geändert.
+
+### 29.12.2026 – Szenenwerkstatt: Handlung und Rede getrennt dargestellt (Strang AIUIheinz-Szenenwerkstatt)
+- Handy-Befund: Handlung und wörtliche Rede im Dialog liefen ineinander; bei einem Modell fehlten die Sternchen ganz („Narziss führt den Blick … Wir haben kein Bier …“), dann galt alles als Rede.
+- Darstellung (`ui/szenen.js` `inhaltHtml`, CSS): Handlung kursiv und gedämpft in eigener Zeile, Rede darunter in „Anführungszeichen“ (nur Anzeige; gespeicherter Text, Skript und Export unverändert).
+- Erkennung (`mod/prompt.js` `handlungMarkieren`, aufgerufen aus `saeubern`): Fehlen die Sternchen ganz und beginnt der Beitrag mit einem Satz „<Name> <Kleinbuchstabe …>.“, wird dieser erste Satz als Handlung markiert. Gilt nur für neu erzeugte Beiträge, ältere bleiben, wie sie sind. Handlungen mitten im Text ohne Sternchen werden nicht erkannt.
+- Test `test_action_and_speech_are_set_apart_and_unmarked_action_is_found`; `tests.test_szenenwerkstatt`: 49 OK. Nur simuliert, am Gerät nicht geprüft.

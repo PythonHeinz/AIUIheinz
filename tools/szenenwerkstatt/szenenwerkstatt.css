@@ -611,3 +611,7 @@ body > header, #hdr > header, header { background: var(--bg) !important; }
 /* Figurenwahl im Stück: wer schon dabei ist, lässt sich hier direkt herausnehmen */
 .sz-mein.sz-drin { border-color: color-mix(in srgb, var(--mc, var(--pri)) 45%, transparent); }
 .sz-rausk { font-style: normal; font-size: .8rem; color: var(--sub); border: 1px solid var(--ol); border-radius: 99px; padding: 4px 12px; flex: none; }
+
+.sz-zug .sz-tat { display: block; color: var(--sub); font-style: italic; margin: 0 0 6px; }
+.sz-zug .sz-rede { display: block; }
+.sz-zug .sz-rede + .sz-tat { margin-top: 8px; }

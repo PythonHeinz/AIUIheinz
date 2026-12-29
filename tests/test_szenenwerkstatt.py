@@ -683,6 +683,25 @@ class SzenenwerkstattTests(unittest.TestCase):
         chips = [self.pg.inner_text('[data-figblatt="%s"] b' % x).strip() for x in 'ab']
         self.assertEqual((s['a'], s['b'], st['besetzung'], chips), ('', '', [], ['Choose character', 'Choose character']))
 
+    def test_action_and_speech_are_set_apart_and_unmarked_action_is_found(self):
+        self.auf()
+        r = self.pg.evaluate("""async () => { const P = await import('/tools/szenenwerkstatt/mod/prompt.js'); return [
+            P.saeubern('Narziss führt den Blick langsam entlang der gotischen Bögen. Wir haben kein Bier, nur Wasser.', 'Narziss'),
+            P.saeubern('Narziss, wir haben kein Bier. Er lacht.', 'Narziss'),
+            P.saeubern('*Narziss nickt.* Wasser gibt es.', 'Narziss'),
+            P.saeubern('Narziss tritt ein.', 'Narziss'),
+            P.saeubern('Ich bin Narziss. Willkommen.', 'Narziss')]; }""")
+        self.assertEqual(r, ['*Narziss führt den Blick langsam entlang der gotischen Bögen.* Wir haben kein Bier, nur Wasser.',
+                             'Narziss, wir haben kein Bier. Er lacht.', '*Narziss nickt.* Wasser gibt es.', '*Narziss tritt ein.*', 'Ich bin Narziss. Willkommen.'])
+        self.pg.evaluate("""async () => { const M = await import('/tools/szenenwerkstatt/mod/daten.js');
+            await M.aendern((d) => { d.figuren.push(M.neueFigur('Reiner'), M.neueFigur('Renate')); const s = M.neueSzene(d.figuren[0].id, d.figuren[1].id); s.id = 'z1';
+                s.beitraege.push({ wer: 'a', text: '*Reiner legt die Gabel hin.* Gegen uns? Der hat keine Ahnung.' }, { wer: 'b', text: 'Nein, wirklich nicht.' }); d.szenen.push(s); }); }""")
+        self.pg.evaluate("location.hash = 'dialog/z1'"); self.pg.wait_for_selector('.sz-zug .sz-tat')
+        self.assertEqual(self.pg.inner_text('.sz-zug.a .sz-tat').strip(), 'Reiner legt die Gabel hin.')
+        self.assertEqual(self.pg.inner_text('.sz-zug.a .sz-rede').strip(), '„Gegen uns? Der hat keine Ahnung.“')
+        self.assertEqual(self.pg.inner_text('.sz-zug.b .sz-rede').strip(), '„Nein, wirklich nicht.“')
+        self.assertEqual(self.pg.evaluate("getComputedStyle(document.querySelector('.sz-zug.a .sz-tat')).display"), 'block')
+
     def test_one_answer_lets_only_the_addressed_one_speak(self):
         anfragen = []; self._strom(['Ja.', 'Nein.'], anfragen)
         self.auf()

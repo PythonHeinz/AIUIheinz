@@ -99,7 +99,16 @@ export function saeubern(text, name) {
     const vorne = [name + ':', '**' + name + ':**', '**' + name + '**:'].find((v) => s.toLowerCase().startsWith(v.toLowerCase()));
     if (vorne) s = s.slice(vorne.length).trim();
     if (/^["„“].*["“”]$/s.test(s) && !/["„“”]/.test(s.slice(1, -1))) s = s.slice(1, -1).trim();
-    return s;
+    return handlungMarkieren(s, name);
+}
+
+/* Fehlen die Sternchen ganz, aber der Beitrag beginnt mit einem Satz in der dritten Person mit dem eigenen Namen („Narziss führt den Blick …“),
+   gilt dieser erste Satz als Handlung und bekommt sie nachträglich. Alles andere bleibt unverändert. */
+export function handlungMarkieren(text, name) {
+    const s = String(text), vorname = String(name || '').trim().split(/\s+/)[0];
+    if (!vorname || s.includes('*')) return s;
+    const m = s.match(new RegExp('^(' + vorname.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ' \\p{Ll}[^.!?]*\\.)(\\s+\\S[\\s\\S]*)?$', 'u'));
+    return m ? '*' + m[1] + '*' + (m[2] || '') : s;
 }
 
 /* Beitrag in Stücke teilen: {tat: true|false, text} */
