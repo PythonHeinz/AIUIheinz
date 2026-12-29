@@ -3,7 +3,7 @@ id: C55
 typ: aufgabe
 titel_de: Rezeptblock: handschriftliche Zettel fotografieren und ablegen
 titel_en: Recipe pad: photograph handwritten notes and keep them
-stand: 2026-12-29 (Version 1.1)
+stand: 2026-12-29 (Version 1.2)
 status: beta
 pfad: Hub › Werkzeuge › Rezeptblock
 voraussetzungen: []
@@ -22,20 +22,19 @@ Für Naturkosmetik- und Kochrezepte auf Papier, als Zettel oder gedruckte Buch- 
 
 ## Voraussetzungen
 
-- Ein Modell, das Bilder liest: ein Cloud-Modell („Online erlauben“ und Schlüssel im Dashboard) oder ein Modell auf dem Gerät mit Bildverständnis.
+- Ein Modell, das Bilder liest: ein Cloud-Modell („Online erlauben“ und ein Schlüssel; den Gemini-Schlüssel trägst du im Rezeptblock unter Einstellungen ein) oder ein Modell auf dem Gerät mit Bildverständnis.
 
 ## Schritte
 
-1. Öffne `Hub › Werkzeuge › Rezeptblock` und tippe auf „Zettel fotografieren“ oder „Aus der Galerie“.
-2. Gehören mehrere Fotos zu einer Notiz, füge sie mit „Weiteres Foto“ an. Mit den Pfeilen änderst du die Reihenfolge, mit × entfernst du eines.
-3. Wähle Anbieter und Modell. Unter den Feldern steht, was das Gerät verlässt und was es etwa kostet. Unter „Regler“ kannst du fürs Gliedern ein anderes Modell, die Temperatur und die Bildgröße einstellen.
-4. Tippe auf „Einlesen“. Erst schreibt das Modell die Seite ab, dann wird er in Module gegliedert.
-5. Vergleiche mit dem Foto, besonders Zahlen und „?“ (unleserlich). Foto antippen zeigt es groß. Alle Felder sind änderbar; Zeilen und Module lassen sich verschieben, entfernen und zusammenführen, „Rückgängig“ nimmt das zurück.
-6. Stimmt der gelesene Text nicht, öffne „Gelesener Text“, verbessere ihn und tippe auf „Aus diesem Text neu gliedern“.
-Fehlt ein Teil der Seite, tippe auf „Fotos neu einlesen“ und wähle ein anderes Modell, oder fotografiere die Seite in zwei Teilen. „Speichern“ ersetzt dann die alte Fassung.
-
-7. Trage bei Bedarf einen Ordner ein, zum Beispiel „Sonja Rezepte“ oder mit Unterordner „Sonja Rezepte/Seifen“.
-8. Tippe auf „Speichern“. Erst dann steht die Notiz in der Liste. Verlässt du die Seite vorher, hält das Gerät sie als eine ungespeicherte Notiz zum Weiterbearbeiten fest (nur eine; eine neue ersetzt sie).
+1. Öffne `Hub › Werkzeuge › Rezeptblock` und tippe auf „Zettel fotografieren“ oder das Bild-Symbol daneben (Galerie). Ohne Schlüssel öffnen sich beim ersten Start die Einstellungen (oben rechts auch später): Sprache, „Online erlauben“, Gemini-Schlüssel mit „Speichern und testen“ oder „Schlüssel löschen“.
+2. Gehören mehrere Fotos zu einer Notiz, füge sie mit „Weiteres Foto“ an.
+3. Wähle Anbieter und Modell und tippe auf „Einlesen“. Erst schreibt das Modell die Seite ab, dann wird der Text in Module gegliedert.
+4. Prüfe oben Titel, Art, Ordner (auch „Sonja Rezepte/Seifen“) und Schlagwörter; beim Tippen werden vorhandene vorgeschlagen.
+5. Vergleiche mit dem Foto, besonders Zahlen und „?“. Menge, Einheit und Zutat änderst du direkt in der Zeile. Mehrere eingefügte Zeilen werden zu mehreren Zeilen. „+ Zutat“ und „+ Schritt“ stehen unter jedem Modul.
+6. „⋯“ an einer Zeile verschiebt oder entfernt sie, auch in ein anderes Modul. Im Modulkopf führt „⤒“ mit dem Modul darüber zusammen; „⋯“ verschiebt, entfernt oder macht aus der Notiz eines Moduls einzelne Zutaten oder Schritte.
+7. Unter „Nicht zugeordnet“ schickt „→ Modul“ eine Zeile mit einem weiteren Tipp in ein Modul.
+8. Stimmt der gelesene Text nicht, öffne „Gelesener Text“: verbessern und „Aus diesem Text neu gliedern“, oder „Fotos neu einlesen“.
+9. Unten: ↶ nimmt Änderungen zurück, „Speichern“ legt ab, „⋯“ enthält Export, Kopieren, „Zurück ohne Speichern“ und „Löschen“. Ungespeichert hält das Gerät eine Notiz zum Weiterbearbeiten fest.
 
 ## Woran du erkennst, dass es geklappt hat
 
@@ -45,7 +44,7 @@ Die Notiz steht in der Liste unter ihrem Ordner. Antippen öffnet sie zum Lesen 
 
 | Symptom | Ursache | Lösung |
 |---|---|---|
-| „Online erlauben“ ist aus | Cloud-Modell gewählt | Im Dashboard einschalten oder ein Modell auf dem Gerät wählen |
+| „Online erlauben“ ist aus | Cloud-Modell gewählt | In den Einstellungen einschalten oder ein Modell auf dem Gerät wählen |
 | Kein Modell, das Bilder liest | Auf dem Gerät fehlt ein solches Modell | Anderen Anbieter wählen |
 | Anleitung oder Spalte fehlt | Das Modell hat nicht die ganze Seite gelesen | „Fotos neu einlesen“ mit stärkerem Modell oder Seite in zwei Fotos |
 | „Gliedern misslungen“ | Das Modell hat nicht wie verlangt geantwortet | Neu gliedern oder ein anderes Gliederungsmodell wählen |

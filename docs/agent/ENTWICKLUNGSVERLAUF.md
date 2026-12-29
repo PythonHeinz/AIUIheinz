@@ -3233,3 +3233,6 @@ Rückmeldung 20:14 zu Schritt 1: „funktioniert alles super“. Neu: Wortsuche 
 
 ## 29.12.2026 AIUIheinz-Rezeptblock, Buchseiten
 Handytest 21:10: Kochbuchseite, nur die Zutatenspalte gelesen. Leseauftrag neu (gedruckte Seiten, alle Spalten und Kästen, Absatz = Zeile), Gliederung (Absätze = Schritte, Soße = eigenes Modul), „FOR THE …“-Überschriften gelten als Überschrift, Warnung bei abgeschnittener Antwort, „Fotos neu einlesen“ ersetzt nach „Speichern“ die alte Fassung. Ob die Modelle damit vollständig lesen, ist offen (nur simuliert).
+
+## 29.12.2026 AIUIheinz-Rezeptblock, Oberfläche und Austausch
+Wunsch 23:11: weniger Scrollen und Klicks, direkt editierbar. Eigene Kopfzeile (Sprache, Online-Haken, Gemini-Schlüssel samt Test im Einstellungsblatt; beim ersten Start ohne Schlüssel offen), Editor mit Zeilen und Aktionsblättern, Ein-Tipp-Zuordnung der Restzeilen (`rest`-Merker am Modul), feste Speichern-Leiste, Ordner im Blatt, neu `mod/austausch.js` (JSON mit Fotos, fremde Daten werden beschnitten, neuere Fassung gewinnt). `lib/` unverändert. Manifest und `sw.js` gab es schon. Nur simuliert, `HANDYTEST.md` RB4.

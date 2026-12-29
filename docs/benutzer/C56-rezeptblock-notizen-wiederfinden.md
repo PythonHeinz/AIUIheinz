@@ -3,7 +3,7 @@ id: C56
 typ: aufgabe
 titel_de: Rezeptblock: Notizen suchen, ordnen und exportieren
 titel_en: Recipe pad: search, organise and export notes
-stand: 2026-12-29 (Version 1.1)
+stand: 2026-12-29 (Version 1.2)
 status: beta
 pfad: Hub › Werkzeuge › Rezeptblock
 voraussetzungen: [C55]
@@ -29,8 +29,9 @@ Sobald mehrere Notizen gespeichert sind. Suche und Ordnen laufen nur auf dem Ger
 1. Öffne `Hub › Werkzeuge › Rezeptblock`. Tippe in „Notizen durchsuchen“ ein oder mehrere Wörter; auch Wortteile gelten („wachs“ findet „Bienenwachs“).
 2. Grenze bei Bedarf mit „Alle Arten“ und „Alle Schlagwörter“ ein.
 3. Tippe auf eine Notiz: Die Leseansicht zeigt Fotos, Module und den gelesenen Text. „Bearbeiten“ ändert sie.
-4. „Als Markdown speichern“ lädt den Text als Datei herunter, „Kopieren“ legt ihn in die Zwischenablage. Fotos sind nicht dabei.
-5. Unter „Ordner verwalten“ benennst du einen Ordner um (Unterordner ziehen mit) oder wählst Notizen aus und verschiebst sie.
+4. „⋯“ unten: Markdown speichern (ohne Fotos), Kopieren, JSON (diese Notiz mit Fotos).
+5. Das Ebenen-Symbol neben der Suche öffnet „Ordner verwalten“: umbenennen (Unterordner ziehen mit) oder Notizen verschieben.
+6. Anderes Gerät: Einstellungen › „Alles exportieren (JSON)“, die Datei dort mit „Importieren (JSON)“ laden. Fotos sind dabei, der Schlüssel nicht. Gleiche Notizen: die neuere Fassung bleibt.
 
 ## Woran du erkennst, dass es geklappt hat
 
@@ -41,7 +42,7 @@ Die Liste zeigt die Notizen unter dem neuen Ordner, oder die Trefferzahl der Suc
 | Symptom | Ursache | Lösung |
 |---|---|---|
 | „Nichts gefunden“ | Alle Suchwörter müssen vorkommen, Filter gelten zusätzlich | Weniger Wörter, Filter auf „Alle“ |
-| „Kopieren geht hier nicht“ | Der Browser erlaubt keinen Zugriff auf die Zwischenablage | „Als Markdown speichern“ nehmen |
+| „Kopieren geht hier nicht“ | Der Browser erlaubt keinen Zugriff auf die Zwischenablage | „Als Markdown speichern“ unter „⋯“ nehmen |
 | „Ungespeicherte Notiz weiterbearbeiten“ | Die Seite wurde vor dem Speichern verlassen | Antippen, dann speichern oder verwerfen |
 
 ## Auch gesucht als

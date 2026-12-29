@@ -22,7 +22,7 @@ test('Gliederung nur über Zeilennummern, nichts geht verloren', () => {
     assert.deepEqual(r.schlagworte, ['a', 'b']);
     assert.deepEqual(r.module[0].zutaten, [{ menge: '10', einheit: 'g', name: 'Wachs' }]);
     assert.deepEqual(r.module[0].schritte, ['alles schmelzen, dann rühren']);
-    assert.deepEqual(r.module[1], { name: 'Rest', zutaten: [], schritte: [], notiz: 'hält 6 Monate' });
+    assert.deepEqual(r.module[1], { name: 'Rest', rest: true, zutaten: [], schritte: [], notiz: 'hält 6 Monate' });
 });
 
 test('Unbrauchbare Antworten, Rückfall, Ordnerpfad', () => {

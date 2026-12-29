@@ -896,3 +896,11 @@ Befund 21:10: bei einer zweispaltigen Kochbuchseite kam nur die linke Spalte (Zu
 2. Stehen Titel, Anleitung (alle Absätze als Schritte), beide Soßen und der Kasten da?
 3. „Speichern“: es bleibt bei einer Notiz.
 4. Bitte das Modell zum Lesen und zum Gliedern nennen.
+
+## RB4 – Rezeptblock: neue Oberfläche, Einstellungen, JSON (29.12.2026, nur simuliert getestet)
+
+1. `git pull`, Rezeptblock neu laden: eigene Kopfzeile, unter dem Zahnrad Sprache und Schlüssel.
+2. Einstellungen: „Speichern und testen“ mit dem echten Gemini-Schlüssel.
+3. Notiz bearbeiten: Menge tippen (Ziffernblock?), Einheit ganz lesbar, „⋯“ an Zeile und Modul, „→ Modul“ bei „Nicht zugeordnet“.
+4. Bleibt die Speichern-Leiste sichtbar, auch mit offener Tastatur?
+5. „Alles exportieren (JSON)“ und wieder importieren: „übersprungen“, keine Doppelten.

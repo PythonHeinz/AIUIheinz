@@ -105,7 +105,8 @@ class RezeptblockUiTests(unittest.TestCase):
         self.assertEqual([self.page.locator(".rb-zutat .rb-menge").nth(i).input_value() for i in range(2)], ["10", "50"])
         self.assertEqual(self.notizen(), [])   # nichts ohne Speichern
         self.page.fill("#ordner", "Sonja Rezepte / Salben")
-        self.page.locator(".rb-zutat").first.locator("[title=Entfernen]").click()
+        self.page.locator(".rb-zutat").first.locator(".rb-akt").click()
+        self.page.click("#menueliste >> text=Entfernen")
         self.assertEqual(self.page.locator(".rb-zutat").count(), 1)
         self.page.click("#zurueck")
         self.assertEqual(self.page.locator(".rb-zutat").count(), 2)
@@ -120,7 +121,7 @@ class RezeptblockUiTests(unittest.TestCase):
         self.assertIn("10 g Bienenwachs", self.page.inner_text("#blatt"))
         self.page.click("#bearbeiten")
         self.assertEqual(self.page.input_value(".rb-zutat .rb-name >> nth=0"), "Bienenwachs")
-        self.page.click("#loeschen"); self.assertEqual(len(self.notizen()), 1)
+        self.page.click("#mehr"); self.page.click("#loeschen"); self.assertEqual(len(self.notizen()), 1)
         self.page.click("#loeschen")
         self.page.wait_for_selector("#v-liste:not([hidden])")
         self.assertEqual(self.notizen(), [])
@@ -144,6 +145,7 @@ class RezeptblockUiTests(unittest.TestCase):
         self.page.select_option("#fart", ""); self.page.select_option("#fwort", "Haut")
         self.page.click(".rb-notiz")
         self.assertIn("5 g Bienenwachs", self.page.inner_text("#blatt"))
+        self.page.click("#mehrblatt")
         with self.page.expect_download() as d:
             self.page.click("#export")
         self.assertEqual(d.value.suggested_filename, "Salbe.md")
@@ -154,10 +156,10 @@ class RezeptblockUiTests(unittest.TestCase):
     def test_rename_folder_and_move_notes(self):
         self.open()
         self.sae(("a", "Salbe", "Sonja/Salben", "kosmetik", "Haut", "Wachs"), ("b", "Kuchen", "", "koch", "Süß", "Mehl"))
-        self.page.click("#ordnen summary")
+        self.page.click("#ordnenauf")
         self.page.select_option("#von", "Sonja"); self.page.fill("#nach", "Sonja Rezepte"); self.page.click("#umbenennen")
         self.page.wait_for_function("document.getElementById('notizen').textContent.includes('Sonja Rezepte › Salben (1)')")
-        self.page.check("#wahl input[value=b]"); self.page.fill("#ziel", "Sonja Rezepte"); self.page.click("#verschieben")
+        self.page.click("#ordnenauf"); self.page.check("#wahl input[value=b]"); self.page.fill("#ziel", "Sonja Rezepte"); self.page.click("#verschieben")
         self.page.wait_for_function("document.getElementById('notizen').textContent.includes('Sonja Rezepte (1)')")
         self.assertEqual(sorted(n["ordner"] for n in self.notizen()), ["Sonja Rezepte", "Sonja Rezepte/Salben"])
 
@@ -174,7 +176,7 @@ class RezeptblockUiTests(unittest.TestCase):
         self.assertEqual(self.page.input_value("#titel"), "Mein Entwurf")
         self.page.click("#speichern")
         self.page.wait_for_selector("#v-liste:not([hidden]) .rb-notiz")
-        self.assertTrue(self.page.is_hidden("#entwurfbox"))
+        self.assertTrue(self.page.is_hidden("#weiter"))
         self.assertEqual(len(self.notizen()), 1)
 
     def test_read_again_replaces_the_saved_note(self):
@@ -182,7 +184,7 @@ class RezeptblockUiTests(unittest.TestCase):
         self.lesen()
         self.page.wait_for_selector("#v-pruefen:not([hidden])")
         self.page.fill("#ordner", "Buch"); self.page.click("#speichern")
-        self.page.click(".rb-notiz"); self.page.click("#bearbeiten"); self.page.click("#neulesen")
+        self.page.click(".rb-notiz"); self.page.click("#bearbeiten"); self.page.click("#rohbox summary"); self.page.click("#neulesen")
         self.page.wait_for_selector("#v-neu:not([hidden]) .rb-foto")
         self.lesen()
         self.page.wait_for_selector("#v-pruefen:not([hidden])")
@@ -192,6 +194,46 @@ class RezeptblockUiTests(unittest.TestCase):
         n = self.notizen()
         self.assertEqual((len(n), n[0]["ordner"]), (1, "Buch"))
         self.assertIn("alles gut verrühren", n[0]["rohtext"])
+
+    def test_settings_key_language_and_first_start(self):
+        self.open(online=False)
+        self.page.evaluate("localStorage.setItem('heinz_keys', '{}')"); self.page.reload()
+        self.page.wait_for_selector("#einst.open")
+        self.page.fill("#schluessel", "erfunden"); self.page.click("#testen")
+        self.page.wait_for_function("document.getElementById('kstand').textContent.includes('Online erlauben')")
+        self.assertEqual(self.outside, [])
+        self.page.click("[data-sprache=en]")
+        self.assertIn("Recipe pad", self.page.inner_text("header"))
+        self.page.click("#kweg")
+        self.assertEqual(self.page.evaluate("localStorage.getItem('heinz_keys')"), "{}")
+        self.page.reload(); self.page.wait_for_selector("html[data-rezeptblock=ready]", state="attached")
+        self.assertEqual(self.page.locator("#einst.open").count(), 0)   # nur beim ersten Mal
+
+    def test_json_export_and_import(self):
+        self.open(); self.fotos(); self.lesen()
+        self.page.wait_for_selector("#v-pruefen:not([hidden])"); self.page.click("#speichern")
+        self.page.click("#zahnrad")
+        with self.page.expect_download() as d:
+            self.page.click("#jsonaus")
+        with open(d.value.path(), "rb") as f:
+            daten = f.read()
+        self.assertNotIn(b"test-key", daten)
+        self.page.evaluate("() => new Promise(ok => { const r = indexedDB.open('heinz_rezeptblock', 1); r.onsuccess = () => { const q = r.result.transaction('notizen', 'readwrite').objectStore('notizen').clear(); q.onsuccess = ok; }; })")
+        self.page.reload(); self.page.wait_for_selector("html[data-rezeptblock=ready]", state="attached")
+        self.page.set_input_files("#ein-json", files=[{"name": "r.json", "mimeType": "application/json", "buffer": daten}])
+        self.page.wait_for_selector(".rb-notiz")
+        self.assertEqual(self.notizen()[0]["fotos"], [True])
+
+    def test_unassigned_line_moves_and_paste_splits(self):
+        self.open(); self.fotos(); self.antworten = [ROH + "\n3 g Extra", GLIEDERUNG]; self.lesen()
+        self.page.wait_for_selector(".rb-rest .rb-ziel")
+        self.page.click(".rb-rest .rb-ziel"); self.page.click("#menueliste >> text=Fettphase")
+        self.assertEqual(self.page.locator(".rb-rest").count(), 0)
+        self.assertEqual(self.page.locator(".rb-zutat").count(), 3)
+        self.page.evaluate("""() => { const f = document.querySelector('.rb-zutat .rb-name'); f.value = ''; const d = new DataTransfer(); d.setData('text', '1 g A\\n2 g B');
+            f.dispatchEvent(new ClipboardEvent('paste', {clipboardData: d, bubbles: true, cancelable: true})); }""")
+        self.assertEqual(self.page.locator(".rb-zutat").count(), 4)
+        self.assertEqual(self.page.input_value(".rb-zutat .rb-menge >> nth=1"), "2")
 
     def test_bad_json_falls_back_to_the_text_and_can_be_sorted_again(self):
         self.open(); self.fotos(); self.antworten = [ROH, "kein json", GLIEDERUNG]

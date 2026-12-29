@@ -8,26 +8,53 @@
 .rb-bilder img { max-height: 34vh; max-width: 100%; border-radius: 10px; border: 1px solid var(--ol); }
 .rb-ta { width: 100%; box-sizing: border-box; margin: 8px 0; border-radius: 12px; border: 1px solid var(--ol); background: var(--card); color: var(--txt); padding: 10px; font: inherit; font-size: .9rem; resize: vertical; }
 .rb-kosten { margin-top: 10px; white-space: pre-line; }
-.rb-kopf { display: flex; gap: 6px; align-items: center; }
-.rb-kopf .inp, .rb-zeile .inp, .rb-zeile .rb-ta { margin: 0; }
-.rb-zeile { display: flex; gap: 4px; align-items: center; margin: 6px 0; }
-.rb-zeile .inp { height: 38px; min-width: 0; padding: 0 8px; border-radius: 10px; }
-.rb-zeile .rb-menge { flex: 0 0 56px; }
-.rb-zeile .rb-einheit { flex: 0 0 48px; }
-.rb-zeile .rb-ta { flex: 1; min-width: 0; }
-.rb-mini { flex: 0 0 30px; height: 34px; border-radius: 8px; border: 1px solid var(--ol); background: var(--card); color: var(--txt); cursor: pointer; padding: 0; }
-.rb-mini:disabled { opacity: .35; }
-.rb-ordner > summary { padding: 12px 0; font-weight: 600; color: var(--txt); cursor: pointer; }
-.rb-notiz { display: block; width: 100%; text-align: left; margin: 0 0 8px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--ol); background: var(--card); color: var(--txt); font: inherit; cursor: pointer; }
-.rb-notiz small { display: block; color: var(--sub); margin-top: 2px; }
 .rb-voll { position: fixed; inset: 0; z-index: 500; background: #000; overflow: auto; display: flex; }
 .rb-voll[hidden] { display: none; }
 .rb-voll img { margin: auto; max-width: 100%; }
-.rb-suche { width: 100%; box-sizing: border-box; margin: 4px 0 8px; }
-.rb-filter { display: flex; gap: 8px; margin-bottom: 8px; }
-.rb-filter > * { flex: 1; min-width: 0; }
-.rb-wahl { max-height: 34vh; overflow-y: auto; }
-.rb-blatt h3 { margin-top: 0; }
-.rb-blatt p, .rb-rohtext { white-space: pre-wrap; overflow-wrap: anywhere; }
-.rb-blatt li { margin: 4px 0; }
-#ordnen .pill { margin: 4px 0 12px; }
+.rb { padding-bottom: 8px; }
+.rb .pill[hidden], .sheet .pill[hidden] { display: none; }
+.rb > .notice { margin-bottom: 8px; }
+.rb-ic { flex: 0 0 52px; justify-content: center; padding: 0; }
+.rb-start { display: flex; gap: 8px; margin: 0 0 10px; }
+.rb-start #foto { flex: 1; min-height: 52px; justify-content: center; }
+.rb-such { display: flex; gap: 6px; align-items: center; }
+.rb-such .inp { flex: 1; min-width: 0; margin: 0; }
+.rb-sel { height: 40px; min-width: 0; border-radius: 10px; border: 1px solid var(--edge); background: var(--card); color: var(--txt); font: inherit; font-size: .85rem; padding: 0 6px; }
+.rb-such .rb-sel { flex: 0 0 76px; }
+.rb-notiz { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; width: 100%; text-align: left; min-height: 48px; padding: 12px 2px; border: 0; border-bottom: 1px solid var(--edge); background: none; color: var(--txt); font: inherit; cursor: pointer; }
+.rb-notiz b { font-weight: 500; overflow-wrap: anywhere; }
+.rb-notiz small { color: var(--sub); flex: none; font-size: .72rem; }
+.rb-kopfbereich { display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
+.rb-kopfbereich .inp { width: 100%; box-sizing: border-box; margin: 0; }
+.rb-titel { font-size: 1.1rem; font-weight: 600; }
+.rb-paar { display: flex; gap: 6px; }
+.rb-paar > * { flex: 1; min-width: 0; }
+.rb-bilder img { height: 96px; max-height: none; width: auto; cursor: zoom-in; }
+.rb-roh summary { padding: 10px 0; color: var(--sub); cursor: pointer; }
+.rb-modul { margin: 14px 0; }
+.rb-kopf { display: flex; gap: 4px; align-items: center; border-bottom: 2px solid var(--edge); }
+.rb-kopf .rb-mname { flex: 1; min-width: 0; border: 0; background: none; color: var(--txt); font: inherit; font-weight: 600; padding: 8px 2px; }
+.rb-z { display: flex; gap: 4px; align-items: flex-start; border-bottom: 1px solid var(--edge); padding: 2px 0; }
+.rb-z input, .rb-z textarea, .rb-notizfeld { border: 0; border-radius: 6px; background: none; color: var(--txt); font: inherit; font-size: .9rem; min-width: 0; padding: 8px 4px; box-sizing: border-box; }
+.rb-z input:focus, .rb-z textarea:focus, .rb-notizfeld:focus { background: var(--card); outline: 1px solid var(--pri); }
+.rb-z textarea { flex: 1; resize: none; field-sizing: content; min-height: 36px; }
+.rb-z .rb-menge { flex: 0 0 52px; text-align: right; font-variant-numeric: tabular-nums; }
+.rb-z .rb-einheit { flex: 0 0 68px; font-size: .82rem; color: var(--sub); }
+.rb-nr { flex: 0 0 22px; padding-top: 9px; text-align: right; color: var(--sub); font-size: .8rem; }
+.rb-akt { flex: 0 0 32px; height: 36px; border: 0; background: none; color: var(--sub); cursor: pointer; font-size: 1.1rem; padding: 0; }
+.rb-notizfeld { display: block; width: 100%; resize: vertical; field-sizing: content; min-height: 40px; }
+.rb-plus { display: flex; gap: 16px; }
+.rb-plus button { border: 0; background: none; color: var(--pri); font: inherit; font-size: .85rem; padding: 10px 2px; cursor: pointer; }
+.rb-rest { border-left: 3px solid var(--yellow); padding-left: 8px; }
+.rb-rest .rb-z textarea { color: var(--txt); }
+.rb-ziel { flex: none; border: 1px solid var(--yellow); background: none; color: var(--txt); border-radius: 8px; height: 34px; padding: 0 8px; cursor: pointer; font-size: .8rem; }
+.rb-fuss { position: sticky; bottom: 0; z-index: 20; display: flex; gap: 8px; align-items: center; padding: 10px 0 max(10px, env(safe-area-inset-bottom)); background: var(--bg); border-top: 1px solid var(--edge); margin-top: 14px; }
+.rb-fuss .pill { min-height: 46px; }
+.rb-haupt { flex: 1; justify-content: center; }
+.rb-menue button { display: block; width: 100%; text-align: left; border: 0; border-bottom: 1px solid var(--edge); background: none; color: var(--txt); font: inherit; min-height: 46px; padding: 0 4px; cursor: pointer; }
+.rb-menue button.gefahr { color: var(--red); }
+.rb-menue button:disabled { opacity: .35; }
+.rb-blatt h3 { margin: 16px 0 4px; font-size: 1rem; }
+.rb-blatt ul, .rb-blatt ol { padding-left: 22px; margin: 4px 0; }
+.rb-voll-breit { width: 100%; box-sizing: border-box; }
+.sheet .pill { margin: 2px 0; }

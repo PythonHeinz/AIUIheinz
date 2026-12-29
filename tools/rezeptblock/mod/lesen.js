@@ -75,7 +75,7 @@ export function baue(o, l, rest) {
     const norm = (s) => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
     const namen = new Set([...module.map((m) => norm(m.name)), norm(text(o.titel, 120))]);
     const offen = [...frei].map((n) => l[n - 1]).filter((z) => !namen.has(norm(z)) && !namen.has(norm(z.replace(VORSPANN, ''))));
-    if (offen.length) module.push({ name: rest, zutaten: [], schritte: [], notiz: offen.join('\n') });
+    if (offen.length) module.push({ name: rest, rest: true, zutaten: [], schritte: [], notiz: offen.join('\n') });
     const worte = [...new Set((Array.isArray(o.schlagworte) ? o.schlagworte : []).map((s) => text(s, 30)).filter(Boolean))].slice(0, 5);
     return { titel: text(o.titel, 120), art: ARTEN.includes(o.art) ? o.art : 'sonst', schlagworte: worte, module };
 }

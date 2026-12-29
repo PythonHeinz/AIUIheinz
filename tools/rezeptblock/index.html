@@ -11,50 +11,40 @@
 <script src="../../lib/core.js"></script>
 </head>
 <body>
-<div id="app-header"></div>
+<div id="app-header"><header>
+    <div class="slot"><a class="ib" href="/" aria-label="Hub"><svg class="i sm"><use href="../../lib/icons.svg#i-arrow-l"/></svg></a></div>
+    <div class="logo"><div><b data-i="app"></b><small data-i="sub"></small></div></div>
+    <div class="slot right"><button type="button" class="ib" id="zahnrad"><svg class="i sm"><use href="../../lib/icons.svg#i-sliders"/></svg></button></div>
+</header></div>
 <main class="page rb">
     <div class="notice" id="msg" role="status" hidden></div>
 
     <section id="v-liste">
-        <button type="button" class="pill acc rb-gross" id="foto"><svg class="i"><use href="../../lib/icons.svg#i-camera"/></svg><span data-i="foto"></span></button>
-        <button type="button" class="pill rb-gross" id="galerie"><svg class="i"><use href="../../lib/icons.svg#i-image"/></svg><span data-i="galerie"></span></button>
-        <div class="rb-entwurf" id="entwurfbox" hidden>
-            <button type="button" class="pill rb-gross" id="weiter"><svg class="i sm"><use href="../../lib/icons.svg#i-pencil"/></svg><span id="weitertext"></span></button>
+        <div class="rb-start">
+            <button type="button" class="pill acc" id="foto"><svg class="i"><use href="../../lib/icons.svg#i-camera"/></svg><span data-i="foto"></span></button>
+            <button type="button" class="pill rb-ic" id="galerie"><svg class="i"><use href="../../lib/icons.svg#i-image"/></svg></button>
         </div>
+        <button type="button" class="pill rb-gross" id="weiter" hidden><svg class="i sm"><use href="../../lib/icons.svg#i-pencil"/></svg><span id="weitertext"></span></button>
         <div id="suchbox" hidden>
-            <input id="suche" class="inp rb-suche" type="search" autocomplete="off">
-            <div class="rb-filter">
-                <select id="fart" class="sel"></select>
-                <select id="fwort" class="sel"></select>
+            <div class="rb-such">
+                <input id="suche" class="inp" type="search" autocomplete="off">
+                <select id="fart" class="rb-sel"></select>
+                <select id="fwort" class="rb-sel"></select>
+                <button type="button" class="ibtn" id="ordnenauf"><svg class="i"><use href="../../lib/icons.svg#i-layers"/></svg></button>
             </div>
             <div class="help" id="treffer"></div>
         </div>
         <div id="notizen"></div>
-        <details class="panel" id="ordnen" hidden>
-            <summary data-i="ordnen"></summary>
-            <label class="fld"><span data-i="altOrdner"></span><select id="von" class="sel"></select></label>
-            <label class="fld"><span data-i="neuOrdner"></span><input id="nach" class="inp" type="text" autocomplete="off"></label>
-            <button type="button" class="pill" id="umbenennen"><span data-i="umbenennen"></span></button>
-            <h3 data-i="hVerschieben"></h3>
-            <div id="wahl" class="rb-wahl"></div>
-            <label class="fld"><span data-i="ziel"></span><input id="ziel" class="inp" type="text" list="ordnerliste" autocomplete="off"></label>
-            <button type="button" class="pill" id="verschieben"><span data-i="verschieben"></span></button>
-        </details>
     </section>
 
     <section id="v-lesen" hidden>
-        <div class="rb-row">
-            <button type="button" class="pill" id="zurliste"><span data-i="zurListe"></span></button>
-            <button type="button" class="pill acc" id="bearbeiten"><svg class="i sm"><use href="../../lib/icons.svg#i-pencil"/></svg><span data-i="bearbeiten"></span></button>
-        </div>
         <div id="blatt"></div>
-        <div class="rb-row">
-            <button type="button" class="pill" id="export"><svg class="i sm"><use href="../../lib/icons.svg#i-download"/></svg><span data-i="export"></span></button>
-            <button type="button" class="pill" id="kopieren"><svg class="i sm"><use href="../../lib/icons.svg#i-copy"/></svg><span data-i="kopieren"></span></button>
+        <div class="rb-fuss">
+            <button type="button" class="pill" id="zurliste"><span data-i="zurListe"></span></button>
+            <button type="button" class="pill acc rb-haupt" id="bearbeiten"><svg class="i sm"><use href="../../lib/icons.svg#i-pencil"/></svg><span data-i="bearbeiten"></span></button>
+            <button type="button" class="pill rb-ic" id="mehrblatt"><svg class="i sm"><use href="../../lib/icons.svg#i-dots"/></svg></button>
         </div>
-        <div class="help" data-i="ohneFotos"></div>
     </section>
-
     <section id="v-neu" hidden>
         <div class="panel">
             <h3 data-i="hFotos"></h3>
@@ -85,36 +75,74 @@
     </section>
 
     <section id="v-pruefen" hidden>
-        <div class="panel">
-            <div class="rb-bilder" id="bilder"></div>
-            <details id="rohbox">
-                <summary data-i="roh"></summary>
-                <textarea id="roh" class="rb-ta" rows="8"></textarea>
+        <div class="rb-kopfbereich">
+            <input id="titel" class="inp rb-titel" type="text" list="titelliste" autocomplete="off">
+            <div class="rb-paar">
+                <select id="art" class="rb-sel"></select>
+                <input id="ordner" class="inp" type="text" list="ordnerliste" autocomplete="off">
+            </div>
+            <input id="worte" class="inp" type="text" list="wortliste" autocomplete="off">
+        </div>
+        <datalist id="titelliste"></datalist><datalist id="wortliste"></datalist><datalist id="einheiten"></datalist>
+        <div class="rb-bilder" id="bilder"></div>
+        <details class="rb-roh" id="rohbox">
+            <summary data-i="roh"></summary>
+            <textarea id="roh" class="rb-ta" rows="10"></textarea>
+            <div class="rb-row">
                 <button type="button" class="pill" id="neugliedern"><svg class="i sm"><use href="../../lib/icons.svg#i-refresh"/></svg><span data-i="neugliedern"></span></button>
-            </details>
-            <button type="button" class="pill" id="neulesen"><svg class="i sm"><use href="../../lib/icons.svg#i-camera"/></svg><span data-i="neulesen"></span></button>
-            <div class="help" id="danach"></div>
-        </div>
-        <div class="panel">
-            <label class="fld"><span data-i="titel"></span><input id="titel" class="inp" type="text"></label>
-            <label class="fld"><span data-i="ordner"></span><input id="ordner" class="inp" type="text" list="ordnerliste" autocomplete="off"></label>
-            <datalist id="ordnerliste"></datalist>
-            <label class="fld"><span data-i="art"></span><select id="art" class="sel"></select></label>
-            <label class="fld"><span data-i="worte"></span><input id="worte" class="inp" type="text"></label>
-        </div>
+                <button type="button" class="pill" id="neulesen"><svg class="i sm"><use href="../../lib/icons.svg#i-camera"/></svg><span data-i="neulesen"></span></button>
+            </div>
+        </details>
+        <div class="help" id="danach"></div>
         <div id="module"></div>
-        <div class="rb-row">
-            <button type="button" class="pill" id="neumodul"><svg class="i sm"><use href="../../lib/icons.svg#i-plus"/></svg><span data-i="modul"></span></button>
-            <button type="button" class="pill" id="zurueck" disabled><span data-i="rueck"></span></button>
+        <button type="button" class="pill" id="neumodul"><svg class="i sm"><use href="../../lib/icons.svg#i-plus"/></svg><span data-i="modul"></span></button>
+        <div class="rb-fuss">
+            <button type="button" class="pill rb-ic" id="zurueck" disabled>&#8630;</button>
+            <button type="button" class="pill acc rb-haupt" id="speichern"><svg class="i sm"><use href="../../lib/icons.svg#i-save"/></svg><span data-i="speichern"></span></button>
+            <button type="button" class="pill rb-ic" id="mehr"><svg class="i sm"><use href="../../lib/icons.svg#i-dots"/></svg></button>
         </div>
-        <button type="button" class="pill acc rb-gross" id="speichern"><svg class="i sm"><use href="../../lib/icons.svg#i-save"/></svg><span data-i="speichern"></span></button>
-        <button type="button" class="pill rb-gross" id="verwerfen"><span id="verwerftext"></span></button>
-        <button type="button" class="pill danger rb-gross" id="loeschen" hidden><svg class="i sm"><use href="../../lib/icons.svg#i-trash"/></svg><span data-i="loeschen"></span></button>
     </section>
 
+    <datalist id="ordnerliste"></datalist>
     <input type="file" id="ein-kamera" class="sr-only" accept="image/*" capture="environment">
     <input type="file" id="ein-galerie" class="sr-only" accept="image/*" multiple>
+    <input type="file" id="ein-json" class="sr-only" accept="application/json,.json">
 </main>
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="menue" role="dialog" aria-modal="true">
+    <div class="grab"></div>
+    <div class="sh-head"><h3 id="menuetitel"></h3><button type="button" class="ibtn" data-zu aria-label="Close"><svg class="i"><use href="../../lib/icons.svg#i-x"/></svg></button></div>
+    <div class="sh-body"><div id="menueliste" class="rb-menue"></div></div>
+</div>
+<div class="sheet" id="ordnen" role="dialog" aria-modal="true">
+    <div class="grab"></div>
+    <div class="sh-head"><h3 data-i="ordnen"></h3><button type="button" class="ibtn" data-zu aria-label="Close"><svg class="i"><use href="../../lib/icons.svg#i-x"/></svg></button></div>
+    <div class="sh-body">
+        <label class="fld"><span data-i="altOrdner"></span><select id="von" class="sel"></select></label>
+        <label class="fld"><span data-i="neuOrdner"></span><input id="nach" class="inp" type="text" autocomplete="off"></label>
+        <button type="button" class="pill" id="umbenennen"><span data-i="umbenennen"></span></button>
+        <h3 data-i="hVerschieben"></h3>
+        <div id="wahl" class="rb-wahl"></div>
+        <label class="fld"><span data-i="ziel"></span><input id="ziel" class="inp" type="text" list="ordnerliste" autocomplete="off"></label>
+        <button type="button" class="pill" id="verschieben"><span data-i="verschieben"></span></button>
+    </div>
+</div>
+<div class="sheet" id="einst" role="dialog" aria-modal="true">
+    <div class="grab"></div>
+    <div class="sh-head"><h3 data-i="einstellungen"></h3><button type="button" class="ibtn" data-zu aria-label="Close"><svg class="i"><use href="../../lib/icons.svg#i-x"/></svg></button></div>
+    <div class="sh-body">
+        <div class="rb-row"><button type="button" class="pill" data-sprache="en">English</button><button type="button" class="pill" data-sprache="de">Deutsch</button></div>
+        <h3 data-i="hSchluessel"></h3>
+        <label class="chkrow"><input type="checkbox" id="online"><span data-i="onlineErlauben"></span></label>
+        <input id="schluessel" class="inp rb-voll-breit" type="password" autocomplete="off" spellcheck="false">
+        <div class="rb-row"><button type="button" class="pill acc" id="testen"><span data-i="testen"></span></button><button type="button" class="pill danger" id="kweg"><span data-i="kweg"></span></button></div>
+        <div class="help" id="kstand" role="status"></div>
+        <div class="help"><span data-i="khinweis"></span> <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a></div>
+        <h3 data-i="hDaten"></h3>
+        <div class="rb-row"><button type="button" class="pill" id="jsonaus"><span data-i="jsonaus"></span></button><button type="button" class="pill" id="jsonein"><span data-i="jsonein"></span></button></div>
+        <div class="help" data-i="datenhinweis"></div>
+    </div>
+</div>
 <div class="rb-voll" id="voll" hidden><img id="vollbild" alt=""></div>
 <script type="module" src="ui/main.js"></script>
 </body>
