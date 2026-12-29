@@ -26,11 +26,30 @@ export function teileLang(text, max = MAX_TAKE) {
 }
 
 /* Text an [pause:1.5] trennen -> Zeichenketten und Zahlen (Sekunden, höchstens 30) */
-function mitPausen(text) {
+export function mitPausen(text) {
     return String(text).split(/\[\s*pause\s*:\s*(\d+(?:[.,]\d+)?)\s*\]/i)
         .map((x, i) => (i % 2 ? Math.min(30, parseFloat(x.replace(',', '.'))) : x));
 }
 const ohneKlammern = (s) => s.replace(/\([^()]*\)/g, ' ');
+
+/* Takes mit ihrer Sprechfassung: fassungVon(take) -> Text oder ''. Eine [pause: 2] darin teilt den Take und wird zu Stille; `voll` ist dann die ganze Sprechfassung (für den Editor). */
+export function mitFassung(takes, fassungVon) {
+    return takes.flatMap((x) => {
+        if (x.typ !== 'take') return [x];
+        const voll = fassungVon(x) || x.text, stueck = mitPausen(voll);
+        const eins = (text) => Object.assign({}, x, { orig: x.text, text, voll });
+        if (stueck.length === 1) return [eins(voll)];
+        const aus = [];
+        let spricht = false;
+        stueck.forEach((s) => {
+            if (typeof s === 'number') { if (s > 0) aus.push({ typ: 'pause', sekunden: s, szene: x.szene }); return; }
+            const text = glatt(s);
+            if (sprechbar(text.replace(/\[[^\]]*\]/g, ''))) { aus.push(eins(text)); spricht = true; }
+        });
+        if (!spricht) aus.push(eins(x.text));          // nur Pausen getippt: der Wortlaut bleibt, sonst wäre der Take nicht mehr zu bearbeiten
+        return aus;
+    });
+}
 
 /* kapitel: [{ szene, bloecke, ids: { Name: Kennung } }]; o: { regie: 'stumm'|'erz'|'eigen', klammern: bool } */
 export function zuTakes(kapitel, o) {

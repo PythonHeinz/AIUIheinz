@@ -3197,3 +3197,6 @@ Befund am Handy: Chips fehlten (z. B. Räuspern). Jetzt die Liste aus der Fish-D
 
 ## 29.12.2026 AIUIheinz-Sprache, Testblatt für Laut-Hinweise
 Handytest 15:54: `[laughing]` und `[inhale]` wirken, andere Hinweise klingen gleich oder fehlen, Pausen werden nicht beachtet. Neuer Tab „Testblatt“ (`tools/stimmen/testblatt.js`): Hinweise in Schreibweisen einzeln erzeugen, mit klappt/halb/nein bewerten, je Stimme und Modell in `localStorage` (`heinz_stimmen_testblatt`, nicht in Sicherungen). Nur simuliert.
+
+## 29.12.2026 AIUIheinz-Sprache, geprüfte Signalwörter im Hörspiel
+Wunsch 16:14: Ergebnis des Testblatts ins Hörspiel übernehmen. Sprechfassung: Gruppe „Mit deiner Stimme geprüft“, nicht wirkende Pausen-Wörter entfernt, „Vorschlagen“ ohne `whispering`/`sad`. Behoben: `[pause: 2]` in der Sprechfassung ging bisher als Text an das Modell (nur Pausen aus der Szenenwerkstatt wurden zu Stille); jetzt `mitFassung()` in `mod/takes.js`. Nur simuliert.

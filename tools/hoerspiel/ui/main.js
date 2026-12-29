@@ -7,6 +7,7 @@ import { HeinzProviders as P } from '../../../lib/providers.js';
 import { haltWach } from '../mod/wach.js';
 import * as M from '../mod/daten.js';
 import * as L from '../mod/lager.js';
+import { mitFassung } from '../mod/takes.js';
 import { CHIPS, GRUPPE, schluesselVon, mitSignal, vorschlaege } from '../mod/signale.js';
 import { folge, alsMp3, dateiname } from '../mod/mix.js';
 
@@ -18,7 +19,7 @@ const D = {
         dauer: 'Length, roughly', min: '{n} min', kosten: 'Cost, estimated', unbekannt: 'unknown', wenig: 'under US$ 0.01', ungefaehr: '~US$ {x}', daten: 'Upload, up to', mb: '{n} MB', bereit: 'Roles ready', von: '{a} of {b}',
         hinweis: 'Generating costs money at OpenRouter. Your voice recording is sent to the cloud with every take.', sfCloud: 'This model is in the cloud: the text of the takes is sent there.', sfHilfe: 'The pencil opens the spoken version of a take. Cues in [square brackets] steer the delivery (Fish S2 models).', vorschlagen: 'Suggest cues', dashboard: 'Dashboard: {m}', keinDashboard: 'Dashboard model (none chosen)', zurueck: 'Undo suggestions',
         keinModell: 'Choose a model first.', sfLaeuft: 'Asking the model, {a} of {b} …', sfFertig: 'Cues added: {n}. Takes with a new cue must be generated again.', sfFehler: 'The model did not give a usable answer. Choose another one.', f404: 'The provider no longer has this model. Choose another one.', f401: 'The provider rejects the key. Check it in the Dashboard.', f402: 'No credit left at the provider.', f429: 'Too many requests. Wait a moment or choose another model.', fHttp: 'The service reports error {n}. Try again or choose another model.',
-        g_laute: 'Sounds', g_ton: 'Tone and pauses', g_gefuehl: 'Feelings', g_mehr: 'More feelings', eigenes: 'You can also write your own cue, e.g. [whispering nervously].', bearbeiten: 'Edit spoken version of take {n}', speichern: 'Save', original: 'Original text', nurFish: 'This model may read the brackets aloud.',
+        g_geprueft: 'Tested with your voice', g_laute: 'Sounds', g_ton: 'Tone and pauses', g_gefuehl: 'Feelings', g_mehr: 'More feelings', eigenes: 'You can also write your own cue, e.g. [whispering nervously].', bearbeiten: 'Edit spoken version of take {n}', speichern: 'Save', original: 'Original text', nurFish: 'This model may read the brackets aloud.',
         pauseW: 'Pause between speakers', pauseE: 'Pause at narrator and new scene', ansage: 'Spoken intro “AI voices” (narrator)', teile: 'One file per scene', ansageText: '{t}. A radio play with AI voices.', kiStimmen: 'AI voices',
         mp3: 'Export MP3', mp3Fehlt: 'Takes still missing: {n}', mp3Laeuft: 'Exporting MP3, take {a} of {b} …', mp3Datei: 'Save {n} ({mb} MB)', mp3Fehler: 'Export failed: ', mp3Ab: 'Export cancelled.',
         standZeile: '{a} of {b} generated', offenZahl: '{n} open', uebersprungen: '{n} without voice (skipped)', alle: 'Generate all', weiter: 'Generate the rest ({n})', nichtsOffen: 'Everything is generated', abbrechen: 'Cancel', laeuft: 'Take {a} of {b}', 
@@ -32,7 +33,7 @@ const D = {
         dauer: 'Länge, grob', min: '{n} Min.', kosten: 'Kosten, geschätzt', unbekannt: 'unbekannt', wenig: 'unter 0,01 US$', ungefaehr: '~{x} US$', daten: 'Upload, bis zu', mb: '{n} MB', bereit: 'Rollen besetzt', von: '{a} von {b}',
         hinweis: 'Das Erzeugen kostet bei OpenRouter Geld. Deine Stimmaufnahme geht mit jedem Take in die Cloud.', sfCloud: 'Dieses Modell läuft in der Cloud: Der Text der Takes geht dorthin.', sfHilfe: 'Der Stift öffnet die Sprechfassung eines Takes. Signalwörter in [eckigen Klammern] steuern den Vortrag (Fish-S2-Modelle).', vorschlagen: 'Signalwörter vorschlagen', dashboard: 'Dashboard: {m}', keinDashboard: 'Dashboard-Modell (keines gewählt)', zurueck: 'Vorschläge zurücknehmen',
         keinModell: 'Wähle zuerst ein Modell.', sfLaeuft: 'Das Modell wird gefragt, {a} von {b} …', sfFertig: 'Signalwörter gesetzt: {n}. Takes mit neuem Signalwort müssen neu erzeugt werden.', sfFehler: 'Das Modell hat nichts Brauchbares geliefert. Wähle ein anderes.', f404: 'Dieses Modell gibt es beim Anbieter nicht mehr. Wähle ein anderes.', f401: 'Der Anbieter lehnt den Schlüssel ab. Prüfe ihn im Dashboard.', f402: 'Beim Anbieter ist kein Guthaben mehr.', f429: 'Zu viele Anfragen. Warte kurz oder wähle ein anderes Modell.', fHttp: 'Der Dienst meldet Fehler {n}. Versuch es noch einmal oder wähle ein anderes Modell.',
-        g_laute: 'Laute', g_ton: 'Ton und Pausen', g_gefuehl: 'Gefühle', g_mehr: 'Weitere Gefühle', eigenes: 'Eigene Hinweise gehen auch, am besten auf Englisch, z. B. [whispering nervously].', bearbeiten: 'Sprechfassung von Take {n} bearbeiten', speichern: 'Speichern', original: 'Originaltext', nurFish: 'Dieses Modell liest die Klammern vielleicht mit vor.',
+        g_geprueft: 'Mit deiner Stimme geprüft', g_laute: 'Laute', g_ton: 'Ton und Pausen', g_gefuehl: 'Gefühle', g_mehr: 'Weitere Gefühle', eigenes: 'Eigene Hinweise gehen auch, am besten auf Englisch, z. B. [whispering nervously].', bearbeiten: 'Sprechfassung von Take {n} bearbeiten', speichern: 'Speichern', original: 'Originaltext', nurFish: 'Dieses Modell liest die Klammern vielleicht mit vor.',
         pauseW: 'Pause beim Sprecherwechsel', pauseE: 'Pause bei Erzähler und Szene', ansage: 'Gesprochene Ansage „KI-Stimmen“ (Erzähler)', teile: 'Je Szene eine Datei', ansageText: '{t}. Ein Hörspiel mit KI-Stimmen.', kiStimmen: 'KI-Stimmen',
         mp3: 'MP3 exportieren', mp3Fehlt: 'Es fehlen noch Takes: {n}', mp3Laeuft: 'Exportiere MP3, Take {a} von {b} …', mp3Datei: '{n} speichern ({mb} MB)', mp3Fehler: 'Export gescheitert: ', mp3Ab: 'Export abgebrochen.',
         standZeile: '{a} von {b} erzeugt', offenZahl: '{n} offen', uebersprungen: '{n} ohne Stimme (wird übersprungen)', alle: 'Alle erzeugen', weiter: 'Rest erzeugen ({n})', nichtsOffen: 'Alles ist erzeugt', abbrechen: 'Abbrechen', laeuft: 'Take {a} von {b}', 
@@ -94,7 +95,7 @@ async function zeichne() {
         const erz = stand.rollen.find((r) => r.id === 'erz');
         if (erz) erz.spricht = true;
     }
-    stand.takes = stand.takes.map((x) => (x.typ === 'take' ? Object.assign({}, x, { orig: x.text, text: ein.fassung[schluesselVon(x.rolle, x.text)] || x.text }) : x));
+    stand.takes = mitFassung(stand.takes, (x) => ein.fassung[schluesselVon(x.rolle, x.text)]);
     if (stueck) $('stueck').value = stueck.id;
     const linie = stueck ? stueck.linie : [], an = linie.filter((sz) => !ein.umfang || ein.umfang.includes(sz.id)).length;
     $('szenen-zahl').textContent = t('gewaehlt', { a: an, b: linie.length });
@@ -134,7 +135,7 @@ async function zeichne() {
 }
 
 function editor(x, nr) {
-    const feld = el('textarea', { className: 'sel', value: x.text, maxLength: 1200 });
+    const feld = el('textarea', { className: 'sel', value: x.voll || x.text, maxLength: 1200 });
     feld.setAttribute('aria-label', t('bearbeiten', { n: nr }));
     let gesetzt = false;                                          // ohne gesetzten Cursor kommt das erste Signalwort an den Anfang
     ['pointerup', 'keyup', 'input'].forEach((n) => feld.addEventListener(n, () => { gesetzt = true; }));
@@ -148,7 +149,7 @@ function editor(x, nr) {
         };
         return b;
     };
-    const chips = Object.entries(CHIPS).map(([gruppe, liste]) => el('details', { className: 'hs-gruppe', open: gruppe === 'laute' || gruppe === 'ton' },
+    const chips = Object.entries(CHIPS).map(([gruppe, liste]) => el('details', { className: 'hs-gruppe', open: gruppe === 'geprueft' },
         el('summary', { textContent: t('g_' + gruppe) }), el('div', { className: 'hs-chips' }, ...liste.map(chip))));
     const inhalt = el('div', { className: 'hs-editor' }, feld, ...chips, el('p', { className: 'help', textContent: t('eigenes') }));
     if (!modellVon(M.jeStueck(stueck.id), x.rolle).startsWith('fish-audio/')) inhalt.append(el('p', { className: 'help', textContent: t('nurFish') }));
@@ -404,7 +405,7 @@ async function schlageVor() {
     const a = gewaehlt(), sag = (s) => { $('vorschlag-meldung').textContent = s; };
     if (lauf) return;
     if (!a) { sag(t('keinModell')); return; }
-    const offen = stand.takes.filter((x) => x.typ === 'take' && x.text === x.orig);
+    const offen = stand.takes.filter((x) => x.typ === 'take' && x.voll === x.orig);
     const ac = new AbortController(), neu = [];
     lauf = { ac, sf: true, i: -1 };
     halt(); zeichneLauf(); zeichneTakes();

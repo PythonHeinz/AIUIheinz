@@ -3,7 +3,7 @@ id: C54
 typ: aufgabe
 titel_de: Hörspiel: ein Stück besetzen, erzeugen und als MP3 speichern
 titel_en: Radio play: cast, generate and export a piece as MP3
-stand: 2026-12-27 (Version 1.0)
+stand: 2026-12-29 (Version 1.1)
 status: beta
 pfad: Hub › Werkzeuge › Hörspiel
 voraussetzungen: [C41, C53]
@@ -36,7 +36,7 @@ Zum Erzeugen eines Hörspiels, Take für Take, und zum Speichern als MP3 (mono).
 6. Die Leiste unten zeigt, wie viele Takes erzeugt sind und was der Rest etwa kostet. „Zu Export“ springt zum dritten Reiter.
 7. Unter „Takes“ siehst du, wer was nacheinander spricht. Lange Texte klappst du durch Antippen auf. Die Filter oben zeigen alle, offene, erzeugte oder Takes ohne Stimme.
 8. Tippe bei einem Take auf ▶. Er wird erzeugt und sofort abgespielt; beim ersten Mal fragt die App. Die zwei Pfeile erzeugen ihn neu und kosten erneut.
-9. Sprechfassung: Der Stift öffnet ein Blatt von unten. Ändere den Text oder tippe Signalwörter an (Laute, Ton und Pausen, Gefühle; z. B. räuspern → `[clear throat]`). Ohne gesetzten Cursor landet das Signalwort am Anfang. „Speichern“ übernimmt, „Abbrechen“ verwirft, „Originaltext“ stellt den Text wieder her. Dein Stück in der Szenenwerkstatt bleibt unverändert.
+9. Sprechfassung: Der Stift öffnet ein Blatt von unten. Ändere den Text oder tippe Signalwörter an. Oben steht die Gruppe „Mit deiner Stimme geprüft“ (z. B. räuspern → `[clears throat]`), darunter weitere. „Pause 1 s“ und „Pause 2 s“ setzen echte Stille: der Take wird dort geteilt, die Klammer geht nicht an das Modell. Ohne gesetzten Cursor landet das Signalwort am Anfang. „Speichern“ übernimmt, „Abbrechen“ verwirft, „Originaltext“ stellt den Text wieder her. Dein Stück in der Szenenwerkstatt bleibt unverändert.
 10. „Signalwörter vorschlagen“ (aufklappen): Wähle das Sprachmodell. Voreingestellt ist das aus dem Dashboard, dazu kommen deine lokalen Modelle und bei „Online erlauben“ günstige OpenRouter-Modelle. Es wählt je Take höchstens ein Signalwort. „Vorschläge zurücknehmen“ macht es rückgängig. Bei einem Cloud-Modell geht der Text der Takes dorthin.
 11. Unter „Export“ stehen vier Kacheln: besetzte Rollen, Länge, Kosten und Upload. Alle Angaben sind grobe Schätzungen.
 12. Tippe auf „Alle erzeugen“. Der Balken zeigt den Stand, du kannst abbrechen. Fertige Takes bleiben gespeichert, auch nach dem Schließen; „Rest erzeugen“ macht weiter.

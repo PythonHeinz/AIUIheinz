@@ -277,6 +277,7 @@ class HoerspielTests(unittest.TestCase):
         self.page.click("#takes [data-tat=stift] >> nth=0")
         self.page.fill("#blatt textarea", "Es regnet.")
         self.page.eval_on_selector("#blatt textarea", "f => f.setSelectionRange(0, 0)")
+        self.page.click("#blatt .hs-gruppe summary:has-text('Ton')")
         self.page.click("#blatt .hs-chips button[data-wort=whispering]")
         self.page.click("#blatt .hs-fuss button:has-text('Speichern')")
         self.page.wait_for_function("() => document.querySelector('#takes .hs-text').textContent.includes('[whispering]')")
@@ -288,12 +289,35 @@ class HoerspielTests(unittest.TestCase):
         self.page.click("#blatt .hs-fuss button:has-text('Originaltext')")
         self.page.wait_for_function("() => !document.querySelector('#takes .hs-text').textContent.includes('[')")
 
+    def test_a_pause_in_the_spoken_version_becomes_silence(self):
+        sent = self.cast()
+        vorher = len(self.takes())
+        self.page.click("#takes [data-tat=stift] >> nth=0")
+        self.assertTrue(self.page.locator(".hs-gruppe").first.evaluate("e => e.open"))
+        self.assertIn("geprüft", self.page.locator(".hs-gruppe summary").first.inner_text())
+        self.page.fill("#blatt textarea", "Es [pause: 2] regnet.")
+        self.page.click("#blatt .hs-fuss button:has-text('Speichern')")
+        self.page.wait_for_selector("#takes .hs-pause:has-text('Pause 2 s')")
+        self.assertEqual(len(self.takes()), vorher + 2)          # ein Take mehr und die Pause
+        self.page.click("#takes [data-tat=stift] >> nth=1")                       # der zweite Teil öffnet die ganze Sprechfassung
+        self.assertEqual(self.page.input_value("#blatt textarea"), "Es [pause: 2] regnet.")
+        self.page.click("#blatt .hs-fuss button:has-text('Abbrechen')")
+        self.page.wait_for_selector("#blatt.open", state="detached")
+        self.page.click("#takes [data-tat=spielen] >> nth=0")
+        self.page.click("#frage-ja")
+        self.page.wait_for_selector("#takes .hs-status.an")
+        self.assertEqual(sent, ["Es"])                                            # die Klammer geht nicht an das Modell
+        self.page.click("#takes [data-tat=stift] >> nth=0")
+        self.page.click("#blatt .hs-fuss button:has-text('Originaltext')")
+        self.page.wait_for_selector("#takes .hs-pause:has-text('Pause 2 s')", state="detached")
+        self.assertEqual(len(self.takes()), vorher)
+
     def test_suggestions_cannot_change_words_and_can_be_undone(self):
         self.load()
         self.takes()
         self.page.evaluate("localStorage.setItem('heinz_active', JSON.stringify({provider: 'ollama', model: 'test:1b'}))")
         self.outside_ok = True
-        antwort = json.dumps({"takes": [{"nr": 1, "signal": "sad", "text": "erfunden"}, {"nr": 2, "signal": "rm -rf"}, {"nr": 99, "signal": "sad"}]})
+        antwort = json.dumps({"takes": [{"nr": 1, "signal": "nervous", "text": "erfunden"}, {"nr": 2, "signal": "rm -rf"}, {"nr": 99, "signal": "nervous"}]})
         cors = {"Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "*"}
 
         def ollama(r):
@@ -305,11 +329,11 @@ class HoerspielTests(unittest.TestCase):
         self.page.click("#vorschlagen")
         self.page.wait_for_function("() => document.getElementById('vorschlag-meldung').textContent.includes('gesetzt: 1')")
         text = " ".join(self.takes())
-        self.assertIn("[sad] Es regnet.", text)
+        self.assertIn("[nervous] Es regnet.", text)
         self.assertNotIn("erfunden", text)
         self.assertNotIn("rm -rf", text)
         self.page.click("#vorschlag-zurueck")
-        self.page.wait_for_function("() => !document.querySelector('#takes .hs-text').textContent.includes('[sad]')")
+        self.page.wait_for_function("() => !document.querySelector('#takes .hs-text').textContent.includes('[nervous]')")
         self.outside = [u for u in self.outside if not u.startswith("http://localhost:11434/")]
 
     # ---- Schritt 3: Mischen und MP3 ----
