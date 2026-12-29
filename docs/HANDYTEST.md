@@ -887,3 +887,12 @@ Vorbereitung: `git pull`, `bash start.sh`.
 3. Notiz antippen: Leseansicht mit Fotos; „Als Markdown speichern“ (wo landet die Datei?) und „Kopieren“.
 4. „Ordner verwalten“: Ordner umbenennen, zwei Notizen verschieben.
 5. Neue Notiz einlesen, ohne Speichern die App wechseln und die Seite neu laden: „Ungespeicherte Notiz weiterbearbeiten“ erscheint?
+
+## RB3 – Rezeptblock: ganze Buchseite (29.12.2026, nur simuliert getestet)
+
+Befund 21:10: bei einer zweispaltigen Kochbuchseite kam nur die linke Spalte (Zutaten) an; Titel, Einleitung, Anleitung und Kasten fehlten.
+
+1. `git pull`, Rezeptblock neu laden, die Notiz öffnen: „Bearbeiten“ › „Fotos neu einlesen“ › „Einlesen“.
+2. Stehen Titel, Anleitung (alle Absätze als Schritte), beide Soßen und der Kasten da?
+3. „Speichern“: es bleibt bei einer Notiz.
+4. Bitte das Modell zum Lesen und zum Gliedern nennen.

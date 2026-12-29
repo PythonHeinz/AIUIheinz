@@ -11,7 +11,7 @@ import * as SU from '../mod/suche.js';
 const H = window.Heinz;
 const D = {
     en: {
-        sub: 'handwritten notes', foto: 'Photograph note', galerie: 'From gallery', weiteresFoto: 'Another photo', hFotos: 'Photos of this note', hModell: 'Model', leser: 'Provider (reads the handwriting)', modell: 'Model', modellWahl: 'Choose a model …',
+        sub: 'notes and book pages', foto: 'Photograph note or page', neulesen: 'Read the photos again', abgeschnitten: 'The model’s answer was cut off: the end of the page is missing. Read again with another model, or photograph the page in two parts.', galerie: 'From gallery', weiteresFoto: 'Another photo', hFotos: 'Photos of this note', hModell: 'Model', leser: 'Provider (reads the handwriting)', modell: 'Model', modellWahl: 'Choose a model …',
         anbieter2: 'Provider for sorting', gleich: 'Same as reading', modell2: 'Model for sorting', regler: 'Settings', temp: 'Temperature', kante: 'Image size (longest side, px)', zdr: 'Zero data retention (OpenRouter)',
         lesen: 'Read in', stopp: 'Stop', verwerfen: 'Discard', sicher: 'Tap again to discard', roh: 'Text as read', neugliedern: 'Sort again from this text', titel: 'Title', ordner: 'Folder (sub-folder with /)', ordnerKurz: 'Folder', worteKurz: 'Keywords', art: 'Kind', worte: 'Keywords (comma separated)',
         kosmetik: 'Cosmetics', koch: 'Cooking', anleitung: 'Instructions', sonst: 'Other', modul: 'Module', modulName: 'Module name', rueck: 'Undo', speichern: 'Save', loeschen: 'Delete note', loeschSicher: 'Tap again to delete for good', zuruecktext: 'Back without saving',
@@ -25,7 +25,7 @@ const D = {
         fehler: 'Not read: {e}', novision: 'This model cannot read images. Choose another one.', gliederFehler: 'Sorting failed ({e}). The text is here as one section; you can sort again.', pruefen: 'Check against the photo, especially numbers and “?”.', ersetzen: 'Tap again: your changes to the modules are replaced',
     },
     de: {
-        sub: 'handschriftliche Zettel', foto: 'Zettel fotografieren', galerie: 'Aus der Galerie', weiteresFoto: 'Weiteres Foto', hFotos: 'Fotos dieser Notiz', hModell: 'Modell', leser: 'Anbieter (liest die Handschrift)', modell: 'Modell', modellWahl: 'Modell wählen …',
+        sub: 'Zettel und Buchseiten', foto: 'Zettel oder Seite fotografieren', neulesen: 'Fotos neu einlesen', abgeschnitten: 'Die Antwort des Modells wurde abgeschnitten: Das Ende der Seite fehlt. Mit einem anderen Modell neu einlesen oder die Seite in zwei Teilen fotografieren.', galerie: 'Aus der Galerie', weiteresFoto: 'Weiteres Foto', hFotos: 'Fotos dieser Notiz', hModell: 'Modell', leser: 'Anbieter (liest die Handschrift)', modell: 'Modell', modellWahl: 'Modell wählen …',
         anbieter2: 'Anbieter fürs Gliedern', gleich: 'Wie beim Lesen', modell2: 'Modell fürs Gliedern', regler: 'Regler', temp: 'Temperatur', kante: 'Bildgröße (längste Seite, px)', zdr: 'Zero Data Retention (OpenRouter)',
         lesen: 'Einlesen', stopp: 'Stopp', verwerfen: 'Verwerfen', sicher: 'Zum Verwerfen nochmal tippen', roh: 'Gelesener Text', neugliedern: 'Aus diesem Text neu gliedern', titel: 'Titel', ordner: 'Ordner (Unterordner mit /)', ordnerKurz: 'Ordner', worteKurz: 'Schlagwörter', art: 'Art', worte: 'Schlagwörter (mit Komma)',
         kosmetik: 'Naturkosmetik', koch: 'Kochen', anleitung: 'Anleitung', sonst: 'Sonstiges', modul: 'Modul', modulName: 'Modulname', rueck: 'Rückgängig', speichern: 'Speichern', loeschen: 'Notiz löschen', loeschSicher: 'Nochmal tippen: endgültig löschen', zuruecktext: 'Zurück ohne Speichern',
@@ -44,7 +44,7 @@ const $ = (id) => document.getElementById(id);
 const el = (tag, props, ...kinder) => { const e = Object.assign(document.createElement(tag), props); e.append(...kinder); return e; };
 const SET = 'heinz_rezeptblock_einstellungen', MAX_FOTOS = 6;
 
-const S = { ansicht: 'liste', notizen: [], fotos: [], entwurf: null, stapel: [], lauf: null, listen: {}, urls: [], notiz: null, rest: null, eigen: false };   // eigen = der gespeicherte Entwurf gehört zur offenen Notiz
+const S = { ansicht: 'liste', notizen: [], fotos: [], entwurf: null, stapel: [], lauf: null, listen: {}, urls: [], notiz: null, rest: null, ersetzt: null, eigen: false };   // eigen = der gespeicherte Entwurf gehört zur offenen Notiz
 let set = {};
 
 function meldung(text, art = '') { const m = $('msg'); m.className = 'notice' + (art ? ' ' + art : ''); m.textContent = text; m.hidden = !text; if (text) m.scrollIntoView({ block: 'nearest' }); }
@@ -259,8 +259,8 @@ const preis = (anbieter, modell) => preisFuer(HeinzCaps.data && HeinzCaps.data()
 function schaetzung() {
     const id = $('anbieter').value, m = $('modell').value, p = P.get(id), p2 = P.get(id2());
     let usd = 0;
-    if (!p.local) { const x = schaetzeLesen(preis(id, m), { bilder: S.fotos, zeichen: L.LESE_SYSTEM.length + 100, ausgabeToken: 600 * S.fotos.length }).usd; if (x === null) return null; usd += x; }
-    if (!p2.local) { const x = schaetzeLesen(preis(id2(), modell2()), { zeichen: L.GLIEDER_SYSTEM.length + 1200 * S.fotos.length, ausgabeToken: 400 }).usd; if (x === null) return null; usd += x; }
+    if (!p.local) { const x = schaetzeLesen(preis(id, m), { bilder: S.fotos, zeichen: L.LESE_SYSTEM.length + 100, ausgabeToken: 1500 * S.fotos.length }).usd; if (x === null) return null; usd += x; }
+    if (!p2.local) { const x = schaetzeLesen(preis(id2(), modell2()), { zeichen: L.GLIEDER_SYSTEM.length + 4000 * S.fotos.length, ausgabeToken: 600 }).usd; if (x === null) return null; usd += x; }
     return usd;
 }
 function sperre() {
@@ -301,7 +301,7 @@ async function frage(id, model, messages, extraReq, signal) {
     const res = await P.chat(id, req);
     const nutzung = (P.lastExchange && P.lastExchange.usage) || {};
     const usd = p.local ? 0 : kostenNachher(preis(id, model), res.stats, nutzung).usd;
-    return { text: res.text || '', usd };
+    return { text: res.text || '', usd, abgeschnitten: !!(res.stats && res.stats.finishReason === 'length') };
 }
 const summe = (a, b) => (a === null || b === null ? null : a + b);
 async function gliedere(roh, signal) {
@@ -309,7 +309,7 @@ async function gliedere(roh, signal) {
     const r = await frage(id2(), modell2(), [{ role: 'system', content: L.GLIEDER_SYSTEM }, { role: 'user', content: '<note>\n' + L.nummeriert(l) + '\n</note>' }], { schema: L.SCHEMA }, signal);
     let o = null;
     try { o = P.parseJson(r.text); } catch { /* unten als unbrauchbar */ }
-    return { erg: L.baue(o, l, t('rest')), usd: r.usd };
+    return { erg: L.baue(o, l, t('rest')), usd: r.usd };   // eine abgeschnittene Antwort ist kein gültiges JSON
 }
 const fehlertext = (e) => (e && e.code === 'NO_VISION' ? t('novision') : (e && e.message) || String(e));
 async function einlesen() {
@@ -328,10 +328,11 @@ async function einlesen() {
         let erg = null, usd = r.usd, warum = '';
         try { const g = await gliedere(roh, ac.signal); erg = g.erg; usd = summe(usd, g.usd); if (!erg) warum = 'JSON'; }
         catch (e) { if (ac.signal.aborted) throw e; warum = fehlertext(e); usd = null; }
-        S.entwurf = { id: null, ordner: '', ...(erg || L.rueckfall(l, t('alles'))), rohtext: roh, fotos: S.fotos, modelle: { lesen: id + ' · ' + model, gliedern: id2() + ' · ' + modell2() }, usd };
+        const alt = S.ersetzt;   // „Neu einlesen“: dieselbe Notiz, erst „Speichern“ ersetzt sie
+        S.entwurf = { id: null, ordner: '', ...(erg || L.rueckfall(l, t('alles'))), rohtext: roh, fotos: S.fotos, modelle: { lesen: id + ' · ' + model, gliedern: id2() + ' · ' + modell2() }, usd, ...(alt ? { id: alt.id, ts: alt.ts, ordner: alt.ordner } : {}) };
         S.stapel = []; S.eigen = false;
-        meldung(warum ? t('gliederFehler', { e: warum }) : t('pruefen'), warum ? 'warn' : '');
-        zeichnePruefen(); zeige('pruefen'); await schreibeEntwurf();
+        meldung(r.abgeschnitten ? t('abgeschnitten') : warum ? t('gliederFehler', { e: warum }) : t('pruefen'), r.abgeschnitten || warum ? 'warn' : '');
+        zeichnePruefen(); zeige('pruefen'); S.geaendert = !!alt; await schreibeEntwurf();
     } catch (e) {
         meldung(ac.signal.aborted ? t('abbruch') : t('fehler', { e: fehlertext(e) }), ac.signal.aborted ? 'warn' : 'err');
     } finally {
@@ -406,9 +407,17 @@ function bearbeite(n) {
     S.entwurf.fotos = n.fotos; S.stapel = []; S.eigen = false;
     meldung(S.rest ? t('ersetzt') : '', 'warn'); zeichnePruefen(); zeige('pruefen');
 }
+/** Die Fotos der offenen Notiz noch einmal lesen lassen, zum Beispiel mit einem anderen Modell. */
+function neuEinlesen() {
+    liesKopf();
+    const e = S.entwurf;
+    S.ersetzt = e.id ? { id: e.id, ts: e.ts, ordner: e.ordner } : null;
+    S.fotos = e.fotos.slice();
+    meldung(''); zeige('neu'); zeichneFotos(); zeichneModellwahl();
+}
 /** Arbeit am Entwurf beenden: zur Leseansicht von `notiz`, sonst zur Liste. */
 function ende(text, notiz) {
-    clearTimeout(entwurfUhr); entwurfUhr = 0;
+    clearTimeout(entwurfUhr); entwurfUhr = 0; S.ersetzt = null;
     S.entwurf = null; S.fotos = []; S.stapel = []; S.geaendert = false; S.eigen = false;
     for (const u of S.urls.splice(0)) URL.revokeObjectURL(u);
     zeichneListe();
@@ -515,6 +524,7 @@ async function start() {
     $('neumodul').onclick = () => aendere(() => S.entwurf.module.push({ name: '', zutaten: [], schritte: [], notiz: '' }));
     $('zurueck').onclick = () => { if (!S.stapel.length) return; S.entwurf.module = JSON.parse(S.stapel.pop()); $('zurueck').disabled = !S.stapel.length; zeichneModule(); merkeEntwurf(); };
     $('neugliedern').onclick = neuGliedern;
+    $('neulesen').onclick = neuEinlesen;
     $('speichern').onclick = speichern;
     $('voll').onclick = () => { $('voll').hidden = true; };
     window.addEventListener('beforeunload', (e) => { if (S.entwurf && (!S.entwurf.id || S.geaendert)) { schreibeEntwurf(); e.preventDefault(); } });

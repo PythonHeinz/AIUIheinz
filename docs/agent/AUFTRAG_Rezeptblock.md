@@ -23,6 +23,8 @@ Ein **einfacher, schneller Assistent**, der **handschriftliche Notizzettel per F
 12. **Ordner (Entwickler 29.12.2026):** Notizen liegen in einer Ordnerstruktur (z. B. „Sonja Rezepte“, Unterordner mit „/“). Schritt 1: Feld je Notiz und gruppierte Liste (gebaut); Schritt 2: Ordner umbenennen und Notizen verschieben.
 13. **Gliederung über Zeilennummern (29.12.2026, Entwickler einverstanden):** zwei Aufrufe (abschreiben, dann zuordnen); das Schema aus Beschluss 3 beschreibt die gespeicherte Form.
 
+14. **Buchseiten (Entwickler 29.12.2026, 21:10):** auch gedruckte Seiten aus Büchern und Heften; der ganze Text samt Anleitung wird automatisch übernommen und gegliedert.
+
 ## Schritte (nach jedem Schritt Zwischenstand an den Entwickler)
 ### Schritt 0: Prüfen und vorlegen
 - Was liefert INCIheinz bei „Rezept aus Foto“ heute (Aufbau, Prompt, JSON, Fehlerfälle) und was davon ist ohne Umbau wiederverwendbar? **Zuschnitt vorlegen, bevor gebaut wird.**

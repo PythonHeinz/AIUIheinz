@@ -287,3 +287,4 @@ Erkenntnisse aus Handytests mit FLUX Klein und MOSS (WaveSpeed), eingebaut in `r
 - Fotos: `verkleinern()` aus `lib/shared/bild.js` (längste Seite Vorgabe 1600 px, JPEG 0,85, ohne EXIF), als Blob in IndexedDB `heinz_rezeptblock`/`notizen`. Nicht in Sicherungen.
 - Das Gliederungsmodell liefert nur Zeilennummern; Text kommt immer aus `rohtext`. Zutaten werden nur zerschnitten (`zutat()`), nie umgeschrieben. Nicht zugeordnete Zeilen landen in „Nicht zugeordnet“.
 - Lokale Anbieter: nur Modelle mit `vision() === 'yes'` werden fürs Lesen angeboten; Laufzeit über `runtime`/`prepare`.
+- Vollständigkeit kann der Code nicht prüfen: Ein enger Leseauftrag („eine Zutat pro Zeile“) ließ ein Modell nur die Zutatenspalte abschreiben (29.12.2026). Leseauftrag verlangt ausdrücklich die ganze Seite.

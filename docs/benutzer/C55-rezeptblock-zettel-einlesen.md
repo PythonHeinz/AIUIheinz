@@ -18,7 +18,7 @@ Aus einem Zettel wird eine Notiz mit Titel, Modulen, Foto und gelesenem Text, ab
 
 ## Wozu / wann
 
-Für Naturkosmetik- und Kochrezepte auf Papier, auch für andere Zettel. Die App rechnet nichts um und gleicht nichts mit einem Lager ab.
+Für Naturkosmetik- und Kochrezepte auf Papier, als Zettel oder gedruckte Buch- und Heftseite, auch für andere Zettel. Gelesen werden soll der ganze Text mit Anleitung. Die App rechnet nichts um und gleicht nichts mit einem Lager ab.
 
 ## Voraussetzungen
 
@@ -29,9 +29,11 @@ Für Naturkosmetik- und Kochrezepte auf Papier, auch für andere Zettel. Die App
 1. Öffne `Hub › Werkzeuge › Rezeptblock` und tippe auf „Zettel fotografieren“ oder „Aus der Galerie“.
 2. Gehören mehrere Fotos zu einer Notiz, füge sie mit „Weiteres Foto“ an. Mit den Pfeilen änderst du die Reihenfolge, mit × entfernst du eines.
 3. Wähle Anbieter und Modell. Unter den Feldern steht, was das Gerät verlässt und was es etwa kostet. Unter „Regler“ kannst du fürs Gliedern ein anderes Modell, die Temperatur und die Bildgröße einstellen.
-4. Tippe auf „Einlesen“. Erst schreibt das Modell den Zettel ab, dann wird er in Module gegliedert.
+4. Tippe auf „Einlesen“. Erst schreibt das Modell die Seite ab, dann wird er in Module gegliedert.
 5. Vergleiche mit dem Foto, besonders Zahlen und „?“ (unleserlich). Foto antippen zeigt es groß. Alle Felder sind änderbar; Zeilen und Module lassen sich verschieben, entfernen und zusammenführen, „Rückgängig“ nimmt das zurück.
 6. Stimmt der gelesene Text nicht, öffne „Gelesener Text“, verbessere ihn und tippe auf „Aus diesem Text neu gliedern“.
+Fehlt ein Teil der Seite, tippe auf „Fotos neu einlesen“ und wähle ein anderes Modell, oder fotografiere die Seite in zwei Teilen. „Speichern“ ersetzt dann die alte Fassung.
+
 7. Trage bei Bedarf einen Ordner ein, zum Beispiel „Sonja Rezepte“ oder mit Unterordner „Sonja Rezepte/Seifen“.
 8. Tippe auf „Speichern“. Erst dann steht die Notiz in der Liste. Verlässt du die Seite vorher, hält das Gerät sie als eine ungespeicherte Notiz zum Weiterbearbeiten fest (nur eine; eine neue ersetzt sie).
 
@@ -45,6 +47,7 @@ Die Notiz steht in der Liste unter ihrem Ordner. Antippen öffnet sie zum Lesen 
 |---|---|---|
 | „Online erlauben“ ist aus | Cloud-Modell gewählt | Im Dashboard einschalten oder ein Modell auf dem Gerät wählen |
 | Kein Modell, das Bilder liest | Auf dem Gerät fehlt ein solches Modell | Anderen Anbieter wählen |
+| Anleitung oder Spalte fehlt | Das Modell hat nicht die ganze Seite gelesen | „Fotos neu einlesen“ mit stärkerem Modell oder Seite in zwei Fotos |
 | „Gliedern misslungen“ | Das Modell hat nicht wie verlangt geantwortet | Neu gliedern oder ein anderes Gliederungsmodell wählen |
 | Wörter oder Zahlen falsch | Handschrift falsch gelesen | Im Feld ändern, oder ein anderes Modell versuchen |
 

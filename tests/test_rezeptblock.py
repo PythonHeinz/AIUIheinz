@@ -177,6 +177,22 @@ class RezeptblockUiTests(unittest.TestCase):
         self.assertTrue(self.page.is_hidden("#entwurfbox"))
         self.assertEqual(len(self.notizen()), 1)
 
+    def test_read_again_replaces_the_saved_note(self):
+        self.open(); self.fotos(); self.antworten = [ROH, GLIEDERUNG, ROH + "\nalles gut verrühren", GLIEDERUNG]
+        self.lesen()
+        self.page.wait_for_selector("#v-pruefen:not([hidden])")
+        self.page.fill("#ordner", "Buch"); self.page.click("#speichern")
+        self.page.click(".rb-notiz"); self.page.click("#bearbeiten"); self.page.click("#neulesen")
+        self.page.wait_for_selector("#v-neu:not([hidden]) .rb-foto")
+        self.lesen()
+        self.page.wait_for_selector("#v-pruefen:not([hidden])")
+        self.assertNotIn("verrühren", self.notizen()[0]["rohtext"])   # erst „Speichern“ ersetzt
+        self.page.click("#speichern")
+        self.page.wait_for_selector("#v-lesen:not([hidden])")
+        n = self.notizen()
+        self.assertEqual((len(n), n[0]["ordner"]), (1, "Buch"))
+        self.assertIn("alles gut verrühren", n[0]["rohtext"])
+
     def test_bad_json_falls_back_to_the_text_and_can_be_sorted_again(self):
         self.open(); self.fotos(); self.antworten = [ROH, "kein json", GLIEDERUNG]
         self.lesen()

@@ -3230,3 +3230,6 @@ Offen: Schritt 2 (Suche, Filter, Ordner umbenennen/verschieben, Export als Markd
 ## 29.12.2026 AIUIheinz-Rezeptblock, Schritt 2 (Gedächtnis und Suche)
 Rückmeldung 20:14 zu Schritt 1: „funktioniert alles super“. Neu: Wortsuche (Wortteile, Stämme aus `lib/hilfe/rank.js`), Filter Art und Schlagwort, Leseansicht, Markdown speichern/kopieren (ohne Fotos), Ordner umbenennen samt Unterordnern, Notizen verschieben, ein Entwurf für die ungespeicherte Notiz. Handbuch C56, `HANDYTEST.md` RB2. Nur simuliert.
 
+
+## 29.12.2026 AIUIheinz-Rezeptblock, Buchseiten
+Handytest 21:10: Kochbuchseite, nur die Zutatenspalte gelesen. Leseauftrag neu (gedruckte Seiten, alle Spalten und Kästen, Absatz = Zeile), Gliederung (Absätze = Schritte, Soße = eigenes Modul), „FOR THE …“-Überschriften gelten als Überschrift, Warnung bei abgeschnittener Antwort, „Fotos neu einlesen“ ersetzt nach „Speichern“ die alte Fassung. Ob die Modelle damit vollständig lesen, ist offen (nur simuliert).

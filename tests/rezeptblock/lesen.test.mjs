@@ -30,3 +30,10 @@ test('Unbrauchbare Antworten, Rückfall, Ordnerpfad', () => {
     assert.equal(rueckfall(['a', 'b'], 'Notiz').module[0].notiz, 'a\nb');
     assert.equal(ordnerPfad(' Sonja  Rezepte / Seifen/ '), 'Sonja Rezepte/Seifen');
 });
+
+test('Überschrift mit „FOR THE“ ist nicht „vergessen“, Absätze der Anleitung werden Schritte', () => {
+    const l = zeilen('Rolls\n200g noodles\nSoak the noodles.\nRoll them up.\nFOR THE FISH SAUCE DIPPING SAUCE\n50ml fish sauce');
+    const r = baue({ titel: 'Rolls', art: 'koch', schlagworte: [], module: [{ name: 'Ingredients', zutaten: [2], schritte: [[3], [4]], notiz: [] }, { name: 'Fish Sauce Dipping Sauce', zutaten: [6], schritte: [], notiz: [] }] }, l, 'Rest');
+    assert.equal(r.module.length, 2);
+    assert.deepEqual(r.module[0].schritte, ['Soak the noodles.', 'Roll them up.']);
+});
