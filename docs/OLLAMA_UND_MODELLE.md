@@ -158,3 +158,10 @@ Stand 04.12.2026, nur Dokumentation. Quelle: `docs/BENCHMARKS.md`, `docs/VULKAN_
 
 ## Buchfrage (27.12.2026)
 Nur Cloud-Anbieter (kein lokales Modell, kein Ollama-Aufruf), nur mit „Online erlauben“, über `HeinzProviders.chat`. Freie Modellwahl; bisher mit keinem echten Modell getestet.
+
+## Sprachausgabe: Laut-Hinweise am Handy (29.12.2026, Testblatt, Bewertung nach Gehör durch den Entwickler)
+
+Eigene Stimme; Modell laut Empfehlung Fish S2.1 Pro (nicht ausdrücklich genannt). Sätze auf Deutsch.
+
+- **Klappt:** `[laughing]`, `[laughing] Hahaha!`, `[chuckle]`, `[inhale]`, `[inhale] Hhhh…`, `[exhale]`, `[exhale] Puuuh.`, `[sigh]`, `[sigh] Haaach…`, `[clears throat]`, `[clears throat] Ähem.`, `[clearing throat]`, `[cough]`, `[coughing]`, `[moaning]`, `[moaning] Ohhh…`, `[groan]`, `[panting]`, `[panting] Hah, hah, hah.`, `[excited]`.
+- **Nicht als „klappt“ gemeldet:** `[cough] Öhö, öhö.`, `[whispering]`, `[whisper in small voice]`, `[sad]`, `[short pause]`, `…`, `[long pause]`. Pausen im Hörspiel mit `[pause: 2]` (die App setzt die Stille).

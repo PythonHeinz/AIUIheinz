@@ -852,4 +852,4 @@ Vorbereitung: `git pull`, `bash start.sh`.
 1. `git pull`, `bash start.sh`, Stimmen › „Testblatt“: passen die vier Tabs nebeneinander?
 2. „Online erlauben“ an, eigene Stimme und Fish S2.1 Pro wählen, Lautsprecher bei „Lachen“: Kostenhinweis, dann Ton.
 3. Bewerten, Seite neu laden: Wertung bleibt, „Bisher brauchbar“ und „Kopieren“ gehen.
-4. Welche Schreibweise klappt je Geräusch? Bitte die Liste aus „Bisher brauchbar“ schicken.
+4. Welche Schreibweise klappt je Geräusch? Bitte die Liste aus „Bisher brauchbar“ schicken. **Am Handy durchgeführt 29.12.2026** (Liste in `OLLAMA_UND_MODELLE.md`).
