@@ -3218,3 +3218,7 @@ Handytest 15:54: `[laughing]` und `[inhale]` wirken, andere Hinweise klingen gle
 
 ## 29.12.2026 AIUIheinz-Sprache, geprüfte Signalwörter im Hörspiel
 Wunsch 16:14: Ergebnis des Testblatts ins Hörspiel übernehmen. Sprechfassung: Gruppe „Mit deiner Stimme geprüft“, nicht wirkende Pausen-Wörter entfernt, „Vorschlagen“ ohne `whispering`/`sad`. Behoben: `[pause: 2]` in der Sprechfassung ging bisher als Text an das Modell (nur Pausen aus der Szenenwerkstatt wurden zu Stille); jetzt `mitFassung()` in `mod/takes.js`. Nur simuliert.
+
+### 29.12.2026 – Root: Auftrag Rezeptblock
+- Wunsch des Entwicklers: einfacher Assistent, der handschriftliche Notizzettel per Foto einliest, mit KI in Rezeptmodule gliedert, mit Titel versieht und in einem Gedächtnis zum Wiederfinden ablegt; vorrangig Naturkosmetik, auch Kochrezepte und sonstige Zettel (z. B. Bedienungsanleitung). Neuer Auftrag `docs/agent/AUFTRAG_Rezeptblock.md` (Strang `AIUIheinz-Rezeptblock`, Name „Rezeptblock“ vom Entwickler, neues Werkzeug `tools/rezeptblock/`, andere Module nur lesend).
+- Beschlüsse: nur Fotoimport (mehrere Fotos zu einer Notiz); Original zuerst (Foto und Rohtext bleiben, Zahlen unverändert vom Code); kein Abgleich mit Rohstoffen und kein Rechnen; Übergabe an INCIheinz später und optional; Wortsuche zuerst, Bedeutungssuche später zuschaltbar; Cloud nur mit „Online erlauben“, Kostenhinweis ohne Sperre. Schritt 0 prüft die Foto-Einlesung in INCIheinz und die Handschrift-Eignung der Modelle.
