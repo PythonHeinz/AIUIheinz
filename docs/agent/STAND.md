@@ -5,6 +5,7 @@ Projekt „Heinz UI“: Weboberfläche für lokale Modelle (Ollama in Termux, Pi
 ## Aktive Arbeit
 Jeder Strang trägt vor der ersten Änderung eine Zeile ein (Datum, Strangname, Vorhaben, berührte Dateien), pusht sofort und löscht die Zeile nach dem Push. Zeilen älter als 24 Stunden gelten als verwaist; vor dem Entfernen den Entwickler fragen.
 Aktuell:
+- 30.12.2026 · AIUIheinz-Satzkasten · neues Werkzeug Satzkasten (`AUFTRAG_Satzkasten.md`) · `tools/satzkasten/`, `tests/test_satzkasten.py`, `index.html` (nur AREAS), `tests/gruppen.json`, `tests/test_server.py`, `tests/test_pages.py`, `docs/benutzer/`, `docs/MODULE.md`, `docs/HANDYTEST.md`, `docs/agent/`
 
 **Handytest-Bestätigungen 30.11.2026 (Entwickler, 19:32):** Bild (Z bis Z4), Fix-Zustand (Y35, App-Wechsel), Menü des Dashboards im jetzigen Zustand freigegeben (Y29 bis Y34; kann sich weiter ändern), Schalter „Wissen“ in Chat und Dashboard (Y26/Y27), Heller Modus (vom Designer überarbeitet), Seite Konfigurationen (V), docHeinz (alles Vorhandene bestätigt; Überarbeitungen kommen laufend). **Filter wird derzeit nicht weiterverfolgt.** Details je Test in `docs/HANDYTEST.md`.
 
@@ -42,6 +43,7 @@ Strangname gilt, nicht der Titel in der Chat-Liste der Claude-App. Neue Stränge
 
 | Strang | Inhalt, Auftrag | Stand |
 |---|---|---|
+| AIUIheinz-Satzkasten | Typografie- und Layout-Baukasten mit XY-Pad, Dithering, Export; `AUFTRAG_Satzkasten.md` | **im Bau seit 30.12.2026** |
 | AIUIheinz-Sprache | Sprachausgabe mit eigenen Stimmen (Grundfunktion „Sprechen“, Seite „Stimmen“); `AUFTRAG_Sprache.md` | **Abgeschlossen 26.12.2026.** Nachtrag 29.12.2026: Tab „Testblatt“ für Laut-Hinweise gebaut, nur simuliert (`HANDYTEST.md` ST9). Schritt 0 bis 3 gebaut (Seite „Stimmen“, Aufnahme, Adapter OpenRouter, Hörprobe; bis zu 20 Stimmen). Am Handy bestätigt: Stimmen und Aufnahme (ST1, ST2), Hörprobe (Fish S2.1 Pro am besten, auch im Dialekt), eigene Stimme im Dashboard, in docHeinz und im Heinz Chat. Nur simuliert: Aufnahmen ergänzen/ersetzen, gruppierte Stimmenliste, Rückfall ohne Netz (`HANDYTEST.md` ST3, ST8). Zurückgestellt, nur auf Wunsch: Google-Adapter, Stimmen je Figur (Companions, Szenenwerkstatt), Spracherkennung beim Vorlese-Knopf. |
 | AIUIheinz-Figuren | Inhalt der Figuren der Szenenwerkstatt: Figurendateien aufbauen, pflegen, in Probeszenen prüfen (kein App-Code, echte Dateien nie im Repo); `AUFTRAG_Figuren.md` | **angelegt 29.12.2026**, noch nicht gestartet; Familienfiguren liegen beim Entwickler, werden zu Beginn angehängt |
 | AIUIheinz (Root) | Konzept (`docs/KONZEPT.md`), Querprüfung, neue Aufträge | Konzept nachgeführt bis Abschnitt 22 (Beschlüsse zur Struktur, 12.11.) |
