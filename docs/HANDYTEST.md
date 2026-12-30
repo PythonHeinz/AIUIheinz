@@ -938,3 +938,9 @@ Befund 21:10: bei einer zweispaltigen Kochbuchseite kam nur die linke Spalte (Zu
 
 1. Rezepttext kopieren, Dokument-Symbol, „Aus Zwischenablage“ (Chrome fragt einmal nach der Erlaubnis), „Gliedern“.
 2. Adresse einer Rezeptseite einfügen, „Seite holen“, Überflüssiges löschen, „Gliedern“; in der Leseansicht steht die Quelle. `server.py` ist unverändert.
+
+## RB11 – Rezeptblock: Schnellerfassung und Warteschlange (30.12.2026, nur simuliert getestet)
+
+1. Einmal normal einlesen (Modell ist dann gemerkt), „Schnellerfassung“ einschalten, zwei Zettel nacheinander fotografieren: beide erscheinen als „ungeprüft“.
+2. Flugmodus an, einen Zettel fotografieren, App neu laden: Eintrag bleibt. Flugmodus aus: wird gelesen.
+3. Während des Lesens App wechseln: läuft es weiter, oder steht ein Fehler da („Jetzt lesen“)?

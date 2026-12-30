@@ -3,7 +3,7 @@ id: C55
 typ: aufgabe
 titel_de: Rezeptblock: handschriftliche Zettel fotografieren und ablegen
 titel_en: Recipe pad: photograph handwritten notes and keep them
-stand: 2026-12-30 (Version 1.7)
+stand: 2026-12-30 (Version 1.8)
 status: beta
 pfad: Hub › Werkzeuge › Rezeptblock
 voraussetzungen: []
@@ -39,6 +39,8 @@ Die Einheit tippst du an und wählst sie aus einer Liste („Andere Einheit“ f
 
 **Statt Foto: Text oder Link.** Das Dokument-Symbol neben der Galerie öffnet „Text oder Link“. „Aus Zwischenablage“ holt kopierten Text (oder lange ins Feld drücken und „Einfügen“). Steht nur eine Web-Adresse im Feld, holt „Seite holen“ den Text der Seite, nur mit „Online erlauben“; die Website sieht dabei deinen Abruf. Lösche Überflüssiges und tippe auf „Gliedern“. Die Notiz hat kein Foto, bei einem Link merkt sie sich die Quelle. Seiten mit Anmeldung oder Bezahlschranke lassen sich nicht holen: Text kopieren und einfügen.
 
+**Schnellerfassung.** Der Schalter auf der Startseite (anfangs aus) spart die Schritte 2 bis 9: Jedes Foto, auch jedes aus einer Galerie-Auswahl, wird eine eigene Notiz, geht sofort an den Anbieter und wird als „ungeprüft“ gespeichert. Ebenso ein Text nach „Gliedern“. Ohne Netz oder bei einem Fehler bleibt der Eintrag in der Warteschlange; „Jetzt lesen“ versucht es erneut, „⋯“ liest von Hand oder löscht. Einmal musst du vorher ein Modell gewählt haben. Gelesen wird nur, solange der Rezeptblock offen ist. Mehrseitige Zettel erfasst du mit ausgeschaltetem Schalter. „Ungeprüft (n)“ über der Liste zeigt, was noch zu prüfen ist; in der Notiz „Als geprüft markieren“ oder bearbeiten und speichern.
+
 8. Stimmt der gelesene Text nicht, öffne „Gelesener Text“: verbessern und „Aus diesem Text neu gliedern“, oder „Fotos neu einlesen“.
 9. Unten: ↶ nimmt Änderungen zurück, „Speichern“ legt ab, „⋯“ enthält Export, Kopieren, „Zurück ohne Speichern“ und „Löschen“. Ungespeichert hält das Gerät eine Notiz zum Weiterbearbeiten fest.
 
@@ -58,7 +60,7 @@ Die Notiz steht in der Liste unter ihrem Ordner. Antippen öffnet sie zum Lesen 
 
 ## Auch gesucht als
 
-Notizzettel, Rezept aus Link, Text einfügen, Zwischenablage, Rezept abfotografieren, Handschrift lesen, Rezeptordner.
+Notizzettel, Schnellerfassung, Warteschlange, ungeprüft, offline fotografieren, Rezept aus Link, Text einfügen, Zwischenablage, Rezept abfotografieren, Handschrift lesen, Rezeptordner.
 
 ## Typische Fragen
 

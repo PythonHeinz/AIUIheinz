@@ -369,6 +369,44 @@ class RezeptblockUiTests(unittest.TestCase):
         self.assertIn("Online", self.page.inner_text("body"))
         self.assertEqual(calls, [])
 
+    def schnell(self, **kw):
+        self.open(**kw)
+        self.page.check("#schnell")
+        self.page.evaluate("""() => new Promise(ok => { const s = JSON.parse(localStorage.getItem('heinz_rezeptblock_einstellungen')); s.modell = 'test/sieht'; localStorage.setItem('heinz_rezeptblock_einstellungen', JSON.stringify(s)); ok(); })""")
+        self.page.reload(); self.page.wait_for_selector("html[data-rezeptblock=ready]", state="attached")
+
+    def knips(self, n):
+        self.page.set_input_files("#ein-galerie", files=[{"name": "z%d.png" % i, "mimeType": "image/png", "buffer": PNG} for i in range(n)])
+
+    def test_quick_capture_reads_and_saves_unchecked(self):
+        self.schnell(); self.antworten = [ROH, GLIEDERUNG, ROH, GLIEDERUNG]
+        self.knips(2)
+        self.page.wait_for_function("document.querySelectorAll('.rb-notiz').length === 2")
+        self.page.wait_for_selector("#schlange", state="hidden")
+        self.assertEqual([n["ungeprueft"] for n in self.notizen()], [True, True]); self.assertEqual(len(self.sent), 4)
+        self.assertIn("Ungeprüft (2)", self.page.inner_text("#ungepr"))
+        self.page.click(".rb-notiz >> nth=0"); self.page.click("#geprueft"); self.page.wait_for_selector("#geprueft", state="detached")
+        self.assertEqual(sum(1 for n in self.notizen() if n.get("ungeprueft")), 1)
+        self.assertEqual(self.errors, [])
+
+    def test_queue_waits_without_network_and_resumes(self):
+        self.schnell(); self.antworten = [ROH, GLIEDERUNG]
+        self.ctx.set_offline(True)
+        self.knips(1)
+        self.page.wait_for_selector("#schlange:not([hidden])")
+        self.assertIn("Kein Netz", self.page.inner_text("#schlangestand")); self.assertEqual(len(self.sent), 0)
+        self.ctx.set_offline(False)
+        self.page.wait_for_selector("#schlange", state="hidden")
+        self.page.wait_for_function("document.querySelectorAll('.rb-notiz').length === 1")
+
+    def test_queue_keeps_failed_entry(self):
+        self.schnell(); self.status = 500
+        self.knips(1)
+        self.page.wait_for_function("document.querySelector('.rb-wartet span') && document.querySelector('.rb-wartet span').textContent.includes('·')")
+        self.page.reload(); self.page.wait_for_selector(".rb-wartet")
+        self.status = 200; self.antworten = [ROH, GLIEDERUNG]; self.page.click("#jetzt")
+        self.page.wait_for_selector("#schlange", state="hidden")
+
     def test_bad_json_falls_back_to_the_text_and_can_be_sorted_again(self):
         self.open(); self.fotos(); self.antworten = [ROH, "kein json", GLIEDERUNG]
         self.lesen()

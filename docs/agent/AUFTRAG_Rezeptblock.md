@@ -31,6 +31,7 @@ Ein **einfacher, schneller Assistent**, der **handschriftliche Notizzettel per F
 
 17. **Zwei Rezepte je Zettel und neue Mengen (Entwickler 30.12.2026, 10:06):** Teilen wird angeboten, nie von selbst ausgeführt; umgerechnete Mengen lassen sich speichern, ohne eine vorhandene Spalte zu überschreiben.
 18. **Text oder Link als Quelle (Entwickler 30.12.2026, 15:19):** neben Kamera und Galerie. Text aus der Zwischenablage oder eine Adresse; die Seite holt der vorhandene `POST /api/seite` (nur mit „Online erlauben“), ihr Text steht zum Kürzen im Feld, erst „Gliedern“ schickt ihn an das Modell. Notiz ohne Foto, Feld `quelle`.
+19. **Schnellerfassung und Warteschlange (Entwickler 30.12.2026, 16:01):** Schalter auf der Startseite, anfangs aus. Jedes Foto = eine Notiz (bzw. Text nach „Gliedern“), Warteschlange in der IndexedDB (`_q…`), gelesen nacheinander, solange die Seite offen ist; gespeichert mit `ungeprueft`. Fehler halten die Schlange an, Eintrag bleibt.
 
 ## Schritte (nach jedem Schritt Zwischenstand an den Entwickler)
 ### Schritt 0: Prüfen und vorlegen

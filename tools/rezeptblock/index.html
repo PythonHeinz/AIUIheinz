@@ -26,6 +26,12 @@
             <button type="button" class="pill rb-ic" id="textquelle"><svg class="i"><use href="../../lib/icons.svg#i-doc"/></svg></button>
         </div>
         <button type="button" class="pill rb-gross" id="weiter" hidden><svg class="i sm"><use href="../../lib/icons.svg#i-pencil"/></svg><span id="weitertext"></span></button>
+        <label class="chkrow rb-schnell"><input type="checkbox" id="schnell"><span data-i="schnell"></span></label>
+        <div class="help" id="schnelltipp" data-i="schnellTipp" hidden></div>
+        <div id="schlange" hidden>
+            <div class="rb-schlangekopf"><span id="schlangestand" role="status"></span><button type="button" class="pill" id="jetzt" hidden><span data-i="jetzt"></span></button></div>
+            <div id="schlangeliste"></div>
+        </div>
         <div id="suchbox" hidden>
             <div class="rb-such">
                 <input id="suche" class="inp" type="search" autocomplete="off">
@@ -38,7 +44,7 @@
             </div>
             <div class="help" id="treffer"></div>
         </div>
-        <div class="rb-wahlzeile"><button type="button" id="waehlen" hidden></button></div>
+        <div class="rb-wahlzeile"><button type="button" id="ungepr" hidden></button><button type="button" id="waehlen" hidden></button></div>
         <div id="notizen"></div>
         <div class="rb-fuss" id="wahlleiste" hidden>
             <button type="button" class="pill rb-ic" id="wahlende">✕</button>
