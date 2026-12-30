@@ -3250,3 +3250,4 @@ Entwickler 09:49: Skalieren; Zettel haben oft zwei Wertespalten; Portierung erst
 30.12. 10:13: Ordnerbedienung neu (anlegen, leere Ordner in den Werkzeug-Einstellungen `ordner`, Verschieben per Tipp und aus der Liste, umbenennen/auflösen je Zeile).
 30.12. 10:14: Einheit als Auswahlblatt statt Textfeld mit datalist; Platzhalter „–“ statt abgeschnittener Wörter.
 30.12. 10:26: Verschieben über „Auswählen“ in der Liste mit durchsuchbarer Ordnerwahl (statt Ankreuzliste im Ordnerblatt), Ordnergruppen klappbar (`auf`).
+30.12. 10:27: Hauptliste flach ohne Ordnergruppen, Ordner nur über Filter `#ford` (Rückmeldung Handy).

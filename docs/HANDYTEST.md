@@ -932,4 +932,4 @@ Befund 21:10: bei einer zweispaltigen Kochbuchseite kam nur die linke Spalte (Zu
 ## RB9 – Rezeptblock: Auswählen und Verschieben (30.12.2026, nur simuliert getestet)
 
 1. „Auswählen“, mehrere Notizen, „Verschieben“, Ordner suchen; Zurück-Geste beendet die Auswahl.
-2. Ordner zuklappen, App neu laden: bleibt er zu?
+2. Filter „Alle Ordner“: einen Ordner wählen; die Liste zeigt nur dessen Rezepte.

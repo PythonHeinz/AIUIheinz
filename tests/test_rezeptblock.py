@@ -116,7 +116,7 @@ class RezeptblockUiTests(unittest.TestCase):
         self.assertEqual((n["ordner"], n["rohtext"], n["fotos"]), ("Sonja Rezepte/Salben", ROH, [True, True]))
         self.page.reload()
         self.page.wait_for_selector("html[data-rezeptblock=ready]", state="attached")
-        self.assertIn("Sonja Rezepte › Salben (1)", self.page.inner_text("#notizen"))
+        self.assertIn("Sonja Rezepte › Salben", self.page.inner_text("#notizen"))
         self.page.click(".rb-notiz")
         self.assertIn("10 g Bienenwachs", self.page.inner_text("#blatt"))
         self.page.click("#bearbeiten")
@@ -158,9 +158,9 @@ class RezeptblockUiTests(unittest.TestCase):
         self.sae(("a", "Salbe", "Sonja/Salben", "kosmetik", "Haut", "Wachs"), ("b", "Kuchen", "", "koch", "Süß", "Mehl"))
         self.page.click("#ordnenauf")
         z = self.page.locator(".rb-ordnerzeile:has(input[aria-label=Sonja])"); z.locator("input").fill("Sonja Rezepte"); z.locator(".rb-um").click()
-        self.page.wait_for_function("document.getElementById('notizen').textContent.includes('Sonja Rezepte › Salben (1)')")
+        self.page.wait_for_function("document.getElementById('notizen').textContent.includes('Sonja Rezepte › Salben')")
         self.page.click("#ordnen [data-zu]"); self.page.click("#waehlen"); self.page.click(".rb-notiz >> text=Kuchen"); self.page.click("#wahlschieben"); self.page.click("#menueliste button[data-ziel='Sonja Rezepte']")
-        self.page.wait_for_function("document.getElementById('notizen').textContent.includes('Sonja Rezepte (1)')")
+        self.page.wait_for_function("!document.getElementById('wahlschieben').offsetParent")
         self.assertEqual(sorted(n["ordner"] for n in self.notizen()), ["Sonja Rezepte", "Sonja Rezepte/Salben"])
 
     def test_unsaved_note_survives_a_restart(self):
@@ -304,10 +304,10 @@ class RezeptblockUiTests(unittest.TestCase):
         self.open(); self.sae(("a", "Salbe", "", "kosmetik", "Haut", "Wachs"))
         self.page.click("#ordnenauf"); self.page.fill("#neuordner", "Heike"); self.page.click("#anlegen")
         self.page.click("#ordnen [data-zu]")
-        self.assertIn("Heike (0)", self.page.inner_text("#notizen"))
+        self.assertEqual(self.page.locator("#ford option[value='o:Heike']").count(), 1)
         self.page.reload(); self.page.wait_for_selector("html[data-rezeptblock=ready]", state="attached")
         self.page.click(".rb-reihe .rb-akt"); self.page.click("#menueliste >> text=In Ordner"); self.page.click("#menueliste >> text=Heike")
-        self.page.wait_for_function("document.getElementById('notizen').textContent.includes('Heike (1)')")
+        self.page.wait_for_function("document.getElementById('notizen').textContent.includes('Heike')")
         self.page.click("#ordnenauf"); w = self.page.locator(".rb-ordnerzeile .rb-weg"); w.click(); w.click()
         self.page.wait_for_function("!document.getElementById('notizen').textContent.includes('Heike')")
         self.assertEqual(len(self.notizen()), 1)
@@ -331,6 +331,13 @@ class RezeptblockUiTests(unittest.TestCase):
         self.page.wait_for_function("!document.getElementById('wahlschieben').offsetParent")
         self.assertEqual(sorted(n["ordner"] for n in self.notizen()), ["", "Heike", "Heike"])
         self.page.click("#waehlen"); self.page.go_back(); self.page.wait_for_selector("#wahlleiste", state="hidden")
+
+    def test_flat_list_folder_filter(self):
+        self.open(); self.sae(("a", "Salbe", "Sonja/Seifen", "kosmetik", "Haut", "Wachs"), ("b", "Creme", "Sonja", "kosmetik", "Haut", "Öl"), ("c", "Kuchen", "", "koch", "Süß", "Mehl"))
+        namen = lambda: sorted(self.page.locator(".rb-notiz b").all_inner_texts())
+        self.assertEqual(namen(), ["Creme", "Kuchen", "Salbe"]); self.assertEqual(self.page.locator("#notizen summary").count(), 0)
+        self.page.select_option("#ford", "o:Sonja"); self.assertEqual(namen(), ["Creme", "Salbe"])
+        self.page.select_option("#ford", "-"); self.assertEqual(namen(), ["Kuchen"])
 
     def test_bad_json_falls_back_to_the_text_and_can_be_sorted_again(self):
         self.open(); self.fotos(); self.antworten = [ROH, "kein json", GLIEDERUNG]

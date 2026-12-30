@@ -20,7 +20,8 @@
 .rb-such { display: flex; gap: 6px; align-items: center; }
 .rb-such .inp { flex: 1; min-width: 0; margin: 0; }
 .rb-sel { height: 40px; min-width: 0; border-radius: 10px; border: 1px solid var(--edge); background: var(--card); color: var(--txt); font: inherit; font-size: .85rem; padding: 0 6px; }
-.rb-such .rb-sel { flex: 0 0 76px; }
+.rb-such .rb-sel { flex: 1 1 0; min-width: 0; }
+.rb-filter { margin-top: 6px; }
 .rb-notiz { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; width: 100%; text-align: left; min-height: 48px; padding: 12px 2px; border: 0; border-bottom: 1px solid var(--edge); background: none; color: var(--txt); font: inherit; cursor: pointer; }
 .rb-reihe { display: flex; align-items: center; border-bottom: 1px solid var(--edge); }
 .rb-reihe .rb-notiz { flex: 1; min-width: 0; border: 0; }
@@ -111,7 +112,6 @@
 .rb-wahlzeile { text-align: right; }
 .rb-wahlzeile button { border: 0; background: none; color: var(--pri); font: inherit; font-size: .85rem; padding: 10px 2px; cursor: pointer; }
 .rb-wahlzeile button[hidden], .rb-fuss[hidden] { display: none; }
-.rb-gruppe summary { cursor: pointer; padding: 10px 0; font-size: .85rem; }
 .rb-haken { flex: none; width: 22px; height: 22px; border: 2px solid var(--sub); border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: .9rem; margin-right: 8px; }
 .rb-reihe:has(.rb-notiz.an) .rb-haken { background: var(--pri); border-color: var(--pri); color: var(--bg); }
 .rb-menue input { margin-bottom: 4px; }
