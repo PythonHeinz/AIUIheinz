@@ -60,7 +60,8 @@
 .sheet .pill { margin: 2px 0; }
 .rb-z.rb-2sp .rb-menge { flex-basis: 42px; }
 .rb-z.rb-2sp .rb-einheit { flex-basis: 40px; padding-left: 0; padding-right: 0; }
-.rb-rechner summary { padding: 10px 0; color: var(--pri); cursor: pointer; }
+.rb-rechner { border-block: 1px solid var(--edge); margin: 10px 0; }
+.rb-rechner summary { padding: 12px 0; font-weight: 600; color: var(--pri); cursor: pointer; }
 .rb-rechner label { display: flex; flex-direction: column; gap: 4px; font-size: .75rem; color: var(--sub); }
 .rb-rechner .inp { width: 100%; box-sizing: border-box; margin: 0; }
 .rb-tab { width: 100%; border-collapse: collapse; font-size: .9rem; }
