@@ -273,6 +273,15 @@ class RezeptblockUiTests(unittest.TestCase):
         self.assertEqual(sorted(n["titel"] for n in self.notizen()), ["Gel", "Shampoo"])
         self.assertEqual([n["fotos"] for n in self.notizen()], [[True], [True]])
 
+    def test_delete_from_list(self):
+        self.open(); self.fotos(); self.lesen()
+        self.page.wait_for_selector("#v-pruefen:not([hidden])"); self.page.click("#speichern")
+        self.page.click(".rb-reihe .rb-akt"); self.page.click("#menueliste .gefahr")
+        self.assertEqual(len(self.notizen()), 1)   # erst der zweite Tipp löscht
+        self.page.click("#menueliste .gefahr")
+        self.page.wait_for_selector(".rb-reihe", state="detached")
+        self.assertEqual(self.notizen(), [])
+
     def test_bad_json_falls_back_to_the_text_and_can_be_sorted_again(self):
         self.open(); self.fotos(); self.antworten = [ROH, "kein json", GLIEDERUNG]
         self.lesen()

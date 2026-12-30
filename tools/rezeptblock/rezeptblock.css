@@ -22,6 +22,9 @@
 .rb-sel { height: 40px; min-width: 0; border-radius: 10px; border: 1px solid var(--edge); background: var(--card); color: var(--txt); font: inherit; font-size: .85rem; padding: 0 6px; }
 .rb-such .rb-sel { flex: 0 0 76px; }
 .rb-notiz { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; width: 100%; text-align: left; min-height: 48px; padding: 12px 2px; border: 0; border-bottom: 1px solid var(--edge); background: none; color: var(--txt); font: inherit; cursor: pointer; }
+.rb-reihe { display: flex; align-items: center; border-bottom: 1px solid var(--edge); }
+.rb-reihe .rb-notiz { flex: 1; min-width: 0; border: 0; }
+.rb-reihe .rb-akt { flex-basis: 44px; height: 48px; }
 .rb-notiz b { font-weight: 500; overflow-wrap: anywhere; }
 .rb-notiz small { color: var(--sub); flex: none; font-size: .72rem; }
 .rb-kopfbereich { display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }

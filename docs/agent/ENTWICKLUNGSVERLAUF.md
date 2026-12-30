@@ -3245,3 +3245,4 @@ Entwickler 09:49: Skalieren; Zettel haben oft zwei Wertespalten; Portierung erst
 30.12. 10:04, Zettel des Entwicklers: gemischte Brüche („1 1/4 ml“) als Menge, Überschrift nicht mehr doppelt als Notiz; Kopfzeile „Zutat | 50ml“ wird erkannt.
 30.12. 10:06: umgerechnete Mengen lassen sich festschreiben (freie zweite Spalte, sonst neue Notiz), Spaltenkopf „für X“ (`spalten`).
 30.12. 10:06, Entwickler einverstanden: zwei Rezepte je Zettel teilen (`mod/teilen.js`, Schema-Feld `rezept`, Trennstrich „---“ im Leseauftrag, Modul „⋯“ › eigene Notiz). Nur simuliert, RB6.
+30.12. 10:08: „⋯“ je Listenzeile (Bearbeiten, Löschen mit zweitem Tipp).

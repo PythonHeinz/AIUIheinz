@@ -84,7 +84,12 @@ function knopfNotiz(n, mitOrdner) {
     const b = el('button', { type: 'button', className: 'rb-notiz' }, el('b', { textContent: n.titel || t('ohneTitel') }),
         el('small', { textContent: [mitOrdner && n.ordner ? pfadText(n.ordner) : t(n.art), datum(n.ts)].join(' · ') }));
     b.onclick = () => zeigeNotiz(n);
-    return b;
+    const m = el('button', { type: 'button', className: 'rb-akt', textContent: '⋯', title: t('mehr') });
+    m.setAttribute('aria-label', t('mehr') + ': ' + (n.titel || t('ohneTitel')));
+    m.onclick = () => menue(n.titel || t('ohneTitel'), [
+        { text: t('bearbeiten'), tun: () => { zeigeNotiz(n); bearbeite(n); } },
+        { text: t('loeschen'), gefahr: true, sicher: 'loeschSicher', tun: () => loescheAusListe(n) }]);
+    return el('div', { className: 'rb-reihe' }, b, m);
 }
 function fuelleWahl(select, werte, leer) {
     const vorher = select.value;
@@ -618,6 +623,11 @@ async function loesche() {
     try { await DB.loesche(id); } catch (x) { meldung(t('speicher', { e: x.message }), 'err'); return; }
     if (S.eigen || (S.rest && S.rest.notizId === id)) await vergissEntwurf();
     await ladeNotizen(); ende(t('geloescht'));
+}
+async function loescheAusListe(n) {
+    try { await DB.loesche(n.id); } catch (x) { meldung(t('speicher', { e: x.message }), 'err'); return; }
+    if (S.rest && S.rest.notizId === n.id) await vergissEntwurf();
+    await ladeNotizen(); meldung(t('geloescht'));
 }
 /** Was gerade im Editor steht, als Notiz (für Export und Kopieren). */
 function stand() { liesKopf(); return { ...S.entwurf, ts: S.entwurf.ts || Date.now() }; }
