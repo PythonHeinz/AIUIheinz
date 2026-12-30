@@ -3,7 +3,7 @@ id: C55
 typ: aufgabe
 titel_de: Rezeptblock: handschriftliche Zettel fotografieren und ablegen
 titel_en: Recipe pad: photograph handwritten notes and keep them
-stand: 2026-12-29 (Version 1.4)
+stand: 2026-12-29 (Version 1.5)
 status: beta
 pfad: Hub › Werkzeuge › Rezeptblock
 voraussetzungen: []
@@ -34,6 +34,8 @@ Für Naturkosmetik- und Kochrezepte auf Papier, als Zettel oder gedruckte Buch- 
 6. „⋯“ an einer Zeile verschiebt oder entfernt sie, auch in ein anderes Modul. Im Modulkopf führt „⤒“ mit dem Modul darüber zusammen; „⋯“ verschiebt, entfernt oder macht aus der Notiz eines Moduls einzelne Zutaten oder Schritte.
 7. Unter „Nicht zugeordnet“ schickt „→ Modul“ eine Zeile mit einem weiteren Tipp in ein Modul.
 Stehen zwei Rezepte auf dem Zettel, erscheint „In 2 Notizen teilen“; beide werden sofort gespeichert und behalten das Foto. Wird das nicht erkannt: am Modul „⋯“ › „In eigene Notiz speichern“.
+
+„−“ und „+“ ändern Mengen ohne Tastatur (gedrückt halten zählt weiter); Tippen auf die Zahl öffnet die Tastatur. Am Griff „⠿“ ziehst du Zutaten und Schritte, auch in ein anderes Modul. Der Pfeil oben (oder die Zurück-Geste) geht eine Seite zurück; Ungespeichertes bleibt als Entwurf liegen.
 
 8. Stimmt der gelesene Text nicht, öffne „Gelesener Text“: verbessern und „Aus diesem Text neu gliedern“, oder „Fotos neu einlesen“.
 9. Unten: ↶ nimmt Änderungen zurück, „Speichern“ legt ab, „⋯“ enthält Export, Kopieren, „Zurück ohne Speichern“ und „Löschen“. Ungespeichert hält das Gerät eine Notiz zum Weiterbearbeiten fest.

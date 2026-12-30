@@ -282,6 +282,24 @@ class RezeptblockUiTests(unittest.TestCase):
         self.page.wait_for_selector(".rb-reihe", state="detached")
         self.assertEqual(self.notizen(), [])
 
+    def test_back_steps_and_plus_minus_and_drag(self):
+        self.open(); self.fotos(); self.lesen()
+        self.page.wait_for_selector(".rb-zutat .rb-pm")
+        self.page.locator(".rb-zutat .rb-pm >> nth=1").click()
+        self.assertEqual(self.page.input_value(".rb-zutat .rb-menge >> nth=0"), "11")
+        g = self.page.locator(".rb-zutat .rb-griff")
+        a, b = g.nth(0).bounding_box(), g.nth(1).bounding_box()
+        self.page.mouse.move(a["x"] + 5, a["y"] + 5); self.page.mouse.down()
+        self.page.mouse.move(b["x"] + 5, b["y"] + b["height"] - 2, steps=5); self.page.mouse.up()
+        self.assertEqual(self.page.input_value(".rb-zutat .rb-name >> nth=1"), "Bienenwachs")
+        self.page.click("#speichern"); self.page.click(".rb-notiz"); self.page.click("#bearbeiten")
+        self.page.click("#app-header a"); self.page.wait_for_selector("#v-lesen:not([hidden])")
+        self.page.click("#app-header a"); self.page.wait_for_selector("#v-liste:not([hidden])")
+        self.page.click(".rb-notiz"); self.page.go_back(); self.page.wait_for_selector("#v-liste:not([hidden])")
+        self.page.click(".rb-notiz"); self.page.click(".rb-rechner summary"); self.page.fill("#r-auf", "250")
+        self.page.locator(".rb-ziele .rb-pm >> nth=3").click()
+        self.assertEqual(self.page.input_value("#r-auf"), "260")
+
     def test_bad_json_falls_back_to_the_text_and_can_be_sorted_again(self):
         self.open(); self.fotos(); self.antworten = [ROH, "kein json", GLIEDERUNG]
         self.lesen()

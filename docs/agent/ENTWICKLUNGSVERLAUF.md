@@ -3246,3 +3246,4 @@ Entwickler 09:49: Skalieren; Zettel haben oft zwei Wertespalten; Portierung erst
 30.12. 10:06: umgerechnete Mengen lassen sich festschreiben (freie zweite Spalte, sonst neue Notiz), Spaltenkopf „für X“ (`spalten`).
 30.12. 10:06, Entwickler einverstanden: zwei Rezepte je Zettel teilen (`mod/teilen.js`, Schema-Feld `rezept`, Trennstrich „---“ im Leseauftrag, Modul „⋯“ › eigene Notiz). Nur simuliert, RB6.
 30.12. 10:08: „⋯“ je Listenzeile (Bearbeiten, Löschen mit zweitem Tipp).
+30.12. 10:11: Zurück eine Seite (Kopfzeile und `popstate`), Stepper „−/+“ (`menge.js` `stufe`), Ziehen am Griff (Pointer-Ereignisse, `touch-action: none` nur am Griff). Nur simuliert, RB7.

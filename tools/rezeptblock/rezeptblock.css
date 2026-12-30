@@ -75,3 +75,23 @@
 .rb-tab .rb-z-r { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .rb-tab .rb-neu { color: var(--pri); font-weight: 600; }
 .rb .rb-teilen { width: 100%; justify-content: center; margin: 8px 0 0; }
+.rb-step { display: flex; align-items: center; flex: none; }
+.rb-pm { flex: 0 0 30px; height: 36px; border: 1px solid var(--edge); border-radius: 8px; background: var(--card); color: var(--pri); font: inherit; font-size: 1.15rem; line-height: 1; padding: 0; cursor: pointer; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+.rb-pm:active { background: var(--edge); }
+.rb-z .rb-step .rb-menge { flex: 0 0 auto; width: 44px; text-align: center; padding-left: 0; padding-right: 0; }
+.rb-z .rb-einheit { flex-basis: 44px; }
+.rb-griff { flex: 0 0 24px; height: 36px; border: 0; background: none; color: var(--sub); font-size: 1.1rem; padding: 0; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+.rb-schritt .rb-nr { flex-basis: 16px; }
+.rb-z .rb-akt { flex-basis: 28px; }
+.rb-z.rb-zieht { opacity: .45; }
+.rb-davor { box-shadow: 0 -3px 0 var(--pri); }
+.rb-danach { box-shadow: 0 3px 0 var(--pri); }
+.rb-z.rb-2sp { flex-wrap: wrap; row-gap: 0; }
+.rb-z.rb-2sp .rb-einheit { flex-basis: 38px; }
+.rb-z.rb-2sp .rb-name { order: 2; flex: 1 1 calc(100% - 40px); padding-left: 28px; }
+.rb-z.rb-2sp .rb-akt { order: 3; }
+.rb-ziele { flex-wrap: wrap; }
+.rb-ziele .rb-ziel-feld { flex: 1 1 150px; display: flex; flex-direction: column; gap: 4px; font-size: .75rem; color: var(--sub); }
+.rb-ziele .rb-step { gap: 4px; }
+.rb-ziele .rb-step .inp { flex: 1; min-width: 0; text-align: center; }
+.rb-ziele .rb-pm { flex-basis: 40px; height: 40px; }

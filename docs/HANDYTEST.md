@@ -916,3 +916,9 @@ Befund 21:10: bei einer zweispaltigen Kochbuchseite kam nur die linke Spalte (Zu
 1. Notiz umrechnen › „Neue Mengen ins Rezept speichern“: steht die Spalte „für …“ da? Noch einmal umrechnen: neue Notiz?
 2. Kalenderseite (Reinigungsgel + Shampoo) neu einlesen: erscheint „In 2 Notizen teilen“? Modell nennen.
 3. Alte Notiz: „Bearbeiten“ › am Modul „⋯“ › „In eigene Notiz speichern“.
+
+## RB7 – Rezeptblock: Zurück, Plus/Minus, Ziehen (30.12.2026, nur simuliert getestet)
+
+1. Notiz öffnen: Pfeil oben und Zurück-Geste führen zur Liste, erst dort aus dem Tool.
+2. Bearbeiten: „−“/„+“ antippen und halten; Seite scrollen mit dem Finger auf einem Knopf darf nichts ändern.
+3. Am „⠿“ eine Zutat ziehen, auch über den Bildschirmrand hinaus und in ein anderes Modul.

@@ -33,3 +33,16 @@ test('Gesamtmenge aus der Notiz', () => {
     assert.equal(vorschlag(z, 1, 'Serves 6\nfor 20 minutes'), '6');
     assert.equal(vorschlag(z, 1, '10 g | 25 g Wachs\n5 g für die Form'), '');
 });
+
+test('Plus und Minus', async () => {
+    const { stufe } = await import('../../tools/rezeptblock/mod/menge.js');
+    assert.equal(stufe('10', 1, 'g'), '11');
+    assert.equal(stufe('10', -1, 'g'), '9,5');
+    assert.equal(stufe('1 1/4', 1, 'ml'), '1,75');
+    assert.equal(stufe('3', 1, 'Tropfen'), '4');
+    assert.equal(stufe('', 1, ''), '1');
+    assert.equal(stufe('0', -1, 'g'), '0');
+    assert.equal(stufe('250', 1, '', 'ziel'), '260');
+    assert.equal(stufe('2-3', 1, 'g'), null);
+    assert.equal(stufe('etwas', 1, ''), null);
+});

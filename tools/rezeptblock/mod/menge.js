@@ -95,3 +95,18 @@ export function vorschlag(module, spalte = 1, text = '') {
     }
     return String(Number(summe.toFixed(2))).replace('.', ',');
 }
+
+/** Ein Tipp auf „−“ oder „+“: neue Menge als Text; null = so nicht veränderbar (Bereich, „etwas“). Schrittweite nach Größe und Einheit. */
+export function stufe(text, richtung, einheit = '', art = 'menge') {
+    const roh = String(text || '').trim();
+    const g = roh ? lies(roh) : { vor: '', werte: [0] };
+    if (!g || g.werte.length !== 1) return null;
+    const v = g.werte[0], x = richtung < 0 ? v - 1e-9 : v + 1e-9;
+    let s;
+    if (art === 'ziel') s = x < 20 ? 1 : x < 500 ? 10 : 50;
+    else if (TROPFEN.test(einheit) || /^(stk\.?|stück|prisen?|teile?)$/i.test(einheit)) s = 1;
+    else if (/^(el|tl|tbsp|tsp)$/i.test(einheit)) s = 0.5;
+    else s = !roh ? 1 : x < 1 ? 0.1 : x < 10 ? 0.5 : x < 100 ? 1 : 5;
+    const neu = Number(Math.max(0, v + richtung * s).toFixed(2));
+    return g.vor + (String(text || '').includes('.') ? String(neu) : String(neu).replace('.', ','));
+}

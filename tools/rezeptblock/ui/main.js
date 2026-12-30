@@ -14,7 +14,7 @@ import * as T from '../mod/teilen.js';
 const H = window.Heinz;
 const D = {
     en: {
-        teilen: 'Split into {n} notes', geteilt: '{n} notes saved.', eigene: 'Save as its own note', ausgelagert: '“{n}” is now its own note.', umrechnen: 'Convert amounts', fuerSpalte: 'for {n}', uebernehmen: 'Save new amounts in the recipe', alsNeu: 'Save as new note', uebernommen: 'New amounts saved.', keineMengen: 'No amounts found in the ingredient lines. Use Edit and put each value into the amount field (or read the photos again).', von: 'Recipe is for', auf: 'I want', spalte: 'From column', spalteN: 'Column {n}', zettel: 'Note', neu: 'New', zweite: 'Add second amount', menge2: 'Amount 2', einheit2: 'Unit 2', rechenHinweis: 'Same unit in both fields, e.g. grams or servings. % counts as share of “I want” in grams.', suchkurz: 'Search', app: 'Recipe pad', einstellungen: 'Settings', mehr: 'More', zeile: 'Line actions', modulMenue: 'Module actions', notizDazu: 'Add note', alsZutaten: 'Note → one ingredient per line', alsSchritte: 'Note → one step per line', nachModul: 'Move to “{n}”', neuModul: 'To a new module', ziel1: '→ Module', ohneName: 'Module {n}', ordnerHinweis: 'Folder', worteHinweis: 'Keywords, comma separated', titelHinweis: 'Title',
+        teilen: 'Split into {n} notes', geteilt: '{n} notes saved.', eigene: 'Save as its own note', ausgelagert: '“{n}” is now its own note.', gemerkt: 'Not saved yet: kept as draft.', griff: 'Drag to move', weniger: 'Less', mehrMenge: 'More', umrechnen: 'Convert amounts', fuerSpalte: 'for {n}', uebernehmen: 'Save new amounts in the recipe', alsNeu: 'Save as new note', uebernommen: 'New amounts saved.', keineMengen: 'No amounts found in the ingredient lines. Use Edit and put each value into the amount field (or read the photos again).', von: 'Recipe is for', auf: 'I want', spalte: 'From column', spalteN: 'Column {n}', zettel: 'Note', neu: 'New', zweite: 'Add second amount', menge2: 'Amount 2', einheit2: 'Unit 2', rechenHinweis: 'Same unit in both fields, e.g. grams or servings. % counts as share of “I want” in grams.', suchkurz: 'Search', app: 'Recipe pad', einstellungen: 'Settings', mehr: 'More', zeile: 'Line actions', modulMenue: 'Module actions', notizDazu: 'Add note', alsZutaten: 'Note → one ingredient per line', alsSchritte: 'Note → one step per line', nachModul: 'Move to “{n}”', neuModul: 'To a new module', ziel1: '→ Module', ohneName: 'Module {n}', ordnerHinweis: 'Folder', worteHinweis: 'Keywords, comma separated', titelHinweis: 'Title',
         hSchluessel: 'Google AI Studio (Gemini)', onlineErlauben: '“Allow online” (whole app)', testen: 'Save and test', kweg: 'Delete key', khinweis: 'Stored only on this device, for the whole app. Get a key:', kfehlt: 'No key stored.', kda: 'A key is stored on this device.', ktest: 'Testing …', kok: 'Connection works: {n} models.', kfehler: 'Test failed: {e}', konline: 'Switch on “Allow online” first.',
         hDaten: 'Move notes to another device', jsonaus: 'Export all (JSON)', jsonein: 'Import (JSON)', datenhinweis: 'The file contains all notes with photos, but no key. On import a newer version replaces an older one.', importiert: '{n} imported, {u} skipped (already newer here).', keineDatei: 'Not a recipe pad file.',
         sub: 'notes and book pages', foto: 'Photograph note or page', neulesen: 'Read the photos again', abgeschnitten: 'The model’s answer was cut off: the end of the page is missing. Read again with another model, or photograph the page in two parts.', galerie: 'From gallery', weiteresFoto: 'Another photo', hFotos: 'Photos of this note', hModell: 'Model', leser: 'Provider (reads the handwriting)', modell: 'Model', modellWahl: 'Choose a model …',
@@ -31,7 +31,7 @@ const D = {
         fehler: 'Not read: {e}', novision: 'This model cannot read images. Choose another one.', gliederFehler: 'Sorting failed ({e}). The text is here as one section; you can sort again.', pruefen: 'Check against the photo, especially numbers and “?”.', ersetzen: 'Tap again: your changes to the modules are replaced',
     },
     de: {
-        teilen: 'In {n} Notizen teilen', geteilt: '{n} Notizen gespeichert.', eigene: 'In eigene Notiz speichern', ausgelagert: '„{n}“ ist jetzt eine eigene Notiz.', umrechnen: 'Mengen umrechnen', fuerSpalte: 'für {n}', uebernehmen: 'Neue Mengen ins Rezept speichern', alsNeu: 'Als neue Notiz speichern', uebernommen: 'Neue Mengen gespeichert.', keineMengen: 'In den Zutatenzeilen ist keine Menge erkannt. Trage sie unter „Bearbeiten“ ins Mengenfeld ein (oder lies die Fotos neu ein).', von: 'Rezept ist für', auf: 'Ich will', spalte: 'Aus Spalte', spalteN: 'Spalte {n}', zettel: 'Zettel', neu: 'Neu', zweite: 'Zweite Menge dazu', menge2: 'Menge 2', einheit2: 'Einheit 2', rechenHinweis: 'Beide Felder in derselben Einheit, z. B. Gramm oder Portionen. % gilt als Anteil von „Ich will“ in Gramm.', suchkurz: 'Suchen', app: 'Rezeptblock', einstellungen: 'Einstellungen', mehr: 'Mehr', zeile: 'Zeile', modulMenue: 'Modul', notizDazu: 'Notiz hinzufügen', alsZutaten: 'Notiz → eine Zutat je Zeile', alsSchritte: 'Notiz → ein Schritt je Zeile', nachModul: 'Nach „{n}“', neuModul: 'In ein neues Modul', ziel1: '→ Modul', ohneName: 'Modul {n}', ordnerHinweis: 'Ordner', worteHinweis: 'Schlagwörter, mit Komma', titelHinweis: 'Titel',
+        teilen: 'In {n} Notizen teilen', geteilt: '{n} Notizen gespeichert.', eigene: 'In eigene Notiz speichern', ausgelagert: '„{n}“ ist jetzt eine eigene Notiz.', gemerkt: 'Noch nicht gespeichert: als Entwurf gemerkt.', griff: 'Ziehen zum Verschieben', weniger: 'Weniger', mehrMenge: 'Mehr', umrechnen: 'Mengen umrechnen', fuerSpalte: 'für {n}', uebernehmen: 'Neue Mengen ins Rezept speichern', alsNeu: 'Als neue Notiz speichern', uebernommen: 'Neue Mengen gespeichert.', keineMengen: 'In den Zutatenzeilen ist keine Menge erkannt. Trage sie unter „Bearbeiten“ ins Mengenfeld ein (oder lies die Fotos neu ein).', von: 'Rezept ist für', auf: 'Ich will', spalte: 'Aus Spalte', spalteN: 'Spalte {n}', zettel: 'Zettel', neu: 'Neu', zweite: 'Zweite Menge dazu', menge2: 'Menge 2', einheit2: 'Einheit 2', rechenHinweis: 'Beide Felder in derselben Einheit, z. B. Gramm oder Portionen. % gilt als Anteil von „Ich will“ in Gramm.', suchkurz: 'Suchen', app: 'Rezeptblock', einstellungen: 'Einstellungen', mehr: 'Mehr', zeile: 'Zeile', modulMenue: 'Modul', notizDazu: 'Notiz hinzufügen', alsZutaten: 'Notiz → eine Zutat je Zeile', alsSchritte: 'Notiz → ein Schritt je Zeile', nachModul: 'Nach „{n}“', neuModul: 'In ein neues Modul', ziel1: '→ Modul', ohneName: 'Modul {n}', ordnerHinweis: 'Ordner', worteHinweis: 'Schlagwörter, mit Komma', titelHinweis: 'Titel',
         hSchluessel: 'Google AI Studio (Gemini)', onlineErlauben: '„Online erlauben“ (ganze App)', testen: 'Speichern und testen', kweg: 'Schlüssel löschen', khinweis: 'Liegt nur auf diesem Gerät und gilt für die ganze App. Schlüssel holen:', kfehlt: 'Kein Schlüssel hinterlegt.', kda: 'Auf diesem Gerät ist ein Schlüssel hinterlegt.', ktest: 'Prüfe …', kok: 'Verbindung steht: {n} Modelle.', kfehler: 'Test misslungen: {e}', konline: 'Erst „Online erlauben“ einschalten.',
         hDaten: 'Notizen auf ein anderes Gerät mitnehmen', jsonaus: 'Alles exportieren (JSON)', jsonein: 'Importieren (JSON)', datenhinweis: 'Die Datei enthält alle Notizen samt Fotos, keinen Schlüssel. Beim Import ersetzt nur die neuere Fassung die ältere.', importiert: '{n} importiert, {u} übersprungen (hier schon neuer).', keineDatei: 'Keine Rezeptblock-Datei.',
         sub: 'Zettel und Buchseiten', foto: 'Zettel oder Seite fotografieren', neulesen: 'Fotos neu einlesen', abgeschnitten: 'Die Antwort des Modells wurde abgeschnitten: Das Ende der Seite fehlt. Mit einem anderen Modell neu einlesen oder die Seite in zwei Teilen fotografieren.', galerie: 'Aus der Galerie', weiteresFoto: 'Weiteres Foto', hFotos: 'Fotos dieser Notiz', hModell: 'Modell', leser: 'Anbieter (liest die Handschrift)', modell: 'Modell', modellWahl: 'Modell wählen …',
@@ -62,6 +62,25 @@ function zeige(ansicht) {
     S.ansicht = ansicht;
     for (const a of ['liste', 'lesen', 'neu', 'pruefen']) $('v-' + a).hidden = a !== ansicht;
     window.scrollTo(0, 0);
+    if (ansicht !== 'liste') wache();
+}
+/* Eine Seite zurück, oben und mit der Android-Geste: ein Eintrag im Verlauf hält die Geste im Werkzeug. */
+function wache() { if (!(history.state && history.state.rb)) history.pushState({ rb: 1 }, ''); }
+const offen = () => !$('voll').hidden || document.querySelector('.sheet.open');
+async function zurueckSchritt() {
+    if (!$('voll').hidden) { $('voll').hidden = true; return; }
+    if (document.querySelector('.sheet.open')) { blattZu(); return; }
+    if (S.ansicht === 'lesen') return ende();
+    if (S.ansicht === 'neu') {
+        if (S.lauf) S.lauf.abort();
+        const alt = S.ersetzt && S.notizen.find((n) => n.id === S.ersetzt.id);
+        return ende('', alt);
+    }
+    if (S.ansicht === 'pruefen') {   // nichts geht verloren: Ungespeichertes bleibt als Entwurf liegen
+        const id = S.entwurf.id, gemerkt = !id || S.geaendert;
+        await schreibeEntwurf();
+        ende(gemerkt ? t('gemerkt') : '', id ? S.notizen.find((n) => n.id === id) : null);
+    }
 }
 function merke() {
     set = { anbieter: $('anbieter').value, modell: $('modell').value || set.modell || '', anbieter2: $('anbieter2').value, modell2: $('modell2').value || set.modell2 || '', temp: $('temp').value, kante: $('kante').value, zdr: $('zdr').checked, einstGesehen: set.einstGesehen };
@@ -185,18 +204,19 @@ function zeichneBlatt() {
     const eingabe = (id, key) => {
         const e = el('input', { id, className: 'inp', value: mengen[key], inputMode: 'decimal', autocomplete: 'off' });
         e.oninput = () => { mengen[key] = e.value; merke(); };
-        return el('label', {}, el('span', { textContent: t(key) }), e);
+        e.setAttribute('aria-label', t(key));
+        return el('div', { className: 'rb-ziel-feld' }, el('span', { textContent: t(key) }), stepper(e, () => '', 'ziel', () => {}, (v) => { mengen[key] = v; merke(); }));
     };
     const rechner = [];
     if (n.module.length) {   // immer zeigen: ohne erkannte Mengen sagt der Block, was fehlt
-        const reihe = el('div', { className: 'rb-paar' }, eingabe('r-von', 'von'), eingabe('r-auf', 'auf'));
+        const felder = el('div', { className: 'rb-paar rb-ziele' }, eingabe('r-von', 'von'), eingabe('r-auf', 'auf'));
         if (zwei) {
             const w = el('select', { id: 'r-spalte', className: 'rb-sel' }, ...[1, 2].map((x) => el('option', { value: x, textContent: t('spalteN', { n: x }) })));
             w.value = mengen.spalte;
             w.onchange = () => { mengen.spalte = Number(w.value); mengen.von = vorgabe(); $('r-von').value = mengen.von; merke(); };
-            reihe.append(el('label', {}, el('span', { textContent: t('spalte') }), w));
+            felder.append(el('label', { className: 'rb-ziel-feld' }, el('span', { textContent: t('spalte') }), w));
         }
-        rechner.push(el('details', { className: 'rb-rechner', open: !!mengen.auf }, el('summary', { textContent: t('umrechnen') }), reihe, el('div', { className: 'help', textContent: t(rechenbar ? 'rechenHinweis' : 'keineMengen') }), fest));
+        rechner.push(el('details', { className: 'rb-rechner', open: !!mengen.auf }, el('summary', { textContent: t('umrechnen') }), felder, el('div', { className: 'help', textContent: t(rechenbar ? 'rechenHinweis' : 'keineMengen') }), fest));
     }
     const roh = el('details', { className: 'rb-roh' }, el('summary', { textContent: t('roh') }), el('p', { className: 'rb-rohtext', textContent: n.rohtext }));
     $('blatt').replaceChildren(kopf, ...rechner, inhalt, roh);
@@ -427,6 +447,62 @@ function feld(tag, cls, wert, hinweis, setze) {
     e.oninput = () => { if (e.dataset.vorher !== undefined) { sichere(); delete e.dataset.vorher; } setze(e.value); S.geaendert = true; };
     return e;
 }
+/** „−“ Feld „+“ ohne Tastatur; gedrückt halten zählt weiter. Tippen ins Feld öffnet die Tastatur wie bisher.
+ * Geändert wird erst beim Klick, damit Scrollen, das auf einem Knopf beginnt, nichts verstellt. */
+function stepper(eingabe, einheit, art, vorher, setze) {
+    const knopf = (richtung, zeichen, titel) => {
+        const b = el('button', { type: 'button', className: 'rb-pm', textContent: zeichen });
+        b.setAttribute('aria-label', titel);
+        let uhr = 0, takt = 0, gehalten = false;
+        const tu = () => { const neu = M.stufe(eingabe.value, richtung, einheit(), art); if (neu !== null) { eingabe.value = neu; setze(neu); } };
+        const stopp = () => { clearTimeout(uhr); clearInterval(takt); };
+        b.addEventListener('pointerdown', () => { stopp(); gehalten = false; uhr = setTimeout(() => { gehalten = true; vorher(); tu(); takt = setInterval(tu, 110); }, 450); });
+        for (const e of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(e, stopp);
+        b.addEventListener('contextmenu', (e) => e.preventDefault());
+        b.onclick = () => { if (gehalten) { gehalten = false; return; } vorher(); tu(); };
+        return b;
+    };
+    return el('div', { className: 'rb-step' }, knopf(-1, '−', t('weniger')), eingabe, knopf(1, '+', t('mehrMenge')));
+}
+
+/* ---- Ziehen am Griff: Zutaten und Schritte, auch in ein anderes Modul ---- */
+function griff(art, i, j) {
+    const g = el('button', { type: 'button', className: 'rb-griff', textContent: '⠿' });
+    g.setAttribute('aria-label', t('griff'));
+    g.addEventListener('contextmenu', (e) => e.preventDefault());
+    g.addEventListener('pointerdown', (start) => {
+        start.preventDefault();
+        const reihe = g.closest('.rb-z');
+        let ziel = null, y = start.clientY;
+        const loeschen = () => { for (const e of document.querySelectorAll('.rb-davor, .rb-danach')) e.classList.remove('rb-davor', 'rb-danach'); };
+        const suche = () => {
+            loeschen(); ziel = null;
+            let nah = Infinity;
+            for (const e of $('module').querySelectorAll('[data-art="' + art + '"], .rb-plus[data-m]')) {
+                const r = e.getBoundingClientRect(), mitte = r.top + r.height / 2, d = Math.abs(y - mitte);
+                if (d < nah) { nah = d; ziel = { e, m: Number(e.dataset.m), j: e.dataset.j === undefined ? null : Number(e.dataset.j), nach: e.dataset.j !== undefined && y > mitte }; }
+            }
+            if (ziel) ziel.e.classList.add(ziel.nach ? 'rb-danach' : 'rb-davor');
+        };
+        const rollen = setInterval(() => { const d = y < 110 ? -12 : y > window.innerHeight - 130 ? 12 : 0; if (d) { window.scrollBy(0, d); suche(); } }, 30);
+        const zieh = (e) => { y = e.clientY; suche(); };
+        const fertig = (e) => {
+            clearInterval(rollen); loeschen(); reihe.classList.remove('rb-zieht');
+            g.removeEventListener('pointermove', zieh); g.removeEventListener('pointerup', fertig); g.removeEventListener('pointercancel', fertig);
+            if (e.type !== 'pointerup' || !ziel) return;
+            const von = S.entwurf.module[i][art], nach = S.entwurf.module[ziel.m][art];
+            let k = ziel.j === null ? nach.length : ziel.j + (ziel.nach ? 1 : 0);
+            if (von === nach && k > j) k--;
+            if (von === nach && k === j) return;
+            aendere(() => { const [x] = von.splice(j, 1); nach.splice(k, 0, x); });
+        };
+        reihe.classList.add('rb-zieht');
+        g.setPointerCapture(start.pointerId);
+        g.addEventListener('pointermove', zieh); g.addEventListener('pointerup', fertig); g.addEventListener('pointercancel', fertig);
+    });
+    return g;
+}
+const reihe = (cls, art, i, j, ...kinder) => { const r = el('div', { className: cls }, griff(art, i, j), ...kinder); Object.assign(r.dataset, { art, m: i, j }); return r; };
 const akt = (zeichen, titel, tun) => { const b = el('button', { type: 'button', className: 'rb-akt', textContent: zeichen, title: titel }); b.setAttribute('aria-label', titel); b.onclick = tun; return b; };
 const modulName = (m, i) => m.name || t('ohneName', { n: i + 1 });
 const istRest = (m) => m.rest || m.name === D.en.rest || m.name === D.de.rest;
@@ -459,6 +535,7 @@ function teilePaste(feldchen, liste, j, baue, setze) {
 function zeileZutat(m, i, z, j) {
     const menge = feld('input', 'rb-menge', z.menge, t('menge'), (v) => { z.menge = v; });
     // Ziffernblock nur, solange die Menge eine einfache Zahl ist („1/2“ oder „2-3“ brauchen die Tastatur)
+    const mengeFeld = (feldchen, einheitFn, setze) => stepper(feldchen, einheitFn, 'menge', () => sichere(), (v) => { delete feldchen.dataset.vorher; setze(v); });
     menge.inputMode = /^\d*(?:[.,]\d*)?$/.test(z.menge) ? 'decimal' : 'text';
     const einheit = feld('input', 'rb-einheit', z.einheit, t('einheit'), (v) => { z.einheit = v; });
     einheit.setAttribute('list', 'einheiten');
@@ -467,16 +544,16 @@ function zeileZutat(m, i, z, j) {
         const m2 = feld('input', 'rb-menge', z.menge2 || '', t('menge2'), (v) => { z.menge2 = v; });
         const e2 = feld('input', 'rb-einheit', z.einheit2 || '', t('einheit2'), (v) => { z.einheit2 = v; });
         e2.setAttribute('list', 'einheiten');
-        zweite.push(m2, e2);
+        zweite.push(mengeFeld(m2, () => z.einheit2 || '', (v) => { z.menge2 = v; }), e2);
     }
     const name = feld('textarea', 'rb-name', z.name, t('name'), (v) => { z.name = v; });
     teilePaste(name, m.zutaten, j, L.zutat, (neu) => Object.assign(z, neu));
-    return el('div', { className: 'rb-z rb-zutat' + (zweite.length ? ' rb-2sp' : '') }, menge, einheit, ...zweite, name, akt('⋯', t('zeile'), () => zeilenMenue(i, 'zutaten', j)));
+    return reihe('rb-z rb-zutat' + (zweite.length ? ' rb-2sp' : ''), 'zutaten', i, j, mengeFeld(menge, () => z.einheit, (v) => { z.menge = v; }), einheit, ...zweite, name, akt('⋯', t('zeile'), () => zeilenMenue(i, 'zutaten', j)));
 }
 function zeileSchritt(m, i, s, j) {
     const f = feld('textarea', 'rb-text', s, t('schritt'), (v) => { m.schritte[j] = v; });
     teilePaste(f, m.schritte, j, (x) => x, (neu) => { m.schritte[j] = neu; });
-    return el('div', { className: 'rb-z rb-schritt' }, el('span', { className: 'rb-nr', textContent: (j + 1) + '.' }), f, akt('⋯', t('zeile'), () => zeilenMenue(i, 'schritte', j)));
+    return reihe('rb-z rb-schritt', 'schritte', i, j, el('span', { className: 'rb-nr', textContent: (j + 1) + '.' }), f, akt('⋯', t('zeile'), () => zeilenMenue(i, 'schritte', j)));
 }
 function modulMenue(m, i) {
     const alle = S.entwurf.module, zeilen = L.zeilen(m.notiz);
@@ -502,6 +579,7 @@ function zeichneRest(m, i) {
     return el('div', { className: 'rb-modul rb-rest' }, el('div', { className: 'rb-kopf' }, el('span', { className: 'rb-mname', textContent: m.name }), akt('⋯', t('modulMenue'), () => modulMenue(m, i))),
         ...m.zutaten.map((z, j) => zeileZutat(m, i, z, j)), ...m.schritte.map((s, j) => zeileSchritt(m, i, s, j)), ...reihen);
 }
+function plusReihe(i, ...knoepfe) { const r = el('div', { className: 'rb-plus' }, ...knoepfe); r.dataset.m = i; return r; }
 function zeichneModul(m, i) {
     if (istRest(m)) return zeichneRest(m, i);
     const alle = S.entwurf.module;
@@ -512,7 +590,7 @@ function zeichneModul(m, i) {
     return el('div', { className: 'rb-modul' }, kopf,
         ...m.zutaten.map((z, j) => zeileZutat(m, i, z, j)), ...m.schritte.map((s, j) => zeileSchritt(m, i, s, j)),
         ...(m.notiz || m.notizOffen ? [feld('textarea', 'rb-notizfeld', m.notiz, t('notiz'), (v) => { m.notiz = v; })] : []),
-        el('div', { className: 'rb-plus' }, plus(t('zutat'), () => m.zutaten.push({ menge: '', einheit: '', name: '' })), plus(t('schritt'), () => m.schritte.push(''))));
+        plusReihe(i, plus(t('zutat'), () => m.zutaten.push({ menge: '', einheit: '', name: '' })), plus(t('schritt'), () => m.schritte.push(''))));
 }
 function zeichneModule() {
     const g = T.gruppen(S.entwurf.module);
@@ -756,6 +834,12 @@ async function start() {
     $('verschieben').onclick = () => { const ids = new Set([...$('wahl').querySelectorAll('input:checked')].map((c) => c.value)); blattZu(); legeUm((n) => (ids.has(n.id) ? L.ordnerPfad($('ziel').value) : n.ordner)); };
     $('scrim').onclick = blattZu;
     for (const b of document.querySelectorAll('[data-zu]')) b.onclick = blattZu;
+    document.querySelector('#app-header a').addEventListener('click', (e) => { if (S.ansicht !== 'liste' || offen()) { e.preventDefault(); zurueckSchritt(); } });
+    window.addEventListener('popstate', async () => {
+        if (S.ansicht === 'liste' && !offen()) { history.back(); return; }
+        await zurueckSchritt();
+        if (S.ansicht !== 'liste') wache();
+    });
     $('zahnrad').onclick = () => { zeichneEinst(); blattAuf('einst'); };
     for (const b of document.querySelectorAll('[data-sprache]')) b.onclick = () => { if (b.dataset.sprache !== H.lang) H.toggleLang(); };
     $('online').onchange = () => { P.setOnlineAllowed($('online').checked); nachSchluessel(); zeichneKosten(); };
