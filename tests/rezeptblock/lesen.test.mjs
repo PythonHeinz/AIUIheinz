@@ -37,3 +37,10 @@ test('Überschrift mit „FOR THE“ ist nicht „vergessen“, Absätze der Anl
     assert.equal(r.module.length, 2);
     assert.deepEqual(r.module[0].schritte, ['Soak the noodles.', 'Roll them up.']);
 });
+
+test('gemischte Brüche und doppelte Überschrift', () => {
+    assert.deepEqual(zutat('1 1/4 ml Weizenquat (1,25 ml)'), { menge: '1 1/4', einheit: 'ml', name: 'Weizenquat (1,25 ml)' });
+    const r = baue({ titel: 'Gel', art: 'kosmetik', schlagworte: [], module: [{ name: 'Gel', zutaten: [2], schritte: [], notiz: [1] }] }, ['Gel', '5 g Xanthan'], 'Rest');
+    assert.equal(r.module[0].notiz, '');
+    assert.equal(r.module.length, 1);
+});

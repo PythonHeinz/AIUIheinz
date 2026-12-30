@@ -39,7 +39,7 @@ export const zeilen = (roh) => String(roh || '').replace(/\r/g, '').split('\n').
 export const nummeriert = (l) => l.map((z, i) => (i + 1) + ': ' + z).join('\n');
 
 const EINHEIT = '(?:mg|kg|g|ml|cl|dl|l|%|TL|EL|Tropfen|Tr\\.|Trpf\\.|Teile|Teil|Prisen|Prise|Stück|Stk\\.|Msp\\.|Tassen|Tasse|Becher|Päckchen|Pck\\.|Bund|Messlöffel|ML|tsp|tbsp|cups|cup|oz|lb|drops|drop|pinch)';
-const ZAHL = '(?:\\d+\\s*\\/\\s*\\d+|\\d+(?:[.,]\\d+)?|[½¼¾⅓⅔]|\\?)';
+const ZAHL = '(?:\\d+\\s+\\d+\\s*\\/\\s*\\d+|\\d+\\s*[½¼¾⅓⅔]|\\d+\\s*\\/\\s*\\d+|\\d+(?:[.,]\\d+)?|[½¼¾⅓⅔]|\\?)';
 const MENGE = '(?:(?:ca\\.|etwa|approx\\.)\\s*)?' + ZAHL + '(?:\\s*[-–]\\s*' + ZAHL + ')?';
 const VORN = new RegExp('^(' + MENGE + ')(?:\\s*(' + EINHEIT + '))?(?=\\s)\\s+(\\S.*)$', 'i');
 const ZELLE = '(?:(' + MENGE + ')(?:\\s*(' + EINHEIT + '))?|[-–])';
@@ -72,17 +72,19 @@ export function baue(o, l, rest) {
     const frei = new Set(l.map((_, i) => i + 1));
     const nimm = (n) => (Number.isInteger(n) && frei.delete(n) ? l[n - 1] : null);
     const liste = (a) => (Array.isArray(a) ? a : a === undefined || a === null ? [] : [a]);
+    const norm = (s) => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
+    const titel = norm(text(o.titel, 120));
     const module = [];
     for (const m of o.module.slice(0, 30)) {
         if (!m || typeof m !== 'object') continue;
         const zutaten = liste(m.zutaten).map(nimm).filter(Boolean).map(zutat);
         const schritte = liste(m.schritte).map((s) => liste(s).map(nimm).filter(Boolean).join(' ')).filter(Boolean);
-        const notiz = liste(m.notiz).map(nimm).filter(Boolean).join('\n');
+        const kopf = [norm(text(m.name, 80)), titel];   // die Überschrift nicht zusätzlich als Notiz
+        const notiz = liste(m.notiz).map(nimm).filter((z) => z && !kopf.includes(norm(z))).join('\n');
         if (zutaten.length || schritte.length || notiz) module.push({ name: text(m.name, 80), zutaten, schritte, notiz });
     }
     if (!module.length) return null;
     // Zeilen, die nur als Überschrift (= Modulname oder Titel) dienten, sind nicht "vergessen"
-    const norm = (s) => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
     const namen = new Set([...module.map((m) => norm(m.name)), norm(text(o.titel, 120))]);
     const offen = [...frei].map((n) => l[n - 1]).filter((z) => !namen.has(norm(z)) && !namen.has(norm(z.replace(VORSPANN, ''))));
     if (offen.length) module.push({ name: rest, rest: true, zutaten: [], schritte: [], notiz: offen.join('\n') });

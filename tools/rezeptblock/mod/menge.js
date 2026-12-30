@@ -51,7 +51,7 @@ export function angabe(text, spalte = 1) {
         const teile = z.split('|').map((x) => x.trim()).filter(Boolean);
         const m = teile.map((x) => [...x.matchAll(werte)]).filter((x) => x.length === 1);
         // Kopfzeile: außer den Werten nur Überschriftwörter, keine Zutat
-        const rest = z.replace(werte, ' ').replace(/(?<![\p{L}])(?:Gesamtmenge|Gesamt|Menge|Ansatz|Zutaten?|für|Spalte|umgerechnet)(?![\p{L}])/giu, ' ');
+        const rest = z.replace(werte, ' ').replace(/(?<![\p{L}])(?:Gesamtmenge|Gesamt|Menge|Ansatz|Zutat(?:en)?|für|Spalte|umgerechnet)(?![\p{L}])/giu, ' ');
         if (m.length > 1 && !/\p{L}/u.test(rest) && m[spalte - 1]) return m[spalte - 1][0][1];
     }
     for (const z of zeilen) {
