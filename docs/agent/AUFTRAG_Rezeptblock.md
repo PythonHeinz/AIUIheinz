@@ -29,6 +29,8 @@ Ein **einfacher, schneller Assistent**, der **handschriftliche Notizzettel per F
 
 16. **Mengen skalieren (Entwickler 30.12.2026, 09:49):** hebt „kein Rechnen/Skalieren“ auf. Der Code rechnet nur für die Anzeige, der Zettel bleibt unverändert; zweite Mengenspalte wird mit erfasst. Kein Umrechnen zwischen Einheiten. Portierung auf andere Geräte erst, wenn das Werkzeug fertig ist.
 
+17. **Zwei Rezepte je Zettel und neue Mengen (Entwickler 30.12.2026, 10:06):** Teilen wird angeboten, nie von selbst ausgeführt; umgerechnete Mengen lassen sich speichern, ohne eine vorhandene Spalte zu überschreiben.
+
 ## Schritte (nach jedem Schritt Zwischenstand an den Entwickler)
 ### Schritt 0: Prüfen und vorlegen
 - Was liefert INCIheinz bei „Rezept aus Foto“ heute (Aufbau, Prompt, JSON, Fehlerfälle) und was davon ist ohne Umbau wiederverwendbar? **Zuschnitt vorlegen, bevor gebaut wird.**

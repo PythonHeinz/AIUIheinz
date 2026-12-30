@@ -263,6 +263,16 @@ class RezeptblockUiTests(unittest.TestCase):
         self.page.wait_for_selector("#blatt h2 >> text=(500)")
         self.assertEqual(len(self.notizen()), 2)
 
+    def test_two_recipes_are_split(self):
+        roh = "Gel\n5 g Xanthan\n---\nShampoo\n80 ml Plantapon"
+        antwort = json.dumps({"titel": "Gel", "art": "kosmetik", "schlagworte": [], "module": [
+            {"name": "Gel", "rezept": 1, "zutaten": [2], "schritte": [], "notiz": []}, {"name": "Shampoo", "rezept": 2, "zutaten": [5], "schritte": [], "notiz": []}]})
+        self.open(); self.fotos(); self.antworten = [roh, antwort]; self.lesen()
+        self.page.wait_for_selector("#teilen:not([hidden])"); self.page.click("#teilen")
+        self.page.wait_for_selector(".rb-notiz >> nth=1")
+        self.assertEqual(sorted(n["titel"] for n in self.notizen()), ["Gel", "Shampoo"])
+        self.assertEqual([n["fotos"] for n in self.notizen()], [[True], [True]])
+
     def test_bad_json_falls_back_to_the_text_and_can_be_sorted_again(self):
         self.open(); self.fotos(); self.antworten = [ROH, "kein json", GLIEDERUNG]
         self.lesen()

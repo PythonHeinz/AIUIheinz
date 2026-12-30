@@ -9,11 +9,12 @@ import * as L from '../mod/lesen.js';
 import * as SU from '../mod/suche.js';
 import * as A from '../mod/austausch.js';
 import * as M from '../mod/menge.js';
+import * as T from '../mod/teilen.js';
 
 const H = window.Heinz;
 const D = {
     en: {
-        umrechnen: 'Convert amounts', fuerSpalte: 'for {n}', uebernehmen: 'Save new amounts in the recipe', alsNeu: 'Save as new note', uebernommen: 'New amounts saved.', keineMengen: 'No amounts found in the ingredient lines. Use Edit and put each value into the amount field (or read the photos again).', von: 'Recipe is for', auf: 'I want', spalte: 'From column', spalteN: 'Column {n}', zettel: 'Note', neu: 'New', zweite: 'Add second amount', menge2: 'Amount 2', einheit2: 'Unit 2', rechenHinweis: 'Same unit in both fields, e.g. grams or servings. % counts as share of “I want” in grams.', suchkurz: 'Search', app: 'Recipe pad', einstellungen: 'Settings', mehr: 'More', zeile: 'Line actions', modulMenue: 'Module actions', notizDazu: 'Add note', alsZutaten: 'Note → one ingredient per line', alsSchritte: 'Note → one step per line', nachModul: 'Move to “{n}”', neuModul: 'To a new module', ziel1: '→ Module', ohneName: 'Module {n}', ordnerHinweis: 'Folder', worteHinweis: 'Keywords, comma separated', titelHinweis: 'Title',
+        teilen: 'Split into {n} notes', geteilt: '{n} notes saved.', eigene: 'Save as its own note', ausgelagert: '“{n}” is now its own note.', umrechnen: 'Convert amounts', fuerSpalte: 'for {n}', uebernehmen: 'Save new amounts in the recipe', alsNeu: 'Save as new note', uebernommen: 'New amounts saved.', keineMengen: 'No amounts found in the ingredient lines. Use Edit and put each value into the amount field (or read the photos again).', von: 'Recipe is for', auf: 'I want', spalte: 'From column', spalteN: 'Column {n}', zettel: 'Note', neu: 'New', zweite: 'Add second amount', menge2: 'Amount 2', einheit2: 'Unit 2', rechenHinweis: 'Same unit in both fields, e.g. grams or servings. % counts as share of “I want” in grams.', suchkurz: 'Search', app: 'Recipe pad', einstellungen: 'Settings', mehr: 'More', zeile: 'Line actions', modulMenue: 'Module actions', notizDazu: 'Add note', alsZutaten: 'Note → one ingredient per line', alsSchritte: 'Note → one step per line', nachModul: 'Move to “{n}”', neuModul: 'To a new module', ziel1: '→ Module', ohneName: 'Module {n}', ordnerHinweis: 'Folder', worteHinweis: 'Keywords, comma separated', titelHinweis: 'Title',
         hSchluessel: 'Google AI Studio (Gemini)', onlineErlauben: '“Allow online” (whole app)', testen: 'Save and test', kweg: 'Delete key', khinweis: 'Stored only on this device, for the whole app. Get a key:', kfehlt: 'No key stored.', kda: 'A key is stored on this device.', ktest: 'Testing …', kok: 'Connection works: {n} models.', kfehler: 'Test failed: {e}', konline: 'Switch on “Allow online” first.',
         hDaten: 'Move notes to another device', jsonaus: 'Export all (JSON)', jsonein: 'Import (JSON)', datenhinweis: 'The file contains all notes with photos, but no key. On import a newer version replaces an older one.', importiert: '{n} imported, {u} skipped (already newer here).', keineDatei: 'Not a recipe pad file.',
         sub: 'notes and book pages', foto: 'Photograph note or page', neulesen: 'Read the photos again', abgeschnitten: 'The model’s answer was cut off: the end of the page is missing. Read again with another model, or photograph the page in two parts.', galerie: 'From gallery', weiteresFoto: 'Another photo', hFotos: 'Photos of this note', hModell: 'Model', leser: 'Provider (reads the handwriting)', modell: 'Model', modellWahl: 'Choose a model …',
@@ -30,7 +31,7 @@ const D = {
         fehler: 'Not read: {e}', novision: 'This model cannot read images. Choose another one.', gliederFehler: 'Sorting failed ({e}). The text is here as one section; you can sort again.', pruefen: 'Check against the photo, especially numbers and “?”.', ersetzen: 'Tap again: your changes to the modules are replaced',
     },
     de: {
-        umrechnen: 'Mengen umrechnen', fuerSpalte: 'für {n}', uebernehmen: 'Neue Mengen ins Rezept speichern', alsNeu: 'Als neue Notiz speichern', uebernommen: 'Neue Mengen gespeichert.', keineMengen: 'In den Zutatenzeilen ist keine Menge erkannt. Trage sie unter „Bearbeiten“ ins Mengenfeld ein (oder lies die Fotos neu ein).', von: 'Rezept ist für', auf: 'Ich will', spalte: 'Aus Spalte', spalteN: 'Spalte {n}', zettel: 'Zettel', neu: 'Neu', zweite: 'Zweite Menge dazu', menge2: 'Menge 2', einheit2: 'Einheit 2', rechenHinweis: 'Beide Felder in derselben Einheit, z. B. Gramm oder Portionen. % gilt als Anteil von „Ich will“ in Gramm.', suchkurz: 'Suchen', app: 'Rezeptblock', einstellungen: 'Einstellungen', mehr: 'Mehr', zeile: 'Zeile', modulMenue: 'Modul', notizDazu: 'Notiz hinzufügen', alsZutaten: 'Notiz → eine Zutat je Zeile', alsSchritte: 'Notiz → ein Schritt je Zeile', nachModul: 'Nach „{n}“', neuModul: 'In ein neues Modul', ziel1: '→ Modul', ohneName: 'Modul {n}', ordnerHinweis: 'Ordner', worteHinweis: 'Schlagwörter, mit Komma', titelHinweis: 'Titel',
+        teilen: 'In {n} Notizen teilen', geteilt: '{n} Notizen gespeichert.', eigene: 'In eigene Notiz speichern', ausgelagert: '„{n}“ ist jetzt eine eigene Notiz.', umrechnen: 'Mengen umrechnen', fuerSpalte: 'für {n}', uebernehmen: 'Neue Mengen ins Rezept speichern', alsNeu: 'Als neue Notiz speichern', uebernommen: 'Neue Mengen gespeichert.', keineMengen: 'In den Zutatenzeilen ist keine Menge erkannt. Trage sie unter „Bearbeiten“ ins Mengenfeld ein (oder lies die Fotos neu ein).', von: 'Rezept ist für', auf: 'Ich will', spalte: 'Aus Spalte', spalteN: 'Spalte {n}', zettel: 'Zettel', neu: 'Neu', zweite: 'Zweite Menge dazu', menge2: 'Menge 2', einheit2: 'Einheit 2', rechenHinweis: 'Beide Felder in derselben Einheit, z. B. Gramm oder Portionen. % gilt als Anteil von „Ich will“ in Gramm.', suchkurz: 'Suchen', app: 'Rezeptblock', einstellungen: 'Einstellungen', mehr: 'Mehr', zeile: 'Zeile', modulMenue: 'Modul', notizDazu: 'Notiz hinzufügen', alsZutaten: 'Notiz → eine Zutat je Zeile', alsSchritte: 'Notiz → ein Schritt je Zeile', nachModul: 'Nach „{n}“', neuModul: 'In ein neues Modul', ziel1: '→ Modul', ohneName: 'Modul {n}', ordnerHinweis: 'Ordner', worteHinweis: 'Schlagwörter, mit Komma', titelHinweis: 'Titel',
         hSchluessel: 'Google AI Studio (Gemini)', onlineErlauben: '„Online erlauben“ (ganze App)', testen: 'Speichern und testen', kweg: 'Schlüssel löschen', khinweis: 'Liegt nur auf diesem Gerät und gilt für die ganze App. Schlüssel holen:', kfehlt: 'Kein Schlüssel hinterlegt.', kda: 'Auf diesem Gerät ist ein Schlüssel hinterlegt.', ktest: 'Prüfe …', kok: 'Verbindung steht: {n} Modelle.', kfehler: 'Test misslungen: {e}', konline: 'Erst „Online erlauben“ einschalten.',
         hDaten: 'Notizen auf ein anderes Gerät mitnehmen', jsonaus: 'Alles exportieren (JSON)', jsonein: 'Importieren (JSON)', datenhinweis: 'Die Datei enthält alle Notizen samt Fotos, keinen Schlüssel. Beim Import ersetzt nur die neuere Fassung die ältere.', importiert: '{n} importiert, {u} übersprungen (hier schon neuer).', keineDatei: 'Keine Rezeptblock-Datei.',
         sub: 'Zettel und Buchseiten', foto: 'Zettel oder Seite fotografieren', neulesen: 'Fotos neu einlesen', abgeschnitten: 'Die Antwort des Modells wurde abgeschnitten: Das Ende der Seite fehlt. Mit einem anderen Modell neu einlesen oder die Seite in zwei Teilen fotografieren.', galerie: 'Aus der Galerie', weiteresFoto: 'Weiteres Foto', hFotos: 'Fotos dieser Notiz', hModell: 'Modell', leser: 'Anbieter (liest die Handschrift)', modell: 'Modell', modellWahl: 'Modell wählen …',
@@ -480,6 +481,7 @@ function modulMenue(m, i) {
         m.notiz || m.notizOffen ? null : { text: t('notizDazu'), tun: () => { m.notizOffen = true; zeichneModule(); } },
         zeilen.length ? { text: t('alsZutaten'), tun: () => aendere(() => { m.zutaten.push(...zeilen.map(L.zutat)); m.notiz = ''; }) } : null,
         zeilen.length ? { text: t('alsSchritte'), tun: () => aendere(() => { m.schritte.push(...zeilen); m.notiz = ''; }) } : null,
+        alle.filter((x) => !istRest(x)).length > 1 && !istRest(m) ? { text: t('eigene'), tun: () => lagereAus(i) } : null,
         { text: t('weg'), gefahr: true, tun: () => aendere(() => alle.splice(i, 1)) }]);
 }
 /** „Nicht zugeordnet“: jede Restzeile wandert mit einem Ziel-Tipp in ein Modul. */
@@ -507,7 +509,36 @@ function zeichneModul(m, i) {
         ...(m.notiz || m.notizOffen ? [feld('textarea', 'rb-notizfeld', m.notiz, t('notiz'), (v) => { m.notiz = v; })] : []),
         el('div', { className: 'rb-plus' }, plus(t('zutat'), () => m.zutaten.push({ menge: '', einheit: '', name: '' })), plus(t('schritt'), () => m.schritte.push(''))));
 }
-function zeichneModule() { $('module').replaceChildren(...S.entwurf.module.map(zeichneModul)); }
+function zeichneModule() {
+    const g = T.gruppen(S.entwurf.module);
+    $('teilen').hidden = !g.length;
+    $('teilentext').textContent = g.length ? t('teilen', { n: g.length }) : '';
+    $('module').replaceChildren(...S.entwurf.module.map(zeichneModul));
+}
+const neueId = (i = 0) => 'n' + (Date.now() + i).toString(36) + Math.floor(Math.random() * 1296).toString(36);
+/** Ein Modul als eigene Notiz sofort speichern und aus der offenen nehmen. */
+async function lagereAus(i) {
+    liesKopf();
+    const m = S.entwurf.module[i], jetzt = Date.now();
+    const [n] = T.teile({ ...S.entwurf, fotos: S.entwurf.fotos }, [[{ ...m, name: m.name || S.entwurf.titel }]]);
+    try { await DB.lege({ ...n, id: neueId(), ts: jetzt, geaendert: jetzt, usd: 0 }); } catch (x) { meldung(t('speicher', { e: x.message }), 'err'); return; }
+    await ladeNotizen();
+    aendere(() => S.entwurf.module.splice(i, 1));
+    meldung(t('ausgelagert', { n: n.titel }));
+}
+/** Alle erkannten Rezepte als eigene Notizen speichern; die erste behält die Kennung der offenen. */
+async function teileAlle() {
+    liesKopf();
+    const e = S.entwurf, jetzt = Date.now(), l = T.teile(e, T.gruppen(e.module));
+    clearTimeout(entwurfUhr);
+    try {
+        for (const [i, n] of l.entries()) await DB.lege({ ...n, id: (i === 0 && e.id) || neueId(i), ts: (i === 0 && e.ts) || jetzt + i, geaendert: jetzt });
+    } catch (x) { meldung(t('speicher', { e: x.message }), 'err'); return; }
+    DB.dauerhaft();
+    if (S.eigen) await vergissEntwurf();
+    await ladeNotizen();
+    ende(t('geteilt', { n: l.length }));
+}
 const EINHEITEN = ['g', 'kg', 'ml', 'l', '%', 'Tr.', 'Tropfen', 'EL', 'TL', 'Stk.', 'Prise', 'tbsp', 'tsp', 'cup'];
 const optionen = (id, werte) => $(id).replaceChildren(...[...new Set(werte)].filter(Boolean).map((value) => el('option', { value })));
 /** Vorschläge für das Wort hinter dem letzten Komma. */
@@ -727,6 +758,7 @@ async function start() {
     $('bearbeiten').onclick = () => bearbeite(S.notiz);
     $('mehrblatt').onclick = leseMenue;
     $('mehr').onclick = editorMenue;
+    $('teilen').onclick = teileAlle;
     $('weiter').onclick = setzeFort;
     $('neumodul').onclick = () => aendere(() => S.entwurf.module.push({ name: '', zutaten: [], schritte: [], notiz: '' }));
     $('zurueck').onclick = () => { if (!S.stapel.length) return; S.entwurf.module = JSON.parse(S.stapel.pop()); $('zurueck').disabled = !S.stapel.length; zeichneModule(); merkeEntwurf(); };

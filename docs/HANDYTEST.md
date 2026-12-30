@@ -910,3 +910,9 @@ Befund 21:10: bei einer zweispaltigen Kochbuchseite kam nur die linke Spalte (Zu
 1. `git pull`, Rezeptblock neu laden, einen Zettel mit zwei Mengenspalten einlesen (alte Notiz: „Fotos neu einlesen“).
 2. Stehen beide Werte in der richtigen Zeile und Spalte? Bitte Modell nennen.
 3. Notiz öffnen › „Mengen umrechnen“: Ergebnis an zwei Zutaten nachrechnen; Seite neu laden, bleiben die Werte?
+
+## RB6 – Rezeptblock: Mengen speichern, zwei Rezepte teilen (30.12.2026, nur simuliert getestet)
+
+1. Notiz umrechnen › „Neue Mengen ins Rezept speichern“: steht die Spalte „für …“ da? Noch einmal umrechnen: neue Notiz?
+2. Kalenderseite (Reinigungsgel + Shampoo) neu einlesen: erscheint „In 2 Notizen teilen“? Modell nennen.
+3. Alte Notiz: „Bearbeiten“ › am Modul „⋯“ › „In eigene Notiz speichern“.
