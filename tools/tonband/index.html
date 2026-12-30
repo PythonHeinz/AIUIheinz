@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
+<meta name="theme-color" content="#121212">
+<link rel="manifest" href="/manifest.webmanifest">
+<title>AIUIheinz · Tonband</title>
+<link rel="stylesheet" href="/lib/core.css">
+<link rel="stylesheet" href="tonband.css">
+<script src="/lib/core.js"></script>
+</head>
+<body>
+<div id="app-header"></div>
+<main class="page tb">
+    <h3 class="caps" data-i="hAufnahme"></h3>
+    <button type="button" class="pill tb-gross tb-haupt" id="rec" hidden><svg class="i sm"><use href="/lib/icons.svg#i-mic"/></svg><span data-i="rec"></span></button>
+    <output id="dauer" class="tb-dauer" hidden></output>
+    <button type="button" class="pill tb-gross tb-haupt" id="recstopp" hidden><svg class="i sm"><use href="/lib/icons.svg#i-stop"/></svg><span data-i="stoppRec"></span></button>
+    <button type="button" class="pill tb-gross" id="recweg" hidden><span data-i="abbrechen"></span></button>
+    <div class="notice warn" id="keinrec" data-i="keinRec" hidden></div>
+    <div id="audiobox" hidden>
+        <audio id="player" controls preload="metadata"></audio>
+        <div class="tb-row">
+            <button type="button" class="pill" id="audiospeichern"><svg class="i sm"><use href="/lib/icons.svg#i-download"/></svg><span data-i="audioSpeichern"></span></button>
+            <button type="button" class="pill" id="audioweg"><span data-i="audioWeg"></span></button>
+        </div>
+    </div>
+    <div class="help" data-i="keinTipp"></div>
+
+    <h3 class="caps" data-i="hRoh"></h3>
+    <textarea id="roh" class="inp tb-text" rows="7"></textarea>
+    <input type="file" id="datei" accept=".txt,.md,.srt,.vtt,text/*" hidden>
+    <button type="button" class="pill" id="dateiknopf"><span data-i="datei"></span></button>
+    <button type="button" class="pill tb-gross tb-haupt" id="destillieren"><span data-i="destillieren"></span></button>
+
+    <h3 class="caps" data-i="hEntwurf"></h3>
+    <textarea id="entwurf" class="inp tb-text" rows="10"></textarea>
+    <div class="notice" id="msg" role="status" hidden></div>
+    <div class="tb-row">
+        <button type="button" class="pill" id="kopieren"><svg class="i sm"><use href="/lib/icons.svg#i-copy"/></svg><span data-i="kopieren"></span></button>
+        <button type="button" class="pill" id="export"><svg class="i sm"><use href="/lib/icons.svg#i-download"/></svg><span data-i="export"></span></button>
+    </div>
+    <label class="fld"><span data-i="ziel"></span><select id="ziel" class="sel"></select></label>
+    <div class="help" id="zielhinweis" data-i="nochNicht" hidden></div>
+    <button type="button" class="pill tb-gross" id="postfach"><span data-i="postfach"></span></button>
+
+    <details>
+        <summary data-i="hModell"></summary>
+        <label class="fld"><span data-i="anbieter"></span><select id="anbieter" class="sel"></select></label>
+        <label class="fld" id="modellfeld"><span data-i="modell"></span><select id="modell" class="sel"></select></label>
+        <label class="chkrow" id="onlinezeile" hidden><input type="checkbox" id="online"><span data-i="online"></span></label>
+        <div class="notice warn" id="hinweis" hidden></div>
+        <button type="button" class="pill tb-gross" id="los"><span data-i="los"></span></button>
+        <button type="button" class="pill tb-gross" id="stopp" hidden><svg class="i sm"><use href="/lib/icons.svg#i-stop"/></svg><span data-i="stopp"></span></button>
+    </details>
+</main>
+<script type="module" src="ui/main.js"></script>
+</body>
+</html>

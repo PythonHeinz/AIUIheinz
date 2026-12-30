@@ -1,0 +1,14 @@
+.tb [hidden], .tb .pill[hidden] { display: none; }
+.tb { padding-bottom: 24px; }
+.tb h3 { margin: 16px 0 6px; }
+.tb textarea.tb-text { width: 100%; box-sizing: border-box; height: auto; min-height: 10em; resize: vertical; font: inherit; }
+.tb textarea#entwurf { min-height: 16em; }
+.tb .sel, .tb audio { width: 100%; }
+.tb-gross { width: 100%; min-height: 50px; margin: 10px 0 0; }
+.tb-dauer { display: block; text-align: center; font-family: var(--mono); font-size: 1.6rem; color: var(--red); }
+.tb-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.tb .notice, .tb .help { margin-top: 10px; }
+.tb summary { padding: 12px 0; color: var(--sub); cursor: pointer; }
+.tb .tb-haupt { background: color-mix(in srgb, var(--pri) 14%, var(--bg)); border: 1px solid var(--pri); color: var(--pri); box-shadow: 0 0 10px color-mix(in srgb, var(--pri) 40%, transparent); }
+:root[data-theme="lt"] .tb .tb-haupt { box-shadow: 0 0 6px color-mix(in srgb, var(--pri) 18%, transparent); }
+@media (prefers-color-scheme: light) { :root[data-theme="auto"] .tb .tb-haupt { box-shadow: 0 0 6px color-mix(in srgb, var(--pri) 18%, transparent); } }

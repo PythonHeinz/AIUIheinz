@@ -11,7 +11,7 @@ import re
 from playwright.sync_api import sync_playwright
 
 VIEWPORT = {"width": 426, "height": 803}  # Pixel 9 Pro
-PAGES = ["/", "/hub.html", "/dashboard.html", "/sheet.html", "/vitals.html", "/tools/models/index.html", "/tools/filter/index.html", "/tools/design/index.html", "/tools/design/modus.html", "/chat.html", "/tools/setup/index.html", "/tools/configs/index.html", "/tools/scan/index.html", "/tools/studio/index.html", "/tools/convert2/index.html", "/tools/docheinz/index.html", "/tools/wikiheinz/index.html", "/tools/mischpult/index.html"]
+PAGES = ["/", "/hub.html", "/dashboard.html", "/sheet.html", "/vitals.html", "/tools/models/index.html", "/tools/filter/index.html", "/tools/design/index.html", "/tools/design/modus.html", "/chat.html", "/tools/setup/index.html", "/tools/configs/index.html", "/tools/scan/index.html", "/tools/studio/index.html", "/tools/convert2/index.html", "/tools/docheinz/index.html", "/tools/wikiheinz/index.html", "/tools/mischpult/index.html", "/tools/tonband/index.html"]
 
 
 def missing_classes(css, classes):
@@ -3549,11 +3549,11 @@ class PageTest(unittest.TestCase):
         self.assertEqual(ids, ["chat", "dashboard", "vitals"])
         page.click("[data-area=tools]")
         ids = page.eval_on_selector_all("#main a.app[data-tool]", "els => els.map(e => e.dataset.tool)")
-        self.assertEqual(set(ids), {"convert2", "docheinz", "wikiheinz", "buchfrage", "filter", "rezeptblock", "studio", "avprompt", "inciheinz", "picco", "companion", "szenenwerkstatt", "hoerspiel", "mischpult"})
-        self.assertEqual(page.eval_on_selector_all("#main .pager .grid", "els => els.map(e => e.children.length)"), [12, 2])   # zweite Seite ab der 13. Kachel (29.12.2026)
+        self.assertEqual(set(ids), {"convert2", "docheinz", "wikiheinz", "buchfrage", "filter", "rezeptblock", "studio", "avprompt", "inciheinz", "picco", "companion", "szenenwerkstatt", "hoerspiel", "mischpult", "tonband"})
+        self.assertEqual(page.eval_on_selector_all("#main .pager .grid", "els => els.map(e => e.children.length)"), [12, 3])   # zweite Seite ab der 13. Kachel (29.12.2026)
         page.click(".dots [data-seite='1']")
         page.wait_for_function("document.querySelector('.dots [data-seite=\\'1\\']').classList.contains('on')")
-        self.assertEqual(len(ids), 14)   # Sheet und Einlesen (Entwickler 10.12.2026) ausgeblendet; die Musik-Apps sind aus main entfernt (10.12.2026)
+        self.assertEqual(len(ids), 15)   # Sheet und Einlesen (Entwickler 10.12.2026) ausgeblendet; die Musik-Apps sind aus main entfernt (10.12.2026)
         page.click("[data-area=setup]")
         ids = page.eval_on_selector_all("#main a.row[data-tool]", "els => els.map(e => e.dataset.tool)")
         self.assertEqual(ids[:3], ["setup", "configs", "models"])

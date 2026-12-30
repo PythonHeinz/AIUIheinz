@@ -953,3 +953,12 @@ Befund 21:10: bei einer zweispaltigen Kochbuchseite kam nur die linke Spalte (Zu
 4. Punkt im Feld mit dem Daumen ziehen: folgen die Regler, scrollt die Seite dabei nicht?
 5. Zu einer anderen App wechseln und zurück: Text und Ergebnis noch da?
 6. „Ins Postfach“, dann WikiHeinz › Mein Wiki: erscheint die Rückfrage?
+
+## TB1 – Tonband (30.12.2026, nur simuliert getestet)
+
+1. `git pull`, `bash start.sh`, Hub › Werkzeuge, zweite Seite: Kachel „Tonband“.
+2. Aufnehmen (Mikrofon erlauben), beenden, abspielen. App neu öffnen: Aufnahme noch da? „Ton speichern“ liefert eine abspielbare Datei?
+3. Während einer Aufnahme Bildschirm aus oder App wechseln: läuft sie weiter, stoppt sie, geht etwas verloren?
+4. Mit dem Tastatur-Diktat im Flugmodus in „Transkript“ sprechen: geht das offline?
+5. Echten Text „Bereinigen und gliedern“: stimmen die Kernaussagen? Einmal mit Modell nacharbeiten (Modell und Dauer nennen).
+6. „Ins Postfach“ (WikiHeinz), dann Mein Wiki: erscheint die Rückfrage, auch beim markierten Zitat?

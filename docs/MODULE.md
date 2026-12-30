@@ -400,3 +400,13 @@ Kein `tool.json`, erscheint nicht in `/api/tools` (Test). `paket.py <id>` erzeug
 | `ui/i18n.js` | Texte EN und DE |
 | `ui/state.js` | Regler, Voreinstellungen, Verlauf (`heinz_mischpult_*`) |
 | `ui/main.js` | Seite: Fader, XY-Pad, Modellwahl, Stream, Diff, Export, Postfach |
+
+## Werkzeug Tonband (`tools/tonband/`, seit 30.12.2026, nur simuliert getestet)
+
+| Datei | Inhalt |
+|---|---|
+| `mod/destille.js` | Bereinigung, Abschnitte, Kernaussagen, Prompt, Postfach-Nutzlast (rein, Node-testbar) |
+| `ui/base.js` | Brücke zu `lib/` |
+| `ui/i18n.js` | Texte EN und DE |
+| `ui/aufnahme.js` | MediaRecorder; letzte Aufnahme in IndexedDB `tonband_audio` (ohne Präfix `heinz`, damit nicht in der Sicherung) |
+| `ui/main.js` | Seite; Entwurf `heinz_entwurf_tonband`, Modell- und Zielwahl `heinz_tonband_stand` |

@@ -85,6 +85,11 @@
    "id": "mischpult",
    "de": "Mischpult",
    "en": "Mixing desk"
+  },
+  {
+   "id": "tonband",
+   "de": "Tonband",
+   "en": "Tape"
   }
  ],
  "chapters": [
@@ -824,6 +829,17 @@
    "status": "beta",
    "stand": "2026-12-30 (Version 1.8)",
    "pfad": "Hub › Werkzeuge › Mischpult"
+  },
+  {
+   "id": "C58",
+   "werkzeug": "tonband",
+   "file": "C58-tonband-sprache-destillieren.md",
+   "typ": "aufgabe",
+   "titel_de": "Tonband: Sprache aufnehmen und Text verdichten",
+   "titel_en": "Tape: record speech and condense the text",
+   "status": "beta",
+   "stand": "2026-12-30 (Version 1.8)",
+   "pfad": "Hub › Werkzeuge › Tonband"
   }
  ]
 }

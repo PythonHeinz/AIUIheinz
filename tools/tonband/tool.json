@@ -1,0 +1,15 @@
+{
+  "id": "tonband",
+  "name": { "en": "Tape", "de": "Tonband" },
+  "desc": {
+    "en": "Record or import speech, tidy the transcript, pick out key points and file them on a tap.",
+    "de": "Sprache aufnehmen oder Text importieren, bereinigen, Kernaussagen ziehen und auf Tipp ablegen."
+  },
+  "icon": "•",
+  "entry": "tools/tonband/index.html",
+  "color": "blue",
+  "status": "beta",
+  "order": 26,
+  "area": "tools",
+  "symbol": "i-mic"
+}

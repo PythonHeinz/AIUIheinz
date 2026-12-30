@@ -3255,3 +3255,8 @@ Entwickler 09:49: Skalieren; Zettel haben oft zwei Wertespalten; Portierung erst
 30.12. 16:01: Rezeptblock Schnellerfassung und Warteschlange (`_q…`-Einträge, Kennzeichen `ungeprueft`); nur simuliert, Fundament unverändert.
 30.12.2026, AIUIheinz-Mischpult: neues Werkzeug `tools/mischpult/` (Fader, XY-Feld, Diff, Export, Postfach), Handbuch C57, HANDYTEST MP1; nur simuliert. Auslegung: die XY-Achsen haben eigene gekoppelte Regler; bei Konfigurationen steht „Fokus ↔ Streuung“ fest. Gesamtlauf: `test_wissen` (2) und `test_portierung` (1) rot, auch ohne die neuen Änderungen.
 30.12.2026, AIUIheinz-Mischpult Feinschliff: XY-Regler in „Feinjustierung“ eingeklappt, Feld 196 px, „Mischen“ im Outline-Stil; nur simuliert.
+
+## 30.12.2026 – AIUIheinz-Tonband: neues Werkzeug (beta, nur simuliert getestet)
+- `tools/tonband/` nach `AUFTRAG_Tonband.md`; Kachel in `AREAS`, Gruppe `tonband`, Test `tests/test_tonband.py` mit `tests/tonband/destille.test.mjs`, Listen in `test_server.py` und `test_pages.py`, Handbuch C58, `HANDYTEST.md` TB1.
+- Entscheidungen: keine automatische Transkription (HeinzProviders hat keinen Audioweg; Web Speech sendet Ton nach außen). Aufnahme in `tonband_audio` statt `heinz_tonband`, damit die Stimme nicht in Sicherungen landet. Markierte Stelle wird `zitat`, sonst `merke`.
+- Offen: Transkription (bräuchte `lib/providers.js`, Fundament); Empfänger für das Postfach in Szenenwerkstatt und Picco (heute liest nur WikiHeinz); Handytest TB1. Der Textentwurf verfällt nach 12 Stunden (`lib/shared/entwurf.js`).
