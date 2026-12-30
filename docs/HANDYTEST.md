@@ -928,3 +928,8 @@ Befund 21:10: bei einer zweispaltigen Kochbuchseite kam nur die linke Spalte (Zu
 1. Ebenen-Symbol: neuen Ordner anlegen, Notizen ankreuzen, Zielordner antippen; App neu laden, bleibt ein leerer Ordner stehen?
 2. In der Liste „⋯“ › „In Ordner verschieben …“.
 3. Bearbeiten: Einheit antippen, es erscheint die Auswahl ohne Tastatur.
+
+## RB9 – Rezeptblock: Auswählen und Verschieben (30.12.2026, nur simuliert getestet)
+
+1. „Auswählen“, mehrere Notizen, „Verschieben“, Ordner suchen; Zurück-Geste beendet die Auswahl.
+2. Ordner zuklappen, App neu laden: bleibt er zu?

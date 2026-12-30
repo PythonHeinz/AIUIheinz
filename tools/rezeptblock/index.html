@@ -34,7 +34,14 @@
             </div>
             <div class="help" id="treffer"></div>
         </div>
+        <div class="rb-wahlzeile"><button type="button" id="waehlen" hidden></button></div>
         <div id="notizen"></div>
+        <div class="rb-fuss" id="wahlleiste" hidden>
+            <button type="button" class="pill rb-ic" id="wahlende">✕</button>
+            <button type="button" class="pill" id="wahlalle"><span data-i="alle"></span></button>
+            <button type="button" class="pill acc rb-haupt" id="wahlschieben"></button>
+            <button type="button" class="pill rb-ic danger" id="wahlweg"><svg class="i sm"><use href="../../lib/icons.svg#i-trash"/></svg></button>
+        </div>
     </section>
 
     <section id="v-lesen" hidden>
@@ -125,10 +132,7 @@
         <div class="help" id="ordnerstand" role="status"></div>
         <h3 data-i="hOrdner"></h3>
         <div id="ordnerzeilen"></div>
-        <h3 data-i="hVerschieben"></h3>
-        <div id="wahl" class="rb-wahl"></div>
-        <div class="help" data-i="zielTipp"></div>
-        <div id="ziele" class="rb-ziele-liste"></div>
+        <div class="help" data-i="verschiebenTipp"></div>
     </div>
 </div>
 <div class="sheet" id="einst" role="dialog" aria-modal="true">

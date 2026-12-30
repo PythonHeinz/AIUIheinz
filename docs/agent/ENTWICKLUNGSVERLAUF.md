@@ -3249,3 +3249,4 @@ Entwickler 09:49: Skalieren; Zettel haben oft zwei Wertespalten; Portierung erst
 30.12. 10:11: Zurück eine Seite (Kopfzeile und `popstate`), Stepper „−/+“ (`menge.js` `stufe`), Ziehen am Griff (Pointer-Ereignisse, `touch-action: none` nur am Griff). Nur simuliert, RB7.
 30.12. 10:13: Ordnerbedienung neu (anlegen, leere Ordner in den Werkzeug-Einstellungen `ordner`, Verschieben per Tipp und aus der Liste, umbenennen/auflösen je Zeile).
 30.12. 10:14: Einheit als Auswahlblatt statt Textfeld mit datalist; Platzhalter „–“ statt abgeschnittener Wörter.
+30.12. 10:26: Verschieben über „Auswählen“ in der Liste mit durchsuchbarer Ordnerwahl (statt Ankreuzliste im Ordnerblatt), Ordnergruppen klappbar (`auf`).

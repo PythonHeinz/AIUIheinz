@@ -159,7 +159,7 @@ class RezeptblockUiTests(unittest.TestCase):
         self.page.click("#ordnenauf")
         z = self.page.locator(".rb-ordnerzeile:has(input[aria-label=Sonja])"); z.locator("input").fill("Sonja Rezepte"); z.locator(".rb-um").click()
         self.page.wait_for_function("document.getElementById('notizen').textContent.includes('Sonja Rezepte › Salben (1)')")
-        self.page.check("#wahl input[value=b]"); self.page.click("#ziele button[data-ziel='Sonja Rezepte']")
+        self.page.click("#ordnen [data-zu]"); self.page.click("#waehlen"); self.page.click(".rb-notiz >> text=Kuchen"); self.page.click("#wahlschieben"); self.page.click("#menueliste button[data-ziel='Sonja Rezepte']")
         self.page.wait_for_function("document.getElementById('notizen').textContent.includes('Sonja Rezepte (1)')")
         self.assertEqual(sorted(n["ordner"] for n in self.notizen()), ["Sonja Rezepte", "Sonja Rezepte/Salben"])
 
@@ -322,6 +322,15 @@ class RezeptblockUiTests(unittest.TestCase):
         self.page.fill("#menueliste input", "Teile"); self.page.click("#menueliste .rb-ok")
         self.page.click("#speichern")
         self.assertEqual(self.page.evaluate("document.getElementById('einheiten')"), None)
+
+    def test_select_many_and_search_folder(self):
+        self.open(); self.sae(("a", "Salbe", "Alt", "kosmetik", "Haut", "Wachs"), ("b", "Creme", "", "kosmetik", "Haut", "Öl"), ("c", "Kuchen", "", "koch", "Süß", "Mehl"))
+        self.page.click("#waehlen"); self.page.select_option("#fart", "kosmetik"); self.page.click("#wahlalle")
+        self.assertIn("(2)", self.page.inner_text("#wahlschieben"))
+        self.page.click("#wahlschieben"); self.page.fill("#menueliste input", "Heike"); self.page.click("#menueliste button[data-ziel=Heike]")
+        self.page.wait_for_function("!document.getElementById('wahlschieben').offsetParent")
+        self.assertEqual(sorted(n["ordner"] for n in self.notizen()), ["", "Heike", "Heike"])
+        self.page.click("#waehlen"); self.page.go_back(); self.page.wait_for_selector("#wahlleiste", state="hidden")
 
     def test_bad_json_falls_back_to_the_text_and_can_be_sorted_again(self):
         self.open(); self.fotos(); self.antworten = [ROH, "kein json", GLIEDERUNG]
