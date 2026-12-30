@@ -1,0 +1,15 @@
+{
+  "id": "satzkasten",
+  "name": { "en": "Type case", "de": "Satzkasten" },
+  "desc": {
+    "en": "Set title and text for an e-ink page, a book cover or a Picco card: one pad for the look, dithering, export as PNG, SVG and PDF.",
+    "de": "Titel und Text für E-Ink-Seite, Buchcover oder Picco-Karte setzen: ein Feld für die Anmutung, Dithering, Export als PNG, SVG und PDF."
+  },
+  "icon": "•",
+  "entry": "tools/satzkasten/index.html",
+  "color": "blue",
+  "status": "beta",
+  "order": 28,
+  "area": "tools",
+  "symbol": "i-layers"
+}

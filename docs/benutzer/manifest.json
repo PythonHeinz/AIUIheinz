@@ -90,6 +90,11 @@
    "id": "tonband",
    "de": "Tonband",
    "en": "Tape"
+  },
+  {
+   "id": "satzkasten",
+   "de": "Satzkasten",
+   "en": "Type case"
   }
  ],
  "chapters": [
@@ -840,6 +845,17 @@
    "status": "beta",
    "stand": "2026-12-30 (Version 1.8)",
    "pfad": "Hub › Werkzeuge › Tonband"
+  },
+  {
+   "id": "C59",
+   "werkzeug": "satzkasten",
+   "file": "C59-satzkasten-seite-setzen.md",
+   "typ": "aufgabe",
+   "titel_de": "Satzkasten: Seite, Cover oder Karte setzen",
+   "titel_en": "Type case: set a page, cover or card",
+   "status": "beta",
+   "stand": "2026-12-30 (Version 1.8)",
+   "pfad": "Hub › Werkzeuge › Satzkasten"
   }
  ]
 }

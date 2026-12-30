@@ -22,6 +22,7 @@
     "rezeptblock": {"dateien": ["test_rezeptblock"], "ordner": ["rezeptblock"]},
     "mischpult": {"dateien": ["test_mischpult"], "ordner": ["mischpult"]},
     "tonband": {"dateien": ["test_tonband"], "ordner": ["tonband"]},
+    "satzkasten": {"dateien": ["test_satzkasten"], "ordner": ["satzkasten"]},
     "studio": {"dateien": ["test_studio"], "ordner": ["studio"]},
     "wikiheinz": {"dateien": ["test_wikiheinz", "test_wikizim", "test_wikiholen"], "ordner": ["wikiheinz"]}
   }

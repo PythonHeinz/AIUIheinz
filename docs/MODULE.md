@@ -410,3 +410,13 @@ Kein `tool.json`, erscheint nicht in `/api/tools` (Test). `paket.py <id>` erzeug
 | `ui/i18n.js` | Texte EN und DE |
 | `ui/aufnahme.js` | MediaRecorder; letzte Aufnahme in IndexedDB `tonband_audio` (ohne Präfix `heinz`, damit nicht in der Sicherung) |
 | `ui/main.js` | Seite; Entwurf `heinz_entwurf_tonband`, Modell- und Zielwahl `heinz_tonband_stand` |
+
+## Werkzeug Satzkasten (`tools/satzkasten/`, seit 30.12.2026, nur simuliert getestet)
+
+| Datei | Inhalt |
+|---|---|
+| `mod/satz.js` | Formate, Layout aus dem XY-Feld, Dithering (rein, Node-Test) |
+| `mod/export.js` | SVG aus dem Layout, PDF um ein Rasterbild (rein, Node-Test) |
+| `ui/base.js` | Brücke zu `lib/` |
+| `ui/i18n.js` | Texte EN und DE |
+| `ui/main.js` | Seite; Entwurf `heinz_entwurf_satzkasten`, Einstellungen `heinz_satzkasten_stand` |

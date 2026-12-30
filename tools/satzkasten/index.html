@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
+<meta name="theme-color" content="#121212">
+<link rel="manifest" href="/manifest.webmanifest">
+<title>AIUIheinz · Satzkasten</title>
+<link rel="stylesheet" href="/lib/core.css">
+<link rel="stylesheet" href="satzkasten.css">
+<script src="/lib/core.js"></script>
+</head>
+<body>
+<div id="app-header"></div>
+<main class="page sk">
+    <div class="sk-blatt"><canvas id="blatt" role="img"></canvas></div>
+    <div class="notice warn" id="zuviel" role="status" hidden></div>
+    <div class="sk-wahl" id="presets"></div>
+    <div id="xy"></div>
+    <label class="chkrow"><input type="checkbox" id="raster"><span data-i="raster"></span></label>
+
+    <h3 class="caps" data-i="hRaster"></h3>
+    <div class="sk-wahl" id="modi"></div>
+
+    <h3 class="caps" data-i="hText"></h3>
+    <input id="titel" class="inp" maxlength="200">
+    <input id="untertitel" class="inp" maxlength="300">
+    <textarea id="text" class="inp sk-text" rows="8" maxlength="20000"></textarea>
+    <label class="fld"><span data-i="spalten"></span><select id="spalten" class="sel"></select></label>
+
+    <h3 class="caps" data-i="hMotiv"></h3>
+    <input type="file" id="datei" accept="image/*" hidden>
+    <div class="sk-wahl">
+        <button type="button" class="pill" id="motivwahl"><svg class="i sm"><use href="/lib/icons.svg#i-image"/></svg><span data-i="motiv"></span></button>
+        <button type="button" class="pill" id="motivweg" hidden><span data-i="motivWeg"></span></button>
+    </div>
+
+    <h3 class="caps" data-i="hExport"></h3>
+    <div class="sk-wahl">
+        <button type="button" class="pill" id="kopieren"><svg class="i sm"><use href="/lib/icons.svg#i-copy"/></svg><span data-i="kopieren"></span></button>
+        <button type="button" class="pill" id="png"><svg class="i sm"><use href="/lib/icons.svg#i-download"/></svg>PNG</button>
+        <button type="button" class="pill" id="svg"><svg class="i sm"><use href="/lib/icons.svg#i-download"/></svg>SVG</button>
+        <button type="button" class="pill" id="pdf"><svg class="i sm"><use href="/lib/icons.svg#i-download"/></svg>PDF</button>
+    </div>
+    <div class="notice" id="msg" role="status" hidden></div>
+</main>
+<script type="module" src="ui/main.js"></script>
+</body>
+</html>

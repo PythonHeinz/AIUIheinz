@@ -94,6 +94,7 @@ Einstieg für das Handbuch. Kapitel, die noch nicht geschrieben sind, stehen als
 | Ein Stück der Szenenwerkstatt mit eigenen Stimmen besetzen (Hörspiel) | C54 |
 | einen Text mit Reglern umschreiben lassen (Mischpult) | C57 |
 | eine Sprachaufnahme oder ein Transkript bereinigen und ablegen (Tonband) | C58 |
+| Titel und Text als E-Ink-Seite, Buchcover oder Karte setzen und als PNG, SVG oder PDF speichern (Satzkasten) | C59 |
 
 (Weitere Werkzeuge: Filter ist zurückgestellt, Einlesen ist ein Platzhalter.)
 

@@ -962,3 +962,13 @@ Befund 21:10: bei einer zweispaltigen Kochbuchseite kam nur die linke Spalte (Zu
 4. Mit dem Tastatur-Diktat im Flugmodus in „Transkript“ sprechen: geht das offline?
 5. Echten Text „Bereinigen und gliedern“: stimmen die Kernaussagen? Einmal mit Modell nacharbeiten (Modell und Dauer nennen).
 6. „Ins Postfach“ (WikiHeinz), dann Mein Wiki: erscheint die Rückfrage, auch beim markierten Zitat?
+
+## SK1 – Satzkasten (30.12.2026, nur simuliert getestet)
+
+1. `git pull`, `bash start.sh`, Hub › Werkzeuge, zweite Seite: Kachel „Satzkasten“.
+2. Titel und etwas Text eintragen: Vorschau oben zeigt beides.
+3. Punkt im Feld mit dem Daumen ziehen: ändert sich das Blatt flüssig, scrollt die Seite dabei nicht?
+4. „Buchcover“ und „1-Bit Floyd“ wählen, Punkt ziehen: ruckelt es? (größtes Format, rechnet am längsten)
+5. „Bild hinzufügen“ mit einem Foto: erscheint es? App wechseln und zurück: Text und Bild noch da?
+6. PNG, SVG, PDF speichern und öffnen: sehen sie aus wie die Vorschau? Ist unten etwas abgeschnitten oder verdeckt?
+7. PNG auf das BOOX-Tablet bringen: welches Dithering ist dort am besten lesbar?
