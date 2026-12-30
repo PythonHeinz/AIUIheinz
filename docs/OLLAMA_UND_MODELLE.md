@@ -165,3 +165,6 @@ Eigene Stimme; Modell laut Empfehlung Fish S2.1 Pro (nicht ausdrücklich genannt
 
 - **Klappt:** `[laughing]`, `[laughing] Hahaha!`, `[chuckle]`, `[inhale]`, `[inhale] Hhhh…`, `[exhale]`, `[exhale] Puuuh.`, `[sigh]`, `[sigh] Haaach…`, `[clears throat]`, `[clears throat] Ähem.`, `[clearing throat]`, `[cough]`, `[coughing]`, `[moaning]`, `[moaning] Ohhh…`, `[groan]`, `[panting]`, `[panting] Hah, hah, hah.`, `[excited]`.
 - **Nicht als „klappt“ gemeldet:** `[cough] Öhö, öhö.`, `[whispering]`, `[whisper in small voice]`, `[sad]`, `[short pause]`, `…`, `[long pause]`. Pausen im Hörspiel mit `[pause: 2]` (die App setzt die Stille).
+
+## Mischpult (30.12.2026, nur simuliert getestet)
+`tools/mischpult/` ruft Ollama, LiteRT-LM, Online-Engines und Konfigurationen nur über `HeinzProviders` auf (`prepare`, `runtime`, `chat` bzw. `configChat`). Temperatur und Top-P kommen aus dem XY-Feld (0,2 bis 0,9 und 0,7 bis 0,95); bei Konfigurationen nur die Temperatur. Modelle dafür sind noch nicht am Gerät erprobt.

@@ -1,0 +1,20 @@
+.mp [hidden] { display: none; }
+.mp { padding-bottom: 24px; }
+.mp h3 { margin: 16px 0 6px; }
+.mp-text { width: 100%; box-sizing: border-box; resize: vertical; font: inherit; }
+.mp .sel { width: 100%; }
+.mp-zeile { display: grid; grid-template-columns: 8.5em minmax(0, 1fr) 1.4em; align-items: center; gap: 10px; min-height: 40px; font-size: .86rem; }
+.mp-zeile input { width: 100%; min-width: 0; accent-color: var(--acc); }
+.mp-zeile output { font-family: var(--mono); text-align: right; }
+.mp-zeile input:disabled { opacity: .4; }
+.mp-gross { width: 100%; min-height: 50px; margin: 12px 0 0; }
+.mp .pill[hidden] { display: none; }
+.mp .notice { margin-top: 10px; }
+.mp-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin: 8px 0; }
+.mp-row .inp { flex: 1; min-width: 0; margin: 0; }
+.mp-ergebnis { white-space: pre-wrap; overflow-wrap: anywhere; border: 1px solid var(--edge); border-radius: 12px; background: var(--card); padding: 12px; line-height: 1.5; font-family: var(--serif); }
+.mp-ergebnis del { color: var(--red); text-decoration: line-through; }
+.mp-ergebnis ins { color: var(--green); text-decoration: underline; }
+.mp summary { padding: 12px 0; color: var(--sub); cursor: pointer; }
+.mp-eintrag { display: flex; gap: 8px; align-items: center; border-bottom: 1px solid var(--edge); }
+.mp-eintrag button:first-child { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; text-align: left; border: 0; background: none; color: var(--txt); font: inherit; min-height: 44px; cursor: pointer; }

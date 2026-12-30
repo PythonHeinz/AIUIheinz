@@ -1,0 +1,15 @@
+{
+  "id": "mischpult",
+  "name": { "en": "Mixing desk", "de": "Mischpult" },
+  "desc": {
+    "en": "Set faders for your text: the app builds the prompt, the model rewrites, you see every change.",
+    "de": "Regler für deinen Text stellen: die App baut den Auftrag, das Modell schreibt um, du siehst jede Änderung."
+  },
+  "icon": "•",
+  "entry": "tools/mischpult/index.html",
+  "color": "blue",
+  "status": "beta",
+  "order": 25,
+  "area": "tools",
+  "symbol": "i-sliders"
+}

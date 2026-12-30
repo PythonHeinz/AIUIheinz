@@ -20,6 +20,7 @@
     "stimmen": {"dateien": ["test_stimmen"], "ordner": []},
     "hoerspiel": {"dateien": ["test_hoerspiel"], "ordner": []},
     "rezeptblock": {"dateien": ["test_rezeptblock"], "ordner": ["rezeptblock"]},
+    "mischpult": {"dateien": ["test_mischpult"], "ordner": ["mischpult"]},
     "studio": {"dateien": ["test_studio"], "ordner": ["studio"]},
     "wikiheinz": {"dateien": ["test_wikiheinz", "test_wikizim", "test_wikiholen"], "ordner": ["wikiheinz"]}
   }

@@ -80,6 +80,11 @@
    "id": "rezeptblock",
    "de": "Rezeptblock",
    "en": "Recipe pad"
+  },
+  {
+   "id": "mischpult",
+   "de": "Mischpult",
+   "en": "Mixing desk"
   }
  ],
  "chapters": [
@@ -808,6 +813,17 @@
    "status": "beta",
    "stand": "2026-12-29 (Version 1.3)",
    "pfad": "Hub › Werkzeuge › Rezeptblock"
+  },
+  {
+   "id": "C57",
+   "werkzeug": "mischpult",
+   "file": "C57-mischpult-text-mischen.md",
+   "typ": "aufgabe",
+   "titel_de": "Mischpult: Text mit Reglern umschreiben lassen",
+   "titel_en": "Mixing desk: rewrite a text with faders",
+   "status": "beta",
+   "stand": "2026-12-30 (Version 1.8)",
+   "pfad": "Hub › Werkzeuge › Mischpult"
   }
  ]
 }

@@ -390,3 +390,13 @@ Kein `tool.json`, erscheint nicht in `/api/tools` (Test). `paket.py <id>` erzeug
 | `mod/db.js` | IndexedDB `buchfrage` (importierte Bücher als Text) |
 | `mod/quelle.js` | Text aus Datei oder docHeinz (nur lesend; nutzt `docheinz/mod/db.js`, `buch.js`, `lib/embed/pdf.js`) |
 | `ui/main.js` | Seite |
+
+## Werkzeug Mischpult (`tools/mischpult/`, seit 30.12.2026, nur simuliert getestet)
+
+| Datei | Inhalt |
+|---|---|
+| `mod/rezepte.js` | Fader, Ziele, Prompt-Bau, Sampling, Diff (rein, Node-testbar) |
+| `ui/base.js` | Brücke zu `lib/` |
+| `ui/i18n.js` | Texte EN und DE |
+| `ui/state.js` | Regler, Voreinstellungen, Verlauf (`heinz_mischpult_*`) |
+| `ui/main.js` | Seite: Fader, XY-Pad, Modellwahl, Stream, Diff, Export, Postfach |

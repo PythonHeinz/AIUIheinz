@@ -944,3 +944,12 @@ Befund 21:10: bei einer zweispaltigen Kochbuchseite kam nur die linke Spalte (Zu
 1. Einmal normal einlesen (Modell ist dann gemerkt), „Schnellerfassung“ einschalten, zwei Zettel nacheinander fotografieren: beide erscheinen als „ungeprüft“.
 2. Flugmodus an, einen Zettel fotografieren, App neu laden: Eintrag bleibt. Flugmodus aus: wird gelesen.
 3. Während des Lesens App wechseln: läuft es weiter, oder steht ein Fehler da („Jetzt lesen“)?
+
+## MP1 – Mischpult (30.12.2026, nur simuliert getestet)
+
+1. `git pull`, `bash start.sh`, Hub › Werkzeuge: Kachel „Mischpult“ auf der zweiten Seite.
+2. Mit Ollama mischen (Ziel Straffen, Kürzer 2): kommt nur der umgeschriebene Text, stimmt die Markierung? Modell und Dauer nennen. Dasselbe mit LiteRT-LM.
+3. Skeptiker 2: hängen die Einwände sauber unter dem Text?
+4. Punkt im Feld mit dem Daumen ziehen: folgen die Regler, scrollt die Seite dabei nicht?
+5. Zu einer anderen App wechseln und zurück: Text und Ergebnis noch da?
+6. „Ins Postfach“, dann WikiHeinz › Mein Wiki: erscheint die Rückfrage?

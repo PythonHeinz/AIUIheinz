@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
+<meta name="theme-color" content="#121212">
+<link rel="manifest" href="/manifest.webmanifest">
+<title>AIUIheinz · Mischpult</title>
+<link rel="stylesheet" href="../../lib/core.css">
+<link rel="stylesheet" href="mischpult.css">
+<script src="../../lib/core.js"></script>
+</head>
+<body>
+<div id="app-header"></div>
+<main class="page mp">
+    <textarea id="text" class="inp mp-text" rows="6"></textarea>
+    <label class="fld"><span data-i="ziel"></span><select id="ziel" class="sel"></select></label>
+
+    <h3 class="caps" data-i="hFader"></h3>
+    <div id="fader"></div>
+
+    <h3 class="caps" data-i="hFeld"></h3>
+    <div id="xy"></div>
+    <label class="mp-zeile"><span data-i="achseX"></span><input type="range" id="x" min="0" max="4" step="1"><output id="xwert"></output></label>
+    <label class="mp-zeile"><span data-i="achseY"></span><input type="range" id="y" min="0" max="4" step="1"><output id="ywert"></output></label>
+    <div class="help" id="sperre" hidden></div>
+
+    <h3 class="caps" data-i="hModell"></h3>
+    <label class="fld"><span data-i="anbieter"></span><select id="anbieter" class="sel"></select></label>
+    <label class="fld" id="modellfeld"><span data-i="modell"></span><select id="modell" class="sel"></select></label>
+    <label class="chkrow" id="onlinezeile" hidden><input type="checkbox" id="online"><span data-i="online"></span></label>
+    <div class="notice warn" id="hinweis" hidden></div>
+
+    <button type="button" class="pill acc mp-gross" id="los"><span data-i="los"></span></button>
+    <button type="button" class="pill mp-gross" id="stopp" hidden><svg class="i sm"><use href="../../lib/icons.svg#i-stop"/></svg><span data-i="stopp"></span></button>
+    <div class="notice" id="msg" role="status" hidden></div>
+
+    <section id="ausgabe" hidden>
+        <div class="mp-row">
+            <h3 class="caps" id="zaehler"></h3>
+            <label class="chkrow"><input type="checkbox" id="diffan" checked><span data-i="diffan"></span></label>
+        </div>
+        <div id="ergebnis" class="mp-ergebnis"></div>
+        <div class="mp-row">
+            <button type="button" class="pill" id="kopieren"><svg class="i sm"><use href="../../lib/icons.svg#i-copy"/></svg><span data-i="kopieren"></span></button>
+            <button type="button" class="pill" id="export"><svg class="i sm"><use href="../../lib/icons.svg#i-download"/></svg><span data-i="export"></span></button>
+            <button type="button" class="pill" id="postfach"><span data-i="postfach"></span></button>
+        </div>
+    </section>
+
+    <details id="presetbox">
+        <summary data-i="hPresets"></summary>
+        <div class="mp-row"><input id="presetname" class="inp" type="text" autocomplete="off"><button type="button" class="pill" id="presetneu"><span data-i="speichern"></span></button></div>
+        <div id="presets"></div>
+    </details>
+    <details id="verlaufbox">
+        <summary data-i="hVerlauf"></summary>
+        <div id="verlauf"></div>
+    </details>
+</main>
+<script type="module" src="ui/main.js"></script>
+</body>
+</html>

@@ -92,6 +92,7 @@ Einstieg für das Handbuch. Kapitel, die noch nicht geschrieben sind, stehen als
 | Companion sichern, archivieren, mit PIN sperren, löschen, aufs Tablet mitnehmen | C50 |
 | Artikel aus dem Browser teilen und zusammenfassen lassen (Person Leser) | C51 |
 | Ein Stück der Szenenwerkstatt mit eigenen Stimmen besetzen (Hörspiel) | C54 |
+| einen Text mit Reglern umschreiben lassen (Mischpult) | C57 |
 
 (Weitere Werkzeuge: Filter ist zurückgestellt, Einlesen ist ein Platzhalter.)
 
