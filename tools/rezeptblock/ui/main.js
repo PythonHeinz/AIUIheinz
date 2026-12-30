@@ -13,7 +13,7 @@ import * as M from '../mod/menge.js';
 const H = window.Heinz;
 const D = {
     en: {
-        umrechnen: 'Convert amounts', keineMengen: 'No amounts found in the ingredient lines. Use Edit and put each value into the amount field (or read the photos again).', von: 'Recipe is for', auf: 'I want', spalte: 'From column', spalteN: 'Column {n}', zettel: 'Note', neu: 'New', zweite: 'Add second amount', menge2: 'Amount 2', einheit2: 'Unit 2', rechenHinweis: 'Same unit in both fields, e.g. grams or servings. % counts as share of “I want” in grams.', suchkurz: 'Search', app: 'Recipe pad', einstellungen: 'Settings', mehr: 'More', zeile: 'Line actions', modulMenue: 'Module actions', notizDazu: 'Add note', alsZutaten: 'Note → one ingredient per line', alsSchritte: 'Note → one step per line', nachModul: 'Move to “{n}”', neuModul: 'To a new module', ziel1: '→ Module', ohneName: 'Module {n}', ordnerHinweis: 'Folder', worteHinweis: 'Keywords, comma separated', titelHinweis: 'Title',
+        umrechnen: 'Convert amounts', fuerSpalte: 'for {n}', uebernehmen: 'Save new amounts in the recipe', alsNeu: 'Save as new note', uebernommen: 'New amounts saved.', keineMengen: 'No amounts found in the ingredient lines. Use Edit and put each value into the amount field (or read the photos again).', von: 'Recipe is for', auf: 'I want', spalte: 'From column', spalteN: 'Column {n}', zettel: 'Note', neu: 'New', zweite: 'Add second amount', menge2: 'Amount 2', einheit2: 'Unit 2', rechenHinweis: 'Same unit in both fields, e.g. grams or servings. % counts as share of “I want” in grams.', suchkurz: 'Search', app: 'Recipe pad', einstellungen: 'Settings', mehr: 'More', zeile: 'Line actions', modulMenue: 'Module actions', notizDazu: 'Add note', alsZutaten: 'Note → one ingredient per line', alsSchritte: 'Note → one step per line', nachModul: 'Move to “{n}”', neuModul: 'To a new module', ziel1: '→ Module', ohneName: 'Module {n}', ordnerHinweis: 'Folder', worteHinweis: 'Keywords, comma separated', titelHinweis: 'Title',
         hSchluessel: 'Google AI Studio (Gemini)', onlineErlauben: '“Allow online” (whole app)', testen: 'Save and test', kweg: 'Delete key', khinweis: 'Stored only on this device, for the whole app. Get a key:', kfehlt: 'No key stored.', kda: 'A key is stored on this device.', ktest: 'Testing …', kok: 'Connection works: {n} models.', kfehler: 'Test failed: {e}', konline: 'Switch on “Allow online” first.',
         hDaten: 'Move notes to another device', jsonaus: 'Export all (JSON)', jsonein: 'Import (JSON)', datenhinweis: 'The file contains all notes with photos, but no key. On import a newer version replaces an older one.', importiert: '{n} imported, {u} skipped (already newer here).', keineDatei: 'Not a recipe pad file.',
         sub: 'notes and book pages', foto: 'Photograph note or page', neulesen: 'Read the photos again', abgeschnitten: 'The model’s answer was cut off: the end of the page is missing. Read again with another model, or photograph the page in two parts.', galerie: 'From gallery', weiteresFoto: 'Another photo', hFotos: 'Photos of this note', hModell: 'Model', leser: 'Provider (reads the handwriting)', modell: 'Model', modellWahl: 'Choose a model …',
@@ -30,7 +30,7 @@ const D = {
         fehler: 'Not read: {e}', novision: 'This model cannot read images. Choose another one.', gliederFehler: 'Sorting failed ({e}). The text is here as one section; you can sort again.', pruefen: 'Check against the photo, especially numbers and “?”.', ersetzen: 'Tap again: your changes to the modules are replaced',
     },
     de: {
-        umrechnen: 'Mengen umrechnen', keineMengen: 'In den Zutatenzeilen ist keine Menge erkannt. Trage sie unter „Bearbeiten“ ins Mengenfeld ein (oder lies die Fotos neu ein).', von: 'Rezept ist für', auf: 'Ich will', spalte: 'Aus Spalte', spalteN: 'Spalte {n}', zettel: 'Zettel', neu: 'Neu', zweite: 'Zweite Menge dazu', menge2: 'Menge 2', einheit2: 'Einheit 2', rechenHinweis: 'Beide Felder in derselben Einheit, z. B. Gramm oder Portionen. % gilt als Anteil von „Ich will“ in Gramm.', suchkurz: 'Suchen', app: 'Rezeptblock', einstellungen: 'Einstellungen', mehr: 'Mehr', zeile: 'Zeile', modulMenue: 'Modul', notizDazu: 'Notiz hinzufügen', alsZutaten: 'Notiz → eine Zutat je Zeile', alsSchritte: 'Notiz → ein Schritt je Zeile', nachModul: 'Nach „{n}“', neuModul: 'In ein neues Modul', ziel1: '→ Modul', ohneName: 'Modul {n}', ordnerHinweis: 'Ordner', worteHinweis: 'Schlagwörter, mit Komma', titelHinweis: 'Titel',
+        umrechnen: 'Mengen umrechnen', fuerSpalte: 'für {n}', uebernehmen: 'Neue Mengen ins Rezept speichern', alsNeu: 'Als neue Notiz speichern', uebernommen: 'Neue Mengen gespeichert.', keineMengen: 'In den Zutatenzeilen ist keine Menge erkannt. Trage sie unter „Bearbeiten“ ins Mengenfeld ein (oder lies die Fotos neu ein).', von: 'Rezept ist für', auf: 'Ich will', spalte: 'Aus Spalte', spalteN: 'Spalte {n}', zettel: 'Zettel', neu: 'Neu', zweite: 'Zweite Menge dazu', menge2: 'Menge 2', einheit2: 'Einheit 2', rechenHinweis: 'Beide Felder in derselben Einheit, z. B. Gramm oder Portionen. % gilt als Anteil von „Ich will“ in Gramm.', suchkurz: 'Suchen', app: 'Rezeptblock', einstellungen: 'Einstellungen', mehr: 'Mehr', zeile: 'Zeile', modulMenue: 'Modul', notizDazu: 'Notiz hinzufügen', alsZutaten: 'Notiz → eine Zutat je Zeile', alsSchritte: 'Notiz → ein Schritt je Zeile', nachModul: 'Nach „{n}“', neuModul: 'In ein neues Modul', ziel1: '→ Modul', ohneName: 'Modul {n}', ordnerHinweis: 'Ordner', worteHinweis: 'Schlagwörter, mit Komma', titelHinweis: 'Titel',
         hSchluessel: 'Google AI Studio (Gemini)', onlineErlauben: '„Online erlauben“ (ganze App)', testen: 'Speichern und testen', kweg: 'Schlüssel löschen', khinweis: 'Liegt nur auf diesem Gerät und gilt für die ganze App. Schlüssel holen:', kfehlt: 'Kein Schlüssel hinterlegt.', kda: 'Auf diesem Gerät ist ein Schlüssel hinterlegt.', ktest: 'Prüfe …', kok: 'Verbindung steht: {n} Modelle.', kfehler: 'Test misslungen: {e}', konline: 'Erst „Online erlauben“ einschalten.',
         hDaten: 'Notizen auf ein anderes Gerät mitnehmen', jsonaus: 'Alles exportieren (JSON)', jsonein: 'Importieren (JSON)', datenhinweis: 'Die Datei enthält alle Notizen samt Fotos, keinen Schlüssel. Beim Import ersetzt nur die neuere Fassung die ältere.', importiert: '{n} importiert, {u} übersprungen (hier schon neuer).', keineDatei: 'Keine Rezeptblock-Datei.',
         sub: 'Zettel und Buchseiten', foto: 'Zettel oder Seite fotografieren', neulesen: 'Fotos neu einlesen', abgeschnitten: 'Die Antwort des Modells wurde abgeschnitten: Das Ende der Seite fehlt. Mit einem anderen Modell neu einlesen oder die Seite in zwei Teilen fotografieren.', galerie: 'Aus der Galerie', weiteresFoto: 'Weiteres Foto', hFotos: 'Fotos dieser Notiz', hModell: 'Modell', leser: 'Anbieter (liest die Handschrift)', modell: 'Modell', modellWahl: 'Modell wählen …',
@@ -150,7 +150,8 @@ function zeichneBlatt() {
     const inhalt = el('div');
     const zwei = hatZwei(n.module), rechenbar = n.module.some((m) => m.zutaten.some((z) => M.lies(z.menge) || M.lies(z.menge2)));
     const mengen = { auf: '', spalte: 1, ...n.mengen };
-    const vorgabe = () => M.vorschlag(n.module, mengen.spalte, n.rohtext);
+    const vorgabe = () => (n.spalten && n.spalten[mengen.spalte - 1]) || M.vorschlag(n.module, mengen.spalte, n.rohtext);
+    const kopfSpalte = (x) => (n.spalten && n.spalten[x - 1] ? t('fuerSpalte', { n: n.spalten[x - 1] }) : t('spalteN', { n: x }));
     mengen.von = mengen.von || vorgabe();
     const menge = (m, e) => [m, e].filter(Boolean).join(' ');
     const zutaten = (m) => {
@@ -158,7 +159,7 @@ function zeichneBlatt() {
         if (!zwei && !neu) return el('ul', {}, ...m.zutaten.map((z) => el('li', { textContent: SU.zutatText(z) })));
         const zeile = (tag, werte) => el('tr', {}, ...werte.map(([text, cls]) => el(tag, { textContent: text, className: cls || '' })));
         return el('table', { className: 'rb-tab' },
-            zeile('th', [[t('zutat')], [zwei ? t('spalteN', { n: 1 }) : t('zettel'), 'rb-z-r'], ...(zwei ? [[t('spalteN', { n: 2 }), 'rb-z-r']] : []), ...(neu ? [[t('neu'), 'rb-z-r rb-neu']] : [])]),
+            zeile('th', [[t('zutat')], [zwei ? kopfSpalte(1) : t('zettel'), 'rb-z-r'], ...(zwei ? [[kopfSpalte(2), 'rb-z-r']] : []), ...(neu ? [[t('neu'), 'rb-z-r rb-neu']] : [])]),
             ...m.zutaten.map((z) => zeile('td', [[z.name], [menge(z.menge, z.einheit), 'rb-z-r'], ...(zwei ? [[menge(z.menge2, z.einheit2), 'rb-z-r']] : []), ...(neu ? [[M.rechne(z, mengen, H.lang === 'de') || '–', 'rb-z-r rb-neu']] : [])])));
     };
     const modul = (m) => el('div', { className: 'rb-blatt' },
@@ -166,7 +167,13 @@ function zeichneBlatt() {
         ...(m.zutaten.length ? [zutaten(m)] : []),
         ...(m.schritte.length ? [el('ol', {}, ...m.schritte.map((s) => el('li', { textContent: s })))] : []),
         ...(m.notiz ? [el('p', { textContent: m.notiz })] : []));
-    const zeichneInhalt = () => inhalt.replaceChildren(...n.module.map(modul));
+    const fest = el('button', { type: 'button', id: 'r-fest', className: 'pill acc' });
+    fest.onclick = () => speichereMengen(n, mengen);
+    const zeichneInhalt = () => {
+        inhalt.replaceChildren(...n.module.map(modul));
+        fest.hidden = !n.module.some((m) => m.zutaten.some((z) => M.neueMenge(z, mengen)));
+        fest.textContent = t(M.zweiteFrei(n.module) ? 'uebernehmen' : 'alsNeu');
+    };
     zeichneInhalt();
     const merke = () => { n.mengen = { ...mengen }; n.geaendert = Date.now(); DB.lege(n).catch((x) => meldung(t('speicher', { e: x.message }), 'err')); zeichneInhalt(); };
     const eingabe = (id, key) => {
@@ -183,10 +190,20 @@ function zeichneBlatt() {
             w.onchange = () => { mengen.spalte = Number(w.value); mengen.von = vorgabe(); $('r-von').value = mengen.von; merke(); };
             reihe.append(el('label', {}, el('span', { textContent: t('spalte') }), w));
         }
-        rechner.push(el('details', { className: 'rb-rechner', open: !!mengen.auf }, el('summary', { textContent: t('umrechnen') }), reihe, el('div', { className: 'help', textContent: t(rechenbar ? 'rechenHinweis' : 'keineMengen') })));
+        rechner.push(el('details', { className: 'rb-rechner', open: !!mengen.auf }, el('summary', { textContent: t('umrechnen') }), reihe, el('div', { className: 'help', textContent: t(rechenbar ? 'rechenHinweis' : 'keineMengen') }), fest));
     }
     const roh = el('details', { className: 'rb-roh' }, el('summary', { textContent: t('roh') }), el('p', { className: 'rb-rohtext', textContent: n.rohtext }));
     $('blatt').replaceChildren(kopf, ...rechner, inhalt, roh);
+}
+/** Neue Mengen festschreiben: in die freie zweite Spalte, sonst als neue Notiz (die alte bleibt, wie sie ist). */
+async function speichereMengen(n, mengen) {
+    const jetzt = Date.now(), frei = M.zweiteFrei(n.module);
+    const neu = { ...n, module: M.festschreiben(n.module, mengen, H.lang === 'de'), spalten: [mengen.von, mengen.auf], geaendert: jetzt };
+    delete neu.mengen;
+    if (!frei) Object.assign(neu, { id: 'n' + jetzt.toString(36) + Math.floor(Math.random() * 1296).toString(36), ts: jetzt, titel: (n.titel || t('ohneTitel')) + ' (' + mengen.auf + ')' });
+    try { await DB.lege(neu); } catch (x) { meldung(t('speicher', { e: x.message }), 'err'); return; }
+    await ladeNotizen();
+    zeigeNotiz(neu); meldung(t('uebernommen'));
 }
 const alsMarkdown = (n) => SU.markdown(n, { ohneTitel: t('ohneTitel'), art: t('art'), artName: t(n.art), ordner: t('ordnerKurz'), worte: t('worteKurz'), roh: t('roh') });
 const exportiere = (n) => lade(alsMarkdown(n), 'text/markdown', SU.dateiName(n.titel));

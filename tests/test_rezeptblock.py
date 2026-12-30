@@ -249,6 +249,20 @@ class RezeptblockUiTests(unittest.TestCase):
         self.assertEqual(self.page.input_value("#r-auf"), "250")
         self.assertIn("10 g", self.page.inner_text(".rb-tab td.rb-z-r >> nth=0"))   # Zettel unverändert
 
+    def test_new_amounts_are_saved(self):
+        self.open(); self.fotos(); self.lesen()
+        self.page.wait_for_selector("#v-pruefen:not([hidden])"); self.page.click("#speichern"); self.page.click(".rb-notiz")
+        self.page.click(".rb-rechner summary"); self.page.fill("#r-von", "100"); self.page.fill("#r-auf", "250")
+        self.page.click("#r-fest")
+        self.page.wait_for_selector(".rb-tab th >> text=für 250")
+        self.assertIn("25 g", self.page.inner_text(".rb-tab"))
+        self.assertEqual(len(self.notizen()), 1)
+        # zweite Spalte belegt: nächste Umrechnung wird eine neue Notiz, die alte bleibt
+        self.page.click(".rb-rechner summary"); self.page.fill("#r-auf", "500")
+        self.assertIn("neue Notiz", self.page.inner_text("#r-fest")); self.page.click("#r-fest")
+        self.page.wait_for_selector("#blatt h2 >> text=(500)")
+        self.assertEqual(len(self.notizen()), 2)
+
     def test_bad_json_falls_back_to_the_text_and_can_be_sorted_again(self):
         self.open(); self.fotos(); self.antworten = [ROH, "kein json", GLIEDERUNG]
         self.lesen()

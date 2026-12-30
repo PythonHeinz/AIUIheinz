@@ -3243,3 +3243,4 @@ Entwickler 09:49: Skalieren; Zettel haben oft zwei Wertespalten; Portierung erst
 30.12. 10:02, Rückmeldung „sehe Mengen umrechnen nicht“: Block steht jetzt immer in der Leseansicht (vorher nur bei erkannten Mengen), mit Hinweis, wenn keine erkannt sind; deutlicher abgesetzt.
 30.12. 10:04: „Rezept ist für“ wird aus der Gesamtmenge im Notiztext vorbelegt (`menge.js` `angabe`), auch bei schon gespeicherten Notizen.
 30.12. 10:04, Zettel des Entwicklers: gemischte Brüche („1 1/4 ml“) als Menge, Überschrift nicht mehr doppelt als Notiz; Kopfzeile „Zutat | 50ml“ wird erkannt.
+30.12. 10:06: umgerechnete Mengen lassen sich festschreiben (freie zweite Spalte, sonst neue Notiz), Spaltenkopf „für X“ (`spalten`).

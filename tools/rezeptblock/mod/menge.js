@@ -28,16 +28,32 @@ function zeige(x, einheit, komma) {
 }
 const positiv = (s) => { const g = lies(s); return g && g.werte.length === 1 && g.werte[0] > 0 ? g.werte[0] : 0; };
 
-/** Umgerechnete Menge einer Zutat als Text, '' = nicht berechenbar. mengen: { von, auf, spalte }.
+/** Umgerechnete Menge einer Zutat als { menge, einheit }; null = nicht berechenbar. mengen: { von, auf, spalte }.
  * Prozentangaben gelten als Anteil der Zielmenge in Gramm; alles andere wird mit auf/von malgenommen. */
-export function rechne(z, mengen, komma = true) {
+export function neueMenge(z, mengen, komma = true) {
     const zwei = mengen && mengen.spalte === 2;
     const g = lies(zwei ? z.menge2 : z.menge), einheit = (zwei ? z.einheit2 : z.einheit) || '';
     const auf = positiv(mengen && mengen.auf), von = positiv(mengen && mengen.von);
     const prozent = einheit === '%';
-    if (!g || !auf || (!prozent && !von)) return '';
+    if (!g || !auf || (!prozent && !von)) return null;
     const faktor = prozent ? auf / 100 : auf / von;
-    return g.vor + g.werte.map((w) => zeige(w * faktor, einheit, komma)).join('–') + (prozent ? ' g' : einheit ? ' ' + einheit : '');
+    return { menge: g.vor + g.werte.map((w) => zeige(w * faktor, einheit, komma)).join('–'), einheit: prozent ? 'g' : einheit };
+}
+export function rechne(z, mengen, komma = true) {
+    const n = neueMenge(z, mengen, komma);
+    return n ? [n.menge, n.einheit].filter(Boolean).join(' ') : '';
+}
+
+/** Ist die zweite Spalte frei? Dann dürfen neue Mengen hinein, sonst entsteht eine neue Notiz. */
+export const zweiteFrei = (module) => module.every((m) => m.zutaten.every((z) => !z.menge2));
+
+/** Module mit festgeschriebenen neuen Mengen: Spalte 1 = Quelle, Spalte 2 = umgerechnet. Die Eingabe bleibt unverändert. */
+export function festschreiben(module, mengen, komma = true) {
+    const zwei = mengen.spalte === 2;
+    return module.map((m) => ({ ...m, zutaten: m.zutaten.map((z) => {
+        const n = neueMenge(z, mengen, komma) || { menge: '', einheit: '' };
+        return { menge: (zwei ? z.menge2 : z.menge) || '', einheit: (zwei ? z.einheit2 : z.einheit) || '', name: z.name, menge2: n.menge, einheit2: n.einheit };
+    }) }));
 }
 
 const WERT = '(\\d+(?:[.,]\\d+)?)\\s*(g|ml|Gramm|Portionen|Portion|Personen|Person|Stück|Stk\\.?|servings|people)(?![\\p{L}])';
