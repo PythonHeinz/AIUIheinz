@@ -3241,3 +3241,4 @@ Wunsch 23:11: weniger Scrollen und Klicks, direkt editierbar. Eigene Kopfzeile (
 Entwickler 09:49: Skalieren; Zettel haben oft zwei Wertespalten; Portierung erst bei fertigem Werkzeug. Neu `mod/menge.js` (Brüche, Bereiche, %, Rundung), Zutat mit `menge2`/`einheit2` (Leseauftrag schreibt „A | B Zutat“), Umrechner in der Leseansicht, je Notiz gespeichert (`mengen`). Nur simuliert, RB5; ob die Modelle zwei Spalten sauber zuordnen, ist offen.
 
 30.12. 10:02, Rückmeldung „sehe Mengen umrechnen nicht“: Block steht jetzt immer in der Leseansicht (vorher nur bei erkannten Mengen), mit Hinweis, wenn keine erkannt sind; deutlicher abgesetzt.
+30.12. 10:04: „Rezept ist für“ wird aus der Gesamtmenge im Notiztext vorbelegt (`menge.js` `angabe`), auch bei schon gespeicherten Notizen.

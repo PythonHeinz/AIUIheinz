@@ -29,7 +29,7 @@ Sobald mehrere Notizen gespeichert sind. Suche und Ordnen laufen nur auf dem Ger
 1. Öffne `Hub › Werkzeuge › Rezeptblock`. Tippe in „Notizen durchsuchen“ ein oder mehrere Wörter; auch Wortteile gelten („wachs“ findet „Bienenwachs“).
 2. Grenze bei Bedarf mit „Alle Arten“ und „Alle Schlagwörter“ ein.
 3. Tippe auf eine Notiz: Die Leseansicht zeigt Fotos, Module und den gelesenen Text. „Bearbeiten“ ändert sie.
-   „Mengen umrechnen“: „Rezept ist für“ (z. B. 100) und „Ich will“ (z. B. 250) in derselben Einheit, Gramm oder Portionen. Die Spalte „Neu“ rechnet der Code; die Werte vom Zettel bleiben. Bei zwei Spalten wählst du, aus welcher gerechnet wird. „%“ gilt als Anteil von „Ich will“ in Gramm. Mengen wie „etwas“ oder „?“ bleiben „–“. Tropfen werden auf ganze gerundet.
+   „Mengen umrechnen“: „Rezept ist für“ (z. B. 100) und „Ich will“ (z. B. 250) in derselben Einheit, Gramm oder Portionen. „Rezept ist für“ ist vorbelegt, wenn die Gesamtmenge in der Notiz steht (Spaltenkopf, „Menge 100 g“, „für 4 Personen“), sonst bei Prozenten mit 100 oder mit der Summe der Gramm; bitte prüfen. Die Spalte „Neu“ rechnet der Code; die Werte vom Zettel bleiben. Bei zwei Spalten wählst du, aus welcher gerechnet wird. „%“ gilt als Anteil von „Ich will“ in Gramm. Mengen wie „etwas“ oder „?“ bleiben „–“. Tropfen werden auf ganze gerundet.
 4. „⋯“ unten: Markdown speichern (ohne Fotos), Kopieren, JSON (diese Notiz mit Fotos).
 5. Das Ebenen-Symbol neben der Suche öffnet „Ordner verwalten“: umbenennen (Unterordner ziehen mit) oder Notizen verschieben.
 6. Anderes Gerät: Einstellungen › „Alles exportieren (JSON)“, die Datei dort mit „Importieren (JSON)“ laden. Fotos sind dabei, der Schlüssel nicht. Gleiche Notizen: die neuere Fassung bleibt.

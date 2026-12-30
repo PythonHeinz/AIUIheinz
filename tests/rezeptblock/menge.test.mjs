@@ -22,3 +22,14 @@ test('zwei Mengenspalten', () => {
     assert.deepEqual(zutat('10 | - Öl'), { menge: '10', einheit: '', name: 'Öl', menge2: '', einheit2: '' });
     assert.deepEqual(zutat('Sheabutter 5 g | 12,5 g'), { menge: '5', einheit: 'g', name: 'Sheabutter', menge2: '12,5', einheit2: 'g' });
 });
+
+test('Gesamtmenge aus der Notiz', () => {
+    const z = [{ zutaten: [{ menge: '2', einheit: 'EL' }] }];
+    assert.equal(vorschlag(z, 1, 'Salbe\nMenge 100g\n2 EL Öl'), '100');
+    assert.equal(vorschlag(z, 2, 'Menge 100 g | Menge 250 g\n10 g | 25 g Wachs'), '250');
+    assert.equal(vorschlag(z, 1, 'Zutat | 50ml | 200ml'), '50');
+    assert.equal(vorschlag(z, 1, 'Gesamtmenge: ca. 30 ml'), '30');
+    assert.equal(vorschlag(z, 1, 'Curry für 4 Personen'), '4');
+    assert.equal(vorschlag(z, 1, 'Serves 6\nfor 20 minutes'), '6');
+    assert.equal(vorschlag(z, 1, '10 g | 25 g Wachs\n5 g für die Form'), '');
+});

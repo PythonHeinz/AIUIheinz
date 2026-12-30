@@ -40,8 +40,34 @@ export function rechne(z, mengen, komma = true) {
     return g.vor + g.werte.map((w) => zeige(w * faktor, einheit, komma)).join('–') + (prozent ? ' g' : einheit ? ' ' + einheit : '');
 }
 
-/** Vorschlag für „Rezept ist für“: 100 bei Prozenten, sonst die Summe, wenn alle Mengen in g stehen; sonst leer. */
-export function vorschlag(module, spalte = 1) {
+const WERT = '(\\d+(?:[.,]\\d+)?)\\s*(g|ml|Gramm|Portionen|Portion|Personen|Person|Stück|Stk\\.?|servings|people)(?![\\p{L}])';
+const ANSAGE = new RegExp('(?<![\\p{L}])(?:Gesamtmenge|Gesamtgewicht|Gesamt|Menge|Ansatzgröße|Ansatz|Rezept für|ergibt|für|total|makes|yields|serves)\\s*(?:von|of)?\\s*[:=]?\\s*(?:(?:ca\\.|etwa|approx\\.)\\s*)?' + WERT, 'iu');
+const SERVES = /(?<![\p{L}])(?:serves|für)\s*:?\s*(\d+)\s*(?:$|[.)|,])/iu;
+/** Gesamtmenge, die im abgeschriebenen Text steht: Spaltenkopf „100 g | 250 g“ (je Spalte) oder „Gesamtmenge: 100 g“, „für 4 Personen“. */
+export function angabe(text, spalte = 1) {
+    const zeilen = String(text || '').split('\n').map((z) => z.trim()).filter(Boolean);
+    const werte = new RegExp(WERT, 'giu');
+    for (const z of zeilen) {
+        const teile = z.split('|').map((x) => x.trim()).filter(Boolean);
+        const m = teile.map((x) => [...x.matchAll(werte)]).filter((x) => x.length === 1);
+        // Kopfzeile: außer den Werten nur Überschriftwörter, keine Zutat
+        const rest = z.replace(werte, ' ').replace(/(?<![\p{L}])(?:Gesamtmenge|Gesamt|Menge|Ansatz|Zutaten?|für|Spalte|umgerechnet)(?![\p{L}])/giu, ' ');
+        if (m.length > 1 && !/\p{L}/u.test(rest) && m[spalte - 1]) return m[spalte - 1][0][1];
+    }
+    for (const z of zeilen) {
+        if (/^[-•*]?\s*[\d½¼¾]/.test(z)) continue;   // Zutatenzeile
+        const alle = [...z.matchAll(new RegExp(ANSAGE.source, 'giu'))];
+        if (alle.length) return (alle[spalte - 1] || alle[0])[1];
+        const s = SERVES.exec(z);
+        if (s) return s[1];
+    }
+    return '';
+}
+
+/** Vorschlag für „Rezept ist für“: die Angabe aus dem Text, sonst 100 bei Prozenten, sonst die Summe, wenn alle Mengen in g stehen. */
+export function vorschlag(module, spalte = 1, text = '') {
+    const genannt = angabe(text, spalte);
+    if (genannt) return genannt.replace('.', ',');
     const alle = module.flatMap((m) => m.zutaten).map((z) => (spalte === 2 ? [z.menge2, z.einheit2] : [z.menge, z.einheit])).filter(([m]) => m);
     if (!alle.length) return '';
     if (alle.every(([, e]) => e === '%')) return '100';

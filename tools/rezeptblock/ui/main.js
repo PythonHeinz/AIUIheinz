@@ -149,7 +149,9 @@ function zeichneBlatt() {
         el('div', { className: 'rb-bilder' }, ...n.fotos.map(vorschau)));
     const inhalt = el('div');
     const zwei = hatZwei(n.module), rechenbar = n.module.some((m) => m.zutaten.some((z) => M.lies(z.menge) || M.lies(z.menge2)));
-    const mengen = { von: M.vorschlag(n.module), auf: '', spalte: 1, ...n.mengen };
+    const mengen = { auf: '', spalte: 1, ...n.mengen };
+    const vorgabe = () => M.vorschlag(n.module, mengen.spalte, n.rohtext);
+    mengen.von = mengen.von || vorgabe();
     const menge = (m, e) => [m, e].filter(Boolean).join(' ');
     const zutaten = (m) => {
         const neu = !!mengen.auf;
@@ -178,7 +180,7 @@ function zeichneBlatt() {
         if (zwei) {
             const w = el('select', { id: 'r-spalte', className: 'rb-sel' }, ...[1, 2].map((x) => el('option', { value: x, textContent: t('spalteN', { n: x }) })));
             w.value = mengen.spalte;
-            w.onchange = () => { mengen.spalte = Number(w.value); mengen.von = M.vorschlag(n.module, mengen.spalte); $('r-von').value = mengen.von; merke(); };
+            w.onchange = () => { mengen.spalte = Number(w.value); mengen.von = vorgabe(); $('r-von').value = mengen.von; merke(); };
             reihe.append(el('label', {}, el('span', { textContent: t('spalte') }), w));
         }
         rechner.push(el('details', { className: 'rb-rechner', open: !!mengen.auf }, el('summary', { textContent: t('umrechnen') }), reihe, el('div', { className: 'help', textContent: t(rechenbar ? 'rechenHinweis' : 'keineMengen') })));
