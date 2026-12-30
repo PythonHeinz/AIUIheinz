@@ -83,7 +83,7 @@
             </div>
             <input id="worte" class="inp" type="text" list="wortliste" autocomplete="off">
         </div>
-        <datalist id="titelliste"></datalist><datalist id="wortliste"></datalist><datalist id="einheiten"></datalist>
+        <datalist id="titelliste"></datalist><datalist id="wortliste"></datalist>
         <div class="rb-bilder" id="bilder"></div>
         <details class="rb-roh" id="rohbox">
             <summary data-i="roh"></summary>
@@ -119,13 +119,16 @@
     <div class="grab"></div>
     <div class="sh-head"><h3 data-i="ordnen"></h3><button type="button" class="ibtn" data-zu aria-label="Close"><svg class="i"><use href="../../lib/icons.svg#i-x"/></svg></button></div>
     <div class="sh-body">
-        <label class="fld"><span data-i="altOrdner"></span><select id="von" class="sel"></select></label>
-        <label class="fld"><span data-i="neuOrdner"></span><input id="nach" class="inp" type="text" autocomplete="off"></label>
-        <button type="button" class="pill" id="umbenennen"><span data-i="umbenennen"></span></button>
+        <h3 data-i="hNeuerOrdner"></h3>
+        <div class="rb-ordnerzeile"><input id="neuordner" class="inp" type="text" autocomplete="off"><button type="button" class="pill acc" id="anlegen"><span data-i="anlegen"></span></button></div>
+        <div class="help" data-i="unterordner"></div>
+        <div class="help" id="ordnerstand" role="status"></div>
+        <h3 data-i="hOrdner"></h3>
+        <div id="ordnerzeilen"></div>
         <h3 data-i="hVerschieben"></h3>
         <div id="wahl" class="rb-wahl"></div>
-        <label class="fld"><span data-i="ziel"></span><input id="ziel" class="inp" type="text" list="ordnerliste" autocomplete="off"></label>
-        <button type="button" class="pill" id="verschieben"><span data-i="verschieben"></span></button>
+        <div class="help" data-i="zielTipp"></div>
+        <div id="ziele" class="rb-ziele-liste"></div>
     </div>
 </div>
 <div class="sheet" id="einst" role="dialog" aria-modal="true">

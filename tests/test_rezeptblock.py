@@ -157,9 +157,9 @@ class RezeptblockUiTests(unittest.TestCase):
         self.open()
         self.sae(("a", "Salbe", "Sonja/Salben", "kosmetik", "Haut", "Wachs"), ("b", "Kuchen", "", "koch", "Süß", "Mehl"))
         self.page.click("#ordnenauf")
-        self.page.select_option("#von", "Sonja"); self.page.fill("#nach", "Sonja Rezepte"); self.page.click("#umbenennen")
+        z = self.page.locator(".rb-ordnerzeile:has(input[aria-label=Sonja])"); z.locator("input").fill("Sonja Rezepte"); z.locator(".rb-um").click()
         self.page.wait_for_function("document.getElementById('notizen').textContent.includes('Sonja Rezepte › Salben (1)')")
-        self.page.click("#ordnenauf"); self.page.check("#wahl input[value=b]"); self.page.fill("#ziel", "Sonja Rezepte"); self.page.click("#verschieben")
+        self.page.check("#wahl input[value=b]"); self.page.click("#ziele button[data-ziel='Sonja Rezepte']")
         self.page.wait_for_function("document.getElementById('notizen').textContent.includes('Sonja Rezepte (1)')")
         self.assertEqual(sorted(n["ordner"] for n in self.notizen()), ["Sonja Rezepte", "Sonja Rezepte/Salben"])
 
@@ -299,6 +299,29 @@ class RezeptblockUiTests(unittest.TestCase):
         self.page.click(".rb-notiz"); self.page.click(".rb-rechner summary"); self.page.fill("#r-auf", "250")
         self.page.locator(".rb-ziele .rb-pm >> nth=3").click()
         self.assertEqual(self.page.input_value("#r-auf"), "260")
+
+    def test_new_empty_folder_and_move_from_list(self):
+        self.open(); self.sae(("a", "Salbe", "", "kosmetik", "Haut", "Wachs"))
+        self.page.click("#ordnenauf"); self.page.fill("#neuordner", "Heike"); self.page.click("#anlegen")
+        self.page.click("#ordnen [data-zu]")
+        self.assertIn("Heike (0)", self.page.inner_text("#notizen"))
+        self.page.reload(); self.page.wait_for_selector("html[data-rezeptblock=ready]", state="attached")
+        self.page.click(".rb-reihe .rb-akt"); self.page.click("#menueliste >> text=In Ordner"); self.page.click("#menueliste >> text=Heike")
+        self.page.wait_for_function("document.getElementById('notizen').textContent.includes('Heike (1)')")
+        self.page.click("#ordnenauf"); w = self.page.locator(".rb-ordnerzeile .rb-weg"); w.click(); w.click()
+        self.page.wait_for_function("!document.getElementById('notizen').textContent.includes('Heike')")
+        self.assertEqual(len(self.notizen()), 1)
+
+    def test_unit_is_picked_not_typed(self):
+        self.open(); self.fotos(); self.lesen()
+        self.page.wait_for_selector(".rb-zutat .rb-einheit")
+        self.page.locator(".rb-zutat .rb-einheit").first.click()
+        self.page.click("#menueliste button >> text=Tropfen")
+        self.assertEqual(self.page.locator(".rb-zutat .rb-einheit").first.inner_text().strip(), "Tropfen")
+        self.page.locator(".rb-zutat .rb-einheit").first.click()
+        self.page.fill("#menueliste input", "Teile"); self.page.click("#menueliste .rb-ok")
+        self.page.click("#speichern")
+        self.assertEqual(self.page.evaluate("document.getElementById('einheiten')"), None)
 
     def test_bad_json_falls_back_to_the_text_and_can_be_sorted_again(self):
         self.open(); self.fotos(); self.antworten = [ROH, "kein json", GLIEDERUNG]

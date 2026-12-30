@@ -922,3 +922,9 @@ Befund 21:10: bei einer zweispaltigen Kochbuchseite kam nur die linke Spalte (Zu
 1. Notiz öffnen: Pfeil oben und Zurück-Geste führen zur Liste, erst dort aus dem Tool.
 2. Bearbeiten: „−“/„+“ antippen und halten; Seite scrollen mit dem Finger auf einem Knopf darf nichts ändern.
 3. Am „⠿“ eine Zutat ziehen, auch über den Bildschirmrand hinaus und in ein anderes Modul.
+
+## RB8 – Rezeptblock: Ordner und Einheiten (30.12.2026, nur simuliert getestet)
+
+1. Ebenen-Symbol: neuen Ordner anlegen, Notizen ankreuzen, Zielordner antippen; App neu laden, bleibt ein leerer Ordner stehen?
+2. In der Liste „⋯“ › „In Ordner verschieben …“.
+3. Bearbeiten: Einheit antippen, es erscheint die Auswahl ohne Tastatur.

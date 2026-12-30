@@ -95,3 +95,16 @@
 .rb-ziele .rb-step { gap: 4px; }
 .rb-ziele .rb-step .inp { flex: 1; min-width: 0; text-align: center; }
 .rb-ziele .rb-pm { flex-basis: 40px; height: 40px; }
+.rb-ordnerzeile { display: flex; gap: 6px; align-items: center; margin: 4px 0; }
+.rb-ordnerzeile .inp { flex: 1; min-width: 0; margin: 0; }
+.sheet .rb-ordnerzeile .pill { flex: none; margin: 0; }
+.rb-ordnerzeile .rb-um:disabled { opacity: .35; }
+.rb-ziele-liste { display: flex; flex-wrap: wrap; gap: 6px; padding-bottom: 8px; }
+.rb-z .rb-einheit { height: 36px; border: 1px solid var(--edge); border-radius: 8px; background: none; color: var(--txt); font: inherit; font-size: .82rem; padding: 0 2px; cursor: pointer; white-space: nowrap; overflow: hidden; }
+.rb-z .rb-einheit::after { content: ' ▾'; color: var(--sub); font-size: .7rem; }
+.rb-z.rb-zutat .rb-einheit { flex-basis: 50px; }
+.rb-z.rb-2sp .rb-einheit { flex-basis: 42px; }
+.rb-einheiten { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.sheet .rb-einheiten .pill { min-width: 56px; justify-content: center; }
+.rb-menue .rb-einheiten button, .rb-menue .rb-ordnerzeile button { display: inline-flex; width: auto; border: 1px solid var(--edge); border-radius: 999px; padding: 0 14px; min-height: 42px; }
+.rb-menue .rb-einheiten button.acc { background: var(--pri); color: var(--bg); }

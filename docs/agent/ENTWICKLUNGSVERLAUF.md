@@ -3247,3 +3247,5 @@ Entwickler 09:49: Skalieren; Zettel haben oft zwei Wertespalten; Portierung erst
 30.12. 10:06, Entwickler einverstanden: zwei Rezepte je Zettel teilen (`mod/teilen.js`, Schema-Feld `rezept`, Trennstrich „---“ im Leseauftrag, Modul „⋯“ › eigene Notiz). Nur simuliert, RB6.
 30.12. 10:08: „⋯“ je Listenzeile (Bearbeiten, Löschen mit zweitem Tipp).
 30.12. 10:11: Zurück eine Seite (Kopfzeile und `popstate`), Stepper „−/+“ (`menge.js` `stufe`), Ziehen am Griff (Pointer-Ereignisse, `touch-action: none` nur am Griff). Nur simuliert, RB7.
+30.12. 10:13: Ordnerbedienung neu (anlegen, leere Ordner in den Werkzeug-Einstellungen `ordner`, Verschieben per Tipp und aus der Liste, umbenennen/auflösen je Zeile).
+30.12. 10:14: Einheit als Auswahlblatt statt Textfeld mit datalist; Platzhalter „–“ statt abgeschnittener Wörter.
