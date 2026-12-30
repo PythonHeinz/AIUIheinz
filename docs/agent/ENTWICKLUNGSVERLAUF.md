@@ -3254,3 +3254,4 @@ Entwickler 09:49: Skalieren; Zettel haben oft zwei Wertespalten; Portierung erst
 30.12. 15:19: Rezeptblock nimmt Text (Zwischenablage) oder Link (`/api/seite`) als Quelle, Notiz ohne Foto mit `quelle`; Fundament unverändert.
 30.12. 16:01: Rezeptblock Schnellerfassung und Warteschlange (`_q…`-Einträge, Kennzeichen `ungeprueft`); nur simuliert, Fundament unverändert.
 30.12.2026, AIUIheinz-Mischpult: neues Werkzeug `tools/mischpult/` (Fader, XY-Feld, Diff, Export, Postfach), Handbuch C57, HANDYTEST MP1; nur simuliert. Auslegung: die XY-Achsen haben eigene gekoppelte Regler; bei Konfigurationen steht „Fokus ↔ Streuung“ fest. Gesamtlauf: `test_wissen` (2) und `test_portierung` (1) rot, auch ohne die neuen Änderungen.
+30.12.2026, AIUIheinz-Mischpult Feinschliff: XY-Regler in „Feinjustierung“ eingeklappt, Feld 196 px, „Mischen“ im Outline-Stil; nur simuliert.

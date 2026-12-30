@@ -77,6 +77,8 @@ class MischpultUiTests(unittest.TestCase):
 
     def test_pad_and_axis_sliders_follow_each_other(self):
         self.open()
+        self.assertFalse(self.page.is_visible("#x"))
+        self.page.click(".mp-fein summary")
         self.page.fill("#x", "4")
         self.assertEqual(self.page.get_attribute(".xypad", "data-x"), "1")
         self.page.focus(".xypad")

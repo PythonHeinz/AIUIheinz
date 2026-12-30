@@ -18,3 +18,8 @@
 .mp summary { padding: 12px 0; color: var(--sub); cursor: pointer; }
 .mp-eintrag { display: flex; gap: 8px; align-items: center; border-bottom: 1px solid var(--edge); }
 .mp-eintrag button:first-child { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; text-align: left; border: 0; background: none; color: var(--txt); font: inherit; min-height: 44px; cursor: pointer; }
+.mp .xypad { max-width: 196px; }
+.mp-fein summary { text-align: center; font-size: .82rem; }
+.mp #los { background: color-mix(in srgb, var(--pri) 14%, var(--bg)); border: 1px solid var(--pri); color: var(--pri); box-shadow: 0 0 10px color-mix(in srgb, var(--pri) 40%, transparent); }
+:root[data-theme="lt"] .mp #los { box-shadow: 0 0 6px color-mix(in srgb, var(--pri) 18%, transparent); }
+@media (prefers-color-scheme: light) { :root[data-theme="auto"] .mp #los { box-shadow: 0 0 6px color-mix(in srgb, var(--pri) 18%, transparent); } }

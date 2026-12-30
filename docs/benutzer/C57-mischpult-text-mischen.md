@@ -29,7 +29,7 @@ Zum Straffen, Schärfen, Neutralisieren oder verständlicher Machen eines Textes
 1. Öffne `Hub › Werkzeuge › Mischpult` und füge deinen Text ein.
 2. Wähle unter „Ziel“: Straffen, Schärfen, Neutralisieren oder Für Laien.
 3. Stelle die Fader von 0 (aus) bis 4: Skeptiker (hängt Einwände an), Kürzer, Stilist, Fakten, Präzise.
-4. Ziehe den Punkt im Feld oder die zwei Regler darunter: Fokus bis Streuung, sachlich bis pointiert. Sie wirken auf den Auftrag und auf die Werte des Modells (Top-P, Temperatur). Nimmt ein Modell einen Wert nicht an, steht diese Richtung fest. Bei einer gespeicherten Konfiguration steht „Fokus ↔ Streuung“ immer fest.
+4. Ziehe den Punkt im Feld (einzelne Werte auch unter „Feinjustierung“): Fokus bis Streuung, sachlich bis pointiert. Sie wirken auf den Auftrag und auf die Werte des Modells (Top-P, Temperatur). Nimmt ein Modell einen Wert nicht an, steht diese Richtung fest. Bei einer gespeicherten Konfiguration steht „Fokus ↔ Streuung“ immer fest.
 5. Wähle Engine und Modell oder eine Konfiguration und tippe auf „Mischen“. „Stopp“ bricht ab.
 6. Gestrichenes ist rot, Neues grün; mit „Änderungen zeigen“ schaltest du die Markierung aus. Bei sehr langen Texten entfällt sie.
 7. „Kopieren“, „.md speichern“ oder „Ins Postfach“. Aus dem Postfach übernimmt WikiHeinz den Text erst nach deiner Bestätigung.
