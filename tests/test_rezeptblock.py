@@ -235,6 +235,20 @@ class RezeptblockUiTests(unittest.TestCase):
         self.assertEqual(self.page.locator(".rb-zutat").count(), 4)
         self.assertEqual(self.page.input_value(".rb-zutat .rb-menge >> nth=1"), "2")
 
+    def test_scaling_with_two_columns(self):
+        roh = ROH.replace("10 g Bienenwachs", "10 g | 25 g Bienenwachs")
+        self.open(); self.fotos(); self.antworten = [roh, GLIEDERUNG]; self.lesen()
+        self.page.wait_for_selector(".rb-2sp"); self.page.click("#speichern"); self.page.click(".rb-notiz")
+        self.page.click(".rb-rechner summary")
+        self.page.fill("#r-von", "100"); self.page.fill("#r-auf", "250")
+        self.assertIn("25 g", self.page.inner_text(".rb-tab td.rb-neu >> nth=0"))
+        self.page.select_option("#r-spalte", "2"); self.page.fill("#r-von", "100")
+        self.assertEqual(self.page.inner_text(".rb-tab td.rb-neu >> nth=0"), "62,5 g")
+        self.page.reload(); self.page.wait_for_selector("html[data-rezeptblock=ready]", state="attached")
+        self.page.click(".rb-notiz")
+        self.assertEqual(self.page.input_value("#r-auf"), "250")
+        self.assertIn("10 g", self.page.inner_text(".rb-tab td.rb-z-r >> nth=0"))   # Zettel unverändert
+
     def test_bad_json_falls_back_to_the_text_and_can_be_sorted_again(self):
         self.open(); self.fotos(); self.antworten = [ROH, "kein json", GLIEDERUNG]
         self.lesen()

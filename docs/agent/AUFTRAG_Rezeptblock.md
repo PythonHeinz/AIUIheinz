@@ -27,6 +27,8 @@ Ein **einfacher, schneller Assistent**, der **handschriftliche Notizzettel per F
 
 15. **Oberfläche und Austausch (Entwickler 29.12.2026, 23:11):** schlanke Arbeitsfläche mit direkt editierbaren Zeilen statt Karten; nur im Rezeptblock eigene Kopfzeile ohne EN/DE (Sprache in den Einstellungen) und kein Pillen-Stil für Listen; Gemini-Schlüssel dort eintragbar (gemeinsames `heinz_keys`); JSON-Export/-Import. Offen: Mengen skalieren, Installation auf einem zweiten Gerät.
 
+16. **Mengen skalieren (Entwickler 30.12.2026, 09:49):** hebt „kein Rechnen/Skalieren“ auf. Der Code rechnet nur für die Anzeige, der Zettel bleibt unverändert; zweite Mengenspalte wird mit erfasst. Kein Umrechnen zwischen Einheiten. Portierung auf andere Geräte erst, wenn das Werkzeug fertig ist.
+
 ## Schritte (nach jedem Schritt Zwischenstand an den Entwickler)
 ### Schritt 0: Prüfen und vorlegen
 - Was liefert INCIheinz bei „Rezept aus Foto“ heute (Aufbau, Prompt, JSON, Fehlerfälle) und was davon ist ohne Umbau wiederverwendbar? **Zuschnitt vorlegen, bevor gebaut wird.**

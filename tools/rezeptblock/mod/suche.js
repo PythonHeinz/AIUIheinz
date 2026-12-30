@@ -1,8 +1,10 @@
 /* tools/rezeptblock/mod/suche.js – Suche, Filter, Ordner und Markdown-Export (rein, Node-Test). Der Code sucht, nie ein Modell. */
+import { rechne } from './menge.js';
 import { stamm } from '../../../lib/hilfe/rank.js';
 import { keyOf } from '../../../lib/wissen/schluessel.js';
 
-const zutatText = (z) => [z.menge, z.einheit, z.name].filter(Boolean).join(' ');
+const menge = (m, e) => [m, e].filter(Boolean).join(' ');
+const zutatText = (z) => [z.menge2 ? (menge(z.menge, z.einheit) || '-') + ' | ' + menge(z.menge2, z.einheit2) : menge(z.menge, z.einheit), z.name].filter(Boolean).join(' ');
 const falte = (s) => keyOf(String(s || ''));
 
 /** Treffer einer Notiz: jedes Suchwort muss vorkommen (auch als Wortteil: „wachs“ findet „Bienenwachs“). 0 = kein Treffer. */
@@ -55,7 +57,7 @@ export function markdown(n, w) {
     if (kopf.length) out.push(...kopf.map(([k, v]) => '- ' + k + ': ' + eine(v)), '');
     for (const m of n.module || []) {
         if (m.name) out.push('## ' + eine(m.name), '');
-        if (m.zutaten.length) out.push(...m.zutaten.map((z) => '- ' + eine(zutatText(z))), '');
+        if (m.zutaten.length) out.push(...m.zutaten.map((z) => '- ' + eine(zutatText(z) + (rechne(z, n.mengen) ? ' → ' + rechne(z, n.mengen) : ''))), '');
         if (m.schritte.length) out.push(...m.schritte.map((s, i) => (i + 1) + '. ' + eine(s)), '');
         if (m.notiz) out.push(m.notiz.trim(), '');
     }

@@ -58,3 +58,13 @@
 .rb-blatt ul, .rb-blatt ol { padding-left: 22px; margin: 4px 0; }
 .rb-voll-breit { width: 100%; box-sizing: border-box; }
 .sheet .pill { margin: 2px 0; }
+.rb-z.rb-2sp .rb-menge { flex-basis: 42px; }
+.rb-z.rb-2sp .rb-einheit { flex-basis: 40px; padding-left: 0; padding-right: 0; }
+.rb-rechner summary { padding: 10px 0; color: var(--pri); cursor: pointer; }
+.rb-rechner label { display: flex; flex-direction: column; gap: 4px; font-size: .75rem; color: var(--sub); }
+.rb-rechner .inp { width: 100%; box-sizing: border-box; margin: 0; }
+.rb-tab { width: 100%; border-collapse: collapse; font-size: .9rem; }
+.rb-tab th, .rb-tab td { text-align: left; vertical-align: top; padding: 6px 4px; border-bottom: 1px solid var(--edge); }
+.rb-tab th { font-size: .7rem; font-weight: 500; color: var(--sub); }
+.rb-tab .rb-z-r { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.rb-tab .rb-neu { color: var(--pri); font-weight: 600; }

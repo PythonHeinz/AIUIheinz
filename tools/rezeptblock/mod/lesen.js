@@ -9,6 +9,7 @@ export const LESE_SYSTEM = 'You transcribe photos of recipes and notes: handwrit
     'Never stop after the ingredients, never shorten, never summarise. With several columns or blocks, finish one block before the next and keep its heading with it. Leave out page numbers and running headers. ' +
     'Ingredient lists and handwritten notes: line by line, one ingredient per line. Printed running text: one line per paragraph (join wrapped lines and words split by a hyphen). ' +
     'Keep headings, numbers, units and abbreviations exactly as written. ' +
+    'If ingredients have TWO amount columns (for example per 100 g and converted), put both values of a row on its line, left column first, separated by |, then the ingredient: "10 g | 25 g Beeswax"; write - for an empty cell. Put the column headings on their own line above the list. ' +
     'Do not translate, correct, calculate, complete or comment. If something cannot be read with certainty, write ? in its place; never guess. ' +
     'Answer with the transcription only, as plain text without Markdown.';
 export const leseAuftrag = (n) => (n > 1 ? 'Transcribe the whole text of these ' + n + ' photos. They are consecutive parts of one recipe or note, in the given order.' : 'Transcribe the whole text of this photo.');
@@ -20,6 +21,7 @@ export const GLIEDER_SYSTEM = 'You sort the numbered lines of a recipe or note i
     'module: in a sensible order, name in the language of the note (cosmetics usually oil phase, water phase, active ingredients, preparation; cooking usually ingredients, preparation; otherwise free sections). ' +
     'A sauce, dressing, dough or variation with its own ingredients is its own module with its own steps. ' +
     'In each module: zutaten = numbers of ingredient lines; schritte = one list of line numbers per step, in the order of the method (each paragraph of the method is a step; a sentence running over several lines is one step); notiz = numbers of all other lines such as introduction and tips. ' +
+    'Headings of amount columns belong to notiz. ' +
     'Every line belongs somewhere, each at most once. Heading lines used as module name need not be listed again.';
 
 const ganz = { type: 'array', items: { type: 'integer' } };
@@ -40,12 +42,20 @@ const EINHEIT = '(?:mg|kg|g|ml|cl|dl|l|%|TL|EL|Tropfen|Tr\\.|Trpf\\.|Teile|Teil|
 const ZAHL = '(?:\\d+\\s*\\/\\s*\\d+|\\d+(?:[.,]\\d+)?|[½¼¾⅓⅔]|\\?)';
 const MENGE = '(?:(?:ca\\.|etwa|approx\\.)\\s*)?' + ZAHL + '(?:\\s*[-–]\\s*' + ZAHL + ')?';
 const VORN = new RegExp('^(' + MENGE + ')(?:\\s*(' + EINHEIT + '))?(?=\\s)\\s+(\\S.*)$', 'i');
+const ZELLE = '(?:(' + MENGE + ')(?:\\s*(' + EINHEIT + '))?|[-–])';
+const ZWEI = new RegExp('^' + ZELLE + '\\s*\\|\\s*' + ZELLE + '(?=\\s)\\s+(\\S.*)$', 'i');
+const ZWEI_HINTEN = new RegExp('^(.*?[^\\s:|])\\s*:?\\s+' + ZELLE + '\\s*\\|\\s*' + ZELLE + '$', 'i');
+const zwei = (menge, einheit, menge2, einheit2, name) => ({ menge: menge || '', einheit: einheit || '', name, menge2: menge2 || '', einheit2: einheit2 || '' });
 const HINTEN = new RegExp('^(.*?[^\\d\\s:,\\-–])\\s*[:\\-–]?\\s+(' + MENGE + ')\\s*(' + EINHEIT + ')$', 'i');
 
 /** Eine Zutatenzeile in Menge, Einheit, Name. Zeichen werden nur geschnitten, nie geändert; im Zweifel ist die ganze Zeile der Name. */
 export function zutat(zeile) {
     const z = String(zeile).replace(/^(?:[-•*·]\s+)/, '').trim();
-    let m = VORN.exec(z);
+    let m = ZWEI.exec(z);
+    if (m) return zwei(m[1], m[2], m[3], m[4], m[5]);
+    m = ZWEI_HINTEN.exec(z);
+    if (m) return zwei(m[2], m[3], m[4], m[5], m[1]);
+    m = VORN.exec(z);
     if (m) return { menge: m[1], einheit: m[2] || '', name: m[3] };
     m = HINTEN.exec(z);
     if (m) return { menge: m[2], einheit: m[3], name: m[1] };

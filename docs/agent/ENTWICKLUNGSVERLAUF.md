@@ -3236,3 +3236,6 @@ Handytest 21:10: Kochbuchseite, nur die Zutatenspalte gelesen. Leseauftrag neu (
 
 ## 29.12.2026 AIUIheinz-Rezeptblock, Oberfläche und Austausch
 Wunsch 23:11: weniger Scrollen und Klicks, direkt editierbar. Eigene Kopfzeile (Sprache, Online-Haken, Gemini-Schlüssel samt Test im Einstellungsblatt; beim ersten Start ohne Schlüssel offen), Editor mit Zeilen und Aktionsblättern, Ein-Tipp-Zuordnung der Restzeilen (`rest`-Merker am Modul), feste Speichern-Leiste, Ordner im Blatt, neu `mod/austausch.js` (JSON mit Fotos, fremde Daten werden beschnitten, neuere Fassung gewinnt). `lib/` unverändert. Manifest und `sw.js` gab es schon. Nur simuliert, `HANDYTEST.md` RB4.
+
+## 30.12.2026 AIUIheinz-Rezeptblock, Mengen
+Entwickler 09:49: Skalieren; Zettel haben oft zwei Wertespalten; Portierung erst bei fertigem Werkzeug. Neu `mod/menge.js` (Brüche, Bereiche, %, Rundung), Zutat mit `menge2`/`einheit2` (Leseauftrag schreibt „A | B Zutat“), Umrechner in der Leseansicht, je Notiz gespeichert (`mengen`). Nur simuliert, RB5; ob die Modelle zwei Spalten sauber zuordnen, ist offen.

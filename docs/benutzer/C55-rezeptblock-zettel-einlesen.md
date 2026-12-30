@@ -3,7 +3,7 @@ id: C55
 typ: aufgabe
 titel_de: Rezeptblock: handschriftliche Zettel fotografieren und ablegen
 titel_en: Recipe pad: photograph handwritten notes and keep them
-stand: 2026-12-29 (Version 1.2)
+stand: 2026-12-29 (Version 1.3)
 status: beta
 pfad: Hub › Werkzeuge › Rezeptblock
 voraussetzungen: []
@@ -18,7 +18,7 @@ Aus einem Zettel wird eine Notiz mit Titel, Modulen, Foto und gelesenem Text, ab
 
 ## Wozu / wann
 
-Für Naturkosmetik- und Kochrezepte auf Papier, als Zettel oder gedruckte Buch- und Heftseite, auch für andere Zettel. Gelesen werden soll der ganze Text mit Anleitung. Die App rechnet nichts um und gleicht nichts mit einem Lager ab.
+Für Naturkosmetik- und Kochrezepte auf Papier, als Zettel oder gedruckte Buch- und Heftseite, auch für andere Zettel. Gelesen werden soll der ganze Text mit Anleitung. Zwei Mengenspalten werden beide übernommen. Mengen rechnet die App auf Wunsch um (C56), mit einem Lager gleicht sie nichts ab.
 
 ## Voraussetzungen
 
@@ -30,7 +30,7 @@ Für Naturkosmetik- und Kochrezepte auf Papier, als Zettel oder gedruckte Buch- 
 2. Gehören mehrere Fotos zu einer Notiz, füge sie mit „Weiteres Foto“ an.
 3. Wähle Anbieter und Modell und tippe auf „Einlesen“. Erst schreibt das Modell die Seite ab, dann wird der Text in Module gegliedert.
 4. Prüfe oben Titel, Art, Ordner (auch „Sonja Rezepte/Seifen“) und Schlagwörter; beim Tippen werden vorhandene vorgeschlagen.
-5. Vergleiche mit dem Foto, besonders Zahlen und „?“. Menge, Einheit und Zutat änderst du direkt in der Zeile. Mehrere eingefügte Zeilen werden zu mehreren Zeilen. „+ Zutat“ und „+ Schritt“ stehen unter jedem Modul.
+5. Vergleiche mit dem Foto, besonders Zahlen und „?“. Menge, Einheit und Zutat änderst du direkt in der Zeile; eine fehlende zweite Spalte legst du mit „⋯“ › „Zweite Menge dazu“ an. Mehrere eingefügte Zeilen werden zu mehreren Zeilen. „+ Zutat“ und „+ Schritt“ stehen unter jedem Modul.
 6. „⋯“ an einer Zeile verschiebt oder entfernt sie, auch in ein anderes Modul. Im Modulkopf führt „⤒“ mit dem Modul darüber zusammen; „⋯“ verschiebt, entfernt oder macht aus der Notiz eines Moduls einzelne Zutaten oder Schritte.
 7. Unter „Nicht zugeordnet“ schickt „→ Modul“ eine Zeile mit einem weiteren Tipp in ein Modul.
 8. Stimmt der gelesene Text nicht, öffne „Gelesener Text“: verbessern und „Aus diesem Text neu gliedern“, oder „Fotos neu einlesen“.
