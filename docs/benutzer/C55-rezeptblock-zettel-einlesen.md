@@ -3,7 +3,7 @@ id: C55
 typ: aufgabe
 titel_de: Rezeptblock: handschriftliche Zettel fotografieren und ablegen
 titel_en: Recipe pad: photograph handwritten notes and keep them
-stand: 2026-12-29 (Version 1.6)
+stand: 2026-12-30 (Version 1.7)
 status: beta
 pfad: Hub › Werkzeuge › Rezeptblock
 voraussetzungen: []
@@ -37,6 +37,8 @@ Stehen zwei Rezepte auf dem Zettel, erscheint „In 2 Notizen teilen“; beide w
 
 Die Einheit tippst du an und wählst sie aus einer Liste („Andere Einheit“ für eigene). „−“ und „+“ ändern Mengen ohne Tastatur (gedrückt halten zählt weiter); Tippen auf die Zahl öffnet die Tastatur. Am Griff „⠿“ ziehst du Zutaten und Schritte, auch in ein anderes Modul. Der Pfeil oben (oder die Zurück-Geste) geht eine Seite zurück; Ungespeichertes bleibt als Entwurf liegen.
 
+**Statt Foto: Text oder Link.** Das Dokument-Symbol neben der Galerie öffnet „Text oder Link“. „Aus Zwischenablage“ holt kopierten Text (oder lange ins Feld drücken und „Einfügen“). Steht nur eine Web-Adresse im Feld, holt „Seite holen“ den Text der Seite, nur mit „Online erlauben“; die Website sieht dabei deinen Abruf. Lösche Überflüssiges und tippe auf „Gliedern“. Die Notiz hat kein Foto, bei einem Link merkt sie sich die Quelle. Seiten mit Anmeldung oder Bezahlschranke lassen sich nicht holen: Text kopieren und einfügen.
+
 8. Stimmt der gelesene Text nicht, öffne „Gelesener Text“: verbessern und „Aus diesem Text neu gliedern“, oder „Fotos neu einlesen“.
 9. Unten: ↶ nimmt Änderungen zurück, „Speichern“ legt ab, „⋯“ enthält Export, Kopieren, „Zurück ohne Speichern“ und „Löschen“. Ungespeichert hält das Gerät eine Notiz zum Weiterbearbeiten fest.
 
@@ -56,7 +58,7 @@ Die Notiz steht in der Liste unter ihrem Ordner. Antippen öffnet sie zum Lesen 
 
 ## Auch gesucht als
 
-Notizzettel, Rezept abfotografieren, Handschrift lesen, Rezeptordner.
+Notizzettel, Rezept aus Link, Text einfügen, Zwischenablage, Rezept abfotografieren, Handschrift lesen, Rezeptordner.
 
 ## Typische Fragen
 

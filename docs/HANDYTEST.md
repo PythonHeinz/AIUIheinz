@@ -933,3 +933,8 @@ Befund 21:10: bei einer zweispaltigen Kochbuchseite kam nur die linke Spalte (Zu
 
 1. „Auswählen“, mehrere Notizen, „Verschieben“, Ordner suchen; Zurück-Geste beendet die Auswahl.
 2. Filter „Alle Ordner“: einen Ordner wählen; die Liste zeigt nur dessen Rezepte.
+
+## RB10 – Rezeptblock: Text oder Link (30.12.2026, nur simuliert getestet)
+
+1. Rezepttext kopieren, Dokument-Symbol, „Aus Zwischenablage“ (Chrome fragt einmal nach der Erlaubnis), „Gliedern“.
+2. Adresse einer Rezeptseite einfügen, „Seite holen“, Überflüssiges löschen, „Gliedern“; in der Leseansicht steht die Quelle. `server.py` ist unverändert.

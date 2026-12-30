@@ -14,7 +14,7 @@ import * as T from '../mod/teilen.js';
 const H = window.Heinz;
 const D = {
     en: {
-        teilen: 'Split into {n} notes', geteilt: '{n} notes saved.', eigene: 'Save as its own note', ausgelagert: '“{n}” is now its own note.', gemerkt: 'Not saved yet: kept as draft.', griff: 'Drag to move', weniger: 'Less', mehrMenge: 'More', hNeuerOrdner: 'New folder', anlegen: 'Create', unterordner: 'Subfolder with “/”, e.g. Sonja/Soaps.', hOrdner: 'Your folders', keineOrdner: 'No folders yet.', zielTipp: 'Tick notes, then tap the target folder:', inOrdner: 'Move to folder …', neuerOrdner: 'New folder …', angelegt: 'Folder “{n}” created.', aufloesen: 'Dissolve folder', aufgeloest: 'Folder dissolved, notes kept.', keineEinheit: 'No unit', andereEinheit: 'Other unit', alleOrdner: 'All folders', waehlen: 'Select', alle: 'All', schieben: 'Move ({n})', ordnerSuchen: 'Search or new folder', neuMit: 'Create “{n}” and move', wegN: 'Delete {n} notes', verschiebenTipp: 'To move notes: “Select” above the list.', umrechnen: 'Convert amounts', fuerSpalte: 'for {n}', uebernehmen: 'Save new amounts in the recipe', alsNeu: 'Save as new note', uebernommen: 'New amounts saved.', keineMengen: 'No amounts found in the ingredient lines. Use Edit and put each value into the amount field (or read the photos again).', von: 'Recipe is for', auf: 'I want', spalte: 'From column', spalteN: 'Column {n}', zettel: 'Note', neu: 'New', zweite: 'Add second amount', menge2: 'Amount 2', einheit2: 'Unit 2', rechenHinweis: 'Same unit in both fields, e.g. grams or servings. % counts as share of “I want” in grams.', suchkurz: 'Search', app: 'Recipe pad', einstellungen: 'Settings', mehr: 'More', zeile: 'Line actions', modulMenue: 'Module actions', notizDazu: 'Add note', alsZutaten: 'Note → one ingredient per line', alsSchritte: 'Note → one step per line', nachModul: 'Move to “{n}”', neuModul: 'To a new module', ziel1: '→ Module', ohneName: 'Module {n}', ordnerHinweis: 'Folder', worteHinweis: 'Keywords, comma separated', titelHinweis: 'Title',
+        teilen: 'Split into {n} notes', geteilt: '{n} notes saved.', eigene: 'Save as its own note', ausgelagert: '“{n}” is now its own note.', gemerkt: 'Not saved yet: kept as draft.', griff: 'Drag to move', weniger: 'Less', mehrMenge: 'More', hNeuerOrdner: 'New folder', anlegen: 'Create', unterordner: 'Subfolder with “/”, e.g. Sonja/Soaps.', hOrdner: 'Your folders', keineOrdner: 'No folders yet.', zielTipp: 'Tick notes, then tap the target folder:', inOrdner: 'Move to folder …', neuerOrdner: 'New folder …', angelegt: 'Folder “{n}” created.', aufloesen: 'Dissolve folder', aufgeloest: 'Folder dissolved, notes kept.', keineEinheit: 'No unit', andereEinheit: 'Other unit', anbieterText: 'Provider', textLink: 'Text or link', hText: 'Text or link', einfuegen: 'Paste clipboard', holen: 'Fetch page', textTipp: 'Paste text or a web address. A fetched page appears here first; delete what does not belong.', gliedern: 'Sort', textGeht: 'The text goes to the provider.', holt: 'Fetching page …', geholt: 'Page fetched. Shorten if needed, then “Sort”.', holFehler: 'Page not fetched: {m}', holLeer: 'No text found on this page (login, paywall or menus only). Copy the text and paste it here.', ablage: 'No access to the clipboard. Long-press the field and choose Paste.', ablageLeer: 'The clipboard holds no text.', gekuerzt: 'Text shortened to {n} characters.', quelle: 'Source', alleOrdner: 'All folders', waehlen: 'Select', alle: 'All', schieben: 'Move ({n})', ordnerSuchen: 'Search or new folder', neuMit: 'Create “{n}” and move', wegN: 'Delete {n} notes', verschiebenTipp: 'To move notes: “Select” above the list.', umrechnen: 'Convert amounts', fuerSpalte: 'for {n}', uebernehmen: 'Save new amounts in the recipe', alsNeu: 'Save as new note', uebernommen: 'New amounts saved.', keineMengen: 'No amounts found in the ingredient lines. Use Edit and put each value into the amount field (or read the photos again).', von: 'Recipe is for', auf: 'I want', spalte: 'From column', spalteN: 'Column {n}', zettel: 'Note', neu: 'New', zweite: 'Add second amount', menge2: 'Amount 2', einheit2: 'Unit 2', rechenHinweis: 'Same unit in both fields, e.g. grams or servings. % counts as share of “I want” in grams.', suchkurz: 'Search', app: 'Recipe pad', einstellungen: 'Settings', mehr: 'More', zeile: 'Line actions', modulMenue: 'Module actions', notizDazu: 'Add note', alsZutaten: 'Note → one ingredient per line', alsSchritte: 'Note → one step per line', nachModul: 'Move to “{n}”', neuModul: 'To a new module', ziel1: '→ Module', ohneName: 'Module {n}', ordnerHinweis: 'Folder', worteHinweis: 'Keywords, comma separated', titelHinweis: 'Title',
         hSchluessel: 'Google AI Studio (Gemini)', onlineErlauben: '“Allow online” (whole app)', testen: 'Save and test', kweg: 'Delete key', khinweis: 'Stored only on this device, for the whole app. Get a key:', kfehlt: 'No key stored.', kda: 'A key is stored on this device.', ktest: 'Testing …', kok: 'Connection works: {n} models.', kfehler: 'Test failed: {e}', konline: 'Switch on “Allow online” first.',
         hDaten: 'Move notes to another device', jsonaus: 'Export all (JSON)', jsonein: 'Import (JSON)', datenhinweis: 'The file contains all notes with photos, but no key. On import a newer version replaces an older one.', importiert: '{n} imported, {u} skipped (already newer here).', keineDatei: 'Not a recipe pad file.',
         sub: 'notes and book pages', foto: 'Photograph note or page', neulesen: 'Read the photos again', abgeschnitten: 'The model’s answer was cut off: the end of the page is missing. Read again with another model, or photograph the page in two parts.', galerie: 'From gallery', weiteresFoto: 'Another photo', hFotos: 'Photos of this note', hModell: 'Model', leser: 'Provider (reads the handwriting)', modell: 'Model', modellWahl: 'Choose a model …',
@@ -31,7 +31,7 @@ const D = {
         fehler: 'Not read: {e}', novision: 'This model cannot read images. Choose another one.', gliederFehler: 'Sorting failed ({e}). The text is here as one section; you can sort again.', pruefen: 'Check against the photo, especially numbers and “?”.', ersetzen: 'Tap again: your changes to the modules are replaced',
     },
     de: {
-        teilen: 'In {n} Notizen teilen', geteilt: '{n} Notizen gespeichert.', eigene: 'In eigene Notiz speichern', ausgelagert: '„{n}“ ist jetzt eine eigene Notiz.', gemerkt: 'Noch nicht gespeichert: als Entwurf gemerkt.', griff: 'Ziehen zum Verschieben', weniger: 'Weniger', mehrMenge: 'Mehr', hNeuerOrdner: 'Neuer Ordner', anlegen: 'Anlegen', unterordner: 'Unterordner mit „/“, z. B. Sonja/Seifen.', hOrdner: 'Deine Ordner', keineOrdner: 'Noch keine Ordner.', zielTipp: 'Notizen ankreuzen, dann auf den Zielordner tippen:', inOrdner: 'In Ordner verschieben …', neuerOrdner: 'Neuer Ordner …', angelegt: 'Ordner „{n}“ angelegt.', aufloesen: 'Ordner auflösen', aufgeloest: 'Ordner aufgelöst, Notizen bleiben.', keineEinheit: 'Keine Einheit', andereEinheit: 'Andere Einheit', alleOrdner: 'Alle Ordner', waehlen: 'Auswählen', alle: 'Alle', schieben: 'Verschieben ({n})', ordnerSuchen: 'Ordner suchen oder neu', neuMit: '„{n}“ anlegen und verschieben', wegN: '{n} Notizen löschen', verschiebenTipp: 'Notizen verschieben: über der Liste auf „Auswählen“.', umrechnen: 'Mengen umrechnen', fuerSpalte: 'für {n}', uebernehmen: 'Neue Mengen ins Rezept speichern', alsNeu: 'Als neue Notiz speichern', uebernommen: 'Neue Mengen gespeichert.', keineMengen: 'In den Zutatenzeilen ist keine Menge erkannt. Trage sie unter „Bearbeiten“ ins Mengenfeld ein (oder lies die Fotos neu ein).', von: 'Rezept ist für', auf: 'Ich will', spalte: 'Aus Spalte', spalteN: 'Spalte {n}', zettel: 'Zettel', neu: 'Neu', zweite: 'Zweite Menge dazu', menge2: 'Menge 2', einheit2: 'Einheit 2', rechenHinweis: 'Beide Felder in derselben Einheit, z. B. Gramm oder Portionen. % gilt als Anteil von „Ich will“ in Gramm.', suchkurz: 'Suchen', app: 'Rezeptblock', einstellungen: 'Einstellungen', mehr: 'Mehr', zeile: 'Zeile', modulMenue: 'Modul', notizDazu: 'Notiz hinzufügen', alsZutaten: 'Notiz → eine Zutat je Zeile', alsSchritte: 'Notiz → ein Schritt je Zeile', nachModul: 'Nach „{n}“', neuModul: 'In ein neues Modul', ziel1: '→ Modul', ohneName: 'Modul {n}', ordnerHinweis: 'Ordner', worteHinweis: 'Schlagwörter, mit Komma', titelHinweis: 'Titel',
+        teilen: 'In {n} Notizen teilen', geteilt: '{n} Notizen gespeichert.', eigene: 'In eigene Notiz speichern', ausgelagert: '„{n}“ ist jetzt eine eigene Notiz.', gemerkt: 'Noch nicht gespeichert: als Entwurf gemerkt.', griff: 'Ziehen zum Verschieben', weniger: 'Weniger', mehrMenge: 'Mehr', hNeuerOrdner: 'Neuer Ordner', anlegen: 'Anlegen', unterordner: 'Unterordner mit „/“, z. B. Sonja/Seifen.', hOrdner: 'Deine Ordner', keineOrdner: 'Noch keine Ordner.', zielTipp: 'Notizen ankreuzen, dann auf den Zielordner tippen:', inOrdner: 'In Ordner verschieben …', neuerOrdner: 'Neuer Ordner …', angelegt: 'Ordner „{n}“ angelegt.', aufloesen: 'Ordner auflösen', aufgeloest: 'Ordner aufgelöst, Notizen bleiben.', keineEinheit: 'Keine Einheit', andereEinheit: 'Andere Einheit', anbieterText: 'Anbieter', textLink: 'Text oder Link', hText: 'Text oder Link', einfuegen: 'Aus Zwischenablage', holen: 'Seite holen', textTipp: 'Text oder Web-Adresse einfügen. Eine geholte Seite steht erst hier; Überflüssiges kannst du löschen.', gliedern: 'Gliedern', textGeht: 'Der Text geht an den Anbieter.', holt: 'Seite wird geholt …', geholt: 'Seite geholt. Bei Bedarf kürzen, dann „Gliedern“.', holFehler: 'Seite nicht geholt: {m}', holLeer: 'Auf der Seite wurde kein Text gefunden (Anmeldung, Bezahlschranke oder nur Menüs). Kopiere den Text und füge ihn hier ein.', ablage: 'Kein Zugriff auf die Zwischenablage. Lange ins Feld drücken und „Einfügen“ wählen.', ablageLeer: 'In der Zwischenablage ist kein Text.', gekuerzt: 'Text auf {n} Zeichen gekürzt.', quelle: 'Quelle', alleOrdner: 'Alle Ordner', waehlen: 'Auswählen', alle: 'Alle', schieben: 'Verschieben ({n})', ordnerSuchen: 'Ordner suchen oder neu', neuMit: '„{n}“ anlegen und verschieben', wegN: '{n} Notizen löschen', verschiebenTipp: 'Notizen verschieben: über der Liste auf „Auswählen“.', umrechnen: 'Mengen umrechnen', fuerSpalte: 'für {n}', uebernehmen: 'Neue Mengen ins Rezept speichern', alsNeu: 'Als neue Notiz speichern', uebernommen: 'Neue Mengen gespeichert.', keineMengen: 'In den Zutatenzeilen ist keine Menge erkannt. Trage sie unter „Bearbeiten“ ins Mengenfeld ein (oder lies die Fotos neu ein).', von: 'Rezept ist für', auf: 'Ich will', spalte: 'Aus Spalte', spalteN: 'Spalte {n}', zettel: 'Zettel', neu: 'Neu', zweite: 'Zweite Menge dazu', menge2: 'Menge 2', einheit2: 'Einheit 2', rechenHinweis: 'Beide Felder in derselben Einheit, z. B. Gramm oder Portionen. % gilt als Anteil von „Ich will“ in Gramm.', suchkurz: 'Suchen', app: 'Rezeptblock', einstellungen: 'Einstellungen', mehr: 'Mehr', zeile: 'Zeile', modulMenue: 'Modul', notizDazu: 'Notiz hinzufügen', alsZutaten: 'Notiz → eine Zutat je Zeile', alsSchritte: 'Notiz → ein Schritt je Zeile', nachModul: 'Nach „{n}“', neuModul: 'In ein neues Modul', ziel1: '→ Modul', ohneName: 'Modul {n}', ordnerHinweis: 'Ordner', worteHinweis: 'Schlagwörter, mit Komma', titelHinweis: 'Titel',
         hSchluessel: 'Google AI Studio (Gemini)', onlineErlauben: '„Online erlauben“ (ganze App)', testen: 'Speichern und testen', kweg: 'Schlüssel löschen', khinweis: 'Liegt nur auf diesem Gerät und gilt für die ganze App. Schlüssel holen:', kfehlt: 'Kein Schlüssel hinterlegt.', kda: 'Auf diesem Gerät ist ein Schlüssel hinterlegt.', ktest: 'Prüfe …', kok: 'Verbindung steht: {n} Modelle.', kfehler: 'Test misslungen: {e}', konline: 'Erst „Online erlauben“ einschalten.',
         hDaten: 'Notizen auf ein anderes Gerät mitnehmen', jsonaus: 'Alles exportieren (JSON)', jsonein: 'Importieren (JSON)', datenhinweis: 'Die Datei enthält alle Notizen samt Fotos, keinen Schlüssel. Beim Import ersetzt nur die neuere Fassung die ältere.', importiert: '{n} importiert, {u} übersprungen (hier schon neuer).', keineDatei: 'Keine Rezeptblock-Datei.',
         sub: 'Zettel und Buchseiten', foto: 'Zettel oder Seite fotografieren', neulesen: 'Fotos neu einlesen', abgeschnitten: 'Die Antwort des Modells wurde abgeschnitten: Das Ende der Seite fehlt. Mit einem anderen Modell neu einlesen oder die Seite in zwei Teilen fotografieren.', galerie: 'Aus der Galerie', weiteresFoto: 'Weiteres Foto', hFotos: 'Fotos dieser Notiz', hModell: 'Modell', leser: 'Anbieter (liest die Handschrift)', modell: 'Modell', modellWahl: 'Modell wählen …',
@@ -254,6 +254,7 @@ function zeichneBlatt() {
     const kopf = el('div', {}, el('h2', { textContent: n.titel || t('ohneTitel') }),
         el('small', { textContent: [t(n.art), datum(n.ts), n.ordner ? pfadText(n.ordner) : '', n.schlagworte.join(', ')].filter(Boolean).join(' · ') }),
         el('div', { className: 'rb-bilder' }, ...n.fotos.map(vorschau)));
+    if (/^https?:\/\//i.test(n.quelle || '')) kopf.append(el('a', { className: 'rb-quelle', href: n.quelle, target: '_blank', rel: 'noopener noreferrer', textContent: t('quelle') + ': ' + n.quelle }));
     const inhalt = el('div');
     const zwei = hatZwei(n.module), rechenbar = n.module.some((m) => m.zutaten.some((z) => M.lies(z.menge) || M.lies(z.menge2)));
     const mengen = { auf: '', spalte: 1, ...n.mengen };
@@ -353,7 +354,7 @@ async function nimmDateien(dateien) {
         catch { meldung(t('bildFehler'), 'err'); }
     }
     if (!S.fotos.length) return;
-    zeige('neu'); zeichneFotos(); zeichneModellwahl();
+    textModus(false); zeige('neu'); zeichneFotos(); zeichneModellwahl();
     if (S.rest) meldung(t('ersetzt'), 'warn');
 }
 const tausche = (a, i, j) => { if (j < 0 || j >= a.length) return; [a[i], a[j]] = [a[j], a[i]]; };
@@ -375,6 +376,90 @@ function vorschau(f) {
     return img;
 }
 const base64 = (blob) => new Promise((ok, nein) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = () => nein(r.error); r.readAsDataURL(blob); });
+
+/* ---- Text und Link ---- */
+const MAX_TEXT = 30000;
+/** Die Adresse im Feld: das ganze Feld oder, bei geteiltem „Titel + Adresse“, das letzte Wort. Sonst ''. */
+function adresseIm(text) {
+    const s = text.trim(), m = /(?:^|\s)(https?:\/\/\S+)$/i.exec(s);
+    return m && (s.length < 300 || m[1] === s) ? m[1] : '';
+}
+function textModus(an) {
+    S.textmodus = an; S.quelle = null;
+    if (S.holt) S.holt.abort();
+    $('textein').value = '';
+    $('textpanel').hidden = !an; $('fotopanel').hidden = an;
+    beschrifteModus();
+}
+function beschrifteModus() {
+    $('lesen').querySelector('span').textContent = t(S.textmodus ? 'gliedern' : 'lesen');
+    document.querySelector('[data-i="leser"]').textContent = t(S.textmodus ? 'anbieterText' : 'leser');
+}
+function textOeffnen() {
+    textModus(true); S.fotos = []; S.ersetzt = null;
+    meldung(S.rest ? t('ersetzt') : '', 'warn'); zeige('neu'); zeichneModellwahl(); zeichneText();
+}
+function zeichneText() {
+    const a = adresseIm($('textein').value);
+    $('holen').hidden = !a; $('holen').disabled = !!S.holt;
+    zeichneKosten();
+}
+function setzeText(text) {
+    const lang = text.length > MAX_TEXT;
+    $('textein').value = text.slice(0, MAX_TEXT);
+    zeichneText();
+    return lang;
+}
+async function ausAblage() {
+    let text;
+    try { text = await navigator.clipboard.readText(); } catch { meldung(t('ablage'), 'warn'); return; }
+    if (!text.trim()) { meldung(t('ablageLeer'), 'warn'); return; }
+    S.quelle = null;
+    meldung(setzeText(text) ? t('gekuerzt', { n: MAX_TEXT }) : '', 'warn');
+}
+/** Seite über den Server holen (POST /api/seite, Schutz in seitenabruf.py); nur mit „Online erlauben“. */
+async function holeSeite() {
+    const adresse = adresseIm($('textein').value);
+    if (!adresse || S.holt) return;
+    if (!P.onlineAllowed()) { meldung(t('online'), 'warn'); return; }
+    const ac = new AbortController();
+    S.holt = ac; zeichneText(); meldung(t('holt'));
+    try {
+        const res = await fetch('/api/seite', { method: 'POST', signal: ac.signal, headers: { 'X-Heinz': '1', 'X-Heinz-Online': '1', 'Content-Type': 'application/json' }, body: JSON.stringify({ url: adresse }) });
+        const j = await res.json().catch(() => ({}));
+        if (!res.ok || typeof j.text !== 'string') { meldung(j.kind === 'leer' ? t('holLeer') : t('holFehler', { m: j.error || res.status }), 'err'); return; }
+        S.quelle = { adresse, titel: String(j.title || '').slice(0, 200) };
+        const lang = setzeText(j.text);
+        meldung(lang ? t('gekuerzt', { n: MAX_TEXT }) : t('geholt'), lang ? 'warn' : '');
+    } catch (e) {
+        if (!ac.signal.aborted) meldung(t('holFehler', { m: (e && e.message) || e }), 'err');
+    } finally {
+        if (S.holt === ac) S.holt = null;
+        if (S.textmodus) zeichneText();
+    }
+}
+async function gliedereText() {
+    if (S.lauf) return;
+    const l = L.zeilen($('textein').value.slice(0, MAX_TEXT));
+    if (!l.length) return;
+    const ac = new AbortController(), roh = l.join('\n'), q = S.quelle;
+    S.lauf = ac; zeichneKosten(); meldung(t('warte2'));
+    merke();
+    try {
+        let erg = null, usd = 0, warum = '';
+        try { const g = await gliedere(roh, ac.signal); erg = g.erg; usd = g.usd; if (!erg) warum = 'JSON'; }
+        catch (e) { if (ac.signal.aborted) throw e; warum = fehlertext(e); usd = null; }
+        const n = erg || L.rueckfall(l, t('alles'));
+        S.entwurf = { id: null, ordner: '', ...n, titel: n.titel || (q && q.titel) || '', rohtext: roh, fotos: [], modelle: { gliedern: id2() + ' · ' + modell2() }, usd, ...(q ? { quelle: q.adresse } : {}) };
+        S.stapel = []; S.eigen = false;
+        meldung(warum ? t('gliederFehler', { e: warum }) : t('pruefen'), warum ? 'warn' : '');
+        zeichnePruefen(); zeige('pruefen'); S.geaendert = false; await schreibeEntwurf();
+    } catch (e) {
+        meldung(ac.signal.aborted ? t('abbruch') : t('fehler', { e: fehlertext(e) }), ac.signal.aborted ? 'warn' : 'err');
+    } finally {
+        S.lauf = null; zeichneKosten();
+    }
+}
 
 /* ---- Modelle ---- */
 const nutzbar = (p) => p && p.baseUrl && (p.local || (P.onlineAllowed() && (!p.needsKey || P.getKey(p.id))));
@@ -417,6 +502,21 @@ async function zeichneModellwahl() {
     if (b.value) await fuelle($('modell2'), b.value, false, $('modell2').value || set.modell2);
     zeichneKosten();
 }
+function zeichneTextKosten() {
+    const p = P.get(id2()), grund = sperre(), text = $('textein').value.trim();
+    const bereit = !grund && modell2() && text && adresseIm(text) !== text;
+    const h = grund || S.listeFehler || '';
+    $('hinweis').textContent = h; $('hinweis').hidden = !h;
+    $('zdrzeile').hidden = id2() !== 'openrouter';
+    let zeile = p.local ? t('lokal') : t('textGeht');
+    if (modell2()) {
+        const usd = p.local ? 0 : schaetzeLesen(preis(id2(), modell2()), { zeichen: L.GLIEDER_SYSTEM.length + text.length, ausgabeToken: 600 + Math.round(text.length / 3) }).usd;
+        zeile += '\n' + (p.local ? t('kostenLokal') : t('kosten', { k: formatUsd(usd, H.lang) }));
+    }
+    $('kosten').textContent = zeile;
+    $('lesen').disabled = !bereit || !!S.lauf;
+    $('stopp').hidden = !S.lauf;
+}
 const preis = (anbieter, modell) => preisFuer(HeinzCaps.data && HeinzCaps.data(), anbieter, modell, P.modelRecord(anbieter, modell));
 function schaetzung() {
     const id = $('anbieter').value, m = $('modell').value, p = P.get(id), p2 = P.get(id2());
@@ -426,7 +526,7 @@ function schaetzung() {
     return usd;
 }
 function sperre() {
-    for (const id of [$('anbieter').value, id2()]) {
+    for (const id of S.textmodus ? [id2()] : [$('anbieter').value, id2()]) {
         const p = P.get(id);
         if (!p.local && !P.onlineAllowed()) return t('online');
         if (p.needsKey && !P.getKey(id)) return t('key');
@@ -435,6 +535,7 @@ function sperre() {
 }
 function zeichneKosten() {
     if (!$('anbieter').value) return;
+    if (S.textmodus) return zeichneTextKosten();
     const p = P.get($('anbieter').value), p2 = P.get(id2()), grund = sperre(), bereit = !grund && $('modell').value && modell2() && S.fotos.length;
     const h = grund || S.listeFehler || '';
     $('hinweis').textContent = h; $('hinweis').hidden = !h;
@@ -735,6 +836,7 @@ function zeichnePruefen() {
     const e = S.entwurf;
     S.geaendert = false;
     $('bilder').replaceChildren(...e.fotos.map(vorschau));
+    $('neulesen').hidden = !e.fotos.length;
     $('roh').value = e.rohtext; $('titel').value = e.titel; $('ordner').value = e.ordner; $('worte').value = e.schlagworte.join(', ');
     $('titel').placeholder = t('titelHinweis'); $('ordner').placeholder = t('ordnerHinweis'); $('worte').placeholder = t('worteHinweis');
     for (const [id, k] of [['titel', 'titel'], ['ordner', 'ordner'], ['worte', 'worte'], ['art', 'art']]) $(id).setAttribute('aria-label', t(k));
@@ -761,12 +863,12 @@ function neuEinlesen() {
     const e = S.entwurf;
     S.ersetzt = e.id ? { id: e.id, ts: e.ts, ordner: e.ordner } : null;
     S.fotos = e.fotos.slice();
-    meldung(''); zeige('neu'); zeichneFotos(); zeichneModellwahl();
+    textModus(false); meldung(''); zeige('neu'); zeichneFotos(); zeichneModellwahl();
 }
 /** Arbeit am Entwurf beenden: zur Leseansicht von `notiz`, sonst zur Liste. */
 function ende(text, notiz) {
     clearTimeout(entwurfUhr); entwurfUhr = 0; S.ersetzt = null;
-    S.entwurf = null; S.fotos = []; S.stapel = []; S.geaendert = false; S.eigen = false;
+    S.entwurf = null; textModus(false); S.fotos = []; S.stapel = []; S.geaendert = false; S.eigen = false;
     for (const u of S.urls.splice(0)) URL.revokeObjectURL(u);
     zeichneListe();
     if (notiz) zeigeNotiz(notiz); else { S.notiz = null; zeige('liste'); }
@@ -897,7 +999,8 @@ async function neuGliedern() {
 /* ---- Start ---- */
 function sprache() {
     for (const e of document.querySelectorAll('[data-i]')) e.textContent = t(e.dataset.i);
-    for (const [id, k] of [['zahnrad', 'einstellungen'], ['galerie', 'galerie'], ['ordnenauf', 'ordnen'], ['mehr', 'mehr'], ['mehrblatt', 'mehr'], ['zurueck', 'rueck']]) { $(id).title = t(k); $(id).setAttribute('aria-label', t(k)); }
+    beschrifteModus();
+    for (const [id, k] of [['zahnrad', 'einstellungen'], ['galerie', 'galerie'], ['ordnenauf', 'ordnen'], ['textquelle', 'textLink'], ['mehr', 'mehr'], ['mehrblatt', 'mehr'], ['zurueck', 'rueck']]) { $(id).title = t(k); $(id).setAttribute('aria-label', t(k)); }
     zeichneEinst();
     zeichneListe();
     if (S.ansicht === 'lesen') zeichneBlatt();
@@ -921,7 +1024,11 @@ async function start() {
     $('anbieter').onchange = () => { $('modell').value = ''; set.modell = ''; zeichneModellwahl().then(merke); };
     $('anbieter2').onchange = () => { $('modell2').value = ''; set.modell2 = ''; zeichneModellwahl().then(merke); };
     for (const id of ['modell', 'modell2', 'zdr', 'temp', 'kante']) $(id).onchange = () => { merke(); zeichneKosten(); };
-    $('lesen').onclick = einlesen;
+    $('lesen').onclick = () => (S.textmodus ? gliedereText() : einlesen());
+    $('textquelle').onclick = textOeffnen;
+    $('textein').oninput = () => { if (!$('textein').value.trim()) S.quelle = null; zeichneText(); };
+    $('einfuegen').onclick = ausAblage;
+    $('holen').onclick = holeSeite;
     $('stopp').onclick = () => S.lauf && S.lauf.abort();
     zweimal($('abbrechen'), $('abbrechen').querySelector('span'), 'sicher', () => { if (S.lauf) S.lauf.abort(); ende(); });
     for (const id of ['titel', 'ordner', 'worte', 'roh', 'art']) $(id).addEventListener('input', () => { S.geaendert = true; });

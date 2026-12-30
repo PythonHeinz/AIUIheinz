@@ -3251,3 +3251,4 @@ Entwickler 09:49: Skalieren; Zettel haben oft zwei Wertespalten; Portierung erst
 30.12. 10:14: Einheit als Auswahlblatt statt Textfeld mit datalist; Platzhalter „–“ statt abgeschnittener Wörter.
 30.12. 10:26: Verschieben über „Auswählen“ in der Liste mit durchsuchbarer Ordnerwahl (statt Ankreuzliste im Ordnerblatt), Ordnergruppen klappbar (`auf`).
 30.12. 10:27: Hauptliste flach ohne Ordnergruppen, Ordner nur über Filter `#ford` (Rückmeldung Handy).
+30.12. 15:19: Rezeptblock nimmt Text (Zwischenablage) oder Link (`/api/seite`) als Quelle, Notiz ohne Foto mit `quelle`; Fundament unverändert.

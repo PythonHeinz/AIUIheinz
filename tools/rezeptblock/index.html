@@ -23,6 +23,7 @@
         <div class="rb-start">
             <button type="button" class="pill acc" id="foto"><svg class="i"><use href="../../lib/icons.svg#i-camera"/></svg><span data-i="foto"></span></button>
             <button type="button" class="pill rb-ic" id="galerie"><svg class="i"><use href="../../lib/icons.svg#i-image"/></svg></button>
+            <button type="button" class="pill rb-ic" id="textquelle"><svg class="i"><use href="../../lib/icons.svg#i-doc"/></svg></button>
         </div>
         <button type="button" class="pill rb-gross" id="weiter" hidden><svg class="i sm"><use href="../../lib/icons.svg#i-pencil"/></svg><span id="weitertext"></span></button>
         <div id="suchbox" hidden>
@@ -56,7 +57,16 @@
         </div>
     </section>
     <section id="v-neu" hidden>
-        <div class="panel">
+        <div class="panel" id="textpanel" hidden>
+            <h3 data-i="hText"></h3>
+            <textarea id="textein" class="inp rb-textein" rows="10"></textarea>
+            <div class="rb-row">
+                <button type="button" class="pill" id="einfuegen"><svg class="i sm"><use href="../../lib/icons.svg#i-copy"/></svg><span data-i="einfuegen"></span></button>
+                <button type="button" class="pill acc" id="holen" hidden><svg class="i sm"><use href="../../lib/icons.svg#i-globe"/></svg><span data-i="holen"></span></button>
+            </div>
+            <div class="help" data-i="textTipp"></div>
+        </div>
+        <div class="panel" id="fotopanel">
             <h3 data-i="hFotos"></h3>
             <div id="fotos"></div>
             <div class="rb-row">

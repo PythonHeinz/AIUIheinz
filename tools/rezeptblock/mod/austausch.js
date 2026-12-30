@@ -26,6 +26,7 @@ export function entpacke(o) {
             id: n.id, ts: zahl(n.ts) || Date.now(), geaendert: zahl(n.geaendert), titel: s(n.titel, 200), ordner: ordnerPfad(s(n.ordner, 200)),
             art: ARTEN.includes(n.art) ? n.art : 'sonst', schlagworte: l(n.schlagworte, 20).map((x) => s(x, 40)).filter(Boolean),
             module: l(n.module, 60).map(modul).filter(Boolean), rohtext: s(n.rohtext, 100000), modelle: {}, usd: 0,
+            ...(/^https?:\/\/\S+$/i.test(s(n.quelle, 2000)) ? { quelle: s(n.quelle, 2000) } : {}),
             ...(Array.isArray(n.spalten) ? { spalten: l(n.spalten, 2).map((x) => s(x, 20)) } : {}),
             ...(n.mengen && typeof n.mengen === 'object' ? { mengen: { von: s(n.mengen.von, 20), auf: s(n.mengen.auf, 20), spalte: n.mengen.spalte === 2 ? 2 : 1 } } : {}),
             fotos: l(n.fotos, 6).filter((f) => f && typeof f.data === 'string' && f.data.startsWith('/9j/') && f.data.length < 8e6 && /^[A-Za-z0-9+/]+=*$/.test(f.data))

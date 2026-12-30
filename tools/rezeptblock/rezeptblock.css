@@ -109,6 +109,9 @@
 .sheet .rb-einheiten .pill { min-width: 56px; justify-content: center; }
 .rb-menue .rb-einheiten button, .rb-menue .rb-ordnerzeile button { display: inline-flex; width: auto; border: 1px solid var(--edge); border-radius: 999px; padding: 0 14px; min-height: 42px; }
 .rb-menue .rb-einheiten button.acc { background: var(--pri); color: var(--bg); }
+.rb-textein.inp { height: auto; min-height: 14em; width: 100%; box-sizing: border-box; font: inherit; font-size: .9rem; resize: vertical; margin: 0 0 8px; }
+#textpanel[hidden], #fotopanel[hidden], #holen[hidden] { display: none; }
+.rb-quelle { display: block; overflow-wrap: anywhere; font-size: .8rem; margin: 4px 0; }
 .rb-wahlzeile { text-align: right; }
 .rb-wahlzeile button { border: 0; background: none; color: var(--pri); font: inherit; font-size: .85rem; padding: 10px 2px; cursor: pointer; }
 .rb-wahlzeile button[hidden], .rb-fuss[hidden] { display: none; }

@@ -30,6 +30,7 @@ Ein **einfacher, schneller Assistent**, der **handschriftliche Notizzettel per F
 16. **Mengen skalieren (Entwickler 30.12.2026, 09:49):** hebt „kein Rechnen/Skalieren“ auf. Der Code rechnet nur für die Anzeige, der Zettel bleibt unverändert; zweite Mengenspalte wird mit erfasst. Kein Umrechnen zwischen Einheiten. Portierung auf andere Geräte erst, wenn das Werkzeug fertig ist.
 
 17. **Zwei Rezepte je Zettel und neue Mengen (Entwickler 30.12.2026, 10:06):** Teilen wird angeboten, nie von selbst ausgeführt; umgerechnete Mengen lassen sich speichern, ohne eine vorhandene Spalte zu überschreiben.
+18. **Text oder Link als Quelle (Entwickler 30.12.2026, 15:19):** neben Kamera und Galerie. Text aus der Zwischenablage oder eine Adresse; die Seite holt der vorhandene `POST /api/seite` (nur mit „Online erlauben“), ihr Text steht zum Kürzen im Feld, erst „Gliedern“ schickt ihn an das Modell. Notiz ohne Foto, Feld `quelle`.
 
 ## Schritte (nach jedem Schritt Zwischenstand an den Entwickler)
 ### Schritt 0: Prüfen und vorlegen

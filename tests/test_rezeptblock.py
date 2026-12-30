@@ -339,6 +339,36 @@ class RezeptblockUiTests(unittest.TestCase):
         self.page.select_option("#ford", "o:Sonja"); self.assertEqual(namen(), ["Creme", "Salbe"])
         self.page.select_option("#ford", "-"); self.assertEqual(namen(), ["Kuchen"])
 
+    def test_paste_text(self):
+        self.open(); self.ctx.grant_permissions(["clipboard-read", "clipboard-write"]); self.antworten = [GLIEDERUNG]
+        self.page.evaluate("t => navigator.clipboard.writeText(t)", ROH)
+        self.page.click("#textquelle"); self.page.click("#einfuegen")
+        self.page.wait_for_selector("#modell option[value='test/sieht']", state="attached"); self.page.select_option("#modell", "test/sieht")
+        self.assertEqual(self.page.input_value("#textein"), ROH)
+        self.page.click("#lesen"); self.page.wait_for_selector("#v-pruefen:not([hidden])")
+        self.assertFalse(self.page.is_visible("#neulesen"))
+        self.page.click("#speichern"); self.page.wait_for_selector("#v-liste:not([hidden]) .rb-notiz")
+        self.assertEqual((self.notizen()[0]["rohtext"], self.notizen()[0]["fotos"], len(self.sent)), (ROH, [], 1))
+        self.assertEqual(self.errors, [])
+
+    def test_link_is_fetched_then_sorted(self):
+        self.open(); self.antworten = [GLIEDERUNG]
+        self.page.route("**/api/seite", lambda r: r.fulfill(json={"title": "Salbe", "text": ROH, "chars": len(ROH), "lang": "de"}))
+        self.page.click("#textquelle"); self.page.fill("#textein", "https://example.org/salbe")
+        self.assertTrue(self.page.is_disabled("#lesen"))
+        self.page.click("#holen"); self.page.wait_for_function("document.getElementById('textein').value.includes('Bienenwachs')")
+        self.page.wait_for_selector("#modell option[value='test/sieht']", state="attached"); self.page.select_option("#modell", "test/sieht")
+        self.page.click("#lesen"); self.page.wait_for_selector("#v-pruefen:not([hidden])"); self.page.click("#speichern")
+        self.page.wait_for_selector("#v-liste:not([hidden]) .rb-notiz"); self.page.click(".rb-notiz")
+        self.assertEqual(self.page.get_attribute(".rb-quelle", "href"), "https://example.org/salbe")
+
+    def test_link_needs_online(self):
+        self.open(online=False); calls = []
+        self.page.route("**/api/seite", lambda r: (calls.append(1), r.abort()))
+        self.page.click("#textquelle"); self.page.fill("#textein", "https://example.org/salbe"); self.page.click("#holen")
+        self.assertIn("Online", self.page.inner_text("body"))
+        self.assertEqual(calls, [])
+
     def test_bad_json_falls_back_to_the_text_and_can_be_sorted_again(self):
         self.open(); self.fotos(); self.antworten = [ROH, "kein json", GLIEDERUNG]
         self.lesen()
