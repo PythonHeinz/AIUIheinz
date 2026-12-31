@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
+<meta name="theme-color" content="#121212">
+<link rel="manifest" href="/manifest.webmanifest">
+<title>AIUIheinz · Feld-Logbuch</title>
+<link rel="stylesheet" href="/lib/core.css">
+<link rel="stylesheet" href="logbuch.css">
+<script src="/lib/core.js"></script>
+</head>
+<body>
+<div id="app-header"></div>
+<main class="page lb">
+    <h3 class="caps" id="kopfzeile"></h3>
+    <input id="titel" class="inp" data-ph="titel" autocomplete="off">
+    <input id="ort" class="inp" data-ph="ort" autocomplete="off">
+    <input id="tags" class="inp" data-ph="tags" autocomplete="off">
+    <textarea id="text" class="inp" rows="6" data-ph="text"></textarea>
+
+    <input type="file" id="kameradatei" accept="image/*" capture="environment" hidden>
+    <input type="file" id="galeriedatei" accept="image/*" multiple hidden>
+    <input type="file" id="tondatei" accept="audio/*" hidden>
+    <input type="file" id="textdatei" accept=".txt,.md,text/plain,text/markdown" hidden>
+    <div class="lb-vier">
+        <button type="button" class="pill" id="kamera"><svg class="i sm"><use href="/lib/icons.svg#i-camera"/></svg><span data-i="kamera"></span></button>
+        <button type="button" class="pill" id="galerie"><svg class="i sm"><use href="/lib/icons.svg#i-image"/></svg><span data-i="galerie"></span></button>
+        <button type="button" class="pill" id="ton"><svg class="i sm"><use href="/lib/icons.svg#i-mic"/></svg><span data-i="ton"></span></button>
+        <button type="button" class="pill" id="datei"><svg class="i sm"><use href="/lib/icons.svg#i-doc"/></svg><span data-i="datei"></span></button>
+    </div>
+    <div id="fotos" class="lb-fotos"></div>
+    <div id="audiobox" hidden>
+        <div class="help" id="audioname"></div>
+        <audio id="player" controls preload="metadata"></audio>
+        <button type="button" class="pill" id="tonweg"><span data-i="tonWeg"></span></button>
+        <div class="help" data-i="keinTipp"></div>
+    </div>
+
+    <details>
+        <summary data-i="hModell"></summary>
+        <label class="fld"><span data-i="anbieter"></span><select id="anbieter" class="sel"></select></label>
+        <label class="fld" id="modellfeld"><span data-i="modell"></span><select id="modell" class="sel"></select></label>
+        <label class="chkrow" id="onlinezeile" hidden><input type="checkbox" id="online"><span data-i="online"></span></label>
+        <div class="notice warn" id="hinweis" hidden></div>
+        <button type="button" class="pill lb-gross" id="los"><span data-i="los"></span></button>
+        <button type="button" class="pill lb-gross" id="stopp" hidden><svg class="i sm"><use href="/lib/icons.svg#i-stop"/></svg><span data-i="stopp"></span></button>
+    </details>
+    <label class="fld" id="analysefeld" hidden><span data-i="analyse"></span><textarea id="analyse" class="inp" rows="7"></textarea></label>
+
+    <button type="button" class="pill lb-gross lb-haupt" id="speichern"><span data-i="speichern"></span></button>
+    <div class="notice" id="msg" role="status" hidden></div>
+    <button type="button" class="pill lb-gross" id="postfach"><span data-i="postfach"></span></button>
+    <div class="help" data-i="nurText"></div>
+    <button type="button" class="pill lb-gross" id="neu"><span data-i="neu"></span></button>
+
+    <h3 class="caps" data-i="hListe"></h3>
+    <input id="suche" class="inp" type="search" data-ph="suche">
+    <select id="tagfilter" class="sel"></select>
+    <div class="help" id="leerliste" data-i="keine" hidden></div>
+    <ul id="liste" class="lb-liste"></ul>
+    <div class="lb-row">
+        <button type="button" class="pill" id="md"><svg class="i sm"><use href="/lib/icons.svg#i-download"/></svg><span data-i="md"></span></button>
+        <button type="button" class="pill" id="epub"><svg class="i sm"><use href="/lib/icons.svg#i-download"/></svg><span data-i="epub"></span></button>
+    </div>
+    <div class="help" data-i="exportHinweis"></div>
+</main>
+<script type="module" src="ui/main.js"></script>
+</body>
+</html>

@@ -420,3 +420,13 @@ Kein `tool.json`, erscheint nicht in `/api/tools` (Test). `paket.py <id>` erzeug
 | `ui/base.js` | Brücke zu `lib/` |
 | `ui/i18n.js` | Texte EN und DE |
 | `ui/main.js` | Seite; Entwurf `heinz_entwurf_satzkasten`, Einstellungen `heinz_satzkasten_stand` |
+
+## Werkzeug Feld-Logbuch (`tools/logbuch/`, seit 31.12.2026, nur simuliert getestet)
+
+| Datei | Aufgabe |
+|---|---|
+| `mod/eintrag.js` | rein: Normalisierung, Filter, Markdown, EPUB 3, Postfach-Nutzlast, Modellauftrag |
+| `mod/zip.js` | rein: ZIP ohne Kompression (für das EPUB) |
+| `ui/base.js` | Brücke zu `lib/` (nur lesend) |
+| `ui/db.js` | IndexedDB `heinz_logbuch` (Einträge, Fotos) und `logbuch_audio` (Ton, nicht in der Sicherung) |
+| `ui/i18n.js`, `ui/main.js` | Texte; Seite, Entwurf `heinz_entwurf_logbuch`, Modellwahl `heinz_logbuch_stand` |

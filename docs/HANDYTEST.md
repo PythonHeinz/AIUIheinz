@@ -972,3 +972,13 @@ Befund 21:10: bei einer zweispaltigen Kochbuchseite kam nur die linke Spalte (Zu
 5. „Bild hinzufügen“ mit einem Foto: erscheint es? App wechseln und zurück: Text und Bild noch da?
 6. PNG, SVG, PDF speichern und öffnen: sehen sie aus wie die Vorschau? Ist unten etwas abgeschnitten oder verdeckt?
 7. PNG auf das BOOX-Tablet bringen: welches Dithering ist dort am besten lesbar?
+
+## LB1 – Feld-Logbuch (31.12.2026, nur simuliert getestet)
+
+1. `git pull`, `bash start.sh`, Hub › Werkzeuge, zweite Seite: Kachel „Feld-Logbuch“.
+2. „Kamera“: Foto aufnehmen. Ist danach noch alles Eingetippte da (Android kann die Seite beim Kameraaufruf entladen)?
+3. Mehrere Fotos aus der Galerie, eine Tondatei (Rekorder-App) laden und abspielen.
+4. Speichern, Seite neu öffnen, suchen, öffnen: alles noch da?
+5. „.epub exportieren“ und in docHeinz oder einer Lese-App öffnen: Fotos und Absätze richtig?
+6. „KI-Analyse“ mit einem Foto und lokalem Bildmodell (Modell und Dauer nennen).
+7. „Ins Postfach“, dann WikiHeinz › Mein Wiki: erscheint die Rückfrage mit Herkunft „logbuch“?

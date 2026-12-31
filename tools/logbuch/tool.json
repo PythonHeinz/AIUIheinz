@@ -1,0 +1,15 @@
+{
+  "id": "logbuch",
+  "name": { "en": "Field log", "de": "Feld-Logbuch" },
+  "desc": {
+    "en": "Notes, photos and sound in one entry; analyse on request, export as EPUB or Markdown.",
+    "de": "Notiz, Fotos und Ton in einem Eintrag; auf Wunsch auswerten, als EPUB oder Markdown sichern."
+  },
+  "icon": "•",
+  "entry": "tools/logbuch/index.html",
+  "color": "blue",
+  "status": "beta",
+  "order": 26,
+  "area": "tools",
+  "symbol": "i-book"
+}

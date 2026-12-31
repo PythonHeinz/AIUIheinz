@@ -3268,3 +3268,8 @@ Entwickler 09:49: Skalieren; Zettel haben oft zwei Wertespalten; Portierung erst
 ### 31.12.2026 – Root: Auftrag Logbuch
 - Neuer Auftrag `docs/agent/AUFTRAG_Logbuch.md` (Strang `AIUIheinz-Logbuch`, Basis `fe78f19`): Feld-Logbuch `tools/logbuch/` als offline-first Werkzeug mit Notiz, Bild-, Sprach- und Datei-Import, optionaler Vision-Analyse, Postfach-Ablage nach Klick und Export EPUB und Markdown.
 - Querprüfung durch Root ergänzt: ins Postfach nur Text, nie Fotos (20 000 Zeichen je Eintrag); Empfänger WikiHeinz prüfen und nur nach Rückfrage ändern; Entwurf verfällt nach 12 Stunden.
+
+### 31.12.2026 – AIUIheinz-Logbuch: neues Werkzeug Feld-Logbuch (beta, nur simuliert getestet)
+- `tools/logbuch/` nach `AUFTRAG_Logbuch.md`: `mod/eintrag.js` (Normalisierung, Markdown, EPUB 3, Postfach, Modellauftrag), `mod/zip.js`, Seite mit Foto-, Ton- und Textimport, optionaler Analyse, Liste und Export. Handbuch C60, `HANDYTEST.md` LB1, `tests/test_logbuch.py`.
+- Speicher (Entwickler 31.12. einverstanden, Abweichung vom Auftrag): Einträge und Fotos in `heinz_logbuch` (in der Sicherung), Ton in `logbuch_audio` (nicht in der Sicherung); `HeinzStore` hält nur die Modellwahl (`heinz_logbuch_stand`). `lib/` unverändert.
+- WikiHeinz nimmt Zettel vom Logbuch ohne Änderung an (laut Code, filtert nur nach Empfänger). Keine Transkription (kein Audioweg in `HeinzProviders`). Die KI-Analyse steht in eigenem Feld und geht gekennzeichnet mit ins Postfach.

@@ -95,6 +95,11 @@
    "id": "satzkasten",
    "de": "Satzkasten",
    "en": "Type case"
+  },
+  {
+   "id": "logbuch",
+   "de": "Feld-Logbuch",
+   "en": "Field log"
   }
  ],
  "chapters": [
@@ -856,6 +861,17 @@
    "status": "beta",
    "stand": "2026-12-30 (Version 1.8)",
    "pfad": "Hub › Werkzeuge › Satzkasten"
+  },
+  {
+   "id": "C60",
+   "werkzeug": "logbuch",
+   "file": "C60-feld-logbuch.md",
+   "typ": "aufgabe",
+   "titel_de": "Feld-Logbuch: Notiz, Fotos und Ton festhalten",
+   "titel_en": "Field log: keep note, photos and sound together",
+   "status": "beta",
+   "stand": "2026-12-31 (Version 1.8)",
+   "pfad": "Hub › Werkzeuge › Feld-Logbuch"
   }
  ]
 }
