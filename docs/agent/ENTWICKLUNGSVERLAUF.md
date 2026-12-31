@@ -3264,3 +3264,7 @@ Entwickler 09:49: Skalieren; Zettel haben oft zwei Wertespalten; Portierung erst
 ## 30.12.2026 – AIUIheinz-Satzkasten: neues Werkzeug (beta, nur simuliert getestet)
 - `tools/satzkasten/` nach `AUFTRAG_Satzkasten.md`: `mod/satz.js` (`berechneLayout`, `ditherePixels`), `mod/export.js` (SVG, PDF), Seite mit XY-Pad, Bild-Import und Export. Kachel in `AREAS`, Gruppe `satzkasten`, `tests/test_satzkasten.py` mit `tests/satzkasten/satz.test.mjs`, Listen in `test_server.py` und `test_pages.py`, Werkzeugliste in `tools/handbuch/make_manifest.py`, Handbuch C59, `HANDYTEST.md` SK1.
 - Auslegung: Formate boox 1404 × 1872, cover 1600 × 2560, picco 480 × 800 (Picco-Display). PDF enthält das Blatt als Bild (WYSIWYG, jedes Zeichen, Text nicht markierbar); SVG enthält Text als Text, die Breiten hängen von den Schriften des anzeigenden Geräts ab. Dithering wirkt auf das ganze Blatt, im SVG nur auf das Bild. „Kopieren“ kopiert den Text. Entwurf samt Bild (verkleinert auf 1200 px) verfällt nach 12 Stunden. `lib/` unverändert.
+
+### 31.12.2026 – Root: Auftrag Logbuch
+- Neuer Auftrag `docs/agent/AUFTRAG_Logbuch.md` (Strang `AIUIheinz-Logbuch`, Basis `fe78f19`): Feld-Logbuch `tools/logbuch/` als offline-first Werkzeug mit Notiz, Bild-, Sprach- und Datei-Import, optionaler Vision-Analyse, Postfach-Ablage nach Klick und Export EPUB und Markdown.
+- Querprüfung durch Root ergänzt: ins Postfach nur Text, nie Fotos (20 000 Zeichen je Eintrag); Empfänger WikiHeinz prüfen und nur nach Rückfrage ändern; Entwurf verfällt nach 12 Stunden.
