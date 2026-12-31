@@ -1,16 +1,16 @@
 ---
 id: C60
 typ: aufgabe
-titel_de: Feld-Logbuch: Notiz, Fotos und Ton festhalten
-titel_en: Field log: keep note, photos and sound together
+titel_de: Feld-Logbuch: Einträge unterwegs festhalten
+titel_en: Field log: keep entries on the go
 status: beta
 stand: 2026-12-31 (Version 1.8)
 pfad: Hub › Werkzeuge › Feld-Logbuch
 voraussetzungen: []
-tags: [werkzeug:logbuch, notiz, foto, epub]
+tags: [werkzeug:logbuch, notiz, feldbuch, epub]
 ---
 
-# Feld-Logbuch: Notiz, Fotos und Ton festhalten
+# Feld-Logbuch: Einträge unterwegs festhalten
 
 ## Ziel
 
@@ -22,7 +22,7 @@ Für Begehungen, Fundstücke, Reisen und Ideen, auch ohne Netz.
 
 ## Voraussetzungen
 
-- Für die KI-Analyse: eine Engine auf dem Gerät oder „Online erlauben“ mit Schlüssel. Für Fotos braucht es ein Modell, das Bilder liest.
+- Für die KI-Analyse: eine Engine auf dem Gerät oder „Online erlauben“ mit Schlüssel. Zum Auswerten von Bildern braucht es ein Modell, das sie liest.
 
 ## Schritte
 
@@ -50,11 +50,11 @@ Einträge und Fotos liegen auf dem Gerät und gehen in die Sicherung mit. Tondat
 
 ## Auch gesucht als
 
-Feldbuch, Tagebuch, Fundnotiz, Fotonotiz, Protokoll.
+Feldbuch, Tagebuch, Fundnotiz, Protokoll.
 
 ## Typische Fragen
 
-- Kommen meine Fotos ins Wiki?
+- Was landet im Wiki?
 - Sind die Tonaufnahmen in der Sicherung?
 - Wie mache ich daraus ein E-Book?
 
