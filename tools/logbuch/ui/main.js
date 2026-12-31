@@ -6,7 +6,7 @@ import * as E from '../mod/eintrag.js';
 import * as DB from './db.js';
 
 const STAND = 'heinz_logbuch_stand', MAX_FOTOS = 8, FELDER = ['titel', 'ort', 'tags', 'text', 'analyse'];
-const S = { id: null, ts: null, fotos: [], audio: null, offen: false, liste: [], anbieter: '', modell: '' };
+const S = { id: null, ts: null, fotos: [], audio: null, datei: '', offen: false, liste: [], anbieter: '', modell: '' };
 let lauf = null, waechter = null, listeNr = 0, urls = [];
 
 const msg = (text, art) => { const m = $('msg'); m.hidden = !text; m.textContent = text || ''; m.className = 'notice' + (art ? ' ' + art : ''); if (text) m.scrollIntoView({ block: 'nearest' }); };
@@ -35,12 +35,19 @@ const hatEingabe = () => S.offen || S.fotos.length > 0 || !!S.audio || FELDER.so
 function fotosZeigen() {
     urls.forEach((u) => URL.revokeObjectURL(u)); urls = [];
     $('fotos').replaceChildren(...S.fotos.map((f, i) => {
-        const box = neu('figure'), img = neu('img'), u = URL.createObjectURL(f.blob);
-        urls.push(u); img.src = u; img.alt = f.name;
-        box.append(img, knopf(t('weg'), () => { S.fotos.splice(i, 1); fotosGeaendert(); }));
-        return box;
+        const chip = neu('span', undefined, 'lb-chip'), img = neu('img'), u = URL.createObjectURL(f.blob);
+        urls.push(u); img.src = u; img.alt = '';
+        const x = knopf('×', () => { S.fotos.splice(i, 1); fotosGeaendert(); }, 'lb-x');
+        x.setAttribute('aria-label', t('weg') + ': ' + f.name);
+        chip.append(img, neu('span', f.name), x);
+        return chip;
     }));
-    hinweis();
+    kacheln(); hinweis();
+}
+// Kachel mit Akzentlinie, sobald über sie etwas im Formular liegt
+function kacheln() {
+    const belegt = { kamera: S.fotos.some((f) => f.quelle === 'kamera'), galerie: S.fotos.some((f) => f.quelle !== 'kamera'), ton: !!S.audio, datei: !!S.datei };
+    Object.entries(belegt).forEach(([id, ja]) => $(id).classList.toggle('belegt', ja));
 }
 async function fotosGeaendert() {
     S.offen = true; fotosZeigen();
@@ -51,13 +58,15 @@ function audioZeigen() {
     const p = $('player');
     if (p.src) URL.revokeObjectURL(p.src);
     if (S.audio) p.src = URL.createObjectURL(S.audio.blob); else p.removeAttribute('src');
-    $('audiobox').hidden = !S.audio;
+    $('audiobox').hidden = $('tonchip').hidden = !S.audio;
     $('audioname').textContent = S.audio ? S.audio.name : '';
+    $('tonweg').setAttribute('aria-label', t('tonWeg'));
+    kacheln();
 }
 function analyseZeigen() { $('analysefeld').hidden = !$('analyse').value && !lauf; }
 function kopf() { $('kopfzeile').textContent = t(S.id ? 'hOffen' : 'hNeu'); }
 
-async function fotosDazu(input) {
+async function fotosDazu(input, quelle) {
     const dateien = [...input.files]; input.value = '';
     if (!dateien.length) return;
     msg('');
@@ -65,7 +74,7 @@ async function fotosDazu(input) {
         if (S.fotos.length >= MAX_FOTOS) { msg(t('fotoViel'), 'warn'); break; }
         try {
             const v = await verkleinern(d, { max: 1600 }), klein = await verkleinern(v.blob, { max: 240, qualitaet: 0.6 });
-            S.fotos.push({ name: d.name || 'foto.jpg', w: v.w, h: v.h, blob: v.blob, vorschau: await alsDataUrl(klein.blob) });
+            S.fotos.push({ name: d.name || 'foto.jpg', w: v.w, h: v.h, quelle, blob: v.blob, vorschau: await alsDataUrl(klein.blob) });
         } catch (e) { msg(t('fotoFehler'), 'err'); }
     }
     fotosGeaendert();
@@ -86,12 +95,12 @@ async function textDazu() {
     if (!text.trim() || text.includes('\u0000')) return msg(t('dateiFehler'), 'err');
     const el = $('text');
     el.value = (el.value.trim() ? el.value.trimEnd() + '\n\n' : '') + text.trim();   // anhängen, nie ersetzen
-    msg(''); sichern();
+    S.datei = f.name; kacheln(); msg(''); sichern();
 }
 
 async function leeren() {
     FELDER.forEach((f) => { $(f).value = ''; });
-    Object.assign(S, { id: null, ts: null, fotos: [], audio: null, offen: false });
+    Object.assign(S, { id: null, ts: null, fotos: [], audio: null, datei: '', offen: false });
     fotosZeigen(); audioZeigen(); analyseZeigen(); kopf();
     try { await DB.fotosSchreiben([]); await DB.audioSchreiben('entwurf', null); } catch (e) { /* verwaiste Entwurfsdaten werden beim nächsten Speichern ersetzt */ }
     sichern();
@@ -100,7 +109,7 @@ async function eintragSpeichern() {
     const e = formular();
     if (E.leer(e)) return msg(t('leer'), 'warn');
     try {
-        e.bilder = S.fotos.map((f) => ({ name: f.name, w: f.w, h: f.h, blob: f.blob, vorschau: f.vorschau }));
+        e.bilder = S.fotos.map((f) => ({ name: f.name, w: f.w, h: f.h, blob: f.blob, vorschau: f.vorschau, quelle: f.quelle }));
         await DB.audioSchreiben(e.id, S.audio ? S.audio.blob : null);
         await DB.schreibe(e);
     } catch (err) { return msg(t('speicherFehler', { e: err.message }), 'err'); }
@@ -266,13 +275,13 @@ async function wiederherstellen() {
         await DB.fotosSchreiben([]); await DB.audioSchreiben('entwurf', null);
         return;
     }
-    S.id = d.id || null; S.ts = d.ts0 || null; S.offen = true;
+    S.id = d.id || null; S.ts = d.ts0 || null; S.offen = true; S.datei = String(d.datei || '');
     FELDER.forEach((f) => { $(f).value = String(d[f] || ''); });
     const vorschauen = Array.isArray(d.vorschau) ? d.vorschau : [];
     if (vorschauen.length) {
         S.fotos = (await DB.fotosLesen()) || [];
         if (!S.fotos.length) {
-            for (const v of vorschauen) S.fotos.push({ name: v.name, w: 0, h: 0, vorschau: v.bild, blob: await (await fetch(v.bild)).blob() });
+            for (const v of vorschauen) S.fotos.push({ name: v.name, w: 0, h: 0, quelle: v.quelle, vorschau: v.bild, blob: await (await fetch(v.bild)).blob() });
             msg(t('nurVorschau'), 'warn');
         }
     }
@@ -290,15 +299,15 @@ async function start() {
         if (lauf) throw new Error('laeuft');   // ein halber Modelltext ersetzt den gesicherten Entwurf nicht
         if (!hatEingabe()) return null;
         return {
-            id: S.id, ts0: S.ts, ...Object.fromEntries(FELDER.map((f) => [f, $(f).value])),
-            vorschau: S.fotos.map((f) => ({ name: f.name, bild: f.vorschau })), audio: S.audio ? { name: S.audio.name, typ: S.audio.typ } : null,
+            id: S.id, ts0: S.ts, datei: S.datei, ...Object.fromEntries(FELDER.map((f) => [f, $(f).value])),
+            vorschau: S.fotos.map((f) => ({ name: f.name, bild: f.vorschau, quelle: f.quelle })), audio: S.audio ? { name: S.audio.name, typ: S.audio.typ } : null,
         };
     } });
     await listeLaden();
     H.onLang(() => { texte(); anbieterFuellen(); fotosZeigen(); listeZeigen(); msg(''); });
     [['kamera', 'kameradatei'], ['galerie', 'galeriedatei'], ['ton', 'tondatei'], ['datei', 'textdatei']].forEach(([b, i]) => $(b).addEventListener('click', () => $(i).click()));
-    $('kameradatei').addEventListener('change', () => fotosDazu($('kameradatei')));
-    $('galeriedatei').addEventListener('change', () => fotosDazu($('galeriedatei')));
+    $('kameradatei').addEventListener('change', () => fotosDazu($('kameradatei'), 'kamera'));
+    $('galeriedatei').addEventListener('change', () => fotosDazu($('galeriedatei'), 'galerie'));
     $('tondatei').addEventListener('change', tonDazu);
     $('textdatei').addEventListener('change', textDazu);
     $('tonweg').addEventListener('click', async () => {

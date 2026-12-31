@@ -3273,3 +3273,8 @@ Entwickler 09:49: Skalieren; Zettel haben oft zwei Wertespalten; Portierung erst
 - `tools/logbuch/` nach `AUFTRAG_Logbuch.md`: `mod/eintrag.js` (Normalisierung, Markdown, EPUB 3, Postfach, Modellauftrag), `mod/zip.js`, Seite mit Foto-, Ton- und Textimport, optionaler Analyse, Liste und Export. Handbuch C60, `HANDYTEST.md` LB1, `tests/test_logbuch.py`.
 - Speicher (Entwickler 31.12. einverstanden, Abweichung vom Auftrag): Einträge und Fotos in `heinz_logbuch` (in der Sicherung), Ton in `logbuch_audio` (nicht in der Sicherung); `HeinzStore` hält nur die Modellwahl (`heinz_logbuch_stand`). `lib/` unverändert.
 - WikiHeinz nimmt Zettel vom Logbuch ohne Änderung an (laut Code, filtert nur nach Empfänger). Keine Transkription (kein Audioweg in `HeinzProviders`). Die KI-Analyse steht in eigenem Feld und geht gekennzeichnet mit ins Postfach.
+
+### 31.12.2026 – AIUIheinz-Logbuch: Feinschliff Optik (nur simuliert getestet)
+- Aktionsraster: „Speichern“ (`--pri`) und „Ins Postfach“ (Bernstein `--lb-amber`, hell `#d97706`, Schrift dort abgedunkelt für Lesbarkeit) nebeneinander, „Formular verwerfen“ klein darunter.
+- 2×2-Kacheln (Radius 10 px) mit Akzentlinie, wenn belegt; Chips mit Vorschau bzw. Dateiname und Entfernen für Fotos und Ton. Textdatei: kein Chip (der Text steht im Feld), nur die Kachel bleibt markiert.
+- `.md`/`.epub` als Segmente, ohne gezeigte Einträge deaktiviert; `resize: none` am Textfeld auf Touch/Mobil. `tests/test_logbuch.py`: 13 Tests grün.

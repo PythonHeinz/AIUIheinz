@@ -87,6 +87,47 @@ class LogbuchUiTests(unittest.TestCase):
         self.assertEqual(self.page.inner_text("#speichern"), "Save entry")
         self.breite_ok()
 
+    def css(self, sel, prop):
+        return self.page.eval_on_selector(sel, "(e, p) => getComputedStyle(e)[p]", prop)
+
+    def test_action_grid_two_channels_and_quiet_discard(self):
+        a, b, c = (self.page.locator(s).bounding_box() for s in ("#speichern", "#postfach", "#neu"))
+        self.assertAlmostEqual(a["y"], b["y"], delta=1)
+        self.assertLess(a["x"] + a["width"], b["x"])
+        self.assertLess(c["width"], a["width"])
+        self.assertNotEqual(self.css("#speichern", "borderTopColor"), self.css("#postfach", "borderTopColor"))
+        self.assertEqual(self.css("#kamera", "borderTopLeftRadius"), "10px")
+        self.assertEqual(self.css("#md", "borderTopLeftRadius"), "8px")
+
+    def test_export_is_disabled_without_shown_entries(self):
+        self.assertTrue(self.page.is_disabled("#md") and self.page.is_disabled("#epub"))
+        self.eintrag("Halle")
+        self.assertTrue(self.page.is_enabled("#md") and self.page.is_enabled("#epub"))
+        self.page.fill("#suche", "gibtesnicht")
+        self.assertTrue(self.page.is_disabled("#md") and self.page.is_disabled("#epub"))
+
+    def test_tiles_show_what_is_loaded_and_chips_remove_it(self):
+        belegt = lambda: self.page.eval_on_selector_all(".lb-vier .belegt", "l => l.map(e => e.id)")
+        self.assertEqual(belegt(), [])
+        self.foto()
+        self.page.set_input_files("#tondatei", files=[{"name": "a.wav", "mimeType": "audio/wav", "buffer": b"RIFF0000WAVE"}])
+        self.page.wait_for_selector("#tonchip:not([hidden])")
+        self.assertEqual(belegt(), ["galerie", "ton"])
+        self.assertIn("tor.png", self.page.inner_text("#fotos .lb-chip"))
+        self.assertIn("a.wav", self.page.inner_text("#tonchip"))
+        self.page.wait_for_timeout(600)
+        self.page.reload()
+        self.warten()
+        self.assertEqual(belegt(), ["galerie", "ton"])
+        self.breite_ok()
+        self.page.click("#fotos .lb-x")
+        self.page.click("#tonweg")
+        self.assertEqual(belegt(), [])
+        self.assertTrue(self.page.is_hidden("#tonchip") and self.page.is_hidden("#audiobox"))
+
+    def test_textarea_has_no_resize_handle_on_the_phone(self):
+        self.assertEqual(self.css("#text", "resize"), "none")
+
     def test_draft_with_photo_and_sound_survives_reload(self):
         self.page.fill("#titel", "Halle")
         self.foto()

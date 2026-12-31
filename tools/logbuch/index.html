@@ -30,10 +30,11 @@
         <button type="button" class="pill" id="datei"><svg class="i sm"><use href="/lib/icons.svg#i-doc"/></svg><span data-i="datei"></span></button>
     </div>
     <div id="fotos" class="lb-fotos"></div>
+    <div id="tonchip" class="lb-chips" hidden>
+        <span class="lb-chip"><svg class="i sm"><use href="/lib/icons.svg#i-mic"/></svg><span id="audioname"></span><button type="button" class="lb-x" id="tonweg">×</button></span>
+    </div>
     <div id="audiobox" hidden>
-        <div class="help" id="audioname"></div>
         <audio id="player" controls preload="metadata"></audio>
-        <button type="button" class="pill" id="tonweg"><span data-i="tonWeg"></span></button>
         <div class="help" data-i="keinTipp"></div>
     </div>
 
@@ -48,18 +49,20 @@
     </details>
     <label class="fld" id="analysefeld" hidden><span data-i="analyse"></span><textarea id="analyse" class="inp" rows="7"></textarea></label>
 
-    <button type="button" class="pill lb-gross lb-haupt" id="speichern"><span data-i="speichern"></span></button>
+    <div class="lb-aktion">
+        <button type="button" class="pill lb-haupt" id="speichern"><span data-i="speichern"></span></button>
+        <button type="button" class="pill lb-post" id="postfach"><span data-i="postfach"></span></button>
+    </div>
     <div class="notice" id="msg" role="status" hidden></div>
-    <button type="button" class="pill lb-gross" id="postfach"><span data-i="postfach"></span></button>
     <div class="help" data-i="nurText"></div>
-    <button type="button" class="pill lb-gross" id="neu"><span data-i="neu"></span></button>
+    <button type="button" class="lb-verwerfen" id="neu"><span data-i="neu"></span></button>
 
     <h3 class="caps" data-i="hListe"></h3>
     <input id="suche" class="inp" type="search" data-ph="suche">
     <select id="tagfilter" class="sel"></select>
     <div class="help" id="leerliste" data-i="keine" hidden></div>
     <ul id="liste" class="lb-liste"></ul>
-    <div class="lb-row">
+    <div class="lb-export">
         <button type="button" class="pill" id="md"><svg class="i sm"><use href="/lib/icons.svg#i-download"/></svg><span data-i="md"></span></button>
         <button type="button" class="pill" id="epub"><svg class="i sm"><use href="/lib/icons.svg#i-download"/></svg><span data-i="epub"></span></button>
     </div>

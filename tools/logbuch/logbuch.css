@@ -4,11 +4,15 @@
 .lb .inp, .lb .sel, .lb audio { width: 100%; box-sizing: border-box; margin-bottom: 8px; }
 .lb textarea { height: auto; min-height: 8em; padding-top: 12px; padding-bottom: 12px; line-height: 1.45; resize: vertical; font: inherit; }
 .lb-vier { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 4px 0; }
-.lb-vier .pill { min-height: 48px; }
-.lb-fotos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 8px 0; }
-.lb-fotos:empty { display: none; }
-.lb-fotos figure { margin: 0; display: grid; gap: 6px; }
-.lb-fotos img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; border: 1px solid var(--line); }
+.lb-vier .pill { min-height: 56px; border-radius: 10px; border: 1px solid var(--line); }
+.lb-vier .pill.belegt { border-color: var(--pri); }
+.lb-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.lb-chips:empty { display: none; }
+.lb-chip { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; min-height: 40px; padding: 0 0 0 4px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); font-size: .85rem; }
+.lb-chip > img { width: 32px; height: 32px; object-fit: cover; border-radius: 6px; }
+.lb-chip > svg { margin-left: 6px; }
+.lb-chip > span { max-width: 18ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lb-x { min-width: 40px; min-height: 40px; border: 0; background: none; color: var(--sub); font: inherit; font-size: 1.2rem; cursor: pointer; }
 .lb-gross { width: 100%; min-height: 50px; margin: 10px 0 0; }
 .lb-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
 .lb .notice, .lb .help { margin-top: 10px; }
@@ -20,4 +24,23 @@
 .lb-liste li > div:first-child { grid-column: 1 / -1; }
 .lb-liste small { display: block; color: var(--sub); }
 .lb-liste .lb-row { grid-column: 1 / -1; margin: 0; }
-.lb .lb-haupt { background: color-mix(in srgb, var(--pri) 14%, var(--bg)); border: 1px solid var(--pri); color: var(--pri); }
+
+/* Aktionsraster: Speichern (--pri) und Postfach (Bernstein) als zwei eigene Kanäle nebeneinander */
+.lb { --lb-amber: var(--led-halo, #fbbf24); --lb-amber-txt: var(--lb-amber); }
+:root[data-theme="lt"] .lb { --lb-amber: #d97706; --lb-amber-txt: color-mix(in srgb, var(--lb-amber) 70%, var(--txt)); }
+@media (prefers-color-scheme: light) { :root[data-theme="auto"] .lb { --lb-amber: #d97706; --lb-amber-txt: color-mix(in srgb, var(--lb-amber) 70%, var(--txt)); } }
+.lb-aktion { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 14px 0 0; }
+.lb .pill.lb-gross, .lb-aktion .pill, .lb-liste .pill { border-radius: 10px; }
+.lb-aktion .pill { width: 100%; min-height: 52px; margin: 0; padding: 6px 10px; justify-content: center; text-align: center; line-height: 1.25; white-space: normal; }
+.lb .lb-haupt { background: color-mix(in srgb, var(--pri) 14%, var(--bg)); border: 1px solid var(--pri); color: var(--pri); box-shadow: 0 0 10px color-mix(in srgb, var(--pri) 30%, transparent); }
+.lb .lb-post { background: color-mix(in srgb, var(--lb-amber) 12%, var(--bg)); border: 1px solid var(--lb-amber); color: var(--lb-amber-txt); box-shadow: 0 0 10px color-mix(in srgb, var(--lb-amber) 25%, transparent); }
+.lb-verwerfen { display: block; margin: 10px 0 0 auto; min-height: 40px; padding: 0 12px; border: 1px solid color-mix(in srgb, var(--red) 35%, transparent); border-radius: 8px; background: none; color: color-mix(in srgb, var(--red) 70%, var(--sub)); font: inherit; font-size: .85rem; cursor: pointer; }
+.lb .lb-aktion .pill:disabled, .lb-verwerfen:disabled { opacity: .45; box-shadow: none; }
+
+/* Archivkante: zwei schmale Segmente */
+.lb-export { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 10px 0 0; }
+.lb .lb-export .pill { min-height: 44px; margin: 0; justify-content: center; border-radius: 8px; border: 1px solid var(--line); }
+.lb .lb-export .pill:disabled { opacity: .4; cursor: default; }
+
+/* Daumen statt Maus: kein Ziehgriff am Textfeld */
+@media (pointer: coarse), (max-width: 600px) { .lb textarea { resize: none; } }
