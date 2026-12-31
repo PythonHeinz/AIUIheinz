@@ -3278,3 +3278,4 @@ Entwickler 09:49: Skalieren; Zettel haben oft zwei Wertespalten; Portierung erst
 - Aktionsraster: „Speichern“ (`--pri`) und „Ins Postfach“ (Bernstein `--lb-amber`, hell `#d97706`, Schrift dort abgedunkelt für Lesbarkeit) nebeneinander, „Formular verwerfen“ klein darunter.
 - 2×2-Kacheln (Radius 10 px) mit Akzentlinie, wenn belegt; Chips mit Vorschau bzw. Dateiname und Entfernen für Fotos und Ton. Textdatei: kein Chip (der Text steht im Feld), nur die Kachel bleibt markiert.
 - `.md`/`.epub` als Segmente, ohne gezeigte Einträge deaktiviert; `resize: none` am Textfeld auf Touch/Mobil. `tests/test_logbuch.py`: 13 Tests grün.
+- Handbuch C60 erweitert: warum Logbuch statt Notiz-App (auch wann nicht), Anleitung am Beispiel Bestandsaufnahme. Handbuch-, Hilfe-, Embed- und Logbuchtests grün.
